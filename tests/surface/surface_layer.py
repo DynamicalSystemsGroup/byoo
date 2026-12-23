@@ -64,9 +64,11 @@ def started_crates():
 
 
 def call(s, name: Any, arguments: Any = None, *, instance: Any = INSTANCE, claim: Any = ANA):
-    """An outcome of the dispatcher and the tool result the MCP adapter serialises from it."""
+    """An outcome of the dispatcher and the tool result the MCP adapter serialises from it (not a result that
+    echoes a million entries of the caller's data back: that is data, not a text, and a driver keeps many)."""
     outcome = ops.call(s, claim, instance, name, arguments)
-    return [outcome, tools.result(outcome)]
+    rendered = tools.result(outcome)
+    return [outcome, rendered] if rendered.is_error or len(rendered.text) < 10**6 else [outcome]
 
 
 def named_in(value: Any) -> list[Any]:

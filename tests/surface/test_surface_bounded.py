@@ -1,5 +1,5 @@
 """Every text the surface produces for a caller is bounded as serialised, printable, escaped, and built without
-running a method of a hostile value (the registry of A6c-3 holds the producers; `surface_producers.py` registers
+running a method of a hostile value (the registry `byoo.shown_registry` holds the producers; `surface_producers.py` registers
 those of the surface; `surface_layer.py`, `surface_forms.py` and `surface_stores.py` drive them).
 
 Each driver calls a real entry point with a hostile value where the surface echoes it. The checks are in
@@ -11,8 +11,11 @@ default; `scripts/check.sh --full` (`BYOO_FULL=1`) runs every value of each driv
 
 from __future__ import annotations
 
+import json
 import os
-import time
+import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 import surface_layer
@@ -24,9 +27,10 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import NotCurrent, SurfaceError
 from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import CASE
-from shown_drivers import DRIVERS, code_of
+from shown_drivers import DRIVERS, called_codes, code_of
 from shown_hostile import HOSTILE, TRIPWIRE
-from surface_checks import problems, reached, texts
+from surface_checks import problems, texts
+from surface_child import KILLED, run_case
 from surface_forms import ACTANT, LABEL, _actant
 from surface_kit import ANA
 from surface_producers import (
@@ -38,6 +42,7 @@ from surface_producers import (
 
 from byoo.shown_registry import REGISTRY
 
+CHILD = Path(__file__).with_name("surface_child.py")
 FULL = os.environ.get("BYOO_FULL") == "1"
 NAMES_OF_DRIVERS = sorted({driver for *_, driver in rows()})
 QUICK = (
@@ -80,11 +85,11 @@ MEASURED = {
     "git-store": 4.5,
     "export-build": 1.0,
 }
-"""The longest run, in seconds, of each driver over the quick values, measured with the machine busy."""
-SECONDS = {name: 5 * seconds for name, seconds in MEASURED.items()}
-"""Five times that: a run that takes longer is a hang or a cost that grows with the value."""
-SLOW = {("codec-write", "odd mixed"), ("codec-write", "a million control characters")}
-"""Runs of about 20 s (a million characters the YAML writer escapes one by one): with `--full` only."""
+"""The longest run, in seconds, of each driver over the quick values, measured with the machine busy. A run
+that takes more than five times as long is a hang or a cost that grows with the value."""
+SLOW = {("codec-write", "odd mixed"): 30.0, ("codec-write", "a million control characters"): 12.0}
+"""Runs of 10 to 30 s (a million characters the YAML writer escapes one by one): with `--full` only, each with
+its measured seconds."""
 
 
 def _labels(name: str) -> list[str]:
@@ -92,16 +97,25 @@ def _labels(name: str) -> list[str]:
     return [label for label in (available if FULL else QUICK) if label in available]
 
 
-def _run(name: str, label: str):
-    """The driver's texts for one value and what it cost; the value is built before the tripwire is reset."""
-    value = DRIVERS[name].hostile()[label]()
-    TRIPWIRE.reset()
-    started = time.perf_counter()
+def _case(name: str, label: str) -> tuple[dict, list]:
+    """What `surface_child.run_case` finds: in this process for a quick value, else in a child process that is
+    stopped when it outlives five times its measured seconds or grows past a gigabyte."""
+    if label in QUICK:
+        return run_case(name, label)
+    limit = 5 * SLOW.get((name, label), MEASURED[name])
     try:
-        items, error = list(DRIVERS[name].run(value)), None
-    except Exception as raised:  # noqa: BLE001 (a raise out of an entry point is the finding)
-        items, error = [], f"{type(raised).__name__}: {ascii(BaseException.__str__(raised))[:200]}"
-    return items, error, time.perf_counter() - started, TRIPWIRE.count, list(TRIPWIRE.names)
+        done = subprocess.run(
+            [sys.executable, str(CHILD), name, label],
+            capture_output=True,
+            text=True,
+            timeout=limit,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        raise AssertionError(f"{name} | {label}: still running after {limit} s") from None
+    assert done.returncode != KILLED, f"{name} | {label}: grew past a gigabyte"
+    assert done.returncode == 0, done.stderr[-300:]
+    return json.loads(done.stdout.splitlines()[-1]), []
 
 
 CASES = [
@@ -114,15 +128,15 @@ CASES = [
 
 @pytest.mark.parametrize(("name", "label"), CASES, ids=[f"{n}|{label}" for n, label in CASES])
 def test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value(name, label):
-    items, error, seconds, ticks, ticked = _run(name, label)
-    print(f"{name} | {label}: {seconds:.2f} s")
-    assert error is None, f"the entry point raised: {error}"
-    assert ticks == 0, f"{ticks} methods of the value ran: {ticked[:5]}"
-    assert problems(items) == []
-    assert seconds <= SECONDS[name], f"{seconds:.1f} s, over {SECONDS[name]} s"
+    found, items = _case(name, label)
+    print(f"{name} | {label}: {found['seconds']:.2f} s")
+    assert found["error"] is None, f"the entry point raised: {found['error']}"
+    assert found["ticks"] == 0, f"{found['ticks']} methods of the value ran: {found['ticked']}"
+    assert found["problems"] == []
+    limit = 5 * SLOW.get((name, label), MEASURED[name])
+    assert found["seconds"] <= limit, f"{found['seconds']:.1f} s, over {limit} s"
     if label in REPEAT:
-        again = _run(name, label)[0]
-        assert texts(again) == texts(items)
+        assert texts(run_case(name, label)[1]) == texts(items)
 
 
 # ---- the registration ---------------------------------------------------------------------------------------
@@ -180,7 +194,7 @@ def test_each_driver_reaches_the_producers_registered_for_it(name):
     seen: set = set()
     for label in (x for x in REACH if x in DRIVERS[name].hostile()):
         value = DRIVERS[name].hostile()[label]()
-        seen |= reached(lambda v=value: list(DRIVERS[name].run(v)), watch)[1]
+        seen |= called_codes(lambda v=value: list(DRIVERS[name].run(v)), watch)[1]
     assert sorted(k for k, code in mine.items() if code not in seen) == []
 
 
