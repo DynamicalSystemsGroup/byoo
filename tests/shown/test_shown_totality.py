@@ -711,6 +711,66 @@ def test_a_generator_within_the_cap_is_counted_as_before():
     assert shown.joined((str(i) for i in range(1005)), limit=1000).endswith("and 5 more")
 
 
+# ---- sorted_names reads at most the cap of any input and says when it cut ------------------------------------
+
+SORT_CAP = 100_000
+
+
+def _timed(fn, *args):
+    start = time.perf_counter()
+    got = _within(5, fn, *args)
+    return got, time.perf_counter() - start
+
+
+def test_sorted_names_of_a_huge_range_is_cut_at_the_cap_and_says_so_quickly():
+    got, seconds = _timed(shown.sorted_names, range(10**12))
+    assert not isinstance(got, Raised), got
+    assert len(got) == SORT_CAP + 1 and got[-1] == f"and {10**12 - SORT_CAP} more", got[-1]
+    assert seconds < 1, seconds
+    got, seconds = _timed(shown.sorted_names, range(10**12, 0, -1))
+    assert not isinstance(got, Raised), got
+    assert len(got) == SORT_CAP + 1 and got[-1] == f"and {10**12 - SORT_CAP} more", got[-1]
+    assert seconds < 1, seconds
+
+
+def test_sorted_names_of_an_endless_generator_is_cut_and_the_rest_is_uncounted():
+    got, seconds = _timed(shown.sorted_names, _endless())
+    assert not isinstance(got, Raised), got
+    assert len(got) == SORT_CAP + 1 and got[-1] == "and more", got[-1]
+    assert seconds < 1.5, seconds
+
+
+@pytest.mark.parametrize(
+    "make",
+    [
+        lambda: {i: 0 for i in range(150_000)}.keys(),
+        lambda: {i: 0 for i in range(150_000)},
+        lambda: list(range(150_000)),
+        lambda: tuple(range(150_000)),
+        lambda: {f"s{i:06}" for i in range(150_000)},
+        lambda: frozenset(f"s{i:06}" for i in range(150_000)),
+    ],
+    ids=["dict view", "dict", "list", "tuple", "set", "frozenset"],
+)
+def test_sorted_names_of_a_sized_collection_over_the_cap_is_cut_and_counted(make):
+    got, seconds = _timed(shown.sorted_names, make())
+    assert not isinstance(got, Raised), got
+    assert len(got) == SORT_CAP + 1 and got[-1] == "and 50000 more", got[-1]
+    assert seconds < 2, seconds
+
+
+def test_sorted_names_of_a_set_over_the_cap_keeps_its_least_names():
+    got = shown.sorted_names({f"s{i:06}" for i in range(150_000)})
+    assert got[:-1] == [f"s{i:06}" for i in range(SORT_CAP)]
+
+
+def test_sorted_names_of_what_is_within_the_cap_has_no_marker_entry():
+    assert shown.sorted_names(range(3, 0, -1)) == [1, 2, 3]
+    assert shown.sorted_names({"b", "a"}) == ["a", "b"]
+    assert shown.sorted_names(list(range(SORT_CAP))) == sorted(range(SORT_CAP), key=str)
+    assert shown.sorted_names(list(range(SORT_CAP + 1)))[-1] == "and 1 more"
+
+
 # ---- the module itself -------------------------------------------------------------------------------------
 
 
