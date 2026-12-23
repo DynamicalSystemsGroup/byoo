@@ -101,6 +101,8 @@ from byoo_surface.mcp.oidc import url_host
 from byoo_surface.mcp.tools import Rendered, specs
 
 NAME = "byoo-surface"
+HANDSHAKE_SECONDS = 30
+"""How long a client waits for a service's answer to its opening request before it gives up."""
 PATH = "/mcp"
 READY_PATH = "/healthz"
 """The readiness route: no token, an empty body, 200 or 503."""
@@ -713,7 +715,10 @@ async def http_client(url: str, token: str | None) -> AsyncIterator[Client]:
         streamable_http_client(url, http_client=http) as (read, write, _),
         ClientSession(read, write) as session,
     ):
-        await session.initialize()
+        with anyio.fail_after(
+            HANDSHAKE_SECONDS
+        ):  # a service that answers no MCP never answers this
+            await session.initialize()
         yield Client(session)
 
 

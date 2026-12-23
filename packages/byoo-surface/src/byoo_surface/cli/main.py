@@ -34,7 +34,8 @@ reference can be generated from it; with an instance named it goes through the b
 
 Identity: in local mode the actor comes from `--actor`, then `BYOO_ACTOR`, as a claim the layer binds through
 the binding file; the role comes only from that binding, never from an option or the environment. In remote
-mode the service binds the identity its client signed in with, and the settings of local mode (`--actor`,
+mode the service binds the identity its token carries (the client reads the token from `BYOO_SURFACE_TOKEN`
+and runs no flow to get one), and the settings of local mode (`--actor`,
 `--instance`, `--installed`, `--bindings`, `--store`, `--pairing`) are refused.
 
 Output: the layer's encoded outcome. A refusal or a surface error is printed whole, as JSON, always; a result
@@ -455,8 +456,8 @@ def _session(
                     BAD_ARGUMENTS,
                     f"settings of local mode given in remote mode: {', '.join(named)}",
                     f"option --service {forms.shown(config.service, forms.NAME_SHOWN)}",
-                    "remote mode with no local setting: the service binds the identity its client "
-                    "signed in with",
+                    "remote mode with no local setting: the service binds the identity its token "
+                    "carries",
                 )
             )
         try:
