@@ -9,7 +9,8 @@ binding). Over stdio (the default, local form) the actor is `--actor`, then the 
 `BYOO_SURFACE_ACTOR`. With `--http` (the hosted form) each call's identity comes from its bearer token, which
 the operator's `--token-hook` verifies; `--resource` is the service's own URL (the audience a token must name)
 and `--issuer` the identity provider published in the resource metadata. In both forms the store's read limits
-come from the variables `BYOO_SURFACE_FILE_BYTES` and `BYOO_SURFACE_EXPANDED_VALUES` when set (`store_limits`).
+come from the variables `BYOO_SURFACE_FILE_BYTES`, `BYOO_SURFACE_EXPANDED_VALUES`, `BYOO_SURFACE_LOCK_WAIT` and
+`BYOO_SURFACE_GIT_TIMEOUT` (the wall-clock limit of each git process) when set (`store_limits`).
 """
 
 from __future__ import annotations
