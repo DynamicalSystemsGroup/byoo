@@ -65,6 +65,7 @@ def run(folder, installed, *argv, actor="ana"):
     done = subprocess.run(
         command(folder, installed, *argv, actor=actor),
         cwd=folder,
+        check=False,
         env=env,
         capture_output=True,
         text=True,
@@ -105,7 +106,9 @@ def test_the_installed_command_states_the_heavy_attributes(folder, installed):
     who, carried, deep, signed = stated.values()
     assert "coder" in who["answer"] and "organiser" in who["answer"]  # people decide
     assert "never sets a page to done" in who["answer"]  # the assistant does not
-    assert "signature" in carried["answer"] and "done check" in carried["answer"]  # carried and guarded
+    assert (
+        "signature" in carried["answer"] and "done check" in carried["answer"]
+    )  # carried and guarded
     assert "no finding can be waived" in deep["answer"]  # the review is not waivable
     assert "signature" in signed["answer"]
     assert ["role", "coder"] in [list(c) for c in who["cites"]]
@@ -124,7 +127,9 @@ def test_importing_the_bundle_needs_no_extra_and_no_surface():
         "bad = [m for m in ('matplotlib', 'mcp', 'uvicorn', 'byoo_surface') if m in sys.modules]; "
         "assert not bad, bad"
     )
-    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=60)
+    done = subprocess.run(
+        [sys.executable, "-c", code], check=False, capture_output=True, text=True, timeout=60
+    )
     assert done.returncode == 0, done.stderr
 
 
@@ -140,12 +145,12 @@ def started(folder):
         out = io.StringIO()
         head = ["--installed", BY_REFERENCE, "--instance", INSTANCE, "--actor", actor]
         head += ["--bindings", str(folder / "bindings.json"), "--store", "kept", "--json"]
-        status = cli_main.main(
-            [*head, *argv], environ={}, open_store=lambda root: store, out=out
-        )
+        status = cli_main.main([*head, *argv], environ={}, open_store=lambda root: store, out=out)
         return status, json.loads(out.getvalue())
 
-    status, got = go("start", "--entry", "scat", "--justification", "the first state", "--seed", "small")
+    status, got = go(
+        "start", "--entry", "scat", "--justification", "the first state", "--seed", "small"
+    )
     assert status == 0, got
     return go
 

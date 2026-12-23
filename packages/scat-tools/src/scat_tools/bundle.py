@@ -89,7 +89,7 @@ def _page(record: Mapping[str, Any]) -> bytes:
 def _lay(records: Mapping[str, Mapping[str, Any]], root: Path) -> dict[str, bytes]:
     """The records as page files under `root` (and the configuration), each by its own name; the files."""
     files = {name: _page(rec) for name, rec in records.items()}
-    (root / "scat.toml").write_text(CONFIG)
+    (root / "scat.toml").write_text(CONFIG, encoding="utf-8")
     for name, blob in files.items():
         path = PurePosixPath(name)
         if path.is_absolute() or ".." in path.parts:
@@ -145,7 +145,9 @@ def _done_check(subject: Any) -> GuardVerdict:
         vault = read_vault(root)
         page = next((p for p in vault.pages if p.path == subject.record), None)
         if page is None:
-            return GuardVerdict(False, "the record is no page of the vault", "a page of the vault", None)
+            return GuardVerdict(
+                False, "the record is no page of the vault", "a page of the vault", None
+            )
         return GUARDS.run(instance.DONE_CHECK, (vault, page))
 
 
@@ -155,7 +157,11 @@ def _findings(copy: TrialCopy) -> Iterable[Finding]:
     with _vault(copy.records) as (root, _):
         for p in scat_tools.check(root=root).problems:
             rule = REGISTRY.rules.get(p.rule)
-            kind = "completeness rule" if rule and rule.kind.startswith("completeness-") else "constraint"
+            kind = (
+                "completeness rule"
+                if rule and rule.kind.startswith("completeness-")
+                else "constraint"
+            )
             yield Finding(
                 kind,
                 p.rule,
