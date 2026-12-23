@@ -24,6 +24,7 @@ change.
 
 from __future__ import annotations
 
+import collections
 import dataclasses
 import hashlib
 import random
@@ -367,6 +368,118 @@ def test_the_ids_in_a_list_that_are_str_subclasses_are_stored_as_plain_texts_in_
     assert isinstance(got, Record), repr(type(got))
     assert got["after"] == (ID_A, ID_B)
     assert all(is_exactly_str(i) for i in got["after"])
+
+
+# ---- R4 (round 2): the exact standard collections are lists of ids too ------------------------------------
+
+
+class TickDeque(collections.deque):
+    pass
+
+
+ticking(TickDeque, "__iter__", "__len__", "__getitem__", "__contains__")
+
+
+class LyingDict(dict):
+    """A dict whose own iteration raises: the stock view of it iterates the table, not the dict's methods."""
+
+
+ticking(LyingDict, "__iter__", "__len__")
+
+
+class AuthorView:
+    """An iterable of an author, handed in as the keys of a dict (it is none of the standard kinds)."""
+
+    def __iter__(self):
+        TRIPWIRE.tick("AuthorView.__iter__")
+        raise RuntimeError("iter")
+
+
+def after_of(raw):
+    got = run(build, KINDS, "StatusChange", change(after=raw))
+    assert isinstance(got, Record), repr(got)[:200]
+    return got.get("after")
+
+
+STANDARD = {
+    "a deque": lambda ids: collections.deque(ids),
+    "a deque with a maxlen": lambda ids: collections.deque(ids, maxlen=10),
+    "the keys of a dict": lambda ids: dict.fromkeys(ids, 1).keys(),
+    "the values of a dict": lambda ids: {i: i for i in ids}.values(),
+}
+
+
+@pytest.mark.parametrize("kind", STANDARD)
+def test_an_exact_deque_or_dict_view_of_ids_is_a_list_of_ids_as_a_list_of_them_is(kind):
+    ids = [ID_B, ID_A, ID_B]
+    assert after_of(STANDARD[kind](ids)) == after_of(ids) == (ID_A, ID_B)
+    assert not TRIPWIRE.ran
+
+
+@pytest.mark.parametrize("kind", STANDARD)
+def test_an_exact_deque_or_dict_view_with_a_bad_id_is_refused_as_that_bad_id_is_in_a_list(kind):
+    ids = [ID_A, "not an id", 5]
+    want = run(build, KINDS, "StatusChange", change(after=ids))
+    got = run(build, KINDS, "StatusChange", change(after=STANDARD[kind](ids)))
+    assert isinstance(want, Refused) and isinstance(got, Refused), (want, got)
+    assert (got.found, got.where, got.required) == (want.found, want.where, want.required)
+    assert got.required == "record ids (32 hex digits)"
+
+
+def test_a_deque_subclass_is_refused_by_its_kind_and_none_of_it_runs():
+    got = run(build, KINDS, "StatusChange", change(after=TickDeque([ID_A])))
+    held("a deque subclass", {"build": got})
+    assert isinstance(got, Refused) and got.required == "a list of record ids"
+
+
+def test_the_stock_view_of_a_dict_subclass_is_read_by_the_views_own_iterator_and_none_of_it_runs():
+    view = LyingDict({ID_A: 1, ID_B: 2}).keys()
+    assert after_of(view) == (ID_A, ID_B)
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+
+
+def test_a_view_that_an_author_made_is_refused_by_its_kind_and_none_of_it_runs():
+    class AuthorDict(dict):
+        def keys(self):
+            return AuthorView()
+
+    got = run(build, KINDS, "StatusChange", change(after=AuthorDict({ID_A: 1}).keys()))
+    held("an author's view", {"build": got})
+    assert isinstance(got, Refused) and got.required == "a list of record ids"
+
+
+def test_the_items_of_a_dict_are_pairs_and_no_list_of_ids():
+    got = run(build, KINDS, "StatusChange", change(after={ID_A: 1}.items()))
+    assert isinstance(got, Refused), repr(got)[:200]
+    assert got.required == "a list of record ids", got.required
+    assert not TRIPWIRE.ran
+
+
+def test_a_huge_deque_of_ids_is_read_once_and_gives_the_ids_sorted():
+    ids = [f"{i:032x}" for i in range(10**6)]
+    got = after_of(collections.deque(ids))
+    assert got == tuple(ids)
+
+
+@pytest.mark.parametrize(
+    ("raw", "found"),
+    [(b"abc", "97"), (bytearray(b"ab"), "97"), (range(3), "0"), (range(5, 15), "10")],
+    ids=["bytes", "bytearray", "range", "range of two digits"],
+)
+def test_bytes_and_a_range_are_refused_as_ids_that_are_no_ids_as_they_were(raw, found):
+    got = run(build, KINDS, "StatusChange", change(after=raw))
+    assert isinstance(got, Refused), repr(got)[:200]
+    assert (got.found, got.where, got.required) == (
+        found,
+        "StatusChange field `after`",
+        "record ids (32 hex digits)",
+    )
+
+
+@pytest.mark.parametrize("raw", [b"", bytearray(), range(0)], ids=["bytes", "bytearray", "range"])
+def test_an_empty_bytes_or_range_is_no_ids_as_it_was(raw):
+    got = run(build, KINDS, "StatusChange", change(after=raw))
+    assert isinstance(got, Record) and "after" not in got.fields, repr(got)[:200]
 
 
 # ---- R5: what is stored is the plain text -------------------------------------------------------------------
