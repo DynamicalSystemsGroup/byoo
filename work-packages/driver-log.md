@@ -84,8 +84,8 @@ As of Wed 23 Dec 2026, 15:30 (step-back). The board holds the rows. Here are onl
 | g34 (U14a 86e9d839, A17, A17b) | running | merge; U14c, U14b after |
 | A18f round 2 (B1 factory by the A18 rule, B2 big-int tail, B3 OrderedDict order) | writing | PM's delta check; gate |
 | A14e (fdf19707), A14f round 2 (f0f671f0) | fresh reviews running; A14f is at the ~600 cap, so another failed round re-cuts | gate; then A14h (one str-kind and duck rule) and A14g |
-| Later | A18c, U14c, U14b, U21 (.dockerignore), A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
-| Disk | build cache 50 GB, 34 GiB free | the chief engineer's call on pruning; U21 stops the growth |
+| Later | A18c, U14c, U14b, A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
+| Disk | 34 GiB free machine-wide; the build cache (50 GB) and uv cache (26 GB) are mostly not ours | the chief engineer's call on pruning (U21 cancelled) |
 | PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click | by draining when it starts (WP6f-decisions 96ba450c) |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
