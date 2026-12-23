@@ -16,6 +16,7 @@ Each passes only when the test's time budgets are ones a late (but not hung) com
 
 from __future__ import annotations
 
+import inspect
 import stat
 from pathlib import Path
 
@@ -110,9 +111,10 @@ def test_a_landing_whose_real_git_is_late_once_still_ends_in_the_refusal_of_the_
 
     monkeypatch.setattr(module, "_made", late)
     monkeypatch.setattr(gitstore, "_PROGRAM", [real])
-    _fail_as_load(
-        lambda: getattr(module, name)(tmp_path), "the first command of the landing was late"
-    )
+    test = getattr(module, name)
+    fixtures = {"tmp_path": tmp_path, "monkeypatch": monkeypatch}
+    given = {k: v for k, v in fixtures.items() if k in inspect.signature(test).parameters}
+    _fail_as_load(lambda: test(**given), "the first command of the landing was late")
 
 
 @pytest.mark.parametrize(

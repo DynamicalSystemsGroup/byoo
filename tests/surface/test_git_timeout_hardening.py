@@ -220,7 +220,7 @@ def test_a_move_stopped_after_git_moved_the_ref_says_the_landing_is_made(tmp_pat
     version = s.store.head(INSTANCE)
     hook = Path(repo.path) / "hooks" / "reference-transaction"
     hook.parent.mkdir(exist_ok=True)
-    hook.write_text('#!/bin/sh\nif [ "$1" = committed ]; then exec sleep 1.5; fi\n')
+    hook.write_text(f'#!/bin/sh\nif [ "$1" = committed ]; then exec sleep {HANG}; fi\n')
     hook.chmod(hook.stat().st_mode | stat.S_IXUSR)
     got = _try(lambda: _land(s, "concerns/b.md"))
     head = GitStore(root).head(INSTANCE)
