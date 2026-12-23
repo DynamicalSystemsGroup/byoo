@@ -13,9 +13,11 @@ import enum
 import json
 import re
 from pathlib import Path
+from typing import ClassVar
 
 import pytest
 from shown_api import REFUSAL_BYTES, Raised, attempt, bound, bounded_module
+from shown_api import bounded_text as shown_text
 from shown_hostile import ARMED, TRIPWIRE
 from shown_oracle import text_size
 
@@ -89,7 +91,7 @@ def test_b1_found_where_required_are_exactly_plain_texts_for_a_text_enum_member(
     assert not isinstance(got, Raised), got
     kinds = [type(x) for x in got[:3]]
     assert kinds == [str, str, str], kinds
-    assert got[part] == str.__getitem__(member, slice(None))
+    assert got[part] == shown_text(member)
     assert TRIPWIRE.count == 0, TRIPWIRE.names
 
 
@@ -300,6 +302,23 @@ def test_b3_a_hostile_metaclass_class_in_a_key_position_is_its_types_name():
     got = _armed(bound, {Opaque(): 1, MetaFrozen(): 2})
     assert TRIPWIRE.count == 0, TRIPWIRE.names
     assert got == {"Opaque": 1, "MetaFrozen": 2}, got
+
+
+@dataclasses.dataclass
+class WithClassVars:
+    kept: object
+    shared: ClassVar[int] = 3
+    only_init: dataclasses.InitVar[int] = 0
+
+
+def test_b3_a_class_variable_and_an_init_only_variable_are_no_fields_of_a_dataclass():
+    value = WithClassVars("x" * 5000)
+    got = bound([value])
+    assert type(got[0]) is WithClassVars
+    held = object.__getattribute__(got[0], "__dict__")
+    assert set(held) == {"kept"} and len(held["kept"]) <= 4000
+    short = WithClassVars("y")
+    assert bound(short) is short
 
 
 # ---- B5: the texts' budget charges what it reserves --------------------------------------------------------
