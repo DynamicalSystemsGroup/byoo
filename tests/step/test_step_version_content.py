@@ -21,7 +21,7 @@ import copy
 import datetime
 import enum
 import fractions
-from collections import OrderedDict, defaultdict, deque
+from collections import Counter, OrderedDict, defaultdict, deque
 
 import pytest
 from step_kit import make, req
@@ -416,3 +416,20 @@ def test_two_values_of_equal_content_past_the_limit_on_digits_have_one_version(n
     assert one == other
     assert version_of(HUGE[name]()) != version_of("another")
     assert CALLS == []
+
+
+COUNTER_PLACES = {
+    "a field": lambda v: v,
+    "beside a tuple key": lambda v: {"c": v, (1,): 0},
+    "in a part held in two places": lambda v: {"a": [v, 1] * 600, "b": 1},
+    "in a deque": lambda v: deque([v]),
+    "in a set's tuple key": lambda v: {(1, 2): v, ("x",): v},
+}
+
+
+@pytest.mark.parametrize("place", COUNTER_PLACES.values(), ids=COUNTER_PLACES)
+def test_a_counter_is_written_as_the_mapping_it_is_in_every_place(place):
+    held = (place(Counter(a=2, b=1)), place({"a": 2, "b": 1}))
+    one, other = version_of(held[0]), version_of(held[1])
+    assert is_version(one), repr(one)[:100]
+    assert one == other
