@@ -122,6 +122,13 @@ CASES = [
     ("2.5", 4),
     (" 3 ", 3),  # int() strips the white space
     ("+5", 5),
+    ("1_0", 10),  # int() accepts underscores between digits: accepted, and so documented
+    ("9" * 5000, 64),  # int() raises ValueError above 4300 digits: a huge number still clamps
+    (" " + "9" * 5000 + " ", 64),
+    ("0" * 5000, 4),  # a huge zero is zero
+    ("9" * 5000 + "x", 4),
+    ("-" + "9" * 5000, 4),
+    ("\u0663" * 5000, 4),  # not ASCII digits, and int() refuses the length
 ]
 
 
@@ -131,6 +138,18 @@ def test_the_cap(modules, monkeypatch, key, value, expected):
     if value is not None:
         monkeypatch.setenv(VAR, value)
     assert modules[key].worker_cap() == expected
+
+
+@pytest.mark.parametrize("key", SITES)
+def test_underscore_digits_are_read_by_int(modules, monkeypatch, key):
+    monkeypatch.setenv(VAR, "1_0")
+    assert modules[key].worker_cap() == 10
+
+
+@pytest.mark.parametrize("key", SITES)
+def test_a_huge_digit_string_clamps(modules, monkeypatch, key):
+    monkeypatch.setenv(VAR, "9" * 5000)  # int() raises ValueError above 4300 digits
+    assert modules[key].worker_cap() == 64
 
 
 # (b) the four sites use it
