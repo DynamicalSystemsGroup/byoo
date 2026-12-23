@@ -42,11 +42,17 @@ class TierSet:
     tiers: tuple[Tier, ...]
 
     def __post_init__(self) -> None:
-        if type(self.tiers) not in (tuple, list):
+        # any iterable of tiers, read once (a text or bytes is one value, not its characters)
+        try:
+            if issubclass(type(self.tiers), (str, bytes, bytearray)):
+                raise TypeError
+            read = iter(self.tiers)
+        except TypeError:
             raise ValueError(
-                bounded_text(f"tiers: {shown_repr(self.tiers)}, which is not a tuple or a list")
-            )
-        for k, t in enumerate(self.tiers):
+                bounded_text(f"tiers: {shown_repr(self.tiers)}, which is not an iterable of tiers")
+            ) from None
+        held = tuple(read)
+        for k, t in enumerate(held):
             what = f"entry {k} of tiers"
             if not issubclass(type(t), Tier):
                 raise ValueError(bounded_text(f"{what}: {shown_repr(t)}, which is not a tier"))  # noqa: TRY004
@@ -54,7 +60,7 @@ class TierSet:
                 raise ValueError(
                     bounded_text(f"{what}, name: {shown_repr(t.name)}, which is not exactly a str")
                 )
-        object.__setattr__(self, "tiers", tuple(self.tiers))
+        object.__setattr__(self, "tiers", held)
         if not self.tiers:
             raise ValueError("a tier set needs at least one tier")
         seen: set[str] = set()

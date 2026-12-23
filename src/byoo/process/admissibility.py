@@ -71,14 +71,17 @@ class Admissibility:
         """Admit `action` at `stage` and `status` (each optional), or refuse it with a typed refusal."""
         onto = self._onto
         where = _where(stage, status)  # the status as shown, safely
-        # a name is exactly a str: no other kind is declared, hashed or compared
-        if type(action) is not str:
+        asked = action
+        # a name of a str kind is read as its plain characters (no method of it runs); a value of no str kind is no
+        # declared action, and is neither hashed nor compared
+        action = _plain(asked)
+        if action is None:
             return self._refuse(
-                action,
+                asked,
                 where,
                 AdmissibilityCause.UNDECLARED,
                 "a declared action",
-                f"action {shown_repr(action)}, which is not exactly a str",
+                f"action {shown_repr(asked)}, which is not a str",
             )
         if action in onto.always_admissible:
             return Admission()
@@ -112,7 +115,8 @@ class Admissibility:
 
     def always_open(self, action: str) -> bool:
         """PC-16: `action` is in the always-admissible set."""
-        return type(action) is str and action in self._onto.always_admissible
+        plain = _plain(action)
+        return plain is not None and plain in self._onto.always_admissible
 
     def stages_admitting(self, action: str) -> tuple[str, ...]:
         """The stages, in the ontology's order, in which `action` has an admitting entry (PC-14).
@@ -121,7 +125,8 @@ class Admissibility:
         in every stage.
         """
         stages = self._onto.stages
-        if type(action) is not str:
+        action = _plain(action)
+        if action is None:
             return ()
         if action in self._onto.always_admissible:
             return stages
@@ -142,6 +147,12 @@ class Admissibility:
             required=required,
             cause=cause,
         )
+
+
+def _plain(action: object) -> str | None:
+    """The characters of an action name of a str kind, as `read_status` reads a status, else None."""
+    plain = read_status(action)
+    return plain if type(plain) is str else None
 
 
 def _where(stage: str | None, status: str | None) -> str:
