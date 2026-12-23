@@ -19,6 +19,9 @@ a right-to-left override; a C1 control; a NUL; a lone surrogate; bidirectional c
 
 from __future__ import annotations
 
+import json
+import subprocess
+import sys
 import unicodedata
 
 import pytest
@@ -962,3 +965,240 @@ def test_a_declaration_whose_kind_is_no_text_is_refused_without_running_a_method
     assert isinstance(found, tuple), repr(found)[:200]
     assert [r.id for r in found] == ["RR-9"]
     hold([found[0].found, found[0].where, found[0].required], "odd")
+
+
+# ---- the registries: a name that is not registered ----------------------------------------------------------
+
+REGISTRY_NAMES = {**NAMES, "long-newlines": "\n" * 10**6}
+
+
+def advise_unregistered(name):
+    """A detect transition whose reader is not registered, through `StageEngine.advise`."""
+    t = transition(trigger=PredicateKind.DETECT, decider="bot", predicate=name)
+    return StageEngine(make(), InMemoryPort("s1"), DetectRegistry({})).advise(t, None)
+
+
+def guard_unregistered(name):
+    """A status change whose guard is not registered, through `StatusGate.guard`."""
+    changes = (StatusChange("c1", "draft", "final", "keeper", guard=name),)
+    return StatusGate(make(status_changes=changes), GuardRegistry({})).guard("draft", "final", None)
+
+
+REGISTRY_SITES = {
+    "StageEngine.advise": advise_unregistered,
+    "StatusGate.guard": guard_unregistered,
+    "DetectRegistry.evaluate": lambda n: DetectRegistry({}).evaluate(n, None),
+    "GuardRegistry.run": lambda n: GuardRegistry({}).run(n, None),
+}
+
+
+@pytest.mark.parametrize("name", REGISTRY_NAMES.values(), ids=REGISTRY_NAMES)
+@pytest.mark.parametrize("site", REGISTRY_SITES)
+def test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message(site, name):
+    err = caught(REGISTRY_SITES[site], name)
+    assert isinstance(err, KeyError), repr(err)[:200]
+    hold([str(err)], name, shown=False)
+    assert len(err.args) == 1 and isinstance(err.args[0], str)
+    hold([err.args[0]], name, shown=False)
+
+
+@pytest.mark.parametrize("site", REGISTRY_SITES)
+def test_an_ordinary_name_that_is_not_registered_is_the_key_error_it_was(site):
+    err = caught(REGISTRY_SITES[site], "reader-x")
+    assert isinstance(err, KeyError)
+    assert err.args == ("reader-x",)
+    assert str(err) == "'reader-x'"
+
+
+def test_a_registered_reader_or_guard_that_raises_a_key_error_raises_it_unchanged():
+    def reader(subject):
+        raise KeyError("inside the reader")
+
+    def guard(subject):
+        raise KeyError("inside the guard")
+
+    err = caught(DetectRegistry({"r": reader}).evaluate, "r", None)
+    assert isinstance(err, KeyError) and err.args == ("inside the reader",)
+    err = caught(GuardRegistry({"g": guard}).run, "g", None)
+    assert isinstance(err, KeyError) and err.args == ("inside the guard",)
+
+
+# ---- the cut of an assembly error's message, pinned at its boundary ----------------------------------------
+
+
+def cut_message(count, width, *, letter="x"):
+    """The message of an assembly error whose lines are `count` notes of `width` characters each."""
+    return str(AssemblyError((), tuple(letter * width for _ in range(count))))
+
+
+@pytest.mark.parametrize(
+    ("count", "width", "kept"),
+    [
+        (21, 198, 19),  # the 20th line would end at 3980: past the room (3970) and within the bound
+        (41, 98, 40),  # the 40th ends at 3960: within the room, the 41st at 4059 is not
+        (11, 396, 10),  # the 10th ends exactly at 3970, the room: kept
+        (12, 395, 10),  # the 10th ends at 3960, the 11th at 4356
+    ],
+)
+def test_the_message_of_an_assembly_error_is_cut_at_the_room_it_keeps_for_the_count(
+    count, width, kept
+):
+    message = cut_message(count, width)
+    assert lines_of(message) == ["x" * width] * kept + [f"and {count - kept} more"]
+    assert len(message) <= TEXT_BOUND
+
+
+def test_the_message_of_a_hundred_thousand_lines_is_within_the_bound_with_its_count():
+    message = cut_message(100_000, 3)
+    assert lines_of(message)[-1] == "and 99008 more"
+    assert len(lines_of(message)) == 993
+    assert len(message) == 3982 <= TEXT_BOUND
+
+
+def test_the_message_of_lines_that_fit_the_bound_is_not_cut():
+    message = cut_message(40, 99)  # 40 * 100 - 1 = 3999 characters
+    assert len(message) == 3999 and "more" not in message
+
+
+# ---- the lists of a text, exactly -------------------------------------------------------------------------
+
+
+def names(count):
+    return [f"n{i:03d}" for i in range(count)]
+
+
+def quoted_list(items):
+    return ", ".join(f"`{n}`" for n in items)
+
+
+@pytest.mark.parametrize("count", [49, 50, 51, 200])
+@pytest.mark.parametrize("site", ["declared", "writes", "roles", "stages"])
+def test_a_list_in_a_text_shows_exactly_fifty_names_and_counts_the_rest(site, count):
+    items = names(count)
+    shown = items[:LISTED]
+    rest = f" and {count - LISTED} more" if count > LISTED else ""
+    if site == "declared":
+        onto = make(**action_named("e2", attachments=tuple(att(n) for n in items)))
+        got = check_attachments(onto, "e2", {"x": 1}, "keeper")
+        want = f"only the attachments the action declares ({quoted_list(shown)}{rest})"
+    elif site == "writes":
+        onto = make(actions=(Action("edit", Effect.RECORD, writes=tuple(items)),))
+        got = check_writes(onto, "edit", ["other"])
+        want = (
+            f"only the record types the action declares it may write ({quoted_list(shown)}{rest})"
+        )
+    elif site == "roles":
+        onto = make(permissions=tuple(PermissionRule(n, "edit") for n in items))
+        got = Permissions(onto).check("keeper", "edit")
+        want = f"one of the roles the rules allow: {', '.join(shown)}{rest}"
+    else:
+        got = engine(make(stages=tuple(items))).resolve_move("zz")
+        want = f"one of {', '.join(shown)}{rest}"
+    assert isinstance(got, Refusal), repr(got)[:200]
+    assert got.required == want
+
+
+@pytest.mark.parametrize("count", [2, 50, 51, 60])
+def test_the_status_field_names_of_one_type_are_listed_fifty_at_most_and_counted(count):
+    fields = [f"f{i:03d}" for i in range(count)]
+    schemes = tuple(StatusScheme(("doc",), ("a",), "a", status_field=f) for f in fields)
+    found = [r for r in check_process(make(status_schemes=schemes), ()) if r.id == "RR-90"]
+    assert len(found) == 1, [r.found for r in found]
+    rest = f" and {count - LISTED} more" if count > LISTED else ""
+    shown = ", ".join(repr(f) for f in fields[:LISTED])
+    assert found[0].found == f"status field names {shown}{rest} for one type"
+
+
+# ---- member_of does not ask a value what it is --------------------------------------------------------------
+
+
+def spoof(claims):
+    """A value whose `__class__` says `claims` and that counts how often it is asked."""
+    asked = []
+
+    class Spoof:
+        @property
+        def __class__(self):
+            asked.append(1)
+            return claims
+
+    return Spoof(), asked
+
+
+@pytest.mark.parametrize("claims", [str, RoleKind], ids=["claims text", "claims the enumeration"])
+def test_member_of_a_value_that_claims_a_class_is_judged_by_its_type_and_not_asked(claims):
+    value, asked = spoof(claims)
+    assert caught(member_of, RoleKind, value) is None
+    assert asked == []
+
+
+# ---- the message of an assembly error is built only up to the bound --------------------------------------
+
+MEMORY_CHILD = """
+import json, os, threading, time, tracemalloc
+from byoo.process import AssemblyError, Rejection
+
+LINE = "f" * 3000  # one text shared by every reason: the child holds only the reasons' own objects
+rejections = tuple(Rejection("RR-1", LINE, "w", "r") for _ in range(100_000))
+tracemalloc.start()
+
+
+def watch():  # the child kills itself above 1 GB
+    while True:
+        if tracemalloc.get_traced_memory()[0] > 10**9:
+            os._exit(3)
+        time.sleep(0.05)
+
+
+threading.Thread(target=watch, daemon=True).start()
+before, _ = tracemalloc.get_traced_memory()
+tracemalloc.reset_peak()
+err = AssemblyError(rejections)
+_, peak = tracemalloc.get_traced_memory()
+message = str(err)
+print(json.dumps({"added": peak - before, "length": len(message), "lines": message.split("\\n"),
+                  "all": len(err.rejections), "same": err.rejections is rejections}))
+"""
+MEMORY_LIMIT = (
+    100_000  # bytes added while the message is built: 14 KB measured, 611 MB before the fix
+)
+
+
+def test_the_message_of_a_hundred_thousand_long_reasons_is_built_up_to_the_bound_only():
+    done = subprocess.run(
+        [sys.executable, "-c", MEMORY_CHILD],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert done.returncode == 0, (done.returncode, done.stderr[-300:])
+    got = json.loads(done.stdout)
+    print("peak memory added by the message:", got["added"], "bytes")
+    assert got["all"] == 100_000 and got["same"]
+    assert got["length"] <= TEXT_BOUND
+    assert got["lines"][-1].startswith("and 9999") and got["lines"][-1].endswith(" more")
+    assert got["added"] < MEMORY_LIMIT, got["added"]
+
+
+class Counted:
+    """A stand-in for a reason that counts how often its text is asked for."""
+
+    asked = 0
+
+    def __init__(self, text):
+        self.text = text
+
+    def __str__(self):
+        Counted.asked += 1
+        return self.text
+
+
+def test_the_reasons_are_read_one_at_a_time_and_reading_stops_once_the_cut_is_known():
+    Counted.asked = 0
+    reasons = tuple(Counted("x" * 99) for _ in range(100_000))
+    err = AssemblyError(reasons)  # type: ignore[arg-type]
+    assert err.rejections is reasons
+    assert lines_of(str(err)) == ["x" * 99] * 39 + ["and 99961 more"]
+    print("texts asked for:", Counted.asked)
+    assert 40 <= Counted.asked <= 100, Counted.asked

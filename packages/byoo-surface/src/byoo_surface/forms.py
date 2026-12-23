@@ -73,11 +73,21 @@ literal), and any subclass of a text or a number into the plain value, since the
 subclasses at its boundary; a mapping's key that is a text of any kind (a record's IRI, say) becomes its plain
 text.
 
+Only the exact containers (a `dict`, a `list`, a `tuple`; a `set` and a `frozenset` where a form holds one) are
+plain values. A subclass of one, or a mapping that is no dict, is judged by its kind and never read through its
+own methods: a request that holds one is refused by its kind before the step runs, a codec's `write` refuses it
+as a kind its form has no place for, `same` finds it unequal to anything, and `plain` leaves it as it is.
+
 A request's RDF terms are checked by `terms_problem` before the step runs: a mapping with a key beginning `@` is
 a value object, of exactly one of four shapes, `{"@value": text}`, `{"@value": text, "@language": tag}`,
 `{"@value": text, "@type": IRI}` or `{"@id": IRI}`. Every text a refusal shows (a key, a part of a path, a
 value) is shown by `shown`: at most 4000 characters, the first `SHOWN` and then how many there are, with each
-character outside the printable set escaped, so a refusal is one line.
+character outside the printable set escaped, so a refusal is one line. A refusal shows a name a request gave as
+one printable line: its text with control and direction characters written as escapes, whole to 1000
+characters of that written text and then its head and its length, and never more than 4000 characters in all
+(a name is an operation, an argument, an entry, an instance or a snapshot, shown with the limit `NAME_SHOWN`;
+the limit counts the written text, so a newline counts two and a direction control six; a text of several
+names is bounded as a whole).
 """
 
 from __future__ import annotations
@@ -108,6 +118,10 @@ KEPT = "# kept as found"
 
 SHOWN = 3900
 """The most characters of a text a refusal shows (then how many there are: 4000 at most in all)."""
+NAME_SHOWN = 1000
+"""The most characters of the written text of a name a request gives (an operation, an argument, an entry, an
+instance, a snapshot) a refusal shows whole: the base's own limit for a name, so several names fit one line of
+4000."""
 DEPTH = 200
 """How deeply the shape check follows nested values (the step's own bound)."""
 READ_DEPTH = 250
@@ -189,15 +203,20 @@ def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
     return body
 
 
-def bounded(text: str) -> str:
-    """`text` as one printable line of at most 4000 characters: each character outside the printable set
-    escaped, and past the first `SHOWN` characters only how many there are."""
-    return _bounded(str.__str__(text), quoted=False)
+def bounded(text: str, room: int = SHOWN) -> str:
+    """`text` as one printable line of at most 4000 characters: its text with control and direction characters
+    written as escapes, whole to `room` characters (`SHOWN` unless given) of that written text and then its
+    head and its length. The head is the whole characters whose written text fits `room`; the length is
+    that of `text` itself."""
+    return _bounded(str.__str__(text), quoted=False, room=room)
 
 
 def shown(value: Any, room: int = SHOWN) -> str:
-    """`value` as a refusal shows it: a text in backquotes, bounded and escaped as `bounded` does (a backquote
-    and a backslash escaped too) to at most `room` characters; any other value by its kind."""
+    """`value` as a refusal shows it: a text in backquotes, written as one printable line as `bounded` does (a
+    backquote and a backslash written as escapes too) to at most `room` characters; any other value by its
+    kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
+    characters written as escapes, whole to 1000 characters of that written text and then its head and its
+    length."""
     if isinstance(value, str):
         return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
@@ -278,9 +297,18 @@ def _restore(token: contextvars.Token[Limits] | None) -> None:
         _LIMITS.reset(token)
 
 
+def _derives(kind: type, bases: tuple[type, ...]) -> bool:
+    """Whether `kind` is one of `bases` or has one among its own bases, read from the kind's `__mro__` alone:
+    no method of the kind, of its metaclass or of an abstract base's check runs."""
+    return any(c is b for c in type.__dict__["__mro__"].__get__(kind) for b in bases)
+
+
 def plain(value: Any) -> Any:
     """`value` as plain data: RDF terms as JSON-LD value objects, scalar subclasses as plain scalars. A value
     nesting deeper than `READ_DEPTH` raises `ValueError`."""
+    problem = sharing_problem(value)
+    if problem is not None:
+        raise ValueError(f"a value that {problem}")
     try:
         return _plain(value, [None], 0)
     except _TooLarge as big:
@@ -295,11 +323,14 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if left[0] is not None:
         left[0] -= 1
         if left[0] < 0:
-            limit = _LIMITS.get(_DEFAULTS).expanded_values
-            raise _TooLarge(
-                f"more than {limit} values once its YAML aliases are expanded, past the limit of "
-                f"{limit} (the store setting `expanded_values` raises it)"
-            )
+            raise _past(_LIMITS.get(_DEFAULTS).expanded_values)
+    kind = type(value)
+    if kind is dict:
+        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
+    if kind is list or kind is tuple:
+        return [_plain(v, left, depth + 1) for v in value]
+    if _derives(kind, (list, tuple, dict, Mapping, set, frozenset)):
+        return value  # no plain value: left as it is, and no method of it runs
     if isinstance(value, URIRef):
         return {"@id": str.__str__(value)}
     if isinstance(value, BNode):
@@ -311,10 +342,6 @@ def _plain(value: Any, left: list, depth: int) -> Any:
         if value.datatype is not None:
             return {"@value": text, "@type": str.__str__(value.datatype)}
         return text
-    if isinstance(value, Mapping):
-        return {_key(k): _plain(v, left, depth + 1) for k, v in value.items()}
-    if isinstance(value, list | tuple):
-        return [_plain(v, left, depth + 1) for v in value]
     if isinstance(value, bool) or value is None:
         return value
     if isinstance(value, str):
@@ -324,6 +351,37 @@ def _plain(value: Any, left: list, depth: int) -> Any:
     if isinstance(value, float):
         return float(value)
     return value
+
+
+def _past(limit: int) -> _TooLarge:
+    return _TooLarge(
+        f"more than {limit} values once its YAML aliases are expanded, past the limit of "
+        f"{limit} (the store setting `expanded_values` raises it)"
+    )
+
+
+def _expanded(value: Any, limit: int) -> int:
+    """How many values `value` holds as a read counts them (the value, each item of a list, each value of a
+    mapping; a shared part at every place it stands), or `limit` + 1 once it holds more. Walked without
+    recursion, by exact kind (the code of a subclass never runs); a part within itself is counted, not
+    entered."""
+    count = 0
+    walk, held, on_path = [iter((value,))], [0], set()
+    while walk:
+        for item in walk[-1]:
+            count += 1
+            if count > limit:
+                return count
+            kind = type(item)
+            if (kind is list or kind is dict) and id(item) not in on_path:
+                walk.append(iter(item) if kind is list else iter(dict.values(item)))
+                held.append(id(item))
+                on_path.add(id(item))
+                break
+        else:
+            walk.pop()
+            on_path.discard(held.pop())
+    return count
 
 
 def _key(key: Any) -> Any:
@@ -387,24 +445,118 @@ def _segment(key: Any) -> str:
     return _key_text(key)[:SHOWN]
 
 
-def terms_problem(value: Any) -> str | None:
+_END = object()
+"""On the walk's stack, the mark that the walk of one value has ended."""
+
+
+def terms_problem(value: Any, budget: int | None = None, kinds_only: bool = False) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
-    is, as one bounded line (`bounded`), or None."""
-    stack: list[tuple[Any, str, int]] = [(value, "", 0)]
+    is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
+    value reached again below nothing new is not walked again: `done` holds, by `id`, the least depth at
+    which a value's walk has ended with no problem (with the value, so that its `id` stays its own), and a
+    repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
+    again, since the bound may now hide less. With a `budget`, the walk ends with None after that many values
+    (a caller that has refused `value` for its sharing asks only for a problem met near the start). With
+    `kinds_only` the terms are not judged: the walk finds only a container of a kind that is no plain value."""
+    stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
+    done: dict[int, tuple[int, Any]] = {}
     while stack:
         item, at, depth = stack.pop()
+        if budget is not None:
+            budget -= 1
+            if budget < 0:
+                return None
+        if item is _END:
+            held = done.get(id(at))
+            done[id(at)] = (depth if held is None else min(held[0], depth), at)
+            continue
         if depth > DEPTH:
             continue  # the step refuses a value nested too deeply, with its own refusal
-        if isinstance(item, Mapping):
-            problem = term_problem(item)
+        kind = type(item)
+        if kind is dict:
+            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+                continue
+            problem = None if kinds_only else term_problem(item)
             if problem is not None:
                 return bounded(f"{problem}, at {at}" if at else problem)
             children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
-        elif isinstance(item, list | tuple):
+        elif kind is list or kind is tuple:
+            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+                continue
             children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
+        elif _derives(kind, (list, tuple, dict, Mapping)):  # no plain value: refused by its kind
+            return bounded(f"a value of kind {kind.__name__}, at {at or 'the top'}")
         else:
             continue
+        stack.append((_END, item, depth))
         stack.extend((v, where, depth + 1) for v, where in reversed(children))
+    return None
+
+
+_CONTAINERS = (list, tuple, dict, set, frozenset)
+"""The containers a plain value holds; a subclass of one is judged by its kind, never by its methods."""
+
+
+def _exact(kind: type) -> bool:
+    """Whether `kind` is one of the containers itself (compared by identity, so that no method of a subclass or
+    of its metaclass runs)."""
+    return any(kind is c for c in _CONTAINERS)
+
+
+def _held(item: Any) -> list[Any] | None:
+    """What a container holds as the step's copy reads it, through the base kind's own operations (no code of
+    a subclass runs), or None for a value that is no container the copy follows (a mapping that is no dict
+    is refused by the copy)."""
+    t = type(item)
+    if issubclass(t, dict):
+        return [x for pair in dict.items(item) for x in pair]
+    if issubclass(t, list):
+        return list(list.__iter__(item))
+    if issubclass(t, tuple):
+        return list(tuple.__iter__(item))
+    if issubclass(t, frozenset):
+        return list(frozenset.__iter__(item))
+    if issubclass(t, set):
+        return list(set.__iter__(item))
+    return None
+
+
+def sharing_problem(value: Any) -> str | None:
+    """Why the copy of `value` would hold too many values, or None. A copy is a tree: a container held in
+    several places is copied once for each place. The copy holds one value for each place of each container
+    and for each place it holds a value in, where `value` holds each container's once; the problem is a
+    difference of more than `NODES` between the two, so a value that holds no container twice has none,
+    whatever its size. The walk meets each container once, and reads it as the copy does (`_held`). A
+    container that holds itself is left to the copy, which refuses it."""
+    if _held(value) is None:
+        return None
+    places: dict[
+        int, tuple[int, Any]
+    ] = {}  # a walked container: its places in the copy, and itself
+    open_: set[int] = set()
+    once = 1
+    stack: list[tuple[Any, bool]] = [(value, False)]
+    while stack:
+        item, ended = stack.pop()
+        held = _held(item)
+        assert held is not None
+        if ended:
+            places[id(item)] = (
+                1 + sum(places[id(x)][0] if id(x) in places else 1 for x in held),
+                item,
+            )
+            open_.discard(id(item))
+            once += len(held)
+        elif id(item) not in places and id(item) not in open_:
+            open_.add(id(item))
+            stack.append((item, True))
+            stack.extend((x, False) for x in held if _held(x) is not None)
+    extra = places[id(value)][0] - once
+    if extra > NODES:
+        return (
+            f"holds parts in several places, so that its copy would hold more than {NODES} values "
+            f"beyond the {once} it holds"
+        )
     return None
 
 
@@ -412,16 +564,22 @@ def terms_problem(value: Any) -> str | None:
 
 
 def same(a: Any, b: Any) -> bool:
-    """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0)."""
+    """Equal and of the same kinds all through; a float equal to the bit (NaN is NaN, -0.0 is -0.0). A pair
+    of values met again (the same two objects, however they are shared) is compared once. A subclass of a
+    container is no plain value: it is never equal to anything, and none of its methods runs."""
     stack = [(a, b)]
+    met: set[tuple[int, int]] = set()
     while stack:
         x, y = stack.pop()
-        if type(x) is not type(y):
+        if type(x) is not type(y) or (issubclass(type(x), _CONTAINERS) and not _exact(type(x))):
             return False
         if type(x) is float:
             if repr(x) != repr(y):
                 return False
         elif type(x) is dict:
+            if (id(x), id(y)) in met:
+                continue
+            met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
             kinds = {(type(k), k) for k in y}
@@ -430,6 +588,9 @@ def same(a: Any, b: Any) -> bool:
                     return False
                 stack.append((v, y[k]))
         elif type(x) in (list, tuple):
+            if (id(x), id(y)) in met:
+                continue
+            met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
             stack.extend(zip(x, y, strict=True))
@@ -536,9 +697,52 @@ def _read_bounded(path: str, blob: bytes) -> None:
     limit = _LIMITS.get(_DEFAULTS).file_bytes
     if len(blob) > limit:
         raise ValueError(
-            f"file {shown(path)}: {len(blob)} bytes, past the limit of {limit} bytes a file may hold "
-            "(the store setting `file_bytes` raises it)"
+            _bytes_past(path, f"more than {limit}" if isinstance(blob, _Cut) else len(blob))
         )
+
+
+def _bytes_past(path: str, size: Any) -> str:
+    return (
+        f"file {shown(path)}: {size} bytes, past the limit of {_LIMITS.get(_DEFAULTS).file_bytes} bytes "
+        "a file may hold (the store setting `file_bytes` raises it)"
+    )
+
+
+class _Cut(bytes):
+    """The first bytes of a file whose output went on past `file_bytes`: it was not written further, so its
+    size is not known."""
+
+    def __add__(self, other: Any) -> _Cut:
+        return _Cut(bytes.__add__(self, other))
+
+
+class _Past(Exception):
+    """Raised in a writer given its first byte past what a file may hold."""
+
+
+class _Held:
+    """The stream a serialiser writes to: it keeps what it is given and stops the writer with `_Past` at the
+    first byte past `limit`."""
+
+    def __init__(self, limit: int):
+        self.limit, self.size, self.parts = limit, 0, []
+
+    def write(self, data: bytes) -> int:
+        self.size += len(data)
+        self.parts.append(data)
+        if self.size > self.limit:
+            raise _Past
+        return len(data)
+
+
+def _serialized(graph: Any, limit: int) -> bytes:
+    """`graph` as Turtle in UTF-8, or (as a `_Cut`) its first `limit` + 1 bytes when it holds more."""
+    stream = _Held(limit)
+    try:
+        graph.serialize(destination=stream, format="turtle", encoding="utf-8")
+    except _Past:
+        return _Cut(b"".join(stream.parts)[: limit + 1])
+    return b"".join(stream.parts)
 
 
 # ---- markdown with front matter ---------------------------------------------------------------------------
@@ -592,6 +796,18 @@ class _NotHeld(Exception):
     def __init__(self, found: str):
         super().__init__(found)
         self.found = found
+
+
+def _atom(value: Any) -> int:
+    """Fewest bytes `_yaml` writes for a value that is no list, mapping or set (see `_floor`)."""
+    kind = type(value)
+    if value is None or kind is bool:
+        return 4
+    if kind is str:
+        return len(value) + 2
+    if kind is bytes:
+        return 11 + 4 * ((len(value) + 2) // 3)
+    return 1 if kind is int or kind is float else 0
 
 
 def _yaml(value: Any) -> str:
@@ -731,7 +947,61 @@ class MarkdownFrontMatter:
             raise ValueError(missing.found) from None
         return lines
 
-    def _file(self, name: Any, rec: Any) -> bytes:
+    def _floor(self, rec: dict, limit: int) -> int:
+        """A number of bytes the page of `rec` holds at least, or more than `limit` once it passes it. The page
+        is 8 bytes of fences and lines: each pair of the record is a line of its key, `: `, its value and a
+        line end. A text is its characters and 2 quotes at least (a character is written as itself or an
+        escape, never as nothing), `null` and a bool 4, a number 1, bytes `!!binary "` the base64 `"`, a
+        list or mapping 2 and a set 8 with `, ` between items and `: ` between a key and its value (a set's
+        item `: null` after it), a shared part at every place it stands (the page does not use aliases).
+        What the entry lists in the body counts as its texts' characters only, in either place. Walked
+        once by exact kinds, without recursion; a part within itself is counted, not entered."""
+        total, walk, kind, seen, saved, here = 8, iter(dict.items(rec)), 0, 0, [], id(rec)
+        on_path = {here}
+        while True:
+            for entry in walk:
+                cost = 2 if seen else 0
+                seen = 1
+                if kind == 1:
+                    item = entry
+                elif kind == 3:
+                    item, cost = entry, cost + 6
+                else:
+                    key, item = entry
+                    if kind == 0:
+                        cost = 1
+                        if type(key) is str and key == self.listed and type(item) is list:
+                            for member in item:
+                                total += len(member) if type(member) is str else 0
+                                if total > limit:
+                                    return total
+                            continue
+                    cost += (len(key) + 4) if type(key) is str else _atom(key) + 2
+                inner = type(item)
+                if inner is list or inner is dict or inner is set:
+                    total += cost + (8 if inner is set else 2)
+                    if total > limit:
+                        return total
+                    if id(item) not in on_path:
+                        saved.append((walk, kind, here))
+                        walk = iter(dict.items(item)) if inner is dict else iter(item)
+                        kind = 2 if inner is dict else 1 if inner is list else 3
+                        seen = 0
+                        here = id(item)
+                        on_path.add(here)
+                        break
+                else:
+                    total += cost + (len(item) + 2 if inner is str else _atom(item))
+                    if total > limit:
+                        return total
+            else:
+                if not saved:
+                    return total
+                on_path.discard(here)
+                walk, kind, here = saved.pop()
+                seen = 1
+
+    def _file(self, name: Any, rec: Any, floor: bool = False) -> bytes:
         if not _path_ok(name, ".md", dotted_file=True):
             raise ValueError(
                 f"record {shown(name)}: its name is not a relative path to a `.md` file in no folder "
@@ -741,6 +1011,12 @@ class MarkdownFrontMatter:
             raise ValueError(
                 f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
             )
+        limit = _LIMITS.get(_DEFAULTS).expanded_values
+        if _expanded(rec, limit) > limit:
+            raise _past(limit)
+        limit = _LIMITS.get(_DEFAULTS).file_bytes
+        if floor and self._floor(rec, limit) > limit:
+            raise _Past
         problem = _shape_problem(rec, READ_DEPTH)
         if problem is not None:
             raise ValueError(bounded(f"record {shown(name)}: {problem}"))
@@ -753,7 +1029,7 @@ class MarkdownFrontMatter:
         try:
             lines = [FENCE, *self._front_lines(rec, members), FENCE]
         except ValueError as missing:
-            raise ValueError(f"record {shown(name)}: {missing}") from None
+            raise ValueError(bounded(f"record {shown(name)}: {missing}")) from None
         text = "\n".join(lines) + "\n"
         if members is not None:
             text += f"\n{self.heading}\n\n" + "".join(f"- [[{m}]]\n" for m in members)
@@ -890,13 +1166,19 @@ class MarkdownFrontMatter:
                 "utf-8"
             ),
         ]
+        limit, fits = _LIMITS.get(_DEFAULTS).file_bytes, False
         for front in fronts:
             if front is None:
                 continue
             blob = page.joined(front, body)
+            if len(blob) > limit:
+                continue
+            fits = True
             got = self._one(name, blob)
             if got is not None and same(got, rec):
                 return blob
+        if not fits and any(front is not None for front in fronts):
+            raise _Past
         raise ValueError(
             f"file {shown(name)}: the write changes what the file's own text kept as found also states"
         )
@@ -931,11 +1213,26 @@ class MarkdownFrontMatter:
         before = dict(before or {})
         files = {}
         for name, rec in records.items():
-            fresh = self._file(name, rec)
             old = before.get(name)
-            files[name] = (
-                fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
-            )
+            try:
+                fresh = self._file(name, rec, old is None)
+                files[name] = (
+                    fresh if old is None or old == fresh else self._kept(name, rec, old, fresh)
+                )
+            except _TooLarge as big:
+                first = next(iter(records))
+                raise ValueError(
+                    bounded(
+                        f"record {shown(first)}: the files written do not read back: "
+                        f"file {shown(name)}: {big}"
+                    )
+                ) from None
+            except _Past:
+                text = _bytes_past(name, f"more than {_LIMITS.get(_DEFAULTS).file_bytes}")
+                first = shown(next(iter(records)))
+                raise ValueError(
+                    bounded(f"record {first}: the files written do not read back: {text}")
+                ) from None
         owners = {name: f"record {shown(name)}" for name in files}
         for path in sorted(set(before) - set(records)):
             if self._one_or_raise(path, before[path]) is None:
@@ -992,22 +1289,31 @@ def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
     """Why `value` cannot be written, by its shape, or None: a list or mapping that contains itself, or (when
     `deepest` is given) one nested more than `deepest` levels. Walked without recursion."""
     on_path: set[int] = set()
+    done: dict[
+        int, tuple[int, Any]
+    ] = {}  # a value walked to its end with no problem: how deep it lay
     stack: list[tuple[Any, str, int, bool]] = [(value, "", 0, False)]
     while stack:
         item, at, depth, leaving = stack.pop()
         if leaving:
             on_path.discard(id(item))
+            held = done.get(id(item))
+            done[id(item)] = (depth if held is None else max(held[0], depth), item)
             continue
-        if not isinstance(item, list | tuple | dict):
-            continue
+        kind = type(item)
+        if kind is not list and kind is not tuple and kind is not dict:
+            continue  # a subclass is walked by no method of its own: the codec refuses it by its kind
         where = at or "the record"
         if id(item) in on_path:
             return bounded(f"a value that contains itself, at {where}")
+        held = done.get(id(item))
+        if held is not None and (deepest is None or depth <= held[0]):
+            continue  # walked before from as deep or deeper: nothing in it is new
         if deepest is not None and depth > deepest:
             return bounded(f"a value nested more than {deepest} levels, at {where}")
         on_path.add(id(item))
         stack.append((item, at, depth, True))
-        if isinstance(item, dict):
+        if kind is dict:
             for k, v in item.items():
                 key = _segment(k) if type(k) is str else "?"
                 stack.append((v, f"{at}.{key}" if at else key, depth + 1, False))
@@ -1022,11 +1328,16 @@ def _json_problem(value: Any) -> str | None:
     if cycle is not None:
         return cycle
     stack: list[tuple[Any, str]] = [(value, "")]
+    met: set[int] = set()  # a list or mapping met again holds nothing it did not at its first place
     while stack:
         item, at = stack.pop()
         kind = type(item)
-        if item is None or kind in (bool, int, float, str):
+        if item is None or kind is bool or kind is int or kind is float or kind is str:
             continue
+        if kind is list or kind is dict:
+            if id(item) in met:
+                continue
+            met.add(id(item))
         if kind is list:
             stack.extend((v, f"{at}[{i}]") for i, v in enumerate(item))
         elif kind is dict:
@@ -1216,7 +1527,7 @@ class RdfTurtle:
                             Literal(exact[name], datatype=URIRef(RDF_JSON)),
                         )
                     )
-            out[path] = graph.serialize(format="turtle").encode("utf-8")
+            out[path] = _serialized(graph, _LIMITS.get(_DEFAULTS).file_bytes)
         return out
 
     @staticmethod
@@ -1433,7 +1744,18 @@ class RdfTurtle:
     def _conflict(
         self, records: Mapping[str, Any], generated: Mapping[str, bytes], files: Mapping[str, bytes]
     ) -> None:
-        """Refuse naming the first file whose text kept as found states what the write changes."""
+        """Refuse naming the first file whose text kept as found states what the write changes (not when the
+        files the codec generated are refused without it, as for their size)."""
+        try:
+            _guard(records, dict(generated), self.read)
+        except ValueError:
+            return
+        limit = _LIMITS.get(_DEFAULTS).file_bytes
+        big = sorted(p for p in files if len(files[p]) > limit)
+        if big:
+            text = _bytes_past(big[0], f"more than {limit}")
+            first = shown(next(iter(records), ""))
+            raise ValueError(bounded(f"record {first}: the files written do not read back: {text}"))
         for path in sorted(p for p in files if files[p] != generated.get(p)):
             try:
                 _guard(records, {**generated, path: files[path]}, self.read)

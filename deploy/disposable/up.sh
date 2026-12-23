@@ -2,7 +2,10 @@
 # Bring the disposable environment up on this machine: the service and its proxy, published on 127.0.0.1
 # only. Makes throwaway bearer values for the three test identities (in deploy/disposable/run/, which git
 # ignores), prints them, and waits until the service is healthy. Uses the image built beforehand: it never
-# fetches or builds anything (deploy/README.md says how to build the image once).
+# fetches or builds anything (deploy/README.md says how to build the image once). It returns only when the
+# published address accepts a connection (a runtime that runs in a VM opens it a moment after the containers
+# are healthy): BYOO_UP_ADDRESS is that address (default 127.0.0.1:8443), BYOO_UP_WAIT_SECONDS how long to
+# wait for it (default 30).
 set -euo pipefail
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -29,4 +32,24 @@ for value, who in made.items():
 PY
 
 docker compose --project-name byoo-surface-disposable --file "${compose_file}" up --detach --wait --pull never --no-build
-echo "up: ${resource} (on 127.0.0.1:8443; the proxy's local root certificate is in its data volume)"
+
+address="${BYOO_UP_ADDRESS:-127.0.0.1:8443}"
+wait_seconds="${BYOO_UP_WAIT_SECONDS:-30}"
+python3 - "${address}" "${wait_seconds}" <<'PY' || {
+import socket, sys, time
+
+host, _, port = sys.argv[1].rpartition(":")
+deadline = time.monotonic() + float(sys.argv[2])
+while True:
+    try:
+        socket.create_connection((host, int(port)), timeout=1).close()
+        sys.exit(0)
+    except OSError:
+        if time.monotonic() >= deadline:
+            sys.exit(1)
+        time.sleep(0.5)
+PY
+  echo "up.sh: ${address} does not accept a connection after ${wait_seconds} s: the runtime's port forward is probably not up" >&2
+  exit 1
+}
+echo "up: ${resource} (on ${address}; the proxy's local root certificate is in its data volume)"

@@ -59,7 +59,11 @@ def _shown(value: Any) -> str:
 
 def _moment(field: str, value: str) -> datetime:
     try:
-        t = datetime.fromisoformat(value)
+        # a text is read as its own characters: the interpreter's error for a text that is no time shows the
+        # `repr` of the text it was given
+        t = datetime.fromisoformat(
+            str.__getitem__(value, slice(None)) if issubclass(type(value), str) else value
+        )
     except (TypeError, ValueError):
         raise ValueError(f"{field} {_shown(value)} is not an ISO 8601 time") from None
     if t.tzinfo is None:
@@ -82,7 +86,7 @@ class Waiver:
     def __post_init__(self) -> None:
         for f in ("constraint", "subject", "justification", "by"):
             v = getattr(self, f)
-            if not isinstance(v, str) or not v.strip():
+            if not issubclass(type(v), str) or not str.strip(v):
                 raise ValueError(f"waiver {f} must be a non-empty string")
         at = _moment("at", self.at)
         if self.expires is not None and _moment("expires", self.expires) <= at:

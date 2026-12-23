@@ -42,6 +42,9 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 | After a milestone PR merges: merge `main` back into `dev`, check behind = 0 | `AGENTS.md` (9a761068) |
 | Draft statuses are a success; never force progression without a declared gate | `MISSION-decisions.md`; memory |
 | Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
+- **Gate trees live under `$HOME`** (`byoo-wt/gate-trees/`), so the container smoke's bind mounts work under Colima; a test pool that loses a worker must fail, not hang (TI-3); the watchdog's gate-tree limit is 6 GB (RSS counts fork-shared pages; WP6b-1-decisions, g23 re-run).
+- **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
+- **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -72,25 +75,23 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 01:25 (step-back). The board holds the rows (true state as of 217d7b57). Here are only the threads the ACE is holding.
+As of Wed 23 Dec 2026, 07:25 (step-back). The board holds the rows. Here are only the threads the ACE is holding.
 
 | Thread | State | Next |
 |---|---|---|
-| WP6f-U13-3 to U13-7 + U16 | in the sharded `--full` g18g (2 workers) | merge the stack head once, then U16; then U15 re-merges dev; U11b re-cut onto the merged stack (it sits on the old WP6f-U13 branch); U13-8 starts |
-| Next full gate | A6c-2c (ed933952), U12d, A8b (after their reviews), U17 (review restarts with bounded differentials) | sharded `--full`; after it, N-2 is met (A8b) |
-| WP6b-A13 (base copier) | writer; two runs stopped by the watchdog at 13 GB on an existing test | find the loop, red first in a subprocess |
-| WP6b-A14 (declared name kinds) | on the board | after A6c-2d and 2f |
-| WP6b-A6c-2d to 2g, A6c-3, A10 | not started | after 2c |
-| PM rotation | due: the PM has run since 22 Dec with a large history; small slips tonight (a gate on a half-merged tree, a load line of 18) | after g18g's merges, by draining from `briefs/pm-handover.md` |
-| Later | WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, the WP8 remainder; the M3 PR | |
+| g26 (dev + A6c-2g 29acf251 + U12e) | fast, SCAT, rest, locality passed; surface 8803/1 (front-floor 1.005 s against 1.0 s); domain running | a partial re-gate of `test_codec_front_floor.py` on the g26 tree, then 2g merges (WP6f-decisions 40950e62) |
+| A14 (d8f74973) | built; contract sentences and the 202 old-to-new tests committed; fresh review running | review, then g27 with A6c-3r and A6c-3g if they are ready |
+| Writing | A14b, A18 (stdlib list), A6c-3r, A6c-3g, U14a, U20b | A18b on A18's final head; A17 after A14b; U14b after U14a |
+| A6c-3 (41b180d0) | committed; 25 red cases, each a finding in 3r, 3g or A14 | merges after A14, 3r and 3g, green with no xfail; its final round (mutants, collect-only) |
+| Later | A10 last; WP6f and WP6b-1 acceptance; WP6b-2, WP6e, WP7, WP8 remainder; the M3 PR | |
+| PM rotation | the card `task_057f4b3b` ("byoo PM 5") waits for the chief engineer's click; a start from an automated or peer turn is refused | by draining when it starts (WP6f-decisions 96ba450c) |
 
-**PM rotation** (step-back 19:25): not due by its symptoms (relays take minutes, rulings are applied as sent), and it
-cannot be quiet while seven agents run. When it is due, it is done by **draining**: the old PM starts nothing new and
-only finishes, gates and merges its in-flight units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`,
-the board and these records, starts every new unit. The old PM is stopped when it holds no unit.
+**PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
+units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
+new unit. The old PM is stopped when it holds no unit.
 
 **Measuring sizes:** a stacked branch's diff against dev includes its base. Measure a unit's own size against its
-base (for example `git diff --shortstat af54f926..WP6f-U13-2`), not against dev.
+base, not against dev.
 
 From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions files, not in the table below.
 

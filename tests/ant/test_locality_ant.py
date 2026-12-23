@@ -40,10 +40,10 @@ from __future__ import annotations
 import collections
 import dataclasses
 import json
-import multiprocessing
 import os
 import re
 import statistics
+import sys
 import time
 from pathlib import Path
 
@@ -55,6 +55,10 @@ from rdflib.namespace import RDF, SH
 from byoo.domain import Registry
 from byoo.domain.neighbourhood import widen
 from byoo.domain.region import CheckedRegion, checked_region, judge_region, reach_of, touched_set
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES_DOC = ROOT / "docs" / "ant" / "cases.md"
@@ -88,8 +92,7 @@ def pmap(fn, items):
     workers = max(1, min(worker_cap(), os.cpu_count() or 1, len(items)))
     if workers == 1:
         return [fn(i) for i in items]
-    with multiprocessing.get_context("fork").Pool(workers) as pool:
-        return pool.map(fn, items)
+    return map_in_workers(fn, items, workers=workers, recycle=2)
 
 
 # ---- the whole run and the region run

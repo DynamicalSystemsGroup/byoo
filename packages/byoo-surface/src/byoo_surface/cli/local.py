@@ -28,6 +28,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from byoo_surface import forms
 from byoo_surface.layer import store as store_module
 from byoo_surface.layer.identity import LOCAL, Binding, Bindings, Claim
 from byoo_surface.layer.memory import MemoryStore
@@ -88,7 +89,7 @@ def no_store_adapter(root: str) -> Store:
     """The store opener when none is given: a root cannot be opened."""
     raise stop(
         BAD_ARGUMENTS,
-        f"a store root `{root}`, and no store adapter that opens a root in this command line",
+        f"a store root {forms.shown(root, forms.NAME_SHOWN)}, and no store adapter that opens a root in this command line",
         "option --store",
         "a store opener given to the command line, or no store root (a store in memory, one process)",
     )
@@ -98,7 +99,7 @@ def read_bindings(path: str | None) -> Bindings:
     """The operator's binding file at `path` (no bindings when none is given)."""
     if path is None:
         return Bindings(())
-    where = f"binding file `{path}`"
+    where = f"binding file {forms.shown(path, forms.NAME_SHOWN)}"
     try:
         rows = json.loads(Path(path).read_text())["bindings"]
         return Bindings(
@@ -118,7 +119,7 @@ def read_bindings(path: str | None) -> Bindings:
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise stop(
             BAD_ARGUMENTS,
-            f"{type(exc).__name__}: {exc}",
+            f"{type(exc).__name__}: {forms.bounded(str(exc))}",
             where,
             'a JSON file `{"bindings": [{"instance", "subject", "actor", "role"}, ...]}`',
         ) from None
@@ -131,7 +132,7 @@ def read_registry(references: tuple[str, ...]) -> Registry:
     except Exception as exc:  # noqa: BLE001 (an installed module may raise anything on import)
         raise stop(
             NOT_INSTALLED,
-            f"{type(exc).__name__}: {exc}",
+            f"{type(exc).__name__}: {forms.bounded(str(exc))}",
             "the installed-pairing references",
             "`module:attribute` references, each naming an installed pairing",
         ) from None
@@ -152,10 +153,12 @@ def build(config: Settings, open_store: StoreOpener) -> Surface:
         except Exception as exc:  # noqa: BLE001 (reported whole as a surface error, never a traceback)
             raise stop(
                 RAISED,
-                f"{type(exc).__name__}: {exc}",
-                f"the store opener, root `{root}`",
+                f"{type(exc).__name__}: {forms.bounded(str(exc))}",
+                f"the store opener, root {forms.shown(root, forms.NAME_SHOWN)}",
                 "a store root the store opener can open",
                 detail=type(exc).__name__,
             ) from None
-        store_module.apply_limits(store, limits, f"the store opened at root `{root}`")
+        store_module.apply_limits(
+            store, limits, f"the store opened at root {forms.shown(root, forms.NAME_SHOWN)}"
+        )
     return Surface(registry, store, read_bindings(config.bindings))

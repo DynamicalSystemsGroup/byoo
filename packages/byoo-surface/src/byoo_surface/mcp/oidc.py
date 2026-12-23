@@ -69,6 +69,7 @@ from urllib.parse import urlsplit
 import jwt
 from pydantic import AnyHttpUrl, ValidationError
 
+from byoo_surface import forms
 from byoo_surface.layer.identity import Claim
 from byoo_surface.mcp.identity import MARKER_CLAIM, Verified
 
@@ -147,7 +148,7 @@ def fetch_json(url: str, deadline: float = FETCH_DEADLINE) -> Mapping[str, Any]:
     (`TimeoutError`). The fetch runs in a worker thread the caller waits on for `deadline` at most; the worker
     itself stops at its first step past the deadline, and a watchdog closes its socket once it has one."""
     if not secure_url(url):
-        raise ValueError(f"not an https URL: {url!r}")
+        raise ValueError(f"not an https URL: {forms.shown(url, forms.NAME_SHOWN)}")
     end = time.monotonic() + deadline
     worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="byoo-surface-fetch")
     try:

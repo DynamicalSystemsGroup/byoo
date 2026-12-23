@@ -72,6 +72,8 @@ from byoo.shown import LISTED, shown_name, shown_names, shown_repr
 from byoo.step.canonical import (
     CONTENT_DEPTH,
     KEYS_COLLIDE,
+    SHARING_TOO_WIDE,
+    Budget,
     Uncopyable,
     canonical,
     kind_name,
@@ -315,9 +317,15 @@ class Step:
         request = copied
         if trial is not None:
             where = f"the trial's parameters of action `{shown_name(request.action)}`"
-            trial_params = _canonical_params(trial.params, where, request.action)
+            # the trial's parameters are the values the request carries (a landing refuses another trial):
+            # counted on their own against the same bound, not added to the request's total
+            budget = Budget()
+            trial_params = _canonical_params(trial.params, where, request.action, budget)
             if isinstance(trial_params, Refusal):
                 return trial_params
+            wide = _too_wide(budget)
+            if wide is not None:
+                return wide
             trial = replace(trial, params=trial_params)
         version = self.port.version()
         before = self._state()
@@ -625,13 +633,43 @@ def _frozen(records: Mapping[str, Any]) -> Mapping[str, Any]:
 def _named(params: Mapping[str, Any]) -> list[str]:
     """The records a request names: `params["record"]` and the names in `params["records"]`, in order."""
     out: list[str] = []
-    one = params.get("record")
-    if isinstance(one, str):
-        out.append(one)
+    # the names as plain texts: a name is judged by its characters, and no call is made into it
+    seen: set[str] = set()
     several = params.get("records")
-    if several is not None and not isinstance(several, str):
-        out += [n for n in several if isinstance(n, str) and n not in out]
+    walk = () if several is None or isinstance(several, str) else several
+    for n in (params.get("record"), *walk):
+        if isinstance(n, str) and (text := str.__str__(n)) not in seen:
+            seen.add(text)
+            out.append(n)
     return out
+
+
+_LIST, _TUPLE, _MAP, _SET, _NO_KEY = (object() for _ in range(5))
+
+
+def _equal_key(value: Any) -> Any:
+    """A value that can be hashed and is equal for two statuses exactly when the statuses are equal: the
+    status itself when it can be hashed, a stand-in for a list, tuple, mapping, set or frozenset (those
+    that hold such values in turn, too), and `_NO_KEY` for what it cannot say (another kind that cannot be
+    hashed, a cycle, a nesting too deep)."""
+    kind = type(value)
+    try:
+        if kind is set or kind is frozenset:
+            return (_SET, frozenset(value))
+        if kind is list or kind is tuple:
+            parts: Any = tuple(_equal_key(v) for v in value)
+            tag = _LIST if kind is list else _TUPLE
+        elif kind is dict:
+            parts = [_equal_key(v) for v in value.values()]
+            tag = _MAP
+        else:
+            hash(value)
+            return value
+    except (TypeError, RecursionError):
+        return _NO_KEY
+    if any(p is _NO_KEY for p in parts):
+        return _NO_KEY
+    return (tag, frozenset(zip(value, parts, strict=True)) if tag is _MAP else parts)
 
 
 def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
@@ -639,9 +677,19 @@ def _named_statuses(params: Mapping[str, Any], state: TrialCopy) -> list[Any]:
     order, once each; a record with no status, or one the state does not hold, has the status None and is
     asked at None. A request that names no record is asked at None once."""
     out: list[Any] = []
+    # a status is told from the earlier ones by its `_equal_key`; `loose` holds those with none, which are
+    # compared one by one
+    seen: set[Any] = set()
+    loose: list[Any] = []
     for name in _named(params):
         status = state.status_of(name)
-        if status not in out:
+        key = _equal_key(status)
+        if key is _NO_KEY:
+            if status not in out:
+                out.append(status)
+                loose.append(status)
+        elif key not in seen and status not in loose:
+            seen.add(key)
             out.append(status)
     return out or [None]
 
@@ -660,6 +708,7 @@ def _canonical_request(request: Request) -> Request | Refusal:
     """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
+    budget = Budget()
     texts = _plain_texts(request)
     if isinstance(texts, Refusal):
         return texts
@@ -672,16 +721,23 @@ def _canonical_request(request: Request) -> Request | Refusal:
     attachments: dict[str, Any] = {}
     for name, value in pairs:
         try:
-            attachments[name] = None if value is None else canonical(value, params=False)
+            attachments[name] = (
+                None if value is None else canonical(value, params=False, budget=budget)
+            )
+            budget.mark((f"attachment `{shown_name(name)}` of action `{action}`", _CONTENT, name))
         except Uncopyable as err:
             where = f"attachment `{shown_name(name)}` of action `{action}`"
             found = err.found_at(f"attachment `{shown_name(name)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
     params = _canonical_params(
-        request.params, f"the parameters of action `{action}`", request.action
+        request.params, f"the parameters of action `{action}`", request.action, budget
     )
     if isinstance(params, Refusal):
         return params
+    # after every value was copied and none had a problem
+    wide = _too_wide(budget)
+    if wide is not None:
+        return wide
     return replace(request, attachments=attachments, params=params)
 
 
@@ -752,17 +808,33 @@ def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
     return out
 
 
-def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | Refusal:
-    """A request's (or a trial's) parameters as their canonical plain copy, or `DECLARATION_UNMET`."""
+def _too_wide(budget: Budget) -> Refusal | None:
+    """`DECLARATION_UNMET` for a request whose values, taken together, hold parts in several places so that their
+    copies would hold more than `SHARING_EXTRA` values beyond those they hold once, naming the value at which
+    the running total passed it; the check is made after every value was copied, so that any other problem in
+    the request is the first one."""
+    if not budget.over:
+        return None
+    where, required, detail = budget.culprit
+    return Refusal(RefusalKind.DECLARATION_UNMET, SHARING_TOO_WIDE, where, required, detail=detail)
+
+
+def _canonical_params(
+    given: Any, where: str, action: str, budget: Budget | None = None
+) -> dict[str, Any] | Refusal:
+    """A request's (or a trial's) parameters as their canonical plain copy, or `DECLARATION_UNMET`; each is
+    counted into `budget`, which the caller settles (`_too_wide`)."""
     pairs = _named_pairs(given)
     if isinstance(pairs, str):
         return Refusal(RefusalKind.DECLARATION_UNMET, pairs, where, _NAMED)
     params: dict[str, Any] = {}
     for key, value in pairs:
+        named = f"parameter `{shown_name(key)}` of action `{shown_name(action)}`"
         try:
-            params[key] = canonical(value, params=True)
+            params[key] = canonical(value, params=True, budget=budget)
+            if budget is not None:
+                budget.mark((named, _PARAMETER, key))
         except Uncopyable as err:
-            named = f"parameter `{shown_name(key)}` of action `{shown_name(action)}`"
             found = err.found_at(f"parameter `{shown_name(key)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
     return params
