@@ -576,6 +576,20 @@ def test_the_history_of_records_made_by_hand_of_texts_that_are_subclasses_runs_n
     assert type(got["reader"]).__name__ == "ForkFound", repr(got["reader"])[:200]
 
 
+@pytest.mark.parametrize("label", NOT_TEXT)
+def test_a_record_made_by_hand_with_a_value_that_is_no_text_is_not_written_and_none_of_it_runs(
+    label,
+):
+    value = HOSTILE[label]()
+    try:
+        record = Record("Waiver", {"at": AT, "constraint": value})
+    except Exception:  # noqa: BLE001 (a value a record cannot hold at all)
+        return
+    got = run(to_turtle, record)
+    held(label, {"to_turtle": got})
+    assert isinstance(got, StoreError), type(got).__name__
+
+
 # ---- the ordinary values of the package are as they were -------------------------------------------------
 
 
