@@ -105,6 +105,13 @@ class Budget:
     def __init__(self) -> None:
         self.extra = 0
         self.hashed = 0
+        self.culprit: Any = None
+        """What the caller recorded (`mark`) for the first call after which the budget was over."""
+
+    def mark(self, culprit: Any) -> None:
+        """Record `culprit` if the budget is over and no call before it left it over."""
+        if self.culprit is None and self.over:
+            self.culprit = culprit
 
     @property
     def over(self) -> bool:
@@ -355,6 +362,9 @@ __all__ = [
     "INT_BITS",
     "KEYS_COLLIDE",
     "PARAM_INT_BITS",
+    "SHARING_EXTRA",
+    "SHARING_TOO_WIDE",
+    "Budget",
     "Uncopyable",
     "canonical",
     "kind_name",

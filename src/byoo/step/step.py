@@ -71,6 +71,8 @@ from byoo.records.kinds import Refused
 from byoo.step.canonical import (
     CONTENT_DEPTH,
     KEYS_COLLIDE,
+    SHARING_TOO_WIDE,
+    Budget,
     Uncopyable,
     canonical,
     kind_name,
@@ -306,9 +308,12 @@ class Step:
         request = copied
         if trial is not None:
             where = f"the trial's parameters of action `{shown_name(request.action)}`"
-            trial_params = _canonical_params(trial.params, where, request.action)
+            budget = getattr(request, "_budget", None)  # the request's own, carried on its copy
+            trial_params = _canonical_params(trial.params, where, request.action, budget)
             if isinstance(trial_params, Refusal):
                 return trial_params
+            if budget is not None and (wide := _too_wide(budget)) is not None:
+                return wide
             trial = replace(trial, params=trial_params)
         version = self.port.version()
         before = self._state()
@@ -625,6 +630,7 @@ def _canonical_request(request: Request) -> Request | Refusal:
     """The boundary: `request` with every attachment's content and every parameter replaced by its canonical
     plain copy (`byoo.step.canonical`), or `DECLARATION_UNMET` naming the one that cannot be copied. Everything
     the step does after it reads the copy only, so every port is handed the same builtin values."""
+    budget = Budget()
     texts = _plain_texts(request)
     if isinstance(texts, Refusal):
         return texts
@@ -637,17 +643,26 @@ def _canonical_request(request: Request) -> Request | Refusal:
     attachments: dict[str, Any] = {}
     for name, value in pairs:
         try:
-            attachments[name] = None if value is None else canonical(value, params=False)
+            attachments[name] = (
+                None if value is None else canonical(value, params=False, budget=budget)
+            )
+            budget.mark((f"attachment `{shown_name(name)}` of action `{action}`", _CONTENT, name))
         except Uncopyable as err:
             where = f"attachment `{shown_name(name)}` of action `{action}`"
             found = err.found_at(f"attachment `{shown_name(name)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, where, _CONTENT, detail=name)
     params = _canonical_params(
-        request.params, f"the parameters of action `{action}`", request.action
+        request.params, f"the parameters of action `{action}`", request.action, budget
     )
     if isinstance(params, Refusal):
         return params
-    return replace(request, attachments=attachments, params=params)
+    if (
+        wide := _too_wide(budget)
+    ) is not None:  # after every value was copied and none had a problem
+        return wide
+    copied = replace(request, attachments=attachments, params=params)
+    object.__setattr__(copied, "_budget", budget)
+    return copied
 
 
 _TEXT_FIELDS = (
@@ -717,17 +732,33 @@ def _plain_texts(request: Request) -> dict[str, Any] | Refusal:
     return out
 
 
-def _canonical_params(given: Any, where: str, action: str) -> dict[str, Any] | Refusal:
-    """A request's (or a trial's) parameters as their canonical plain copy, or `DECLARATION_UNMET`."""
+def _too_wide(budget: Budget) -> Refusal | None:
+    """`DECLARATION_UNMET` for a request whose values, taken together, hold parts in several places so that their
+    copies would hold more than `SHARING_EXTRA` values beyond those they hold once, naming the value at which
+    the running total passed it; the check is made after every value was copied, so that any other problem in
+    the request is the first one."""
+    if not budget.over:
+        return None
+    where, required, detail = budget.culprit
+    return Refusal(RefusalKind.DECLARATION_UNMET, SHARING_TOO_WIDE, where, required, detail=detail)
+
+
+def _canonical_params(
+    given: Any, where: str, action: str, budget: Budget | None = None
+) -> dict[str, Any] | Refusal:
+    """A request's (or a trial's) parameters as their canonical plain copy, or `DECLARATION_UNMET`; each is
+    counted into `budget`, which the caller settles (`_too_wide`)."""
     pairs = _named_pairs(given)
     if isinstance(pairs, str):
         return Refusal(RefusalKind.DECLARATION_UNMET, pairs, where, _NAMED)
     params: dict[str, Any] = {}
     for key, value in pairs:
+        named = f"parameter `{shown_name(key)}` of action `{shown_name(action)}`"
         try:
-            params[key] = canonical(value, params=True)
+            params[key] = canonical(value, params=True, budget=budget)
+            if budget is not None:
+                budget.mark((named, _PARAMETER, key))
         except Uncopyable as err:
-            named = f"parameter `{shown_name(key)}` of action `{shown_name(action)}`"
             found = err.found_at(f"parameter `{shown_name(key)}`")
             return Refusal(RefusalKind.DECLARATION_UNMET, found, named, _PARAMETER, detail=key)
     return params
