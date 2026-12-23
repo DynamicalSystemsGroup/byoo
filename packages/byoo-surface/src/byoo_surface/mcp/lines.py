@@ -7,7 +7,7 @@ line stays under 1 KiB in any script).
 `install(detail)` puts in the record factory that writes every log record of the process, of any logger,
 made now or later (allow-list logging). With the log detail `fixed` (the default):
 
-- a record of the service's own loggers (`byoo_surface` and below) keeps its message, a fixed template whose
+- a record of the service's own loggers (`OWN_LOGGERS`, an exact set) keeps its message, a fixed template whose
   fields hold no value a request carried; its traceback is shown only by the class names of the exception
   and its causes;
 - a record of any other logger (the MCP SDK, uvicorn, starlette, anyio, httpx, warnings, an operator's hook)
@@ -66,8 +66,10 @@ FULL = "full"
 DETAILS = (FIXED, FULL)
 """The log details: `fixed` (the default) shows no value a request carried; `full` shows every record."""
 
-OWN = "byoo_surface"
-"""The service's own loggers: this one and those below it."""
+OWN_LOGGERS = frozenset({"byoo_surface.mcp"})
+"""The service's own loggers, a closed set: the exact names of the loggers its source makes (a test lists every
+`getLogger` in the package, so a new one fails until it is registered here). A logger under the service's
+name that is not in the set, an operator's token hook say, is any other logger."""
 
 EVENTS: tuple[tuple[str, str, str], ...] = (
     ("mcp.server.transport_security", "Missing Host", "missing-host"),
@@ -147,9 +149,8 @@ def redacted(text: str) -> str:
 
 
 def own(name: object) -> bool:
-    """Whether a logger of this name is one of the service's own."""
-    text = str(name)
-    return text == OWN or text.startswith(OWN + ".")
+    """Whether a logger of this name is one of the service's own (`OWN_LOGGERS`, by exact name)."""
+    return str(name) in OWN_LOGGERS
 
 
 def event(name: object, msg: object) -> str:
