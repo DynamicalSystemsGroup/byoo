@@ -26,6 +26,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 
 import probes_kit
 import pytest
@@ -851,3 +852,66 @@ def test_the_operator_s_reference_is_shown_once_by_the_name_rule(kind):
     one_bounded_line(text, "a reference")
     assert text.endswith(forms.shown(h, forms.NAME_SHOWN)), text[-200:]
     assert text.count("MODULE:ATTRIBUTE") == 1
+
+
+# ---- a URL or a host the operator's settings carry, at the functions that refuse it --------------------
+
+OPERATOR_TEXTS = {
+    "million": "x" * 10**6,
+    "newline": "a\nb",
+    "escape": "a\x1b[31mb\x1b]0;t\x07c",
+    "bidi": "a\u202eb\u2066c\u200fd",
+    "word": "w" * 4000,
+}
+"""What a setting could hold: a refusal that names it shows it once, as one printable line of its own bound."""
+
+_DRIVER = """
+import json, sys
+kind, which = sys.argv[1], sys.argv[2]
+texts = json.loads(sys.stdin.read())
+text = texts[kind]
+try:
+    if which == "url":
+        from byoo_surface.mcp import oidc
+        oidc.fetch_json(text)
+    else:
+        from byoo_surface.mcp import sdk
+        sdk.bindable(text, 0)
+except BaseException as exc:
+    print(json.dumps({"type": type(exc).__name__, "text": str(exc)}))
+else:
+    print(json.dumps({"type": None, "text": ""}))
+"""
+
+
+def _refusal(kind, which):
+    got = subprocess.run(
+        [sys.executable, "-c", _DRIVER, kind, which],
+        input=json.dumps(OPERATOR_TEXTS),
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    assert got.returncode == 0, got.stderr[-500:]
+    return json.loads(got.stdout)
+
+
+@pytest.mark.parametrize("kind", list(OPERATOR_TEXTS))
+def test_a_url_the_key_set_fetch_refuses_is_shown_by_the_name_rule(kind):
+    got = _refusal(kind, "url")
+    assert got["type"] == "ValueError", got
+    one_bounded_line(got["text"], "a key-set URL")
+    assert got["text"].endswith(forms.shown(OPERATOR_TEXTS[kind], forms.NAME_SHOWN)), got["text"][
+        -200:
+    ]
+
+
+@pytest.mark.parametrize("kind", list(OPERATOR_TEXTS))
+def test_a_host_the_bind_check_refuses_is_shown_by_the_name_rule(kind):
+    got = _refusal(kind, "host")
+    assert got["type"] == "Unbindable", got
+    one_bounded_line(got["text"], "a bind host")
+    assert got["text"].startswith(forms.shown(OPERATOR_TEXTS[kind], forms.NAME_SHOWN)), got["text"][
+        :200
+    ]
