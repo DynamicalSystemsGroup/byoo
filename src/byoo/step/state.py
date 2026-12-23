@@ -14,8 +14,10 @@ dimensions holds its values under `scopes` (`byoo.step.scopes`); `records_in` an
 records of one scope.
 
 The port holds plain data and refuses anything else (`plain_copy`): its kinds are a mapping, a list, a tuple, a set, a
-frozen set, a deque and a byte array (copied) and the immutable standard kinds (held as they are); a value of any other
-kind raises `Refused`, which the step returns as `DECLARATION_UNMET`, and no method of it runs.
+frozen set, a deque and a byte array (copied) and the immutable standard kinds (held as they are); a subclass of one of
+these kinds is copied as the plain kind, read by the base type's own operations, so that none of its methods runs and
+what it holds beside its value (its own attributes) is not kept; a value of no plain kind raises `Refused`, which the
+step returns as `DECLARATION_UNMET`, and no method of it runs.
 """
 
 from __future__ import annotations
@@ -185,24 +187,24 @@ def _one_of(t: type, kinds: tuple[type, ...]) -> bool:
 def _written(value: Any) -> str:
     """The text of a value JSON cannot hold, as the version writes it: the `repr` of an exact standard kind whose
     `repr` is a function of its value and runs no method of anything the author wrote (bytes, a number, a date, a
-    zone, a range, an address, a path, a set of plain members, a slice of plain bounds), else the value's kind and
+    zone, a range, an address, a path, a slice of plain bounds), a set by its members, else the value's kind and
     identity: a value of an author's class is written so, and a state that holds one has a version that does not
     survive a copy of the state (as an object with the default `repr` already did). No method of the value runs."""
     t = type(value)
-    held = (
-        t is bytearray
-        or _immutable(value)
-        or (_one_of(t, (set, frozenset)) and all(_one_of(type(m), _MEMBERS) for m in value))
-    )
-    if held:
+    if _one_of(t, (set, frozenset)):
+        if all(_one_of(type(m), _MEMBERS) for m in value):
+            try:
+                return repr(value)
+            except ValueError:
+                pass  # a whole number in it is past the interpreter's limit on digits of a text
+        # any other set is written by its members (in one order), so that a set and its copy are written alike
+        members = sorted(json.dumps(_tame(m), sort_keys=True, default=_written) for m in value)
+        return f"<{type_name(value)} {', '.join(members)}>"
+    if t is bytearray or _immutable(value):
         try:
             return repr(value)
         except ValueError:
-            # a whole number in it is past the interpreter's limit on digits of a text; a set is copied with its
-            # members, so it is written by them (the other kinds are held by the copy, and keep their identity)
-            if _one_of(t, (set, frozenset)):
-                members = sorted(json.dumps(_tame(m)) for m in value)
-                return f"<{type_name(value)} {', '.join(members)}>"
+            pass  # a whole number in it is past the limit on digits; the kind is held by the copy, with its identity
     return f"<{type_name(value)} at {id(value):#x}>"
 
 
@@ -222,11 +224,14 @@ def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
         return str.__str__(value)
     if _one_of(t, (float, bool, type(None))):
         return value
-    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple)):
+    if not _one_of(t, (dict, OrderedDict, defaultdict, list, tuple, deque)):
         return _written(value)
     if id(value) in path:
         return "<a cycle>"
     path += (id(value),)
+    if t is deque:
+        members = json.dumps([_tame(m, path) for m in value], sort_keys=True, default=_written)
+        return f"<deque maxlen={value.maxlen} {members}>"
     if not issubclass(t, dict):
         return [_tame(m, path) for m in value]
     if all(issubclass(type(k), str) for k in value):
@@ -235,10 +240,11 @@ def _tame(value: Any, path: tuple[int, ...] = ()) -> Any:
     return {"<pairs>": sorted(json.dumps(p, sort_keys=True, default=_written) for p in pairs)}
 
 
-def _exact(value: Any) -> bool:
-    """Whether every mapping, list and tuple in `value` is of exactly its kind (an ordered or a default mapping
-    included), read from the type and with no method of any value run: `json` asks a subclass of a mapping or a
-    tuple for its items, so a state that holds one is written by `_tame`, which does not. One pass."""
+def _exact(value: Any, strict: bool = False) -> bool:
+    """Whether every part of `value` is of exactly a plain kind: no subclass of a plain kind anywhere (a mapping, a
+    list, a tuple, a set, a text, a number ...: its version is that of its plain copy), and no deque (written by
+    `_tame`, which looks out for a cycle); `strict` also asks that no part is of a kind that is none of the plain
+    ones. Read from the type, with no method of any value run; one pass."""
     seen: set[int] = set()
     todo = [value]
     while todo:
@@ -251,25 +257,38 @@ def _exact(value: Any) -> bool:
                 seen.add(id(v))
                 todo.extend(v)
                 todo.extend(v.values())
-        elif t is list or t is tuple:
+        elif t is list or t is tuple or t is set or t is frozenset:
             if id(v) not in seen:
                 seen.add(id(v))
                 todo.extend(v)
-        elif issubclass(t, (dict, list, tuple)):
+        elif t is deque:
+            return False
+        elif (base := _plain_base(t)) is None:
+            if strict:
+                return False
+        elif base is not t:
             return False
     return True
 
 
 def version_text(value: Any) -> str:
     """`value` as the canonical JSON text a version is the hash of: keys in order, a value JSON cannot hold written
-    by `_written`; a state JSON cannot write as it is (a key that is not a text, keys that cannot be put in one
-    order, a whole number past the limit on digits, a list that holds itself) or that holds a subclass of a mapping,
-    a list or a tuple (which `json` would ask for its items) is written by `_tame`."""
+    by `_written`. A state that holds a subclass of a plain kind has the version of its plain copy (`plain_copy`, which
+    reads it by the base type's own operations and runs none of its methods); a state JSON cannot write as it is (a
+    key that is not a text, keys that cannot be put in one order, a whole number past the limit on digits, a list that
+    holds itself) or that holds a deque is written by `_tame`."""
     if _exact(value):
         try:
             return json.dumps(value, sort_keys=True, default=_written)
         except (TypeError, ValueError):
             pass
+    else:
+        value = plain_copy(value, None, "the state", True)
+        if _exact(value):
+            try:
+                return json.dumps(value, sort_keys=True, default=_written)
+            except (TypeError, ValueError):
+                pass
     return json.dumps(_tame(value), sort_keys=True, default=_written)
 
 
@@ -308,47 +327,187 @@ def _unheld(value: Any, where: str) -> Refused:
     )
 
 
-def plain_copy(value: Any, memo: dict[int, Any] | None = None, where: str = "the state") -> Any:
+_MRO = type.__dict__["__mro__"]
+_IP_KINDS = {
+    n: k for n, k in vars(ipaddress).items() if n[:4] in ("IPv4", "IPv6") and isinstance(k, type)
+}
+_ADDRESSES = tuple(k for n, k in _IP_KINDS.items() if n.endswith("Address"))
+_INTERFACES = tuple(k for n, k in _IP_KINDS.items() if n.endswith("Interface"))
+_BLOCKS = tuple(k for n, k in _IP_KINDS.items() if not n.endswith(("Address", "Interface")))
+_BASES = {
+    id(k): k
+    for k in (
+        *_COPIED,
+        str,
+        int,
+        float,
+        bytes,
+        complex,
+        Decimal,
+        Fraction,
+        datetime,
+        date,
+        time,
+        timedelta,
+        uuid.UUID,
+        pathlib.PosixPath,
+        pathlib.PurePosixPath,
+        pathlib.PureWindowsPath,
+        *_ADDRESSES,
+        *_INTERFACES,
+        *_BLOCKS,
+    )
+}
+
+
+def _plain_base(t: type) -> type | None:
+    """The plain kind a type is, or is a subclass of (the first of its bases that is one), read from the type's own
+    list of bases: nothing the type or its metaclass defines runs."""
+    for k in _MRO.__get__(t):
+        if id(k) in _BASES:
+            return k  # type: ignore[no-any-return]
+    return None
+
+
+def _leaf(value: Any, base: type, where: str) -> Any:
+    """The plain value of `value`, a value of a subclass of the immutable plain kind `base`, as a value of exactly
+    `base`: read by the base type's own operations (`str.__str__`, `int.__int__`, `datetime.year` ...), so no method
+    the subclass defines runs. A time of a zone of the author's kind is refused."""
+    try:
+        if base is str:
+            return str.__str__(value)
+        if base is int:
+            return int.__int__(value)
+        if base is float:
+            return float.__float__(value)
+        if base is bytes:
+            return bytes.__getitem__(value, slice(None))
+        if base is complex:
+            return complex(complex.real.__get__(value), complex.imag.__get__(value))
+        if base is Decimal:
+            return Decimal(Decimal.as_tuple(value))
+        if base is Fraction:
+            return Fraction(
+                int.__int__(Fraction.numerator.__get__(value)),
+                int.__int__(Fraction.denominator.__get__(value)),
+            )
+        if base is datetime or base is time:
+            zone = base.tzinfo.__get__(value)
+            if not (zone is None or type(zone) is timezone):
+                raise _unheld(zone, where)
+            fields = (base.hour, base.minute, base.second, base.microsecond)
+            parts = tuple(f.__get__(value) for f in fields)
+            if base is datetime:
+                parts = (
+                    datetime.year.__get__(value),
+                    datetime.month.__get__(value),
+                    datetime.day.__get__(value),
+                    *parts,
+                )
+            return base(*parts, tzinfo=zone, fold=base.fold.__get__(value))
+        if base is date:
+            return date(
+                date.year.__get__(value), date.month.__get__(value), date.day.__get__(value)
+            )
+        if base is timedelta:
+            return timedelta(
+                timedelta.days.__get__(value),
+                timedelta.seconds.__get__(value),
+                timedelta.microseconds.__get__(value),
+            )
+        if base is uuid.UUID:
+            return uuid.UUID(int=int.__int__(uuid.UUID.int.__get__(value)))
+        if _one_of(base, (pathlib.PosixPath, pathlib.PurePosixPath, pathlib.PureWindowsPath)):
+            return base(pathlib.PurePath.__str__(value))
+        if _one_of(base, _ADDRESSES):
+            ip = object.__getattribute__(value, "_ip")
+            scope = (
+                object.__getattribute__(value, "_scope_id")
+                if base is ipaddress.IPv6Address
+                else None
+            )
+            return base(ip) if scope is None else base(f"{base(ip)}%{scope}")
+        if _one_of(base, _INTERFACES):
+            return base(
+                (
+                    object.__getattribute__(value, "_ip"),
+                    object.__getattribute__(value, "_prefixlen"),
+                )
+            )
+        # a block of addresses holds its first address as the first of its own attributes
+        first = next(
+            m
+            for m in object.__getattribute__(value, "__dict__").values()
+            if _one_of(type(m), _ADDRESSES)
+        )
+        return base(
+            (object.__getattribute__(first, "_ip"), object.__getattribute__(value, "_prefixlen"))
+        )
+    except (TypeError, ValueError, AttributeError, OverflowError, ArithmeticError):
+        raise _unheld(value, where) from None
+
+
+def _refuse(value: Any, where: str, lenient: bool) -> Any:
+    if lenient:
+        return value
+    raise _unheld(value, where)
+
+
+def plain_copy(
+    value: Any, memo: dict[int, Any] | None = None, where: str = "the state", lenient: bool = False
+) -> Any:
     """A copy of `value` made by its kind, or `Refused`. A mapping (and an ordered or a default one), a list, a tuple,
-    a set, a frozen set, a deque and a byte array of exactly those kinds are copied into new ones, parts shared inside
+    a set, a frozen set, a deque and a byte array are copied into new ones of exactly those kinds, parts shared inside
     `value` stay shared in the copy and a list that holds itself holds its copy; the immutable standard kinds
-    (`_immutable`) are held as they are. Any other value (an object of the author's class, a subclass of a standard
-    kind, any other kind) is refused with a bounded reason that names its kind and says where it was (`where`): the
+    (`_immutable`) are held as they are. A subclass of any of these kinds (an enumeration member of a text or a number
+    included) is copied as the plain kind: read by the base type's own operations (`dict.items`, `list.__iter__`,
+    `str.__str__`, `int.__int__` ...), so that none of its methods runs, and the copy is a new value of exactly the plain
+    kind that shares nothing with it; what the subclass holds beside its value (its own attributes) is not kept. Any
+    other value (an object of the author's class that is no subclass of a plain kind, a time with a zone of the
+    author's, a function) is refused with a bounded reason that names its kind and says where it was (`where`): the
     state is plain data, and a copy neither shares a value it cannot copy nor asks it to copy itself (as
-    `copy.deepcopy` does). The kind is read from the exact type; no method of the value runs. One pass."""
+    `copy.deepcopy` does). `lenient` leaves such a value as it is instead of refusing it (a version is written of a
+    state that holds one). The kind is read from the type; no method of the value runs. One pass."""
     t = type(value)
     if id(t) in _LEAF_IDS:
         return value
     memo = {} if memo is None else memo
+    k = t
     if id(t) not in _COPIED_IDS:
         if _immutable(value):
             return value
-        raise _unheld(value, where)
-    if t is defaultdict and not (
-        value.default_factory is None or any(value.default_factory is k for k in _DEFAULTS)
-    ):
-        raise _unheld(value.default_factory, where)
+        k = _plain_base(t)  # type: ignore[assignment]
+        if k is None or k is t:
+            return _refuse(value, where, lenient)
+        if id(k) not in _COPIED_IDS:
+            try:
+                return _leaf(value, k, where)
+            except Refused:
+                return _refuse(value, where, lenient)
+    factory = defaultdict.default_factory.__get__(value) if k is defaultdict else None
+    if k is defaultdict and not (factory is None or any(factory is d for d in _DEFAULTS)):
+        return _refuse(factory, where, lenient)
     if (held := memo.get(id(value))) is not None:
         return held
-    if _one_of(t, (tuple, frozenset)):
-        out: Any = t(plain_copy(m, memo, where) for m in value)
-    elif t is bytearray:
-        out = bytearray(value)
+    if _one_of(k, (tuple, frozenset)):
+        out: Any = k(plain_copy(m, memo, where, lenient) for m in k.__iter__(value))
+    elif k is bytearray:
+        out = bytearray(bytearray.__getitem__(value, slice(None)))
     else:
         out = memo[id(value)] = (
-            defaultdict(value.default_factory)
-            if t is defaultdict
-            else deque(maxlen=value.maxlen)
-            if t is deque
-            else t()
+            defaultdict(factory)
+            if k is defaultdict
+            else deque(maxlen=deque.maxlen.__get__(value))
+            if k is deque
+            else k()
         )
-        if isinstance(out, dict):
-            for k, m in value.items():
-                out[plain_copy(k, memo, where)] = plain_copy(m, memo, where)
-        elif t is set:
-            out.update(plain_copy(m, memo, where) for m in value)
+        if issubclass(k, dict):
+            for key, m in (OrderedDict if k is OrderedDict else dict).items(value):
+                out[plain_copy(key, memo, where, lenient)] = plain_copy(m, memo, where, lenient)
+        elif k is set:
+            out.update(plain_copy(m, memo, where, lenient) for m in set.__iter__(value))
         else:
-            out.extend(plain_copy(m, memo, where) for m in value)
+            out.extend(plain_copy(m, memo, where, lenient) for m in k.__iter__(value))
     memo[id(value)] = out
     return out
 
@@ -356,9 +515,9 @@ def plain_copy(value: Any, memo: dict[int, Any] | None = None, where: str = "the
 def plain_records(
     records: Mapping[str, Any], status_fields: Mapping[str, str], where: str
 ) -> dict[str, Any]:
-    """`plain_copy` of `records`, after the statuses are asked: a status that `plain_copy` would refuse for its kind (an
-    enumeration member, a text of a subclass, an object of the author's) is refused as the base refuses a status that is
-    not exactly a `str` (`status_kind_refusal`, naming the record), whatever else the record holds and whichever field
+    """`plain_copy` of `records`, after the statuses are asked: a status that is of a kind `plain_copy` would refuse or
+    would read as another (an enumeration member, a text of a subclass, an object of the author's) is refused as the base
+    refuses a status that is not exactly a `str` (`status_kind_refusal`, naming the record), whatever else the record holds and whichever field
     comes first; a status that is plain data and no text is left to the step, which asks it of the records a request
     names. `status_fields` says in which field a type holds its status (the default field for the others)."""
     if type(records) is dict:
@@ -371,8 +530,10 @@ def plain_records(
             )
             if type(status) is not str and status is not None:
                 try:
-                    plain_copy(status, None, where)
+                    unchanged = type(plain_copy(status, None, where)) is type(status)
                 except Refused:
+                    unchanged = False
+                if not unchanged:
                     refusal = status_kind_refusal(
                         status, f"the status of record `{shown_name(name)}`"
                     )
@@ -454,7 +615,10 @@ class InMemoryTrialPort:
         for name in sorted(set(self.records) - set(copy.records)):
             self.remove_record(name)
         for name, record in copy.records.items():
-            if differs(self.records.get(name), record):
+            held = self.records.get(name)
+            # a record that holds anything but exact plain kinds (set there by a test) is written, not compared:
+            # no method of what it holds runs
+            if not _exact(held, True) or differs(held, record):
                 self.write_record(name, record)
         self.stage = copy.stage
 

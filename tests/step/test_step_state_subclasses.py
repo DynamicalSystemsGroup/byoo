@@ -319,16 +319,14 @@ def test_the_step_answers_over_a_state_that_holds_a_subclass(entry, kind, place)
 
 @pytest.mark.parametrize(("kind", "place"), CASES)
 def test_a_landing_whose_operation_writes_a_subclass_lands_it_as_the_plain_kind(kind, place):
+    note = build(kind, place)
+
     def write(copy, params):
-        copy.records["b3"] = {
-            "type": "book",
-            "title": "T",
-            "colour": "c",
-            "note": build(kind, place),
-        }
+        copy.records["b3"] = {"type": "book", "title": "T", "colour": "c", "note": note}
 
     step, port = make()
     step.operations["put"] = write
+    del CALLS[:]
     got = caught(step.land, put_request({}))
     assert isinstance(got, Landing), shown(got)
     assert no_subclass(port.records["b3"], kind)
