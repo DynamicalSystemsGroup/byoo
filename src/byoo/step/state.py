@@ -432,9 +432,10 @@ def version_text(value: Any) -> str:
     operations, so that no method of the subclass runs): a state and its copy have one version. A state JSON cannot write as it is
     (a key that is not a text, an exact `Counter`, `OrderedDict` or `defaultdict`, a text of the shape of what is written
     for a kind, a whole number past the limit on digits, a list that holds itself) or that holds a part in more than one
-    place (its text would be as long as the parts are many) is written by `_Text`. What the text leaves apart: a tuple and
-    a list, a key that is a text and one that is a number, a truth value or none, a text and the `repr` a kind is written
-    by, a `Counter`, an `OrderedDict` or a `defaultdict` and a mapping, and the cycles that hold different ancestors."""
+    place (its text would be as long as the parts are many) is written by `_Text`. The version of a state tells apart a tuple from a list, a text key from a number, truth or none
+    key, a text from the repr a kind is written by, an exact Counter, OrderedDict or defaultdict from a mapping, and a cycle
+    by the ancestor it holds; a state of text keys, lists, mappings, numbers, texts, none and truth values has the version
+    it always had; a state holding any of the others has a new version once, from this change (A18f)."""
     exact, simple, shared, tuples = _survey(value)
     if not exact:
         value = plain_copy(value, None, "the state", True)
