@@ -898,7 +898,6 @@ LEFT = (
     "answer:raises",
     "answer:lazy generator that raises",
     "tier_of:raises",
-    "tier_of:wrong arity",
     "rule run:",
     "run domain:",
     "records:int values",
