@@ -86,6 +86,23 @@ class Refusal:
 STATUS_REQUIRED = "a status that is exactly a str (or none, where the record has none)"
 
 
+NO_STATUS = object()
+"""What a status of no str kind stands for when it is read: some status, no one a declaration names."""
+
+
+def read_status(value: object) -> object:
+    """A status the base is asked at or leaves (a record's own status, the status left of a change) as it is read: a
+    text as it is, none as none, a value of a str kind (a subclass of `str`, a member of a str enumeration) as the
+    plain characters it holds (`str.__str__`: no method of it runs), and any other value by its kind alone, as
+    `NO_STATUS`: never hashed, compared or shown by a method of its own, and matching no status a declaration names,
+    only a declaration for any status."""
+    if value is None or type(value) is str:
+        return value
+    if issubclass(type(value), str):
+        return str.__str__(value)  # type: ignore[arg-type]
+    return NO_STATUS
+
+
 def status_kind_refusal(
     value: object, what: str, none_ok: bool = True, detail: object = None
 ) -> Refusal | None:

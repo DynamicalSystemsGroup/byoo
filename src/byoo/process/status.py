@@ -18,7 +18,7 @@ from typing import Any
 from byoo.process.guard import GuardRegistry
 from byoo.process.ontology import ProcessOntology, StatusChange
 from byoo.process.permission import Permissions, Permitted
-from byoo.process.refusal import Refusal, RefusalKind, status_kind_refusal
+from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
 from byoo.process.stage import ANY
 from byoo.shown import shown_name, shown_repr
 
@@ -38,12 +38,6 @@ def _status_to_refusal(to: object, detail: object = None) -> Refusal | None:
     return status_kind_refusal(to, "the status to", False, detail)
 
 
-def _left(current: object) -> str | None:
-    """The status left as it is read: a text as it is, anything else by its kind alone, as none. It names no status,
-    so only a change declared from any status applies to it, and no method of it runs."""
-    return current if type(current) is str else None
-
-
 class StatusGate:
     """The status changes of one process ontology, with the guards a pairing supplies."""
 
@@ -61,10 +55,10 @@ class StatusGate:
 
     def change(self, current: Any, to: str) -> StatusChange | None:
         """The declared change from `current` to `to`, or None when it is no change or none is declared. A status
-        left that is not exactly a text is read by its kind alone (`_left`); a status to that is not declares none."""
+        left that is not exactly a text is read by its kind alone (`read_status`); a status to that is not declares none."""
         if type(to) is not str:
             return None
-        left = _left(current)
+        left = read_status(current)
         if left == to:
             return None
         for c in self.ontology.status_changes:

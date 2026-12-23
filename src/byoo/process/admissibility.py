@@ -26,7 +26,7 @@ from enum import StrEnum
 
 from byoo.bounded import bound_fields
 from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
-from byoo.process.refusal import Refusal, RefusalKind, status_kind_refusal
+from byoo.process.refusal import Refusal, RefusalKind, read_status
 from byoo.shown import shown_name
 
 
@@ -64,10 +64,10 @@ class Admissibility:
         onto = self._onto
         if action in onto.always_admissible:
             return Admission()
-        refusal = status_kind_refusal(status, "the status asked")
-        if refusal is not None:
-            return refusal
-        where = _where(stage, status)
+        where = _where(stage, status)  # the status as shown, safely
+        status = read_status(
+            status
+        )  # a str kind as its characters, any other kind by its kind alone
         if action not in self._declared:
             return self._refuse(action, where, AdmissibilityCause.UNDECLARED, "a declared action")
         entries = [e for e in onto.admissibility if e.action == action]

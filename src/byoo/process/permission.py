@@ -20,7 +20,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from byoo.process.ontology import Attribution, Enforcement, PermissionRule, ProcessOntology
-from byoo.process.refusal import Refusal, RefusalKind, status_kind_refusal
+from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
 from byoo.process.stage import ANY
 from byoo.shown import LISTED, joined, shown_name, shown_repr, sorted_names
 
@@ -51,10 +51,9 @@ class Permissions:
         refusal = status_kind_refusal(status, "the status asked")
         if refusal is not None:
             return refusal
-        # a status left that is not exactly a text is read by its kind alone: it is a status left that no rule
-        # names, so only a rule for any status left matches it, and no method of it runs
-        left = from_status if type(from_status) is str or from_status is None else _OTHER
-        query = (stage, status, left)
+        # a status left is read as `read_status` reads it: a str kind as its characters, any other kind by its kind
+        # alone, so that only a rule for any status left matches it, and no method of it runs
+        query = (stage, status, read_status(from_status))
         rules = [r for r in self._onto.permissions if r.action == action]
         where = _where(stage, status, from_status)
         recorded = []
@@ -98,10 +97,6 @@ class Permissions:
                 required="the actor, named",
             )
         return None
-
-
-_OTHER = object()
-"""What a status left of another kind than a text stands for in a query: some status, no one a rule names."""
 
 
 def _where(stage: str | None, status: str | None, from_status: str | None) -> str:
