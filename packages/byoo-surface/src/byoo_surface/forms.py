@@ -143,7 +143,7 @@ _MEMBER_LINE = re.compile(rb"- \[\[(.+)\]\]")
 _LONG_KEY = 1000
 """A YAML reader takes a plain key of at most 1024 characters; a longer one is written as an explicit key."""
 _NO_BASE = "http://x-byoo-surface-relative.invalid/"
-"""The base a Turtle file is read against: an IRI that comes out under it was relative."""
+"""The base the form's own graphs are read again against, after a file has passed the check for relative IRIs."""
 _READ_ERRORS = (
     ValueError,
     TypeError,
@@ -177,11 +177,17 @@ def _escaped(c: str, quoted: bool) -> str:
     return f"\\U{o:08x}"
 
 
-def _bounded(text: str, quoted: bool, limit: int = SHOWN) -> str:
+def _rest(iri: str, base: str, scheme: str) -> str:
+    """The relative reference an IRI read against `base` stands for: what follows the base, or (of a
+    scheme-relative reference, which keeps its own host) what follows the scheme."""
+    return iri[len(base) :] if iri.startswith(base) else iri[len(scheme) :]
+
+
+def _bounded(text: str, quoted: bool, room: int = SHOWN) -> str:
     out, length, taken = [], 0, 0
-    for c in text[:limit]:
+    for c in text[:room]:
         piece = _escaped(c, quoted)
-        if length + len(piece) > limit:
+        if length + len(piece) > room:
             break
         out.append(piece)
         length += len(piece)
@@ -192,22 +198,51 @@ def _bounded(text: str, quoted: bool, limit: int = SHOWN) -> str:
     return body
 
 
-def bounded(text: str, limit: int = SHOWN) -> str:
+def bounded(text: str, room: int = SHOWN) -> str:
     """`text` as one printable line of at most 4000 characters: its text with control and direction characters
-    written as escapes, whole to `limit` characters (`SHOWN` unless given) of that written text and then its
-    head and its length. The head is the whole characters whose written text fits `limit`; the length is
+    written as escapes, whole to `room` characters (`SHOWN` unless given) of that written text and then its
+    head and its length. The head is the whole characters whose written text fits `room`; the length is
     that of `text` itself."""
-    return _bounded(str.__str__(text), quoted=False, limit=limit)
+    return _bounded(str.__str__(text), quoted=False, room=room)
 
 
-def shown(value: Any, limit: int = SHOWN) -> str:
+def shown(value: Any, room: int = SHOWN) -> str:
     """`value` as a refusal shows it: a text in backquotes, written as one printable line as `bounded` does (a
-    backquote and a backslash written as escapes too); any other value by its kind. A name a request gives is
-    shown with `limit=NAME_SHOWN`: its text with control and direction characters written as escapes, whole
-    to 1000 characters of that written text and then its head and its length."""
+    backquote and a backslash written as escapes too) to at most `room` characters; any other value by its
+    kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
+    characters written as escapes, whole to 1000 characters of that written text and then its head and its
+    length."""
     if isinstance(value, str):
-        return "`" + _bounded(str.__str__(value), quoted=True, limit=limit) + "`"
+        return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
+
+
+def fitted(before: str, value: Any, after: str = "", *, setting: bool = False) -> str:
+    """`before`, `value` as `shown` gives it (as `setting_shown` gives it, for a store setting's value) and
+    `after`, as one line of at most 4000 characters: the value is given the room the rest leaves."""
+    room = max(SHOWN - len(before) - len(after) - 2, 100)
+    middle = setting_shown(value, room) if setting else shown(value, room)
+    return before + middle + after
+
+
+def setting_shown(value: Any, room: int = SHOWN) -> str:
+    """A store setting's refused `value` as a refusal shows it: a text by `shown`; True, False, None, an integer
+    or a float by its value (an integer of more than about 900 digits only by how many it has, never converted
+    to text); any other value by its kind."""
+    if isinstance(value, str):
+        return shown(value, room)
+    if value is None:
+        return "None"
+    if isinstance(value, bool):
+        return bool.__repr__(value)
+    if isinstance(value, int):
+        bits = int.bit_length(value)
+        if bits > 3000:
+            return f"an integer of about {bits * 30103 // 100000 + 1} digits"
+        return int.__repr__(value)
+    if isinstance(value, float):
+        return float.__repr__(value)
+    return _bounded(type(value).__name__, quoted=False, room=60)
 
 
 def _key_text(key: Any) -> str:
@@ -234,8 +269,12 @@ def limit_problem(setting: str, value: Any) -> str | None:
     """Why `value` cannot be the read limit `setting`, or None: a whole number from 1 to its `LIMIT_MAX`."""
     top = LIMIT_MAX[setting]
     if type(value) is not int or not 1 <= value <= top:
-        shown_value = shown(value) if isinstance(value, str) else bounded(repr(value))
-        return f"the store setting `{setting}` is {shown_value}, not a whole number from 1 to {top}"
+        return fitted(
+            f"the store setting `{setting}` is ",
+            value,
+            f", not a whole number from 1 to {top}",
+            setting=True,
+        )
     return None
 
 
@@ -716,6 +755,9 @@ class MarkdownFrontMatter:
             raise ValueError(
                 f"record {shown(name)}: a {type(rec).__name__}, not a mapping of fields"
             )
+        problem = _shape_problem(rec, READ_DEPTH)
+        if problem is not None:
+            raise ValueError(bounded(f"record {shown(name)}: {problem}"))
         if self.check is not None:
             try:
                 self.check(name, rec)
@@ -960,8 +1002,39 @@ def _unread(files: Mapping[str, Any], exc: Exception, reader: Callable) -> str:
 # ---- RDF Turtle -------------------------------------------------------------------------------------------
 
 
+def _shape_problem(value: Any, deepest: int | None = None) -> str | None:
+    """Why `value` cannot be written, by its shape, or None: a list or mapping that contains itself, or (when
+    `deepest` is given) one nested more than `deepest` levels. Walked without recursion."""
+    on_path: set[int] = set()
+    stack: list[tuple[Any, str, int, bool]] = [(value, "", 0, False)]
+    while stack:
+        item, at, depth, leaving = stack.pop()
+        if leaving:
+            on_path.discard(id(item))
+            continue
+        if not isinstance(item, list | tuple | dict):
+            continue
+        where = at or "the record"
+        if id(item) in on_path:
+            return bounded(f"a value that contains itself, at {where}")
+        if deepest is not None and depth > deepest:
+            return bounded(f"a value nested more than {deepest} levels, at {where}")
+        on_path.add(id(item))
+        stack.append((item, at, depth, True))
+        if isinstance(item, dict):
+            for k, v in item.items():
+                key = _segment(k) if type(k) is str else "?"
+                stack.append((v, f"{at}.{key}" if at else key, depth + 1, False))
+        else:
+            stack.extend((v, f"{at}[{i}]", depth + 1, False) for i, v in enumerate(item))
+    return None
+
+
 def _json_problem(value: Any) -> str | None:
     """The first value JSON has no form for, or None."""
+    cycle = _shape_problem(value)
+    if cycle is not None:
+        return cycle
     stack: list[tuple[Any, str]] = [(value, "")]
     while stack:
         item, at = stack.pop()
@@ -1169,17 +1242,22 @@ class RdfTurtle:
             text = blob.decode("utf-8")
         except UnicodeDecodeError:
             raise ValueError(f"file {shown(path)}: not UTF-8 text") from None
+        # The file is read against a base no file can name: a scheme and a host made from the file's own
+        # digest. An IRI that comes out under that scheme was relative (a scheme-relative `//host/path`
+        # too); one the file writes in full never does.
+        token = hashlib.sha256(blob).hexdigest()[:16]  # the file cannot hold the digest of itself
+        scheme, base = f"x-byoo-{token}", f"x-byoo-{token}://{token}.invalid/"
         try:
-            graph = Graph().parse(data=text, format="turtle", publicID=_NO_BASE)
+            graph = Graph().parse(data=text, format="turtle", publicID=base)
         except _READ_ERRORS as exc:
             raise ValueError(
                 f"file {shown(path)}: not Turtle the form reads ({type(exc).__name__})"
             ) from None
         relative = sorted(
-            str.__str__(iri)[len(_NO_BASE) :]
+            _rest(str.__str__(iri), base, scheme + ":")
             for triple in graph
             for iri in (t.datatype if isinstance(t, Literal) else t for t in triple)
-            if isinstance(iri, URIRef) and str.__str__(iri).startswith(_NO_BASE)
+            if isinstance(iri, URIRef) and str.__str__(iri).startswith(scheme + ":")
         )
         if relative:
             raise ValueError(
@@ -1480,6 +1558,7 @@ __all__ = [
     "MarkdownFrontMatter",
     "RdfTurtle",
     "bounded",
+    "fitted",
     "is_iri",
     "is_spec",
     "limit_problem",
@@ -1487,6 +1566,7 @@ __all__ = [
     "plain",
     "resolve",
     "same",
+    "setting_shown",
     "shown",
     "term_problem",
     "terms_problem",

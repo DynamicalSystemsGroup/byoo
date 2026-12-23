@@ -54,8 +54,12 @@ def lock_wait_problem(value: Any) -> str | None:
     ok = type(value) in (int, float) and 0 <= value <= LOCK_WAIT_MAX  # NaN fails the comparison
     if ok:
         return None
-    shown_value = forms.shown(value) if isinstance(value, str) else forms.bounded(repr(value))
-    return f"the store setting `lock_wait` is {shown_value}, not a number of seconds from 0 to {LOCK_WAIT_MAX}"
+    return forms.fitted(
+        "the store setting `lock_wait` is ",
+        value,
+        f", not a number of seconds from 0 to {LOCK_WAIT_MAX}",
+        setting=True,
+    )
 
 
 def _parsed(setting: str, text: str) -> int | float | None:
@@ -86,7 +90,7 @@ def limits_from(environ: Mapping[str, str]) -> dict[str, int | float]:
                 wanted = f"a whole number from 1 to {forms.LIMIT_MAX[setting]}"
             raise stop(
                 BAD_ARGUMENTS,
-                f"`{variable}` is {forms.shown(text, forms.NAME_SHOWN)}, not {wanted}",
+                forms.fitted(f"`{variable}` is ", text, f", not {wanted}"),
                 f"environment variable `{variable}`",
                 f"{wanted}, in decimal digits",
             )
