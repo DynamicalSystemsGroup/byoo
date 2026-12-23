@@ -322,7 +322,8 @@ def _check_hash_load(items: list[Any], subs: list[_Sub], step: int, scan: _Scan)
     """Hashing a tuple reads every place of it, as the tree it is (a frozenset's hash is read once, and a list,
     set or mapping is no key). Count the places that hashing the keys or elements of one container reads,
     beyond those the tuples hold once (a tuple read before holds one place), into the request's `hashed`, and
-    refuse (`_TooWide`) once that passes `SHARING_EXTRA`, before the hashing."""
+    refuse (`_TooWide`) a container with such places of its own once that passes `SHARING_EXTRA`, before the
+    hashing: one with none of its own is hashed, so that a problem it holds is found."""
     budget = scan.budget
     work = distinct = 0
     for i, _, _, hash_places in subs:
@@ -338,8 +339,9 @@ def _check_hash_load(items: list[Any], subs: list[_Sub], step: int, scan: _Scan)
             scan.hashed.add(id(t))
             distinct += len(t)
             stack.extend(x for x in t if type(x) is tuple)
-    budget.hashed += work - distinct
-    if budget.hashed > SHARING_EXTRA:
+    excess = work - distinct
+    budget.hashed += excess
+    if excess > 0 and budget.hashed > SHARING_EXTRA:  # a container with none of its own is hashed
         raise _TooWide
 
 

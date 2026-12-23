@@ -308,11 +308,13 @@ class Step:
         request = copied
         if trial is not None:
             where = f"the trial's parameters of action `{shown_name(request.action)}`"
-            budget = getattr(request, "_budget", None)  # the request's own, carried on its copy
+            # the trial's parameters are the values the request carries (a landing refuses another trial):
+            # counted on their own against the same bound, not added to the request's total
+            budget = Budget()
             trial_params = _canonical_params(trial.params, where, request.action, budget)
             if isinstance(trial_params, Refusal):
                 return trial_params
-            wide = None if budget is None else _too_wide(budget)
+            wide = _too_wide(budget)
             if wide is not None:
                 return wide
             trial = replace(trial, params=trial_params)
@@ -661,9 +663,7 @@ def _canonical_request(request: Request) -> Request | Refusal:
     wide = _too_wide(budget)
     if wide is not None:
         return wide
-    copied = replace(request, attachments=attachments, params=params)
-    object.__setattr__(copied, "_budget", budget)
-    return copied
+    return replace(request, attachments=attachments, params=params)
 
 
 _TEXT_FIELDS = (
