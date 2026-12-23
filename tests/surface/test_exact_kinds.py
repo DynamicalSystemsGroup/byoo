@@ -78,6 +78,10 @@ sys.stdout.buffer.write(pickle.dumps(m.outcome(*sys.argv[3:])))
 def subclass(base: type, mode: str, ran: list[str]) -> type:
     """A subclass of `base` whose methods each note in `ran` that they ran, then raise (`raising`) or do what
     the kind's own method does (`counting`); `endless` never ends iterating."""
+    if (
+        mode == "meta"
+    ):  # the class's own metaclass compares, shows and hashes it by code that notes it ran
+        return _with_meta(base, ran)
     body: dict[str, Any] = {}
     for name in METHODS:
         inherited = getattr(base, name, None)
@@ -96,6 +100,23 @@ def subclass(base: type, mode: str, ran: list[str]) -> type:
         if base is dict:
             body["items"] = lambda self: ((str(i), i) for i in itertools.count())
     return type("Odd" + base.__name__.title(), (base,), body)
+
+
+def _with_meta(base: type, ran: list[str]) -> type:
+    def trap(name: str) -> Any:
+        def method(self: Any, *a: Any) -> Any:
+            ran.append(name)
+            raise RuntimeError(name)
+
+        return method
+
+    meta = type(
+        "Meta",
+        (type,),
+        {n: trap(n) for n in ("__eq__", "__ne__", "__repr__", "__str__")}
+        | {"__hash__": type.__hash__},
+    )
+    return meta("Odd" + base.__name__.title(), (base,), {})
 
 
 def kind_of(kind: str, ran: list[str]) -> type:
@@ -148,7 +169,7 @@ def in_child(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
     return pickle.loads(done.stdout)
 
 
-KINDS = [f"{base}-{mode}" for base in BASES for mode in ("raising", "counting")]
+KINDS = [f"{base}-{mode}" for base in BASES for mode in ("raising", "counting", "meta")]
 ENDLESS = ["list-endless", "tuple-endless", "dict-endless"]
 
 
