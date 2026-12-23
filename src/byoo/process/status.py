@@ -33,10 +33,10 @@ class StatusAllowed:
     permitted: Permitted
 
 
-def _status_refusal(current: object, to: object) -> Refusal | None:
+def _status_refusal(current: object, to: object, detail: object = None) -> Refusal | None:
     """The refusal of the first of the two statuses that is not exactly a text (the status left may be none)."""
     for what, status, none_ok in (("the status left", current, True), ("the status to", to, False)):
-        refusal = status_kind_refusal(status, what, none_ok)
+        refusal = status_kind_refusal(status, what, none_ok, detail)
         if refusal is not None:
             return refusal
     return None
@@ -71,8 +71,9 @@ class StatusGate:
 
     def guard(self, current: Any, to: str, subject: Any) -> Refusal | None:
         """Run the guard of the change from `current` to `to` on `subject`; a failing guard is a refusal, and so
-        is a status that is not exactly a text (or none, for `current`)."""
-        refusal = _status_refusal(current, to)
+        is a status that is not exactly a text (or none, for `current`): its detail is a tuple, empty, as the detail
+        of a failing guard is a tuple of what it found, for a caller that reads every guard's detail so."""
+        refusal = _status_refusal(current, to, ())
         if refusal is not None:
             return refusal
         c = self.change(current, to)

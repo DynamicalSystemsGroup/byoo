@@ -17,6 +17,7 @@ from byoo.process import (
     AdmissibilityEntry,
     Effect,
     GuardRegistry,
+    GuardVerdict,
     ProcessOntology,
     Refusal,
     RefusalKind,
@@ -26,6 +27,7 @@ from byoo.process import (
     StatusGate,
     StatusScheme,
 )
+from byoo.process.stage import ANY
 from byoo.shown import shown_repr
 
 CALLS: list[str] = []
@@ -145,3 +147,26 @@ def test_change_judges_texts_and_none_as_before():
     assert g.change("open", "locked").id == "lock"
     assert g.change("open", "open") is None
     assert g.change(None, "locked") is None
+
+
+def any_gate() -> StatusGate:
+    ontology = ProcessOntology(
+        roles=(Role("keeper", RoleKind.PERSON),),
+        status_schemes=(StatusScheme(("doc",), ("open", "locked"), "open"),),
+        status_changes=(StatusChange("lock", ANY, "locked", "keeper", guard="g"),),
+        actions=(Action("lock", Effect.STATUS, writes=("doc",), supports_trial=True),),
+        admissibility=(AdmissibilityEntry("lock"),),
+    )
+    guards = GuardRegistry(
+        {"g": lambda subject: GuardVerdict(False, "found", "required", ("why",))}
+    )
+    return StatusGate(ontology, guards)
+
+
+def test_a_record_with_no_status_is_asked_as_it_always_was():
+    """None is the status left of a record that has none: `change` reads it and `guard` runs the guard."""
+    g = any_gate()
+    assert g.change(None, "locked").id == "lock"
+    got = g.guard(None, "locked", None)
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.GUARD_FAILED
+    assert got.detail == ("why",)

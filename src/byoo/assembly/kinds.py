@@ -58,7 +58,8 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
     """The names of the domain declaration that are not exactly a `str`."""
     w = _names(where)
     dom = "domain ontology"
-    for t in w.items("RR-29", dom, "types", decl.types):
+    types = w.items("RR-29", dom, "types", decl.types)
+    for t in types:
         d = f"type {shown_name(t.key)}"
         w.name("RR-29", d, "key", t.key)
         w.name("RR-30", d, "identity statement", t.identity, True)
@@ -109,8 +110,10 @@ def domain_kinds(decl: DomainDeclaration, where: str = CHECK2) -> tuple[Rejectio
         if w.name("RR-41", dom, "key of exceptions", key):
             w.name("RR-41", dom, f"exception {shown_name(key)}, reason", why)
     # DC-13: what a domain ontology leaves empty is read as a collection, so that it can be refused by what it holds
-    for t in w.items("RR-29", dom, "types", decl.types):
-        w.each("RR-47", f"type {shown_name(t.key)}", "status values", t.status_values, EITHER)
+    for t in types:
+        d = f"type {shown_name(t.key)}"
+        w.each("RR-47", d, "status values", t.status_values, EITHER)
+        w.name("RR-47", d, "initial status", t.initial_status, True)
     for what, held in (
         ("stages", decl.stages),
         ("signatures", decl.signatures),
