@@ -38,27 +38,34 @@ class Driver:
     name: str
     run: Callable[[Any], Iterable[object]]
     values: str
+    unfit: frozenset[str] = frozenset()
 
     def hostile(self) -> dict[str, Callable[[], Any]]:
         if self.values == "names":
-            return dict(NAMES)
-        if self.values == "declaration":
-            return {label: HOSTILE[label] for label in DECLARATION}
-        return dict(HOSTILE)
+            chosen = dict(NAMES)
+        elif self.values == "declaration":
+            chosen = {label: HOSTILE[label] for label in DECLARATION}
+        else:
+            chosen = dict(HOSTILE)
+        return {k: v for k, v in chosen.items() if k not in self.unfit}
 
 
 DRIVERS: dict[str, Driver] = {}
 
 
-def driver(name: str, values: str = "data") -> Callable[[Callable[[Any], Iterable[object]]], Any]:
-    """Register a driver under `name` (a duplicate is refused)."""
+def driver(
+    name: str, values: str = "data", unfit: Iterable[str] = ()
+) -> Callable[[Callable[[Any], Iterable[object]]], Any]:
+    """Register a driver under `name` (a duplicate is refused). `unfit` names the hostile values (labels) its
+    builders cannot place where the producer echoes them (the case table it runs has a name there that must be
+    a text of some length); each is a value the driver is not given, and says so here."""
     if values not in VALUES:
         raise ValueError(f"values is one of {VALUES}")
 
     def add(run: Callable[[Any], Iterable[object]]) -> Callable[[Any], Iterable[object]]:
         if name in DRIVERS:
             raise ValueError(f"a driver {name!r} is already registered")
-        DRIVERS[name] = Driver(name, run, values)
+        DRIVERS[name] = Driver(name, run, values, frozenset(unfit))
         return run
 
     return add
@@ -111,7 +118,9 @@ class _Finder(ast.NodeVisitor):
         self.generic_visit(node)
 
 
-def discover(root: Path, package: str) -> set[tuple[str, str]]:
+def discover(
+    root: Path, package: str, constructors: Iterable[str] = frozenset(), raising: bool = True
+) -> set[tuple[str, str]]:
     """The `(module, name)` of every function under `root` (the directory of the top package `package`) that
     builds a shown text: it calls `CONSTRUCTORS` or raises an exception with a message that is not a literal.
     `name` is the function, or `Class.method`, outermost (a nested function is its enclosing function's)."""
@@ -139,7 +148,7 @@ def code_of(module: str, name: str) -> types.CodeType | None:
         if obj is None:
             return None
         obj = obj.__dict__.get(part) if isinstance(obj, (type, types.ModuleType)) else None
-    obj = getattr(obj, "__func__", obj)
+    obj = getattr(obj, "fget", getattr(obj, "__func__", obj))
     return getattr(obj, "__code__", None)
 
 
