@@ -21,15 +21,25 @@ import logging
 import threading
 import time
 import warnings
+from urllib.parse import urlsplit
 
 import jwt
 import pytest
-from byoo_surface.mcp import lines, oidc
+from byoo_surface.mcp import lines, oidc, settings
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import ec, padding, rsa
 from cryptography.hazmat.primitives.asymmetric.utils import decode_dss_signature
+from entry_standin import entry
+from pydantic import AnyHttpUrl
 from test_oidc import token as signed_token
-from test_operator_probes import every_record, install_factory, records_hold_no_secret_and_fit
+from test_operator_probes import (
+    URL_VARIABLES,
+    every_record,
+    install_factory,
+    judged,
+    probe_env,
+    records_hold_no_secret_and_fit,
+)
 
 __all__ = ["every_record"]  # the fixture, imported for the tests here
 
@@ -137,6 +147,99 @@ def test_F14_a_token_in_an_exception_note_or_args_shows_in_no_record(every_recor
             log.exception("args")
     assert len(every_record.seen) == 4
     assert not leaks(every_record, PLAIN_TOKEN)
+
+
+# ---- probes u1, u2 (F3): a URL two parsers read differently ------------------------------------------
+
+
+DIFFERENTIAL = [
+    "http://evil.test\\@127.0.0.1:9/x",
+    "http://evil.com\\@localhost/x",
+    "http://evil.com\\@127.0.0.1/x",
+    "http://evil.com\\@localhost:80/",
+    "http://evil.com\u3002\\@localhost/",
+    "http://localhost\\@evil.com/x",
+    "https://evil.com\\@real.operator-domain.net/x",
+    "http://evil.com/\\@localhost/",
+    "http://localhost:80\\@evil.com/",
+    "http://[::1]\\@evil.com/",
+    "http://\\evil.com/",
+]
+
+
+U1 = [
+    *DIFFERENTIAL,
+    "http://evil.com?@localhost/",
+    "http://evil.com#@localhost/",
+    "http://evil.com\\.localhost/x",
+    "http:\\\\localhost\\x",
+    "http:/localhost/x",
+    "http:localhost/x",
+    "http://localhost\u2215@evil.com/",
+    "http://evil.com\uff3c@localhost/",
+    "http://127.0.0.1\u3002/x",
+    "http://user:pass@localhost/x",
+    "http://localhost@/x",
+]
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+@pytest.mark.parametrize("value", DIFFERENTIAL)
+def test_F14_a_url_whose_host_two_parsers_read_differently_is_refused(
+    variable, value, tmp_path, monkeypatch, capsys
+):
+    from test_operator import started_or_raised
+
+    _app, code, err = started_or_raised(
+        probe_env(tmp_path, **{variable: value}), monkeypatch, capsys
+    )
+    assert judged(code, err, variable) == "refuse", err
+
+
+@pytest.mark.parametrize("value", U1)
+def test_F14_probe_u1_a_url_taken_is_local_by_the_service_s_url_parser_too(
+    value, tmp_path, monkeypatch, capsys
+):
+    from test_operator import started_or_raised
+
+    env = probe_env(tmp_path, **{settings.ISSUER_VARIABLE: value})
+    _app, code, err = started_or_raised(env, monkeypatch, capsys)
+    if judged(code, err, settings.ISSUER_VARIABLE) == "accept":
+        host = AnyHttpUrl(value).host
+        assert oidc.loopback(host) == oidc.loopback(urlsplit(value).hostname), (value, host)
+        assert getattr(oidc, "url_host", lambda _v: None)(value) == host, (value, host)
+
+
+# ---- probes lo1, lo2 (F4): one spelling of the local machine is every spelling ------------------------
+
+
+SPELLINGS = [
+    "localhost", "localhost.", "LOCALHOST", "Localhost.",
+    "\uff4c\uff4f\uff23\uff21\uff2c\uff28\uff2f\uff33\uff34", "localhost\u3002", "localhost\uff0e",
+    "localhost\uff61", "127.0.0.1", "127.1", "0x7f.1", "0x7f.0.0.1", "2130706433", "127.0.0.1.",
+    "127.0.0.0", "127.255.255.255", "\uff11\uff12\uff17.\uff10.\uff10.\uff11", "[::1]", "::1",
+    "[0:0:0:0:0:0:0:1]", "[::0001]",
+    "128.0.0.1", "126.255.255.255", "localhost.localdomain", "foo.localhost", "a.b.LOCALHOST",
+    "0.0.0.0", "[::]", "localhos\u0442",
+]  # fmt: skip
+
+
+LOCAL = SPELLINGS[: SPELLINGS.index("128.0.0.1")]
+
+
+def _url_of(spelling: str) -> str:
+    host = spelling if spelling.startswith("[") or ":" not in spelling else f"[{spelling}]"
+    return f"http://{host}/mcp"
+
+
+@pytest.mark.parametrize("spelling", SPELLINGS)
+def test_F14_probe_lo1_every_check_reads_a_spelling_of_the_local_machine_alike(spelling):
+    local = spelling in LOCAL
+    assert oidc.loopback(spelling) is local, spelling
+    assert settings.on_local_machine(spelling) is local, spelling
+    assert oidc.secure_url(_url_of(spelling)) is local, spelling
+    if settings.reserved_for_tests(spelling) and not settings.placeholder_host(spelling):
+        assert settings.on_local_machine(spelling), spelling
 
 
 # ---- probe l4 (F7, F8): the factory never raises and never lets a record print more than one line ---
@@ -261,6 +364,49 @@ def test_F14_a_warning_is_a_bounded_redacted_record_not_raw_stderr(
     ]
     assert not leaks(every_record, PLAIN_TOKEN)
     records_hold_no_secret_and_fit(every_record, [])
+
+
+# ---- the lax URL host: a host that is no host name, address or IDNA name -----------------------------
+
+
+LAX = [
+    "a.{{",
+    "$(id)",
+    '"\U0001f600',
+    "a{b}.net",
+    "x|y.net",
+    "a`b.net",
+    "a'b.net",
+    "a^b.net",
+    "a<b.net",
+]
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+@pytest.mark.parametrize("host", LAX)
+def test_F14_a_url_host_that_is_no_host_name_is_refused_naming_the_variable(
+    variable, host, tmp_path, monkeypatch, capsys
+):
+    from test_operator import started_or_raised
+
+    paths = {
+        settings.RESOURCE_VARIABLE: "/mcp",
+        settings.ISSUER_VARIABLE: "",
+        settings.JWKS_VARIABLE: "/k",
+    }
+    env = probe_env(tmp_path, **{variable: f"https://{host}{paths[variable]}"})
+    _app, code, err = started_or_raised(env, monkeypatch, capsys)
+    assert judged(code, err, variable) == "refuse", err
+
+
+# ---- probe r1 (F10): a bind address the machine does not have names the host -------------------------
+
+
+@pytest.mark.parametrize("host", ["[::1]", "a..b", "-a", "a b"])
+def test_F14_probe_r1_a_malformed_bind_host_names_the_host(host, tmp_path, monkeypatch, capsys):
+    env = probe_env(tmp_path, **{settings.HOST_VARIABLE: host})
+    code = entry.main([], env, preflight=True)
+    assert judged(code, capsys.readouterr().err, settings.HOST_VARIABLE) == "refuse"
 
 
 # ---- X1: a line is cut by bytes, not characters ---------------------------------------------------------

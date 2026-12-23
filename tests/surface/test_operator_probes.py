@@ -19,8 +19,36 @@ import logging
 import time
 
 import pytest
-from byoo_surface.mcp import lines
+from byoo_surface.mcp import lines, settings
 from test_oidc import token, verifier
+from test_operator import hosted_env, started_or_raised
+
+REAL_RESOURCE = "https://surface.operator-domain.net/mcp"
+
+
+REAL_ISSUER = "https://id.operator-domain.net"
+
+
+URL_VARIABLES = (settings.RESOURCE_VARIABLE, settings.ISSUER_VARIABLE, settings.JWKS_VARIABLE)
+
+
+PATHS = {
+    settings.RESOURCE_VARIABLE: "/mcp",
+    settings.ISSUER_VARIABLE: "",
+    settings.JWKS_VARIABLE: "/jwks",
+}
+
+
+def probe_env(tmp_path, **changes) -> dict[str, str]:
+    """The reviewers' base: a real-looking resource and issuer, the built-in verifier."""
+    base = {
+        settings.RESOURCE_VARIABLE: REAL_RESOURCE,
+        settings.ISSUER_VARIABLE: REAL_ISSUER,
+        settings.ALLOWED_HOSTS_VARIABLE: "surface.operator-domain.net",
+        settings.TOKEN_HOOK_VARIABLE: None,
+    }
+    base.update(changes)
+    return hosted_env(tmp_path, 8000, **base)
 
 
 def install_factory() -> None:
@@ -32,6 +60,164 @@ def holding(*secrets):
     import contextlib
 
     return getattr(lines, "holding", lambda *_: contextlib.nullcontext())(*secrets)
+
+
+def judged(code, err: str, variable: str | None) -> str:
+    """S1 and S2 over one start; the verdict: `accept` or `refuse`."""
+    assert not str(code).startswith("raised"), (code, err[:300])
+    assert "Traceback" not in err, err[:300]
+    out = err.splitlines()
+    for line in out:
+        assert len(line.encode("utf-8")) < 1024 and line.isprintable(), line[:200]
+    if code == 0:
+        return "accept"
+    assert code == 2 and len(out) == 1, (code, err[:400])
+    if variable is not None:
+        assert variable in out[0], out[0][:300]
+    return "refuse"
+
+
+# ---- probe fz: the URL settings' hosts ----------------------------------------------------------------
+
+
+HOSTS = [
+    "example.com", "example.com.", "www.example.COM", "EXAMPLE.NET", "a.b.example.org", "foo.example",
+    "x.test", "a.invalid", "foo.localhost", "foo.localhost.", "localhost", "localhost.", "LOCALHOST",
+    "127.0.0.1", "127.1", "0x7f.1", "2130706433", "[::1]", "[::1]:8443", "[fe80::1%25en0]",
+    "[fe80::1%en0]", "::1", "example.com%2e", "example%2Ecom", "ex%00.com", "a%2fb.com",
+    "user@real.operator-domain.net", "user:pw@real.operator-domain.net", "real.operator-domain.net.",
+    "REAL.Operator-Domain.NET", "b\u00fccher.operator-domain.net", "fa\u200cil.ir",
+    "\u0646\u0627\u0645\u0647\u200c\u0627\u06cc.ir", "xn--bcher-kva.operator-domain.net",
+    "xn--a.operator-domain.net", "xn--.operator-domain.net", "xn--zzzzzzzzzzzz.operator-domain.net",
+    "a" * 70 + ".net", "a" * 1000 + ".net", "\u0430pple.operator-domain.net", "example\u3002com",
+    "example\uff0ecom", "exam\uff50le.com", "example.com\u2024", "\u2024", "", "a b.net", "a\x00b.net",
+    "a\rb.net", "a\nb.net", "a\x1bb.net", "a\u202eb.net", "a\u2028b.net", "a\u2029b.net", "a\x85b.net",
+    "a\ud800b.net", "\U0001f600.operator-domain.net", "\u4e2d" * 300 + ".net", "*.operator-domain.net",
+    "real.operator-domain.net:99999", "real.operator-domain.net:abc", "real.operator-domain.net:",
+    "real.operator-domain.net:8443", "1.2.3.4", "[2001:db8::1]", "999.1.1.1", "a..b.net", ".net", "a.net..",
+]  # fmt: skip
+
+
+MUST_REFUSE = [
+    "example.com", "www.example.COM", "EXAMPLE.NET", "a.b.example.org", "foo.example", "x.test",
+    "a.invalid", "foo.localhost", "[fe80::1%25en0]", "example%2Ecom", "ex%00.com", "fa\u200cil.ir",
+    "xn--a.operator-domain.net", "xn--.operator-domain.net", "xn--zzzzzzzzzzzz.operator-domain.net",
+    "example\u3002com", "\u2024", "", "a b.net", "a\x00b.net", "a\rb.net", "a\nb.net", "a\x1bb.net",
+    "a\u202eb.net", "a\u2028b.net", "a\x85b.net", "a\ud800b.net", "real.operator-domain.net:99999",
+    "real.operator-domain.net:abc", "999.1.1.1",
+]  # fmt: skip
+
+
+MUST_ACCEPT = [
+    "real.operator-domain.net.", "REAL.Operator-Domain.NET", "b\u00fccher.operator-domain.net",
+    "\u0646\u0627\u0645\u0647\u200c\u0627\u06cc.ir", "xn--bcher-kva.operator-domain.net",
+    "real.operator-domain.net:8443", "1.2.3.4", "[2001:db8::1]",
+]  # fmt: skip
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+@pytest.mark.parametrize("host", HOSTS)
+def test_F14_probe_fz_a_url_host_is_refused_by_name_or_taken_cleanly(
+    variable, host, tmp_path, monkeypatch, capsys
+):
+    env = probe_env(tmp_path, **{variable: f"https://{host}{PATHS[variable]}"})
+    _app, code, err = started_or_raised(env, monkeypatch, capsys)
+    verdict = judged(code, err, variable)
+    if host in MUST_REFUSE:
+        assert verdict == "refuse", (host, err)
+    if host in MUST_ACCEPT:
+        assert verdict == "accept", (host, err)
+    if verdict == "refuse":
+        assert "cannot start" not in err, err
+
+
+# ---- probe lo and warn: one loopback predicate ------------------------------------------------------
+
+
+LOOPBACK = [
+    "127.0.0.1",
+    "127.0.0.2",
+    "127.255.0.9",
+    "localhost",
+    "localhost.",
+    "LOCALHOST",
+    "[::1]",
+]
+
+
+NOT_LOOPBACK_HTTP = ["foo.localhost", "0.0.0.0", "10.0.0.1", "surface.operator-domain.net"]
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+@pytest.mark.parametrize("host", LOOPBACK)
+def test_F14_probe_lo_a_loopback_http_url_is_taken(variable, host, tmp_path, monkeypatch, capsys):
+    value = f"http://{host}:8000{PATHS[variable]}"
+    changes = {variable: value}
+    if variable == settings.RESOURCE_VARIABLE:
+        changes[settings.ALLOWED_HOSTS_VARIABLE] = None
+    _app, code, err = started_or_raised(probe_env(tmp_path, **changes), monkeypatch, capsys)
+    assert judged(code, err, variable) == "accept", err
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+@pytest.mark.parametrize("host", NOT_LOOPBACK_HTTP)
+def test_F14_probe_lo_an_http_url_beyond_the_local_machine_is_refused(
+    variable, host, tmp_path, monkeypatch, capsys
+):
+    changes = {variable: f"http://{host}:8000{PATHS[variable]}"}
+    _app, code, err = started_or_raised(probe_env(tmp_path, **changes), monkeypatch, capsys)
+    assert judged(code, err, variable) == "refuse", err
+
+
+def test_F14_probe_lo_one_loopback_predicate_answers_every_check():
+    from byoo_surface.mcp import oidc
+
+    loopback = getattr(oidc, "loopback", lambda host: False)
+    for host in ("localhost", "localhost.", "LOCALHOST.", "127.0.0.1", "127.9.9.9", "::1", "[::1]"):
+        assert loopback(host) and settings.on_local_machine(host), host
+    for url in (
+        "http://localhost./x",
+        "http://LOCALHOST/x",
+        "http://127.0.0.2:9/x",
+        "http://[::1]/x",
+    ):
+        assert oidc.secure_url(url), url
+    for url in ("http://foo.localhost/x", "http://0.0.0.0/x"):
+        assert not oidc.secure_url(url), url
+    for host in ("foo.localhost", "0.0.0.0", "::", "10.0.0.1", "", None):
+        assert not loopback(host) and not settings.on_local_machine(host), host
+
+
+def test_F14_probe_warn_a_bracketed_bind_host_is_refused_naming_it(tmp_path, monkeypatch, capsys):
+    env = probe_env(tmp_path, **{settings.HOST_VARIABLE: "[::]"})
+    _app, code, err = started_or_raised(env, monkeypatch, capsys)
+    assert judged(code, err, settings.HOST_VARIABLE) == "refuse", err
+
+
+# ---- the survivors of the reviewers' mutants --------------------------------------------------------
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+def test_F14_a_joiner_outside_an_internationalised_host_is_refused_naming_it(
+    variable, tmp_path, monkeypatch, capsys
+):
+    value = f"https://surface.operator-domain.net/a\u200cb{PATHS[variable]}"
+    _app, code, err = started_or_raised(
+        probe_env(tmp_path, **{variable: value}), monkeypatch, capsys
+    )
+    assert judged(code, err, variable) == "refuse" and "joiner" in err, err
+
+
+@pytest.mark.parametrize("variable", URL_VARIABLES)
+@pytest.mark.parametrize("bad", ["\x00", "\x1b", "\r", "\t", "\x7f"])
+def test_F14_a_character_that_cannot_be_printed_in_a_url_is_refused_naming_it(
+    variable, bad, tmp_path, monkeypatch, capsys
+):
+    value = f"https://a{bad}b.operator-domain.net{PATHS[variable]}"
+    _app, code, err = started_or_raised(
+        probe_env(tmp_path, **{variable: value}), monkeypatch, capsys
+    )
+    assert judged(code, err, variable) == "refuse" and "printed" in err, err
 
 
 # ---- probe idp: the built-in verifier ----------------------------------------------------------------
@@ -188,6 +374,69 @@ def test_F14_with_the_fixed_log_detail_another_logger_s_record_shows_only_its_ev
     logging.getLogger("plain.library").warning("%s and %d", "short", 3)
     record = every_record.seen[0]
     assert record.args is None and record.getMessage() == "event=unclassified"
+
+
+# ---- the U11b review: the start line's URL, the allowed hosts and origins, and the Host comparison ---
+
+
+@pytest.mark.parametrize(
+    "variable, value",
+    [
+        (settings.ALLOWED_HOSTS_VARIABLE, "https://surface.operator-domain.net"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "surface.operator-domain.net/mcp"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "surface operator.net"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "a.operator-domain.net,,b.operator-domain.net"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "a.operator-domain.net,A.operator-domain.net"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "user@surface.operator-domain.net"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "surface.operator-domain.net:99999"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "surface.operator-domain.net:"),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "surface.operator-domain.net:8443"),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "https://client.operator-domain.net/path"),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "https://client operator.net"),
+        (
+            settings.ALLOWED_ORIGINS_VARIABLE,
+            "https://a.operator-domain.net,,https://b.operator-domain.net",
+        ),
+        (
+            settings.ALLOWED_ORIGINS_VARIABLE,
+            "https://a.operator-domain.net,HTTPS://a.operator-domain.net",
+        ),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "https://user@client.operator-domain.net"),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "ftp://client.operator-domain.net"),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "https://client.operator-domain.net:99999"),
+    ],
+)
+def test_F14_a_malformed_allowed_host_or_origin_is_refused_naming_it_and_the_form(
+    variable, value, tmp_path, monkeypatch, capsys
+):
+    _app, code, err = started_or_raised(
+        probe_env(tmp_path, **{variable: value}), monkeypatch, capsys
+    )
+    assert judged(code, err, variable) == "refuse", err
+    form = "name:port" if variable == settings.ALLOWED_HOSTS_VARIABLE else "scheme://name[:port]"
+    assert form in err, err
+
+
+@pytest.mark.parametrize(
+    "variable, value",
+    [
+        (settings.ALLOWED_HOSTS_VARIABLE, "surface.operator-domain.net"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "surface.operator-domain.net:8443, 10.0.0.5:8000"),
+        (settings.ALLOWED_HOSTS_VARIABLE, "[2001:db8::1]:8443"),
+        (settings.ALLOWED_ORIGINS_VARIABLE, "https://client.operator-domain.net"),
+        (
+            settings.ALLOWED_ORIGINS_VARIABLE,
+            "https://client.operator-domain.net:8443,http://127.0.0.1:3000",
+        ),
+    ],
+)
+def test_F14_a_well_formed_allowed_host_or_origin_is_taken(
+    variable, value, tmp_path, monkeypatch, capsys
+):
+    _app, code, err = started_or_raised(
+        probe_env(tmp_path, **{variable: value}), monkeypatch, capsys
+    )
+    assert judged(code, err, variable) == "accept", err
 
 
 # ---- an unexpected failure while a request is served: no token or query value in any record ------------

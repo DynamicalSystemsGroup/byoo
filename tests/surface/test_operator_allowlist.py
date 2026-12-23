@@ -20,10 +20,11 @@ import threading
 import time
 
 import pytest
-from byoo_surface.mcp import lines, oidc
+from byoo_surface.mcp import lines, oidc, settings
 from test_oidc import OTHER_RSA, RSA_KEY, Provider, public_jwk, verifier
 from test_oidc import token as signed_token
-from test_operator_probes import every_record
+from test_operator import started_from
+from test_operator_probes import every_record, judged, probe_env
 
 __all__ = ["every_record"]  # the fixture, imported for the tests here
 
@@ -187,6 +188,24 @@ def test_U13_the_full_log_detail_keeps_the_bound_and_the_jwt_barrier(every_recor
     assert b64(BODY, pad=True)[:20] not in text
 
 
+# ---- (c) the log detail setting --------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("value", ["verbose", "FULL ", "1", "debug"])
+def test_U13_a_log_detail_other_than_fixed_or_full_is_refused_naming_it(
+    value, tmp_path, monkeypatch, capsys
+):
+    env = probe_env(tmp_path, BYOO_SURFACE_LOG_DETAIL=value)
+    _app, code, err = started_from(env, monkeypatch, capsys)
+    assert judged(code, err, "BYOO_SURFACE_LOG_DETAIL") == "refuse"
+
+
+def test_U13_the_full_log_detail_is_refused_beyond_the_local_machine(tmp_path, monkeypatch, capsys):
+    env = probe_env(tmp_path, BYOO_SURFACE_LOG_DETAIL="full")
+    _app, code, err = started_from(env, monkeypatch, capsys)
+    assert judged(code, err, "BYOO_SURFACE_LOG_DETAIL") == "refuse"
+
+
 # ---- (6) an internationalised resource; the fetch connects where the parser points -------------------
 
 
@@ -208,6 +227,15 @@ def test_U13_the_fetch_connects_to_the_host_the_url_parser_read(monkeypatch):
     with pytest.raises(OSError):
         oidc.fetch_json("http://0177.0.0.1:9/k")
     assert asked == ["127.0.0.1"]
+
+
+# ---- (7) a bind address the server cannot bind is refused before the start line (E5) ---------------
+
+
+@pytest.mark.parametrize("host", ["::ffff:127.0.0.1", "[::ffff:127.0.0.1]", "::ffff:7f00:1"])
+def test_U13_an_ipv4_mapped_loopback_address_is_the_local_machine_for_every_check(host):
+    assert oidc.loopback(host) and settings.on_local_machine(host)
+    assert oidc.secure_url("http://[::ffff:127.0.0.1]/k")
 
 
 # ---- (8) the survivors -----------------------------------------------------------------------------
