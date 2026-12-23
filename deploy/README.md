@@ -29,6 +29,14 @@ service publicly or spends money; the steps that do are the operator's who goes 
 It needs a container runtime with `docker compose` on the developer's machine, and `python3` for the bearer
 values. No account and no charge.
 
+The compose file bind-mounts folders of the checkout (the operator module, the tests' kits, the bearer values and
+the Caddyfiles), so the checkout must be under a path the container runtime shares with its VM: Colima shares the
+home directory and `/tmp/colima` by default, and Docker Desktop shares the paths of its file-sharing list. Under
+any other path (`/private/tmp`, for one) the mounts are empty folders inside the container. If the surface then
+exits at start with `No module named 'byoo_disposable'`, or the proxy cannot read its Caddyfile, this is the cause:
+move the checkout under a shared path. `up.sh` cannot test this before it starts: the only test is a container
+that mounts the folder, and it pulls and builds nothing.
+
 1. Build the image once, from the repository root, and pull the proxy image once. These are the steps that reach
    the internet (the build fetches the base images, the `git` package and the locked Python packages; the pull
    fetches the pinned proxy image), so the person who runs them does so knowingly. `up.sh` never pulls or

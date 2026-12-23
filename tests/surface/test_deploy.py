@@ -870,8 +870,10 @@ def _fetch_verified(port: int, host: str, path: str, root: Path) -> tuple[int, s
 
 @pytest.mark.skipif(_runtime_ready() is not None, reason=str(_runtime_ready()))
 def test_D7_the_disposable_environment_comes_up_on_the_local_host_and_goes_away(tmp_path):
-    if (existing := _existing_environment()) is not None:
-        pytest.skip(existing)  # before anything is brought up or can be removed
+    # The `skipif` above runs at collection; this refuses (fails, naming what exists) if an environment
+    # appeared since, before anything is brought up or can be removed.
+    existing = _existing_environment()
+    assert existing is None, existing
     resource = urlparse(setting(config.RESOURCE_VARIABLE))
     _, path = health_url()
     up, reset = SCRIPTS[0], SCRIPTS[2]
