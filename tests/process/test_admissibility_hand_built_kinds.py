@@ -1,0 +1,152 @@
+"""`Admissibility(ontology)` is exported and is handed an ontology by hand. Like its siblings (`Permissions`,
+`StatusGate`, `StageEngine`) it holds the ontology and reads it when it is asked: an ontology that assembly has not
+accepted, with an entry that is no action, is no reason to raise at construction (it raised `AttributeError` there
+alone). And an action that is not exactly a `str` is no declared action, so it is refused as an undeclared one, as a
+name of any other kind is, and not hashed (a list raised `TypeError`).
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+
+import pytest
+
+from byoo.process import (
+    Action,
+    Admissibility,
+    AdmissibilityCause,
+    AdmissibilityEntry,
+    Admission,
+    Effect,
+    InMemoryPort,
+    Permissions,
+    ProcessOntology,
+    Refusal,
+    StageEngine,
+    StatusGate,
+)
+
+CALLS: list[str] = []
+
+
+class Probe:
+    """A value of no kind a name has, that records every method of it that runs (the test says none did)."""
+
+    def _ran(name):
+        def method(self, *a):
+            CALLS.append(name)
+            return {"__bool__": True, "__len__": 1, "__hash__": 1}.get(name, name)
+
+        return method
+
+    __repr__ = _ran("__repr__")
+    __str__ = _ran("__str__")
+    __format__ = _ran("__format__")
+    __hash__ = _ran("__hash__")
+    __eq__ = _ran("__eq__")
+    __bool__ = _ran("__bool__")
+    __len__ = _ran("__len__")
+    __iter__ = _ran("__iter__")
+    del _ran
+
+
+class Text(str):
+    """A subclass of `str`: an action is named by exactly a `str`."""
+
+
+ONTOLOGY = ProcessOntology(
+    unrecorded="U",
+    stages=("A", "B"),
+    actions=(Action("peek", Effect.READ), Action("write", Effect.RECORD)),
+    admissibility=(AdmissibilityEntry("write", stage="A"),),
+    always_admissible=frozenset({"peek"}),
+)
+
+
+def outcome(call):
+    CALLS.clear()
+    try:
+        return call(), None
+    except Exception as e:  # noqa: BLE001
+        return None, e
+
+
+MALFORMED = {
+    "an action that is an int": {"actions": (5,)},
+    "an action that is none": {"actions": (None,)},
+    "actions that are an int": {"actions": 5},
+    "actions that are none": {"actions": None},
+    "a text for actions": {"actions": "ab"},
+    "an action that is a probe": {"actions": (Probe(),)},
+}
+
+
+@pytest.mark.parametrize("over", MALFORMED.values(), ids=MALFORMED)
+def test_an_admissibility_of_an_ontology_with_an_entry_that_is_no_action_is_made_as_its_siblings_are(
+    over,
+):
+    ontology = replace(ONTOLOGY, **over)
+    makers = {
+        "Admissibility": lambda: Admissibility(ontology),
+        "Permissions": lambda: Permissions(ontology),
+        "StatusGate": lambda: StatusGate(ontology),
+        "StageEngine": lambda: StageEngine(ontology, InMemoryPort("", {}, "R1")),
+    }
+    raised = {}
+    for name, make in makers.items():
+        _got, exc = outcome(make)
+        if exc is not None:
+            raised[name] = f"{type(exc).__name__}: {str(exc)[:80]}"
+    assert not raised, raised
+
+
+def test_an_admissibility_of_an_accepted_ontology_answers_as_before():
+    adm = Admissibility(ONTOLOGY)
+    assert adm.check("peek") == Admission()
+    assert adm.check("write", stage="A") == Admission()
+    refused = adm.check("write", stage="B")
+    assert isinstance(refused, Refusal) and refused.cause is AdmissibilityCause.NO_ENTRY
+    undeclared = adm.check("nothing")
+    assert isinstance(undeclared, Refusal) and undeclared.cause is AdmissibilityCause.UNDECLARED
+    assert adm.always_open("peek") and not adm.always_open("write")
+    assert adm.stages_admitting("write") == ("A",) and adm.stages_admitting("peek") == ("A", "B")
+
+
+NOT_TEXTS = {
+    "none": None,
+    "an int": 5,
+    "a float": 1.5,
+    "bytes": b"x",
+    "a list": [],
+    "a list of a name": ["write"],
+    "a dict": {"write": 1},
+    "a set": {"write"},
+    "a tuple": ("write",),
+    "a type": int,
+    "a probe": Probe(),
+    "a subclass of str": Text("write"),
+    "a long list": [0] * 100_000,
+}
+
+
+@pytest.mark.parametrize("value", NOT_TEXTS.values(), ids=NOT_TEXTS)
+def test_an_action_that_is_not_exactly_a_str_is_refused_as_undeclared(value):
+    adm = Admissibility(ONTOLOGY)
+    for kw in ({}, {"stage": "A"}, {"stage": "A", "status": "s"}):
+        got, exc = outcome(lambda kw=kw: adm.check(value, **kw))
+        assert exc is None, f"{type(exc).__name__}: {str(exc)[:120]}"
+        assert isinstance(got, Refusal) and got.cause is AdmissibilityCause.UNDECLARED, got
+        assert "which is not exactly a str" in got.found, got.found[:200]
+        assert len(got.found) <= 4000 and "\n" not in got.found and "\n" not in got.where
+        assert not CALLS, CALLS
+
+
+@pytest.mark.parametrize("value", NOT_TEXTS.values(), ids=NOT_TEXTS)
+def test_an_action_that_is_not_exactly_a_str_is_open_in_no_stage(value):
+    adm = Admissibility(ONTOLOGY)
+    got, exc = outcome(lambda: adm.always_open(value))
+    assert exc is None and got is False, f"{type(exc).__name__ if exc else got}"
+    assert not CALLS, CALLS
+    got, exc = outcome(lambda: adm.stages_admitting(value))
+    assert exc is None and got == (), f"{type(exc).__name__ if exc else got}"
+    assert not CALLS, CALLS
