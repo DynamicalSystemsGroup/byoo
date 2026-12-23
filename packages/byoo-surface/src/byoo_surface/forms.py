@@ -251,7 +251,7 @@ def setting_shown(value: Any, room: int = SHOWN) -> str:
 
 
 def _key_text(key: Any) -> str:
-    return str.__str__(key) if isinstance(key, str) else repr(key)
+    return str.__str__(key) if issubclass(type(key), str) else plain_text(key)
 
 
 # ---- plain data ---------------------------------------------------------------------------------------------
