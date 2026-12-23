@@ -63,6 +63,11 @@ FAST_LARGEST = 40  # ... none with more files than this
 SHAPES = Graph().parse(SHAPES_FILE, format="turtle")
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
+    return 8
+
+
 def pmap(fn, items, chunksize=1):
     """`fn` over `items`, in worker processes where there are several CPUs (the states are independent)."""
     items = list(items)

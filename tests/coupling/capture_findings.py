@@ -136,6 +136,11 @@ def dump(name: str, header: dict, rows: list) -> bytes:
     return buf.getvalue()
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
+    return 8
+
+
 def capture() -> dict[str, bytes]:
     raw = CORPUS.read_bytes()
     corpus = json.loads(gzip.decompress(raw))

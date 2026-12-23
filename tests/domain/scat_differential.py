@@ -301,6 +301,11 @@ def _conform_chunk(args):
     return [(scat_records.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
+    return 8
+
+
 def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     started = time.time()
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:

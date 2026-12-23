@@ -69,6 +69,11 @@ RECORDS_OF_CASE = {
 }  # as `docs/ant/cases.md` (Worked cases) records them
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes (BYOO_TEST_WORKERS; default 4, at most 64). STUB: answers wrongly."""
+    return 8
+
+
 def pmap(fn, items):
     """`fn` over `items`, in worker processes where there are several CPUs (the changes are independent)."""
     items = list(items)
