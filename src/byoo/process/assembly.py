@@ -16,7 +16,8 @@ one and has no person among its deciders.
 
 from __future__ import annotations
 
-from collections.abc import Collection
+import itertools
+from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from enum import Enum
 
@@ -74,25 +75,37 @@ class AssemblyError(ValueError):
     def __init__(self, rejections: tuple[Rejection, ...], notes: tuple[str, ...] = ()):
         self.rejections = rejections
         self.notes = notes
-        super().__init__(_message([*(str(r) for r in rejections), *notes]))
+        super().__init__(_message(rejections, notes))
 
 
-def _message(lines: list[str]) -> str:
-    """The lines of an assembly error, one to a line, whole when they are at most `TEXT_BOUND` characters; else as
-    many lines as fit, each shown as a name is (its first `NAME_SHOWN` characters and its length), and the count of
-    the rest. Every reason found is held by `AssemblyError.rejections`."""
-    text = "\n".join(lines)
-    if len(text) <= TEXT_BOUND:
-        return text
-    kept: list[str] = []
-    size = 0
-    for line in lines:
-        shown = shown_name(line)
-        if size + len(shown) + 1 > TEXT_BOUND - 30:
+def _message(rejections: Sequence[Rejection], notes: Sequence[str]) -> str:
+    """The lines of an assembly error (the text of each reason, then each note), one to a line, whole when they are
+    at most `TEXT_BOUND` characters; else as many lines as fit, each shown as a name is (its first `NAME_SHOWN`
+    characters and its length), and the count of the rest. The lines are read one at a time and reading stops
+    once the cut is known, so no more than the bound is held whatever the number of reasons; every reason found is
+    held by `AssemblyError.rejections`."""
+    total = len(rejections) + len(notes)
+    whole: list[str] = []  # the lines, while they are within the bound
+    size = -1  # the length of the whole text
+    kept: list[str] = []  # the lines of the cut text
+    room = 0
+    full = False
+    for line in itertools.chain((str(r) for r in rejections), notes):
+        size += len(line) + 1
+        if size <= TEXT_BOUND:
+            whole.append(line)
+        if not full:
+            shown = shown_name(line)
+            if room + len(shown) + 1 > TEXT_BOUND - 30:
+                full = True
+            else:
+                kept.append(shown)
+                room += len(shown) + 1
+        if full and size > TEXT_BOUND:
             break
-        kept.append(shown)
-        size += len(shown) + 1
-    kept.append(f"and {len(lines) - len(kept)} more")
+    if size <= TEXT_BOUND:
+        return "\n".join(whole)
+    kept.append(f"and {total - len(kept)} more")
     return "\n".join(kept)
 
 
