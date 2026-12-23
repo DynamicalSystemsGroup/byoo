@@ -94,6 +94,7 @@ from __future__ import annotations
 
 import base64
 import contextvars
+import functools
 import hashlib
 import json
 import math
@@ -910,6 +911,22 @@ class _Page:
         return None
 
 
+def _within_text_bound(call: Callable[..., Any]) -> Callable[..., Any]:
+    """`call` whose `ValueError` carries a message of at most 4000 characters: a longer one is given as `bounded`
+    gives it (one that fits is raised as it is)."""
+
+    @functools.wraps(call)
+    def bounded_call(*args: Any, **kwargs: Any) -> Any:
+        try:
+            return call(*args, **kwargs)
+        except ValueError as exc:
+            if len(str(exc)) <= 4000:
+                raise
+            raise ValueError(bounded(str(exc))) from exc
+
+    return bounded_call
+
+
 class MarkdownFrontMatter:
     """Markdown with YAML front matter, one file per record (see the module note)."""
 
@@ -1183,6 +1200,7 @@ class MarkdownFrontMatter:
             f"file {shown(name)}: the write changes what the file's own text kept as found also states"
         )
 
+    @_within_text_bound
     def write(
         self,
         records: Mapping[str, Mapping[str, Any]],
@@ -1197,6 +1215,7 @@ class MarkdownFrontMatter:
         finally:
             _restore(token)
 
+    @_within_text_bound
     def read(
         self, files: Mapping[str, bytes], limits: Limits | None = None
     ) -> dict[str, dict[str, Any]]:
@@ -1675,6 +1694,7 @@ class RdfTurtle:
                 owners.setdefault(path, f"the file kept as found {shown(path)}")
         return owners
 
+    @_within_text_bound
     def write(
         self,
         records: Mapping[str, Mapping[str, Any]],
@@ -1689,6 +1709,7 @@ class RdfTurtle:
         finally:
             _restore(token)
 
+    @_within_text_bound
     def read(
         self, files: Mapping[str, bytes], limits: Limits | None = None
     ) -> dict[str, dict[str, Any]]:
