@@ -368,9 +368,13 @@ def test_the_members_of_enumerations_are_shown_as_before(n):
 # ---- the ordinary echo is no dearer --------------------------------------------------------------------------
 
 
-def test_an_ordinary_short_text_takes_the_same_fast_path_and_costs_no_more():
+@pytest.mark.parametrize(
+    ("new", "old"),
+    [(shown.shown_name, old_shown_name), (shown.bounded_text, old_bounded_text)],
+    ids=["shown_name", "bounded_text"],
+)
+def test_an_ordinary_short_text_takes_the_same_fast_path_and_costs_no_more(new, old):
     ordinary = "an ordinary echo text"
-    assert len(ordinary) == 21
     calls = 10**6
 
     def run(fn):
@@ -381,7 +385,7 @@ def test_an_ordinary_short_text_takes_the_same_fast_path_and_costs_no_more():
 
     new_best = old_best = float("inf")
     for _ in range(5):
-        old_best = min(old_best, run(old_shown_name))
-        new_best = min(new_best, run(shown.shown_name))
-    assert shown.shown_name(ordinary) is ordinary
+        old_best = min(old_best, run(old))
+        new_best = min(new_best, run(new))
+    assert new(ordinary) is ordinary
     assert new_best <= 1.3 * old_best, (new_best, old_best)

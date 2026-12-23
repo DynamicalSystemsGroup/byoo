@@ -66,23 +66,67 @@ _FALLBACK = "a value"
 
 # ---- escaping ---------------------------------------------------------------------------------------------
 
-_ESCAPED = re.compile(
-    "[\x00-\x1f\x7f-\x9f\u200e\u200f\u2028\u2029\u202a-\u202e\u2066-\u2069\ud800-\udfff]"
-)
 _SEQUENCE = re.compile(r"\\(?:[tnr]|x[0-9a-f]{2}|u[0-9a-f]{4})")
 _SHORT = {9: "\\t", 10: "\\n", 13: "\\r"}
-
-
-def _escape_one(match: re.Match[str]) -> str:
-    code = ord(match.group())
-    return _SHORT.get(code) or (f"\\x{code:02x}" if code < 0x100 else f"\\u{code:04x}")
+_UNSAFE = (
+    *range(0x20),
+    *range(0x7F, 0xA0),
+    0x200E,
+    0x200F,
+    0x2028,
+    0x2029,
+    *range(0x202A, 0x202F),
+    *range(0x2066, 0x206A),
+    *range(0xD800, 0xE000),
+)
+_TABLE = {c: _SHORT.get(c) or (f"\\x{c:02x}" if c < 0x100 else f"\\u{c:04x}") for c in _UNSAFE}
+_LATIN_UNSAFE = bytes(c for c in _UNSAFE if c < 0x100)
+_NAME_KEEP = (
+    NAME_SHOWN + 40
+)  # the input a name reads: whole to its limit, a shown name's check, a cut
 
 
 def _escape(text: str) -> str:
     """`text` (an exact `str`) with the characters that are unsafe to display written as Python writes them."""
     if str.isascii(text) and str.isprintable(text):
         return text
-    return _ESCAPED.sub(_escape_one, text)
+    return str.translate(text, _TABLE)
+
+
+def _grown(text: str) -> int:
+    """How many characters `_escape` adds to `text` (an exact `str`), counted in C and never written: a text up to
+    Latin-1 by its bytes, any other in pieces so that no written piece is long."""
+    try:
+        raw = str.encode(text, "latin-1")
+    except UnicodeEncodeError:
+        step = 1 << 16
+        pieces = (str.__getitem__(text, slice(i, i + step)) for i in range(0, len(text), step))
+        return sum(len(str.translate(piece, _TABLE)) - len(piece) for piece in pieces)
+    n = len(raw)
+    other = n - len(bytes.translate(raw, None, _LATIN_UNSAFE))
+    return 3 * other - 2 * (n - len(bytes.translate(raw, None, b"\t\n\r")))
+
+
+def _head(value: object, keep: int) -> tuple[str, int]:
+    """`plain_text(value)` and its length; of an exact `str` of more than `keep` characters only its first `keep`
+    are escaped (so the cost is the bound's, not the input's) and the length is counted: the escaped head is the
+    first characters of the whole text, at least `keep` of them, which is all a bound reads."""
+    if type(value) is not str:
+        text = plain_text(value)
+        return text, str.__len__(text)
+    try:
+        n = str.__len__(value)
+        if n <= keep:
+            text = _escape(value)
+            return text, str.__len__(text)
+        return _escape(str.__getitem__(value, slice(0, keep))), n + _grown(value)
+    except Exception:  # noqa: BLE001 (the formatter never raises)
+        return _FALLBACK, len(_FALLBACK)
+
+
+def _named(text: str) -> str:
+    """`text` (an exact `str`) as a name: escaped, and whole up to `NAME_SHOWN` characters, else its first ones."""
+    return _name_text(*_head(text, _NAME_KEEP))
 
 
 def _cut(text: str, k: int) -> int:
@@ -100,7 +144,7 @@ def _cut(text: str, k: int) -> int:
 
 def _name_text(text: str, n: int) -> str:
     """An (escaped) name of `n` characters: whole up to `NAME_SHOWN`, else its first ones and its length."""
-    if n <= NAME_SHOWN or _is_shown_name(text, n):
+    if n <= NAME_SHOWN or (n <= NAME_SHOWN + 37 and _is_shown_name(text, n)):
         return text
     return f"{str.__getitem__(text, slice(0, _cut(text, NAME_SHOWN)))}... ({n} characters)"
 
@@ -108,8 +152,7 @@ def _name_text(text: str, n: int) -> str:
 def type_name(value: object) -> str:
     """The name of `value`'s type, escaped and bounded as a name (never raises, runs nothing of the type)."""
     try:
-        text = _escape(str.__getitem__(_TYPE_NAME.__get__(type(value)), _ALL))
-        return _name_text(text, str.__len__(text))
+        return _named(str.__getitem__(_TYPE_NAME.__get__(type(value)), _ALL))
     except Exception:  # noqa: BLE001 (a type whose name cannot be read)
         return _FALLBACK
 
@@ -272,8 +315,7 @@ def plain_text(value: object) -> str:
             n = bytes.__len__(value)  # type: ignore[arg-type]
             return f"{n} bytes" if n > NAME_SHOWN else bytes.__repr__(value)  # type: ignore[arg-type]
         if issubclass(t, enum.Enum):
-            text = _escape(_enum_text(value, t))
-            return _name_text(text, str.__len__(text))
+            return _named(_enum_text(value, t))
         if t is list or t is tuple or t is dict:
             try:
                 return _escape(_plain_repr(value, 0, [_PLAIN_CHARS, _PLAIN_NODES]))
@@ -289,8 +331,11 @@ def plain_text(value: object) -> str:
 def bounded_text(value: object) -> str:
     """The text of `value` (`plain_text`), itself when at most `TEXT_BOUND` characters, else its first ones (at
     most `TEXT_SHOWN`, never cut inside an escape) and its length."""
-    text = plain_text(value)
-    n = str.__len__(text)
+    if type(value) is str and len(value) <= TEXT_BOUND:  # the common text: no cut, no count
+        text = _escape(value)
+        if len(text) <= TEXT_BOUND:
+            return text
+    text, n = _head(value, TEXT_BOUND)
     if n <= TEXT_BOUND:
         return text
     keep = _cut(text, TEXT_SHOWN)
@@ -299,8 +344,11 @@ def bounded_text(value: object) -> str:
 
 def shown_name(value: object) -> str:
     """A name as a text shows it: whole up to `NAME_SHOWN` characters, else its first ones and its length."""
-    text = plain_text(value)
-    return _name_text(text, str.__len__(text))
+    if type(value) is str and len(value) <= NAME_SHOWN:  # the common name: no cut, no count
+        text = _escape(value)
+        if len(text) <= NAME_SHOWN:
+            return text
+    return _name_text(*_head(value, _NAME_KEEP))
 
 
 def _is_shown_name(text: str, n: int) -> bool:
@@ -343,8 +391,7 @@ def shown_repr(value: object) -> str:
         if t is str:
             return _quote(shown_name(value))
         if issubclass(t, enum.Enum):
-            text = _escape(_enum_repr(value, t))
-            return _name_text(text, str.__len__(text))
+            return _named(_enum_repr(value, t))
         return plain_text(value)
     except Exception:  # noqa: BLE001 (the formatter never raises)
         return _FALLBACK
