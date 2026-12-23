@@ -55,6 +55,10 @@ LOG_DETAIL_VARIABLE = "BYOO_SURFACE_LOG_DETAIL"
 KEY_GRACE_CAP = 86400
 """The largest key grace taken, in seconds (one day); a larger one stops the service."""
 
+NUMBER_TEXT_LIMIT = 16
+"""The longest text a number setting (a port, the key grace) may have, however many leading zeros: a longer
+text is refused as too long before it is read as a number."""
+
 KEY_GRACE_WARNING = 3600
 """A key grace above this many seconds starts the service with a warning line."""
 
@@ -191,12 +195,16 @@ def naming(variable: str) -> Iterator[None]:
         raise SettingsError(f"{variable}: {type(exc).__name__}: {exc}") from exc
 
 
+PORT_TEXT = f"{PORT_VARIABLE} (--port) is a port number from 0 to 65535"
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message: str):
         """A refusal of the command line, naming at most an option of the service: what was typed is never
         repeated (argparse's own text carries it), so a value given by mistake is not shown."""
-        if PORT_VARIABLE in message:
-            raise SettingsError(f"{PORT_VARIABLE} (--port) is a port number from 0 to 65535")
+        for fixed in (PORT_TEXT, _unusable(PORT_VARIABLE)):
+            if fixed in message:
+                raise SettingsError(fixed)
         known = self._option_string_actions
         named = sorted(
             {t for t in re.findall(r"--[A-Za-z0-9][A-Za-z0-9_-]*", message) if t in known}
@@ -205,18 +213,33 @@ class _Parser(argparse.ArgumentParser):
         raise SettingsError(f"the command line is not understood{shown}: see --help")
 
 
+def _unusable(variable: str) -> str:
+    return f"{variable} holds a character that cannot be printed or used"
+
+
+def _number_text(text: str) -> str | None:
+    """`text` without the spaces around it if it is a run of ASCII digits within `NUMBER_TEXT_LIMIT` (a
+    leading zero counts as a digit), else `None`: the one rule for the text of a number setting."""
+    t = text.strip(" ")
+    if len(t) > NUMBER_TEXT_LIMIT or not (t.isascii() and t.isdigit()):
+        return None
+    return t
+
+
 def _port_number(text: str) -> int:
-    t = text.strip()
-    if not (t.isascii() and t.isdigit()) or len(t) > 5 or int(t) > 65535:
-        raise argparse.ArgumentTypeError(
-            f"{PORT_VARIABLE} (--port) is a port number from 0 to 65535"
-        )
+    if not _usable(text):
+        raise argparse.ArgumentTypeError(_unusable(PORT_VARIABLE))
+    t = _number_text(text)
+    if t is None or int(t) > 65535:
+        raise argparse.ArgumentTypeError(PORT_TEXT)
     return int(t)
 
 
 def _switch(option: Option, environ: Mapping[str, str]) -> bool:
     raw = environ.get(option.variable, "")
-    value = raw.strip().lower()
+    if not _usable(raw):
+        raise SettingsError(_unusable(option.variable))
+    value = raw.strip(" ").lower()
     if value in ON:
         return True
     if value in OFF and (value or not raw):
@@ -392,6 +415,13 @@ ORIGIN_ENTRY = re.compile(rf"(https?)://{NAME}(?::([0-9]{{1,5}}))?", re.IGNORECA
 DEFAULT_PORTS = {"http": "80", "https": "443"}
 
 
+def _shown_entry(piece: str) -> str:
+    """An allowed host or origin as a refusal shows it: never a user name or password, one bounded line."""
+    if "@" in piece:
+        return "an entry with a user name or password"
+    return f"'{lines.one_line(piece, 100)}'"
+
+
 def _entries(value: str | None, variable: str, origins: bool) -> tuple[str, ...] | None:
     """The allowed hosts or origins of `value`, each checked: a host is `name` or `name:port`, an origin
     `scheme://name[:port]`; an empty entry, a duplicate or anything else is refused naming `variable`."""
@@ -407,14 +437,14 @@ def _entries(value: str | None, variable: str, origins: bool) -> tuple[str, ...]
         match = (ORIGIN_ENTRY if origins else HOST_ENTRY).fullmatch(piece)
         port = match.groups()[-1] if match else None
         if match is None or (port is not None and int(port) > 65535):
-            raise SettingsError(f"{variable} holds {piece!r}: {form}")
+            raise SettingsError(f"{variable} holds {_shown_entry(piece)}: {form}")
         key = piece.lower()
         if origins:
             scheme = key.split("://", 1)[0]
             default = ":" + DEFAULT_PORTS[scheme]
             key = key.removesuffix(default)
         if key in seen:
-            raise SettingsError(f"{variable} holds {piece!r} twice: {form}")
+            raise SettingsError(f"{variable} holds {_shown_entry(piece)} twice: {form}")
         seen.add(key)
     return pieces
 
@@ -443,8 +473,12 @@ def _bind_host(host: str) -> str:
 
 
 def _grace(value: str | None) -> int:
-    text = (value or "").strip()
-    if not text.isdigit() or not text.isascii() or len(text) > len(str(KEY_GRACE_CAP)) + 1:
+    text = _number_text(value or "")
+    if text is None:
+        if len((value or "").strip(" ")) > NUMBER_TEXT_LIMIT:
+            raise SettingsError(
+                f"{KEY_GRACE_VARIABLE} is a number of at most {NUMBER_TEXT_LIMIT} characters"
+            )
         raise SettingsError(f"{KEY_GRACE_VARIABLE} is a whole number of seconds, 0 upward")
     if int(text) > KEY_GRACE_CAP:
         raise SettingsError(f"{KEY_GRACE_VARIABLE} is at most {KEY_GRACE_CAP} seconds")
@@ -469,7 +503,7 @@ def resolve(given: argparse.Namespace) -> Settings:
     for o in OPTIONS:
         value = getattr(given, o.flag[2:].replace("-", "_"), None)
         if isinstance(value, str) and not _usable(value):
-            raise SettingsError(f"{o.variable} holds a character that cannot be printed or used")
+            raise SettingsError(_unusable(o.variable))
     s = Settings(
         surface=given.surface or None,
         installed=_listed(given.installed) or (),

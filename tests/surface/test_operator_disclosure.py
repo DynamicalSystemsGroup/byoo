@@ -171,6 +171,47 @@ def test_U13_a_refusal_of_the_command_line_never_echoes_a_value(tmp_path, kind):
     assert named <= KNOWN, (sorted(named - KNOWN), err)
 
 
+NOT_UNDERSTOOD = "byoo_surface.mcp: the command line is not understood: see --help\n"
+
+
+REFUSAL = {
+    "unrecognised option and its value": NOT_UNDERSTOOD,
+    "unrecognised after a value given with =": NOT_UNDERSTOOD,
+    "an unknown option": NOT_UNDERSTOOD,
+    "an unknown option with a value": NOT_UNDERSTOOD,
+    "a positional value": NOT_UNDERSTOOD,
+    "a value given to a switch": (
+        "byoo_surface.mcp: the command line is not understood (--http): see --help\n"
+    ),
+    "a port that is not a number": (
+        "byoo_surface.mcp: BYOO_SURFACE_PORT (--port) is a port number from 0 to 65535\n"
+    ),
+    "a port with =": (
+        "byoo_surface.mcp: BYOO_SURFACE_PORT (--port) is a port number from 0 to 65535\n"
+    ),
+    "an option missing its value": (
+        "byoo_surface.mcp: the command line is not understood (--issuer): see --help\n"
+    ),
+    "an option missing its value before another": (
+        "byoo_surface.mcp: the command line is not understood (--issuer): see --help\n"
+    ),
+    "a single dash": NOT_UNDERSTOOD,
+    "a lone dash and a value": NOT_UNDERSTOOD,
+    "after the end of options": NOT_UNDERSTOOD,
+}
+"""The exact line of each refusal: the option it names (only an option of the service, never a value) or none."""
+
+
+def test_U13_every_command_line_refusal_has_its_line():
+    assert set(REFUSAL) == set(ARGV)
+
+
+@pytest.mark.parametrize("kind", sorted(ARGV))
+def test_U13_a_refusal_of_the_command_line_is_this_line_exactly(tmp_path, kind):
+    code, err = _main(ARGV[kind], hosted_env(tmp_path, 8000))
+    assert code == entry.REFUSED and err == REFUSAL[kind], err
+
+
 def test_U13_help_shows_no_value_of_the_environment(tmp_path):
     env = {
         o.variable: "1" if o.switch or o.flag == "--port" else f"{C}{i}"

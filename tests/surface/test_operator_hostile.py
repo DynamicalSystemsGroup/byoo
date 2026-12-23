@@ -289,20 +289,33 @@ DIFFERENTIAL = [
 ]
 
 
-U1 = [
-    *DIFFERENTIAL,
-    "http://evil.com?@localhost/",
-    "http://evil.com#@localhost/",
-    "http://evil.com\\.localhost/x",
-    "http:\\\\localhost\\x",
-    "http:/localhost/x",
-    "http:localhost/x",
-    "http://localhost\u2215@evil.com/",
-    "http://evil.com\uff3c@localhost/",
-    "http://127.0.0.1\u3002/x",
-    "http://user:pass@localhost/x",
-    "http://localhost@/x",
-]
+ACCEPTED = "accepted"
+HTTPS = "must be an https URL"
+BACKSLASH = "holds a backslash"
+NOHOST = "names no host"
+PUBLISHED = "published to every client"
+
+
+NOURL = "is not a URL with a usable host and port"
+
+
+U1 = {
+    **{value: BACKSLASH for value in DIFFERENTIAL if value != "http://[::1]\\@evil.com/"},
+    "http://[::1]\\@evil.com/": NOURL,
+    'http://evil.com?@localhost/': HTTPS,
+    'http://evil.com#@localhost/': HTTPS,
+    'http://evil.com\\.localhost/x': BACKSLASH,
+    'http:\\\\localhost\\x': NOHOST,
+    'http:/localhost/x': NOHOST,
+    'http:localhost/x': NOHOST,
+    'http://localhost∕@evil.com/': HTTPS,
+    'http://evil.com＼@localhost/': PUBLISHED,
+    'http://127.0.0.1。/x': ACCEPTED,
+    'http://user:pass@localhost/x': PUBLISHED,
+    'http://localhost@/x': NOHOST,
+}  # fmt: skip
+"""The values of probe u1, with the verdict of each from the design's rules: `ACCEPTED`, or the text of the
+refusal (the rule) that must be in the line. A verdict that flips, or a refusal by another rule, fails."""
 
 
 @pytest.mark.parametrize("variable", URL_VARIABLES)
@@ -318,7 +331,7 @@ def test_F14_a_url_whose_host_two_parsers_read_differently_is_refused(
     assert judged(code, err, variable) == "refuse", err
 
 
-@pytest.mark.parametrize("value", U1)
+@pytest.mark.parametrize("value", sorted(U1))
 def test_F14_probe_u1_a_url_taken_is_local_by_the_service_s_url_parser_too(
     value, tmp_path, monkeypatch, capsys
 ):
@@ -326,10 +339,15 @@ def test_F14_probe_u1_a_url_taken_is_local_by_the_service_s_url_parser_too(
 
     env = probe_env(tmp_path, **{settings.ISSUER_VARIABLE: value})
     _app, code, err = started_or_raised(env, monkeypatch, capsys)
-    if judged(code, err, settings.ISSUER_VARIABLE) == "accept":
+    verdict = judged(code, err, settings.ISSUER_VARIABLE)
+    if U1[value] == ACCEPTED:
+        assert verdict == "accept", (value, err)
         host = AnyHttpUrl(value).host
         assert oidc.loopback(host) == oidc.loopback(urlsplit(value).hostname), (value, host)
         assert getattr(oidc, "url_host", lambda _v: None)(value) == host, (value, host)
+    else:
+        assert verdict == "refuse", (value, err)
+        assert U1[value] in err, (value, U1[value], err)
 
 
 def test_F14_probe_u2_the_published_issuer_is_the_one_checked(tmp_path, monkeypatch, capsys):

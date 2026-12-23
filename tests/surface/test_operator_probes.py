@@ -111,21 +111,93 @@ HOSTS = [
 ]  # fmt: skip
 
 
-MUST_REFUSE = [
-    "example.com", "www.example.COM", "EXAMPLE.NET", "a.b.example.org", "foo.example", "x.test",
-    "a.invalid", "foo.localhost", "[fe80::1%25en0]", "example%2Ecom", "ex%00.com", "fa\u200cil.ir",
-    "xn--a.operator-domain.net", "xn--.operator-domain.net", "xn--zzzzzzzzzzzz.operator-domain.net",
-    "example\u3002com", "\u2024", "", "a b.net", "a\x00b.net", "a\rb.net", "a\nb.net", "a\x1bb.net",
-    "a\u202eb.net", "a\u2028b.net", "a\x85b.net", "a\ud800b.net", "real.operator-domain.net:99999",
-    "real.operator-domain.net:abc", "999.1.1.1",
-]  # fmt: skip
+ACCEPTED = "accepted"
+RESERVED = "reserved for tests and examples"
+PERCENT = "percent sign"
+NOURL = "is not a URL with a usable host and port"
+PARSER = "the service's URL parser refuses"
+NOTNAME = "that is not a host name, an address or an internationalised name"
+NOHOST = "names no host"
+SPACE = "a space or a character that cannot be printed"
+UNUSABLE = "holds a character that cannot be printed or used"
+PUBLISHED = "published to every client"
 
 
-MUST_ACCEPT = [
-    "real.operator-domain.net.", "REAL.Operator-Domain.NET", "b\u00fccher.operator-domain.net",
-    "\u0646\u0627\u0645\u0647\u200c\u0627\u06cc.ir", "xn--bcher-kva.operator-domain.net",
-    "real.operator-domain.net:8443", "1.2.3.4", "[2001:db8::1]",
-]  # fmt: skip
+VERDICT = {
+    'example.com': RESERVED,
+    'example.com.': RESERVED,
+    'www.example.COM': RESERVED,
+    'EXAMPLE.NET': RESERVED,
+    'a.b.example.org': RESERVED,
+    'foo.example': RESERVED,
+    'x.test': RESERVED,
+    'a.invalid': RESERVED,
+    'foo.localhost': RESERVED,
+    'foo.localhost.': RESERVED,
+    'localhost': ACCEPTED,
+    'localhost.': ACCEPTED,
+    'LOCALHOST': ACCEPTED,
+    '127.0.0.1': ACCEPTED,
+    '127.1': ACCEPTED,
+    '0x7f.1': ACCEPTED,
+    '2130706433': ACCEPTED,
+    '[::1]': ACCEPTED,
+    '[::1]:8443': ACCEPTED,
+    '[fe80::1%25en0]': PERCENT,
+    '[fe80::1%en0]': PERCENT,
+    '::1': NOURL,
+    'example.com%2e': PERCENT,
+    'example%2Ecom': PERCENT,
+    'ex%00.com': PERCENT,
+    'a%2fb.com': PERCENT,
+    'user@real.operator-domain.net': { 'resource': PUBLISHED, 'issuer': PUBLISHED, 'jwks': ACCEPTED },
+    'user:pw@real.operator-domain.net': { 'resource': PUBLISHED, 'issuer': PUBLISHED, 'jwks': ACCEPTED },
+    'real.operator-domain.net.': ACCEPTED,
+    'REAL.Operator-Domain.NET': ACCEPTED,
+    'bücher.operator-domain.net': ACCEPTED,
+    'fa\u200cil.ir': PARSER,
+    'نامه\u200cای.ir': ACCEPTED,
+    'xn--bcher-kva.operator-domain.net': ACCEPTED,
+    'xn--a.operator-domain.net': PARSER,
+    'xn--.operator-domain.net': PARSER,
+    'xn--zzzzzzzzzzzz.operator-domain.net': PARSER,
+    "a" * 70 + ".net": NOTNAME,
+    "a" * 1000 + ".net": NOTNAME,
+    'аpple.operator-domain.net': ACCEPTED,
+    'example。com': RESERVED,
+    'example．com': RESERVED,
+    'examｐle.com': RESERVED,
+    'example.com․': PARSER,
+    '․': PARSER,
+    '': NOHOST,
+    'a b.net': SPACE,
+    'a\x00b.net': UNUSABLE,
+    'a\rb.net': UNUSABLE,
+    'a\nb.net': UNUSABLE,
+    'a\x1bb.net': UNUSABLE,
+    'a\u202eb.net': UNUSABLE,
+    'a\u2028b.net': UNUSABLE,
+    'a\u2029b.net': UNUSABLE,
+    'a\x85b.net': UNUSABLE,
+    'a\ud800b.net': UNUSABLE,
+    '😀.operator-domain.net': ACCEPTED,
+    "\u4e2d" * 300 + ".net": NOTNAME,
+    '*.operator-domain.net': NOTNAME,
+    'real.operator-domain.net:99999': NOURL,
+    'real.operator-domain.net:abc': NOURL,
+    'real.operator-domain.net:': ACCEPTED,
+    'real.operator-domain.net:8443': ACCEPTED,
+    '1.2.3.4': ACCEPTED,
+    '[2001:db8::1]': ACCEPTED,
+    '999.1.1.1': PARSER,
+    'a..b.net': NOTNAME,
+    '.net': NOTNAME,
+    'a.net..': NOTNAME,
+}  # fmt: skip
+"""The verdict on every host of `HOSTS`, from the design's rules: `ACCEPTED`, or the text of the refusal that
+must be in the line (the rule that refuses it). A host with a user name or password is refused where the URL
+is published (the resource and the issuer) and taken where it is not (the key set URL). A different verdict
+(a host taken where it was refused, or refused by another rule) fails."""
 
 
 @pytest.mark.parametrize("variable", URL_VARIABLES)
@@ -136,12 +208,19 @@ def test_F14_probe_fz_a_url_host_is_refused_by_name_or_taken_cleanly(
     env = probe_env(tmp_path, **{variable: f"https://{host}{PATHS[variable]}"})
     _app, code, err = started_or_raised(env, monkeypatch, capsys)
     verdict = judged(code, err, variable)
-    if host in MUST_REFUSE:
-        assert verdict == "refuse", (host, err)
-    if host in MUST_ACCEPT:
+    expected = VERDICT[host]
+    if isinstance(expected, dict):
+        expected = expected[variable.removeprefix("BYOO_SURFACE_").removesuffix("_URL").lower()]
+    if expected == ACCEPTED:
         assert verdict == "accept", (host, err)
-    if verdict == "refuse":
+    else:
+        assert verdict == "refuse", (host, err)
+        assert expected in err, (host, expected, err)
         assert "cannot start" not in err, err
+
+
+def test_F14_probe_fz_every_host_has_a_verdict():
+    assert set(VERDICT) == set(HOSTS) and len(VERDICT) == len(HOSTS)
 
 
 # ---- probes fz2, fz3: every setting with hostile values --------------------------------------------
