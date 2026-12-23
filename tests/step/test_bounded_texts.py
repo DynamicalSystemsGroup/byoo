@@ -1,0 +1,533 @@
+"""Every text of the step package that echoes a name or a value is shown through `byoo.shown`: whatever name an
+action, a record, an attachment, a parameter, a scope dimension or a kind holds, the refusal, finding or message is
+at most the documented bound (`TEXT_BOUND` characters in each part), is one printable line (no newline, escape,
+bidirectional control or lone surrogate is written raw), and holds the name as the formatter shows it
+(`shown_name`, or `shown_repr` where a text was shown with `!r`: escaped, its first 1000 characters and its length
+when longer). A list of names in a text lists at most `LISTED` of them and counts the rest.
+
+One parametrized case for each echo site of the package, reached through the real entry points (`Step.trial`,
+`Step.land`, `ScopeDeclaration`, `canonical`, the judge's refusal): the unknown action (SN-22's action-name half),
+an always-admissible action that is not declared, an action with no operation, a status change and a stage move
+with no `to`, the refusal of a landing whose state moved, the second act on another trial, on no trial and by a
+role that is no person, an attestation with no acting identity, the refusal of a result outside the state space,
+a finding built by anyone, the name of a kind in what cannot be copied, the malformed scope declarations, the
+scope refusal's lists, and a tagged value that is no tag.
+
+The names: 10^6 characters; a newline; an escape; an astral character; a right-to-left override; a C1 control; a
+NUL; a lone surrogate; bidirectional controls; a line separator.
+"""
+
+from __future__ import annotations
+
+import dataclasses
+import unicodedata
+
+import pytest
+from step_kit import make, put
+
+from byoo.process import (
+    Action,
+    AdmissibilityEntry,
+    Attachment,
+    Attribution,
+    Effect,
+    ProcessOntology,
+    Refusal,
+    RefusalKind,
+    Role,
+    RoleKind,
+)
+from byoo.shown import TEXT_BOUND, shown_name, shown_repr
+from byoo.step import (
+    Finding,
+    InMemoryTrialPort,
+    Judgement,
+    Request,
+    ScopeDeclaration,
+    Step,
+    StepRefusalKind,
+    introduced,
+)
+from byoo.step.canonical import Uncopyable, canonical
+from byoo.step.judge import refuse_outside
+from byoo.step.records_port import _untag
+
+NAMES = {
+    "long": "n" * 10**6,
+    "newline": "a\nb",
+    "esc": "a\x1bb",
+    "astral": "a\U0001f600b",
+    "rtl": "\u05d0\u202e\u05d1",
+    "c1": "a\x85b",
+    "nul": "a\x00b",
+    "surrogate": "a\ud800b",
+    "bidi": "a\u2066b\u200fc",
+    "line-separator": "a\u2028b",
+}
+# the names a class can carry (`type` refuses a NUL and a lone surrogate)
+CLASS_NAMES = {k: v for k, v in NAMES.items() if k not in ("nul", "surrogate")}
+BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
+LISTED = 50
+
+
+def printable_line(text: str) -> bool:
+    """No character that would break a line or drive a terminal: a control, a surrogate, a line or paragraph
+    separator, a bidirectional control."""
+    return not any(
+        unicodedata.category(ch) in ("Cc", "Cs", "Zl", "Zp") or ch in BIDI for ch in text
+    )
+
+
+def hold(texts, name, *, shown: bool = True) -> None:
+    """Each text is at most the bound and one printable line; unless `shown` is off, one of them holds the name
+    as the formatter shows it."""
+    texts = list(texts)
+    assert texts
+    for t in texts:
+        assert isinstance(t, str)
+        assert len(t) <= TEXT_BOUND, len(t)
+        assert printable_line(t), repr(t[:80])
+    if shown:
+        forms = (shown_name(name), shown_repr(name))
+        assert any(form in t for t in texts for form in forms), [t[:200] for t in texts]
+
+
+def caught(fn, *args, **kwargs):
+    """What `fn` returned, or the exception it raised (a test asserts which it was)."""
+    try:
+        return fn(*args, **kwargs)
+    except Exception as err:  # noqa: BLE001 (the test reads what was raised)
+        return err
+
+
+def parts(got) -> list[str]:
+    """The texts of a refusal (found, where, required, cause) or the message of any exception."""
+    if isinstance(got, Refusal):
+        return [got.found, got.where, got.required, *([got.cause] if got.cause else [])]
+    assert isinstance(got, Exception), repr(got)[:200]
+    return [str(got)]
+
+
+def ontology(name, effect, *, attachments=(), trial_default=False, always=(), roles=None):
+    return ProcessOntology(
+        roles=roles or (Role("keeper", RoleKind.PERSON),),
+        actions=(
+            Action(
+                name,
+                effect,
+                writes=("book",) if effect is Effect.RECORD else (),
+                attachments=attachments,
+                supports_trial=True,
+                trial_default=trial_default,
+            ),
+        ),
+        admissibility=(AdmissibilityEntry(name),),
+        always_admissible=frozenset(always),
+    )
+
+
+def noop(copy, params):
+    return None
+
+
+def write_book(copy, params):
+    copy.records["w"] = {"type": "book", "title": "t", "colour": "c"}
+
+
+def step_of(onto, operations=None, **kw):
+    return Step(onto, InMemoryTrialPort(records={}), operations or {}, **kw)
+
+
+def ask(name, **params):
+    return Request(name, "Kim", "keeper", {}, params)
+
+
+def both(step):
+    return (("trial", step.trial), ("land", step.land))
+
+
+# ---- the unknown action: SN-22's action-name half, through the real entry points ----------------------------
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_sn22_an_unknown_action_is_refused_as_one_printable_escaped_line_within_the_bound(name):
+    """SN-22: an unknown action name holding a newline, an escape, a NUL, bidirectional controls, a lone surrogate,
+    an astral character or a million characters appears in the refusal as one printable escaped line."""
+    step, _ = make()
+    for entry, act in both(step):
+        got = act(ask(name))
+        assert isinstance(got, Refusal), (entry, repr(got)[:200])
+        hold(parts(got), name, shown=False)
+        head = shown_name(name)[:100]
+        assert any(head in t for t in parts(got)), (entry, [t[:200] for t in parts(got)])
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_sn22_an_always_admissible_action_that_is_not_declared_raises_one_printable_escaped_line(
+    name,
+):
+    """SN-22: the same name where the action is admissible in every state yet declared nowhere."""
+    step = step_of(ontology("look", Effect.READ, always=(name,)))
+    for entry, act in both(step):
+        err = caught(act, ask(name))
+        assert isinstance(err, LookupError), (entry, repr(err)[:200])
+        hold(parts(err), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_an_action_with_no_operation_raises_one_printable_escaped_line(name):
+    step = step_of(ontology(name, Effect.RECORD))
+    for entry, act in both(step):
+        err = caught(act, ask(name))
+        assert isinstance(err, LookupError), (entry, repr(err)[:200])
+        hold(parts(err), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_status_change_with_no_record_or_no_to_raises_one_printable_escaped_line(name):
+    step = step_of(ontology(name, Effect.STATUS), {name: noop})
+    for entry, act in both(step):
+        err = caught(act, ask(name))
+        assert isinstance(err, ValueError), (entry, repr(err)[:200])
+        hold(parts(err), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_stage_move_with_no_to_raises_one_printable_escaped_line(name):
+    step = step_of(ontology(name, Effect.STAGE), {name: noop})
+    for entry, act in both(step):
+        err = caught(act, ask(name))
+        assert isinstance(err, ValueError), (entry, repr(err)[:200])
+        hold(parts(err), name)
+
+
+# ---- the refusals of a landing ----------------------------------------------------------------------------
+
+
+def moved(name, **params):
+    """A trial of `name`, then a change of the state, then the landing of the same request on that trial."""
+    onto = ontology(name, Effect.RECORD)
+    port = InMemoryTrialPort(records={})
+    step = Step(onto, port, {name: write_book})
+    request = ask(name, **params)
+    trial = step.trial(request)
+    assert not isinstance(trial, Refusal), trial
+    port.records["moved"] = {"type": "book"}
+    return step.land(request, trial)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_the_action_of_a_landing_whose_state_moved_is_shown_as_one_bounded_printable_line(name):
+    got = moved(name)
+    assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
+    hold(parts(got), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_record_a_landing_names_is_shown_as_one_bounded_printable_line(name):
+    got = moved("put", record=name)
+    assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
+    hold(parts(got), name)
+
+
+def test_the_records_a_landing_names_are_listed_at_most_as_many_as_a_text_lists_and_counted():
+    names = [f"r{i:03d}" for i in range(200)]
+    got = moved("put", records=names)
+    assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
+    hold(parts(got), "r000")
+    assert "`r049`" in got.where and "`r050`" not in got.where, got.where
+    assert f"and {200 - LISTED} more" in got.where, got.where
+
+
+def a_trial_of(step, request):
+    trial = step.trial(request)
+    assert not isinstance(trial, Refusal), trial
+    return trial
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_trial_of_another_action_is_shown_as_one_bounded_printable_line(name):
+    step, _ = make()
+    request = put({})
+    trial = dataclasses.replace(a_trial_of(step, request), action=name)
+    got = step.land(request, trial)
+    assert isinstance(got, Refusal) and got.cause == "not-a-trial-of-this-request", got
+    hold(parts(got), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_landing_with_no_trial_shows_the_action_as_one_bounded_printable_line(name):
+    step = step_of(ontology(name, Effect.RECORD, trial_default=True), {name: write_book})
+    got = step.land(ask(name))
+    assert isinstance(got, Refusal) and got.cause == "no-trial", got
+    hold(parts(got), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_the_role_of_a_second_act_that_is_no_person_is_shown_as_one_bounded_printable_line(name):
+    onto = ontology(
+        "act",
+        Effect.RECORD,
+        trial_default=True,
+        roles=(Role("keeper", RoleKind.PERSON), Role(name, RoleKind.MACHINE)),
+    )
+    step = step_of(onto, {"act": write_book})
+    request = Request("act", "Kim", name, {}, {})
+    trial = a_trial_of(step, request)
+    got = step.land(request, trial)
+    assert isinstance(got, Refusal) and got.cause == "not-a-person", got
+    hold(parts(got), name)
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_an_attestation_with_no_acting_identity_shows_its_name_as_one_bounded_printable_line(name):
+    stamp = Attachment(name, Attribution.OPTIONAL, lands=True, person_only=True, attests=True)
+    step = step_of(ontology("sign", Effect.RECORD, attachments=(stamp,)), {"sign": write_book})
+    got = step.land(Request("sign", None, "keeper", {name: "x"}, {}))
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.ACTOR_MISSING, got
+    hold(parts(got), name)
+
+
+class Hostile(str):
+    """A text whose comparison and hash raise: no method of it may run."""
+
+    def __eq__(self, other):
+        raise RuntimeError("a hostile __eq__ ran")
+
+    def __ne__(self, other):
+        raise RuntimeError("a hostile __ne__ ran")
+
+    def __hash__(self):
+        raise RuntimeError("a hostile __hash__ ran")
+
+    def __getitem__(self, key):
+        raise RuntimeError("a hostile __getitem__ ran")
+
+    def __str__(self):
+        raise RuntimeError("a hostile __str__ ran")
+
+    __repr__ = __str__
+
+
+@pytest.mark.parametrize(
+    "version",
+    [5, None, ["a"], {"a": 1}, b"\x00", "x" * 10**6, "a\nb", Hostile("v")],
+    ids=["int", "none", "list", "dict", "bytes", "long", "newline", "hostile-text"],
+)
+def test_a_trial_given_with_a_version_that_is_no_text_is_a_changed_state_not_a_raise(version):
+    step, _ = make()
+    request = put({})
+    trial = dataclasses.replace(a_trial_of(step, request), version=version)
+    got = caught(step.land, request, trial)
+    assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, repr(got)[:200]
+    hold(parts(got), "x", shown=False)
+
+
+def test_a_trial_given_with_an_action_whose_comparison_raises_is_another_trial_not_a_raise():
+    step, _ = make()
+    request = put({})
+    trial = dataclasses.replace(a_trial_of(step, request), action=Hostile("put"))
+    got = caught(step.land, request, trial)
+    assert isinstance(got, Refusal) and got.cause == "not-a-trial-of-this-request", repr(got)[:200]
+    hold(parts(got), "x", shown=False)
+
+
+# ---- the refusal of a result outside the state space -------------------------------------------------------
+
+
+def hard(**over):
+    fields = {
+        "kind": "constraint",
+        "id": "rule",
+        "record": "rec",
+        "tier": "violation",
+        "sense": "hard",
+        "message": "no title",
+    }
+    return Finding(**{**fields, **over})
+
+
+@pytest.mark.parametrize("field", ["kind", "id", "record", "message"])
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_the_findings_of_a_refusal_outside_the_state_space_show_a_name_as_one_bounded_line(
+    field, name
+):
+    got = refuse_outside("act", Judgement((), (hard(**{field: name}),)))
+    assert isinstance(got, Refusal)
+    # a message is a text, shown to the bound of a text; the other fields are names, shown to the bound of a name
+    hold(parts(got), name, shown=not (field == "message" and name == NAMES["long"]))
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_record_of_a_landing_outside_the_state_space_is_shown_as_one_bounded_printable_line(name):
+    step, port = make()
+    got = step.land(put({name: {"type": "book", "colour": "red"}}))
+    assert isinstance(got, Refusal) and got.kind.value == "not-in-state-space", got
+    hold(parts(got), name)
+    assert name not in port.records
+
+
+def test_a_refusal_outside_the_state_space_lists_at_most_as_many_findings_as_a_text_lists():
+    findings = tuple(hard(id=f"rule{i:03d}", record=f"rec{i:03d}") for i in range(200))
+    got = refuse_outside("act", Judgement((), findings))
+    assert isinstance(got, Refusal) and len(introduced(Judgement((), findings))) == 200
+    for text in (got.found, got.where, got.required):
+        assert "049" in text and "050" not in text, text[:300]
+        assert f"and {200 - LISTED} more" in text, text[-120:]
+
+
+@pytest.mark.parametrize("field", ["message", "place"])
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_finding_built_by_anyone_holds_its_texts_bounded_and_on_one_printable_line(field, name):
+    finding = hard(**{field: name})
+    hold([getattr(finding, field)], name, shown=name != NAMES["long"])
+
+
+# ---- what cannot be copied: the name of a kind -------------------------------------------------------------
+
+
+def named(label, bases=()):
+    return type(CLASS_NAMES[label], bases, {})
+
+
+def cut(name):
+    """A kind's name as the step shows it: its first 80 characters and an ellipsis when longer."""
+    return name if len(name) <= 80 else name[:80] + "..."
+
+
+@pytest.mark.parametrize("label", CLASS_NAMES)
+def test_the_name_of_a_kind_that_cannot_be_copied_is_one_printable_escaped_line(label):
+    for value in (named(label)(), named(label, (str,))("x")):
+        err = caught(canonical, value)
+        assert isinstance(err, Uncopyable), (label, repr(err)[:200])
+        hold([str(err), err.found], cut(CLASS_NAMES[label]))
+
+
+@pytest.mark.parametrize("label", CLASS_NAMES)
+def test_the_name_of_a_kind_the_request_holds_is_one_printable_escaped_line(label):
+    step, _ = make()
+    value = named(label)()
+    for entry, act in both(step):
+        for request in (
+            Request("put", "Kim", "keeper", {"note": value}, {"books": {}}),
+            Request("put", "Kim", "keeper", {}, {"books": {}, "k": value}),
+        ):
+            got = act(request)
+            assert isinstance(got, Refusal), (entry, repr(got)[:200])
+            hold(parts(got), cut(CLASS_NAMES[label]))
+
+
+# ---- the scope declaration ---------------------------------------------------------------------------------
+
+BAD_TEXTS = {k: v for k, v in NAMES.items() if k != "astral"}
+"""The names that are no text the records hold as a scope name (an astral character is one)."""
+
+
+class RaisingRepr:
+    """A name that is no text, whose `repr` raises: no method of it may run."""
+
+    def __repr__(self):
+        raise RuntimeError("a hostile __repr__ ran")
+
+    __str__ = __repr__
+
+
+@pytest.mark.parametrize("name", BAD_TEXTS.values(), ids=BAD_TEXTS)
+def test_a_scope_dimension_that_is_no_text_is_shown_as_one_bounded_printable_line(name):
+    err = caught(ScopeDeclaration, dimensions={name: ()})
+    assert isinstance(err, ValueError), repr(err)[:200]
+    hold(parts(err), name)
+
+
+@pytest.mark.parametrize("name", BAD_TEXTS.values(), ids=BAD_TEXTS)
+def test_a_record_type_that_is_no_text_is_shown_as_one_bounded_printable_line(name):
+    err = caught(ScopeDeclaration, dimensions={"d": ()}, uses={name: ("d",)})
+    assert isinstance(err, ValueError), repr(err)[:200]
+    hold(parts(err), name)
+
+
+@pytest.mark.parametrize("kind", [RaisingRepr(), 5, None, ("a", "b"), b"x"])
+def test_a_scope_name_that_is_no_text_is_shown_without_running_its_repr(kind):
+    for err in (
+        caught(ScopeDeclaration, dimensions={kind: ()}),
+        caught(ScopeDeclaration, dimensions={"d": ()}, uses={kind: ("d",)}),
+    ):
+        assert isinstance(err, ValueError), repr(err)[:200]
+        hold(parts(err), kind, shown=False)
+
+
+LONG_TEXT = "d" * 1000
+
+
+@pytest.mark.parametrize("name", ["d", LONG_TEXT])
+def test_the_malformed_members_and_uses_of_a_valid_name_are_one_bounded_printable_line(name):
+    for given in (
+        {"dimensions": {name: 5}},
+        {"dimensions": {name: ("m", "m")}},
+        {"dimensions": {name: ()}, "uses": {"t": 5}},
+        {"dimensions": {name: ()}, "uses": {"t": (name, name)}},
+        {"dimensions": {name: ()}, "uses": {"t": ("e",)}},
+    ):
+        err = caught(ScopeDeclaration, **given)
+        assert isinstance(err, ValueError), (given, repr(err)[:200])
+        hold(parts(err), "t", shown=False)
+
+
+def scoped_step(dimensions, uses, op):
+    scopes = ScopeDeclaration({d: () for d in dimensions}, {"t": tuple(uses)} if uses else {})
+    onto = ontology("put", Effect.RECORD)
+    onto = dataclasses.replace(onto, actions=(dataclasses.replace(onto.actions[0], writes=("t",)),))
+    return step_of(onto, {"put": op}, scopes=scopes)
+
+
+def test_the_dimensions_a_record_is_missing_are_listed_at_most_as_many_as_a_text_lists():
+    dimensions = [f"d{i:03d}" for i in range(200)]
+
+    def op(copy, params):
+        copy.records["r"] = {"type": "t"}
+
+    got = scoped_step(dimensions, dimensions, op).trial(ask("put"))
+    assert isinstance(got, Refusal) and got.cause == "scope-value", got
+    hold(parts(got), "d000")
+    assert "`d049`" in got.found and "`d050`" not in got.found, got.found[:300]
+    assert f"and {200 - LISTED} more" in got.found, got.found[-120:]
+
+
+def test_the_problems_of_a_record_are_listed_at_most_as_many_as_a_text_lists():
+    def op(copy, params):
+        copy.records["r"] = {"type": "t", "scopes": {f"x{i:03d}": "v" for i in range(200)}}
+
+    got = scoped_step(["d"], ["d"], op).trial(ask("put"))
+    assert isinstance(got, Refusal) and got.cause == "scope-value", got
+    hold(parts(got), "x000")
+    assert f"and {200 + 1 - LISTED} more" in got.found, got.found[-160:]
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_a_record_whose_name_is_hostile_is_shown_as_one_bounded_printable_line_by_the_scope_check(
+    name,
+):
+    def op(copy, params):
+        copy.records[name] = {"type": "t"}
+
+    got = scoped_step(["d"], ["d"], op).trial(ask("put"))
+    assert isinstance(got, Refusal) and got.cause == "scope-value", got
+    hold(parts(got), name, shown=False)
+
+
+# ---- a tagged value that is no tag (the message of the reading of the store) --------------------------------
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+def test_an_object_that_is_no_tag_is_shown_as_one_bounded_printable_line(name):
+    err = caught(_untag, {name: 1})
+    assert isinstance(err, ValueError), repr(err)[:200]
+    hold(parts(err), name)
+
+
+def test_an_object_that_is_no_tag_lists_at_most_as_many_keys_as_a_text_lists():
+    err = caught(_untag, {f"k{i:03d}": 1 for i in range(200)})
+    assert isinstance(err, ValueError), repr(err)[:200]
+    hold(parts(err), "k000")
+    assert "'k049'" in str(err) and "'k050'" not in str(err), str(err)[:300]
+    assert f"and {200 - LISTED} more" in str(err), str(err)[-120:]
