@@ -172,11 +172,16 @@ def _shown(url: str | None) -> str:
     return urlunsplit((parts.scheme, host, parts.path, "", ""))
 
 
+def address(host: str, port: int) -> str:
+    """`host:port` as it is written, an IPv6 host in brackets."""
+    return f"[{host}]:{port}" if ":" in host else f"{host}:{port}"
+
+
 def startup_lines(s: Settings, hosts: Sequence[str]) -> list[str]:
     """The lines written at start: any warnings, then what is served and where; nothing secret."""
     verifier = "operator's token hook" if s.token_hook else "OpenID Connect tokens"
     line = (
-        f"byoo-surface: instance {s.instance} at {_shown(s.resource)} on {s.host}:{s.port}; "
+        f"byoo-surface: instance {s.instance} at {_shown(s.resource)} on {address(s.host, s.port)}; "
         f"issuer {_shown(s.issuer)} ({verifier}); hosts {', '.join(hosts)}"
     )
     warnings = [TEST_WARNING] if s.test_identities else []

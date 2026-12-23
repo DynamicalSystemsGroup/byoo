@@ -363,6 +363,8 @@ def _url_host(value: str, variable: str) -> str:
         port = parts.port
     except ValueError:
         raise SettingsError(f"{variable} is not a URL with a usable host and port") from None
+    if parts.netloc.rpartition("@")[2].endswith(":"):
+        raise SettingsError(f"{variable} names a port that is not a number")
     if port == 0:
         raise SettingsError(f"{variable} names port 0, which no client can reach")
     host = parts.hostname
@@ -554,6 +556,10 @@ def resolve(given: argparse.Namespace) -> Settings:
         hosts.append((_url_host(value, variable), variable))
         if not secure_url(value):
             raise SettingsError(f"{variable} must be an https URL (or http on the local host)")
+    if s.jwks_url is not None and "@" in urlsplit(s.jwks_url).netloc:
+        raise SettingsError(
+            f"{JWKS_VARIABLE} holds a user name or password: give the URL with none"
+        )
     if s.jwks_url is not None and s.token_hook is not None:
         raise SettingsError(f"give {JWKS_VARIABLE} or {TOKEN_HOOK_VARIABLE}, not both")
     if s.surface is None:
