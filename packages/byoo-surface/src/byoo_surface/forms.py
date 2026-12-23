@@ -217,7 +217,7 @@ def shown(value: Any, room: int = SHOWN) -> str:
     kind. A name a request gives is shown with `room=NAME_SHOWN`: its text with control and direction
     characters written as escapes, whole to 1000 characters of that written text and then its head and its
     length."""
-    if isinstance(value, str):
+    if issubclass(type(value), str):  # by type: no method of the value runs
         return "`" + _bounded(str.__str__(value), quoted=True, room=room) + "`"
     return type(value).__name__
 
@@ -234,18 +234,18 @@ def setting_shown(value: Any, room: int = SHOWN) -> str:
     """A store setting's refused `value` as a refusal shows it: a text by `shown`; True, False, None, an integer
     or a float by its value (an integer of more than about 900 digits only by how many it has, never converted
     to text); any other value by its kind."""
-    if isinstance(value, str):
+    if issubclass(type(value), str):
         return shown(value, room)
     if value is None:
         return "None"
-    if isinstance(value, bool):
+    if issubclass(type(value), bool):
         return bool.__repr__(value)
-    if isinstance(value, int):
+    if issubclass(type(value), int):
         bits = int.bit_length(value)
         if bits > 3000:
             return f"an integer of about {bits * 30103 // 100000 + 1} digits"
         return int.__repr__(value)
-    if isinstance(value, float):
+    if issubclass(type(value), float):
         return float.__repr__(value)
     return _bounded(type(value).__name__, quoted=False, room=60)
 
