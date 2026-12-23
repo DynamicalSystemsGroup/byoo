@@ -1422,12 +1422,17 @@ def _kind_ok(value: Any, kind: str) -> bool:
 
 def resolve(spec: Mapping[str, Any]) -> Any:
     """The form a form part names: the codec of its key made with its settings. Raises `ValueError` with one
-    line naming the unknown key, the missing or unknown setting, or the setting of the wrong kind."""
+    line naming the unknown key, the missing or unknown setting, or the setting of the wrong kind. An optional
+    setting given as None is taken as not given."""
     key = spec.get(KEY)
     codec = CODECS.get(key) if isinstance(key, str) else None
     if codec is None:
         raise ValueError(f"no form has the key `{key}`; the keys are: {', '.join(sorted(CODECS))}")
-    given = {k: v for k, v in spec.items() if k != KEY}
+    given = {  # an optional setting given as None is unset
+        k: v
+        for k, v in spec.items()
+        if k != KEY and not (v is None and k in codec.settings and not codec.settings[k][0])
+    }
     for name in sorted(set(given) - set(codec.settings)):
         raise ValueError(f"form `{key}` takes no setting `{name}`")
     for name, (required, kind) in codec.settings.items():

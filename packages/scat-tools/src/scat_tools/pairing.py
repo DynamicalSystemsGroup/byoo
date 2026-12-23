@@ -167,11 +167,11 @@ LINKS = "links"
 def page_file(name, templates_folder):
     """Whether SCAT's vault reader reads the file at `name` (a vault-relative path) as a page file: a `.md` file
     in no folder beginning with a dot and not in the templates folder `templates_folder` (as `scat.toml` names it,
-    `vault.read_vault`'s own rule; None for none). A file whose own name begins with a dot is read."""
+    `vault.read_vault`'s own rule; None for none, and one with no part, such as `.`, skips nothing). A file whose own name begins with a dot is read."""
     from pathlib import PurePosixPath
 
     folders = name.split("/")[:-1]
-    skip = None if templates_folder is None else PurePosixPath(templates_folder).parts
+    skip = None if templates_folder is None else PurePosixPath(templates_folder).parts or None
     return (
         name.endswith(".md")
         and not any(p.startswith(".") for p in folders)
