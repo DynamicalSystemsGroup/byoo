@@ -74,6 +74,7 @@ PAIRS = (
 
 UNSHOWN = {
     "forms:RdfTurtle._seen": "names the file the reader raised on (a name the driver gives), and the reader's own exception",
+    "layer.product:_products": "names the instance of the session, a name the operator's bindings give (the frame holds only the session)",
     "export.build:_Held.__enter__": "its text holds the exporter's wait in seconds",
     "export.reading:_got": "echoes a layer error's text, which `SurfaceError` has bounded already (the layer drivers cover it)",
     "export.reading:take": "its texts are the version numbers it saw and `_got`'s",

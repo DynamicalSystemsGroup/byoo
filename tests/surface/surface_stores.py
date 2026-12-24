@@ -122,6 +122,11 @@ def _exports(value: Any, instance: Any) -> list[Any]:
     def refusing(_session: Any) -> Any:
         raise Stop(SurfaceError("surface:raised", "found", "where", "required"))
 
+    def echoing(_session: Any) -> Any:
+        raise Stop(
+            SurfaceError("surface:raised", value, "where", "required")
+        )  # a pairing's refusal names it
+
     with tempfile.TemporaryDirectory(prefix="byoo-surface-export-") as tmp:
         for further in (
             (Further(value, "text/plain", lambda r: b"x"),),
@@ -140,6 +145,7 @@ def _exports(value: Any, instance: Any) -> list[Any]:
         out += refused(again.build, instance) + [again.observer(session, reading.version)]
         out += refused(take, session, refusing)
         out += refused(again.export, session)  # the exporter that is building: the build is busy
+        out += refused(Exporter(s, ANA, tmp, deliverable=echoing, wait=1.0).export, session)
         folder = Path(tmp) / _filename(value)
         folder.write_text("a file")
         for path in (folder, folder / "under"):

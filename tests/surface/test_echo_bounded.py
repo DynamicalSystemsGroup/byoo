@@ -617,6 +617,8 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (a declared parameter)",
     'layer/operations.py::i':
         'a count or an index, not a text',
+    'layer/operations.py::str(absent)':
+        'the message of the step\'s NoSuchRecord, which byoo.shown.quoted has bounded when the exception is built (a name of a record the request gave)',
     'layer/operations.py::forms.terms_problem(given, forms.NODES if shared else None)':
         'a text the function that builds it has already shown through the helper',
     'layer/session.py::forms.sharing_problem(given)':
