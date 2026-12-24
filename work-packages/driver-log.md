@@ -16,6 +16,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Standing rules (one line each; the decisions row holds the basis and his words)
 
+- **The merge bottleneck is the gate cycle, not the units** (24 Dec 17:22): no unit merge for two hours while seven units passed review, because each gate costs about 1 h on macOS plus about 1 h 50 min on Linux CI, and cross-unit interactions are found only there. CI runs in parallel shards (WP8-CI1-S).
+
 - **A unit that touches `packages/byoo-surface` or adds an entry package runs the surface shard (s3 + s3b) once before review** (24 Dec). Three gate reds that day came from cross-cutting tests missing from briefs (vocabulary, deploy D7, producer registration).
 
 - **Read-only repositories are read only by file reads, or by `git --git-dir=<repo>/.git show <rev>:<path>` run from outside** (24 Dec). No `git -C <repo>`: `git status` there writes the index's stat cache. PM5 did this once in glossary-complex at 14:51, with no contents changed, and reported it.
@@ -82,21 +84,19 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 15:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 17:23 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until WP8-CI1 is green | close the loop after it merges |
-| WP7-T1 | merged 73b0b02b: the whole-tree `check.sh` in one process exits 0 (36,844 passed) | done |
-| Dev's CI | gate44 merged at 44f396a0: **1 failed of 37,443** (the timing case N fixes); it was 497 on M3 | gate46 merges N; then CI green on dev releases M3 to the chief engineer |
-| gate46 (TQ1-U3, WP6b-2 B1 round 3, WP8-CI1-N; 87ca9caa) | macOS gate and ci/gate46 running | merge when both are green |
-| Next gate | TQ1-U7 (ready), WP6b-2 B2 (in review) | after gate46 |
-| Writing | WP6b-2 B3 (from B2's head) | then B4 (the pairing), then WP6e U1 |
-| TQ1 | U3 and U7 done; class 6 (budgets) and class 4 after N merges; class 1 needs a file map; U5a to U5e after tier 1 | 17 units in all |
-| WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
-| WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
-| WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
-| PM rotation | PM4 has written the handover (cd7132e8) and is draining. The app starts a new session only on his words, so PM5 is the card `PM5 (local_e45ff43a-958a-4f51-9048-1f0aaa4184b2, running; PM4 retired)`, waiting for his click | PM4 stops once PM5 confirms |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until dev's CI is green | close the loop after it merges |
+| Dev's CI | 44f396a0: 1 failed of 37,443; ci/gate46 showed only the 4 reds macOS found, and N's timing case passed on Linux | gate48 merges; CI green on dev releases M3 to the chief engineer |
+| gate48 (gate47: TQ1-U3, WP8-CI1-N r4, WP6b-2 B1 r4 and B2 r2, TQ1-U7; plus U7 r3; a13f6ae3) | macOS: every shard green at gate47 except the "ACE" docstring that U7 r3 fixes; the rest shard re-running in full mode. ci/gate48 running | merge when both are green |
+| Next gate | WP6b-2 B3a, B3b, B3c, all reviewed (B3c: whole judgement on 1,000 records 102.9 s to 2.26 s) | the surface shard, then one gate |
+| After gate48 | the PM handover, then a fresh PM card; TQ1 class 6 (with the load-sensitive timing case, B3c's bound); the fork fix (class 1's first unit); **WP8-CI1-S, CI in parallel shards** | |
+| WP6b-2 | B4 (the pairing), B5 (`docs/guide/agentic.md`) | after B3 |
+| WP6e (plan C, U1 to U6) | approved; U1 waits on WP6b-2's pairing | |
+| TQ1 | U3, U7 done; class 6, class 1 (fork first), class 4; tier 2: 2, 2b; U5a to U5e | |
+| WP7's rest | waits on WP6b-2 and WP6e | |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
