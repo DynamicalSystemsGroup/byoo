@@ -603,13 +603,12 @@ def run_words(group: str) -> list[str]:
 # ---- the child process that runs a job: killed on a time limit, and by itself above 1 GB
 
 _CHILD = """
-import json, os, resource, sys, threading, time
+import json, os, sys, threading, time
+sys.path.insert(0, {support!r})
+from own_peak import own_peak_bytes
 def _guard():
     while True:
-        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if sys.platform != "darwin":
-            rss *= 1024
-        if rss > 1 << 30:
+        if own_peak_bytes() > 1 << 30:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()
@@ -624,7 +623,13 @@ def outcomes(job: str, group: str) -> dict | list | str:
     """What a job of the support module gave for a group, run in a child process; or why the child gave none."""
     try:
         done = subprocess.run(
-            [sys.executable, "-c", _CHILD.format(here=str(HERE), job=job, group=group)],
+            [
+                sys.executable,
+                "-c",
+                _CHILD.format(
+                    here=str(HERE), support=str(HERE.parent / "support"), job=job, group=group
+                ),
+            ],
             check=False,
             capture_output=True,
             text=True,
