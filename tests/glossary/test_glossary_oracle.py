@@ -8,7 +8,11 @@ states. Both sides are compared as multisets of (rule, record, tier, place). Eve
 allowed differences, each a row of `docs/glossary/alignment.md`:
 
 - AD-1 (closure): `kcs:ComplexShape` reports the complex; the entry's GLO-CLOSURE reports each element whose
-  boundary reaches no record, and an element of the state is in the complex.
+  boundary reaches no record, and an element of the state is in the complex. It is matched exactly: on the
+  published side a result of `kcs:ComplexShape` (the source shape) whose focus is the complex and which has no
+  path; on the entry's side a GLO-CLOSURE finding (record, tier `problem`, place `boundedBy`) only as many times
+  as the record, held by the complex, has boundary values that reach no record and that the complex does not hold,
+  and only when that published result is there.
 - AD-2 (code): a finding of a rule the complex holds in its tool's code, not in its shapes (the entry reports it).
 - AD-3 (typing): a published finding on a node that its `rdf:type` does not make an instance of the shape's
   target, but RDFS inference over a property's domain or range does (the entry types a record by `rdf:type`).
@@ -75,6 +79,24 @@ def published(graph: Graph) -> list[tuple[str, str, str, str | None, URIRef]]:
     return out
 
 
+def _closure_witnesses(graph: Graph, key: tuple) -> int:
+    """How many findings AD-1 explains under `key` (rule, record, tier, place): for a GLO-CLOSURE finding at tier
+    `problem` on `boundedBy`, the boundary values of the record that reach no record of the state, where the
+    complex holds the record and not the value (the published closure's own condition, so the published
+    `kcs:ComplexShape` result on the complex, with no path, is the same fault). Any other key: none."""
+    rule, record, tier, place = key
+    if (rule, tier, place) != ("GLO-CLOSURE", "problem", "boundedBy"):
+        return 0
+    node, held = URIRef(record), {r.id for r in entry.records(graph)}
+    if (gg.COMPLEX, gg.KC.hasElement, node) not in graph:
+        return 0
+    return sum(
+        1
+        for v in graph.objects(node, gg.KC.boundedBy)
+        if str(v) not in held and (gg.COMPLEX, gg.KC.hasElement, v) not in graph
+    )
+
+
 @cache
 def _published_of(seed: str) -> tuple:
     return tuple(published(_with(_change(seed))))
@@ -86,10 +108,12 @@ def compare(seed: str, **mutant) -> tuple[Counter, list]:
     graph = _with(_change(seed))
     explained: Counter = Counter()
     theirs: Counter = Counter()
+    closure_reported = False
     for rule, record, tier, place, shape in _published_of(seed):
         target = PUBLISHED.value(shape, SH.targetClass)
-        if shape == entry.KCS.ComplexShape and URIRef(record) == gg.COMPLEX:
+        if (shape, record, place) == (entry.KCS.ComplexShape, str(gg.COMPLEX), None):
             explained["AD-1"] += 1
+            closure_reported = True
         elif not _instance_of(graph, URIRef(record), target):
             explained["AD-3"] += 1
         else:
@@ -103,7 +127,7 @@ def compare(seed: str, **mutant) -> tuple[Counter, list]:
     for key, n in (mine - theirs).items():
         if key[0] in entry.CODE_HELD:
             explained["AD-2"] += n
-        elif key[0] == "GLO-CLOSURE" and explained["AD-1"]:
+        elif closure_reported and n == _closure_witnesses(graph, key):
             explained["AD-1"] += n
         else:
             unexplained.append(("entry only", key, n))
