@@ -5,6 +5,9 @@
 #   ci-linux.sh run <tree> <command...>    run the command with <tree> mounted at /work (the tree's own .venv is not used:
 #                                          the Linux environment is the volume byoo-ci-state, kept between runs)
 # Example: ci-linux.sh run /path/to/gate-tree scripts/check.sh --full
+# Caveat (PM5): /work is a colima virtiofs mount of the host folder; a path of control characters there makes
+# stat fail with EBADMSG (errno 74) where the runner's ext4 gives ENAMETOOLONG, so a failure that names an OSError on such
+# a path is checked again with the tree copied into the container's own /tmp before it counts.
 # Only the PM runs it. Memory: the colima VM's (8 GiB); one run at a time.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
