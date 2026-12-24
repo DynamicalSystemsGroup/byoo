@@ -8,6 +8,9 @@ license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
 dependencies = ["byoo>=0.1.0,<0.2"]
 
+[project.entry-points."byoo_surface.entries"]
+agentic = "agentic_entry.bundle:BUNDLE"
+
 [tool.uv.sources]
 byoo = { workspace = true }
 

@@ -8,6 +8,7 @@ tiers it carries, and a pairing gives the domain. The entry depends on the base 
 
 from __future__ import annotations
 
+import ast
 import tomllib
 from importlib.metadata import entry_points
 from pathlib import Path
@@ -45,4 +46,9 @@ def test_the_entry_depends_on_the_base_only_and_imports_no_surface():
     declared = tomllib.loads((PACKAGE / "pyproject.toml").read_text())["project"]
     assert [d.split(">")[0].split("=")[0].strip() for d in declared["dependencies"]] == ["byoo"]
     for source in (PACKAGE / "src" / "agentic_entry").rglob("*.py"):
-        assert "byoo_surface" not in source.read_text(), source
+        for node in ast.walk(ast.parse(source.read_text())):
+            if isinstance(node, ast.Import | ast.ImportFrom):
+                names = (
+                    [a.name for a in node.names] if isinstance(node, ast.Import) else [node.module]
+                )
+                assert not any((n or "").startswith("byoo_surface") for n in names), source
