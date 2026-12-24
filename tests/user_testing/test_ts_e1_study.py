@@ -10,6 +10,7 @@ Pareto set. It runs in byoo's own environment (standard library only); exit 1 on
 
 from __future__ import annotations
 
+import importlib.util
 import subprocess
 import sys
 from pathlib import Path
@@ -28,6 +29,31 @@ def run(*args: str) -> subprocess.CompletedProcess:
         timeout=600,
         cwd=ROOT,
     )
+
+
+def scoring():
+    spec = importlib.util.spec_from_file_location("ts_e1_scoring", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_equal_weighted_coverage_in_another_order_is_a_tie_so_the_dearer_design_is_dominated():
+    """Round 2, B1: float sums of the same weights in different orders differed in the last bit, so
+    a dominated design survived. Dd6e0p1 and D15e8p1 both cover 40/53 of the weight (as floats,
+    0.7547169811320755 and 0.7547169811320754); D15e8p1 costs less on all three costs."""
+    m = scoring()
+    designs, _ = m.enumerate_designs()
+    by_id = {d["id"]: d for d in designs}
+    dear, cheap = by_id["Dd6e0p1"], by_id["D15e8p1"]
+    w = m.weight_vector()
+    assert set(dear["cov"]) != set(cheap["cov"])
+    assert m.wsum(dear, w) == m.wsum(cheap, w)
+    assert all(a < b for a, b in zip(m.costs(cheap), m.costs(dear)))
+    assert [d["id"] for d in m.pareto([dear, cheap], w)] == ["D15e8p1"]
+    # The same criteria listed in reverse order, at a higher cost: still a tie, still dominated.
+    twin = {**cheap, "id": "twin", "cov": tuple(reversed(cheap["cov"])), "days": cheap["days"] + 1}
+    assert [d["id"] for d in m.pareto([twin, cheap], w)] == ["D15e8p1"]
 
 
 def test_the_study_its_tables_chart_and_fit_equal_the_script_output():
