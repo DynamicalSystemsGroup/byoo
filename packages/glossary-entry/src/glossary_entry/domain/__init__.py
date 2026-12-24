@@ -134,6 +134,17 @@ def _shapes() -> Graph:
 
 
 SHAPES = _shapes()
+
+
+def without_triangle(shapes: Graph) -> Graph:
+    """A copy of `shapes` less the closed-triangle constraint of `kcs:FaceShape` (stub)."""
+    out = Graph()
+    for t in shapes:
+        out.add(t)
+    return out
+
+
+RUN_SHAPES = without_triangle(SHAPES)
 RUN_RULES = tuple(rid for rid in REGISTRY.rules if rid not in set(SHAPE_RULES.values()))
 """The rules no conformed shape states, run by the base's runner."""
 
@@ -237,7 +248,13 @@ def sign_off(rule, domain, records):
                 yield r.id, "a sign-off on a canonical definition that is not explicit", held[0]
 
 
+def closed_triangle(rule, domain, records):
+    """GLO-FACE's closed triangle (stub)."""
+    return ()
+
+
 CHECKS = {
+    "GLO-FACE": closed_triangle,
     "GLO-EDGE-ENDS": boundary_types,
     "GLO-FACE-SIDES": boundary_types,
     "GLO-SIGNOFF": sign_off,
