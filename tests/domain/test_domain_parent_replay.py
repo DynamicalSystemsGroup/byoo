@@ -79,10 +79,22 @@ def test_a_wrong_kind_the_parent_raised_on_is_one_bounded_reason(name):
 LEFT_RAISING = [n for n in RAISED if left_raising(n) and PARENT[n][1] != "DeclarationError"]
 
 
+def raised_as_the_parent(got: BaseException, recorded: str) -> bool:
+    """The error is of the very class the parent raised, by name.
+
+    Except where the parent recorded `OSError`: a platform gives a narrower `OSError` subclass for the same failure
+    (the oracle was recorded where turtle text as a path is too long a name; elsewhere it is a missing file), so there
+    the raised type need only have `OSError` in its MRO. Every other class is matched exactly.
+    """
+    if recorded == OSError.__name__:
+        return recorded in [c.__name__ for c in type(got).__mro__]
+    return type(got).__name__ == recorded
+
+
 @pytest.mark.parametrize("name", LEFT_RAISING)
 def test_what_is_left_raising_is_the_error_itself_and_no_reason_made_of_it(name):
     """An error of the author's own function, of a hand-made rule or of a library passes by as it was raised."""
     kind, got = outcome(name)
     assert kind == "raised"
-    assert type(got).__name__ == PARENT[name][1]
+    assert raised_as_the_parent(got, PARENT[name][1]), type(got).__mro__
     assert not isinstance(got, DeclarationError)
