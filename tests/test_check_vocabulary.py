@@ -1140,7 +1140,6 @@ def test_a_licence_copy_with_other_line_endings_is_scanned_and_its_hits_fire(cop
 # ---- WP6b-2 R-3 (B2): the glossary's terms are read from the glossary entry, each collision ruled ----
 
 GLOSSARY_DOC = ROOT / "docs" / "glossary" / "alignment.md"
-SURFACE = ROOT / "packages" / "byoo-surface" / "src"
 GLOSSARY_KINDS = ("extra", "record type", "field", "value", "tier")
 
 
