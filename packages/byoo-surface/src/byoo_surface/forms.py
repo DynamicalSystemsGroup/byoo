@@ -450,6 +450,28 @@ _END = object()
 """On the walk's stack, the mark that the walk of one value has ended."""
 
 
+def is_scalar_kind(kind: type) -> bool:
+    """Whether `kind` is exactly one of JSON's scalars (compared by identity: no method of a kind runs)."""
+    return kind is str or kind is int or kind is float or kind is bool or kind is type(None)
+
+
+def _place(at: Any) -> str:
+    """The text of a place of the walk of `terms_problem`, which holds a place as links (the place above, the
+    key or the index, and whether it is a key; None at the top) and makes its text only for the problem it
+    reports: a key is joined with a dot (none after an empty text), an index in brackets."""
+    links: list[tuple[Any, bool]] = []
+    while at is not None:
+        at, step, keyed = at
+        links.append((step, keyed))
+    text = ""
+    for step, keyed in reversed(links):
+        if keyed:
+            text = f"{text}.{_segment(step)}" if text else _segment(step)
+        else:
+            text = f"{text}[{step}]"
+    return text
+
+
 def terms_problem(value: Any, budget: int | None = None, kinds_only: bool = False) -> str | None:
     """The first ill-formed RDF term anywhere in `value` (mappings, lists and tuples followed), with where it
     is, as one bounded line (`bounded`), or None. The walk follows `value` as a tree, in its order, but a
@@ -458,9 +480,13 @@ def terms_problem(value: Any, budget: int | None = None, kinds_only: bool = Fals
     repeat at that depth or deeper is skipped (its answer cannot differ); a repeat nearer the top is walked
     again, since the bound may now hide less. With a `budget`, the walk ends with None after that many values
     (a caller that has refused `value` for its sharing asks only for a problem met near the start). With
-    `kinds_only` the terms are not judged: the walk finds only a container of a kind that is no plain value."""
-    stack: list[tuple[Any, Any, int]] = [(value, "", 0)]
+    `kinds_only` the terms are not judged: the walk finds only a container of a kind that is no plain value.
+    A place's text is made only for the problem found (`_place`), never for each value walked. With no budget
+    (which counts every value), a scalar, below which nothing can be found, is not put on the stack, nor is the
+    end of a container that holds nothing else (met again, it is judged again, as quickly)."""
+    stack: list[tuple[Any, Any, int]] = [(value, None, 0)]
     done: dict[int, tuple[int, Any]] = {}
+    counted = budget is not None
     while stack:
         item, at, depth = stack.pop()
         if budget is not None:
@@ -479,18 +505,30 @@ def terms_problem(value: Any, budget: int | None = None, kinds_only: bool = Fals
                 continue
             problem = None if kinds_only else term_problem(item)
             if problem is not None:
-                return bounded(f"{problem}, at {at}" if at else problem)
-            children = [(v, f"{at}.{_segment(k)}" if at else _segment(k)) for k, v in item.items()]
+                where = _place(at)
+                return bounded(f"{problem}, at {where}" if where else problem)
+            below = [
+                (v, (at, k, True), depth + 1)
+                for k, v in reversed(item.items())
+                if counted or not is_scalar_kind(type(v))
+            ]
         elif kind is list or kind is tuple:
-            if done.get(id(item), (DEPTH + 1,))[0] <= depth:
+            if (not item and not counted) or done.get(id(item), (DEPTH + 1,))[0] <= depth:
                 continue
-            children = [(v, f"{at}[{i}]") for i, v in enumerate(item)]
+            below = [
+                (item[i], (at, i, False), depth + 1)
+                for i in range(len(item) - 1, -1, -1)
+                if counted or not is_scalar_kind(type(item[i]))
+            ]
+        elif is_scalar_kind(kind):
+            continue
         elif _derives(kind, (list, tuple, dict, Mapping)):  # no plain value: refused by its kind
-            return bounded(f"a value of kind {kind.__name__}, at {at or 'the top'}")
+            return bounded(f"a value of kind {kind.__name__}, at {_place(at) or 'the top'}")
         else:
             continue
-        stack.append((_END, item, depth))
-        stack.extend((v, where, depth + 1) for v, where in reversed(children))
+        if below or counted:
+            stack.append((_END, item, depth))
+            stack.extend(below)
     return None
 
 
@@ -522,36 +560,52 @@ def _held(item: Any) -> list[Any] | None:
     return None
 
 
+def _follows(item: Any) -> bool:
+    """Whether `_held` reads `item` (by its kind alone: nothing is read)."""
+    return issubclass(type(item), (dict, list, tuple, frozenset, set))
+
+
+def _opened(item: Any) -> bool:
+    """Whether the walk of `sharing_problem` opens `item`: a container `_held` reads, but not an empty list,
+    tuple or dict (told by identity and the base length), which holds nothing and so stands in one place of
+    the copy wherever it stands, as a scalar does."""
+    kind = type(item)
+    if kind is list or kind is tuple or kind is dict:
+        return bool(item)
+    return _follows(item)
+
+
 def sharing_problem(value: Any) -> str | None:
     """Why the copy of `value` would hold too many values, or None. A copy is a tree: a container held in
     several places is copied once for each place. The copy holds one value for each place of each container
     and for each place it holds a value in, where `value` holds each container's once; the problem is a
     difference of more than `NODES` between the two, so a value that holds no container twice has none,
-    whatever its size. The walk meets each container once, and reads it as the copy does (`_held`). A
-    container that holds itself is left to the copy, which refuses it."""
-    if _held(value) is None:
+    whatever its size. The walk meets each container once, and reads it as the copy does (`_held`), once: what
+    it read is kept on the stack, beside the mark that the container's walk ends, while what it holds is walked.
+    A container that holds itself is left to the copy, which refuses it."""
+    if not _follows(value):
         return None
     places: dict[
         int, tuple[int, Any]
     ] = {}  # a walked container: its places in the copy, and itself
     open_: set[int] = set()
     once = 1
-    stack: list[tuple[Any, bool]] = [(value, False)]
+    stack: list[tuple[Any, list[Any] | None]] = [(value, None)]  # with what it holds, at its end
     while stack:
         item, ended = stack.pop()
-        held = _held(item)
-        assert held is not None
-        if ended:
+        if ended is not None:
             places[id(item)] = (
-                1 + sum(places[id(x)][0] if id(x) in places else 1 for x in held),
+                1 + sum(places[id(x)][0] if id(x) in places else 1 for x in ended),
                 item,
             )
             open_.discard(id(item))
-            once += len(held)
+            once += len(ended)
         elif id(item) not in places and id(item) not in open_:
+            held = _held(item)
+            assert held is not None
             open_.add(id(item))
-            stack.append((item, True))
-            stack.extend((x, False) for x in held if _held(x) is not None)
+            stack.append((item, held))
+            stack.extend((x, None) for x in held if _opened(x))
     extra = places[id(value)][0] - once
     if extra > NODES:
         return (
@@ -1906,6 +1960,7 @@ __all__ = [
     "bounded",
     "fitted",
     "is_iri",
+    "is_scalar_kind",
     "is_spec",
     "limit_problem",
     "paths_problem",
