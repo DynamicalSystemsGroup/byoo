@@ -58,13 +58,13 @@ def at_most(kind: str, limit: int = DEFAULT) -> int:
     return pulls * (limit // bytes_ + 1) + 2
 
 
+# tests/ is not a package: the children reach the shared peak reading by this path
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "support"))
+
 CHILD = textwrap.dedent(
     """
-    import json, os, resource, sys, threading, time
-
-    def peak():
-        used = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        return used if sys.platform == "darwin" else used * 1024
+    import json, os, sys, threading, time
+    from own_peak import own_peak_bytes as peak
 
     def watch():
         while True:
