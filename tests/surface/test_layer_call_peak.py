@@ -90,3 +90,47 @@ def test_a_call_driver_holds_heap_in_proportion_to_its_text(name, kind):
         f"{name} | {CHARACTERS} {kind}: a heap peak of {got['peak'] / 1e6:.0f} MB, over {bound / 1e6:.0f} MB "
         f"({got['peak'] / got['size']:.0f} bytes for each byte of the text as JSON)"
     )
+
+
+# ---- the shape test itself, on a quoted member of each kind -------------------------------------------------
+
+SET_CHARACTERS = 1_000_000
+"""The length of the quoted member: the million of the hostile values; unbounded, the match holds about 120 MB."""
+TEXT_PER_BYTE = 8
+"""Bytes of heap the version text of a state may hold at its peak for each byte of the state as JSON: measured at 2.0
+(the version text, written once); 8 is four times that. Not `PER_BYTE`: no driver runs here, holding outcomes."""
+TEXT_BASE = 1024 * 1024
+"""Bytes of heap the version text of a state may hold whatever its size (no surface is started here)."""
+QUOTES = {"single": "'", "double": '"'}
+
+SET_CHILD = textwrap.dedent(
+    """
+    import json, sys, tracemalloc
+    from byoo.step.state import version_text
+
+    quote, characters = sys.argv[1], int(sys.argv[2])
+    state = {"k": "{" + quote + "a" * characters + quote + "}"}
+    tracemalloc.start()
+    version_text(state)
+    peak = tracemalloc.get_traced_memory()[1]
+    print(json.dumps({"size": len(json.dumps(state)), "peak": peak}))
+    """
+)
+
+
+@pytest.mark.parametrize("quote", sorted(QUOTES))
+def test_a_text_shaped_as_a_set_of_one_long_quoted_text_is_told_in_proportion_to_its_size(quote):
+    done = subprocess.run(
+        [sys.executable, "-c", SET_CHILD, QUOTES[quote], str(SET_CHARACTERS)],
+        capture_output=True,
+        text=True,
+        timeout=LIMIT_SECONDS,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr[-500:]
+    got = json.loads(done.stdout.splitlines()[-1])
+    bound = TEXT_PER_BYTE * got["size"] + TEXT_BASE
+    assert got["peak"] <= bound, (
+        f"a {quote}-quoted member of {SET_CHARACTERS} characters: a heap peak of {got['peak'] / 1e6:.0f} MB, "
+        f"over {bound / 1e6:.0f} MB"
+    )
