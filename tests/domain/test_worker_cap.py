@@ -20,15 +20,15 @@ Where the rule lives. The four places do not share a directory or an environment
 `tests/domain` and `tests/ant`, two are scripts that run in SCAT's environment (`scat_differential.py`,
 `capture_findings.py`) and `tests/` is not a package, so a shared module would not import from all four. Each
 file therefore holds the same short function `worker_cap`, and `test_the_four_functions_are_the_same_text`
-proves they are identical. The pinning tests below create no real pool: `multiprocessing.get_context` is
-replaced by a recorder that notes the pool size and stops.
+proves they are identical. The pinning tests below create no real pool: the helper's `WorkerMap.__enter__`,
+where a map starts its workers, is replaced by a recorder that notes the pool size it was given and stops
+(TQ1-U1a: the helper no longer builds a `multiprocessing` pool, so the recorder sits where the size is used).
 """
 
 import ast
 import gzip
 import importlib.util
 import json
-import multiprocessing
 import os
 import re
 import signal
@@ -51,6 +51,7 @@ VAR = "BYOO_TEST_WORKERS"
 
 sys.path.insert(0, str(ROOT / "tests" / "support"))  # tests/ is not a package
 
+import pool_support
 from platform_probes import processes_with
 
 
@@ -78,7 +79,7 @@ def modules():
 
 
 class Stop(Exception):
-    """Raised by the recorder when a pool is asked for: nothing is forked."""
+    """Raised by the recorder when a map starts its workers: nothing is forked."""
 
 
 @pytest.fixture
@@ -86,12 +87,11 @@ def pools(monkeypatch):
     """The sizes of the pools asked for, in order; the CPU count is 16 unless a test says otherwise."""
     sizes = []
 
-    class Ctx:
-        def Pool(self, n=None, *args, **kwargs):
-            sizes.append(n)
-            raise Stop
+    def start(running):
+        sizes.append(running.workers)  # the number of workers the map would run at once
+        raise Stop
 
-    monkeypatch.setattr(multiprocessing, "get_context", lambda *a, **k: Ctx())
+    monkeypatch.setattr(pool_support.WorkerMap, "__enter__", start)
     monkeypatch.setattr(os, "cpu_count", lambda: 16)
     return sizes
 
@@ -285,6 +285,7 @@ POOL_SITE = {"tests/support/pool_support.py"}
 NOT_A_FAN_OUT = {
     "tests/domain/test_worker_cap.py": "this file: it stubs `get_context` and `cpu_count`, forks nothing, and names the patterns",
     "tests/support/test_pool_recycling_held.py": "tests the helper (recycle by held counts and pids): its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
+    "tests/support/test_pool_no_fork_with_threads.py": "tests the helper (no fork while a thread runs): its work runs in the child of a subprocess and in the helper's own workers; it builds no pool itself",
     "tests/support/test_pool_support.py": "tests the helper: its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
     "tests/surface/test_review_probes_store.py": "ThreadPoolExecutor(max_workers=6): six threads of one process, each lands one small record in a temporary store (about 10 ms of work); no fork, no extra memory",
     "tests/surface/test_operator.py": "ThreadPoolExecutor(100): 100 threads of one process posting to a local server that is made to wait; they hold sockets, not memory",
