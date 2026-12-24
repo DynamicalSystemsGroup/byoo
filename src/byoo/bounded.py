@@ -57,10 +57,15 @@ INT_BITS = 13_288
 REFUSAL_BYTES = 52_000
 """What one refusal may hold in all, in UTF-8 bytes as JSON writes it (compact, without ASCII escapes), against
 one budget shared in order by its found, where, required, cause and detail: never more, markers included."""
+MARKER_COUNT_DIGITS = 18
+"""The most digits of the count in a last entry ``and <N> more`` that is read again as the marker of what was left
+out: a bound that keeps the marker's text bounded. It is harmless, because a count the bound writes is a container's
+length, which memory keeps far below 10**18 (at even 8 bytes an entry, 10**18 entries would need 8 EB). Its basis is
+the ACE's ruling of 24 Dec 2026, written here for the first time: it was not stated when e9126c22 brought it in."""
 
 _STD_HASH = (enum.Enum.__dict__["__hash__"], str.__dict__["__hash__"], int.__dict__["__hash__"])
 _STD_EQ = (object.__dict__["__eq__"], str.__dict__["__eq__"], int.__dict__["__eq__"])
-_MARKER = re.compile(r"and [1-9][0-9]{0,17} more")
+_MARKER = re.compile(rf"and [1-9][0-9]{{0,{MARKER_COUNT_DIGITS - 1}}} more")
 _ESCAPED_SHORT = frozenset('"\\\b\f\n\r\t')
 _NESTED = "a value nested too deeply, or holding itself, not shown"
 _NOT_SHOWN = "... (not shown)"
