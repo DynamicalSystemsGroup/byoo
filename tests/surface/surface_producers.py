@@ -73,8 +73,8 @@ layer.registry exception layer-declared: Registry.__init__
 layer.registry refusal layer-declared: Registry.accepted Registry.lookup _formed
     _problems
 layer.registry exception layer-named: Registry.load
-layer.session refusal layer-call-names: Session.entry Session.request Session.settings
-    refuse_kinds
+layer.session refusal layer-call-names: Session._request Session.entry Session.request
+    Session.settings refuse_kinds
 layer.session reason layer-call-names: Surface.after_write
 layer.session exception layer-call-data: _Params.__missing__
 layer.snapshot exception layer-call-names: _finding
