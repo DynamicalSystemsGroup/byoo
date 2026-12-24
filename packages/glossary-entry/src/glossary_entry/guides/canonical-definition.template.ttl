@@ -1,0 +1,11 @@
+@prefix glossary: <https://example.org/glossary#> .
+@prefix kc:       <https://w3id.org/kc#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+glossary:_complex kc:hasElement glossary:${audience}__${term}__${source} .
+
+glossary:${audience}__${term}__${source} a glossary:canonical_definition ;
+    kc:uri "canonical_definition.yaml#${audience}__${term}__${source}"^^xsd:anyURI ;
+    kc:boundedBy glossary:${audience}__trusts__${source}, glossary:${audience}__uses__${term},
+        glossary:${term}__defined_by__${source} ;
+    glossary:provenance "inferred" .

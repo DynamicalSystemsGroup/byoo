@@ -7,9 +7,11 @@ The parts, each read by the base as it is:
 - `rules.ini`, each rule's kind, tier, sense and locality, and for a rule the complex holds in its tool's code the
   lines it is held at. Read by `byoo.domain.load_registry` into `REGISTRY`.
 - `../published/`, the complex's `ontology.ttl` and `shapes.ttl` as published. `SHAPES` is the published shapes
-  with a `conform:rule` added to each carried shape (`SHAPE_RULES`) and the shapes not carried left out; it is run
-  by `byoo.domain.conform` over a record graph read with the published ontology's statements, so that a shape on
-  `kc:Edge` reaches a `trusts` edge as it does in the complex.
+  with a `conform:rule` added to each carried shape (`SHAPE_RULES`) and the shapes not carried left out. Less
+  FaceShape's closed triangle (`RUN_SHAPES`), it is run by `byoo.domain.conform` over a record graph read with the
+  published ontology's statements, so that a shape on `kc:Edge` reaches a `trusts` edge as it does in the complex.
+  The triangle is checked in code (`closed_triangle`), as the complex's tool checks it: as SPARQL it took about
+  half a second a face (WP6b-2 B3c). The published shape is the tests' oracle.
 
 What the loader keeps none of is stated here: how a record is identified (its IRI), the boundary's cardinality,
 and the name and version of the domain (DC-14), read from the ontology header of `glossary.ttl`. There are no
@@ -17,7 +19,7 @@ scope dimensions: one complex is one scope. `declaration()` is the domain side o
 
 `records(graph)` reads a graph of the complex's data into the base's records; `findings(graph)` is what the entry
 finds on such a graph: the shape rules through `conform`, the others through the base's runner, with the checks
-the entry supplies for the two code rules no kind of the base checks (`CHECKS`).
+the entry supplies (`CHECKS`) for the code rules no kind of the base checks and for the closed triangle.
 """
 
 from __future__ import annotations
@@ -25,9 +27,10 @@ from __future__ import annotations
 from collections import Counter
 from collections.abc import Mapping
 from dataclasses import replace
+from itertools import permutations
 from pathlib import Path
 
-from rdflib import Graph, Literal, Namespace, URIRef
+from rdflib import BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, RDF, RDFS, SH
 
 from byoo.assembly.domain import Completeness, Constraint, DomainDeclaration, declaration_from
@@ -43,6 +46,8 @@ from byoo.domain import (
     parse_declarations,
     run,
 )
+
+from .. import guides
 
 HERE = Path(__file__).resolve().parent
 TTL = HERE / "glossary.ttl"
@@ -132,12 +137,37 @@ def _shapes() -> Graph:
 
 
 SHAPES = _shapes()
+
+
+def without_triangle(shapes: Graph) -> Graph:
+    """A copy of `shapes` less the SPARQL constraint of `kcs:FaceShape` (the closed triangle) and what it holds,
+    as the complex's tool leaves it out (`shapes_without_triangle_query`, src/kcg/conformance.py:46-55): the
+    entry checks the triangle in code (`closed_triangle`)."""
+    out = Graph()
+    for prefix, namespace in shapes.namespaces():
+        out.bind(prefix, namespace)
+    for t in shapes:
+        out.add(t)
+    for constraint in list(out.objects(KCS.FaceShape, SH.sparql)):
+        out.remove((KCS.FaceShape, SH.sparql, constraint))
+        todo = [constraint]
+        while todo:
+            node = todo.pop()
+            todo += [o for o in out.objects(node, None) if isinstance(o, BNode)]
+            out.remove((node, None, None))
+    return out
+
+
+RUN_SHAPES = without_triangle(SHAPES)
+"""The shapes the entry runs: `SHAPES` less FaceShape's closed triangle, which `closed_triangle` checks."""
+TRIANGLE_MESSAGE = str(SHAPES.value(SHAPES.value(KCS.FaceShape, SH.sparql), SH.message))
 RUN_RULES = tuple(rid for rid in REGISTRY.rules if rid not in set(SHAPE_RULES.values()))
 """The rules no conformed shape states, run by the base's runner."""
 
 
 def declaration() -> DomainDeclaration:
-    """The domain side of a pairing: the loaded domain, with what the loader does not keep stated."""
+    """The domain side of a pairing: the loaded domain, with what the loader does not keep stated, and the
+    templates and guidance of each record type (DC-12, `glossary_entry.guides`)."""
     base = declaration_from(DOMAIN)
     types = []
     for t in base.types:
@@ -166,6 +196,8 @@ def declaration() -> DomainDeclaration:
         constraints=tuple(constraints),
         completeness=tuple(completeness),
         exceptions=exceptions,
+        templates=dict(guides.TEMPLATES),
+        guidance=dict(guides.GUIDANCE),
         name=NAME,
         version=VERSION,
     )
@@ -232,12 +264,29 @@ def sign_off(rule, domain, records):
                 yield r.id, "a sign-off on a canonical definition that is not explicit", held[0]
 
 
+def closed_triangle(rule, domain, records):
+    """GLO-FACE's closed triangle: the SPARQL constraint of `kcs:FaceShape`, checked in code as the complex's tool
+    checks it (src/kcg/conformance.py:57-68), with the constraint's own condition, so that the findings are the
+    published shape's: a face is reported once when three distinct edges of its boundary, each bounded by two
+    distinct values, can be taken so that the first holds a value neither other holds. The count and the type of
+    the edges are the property shape's, run as published. A boundary is read from the records, so an element
+    that is no record bounds nothing here (its face's boundary then reaches no record: GLO-CLOSURE)."""
+    ends = {r.id: set(_listed(r.values.get("boundedBy"))) for r in records}
+    for r in records:
+        if r.type in rule.types:
+            sides = [e for e in sorted(ends[r.id]) if len(ends.get(e, ())) >= 2]
+            if any(not ends[a] <= ends[b] | ends[c] for a, b, c in permutations(sides, 3)):
+                yield r.id, TRIANGLE_MESSAGE
+
+
 CHECKS = {
+    "GLO-FACE": closed_triangle,
     "GLO-EDGE-ENDS": boundary_types,
     "GLO-FACE-SIDES": boundary_types,
     "GLO-SIGNOFF": sign_off,
 }
-"""The checks the entry supplies, by rule id, for the code rules whose kind the base holds no checker of."""
+"""The checks the entry supplies, by rule id: for the code rules whose kind the base holds no checker of, and for
+GLO-FACE's closed triangle, beside its property shape."""
 
 
 def findings(
@@ -248,9 +297,9 @@ def findings(
     severity_tiers: Mapping[URIRef, str] | None = None,
 ) -> tuple[Finding, ...]:
     """Everything the entry finds on `graph`: its shapes through `conform` (over the graph with the published
-    ontology's statements, so that a class target reaches the subclasses), its other rules through the base's
-    runner. The keyword arguments replace a part of the entry (to compare it with a changed copy of itself)."""
-    shapes = SHAPES if shapes is None else shapes
+    ontology's statements, so that a class target reaches the subclasses) less FaceShape's closed triangle, its
+    other rules and that triangle through the base's runner. The keyword arguments replace a part of the entry (to compare it with a changed copy of itself)."""
+    shapes = RUN_SHAPES if shapes is None else without_triangle(shapes)
     registry = REGISTRY if registry is None else registry
     tiers = SEVERITY_TIERS if severity_tiers is None else severity_tiers
     data = Graph()
@@ -263,6 +312,7 @@ def findings(
         copy.add(t)
     shaped = conform(data, copy, registry=registry, tiers=tiers)
     run_rules = Registry(
-        {rid: r for rid, r in registry.rules.items() if rid in RUN_RULES}, registry.exceptions
+        {rid: r for rid, r in registry.rules.items() if rid in RUN_RULES or rid in CHECKS},
+        registry.exceptions,
     )
     return shaped + run(run_rules, DOMAIN, records(graph), checks=CHECKS)
