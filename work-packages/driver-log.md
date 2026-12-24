@@ -76,15 +76,15 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 17:25 (step-back). The board holds the rows.
+As of Wed 23 Dec 2026, 19:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| G37 (WP8-WB2b: G36's units, the usable-path units U22, U23, U24a, U24b, U26, U28, U29 and U30, the guides, and W-B2's getting-started test; U25 reverted) | running, nothing else beside it | merge on green; any red isolated by unit |
-| U31 (NoSuchRecord) | built, tests after G37 | G37b |
-| U25 | held for the chief engineer | his answer |
-| Then | the WP6b-1 review (A10) and the WP6f review against good enough; the M3 PR; WP6b-2, WP6e and WP7 scoped to what use needs | |
-| PM rotation | the card `task_057f4b3b` waits for his click; not at a quiet point while G37 runs | |
+| G38 (WP8-WB2b with G37's units, the gate fix GF1, U32, U31, and U25 re-applied after the chief engineer's "test approved"; the bounded file in its own shard) | running, nothing else beside it | merge on green; any red isolated by unit |
+| Then | WP6f-review.md and WP6b-1-review.md (A10) from the two acceptance walks, with the hardening statement at the top of WP6b-1's; the PM's paperwork items; the final `--full`; the M3 PR | |
+| After M3 | WP6b-2, WP6e and WP7 scoped to what use needs; WP8's W-C2 and W-E | |
+| PM rotation | the card `task_057f4b3b` waits for his click; at a quiet point after G38 | |
+| Clean-up after G38 | the PM's review trees of merged units (`rv-a14*`, `rv-a17`, `rv-a18f`, `a6c2f`, `rv-full`; about 3 GB) and the gate36 and gate37 trees | |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
