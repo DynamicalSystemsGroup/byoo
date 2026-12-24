@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 15:00: N's bound (option a); class 6 next
+
+- N round 2 corrects `TIME_BOUND`'s docstring to the measured slowest case and says the 5× derivation
+  no longer holds. The self-check stays. This replaces the 13:45 "budget in N".
+- TQ1 class 6 (`budgets.py`, every wall-clock bound calibrated in the same run) is the next tier-1
+  unit after N merges.
+- **N's review must show:** `judged=` never makes `Session.request` accept anything it refused before,
+  whether the judged part is stale, forged, mutated between act and request, or an impostor
+  container. If that cannot be shown, `judged=` stays off every trust boundary.
+
 ## 24 Dec 14:40: the lock and licence pre-approval covers every WP6b-2 entry package (B2 to B5)
 
 Same terms as B1. A package that is already locked (rdflib, for example) may be a dependency at its
