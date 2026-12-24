@@ -71,7 +71,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- Later: the M3 milestone PR, when WP6f and WP6b-1 are accepted; publishing on PyPI (the runbook marks his acts).
+- **Now: the M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
