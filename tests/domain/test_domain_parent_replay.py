@@ -80,7 +80,14 @@ LEFT_RAISING = [n for n in RAISED if left_raising(n) and PARENT[n][1] != "Declar
 
 
 def raised_as_the_parent(got: BaseException, recorded: str) -> bool:
-    """The error is of the very class the parent raised, by name."""
+    """The error is of the very class the parent raised, by name.
+
+    Except where the parent recorded `OSError`: a platform gives a narrower `OSError` subclass for the same failure
+    (the oracle was recorded where turtle text as a path is too long a name; elsewhere it is a missing file), so there
+    the raised type need only have `OSError` in its MRO. Every other class is matched exactly.
+    """
+    if recorded == OSError.__name__:
+        return recorded in [c.__name__ for c in type(got).__mro__]
     return type(got).__name__ == recorded
 
 
