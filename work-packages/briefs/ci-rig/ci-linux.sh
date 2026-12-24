@@ -1,0 +1,22 @@
+#!/bin/bash
+# Run a command in the Linux rig (the CI runner's environment: Linux, python 3.12, uv, git, an ordinary user).
+#   ci-linux.sh build                      build the image byoo-ci-rig (fetches the base image, git and uv: local only)
+#   ci-linux.sh run <tree> <command...>    run the command with <tree> mounted at /work (the tree's own .venv is not used:
+#                                          the Linux environment is the volume byoo-ci-state, kept between runs)
+# Example: ci-linux.sh run /path/to/gate-tree scripts/check.sh --full
+# Only the PM runs it. Memory: the colima VM's (8 GiB); one run at a time.
+set -u
+here="$(cd "$(dirname "$0")" && pwd)"
+case "${1:-}" in
+  build)
+    docker build --tag byoo-ci-rig --file "$here/Dockerfile" "$here"
+    docker volume create byoo-ci-state >/dev/null
+    docker run --rm --user 0:0 --volume byoo-ci-state:/opt/ci byoo-ci-rig sh -c "mkdir -p /opt/ci/venv /opt/ci/uvcache /opt/ci/home && chown -R $(id -u):$(id -g) /opt/ci"
+    ;;
+  run)
+    tree="$2"; shift 2
+    exec docker run --rm --user "$(id -u):$(id -g)" --volume byoo-ci-state:/opt/ci --volume "$tree":/work --workdir /work \
+      --env CI=true --env GITHUB_ACTIONS=true --env BYOO_FULL byoo-ci-rig "$@"
+    ;;
+  *) echo "usage: ci-linux.sh build | run <tree> <command...>" >&2; exit 2 ;;
+esac
