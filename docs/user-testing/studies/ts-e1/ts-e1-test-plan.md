@@ -23,9 +23,11 @@
 - **D Certainty**: the same six runs, three passes. About 12 agent-days; halves C's standing findings.
 - **E All 29**: thirteen runs, two passes. About 24 agent-days, of which 9 are product work (FW-9, SCAT's coding actions through byoo, is 6 of them). Every criterion run, none relaxed.
 
-**One thing to know about the drafted lean scope** (SC-F.1 heavy and light, SC-3.1, two passes): at the base weights it is not on the Pareto set. Option A covers two more criteria for less, because SC-4.2 carries UC-8, UC-16 and UC-28 for fewer success tests than the two first-user runs carry UC-5. Keeping UC-5 (mission R-16) is a choice it costs about 2 agent-days to make; the study does not make it.
+**One thing to know about the drafted lean scope** (SC-F.1 heavy and light, SC-3.1, two passes): it is dominated on the study's four metrics at the base weights, by option A. A covers two more criteria for less, because SC-4.2 carries UC-8, UC-16 and UC-28 for fewer success tests than the two first-user runs carry UC-5. The result is fragile: the lean scope is still dominated with UC-5 at weight 6 (against 3), but not at weight 7, and it is on the Pareto set in 1.2% of 1,000 random weightings. Against it, A gives up three things the metrics do not show. Both of A's runs are agentic-on-glossary (SC-4.2 on its fallback pairing), so under A no user test exercises the heavy or the light kind, or the SCAT or ANT entries. It drops the first-user half of mission R-16 on all three kinds (UC-5) and R-15's one instance per kind. And it drops the dry-run of your walk on the kind you choose, unless that kind is agentic-on-glossary. Keeping UC-5 (mission R-16) on top of A costs about 2 agent-days; the study does not make that choice.
 
 **How firm this is.** The weights, the rate of blocking findings and the decay per pass are judgements (marked in section 8). Option E is Pareto-optimal under every weighting tried; A, C and D in about a third of random weightings, B in about a fifth. If a fix round does not lower the next pass's findings at all (decay 1), extra passes buy nothing and only one-pass plans stay efficient. Section 6 has the numbers.
+
+**Two weaknesses to weigh.** First, **the block rate comes from code reviews: no user-test pass has run yet**, so the expected blocking findings are borrowed from another kind of work. The review re-ran the study with q1 at 1.5 and 3.0 (against 0.468): the options and the knees are unchanged, and the Pareto set is 444 and 438 designs. Second, **hours to first use are a lower bound**. In the record, real time ran about 1.2 to 2 times the model's figure (section 3), so A's 5.6 hours become about 6.7 to 11.7 and E's 16.4 about 18.6 to 31.4. Under every one of those corrections A to E stay on the Pareto set and the lean scope stays dominated; the knees do not depend on hours. With a 3-hour gate, D reaches first use later than E.
 
 ## 1. The question and what is held fixed
 
@@ -95,6 +97,18 @@ Per design, with `t_s` the success tests run `s` carries and `n` the passes:
 - **Expected blocking findings**: in pass `k`, `q1 * sum(t_s)/23 * decay^(k-1)`. A unit's worth of judging (23 success tests) in a first pass blocks with probability `q1`, a block rate from the review record (its two ends are a first-review rate and a per-round failure rate, section 8); each fix round lowers the next pass's rate by the decay. The design's **standing** findings are those of its last pass (they stand when it ends, criteria V-1); the total found over all passes follows from the same formula.
 - **Product work pulled in**: the units of the work its scenarios need, in agent-days.
 - **Hours to first use**: wall-clock hours until the last pass ends, when the chief engineer's walk can start (the walk is dry-run in the last pass, WP6e D-3): product work, a gate, binding, the passes (each the longer of its longest run and its load over the units run at once), and a fix round and a gate between passes. **Calendar** to the end of WP6e adds the records unit, a constant 2.3 hours, so it ranks the designs exactly as hours to first use do.
+
+**Hours to first use are a lower bound.** The model assumes one unit per agent-day, four units at once, a 52-minute gate and no rework beyond the expected fix units. The record shows more, on every one of these:
+
+| Model assumes | The record shows |
+|---|---|
+| a gate takes 52 minutes | full gates took about 71 minutes (g23, 03:38 to 04:49) |
+| a gate passes once | most gates from g21 to G38 needed a re-run or re-gate; the G36 to G38 chain took about 3 hours for one merge |
+| a unit takes the median, 138 minutes | the upper quartile is 223 minutes |
+| fix units only for expected blocking findings | WP6b-1 took about 39 review rounds for 9 units |
+| nothing else on the path | Linux CI time is not modelled (CI joined the gate on 24 Dec) |
+
+The review's recomputation with these puts the hours about 1.2 to 2 times higher (A: 5.6 becomes 6.7 to 11.7; E: 16.4 becomes 18.6 to 31.4). A to E stay on the Pareto set and the lean scope stays dominated in every case, and the knees do not depend on hours. The order of first use can change: with a 3-hour gate, D (20.7 hours) reaches first use after E (20.6).
 
 <!-- rates:begin -->
 | Rate | Value | Source |
@@ -305,7 +319,7 @@ Each option is a hull vertex of section 4: B, C and D are the knees for one, two
 
 ### Option A Own use
 
-SC-3.1 and SC-4.2, two passes. It proves the chief engineer's own use on the agentic kind (set, operate, produce, maintain, UC-1), the literature review on the glossary (UC-12, UC-13), nothing forced (UC-8) and one rule on every path (UC-28). It also covers the trajectory (UC-16) and the five criteria every persona carries besides migration (UC-24 to UC-28). It relaxes 19 criteria: collective and hosted use (UC-2 to UC-4), the first-user runs (UC-5), SCAT (UC-6, UC-7), the light process (UC-9 to UC-11), the operator's audit (UC-14, UC-15), the tool maker (UC-17 to UC-19), bringing in a prepared set (UC-20), batch sign-off and promotion (UC-21, UC-22), stale interpretations (UC-23) and migration (UC-29). Meeting all 29 from here adds eleven runs and all four product items: about 20 more agent-days and 11 more hours.
+SC-3.1 and SC-4.2, two passes. It proves the chief engineer's own use on the agentic kind (set, operate, produce, maintain, UC-1), the literature review on the glossary (UC-12, UC-13), nothing forced (UC-8) and one rule on every path (UC-28). It also covers the trajectory (UC-16) and the five criteria every persona carries besides migration (UC-24 to UC-28). It relaxes 19 criteria: collective and hosted use (UC-2 to UC-4), the first-user runs (UC-5), SCAT (UC-6, UC-7), the light process (UC-9 to UC-11), the operator's audit (UC-14, UC-15), the tool maker (UC-17 to UC-19), bringing in a prepared set (UC-20), batch sign-off and promotion (UC-21, UC-22), stale interpretations (UC-23) and migration (UC-29). It dominates the drafted lean scope on the study's four metrics at the base weights (still at UC-5 weight 6, not at 7; the lean scope is on the Pareto set in 1.2% of 1,000 random weightings), but it gives up what the metrics do not show. Both of A's runs are agentic-on-glossary (SC-4.2 on its fallback pairing), so no user test exercises the heavy or the light kind, or the SCAT or ANT entries. It drops the first-user half of mission R-16 on all three kinds (UC-5) and R-15's one instance per kind. It drops the dry-run of the chief engineer's walk on the kind he chooses, unless he chooses agentic-on-glossary. Meeting all 29 from here adds eleven runs and all four product items: about 20 more agent-days and 11 more hours.
 
 ### Option B Breadth
 
