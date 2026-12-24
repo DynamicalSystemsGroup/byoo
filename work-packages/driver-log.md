@@ -78,13 +78,13 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 09:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 11:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
 | M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until WP8-CI1 is green | close the loop after it merges |
 | WP7-T1 | merged 73b0b02b: the whole-tree `check.sh` in one process exits 0 (36,844 passed) | done |
-| WP8-CI1 (GitHub CI on Linux red since 22 Dec 14:54: 497 failures on M3) | H1 (the shared own-peak watcher), G (the git store's argv, a product fix), and R (the release offline install, green in the Linux rig) are running; H2 (the other watcher files) and triage follow | one combined gate, then GitHub CI green on dev; then M3 is updated |
+| WP8-CI1 (GitHub CI on Linux red since 22 Dec 14:54) | R, H1, H2, G, T, P and TS-E1 reviewed; the Linux rig's full run was triaged with every red accounted for; g43 failed on one memory test crossing 1 GiB twice; **M** (a product fix: a regular expression in `step/state.py` used a frame per character, so a one-million-character input cost about 900 MB) is green and its whole surface-bounded file is running | M review, then gate44 (CI1, TS-E1 and M, full), merge, then GitHub CI green on dev; then M3 is updated. **The last merge into dev was 9 hours ago** |
 | WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
 | WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
 | WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
