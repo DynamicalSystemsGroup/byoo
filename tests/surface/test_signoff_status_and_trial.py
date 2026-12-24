@@ -233,6 +233,18 @@ def test_a_machine_role_s_sign_off_of_its_own_trial_of_ingest_is_the_base_s_refu
     assert held(s, instance) == before
 
 
+def test_a_sign_off_of_a_trial_over_another_batch_is_refused_before_its_attachments_are_judged():
+    """PC-30 comes before the declaration (MX-5): the second act on a trial of another request is refused
+    as that, not for the confirmation it lacks."""
+    s, instance, handle = _scribe_s_trial()
+    before = held(s, instance)
+    got = ops.call(
+        s, ANA, instance, SIGNOFF, {"action": "ingest", "trial": handle, "batch": ["another"]}
+    )
+    assert _kind(got) == PLAN_WITHOUT_PERSON
+    assert held(s, instance) == before
+
+
 def test_a_sign_off_of_ingest_with_no_trial_is_the_base_s_refusal_even_for_a_person():
     s, instance = started("ant")
     got = ops.call(
