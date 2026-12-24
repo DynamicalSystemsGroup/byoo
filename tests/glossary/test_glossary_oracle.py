@@ -77,13 +77,13 @@ def published(graph: Graph) -> list[tuple[str, str, str, str | None, URIRef]]:
 
 @cache
 def _published_of(seed: str) -> tuple:
-    return tuple(published(_with(SEEDS[seed][0])))
+    return tuple(published(_with(_change(seed))))
 
 
 def compare(seed: str, **mutant) -> tuple[Counter, list]:
     """(allowed difference -> count, the differences no allowed difference explains) on the seed's graph; the
     published side is run once per seed."""
-    graph = _with(SEEDS[seed][0])
+    graph = _with(_change(seed))
     explained: Counter = Counter()
     theirs: Counter = Counter()
     for rule, record, tier, place, shape in _published_of(seed):
@@ -114,7 +114,7 @@ def compare(seed: str, **mutant) -> tuple[Counter, list]:
 @cache
 def _entry_of(seed: str) -> Counter:
     return Counter(
-        (f.rule, f.record, f.tier, f.place) for f in entry.findings(_with(SEEDS[seed][0]))
+        (f.rule, f.record, f.tier, f.place) for f in entry.findings(_with(_change(seed)))
     )
 
 
@@ -194,6 +194,31 @@ SEEDS = {
     ),
     "typed-by-a-domain": (_set("aud-a", "definition_text", "x", "y"), None, ("AD-3",)),
 }
+
+
+def _hidden_behind_the_closure(g: Graph) -> None:
+    """A dangling vertex (AD-1 explains its closure findings), and an edge whose boundary reaches a member of the
+    complex that is no record: the published closure is met there, so AD-1 does not explain that finding."""
+    _dangling(g)
+    ghost = gg.iri("src-ghost")
+    g.add((gg.COMPLEX, gg.KC.hasElement, ghost))
+    _set("aud-b__trusts__src-s", "boundedBy", gg.iri("aud-b"), ghost)(g)
+
+
+DIFFERING = {"closure-hidden": _hidden_behind_the_closure}
+"""Graphs on which the comparison must report a difference (they check the comparison, not the entry)."""
+
+
+def _change(seed: str):
+    return SEEDS[seed][0] if seed in SEEDS else DIFFERING[seed]
+
+
+def test_a_closure_finding_ad_1_does_not_explain_is_reported_beside_one_it_does():
+    explained, unexplained = compare("closure-hidden")
+    assert explained["AD-1"], explained
+    hidden = ("GLO-CLOSURE", str(gg.iri("aud-b__trusts__src-s")), "problem", "boundedBy")
+    assert ("entry only", hidden, 1) in unexplained, unexplained
+    assert {key[0] for _, key, _ in unexplained} == {"GLO-CLOSURE"}
 
 
 def test_the_valid_complex_has_no_finding_on_either_side():
