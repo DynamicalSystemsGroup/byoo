@@ -129,9 +129,7 @@ PAIRING = Pairing(
     process=PROCESS,
     domain=DOMAIN,
     tiers=process.TIERS,
-    pair=PairDeclaration(
-        operations=frozenset(OPERATIONS), couplings=(), names=NAMES
-    ),  # red: a stub
+    pair=PairDeclaration(operations=frozenset(OPERATIONS), couplings=(SIGN_OFF,), names=NAMES),
 )
 
 # ---- the graph the glossary's checks read, and the judge -----------------------------------------------
@@ -274,7 +272,7 @@ class Bundle:
 
 BUNDLE = Bundle(
     name=NAME,
-    pairing=replace(PAIRING, pair=PairDeclaration(operations=frozenset(OPERATIONS))),  # red: a stub
+    pairing=PAIRING,
     operations=OPERATIONS,
     judge=judge(),
     versions={

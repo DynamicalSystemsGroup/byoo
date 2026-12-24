@@ -30,7 +30,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from rdflib import Graph, Namespace
-from rdflib.namespace import DCTERMS
+from rdflib.namespace import DCTERMS, RDF
 
 from byoo.assembly import Pairing
 from byoo.assembly.pair import PairDeclaration
@@ -71,10 +71,20 @@ class Catalogue:
         return tuple(e for e in self.entries if e.kind == kind)
 
     def find(self, kind: str, name: str, version: str | None = None) -> Entry:
-        return Entry(kind, "", "", "", "", "", "")  # red: a stub
+        """The entry of `kind` named `name` (at `version`, or the only one listed); a `LookupError` naming what
+        is listed when there is none, or several and no version is given."""
+        got = [e for e in self.listed(kind) if e.name == name and version in (None, e.version)]
+        if len(got) != 1:
+            listed = ", ".join(f"{e.name} {e.version}" for e in self.listed(kind)) or "none"
+            asked = f"{name} {version}" if version else name
+            raise LookupError(f"{len(got)} {kind} entries match {asked!r}; listed: {listed}")
+        return got[0]
 
     def pairing_of(self, process: Entry, domain: Entry) -> Entry | None:
-        return None  # red: a stub
+        """The pairing listed for the two entries, by their names and versions, or None."""
+        wanted = ((process.name, process.version), (domain.name, domain.version))
+        found = [p for p in self.listed("pairing") if (p.process, p.domain) == wanted]
+        return found[0] if found else None
 
 
 def _one(g: Graph, s, p) -> str | None:
@@ -90,7 +100,34 @@ def _ref(g: Graph, node) -> tuple[str, str] | None:
 
 def read(folder: Path = HERE) -> Catalogue:
     """The catalogue of every `*.ttl` descriptor under `folder`."""
-    return Catalogue(())  # red: a stub
+    g = Graph()
+    for path in sorted(folder.rglob("*.ttl")):
+        g.parse(path, format="turtle")
+    out = []
+    for kind, cls in LISTS.items():
+        for s in g.subjects(RDF.type, cls):
+            attributes = sorted(
+                (str(g.value(a, REG.key)), str(g.value(a, REG.answer)))
+                for a in g.objects(s, REG.attribute)
+            )
+            out.append(
+                Entry(
+                    kind=kind,
+                    name=str(g.value(s, DCTERMS.identifier)),
+                    version=str(g.value(s, DCAT.version)),
+                    title=str(g.value(s, DCTERMS.title)),
+                    description=" ".join(str(g.value(s, DCTERMS.description)).split()),
+                    distribution=str(g.value(s, REG.distribution)),
+                    declaration=str(g.value(s, REG.declaration)),
+                    tiers=_one(g, s, REG.tiers),
+                    attributes=tuple(attributes),
+                    record_types=tuple(sorted(str(t) for t in g.objects(s, REG.recordType))),
+                    process=_ref(g, g.value(s, REG.process)),
+                    domain=_ref(g, g.value(s, REG.domain)),
+                    installs=_one(g, s, REG.installs),
+                )
+            )
+    return Catalogue(tuple(sorted(out, key=lambda e: (e.kind, e.name, e.version))))
 
 
 def declared(reference: str):
