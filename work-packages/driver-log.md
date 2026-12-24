@@ -16,6 +16,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Standing rules (one line each; the decisions row holds the basis and his words)
 
+- **CI is part of the gate** (23-24 Dec, WP8-decisions): a gate passes only when GitHub CI is green on dev's merged head. The ACE checks `gh run list --branch dev` on every drift check. A milestone PR is opened only on green CI. Linux failures are reproduced in `work-packages/briefs/ci-rig/ci-linux.sh`.
+
 | Rule | Where it is recorded |
 |---|---|
 | The ACE holds the gates; a PR per milestone; only the chief engineer merges to `main`, tags, releases, publishes | `MISSION-decisions.md` (2026-12-20) |
@@ -76,12 +78,13 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 03:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 07:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open, for the chief engineer to merge | close the loop after it merges |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until WP8-CI1 is green | close the loop after it merges |
 | WP7-T1 | merged 73b0b02b: the whole-tree `check.sh` in one process exits 0 (36,844 passed) | done |
+| WP8-CI1 (GitHub CI on Linux red since 22 Dec 14:54: 497 failures on M3) | H1 (the shared own-peak watcher), G (the git store's argv, a product fix), and R (the release offline install, green in the Linux rig) are running; H2 (the other watcher files) and triage follow | one combined gate, then GitHub CI green on dev; then M3 is updated |
 | WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
 | WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
 | WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Run a command in the Linux rig (the CI runner's environment: Linux, python 3.12, uv, git, an ordinary user).
 #   ci-linux.sh build                      build the image byoo-ci-rig (fetches the base image, git and uv: local only)
+#   ci-linux.sh fresh                      empty the state volume (a fresh runner: no uv cache)
 #   ci-linux.sh run <tree> <command...>    run the command with <tree> mounted at /work (the tree's own .venv is not used:
 #                                          the Linux environment is the volume byoo-ci-state, kept between runs)
 # Example: ci-linux.sh run /path/to/gate-tree scripts/check.sh --full
@@ -10,6 +11,11 @@ here="$(cd "$(dirname "$0")" && pwd)"
 case "${1:-}" in
   build)
     docker build --tag byoo-ci-rig --file "$here/Dockerfile" "$here"
+    docker volume create byoo-ci-state >/dev/null
+    docker run --rm --user 0:0 --volume byoo-ci-state:/opt/ci byoo-ci-rig sh -c "mkdir -p /opt/ci/venv /opt/ci/uvcache /opt/ci/home && chown -R $(id -u):$(id -g) /opt/ci"
+    ;;
+  fresh)  # a new empty state volume: the uv cache and the environment of a fresh CI runner
+    docker volume rm byoo-ci-state >/dev/null 2>&1
     docker volume create byoo-ci-state >/dev/null
     docker run --rm --user 0:0 --volume byoo-ci-state:/opt/ci byoo-ci-rig sh -c "mkdir -p /opt/ci/venv /opt/ci/uvcache /opt/ci/home && chown -R $(id -u):$(id -g) /opt/ci"
     ;;
