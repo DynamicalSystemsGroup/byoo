@@ -59,20 +59,20 @@ needs of the process entry are listed in `process.md` ("NEEDS") and named here P
 
 | # | Recommendation |
 |---|---|
-| N-1 | amendment candidate AC: correct DC-10 to name the conform route, or add the three checkers (owner per OD7: WP6b or WP7) |
+| N-1 | met by the text of DC-10 (A4, merged at gate #2, `board.md` 22 Dec 04:15): `WP6b-1-decisions.md` Tue 22 Dec 03:28, "N-1's DC-10 text is approved as written: four kinds have a base checker, and the other three are met through the conformance route, with no kind added or removed" |
 | N-2 | met by WP6b-A8 and WP6b-A8b (merged 23 Dec 2026, 2dceddab and 73c23f80): a record carries a scope value, one text or, for a shared record, a list of members (DC-7, DC-8), and the step reads one scope; judging a rule per scope stays OD4 (b)'s recorded gap (ACE) |
 | N-3 | route to WP7 (D-13) |
 | N-4 | no action: faithful to ant-rdf's direct-type validation; no finding changes |
 | N-5 | route to WP7 (D-13) |
-| N-6 | route to WP6b, with the entry versions (and SN-7) |
+| N-6 | met by WP6b-1: DC-14 and PC-34, the name and version an entry states in its own declaration (approved at 03:28 in `WP6b-1-decisions.md` as "PC-34 and DC-14 (names and versions, ASM-7)"; A4 merged at gate #2; checked by `tests/assembly/test_versions.py`, A5, merged at gate #4, 22 Dec 09:37) |
 | N-7 | route to WP7 (D-13) |
 | N-8 | route to WP7 (D-13) |
 | N-9 | no action: one shape is one rule, the rest stated in its note |
-| P-1 (a ledger-only effect) | route to WP6b, with WP5f's routed assembly reason for a writing action with no types |
-| P-2 (the desk reading the `waive` declaration) | amendment candidate AC, one amendment with N-14, SN-6 and SN-14 |
+| P-1 (a ledger-only effect) | met by WP6b-1: PC-13's fifth effect, the action that only appends process records (approved 22 Dec 02:29 as "P-1's effect value" and at 03:28 as "PC-13's fifth effect (P-1)"; `src/byoo/process/ontology.py`), with WP5f's R2 as RR-84, a writing action with no written types (A5, merged at gate #4) |
+| P-2 (the desk reading the `waive` declaration) | met by the waiver amendment, one amendment with N-14, SN-6 and SN-14 (OD2 (a), 22 Dec 02:29: "the waiver amendment (P-2, N-14, SN-6, SN-14, SN-15, SN-16)"; PC-29, MX-6, MX-9, RR-85; built by A6 and A6b, `WP6b-1-decisions.md` 04:16 and 08:00, merged at gate #4, 22 Dec 09:37; ANT's `tier-2` is a waiver rule) |
 | N-10 | no action: the base infers nothing from a name (DC-13), by design |
-| N-11 | closed on the entry side (`63a027f9`); the base side (`conform` validating over a copy of the shapes) is an amendment candidate AC |
-| N-12 | route to WP6b, with P-1 (assembly reasons about written types) |
+| N-11 | closed on the entry side (`63a027f9`); the base side (`conform` validating over a copy of the shapes) met by WP6b-A3 (merged at gate #2, `board.md` 22 Dec 04:15; `tests/domain/test_conform_copy.py`, red at `f620afa4`) |
+| N-12 | met by WP6b-1: RR-82, check 3 compares the record types an action writes with the domain's, through the pairing's name map (approved 02:29 and 02:57; 04:42: "RR-82 found a real gap, the one N-12 was written to expose"; A5, merged at gate #4) |
 | N-13 | no action: met by the reader; the base-side need is N-2 |
-| N-14 | amendment candidate AC, with P-2 |
-| N-15 | route to WP6b, with WP5f's locality levers |
+| N-14 | met by the waiver amendment with P-2 (see P-2: approved 22 Dec 02:29; PC-29, RR-85; A6 and A6b, merged at gate #4) |
+| N-15 | met by WP6b-A9 (merged at gate #4, 22 Dec 09:37): the region route runs the rules that have a base checker (`tests/domain/test_region_checkers.py`; ANT's own run retired in `tests/ant/test_locality_ant.py`). OD5 (a), 22 Dec 02:29: "A lever is built only if that measurement shows the region check slower than the whole; couplings stay judged whole"; the glossary measurement is WP6b-2's, so the levers have no outcome yet |

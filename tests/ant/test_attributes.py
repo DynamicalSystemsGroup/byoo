@@ -67,8 +67,7 @@ def test_each_answer_is_stated_and_cites_declarations_that_exist():
             assert _resolves(cite), f"{q}: {cite} is not declared in ant_entry.process"
 
 
-def test_the_attributes_are_provisional_and_plain_data():
-    assert attributes.PROVISIONAL is True
+def test_the_attributes_are_plain_data():
     for a in attributes.ATTRIBUTES.values():
         assert all(isinstance(c, tuple) and all(isinstance(x, str) for x in c) for c in a["cites"])
 

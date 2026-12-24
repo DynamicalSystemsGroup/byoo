@@ -12,9 +12,6 @@ from __future__ import annotations
 from ant_entry.process import ATTRIBUTES as _DECLARED
 from byoo.process import REQUIRED_KEYS
 
-PROVISIONAL = True
-"""WP6's flag, kept for its test: the answers were stated before the schema; the schema now holds them."""
-
 _SHORT = {"permission rule": "permission", "admissibility entry": "admissibility"}
 
 QUESTIONS = dict(
