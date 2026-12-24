@@ -4,6 +4,18 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 17:35: fork with live threads goes into TQ1 class 1; gate-shards.sh takes a shard list
+
+- `pool_support.map_in_workers` forks replacement workers while its threads run (Python 3.12 warns
+  "fork() in a multi-threaded process"; 228 such warnings in the locality shard alone). A child can
+  deadlock, so it is a random hang. Not a future-work row: it is the first class-1 unit, right after
+  class 6. Use a forkserver or spawn context, or fork before any thread starts, with a test run under
+  `-W error::DeprecationWarning` that sees no such warning.
+- gate48's hand-run partial missed `BYOO_FULL=1` and `BYOO_TEST_WORKERS=2`, so it ran in quick mode and
+  doesn't count. After gate48 merges, `gate-shards.sh` takes a shard list
+  (`<tree> <label> [workers] [shard...]`) so partial re-runs go through the script's own environment.
+- The PM pushes each briefs commit right away; a local commit in the shared checkout blocks the ACE.
+
 ## 24 Dec 17:15: gate48; superseded CI runs
 
 - **gate48** is gate47 plus U7 round 3 (a docstring of 2 lines in `bounded.py`). On macOS, only the rest
