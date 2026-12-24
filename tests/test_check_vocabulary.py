@@ -211,8 +211,9 @@ def agentic_names() -> dict[str, list[str]]:
     return got
 
 
-def agentic_collisions(mod) -> set[str]:
-    return {w for w, kind in mod.AGENTIC_COLLISIONS.items() if kind == "declared"}
+def agentic_collisions(mod, kind: str | None = None) -> set[str]:
+    """The ruled agentic collisions, of one kind or of every kind."""
+    return {w for w, k in mod.AGENTIC_COLLISIONS.items() if kind is None or k == kind}
 
 
 def run_with(*args: str, base: Path) -> subprocess.CompletedProcess:
@@ -237,7 +238,7 @@ def test_the_agentic_terms_come_from_the_entry_each_kind_with_its_source():
     terms = load_script().agentic_terms()
     assert terms["ace"] == terms["pm"] == "agentic role"
     assert terms["chief engineer"] == "agentic role"
-    assert terms["log entry"] == "agentic attachment"
+    assert terms["acceptance"] == "agentic attachment" and "log entry" not in terms
     assert terms["revise entry"] == "agentic action"
     assert terms["adr"] == "agentic extra"
 
@@ -326,7 +327,7 @@ def test_no_ordinary_agentic_word_weakens_a_distinctive_scat_or_ant_term():
         "# a work_package here",
         "# the scope of work is approved",
         "# see the ace-gate",
-        "# a log entry lands",
+        "# the revise_entry action runs",
         "# the chief-engineer accepts",
     ],
     ids=[
@@ -337,7 +338,7 @@ def test_no_ordinary_agentic_word_weakens_a_distinctive_scat_or_ant_term():
         "work_package",
         "scope of work",
         "ace hyphen",
-        "attachment",
+        "action",
         "role",
     ],
 )
@@ -435,23 +436,43 @@ def test_the_agentic_document_lists_the_script_collisions_with_a_ruling_each():
     assert doc_agentic_rows() == dict(load_script().AGENTIC_COLLISIONS)
 
 
-def test_each_agentic_collision_is_a_name_of_the_entry_and_a_word_of_the_base():
-    """The list is as short as it can be: drop any word and the real base would hit."""
+SURFACE = ROOT / "packages" / "byoo-surface"
+"""The surface's package, which the vocabulary check also scans (`tests/surface/test_vocabulary.py`)."""
+RULED_IN = {"declared": BASE, "surface": SURFACE}
+"""Each kind of agentic collision and the package whose own word it is."""
+
+
+def test_each_agentic_collision_is_a_name_of_the_entry_and_a_word_of_the_package_it_names():
+    """The list is as short as it can be: drop any word and the package whose word it is would hit."""
     mod = load_script()
     declared = {words(n) for k, ns in agentic_names().items() if k != "extra" for n in ns}
-    assert agentic_collisions(mod) == set(mod.AGENTIC_COLLISIONS)
-    for word in sorted(agentic_collisions(mod)):
+    assert set(mod.AGENTIC_COLLISIONS.values()) == set(RULED_IN)
+    for word, kind in sorted(mod.AGENTIC_COLLISIONS.items()):
         assert word in declared, word
-        assert mod.scan_vocabulary(BASE, {word: "agentic probe"}, frozenset()), word
+        assert mod.scan_vocabulary(RULED_IN[kind], {word: "agentic probe"}, frozenset()), word
 
 
-def test_an_agentic_collision_unruled_would_be_a_hit(monkeypatch):
+@pytest.mark.parametrize("kind", sorted(RULED_IN))
+def test_an_agentic_collision_unruled_would_be_a_hit(monkeypatch, kind):
     mod = load_script()
-    word = min(agentic_collisions(mod))
-    monkeypatch.delitem(mod.AGENTIC_COLLISIONS, word)
-    terms, ordinary = mod.build_terms()
-    assert terms.get(word) and terms[word].startswith("agentic ")
-    assert mod.scan_vocabulary(BASE, terms, ordinary)
+    for word in sorted(agentic_collisions(mod, kind)):
+        monkeypatch.delitem(mod.AGENTIC_COLLISIONS, word)
+        terms, ordinary = mod.build_terms()
+        assert terms.get(word, "").startswith("agentic "), word
+        hits = mod.scan_vocabulary(RULED_IN[kind], terms, ordinary)
+        assert any(h.term == word for h in hits), word
+        monkeypatch.undo()
+
+
+def test_a_planted_agentic_word_not_ruled_is_still_caught_in_the_surface(tmp_path):
+    copy = tmp_path / "byoo-surface"
+    shutil.copytree(SURFACE, copy, ignore=shutil.ignore_patterns("__pycache__"))
+    module = copy / "src" / "byoo_surface" / "forms.py"
+    with module.open("a") as f:
+        f.write("\n# the chief engineer signs\n\ndef revise_entry():\n    return 1\n")
+    got = run_with(base=copy)
+    assert got.returncode == 1, got.stdout
+    assert "'chief engineer'" in got.stdout and "'revise entry'" in got.stdout
 
 
 def test_the_base_imports_nothing_of_the_agentic_entry(copy):
