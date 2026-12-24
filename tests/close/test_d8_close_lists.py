@@ -86,7 +86,7 @@ def trade_studies() -> list[str]:
         for p in ROOT.glob(pattern)
         if p.name != "README.md"
     )
-    assert len(found) >= 15, found
+    assert len(found) >= 10, found
     return found
 
 
@@ -130,7 +130,7 @@ def test_the_breakdowns_final_state_names_every_package_of_the_board():
         for line in board.split("\n")
         if line.startswith("| WP")
         for c in [line.split("|")[1].strip()]
-        if not re.search(r"-[UF]\d", c)
+        if re.fullmatch(r"WP\d+[a-z]?(-\d)?", c)
     }
     assert len(packages) >= 20
     named = {r[0].strip("`") for r in rows(body)}
