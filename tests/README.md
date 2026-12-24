@@ -22,7 +22,8 @@ test follows the rule with the nearest helper that exists.
 6. **Hostile values.** Take hostile values and impostor kinds from the shared hostile module; a new one is added
    there, not in the test that needs it.
 7. **Time and memory.** No wall-clock or memory number is a pass condition except through the shared budgets
-   module, which scales it to the machine.
+   module: a bound in seconds is its base times the calibration of the same run (`seconds(base)`), never a raised
+   number, and a memory bound sits under the one ceiling a watcher stops at (`held_under`, `CHILD_CEILING`).
 8. **Pins.** Pin every alternative and escape of a product pattern at its edge: an escaped quote, a trailing
    backslash, a leading zero, the length at the bound and one past it.
 9. **Large parametrisations.** A parametrised function of more than 100 cases says in its docstring what varies
@@ -41,8 +42,11 @@ does not copy the pattern.
 - `tests/support/platform_limits.py`: the platform's limits by name, `MAX_ARG_STRLEN` (rules 3 and 4).
 - `tests/support/platform_probes.py`: what the platform answers, asked at run time: `PATH_MAX`,
   `os_error_for(path)`, `rss_bytes(pid)`, `processes_with(text)`, `was_killed(returncode, *by)` (rule 4).
+- `tests/support/budgets.py`: `seconds(base)`, a wall-clock bound scaled by a calibration measured once in the run
+  (never below the base; a factor over `FACTOR_LIMIT` fails the test), `CHILD_CEILING` and `held_under(base_bytes)`
+  (rule 7).
 - *Later:* the child runner and its memory watcher (`tests/support/child.py`, rule 1), the role sizes
   (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/records.py`, rule 3), the hostile values
-  (`tests/support/hostile.py`, rule 6), the budgets (`tests/support/budgets.py`, rule 7) and the pin tables
+  (`tests/support/hostile.py`, rule 6) and the pin tables
   (`tests/support/pins.py`, rule 8); for rule 5, `pythonpath` set once and session fixtures in a folder's
   `conftest.py`.
