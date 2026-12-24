@@ -1,7 +1,7 @@
 """The programs two tests spawn are never handed one argument past Linux's per-argument limit (WP8-CI1-T).
 
-Linux refuses to start a program when one element of its argument list is over 128 KiB (`MAX_ARG_STRLEN`,
-131072 bytes): `exec` fails with E2BIG and Python raises `OSError: [Errno 7] Argument list too long`. macOS
+Linux refuses to start a program when one element of its argument list is over `MAX_ARG_STRLEN` (named, with
+its source, in `tests/support/platform_limits.py`): `exec` fails with E2BIG and Python raises `OSError: [Errno 7] Argument list too long`. macOS
 allows far more, so a test can pass there and fail on Linux. Every process spawned from this process is
 recorded here (a recording `subprocess.Popen`), and no element of any argument list may pass the limit:
 
@@ -10,20 +10,27 @@ recorded here (a recording `subprocess.Popen`), and no element of any argument l
   an escape, quotes and backslashes, direction controls), so the test that uses it still shows a path made
   outside byoo of a million characters;
 * the command-line test of an unknown long option (`test_outside_commands`), run whole: the option is still
-  many times past what the surface shows.
+  at least `OPTION_FLOOR_FACTOR` times `ERROR_LIMIT`, the most a usage error of the surface may print.
 """
 
 from __future__ import annotations
 
 import os
 import subprocess
+import sys
+from pathlib import Path
 
 import pytest
 import test_outside_commands as outside
+from byoo_surface.cli.main import ERROR_LIMIT
 from probes_kit import _env, index_file
 
-MAX_ARG_STRLEN = 131072
-"""The most bytes one argument may hold on Linux (32 pages of 4096 bytes), its terminating zero included."""
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from platform_limits import MAX_ARG_STRLEN
+
+OPTION_FLOOR_FACTOR = 20
+"""The fewest times `ERROR_LIMIT` the unknown long option must hold, so the test still shows it cut short."""
 
 user = outside.user
 
@@ -85,5 +92,5 @@ def test_the_unknown_long_option_hands_the_command_no_argument_past_the_limit(us
     longest_option = max(
         (_size(a) for argv in spawned for a in argv if str(a).startswith("--w")), default=0
     )
-    assert longest_option >= 20 * 5_000, longest_option
+    assert longest_option >= OPTION_FLOOR_FACTOR * ERROR_LIMIT, longest_option
     assert longest(spawned) <= MAX_ARG_STRLEN, longest(spawned)

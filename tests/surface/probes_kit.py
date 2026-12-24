@@ -134,8 +134,9 @@ def index_file(path: str, data: str):
             check=True,
         )
         oid = made.stdout.decode().strip()
-        # By standard input, not `--cacheinfo`: one argument may not pass 128 KiB on Linux. With `-z` the
-        # entry ends at a zero byte and git takes the path as written (a tab, a newline, quotes, no unquoting).
+        # By standard input, not `--cacheinfo`: one argument may not pass `platform_limits.MAX_ARG_STRLEN` on
+        # Linux. With `-z` the entry ends at a zero byte and git takes the path as written (a tab, a newline,
+        # quotes, no unquoting).
         subprocess.run(
             [gitstore.program(), "update-index", "--add", "-z", "--index-info"],
             input=f"100644 {oid}\t{path}\0".encode(),
