@@ -1,0 +1,41 @@
+# ACE orders to the PM
+
+Orders the ACE sends the PM by message are also written here, because messages can be lost in transit
+(24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
+hold the basis.
+
+## 24 Dec 08:40: TS-E1, the WP6e test-plan trade study (start now, beside CI1)
+
+- **What:** a trade study of WP6e's test plan, so that the chief engineer chooses how R-14 is relaxed
+  from known trade-offs (his direction, verbatim, in `WP6e-decisions.md`, 24 Dec rows).
+- **Form:** a unit brief from the PM (no scope of its own). It is an analysis unit: one writer and one
+  fresh reviewer. It runs no repository tests, so it does not contend with CI1.
+- **Designs:** candidate test plans, as sets of WP6d's scenarios (plus `SC-F.1` per process kind)
+  times the number of passes (1 to 3). Each design records the product work it pulls in (for
+  example FW-9 for SC-1.2).
+- **Metrics per design:** criteria covered (raw, of 29, and weighted by what the chief engineer's
+  use needs, with the weights stated), agent-days and calendar, the expected blocking findings,
+  product work pulled in, and time to his first use.
+- **Method:** enumerate the designs; find the Pareto set; fit `tradespace` to learn which metrics
+  trade and where the knees are; and check how sensitive the knees are to the weights.
+- **Environment:** `uv run --with 'tradespace==0.3.0'` (PyPI, 0.3.0 = the tradespace repository's
+  `main`). It is outside byoo's lock and is not a byoo dependency. Record the version in the
+  study's header. Do not use the local clone of tradespace.
+- **Lands in:** `docs/user-testing/studies/ts-e1/`: the design table, the scoring script with
+  `--check` like the other studies, the Pareto chart, and three to five named options at the
+  knees. Each option says exactly which criteria it relaxes, what each relaxation costs in use,
+  and what meeting all 29 would take, product work included.
+- **Inputs:** `docs/user-testing/criteria.md`, WP6d's scenarios and protocol,
+  `WP6e-scope-of-work.md`, `future-work.md`.
+- **Then:** the ACE takes the options to the chief engineer. WP6e's approval waits on his choice.
+
+## 24 Dec 08:05: rulings P and T (CI1)
+
+- **P:** approved. The MRO rule, only where the parent recorded `OSError`.
+- **T:** approved, with no bare literal. The option is a named multiple of the product's shown
+  bound, under a named per-argument limit in `tests/support/`.
+
+## 24 Dec 07:50: TQ1 after CI is green
+
+A read-only test-suite audit; its spec is the 24 Dec row in `WP8-decisions.md`. No edits. The ACE
+sizes the refactor from it.
