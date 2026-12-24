@@ -5,6 +5,8 @@ to operate one, the surface also needs what the pairing supplies as code beside 
 arguments of its step. `Installed` is that one plain form: the pairing, its operations and judge (and guards,
 and whether deciders are enforced), the reader functions by the names the pairing declares, its name and the
 versions of its entries (the pairing version), and, optionally, the seeds an instance may start from, the
+`params` table (per action, the members of the request's `params` its operation reads, each required or
+optional with one plain description: shown by `describe`, never checked before the call), the
 when-and-why attributes as the entry states them, the marks part (which records are flags, working material, the deliverable or
 interpretations with grounds) and the form part (X_D as the files a store keeps). Every part is data or a function the pairing supplies; the surface interprets
 none of them.
@@ -22,7 +24,6 @@ readers have no function, is listed the same way with the surface's own reasons.
 from __future__ import annotations
 
 import dataclasses
-import importlib
 from collections.abc import Callable, Iterable, Mapping
 from dataclasses import dataclass, field
 from typing import Any, Protocol
@@ -32,6 +33,7 @@ from byoo.process import GuardRegistry
 from byoo.step import Judge, Judgement, Operation, TrialCopy
 from byoo_surface import forms
 from byoo_surface.layer import catalogue
+from byoo_surface.layer.discover import resolve
 from byoo_surface.layer.refusals import NOT_INSTALLED, Stop, SurfaceError, stop
 from byoo_surface.layer.store import Form
 
@@ -72,6 +74,7 @@ class Installed:
     attributes: Any = None
     marks: Marks | None = None
     form: Form | None = None
+    params: Mapping[str, Mapping[str, Mapping[str, Any]]] = field(default_factory=dict)
 
     def read_as_declared(self, copy: TrialCopy) -> TrialCopy:
         """`copy` as the pairing reads a state: each status-bearing type's status is read from the field
@@ -174,15 +177,9 @@ class Registry:
 
     @classmethod
     def load(cls, references: Iterable[str]) -> Registry:
-        """A registry of the installed pairings the operator's `module:attribute` references name."""
-        found = []
-        for ref in references:
-            module, _, attribute = ref.partition(":")
-            if not module or not attribute:
-                raise ValueError(
-                    f"an installed-pairing reference is `module:attribute`, not {forms.shown(ref, forms.NAME_SHOWN)}"
-                )
-            found.append(getattr(importlib.import_module(module), attribute))
+        """A registry of the installed pairings the operator's references name: `module:attribute`, or the name
+        of an installed entry (`discover.resolve`)."""
+        found = [resolve(ref) for ref in references]
         return cls(found)
 
     def form_of(self, name: str) -> Form | None:

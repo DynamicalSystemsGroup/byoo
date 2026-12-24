@@ -118,6 +118,53 @@ def domain_registry(value: Any) -> list[Any]:
     return out
 
 
+@driver("kinds-domain", values="names")
+def kinds_domain(value: Any) -> list[Any]:
+    """A value where the registry and the loader read a source, declarations, a rule, a domain, tiers, records, checks
+    and a `tier_of`: each of the wrong kind is one bounded reason."""
+    from rdflib import Namespace
+
+    from byoo.domain import (
+        Record,
+        Registry,
+        Rule,
+        load_domain,
+        load_registry,
+        parse_declarations,
+        run,
+    )
+
+    ns = Namespace("https://example.org/shelf#")
+    dom = load_domain(TESTS / "domain" / "data" / "shelf.ttl", ns)
+    spec = {"kind": "field-presence", "tier": "strict", "sense": "hard"}
+    rule = {**spec, "types": ["book"], "fields": ["title"]}
+    reg = Registry(
+        {"R-1": Rule("R-1", "field-presence", "strict", "hard", ("book",), ("title",), ())}, {}
+    )
+    records = [Record("b1", "book", {})]
+    return [
+        caught(load_domain, value, ns),
+        caught(load_domain, TESTS / "domain" / "data" / "shelf.ttl", ns, value),
+        caught(parse_declarations, value),
+        caught(load_registry, value, dom),
+        caught(load_registry, {"rules": value, "exceptions": value}, dom),
+        caught(load_registry, {"rules": {"R-1": value}}, dom),
+        caught(load_registry, {"rules": {"R-1": rule}}, value),
+        caught(load_registry, {"rules": {"R-1": rule}}, dom, value),
+        caught(Registry(value, {}).tier_table),
+        caught(run, value, dom, records),
+        caught(run, reg, dom, value),
+        caught(run, Registry({"R-1": value}, {}), dom, records),
+        caught(run, reg, dom, records, value),
+        caught(run, reg, dom, records, {"R-1": value}),
+        caught(run, reg, dom, records, {"R-1": lambda r, d, rs: value}),
+        caught(run, reg, dom, records, {"R-1": lambda r, d, rs: [value]}),
+        caught(run, reg, dom, records, {"R-1": lambda r, d, rs: [(value, "m")]}),
+        caught(run, reg, dom, records, tier_of=value),
+        caught(run, Registry({"R-1": value}, {}), dom, [Record(value, "book", {})]),
+    ]
+
+
 @driver("coupling-sites", values="names")
 def coupling_sites(value: Any) -> list[Any]:
     cpl = slice_module("coupling", "coupling.test_bounded_texts")
@@ -357,6 +404,86 @@ STEP_SITES = _step_sites
 @driver("step-sites", values="names")
 def step_sites(value: Any) -> list[Any]:
     return each(STEP_SITES(), value)
+
+
+def _unless_huge_range(value: Any, *calls: Callable[[], Any]) -> tuple[Callable[[], Any], ...]:
+    """`calls`, or none when `value` is a range of over 10**6 (`len` of a range is safe: it is called on no other)."""
+    return () if isinstance(value, range) and len(value) > 10**6 else calls
+
+
+@driver("engine-kinds", values="data")
+def engine_kinds(value: Any) -> list[Any]:
+    """The value handed by hand where an ontology, a declaration, a name map, the attachments supplied, the record
+    types written or the operations of a step are expected: each answers with a one-line reason, not an error of
+    its own. A range of more than 10**6 is not handed as the record types written: the step reads them whole, so
+    a range of 10**18 is no input it could take (the cases of 10**6 stay)."""
+    import dataclasses
+
+    from byoo.assembly import ConcreteTool
+    from byoo.process import (
+        Admissibility,
+        Permissions,
+        StageEngine,
+        StatusGate,
+        check_attachments,
+        check_trial_supported,
+        check_writes,
+        pending_attachments,
+    )
+    from byoo.step import InMemoryTrialPort, Request, Step
+
+    kit = slice_module("process", "engine_kit_a14e")
+    onto, act = kit.ONTOLOGY, kit.ONTOLOGY.action("act")
+    request = Request(action="act", actor="p", role="R", attachments={"n": 1}, params={})
+
+    def step(**over: Any) -> Any:
+        return Step(onto, InMemoryTrialPort("A", {}), **{"operations": {}, **over})
+
+    # the value handed as a name, a request or a trial is judged by its type: no method of it runs
+    calls: list[Callable[[], Any]] = [
+        lambda: Permissions(onto).check(value, "act", stage="A"),
+        lambda: Permissions(onto).require_actor("sign", value),
+        lambda: check_trial_supported(onto, value),
+        lambda: step().land(value),
+        lambda: step().land(request, value),
+    ]
+    # the value handed as a collaborator (an ontology, a declaration, a pairing, the attachments supplied, the
+    # types written, a name map, the operations) is simply called as it was before the kinds were judged: an author's
+    # object that overrides the lookup, or a subclass of a built-in collection that is the author's own kind and is
+    # read by its own methods, answers with its own raise, which is its own and is not driven there
+    own = (
+        issubclass(type(value), (list, tuple, set, frozenset, dict))
+        and type(value) not in (list, tuple, set, frozenset, dict)
+    ) or any(
+        "__getattribute__" in vars(c) for c in type(value).__mro__ if c.__module__ != "builtins"
+    )
+    if not own:
+        calls += [
+            lambda: Permissions(value).check("R", "act", stage="A"),
+            lambda: Admissibility(value).check("act", stage="A"),
+            lambda: StatusGate(value).change("s0", "s1"),
+            lambda: StageEngine(value, kit.port()).exits(),
+            lambda: StageEngine(onto, kit.port()).advise(value, "p"),
+            lambda: StageEngine(onto, kit.port()).check_decider(value, "R"),
+            lambda: check_attachments(value, "act", {"n": 1}, "R"),
+            lambda: pending_attachments(value, {}),
+            lambda: step(scopes=value),
+            lambda: step(waivers=value),
+            lambda: Step(value, InMemoryTrialPort("A", {}), {}),
+            lambda: ConcreteTool(value).admissibility(),
+            lambda: ConcreteTool(dataclasses.replace(kit.pairing(), process=value)).admissibility(),
+            lambda: ConcreteTool(dataclasses.replace(kit.pairing(), tiers=value)).tier_set(),
+            lambda: check_attachments(onto, "act", value, "R"),
+            *_unless_huge_range(
+                value,
+                lambda: check_writes(onto, "act", value),
+                lambda: check_writes(onto, "act", ["T"], value),
+            ),
+            lambda: pending_attachments(act, value),
+            lambda: step(operations=value),
+            lambda: step(record_names=value),
+        ]
+    return [texts_of(caught(call)) for call in calls]
 
 
 @driver("step-state", values="data")

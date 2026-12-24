@@ -42,7 +42,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "shown"))
 
 import shown_producers  # noqa: F401 (registers the base's producers)
 import shown_sites  # noqa: F401 (registers the base's drivers)
-from shown_drivers import DRIVERS, Driver, called_codes, code_of, discover
+
+sys.path.append(str(Path(__file__).resolve().parent / "surface"))
+
+import surface_producers  # noqa: F401 (registers the surface's drivers: the cases are then the same in any run)
+from shown_drivers import DRIVERS, Driver, called_codes, code_family, code_of, discover
 from shown_hostile import TRIPWIRE, canon
 from shown_oracle import json_utf8, text_size
 from shown_sites import caught
@@ -94,6 +98,9 @@ HEAVY = frozenset(
 )
 """The hostile values a step reads whole (about a second a call): their cases run only with `BYOO_FULL=1`, in a child."""
 REACH = ("a million characters", "4001 characters", "a str subclass")
+REACH_ALSO = {"engine-kinds": [lambda: ["T", 3, None]]}
+"""Values a driver is also run with for its reach: a text never gets the record types written past the check that
+refuses a text, so this driver is also handed a small list."""
 TEXT_CLASSES = frozenset({"Finding", "Rejection", "Reason"})
 """The classes (of any package) whose instances are shown texts; any other value a driver returns is data."""
 TEXT_FIELDS = frozenset({"message", "place", "found", "where", "required", "reason", "cause"})
@@ -159,13 +166,18 @@ def test_a_driver_enters_every_producer_registered_for_it(name):
     mine = [p for p in REGISTRY.producers() if p.driver == name]
     codes = {code_of(p.module, p.name): p for p in mine}
     assert None not in codes, [p.key for p in mine if code_of(p.module, p.name) is None]
+    family = {
+        c: code_family(c) for c in codes
+    }  # a producer is entered when its code or a nested one is
+    watch = set().union(*family.values())
     entered: set[Any] = set()
     hostile = driver.hostile()
-    for label in [label for label in REACH if label in hostile]:
-        value = hostile[label]()
-        _, seen = called_codes(lambda v=value: driver.run(v), set(codes))
+    values = [hostile[label]() for label in REACH if label in hostile]
+    values += [make() for make in REACH_ALSO.get(name, ())]
+    for value in values:
+        _, seen = called_codes(lambda v=value: driver.run(v), watch)
         entered |= seen
-    missed = sorted(p.key for c, p in codes.items() if c not in entered)
+    missed = sorted(p.key for c, p in codes.items() if not family[c] & entered)
     assert not missed, f"driver {name!r} no longer reaches: {missed}"
 
 

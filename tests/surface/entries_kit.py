@@ -73,6 +73,7 @@ class EntryBundle:
     marks: Any = None
     form: Any = None
     migrations: Callable[[TrialCopy], Any] | None = None
+    params: Mapping[str, Mapping[str, Mapping[str, Any]]] = field(default_factory=dict)
 
 
 # ---- the synthetic pairing: crates ------------------------------------------------------------------

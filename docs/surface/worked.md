@@ -36,7 +36,7 @@ X_D is kept in SCAT's pages (the form `markdown-front-matter`, `scat_tools.pairi
 
 Reached, in both forms:
 
-- operations offered: 57
+- operations offered: 59
 - records: 4
 - trajectory entries: 5
 - product outputs: ["manifest.json", "product.md", "product.ttl"]
@@ -60,7 +60,7 @@ X_D is kept in ANT's Turtle (the form `rdf-turtle`, `ant_entry.cases.FORM`).
 
 Reached, in both forms:
 
-- operations offered: 33
+- operations offered: 35
 - records: 31
 - trajectory entries: 4
 - product outputs: ["manifest.json", "product.md", "product.ttl"]

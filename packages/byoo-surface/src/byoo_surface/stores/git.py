@@ -83,6 +83,8 @@ from byoo_surface.layer.refusals import (
 )
 from byoo_surface.layer.session import ENTRY
 from byoo_surface.layer.store import (
+    CALL_VALUES,
+    CALL_VALUES_MAX,
     GIT_TIMEOUT,
     GIT_TIMEOUT_MAX,
     LOCK_WAIT,
@@ -91,6 +93,7 @@ from byoo_surface.layer.store import (
     Form,
     Intent,
     VersionMoved,
+    call_values_problem,
     git_timeout_problem,
     lock_wait_problem,
 )
@@ -238,6 +241,45 @@ WATCH = 0.02
 """Seconds between two looks at a running git process (its output size and its limit)."""
 
 
+BLOB_CACHE_COUNT = 4096
+BLOB_CACHE_BYTES = 64 * 1024 * 1024
+RECORD_CACHE_COUNT = 4096
+RECORD_CACHE_BYTES = 16 * 1024 * 1024
+"""The most blobs, and the most blob bytes, the store keeps in memory, and the most parsed records and the most
+bytes of the text they were parsed from (a record's size in memory is a few times its text, so its cap is a
+quarter of the blobs'). A hosted store a group keeps for months reads far more than this; an entry the cap
+evicts is read from the repository again (a blob never changes). A state file is at most `file_bytes` (4 MiB
+by default), so a state's files fit well inside the blob cap."""
+
+
+class _Lru:
+    """Values by key, the least recently used dropped past `count` entries or `size` bytes held (a value
+    over `size` is not kept). The owner's lock guards every call."""
+
+    def __init__(self, count: int, size: int):
+        self.count, self.size, self.held = count, size, 0
+        self._items: OrderedDict[str, tuple[Any, int]] = OrderedDict()
+
+    def __len__(self) -> int:
+        return len(self._items)
+
+    def get(self, key: str, default: Any = None) -> Any:
+        if key not in self._items:
+            return default
+        self._items.move_to_end(key)
+        return self._items[key][0]
+
+    def put(self, key: str, value: Any, size: int) -> None:
+        if key in self._items:
+            self.held -= self._items.pop(key)[1]
+        if size > self.size:
+            return
+        self._items[key] = (value, size)
+        self.held += size
+        while len(self._items) > self.count or self.held > self.size:
+            self.held -= self._items.popitem(last=False)[1][1]
+
+
 def _group_of(proc: subprocess.Popen[bytes]) -> int | None:
     """The process group the child leads (it runs in a session of its own), or None when it is not its own
     group's leader or the group is this process's own: that group is never signalled."""
@@ -338,7 +380,7 @@ def _limited(
 
 def _flooded(args: Sequence[str], cap: int) -> Stop:
     """The refusal of a git process that wrote more than it may."""
-    rest = list(args[1:])
+    rest = [str.__str__(a) for a in args[1:]]  # plain texts: no method of an argument runs
     command = forms.bounded(
         "git " + next((a for a in rest if not a.startswith("-")), "".join(rest[:1]))
     )
@@ -355,7 +397,7 @@ def _flooded(args: Sequence[str], cap: int) -> Stop:
 
 def _hung(args: Sequence[str], timeout: float) -> Stop:
     """The refusal of a git process that outlived `timeout` seconds."""
-    rest = list(args[1:])
+    rest = [str.__str__(a) for a in args[1:]]  # plain texts: no method of an argument runs
     name = next((a for a in rest if not a.startswith("-")), rest[0] if rest else "")
     command = forms.bounded(f"git {name}")
     return stop(
@@ -438,7 +480,9 @@ class Repository:
             done.stderr.decode("utf-8", "replace"),
         )
         if check and done.returncode != 0:
-            raise GitFailure(f"git {args[0]} failed ({done.returncode}): {out.stderr.strip()}")
+            raise GitFailure(
+                forms.bounded(f"git {args[0]} failed ({done.returncode}): {out.stderr.strip()}")
+            )
         return out
 
     @classmethod
@@ -480,7 +524,9 @@ class Repository:
         """Every entry of the commit's tree, trees included: path -> (mode, type, id)."""
         out = self.raw("ls-tree", "-r", "-t", "-z", "--full-tree", commit)
         if out.returncode != 0:
-            raise GitFailure(f"git ls-tree failed: {out.stderr.decode(errors='replace').strip()}")
+            raise GitFailure(
+                forms.bounded(f"git ls-tree failed: {out.stderr.decode(errors='replace').strip()}")
+            )
         found = {}
         for item in out.stdout.split(b"\0"):
             if not item:
@@ -496,13 +542,15 @@ class Repository:
             return {}
         out = self.raw("cat-file", "--batch", input=("\n".join(unique) + "\n").encode())
         if out.returncode != 0:
-            raise GitFailure(f"git cat-file failed: {out.stderr.decode(errors='replace').strip()}")
+            raise GitFailure(
+                forms.bounded(f"git cat-file failed: {out.stderr.decode(errors='replace').strip()}")
+            )
         data, pos, found = out.stdout, 0, {}
         for oid in unique:
             nl = data.index(b"\n", pos)
             header = data[pos:nl].decode().split()
             if len(header) < 3 or header[1] == "missing":
-                raise GitFailure(f"object {oid} is missing")
+                raise GitFailure(forms.bounded(f"object {oid} is missing"))
             size = int(header[2])
             found[oid] = data[nl + 1 : nl + 1 + size]
             pos = nl + 1 + size + 1
@@ -679,6 +727,7 @@ class GitStore:
         expanded_values: int | None = None,
         lock_wait: float | None = None,
         git_timeout: float | None = None,
+        call_values: int | None = None,
     ):
         self.on_unsettled: Callable[[Mapping[str, str]], None] | None = None
         self.clock: Callable[[], float] = time.monotonic
@@ -689,12 +738,14 @@ class GitStore:
         self.limits = forms.Limits()
         self.lock_wait: float = LOCK_WAIT
         self.git_timeout: float = GIT_TIMEOUT
+        self.call_values: int = CALL_VALUES
         self._repos: dict[str, Repository] = {}
         self.set_limits(
             file_bytes=file_bytes,
             expanded_values=expanded_values,
             lock_wait=lock_wait,
             git_timeout=git_timeout,
+            call_values=call_values,
         )
         self.root = Path(root)
         self.form: Form = form if form is not None else JsonForm()
@@ -703,8 +754,8 @@ class GitStore:
         self.service = service
         self._lock = threading.Lock()
         self._trees: OrderedDict[tuple[str, str], Tree] = OrderedDict()
-        self._parsed: dict[str, Record | None] = {}
-        self._held_blobs: dict[str, bytes] = {}
+        self._parsed = _Lru(RECORD_CACHE_COUNT, RECORD_CACHE_BYTES)
+        self._held_blobs = _Lru(BLOB_CACHE_COUNT, BLOB_CACHE_BYTES)
 
     # ---- the read limits
 
@@ -715,11 +766,13 @@ class GitStore:
         expanded_values: int | None = None,
         lock_wait: float | None = None,
         git_timeout: float | None = None,
+        call_values: int | None = None,
     ) -> None:
         """Set the read limits: `file_bytes`, the largest state file, and `expanded_values`, the most values
         one page's record holds once its YAML aliases are expanded, which the store's codecs run with; and
         `lock_wait`, how many seconds a reader waits on a ref lock; and `git_timeout`, how many seconds each git
-        process the store starts may run before it is stopped (None keeps a limit as it is). A value out of
+        process the store starts may run before it is stopped; and `call_values`, the most values one call's arguments
+        hold (None keeps a limit as it is). A value out of
         range is refused naming the setting, and nothing is set."""
         problem = None if lock_wait is None else lock_wait_problem(lock_wait)
         if problem is not None:
@@ -736,6 +789,14 @@ class GitStore:
                 problem,
                 "store setting `git_timeout`",
                 f"a number of seconds above 0 up to {GIT_TIMEOUT_MAX}",
+            )
+        call_problem = None if call_values is None else call_values_problem(call_values)
+        if call_problem is not None:
+            raise stop(
+                BAD_ARGUMENTS,
+                forms.bounded(call_problem),
+                "store setting `call_values`",
+                f"a whole number from 1 to {CALL_VALUES_MAX}",
             )
         given = {"file_bytes": file_bytes, "expanded_values": expanded_values}
         for setting, value in given.items():
@@ -754,6 +815,8 @@ class GitStore:
             self.lock_wait = lock_wait
         if git_timeout is not None:
             self.git_timeout = git_timeout
+        if call_values is not None:
+            self.call_values = call_values
         for repo in list(self._repos.values()):
             repo.timeout, repo.cap = self.git_timeout, self._cap()
 
@@ -842,31 +905,40 @@ class GitStore:
         return made
 
     def _contents(self, repo: Repository, oids: Iterable[str]) -> dict[str, bytes]:
-        """Blob contents by id, read from the repository once and kept (a blob never changes)."""
+        """Blob contents by id, read from the repository and kept while the cache has room (a blob never changes)."""
         wanted = list(oids)
         with self._lock:
-            missing = [oid for oid in wanted if oid not in self._held_blobs]
-        found = repo.blobs(missing)
+            got = {oid: b for oid in wanted if (b := self._held_blobs.get(oid)) is not None}
+        found = repo.blobs([oid for oid in wanted if oid not in got])
         with self._lock:
-            self._held_blobs.update(found)
-            return {oid: self._held_blobs[oid] for oid in wanted}
+            for oid, content in found.items():
+                self._held_blobs.put(oid, content, len(content))
+        got.update(found)
+        return {oid: got[oid] for oid in wanted}
 
     def _parse(
         self, repo: Repository, files: Mapping[str, str]
     ) -> tuple[tuple[Record, ...], tuple[tuple[str, str], ...]]:
-        missing = [oid for oid in files.values() if oid not in self._parsed]
-        texts = repo.blobs(missing)
+        """The records of the files (path -> blob id) and the files that are not one record named by its id.
+        A parsed record is kept by its blob id, its size taken as the blob's."""
+        none = object()
+        with self._lock:
+            parsed = {
+                oid: r for oid in files.values() if (r := self._parsed.get(oid, none)) is not none
+            }
+        texts = repo.blobs([oid for oid in files.values() if oid not in parsed])
         problems = []
         for oid, text in texts.items():
             try:
                 record: Record | None = from_turtle(text.decode("utf-8"), STEP_KINDS)
             except Exception:  # noqa: BLE001 (an unreadable record file is a finding, reported)
                 record = None
+            parsed[oid] = record
             with self._lock:
-                self._parsed[oid] = record
+                self._parsed.put(oid, record, len(text))
         found = []
         for path, oid in sorted(files.items()):
-            record = self._parsed[oid]
+            record = parsed[oid]
             stem = path.rsplit("/", 1)[-1].removesuffix(SUFFIX)
             if record is None or record.id != stem or not path.endswith(SUFFIX):
                 problems.append(("altered", path))
@@ -1113,7 +1185,9 @@ class GitStore:
             for f in sorted(made.glob("*" + SUFFIX)) if made.is_dir() else ():
                 path = f"{RECORDS}/{f.name}"
                 if path in blobs:
-                    raise GitFailure(f"a landing would change the held record {f.name}")
+                    raise GitFailure(
+                        f"a landing would change the held record {forms.shown(f.name, forms.NAME_SHOWN)}"
+                    )
                 new[path] = f.read_bytes()
             settings = view.intent.settings if view.intent.settings is not None else base.settings()
             form = self.form_for(settings)
@@ -1153,7 +1227,7 @@ class GitStore:
         blobs.update(ids)
         with self._lock:
             for p, content in new.items():
-                self._held_blobs[ids[p]] = content
+                self._held_blobs.put(ids[p], content, len(content))
         tree = self._make_tree(repo, base, blobs)
         entries = [entry for _, entry in landings]
         # The parent is the version ref's commit, an outside one included, so the history keeps what was
@@ -1213,7 +1287,7 @@ class GitStore:
             lines.append("set: " + canonical([[e.action, e.actor, e.role, e.at] for e in entries]))
         name = getattr(intent, "tag", None)
         if name:
-            lines.append(f"snapshot: {name}")
+            lines.append("snapshot: " + str.__str__(name))
         args = ["commit-tree", tree, "-m", "\n".join(lines)]
         if parent != ZERO:
             args += ["-p", parent]
@@ -1288,7 +1362,7 @@ class GitStore:
             raise VersionMoved(
                 "another writer holds a lock of the transaction: " + done.stderr.strip()
             )
-        raise GitFailure(f"git update-ref failed: {done.stderr.strip()}")
+        raise GitFailure(forms.bounded(f"git update-ref failed: {done.stderr.strip()}"))
 
     def _check_tag(
         self, repo: Repository, instance: str, name: str, refs: Mapping[str, str]
@@ -1518,7 +1592,8 @@ def _grouped(
         mine = tuple(records[at : at + len(entry.attachments)])
         if [(r.action, r.name) for r in mine] != [(entry.action, n) for n in entry.attachments]:
             raise GitFailure(
-                f"the set's records are out of step with its landings at `{entry.action}`"
+                "the set's records are out of step with its landings at "
+                f"{forms.shown(entry.action, forms.NAME_SHOWN)}"
             )
         out.append((mine, entry))
         at += len(mine)

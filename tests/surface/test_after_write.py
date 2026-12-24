@@ -198,6 +198,8 @@ READS = {
         "flags.listed",
         "promote.trial",
         "promote.deliverable",
+        "product.export",
+        "product.product",
         "staleness.stale",
     )
 }

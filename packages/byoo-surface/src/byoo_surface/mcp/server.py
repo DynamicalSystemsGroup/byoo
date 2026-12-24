@@ -99,7 +99,8 @@ class Service:
 
     def offered(self) -> list[dict[str, Any]]:
         """The tools: the catalogue of the instance's installed pairing, rendered."""
-        return tools.tools(catalogue.catalogue(self._found().installed.pairing))
+        installed = self._found().installed
+        return tools.tools(catalogue.catalogue(installed.pairing, installed.params))
 
     def answer(self, name: str, arguments: dict[str, Any], bearer: Bearer | None) -> tools.Rendered:
         """One call, as the layer's dispatcher runs it under the session's identity."""

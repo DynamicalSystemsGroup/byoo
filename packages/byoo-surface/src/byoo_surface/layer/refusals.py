@@ -25,7 +25,9 @@ from enum import Enum
 from typing import Any
 
 from byoo.assembly import Outcome, Rejection
+from byoo.bounded import bound_fields, bound_refusal
 from byoo.process import Refusal
+from byoo.shown import plain_text
 from byoo.step import StateSpaceRefusal
 
 UNBOUND = "surface:unbound"
@@ -59,6 +61,21 @@ class SurfaceError:
     required: str
     detail: Any = None
 
+    def __post_init__(self) -> None:
+        """Its found, where and required are plain texts of at most `TEXT_BOUND` characters, and the whole, with
+        its detail, is within the refusal's budget, however they were built."""
+        found, where, required, _, detail = bound_refusal(
+            self.found, self.where, self.required, None, self.detail
+        )
+        for name, value in (
+            ("found", found),
+            ("where", where),
+            ("required", required),
+            ("detail", detail),
+        ):
+            if value is not object.__getattribute__(self, name):
+                object.__setattr__(self, name, value)
+
 
 class Stop(Exception):
     """Carries a surface error out of nested layer code to the operation that returns it."""
@@ -81,6 +98,10 @@ class NotCurrent:
     observer: str
     reason: str
     detail: Any = None
+
+    def __post_init__(self) -> None:
+        """Its observer and reason are plain texts of at most `TEXT_BOUND` characters, one printable line each."""
+        bound_fields(self, "observer", "reason")
 
 
 @dataclass(frozen=True)
@@ -131,6 +152,18 @@ class Refused:
     since: tuple[Any, ...] = ()
 
 
+def _key(key: Any) -> str:
+    """A mapping's key as text: a text as it is (no method of a subclass runs), any other by `str`, a number or a
+    name the layer holds (a key that is no such value is shown by its kind)."""
+    if issubclass(type(key), str):
+        return str.__str__(key)
+    return (
+        str(key)
+        if type(key) in (int, float, bool, type(None)) or isinstance(key, Enum)
+        else plain_text(key)
+    )
+
+
 def data(value: Any) -> Any:
     """`value` as plain data: dataclasses and named tuples as mappings of their fields, enumerations as
     their values, sets in a fixed order; a value of no such form as its text."""
@@ -143,7 +176,7 @@ def data(value: Any) -> Any:
     if isinstance(value, tuple) and hasattr(value, "_asdict"):
         return {k: data(v) for k, v in value._asdict().items()}
     if isinstance(value, Mapping):
-        return {str(k): data(v) for k, v in value.items()}
+        return {_key(k): data(v) for k, v in value.items()}
     if isinstance(value, set | frozenset):
         return sorted((data(v) for v in value), key=repr)
     if isinstance(value, list | tuple):

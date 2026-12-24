@@ -45,9 +45,16 @@ _BASE = {
     "byoo.domain.loader": (
         ("_list", EXCEPTION, "domain-registry"),
         ("_target", EXCEPTION, "domain-registry"),
+        ("load_domain", EXCEPTION, "kinds-domain"),
     ),
     "byoo.domain.registry": (
+        ("Registry.tier_table", EXCEPTION, "kinds-domain"),
+        ("_declared", EXCEPTION, "kinds-domain"),
+        ("_declares", EXCEPTION, "kinds-domain"),
         ("_existence_left_to_no_rule", REFUSAL, "domain-registry"),
+        ("_missing", EXCEPTION, "kinds-domain"),
+        ("_pairs_of", EXCEPTION, "kinds-domain"),
+        ("_wrong", REFUSAL, "kinds-domain"),
         ("load_registry", REFUSAL, "domain-registry"),
         ("parse_declarations", REFUSAL, "domain-registry"),
         ("run", FINDING, "domain-registry"),
@@ -61,6 +68,7 @@ _BASE = {
         ("check_attachments", REFUSAL, "process-sites"),
         ("check_trial_supported", REFUSAL, "process-sites"),
         ("check_writes", REFUSAL, "process-sites"),
+        ("_read_once", EXCEPTION, "engine-kinds"),
     ),
     "byoo.process.detect": (
         ("DetectRegistry.evaluate", EXCEPTION, "process-sites"),
@@ -85,6 +93,9 @@ _BASE = {
         ("StageEngine.advise", EXCEPTION, "process-sites"),
         ("StageEngine.check_decider", REFUSAL, "process-sites"),
         ("StageEngine.resolve_move", REFUSAL, "process-sites"),
+        ("kind_refusal", REFUSAL, "engine-kinds"),
+        ("read_attr", EXCEPTION, "engine-kinds"),
+        ("refuses_unreadable", REFUSAL, "engine-kinds"),
     ),
     "byoo.process.status": (
         ("StatusGate.decide", REFUSAL, "process-sites"),
@@ -160,6 +171,7 @@ _BASE = {
         ("Step._written", REFUSAL, "step-sites"),
         ("Step.land", REFUSAL, "step-sites"),
         ("_canonical_params", REFUSAL, "step-data"),
+        ("_mapped", EXCEPTION, "engine-kinds"),
         ("_too_wide", REFUSAL, "step-data"),
         ("_canonical_request", REFUSAL, "step-data"),
         ("_plain_texts", REFUSAL, "step-data"),

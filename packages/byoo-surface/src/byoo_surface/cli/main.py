@@ -34,13 +34,15 @@ reference can be generated from it; with an instance named it goes through the b
 
 Identity: in local mode the actor comes from `--actor`, then `BYOO_ACTOR`, as a claim the layer binds through
 the binding file; the role comes only from that binding, never from an option or the environment. In remote
-mode the service binds the identity its client signed in with, and the settings of local mode (`--actor`,
-`--instance`, `--installed`, `--bindings`, `--store`, `--pairing`) are refused.
+mode the service binds the identity its token carries (the client reads the token from `BYOO_SURFACE_TOKEN`
+and runs no flow to get one), and the settings of local mode (`--actor`,
+`--instance`, `--installed`, `--bindings`, `--store`, `--export`, `--pairing`) are refused.
 
 Output: the layer's encoded outcome. A refusal or a surface error is printed whole, as JSON, always; a result
 is printed as JSON with `--json`, else as indented text. An exception raised outside the layer's dispatcher
 (an installed module, a store opener, a remote client) becomes the surface's own error, never a traceback.
-Exit statuses: `EXIT_RESULT` 0 for a result (landed, tried, read), `EXIT_REFUSED` 3 for a refusal,
+Exit statuses: `EXIT_RESULT` 0 for a result (landed, tried, read), `EXIT_REFUSED` 3 for a refusal (also for
+a `bulk-land` that refused the set, which landed nothing; its printed body is the same either way),
 `EXIT_ERROR` 4 for a surface error, `EXIT_USAGE` 2 for a usage error of the parser.
 """
 
@@ -56,7 +58,7 @@ from dataclasses import dataclass
 from typing import Any, TextIO
 
 from byoo_surface import forms
-from byoo_surface.cli import local, remote
+from byoo_surface.cli import local, outside, remote
 from byoo_surface.layer import catalogue
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.identity import Claim
@@ -176,7 +178,7 @@ def global_options() -> argparse.ArgumentParser:
     p.add_argument(
         "--installed",
         action="append",
-        help="local mode: an installed pairing as `module:attribute`, repeatable "
+        help="local mode: an installed pairing, by the name of an installed entry or as `module:attribute`, repeatable "
         f"(else ${local.INSTALLED_VARIABLE}, comma-separated)",
     )
     p.add_argument(
@@ -185,8 +187,14 @@ def global_options() -> argparse.ArgumentParser:
     )
     p.add_argument(
         "--store",
-        help="local mode: the store root, opened by the store opener "
+        help="local mode: the folder of a git store, made when first written, so state persists across commands "
         f"(else ${local.STORE_VARIABLE}; none: a store in memory, for this process only)",
+    )
+    p.add_argument(
+        "--export",
+        help="local mode: the folder the data product is kept in, rebuilt after every landing "
+        f"(else ${local.EXPORT_VARIABLE}; none, with a store: the folder next to the store, named after it "
+        "with `-products` added; none, with no store: no product is built)",
     )
     p.add_argument("--service", help="remote mode: the URL of a hosted service")
     p.add_argument("--json", action="store_true", dest="as_json", help="print a result as JSON")
@@ -290,7 +298,7 @@ def build_parser(offered: Offer) -> argparse.ArgumentParser:
         allow_abbrev=False,
         description="The operations offered, as commands. Exit statuses: "
         f"{EXIT_RESULT} a result, {EXIT_REFUSED} a refusal, {EXIT_ERROR} a surface error, "
-        f"{EXIT_USAGE} usage.",
+        f"{EXIT_USAGE} usage. {outside.HELP}.",
     )
     top = parser.add_subparsers(dest="_command", metavar="command", required=True)
     groups: dict[str, Any] = {}
@@ -344,6 +352,23 @@ def emit(out: TextIO, encoded: Mapping[str, Any], as_json: bool) -> int:
         out.write(json.dumps(encoded, indent=2, ensure_ascii=False, default=str) + "\n")
     else:
         out.write("\n".join(_lines(_plain(encoded.get("value")))) + "\n")
+    return exit_status(encoded)
+
+
+def exit_status(encoded: Mapping[str, Any]) -> int:
+    """The exit status of an encoded outcome: its kind's, except that a set refused whole at landing (a
+    result whose value is the candidate's place and the refusal under `refused`) landed nothing, so it
+    is a refusal's status; the body printed is the same."""
+    outcome = encoded.get("outcome")
+    value = encoded.get("value")
+    if (
+        outcome == RESULT
+        and isinstance(value, Mapping)
+        and set(value) == {"place", "refused"}
+        and isinstance(value["refused"], Mapping)
+        and "refusal" in value["refused"]
+    ):
+        return EXIT_REFUSED
     return EXIT.get(outcome, EXIT_ERROR)
 
 
@@ -416,7 +441,7 @@ def _loose(parser: argparse.ArgumentParser, tokens: list[str]) -> dict[str, str]
     return out
 
 
-LOCAL_SETTINGS = ("actor", "instance", "installed", "bindings", "store", "pairing")
+LOCAL_SETTINGS = ("actor", "instance", "installed", "bindings", "store", "pairing", "export")
 
 
 def _unoffered(rest: list[str], offered: Offer) -> tuple[str, list[str]] | None:
@@ -455,8 +480,8 @@ def _session(
                     BAD_ARGUMENTS,
                     f"settings of local mode given in remote mode: {', '.join(named)}",
                     f"option --service {forms.shown(config.service, forms.NAME_SHOWN)}",
-                    "remote mode with no local setting: the service binds the identity its client "
-                    "signed in with",
+                    "remote mode with no local setting: the service binds the identity its token "
+                    "carries",
                 )
             )
         try:
@@ -477,15 +502,43 @@ def _session(
             return _guard(where, lambda: client.call(name, arguments))
 
     else:
-        surface = (build or local.build)(config, open_store or local.no_store_adapter)
-        claim = local.claim(config)
+        surface = (build or local.build)(config, open_store or local.git_store_adapter)
+        claim = local.claim(config) or local.default_claim(surface)
         instance = config.instance or ""
+        try:
+            with contextlib.redirect_stdout(out):
+                held = outside.asked(rest, _Parser)
+        except SystemExit as exc:
+            return int(exc.code or 0)
+        if held is not None:
+            return emit(
+                out,
+                encode(outside.run(surface, claim, instance, held)),
+                bool(given.as_json or held.as_json),
+            )
         offered = offer(surface, claim, instance, config.pairing)
 
+        alone = {  # read from the installed pairings alone: no instance, no state, no identity
+            _generic("entries"): (set(), lambda a: ops.entries(surface)),
+            _generic("attributes"): (
+                {"entry"},
+                lambda a: (
+                    ops.attributes(surface, a["entry"]) if isinstance(a["entry"], str) else None
+                ),
+            ),
+            describe: (
+                {"entry"},
+                lambda a: (
+                    ops.describe(surface, a["entry"]) if isinstance(a["entry"], str) else None
+                ),
+            ),
+        }
+
         def runner(name: str, arguments: Mapping[str, Any]) -> Mapping[str, Any]:
-            alone = not config.instance and set(arguments) == {"entry"}
-            if name == describe and alone and isinstance(arguments["entry"], str):
-                return encode(ops.describe(surface, arguments["entry"]))
+            if not config.instance and name in alone and set(arguments) == alone[name][0]:
+                got = alone[name][1](arguments)
+                if got is not None:
+                    return encode(got)
             got = _guard(
                 "the operations layer", lambda: ops.call(surface, claim, instance, name, arguments)
             )

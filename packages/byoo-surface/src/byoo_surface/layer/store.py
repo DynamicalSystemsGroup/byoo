@@ -46,6 +46,13 @@ LOCK_WAIT = 10
 """How many seconds a reader waits on a ref lock another git process holds, by default (`lock_wait`)."""
 LOCK_WAIT_MAX = 3600
 """The longest wait the setting `lock_wait` takes."""
+CALL_VALUES_VARIABLE = "BYOO_SURFACE_CALL_VALUES"
+"""The environment variable that gives a store the most values one call's arguments hold (`call_values`)."""
+CALL_VALUES = 100_000
+"""How many values (containers and scalars, the arguments themselves among them) one call's arguments may
+hold, by default (`call_values`)."""
+CALL_VALUES_MAX = 10**9
+"""The largest number the setting `call_values` takes."""
 GIT_TIMEOUT_VARIABLE = "BYOO_SURFACE_GIT_TIMEOUT"
 """The environment variable that gives a store its wall-clock limit on one git process (`git_timeout`)."""
 GIT_TIMEOUT = 60
@@ -68,6 +75,18 @@ def lock_wait_problem(value: Any) -> str | None:
     )
 
 
+def call_values_problem(value: Any) -> str | None:
+    """Why `value` cannot be the setting `call_values`, or None: a whole number from 1 to `CALL_VALUES_MAX`."""
+    if type(value) is int and 1 <= value <= CALL_VALUES_MAX:
+        return None
+    return forms.fitted(
+        "the store setting `call_values` is ",
+        value,
+        f", not a whole number from 1 to {CALL_VALUES_MAX}",
+        setting=True,
+    )
+
+
 def git_timeout_problem(value: Any) -> str | None:
     """Why `value` cannot be the setting `git_timeout`, or None: a number of seconds above 0 up to
     `GIT_TIMEOUT_MAX`."""
@@ -82,8 +101,13 @@ def git_timeout_problem(value: Any) -> str | None:
     )
 
 
-SETTING_VARIABLES = {**LIMIT_VARIABLES, "git_timeout": GIT_TIMEOUT_VARIABLE}
-"""Every environment variable that gives a store a setting, by setting: the read limits and `git_timeout`."""
+SETTING_VARIABLES = {
+    **LIMIT_VARIABLES,
+    "git_timeout": GIT_TIMEOUT_VARIABLE,
+    "call_values": CALL_VALUES_VARIABLE,
+}
+"""Every environment variable that gives a store a setting, by setting: the read limits, `git_timeout` and
+`call_values`."""
 _SECONDS = {
     "lock_wait": (lock_wait_problem, f"a number of seconds from 0 to {LOCK_WAIT_MAX}"),
     "git_timeout": (git_timeout_problem, f"a number of seconds above 0 up to {GIT_TIMEOUT_MAX}"),
@@ -98,6 +122,8 @@ def _parsed(setting: str, text: str) -> int | float | None:
         return None if _SECONDS[setting][0](value) is not None else value
     if not re.fullmatch(r"[0-9]{1,20}", text):
         return None
+    if setting == "call_values":
+        return None if call_values_problem(int(text)) is not None else int(text)
     return None if forms.limit_problem(setting, int(text)) is not None else int(text)
 
 
@@ -115,6 +141,8 @@ def limits_from(environ: Mapping[str, str]) -> dict[str, int | float]:
         if value is None:
             if setting in _SECONDS:
                 wanted = _SECONDS[setting][1]
+            elif setting == "call_values":
+                wanted = f"a whole number from 1 to {CALL_VALUES_MAX}"
             else:
                 wanted = f"a whole number from 1 to {forms.LIMIT_MAX[setting]}"
             raise stop(

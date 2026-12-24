@@ -751,12 +751,20 @@ def test_a_version_given_to_take_a_snapshot_at_is_shown_as_one_bounded_line(kind
     [
         ("surface.return", {"name": "nosuch", "justification": "j", "looked_at": None}),
         ("surface.start", {"entry": "nosuch", "justification": "j", "seed": None}),
-        ("act.pack", {"mode": "trial", "params": None, "trial": None}),
     ],
 )
 def test_an_optional_argument_given_as_none_is_taken_as_not_given(rig, name, arguments):
     got = rig.library(name, arguments)
     assert got["kind"] != "surface:bad-arguments", got  # (the pairing's own code may still raise)
+
+
+def test_params_given_as_none_is_taken_as_not_given_and_the_member_the_action_reads_is_named(rig):
+    """`params` as none is `params` left out: the refusal names the member the action reads and the request
+    did not hold (`crate`), not the argument `params` as the wrong kind of value."""
+    got = rig.library("act.pack", {"mode": "trial", "params": None, "trial": None})
+    assert got["kind"] == "surface:bad-arguments", got
+    member = f"`{forms.shown('crate', forms.NAME_SHOWN)}`"  # the member named as the surface shows a name
+    assert got["found"] == f"required parameter missing: {member} of `params`", got
 
 
 def test_an_argument_that_shares_its_parts_over_sixty_levels_is_refused_at_once(rig):

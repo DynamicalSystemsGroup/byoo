@@ -1,6 +1,6 @@
 # The surface's service image: the MCP adapter's hosted form (streamable HTTP) on one port, the git store on
 # one persistent volume. Built from the repository root:
-#   docker build -f deploy/Containerfile -t byoo-surface:disposable .
+#   docker compose --file deploy/compose.yaml build
 # (building fetches the base images, the git package and the locked Python packages from the internet: the
 # person who builds runs it; see deploy/README.md). Pin the base images by digest when you build for a
 # hosted service (docs/surface/readiness.md).
@@ -16,14 +16,16 @@ RUN apt-get update \
 
 COPY --from=uv /uv /usr/local/bin/uv
 
-# The workspace's packages the service imports, installed from the lock as it is: the surface and the base, no
-# other entry's package, no development tools, no editable installs. (tests/surface/test_deploy.py reads
-# the imports and checks this list against them.)
+# The workspace's packages the service imports, installed from the lock as it is: the surface and the base,
+# and the two entries' packages the surface installs by name (the installed pairings `ant` and `scat`: it
+# imports neither), no extras, no development tools, no editable installs. (tests/surface/test_deploy.py
+# reads the imports and the entry-point declarations and checks this list against them.)
 WORKDIR /opt/byoo-surface/app
-COPY pyproject.toml uv.lock LICENSE NOTICE ./
+COPY pyproject.toml uv.lock LICENSE NOTICE README.md ./
 COPY src ./src
 COPY packages ./packages
-RUN uv sync --frozen --no-dev --package byoo-surface --package byoo --no-editable --compile-bytecode
+RUN uv sync --frozen --no-dev --package byoo-surface --package byoo --package byoo-ant --package scat-tools \
+    --no-editable --compile-bytecode
 
 # A user of its own, not root; the volume belongs to it.
 RUN groupadd --system --gid 10001 surface \

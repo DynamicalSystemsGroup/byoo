@@ -561,6 +561,16 @@ REGISTER = {
         'the names of the local options, from a fixed list',
     'cli/main.py::_raised(exc, where)':
         'an error built from a bounded exception text',
+    'cli/outside.py::command.command':
+        'one of the two command names of the module (the admit command or `return`), never a request\'s text',
+    'cli/outside.py::rest[0]':
+        'one of the two command names of the module: the function returns before it builds any text unless `rest[0]` is one of them',
+    'cli/remote.py::_address(url)':
+        'the host and port of the service address as one name shown through the helper, nothing else of the URL',
+    'cli/remote.py::leaf.response.status_code':
+        'the status code of the answer, a number',
+    'cli/remote.py::variable':
+        "the name of the environment variable that holds the token, a constant of the surface (`TOKEN_VARIABLE`), never a request's",
     'layer/admission.py::act':
         "the act's name, a constant of the layer",
     'layer/admission.py::bound.actor':
@@ -607,6 +617,8 @@ REGISTER = {
         "a name or text the pairing, the operator or the layer declares, never a request's (a declared parameter)",
     'layer/operations.py::i':
         'a count or an index, not a text',
+    'layer/operations.py::str(absent)':
+        'the message of the step\'s NoSuchRecord, which byoo.shown.quoted has bounded when the exception is built (a name of a record the request gave)',
     'layer/operations.py::forms.terms_problem(given, forms.NODES if shared else None)':
         'a text the function that builds it has already shown through the helper',
     'layer/session.py::forms.sharing_problem(given)':
