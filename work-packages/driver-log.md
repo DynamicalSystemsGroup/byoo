@@ -80,15 +80,17 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 13:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 15:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
 | M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until WP8-CI1 is green | close the loop after it merges |
 | WP7-T1 | merged 73b0b02b: the whole-tree `check.sh` in one process exits 0 (36,844 passed) | done |
-| WP8-CI1 + TS-E1 + M (gate44, 82307f98) | macOS sharded gate green, every shard (37,458 ids); Linux CI on `ci/gate44` running since 11:42 | merge into dev when Linux is green; CI on dev's merged head is the pass; then M3 is updated. The last merge into dev was 11 hours ago |
-| WP6e Amendment 1 (43c41102, approved) | plan C plus first users; 6 units; FW-24 to FW-28 cleared | merges after gate44; then U1 (FW-20) |
-| TQ1 (17 units: tier 1 of 8, tier 2 of 4, U5a to U5e with all four prunes) | audit on dev (fadf7cbf) | tier 1 starts after gate44, beside WP6e |
+| Dev's CI | gate44 merged at 44f396a0: **1 failed of 37,443** (the timing case N fixes); it was 497 on M3 | gate46 merges N; then CI green on dev releases M3 to the chief engineer |
+| gate46 (TQ1-U3, WP6b-2 B1 round 3, WP8-CI1-N; 87ca9caa) | macOS gate and ci/gate46 running | merge when both are green |
+| Next gate | TQ1-U7 (ready), WP6b-2 B2 (in review) | after gate46 |
+| Writing | WP6b-2 B3 (from B2's head) | then B4 (the pairing), then WP6e U1 |
+| TQ1 | U3 and U7 done; class 6 (budgets) and class 4 after N merges; class 1 needs a file map; U5a to U5e after tier 1 | 17 units in all |
 | WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
 | WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
 | WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
