@@ -71,20 +71,21 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- **Now: the M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
+- **Now: OD1 for WP6e (R-14: amend to the lean testing, or test all 29 criteria). The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 19:22 (step-back). The board holds the rows.
+As of Wed 23 Dec 2026, 21:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| G38 (WP8-WB2b with G37's units, the gate fix GF1, U32, U31, and U25 re-applied after the chief engineer's "test approved"; the bounded file in its own shard) | running, nothing else beside it | merge on green; any red isolated by unit |
-| Then | WP6f-review.md and WP6b-1-review.md (A10) from the two acceptance walks, with the hardening statement at the top of WP6b-1's; the PM's paperwork items; the final `--full`; the M3 PR | |
-| After M3 | WP6b-2, WP6e and WP7 scoped to what use needs; WP8's W-C2 and W-E | |
-| PM rotation | the card `task_057f4b3b` waits for his click; at a quiet point after G38 | |
-| Clean-up after G38 | the PM's review trees of merged units (`rv-a14*`, `rv-a17`, `rv-a18f`, `a6c2f`, `rv-full`; about 3 GB) and the gate36 and gate37 trees | |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open, for the chief engineer to merge | close the loop after it merges |
+| G40 (WP7's first parts: U2 the trace check, U3 the D-8 close and author's guide, U4 the D-13 record) | quick gate running (docs, tests and one `check.sh` step) | merge on green; then the guide's gaps (environment variables, the one shell, argument orders) |
+| WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
+| WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
+| WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
+| PM rotation | the card `task_057f4b3b` waits for his click; the quiet point is after G40 and M3, before WP6b-2 starts | |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
