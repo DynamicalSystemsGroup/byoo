@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 10:35: g43 re-runs approved; unit WP8-CI1-M
+
+- **s4-rest** re-run on gate43 with the corrected path list and its collection union: approved.
+- **s3 surface** re-run whole on gate43 as a second real log: approved. g43 passes if s3 and s4 both
+  end rc 0. List every log, the failed s3 included, in the verdict.
+- **No FW-37.** WP8-CI1-M starts right after CI1 merges: find where about 900 MB goes for a
+  one-million-character input in layer-call-data and layer-call-names. Fix it test-first if it is a
+  product amplification, or move a harness cost out of the measured child. Then bound the peak from
+  the input size, with a stated margin. Raising the 1 GiB limit by itself is not a fix.
+
 ## 24 Dec 10:00: WP6e plan chosen (OD1): C plus the first-user runs
 
 The chief engineer chose "C + first users". The plan is SC-2.1, SC-3.1, SC-3.2, SC-3.3, SC-4.1, SC-5.1,
