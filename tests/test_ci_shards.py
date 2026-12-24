@@ -364,3 +364,15 @@ def test_ci_triggers_and_permissions_unchanged():
     on = ci.get(True, ci.get("on"))  # YAML 1.1 reads the bare key `on` as true
     assert on == {"pull_request": {"branches": ["main"]}, "push": {"branches": ["dev", "ci/**"]}}
     assert ci["permissions"] == {"contents": "read"}
+
+
+def test_ci_jobs_that_run_or_collect_tests_check_out_the_whole_history():
+    """The old single job checked out with fetch-depth 0; with depth 1, tests that read git history
+    skip (test_export_deterministic's `git show <commit>:`, test_d8_close_lists' diff since the import)."""
+    jobs = _ci()["jobs"]
+    for name in ("shard", "scat", "coverage", "checks"):
+        checkout = [
+            s for s in jobs[name]["steps"] if s.get("uses", "").startswith("actions/checkout")
+        ]
+        assert len(checkout) == 1, (name, checkout)
+        assert checkout[0].get("with", {}).get("fetch-depth") == 0, (name, checkout[0])
