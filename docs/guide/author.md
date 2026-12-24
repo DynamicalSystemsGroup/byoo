@@ -13,6 +13,8 @@ uv sync --frozen --all-packages
 source .venv/bin/activate
 ```
 
+Run everything below in one shell, in an empty folder, with the virtual environment you just activated (byoo is installed in it) and `PYTHONPATH` set to `.`, as the first `export` below does, so that the module you write can be imported.
+
 Write the entry as one module, `notes_entry.py`: one person role, one action that adds a note, and one rule, that a note has text.
 
 ```sh
@@ -63,7 +65,9 @@ DOMAIN = DomainDeclaration(
     ),
 )
 
-TIERS = TierDeclaration((TierDecl("must", True, False, False),))  # PC-28: blocks, not waivable
+TIERS = TierDeclaration(  # PC-28: a tier says whether a finding at it blocks, can be waived, only advises
+    (TierDecl(name="must", blocks=True, waivable=False, advisory=False),)
+)
 PAIRING = Pairing(PROCESS, DOMAIN, TIERS, PairDeclaration(operations=frozenset({"add_note"})))
 
 
@@ -74,7 +78,15 @@ def add_note(copy, params):  # the operation: it changes a trial copy, never the
 def findings(copy):
     for name, rec in sorted(copy.records.items()):
         if rec.get("type") == "note" and not rec.get("text"):
-            yield Finding("constraint", "note-text", name, "must", "hard", "no text", "text")
+            yield Finding(
+                kind="constraint",  # a constraint (DC-9), a completeness rule or a coupling constraint
+                id="note-text",  # the rule's id, as the domain declares it
+                record=name,
+                tier="must",
+                sense="hard",
+                message="no text",
+                place="text",  # the field the finding is about
+            )
 
 
 @dataclass(frozen=True)
@@ -96,7 +108,7 @@ BUNDLE = Bundle(
 EOF
 ```
 
-The command line installs a bundle by `module:attribute`. `entries` assembles it and says whether it was accepted:
+The command line installs a bundle by `module:attribute`. The settings below are read from the environment: `BYOO_SURFACE_INSTALLED` is the bundle to serve, `BYOO_SURFACE_STORE` the folder where the instance's records are kept, `BYOO_SURFACE_INSTANCE` the name of the instance (one running state of an entry, created by the first `start`) and `BYOO_ACTOR` who you act as, the actor recorded on every act. `entries` assembles the bundle and says whether it was accepted:
 
 ```sh
 export PYTHONPATH=.
@@ -122,7 +134,7 @@ byoo-surface entries
 
 ## Run it, and meet a refusal
 
-`start` admits the first state. Then add a note with no text: the operation runs on a trial copy, your `judge` finds the hard finding that copy would have, and the base refuses the result because it lies outside the state space (`DC-16`). The refusal exits 3 and says what was found, where and what is required.
+`start` admits the first state. Then add a note with no text: the operation runs on a trial copy, your `judge` finds the hard finding that copy would have, and the base refuses the result because it lies outside the state space (`DC-16`). `--mode land` applies the action to the state; the other mode, `trial`, runs it on a copy and changes nothing, for actions that support a trial (yours does not). The refusal exits 3 and says what was found, where and what is required.
 
 ```sh
 byoo-surface start --entry notes --justification "first state"
