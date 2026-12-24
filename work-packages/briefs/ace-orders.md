@@ -4,6 +4,12 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 09:50: TS-E1 into the CI1 gate
+
+TS-E1 (head 867170ab) is accepted for the gate. It is not wired into `check.sh`, because
+`tests/user_testing/test_ts_e1_study.py` already runs `--check`. The 740-line script stands: it is
+analysis, not product. The options go to the chief engineer, and WP6e waits on his choice.
+
 ## 24 Dec 09:25: TS-E1 review focus
 
 The reviewer of TS-E1 checks the study's judgement inputs against the record, not only that the
