@@ -763,7 +763,8 @@ def test_params_given_as_none_is_taken_as_not_given_and_the_member_the_action_re
     did not hold (`crate`), not the argument `params` as the wrong kind of value."""
     got = rig.library("act.pack", {"mode": "trial", "params": None, "trial": None})
     assert got["kind"] == "surface:bad-arguments", got
-    assert got["found"] == "required parameter missing: `crate` of `params`", got
+    member = f"`{forms.shown('crate', forms.NAME_SHOWN)}`"  # the member named as the surface shows a name
+    assert got["found"] == f"required parameter missing: {member} of `params`", got
 
 
 def test_an_argument_that_shares_its_parts_over_sixty_levels_is_refused_at_once(rig):
