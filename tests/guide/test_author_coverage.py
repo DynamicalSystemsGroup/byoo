@@ -225,3 +225,57 @@ def test_the_guides_links_resolve_and_the_users_set_lists_it():
     readme = (GUIDE / "README.md").read_text()
     assert "(author.md)" in readme
     assert not re.search(r"author guide[^\n]*coming", readme, re.IGNORECASE)
+
+
+# ---- what a first-time author is told before it is used
+
+
+def prose_of(text: str) -> str:
+    """The text with the fenced blocks blanked (same length), so positions in it are positions in the page."""
+    return FENCE.sub(lambda m: " " * len(m.group(0)), text)
+
+
+def explained_before_use(text: str, name: str) -> bool:
+    """The name is first met in prose, which says what it is, and not first inside a command or snippet."""
+    first = text.find(name)
+    return first != -1 and prose_of(text)[first : first + len(name)] == name
+
+
+@pytest.mark.parametrize("name", ["BYOO_SURFACE_INSTANCE", "BYOO_ACTOR", "--mode land"])
+def test_each_setting_and_flag_is_explained_where_it_is_first_used(name):
+    assert explained_before_use(guide_text(), name)
+
+
+def test_a_planted_unexplained_name_is_caught():
+    assert not explained_before_use(
+        "```sh\nexport BYOO_ACTOR=ana\n```\nBYOO_ACTOR is you.", "BYOO_ACTOR"
+    )
+    assert explained_before_use(
+        "BYOO_ACTOR is you.\n```sh\nexport BYOO_ACTOR=ana\n```", "BYOO_ACTOR"
+    )
+
+
+def test_the_guide_says_the_snippets_run_in_one_shell_with_the_path_set_and_byoo_installed():
+    text = guide_text()
+    prose = prose_of(text)
+    before = prose[: text.index("cat > notes_entry.py")]
+    for needed in ("one shell", "PYTHONPATH", "virtual environment"):
+        assert needed in before, needed
+
+
+def test_the_entry_gives_finding_and_tierdecl_by_keyword():
+    import ast
+
+    tree = ast.parse(entry_source())
+    calls = {
+        c.func.id: c
+        for c in ast.walk(tree)
+        if isinstance(c, ast.Call) and isinstance(c.func, ast.Name)
+    }
+    for name in ("Finding", "TierDecl"):
+        assert name in calls, name
+        assert calls[name].args == [] and calls[name].keywords, f"{name} is not given by keyword"
+    keys = {k.arg for k in calls["TierDecl"].keywords}
+    assert keys == {"name", "blocks", "waivable", "advisory"}
+    keys = {k.arg for k in calls["Finding"].keywords}
+    assert {"kind", "id", "record", "tier", "sense", "message", "place"} <= keys
