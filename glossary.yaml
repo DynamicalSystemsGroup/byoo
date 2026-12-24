@@ -344,3 +344,18 @@ local form: >-
 worked instance: >-
   A pairing set, operated and exported end to end through both adapters, with a record of the run
   (docs/surface/worked.md; mission D-11).
+
+# WP6b: terms of the registries and the attribute schema (WP6b scope, "Terms", the table's first part, which WP6b-1's A10 owns: D-12). "pairing matrix" and "evidence mapping" are the second part and are appended by WP6b-2's B5. Each is the sense the records give it (PC-33, PC-34, DC-14, AX-22).
+registry: >-
+  The logical place where entries of one kind (process ontologies or domain ontologies) are found by name and
+  version. Its physical form is the trade study TS-B1's, and no code of it sits in the base.
+entry version: >-
+  The name and version an entry states in its own declaration (DC-14 for a domain ontology, PC-34 for a process
+  ontology), which an assembled tool reports as its pairing version.
+when-and-why attributes: >-
+  What a process entry states so that a tool's maker can choose it: at least who acts, what a decision must carry to
+  be admitted, how deep review goes, and what is signed and by whom, each citing the declarations that make it true
+  (PC-33).
+attribute schema: >-
+  The required keys of the when-and-why attributes and the rule by which assembly refuses a process entry that lacks
+  them (AX-22; mission R-13).

@@ -1,6 +1,6 @@
 # ANT's light process
 
-The process entry of ANT's pairing: `packages/ant-entry/src/ant_entry/process.py`, with its provisional
+The process entry of ANT's pairing: `packages/ant-entry/src/ant_entry/process.py`, with its
 attributes in `attributes.py`. It is declared in the base's process contract (`docs/contracts/process-contract.md`)
 and changes nothing in the base. The tables below are read by `tests/ant/test_process_entry.py`, which fails
 when one of them and the entry disagree.
