@@ -4,6 +4,15 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 14:20: WP6b-2 B1's lock and licence, approved in advance
+
+- **`uv.lock`:** approved if its diff only adds the agentic-entry workspace member, with no new
+  third-party package and no version change. If it adds or moves a third-party package, it comes to
+  the ACE.
+- **LICENSE and NOTICE in `packages/agentic-entry`:** approved, copied from the other entry packages
+  (Apache-2.0, DSG).
+- The writer may commit both. Record it in B1's merge row.
+
 ## 24 Dec 14:10: WP6b-2 starts now; WP6e U1 waits (option a)
 
 - **WP6e U1:** hold it, option (a). It starts when WP6b-2 has landed the glossary entry and
