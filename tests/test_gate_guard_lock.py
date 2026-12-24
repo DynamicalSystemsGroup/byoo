@@ -20,6 +20,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parent.parent
 GUARD_PY = ROOT / "work-packages" / "briefs" / "gate-guard.py"
 GATE = ROOT / "scripts" / "gate-shards.sh"
@@ -78,8 +80,14 @@ def test_a_lock_naming_no_pid_means_no_gate(tmp_path):
         assert guard.would_stop(PROCS, _lock(tmp_path, text), alive=lambda pid: True) == [], text
 
 
+def _live(tmp_path, start=None):
+    """A lock naming this test's own live process, with its start time (or the one given)."""
+    pid = os.getpid()
+    return _lock(tmp_path, f"{pid}\n{start if start is not None else guard._started(pid)}\n")
+
+
 def test_a_lock_naming_a_live_pid_stops_the_listed_kinds(tmp_path):
-    lock = _lock(tmp_path, f"{os.getpid()}\n")
+    lock = _live(tmp_path)
     assert guard.gate_pid(lock) == os.getpid()
     stops = dict(guard.would_stop(PROCS, lock))
     assert set(stops) == STOPPED, stops
@@ -148,3 +156,68 @@ def test_the_script_writes_its_pid_and_removes_the_lock_on_exit(tmp_path):
         timeout=60,
     )
     assert r.returncode == 2 and not lock.exists(), r.stdout + r.stderr
+
+
+# --- the lock holds the PID and its start time (ACE ruling, round 2) ----------------------------------
+
+
+def test_the_start_time_of_a_live_process_is_read():
+    start = guard._started(os.getpid())
+    assert start and re.search(r"\d\d:\d\d:\d\d", start), start
+    child = subprocess.run([sys.executable, "-c", "print(1)"], capture_output=True, check=False)
+    assert child.returncode == 0
+    assert guard._started(999999999) is None
+
+
+def test_a_reused_pid_whose_start_time_differs_stops_nothing(tmp_path):
+    lock = _live(tmp_path, start="Mon Jan  1 00:00:00 2001")
+    assert guard.gate_pid(lock) is None
+    assert guard.would_stop(PROCS, lock) == []
+
+
+def test_a_lock_without_a_start_time_means_no_gate(tmp_path):
+    assert guard.would_stop(PROCS, _lock(tmp_path, f"{os.getpid()}\n")) == []
+
+
+def _dry(tmp_path, lock):
+    copy = tmp_path / "gate_dry_copy.sh"
+    copy.write_text(GATE.read_text())
+    (tmp_path / "S").mkdir(exist_ok=True)
+    env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
+    env.update({"GATE_DRY_RUN": "1", "S": str(tmp_path / "S"), "GATE_LOCK": lock})
+    return subprocess.run(
+        ["bash", str(copy), str(ROOT), "lbl", "2", "s4-rest"],
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+        timeout=60,
+    )
+
+
+def test_a_gate_refuses_to_start_while_the_lock_names_a_live_gate(tmp_path):
+    lock = _live(tmp_path)
+    before = Path(lock).read_text()
+    r = _dry(tmp_path, lock)
+    assert r.returncode != 0, r.stdout
+    assert "a gate is running" in r.stderr and str(os.getpid()) in r.stderr, r.stderr
+    assert "start s4-rest" not in r.stdout, r.stdout
+    assert Path(lock).read_text() == before, "the running gate's lock is left as it was"
+
+
+@pytest.mark.parametrize("stale", ["reused", "dead"])
+def test_a_stale_lock_is_overwritten(tmp_path, stale):
+    if stale == "reused":
+        lock = _live(tmp_path, start="Mon Jan  1 00:00:00 2001")
+    else:
+        child = subprocess.run(
+            [sys.executable, "-c", "import os; print(os.getpid())"],
+            capture_output=True,
+            check=False,
+        )
+        lock = _lock(tmp_path, f"{int(child.stdout)}\nMon Jan  1 00:00:00 2001\n")
+    r = _dry(tmp_path, lock)
+    assert r.returncode == 0, r.stderr
+    held = re.search(r"^lock: .* holds (\d+)$", r.stdout, re.MULTILINE)
+    assert held and int(held.group(1)) != os.getpid(), r.stdout
+    assert "start s4-rest" in r.stdout and not Path(lock).exists(), r.stdout

@@ -212,6 +212,11 @@ def _alive(pid: int) -> bool:
     return out.stdout.strip() == str(pid)
 
 
+def _started(pid: int) -> str | None:
+    """Stub."""
+    return None
+
+
 def lock_path() -> str:
     """The gate's lock file: GATE_LOCK, else the path named in scripts/gate-lock-path (which the gate
     script reads too)."""
