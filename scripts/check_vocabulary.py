@@ -67,11 +67,18 @@ AGENTIC_COLLISIONS = {
     "expiry": "declared",
     "waive": "declared",
     "accepted": "declared",
+    "accept": "surface",
+    "block": "surface",
+    "gap": "surface",
+    "brief": "surface",
+    "log entry": "surface",
 }
-"""Names the agentic entry declares that are also the base's own words (the waiver contract PC-29: its
-justification, its expiry and the waive action; assembly's outcome, which is `accepted` or refused): never
-scanned. The rulings are
-in docs/agentic/vocabulary.md, and a test pins that list to this one."""
+"""Names the agentic entry declares that are also another package's own words, never scanned. `declared`: the
+base's (the waiver contract PC-29: its justification, its expiry and the waive action; assembly's outcome, which
+is `accepted` or refused). `surface`: the surface's (`packages/byoo-surface`: the HTTP `Accept` header and its
+`Accept` intent, a block of a form, a gap between fetches, an intent's brief, a git reference log entry). Every
+base is scanned with one term list, so a ruled word is free everywhere. The rulings are in
+docs/agentic/vocabulary.md, and a test pins that list to this one."""
 
 ANT_COLLISIONS = {
     "label": "declared",
@@ -286,7 +293,7 @@ def agentic_terms(extra: Path | None = None) -> dict[str, str]:
     for kind, names in agentic_entry_names().items():
         for name in names:
             word = name.lower() if kind == "extra" else _canon(name)
-            if word and AGENTIC_COLLISIONS.get(word) != "declared":
+            if word and word not in AGENTIC_COLLISIONS:
                 got.setdefault(word, f"agentic {kind}")
                 if kind in PLURAL_KINDS and not word.endswith("s"):
                     got.setdefault(word + "s", f"agentic {kind}")

@@ -45,15 +45,11 @@ ORDINARY: frozenset[str] = frozenset(
         "supervisor",
         "supervisors",
         "acceptance",
-        "accept",
         "approve",
         "draft",
         "inspect",
-        "brief",
         "review",
-        "gap",
         "observation",
-        "block",
     }
 )
 """The words of the practice's vocabulary that are ordinary English: scanned in code only."""
