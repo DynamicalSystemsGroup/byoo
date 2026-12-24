@@ -85,6 +85,12 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 | 68 | FW-35 | `--since` refuses a ref too long for git with the right cause | A ref of 128 KiB or more is refused, bounded, but the message names the wrong cause; no legitimate ref is that long | S | nothing |
 | 69 | FW-36 | The release install test checks the wheels' own dependency lists | Today a wheel that omits a dependency is caught by the separate lock check, not by this test; the full check still catches it | S | nothing |
 | 70 | FW-38 | Pin the version text of quoted members with escaped quotes | A slip in the escape pattern's quoted member would change which data gets a `<` with no test failing; the pattern is right today | S | nothing |
+| 71 | FW-43 | User-test UC-28, the process's rule on every path (SC-4.2) | The rule is held by tests on each path but no user has tried to get round it; relaxed by WP6e Amendment 1, so not claimed | M | nothing; runs on agentic-on-glossary as fallback |
+| 72 | FW-40 | User-test UC-19, an assembly refusal that teaches (SC-5.3) | A tool maker meets a refusal before a first assembly; the refusal text is tested, not yet read by a user | S | nothing |
+| 73 | FW-44 | User-test UC-29, scheme change and migration (SC-2.2 part B) | Revising a scheme under landed data is the maintenance after the first; migrate and return are tested, not yet run by a user | M | FW-18's version resolution |
+| 74 | FW-42 | User-test UC-23, stale interpretations (SC-2.2 part A) | A reader trusts hand-written interpretations that may have gone stale; not run, so not claimed | M | SN-13 for the third case |
+| 75 | FW-39 | User-test UC-6 and UC-7, SCAT's coders (SC-1.1) | The claim that SCAT is unchanged through byoo rests on the regression oracle, not on a coder's run | L | FW-9; the SCAT reference runs of protocol section 8 |
+| 76 | FW-41 | User-test UC-21 and UC-22, batch sign-off and promotion (SC-1.3) | A SCAT coder's batch work through byoo; not possible until coding runs through byoo | L | FW-9 |
 
 ## Pending: rows that wait on reviews not yet written
 
