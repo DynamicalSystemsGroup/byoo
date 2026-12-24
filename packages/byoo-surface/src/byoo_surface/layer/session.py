@@ -22,7 +22,7 @@ import contextlib
 import dataclasses
 import functools
 import threading
-from collections.abc import Callable, Collection, Iterator, Mapping
+from collections.abc import Callable, Iterator, Mapping
 from datetime import UTC, datetime
 from typing import Any
 
@@ -294,19 +294,25 @@ class Session:
         )
 
     def request(
+        self, action: str, attachments: Mapping[str, Any], params: Mapping[str, Any]
+    ) -> Request:
+        """The base's request for `action`, as the bound identity in its bound role. A request whose attachments
+        or parameters share parts so that their copy would hold too many values is refused."""
+        return self._request(action, attachments, params, {})
+
+    def _request(
         self,
         action: str,
         attachments: Mapping[str, Any],
         params: Mapping[str, Any],
-        *,
-        judged: Collection[str] = (),
+        sound: Mapping[str, Any],
     ) -> Request:
-        """The base's request for `action`, as the bound identity in its bound role. A request whose attachments
-        or parameters share parts so that their copy would hold too many values is refused. `judged` names
-        (`attachment`, `parameter`) the parts its caller has already walked and found to share no part and to
-        hold no kind that is refused: those are not walked again."""
+        """The request as `request` makes it, but a part that is the very object `sound` holds under its name
+        (`attachment`, `parameter`) is not walked again. Only the layer's action (`operations.act`) calls it,
+        with the parts it has itself just walked and found to share no part and to hold no kind refused; every
+        other caller goes through `request`, which walks every part."""
         for given, what in ((attachments, "attachment"), (params, "parameter")):
-            if what in judged:
+            if what in sound and sound[what] is given:
                 continue
             problem = forms.sharing_problem(given)
             if problem is not None:

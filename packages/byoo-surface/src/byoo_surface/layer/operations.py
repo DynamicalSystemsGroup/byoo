@@ -436,10 +436,10 @@ def act(
 ) -> Tried | Landed | Refused:
     """Trial or land the declared action `action` through the base's step. A request whose attachments or
     parameters hold an ill-formed RDF term (`forms.terms_problem`) is refused before the step runs. Each part
-    is walked once for its sharing and once for its terms; the request is told which parts were found sound
-    (`judged`), and walks only the others (one that shares parts, to refuse it; the parameters of the trial a
-    landing takes up)."""
-    judged: set[str] = set()
+    is walked once for its sharing and once for its terms; the request is made on the session's private path
+    with the very parts found sound (`sound`), and walks only the others (one that shares parts, to refuse it;
+    the parameters of the trial a landing takes up)."""
+    sound: dict[str, Any] = {}
     for given, what in ((attachments, "attachment"), (params, "parameter")):
         if not given:
             continue
@@ -453,11 +453,11 @@ def act(
                 TERM_FORMS,
             )
         if shared is None:  # the walk for terms had no budget: it found no kind that is refused
-            judged.add(what)
+            sound[what] = given
     entry = session.entry()
     store = session.surface.store
     if mode == TRIAL:
-        request = session.request(action, attachments or {}, params or {}, judged=judged)
+        request = session._request(action, attachments or {}, params or {}, sound)
         got = session.step(session.view(), entry).trial(request)
         if isinstance(got, Refusal):
             return Refused(got)
@@ -474,7 +474,7 @@ def act(
         )
     earlier = None if trial is None else trials.kept(store, session.instance, trial)
     given = params if params is not None else (earlier.trial.params if earlier else {})
-    request = session.request(action, attachments or {}, given, judged=judged)
+    request = session._request(action, attachments or {}, given, sound)
     got, view = _land(session, entry, request, None if earlier is None else earlier.trial)
     if isinstance(got, Refusal):
         moved = got.kind == StepRefusalKind.STATE_CHANGED and earlier is not None
