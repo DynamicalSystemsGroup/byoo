@@ -68,14 +68,35 @@ def test_on_another_unix_the_maxrss_is_kilobytes():
     assert own_peak_bytes(platform="freebsd14", maxrss=3000) == 3000 * 1024
 
 
+# Read in a fresh child, not in the process that runs the tests: a high-water mark already raised by earlier
+# tests would not rise with 80 MB more.
+RISE = """
+import sys
+sys.path.insert(0, sys.argv[1])
+from own_peak import own_peak_bytes
+before = own_peak_bytes()
+held = b"\\x01" * (80 << 20)  # touched, so that it is resident
+after = own_peak_bytes()
+print(type(before).__name__, type(after).__name__, before, after, len(held))
+"""
+
+
 def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
-    before = own_peak_bytes()
-    assert isinstance(before, int)
-    assert 1 * MB < before < 2048 * MB, before
-    held = b"\x01" * (80 * MB)  # touched, so that it is resident
-    after = own_peak_bytes()
+    done = subprocess.run(
+        [sys.executable, "-c", RISE, str(HERE)],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr[-400:]
+    kind_before, kind_after, before, after, held = done.stdout.split()[-5:]
+    assert (kind_before, kind_after) == ("int", "int")
+    before, after = int(before), int(after)
+    assert 1 * MB < before < 200 * MB, before
     assert after >= before + 60 * MB, (before, after)
-    assert len(held) == 80 * MB
+    assert after < 2048 * MB, after
+    assert int(held) == 80 * MB
 
 
 # The check above runs in whatever process runs the tests. In CI that is one pytest process for the whole tree,
