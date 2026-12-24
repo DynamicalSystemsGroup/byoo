@@ -204,7 +204,8 @@ def test_every_source_row_need_and_observation_has_a_complete_ranked_row():
 
 def test_the_sources_yield_the_whole_expected_set():
     ids = expected_ids()
-    assert {f"FW-{n}" for n in range(1, 34)} <= ids
+    # FW-24, FW-25, FW-26 and FW-28 left the record in WP6e Amendment 1 (now run, or superseded by FW-39 to FW-44).
+    assert {f"FW-{n}" for n in range(1, 34)} - {"FW-24", "FW-25", "FW-26", "FW-28"} <= ids
     assert {"ANT-N-3", "ANT-N-5", "ANT-N-7", "ANT-N-8"} <= ids
     assert {
         "SN-1",
