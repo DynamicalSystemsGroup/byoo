@@ -187,15 +187,21 @@ def test_coverage_of_the_real_tree_fails_without_a_shard():
 
 
 def _gate(tmp_path, *argv, quick=False):
+    """A dry run of a COPY of the gate under another name: the gate guard recognised a gate by the
+    script's name in a command line, so no test command line holds `gate-shards.sh`."""
     text = GATE.read_text() if GATE.exists() else ""
     # Never start a gate from a test: only a script with the dry run is run, and only in it.
     assert "GATE_DRY_RUN" in text, "scripts/gate-shards.sh has no dry run"
+    copy = tmp_path / "gate_dry_copy.sh"
+    copy.write_text(text)
+    logs = tmp_path / "S"
+    logs.mkdir(exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
-    env.update({"GATE_DRY_RUN": "1", "S": str(tmp_path)})
+    env.update({"GATE_DRY_RUN": "1", "S": str(logs), "GATE_LOCK": str(tmp_path / "gate.lock")})
     if quick:
         env["QUICK"] = "1"
     return subprocess.run(
-        ["bash", str(GATE), str(ROOT), "lbl", *argv],
+        ["bash", str(copy), str(ROOT), "lbl", *argv],
         capture_output=True,
         text=True,
         check=False,
@@ -219,7 +225,7 @@ def test_gate_with_a_shard_list_starts_only_those_in_the_full_environment(tmp_pa
     for name, line in started.items():
         assert "BYOO_FULL=1 BYOO_TEST_WORKERS=2 " in line, line
         assert line.endswith(" ".join(shards.args(name))), line
-    assert list(tmp_path.iterdir()) == [], "a dry run writes no log"
+    assert list((tmp_path / "S").iterdir()) == [], "a dry run writes no log"
 
 
 def test_gate_without_a_list_starts_every_shard_and_stage(tmp_path):
