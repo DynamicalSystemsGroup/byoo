@@ -1,0 +1,22 @@
+[project]
+name = "byoo-agentic"
+version = "0.1.0"
+description = "byoo's agentic process as an entry in the registries: its roles, actions, tiers and when-and-why attributes"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["byoo>=0.1.0,<0.2"]
+
+[tool.uv.sources]
+byoo = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "pyproject.toml", "LICENSE", "NOTICE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/agentic_entry"]

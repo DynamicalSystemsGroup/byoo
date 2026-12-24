@@ -176,27 +176,144 @@ def test_an_ordinary_word_in_a_local_or_an_attribute_is_still_not_a_hit(copy):
     assert got.returncode == 0, got.stdout + got.stderr
 
 
-# ---- WP5f R-15: the agentic process's words (scripts/agentic_terms.txt), scanned like ANT's ----
+# ---- R-3 (WP6b-2 B1): the agentic process's words are read from the agentic entry (agentic_entry) ----
 
-AGENTIC = ROOT / "scripts" / "agentic_terms.txt"
+AGENTIC_DOC = ROOT / "docs" / "agentic" / "vocabulary.md"
+HANG = 10
+"""Seconds a subprocess of these tests may run before it is taken as hung."""
+
+AGENTIC_RETIRED = (
+    "adr", "adrs", "work package", "work packages", "work-package", "scope of work", "scopes of work",
+    "driver log", "blast radius", "work breakdown", "work-execution", "work-acceptance", "ace", "pm",
+    "chief engineer", "product owner", "product manager", "scrum master", "mandate", "milestone",
+)  # fmt: skip
+"""The `[distinctive]` words of the retired `scripts/agentic_terms.txt`, kept as a literal: the oracle."""
+
+AGENTIC_RETIRED_ORDINARY = ("decision", "decisions", "supervisor", "supervisors", "acceptance")
+"""The `[ordinary]` words of the retired file: scanned in code only, free in prose."""
 
 
-def test_the_agentic_terms_come_from_the_listed_file_in_two_groups():
+def agentic_names() -> dict[str, list[str]]:
+    """What the agentic entry declares, read here from the entry itself, not through the script."""
+    from agentic_entry import process, vocabulary
+
+    o = process.ONTOLOGY
+    got = {
+        "extra": list(vocabulary.EXTRAS),
+        "role": [r.name for r in o.roles],
+        "action": [a.name for a in o.actions],
+        "attachment": [x.name for a in o.actions for x in a.attachments],
+        "status": [v for s in o.status_schemes for v in s.values],
+        "record type": [t for a in o.actions for t in a.writes],
+        "tier": [t.name for t in process.TIERS.tiers],
+    }
+    assert tuple(got) == AGENTIC_KINDS
+    return got
+
+
+def agentic_collisions(mod) -> set[str]:
+    return {w for w, kind in mod.AGENTIC_COLLISIONS.items() if kind == "declared"}
+
+
+def run_with(*args: str, base: Path) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--base", str(base), *args],
+        check=False,
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        timeout=HANG,
+    )
+
+
+def test_the_agentic_term_file_is_retired_and_the_script_names_no_default_file():
+    import inspect
+
+    assert not (ROOT / "scripts" / "agentic_terms.txt").exists()
+    assert "agentic_terms.txt" not in inspect.getsource(load_script())
+
+
+def test_the_agentic_terms_come_from_the_entry_each_kind_with_its_source():
+    terms = load_script().agentic_terms()
+    assert terms["ace"] == terms["pm"] == "agentic role"
+    assert terms["chief engineer"] == "agentic role"
+    assert terms["log entry"] == "agentic attachment"
+    assert terms["revise entry"] == "agentic action"
+    assert terms["adr"] == "agentic extra"
+
+
+AGENTIC_KINDS = ("extra", "role", "action", "attachment", "status", "record type", "tier")
+"""What the agentic entry declares: the names the script reads, by kind."""
+
+
+@pytest.mark.parametrize("kind", AGENTIC_KINDS)
+def test_every_name_the_agentic_entry_declares_is_a_term_or_a_ruled_collision(kind):
     mod = load_script()
-    terms, ordinary = mod.agentic_terms(AGENTIC)
-    for word in ("adr", "ace", "pm", "work package", "scope of work"):
-        assert word in terms and word not in ordinary, word
-    for word in ("decision", "decisions", "supervisor", "acceptance"):
-        assert word in terms and word in ordinary, word
-    assert ordinary <= set(terms)
-    assert not any(t.startswith(("#", "[")) for t in terms)
+    terms = mod.agentic_terms()
+    assert agentic_names()[kind], kind
+    for name in agentic_names()[kind]:
+        word = name.lower() if kind == "extra" else words(name)
+        assert word in terms or word in agentic_collisions(mod), (kind, name)
 
 
-def test_every_agentic_word_is_justified_in_its_file():
-    for raw in AGENTIC.read_text().splitlines():
-        body = raw.split("#", 1)
-        if body[0].strip() and not body[0].strip().startswith("["):
-            assert len(body) == 2 and body[1].strip(), f"no reason given: {raw!r}"
+def missing_agentic(mod, tmp_path: Path) -> list[str]:
+    """The retired agentic words the script would not catch as the retired file did: a distinctive word not
+    caught in prose, or an ordinary word not caught in code or caught in prose, in any case."""
+    terms, ordinary = mod.build_terms()
+    out = []
+    for word in (*AGENTIC_RETIRED, *AGENTIC_RETIRED_ORDINARY):
+        for spelled in (word, word.upper(), word.title()):
+            if word in AGENTIC_RETIRED_ORDINARY:
+                caught = scan_text(mod, tmp_path, f'KIND = "{spelled}"', terms, ordinary)
+                caught = caught and not scan_text(
+                    mod, tmp_path, f"# the {spelled}", terms, ordinary
+                )
+            else:
+                caught = scan_text(mod, tmp_path, f"# the {spelled} here", terms, ordinary)
+            if not caught:
+                out.append(word)
+                break
+    return out
+
+
+def test_the_entry_terms_catch_every_word_of_the_retired_agentic_file(tmp_path):
+    assert len(set(AGENTIC_RETIRED)) == len(AGENTIC_RETIRED)
+    assert missing_agentic(load_script(), tmp_path) == []
+
+
+@pytest.mark.parametrize("dropped", ["adr", "mandate", "driver log", "decision"])
+def test_dropping_one_agentic_extra_turns_the_retired_words_pin_red(tmp_path, monkeypatch, dropped):
+    from agentic_entry import vocabulary
+
+    assert dropped in vocabulary.EXTRAS
+    kept = {w: r for w, r in vocabulary.EXTRAS.items() if w != dropped}
+    monkeypatch.setattr(vocabulary, "EXTRAS", kept)
+    assert missing_agentic(load_script(), tmp_path) == [dropped]
+
+
+def test_the_agentic_extras_have_a_reason_and_are_not_names_of_the_entry_already():
+    from agentic_entry import vocabulary
+
+    assert vocabulary.EXTRAS and all(r.strip() for r in vocabulary.EXTRAS.values())
+    names = {words(n) for k, ns in agentic_names().items() if k != "extra" for n in ns}
+    for word in vocabulary.EXTRAS:
+        assert word == word.lower() == word.strip() and words(word) not in names, word
+    assert set(vocabulary.ORDINARY) <= set(load_script().agentic_terms()) | names
+
+
+def test_no_ordinary_agentic_word_weakens_a_distinctive_scat_or_ant_term():
+    """A word distinctive for SCAT or ANT stays distinctive when the agentic entry also names it."""
+    from agentic_entry import vocabulary
+    from ant_entry import vocabulary as ant_vocabulary
+
+    mod = load_script()
+    _terms, ordinary = mod.build_terms()
+    assert set(vocabulary.ORDINARY) <= ordinary
+    ant_ordinary = set(ant_vocabulary.ORDINARY)
+    for t in mod.scat_terms():
+        assert t in mod.ORDINARY or t not in ordinary, t
+    for t in mod.ant_terms():
+        assert t in ant_ordinary or t.removesuffix("s") in ant_ordinary or t not in ordinary, t
 
 
 @pytest.mark.parametrize(
@@ -209,6 +326,8 @@ def test_every_agentic_word_is_justified_in_its_file():
         "# a work_package here",
         "# the scope of work is approved",
         "# see the ace-gate",
+        "# a log entry lands",
+        "# the chief-engineer accepts",
     ],
     ids=[
         "adr",
@@ -218,11 +337,13 @@ def test_every_agentic_word_is_justified_in_its_file():
         "work_package",
         "scope of work",
         "ace hyphen",
+        "attachment",
+        "role",
     ],
 )
 def test_a_planted_distinctive_agentic_word_is_caught_anywhere(copy, text):
     plant(copy, text)
-    got = run(base=copy)
+    got = run_with(base=copy)
     assert got.returncode != 0, got.stdout
     assert "agentic" in got.stdout
 
@@ -230,7 +351,7 @@ def test_a_planted_distinctive_agentic_word_is_caught_anywhere(copy, text):
 def test_a_planted_agentic_word_in_a_docstring_or_a_name_is_caught(copy):
     plant(copy, 'def helper():\n    """The supervisor... the ACE signs."""\n    return 1')
     plant(copy, "class ScopeOfWork:\n    pass", "process/admissibility.py")
-    got = run(base=copy)
+    got = run_with(base=copy)
     out = got.stdout
     assert got.returncode != 0
     assert "'ace'" in out and "stage.py" in out
@@ -250,7 +371,7 @@ def test_a_planted_agentic_word_in_a_docstring_or_a_name_is_caught(copy):
 )
 def test_an_ordinary_agentic_word_is_a_hit_in_code(copy, text):
     plant(copy, text)
-    got = run(base=copy)
+    got = run_with(base=copy)
     assert got.returncode != 0, got.stdout
     assert "agentic" in got.stdout
 
@@ -263,61 +384,92 @@ def test_an_ordinary_agentic_word_is_not_a_hit_in_prose_a_local_or_a_part_of_ano
         "    decision = 1\n    return decision",
     )
     plant(copy, 'DECIDER = "decider"\nLABEL = "decision-less"')
-    got = run(base=copy)
+    got = run_with(base=copy)
     assert got.returncode == 0, got.stdout + got.stderr
 
 
-def test_a_word_added_to_the_agentic_file_is_caught(copy, tmp_path):
-    terms = tmp_path / "agentic_terms.txt"
-    terms.write_text("frobnicator  # a test word\n" + AGENTIC.read_text())
-    plant(copy, "# the frobnicator turns")
-    assert run(base=copy).returncode == 0
-    got = subprocess.run(
-        [sys.executable, str(SCRIPT), "--base", str(copy), "--agentic-terms", str(terms)],
-        check=False,
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-    )
-    assert got.returncode != 0 and "frobnicator" in got.stdout and "agentic" in got.stdout
-
-
-def test_a_word_added_under_the_ordinary_heading_is_scanned_in_code_only(copy, tmp_path):
-    terms = tmp_path / "agentic_terms.txt"
-    terms.write_text(AGENTIC.read_text() + "\n[ordinary]\nfrobnicate  # a test word\n")
-    plant(copy, "# we frobnicate in prose")
+def test_an_extra_agentic_file_adds_words_in_its_two_groups(copy, tmp_path):
+    extra = tmp_path / "extra.txt"
+    extra.write_text("frobnicator  # a test word\n[ordinary]\nfrobnicate  # a test word\n")
+    plant(copy, "# the frobnicator turns; we frobnicate in prose")
     plant(copy, "def frobnicate():\n    return 1", "process/guard.py")
-    got = subprocess.run(
-        [sys.executable, str(SCRIPT), "--base", str(copy), "--agentic-terms", str(terms)],
-        check=False,
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-    )
-    lines = [x for x in got.stdout.splitlines() if "frobnicate" in x]
-    assert len(lines) == 1 and "guard.py" in lines[0] and "declared name" in lines[0]
+    assert run_with(base=copy).returncode == 0
+    got = run_with("--agentic-terms", str(extra), base=copy)
+    lines = [x for x in got.stdout.splitlines() if "frobnicat" in x]
+    assert got.returncode != 0 and all("agentic" in x for x in lines)
+    assert sorted(x.split("'")[1] for x in lines) == ["frobnicate", "frobnicator"]
+    assert any("guard.py" in x and "declared name" in x for x in lines)
 
 
 def test_a_missing_agentic_file_is_an_error_not_a_pass(tmp_path):
-    got = subprocess.run(
-        [sys.executable, str(SCRIPT), "--agentic-terms", str(tmp_path / "none.txt")],
-        check=False,
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-    )
+    got = run_with("--agentic-terms", str(tmp_path / "none.txt"), base=BASE)
     assert got.returncode == 2 and "none.txt" in got.stderr
 
 
 def test_the_contract_terms_already_in_the_base_still_pass():
     """`decider` (PC-12), `StatusGate` and prose uses of `decision` are in the base and are no hit."""
-    got = run("--words")
-    assert got.returncode == 0, got.stdout + got.stderr
-    terms, _ = load_script().agentic_terms(AGENTIC)
+    assert run("--words").returncode == 0
+    terms = load_script().agentic_terms()
     for word in ("decider", "gate", "statusgate", "status_gate"):
         assert word not in terms, word
     base_text = "\n".join(p.read_text() for p in BASE.rglob("*.py"))
     assert "StatusGate" in base_text and "decider" in base_text.lower()
+
+
+def doc_agentic_rows() -> dict[str, str]:
+    """The rows of the collision table in docs/agentic/vocabulary.md: word -> kind."""
+    rows: dict[str, str] = {}
+    section = False
+    for line in AGENTIC_DOC.read_text().splitlines():
+        if line.startswith("## "):
+            section = line.strip().lower() == "## the collisions"
+            continue
+        if section and line.startswith("| `"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            assert len(cells) >= 3 and cells[2], line
+            rows[cells[0].strip("`")] = cells[1]
+    return rows
+
+
+def test_the_agentic_document_lists_the_script_collisions_with_a_ruling_each():
+    assert doc_agentic_rows() == dict(load_script().AGENTIC_COLLISIONS)
+
+
+def test_each_agentic_collision_is_a_name_of_the_entry_and_a_word_of_the_base():
+    """The list is as short as it can be: drop any word and the real base would hit."""
+    mod = load_script()
+    declared = {words(n) for k, ns in agentic_names().items() if k != "extra" for n in ns}
+    assert agentic_collisions(mod) == set(mod.AGENTIC_COLLISIONS)
+    for word in sorted(agentic_collisions(mod)):
+        assert word in declared, word
+        assert mod.scan_vocabulary(BASE, {word: "agentic probe"}, frozenset()), word
+
+
+def test_an_agentic_collision_unruled_would_be_a_hit(monkeypatch):
+    mod = load_script()
+    word = min(agentic_collisions(mod))
+    monkeypatch.delitem(mod.AGENTIC_COLLISIONS, word)
+    terms, ordinary = mod.build_terms()
+    assert terms.get(word) and terms[word].startswith("agentic ")
+    assert mod.scan_vocabulary(BASE, terms, ordinary)
+
+
+def test_the_base_imports_nothing_of_the_agentic_entry(copy):
+    for path in BASE.rglob("*.py"):
+        assert "agentic_entry" not in path.read_text(), path
+    plant(copy, "import agentic_entry", "process/port.py")
+    got = run_with("--imports", base=copy)
+    assert got.returncode != 0 and "agentic_entry" in got.stdout
+
+
+def test_an_agentic_entry_that_cannot_be_imported_is_an_error_not_a_pass(monkeypatch):
+    mod = load_script()
+    monkeypatch.setitem(sys.modules, "agentic_entry", None)
+    for name in [m for m in sys.modules if m.startswith("agentic_entry.")]:
+        monkeypatch.delitem(sys.modules, name)
+    with pytest.raises(SystemExit) as err:
+        mod.agentic_terms()
+    assert "cannot read the agentic entry" in str(err.value)
 
 
 # ---- R-13: ANT's terms are read from ANT's entry (ant_entry), not from a file ----
