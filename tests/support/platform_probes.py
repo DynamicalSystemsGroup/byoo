@@ -101,8 +101,8 @@ def processes_with(text: str) -> list[int]:
 
 
 def was_killed(returncode: int | None, *by: int) -> bool:
-    """The process ended by a signal, whichever; by one of `by` when signals are named (byoo's own names for
-    them, such as the git store's `FORCE`, never a number written out).
+    """The process ended by a signal, whichever; by one of `by` when the contract names the signals (by name,
+    such as `signal.SIGKILL`, never a number written out, and never read from the code under test).
 
     POSIX: `subprocess` gives a death by signal N as the return code -N. Windows has no such signals: a process
     ended there has the exit code it was given, never a negative one, so this is False."""

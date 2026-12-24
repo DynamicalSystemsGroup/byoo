@@ -89,9 +89,9 @@ class Fake:
         return self
 
     def stopped(self) -> None:
-        """Some process of it was stopped by one of the store's signals (its request to end or its kill), and
+        """Some process of it was stopped by the store's request to end (SIGTERM) or its kill (SIGKILL), and
         none is left running."""
-        assert any(was_killed(p.returncode, gitstore.ASK, gitstore.FORCE) for p in self.procs), [
+        assert any(was_killed(p.returncode, signal.SIGTERM, signal.SIGKILL) for p in self.procs), [
             p.returncode for p in self.procs
         ]
         for proc in self.procs:

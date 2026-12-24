@@ -143,7 +143,7 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
     took = time.time() - ready.stat().st_mtime
     _refused(got, "for-each-ref")
     hung = [p for p in seen if p.args[0] == str(script)]
-    assert hung and was_killed(hung[-1].returncode, gitstore.FORCE), [p.returncode for p in hung]
+    assert hung and was_killed(hung[-1].returncode, signal.SIGKILL), [p.returncode for p in hung]
     assert took < 2.3, (
         took
     )  # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3

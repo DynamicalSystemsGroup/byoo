@@ -15,7 +15,8 @@ test follows the rule with the nearest helper that exists.
    from the record's own ledger. No bare literal of 1,000 or more, and no `range` of ids.
 4. **byoo's contract, not the platform's.** No `errno` value, `ps` output, signal number or exec limit is an
    expected value. Compare the error byoo passes through with the error the platform gives for the same call;
-   say a process was killed, not by which signal number, unless byoo names the signal itself.
+   say a process was killed, not by which signal number, unless the contract names the signal (then by its name,
+   `signal.SIGKILL`, never read from the code under test).
 5. **No state at import.** Change no `sys.path`, `sys.modules`, environment variable, working directory or
    module global when a test file is imported; use a fixture, which gives it back.
 6. **Hostile values.** Take hostile values and impostor kinds from the shared hostile module; a new one is added
