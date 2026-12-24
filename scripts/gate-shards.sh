@@ -8,7 +8,8 @@
 # Logs: $S/<label>-<name>.log, each ending with its own `rc=<n>`; the verdict is $S/<label>-verdict.txt.
 # A tree that is not a clean commit is refused (exit 2); an unknown name is refused (exit 2).
 # GATE_DRY_RUN=1 prints the stages it would start (`start <name>: <environment> <command>`) and starts
-# nothing, writes no log, and skips the clean-tree check, the load hold and the image (a test reads it).
+# nothing, writes no log (it writes and removes the lock), and skips the clean-tree check, the load hold and the
+# image (a test reads it).
 # QUICK=1: the quick check as shards (BYOO_FULL unset, no SCAT suite, no SCAT lint); the coverage check stays.
 # Nothing here edits the tree.
 set -u
@@ -32,6 +33,14 @@ else
   wanted=" $(echo $all_names) "
 fi
 want() { case "$wanted" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
+# The lock: this script's PID while it runs (the gate guard acts only while the lock names a live PID). Its path
+# is named in scripts/gate-lock-path, which the guard reads too; GATE_LOCK overrides it (tests).
+GATE_LOCK=${GATE_LOCK:-$(cat scripts/gate-lock-path)}
+echo $$ > "$GATE_LOCK" || { echo "gate-shards: cannot write the lock $GATE_LOCK; nothing started" >&2; exit 2; }
+trap 'if [ "$(cat "$GATE_LOCK" 2>/dev/null)" = "$$" ]; then rm -f "$GATE_LOCK"; fi' EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
+echo "lock: $GATE_LOCK holds $$"
 # Refuse a tree that is not a clean commit (an unmerged path, a conflict marker, an uncommitted change): ACE, 23 Dec.
 if [ "$dry" != 1 ] && [ -n "$(git -C "$tree" status --porcelain)" ]; then echo "gate-shards: $tree is not a clean commit (git status --porcelain shows changes); nothing started" >&2; exit 2; fi
 if [ "$quick" = 1 ]; then unset BYOO_FULL; export BYOO_TEST_WORKERS=$workers; else export BYOO_FULL=1 BYOO_TEST_WORKERS=$workers; fi

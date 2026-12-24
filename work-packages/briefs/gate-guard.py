@@ -1,7 +1,8 @@
 """A load guard for a gate (ACE, 23 Dec, after two load events in 30 minutes: instructions were not enough).
 
-While a gate is running (a process whose command line holds `gate-shards.sh`, or a pytest running inside a gate tree
-`.../byoo-wt/gate-trees/gate<N>/`), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
+While a gate is running (its lock file names a live PID: scripts/gate-shards.sh writes its own PID there when it
+starts and removes the file on exit; the path is named in scripts/gate-lock-path, or GATE_LOCK; a missing file, or
+one naming a dead PID, means no gate; command lines are not read for this), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
 list) that is OUR OWN (its command line or its working directory holds the worktrees folder or the scratchpad) and
 that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
 
@@ -200,15 +201,6 @@ def verdict(pid: int, command: str, cwd: str, env: str) -> str | None:
     return None
 
 
-def _gate_running(force: bool) -> bool:
-    if force:
-        return True
-    return any(
-        ("gate-shards.sh" in c or (GATE_TREE.search(c) and "pytest" in c)) and "gate-guard" not in c
-        for _, c in _ps()
-    )
-
-
 ROOT = Path(__file__).resolve().parents[2]
 LOCK_PATH_FILE = ROOT / "scripts" / "gate-lock-path"
 
@@ -221,18 +213,27 @@ def _alive(pid: int) -> bool:
 
 
 def lock_path() -> str:
-    """Stub."""
-    return ""
+    """The gate's lock file: GATE_LOCK, else the path named in scripts/gate-lock-path (which the gate
+    script reads too)."""
+    return os.environ.get("GATE_LOCK") or LOCK_PATH_FILE.read_text().strip()
 
 
 def gate_pid(lock: str, alive=_alive) -> int | None:
-    """Stub."""
-    return None
+    """The PID of the running gate: the one its lock file names, if that process lives; else None."""
+    try:
+        text = Path(lock).read_text().strip()
+    except OSError:
+        return None
+    if not text.isdigit() or int(text) <= 0:
+        return None
+    pid = int(text)
+    return pid if alive(pid) else None
 
 
 def would_stop(procs, lock: str, alive=_alive) -> list[tuple[int, str]]:
-    """Stub: the command-line rule."""
-    if not any("gate-shards.sh" in c for _, c, _, _ in procs):
+    """The (pid, reason) of each process to stop: none unless the lock names a live gate.
+    procs: (pid, command, cwd, environment) of each candidate."""
+    if gate_pid(lock, alive) is None:
         return []
     found = []
     for pid, command, cwd, env in procs:
@@ -247,10 +248,13 @@ def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     interval = float(args[0]) if args else 2.0
     me = os.getpid()
-    _log(f"gate-guard started: every {interval} s, pid {me}{' (selftest)' if selftest else ''}")
+    lock = lock_path()
+    _log(
+        f"gate-guard started: every {interval} s, pid {me}, lock {lock}{' (selftest)' if selftest else ''}"
+    )
     seen: set[int] = set()
     while True:
-        if _gate_running(selftest):
+        if selftest or gate_pid(lock) is not None:
             for pid, command in _ps():
                 if pid == me or pid in seen or "gate-guard" in command:
                     continue
