@@ -84,7 +84,6 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 | 67 | FW-34 | A calibration test for the memory watchers | A unit slip in a watcher's reading (MB read as GB) passes today; the watchers' thresholds are right, so this guards future edits only | S | nothing |
 | 68 | FW-35 | `--since` refuses a ref too long for git with the right cause | A ref of 128 KiB or more is refused, bounded, but the message names the wrong cause; no legitimate ref is that long | S | nothing |
 | 69 | FW-36 | The release install test checks the wheels' own dependency lists | Today a wheel that omits a dependency is caught by the separate lock check, not by this test; the full check still catches it | S | nothing |
-| 70 | FW-37 | A stated memory margin for two million-character watcher cases | They peak at about 85% of their watcher's limit on macOS and crossed it once under load, so a gate can go red with no defect in the code | S | TQ1 |
 
 ## Pending: rows that wait on reviews not yet written
 
