@@ -3,7 +3,7 @@
 The clause pinned (`byoo.step.records_port`, unit A7 round 5, `docs/records-store.md`): an integer of more than
 `_SMALL_BITS` bits is written as `{"int": "<hex>"}`, its hexadecimal as `format(value, "x")` writes it (lower case, no
 leading zero, a `-` before a negative one), and a typed integer that is not plain hexadecimal is not a tagged value
-(`tests/step/test_records_port_content.py` holds the refusal of `0x10`, `1_0`, `zz`, the empty text and a number, as a
+(`docs/records-store.md` lists what is refused; `tests/step/test_records_port_content.py` holds the refusal of `0x10`, `1_0`, `zz`, the empty text and a number, as a
 `StoreError` on read). A leading zero or an upper-case digit is a second text for an integer that already has one, so
 it is refused the same way: one integer, one text.
 
@@ -41,6 +41,8 @@ CASES = {
     "zero alone, 0: never written, refused": ("0", NOT_TAGGED),
     "negative zero, -0: never written, refused": ("-0", NOT_TAGGED),
     "an upper-case digit, A: refused": ("A", NOT_TAGGED),
+    "a plus sign, +1: refused": ("+1", NOT_TAGGED),
+    "a leading space: refused": (" 1", NOT_TAGGED),
     "a written text with letters: read": (format(LETTERED, "x"), repr(LETTERED)),
     "the same text in upper case: a second text for one integer, refused": (
         format(LETTERED, "X"),
