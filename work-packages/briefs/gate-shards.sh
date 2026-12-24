@@ -44,7 +44,7 @@ SHARD2="--ignore=tests/domain/test_locality.py tests/domain tests/ant tests/fact
 # in the registry the file reads, so alone it has 506 ids and after tests/surface 932 (g34, 23 Dec: 426 ids ran in no shard)
 SHARD3="tests/surface"
 SHARD3B="tests/test_bounded_everywhere.py"   # its own shard (G38): alone it peaks at 2.3 GB; after tests/surface in one process the watchdog stopped it at 6 GB
-SHARD4=$(ls -d tests/*/ tests/*.py | grep -vE '^tests/(domain|ant|factors|coupling|surface)/?$|^tests/test_bounded_everywhere.py$|^tests/conftest.py$' | tr '\n' ' ')  # conftest.py is no test file: named on the command line, pytest collects it as one (g43)
+SHARD4=$(ls -d tests/*/ tests/*.py | grep -vE '^tests/(domain|ant|factors|coupling|surface|__pycache__)/?$|^tests/test_bounded_everywhere.py$|^tests/conftest.py$' | tr '\n' ' ')  # conftest.py is no test file: named on the command line, pytest collects it as one (g43)
 # The disposable image (D7): rebuilt only when what the image COPIES (src, packages, deploy, the lock, pyproject,
 # LICENSE, NOTICE) changed since the last tree it was built for (the ACE, 23 Dec: every rebuild caches the whole
 # context); the choice and its reason are logged in $S/$label-image.log. A full gate only (the quick tier runs no D7).
