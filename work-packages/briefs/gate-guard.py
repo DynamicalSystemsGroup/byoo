@@ -27,6 +27,7 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 OURS = (
     "/Users/z/Documents/GitHub/byoo-wt/",
@@ -206,6 +207,39 @@ def _gate_running(force: bool) -> bool:
         ("gate-shards.sh" in c or (GATE_TREE.search(c) and "pytest" in c)) and "gate-guard" not in c
         for _, c in _ps()
     )
+
+
+ROOT = Path(__file__).resolve().parents[2]
+LOCK_PATH_FILE = ROOT / "scripts" / "gate-lock-path"
+
+
+def _alive(pid: int) -> bool:
+    out = subprocess.run(
+        ["ps", "-p", str(pid), "-o", "pid="], capture_output=True, text=True, check=False
+    )
+    return out.stdout.strip() == str(pid)
+
+
+def lock_path() -> str:
+    """Stub."""
+    return ""
+
+
+def gate_pid(lock: str, alive=_alive) -> int | None:
+    """Stub."""
+    return None
+
+
+def would_stop(procs, lock: str, alive=_alive) -> list[tuple[int, str]]:
+    """Stub: the command-line rule."""
+    if not any("gate-shards.sh" in c for _, c, _, _ in procs):
+        return []
+    found = []
+    for pid, command, cwd, env in procs:
+        why = verdict(pid, command, cwd, env)
+        if why is not None:
+            found.append((pid, why))
+    return found
 
 
 def main() -> None:

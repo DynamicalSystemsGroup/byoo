@@ -60,6 +60,7 @@ SHARDS: dict[str, dict[str, list[str]]] = {
             "tests/test_check_vocabulary.py",
             "tests/test_ci_shards.py",
             "tests/test_export_deterministic.py",
+            "tests/test_gate_guard_lock.py",
             "tests/test_import_alone.py",
             "tests/test_module_state_given_back.py",
             "tests/test_root_missing_attribute_bounded.py",
