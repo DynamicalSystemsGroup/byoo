@@ -50,25 +50,26 @@ acceptance (an attestation, PC-26).
 - **The name map** (PC-35) has one part, the tiers: the process's `block` is the glossary's `problem` (kcg refuses
   the change), its `gap` the glossary's `warning` (kcg reports it and refuses nothing). So a glossary warning, such
   as a term used and defined by no source the audience trusts (`GLO-GAP`), may be waived with a justification.
-- **The sign-off coupling**, `SIGNOFF-BY-ATTESTATION`, is the one law of X_P over X_D, declared on the pairing and
-  graded by the base's evaluator. The glossary holds that an explicit canonical definition carries `signedOffBy`
-  and `signedOffAt` (`GLO-SIGNOFF`), and that only a person makes a face explicit. The coupling is a ladder on
-  `GLO-SIGNOFF` read at the face's status: at `draft` the rule holds as the glossary states it, so an agent who
-  makes a face explicit with no sign-off is refused; at `accepted` it is silent. The chief engineer's `accept` of
-  a face is its sign-off: the operation makes the face explicit, and his acceptance lands in X_P with who and when,
-  which is what `signedOffBy` and `signedOffAt` would say. Without the coupling that acceptance is refused by the
-  domain (`tests/registry/test_registry_pairing.py`).
-- **Why a ladder.** R-N7 (`docs/registry/readings.md`) proposed CC-3's threshold, which makes a constraint
-  required from a status. Here the person's act relaxes a domain rule at the top status instead, which a threshold
-  cannot say and a ladder's silent rung can. CC-11's closed form reads a status, never a signature, so the law
-  reads the face's status, which only the person's acceptance moves.
-- **Stated differences.** A face an agent writes explicit with both sign-off fields filled is a valid record of
-  the domain at `draft`: that the fields name a person is the domain's claim, not an attestation. An accepted
-  face holds its sign-off in X_P, not in `signedOffBy` and `signedOffAt`, so the complex's own tool would report it.
-  The coupling is judged whole, over all the findings of a state (OD5 (a)); it is record-local by nature (R-N27).
+- **The sign-off coupling holds the human checkpoint.** The glossary holds that only a person makes a canonical
+  definition (a face) explicit, and that an explicit face carries `signedOffBy` and `signedOffAt` (`GLO-SIGNOFF`).
+  The pairing binds both to the person's act, in two halves read at the face's status:
+  - below `accepted`, a face that is explicit or carries either sign-off field is a hard finding of the pairing's
+    judgement (`SIGNOFF-ONLY-BY-ACCEPTANCE`), which the base refuses as outside the state space (DC-16). So no
+    agent writes a sign-off, by a new entry or a revision, one field or all three;
+  - from `accepted`, a CC-3 threshold declared on the pairing (`SIGNOFF-FROM-ACCEPTANCE`, graded by the base's
+    evaluator) puts `GLO-SIGNOFF` in force as the glossary states it, so an accepted face carries both fields.
+
+  The one path to a signed face is therefore `accept`, a status change the process lets only the chief engineer
+  decide (a machine role is refused, PC-10, PC-21), carrying his acceptance, an attestation that lands in X_P with
+  his identity and the time (PC-26). Its operation writes the status, `provenance: explicit` and the two sign-off
+  fields (from its `by` and `at`) in that one step; without them the acceptance is refused by `GLO-SIGNOFF`. An
+  accepted face is not revised or retired (the process's lock), so its sign-off stays as the person gave it. This
+  is R-N7's route: the status change decided by a person, and a threshold from it; the half R-N7 found no CC kind
+  for (no sign-off below explicit) is the pairing's own finding. The coupling is judged whole, over each state
+  (OD5 (a)); it is record-local by nature (R-N27). `tests/registry/test_registry_pairing.py` pins each case.
 - **The operations** act on records held as plain values (the record's type key, its status and its fields):
   `add_entry` adds one as a draft, `revise_entry` changes its fields, `retire_entry` removes it, `accept` moves its
-  status (and makes a face explicit). `approve` and `waive` append to X_P only. The seed `lanterns` is the glossary
+  status (and signs a face off). `approve` and `waive` append to X_P only. The seed `lanterns` is the glossary
   entry's worked data, its signed-off face seeded as accepted.
 
 ## The matrix

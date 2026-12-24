@@ -7,13 +7,15 @@ What the two entries declare, brought together, and what the pairing adds beside
 - the name map (PC-35), whose tier part reads the process's tiers as the glossary's: a `block` is a
   `problem` (kcg refuses the change), a `gap` a `warning` (kcg reports it and refuses nothing), so a warning
   may be waived with a justification;
-- the sign-off coupling (`SIGN_OFF`, CC-4), the one law of X_P over X_D: a canonical definition (a face) is
-  explicit only on a person's attestation. While a face is a draft, `GLO-SIGNOFF` holds as the glossary states
-  it, so an explicit face that carries no sign-off is refused. The chief engineer's `accept` of a face is its
-  sign-off: the operation makes it explicit, and his acceptance, an attestation, lands in X_P with who and
-  when. From `accepted` the law silences `GLO-SIGNOFF`, since the sign-off the domain would hold in
-  `signedOffBy` and `signedOffAt` is held in X_P. A ladder, not CC-3's threshold, since the law relaxes the
-  constraint at the top status rather than adding it there (docs/registry/registry.md);
+- the sign-off coupling, the law of X_P over X_D that holds the human checkpoint: a canonical definition (a face)
+  is explicit, and signed off, only by a person's acceptance. It has two halves. Below `accepted`, a face that is
+  explicit or carries `signedOffBy` or `signedOffAt` is a hard finding of the pairing's judgement (`UNATTESTED`,
+  `unattested`), which the base refuses as outside the state space (DC-16): so no agent writes a sign-off, by a
+  new entry or a revision, and the only path to one is `accept`, which the process lets only the chief engineer
+  decide, carrying his acceptance (an attestation that lands in X_P, PC-21, PC-26). From `accepted`, a CC-3
+  threshold (`SIGN_OFF`, graded by the base's evaluator) puts `GLO-SIGNOFF` in force as the glossary states it,
+  so an accepted face carries both sign-off fields; the operation of `accept` writes them, with the status, in
+  the person's one step (R-N7). An accepted face is not revised at all (the process's lock);
 - the operations of the writing actions, on records held as plain dicts: `{"type": <the glossary's type key>,
   "status": <the process's status>, <field key>: <a text, or a list of texts>}`;
 - the judge: each whole state through the glossary entry's findings, each graded by the base's evaluator under
@@ -40,7 +42,7 @@ from rdflib.namespace import RDF, SH, XSD
 
 from byoo.assembly import ConcreteTool, Pairing
 from byoo.assembly.pair import NameMap, PairDeclaration
-from byoo.coupling import Coupling, Rung
+from byoo.coupling import Coupling
 from byoo.coupling import Finding as Held
 from byoo.process import REQUIRED_KEYS
 from byoo.step import (
@@ -66,14 +68,16 @@ NAMES = NameMap(tiers={"block": "problem", "gap": "warning"})
 the process writes the glossary's own type keys."""
 
 SIGN_OFF = Coupling(
-    "SIGNOFF-BY-ATTESTATION",
-    "ladder",
+    "SIGNOFF-FROM-ACCEPTANCE",
+    "threshold",
     "GLO-SIGNOFF",
     FACE,
-    "a face is explicit only on a person's attestation: the chief engineer's acceptance, landed in X_P, is "
-    "its sign-off",
-    ladder=(Rung(process.DRAFT, "block"), Rung(process.ACCEPTED, None)),
+    "from the chief engineer's acceptance a face carries the sign-off he gave, as the glossary requires",
+    threshold=process.ACCEPTED,
 )
+UNATTESTED = "SIGNOFF-ONLY-BY-ACCEPTANCE"
+"""The coupling's other half: no face is explicit or signed off below `accepted` (`unattested`)."""
+SIGNATURE = ("signedOffBy", "signedOffAt")
 
 
 def _new(copy: TrialCopy, params: Mapping[str, Any]) -> None:
@@ -115,6 +119,29 @@ def _accept(copy: TrialCopy, params: Mapping[str, Any]) -> None:
     held[_SCHEME.status_field] = params["to"]
     if held.get("type") == FACE:
         held["provenance"] = EXPLICIT
+        held.update(
+            {f: params[k] for f, k in zip(SIGNATURE, ("by", "at"), strict=True) if k in params}
+        )
+
+
+def unattested(copy: TrialCopy) -> tuple[Finding, ...]:
+    """Each face that is explicit or carries a sign-off while its status is below `accepted`: hard, on the field."""
+    out = []
+    for name, rec in copy.records.items():
+        status = copy.status_of(name)
+        below = status not in _SCHEME.values[_SCHEME.values.index(process.ACCEPTED) :]
+        held = [k for k in SIGNATURE if rec.get(k)]
+        held = ["provenance", *held] if rec.get("provenance") == EXPLICIT else held
+        if rec.get("type") == FACE and below and held:
+            said = f"it holds {', '.join(held)} at status {status}"
+            message = f"a face is explicit or signed off only by a person's acceptance; {said}"
+            law = {"coupling": UNATTESTED, "status": status}
+            out.append(
+                Finding(
+                    COUPLING_CONSTRAINT, UNATTESTED, name, "block", "hard", message, held[0], **law
+                )
+            )
+    return tuple(out)
 
 
 OPERATIONS = {
@@ -186,6 +213,7 @@ def findings(copy: TrialCopy, graded_by=None) -> tuple[Finding, ...]:
             law = {"id": g.law, "tier": g.tier, "coupling": g.law, "status": g.status}
             found = replace(found, kind=COUPLING_CONSTRAINT, **law)
         out.append(found)
+    out += unattested(copy)
     return tuple(sorted(out, key=lambda f: (f.id, f.record, f.place or "", f.message)))
 
 
@@ -247,7 +275,14 @@ PARAMS = {
         "fields": _row("an object of field key to its new value; an empty value removes the field"),
     },
     "retire_entry": {"record": _RECORD},
-    "accept": {"record": _RECORD, "to": _row(f"the status it moves to, `{process.ACCEPTED}`")},
+    "accept": {
+        "record": _RECORD,
+        "to": _row(f"the status it moves to, `{process.ACCEPTED}`"),
+        "by": _row("for a canonical definition: who signs it off (signedOffBy)", required=False),
+        "at": _row(
+            "for a canonical definition: when it is signed off (signedOffAt)", required=False
+        ),
+    },
     "waive": {
         "rule": _row("the rule of the finding excused"),
         "record": _row("the record of the finding excused"),

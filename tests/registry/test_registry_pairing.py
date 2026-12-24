@@ -145,7 +145,9 @@ def test_an_acceptance_without_the_sign_off_is_refused_by_the_glossary_s_rule_fr
     step, port, face = _step()
     got = step.land(_accepting(face))
     assert _kind(got) == OUTSIDE, got
-    assert {f.id for f in got.findings} == {"GLO-SIGNOFF"}
+    # graded by the threshold law at `accepted`: the base names the finding by its law, with the rule's message
+    assert {(f.kind, f.status) for f in got.findings} == {(COUPLING_CONSTRAINT, agentic.ACCEPTED)}
+    assert all("signedOffBy and signedOffAt" in f.message for f in got.findings), got.findings
     assert port.records[face]["status"] == agentic.DRAFT
 
 

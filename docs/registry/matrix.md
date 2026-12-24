@@ -509,4 +509,4 @@ Outcome: refused (38 reasons).
 Process `agentic` 0.1.0, domain `glossary` 1+5216ac9b.1; tried as the listed pairing `agentic-glossary` (byoo-registry 0.1.0).
 Outcome: assembled with 1 coupling.
 
-- `SIGNOFF-BY-ATTESTATION`
+- `SIGNOFF-FROM-ACCEPTANCE`
