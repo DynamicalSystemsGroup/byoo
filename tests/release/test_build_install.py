@@ -185,7 +185,7 @@ def _steps() -> list[Step]:
     work = Path("/w/clean")
     wheels = [work / "dist" / f"{d.name}.whl" for d in DISTS]
     steps = install_steps(ROOT, work, work / "venv", wheels)
-    assert len(steps) == 3  # the locked set, the wheels, the check
+    assert len(steps) == 4  # the locked set, the wheels, the check, the resolving install
     return steps
 
 
@@ -219,9 +219,23 @@ def test_R12_the_wheels_go_on_without_resolving_any_registry_name():
 
 
 def test_R12_the_install_ends_by_checking_the_declared_dependencies_are_met():
-    args, _, _ = _steps()[-1]
+    args, _, _ = _steps()[2]
     assert args[:3] == ["uv", "pip", "check"]
     assert "--offline" in args and args[args.index("--python") + 1] == "/w/clean/venv/bin/python"
+
+
+def test_R12_a_resolving_install_of_the_wheels_confirms_the_set_offline():
+    """`uv pip check` does not check the extras a wheel requires of a dependency (a member requiring
+    `httpx[http2]` with h2 not locked passes it), so the wheels are installed once more, resolving their
+    requirements, extras included, against the populated environment: offline, and without --no-deps."""
+    args, cwd, extra = _steps()[3]
+    wheels = [str(Path("/w/clean/dist") / f"{d.name}.whl") for d in DISTS]
+    assert args[:3] == ["uv", "pip", "install"]
+    assert "--offline" in args and "--no-deps" not in args
+    assert args[args.index("--python") + 1] == "/w/clean/venv/bin/python"
+    assert [a for a in args if a.endswith(".whl")] == wheels
+    assert "--constraint" not in args and "--reinstall" not in args
+    assert (cwd, extra) == (Path("/w/clean"), {})
 
 
 @pytest.mark.skipif(
