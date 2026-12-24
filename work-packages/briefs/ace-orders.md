@@ -4,6 +4,15 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 11:25: Linux CI runs on the gate tree, in parallel
+
+- Add `'ci/**'` to `push: branches:` in `.github/workflows/ci.yml` (one line, a tests-and-deploy change;
+  commit it to dev now).
+- From gate44 on: push the gate tree to `ci/gateNN` when the macOS gate starts. Merge into dev only
+  when both the macOS gate and that branch's GitHub CI run are green. Delete the `ci/` branch after the
+  merge. CI on dev's merged head stays the recorded pass.
+- The rig is for reproducing a Linux failure, not a step before every gate.
+
 ## 24 Dec 10:35: g43 re-runs approved; unit WP8-CI1-M
 
 - **s4-rest** re-run on gate43 with the corrected path list and its collection union: approved.
