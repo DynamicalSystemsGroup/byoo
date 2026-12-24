@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 16:50: B3 split; B3c makes FaceShape fast; hub and reach to future work
+
+- **B3a and B3b** accepted as the split: one fresh reviewer each, in parallel; the surface shard after
+  gate47; then one gate.
+- **B3c (new, after B3b):** FaceShape's check as a code rule in the glossary entry, with findings equal
+  to the published shape's on B2's 15 synthetic graphs and on the 1,000-record graph. The published
+  shape stays as the oracle in the test. The new clause of default 9: a whole judgement on the
+  1,000-record graph takes under 10 s. Red first, timed in the same run. No locality lever.
+- **Future-work rows with issues:** (a) the `kc:hasElement` hub; (b) GLO-FACE's reach 2 where 1 suffices.
+
 ## 24 Dec 16:30: CI runs queue per branch; superseded runs cancelled
 
 - ci/gate47 sat **queued** behind about ten dev runs, all on records pushes and each about two hours
