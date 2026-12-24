@@ -4,6 +4,17 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 16:30: CI runs queue per branch; superseded runs cancelled
+
+- ci/gate47 sat **queued** behind about ten dev runs, all on records pushes and each about two hours
+  long. The ACE cancelled the superseded runs: eight dev runs (not the newest) and ci/gate45, which was
+  known red and superseded. ci/gate47 then started.
+- **ci.yml:** add a concurrency group per branch, without cancelling the running one:
+  `concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: false}`. GitHub then keeps one running
+  and one pending run per branch, and a newer push replaces the pending one. A merged head's run always
+  finishes, and records pushes no longer pile up. Commit it to dev as a one-line deploy change, with
+  the pre-push checks.
+
 ## 24 Dec 16:05: gate47; D7's pin derived; the surface shard before review
 
 - **gate47:** U3, N round 4, B1 round 4, U7, and B2 after it merges B1 round 4.
