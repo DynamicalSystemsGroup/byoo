@@ -8,6 +8,8 @@
 # Caveat (PM5): /work is a colima virtiofs mount of the host folder; a path of control characters there makes
 # stat fail with EBADMSG (errno 74) where the runner's ext4 gives ENAMETOOLONG, so a failure that names an OSError on such
 # a path is checked again with the tree copied into the container's own /tmp before it counts.
+# USER and LOGNAME are set as on the runner (uid 501 has no name in the image; the local mode's identity reads
+# them). The VM has about 8 GiB against the runner's 16 GB: a pool worker lost to SIGKILL there is checked on CI.
 # Only the PM runs it. Memory: the colima VM's (8 GiB); one run at a time.
 set -u
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -25,7 +27,7 @@ case "${1:-}" in
   run)
     tree="$2"; shift 2
     exec docker run --rm --user "$(id -u):$(id -g)" --volume byoo-ci-state:/opt/ci --volume "$tree":/work --workdir /work \
-      --env CI=true --env GITHUB_ACTIONS=true --env BYOO_FULL byoo-ci-rig "$@"
+      --env CI=true --env GITHUB_ACTIONS=true --env BYOO_FULL --env USER=runner --env LOGNAME=runner byoo-ci-rig "$@"
     ;;
   *) echo "usage: ci-linux.sh build | run <tree> <command...>" >&2; exit 2 ;;
 esac
