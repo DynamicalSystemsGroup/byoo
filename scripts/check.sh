@@ -39,9 +39,20 @@ ATTRIBUTION_EXCLUDE=(
   work-packages/WP0-review.md        # records the attribution trial strings it was reviewed with
 )
 
+# Which phases a tier runs: the tests (the fast and full tiers), the checks (all but --scat), SCAT's suite and
+# lint (--full and --scat, below). A step outside its tier's phases is skipped.
+phase=tests
+in_tier() {
+  case "$phase" in
+    tests) [ "$checks" -eq 0 ] && [ "$scat" -eq 0 ] ;;
+    checks) [ "$scat" -eq 0 ] ;;
+    *) return 0 ;;
+  esac
+}
 step() {
   local name=$1
   shift
+  in_tier || return 0
   echo "==> $name"
   if ! "$@"; then
     echo "FAILED: $name" >&2
@@ -148,18 +159,17 @@ if [ -n "${SCAT_JUDGE_ONLY-}" ]; then
 fi
 
 # --all-packages installs the workspace members (scat-tools), which the root tests import.
-if [ "$checks" -eq 0 ] && [ "$scat" -eq 0 ]; then
-  step "tests" uv run --frozen --all-packages pytest
-fi
-if [ "$scat" -eq 0 ]; then
-  step "lint" uv run --frozen ruff check .
-  step "format" uv run --frozen ruff format --check .
-  step "lock" uv lock --check
-  step "attribution" attribution
-  step "contracts (docs/contracts/check.py)" uv run --frozen docs/contracts/check.py
-  step "architecture trace (docs/architecture/check.py)" uv run --frozen docs/architecture/check.py
-  step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen --all-packages python scripts/check_vocabulary.py
-fi
+phase=tests
+step "tests" uv run --frozen --all-packages pytest
+phase=checks
+step "lint" uv run --frozen ruff check .
+step "format" uv run --frozen ruff format --check .
+step "lock" uv lock --check
+step "attribution" attribution
+step "contracts (docs/contracts/check.py)" uv run --frozen docs/contracts/check.py
+step "architecture trace (docs/architecture/check.py)" uv run --frozen docs/architecture/check.py
+step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen --all-packages python scripts/check_vocabulary.py
+phase=scat
 if [ "$full" -eq 1 ] || [ "$scat" -eq 1 ]; then
   step "scat-tools tests (packages/scat-tools, full suite)" scat_suite
   step "scat-tools lint (member configuration)" bash -c \
