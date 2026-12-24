@@ -268,7 +268,7 @@ def base_alone(i: int, judged: bool) -> dict[str, int]:
     f_before = whole(before)
     got = judge_region(
         REGISTRY,
-        entry.SHAPES,
+        entry.RUN_SHAPES,
         after,
         checked_region(REGISTRY, before, after),
         f_before,
@@ -402,8 +402,8 @@ def shape_of(graph: Graph) -> dict:
     }
 
 
-def s(value: float | None) -> str:
-    return "<s>" if value is None else f"{value:.2f} s"
+def s(value: float | None, places: int = 2) -> str:
+    return "<s>" if value is None else f"{value:.{places}f} s"
 
 
 def row(*cells) -> str:
@@ -421,7 +421,8 @@ ids and times only; all data are synthetic.
 
 Each locality is declared in `glossary_entry/domain/rules.ini`. Over a region a rule is run by its published
 shape through `conform`, by the base's checker of its kind, or by the check the entry supplies, which the
-entry's route (`glossary_entry.locality`) runs over the region the same way.
+entry's route (`glossary_entry.locality`) runs over the region the same way. GLO-FACE is run by both: its
+property shape as published, its closed triangle in code (B3c).
 """
 SEEDS_HEAD = """## The neighbour seeds
 
@@ -440,15 +441,19 @@ does. The timed change (a term added), with the records within each reach:
 TIMES = """## Times
 
 The change timed is a term added. Whole: the state after it judged by `domain.findings`. Region: the change
-judged by `locality.judge_region`. FaceShape: GLO-FACE's published SPARQL shape alone, over the whole state.
-Coupling: `GLO-PROVENANCE` and `GLO-SIGNOFF` judged whole and graded by the base's evaluator under a stand-in
-threshold law (the pairing's coupling is B4's). The synthetic graph repeats the worked data; on it the
-whole runs, FaceShape and the coupling run side by side in worker processes, and the region route alone after.
+judged by `locality.judge_region`. FaceShape: GLO-FACE alone over the whole state, its property shape through
+`conform` and its closed triangle in code, as `kcg` checks it (B3c; as the published SPARQL it took about half a
+second a face). Coupling: `GLO-PROVENANCE` and `GLO-SIGNOFF` judged whole and graded by the base's evaluator
+under a stand-in threshold law (the pairing's coupling is B4's). The synthetic graph repeats the worked data; on
+it the whole runs, FaceShape and the coupling run side by side in worker processes, and the region route alone
+after.
 """
 BOUND = """**The bound (default 9).** A whole judgement of the worked data took {}, {} the bound of {} s for a
-command of the finish line. FaceShape's time grows with the faces, and the hub keeps the region route from
-shortening it. The outcome is OD5 (a)'s default: no locality lever and no coupling locality is built, and
-couplings are judged whole (FW-22), with this measurement as the evidence.
+command of the finish line. One of the synthetic graph took {}, {} the bound: the clause of 24 Dec 2026,
+16:24, which `tests/glossary/test_glossary_faceshape.py` checks in its own run. The hub keeps the region route
+from shortening a judgement, and with a fast whole judgement it is not needed for time. The outcome is OD5 (a)'s
+default: no locality lever and no coupling locality is built, and couplings are judged whole (FW-22), with this
+measurement as the evidence.
 """
 
 
@@ -461,6 +466,8 @@ def render(worked_results, seed_results, timing) -> str:
     run_by = dict.fromkeys(entry.SHAPE_RULES.values(), "shape") | dict.fromkeys(
         entry.CHECKS, "entry"
     )
+    for rid in set(entry.SHAPE_RULES.values()) & set(entry.CHECKS):
+        run_by[rid] = "shape and entry"
     out = [HEAD, row("Rule", "Kind", "Locality", "Run by"), row("---", "---", "---", "---")]
     out += [
         row(f"`{i}`", r.kind, where[i], run_by.get(i, "base")) for i, r in REGISTRY.rules.items()
@@ -515,10 +522,12 @@ def render(worked_results, seed_results, timing) -> str:
     for (name, g), k in zip(graphs.items(), t, strict=True):
         per = t[k]["face"] / g["faces"] if t[k] else None
         cells = [s(t[k].get(x)) for x in ("whole", "region", "face")]
-        out.append(row(name, g["records"], g["faces"], *cells, s(per), s(t[k].get("coupling"))))
-    bound, took = w.TIME_BOUND_SECONDS, t["worked"].get("whole")
-    verdict = "<verdict>" if took is None else ("under" if took < bound else "over")
-    return "\n".join([*out, "", BOUND.format(s(took), verdict, bound)])
+        out.append(row(name, g["records"], g["faces"], *cells, s(per, 3), s(t[k].get("coupling"))))
+    bound = w.TIME_BOUND_SECONDS
+    took = [t[k].get("whole") for k in ("worked", "synthetic")]
+    verdict = ["<verdict>" if x is None else ("under" if x < bound else "over") for x in took]
+    text = BOUND.format(s(took[0]), verdict[0], bound, s(took[1]), verdict[1])
+    return "\n".join([*out, "", text])
 
 
 def masked(text: str) -> str:

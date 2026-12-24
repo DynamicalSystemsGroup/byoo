@@ -9,7 +9,8 @@ ids and times only; all data are synthetic.
 
 Each locality is declared in `glossary_entry/domain/rules.ini`. Over a region a rule is run by its published
 shape through `conform`, by the base's checker of its kind, or by the check the entry supplies, which the
-entry's route (`glossary_entry.locality`) runs over the region the same way.
+entry's route (`glossary_entry.locality`) runs over the region the same way. GLO-FACE is run by both: its
+property shape as published, its closed triangle in code (B3c).
 
 | Rule | Kind | Locality | Run by |
 | --- | --- | --- | --- |
@@ -20,7 +21,7 @@ entry's route (`glossary_entry.locality`) runs over the region the same way.
 | `GLO-PROVENANCE` | value-in-set | record | shape |
 | `GLO-ELEMENT-URI` | written-form | record | shape |
 | `GLO-EDGE` | reference-cardinality | neighbourhood 1 | shape |
-| `GLO-FACE` | reference-cardinality | neighbourhood 2 | shape |
+| `GLO-FACE` | reference-cardinality | neighbourhood 2 | shape and entry |
 | `GLO-CLOSURE` | completeness-reference-resolution | neighbourhood 1 | base |
 | `GLO-EDGE-ENDS` | edge-ends | neighbourhood 1 | entry |
 | `GLO-FACE-SIDES` | edge-ends | neighbourhood 1 | entry |
@@ -80,17 +81,21 @@ does. The timed change (a term added), with the records within each reach:
 ## Times
 
 The change timed is a term added. Whole: the state after it judged by `domain.findings`. Region: the change
-judged by `locality.judge_region`. FaceShape: GLO-FACE's published SPARQL shape alone, over the whole state.
-Coupling: `GLO-PROVENANCE` and `GLO-SIGNOFF` judged whole and graded by the base's evaluator under a stand-in
-threshold law (the pairing's coupling is B4's). The synthetic graph repeats the worked data; on it the
-whole runs, FaceShape and the coupling run side by side in worker processes, and the region route alone after.
+judged by `locality.judge_region`. FaceShape: GLO-FACE alone over the whole state, its property shape through
+`conform` and its closed triangle in code, as `kcg` checks it (B3c; as the published SPARQL it took about half a
+second a face). Coupling: `GLO-PROVENANCE` and `GLO-SIGNOFF` judged whole and graded by the base's evaluator
+under a stand-in threshold law (the pairing's coupling is B4's). The synthetic graph repeats the worked data; on
+it the whole runs, FaceShape and the coupling run side by side in worker processes, and the region route alone
+after.
 
 | Graph | Records | Faces | Whole | Region | FaceShape | per face | Coupling |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| worked data | 26 | 4 | 2.30 s | 2.36 s | 2.25 s | 0.56 s | 0.01 s |
-| synthetic | 1000 | 152 | 102.88 s | 86.48 s | 102.28 s | 0.67 s | 0.08 s |
+| worked data | 26 | 4 | 0.06 s | 0.10 s | 0.01 s | 0.001 s | 0.01 s |
+| synthetic | 1000 | 152 | 2.72 s | 3.11 s | 0.13 s | 0.001 s | 0.15 s |
 
-**The bound (default 9).** A whole judgement of the worked data took 2.30 s, under the bound of 10 s for a
-command of the finish line. FaceShape's time grows with the faces, and the hub keeps the region route from
-shortening it. The outcome is OD5 (a)'s default: no locality lever and no coupling locality is built, and
-couplings are judged whole (FW-22), with this measurement as the evidence.
+**The bound (default 9).** A whole judgement of the worked data took 0.06 s, under the bound of 10 s for a
+command of the finish line. One of the synthetic graph took 2.72 s, under the bound: the clause of 24 Dec 2026,
+16:24, which `tests/glossary/test_glossary_faceshape.py` checks in its own run. The hub keeps the region route
+from shortening a judgement, and with a fast whole judgement it is not needed for time. The outcome is OD5 (a)'s
+default: no locality lever and no coupling locality is built, and couplings are judged whole (FW-22), with this
+measurement as the evidence.

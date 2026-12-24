@@ -10,8 +10,9 @@ entry's to add, as the base's route says ("its pairing runs it by its own functi
   the published shapes target (`kc:Element`, `kc:Vertex`, `kc:Edge`, `kc:Face`). So each record's superclasses
   are stated on the record itself; nothing else changes, and the whole route's findings are the same on it.
 - `judge_region(before, after, before_findings)`: the base's route over `judged` graphs, and the rules of the
-  checks the entry supplies (`domain.CHECKS`, of kinds the base has no checker of) run the same way: over the
-  records within their reach of the region, keeping the findings on the region.
+  checks the entry supplies (`domain.CHECKS`: of kinds the base has no checker of, and GLO-FACE's closed
+  triangle, which the shapes run, `domain.RUN_SHAPES`, leave out) run the same way: over the records within their
+  reach of the region, keeping the findings on the region.
 
 `docs/glossary/locality.md` records that this equals the whole judgement on the worked data and on neighbour
 seeds, and the times of both routes (`tests/glossary/test_glossary_locality.py`).
@@ -29,7 +30,7 @@ from byoo.domain.neighbourhood import widen
 from byoo.domain.region import CheckedRegion, checked_region, reach_of
 from byoo.domain.region import judge_region as base_judge_region
 
-from .domain import CHECKS, DOMAIN, ONTOLOGY, REGISTRY, SEVERITY_TIERS, SHAPES, records
+from .domain import CHECKS, DOMAIN, ONTOLOGY, REGISTRY, RUN_SHAPES, SEVERITY_TIERS, records
 
 
 def _superclasses(cls) -> set:
@@ -79,7 +80,7 @@ def judge_region(
     found = list(
         base_judge_region(
             registry,
-            SHAPES,
+            RUN_SHAPES,
             a,
             region,
             before_findings,
