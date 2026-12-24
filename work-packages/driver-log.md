@@ -88,7 +88,7 @@ As of Thu 24 Dec 2026, 07:22 (step-back). The board holds the rows.
 | WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
 | WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
 | WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
-| PM rotation | PM4 has written the handover (cd7132e8) and is draining. The app starts a new session only on his words, so PM5 is the card `task_9e5c984a`, waiting for his click | PM4 stops once PM5 confirms |
+| PM rotation | PM4 has written the handover (cd7132e8) and is draining. The app starts a new session only on his words, so PM5 is the card `task_972eb60f`, waiting for his click | PM4 stops once PM5 confirms |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
