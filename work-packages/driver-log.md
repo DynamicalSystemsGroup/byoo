@@ -73,12 +73,12 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- **Now: OD1 for WP6e (R-14: amend to the lean testing, or test all 29 criteria). The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
+- **Now: OD1 for WP6e goes through the trade study TS-E1** (his direction of 24 Dec 07:44). The draft is in review; the ACE brings him its options A to E to choose from. **The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15, is held: its CI is red until WP8-CI1 lands** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 07:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 09:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
@@ -88,7 +88,7 @@ As of Thu 24 Dec 2026, 07:22 (step-back). The board holds the rows.
 | WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
 | WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
 | WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
-| PM rotation | PM4 has written the handover (cd7132e8) and is draining. The app starts a new session only on his words, so PM5 is the card `task_972eb60f`, waiting for his click | PM4 stops once PM5 confirms |
+| PM rotation | PM4 has written the handover (cd7132e8) and is draining. The app starts a new session only on his words, so PM5 is the card `PM5 (local_e45ff43a-958a-4f51-9048-1f0aaa4184b2, running; PM4 retired)`, waiting for his click | PM4 stops once PM5 confirms |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
