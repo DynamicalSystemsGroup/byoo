@@ -8,7 +8,7 @@ A unit merges into `dev` only through a scratch merged tree gated there. The PM 
 2. Re-gate rule: run `git diff --name-only <dev commit the gate tree is based on>..origin/dev`. The gate stands (with a fast check on the merged tree) only if the diff lists only `*-decisions.md`, `driver-log.md`, `board.md`, `INDEX.md`, `notes/**`, `MISSION.md`, `MISSION-amendment-*.md`, `*-scope-of-work.md`, `breakdown.md`. `docs/surface/**` needs a re-gate unless the ACE says otherwise. Anything else means a re-gate. `docs/contracts/**` and `docs/registry/**` are not on the list.
 3. Combination rule: units gated on different bases need one `--full` on the combined tree.
 4. Run `scripts/check.sh --full` in the scratch tree in the background, output to `$S/gateN-full.log`, then append `echo "rc=$?"`. Arm a waiter: `until grep -q '^rc=' log; do sleep 30; done`. A waiter does not catch a hang: check that the log and CPU keep progressing.
-5. Judge it: `scripts/gate-ok.sh <gate log> <baselines/scat-tools.md of the gated tree>` must print `OK` (the log's last line is exactly `rc=0`, and its `scat-tools: N passed, M skipped, total T` line equals the baseline, now 5757 / 26 / 5783).
+5. Judge it: `scripts/gate-ok.sh <gate log> <baselines/scat-tools.md of the gated tree>` must print `OK` (the log's last line is exactly `rc=0`, and its `scat-tools: N passed, M skipped, total T` line equals the baseline, now 5759 / 26 / 5785).
 6. Merge `--no-ff` into local `dev` only on OK; run the fast `scripts/check.sh` on the merged `dev`; push `dev`; remove the scratch worktree and branch and the unit's worktree and branch; update `work-packages/board.md`. Do not merge into the main tree while a check runs in it.
 
 ## Sized gates (ACE, 18:37 on 22 Dec 2026)
@@ -50,3 +50,6 @@ Every test run by a writer, a reviewer or a gate keeps the NAME and the TRACEBAC
 
 ## Never edit a script a gate is running (23 Dec, g34)
 bash reads a script as it runs: editing `gate-shards.sh` in place while g34 ran shifted its bytes and the script died with a syntax error AFTER every shard had finished (the shards' logs were complete; the collect checks and the verdict were then run by hand from the script's own tail, `S/g34-tail.sh`). Start a gate from a COPY (`cp work-packages/briefs/gate-shards.sh $S/gate-shards-<label>.sh; bash $S/gate-shards-<label>.sh ...`), and edit the repository's copy freely.
+
+## Revert of a merge (PM4, 23 Dec)
+After `git revert -m 1 <merge>`, merging the same branch again brings in nothing: git counts its commits as already merged, so a unit can look merged and be absent. Bring it back by reverting the revert, never by re-merging the branch; after any revert on `dev`, check that the unit's files are present before the next gate.

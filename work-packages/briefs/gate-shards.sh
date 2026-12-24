@@ -42,7 +42,8 @@ fast() {
 SHARD2="--ignore=tests/domain/test_locality.py tests/domain tests/ant tests/factors tests/coupling"
 # tests/test_bounded_everywhere.py runs WITH the surface directory (after it): the surface registers its own drivers and hostile values
 # in the registry the file reads, so alone it has 506 ids and after tests/surface 932 (g34, 23 Dec: 426 ids ran in no shard)
-SHARD3="tests/surface tests/test_bounded_everywhere.py"
+SHARD3="tests/surface"
+SHARD3B="tests/test_bounded_everywhere.py"   # its own shard (G38): alone it peaks at 2.3 GB; after tests/surface in one process the watchdog stopped it at 6 GB
 SHARD4=$(ls -d tests/*/ tests/*.py | grep -vE '^tests/(domain|ant|factors|coupling|surface)/?$|^tests/test_bounded_everywhere.py$' | tr '\n' ' ')
 # The disposable image (D7): rebuilt only when what the image COPIES (src, packages, deploy, the lock, pyproject,
 # LICENSE, NOTICE) changed since the last tree it was built for (the ACE, 23 Dec: every rebuild caches the whole
@@ -68,6 +69,7 @@ run fast fast
 run s1-locality py pytest -q -p no:cacheprovider tests/domain/test_locality.py
 run s2-domain py pytest -q -p no:cacheprovider $SHARD2
 run s3-surface py pytest -q -p no:cacheprovider $SHARD3
+run s3b-bounded py pytest -q -p no:cacheprovider $SHARD3B
 run s4-rest py pytest -q -p no:cacheprovider $SHARD4
 if [ "$quick" != 1 ]; then
   ( cd packages/scat-tools && uv run --frozen --package scat-tools pytest -q -p no:cacheprovider > "$S/$label-scat.log" 2>&1; echo "rc=$?" >> "$S/$label-scat.log" ) &
@@ -79,14 +81,14 @@ if [ "$quick" != 1 ]; then
 fi
 py pytest --collect-only -q -p no:cacheprovider tests > "$S/$label-collect-all.log" 2>&1; echo "rc=$?" >> "$S/$label-collect-all.log"
 { py pytest --collect-only -q -p no:cacheprovider tests/domain/test_locality.py;   # one collection per shard: an --ignore applies to all paths of a run
-  py pytest --collect-only -q -p no:cacheprovider $SHARD2; py pytest --collect-only -q -p no:cacheprovider $SHARD3
+  py pytest --collect-only -q -p no:cacheprovider $SHARD2; py pytest --collect-only -q -p no:cacheprovider $SHARD3; py pytest --collect-only -q -p no:cacheprovider $SHARD3B
   py pytest --collect-only -q -p no:cacheprovider $SHARD4; } > "$S/$label-collect-union.log" 2>&1; echo "rc=$?" >> "$S/$label-collect-union.log"
 {
-  for n in fast s1-locality s2-domain s3-surface s4-rest scat scat-lint collect-all collect-union; do
+  for n in fast s1-locality s2-domain s3-surface s3b-bounded s4-rest scat scat-lint collect-all collect-union; do
     [ -f "$S/$label-$n.log" ] || continue
     echo "$n: $(tail -1 "$S/$label-$n.log")"
   done
-  for n in s1-locality s2-domain s3-surface s4-rest; do echo "$n: $(grep -E '^=+ .*(passed|failed).* in [0-9.]+s|^[0-9]+ (passed|failed).* in ' "$S/$label-$n.log" | tail -1)"; done
+  for n in s1-locality s2-domain s3-surface s3b-bounded s4-rest; do echo "$n: $(grep -E '^=+ .*(passed|failed).* in [0-9.]+s|^[0-9]+ (passed|failed).* in ' "$S/$label-$n.log" | tail -1)"; done
   [ "$quick" = 1 ] || SCAT_JUDGE_ONLY=1 scripts/check.sh --full "$S/$label-scat.log" 2>&1 | tail -1
   if diff <(grep '::' "$S/$label-collect-all.log" | sort) <(grep '::' "$S/$label-collect-union.log" | sort) > "$S/$label-coverage.diff"; then
     echo "coverage: the shards' test ids equal the whole tree's ($(grep -c '::' "$S/$label-collect-all.log") ids)"
