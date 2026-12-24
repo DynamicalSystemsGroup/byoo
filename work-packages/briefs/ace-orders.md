@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 16:05: gate47; D7's pin derived; the surface shard before review
+
+- **gate47:** U3, N round 4, B1 round 4, U7, and B2 after it merges B1 round 4.
+- **D7's pin is derived, not literal:** take the expected set from the declared `byoo_surface.entries`
+  entry points in the workspace. Assert that the Containerfile's sync line and the dockerignore
+  keep-list cover exactly that set, so a later entry needs only its Containerfile line. The STOP
+  condition on D7's decision text stands.
+- **Rule:** a unit that touches `packages/byoo-surface` or adds an entry package runs the surface
+  shard (s3 + s3b) once before review.
+
 ## 24 Dec 15:45: WP6b-2 B2: the red remedy; AD-1 fixed now
 
 - **The red (2ec5801b):** the precedent remedy (e824e4f1). It stands, with no history rewrite. The merge
