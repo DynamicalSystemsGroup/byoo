@@ -87,6 +87,8 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 | 74 | FW-42 | User-test UC-23, stale interpretations (SC-2.2 part A) | A reader trusts hand-written interpretations that may have gone stale; not run, so not claimed; WP6f's third case waits here | M | SN-13 for the third case; the UC-23 ruling of WP6e |
 | 75 | FW-39 | User-test UC-6 and UC-7, SCAT's coders (SC-1.1) | The claim that SCAT is unchanged through byoo rests on the regression oracle, not on a coder's run | L | FW-9 (for SC-1.1's second part and SC-1.2); the SCAT reference runs of protocol section 8 |
 | 76 | FW-41 | User-test UC-21 and UC-22, batch sign-off and promotion (SC-1.3) | A SCAT coder's batch work through byoo; not possible until coding runs through byoo | L | FW-9 |
+| 77 | FW-45 | The glossary complex's membership is a hub for locality | Region checks of the glossary are no faster than whole ones, so locality buys nothing there until membership leaves the neighbourhood; judgements are correct either way | M | none |
+| 78 | FW-46 | GLO-FACE's declared reach narrowed to 1 | A wider declared reach than needed only slows a region check; correct today | S | FW-45 (it decides what reach means once the hub is gone) |
 
 ## Pending: rows that wait on reviews not yet written
 
