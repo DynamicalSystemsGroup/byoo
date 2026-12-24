@@ -58,7 +58,7 @@ DOMAIN = DomainDeclaration(
     name="notes-domain",  # DC-14
     version="1",
     types=(TypeDecl("note", identity="by its name", fields=(FieldDecl("text"),)),),  # DC-1, DC-2
-    constraints=(  # DC-9: a kind, what it reads, its sense and its tier
+    constraints=(  # DC-9: an id, a kind, its tier and sense, then what it reads
         Constraint("note-text", "field-presence", "must", "hard", ("note",), (("note", "text"),)),
     ),
 )
