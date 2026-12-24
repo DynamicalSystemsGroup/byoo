@@ -62,9 +62,12 @@ acceptance (an attestation, PC-26).
   The one path to a signed face is therefore `accept`, a status change the process lets only the chief engineer
   decide (a machine role is refused, PC-10, PC-21), carrying his acceptance, an attestation that lands in X_P with
   his identity and the time (PC-26). Its operation writes the status, `provenance: explicit` and the two sign-off
-  fields (from its `by` and `at`) in that one step; without them the acceptance is refused by `GLO-SIGNOFF`. An
-  accepted face is not revised or retired (the process's lock), so its sign-off stays as the person gave it. This
-  is R-N7's route: the status change decided by a person, and a threshold from it; the half R-N7 found no CC kind
+  fields (from its `by` and `at`) in that one step; without them the acceptance is refused by `GLO-SIGNOFF`. A
+  limit: the sign-off names are the accepting person's word, not checked against the attestation. The base hands
+  an operation only the request's parameters, and the judge only the states before and after, before the
+  attestation lands; X_P holds the attestation's own identity and time.
+  An accepted face is not revised or retired (the process's lock), so its sign-off stays as the person gave it.
+  This is R-N7's route: the status change decided by a person, and a threshold from it; the half R-N7 found no CC kind
   for (no sign-off below explicit) is the pairing's own finding. The coupling is judged whole, over each state
   (OD5 (a)); it is record-local by nature (R-N27). `tests/registry/test_registry_pairing.py` pins each case.
 - **The operations** act on records held as plain values (the record's type key, its status and its fields):
