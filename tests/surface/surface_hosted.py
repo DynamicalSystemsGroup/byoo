@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import json
 import os
-import resource
 import subprocess
 import sys
 import threading
@@ -41,8 +40,9 @@ def post(tool: str, arguments: str, timeout: float = 120.0) -> dict[str, Any]:
 
 
 def _megabytes() -> float:
-    scale = 1 if sys.platform == "darwin" else 1024
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale / 1e6
+    from own_peak import own_peak_bytes  # tests/support is on the path of the child (see below)
+
+    return own_peak_bytes() / 1e6
 
 
 def _serve_and_post(tool: str, arguments: str) -> dict[str, Any]:
@@ -91,7 +91,7 @@ def _watch() -> None:
 
 
 if __name__ == "__main__":
-    for folder in (HERE, HERE.parent / "shown", HERE.parent / "step"):
+    for folder in (HERE, HERE.parent / "shown", HERE.parent / "step", HERE.parent / "support"):
         sys.path.insert(0, str(folder))
     threading.Thread(target=_watch, daemon=True).start()
     print(json.dumps(_serve_and_post(sys.argv[1], sys.stdin.read())))

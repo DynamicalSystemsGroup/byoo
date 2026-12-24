@@ -344,8 +344,9 @@ def test_after_a_hung_update_of_the_copy_s_ref_the_copy_and_the_ref_agree(
 # ---- the output of a git process is capped --------------------------------------------------------------------------
 
 FLOOD = """
-import json, resource, sys, time
+import json, sys, time
 from pathlib import Path
+from own_peak import own_peak_bytes
 from byoo_surface.layer.refusals import Stop
 from byoo_surface.stores import git as g
 
@@ -353,8 +354,7 @@ script, path = sys.argv[1], sys.argv[2]
 g._PROGRAM[:] = [script]
 cap = 8 * 1024 * 1024
 repo = g.Repository(Path(path), timeout=1.5, cap=cap)
-scale = 1 if sys.platform == "darwin" else 1024
-before = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale
+before = own_peak_bytes()
 began = time.monotonic()
 out = {}
 try:
@@ -363,7 +363,7 @@ try:
 except Stop as stopped:
     out.update(kind=stopped.error.kind, found=stopped.error.found)
 out["took"] = time.monotonic() - began
-out["grew_mb"] = (resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale - before) / 1e6
+out["grew_mb"] = (own_peak_bytes() - before) / 1e6
 print(json.dumps(out))
 """
 
@@ -383,7 +383,10 @@ def test_a_git_that_floods_its_output_is_stopped_past_the_cap_with_memory_held_s
             text=True,
             check=False,
             timeout=10,
-            env={**os.environ, "PYTHONPATH": str(HERE)},
+            env={
+                **os.environ,
+                "PYTHONPATH": os.pathsep.join([str(HERE), str(Path(HERE).parent / "support")]),
+            },
             cwd=tmp_path,
         )
         stopped = None

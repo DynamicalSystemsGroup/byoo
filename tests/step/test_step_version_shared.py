@@ -21,6 +21,7 @@ import json
 import subprocess
 import sys
 import textwrap
+from pathlib import Path
 
 import pytest
 
@@ -28,6 +29,7 @@ from byoo.step.state import plain_copy, state_version
 
 LIMIT_SECONDS = 10
 RSS_LIMIT_MB = 250
+SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
 
 def is_version(text):
@@ -35,13 +37,14 @@ def is_version(text):
 
 
 HEAD = textwrap.dedent(
-    """
-    import json, os, resource, sys, threading, time
+    f"""
+    import json, os, sys, threading, time
+    sys.path.insert(0, {SUPPORT!r})
+    from own_peak import own_peak_bytes
     from byoo.step.state import state_version
 
     def rss_mb():
-        peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        return peak / (1e6 if sys.platform == "darwin" else 1e3)
+        return own_peak_bytes() / 1e6
 
     def watch():
         while True:  # the child stops itself above a gigabyte (a thread runs only while Python code does)

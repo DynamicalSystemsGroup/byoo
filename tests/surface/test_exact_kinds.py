@@ -67,14 +67,15 @@ METHODS = (
 )
 PLACES = ("direct", "nested")
 CHILD = """
-import os, pickle, resource, sys, threading, time
+import os, pickle, sys, threading, time
 sys.path.insert(0, sys.argv[1])
+sys.path.insert(0, os.path.join(sys.argv[1], os.pardir, "support"))
+from own_peak import own_peak_bytes
 ceiling = int(sys.argv[2])
-scale = 1 if sys.platform == "darwin" else 1024
 
 def watch():
     while True:
-        if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale > ceiling:
+        if own_peak_bytes() > ceiling:
             os._exit(97)
         time.sleep(0.02)
 

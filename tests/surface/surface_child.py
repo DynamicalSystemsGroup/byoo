@@ -8,7 +8,6 @@ from __future__ import annotations
 
 import json
 import os
-import resource
 import sys
 import threading
 import time
@@ -18,6 +17,7 @@ import surface_layer  # noqa: F401 (puts tests/shown on the path)
 import surface_producers  # noqa: F401 (registers the drivers and the extra hostile value)
 
 # isort: split
+from own_peak import own_peak_bytes
 from shown_drivers import DRIVERS
 from shown_hostile import TRIPWIRE
 from surface_checks import problems
@@ -49,10 +49,7 @@ def run_case(name: str, label: str) -> tuple[dict[str, Any], list[Any]]:
 
 
 def _watch() -> None:
-    scale = (
-        1 if sys.platform == "darwin" else 1024
-    )  # `ru_maxrss` is bytes there, kilobytes elsewhere
-    while resource.getrusage(resource.RUSAGE_SELF).ru_maxrss * scale < GIGABYTE:
+    while own_peak_bytes() < GIGABYTE:
         time.sleep(0.05)
     os._exit(KILLED)
 

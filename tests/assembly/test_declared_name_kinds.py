@@ -45,13 +45,12 @@ LIMIT_S = 10
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 _CHILD = """
-import json, os, resource, sys, threading, time
+import json, os, sys, threading, time
+sys.path.insert(0, {support!r})
+from own_peak import own_peak_bytes
 def _guard():
     while True:
-        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if sys.platform != "darwin":
-            rss *= 1024
-        if rss > 1 << 30:
+        if own_peak_bytes() > 1 << 30:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()
@@ -66,7 +65,11 @@ def outcomes(group: str) -> dict | str:
     """What `check` did with each case of a group, run in a child process; or why the child gave none."""
     try:
         done = subprocess.run(
-            [sys.executable, "-c", _CHILD.format(here=str(HERE), group=group)],
+            [
+                sys.executable,
+                "-c",
+                _CHILD.format(here=str(HERE), support=str(HERE.parent / "support"), group=group),
+            ],
             check=False,
             capture_output=True,
             text=True,

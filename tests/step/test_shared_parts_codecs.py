@@ -16,8 +16,10 @@ from test_shared_parts import run_child
 from byoo.step.canonical import SHARING_TOO_WIDE
 
 CHILD = r"""
-import json, resource, sys, time
+import json, os, sys, time
 sys.path.insert(0, sys.argv[2])
+sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
+from own_peak import own_peak_bytes
 from byoo_surface import forms
 
 spec = json.loads(sys.argv[1])
@@ -68,7 +70,7 @@ else:
 files = codec.write(record, limits=forms.Limits(expanded_values=spec.get("values", 100_000)))
 out = {"written": len(files), "bytes": sum(len(b) for b in files.values()),
        "seconds": time.perf_counter() - began,
-       "rss_mb": resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // (1024 * 1024),
+       "rss_mb": own_peak_bytes() // (1024 * 1024),
        "codecs_ran": ran}
 print(json.dumps(out))
 """
