@@ -9,10 +9,37 @@ import textwrap
 from pathlib import Path
 
 import pytest
+import shown_hostile
 from shown_drivers import DRIVERS, Driver, called_codes, code_of, discover, driver
 
 from byoo import shown_registry as sr
 from byoo.shown_registry import KINDS, Producer, Registry, RegistryError
+
+
+@pytest.fixture(autouse=True)
+def _only_the_hostile_values_of_this_directory():
+    """Another directory's files register hostile values as they are collected (`tests/surface/surface_producers.py`
+    adds three texts among the names, imported by `tests/test_bounded_everywhere.py` and the surface's tests), so
+    in one process of the whole tree the generator holds more than it does in a run of this directory. The tests
+    here count the values a driver is given: each runs with the values `shown_hostile` itself defines, and
+    the others are put back after it."""
+    tables = (shown_hostile.HOSTILE, shown_hostile.NAMES)
+    saved = [dict(table) for table in tables]
+    saved_name_like = set(shown_hostile.NAME_LIKE)
+    for table in tables:
+        for label in [
+            k
+            for k, build in table.items()
+            if getattr(build, "__module__", None) != shown_hostile.__name__
+        ]:
+            del table[label]
+    shown_hostile.NAME_LIKE.intersection_update(shown_hostile.NAMES)
+    yield
+    for table, before in zip(tables, saved, strict=True):
+        table.clear()
+        table.update(before)
+    shown_hostile.NAME_LIKE.clear()
+    shown_hostile.NAME_LIKE.update(saved_name_like)
 
 
 def p(name="f", module="m.a", kind="refusal", driver_="d", package="pkg", **kw):
