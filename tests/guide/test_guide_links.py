@@ -18,6 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SET = ("docs/guide", "docs/reference")
+AUTHOR = {"docs/guide/author.md": ("docs/contracts",)}
+"""The one document that may go beyond the set, and where: the author's guide is written from the contracts, so
+it links to them and names their folder; no other document does, and nothing else is open to it."""
 
 INLINE = re.compile(
     r"!?\[(?:[^\]\\]|\\.)*\]\(\s*(<[^>]*>|[^)\s]*)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)"
@@ -94,6 +97,7 @@ def problems(root: Path, folders: tuple[str, ...] = SET) -> list[str]:
     faults = []
     for doc in docs:
         here = doc.relative_to(base).as_posix()
+        reach = inside + [(base / f).resolve() for f in AUTHOR.get(here, ())]
         for target in targets(doc.read_text()):
             if target.startswith("\0undefined:"):
                 faults.append(f"{here}: a reference link with no definition: [{target[11:]}]")
@@ -110,7 +114,7 @@ def problems(root: Path, folders: tuple[str, ...] = SET) -> list[str]:
                 faults.append(f"{here}: {target}: a path with an escape is not followed")
                 continue
             dest = doc if not path else (doc.parent / path).resolve()
-            if not any(dest == f or f in dest.parents for f in inside):
+            if not any(dest == f or f in dest.parents for f in reach):
                 faults.append(f"{here}: {target}: leaves the user's set")
             elif not dest.is_file():
                 faults.append(f"{here}: {target}: no such document")
@@ -287,8 +291,10 @@ def test_R4_the_set_names_no_internals_in_its_prose():
     hits = []
     for folder in SET:
         for doc in sorted((ROOT / folder).rglob("*.md")):
+            here = doc.relative_to(ROOT).as_posix()
+            allowed = AUTHOR.get(here, ())
             for n, line in enumerate(doc.read_text().split("\n"), 1):
-                hits += [f"{doc.relative_to(ROOT)}:{n}: {m}" for m in markers if m in line]
+                hits += [f"{here}:{n}: {m}" for m in markers if m in line and m not in allowed]
     assert hits == []
 
 

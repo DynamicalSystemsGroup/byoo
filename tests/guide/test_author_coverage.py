@@ -224,4 +224,4 @@ def test_the_guides_links_resolve_and_the_users_set_lists_it():
     assert [f for f in links.problems(ROOT) if "author.md" in f] == []
     readme = (GUIDE / "README.md").read_text()
     assert "(author.md)" in readme
-    assert "Author guide (`author.md`) | Writing an entry and registering it | coming" not in readme
+    assert not re.search(r"author guide[^\n]*coming", readme, re.IGNORECASE)
