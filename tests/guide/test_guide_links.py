@@ -18,6 +18,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SET = ("docs/guide", "docs/reference")
+AUTHOR = {"docs/guide/author.md": ("docs/contracts",)}
+"""The one document that may go beyond the set, and where: the author's guide is written from the contracts, so
+it links to them and names their folder; no other document does, and nothing else is open to it."""
 
 INLINE = re.compile(
     r"!?\[(?:[^\]\\]|\\.)*\]\(\s*(<[^>]*>|[^)\s]*)(?:\s+(?:\"[^\"]*\"|'[^']*'))?\s*\)"
@@ -94,6 +97,7 @@ def problems(root: Path, folders: tuple[str, ...] = SET) -> list[str]:
     faults = []
     for doc in docs:
         here = doc.relative_to(base).as_posix()
+        reach = inside + [(base / f).resolve() for f in AUTHOR.get(here, ())]
         for target in targets(doc.read_text()):
             if target.startswith("\0undefined:"):
                 faults.append(f"{here}: a reference link with no definition: [{target[11:]}]")
@@ -110,7 +114,7 @@ def problems(root: Path, folders: tuple[str, ...] = SET) -> list[str]:
                 faults.append(f"{here}: {target}: a path with an escape is not followed")
                 continue
             dest = doc if not path else (doc.parent / path).resolve()
-            if not any(dest == f or f in dest.parents for f in inside):
+            if not any(dest == f or f in dest.parents for f in reach):
                 faults.append(f"{here}: {target}: leaves the user's set")
             elif not dest.is_file():
                 faults.append(f"{here}: {target}: no such document")
@@ -181,6 +185,36 @@ def test_R4_a_link_to_source_tests_records_or_contents_is_caught(tmp_path):
         dest.parent.mkdir(parents=True, exist_ok=True)
         dest.write_text("# T\n")
         assert problems(root) == [f"docs/guide/README.md: {target}: leaves the user's set"], target
+
+
+def test_R4_the_authors_guide_alone_may_link_to_the_contracts(tmp_path):
+    """The author's guide is written from the contracts, so it may link to them; no other document may."""
+    root = tree(
+        tmp_path,
+        {
+            "docs/guide/author.md": "# A\n\n[c](../contracts/process-contract.md#one)\n",
+            "docs/guide/user.md": "# U\n\n[c](../contracts/process-contract.md)\n",
+            "docs/contracts/process-contract.md": "# P\n\n## One\n",
+        },
+    )
+    assert problems(root) == [
+        "docs/guide/user.md: ../contracts/process-contract.md: leaves the user's set"
+    ]
+
+
+def test_R4_the_authors_guide_may_not_link_to_anything_else_outside_the_set(tmp_path):
+    root = tree(
+        tmp_path,
+        {
+            "docs/guide/author.md": "# A\n\n[c](../../src/byoo/__init__.py) [d](../contracts/gone.md)\n",
+            "docs/contracts/process-contract.md": "# P\n",
+            "src/byoo/__init__.py": "",
+        },
+    )
+    assert problems(root) == [
+        "docs/guide/author.md: ../../src/byoo/__init__.py: leaves the user's set",
+        "docs/guide/author.md: ../contracts/gone.md: no such document",
+    ]
 
 
 def test_R4_other_schemes_and_escapes_are_caught(tmp_path):
@@ -257,8 +291,10 @@ def test_R4_the_set_names_no_internals_in_its_prose():
     hits = []
     for folder in SET:
         for doc in sorted((ROOT / folder).rglob("*.md")):
+            here = doc.relative_to(ROOT).as_posix()
+            allowed = AUTHOR.get(here, ())
             for n, line in enumerate(doc.read_text().split("\n"), 1):
-                hits += [f"{doc.relative_to(ROOT)}:{n}: {m}" for m in markers if m in line]
+                hits += [f"{here}:{n}: {m}" for m in markers if m in line and m not in allowed]
     assert hits == []
 
 
