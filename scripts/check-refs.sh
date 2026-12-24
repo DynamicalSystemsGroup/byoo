@@ -4,7 +4,7 @@
 # empty and HEAD equals the recorded hash. Exits non-zero on any failure.
 set -u
 root="$(cd "$(dirname "$0")/.." && pwd)"
-table="$root/work-packages/references.md"
+table="${1:-$root/work-packages/references.md}"
 fail=0
 n=0
 while IFS='|' read -r _ name path _ _ hash _; do
