@@ -7,14 +7,20 @@ bounded line of a class that the old `except` still catches, and a raise of a co
 from __future__ import annotations
 
 import enum
+import sys
 import types
 from collections import deque
+from pathlib import Path
 from typing import ClassVar
 
 import pytest
 
 from byoo.kinds_of import bounded_lines, is_empty, kept_as, raised_by, str_kind_text
 from byoo.shown import TEXT_BOUND
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from platform_probes import os_error_for
 
 
 class Loud(str):
@@ -166,13 +172,11 @@ def test_an_error_kept_is_of_the_class_of_the_old_one_and_of_the_classes_asked_w
     assert type(new).__name__ == "KeyError"
 
 
-def test_an_os_error_keeps_its_fields_and_a_parser_error_keeps_its_class():
+def test_an_os_error_keeps_its_fields_and_a_parser_error_keeps_its_class(tmp_path):
     import configparser
 
-    try:
-        open("/nonexistent/x" * 3)  # noqa: SIM115
-    except FileNotFoundError as error:
-        old, new = error, kept_as(error, "gone")
+    old = os_error_for(tmp_path / "no-such-file")  # the platform's own error for a missing file
+    new = kept_as(old, "gone")
     assert isinstance(new, FileNotFoundError)
     assert (new.errno, new.filename) == (old.errno, old.filename)
     assert str(new) == "gone"

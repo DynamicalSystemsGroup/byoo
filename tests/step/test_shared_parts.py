@@ -51,6 +51,10 @@ from byoo.step.canonical import (
 )
 
 HERE = str(Path(__file__).resolve().parent)
+sys.path.insert(0, str(Path(HERE).parent / "support"))  # tests/ is not a package
+
+from platform_probes import rss_bytes
+
 SECONDS = 6  # an unfixed copy has grown to about 450 MB by then (about 700 MB at 10 s)
 FULL = os.environ.get("BYOO_FULL") == "1"
 
@@ -189,10 +193,7 @@ print(json.dumps(out))
 
 
 def _rss_mb(pid: int) -> int:
-    got = subprocess.run(
-        ["ps", "-o", "rss=", "-p", str(pid)], capture_output=True, text=True, check=False
-    )
-    return int(got.stdout.strip() or 0) // 1024
+    return rss_bytes(pid) // (1024 * 1024)
 
 
 RSS_LIMIT_MB = 900
