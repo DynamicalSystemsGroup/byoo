@@ -101,9 +101,11 @@ is not proof of intent: each unit names the limit by reading the test.
 **Fixture:** `tests/support/sizes.py`
 
 ```python
-FAR_OVER_TEXT = 250 * shown.TEXT_BOUND          # 10**6: a text past every shown bound
-PAST_INT_DIGITS = 10 ** (shown.INT_DIGITS + 700) # 10**5000
-def over(limit: int, by: int = 1) -> int: ...     # limit + by
+FAR_OVER_TEXT = 250 * shown.TEXT_BOUND  # 10**6: a text past every shown bound
+PAST_INT_DIGITS = 10 ** (shown.INT_DIGITS + 700)  # 10**5000
+
+
+def over(limit: int, by: int = 1) -> int: ...  # limit + by
 def text_over(limit: int, factor: int = 2, char: str = "x") -> str: ...
 ```
 
@@ -136,10 +138,15 @@ dropping rows; deriving the expected set from the same parser would make the tes
 **Fixture:** `tests/support/records.py`
 
 ```python
-def declared_ids(path: Path, prefix: str) -> frozenset[str]: ...
+def declared_ids(path: Path, prefix: str) -> frozenset[str]:
+    ...
     # reads the record's one ledger line, e.g. "Issued: FW-1 to FW-38. Withdrawn: FW-a, FW-b, FW-c, FW-d."
     # with a regex of its own, independent of the parser under test
-def table_ids(text: str, prefix: str) -> frozenset[str]: ...   # every `prefix-n` token in a table's first column
+
+
+def table_ids(
+    text: str, prefix: str
+) -> frozenset[str]: ...  # every `prefix-n` token in a table's first column
 ```
 
 Each record whose ids a test enumerates (the future-work register, the coupling scope's CC/AX/RR list, the ANT
@@ -173,11 +180,15 @@ own arguments to a named limit), `test_start_review.py` and `test_parent_replay_
 **Fixture:** `tests/support/platform.py` (beside `platform_limits.py`)
 
 ```python
-PATH_MAX: int                      # os.pathconf("/", "PC_PATH_MAX")
-def os_error_for(path: Path) -> OSError: ...       # what open() raises here for the same path
-def rss_bytes(pid: int) -> int: ...                # /proc/<pid>/status VmRSS on Linux, ps elsewhere, in one place
-def processes_with(text: str) -> list[int]: ...    # pids whose command line holds text (not this process)
-def was_killed(returncode: int) -> bool: ...       # ended by a signal, whichever
+PATH_MAX: int  # os.pathconf("/", "PC_PATH_MAX")
+
+
+def os_error_for(path: Path) -> OSError: ...  # what open() raises here for the same path
+def rss_bytes(pid: int) -> int: ...  # /proc/<pid>/status VmRSS on Linux, ps elsewhere, in one place
+def processes_with(
+    text: str,
+) -> list[int]: ...  # pids whose command line holds text (not this process)
+def was_killed(returncode: int) -> bool: ...  # ended by a signal, whichever
 ```
 
 **Refactor and guard:** the assertion becomes "byoo's error is the error the platform gives for the same call"
@@ -268,9 +279,15 @@ worker counts `6d_workers.txt` (5 copies of the cap, each also capped by `os.cpu
 **Fixture:** `tests/support/budgets.py`
 
 ```python
-TIME_SCALE: float          # BYOO_TEST_TIME_SCALE, default 1.0 (CI may set 2 or 3)
-def seconds(base: float) -> float: ...   # base * TIME_SCALE
-CHILD_CEILING: int = 1 << 30            # the one ceiling a watcher stops at
+TIME_SCALE: float  # BYOO_TEST_TIME_SCALE, default 1.0 (CI may set 2 or 3)
+
+
+def seconds(base: float) -> float: ...  # base * TIME_SCALE
+
+
+CHILD_CEILING: int = 1 << 30  # the one ceiling a watcher stops at
+
+
 def held_under(base_bytes: int) -> int: ...  # a memory budget above the measured start (own_peak)
 ```
 

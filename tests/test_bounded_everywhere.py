@@ -61,8 +61,12 @@ SOURCE = Path(byoo.__file__).resolve().parent
 
 TIME_BOUND = 45.0
 """Seconds one run of a driver may take for one hostile value (a driver calls its entry points dozens of times).
-Measured: the slowest case that runs by default takes 8.2 s (tiers-sites with a million control characters, 150
-echoes at 0.05 s each; load 12), the next 4.4 s; 5 times 8.2 s is 41 s, rounded to 45."""
+Measured: the slowest case that runs by default is layer-call-data with a value at the call limit, about 12 s on
+macOS (the dict; the list about 11 s) after WP8-CI1-N (it was about 20 s before), about 31 to 35 s expected on the
+Linux runner (measured there at 2.5 to 2.8 times the macOS time). The first derivation (5 times a slowest case of
+8.2 s, tiers-sites with a million control characters) no longer holds: 45 is now about 1.3 times the expected
+Linux time of the slowest case. TQ1 class 6 (`tests/support/budgets.py`: every wall-clock bound calibrated in the
+same run) replaces it."""
 HEAVY_TIME_BOUND = 400.0
 """The same for a case that runs only with `BYOO_FULL=1`: measured at most 80 s (assembly-sites), 5 times is 400."""
 SLOW_DRIVERS = frozenset(

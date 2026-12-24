@@ -298,7 +298,22 @@ class Session:
     ) -> Request:
         """The base's request for `action`, as the bound identity in its bound role. A request whose attachments
         or parameters share parts so that their copy would hold too many values is refused."""
+        return self._request(action, attachments, params, {})
+
+    def _request(
+        self,
+        action: str,
+        attachments: Mapping[str, Any],
+        params: Mapping[str, Any],
+        sound: Mapping[str, Any],
+    ) -> Request:
+        """The request as `request` makes it, but a part that is the very object `sound` holds under its name
+        (`attachment`, `parameter`) is not walked again. Only the layer's action (`operations.act`) calls it,
+        with the parts it has itself just walked and found to share no part and to hold no kind refused; every
+        other caller goes through `request`, which walks every part."""
         for given, what in ((attachments, "attachment"), (params, "parameter")):
+            if what in sound and sound[what] is given:
+                continue
             problem = forms.sharing_problem(given)
             if problem is not None:
                 raise stop(

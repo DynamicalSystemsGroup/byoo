@@ -4,6 +4,123 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 17:25: WP8-CI1-S, Linux CI in parallel shards (step-back)
+
+No unit merged for two hours while seven passed review: the gate cycle is the bottleneck (about 1 h on
+macOS plus 1 h 50 min single-job Linux). After gate48 merges, start **WP8-CI1-S** beside class 6:
+- `ci.yml` runs the gate's shards as a job matrix, taking its selections from the same source as
+  `gate-shards.sh` (one list, not two);
+- one job for `check.sh`'s non-test checks;
+- a coverage job: the union of the shards' collected ids equals the whole collection, and it fails on a
+  planted missing shard.
+
+Green means every job is green. Target about 30 min. No runner, secret or settings change. One fresh
+reviewer. See WP8-decisions.
+
+## 24 Dec 17:35: fork with live threads goes into TQ1 class 1; gate-shards.sh takes a shard list
+
+- `pool_support.map_in_workers` forks replacement workers while its threads run (Python 3.12 warns
+  "fork() in a multi-threaded process"; 228 such warnings in the locality shard alone). A child can
+  deadlock, so it is a random hang. Not a future-work row: it is the first class-1 unit, right after
+  class 6. Use a forkserver or spawn context, or fork before any thread starts, with a test run under
+  `-W error::DeprecationWarning` that sees no such warning.
+- gate48's hand-run partial missed `BYOO_FULL=1` and `BYOO_TEST_WORKERS=2`, so it ran in quick mode and
+  doesn't count. After gate48 merges, `gate-shards.sh` takes a shard list
+  (`<tree> <label> [workers] [shard...]`) so partial re-runs go through the script's own environment.
+- The PM pushes each briefs commit right away; a local commit in the shared checkout blocks the ACE.
+
+## 24 Dec 17:15: gate48; superseded CI runs
+
+- **gate48** is gate47 plus U7 round 3 (a docstring of 2 lines in `bounded.py`). On macOS, only the rest
+  shard runs again; ci/gate48 runs in full.
+- **The load-sensitive timing case** (`test_step_version_legitimate_inputs`, the say "hi" case) is re-run
+  alone. If it passes, the verdict records it and it goes into TQ1 class 6, the first unit after the
+  merge. If it fails alone, it comes to the ACE.
+- **Standing rule:** the PM may cancel a superseded ci/ or dev run (`gh run cancel`) when it holds a
+  newer gate's run in the queue. Otherwise it finishes.
+
+## 24 Dec 17:00: the impure-red remedy is standing
+
+When a red's only fault is a minority of non-assertion failures and the tests are unchanged between red
+and green, the PM applies the e824e4f1 remedy and records the true split in the merge row: the red
+stands, with no history rewrite and no ACE ruling. Reds that are mostly non-assertion, or whose tests
+changed between red and green, come to the ACE. Applied first to B3a (32 on assertions, 2 on
+StopIteration).
+
+## 24 Dec 16:50: B3 split; B3c makes FaceShape fast; hub and reach to future work
+
+- **B3a and B3b** accepted as the split: one fresh reviewer each, in parallel; the surface shard after
+  gate47; then one gate.
+- **B3c (new, after B3b):** FaceShape's check as a code rule in the glossary entry, with findings equal
+  to the published shape's on B2's 15 synthetic graphs and on the 1,000-record graph. The published
+  shape stays as the oracle in the test. The new clause of default 9: a whole judgement on the
+  1,000-record graph takes under 10 s. Red first, timed in the same run. No locality lever.
+- **Future-work rows with issues:** (a) the `kc:hasElement` hub; (b) GLO-FACE's reach 2 where 1 suffices.
+
+## 24 Dec 16:30: CI runs queue per branch; superseded runs cancelled
+
+- ci/gate47 sat **queued** behind about ten dev runs, all on records pushes and each about two hours
+  long. The ACE cancelled the superseded runs: eight dev runs (not the newest) and ci/gate45, which was
+  known red and superseded. ci/gate47 then started.
+- **ci.yml:** add a concurrency group per branch, without cancelling the running one:
+  `concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: false}`. GitHub then keeps one running
+  and one pending run per branch, and a newer push replaces the pending one. A merged head's run always
+  finishes, and records pushes no longer pile up. Commit it to dev as a one-line deploy change, with
+  the pre-push checks.
+
+## 24 Dec 16:05: gate47; D7's pin derived; the surface shard before review
+
+- **gate47:** U3, N round 4, B1 round 4, U7, and B2 after it merges B1 round 4.
+- **D7's pin is derived, not literal:** take the expected set from the declared `byoo_surface.entries`
+  entry points in the workspace. Assert that the Containerfile's sync line and the dockerignore
+  keep-list cover exactly that set, so a later entry needs only its Containerfile line. The STOP
+  condition on D7's decision text stands.
+- **Rule:** a unit that touches `packages/byoo-surface` or adds an entry package runs the surface
+  shard (s3 + s3b) once before review.
+
+## 24 Dec 15:45: WP6b-2 B2: the red remedy; AD-1 fixed now
+
+- **The red (2ec5801b):** the precedent remedy (e824e4f1). It stands, with no history rewrite. The merge
+  row records "48 on assertions, 30 on missing stubs (KeyError 19, AttributeError 11); the message
+  overstated it".
+- **AD-1:** round 2 narrows the excuse to the exact findings it explains (focus node, path and shape),
+  with a red-first test that an unexplained GLO-CLOSURE finding still fails the comparison. B2's files
+  only, with a PM delta check. Then B2 goes into the gate with U7, and B3 merges B2's new head.
+
+## 24 Dec 15:10: U7 round 2 names `_MARKER`'s limit; N's `_request` accepted
+
+- **No future-work row.** U7 round 2 may touch `src/byoo` for this alone:
+  - name `_MARKER`'s 18-digit limit as a constant in `bounded.py`, saying what it is derived from (if
+    that does not check out, stop and report);
+  - state the typed-integer text rules in `docs/records-store.md`;
+  - write the pins from the named limits.
+  No behaviour changes. Same reviewer as U7.
+- **N's residual `_request` point:** option (a) accepted, as the reviewer argued.
+
+## 24 Dec 15:00: N's bound (option a); class 6 next
+
+- N round 2 corrects `TIME_BOUND`'s docstring to the measured slowest case and says the 5× derivation
+  no longer holds. The self-check stays. This replaces the 13:45 "budget in N".
+- TQ1 class 6 (`budgets.py`, every wall-clock bound calibrated in the same run) is the next tier-1
+  unit after N merges.
+- **N's review must show:** `judged=` never makes `Session.request` accept anything it refused before,
+  whether the judged part is stale, forged, mutated between act and request, or an impostor
+  container. If that cannot be shown, `judged=` stays off every trust boundary.
+
+## 24 Dec 14:40: the lock and licence pre-approval covers every WP6b-2 entry package (B2 to B5)
+
+Same terms as B1. A package that is already locked (rdflib, for example) may be a dependency at its
+locked version. A package new to the lock, or a changed locked version, comes to the ACE.
+
+## 24 Dec 14:20: WP6b-2 B1's lock and licence, approved in advance
+
+- **`uv.lock`:** approved if its diff only adds the agentic-entry workspace member, with no new
+  third-party package and no version change. If it adds or moves a third-party package, it comes to
+  the ACE.
+- **LICENSE and NOTICE in `packages/agentic-entry`:** approved, copied from the other entry packages
+  (Apache-2.0, DSG).
+- The writer may commit both. Record it in B1's merge row.
+
 ## 24 Dec 14:10: WP6b-2 starts now; WP6e U1 waits (option a)
 
 - **WP6e U1:** hold it, option (a). It starts when WP6b-2 has landed the glossary entry and

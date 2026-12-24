@@ -31,6 +31,7 @@ import json
 import multiprocessing
 import os
 import re
+import signal
 import subprocess
 import sys
 from pathlib import Path
@@ -47,6 +48,10 @@ SITES = {
 }
 SHAPES_FILE = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 VAR = "BYOO_TEST_WORKERS"
+
+sys.path.insert(0, str(ROOT / "tests" / "support"))  # tests/ is not a package
+
+from platform_probes import processes_with
 
 
 @pytest.fixture(scope="module")
@@ -467,17 +472,10 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
         )
     except subprocess.TimeoutExpired:
         if pids.exists():
-            for text in set(
-                pids.read_text().split()
-            ):  # only the workers this child recorded, if still ours
-                shown = subprocess.run(
-                    ["ps", "-o", "command=", "-p", text],
-                    check=False,
-                    capture_output=True,
-                    text=True,
-                )
-                if str(ROOT) in shown.stdout:
-                    os.kill(int(text), 9)
+            # only the workers this child recorded, if still ours
+            recorded = {int(text) for text in pids.read_text().split()}
+            for pid in recorded & set(processes_with(str(ROOT))):
+                os.kill(pid, signal.SIGKILL)
         pytest.fail("pmap hung after a worker was killed (the child was killed after 90 s)")
     assert done.returncode == 0, done.stderr[-3000:]
     out = json.loads(done.stdout.strip().splitlines()[-1])
