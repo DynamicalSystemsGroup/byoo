@@ -13,17 +13,19 @@ from support import budgets
 
 
 class Stand:
-    """A clock and a workload that advances it by `times` the reference time, counting the runs."""
+    """A clock and a workload that advances it by `times` the reference time, counting the runs; `then`, when given,
+    is the multiple from the second measure on (a load that passed)."""
 
-    def __init__(self, times: float):
-        self.now, self.times, self.runs = 0.0, times, 0
+    def __init__(self, times: float, then: float | None = None):
+        self.now, self.times, self.then, self.runs = 0.0, times, then, 0
 
     def clock(self) -> float:
         return self.now
 
     def workload(self) -> None:
         self.runs += 1
-        self.now += self.times * budgets.REFERENCE_SECONDS
+        late = self.then is not None and self.runs > budgets.RUNS
+        self.now += (self.then if late else self.times) * budgets.REFERENCE_SECONDS
 
 
 @pytest.fixture
@@ -32,8 +34,8 @@ def stand(monkeypatch):
     monkeypatch.setattr(budgets, "_measured", [])
     monkeypatch.delenv(budgets.FACTOR_AT_LEAST, raising=False)
 
-    def make(times: float) -> Stand:
-        s = Stand(times)
+    def make(times: float, then: float | None = None) -> Stand:
+        s = Stand(times, then)
         monkeypatch.setattr(budgets, "CLOCK", s.clock)
         monkeypatch.setattr(budgets, "reference_workload", s.workload)
         return s
@@ -107,3 +109,32 @@ def test_a_memory_budget_is_its_base_and_sits_under_the_one_ceiling():
     for bad in (0, budgets.CHILD_CEILING, budgets.CHILD_CEILING + 1):
         with pytest.raises(ValueError, match="not below the ceiling"):
             budgets.held_under(bad)
+
+
+def test_the_reference_workload_is_about_a_tenth_of_a_second():
+    assert 0.05 <= budgets.REFERENCE_SECONDS <= 0.2
+
+
+def test_a_first_measure_over_the_limit_is_measured_again_once_and_the_second_factor_is_used(stand):
+    s = stand(budgets.FACTOR_LIMIT + 1, then=2.0)
+    assert budgets.seconds(1.0) == pytest.approx(2.0)
+    assert s.runs == 2 * budgets.RUNS
+
+
+def test_two_measures_over_the_limit_fail_and_there_is_no_third(stand):
+    s = stand(budgets.FACTOR_LIMIT + 1)
+    with pytest.raises(
+        budgets.MachineTooLoaded, match="machine too loaded to judge: calibration factor 5.00"
+    ):
+        budgets.seconds(1.0)
+    assert s.runs == 2 * budgets.RUNS
+
+
+def test_a_missed_budget_says_the_factor_it_was_judged_at(stand):
+    stand(2.0)
+    with pytest.raises(AssertionError) as missed:
+        assert 1.0 < budgets.seconds(0.2)
+    assert "calibration factor 2.00" in str(missed.value)
+    with pytest.raises(AssertionError) as missed:
+        assert 1.0 < 0.3 + budgets.seconds(0.2)  # a bound written as a sum says it too
+    assert "calibration factor 2.00" in str(missed.value)
