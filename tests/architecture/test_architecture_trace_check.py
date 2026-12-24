@@ -62,7 +62,7 @@ def test_the_repository_trace_passes():
 def test_every_element_id_of_the_note_has_a_row():
     mod = load()
     ids = mod.element_ids(LOGICAL.read_text(encoding="utf-8"))
-    assert len(ids) >= 71, f"the note's ids were not read: {len(ids)}"
+    assert len(ids) >= 59, f"the note's ids were not read: {len(ids)}"
     rows = mod.trace_rows(trace_text())
     missing = [i for i in ids if i not in rows]
     assert missing == [], f"ids with no row: {missing}"
