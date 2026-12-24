@@ -30,7 +30,10 @@ test follows the rule with the nearest helper that exists.
 
 ## Where the shared helpers live
 
-`tests/` is not a package: a test file puts `tests/support` on its path to import these.
+`tests/` is not a package. Until the class-4 unit sets pytest's `pythonpath` (approved, in `pyproject.toml`),
+the existing tests reach `tests/support` by inserting it into `sys.path` when the file is imported. That is the
+known class-4 defect, which rule 5 forbids; once class 4 lands, a new test imports these helpers directly and
+does not copy the pattern.
 
 - `tests/support/pool_support.py`: workers for a map (`map_in_workers`, `WorkerMap`), the worker cap
   (`worker_cap`) and the failures of a lost or late worker (rule 1).
