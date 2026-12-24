@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 15:10: U7 round 2 names `_MARKER`'s limit; N's `_request` accepted
+
+- **No future-work row.** U7 round 2 may touch `src/byoo` for this alone:
+  - name `_MARKER`'s 18-digit limit as a constant in `bounded.py`, saying what it is derived from (if
+    that does not check out, stop and report);
+  - state the typed-integer text rules in `docs/records-store.md`;
+  - write the pins from the named limits.
+  No behaviour changes. Same reviewer as U7.
+- **N's residual `_request` point:** option (a) accepted, as the reviewer argued.
+
 ## 24 Dec 15:00: N's bound (option a); class 6 next
 
 - N round 2 corrects `TIME_BOUND`'s docstring to the measured slowest case and says the 5× derivation
