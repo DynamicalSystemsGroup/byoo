@@ -4,6 +4,15 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 15:45: WP6b-2 B2: the red remedy; AD-1 fixed now
+
+- **The red (2ec5801b):** the precedent remedy (e824e4f1). It stands, with no history rewrite. The merge
+  row records "48 on assertions, 30 on missing stubs (KeyError 19, AttributeError 11); the message
+  overstated it".
+- **AD-1:** round 2 narrows the excuse to the exact findings it explains (focus node, path and shape),
+  with a red-first test that an unexplained GLO-CLOSURE finding still fails the comparison. B2's files
+  only, with a PM delta check. Then B2 goes into the gate with U7, and B3 merges B2's new head.
+
 ## 24 Dec 15:10: U7 round 2 names `_MARKER`'s limit; N's `_request` accepted
 
 - **No future-work row.** U7 round 2 may touch `src/byoo` for this alone:
