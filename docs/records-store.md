@@ -476,11 +476,13 @@ cause and the same on both ports, and nothing is written. The records port copie
 An integer of more than 64 bits is written as `{"int": "<hex>"}` and read with `int(text, 16)`, so it is written
 and read whatever the interpreter's digit limit; no integer was ever stored in decimal above 64 bits by an earlier
 version of this unit (it is unreleased: none exist). `tests/step/test_records_port_content.py` holds it.
-Only the text the port writes for an integer is read (`format(value, "x")`; the pattern `_HEX`,
-`-?[1-9a-f][0-9a-f]*`): an optional `-` and then lower-case hexadecimal digits, the first of them not `0`. So a
-leading zero (`01`, and `0` and `-0` themselves), an upper-case digit, a `0x` prefix, a `_`, a `+`, a space, any other
-character, the empty text, and a value that is not a text are refused as not a tagged value, a `StoreError` on read:
-one integer has one text. `tests/step/test_records_port_hex_pins.py` holds these.
+An integer written as a typed text has exactly one text, `format(value, "x")`, and only texts of that form are read
+(the pattern `_HEX`, `-?[1-9a-f][0-9a-f]*`): an optional `-` and then lower-case hexadecimal digits, the first of them
+not `0`. So a leading zero (`01`, and `0` and `-0` themselves), an upper-case digit, a `0x` prefix, a `_`, a `+`, a
+space, any other character, the empty text, and a value that is not a text are refused as not a tagged value, a
+`StoreError` on read. The rule is on the text, not on the size: an integer of at most 64 bits, which the port writes as
+a JSON number, is outside it, and a typed text for one (`{"int": "1"}`, never written) is read as that integer too, so
+such an integer has two encodings that read as the same value. `tests/step/test_records_port_hex_pins.py` holds these.
 
 **The bounds and the exact refusal wording (for SN-19).** Each is PC-25's `DECLARATION_UNMET`, the same on both
 ports, with `where` naming the attachment (``attachment `<name>` of action `<action>` ``), the parameter
