@@ -1,0 +1,146 @@
+# The glossary knowledge complex's published schema (version 1) as an entry of byoo's domain-ontology
+# registry, written in the loader's meta-vocabulary (namespace https://w3id.org/byoo/glossary-entry#, prefix
+# `entry:`).
+#
+# Carried terms keep the complex's IRIs (../published/ontology.ttl, copied from glossary-complex at commit
+# 5216ac9b7cad148fce3642a57a14a14eb20da0b9; see ../published/SOURCE.md). Each concrete class is one record type:
+# the three vertex types, the three edge types and the face type. An edge or a face is a record whose boundary is
+# the reference field `boundedBy` (kc:boundedBy), reaching the types the complex's tool joins it to. A field's key
+# is the local name of the RDF predicate it reads (entry:predicate). docs/glossary/alignment.md lists every
+# element of the published schema and what became of it.
+
+@prefix glossary: <https://example.org/glossary#> .
+@prefix kc:       <https://w3id.org/kc#> .
+@prefix entry:    <https://w3id.org/byoo/glossary-entry#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+
+<https://w3id.org/byoo/glossary-entry>
+    a owl:Ontology ;
+    rdfs:label "Glossary domain entry (the glossary knowledge complex's published schema)" ;
+    owl:versionInfo "1+5216ac9b.1" ;
+    dcterms:source "glossary-complex (github.com/DynamicalSystemsGroup/glossary-complex), glossary/kc/ontology.ttl and shapes.ttl, version 1, commit 5216ac9b7cad148fce3642a57a14a14eb20da0b9" .
+
+entry:Field a owl:Class ; rdfs:label "Field" .
+entry:EdgeType a owl:Class ; rdfs:label "Edge type" .
+
+# Record types (DC-1): the vertices.
+
+glossary:audience a owl:Class ;
+    rdfs:label "Audience" ;
+    skos:definition "A group of readers, who use terms and trust sources (a vertex)." ;
+    entry:key "audience" ;
+    entry:optionalField entry:field-name, entry:field-uri .
+
+glossary:term a owl:Class ;
+    rdfs:label "Term" ;
+    skos:definition "A word or phrase to be defined (a vertex)." ;
+    entry:key "term" ;
+    entry:optionalField entry:field-name, entry:field-uri .
+
+glossary:source a owl:Class ;
+    rdfs:label "Source" ;
+    skos:definition "A document, standard or authority that states definitions, with its licence facts (a vertex)." ;
+    entry:key "source" ;
+    entry:optionalField entry:field-license, entry:field-license_page, entry:field-name, entry:field-retrieved, entry:field-uri, entry:field-url .
+
+# Record types: the edges, each bounded by two vertices.
+
+glossary:trusts a owl:Class ;
+    rdfs:label "Trusts" ;
+    skos:definition "An audience trusts a source (an edge)." ;
+    entry:key "trusts" ;
+    entry:requiredField entry:field-boundedBy-trusts ;
+    entry:optionalField entry:field-uri .
+
+glossary:uses a owl:Class ;
+    rdfs:label "Uses" ;
+    skos:definition "An audience uses a term (an edge)." ;
+    entry:key "uses" ;
+    entry:requiredField entry:field-boundedBy-uses ;
+    entry:optionalField entry:field-uri .
+
+glossary:definition a owl:Class ;
+    rdfs:label "Definition" ;
+    skos:definition "A source defines a term, in its own words, found at a locator (an edge)." ;
+    entry:key "definition" ;
+    entry:requiredField entry:field-boundedBy-definition ;
+    entry:optionalField entry:field-definition_text, entry:field-locator, entry:field-uri .
+
+# Record type: the face, bounded by three edges.
+
+glossary:canonical_definition a owl:Class ;
+    rdfs:label "Canonical definition" ;
+    skos:definition "The definition an audience takes for a term from a source it trusts: the face closed by one trusts, one uses and one definition edge. Inferred, or made explicit by a person's sign-off." ;
+    entry:key "canonical-definition" ;
+    entry:requiredField entry:field-boundedBy-face, entry:field-provenance ;
+    entry:optionalField entry:field-signedOffAt, entry:field-signedOffBy, entry:field-uri .
+
+# Fields (DC-2 to DC-5).
+
+entry:field-name a entry:Field ;
+    entry:key "name" ; entry:predicate glossary:name ;
+    skos:definition "The name of the audience, term or source." .
+
+entry:field-uri a entry:Field ;
+    entry:key "uri" ; entry:predicate kc:uri ;
+    skos:definition "The file the element's attributes are held in (kc:uri), at most one." .
+
+entry:field-url a entry:Field ;
+    entry:key "url" ; entry:predicate glossary:url ;
+    skos:definition "Where the source is found." .
+
+entry:field-retrieved a entry:Field ;
+    entry:key "retrieved" ; entry:predicate glossary:retrieved ;
+    skos:definition "When the source was read." .
+
+entry:field-license a entry:Field ;
+    entry:key "license" ; entry:predicate glossary:license ;
+    skos:definition "The licence facts the source states, or 'none stated'." .
+
+entry:field-license_page a entry:Field ;
+    entry:key "license_page" ; entry:predicate glossary:license_page ;
+    skos:definition "Where the source states its licence." .
+
+entry:field-definition_text a entry:Field ;
+    entry:key "definition_text" ; entry:predicate glossary:definition_text ;
+    skos:definition "The definition, word for word as the source gives it." .
+
+entry:field-locator a entry:Field ;
+    entry:key "locator" ; entry:predicate glossary:locator ;
+    skos:definition "Where in the source the definition is found: a page, a section or a link." .
+
+entry:field-provenance a entry:Field ;
+    entry:key "provenance" ; entry:predicate glossary:provenance ;
+    skos:definition "Whether the face was inferred or made explicit by a person." ;
+    entry:valueSet ( "inferred" "explicit" ) .
+
+entry:field-signedOffBy a entry:Field ;
+    entry:key "signedOffBy" ; entry:predicate glossary:signedOffBy ;
+    skos:definition "Who signed the canonical definition off." .
+
+entry:field-signedOffAt a entry:Field ;
+    entry:key "signedOffAt" ; entry:predicate glossary:signedOffAt ;
+    skos:definition "When the canonical definition was signed off." .
+
+entry:field-boundedBy-trusts a entry:Field ;
+    entry:key "boundedBy" ; entry:predicate kc:boundedBy ;
+    skos:definition "The two vertices the edge joins: an audience and a source." ;
+    entry:targetType ( "audience" "source" ) .
+
+entry:field-boundedBy-uses a entry:Field ;
+    entry:key "boundedBy" ; entry:predicate kc:boundedBy ;
+    skos:definition "The two vertices the edge joins: an audience and a term." ;
+    entry:targetType ( "audience" "term" ) .
+
+entry:field-boundedBy-definition a entry:Field ;
+    entry:key "boundedBy" ; entry:predicate kc:boundedBy ;
+    skos:definition "The two vertices the edge joins: a term and a source." ;
+    entry:targetType ( "term" "source" ) .
+
+entry:field-boundedBy-face a entry:Field ;
+    entry:key "boundedBy" ; entry:predicate kc:boundedBy ;
+    skos:definition "The three edges that close the face: one trusts, one uses and one definition." ;
+    entry:targetType ( "trusts" "uses" "definition" ) .

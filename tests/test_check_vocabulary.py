@@ -1114,3 +1114,118 @@ def test_a_licence_copy_with_other_line_endings_is_scanned_and_its_hits_fire(cop
     got = run(base=copy)
     out = got.stdout + got.stderr
     assert got.returncode != 0 and "/LICENSE:" in out and "contributor" in out
+
+
+# ---- WP6b-2 R-3 (B2): the glossary's terms are read from the glossary entry, each collision ruled ----
+
+GLOSSARY_DOC = ROOT / "docs" / "glossary" / "alignment.md"
+SURFACE = ROOT / "packages" / "byoo-surface" / "src"
+GLOSSARY_KINDS = ("extra", "record type", "field", "value", "tier")
+
+
+def glossary_names() -> dict[str, list[str]]:
+    """What the glossary entry declares, read here from the entry itself, not through the script."""
+    from glossary_entry import domain, vocabulary
+
+    dom = domain.DOMAIN
+    return {
+        "extra": list(vocabulary.EXTRAS),
+        "record type": list(dom.record_types),
+        "field": [f.key for rt in dom.record_types.values() for f in rt.fields],
+        "value": [v for vs in dom.value_sets().values() for v in vs],
+        "tier": list(domain.TIERS),
+    }
+
+
+def doc_glossary_rows() -> dict[str, str]:
+    """The rows of the collision table in docs/glossary/alignment.md: word -> kind."""
+    rows: dict[str, str] = {}
+    section = False
+    for line in GLOSSARY_DOC.read_text().splitlines():
+        if line.startswith("## "):
+            section = line.strip() == "## Vocabulary collisions"
+            continue
+        if section and line.startswith("| `"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            assert len(cells) >= 3 and cells[2], line
+            rows[cells[0].strip("`")] = cells[1]
+    return rows
+
+
+def test_the_glossary_terms_come_from_the_entry_each_kind_with_its_source():
+    terms = load_script().glossary_terms()
+    assert terms["canonical definition"] == terms["canonical definitions"] == "glossary record type"
+    assert terms["trusts"] == "glossary record type"
+    assert terms["signed off by"] == terms["definition text"] == "glossary field"
+    assert terms["inferred"] == "glossary value"
+    assert terms["knowledge complex"] == "glossary extra"
+
+
+@pytest.mark.parametrize("kind", GLOSSARY_KINDS)
+def test_every_name_the_glossary_entry_declares_is_a_term_or_a_ruled_collision(kind):
+    mod = load_script()
+    terms = mod.glossary_terms()
+    declared = {w for w, k in mod.GLOSSARY_COLLISIONS.items() if k == "declared"}
+    assert glossary_names()[kind], kind
+    for name in glossary_names()[kind]:
+        assert key(kind, name) in terms or key(kind, name) in declared, (kind, name)
+
+
+def test_the_glossary_document_lists_the_script_collisions_with_a_ruling_each():
+    assert doc_glossary_rows() == dict(load_script().GLOSSARY_COLLISIONS)
+
+
+def test_each_glossary_collision_is_a_word_of_the_base_or_the_surface_and_a_declared_one_a_name():
+    """The list is as short as it can be: drop any word and the base or the surface would hit."""
+    mod = load_script()
+    names = {key(k, n) for k, ns in glossary_names().items() if k != "extra" for n in ns}
+    for word, kind in mod.GLOSSARY_COLLISIONS.items():
+        assert (word in names) == (kind == "declared"), word
+        probe = {word: "glossary probe"}
+        hits = mod.scan_vocabulary(BASE, probe, frozenset()) + mod.scan_vocabulary(
+            SURFACE, probe, frozenset()
+        )
+        assert hits, f"neither the base nor the surface uses {word!r}"
+
+
+def test_a_glossary_collision_unruled_would_be_a_hit(monkeypatch):
+    mod = load_script()
+    monkeypatch.delitem(mod.GLOSSARY_COLLISIONS, "term")
+    terms, ordinary = mod.build_terms()
+    assert terms.get("term") == "glossary record type"
+    assert mod.scan_vocabulary(BASE, terms, ordinary)
+
+
+@pytest.mark.parametrize(
+    "text, word",
+    [
+        ("# the canonical definitions", "canonical definitions"),
+        ("# a canonical definition here", "canonical definition"),
+        ('KIND = "signedOffBy"', "signed off by"),
+        ('ROUTE = "inferred"', "inferred"),
+        ("# kcg holds it", "kcg"),
+    ],
+)
+def test_a_planted_glossary_word_is_caught(tmp_path, text, word):
+    hits = scan_text(load_script(), tmp_path, text)
+    assert word in {h.term for h in hits}, hits
+
+
+def test_an_ordinary_glossary_word_is_a_hit_in_code_and_not_in_prose(tmp_path):
+    mod = load_script()
+    assert "inferred" in _import_ordinary()
+    assert scan_text(mod, tmp_path, 'X = "inferred"') and not scan_text(mod, tmp_path, "# inferred")
+
+
+def _import_ordinary() -> frozenset[str]:
+    from glossary_entry import vocabulary
+
+    return vocabulary.ORDINARY
+
+
+def test_the_base_imports_nothing_of_the_glossary_entry(copy):
+    mod = load_script()
+    for path in BASE.rglob("*.py"):
+        assert "glossary_entry" not in path.read_text(), path
+    plant(copy, "import glossary_entry", "process/port.py")
+    assert any("glossary_entry" in p for p in mod.scan_imports(copy))
