@@ -4,6 +4,19 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 17:25: WP8-CI1-S, Linux CI in parallel shards (step-back)
+
+No unit merged for two hours while seven passed review: the gate cycle is the bottleneck (about 1 h on
+macOS plus 1 h 50 min single-job Linux). After gate48 merges, start **WP8-CI1-S** beside class 6:
+- `ci.yml` runs the gate's shards as a job matrix, taking its selections from the same source as
+  `gate-shards.sh` (one list, not two);
+- one job for `check.sh`'s non-test checks;
+- a coverage job: the union of the shards' collected ids equals the whole collection, and it fails on a
+  planted missing shard.
+
+Green means every job is green. Target about 30 min. No runner, secret or settings change. One fresh
+reviewer. See WP8-decisions.
+
 ## 24 Dec 17:35: fork with live threads goes into TQ1 class 1; gate-shards.sh takes a shard list
 
 - `pool_support.map_in_workers` forks replacement workers while its threads run (Python 3.12 warns
