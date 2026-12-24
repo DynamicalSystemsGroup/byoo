@@ -4,6 +4,11 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 14:40: the lock and licence pre-approval covers every WP6b-2 entry package (B2 to B5)
+
+Same terms as B1. A package that is already locked (rdflib, for example) may be a dependency at its
+locked version. A package new to the lock, or a changed locked version, comes to the ACE.
+
 ## 24 Dec 14:20: WP6b-2 B1's lock and licence, approved in advance
 
 - **`uv.lock`:** approved if its diff only adds the agentic-entry workspace member, with no new
