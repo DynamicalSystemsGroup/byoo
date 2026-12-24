@@ -12,6 +12,8 @@ timed, so that the counts hold on any machine.
 - The walk for sharing reads each container once, and opens no empty list, tuple or dict; what it finds is
   unchanged.
 - The walk for nesting asks the abstract `Mapping` check of no exact container and no scalar.
+- The public `Session.request` refuses whatever it refused before, whatever a caller passes: only the action's
+  own private path skips what the action has judged, on the same objects.
 """
 
 from __future__ import annotations
@@ -29,6 +31,7 @@ import surface_producers  # noqa: F401 (puts tests/shown on the path)
 
 from byoo_surface import forms
 from byoo_surface.layer import operations as ops
+from byoo_surface.layer.refusals import Stop
 from surface_kit import ANA
 
 
@@ -208,3 +211,80 @@ def test_the_walk_for_nesting_finds_what_it_found(monkeypatch):
     held: list[Any] = []
     held.append(held)
     assert ops._nested(held, limit=5) is True  # a value that holds itself
+
+
+# ---- the public request keeps every check, whatever a caller passes -------------------------------------------
+
+
+def _shared() -> list[Any]:
+    part: list[Any] = [0]
+    for _ in range(20):
+        part = [part, part]
+    return part
+
+
+class _Sub(list):
+    """A list subclass: no plain value."""
+
+
+SHARED_FOUND = (
+    "{} holds parts in several places, so that its copy would hold more than 100000 values beyond the 44 "
+    "it holds"
+)
+TERM_REQUIRED = (
+    'an RDF term as one of {"@value": text}, {"@value": text, "@language": tag}, '
+    '{"@value": text, "@type": IRI} or {"@id": IRI}'
+)
+REFUSED_BEFORE = [
+    pytest.param(
+        {},
+        {"p": _shared},
+        (SHARED_FOUND.format("parameter"), "a value that holds no part in so many places"),
+        id="shared-parameter",
+    ),
+    pytest.param(
+        {},
+        {"p": lambda: _Sub([1])},
+        ("parameter a value of kind _Sub, at p", TERM_REQUIRED),
+        id="subclass-parameter",
+    ),
+    pytest.param(
+        {"a": _shared},
+        {},
+        (SHARED_FOUND.format("attachment"), "a value that holds no part in so many places"),
+        id="shared-attachment",
+    ),
+]
+"""What the public `Session.request` refused at the parent (82307f98), and with which texts."""
+TRUSTED = [
+    {},
+    {"judged": {"parameter"}},
+    {"judged": {"attachment", "parameter"}},
+    {"judged": ("parameter",)},
+]
+
+
+@pytest.mark.parametrize(("attachments", "params", "refusal"), REFUSED_BEFORE)
+@pytest.mark.parametrize("extra", TRUSTED, ids=["none", "parameter", "both", "tuple"])
+def test_the_public_request_refuses_what_it_refused_whatever_a_caller_passes(
+    attachments, params, refusal, extra
+):
+    s = surface_layer.started_crates()
+    session = s.session(ANA, surface_layer.INSTANCE)
+    att = {k: make() for k, make in attachments.items()}
+    par = {k: make() for k, make in params.items()}
+    try:
+        session.request("pack", att, par, **extra)
+    except TypeError:
+        assert extra, "a request with no extra keyword raised TypeError"
+        return  # a keyword the public method does not take
+    except Stop as stopped:
+        error = stopped.error
+        assert (error.kind, error.found, error.where, error.required) == (
+            "surface:bad-arguments",
+            refusal[0],
+            "action `pack`",
+            refusal[1],
+        )
+        return
+    raise AssertionError(f"the public request accepted it, given {extra}")
