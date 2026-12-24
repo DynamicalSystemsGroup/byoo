@@ -113,6 +113,6 @@ def test_a_text_of_many_angle_brackets_is_written_in_linear_time(where):
     assert isinstance(got, dict), got
     bound = budgets.seconds(CASE_SECONDS)
     slow = {k: round(s, 2) for k, (s, _) in got["seen"].items() if s >= bound}
-    assert not slow, slow
+    assert not slow, (slow, bound)
     assert all(length == 64 for _, length in got["seen"].values())
     assert got["rss_mb"] < budgets.held_under(500 * 10**6) / 10**6

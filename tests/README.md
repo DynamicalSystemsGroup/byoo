@@ -24,6 +24,8 @@ test follows the rule with the nearest helper that exists.
 7. **Time and memory.** No wall-clock or memory number is a pass condition except through the shared budgets
    module: a bound in seconds is its base times the calibration of the same run (`seconds(base)`), never a raised
    number, and a memory bound sits under the one ceiling a watcher stops at (`held_under`, `CHILD_CEILING`).
+   The factor measures machine speed; load is held down by the gate rules. A test that must hold under load compares
+   against a reference timed in the same run, like the ratio case, rather than against a fixed number.
 8. **Pins.** Pin every alternative and escape of a product pattern at its edge: an escaped quote, a trailing
    backslash, a leading zero, the length at the bound and one past it.
 9. **Large parametrisations.** A parametrised function of more than 100 cases says in its docstring what varies

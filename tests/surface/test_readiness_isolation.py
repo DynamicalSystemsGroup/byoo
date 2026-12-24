@@ -174,7 +174,7 @@ def test_reads_under_way_are_held_to_the_limit_so_a_store_that_stays_hung_does_n
     assert 0 <= got["threads_grown"] <= sdk.READY_LIMIT, got
     beyond = got["probes"][sdk.READY_LIMIT :]
     bound = budgets.seconds(0.3)
-    assert beyond and all(seconds < bound for _status, _length, seconds in beyond), got
+    assert beyond and all(seconds < bound for _status, _length, seconds in beyond), (got, bound)
 
 
 def test_a_store_that_answers_again_is_answered_200_again():
