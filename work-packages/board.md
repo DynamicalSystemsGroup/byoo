@@ -245,3 +245,15 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 - **Everything built is merged and gated.** G38 (first run, surface 5 reds, fixed), G38b (partial, ACE-approved) and **G39, the final sharded `--full`** (every shard rc 0: surface 9853, bounded 1128, locality 40, domain 3972/2, rest 22299/8, SCAT 5759/26 = baseline 5785, lint ok, coverage 37305 ids; the fast stage's one red was the reviews brief's own wording, fixed and re-checked): `work-packages/evidence/g39-verdict.txt`. Merged: A17, A17b, A18f, A14e, A14f-3, U14a, U23, U24b, U25, U26, U28 to U32, GF1, the WB2b work, A10 (the docs tidy, ANT's `PROVISIONAL` removed). The rows above that read todo, built, active or in a gate for those units are out of date.
 - **Dropped to feature branches** (FW-1 to FW-17, `work-packages/future-work.md`): A14f-1, A14f-2, A14g, A14h, A18c, U14c and the rest listed there.
 - **The two reviews are the deliverable:** `WP6b-1-review.md` and `WP6f-review.md`, each judged once by a fresh reviewer, the ACE's dispositions in `WP6b-1-decisions.md` (20:14) and `WP6f-decisions.md` (20:09). **Next:** the M3 PR text (the ACE opens the PR; the chief engineer merges).
+
+## State at 24 Dec 08:3x: WP8-CI1, the Linux CI (PM5; supersedes the rows and sections above where they differ)
+
+| Unit | Head | Concern | Review | Linux rig | State |
+|---|---|---|---|---|---|
+| WP8-CI1-H1 + H2 (branch WP8-CI1-H2) | d468e273 | one own-peak memory reading for every child watcher (`tests/support/own_peak.py`); H round 2: the helper's own test measures in a fresh child | H1 FAIL (in-process peak test), fixed in round 2, PM delta-checked; H2 PASS | all touched files green | review-passed, waits for the combined gate |
+| WP8-CI1-G | 8dfb4b8e | the git store gives git no caller value as an argument (product); round 2 killing tests; round 3 producers registered | PASS | git files and `test_bounded_everywhere -k git` green | review-passed |
+| WP8-CI1-R | 7d26a84f | the release set's offline install from a locked-sync cache; round 2 restores the extras case | PASS | green on a fresh cache | review-passed |
+| WP8-CI1-T | 3bdb6cf3 | two test helpers kept under Linux's per-argument limit; round 2 names the limits (`tests/support/platform_limits.py`, ERROR_LIMIT multiple) | PASS (round 1); round 2 PM delta-checked | round 1 green | review-passed |
+| WP8-CI1-P | 40aa8434 | a platform's narrower OSError accepted by MRO where the parent recorded OSError (ACE ruling) | PASS | to run | review-passed |
+
+Next: rig `scripts/check.sh --full` in one process on the combined tree (running), then the T and P deltas in the rig, then the macOS full gate, merge, push; the pass is GitHub CI green on dev. Review observations: FW-34 to FW-36 (#16 to #18).
