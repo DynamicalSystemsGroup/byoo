@@ -239,6 +239,18 @@ STOP_GRACE = 2.0
 ASK, FORCE = signal.SIGTERM, signal.SIGKILL
 WATCH = 0.02
 """Seconds between two looks at a running git process (its output size and its limit)."""
+ARG_ELEMENT = 4096
+ARG_TOGETHER = 16 * 1024
+"""The most bytes one argument of a git process may hold, and the most all its arguments together. Linux refuses a
+process one of whose arguments (or environment strings) is over 128 KiB, macOS takes far more, so the store holds
+itself to a small bound on both: an argument is a fixed word, a ref or an object name, and any text of a caller's
+goes on the standard input."""
+IDENTITY_BYTES = 1024
+"""The most bytes of one identity string (an author's name, a date, the service's name) the store puts in the
+environment of `git commit-tree`, which takes them from nowhere else."""
+REFLOG_BYTES = 256
+"""The most bytes of an action's name the store puts in a reference log entry (`update-ref -m`, an argument); the
+commit's own message holds the name whole."""
 
 
 BLOB_CACHE_COUNT = 4096
@@ -453,6 +465,7 @@ class Repository:
     def raw(
         self, *args: str, input: bytes | None = None, env: Mapping[str, str] | None = None
     ) -> subprocess.CompletedProcess[bytes]:
+        _carriable(args)
         try:
             return _limited(
                 [program(self.timeout), f"--git-dir={self.path}", *args],
@@ -1164,6 +1177,8 @@ class GitStore:
         tag = getattr(view.intent, "tag", None)
         if tag:
             self._check_tag(repo, instance, tag, pinned.refs)
+        for _, landed in landings:
+            self._check_identity(instance, landed)
         # Everything but the state is carried from the base: the pinned commit, or for an admission of a
         # change made outside the surface, the last commit the surface itself wrote.
         base = self.tree(instance, pinned.written if accept is not None else pinned.version)
@@ -1288,7 +1303,7 @@ class GitStore:
         name = getattr(intent, "tag", None)
         if name:
             lines.append("snapshot: " + str.__str__(name))
-        args = ["commit-tree", tree, "-m", "\n".join(lines)]
+        args = ["commit-tree", tree]
         if parent != ZERO:
             args += ["-p", parent]
         env = {
@@ -1299,7 +1314,14 @@ class GitStore:
             "GIT_COMMITTER_EMAIL": MAIL,
             "GIT_COMMITTER_DATE": _now(),
         }
-        return repo.run(*args, env=env).stdout.strip()
+        # The message is read from a file of the store's own scratch folder, never given as an argument.
+        scratch_root = self.root / ".scratch"
+        scratch_root.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=scratch_root) as scratch:
+            note = Path(scratch) / "message"
+            note.write_bytes(("\n".join(lines) + "\n").encode())
+            args += ["-F", str(note)]
+            return repo.run(*args, env=env).stdout.strip()
 
     def _move(
         self,
@@ -1327,7 +1349,7 @@ class GitStore:
             done = repo.run(
                 "update-ref",
                 "-m",
-                entry.action,
+                _clipped(entry.action, REFLOG_BYTES),
                 "--stdin",
                 input="\n".join(lines) + "\n",
                 check=False,
@@ -1363,6 +1385,18 @@ class GitStore:
                 "another writer holds a lock of the transaction: " + done.stderr.strip()
             )
         raise GitFailure(forms.bounded(f"git update-ref failed: {done.stderr.strip()}"))
+
+    def _check_identity(self, instance: str, entry: TrajectoryEntry) -> None:
+        """The strings of a landing that git takes from its environment (the acting identity, the date, the
+        service's name) are text git can be given: refused by name before anything is built."""
+        for value in (entry.actor or "-", entry.at, self.service):
+            if not _carried_whole(value, IDENTITY_BYTES):
+                raise stop(
+                    BAD_ARGUMENTS,
+                    f"{forms.shown(value, forms.NAME_SHOWN)} cannot be given to git as an identity or a date",
+                    f"instance {forms.shown(instance, forms.NAME_SHOWN)}",
+                    f"text of at most {IDENTITY_BYTES} bytes, with no NUL and no lone surrogate",
+                )
 
     def _check_tag(
         self, repo: Repository, instance: str, name: str, refs: Mapping[str, str]
@@ -1563,15 +1597,52 @@ def _clash(name: str, refs: Mapping[str, str]) -> bool:
 _REF_PART = 200
 """The most bytes of one part of a ref name this store writes: a file system holds a name of at most 255, and a
 ref's lock file adds five."""
+_REF_BYTES = 1024
+"""The most bytes of a whole ref name this store writes (it is an argument of `git check-ref-format`, and a path
+of the repository, which macOS holds to 1024)."""
 
 
 def _holds_as_ref(ref: str) -> bool:
-    """A ref name a process argument and a file system can hold: no NUL, no lone surrogate, no part too long."""
+    """A ref name a process argument and a file system can hold: no NUL, no lone surrogate, no part too long,
+    and not too long in all."""
     try:
         encoded = ref.encode()
     except UnicodeEncodeError:
         return False
-    return b"\0" not in encoded and all(len(p) <= _REF_PART for p in encoded.split(b"/"))
+    return (
+        b"\0" not in encoded
+        and len(encoded) <= _REF_BYTES
+        and all(len(p) <= _REF_PART for p in encoded.split(b"/"))
+    )
+
+
+def _carried_whole(text: str, most: int) -> bool:
+    """Whether `text` is at most `most` bytes of UTF-8 with no NUL and no lone surrogate."""
+    try:
+        return len(text) <= most and len(text.encode()) <= most and "\0" not in text
+    except UnicodeEncodeError:
+        return False
+
+
+def _clipped(text: str, most: int) -> str:
+    """`text`, cut to at most `most` bytes of UTF-8 at a character boundary."""
+    return text.encode("utf-8", "replace")[:most].decode("utf-8", "ignore")
+
+
+def _carriable(args: Sequence[str]) -> None:
+    """Refuse (by name) a git command whose arguments are more than the bounds say: such a value is no ref and
+    no object name, and the text a command carries is sent on its standard input, never as an argument."""
+    together = 0
+    for arg in args:
+        size = len(arg.encode("utf-8", "surrogatepass"))
+        together += size + 1
+        if size > ARG_ELEMENT or together > ARG_TOGETHER:
+            raise GitFailure(
+                forms.bounded(
+                    f"git {forms.shown(args[0], forms.NAME_SHOWN)} was given arguments of {together} bytes, "
+                    f"one of {size}: at most {ARG_ELEMENT} in one and {ARG_TOGETHER} together"
+                )
+            )
 
 
 def _taken(name: str, instance: str) -> Exception:

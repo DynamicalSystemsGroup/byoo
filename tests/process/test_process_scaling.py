@@ -20,6 +20,7 @@ import pytest
 
 LIMIT_S = 10
 CASES_DIR = Path(__file__).resolve().parent
+SUPPORT = str(CASES_DIR.parent / "support")
 BIG = 100_000
 
 # family: (declarations, bound in seconds, reasons found). The bounds are wall-clock times with a margin of 5 and
@@ -54,14 +55,13 @@ CASES = {
     "whole": (20_000, 3.3, 0),
 }
 
-_PRELUDE = """
-import json, os, resource, sys, threading, time
+_PRELUDE = f"""
+import json, os, sys, threading, time
+sys.path.insert(0, {SUPPORT!r})
+from own_peak import own_peak_bytes
 def _guard():
     while True:
-        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if sys.platform != "darwin":
-            rss *= 1024
-        if rss > 1 << 30:
+        if own_peak_bytes() > 1 << 30:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()

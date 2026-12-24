@@ -22,23 +22,26 @@ is 16 MiB of text, which the caller asked for): it is held to the cheapest way t
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 import pytest
 
+SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 SMALL = 10_000
 BIG = 4 * 1024 * 1024
 
 CHILD = r"""
-import json, os, resource, sys, threading, time
+import json, os, sys, threading, time
+from own_peak import own_peak_bytes
 from byoo import shown
 from byoo.process import Refusal, RefusalKind
 import enum
 
 def rss():
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    return peak if sys.platform == "darwin" else peak * 1024
+    return own_peak_bytes()
 
 def watchdog():
     while True:
@@ -95,6 +98,7 @@ def measure(name: str, kind: str = "ctrl", small: int = SMALL, big: int = BIG) -
         text=True,
         timeout=10,
         check=False,
+        env={**os.environ, "PYTHONPATH": SUPPORT},
     )
     assert done.returncode == 0, (done.returncode, done.stderr[-500:])
     return json.loads(done.stdout)

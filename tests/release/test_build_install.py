@@ -5,9 +5,12 @@ one number across byoo's own distributions.
 
 The fast part reads metadata only. The build-and-install part is slow and runs with `scripts/check.sh --full`
 (BYOO_FULL=1). It is offline: the distributions are built with `uv build --offline`, and the third-party
-packages come from uv's cache at the versions `uv.lock` resolves (`uv export` gives them as constraints),
-installed with `uv pip install --offline`. It needs uv and a Python 3.12 that uv can find; a cache that lacks
-a locked wheel makes it fail, naming the package, rather than reach the network.
+packages come from uv's cache at the versions `uv.lock` pins: `uv sync --frozen --offline` installs them into
+the clean environment, the four wheels go on with `uv pip install --offline --no-deps`, `uv pip check`
+confirms their declared dependencies are met by that set, and a resolving `uv pip install --offline` of the
+wheels confirms their extras are too (see `install_steps`). It needs uv and a Python 3.12
+that uv can find; a cache that lacks a locked wheel makes it fail, naming the package, rather than reach the
+network.
 """
 
 from __future__ import annotations
@@ -147,6 +150,98 @@ def _run(
     return got
 
 
+Step = tuple[list[str], Path, dict[str, str]]
+"""One command of the install: its arguments, its working directory, the variables added to the clean environment."""
+
+
+def install_steps(root: Path, work: Path, venv: Path, wheels: list[Path]) -> list[Step]:
+    """The offline install of the release set into the empty `venv`, as an ordered list of steps.
+
+    uv's offline mode reads registry packages from the cache, and a cache that `uv sync --frozen` filled
+    holds the locked wheels but not the registry's index entries that a name-resolving `uv pip install`
+    needs. So the locked third-party set goes in by the lock itself, and the four wheels go on top without
+    resolving anything, followed by a check that their declared dependencies are met by that set. The check
+    does not look at the extras a wheel requires of a dependency, so the wheels are then installed once more,
+    resolving: over the populated environment it has nothing to fetch unless a requirement is unmet."""
+    python = str(venv / "bin" / "python")
+    return [
+        (
+            ["uv", "sync", "--frozen", "--offline", "--all-packages", "--no-dev",
+             "--no-install-workspace"],
+            root,
+            {"UV_PROJECT_ENVIRONMENT": str(venv)},
+        ),
+        (
+            ["uv", "pip", "install", "--offline", "--no-deps", "--python", python,
+             *map(str, wheels)],
+            work,
+            {},
+        ),
+        (["uv", "pip", "check", "--offline", "--python", python], work, {}),
+        (["uv", "pip", "install", "--offline", "--python", python, *map(str, wheels)], work, {}),
+    ]  # fmt: skip
+
+
+# ---- fast: the shape of the offline install (needs no build, no cache) ---------------------------------
+
+
+def _steps() -> list[Step]:
+    work = Path("/w/clean")
+    wheels = [work / "dist" / f"{d.name}.whl" for d in DISTS]
+    steps = install_steps(ROOT, work, work / "venv", wheels)
+    assert len(steps) == 4  # the locked set, the wheels, the check, the resolving install
+    return steps
+
+
+def test_R12_the_locked_set_goes_in_by_the_lock_offline_into_the_clean_venv():
+    args, cwd, extra = _steps()[0]
+    assert args[:2] == ["uv", "sync"]
+    assert {"--frozen", "--offline", "--no-install-workspace", "--all-packages", "--no-dev"} <= set(
+        args
+    )
+    assert (
+        "--all-extras" not in args
+    )  # only what the wheels declare: an extra's packages are not installed
+    assert cwd == ROOT
+    assert extra == {"UV_PROJECT_ENVIRONMENT": "/w/clean/venv"}
+
+
+def test_R12_the_wheels_go_on_without_resolving_any_registry_name():
+    args, _, _ = _steps()[1]
+    wheels = [str(Path("/w/clean/dist") / f"{d.name}.whl") for d in DISTS]
+    assert args[:3] == ["uv", "pip", "install"]
+    assert "--offline" in args and "--no-deps" in args
+    assert "--constraint" not in args
+    assert [a for a in args if a.endswith(".whl")] == wheels
+    bare = [a for a in args if not a.startswith("-") and a not in wheels]
+    assert bare == [
+        "uv",
+        "pip",
+        "install",
+        "/w/clean/venv/bin/python",
+    ]  # no package name to resolve
+
+
+def test_R12_the_install_ends_by_checking_the_declared_dependencies_are_met():
+    args, _, _ = _steps()[2]
+    assert args[:3] == ["uv", "pip", "check"]
+    assert "--offline" in args and args[args.index("--python") + 1] == "/w/clean/venv/bin/python"
+
+
+def test_R12_a_resolving_install_of_the_wheels_confirms_the_set_offline():
+    """`uv pip check` does not check the extras a wheel requires of a dependency (a member requiring
+    `httpx[http2]` with h2 not locked passes it), so the wheels are installed once more, resolving their
+    requirements, extras included, against the populated environment: offline, and without --no-deps."""
+    args, cwd, extra = _steps()[3]
+    wheels = [str(Path("/w/clean/dist") / f"{d.name}.whl") for d in DISTS]
+    assert args[:3] == ["uv", "pip", "install"]
+    assert "--offline" in args and "--no-deps" not in args
+    assert args[args.index("--python") + 1] == "/w/clean/venv/bin/python"
+    assert [a for a in args if a.endswith(".whl")] == wheels
+    assert "--constraint" not in args and "--reinstall" not in args
+    assert (cwd, extra) == (Path("/w/clean"), {})
+
+
 @pytest.mark.skipif(
     os.environ.get("BYOO_FULL") != "1",
     reason="builds and installs the release set (over ~20 s): run with scripts/check.sh --full (BYOO_FULL=1)",
@@ -163,22 +258,11 @@ def test_R12_the_release_set_builds_installs_cleanly_and_runs(tmp_path_factory):
         assert len(found) == 1, dist.name
         wheels.append(found[0])
 
-    constraints = work / "constraints.txt"
-    _run(
-        ["uv", "export", "--frozen", "--offline", "--all-packages", "--no-dev", "--all-extras",
-         "--no-emit-workspace", "--no-hashes", "--no-header", "--no-annotate",
-         "--format", "requirements-txt", "--output-file", str(constraints)],
-        cwd=ROOT,
-    )  # fmt: skip
-
     venv = work / "venv"
     _run(["uv", "venv", "--offline", "--python", "3.12", str(venv)], cwd=work)
     python = venv / "bin" / "python"
-    _run(
-        ["uv", "pip", "install", "--offline", "--python", str(python), "--constraint",
-         str(constraints), *map(str, wheels)],
-        cwd=work,
-    )  # fmt: skip
+    for args, cwd, extra in install_steps(ROOT, work, venv, wheels):
+        _run(args, cwd=cwd, env=_clean_env() | extra)
 
     site = Path(_run([str(python), "-c", "import sysconfig; print(sysconfig.get_path('purelib'))"],
                      cwd=work).stdout.strip())  # fmt: skip

@@ -26,6 +26,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from byoo_surface.cli.main import ERROR_LIMIT
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = Path(sys.executable).parent / "byoo-surface"
@@ -35,6 +36,8 @@ START = ("start", "--entry", "crates", "--justification", "first", "--seed", "tw
 RESULT, REFUSED, ERROR = 0, 3, 4
 GRANTED = ["start", "snapshot", "admit-outside", "return"]
 CRATE = {"type": "crate", "status": "open", "weight": 3, "colour": "red"}
+LONG_OPTION_FACTOR = 30
+"""How many times `ERROR_LIMIT` the unknown long option holds (the surface must show it bounded)."""
 
 
 def _binding(subject, actor, role, capabilities=None):
@@ -303,6 +306,9 @@ def test_the_help_names_the_two_local_commands(user):
 def test_a_long_option_the_command_does_not_have_is_shown_bounded(user):
     started(user)
     outside_edit(user, "c1", weight=9)
-    done = user("return", "--outside", "--justification", "x", "--" + "w" * 200_000, "v")
+    # LONG_OPTION_FACTOR times what a usage error may print in all: far past it, and under Linux's limit for one
+    # argument (`platform_limits.MAX_ARG_STRLEN`), which test_spawned_argv_bounded checks.
+    option = "--" + "w" * (ERROR_LIMIT * LONG_OPTION_FACTOR)
+    done = user("return", "--outside", "--justification", "x", option, "v")
     assert kind_of(done, ERROR) == "surface:bad-arguments"
     assert len(done.stdout) < 5_000

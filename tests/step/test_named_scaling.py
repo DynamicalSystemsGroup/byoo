@@ -16,6 +16,7 @@ import random
 import subprocess
 import sys
 from collections import OrderedDict
+from pathlib import Path
 
 import pytest
 
@@ -36,15 +37,15 @@ from byoo.step.step import _named, _named_statuses, _status_refusal
 LIMIT_S = 10
 BIG = 100_000
 SECOND = 1.0
+SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
-_PRELUDE = """
-import json, os, resource, sys, threading, time
+_PRELUDE = f"""
+import json, os, sys, threading, time
+sys.path.insert(0, {SUPPORT!r})
+from own_peak import own_peak_bytes
 def _guard():
     while True:
-        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if sys.platform != "darwin":
-            rss *= 1024
-        if rss > 1 << 30:
+        if own_peak_bytes() > 1 << 30:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()

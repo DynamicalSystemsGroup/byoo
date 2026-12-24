@@ -6,14 +6,19 @@ it, and the message of an ordinary group is as it was."""
 
 from __future__ import annotations
 
+import os
 import subprocess
 import sys
+from pathlib import Path
 
 from byoo.domain import Domain, FieldDecl, Record, RecordTypeDecl, load_registry, run
 from byoo.shown import TEXT_BOUND, bounded_text, joined
 
+SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
+
 SETUP = """
-import resource, sys, time
+import sys, time
+from own_peak import own_peak_bytes
 from byoo.domain import Domain, FieldDecl, RecordTypeDecl, Record, load_registry, run
 
 book = RecordTypeDecl("book", "book", None, None, (FieldDecl("title", None, None, None),), ())
@@ -28,8 +33,7 @@ records = [Record(str(i).zfill(8) + "x" * 892, "book", {"title": "same"}) for i 
 start = time.perf_counter()
 got = run(reg, domain, records)
 took = time.perf_counter() - start
-rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-rss *= 1 if sys.platform == "darwin" else 1024
+rss = own_peak_bytes()
 print(len(got), max(len(f.message) for f in got), len({f.message for f in got}), round(took, 2), rss)
 """
 )
@@ -38,7 +42,12 @@ print(len(got), max(len(f.message) for f in got), len({f.message for f in got}),
 def test_8000_records_sharing_an_identity_with_900_character_ids_are_checked_in_under_two_seconds():
     try:
         out = subprocess.run(
-            [sys.executable, "-c", RUN], capture_output=True, text=True, timeout=10, check=True
+            [sys.executable, "-c", RUN],
+            capture_output=True,
+            text=True,
+            timeout=10,
+            check=True,
+            env={**os.environ, "PYTHONPATH": SUPPORT},
         )
     except subprocess.TimeoutExpired:
         raise AssertionError("the check did not finish within 10 seconds") from None

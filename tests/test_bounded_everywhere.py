@@ -324,11 +324,13 @@ def test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it(na
 
 
 CHILD = f"""
-import json, os, sys, threading, time, resource
+import json, os, sys, threading, time
 sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})
+sys.path.insert(0, {str(Path(__file__).resolve().parent / "support")!r})
+from own_peak import own_peak_bytes
 def watch():
     while True:
-        if resource.getrusage(resource.RUSAGE_SELF).ru_maxrss > 1 << 30:
+        if own_peak_bytes() > 1 << 30:
             os._exit(137)
         time.sleep(0.2)
 threading.Thread(target=watch, daemon=True).start()
