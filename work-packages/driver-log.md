@@ -76,12 +76,12 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Wed 23 Dec 2026, 21:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 01:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
 | M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open, for the chief engineer to merge | close the loop after it merges |
-| G40 (WP7's first parts: U2 the trace check, U3 the D-8 close and author's guide, U4 the D-13 record) | quick gate running (docs, tests and one `check.sh` step) | merge on green; then the guide's gaps (environment variables, the one shell, argument orders) |
+| WP7-T1 (the one-process `check.sh` red: cross-file test pollution; tests only) | fix written and its pairs shown; the whole-tree `check.sh` is running in gate41, alone | merge on exit 0; the handover finding marked fixed |
 | WP6b-2 (lean, B1 to B5) | approved | starts when M3 merges |
 | WP6e (lean, U1 to U5) | rulings recorded; approval waits on OD1 (R-14), which is with the chief engineer | his answer |
 | WP7's rest (U1, U5, the second parts of U2 to U4) | waits on WP6b-2 and WP6e | |
