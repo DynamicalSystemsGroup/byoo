@@ -33,6 +33,7 @@ from pathlib import Path
 
 import pool_support as ps
 import pytest
+from platform_probes import processes_with
 
 SUPPORT = Path(__file__).resolve().parent
 CHILD_TIMEOUT = (
@@ -52,15 +53,9 @@ def reap(directory: Path) -> None:
     pidfile = directory / "pids"
     if not pidfile.exists():
         return
-    for text in set(pidfile.read_text().split()):
-        pid = int(text)
-        shown = subprocess.run(
-            ["ps", "-o", "command=", "-p", str(pid)], check=False, capture_output=True, text=True
-        )
-        if (
-            str(SUPPORT) in shown.stdout
-        ):  # a process of this run's own children, by its command line
-            os.kill(pid, signal.SIGKILL)
+    recorded = {int(text) for text in pidfile.read_text().split()}
+    for pid in recorded & set(processes_with(str(SUPPORT))):  # this run's own children
+        os.kill(pid, signal.SIGKILL)
 
 
 def child(body: str, tmp_path: Path, workers: str = "2", timeout: int = CHILD_TIMEOUT) -> dict:

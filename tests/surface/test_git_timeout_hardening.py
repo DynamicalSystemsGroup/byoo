@@ -47,6 +47,10 @@ from test_git_timeout import (
     _try,
 )
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from platform_probes import processes_with, was_killed
+
 
 @pytest.fixture
 def real() -> str:
@@ -139,7 +143,7 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
     took = time.time() - ready.stat().st_mtime
     _refused(got, "for-each-ref")
     hung = [p for p in seen if p.args[0] == str(script)]
-    assert hung and hung[-1].returncode == -signal.SIGKILL, [p.returncode for p in hung]
+    assert hung and was_killed(hung[-1].returncode, gitstore.FORCE), [p.returncode for p in hung]
     assert took < 2.3, (
         took
     )  # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3
@@ -172,17 +176,10 @@ def test_the_children_a_hung_git_forked_are_stopped_with_it_one_that_ignores_the
         left = [p for p in sleepers if _alive(p)]
         assert not left, f"children of the hung git are still running: {left}"
     finally:
-        for pid in [int(x) for x in pids.read_text().split()] if pids.exists() else []:
-            command = subprocess.run(
-                ["ps", "-o", "command=", "-p", str(pid)],
-                capture_output=True,
-                text=True,
-                check=False,
-            ).stdout
-            if (
-                "sleep 60" in command
-            ):  # a sleeper this test made, left by a store that did not stop it
-                os.kill(pid, signal.SIGKILL)
+        # a sleeper this test made, left by a store that did not stop it
+        ours = [int(x) for x in pids.read_text().split()] if pids.exists() else []
+        for pid in set(ours) & set(processes_with("sleep 60")):
+            os.kill(pid, signal.SIGKILL)
 
 
 def test_the_store_signals_only_the_group_of_the_process_it_started(tmp_path, monkeypatch, real):

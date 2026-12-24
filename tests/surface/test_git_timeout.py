@@ -44,6 +44,10 @@ from byoo_surface.stores.git import GitStore
 from probes_kit import one_line, opened, started
 from surface_kit import ANA, ROOT
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from platform_probes import processes_with, was_killed
+
 INSTANCE = "hung"
 HERE = Path(__file__).parent
 LIMIT = 2.5
@@ -85,8 +89,9 @@ class Fake:
         return self
 
     def stopped(self) -> None:
-        """Some process of it was stopped by a signal, and none is left running."""
-        assert any(p.returncode in (-signal.SIGTERM, -signal.SIGKILL) for p in self.procs), [
+        """Some process of it was stopped by one of the store's signals (its request to end or its kill), and
+        none is left running."""
+        assert any(was_killed(p.returncode, gitstore.ASK, gitstore.FORCE) for p in self.procs), [
             p.returncode for p in self.procs
         ]
         for proc in self.procs:
@@ -410,14 +415,7 @@ def _loop(repo: Path) -> None:
 
 def _strays(where: Path) -> list[int]:
     """The pids of processes whose command line holds `where` (this test's own repository)."""
-    out = subprocess.run(
-        ["ps", "-axo", "pid=,command="], capture_output=True, text=True, check=False
-    ).stdout
-    return [
-        int(line.split(None, 1)[0])
-        for line in out.splitlines()
-        if str(where) in line and int(line.split(None, 1)[0]) != os.getpid()
-    ]
+    return processes_with(str(where))
 
 
 @pytest.mark.parametrize("what", ["state", "land", "head", "snapshots"])
