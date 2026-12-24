@@ -44,6 +44,8 @@ from byoo.domain import (
     run,
 )
 
+from .. import guides
+
 HERE = Path(__file__).resolve().parent
 TTL = HERE / "glossary.ttl"
 RULES = HERE / "rules.ini"
@@ -137,7 +139,8 @@ RUN_RULES = tuple(rid for rid in REGISTRY.rules if rid not in set(SHAPE_RULES.va
 
 
 def declaration() -> DomainDeclaration:
-    """The domain side of a pairing: the loaded domain, with what the loader does not keep stated."""
+    """The domain side of a pairing: the loaded domain, with what the loader does not keep stated, and the
+    templates and guidance of each record type (DC-12, `glossary_entry.guides`)."""
     base = declaration_from(DOMAIN)
     types = []
     for t in base.types:
@@ -166,6 +169,8 @@ def declaration() -> DomainDeclaration:
         constraints=tuple(constraints),
         completeness=tuple(completeness),
         exceptions=exceptions,
+        templates=dict(guides.TEMPLATES),
+        guidance=dict(guides.GUIDANCE),
         name=NAME,
         version=VERSION,
     )
