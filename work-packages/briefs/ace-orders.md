@@ -4,6 +4,18 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 13:45: merge gate44 now; WP8-CI1-W first
+
+- **Merge gate44 into dev now** and push. Linux had 2 failures of 37,443, both the 45 s `TIME_BOUND`
+  in `test_bounded_everywhere` (layer-call-data, list 55.2 s and dict 46.6 s); macOS was green. The
+  basis is in the WP8-decisions row. Delete `ci/gate44`. Then merge WP6e Amendment 1 and run
+  `tests/architecture`.
+- **WP8-CI1-W, ahead of every other unit:** time the two cases on the Linux rig at gate44's parent and
+  at its head. If gate44 slowed them, fix the cause, red first. Then make the bound a budget derived
+  from a calibration measured in the same run (`tests/support/budgets.py`, TQ1 class 6), not a fixed
+  number and not raised. Push it to `ci/gateNN` beside the macOS gate.
+- WP6e U1 and TQ1 tier 1 may start beside W, on separate files.
+
 ## 24 Dec 13:25: TQ1 pruning: all four options (the chief engineer's choice)
 
 Class 5 is released, re-cut with the pruning (the WP8-decisions row):
