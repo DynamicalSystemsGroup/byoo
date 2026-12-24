@@ -5,7 +5,7 @@ Each element id of the architecture note (`docs/architecture/logical.md`: `SP-`,
 | | |
 |---|---|
 | **Columns** | `Element`; `Code` (the files of the base, the entries and the surface that carve it); `Instance data` (the data of the two entries and the records that use it); `Notes` (free text, not checked) |
-| **Cell forms** | paths in backticks, separated by `;` (a path ending in `/` is a directory); `none yet: <reason>` where there is nothing to cite, with the reason stated; a part `pending: <what it waits on>`, allowed only for the ids named in `PENDING` in the script |
+| **Cell forms** | paths in backticks, separated by `;` (a path ending in `/` is a directory); `none yet: <reason>` (or `none: <reason>`) where there is nothing to cite, with the reason stated; a part `pending: <what it waits on>`, allowed only for the ids named in `PENDING` in the script |
 | **Instance data** | for SCAT, its lifecycle and process instance, ontology, check rules and coupling declarations (`packages/scat-tools`); for ANT, its process, ontology, rules, shapes, name map and worked cases (`packages/ant-entry`); `docs/surface/worked.md` for what the surface ran on them |
 | **Pending** | The rows of `ASM-3`, `ASM-6`, `ASM-7` and `CPL-2` each carry one `pending: WP6b-2` part: the matrix of the nine pairings, the registry's items and a coupling on a pairing other than SCAT's are WP6b-2's output. The elements that `docs/architecture/pairings.md` will add (the entries, the registries, the matrix) have no row until it exists |
 
