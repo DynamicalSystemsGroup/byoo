@@ -16,6 +16,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Standing rules (one line each; the decisions row holds the basis and his words)
 
+- **Read-only repositories are read only by file reads, or by `git --git-dir=<repo>/.git show <rev>:<path>` run from outside** (24 Dec). No `git -C <repo>`: `git status` there writes the index's stat cache. PM5 did this once in glossary-complex at 14:51, with no contents changed, and reported it.
+
 - **CI is part of the gate** (23-24 Dec, WP8-decisions): a gate passes only when GitHub CI is green on dev's merged head. The ACE checks `gh run list --branch dev` on every drift check. A milestone PR is opened only on green CI. Linux failures are reproduced in `work-packages/briefs/ci-rig/ci-linux.sh`.
 
 | Rule | Where it is recorded |
