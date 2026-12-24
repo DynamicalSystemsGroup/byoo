@@ -605,10 +605,11 @@ def run_words(group: str) -> list[str]:
 _CHILD = """
 import json, os, sys, threading, time
 sys.path.insert(0, {support!r})
+from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
     while True:
-        if own_peak_bytes() > 1 << 30:
+        if own_peak_bytes() > CHILD_CEILING:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()

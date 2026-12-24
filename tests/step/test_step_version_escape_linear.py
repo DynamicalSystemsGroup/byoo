@@ -29,6 +29,7 @@ HEAD = textwrap.dedent(
     """
     import json, os, sys, threading, time
     sys.path.insert(0, {support!r})
+    from budgets import held_under
     from own_peak import own_peak_bytes
     from byoo.step.state import state_version
 
@@ -37,7 +38,7 @@ HEAD = textwrap.dedent(
 
     def watch():
         while True:  # the child stops itself above a gigabyte (a thread runs only while Python code does)
-            if rss_mb() > 1000:
+            if own_peak_bytes() > held_under(1000 * 10**6):
                 os._exit(3)
             time.sleep(0.05)
 
@@ -133,4 +134,4 @@ def test_a_text_of_many_characters_of_a_shape_is_written_in_linear_time(where, s
     slow = {k: round(s, 2) for k, (s, _) in got["seen"].items() if s >= bound}
     assert not slow, slow
     assert all(length == 64 for _, length in got["seen"].values())
-    assert got["rss_mb"] < 700
+    assert got["rss_mb"] < budgets.held_under(700 * 10**6) / 10**6
