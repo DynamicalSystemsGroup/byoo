@@ -6,8 +6,9 @@ one number across byoo's own distributions.
 The fast part reads metadata only. The build-and-install part is slow and runs with `scripts/check.sh --full`
 (BYOO_FULL=1). It is offline: the distributions are built with `uv build --offline`, and the third-party
 packages come from uv's cache at the versions `uv.lock` pins: `uv sync --frozen --offline` installs them into
-the clean environment, the four wheels go on with `uv pip install --offline --no-deps`, and `uv pip check`
-confirms their declared dependencies are met by that set (see `install_steps`). It needs uv and a Python 3.12
+the clean environment, the four wheels go on with `uv pip install --offline --no-deps`, `uv pip check`
+confirms their declared dependencies are met by that set, and a resolving `uv pip install --offline` of the
+wheels confirms their extras are too (see `install_steps`). It needs uv and a Python 3.12
 that uv can find; a cache that lacks a locked wheel makes it fail, naming the package, rather than reach the
 network.
 """
@@ -159,7 +160,9 @@ def install_steps(root: Path, work: Path, venv: Path, wheels: list[Path]) -> lis
     uv's offline mode reads registry packages from the cache, and a cache that `uv sync --frozen` filled
     holds the locked wheels but not the registry's index entries that a name-resolving `uv pip install`
     needs. So the locked third-party set goes in by the lock itself, and the four wheels go on top without
-    resolving anything, followed by a check that their declared dependencies are met by that set."""
+    resolving anything, followed by a check that their declared dependencies are met by that set. The check
+    does not look at the extras a wheel requires of a dependency, so the wheels are then installed once more,
+    resolving: over the populated environment it has nothing to fetch unless a requirement is unmet."""
     python = str(venv / "bin" / "python")
     return [
         (
@@ -175,6 +178,7 @@ def install_steps(root: Path, work: Path, venv: Path, wheels: list[Path]) -> lis
             {},
         ),
         (["uv", "pip", "check", "--offline", "--python", python], work, {}),
+        (["uv", "pip", "install", "--offline", "--python", python, *map(str, wheels)], work, {}),
     ]  # fmt: skip
 
 
