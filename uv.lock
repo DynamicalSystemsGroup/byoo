@@ -15,7 +15,9 @@ resolution-markers = [
 [manifest]
 members = [
     "byoo",
+    "byoo-agentic",
     "byoo-ant",
+    "byoo-glossary",
     "byoo-surface",
     "scat-tools",
 ]
@@ -102,9 +104,35 @@ dev = [
 ]
 
 [[package]]
+name = "byoo-agentic"
+version = "0.1.0"
+source = { editable = "packages/agentic-entry" }
+dependencies = [
+    { name = "byoo" },
+]
+
+[package.metadata]
+requires-dist = [{ name = "byoo", editable = "." }]
+
+[[package]]
 name = "byoo-ant"
 version = "0.1.0"
 source = { editable = "packages/ant-entry" }
+dependencies = [
+    { name = "byoo" },
+    { name = "rdflib" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "byoo", editable = "." },
+    { name = "rdflib", specifier = ">=7.6,<8" },
+]
+
+[[package]]
+name = "byoo-glossary"
+version = "0.1.0"
+source = { editable = "packages/glossary-entry" }
 dependencies = [
     { name = "byoo" },
     { name = "rdflib" },

@@ -435,12 +435,16 @@ def act(
     params: Mapping[str, Any] | None = None,
 ) -> Tried | Landed | Refused:
     """Trial or land the declared action `action` through the base's step. A request whose attachments or
-    parameters hold an ill-formed RDF term (`forms.terms_problem`) is refused before the step runs."""
+    parameters hold an ill-formed RDF term (`forms.terms_problem`) is refused before the step runs. Each part
+    is walked once for its sharing and once for its terms; the request is made on the session's private path
+    with the very parts found sound (`sound`), and walks only the others (one that shares parts, to refuse it;
+    the parameters of the trial a landing takes up)."""
+    sound: dict[str, Any] = {}
     for given, what in ((attachments, "attachment"), (params, "parameter")):
-        shared = given and forms.sharing_problem(
-            given
-        )  # judged first: it costs one walk of each part
-        problem = forms.terms_problem(given, forms.NODES if shared else None) if given else None
+        if not given:
+            continue
+        shared = forms.sharing_problem(given)  # judged first: it costs one walk of each part
+        problem = forms.terms_problem(given, forms.NODES if shared else None)
         if problem is not None:
             raise stop(
                 BAD_ARGUMENTS,
@@ -448,10 +452,12 @@ def act(
                 f"action {forms.shown(action, forms.NAME_SHOWN)}",
                 TERM_FORMS,
             )
+        if shared is None:  # the walk for terms had no budget: it found no kind that is refused
+            sound[what] = given
     entry = session.entry()
     store = session.surface.store
     if mode == TRIAL:
-        request = session.request(action, attachments or {}, params or {})
+        request = session._request(action, attachments or {}, params or {}, sound)
         got = session.step(session.view(), entry).trial(request)
         if isinstance(got, Refusal):
             return Refused(got)
@@ -468,7 +474,7 @@ def act(
         )
     earlier = None if trial is None else trials.kept(store, session.instance, trial)
     given = params if params is not None else (earlier.trial.params if earlier else {})
-    request = session.request(action, attachments or {}, given)
+    request = session._request(action, attachments or {}, given, sound)
     got, view = _land(session, entry, request, None if earlier is None else earlier.trial)
     if isinstance(got, Refusal):
         moved = got.kind == StepRefusalKind.STATE_CHANGED and earlier is not None
@@ -505,21 +511,25 @@ ITEMS = {
 def _nested(value: Any, limit: int = ARGUMENT_DEPTH) -> bool:
     """Whether `value` nests more than `limit` levels of lists and mappings (a value that holds itself does,
     at the `limit`th turn), by walking it without recursion; a value met again at a depth it was met at, or
-    a greater one, is not walked again."""
+    a greater one, is not walked again. The exact containers and scalars are told by identity, before the
+    abstract `Mapping`'s check, which is asked only of any other kind."""
     stack: list[tuple[Any, int]] = [(value, 0)]
     met: dict[int, int] = {}
     while stack:
         item, depth = stack.pop()
-        if not issubclass(type(item), Mapping | list | tuple):
+        kind = type(item)
+        if kind is dict or kind is list or kind is tuple:
+            mapping, empty = kind is dict, not item
+        elif forms.is_scalar_kind(kind) or not issubclass(kind, Mapping | list | tuple):
             continue
+        else:
+            mapping, empty = issubclass(kind, Mapping), False
         if depth > limit:
             return True
-        if met.get(id(item), -1) >= depth:
+        if empty or met.get(id(item), -1) >= depth:
             continue
         met[id(item)] = depth
-        stack.extend(
-            (v, depth + 1) for v in (item.values() if issubclass(type(item), Mapping) else item)
-        )
+        stack.extend((v, depth + 1) for v in (item.values() if mapping else item))
     return False
 
 

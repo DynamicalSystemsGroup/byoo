@@ -17,15 +17,16 @@ RUN apt-get update \
 COPY --from=uv /uv /usr/local/bin/uv
 
 # The workspace's packages the service imports, installed from the lock as it is: the surface and the base,
-# and the two entries' packages the surface installs by name (the installed pairings `ant` and `scat`: it
-# imports neither), no extras, no development tools, no editable installs. (tests/surface/test_deploy.py
-# reads the imports and the entry-point declarations and checks this list against them.)
+# and every entry's package, which the surface installs by name (the installed pairings `agentic`, `ant`,
+# `glossary` and `scat`: it imports none of them), no extras, no development tools, no editable installs.
+# (tests/surface/test_deploy.py reads the imports and the entry-point declarations and checks this list
+# against them.)
 WORKDIR /opt/byoo-surface/app
 COPY pyproject.toml uv.lock LICENSE NOTICE README.md ./
 COPY src ./src
 COPY packages ./packages
-RUN uv sync --frozen --no-dev --package byoo-surface --package byoo --package byoo-ant --package scat-tools \
-    --no-editable --compile-bytecode
+RUN uv sync --frozen --no-dev --package byoo-surface --package byoo --package byoo-agentic --package byoo-ant \
+    --package byoo-glossary --package scat-tools --no-editable --compile-bytecode
 
 # A user of its own, not root; the volume belongs to it.
 RUN groupadd --system --gid 10001 surface \
