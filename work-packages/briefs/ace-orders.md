@@ -4,6 +4,19 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 13:25: TQ1 pruning: all four options (the chief engineer's choice)
+
+Class 5 is released, re-cut with the pruning (the WP8-decisions row):
+- **U5a:** F1, one impostor per site; the full set at the shared validator; per-site routing checks.
+- **U5b:** F2, one combined hostile text per site; the full grid at the formatter in `byoo/shown.py`;
+  routing checks.
+- **U5c:** F3 and F7 catalogues.
+- **U5d:** F5 down to 50 seeds and F6 down to 100 pairs.
+- **U5e:** the map of producer to site, and the exact duplicates removed.
+
+Every pruned family still kills its named mutant, and a bypass of the shared code at any one site
+must fail a test. Each unit records the cases removed. Schedule them after tier 1, beside tier 2.
+
 ## 24 Dec 13:15: TQ1 refactor sized (the WP8-decisions row)
 
 - **Tier 1, after gate44 merges:** classes 3, 4, 6, 1 (8 units). `tests/README.md`, the rule for new
