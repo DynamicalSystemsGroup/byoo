@@ -60,8 +60,8 @@ one budget shared in order by its found, where, required, cause and detail: neve
 MARKER_COUNT_DIGITS = 18
 """The most digits of the count in a last entry ``and <N> more`` that is read again as the marker of what was left
 out: a bound that keeps the marker's text bounded. It is harmless, because a count the bound writes is a container's
-length, which memory keeps far below 10**18 (at even 8 bytes an entry, 10**18 entries would need 8 EB). Its basis is
-the ACE's ruling of 24 Dec 2026, written here for the first time: it was not stated when e9126c22 brought it in."""
+length, which memory keeps far below 10**18 (at even 8 bytes an entry, 10**18 entries would need 8 EB). This reason
+is stated here for the first time: it was not stated when e9126c22 brought the limit in."""
 
 _STD_HASH = (enum.Enum.__dict__["__hash__"], str.__dict__["__hash__"], int.__dict__["__hash__"])
 _STD_EQ = (object.__dict__["__eq__"], str.__dict__["__eq__"], int.__dict__["__eq__"])
