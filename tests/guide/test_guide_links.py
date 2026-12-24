@@ -183,6 +183,36 @@ def test_R4_a_link_to_source_tests_records_or_contents_is_caught(tmp_path):
         assert problems(root) == [f"docs/guide/README.md: {target}: leaves the user's set"], target
 
 
+def test_R4_the_authors_guide_alone_may_link_to_the_contracts(tmp_path):
+    """The author's guide is written from the contracts, so it may link to them; no other document may."""
+    root = tree(
+        tmp_path,
+        {
+            "docs/guide/author.md": "# A\n\n[c](../contracts/process-contract.md#one)\n",
+            "docs/guide/user.md": "# U\n\n[c](../contracts/process-contract.md)\n",
+            "docs/contracts/process-contract.md": "# P\n\n## One\n",
+        },
+    )
+    assert problems(root) == [
+        "docs/guide/user.md: ../contracts/process-contract.md: leaves the user's set"
+    ]
+
+
+def test_R4_the_authors_guide_may_not_link_to_anything_else_outside_the_set(tmp_path):
+    root = tree(
+        tmp_path,
+        {
+            "docs/guide/author.md": "# A\n\n[c](../../src/byoo/__init__.py) [d](../contracts/gone.md)\n",
+            "docs/contracts/process-contract.md": "# P\n",
+            "src/byoo/__init__.py": "",
+        },
+    )
+    assert problems(root) == [
+        "docs/guide/author.md: ../../src/byoo/__init__.py: leaves the user's set",
+        "docs/guide/author.md: ../contracts/gone.md: no such document",
+    ]
+
+
 def test_R4_other_schemes_and_escapes_are_caught(tmp_path):
     root = tree(
         tmp_path,
