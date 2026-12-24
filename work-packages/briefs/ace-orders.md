@@ -4,6 +4,14 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 14:10: WP6b-2 starts now; WP6e U1 waits (option a)
+
+- **WP6e U1:** hold it, option (a). It starts when WP6b-2 has landed the glossary entry and
+  agentic-on-glossary.
+- **WP6b-2 B1 starts now from dev,** without waiting for M3 (the WP6b-2-decisions row). Run it beside
+  N and TQ1-U3, never two writers on one file. If M3's review changes WP6b-1, fix forward and rebase.
+- **Class 4's `pyproject.toml` pythonpath** was already approved in the TQ1 sizing row.
+
 ## 24 Dec 13:45: merge gate44 now; WP8-CI1-W first
 
 - **Merge gate44 into dev now** and push. Linux had 2 failures of 37,443, both the 45 s `TIME_BOUND`
