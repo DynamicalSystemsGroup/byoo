@@ -78,6 +78,40 @@ def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
     assert len(held) == 80 * MB
 
 
+# The check above runs in whatever process runs the tests. In CI that is one pytest process for the whole tree,
+# whose high-water mark is already past a gigabyte; a new allocation smaller than the memory freed before it
+# does not raise a high-water mark. This child raises its own mark first (300 MB mapped and touched, then
+# unmapped, so the pages go back) and runs the check there: it must hold in a process whose peak is already high.
+HIGH = """
+import mmap
+import sys
+sys.path.insert(0, sys.argv[1])
+big = mmap.mmap(-1, 300 << 20)
+for _ in range(300):
+    big.write(b"\\x01" * (1 << 20))
+big.close()
+import test_own_peak
+try:
+    test_own_peak.test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held()
+except AssertionError as error:
+    print("FAILED", repr(error))
+else:
+    print("PASSED")
+"""
+
+
+def test_the_plausible_peak_check_holds_in_a_process_whose_peak_is_already_high():
+    done = subprocess.run(
+        [sys.executable, "-c", HIGH, str(HERE)],
+        capture_output=True,
+        text=True,
+        timeout=10,
+        check=False,
+    )
+    assert done.returncode == 0, done.stderr[-400:]
+    assert done.stdout.split()[-1:] == ["PASSED"], done.stdout[-400:]
+
+
 CHILD = """
 import sys
 sys.path.insert(0, sys.argv[1])
