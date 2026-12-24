@@ -4,6 +4,18 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 12:40: use the CI wait: start TQ1's audit and WP6e's re-cut now
+
+The machine is idle (load 1.4) while Linux CI runs on `ci/gate44` (until about 13:30). Two pieces
+need neither the merge nor a gate:
+- **TQ1's audit:** read-only, no edits, no test runs beyond collection. Spec: the 24 Dec row in
+  `WP8-decisions.md`, with FW-38 included.
+- **WP6e's scope amendment to plan C plus first users:** records only, by one scope agent. Unit cuts,
+  with FW-20 as a unit, and the 8 relaxed criteria as future-work rows with issues and ranked rows in
+  the same commit. Run `tests/architecture` before pushing.
+Neither may touch `src/` or tests while gate44 is unmerged. Report the amendment to the ACE for
+approval.
+
 ## 24 Dec 11:50: FW-38 goes into TQ1
 
 FW-38 (no test pins the version text of a quoted member with an escaped quote; issue #20) is taken up
