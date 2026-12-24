@@ -35,9 +35,21 @@ fi
 want() { case "$wanted" in *" $1 "*) return 0 ;; *) return 1 ;; esac; }
 # The lock: this script's PID while it runs (the gate guard acts only while the lock names a live PID). Its path
 # is named in scripts/gate-lock-path, which the guard reads too; GATE_LOCK overrides it (tests).
+# The lock holds the PID (line 1) and that process's start time (line 2, `ps -o lstart=`): a reused PID has
+# another start time. While the lock names a live gate (PID alive, start time equal), a second gate refuses to
+# start; a stale lock (a dead PID, or another start time) is overwritten.
 GATE_LOCK=${GATE_LOCK:-$(cat scripts/gate-lock-path)}
-echo $$ > "$GATE_LOCK" || { echo "gate-shards: cannot write the lock $GATE_LOCK; nothing started" >&2; exit 2; }
-trap 'if [ "$(cat "$GATE_LOCK" 2>/dev/null)" = "$$" ]; then rm -f "$GATE_LOCK"; fi' EXIT
+started() { echo $(ps -o lstart= -p "$1" 2>/dev/null); }
+if [ -f "$GATE_LOCK" ]; then
+  lpid=$(sed -n 1p "$GATE_LOCK"); lstart=$(echo $(sed -n 2p "$GATE_LOCK"))
+  case "$lpid" in '' | *[!0-9]*) ;; *)
+    if [ "$lpid" != $$ ] && [ -n "$lstart" ] && [ "$(started "$lpid")" = "$lstart" ]; then
+      echo "gate-shards: a gate is running (pid $lpid, started $lstart; lock $GATE_LOCK); nothing started" >&2; exit 2
+    fi ;;
+  esac
+fi
+echo $$ > "$GATE_LOCK" && started $$ >> "$GATE_LOCK" || { echo "gate-shards: cannot write the lock $GATE_LOCK; nothing started" >&2; exit 2; }
+trap 'if [ "$(sed -n 1p "$GATE_LOCK" 2>/dev/null)" = "$$" ]; then rm -f "$GATE_LOCK"; fi' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 echo "lock: $GATE_LOCK holds $$"

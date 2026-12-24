@@ -1,8 +1,8 @@
 """A load guard for a gate (ACE, 23 Dec, after two load events in 30 minutes: instructions were not enough).
 
-While a gate is running (its lock file names a live PID: scripts/gate-shards.sh writes its own PID there when it
-starts and removes the file on exit; the path is named in scripts/gate-lock-path, or GATE_LOCK; a missing file, or
-one naming a dead PID, means no gate; command lines are not read for this), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
+While a gate is running (its lock file names a live PID with that process's start time: scripts/gate-shards.sh
+writes its own PID and start time there when it starts and removes the file on exit; the path is named in scripts/gate-lock-path, or GATE_LOCK; a missing file, or
+one naming a dead PID or a PID whose start time differs (reused), means no gate; command lines are not read for this), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
 list) that is OUR OWN (its command line or its working directory holds the worktrees folder or the scratchpad) and
 that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
 
@@ -213,8 +213,13 @@ def _alive(pid: int) -> bool:
 
 
 def _started(pid: int) -> str | None:
-    """Stub."""
-    return None
+    """The process's start time as `ps -o lstart=` gives it (whitespace folded), or None when no process
+    has that PID. Stable for one process; a reused PID has another."""
+    out = subprocess.run(
+        ["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, check=False
+    )
+    start = " ".join(out.stdout.split())
+    return start or None
 
 
 def lock_path() -> str:
@@ -223,22 +228,26 @@ def lock_path() -> str:
     return os.environ.get("GATE_LOCK") or LOCK_PATH_FILE.read_text().strip()
 
 
-def gate_pid(lock: str, alive=_alive) -> int | None:
-    """The PID of the running gate: the one its lock file names, if that process lives; else None."""
+def gate_pid(lock: str, alive=_alive, started=_started) -> int | None:
+    """The PID of the running gate: its lock holds the PID (first line) and that process's start time
+    (second line, `ps -o lstart=`); the PID counts only while it lives and its start time matches.
+    Else None: no lock, no start time, a dead PID, or a reused one."""
     try:
-        text = Path(lock).read_text().strip()
+        lines = Path(lock).read_text().splitlines()
     except OSError:
         return None
-    if not text.isdigit() or int(text) <= 0:
+    if len(lines) < 2 or not lines[0].strip().isdigit() or int(lines[0]) <= 0:
         return None
-    pid = int(text)
-    return pid if alive(pid) else None
+    pid, start = int(lines[0]), " ".join(lines[1].split())
+    if not start or not alive(pid) or started(pid) != start:
+        return None
+    return pid
 
 
-def would_stop(procs, lock: str, alive=_alive) -> list[tuple[int, str]]:
+def would_stop(procs, lock: str, alive=_alive, started=_started) -> list[tuple[int, str]]:
     """The (pid, reason) of each process to stop: none unless the lock names a live gate.
     procs: (pid, command, cwd, environment) of each candidate."""
-    if gate_pid(lock, alive) is None:
+    if gate_pid(lock, alive, started) is None:
         return []
     found = []
     for pid, command, cwd, env in procs:
