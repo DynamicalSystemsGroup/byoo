@@ -4,6 +4,15 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 10:00: WP6e plan chosen (OD1): C plus the first-user runs
+
+The chief engineer chose "C + first users". The plan is SC-2.1, SC-3.1, SC-3.2, SC-3.3, SC-4.1, SC-5.1,
+SC-F.1 heavy and light, two passes: 21 of 29 criteria, with FW-20 as its one product unit. R-14 is
+amended (the WP6e-decisions row). PM: re-cut WP6e's scope and units to this plan, within the frozen-list
+rule, and send the amendment to the ACE for approval. File the relaxed criteria (UC-6, UC-7, UC-19,
+UC-21 to UC-23, UC-28, UC-29) as future-work rows, with GitHub issues and ranked rows, in the same
+commit. Start once CI1 has landed; WP6b-2 still waits for M3.
+
 ## 24 Dec 09:50: TS-E1 into the CI1 gate
 
 TS-E1 (head 867170ab) is accepted for the gate. It is not wired into `check.sh`, because

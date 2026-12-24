@@ -73,7 +73,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- **Now: OD1 for WP6e goes through the trade study TS-E1** (his direction of 24 Dec 07:44). The draft is in review; the ACE brings him its options A to E to choose from. **The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15, is held: its CI is red until WP8-CI1 lands** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
+- **OD1 is settled** (24 Dec): plan C plus the first-user runs, from TS-E1. **The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15, is held: its CI is red until WP8-CI1 lands** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
