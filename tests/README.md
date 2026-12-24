@@ -1,0 +1,44 @@
+# The test guide
+
+How a new test is written here. The rules come from the TQ1 audit of the test suite
+(`work-packages/WP8-TQ1-audit.md`, "Rule for new tests"); each names the shared helper that keeps it. A helper
+marked *later* is not on this branch yet: it arrives with the later TQ1 unit for its class, and until then a new
+test follows the rule with the nearest helper that exists.
+
+## Rules
+
+1. **Processes.** Start a process only through the shared child runner or `pool_support`. A test writes no
+   watcher loop, worker cap or reader of a child's JSON line of its own.
+2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
+3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
+   sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
+   from the record's own ledger. No bare literal of 1,000 or more, and no `range` of ids.
+4. **byoo's contract, not the platform's.** No `errno` value, `ps` output, signal number or exec limit is an
+   expected value. Compare the error byoo passes through with the error the platform gives for the same call;
+   say a process was killed, not by which signal number, unless byoo names the signal itself.
+5. **No state at import.** Change no `sys.path`, `sys.modules`, environment variable, working directory or
+   module global when a test file is imported; use a fixture, which gives it back.
+6. **Hostile values.** Take hostile values and impostor kinds from the shared hostile module; a new one is added
+   there, not in the test that needs it.
+7. **Time and memory.** No wall-clock or memory number is a pass condition except through the shared budgets
+   module, which scales it to the machine.
+8. **Pins.** Pin every alternative and escape of a product pattern at its edge: an escaped quote, a trailing
+   backslash, a leading zero, the length at the bound and one past it.
+9. **Large parametrisations.** A parametrised function of more than 100 cases says in its docstring what varies
+   and why each case is needed.
+
+## Where the shared helpers live
+
+`tests/` is not a package: a test file puts `tests/support` on its path to import these.
+
+- `tests/support/pool_support.py`: workers for a map (`map_in_workers`, `WorkerMap`), the worker cap
+  (`worker_cap`) and the failures of a lost or late worker (rule 1).
+- `tests/support/own_peak.py`: a process's own peak memory, `own_peak_bytes()` (rules 1 and 7).
+- `tests/support/platform_limits.py`: the platform's limits by name, `MAX_ARG_STRLEN` (rules 3 and 4).
+- `tests/support/platform_probes.py`: what the platform answers, asked at run time: `PATH_MAX`,
+  `os_error_for(path)`, `rss_bytes(pid)`, `processes_with(text)`, `was_killed(returncode, *by)` (rule 4).
+- *Later:* the child runner and its memory watcher (`tests/support/child.py`, rule 1), the role sizes
+  (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/records.py`, rule 3), the hostile values
+  (`tests/support/hostile.py`, rule 6), the budgets (`tests/support/budgets.py`, rule 7) and the pin tables
+  (`tests/support/pins.py`, rule 8); for rule 5, `pythonpath` set once and session fixtures in a folder's
+  `conftest.py`.
