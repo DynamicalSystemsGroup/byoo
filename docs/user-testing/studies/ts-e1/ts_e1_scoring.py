@@ -22,6 +22,7 @@ import io
 import json
 import random
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -74,10 +75,10 @@ UNIT_TESTS = 23  # success tests judged per unit: WP6e U2 runs F.1/heavy, F.1/li
 BIND_PER_UNIT = 3  # scenarios bound per unit: WP6e U1 binds three
 RECORDS_UNITS = 1.0  # WP6e U5
 AGENT_DAYS_PER_UNIT = 1.0  # WP6b-2 default 12: five units, about 5 agent-days
-UNIT_HOURS = 138 / 60  # median first commit to merge, 61 unit merges into dev, 22 to 24 Dec
+UNIT_HOURS = 138 / 60  # median first commit to merge, 61 unit merges, 22-24 Dec (rule: study s. 8)
 GATE_HOURS = 52 / 60  # driver-log 23 Dec 00:05: a quick check took 52 minutes
 CONCURRENCY = 4  # driver-log 20 Dec 09:00: 4 to 8 agents working (the low end)
-Q_LOW, Q_HIGH = 1 / 6, 30 / 39  # first-review block rates: WP8-CI1 (1 of 6); WP6b-1 22 Dec 13:43
+Q_LOW, Q_HIGH = 1 / 6, 30 / 39  # WP8-CI1 first reviews (1 of 6); WP6b-1 22 Dec 13:43, per round
 Q1 = (Q_LOW + Q_HIGH) / 2  # judgement: the midpoint of the two records, swept below
 DECAY = 0.5  # judgement: the midpoint of 0 (WP8-CI1-H1 fixed in round 2) and 1 (WP6b-1), swept
 DRAWS, SEED = 1000, 0
@@ -123,7 +124,8 @@ def coverage(st):
 
 
 def weight_vector(tw=TIER_WEIGHT):
-    w = {c: tw[tier(c)] for c in CRITERIA}
+    """Exact weights (fractions), so equal weighted coverage compares equal in the Pareto test."""
+    w = {c: Fraction(str(tw[tier(c)])) for c in CRITERIA}
     total = sum(w.values())
     return {c: v / total for c, v in w.items()}
 
@@ -171,7 +173,7 @@ def enumerate_sets():
             continue
         counts["r2"] += 1
         bits = sum(1 << CRITERIA.index(c) for c in cov)
-        sets.append((mask, st, frozenset(cov), bits))
+        sets.append((mask, st, tuple(c for c in CRITERIA if c in cov), bits))  # in a fixed order
     return sets, counts
 
 
@@ -191,6 +193,8 @@ def enumerate_designs(q1=Q1, decay=DECAY):
 
 
 def wsum(d, w):
+    """Weighted coverage: exact for the tier weights; for the random (float) weights, summed in the
+    criteria's fixed order (d["cov"] is kept in that order), so equal sets give equal sums."""
     return sum(w[c] for c in d["cov"])
 
 
@@ -699,7 +703,7 @@ def fit():
     where = {n: [] for n in OPTIONS | REFERENCE}
     for tw in ((3, 2, 1), (1, 1, 1), (9, 3, 1)):
         wt = weight_vector({3: tw[0], 2: tw[1], 1: tw[2]})
-        X = np.array([[wsum(d, wt), d["days"], d["standing"], d["first"]] for d in designs])
+        X = np.array([[float(wsum(d, wt)), d["days"], d["standing"], d["first"]] for d in designs])
         M = ts.LogAffinePreconditioner(orientation=orient).fit(X).transform(X)
         if tw == (3, 2, 1):
             tau = round(float(ts.select_temperature(M, 0.10, bounds=(3.0, 1000.0))), 3)

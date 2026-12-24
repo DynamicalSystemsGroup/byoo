@@ -11,15 +11,15 @@
 
 ## In five minutes
 
-**What trades.** Three things pull against each other: how many of the 29 criteria a plan covers (weighted by what your own use needs), how many blocking findings it is expected to leave standing at its last pass, and how long it takes before you can start your own walk. The fit says this three ways at once (a trilemma). **Agent-days do not trade on their own**: they rise and fall with the hours to first use, so cutting agent-days and cutting time are one choice, not two.
+**What trades.** Three things pull against each other: how many of the 29 criteria a plan covers (weighted by what your own use needs), how many blocking findings it is expected to leave standing at its last pass, and how long it takes before you can start your own walk. The fit names these three as the contending set (a trilemma) in its one-term fit and in eight of its nine three-term regions; the ninth (equal tier weights, term 0) is a dilemma of coverage against standing findings alone. **Agent-days do not trade on their own**: they rise and fall with the hours to first use, so cutting agent-days and cutting time are one choice, not two.
 
 **What buys what.** More scenarios buy coverage. More passes buy certainty (fewer blocking findings left standing) at the price of time. Every knee of the study sits on this pattern: at one pass the knee is wide (22 criteria), at two and three passes it is the same six-run set (20 criteria) judged more times.
 
 **The five options** (section 7 has each in full):
 
-- **A Own use**: SC-3.1 and SC-4.2, two passes. 10 criteria, about 4 agent-days, no product work. Proves your set-operate-produce-maintain use and nothing-forced on the agentic kind; relaxes the first-user runs (UC-5), collective use and everything persona-specific.
+- **A Own use**: SC-3.1 and SC-4.2, two passes. 10 criteria, about 4 agent-days, no product work. Proves your set-operate-produce-maintain use and nothing-forced on the agentic kind; relaxes UC-2 to UC-7, UC-9 to UC-11, UC-14, UC-15, UC-17 to UC-23 and UC-29 (19 criteria: collective and hosted use, the first-user runs, SCAT, the light process, the operator's audit, the tool maker and migration).
 - **B Breadth**: nine runs, one pass. 22 criteria, about 8 agent-days, one product unit (FW-20). The most coverage per agent-day, but the most blocking findings left standing (about 1.4 expected), since nothing is re-run.
-- **C Balanced**: six runs, two passes. 20 criteria, about 9 agent-days, FW-20. The two-pass knee. Relaxes UC-5 and the SCAT, migration and every-path criteria.
+- **C Balanced**: six runs, two passes. 20 criteria, about 9 agent-days, FW-20. The two-pass knee. Relaxes UC-5 to UC-7, UC-19, UC-21 to UC-23, UC-28 and UC-29 (9 criteria: the first-user runs, SCAT, the assembly refusal, batch sign-off and promotion, stale interpretations, every path and migration).
 - **D Certainty**: the same six runs, three passes. About 12 agent-days; halves C's standing findings.
 - **E All 29**: thirteen runs, two passes. About 24 agent-days, of which 9 are product work (FW-9, SCAT's coding actions through byoo, is 6 of them). Every criterion run, none relaxed.
 
@@ -92,7 +92,7 @@ Per design, with `t_s` the success tests run `s` carries and `n` the passes:
 
 - **Criteria covered**: raw, of 29; and **weighted**, the sum of the covered criteria's weights (below; they sum to 1).
 - **Agent-days**: product work + binding (one unit per three scenarios, plus SC-1.1's reference run sized as one more run) + `n` passes of `sum(t_s)/23` units + one fix unit per expected blocking finding of every pass but the last + one records unit; one unit is one agent-day.
-- **Expected blocking findings**: in pass `k`, `q1 * sum(t_s)/23 * decay^(k-1)`. A unit's worth of judging (23 success tests) in a first pass blocks with probability `q1`, the first-review block rate of the review record; each fix round lowers the next pass's rate by the decay. The design's **standing** findings are those of its last pass (they stand when it ends, criteria V-1); the total found over all passes follows from the same formula.
+- **Expected blocking findings**: in pass `k`, `q1 * sum(t_s)/23 * decay^(k-1)`. A unit's worth of judging (23 success tests) in a first pass blocks with probability `q1`, a block rate from the review record (its two ends are a first-review rate and a per-round failure rate, section 8); each fix round lowers the next pass's rate by the decay. The design's **standing** findings are those of its last pass (they stand when it ends, criteria V-1); the total found over all passes follows from the same formula.
 - **Product work pulled in**: the units of the work its scenarios need, in agent-days.
 - **Hours to first use**: wall-clock hours until the last pass ends, when the chief engineer's walk can start (the walk is dry-run in the last pass, WP6e D-3): product work, a gate, binding, the passes (each the longer of its longest run and its load over the units run at once), and a fix round and a gate between passes. **Calendar** to the end of WP6e adds the records unit, a constant 2.3 hours, so it ranks the designs exactly as hours to first use do.
 
@@ -152,7 +152,7 @@ A design is on the Pareto set when no other design is at least as good on all fo
 ![The Pareto set of TS-E1](ts_e1_pareto.svg)
 
 <!-- pareto:begin -->
-Pareto set: **448 designs** of 20736 (146 with 1 pass, 146 with 2 passes, 156 with 3 passes). For each pass count, the hull of coverage per agent-day, cheapest first; the knee (the vertex farthest above the chord) in bold; every vertex is in the Pareto set:
+Pareto set: **442 designs** of 20736 (144 with 1 pass, 144 with 2 passes, 154 with 3 passes). For each pass count, the hull of coverage per agent-day, cheapest first; the knee (the vertex farthest above the chord) in bold; every vertex is in the Pareto set:
 
 | Design | Runs | Passes | Criteria (of 29) | Weighted | Agent-days | Of which product work | Standing blocking findings | Hours to first use |
 |---|---|---|---|---|---|---|---|---|
@@ -215,7 +215,7 @@ Near-frontier association, one term (order as the metrics): [[1.0, -0.639, -0.55
 Term of each option in the three-term fit, at three tier weightings: A Own use 3:2:1 term 2, 1:1:1 term 2, 9:3:1 term 0; B Breadth 3:2:1 term 1, 1:1:1 term 1, 9:3:1 term 1; C Balanced 3:2:1 term 2, 1:1:1 term 2, 9:3:1 term 2; D Certainty 3:2:1 term 2, 1:1:1 term 2, 9:3:1 term 0; E All 29 3:2:1 term 1, 1:1:1 term 1, 9:3:1 term 1; WP6e draft 3:2:1 term 2, 1:1:1 term 2, 9:3:1 term 0.
 <!-- fit:end -->
 
-**Which metrics trade.** The contending set is weighted coverage, standing blocking findings and hours to first use: a trilemma. Agent-days carry a zero exponent in every fit, at every weighting tried: they never bind. Near the frontier they move with hours to first use (association 0.92 in the conditioned metrics, where both point the same way), so they are not a separate axis of choice.
+**Which metrics trade.** In the one-term fit and in eight of the nine three-term regions, the contending set is weighted coverage, standing blocking findings and hours to first use: a trilemma. The ninth, term 0 at equal tier weights (1 : 1 : 1), is a dilemma: coverage against standing findings, with hours to first use near zero weight (0.04). Agent-days carry a zero exponent in every fit, at every weighting tried: they never bind. Near the frontier they move with hours to first use (association 0.92 in the conditioned metrics, where both point the same way), so they are not a separate axis of choice.
 
 **Where the knees are.** The three-term fit splits the frontier into three regions. One leans on standing findings (its exponent on them is about 0.64: plans with three passes), one leans on coverage (about 0.43: wide plans, one pass), and one balances the three. The options fall into them: B and E in the coverage region; A, C and D in the balanced region at the base weights, with A and D moving to the findings region when tier 3 weighs far more (9 : 3 : 1). The study's own hull knees (section 4) sit where the regions say: the one-pass knee is a wide plan, the two- and three-pass knees are the same narrower set.
 
@@ -305,7 +305,7 @@ Each option is a hull vertex of section 4: B, C and D are the knees for one, two
 
 ### Option A Own use
 
-SC-3.1 and SC-4.2, two passes. It proves the chief engineer's own use on the agentic kind (set, operate, produce, maintain, UC-1), the literature review on the glossary (UC-12, UC-13), nothing forced (UC-8) and one rule on every path (UC-28). It relaxes 19 criteria: collective and hosted use (UC-2 to UC-4), the first-user runs (UC-5), and every persona-specific bar. Meeting all 29 from here adds eleven runs and all four product items: about 20 more agent-days and 11 more hours.
+SC-3.1 and SC-4.2, two passes. It proves the chief engineer's own use on the agentic kind (set, operate, produce, maintain, UC-1), the literature review on the glossary (UC-12, UC-13), nothing forced (UC-8) and one rule on every path (UC-28). It also covers the trajectory (UC-16) and the five criteria every persona carries besides migration (UC-24 to UC-28). It relaxes 19 criteria: collective and hosted use (UC-2 to UC-4), the first-user runs (UC-5), SCAT (UC-6, UC-7), the light process (UC-9 to UC-11), the operator's audit (UC-14, UC-15), the tool maker (UC-17 to UC-19), bringing in a prepared set (UC-20), batch sign-off and promotion (UC-21, UC-22), stale interpretations (UC-23) and migration (UC-29). Meeting all 29 from here adds eleven runs and all four product items: about 20 more agent-days and 11 more hours.
 
 ### Option B Breadth
 
@@ -328,13 +328,13 @@ Thirteen runs (SC-1.1, SC-1.3, SC-2.1, SC-2.2, SC-3.1, SC-3.2, SC-3.3, SC-4.1, S
 All are the study author's, swept or bounded where the table says:
 
 1. **The tier weights 3 : 2 : 1** (the tiers' membership is sourced; the ratio is not). Swept over seven ratios and 1,000 random weightings.
-2. **q1 = 0.468**, the midpoint of the two recorded first-review block rates (1/6 from WP8-CI1, 30/39 from WP6b-1's record of 22 Dec 13:43). Swept over both ends. Using code-review rates for user-test runs is itself a judgement: no user-test pass has run yet.
+2. **q1 = 0.468**, the midpoint of two recorded block rates of different kinds: 1/6 is a first-review rate (WP8-CI1: 1 of 6 first reviews blocked, `board.md`); 30/39 is a per-round failure rate, not a first-review rate (WP6b-1's record of 22 Dec 13:43: 9 units merged against "about 30" failed review rounds, so about 30 failed of 39 rounds of every kind). The second is an approximate count and counts re-reviews, so it bounds the rate from above. Swept over both ends. Using code-review rates for user-test runs is itself a judgement: no user-test pass has run yet.
 3. **The decay per pass, 0.5**, the midpoint of 0 and 1. Swept over both ends.
 4. **The sizes of the product work**: FW-9 as 6 units (10 actions at U24b's 2 per unit, plus the codec), FW-20 per pairing as 1 unit (as B4), FW-18's version resolution and SN-13 as 1 unit each.
 5. **Which scenarios need which work**: SC-1.3 needs FW-9 (its flags change coded narratives); SC-2.2 needs FW-18's version resolution and SN-13; SC-4.1 and SC-4.2 run on their fallback pairing with no work.
 6. **The unit transfers**: that a pass's judging costs one unit per 23 success tests (the WP6e scope's sizing of U2, not a measurement), that binding costs one unit per three scenarios (as U1), that one unit is one agent-day (WP6b-2's planning rate; the measured wall-clock median is 2.3 hours), and four units at once (the low end of the recorded 4 to 8).
 
-Sourced numbers: the success tests per scenario (the matrix), the unit wall-clock median (138 minutes over the 61 unit merges into `dev` of WP6f, WP6b, WP8 and TI units on 22 to 24 Dec, first commit to merge, from git), the gate time (52 minutes, `driver-log.md` 23 Dec 00:05), and the two block rates.
+Sourced numbers: the success tests per scenario (the matrix), the unit wall-clock median (138 minutes, from git, reproducible from `ffac3545`: every first-parent merge commit of `dev` that has a second parent, whose subject's first 50 characters match `WP6f|WP6b|WP8|TI-` and whose committer date is 22, 23 or 24 Dec (local time, -0500); 61 merges. For each, the minutes from the author time of the oldest commit in `m^1..m^2` to the merge's committer time; the median is the 31st of the 61 sorted values; quartiles 87 and 223), the gate time (52 minutes, `driver-log.md` 23 Dec 00:05), and the two block rates.
 
 ## 9. Reproduce
 

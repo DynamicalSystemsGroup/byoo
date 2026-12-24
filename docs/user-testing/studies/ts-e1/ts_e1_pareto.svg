@@ -4,7 +4,7 @@
 <line x1="60" y1="420" x2="60" y2="60" stroke="black"/>
 <text x="390.0" y="460" text-anchor="middle">agent-days</text>
 <text x="18" y="240.0" transform="rotate(-90 18 240.0)" text-anchor="middle">weighted coverage of the 29 criteria</text>
-<text x="60" y="24">TS-E1: the Pareto set (448 of 20736 designs) and, per pass count, the hull of coverage per agent-day</text>
+<text x="60" y="24">TS-E1: the Pareto set (442 of 20736 designs) and, per pass count, the hull of coverage per agent-day</text>
 <text x="60" y="40">red: 1 pass; blue: 2 passes; green: 3 passes; circles: the options</text>
 <text x="60.0" y="435" text-anchor="middle">0</text>
 <text x="167.6" y="435" text-anchor="middle">5</text>
@@ -238,12 +238,6 @@
 <circle cx="467.3" cy="141.5" r="2.5" fill="#6b8e23"/>
 <circle cx="467.3" cy="141.5" r="2.5" fill="#6b8e23"/>
 <circle cx="506.9" cy="141.5" r="2.5" fill="#6b8e23"/>
-<circle cx="212.9" cy="148.3" r="2.5" fill="#c0504d"/>
-<circle cx="212.9" cy="148.3" r="2.5" fill="#c0504d"/>
-<circle cx="289.8" cy="148.3" r="2.5" fill="#4f81bd"/>
-<circle cx="289.8" cy="148.3" r="2.5" fill="#4f81bd"/>
-<circle cx="354.5" cy="148.3" r="2.5" fill="#6b8e23"/>
-<circle cx="354.5" cy="148.3" r="2.5" fill="#6b8e23"/>
 <circle cx="202.0" cy="148.3" r="2.5" fill="#c0504d"/>
 <circle cx="202.0" cy="148.3" r="2.5" fill="#c0504d"/>
 <circle cx="243.1" cy="148.3" r="2.5" fill="#c0504d"/>
