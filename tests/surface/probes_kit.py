@@ -134,7 +134,16 @@ def index_file(path: str, data: str):
             check=True,
         )
         oid = made.stdout.decode().strip()
-        _git(env, "update-index", "--add", "--cacheinfo", f"100644,{oid},{path}", cwd=work)
+        # By standard input, not `--cacheinfo`: one argument may not pass 128 KiB on Linux. With `-z` the
+        # entry ends at a zero byte and git takes the path as written (a tab, a newline, quotes, no unquoting).
+        subprocess.run(
+            [gitstore.program(), "update-index", "--add", "-z", "--index-info"],
+            input=f"100644 {oid}\t{path}\0".encode(),
+            cwd=work,
+            env=env,
+            capture_output=True,
+            check=True,
+        )
 
     edit.indexed = True
     return edit
