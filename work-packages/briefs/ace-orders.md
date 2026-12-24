@@ -10,7 +10,7 @@ hold the basis.
   in `test_bounded_everywhere` (layer-call-data, list 55.2 s and dict 46.6 s); macOS was green. The
   basis is in the WP8-decisions row. Delete `ci/gate44`. Then merge WP6e Amendment 1 and run
   `tests/architecture`.
-- **WP8-CI1-W, ahead of every other unit:** time the two cases on the Linux rig at gate44's parent and
+- **WP8-CI1-N (PM5's name for it; dev's own runs already fail the same two cases, at 56.5 s and 46.2 s), ahead of every other unit:** time the two cases on the Linux rig at gate44's parent and
   at its head. If gate44 slowed them, fix the cause, red first. Then make the bound a budget derived
   from a calibration measured in the same run (`tests/support/budgets.py`, TQ1 class 6), not a fixed
   number and not raised. Push it to `ci/gateNN` beside the macOS gate.
