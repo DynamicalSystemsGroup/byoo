@@ -31,6 +31,7 @@ from byoo_surface import forms
 from byoo_surface.layer import bulk
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
+from support import budgets
 from surface_kit import ANA, crate, started
 
 SECONDS = 10
@@ -39,8 +40,9 @@ GOOD = {"@id": "http://example.test/a"}
 
 
 CHILD = """
-import pickle, sys
+import os, pickle, sys
 sys.path.insert(0, sys.argv[1])
+sys.path.append(os.path.dirname(sys.argv[1]))  # tests/, for `support`
 import test_shared_structure as m
 sys.stdout.buffer.write(pickle.dumps(m.resolved(*pickle.loads(sys.stdin.buffer.read()))))
 """
@@ -736,7 +738,7 @@ def test_R9_a_hundred_and_ninety_levels_of_shared_parts_are_told_their_shape_in_
 ):
     shape = Shape(kind, 190, 1000 if kind == "wrappers" else 2)
     seconds, shape_got, json_got = guarded(timed_shapes, shape, deepest)
-    assert seconds < 1, seconds
+    assert seconds < budgets.seconds(1), seconds
     assert shape_got is None and json_got is None
 
 
@@ -750,7 +752,7 @@ def test_R9_a_small_ladder_gets_the_shape_answer_of_the_walk_of_every_place(leve
 def test_R9_a_part_met_deeper_than_it_first_was_is_walked_once_there_and_not_again_at_each_place():
     shape = Shape("late", 300, 20000)  # 300 places at depth 7 after the one at depth 5
     seconds, shape_got, _ = guarded(timed_shapes, shape, 250)
-    assert seconds < 1, seconds
+    assert seconds < budgets.seconds(1), seconds
     assert shape_got is None
 
 

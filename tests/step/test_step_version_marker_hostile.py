@@ -16,6 +16,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from support import budgets
 
 LIMIT_SECONDS = 10
 SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
@@ -109,7 +110,8 @@ def in_child(where):
 def test_a_text_of_many_angle_brackets_is_written_in_linear_time(where):
     got = in_child(where)
     assert isinstance(got, dict), got
-    slow = {k: round(s, 2) for k, (s, _) in got["seen"].items() if s >= CASE_SECONDS}
+    bound = budgets.seconds(CASE_SECONDS)
+    slow = {k: round(s, 2) for k, (s, _) in got["seen"].items() if s >= bound}
     assert not slow, slow
     assert all(length == 64 for _, length in got["seen"].values())
     assert got["rss_mb"] < 500

@@ -16,6 +16,7 @@ from dataclasses import replace
 
 import pytest
 from rdflib import Graph, Namespace
+from support import budgets
 
 from byoo.assembly.domain import (
     DomainDeclaration,
@@ -187,4 +188,4 @@ def test_a_long_target_list_is_judged_in_linear_time():
     out = check_domain(DomainDeclaration(types=types))
     took = time.perf_counter() - start
     assert out == ()
-    assert took < 10, f"{took:.1f} s for 100000 members"
+    assert took < budgets.seconds(10), f"{took:.1f} s for 100000 members"

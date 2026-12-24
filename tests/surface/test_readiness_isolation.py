@@ -24,6 +24,7 @@ import sys
 from pathlib import Path
 
 from byoo_surface.mcp import sdk
+from support import budgets
 
 HERE = Path(__file__).resolve().parent
 
@@ -144,7 +145,7 @@ def test_the_probe_answers_in_under_a_second_while_the_token_hook_is_blocked_by_
     assert "killed" not in got, "the run did not end in 10 seconds"
     for status, length, seconds in got["probes"]:
         assert (status, length) == (200, 0), got
-        assert seconds < 1.0, got
+        assert seconds < budgets.seconds(1.0), got
 
 
 def test_the_probe_answers_in_under_a_second_while_many_tool_calls_are_blocked():
@@ -152,7 +153,7 @@ def test_the_probe_answers_in_under_a_second_while_many_tool_calls_are_blocked()
     assert "killed" not in got, "the run did not end in 10 seconds"
     for status, length, seconds in got["probes"]:
         assert (status, length) == (200, 0), got
-        assert seconds < 1.0, got
+        assert seconds < budgets.seconds(1.0), got
 
 
 def test_a_store_read_that_hangs_is_answered_503_within_the_bound_and_never_hangs_the_route():
@@ -162,7 +163,9 @@ def test_a_store_read_that_hangs_is_answered_503_within_the_bound_and_never_hang
     assert len(probes) == 7, got
     for status, length, seconds in probes:
         assert (status, length) == (503, 0), got
-        assert seconds < 0.5 + 1.0, got  # the bound (0.5 in this run) and a second to spare
+        assert seconds < 0.5 + budgets.seconds(1.0), (
+            got
+        )  # the bound (0.5 in this run) and a second to spare
 
 
 def test_reads_under_way_are_held_to_the_limit_so_a_store_that_stays_hung_does_not_grow_the_process():
@@ -170,7 +173,8 @@ def test_reads_under_way_are_held_to_the_limit_so_a_store_that_stays_hung_does_n
     assert "killed" not in got, "the run did not end in 10 seconds"
     assert 0 <= got["threads_grown"] <= sdk.READY_LIMIT, got
     beyond = got["probes"][sdk.READY_LIMIT :]
-    assert beyond and all(seconds < 0.3 for _status, _length, seconds in beyond), got
+    bound = budgets.seconds(0.3)
+    assert beyond and all(seconds < bound for _status, _length, seconds in beyond), got
 
 
 def test_a_store_that_answers_again_is_answered_200_again():
