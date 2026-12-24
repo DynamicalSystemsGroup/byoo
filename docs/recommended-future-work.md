@@ -81,6 +81,9 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 | 64 | R6F-obs-1, R6F-obs-2, R6F-obs-5 | Outside-the-table paths without a naming row, the partial final gate, and WP8 W-C3's edit of a WP6f file (observations 1, 2 and 5) | Accepted as is by the ACE on 23 Dec 20:09; the small step is a row naming the unnamed paths and the final gate's evidence in the record | S | nothing |
 | 65 | ANT-N-5 | A reference with several target types | Closed by WP6b-1 A11 (a defect); the base meets DC-4 | none | closed |
 | 66 | SN-6, SN-7, SN-12, SN-14, SN-15, SN-16 | The waiver amendment and the name and version (SN-6, SN-7, SN-14, SN-15, SN-16), the scope value (SN-12) | Approved under OD2 (a) and built in WP6b-1 (PC-29, PC-34, RR-85, MX-6, MX-9, scope values); the candidate table of `docs/surface/needs.md` still lists them | none | closed; the needs table's rows are a stale marker for WP7 U3 |
+| 67 | FW-34 | A calibration test for the memory watchers | A unit slip in a watcher's reading (MB read as GB) passes today; the watchers' thresholds are right, so this guards future edits only | S | nothing |
+| 68 | FW-35 | `--since` refuses a ref too long for git with the right cause | A ref of 128 KiB or more is refused, bounded, but the message names the wrong cause; no legitimate ref is that long | S | nothing |
+| 69 | FW-36 | The release install test checks the wheels' own dependency lists | Today a wheel that omits a dependency is caught by the separate lock check, not by this test; the full check still catches it | S | nothing |
 
 ## Pending: rows that wait on reviews not yet written
 
