@@ -147,6 +147,66 @@ def _run(
     return got
 
 
+Step = tuple[list[str], Path, dict[str, str]]
+"""One command of the install: its arguments, its working directory, the variables added to the clean environment."""
+
+
+def install_steps(root: Path, work: Path, venv: Path, wheels: list[Path]) -> list[Step]:
+    """The offline install of the release set into the empty `venv`, as an ordered list of steps.
+
+    uv's offline mode reads registry packages from the cache, and a cache that `uv sync --frozen` filled
+    holds the locked wheels but not the registry's index entries that a name-resolving `uv pip install`
+    needs. So the locked third-party set goes in by the lock itself, and the four wheels go on top without
+    resolving anything, followed by a check that their declared dependencies are met by that set."""
+    python = str(venv / "bin" / "python")
+    constraints = str(work / "constraints.txt")
+    old = ["uv", "pip", "install", "--offline", "--python", python, "--constraint", constraints]
+    return [([*old, *map(str, wheels)], work, {})]
+
+
+# ---- fast: the shape of the offline install (needs no build, no cache) ---------------------------------
+
+
+def _steps() -> list[Step]:
+    work = Path("/w/clean")
+    wheels = [work / "dist" / f"{d.name}.whl" for d in DISTS]
+    steps = install_steps(ROOT, work, work / "venv", wheels)
+    assert len(steps) == 3  # the locked set, the wheels, the check
+    return steps
+
+
+def test_R12_the_locked_set_goes_in_by_the_lock_offline_into_the_clean_venv():
+    args, cwd, extra = _steps()[0]
+    assert args[:2] == ["uv", "sync"]
+    assert {"--frozen", "--offline", "--no-install-workspace", "--all-packages", "--no-dev"} <= set(
+        args
+    )
+    assert cwd == ROOT
+    assert extra == {"UV_PROJECT_ENVIRONMENT": "/w/clean/venv"}
+
+
+def test_R12_the_wheels_go_on_without_resolving_any_registry_name():
+    args, _, _ = _steps()[1]
+    wheels = [str(Path("/w/clean/dist") / f"{d.name}.whl") for d in DISTS]
+    assert args[:3] == ["uv", "pip", "install"]
+    assert "--offline" in args and "--no-deps" in args
+    assert "--constraint" not in args
+    assert [a for a in args if a.endswith(".whl")] == wheels
+    bare = [a for a in args if not a.startswith("-") and a not in wheels]
+    assert bare == [
+        "uv",
+        "pip",
+        "install",
+        "/w/clean/venv/bin/python",
+    ]  # no package name to resolve
+
+
+def test_R12_the_install_ends_by_checking_the_declared_dependencies_are_met():
+    args, _, _ = _steps()[-1]
+    assert args[:3] == ["uv", "pip", "check"]
+    assert "--offline" in args and args[args.index("--python") + 1] == "/w/clean/venv/bin/python"
+
+
 @pytest.mark.skipif(
     os.environ.get("BYOO_FULL") != "1",
     reason="builds and installs the release set (over ~20 s): run with scripts/check.sh --full (BYOO_FULL=1)",
