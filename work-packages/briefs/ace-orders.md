@@ -4,6 +4,18 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 09:25: TS-E1 review focus
+
+The reviewer of TS-E1 checks the study's judgement inputs against the record, not only that the
+script reproduces them:
+- **Hours to first use** (5.6 to 16.4) rest on one unit per agent-day, four at once, a 52-minute gate
+  and no rework rounds. Check them against what happened: review rounds per unit, gate reds and
+  re-gates, CI on Linux. If the times are optimistic, say by how much and whether it changes which
+  options are on the Pareto set.
+- **The block rate** comes from code reviews; no user-test pass has run. State it as a weakness.
+- **"The drafted lean scope is dominated."** Check that finding by hand: SC-4.2 against F.h and F.l,
+  and what dropping UC-5 (mission R-16) gives up.
+
 ## 24 Dec 08:40: TS-E1, the WP6e test-plan trade study (start now, beside CI1)
 
 - **What:** a trade study of WP6e's test plan, so that the chief engineer chooses how R-14 is relaxed
