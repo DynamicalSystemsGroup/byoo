@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 17:15: gate48; superseded CI runs
+
+- **gate48** is gate47 plus U7 round 3 (a docstring of 2 lines in `bounded.py`). On macOS, only the rest
+  shard runs again; ci/gate48 runs in full.
+- **The load-sensitive timing case** (`test_step_version_legitimate_inputs`, the say "hi" case) is re-run
+  alone. If it passes, the verdict records it and it goes into TQ1 class 6, the first unit after the
+  merge. If it fails alone, it comes to the ACE.
+- **Standing rule:** the PM may cancel a superseded ci/ or dev run (`gh run cancel`) when it holds a
+  newer gate's run in the queue. Otherwise it finishes.
+
 ## 24 Dec 17:00: the impure-red remedy is standing
 
 When a red's only fault is a minority of non-assertion failures and the tests are unchanged between red
