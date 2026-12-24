@@ -4,6 +4,16 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 13:15: TQ1 refactor sized (the WP8-decisions row)
+
+- **Tier 1, after gate44 merges:** classes 3, 4, 6, 1 (8 units). `tests/README.md`, the rule for new
+  tests, lands with the first unit.
+- **Tier 2:** classes 2, 2b, 7 (4 units).
+- **Class 5:** held for the chief engineer's pruning choice.
+- **Guards:** each unit shows its named mutant killed at the parent and at the head, and its collected
+  ids unchanged.
+- **Scheduling:** run these beside WP6e and WP6b-2, never two writers on one file.
+
 ## 24 Dec 12:40: use the CI wait: start TQ1's audit and WP6e's re-cut now
 
 The machine is idle (load 1.4) while Linux CI runs on `ci/gate44` (until about 13:30). Two pieces
