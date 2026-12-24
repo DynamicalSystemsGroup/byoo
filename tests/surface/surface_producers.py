@@ -84,12 +84,13 @@ layer.store refusal layer-named: apply_limits limits_from
 layer.trials exception layer-call-names: _trial
 layer.trials refusal layer-call-names: kept
 layer.wiring exception layer-named: joined
-stores.git refusal git-store: GitStore._check_tag GitStore._commit GitStore.set_limits
-    GitStore.use_forms _after_stop _flooded _hung _locked _made _taken _unreadable
+stores.git refusal git-store: GitStore._check_identity GitStore._check_tag GitStore._commit
+    GitStore.set_limits GitStore.use_forms _after_stop _flooded _hung _locked _made _taken
+    _unreadable
 stores.git exception git-store: GitStore._move GitStore._pin GitStore._stable_refs
     GitStore.held_lock GitStore.keep_trial GitStore.settings Repository.blobs
-    Repository.ensure Repository.listing Repository.raw Repository.run _grouped _limited
-    _lock_under _ref_lock
+    Repository.ensure Repository.listing Repository.raw Repository.run _carriable _grouped
+    _limited _lock_under _ref_lock
 stores.outside refusal git-store: _entry _found _outside_state reported
     return_to_written
 """
