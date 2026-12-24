@@ -8,7 +8,11 @@ states. Both sides are compared as multisets of (rule, record, tier, place). Eve
 allowed differences, each a row of `docs/glossary/alignment.md`:
 
 - AD-1 (closure): `kcs:ComplexShape` reports the complex; the entry's GLO-CLOSURE reports each element whose
-  boundary reaches no record, and an element of the state is in the complex.
+  boundary reaches no record, and an element of the state is in the complex. It is matched exactly: on the
+  published side a result of `kcs:ComplexShape` (the source shape) whose focus is the complex and which has no
+  path; on the entry's side a GLO-CLOSURE finding (record, tier `problem`, place `boundedBy`) only as many times
+  as the record, held by the complex, has boundary values that reach no record and that the complex does not hold,
+  and only when that published result is there.
 - AD-2 (code): a finding of a rule the complex holds in its tool's code, not in its shapes (the entry reports it).
 - AD-3 (typing): a published finding on a node that its `rdf:type` does not make an instance of the shape's
   target, but RDFS inference over a property's domain or range does (the entry types a record by `rdf:type`).
@@ -75,21 +79,41 @@ def published(graph: Graph) -> list[tuple[str, str, str, str | None, URIRef]]:
     return out
 
 
+def _closure_witnesses(graph: Graph, key: tuple) -> int:
+    """How many findings AD-1 explains under `key` (rule, record, tier, place): for a GLO-CLOSURE finding at tier
+    `problem` on `boundedBy`, the boundary values of the record that reach no record of the state, where the
+    complex holds the record and not the value (the published closure's own condition, so the published
+    `kcs:ComplexShape` result on the complex, with no path, is the same fault). Any other key: none."""
+    rule, record, tier, place = key
+    if (rule, tier, place) != ("GLO-CLOSURE", "problem", "boundedBy"):
+        return 0
+    node, held = URIRef(record), {r.id for r in entry.records(graph)}
+    if (gg.COMPLEX, gg.KC.hasElement, node) not in graph:
+        return 0
+    return sum(
+        1
+        for v in graph.objects(node, gg.KC.boundedBy)
+        if str(v) not in held and (gg.COMPLEX, gg.KC.hasElement, v) not in graph
+    )
+
+
 @cache
 def _published_of(seed: str) -> tuple:
-    return tuple(published(_with(SEEDS[seed][0])))
+    return tuple(published(_with(_change(seed))))
 
 
 def compare(seed: str, **mutant) -> tuple[Counter, list]:
     """(allowed difference -> count, the differences no allowed difference explains) on the seed's graph; the
     published side is run once per seed."""
-    graph = _with(SEEDS[seed][0])
+    graph = _with(_change(seed))
     explained: Counter = Counter()
     theirs: Counter = Counter()
+    closure_reported = False
     for rule, record, tier, place, shape in _published_of(seed):
         target = PUBLISHED.value(shape, SH.targetClass)
-        if shape == entry.KCS.ComplexShape and URIRef(record) == gg.COMPLEX:
+        if (shape, record, place) == (entry.KCS.ComplexShape, str(gg.COMPLEX), None):
             explained["AD-1"] += 1
+            closure_reported = True
         elif not _instance_of(graph, URIRef(record), target):
             explained["AD-3"] += 1
         else:
@@ -103,7 +127,7 @@ def compare(seed: str, **mutant) -> tuple[Counter, list]:
     for key, n in (mine - theirs).items():
         if key[0] in entry.CODE_HELD:
             explained["AD-2"] += n
-        elif key[0] == "GLO-CLOSURE" and explained["AD-1"]:
+        elif closure_reported and n == _closure_witnesses(graph, key):
             explained["AD-1"] += n
         else:
             unexplained.append(("entry only", key, n))
@@ -114,7 +138,7 @@ def compare(seed: str, **mutant) -> tuple[Counter, list]:
 @cache
 def _entry_of(seed: str) -> Counter:
     return Counter(
-        (f.rule, f.record, f.tier, f.place) for f in entry.findings(_with(SEEDS[seed][0]))
+        (f.rule, f.record, f.tier, f.place) for f in entry.findings(_with(_change(seed)))
     )
 
 
@@ -194,6 +218,31 @@ SEEDS = {
     ),
     "typed-by-a-domain": (_set("aud-a", "definition_text", "x", "y"), None, ("AD-3",)),
 }
+
+
+def _hidden_behind_the_closure(g: Graph) -> None:
+    """A dangling vertex (AD-1 explains its closure findings), and an edge whose boundary reaches a member of the
+    complex that is no record: the published closure is met there, so AD-1 does not explain that finding."""
+    _dangling(g)
+    ghost = gg.iri("src-ghost")
+    g.add((gg.COMPLEX, gg.KC.hasElement, ghost))
+    _set("aud-b__trusts__src-s", "boundedBy", gg.iri("aud-b"), ghost)(g)
+
+
+DIFFERING = {"closure-hidden": _hidden_behind_the_closure}
+"""Graphs on which the comparison must report a difference (they check the comparison, not the entry)."""
+
+
+def _change(seed: str):
+    return SEEDS[seed][0] if seed in SEEDS else DIFFERING[seed]
+
+
+def test_a_closure_finding_ad_1_does_not_explain_is_reported_beside_one_it_does():
+    explained, unexplained = compare("closure-hidden")
+    assert explained["AD-1"], explained
+    hidden = ("GLO-CLOSURE", str(gg.iri("aud-b__trusts__src-s")), "problem", "boundedBy")
+    assert ("entry only", hidden, 1) in unexplained, unexplained
+    assert {key[0] for _, key, _ in unexplained} == {"GLO-CLOSURE"}
 
 
 def test_the_valid_complex_has_no_finding_on_either_side():
