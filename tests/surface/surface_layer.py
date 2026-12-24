@@ -127,6 +127,7 @@ TEXT_SLOTS = (
     ("surface.migrate-look", "revision"),
     ("surface.migrate", "revision"),
     ("surface.signoff", "action"),
+    ("surface.signoff", "trial"),
     ("surface.promote-trial", "action"),
     ("surface.promote", "handle"),
 )
@@ -144,6 +145,8 @@ DATA_SLOTS = (
     ("surface.promote-trial", "attachments"),
     ("surface.signoff", "attachments"),
     ("surface.signoff", "batch"),
+    ("surface.signoff", "params"),
+    ("surface.signoff", "trial"),
     ("surface.start", "entry"),
     ("surface.start", "justification"),
     ("surface.snapshot", "name"),
