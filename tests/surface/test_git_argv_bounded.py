@@ -207,3 +207,42 @@ def test_a_caller_s_argument_over_the_bound_never_becomes_a_git_argument(store, 
             call()
         assert len(str(refused.value)) < 4096
     assert too_big(sent) == []
+
+
+def test_arguments_each_under_the_bound_but_over_it_together_are_refused_and_no_git_is_started(
+    store, sent
+):
+    """WP8-CI1-G round 2 (kills the mutant that drops the together bound): five arguments of 4005 bytes each are
+    each under the bound for one argument and over the bound for all of them together."""
+    repo = store.repository(INSTANCE)
+    patterns = ["refs/" + "a" * 4000] * 5
+    assert all(_size(p) <= ELEMENT for p in patterns)
+    assert sum(_size(p) + 1 for p in patterns) > TOGETHER
+    started = len(sent)
+    with pytest.raises(GitFailure) as refused:
+        repo.run("for-each-ref", *patterns)
+    assert len(str(refused.value)) < ELEMENT and "\n" not in str(refused.value)
+    assert len(sent) == started
+
+
+SERVICES = {
+    "2000 characters": "s" * 2000,
+    "a NUL": "byoo\0surface",
+    "a lone surrogate": "byoo\ud800surface",
+}
+"""Service names git cannot be given as the committer's name (WP8-CI1-G round 2: kills the mutant that leaves the
+service out of the identity check)."""
+
+
+@pytest.mark.parametrize("label", list(SERVICES))
+def test_a_service_name_git_cannot_be_given_is_refused_by_name_and_nothing_is_written(
+    store, sent, label
+):
+    version = store.head(INSTANCE)
+    named = GitStore(store.root, service=SERVICES[label])
+    got = _outcome(lambda: _land(named, _entry(named, action="stow")))
+    assert getattr(got, "kind", None) == BAD_ARGUMENTS, got
+    for part in (got.found, got.where, got.required):
+        assert "\n" not in part and _size(part) < ELEMENT
+    assert too_big(sent) == []
+    assert store.head(INSTANCE) == version
