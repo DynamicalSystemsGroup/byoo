@@ -65,6 +65,11 @@ def section(text: str, start: str, stop: str) -> str:
     return "\n".join(lines[begin:end])
 
 
+def observation_numbers(text: str) -> list[str]:
+    """The numbers of the numbered observations (`1. **...`), of any number of digits."""
+    return re.findall(r"^(\d+)\. \*\*", text, re.MULTILINE)
+
+
 def expected_ids() -> set[str]:
     ids: set[str] = set()
     for line in read(FUTURE).splitlines():
@@ -99,7 +104,7 @@ def expected_ids() -> set[str]:
     ids |= {f"R6B1-G-4{m}" for m in re.findall(r"\(([a-f])\) ", g4)}
     review_6f = read(REVIEW_6F)
     obs = section(review_6f, "Observations (new;", "## What the supervisor decides")
-    ids |= {f"R6F-obs-{m}" for m in re.findall(r"^(\d)\. \*\*", obs, re.MULTILINE)}
+    ids |= {f"R6F-obs-{m}" for m in observation_numbers(obs)}
     for key, phrase in R6F_NAMED.items():
         assert phrase in review_6f, f"the source no longer holds {phrase!r}"
         ids.add(key)
@@ -309,3 +314,8 @@ def test_the_pending_section_of_the_record_stands_only_while_the_two_files_do_no
     assert not [p for p in named if on_disk(p)], (
         "a named review file exists: replace its pending line by rows"
     )
+
+
+def test_observation_numbers_of_more_than_one_digit_are_read():
+    text = "1. **a** x\n9. **b** y\n10. **c** z\n"
+    assert observation_numbers(text) == ["1", "9", "10"]
