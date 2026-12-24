@@ -97,6 +97,7 @@ As of Thu 24 Dec 2026, 17:23 (step-back). The board holds the rows.
 | WP6e (plan C, U1 to U6) | approved; U1 waits on WP6b-2's pairing | |
 | TQ1 | U3, U7 done; class 6, class 1 (fork first), class 4; tier 2: 2, 2b; U5a to U5e | |
 | WP7's rest | waits on WP6b-2 and WP6e | |
+| PM rotation | gate48 merged (5dc1b1a0); PM5 refreshed the handover (1699121d); the PM6 card (task_44c67d3f) waits for the chief engineer's click; PM5 drains gate49, gate50 and CI1-S | PM5 stops once PM6 confirms and PM5 holds no unit |
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
