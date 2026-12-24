@@ -2603,14 +2603,44 @@ ENTRIES_FORM = {
 """What `up.sh --entries ant,scat` gives the override file's three interpolated variables."""
 
 
-def test_D7_the_image_syncs_the_two_entries_packages_by_name_with_no_extra_and_no_matplotlib():
+def _entry_package_folders() -> dict[str, str]:
+    """Each workspace package's distribution name, with its folder under `packages/`."""
+    return {
+        tomllib.loads(project.read_text())["project"]["name"]: project.parent.name
+        for project in (ROOT / "packages").glob("*/pyproject.toml")
+    }
+
+
+def test_D7_the_image_syncs_every_entry_s_package_by_name_with_no_extra_and_no_matplotlib():
+    # D7's rule: the image installs every entry's package by name. The expected set is read from the
+    # workspace's `byoo_surface.entries` declarations, so a new entry needs only its sync and keep lines.
     line, packages = _synced_packages()
-    assert {"byoo-ant", "scat-tools"} <= set(packages), packages
-    assert _entry_packages() == {"byoo-ant", "scat-tools"}
+    entries = _entry_packages()
+    assert entries, "no workspace package declares an entry"
+    assert set(packages) - imported_distributions() == entries, (packages, entries)
+    for name in entries:
+        assert f"--package {name}" in line, (name, line)
+    rules = ignore_rules()
+    folders = _entry_package_folders()
+    for name in entries:
+        folder = f"packages/{folders[name]}"
+        project = tomllib.loads((ROOT / folder / "pyproject.toml").read_text())["project"]
+        kept = [f"{folder}/pyproject.toml", f"{folder}/{project['readme']}"]
+        kept += [
+            f for f in tracked() if f.startswith(f"{folder}/src/") and "tests" not in f.split("/")
+        ]
+        for path in kept:
+            assert not ignored(path, rules), (name, path)
+    named = {r.lstrip("!").split("/")[1] for r in rules if r.lstrip("!").startswith("packages/")}
+    named.discard("*")
+    installed = {folders[n] for n in set(packages) if n in folders}
+    assert named <= installed, (
+        named,
+        installed,
+    )  # the keep-list names no package the image leaves out
     assert "--no-editable" in line, line
     assert not re.search(r"--(all-)?extras?\b|--group|--all-groups", line), line
     assert "matplotlib" not in CONTAINERFILE.read_text()
-    assert "--package byoo-ant" in line and "--package scat-tools" in line, line
 
 
 def test_D7_the_entries_binding_file_binds_the_people_of_the_ant_and_scat_roles():

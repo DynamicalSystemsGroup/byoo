@@ -4,7 +4,7 @@
     uv run python scripts/check_vocabulary.py --words     the vocabulary only
     uv run python scripts/check_vocabulary.py --imports   the import rule only
     options: --base DIR (default src/byoo), --ant-terms FILE (optional extra ANT words, default none),
-             --agentic-terms FILE (default scripts/agentic_terms.txt)
+             --agentic-terms FILE (optional extra agentic words, default none)
 
 The vocabulary. SCAT's terms (its stage names, status values, record types, role names and action or tool
 names, and the name of its guard) are read from SCAT's process instance, so the list cannot drift from it.
@@ -12,8 +12,12 @@ ANT's are read from ANT's entry (`ant_entry`): the names of its record types, fi
 members of its value sets, its roles, actions, attachments and tiers, so the list cannot drift from the entry.
 The script reads the entry; the base never imports it (`--imports` checks that). Words the entry declares that
 the base is itself built of are the collisions of `ANT_COLLISIONS`, ruled in docs/ant/vocabulary.md. The agentic process's (byoo's own practice: decision, ADR, supervisor, work package, ACE, PM...) are read
-from scripts/agentic_terms.txt, hand-seeded until WP6b supplies the agentic instance (WP5f R-15); the file says
-which of its words are ordinary English (under `[ordinary]`) and why each is listed. The base, `src/byoo/`, is scanned as whole words; a name is split at underscores and capitals, so
+from the agentic entry (`agentic_entry`) in the same way: its roles, actions, attachments, statuses, record types
+and tiers, and the extra words and ordinary words it declares with a reason each (`agentic_entry.vocabulary`);
+its collisions are `AGENTIC_COLLISIONS`, ruled in docs/agentic/vocabulary.md. The glossary's are read from the
+glossary entry (`glossary_entry`): the names of its record types, fields, value-set members and tiers, and the
+extra and ordinary words it declares (`glossary_entry.vocabulary`); its collisions are `GLOSSARY_COLLISIONS`,
+ruled in docs/glossary/alignment.md. The base, `src/byoo/`, is scanned as whole words; a name is split at underscores and capitals, so
 `coder_role` holds the word `coder`. Every hit is named with its file and line and the script exits 1.
 
 Ordinary English words. Some terms are also ordinary words (`plan`, `done`, `report`, `index`...). The base
@@ -48,7 +52,6 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE = ROOT / "src" / "byoo"
-DEFAULT_AGENTIC_TERMS = ROOT / "scripts" / "agentic_terms.txt"
 LICENCE_TEXT = (ROOT / "LICENSE").read_bytes()
 """The root licence: a byte-identical copy of it is not scanned (see the module note)."""
 
@@ -57,6 +60,55 @@ PAIRING_NAMES = ("scat", "scat-tools", "scat_tools")
 
 ANT_ENTRY_PACKAGE = "ant_entry"
 """The importable name of ANT's entry (`packages/ant-entry`): read by this script, imported by no part of the base."""
+
+AGENTIC_ENTRY_PACKAGE = "agentic_entry"
+"""The importable name of the agentic entry (`packages/agentic-entry`): read by this script, imported by no part of
+the base."""
+
+AGENTIC_COLLISIONS = {
+    "justification": "declared",
+    "expiry": "declared",
+    "waive": "declared",
+    "accepted": "declared",
+    "accept": "surface",
+    "block": "surface",
+    "gap": "surface",
+    "brief": "surface",
+    "log entry": "surface",
+}
+"""Names the agentic entry declares that are also another package's own words, never scanned. `declared`: the
+base's (the waiver contract PC-29: its justification, its expiry and the waive action; assembly's outcome, which
+is `accepted` or refused). `surface`: the surface's (`packages/byoo-surface`: the HTTP `Accept` header and its
+`Accept` intent, a block of a form, a gap between fetches, an intent's brief, a git reference log entry). Every
+base is scanned with one term list, so a ruled word is free everywhere. The rulings are in
+docs/agentic/vocabulary.md, and a test pins that list to this one."""
+
+GLOSSARY_ENTRY_PACKAGE = "glossary_entry"
+"""The importable name of the glossary entry (`packages/glossary-entry`): read by this script, imported by no part
+of the base."""
+
+GLOSSARY_COLLISIONS = {
+    "name": "declared",
+    "term": "declared",
+    "source": "declared",
+    "uses": "declared",
+    "definition": "declared",
+    "bounded by": "declared",
+    "problem": "declared",
+    "warning": "declared",
+    "url": "declared",
+    "audience": "declared",
+    "provenance": "declared",
+    "explicit": "declared",
+    "sign-off": "base word",
+}
+"""Words of the glossary that are also the base's own, with the kind of collision. `declared`: the entry declares
+the name (a record type, a field or a tier) and the base uses the same word for its own (a record's name, an RDF
+term, a status or actor source, a type's uses of a scope dimension, a definition the loader reads, a bounded text,
+the store's problems, the engine's warning; in the surface, a service's URL, a token's audience, a product's
+provenance, an explicit key of YAML): never scanned. `base word`: the glossary has the word and the entry
+does not list it, since it is the base's own (the records' `SignOff`, PC-26). The rulings are in
+docs/glossary/alignment.md (`## Vocabulary collisions`), and a test pins that list to this one."""
 
 ANT_COLLISIONS = {
     "label": "declared",
@@ -216,23 +268,130 @@ def ant_terms(extra: Path | None = None) -> dict[str, str]:
 
 
 def build_terms(
-    extra_ant: Path | None = None, agentic_path: Path = DEFAULT_AGENTIC_TERMS
+    extra_ant: Path | None = None, extra_agentic: Path | None = None
 ) -> tuple[dict[str, str], frozenset[str]]:
-    """Every term the scan uses (SCAT's, ANT's, the agentic process's) and the ones that are ordinary words."""
-    agentic, agentic_ordinary = agentic_terms(agentic_path)
+    """Every term the scan uses (SCAT's, ANT's, the agentic process's, the glossary's) and the ones that are
+    ordinary words."""
+    agentic = agentic_terms(extra_agentic)
     ant = ant_terms(extra_ant)
-    terms = {**agentic, **ant, **scat_terms()}
+    glossary = glossary_terms()
+    terms = {**glossary, **agentic, **ant, **scat_terms()}
+    glossary_ordinary = {
+        t
+        for t in glossary
+        if t in _import_glossary()[1].ORDINARY
+        or t.removesuffix("s") in _import_glossary()[1].ORDINARY
+    }
     entry_ordinary = _import_ant()[2].ORDINARY
     ant_ordinary = {t for t in ant if t in entry_ordinary or t.removesuffix("s") in entry_ordinary}
-    return terms, ORDINARY | agentic_ordinary | ant_ordinary
+    agentic_ordinary = set(_import_agentic()[1].ORDINARY)
+    if extra_agentic is not None:
+        agentic_ordinary |= _term_file(extra_agentic)[1]
+    agentic_ordinary = {
+        t for t in agentic if t in agentic_ordinary or t.removesuffix("s") in agentic_ordinary
+    }
+    return terms, ORDINARY | ant_ordinary | frozenset(agentic_ordinary) | frozenset(
+        glossary_ordinary
+    )
 
 
-def agentic_terms(path: Path) -> tuple[dict[str, str], frozenset[str]]:
-    """The agentic process's terms from the listed file: (term -> source, the terms that are ordinary words).
+def _import_glossary():
+    try:
+        from glossary_entry import domain, vocabulary
+    except ImportError:
+        sys.path[:0] = [str(ROOT / "src"), str(ROOT / "packages" / "glossary-entry" / "src")]
+        try:
+            from glossary_entry import domain, vocabulary
+        except ImportError as err:
+            raise SystemExit(
+                f"cannot read the glossary entry ({err}); run with uv run --all-packages"
+            ) from err
+    return domain, vocabulary
+
+
+def glossary_entry_names() -> dict[str, list[str]]:
+    """What the glossary entry declares, by kind: kind -> names as the entry spells them (not yet normalised)."""
+    domain, vocabulary = _import_glossary()
+    dom = domain.DOMAIN
+    return {
+        "extra": list(vocabulary.EXTRAS),
+        "record type": list(dom.record_types),
+        "field": [f.key for rt in dom.record_types.values() for f in rt.fields],
+        "value": [v for vs in dom.value_sets().values() for v in vs],
+        "tier": list(domain.TIERS),
+    }
+
+
+def glossary_terms() -> dict[str, str]:
+    """The glossary's terms, read from the glossary entry: term -> where it comes from.
+
+    Its declared names as words (`GLOSSARY_COLLISIONS` left out), the plurals of its record types and the extra
+    words it declares (`glossary_entry.vocabulary.EXTRAS`)."""
+    got: dict[str, str] = {}
+    for kind, names in glossary_entry_names().items():
+        for name in names:
+            word = name.lower() if kind == "extra" else _canon(name)
+            if word and GLOSSARY_COLLISIONS.get(word) != "declared":
+                got.setdefault(word, f"glossary {kind}")
+                if kind in PLURAL_KINDS and not word.endswith("s"):
+                    got.setdefault(word + "s", f"glossary {kind}")
+    return got
+
+
+def _import_agentic():
+    try:
+        from agentic_entry import process, vocabulary
+    except ImportError:
+        sys.path[:0] = [str(ROOT / "src"), str(ROOT / "packages" / "agentic-entry" / "src")]
+        try:
+            from agentic_entry import process, vocabulary
+        except ImportError as err:
+            raise SystemExit(
+                f"cannot read the agentic entry ({err}); run with uv run --all-packages"
+            ) from err
+    return process, vocabulary
+
+
+def agentic_entry_names() -> dict[str, list[str]]:
+    """What the agentic entry declares, by kind: kind -> names as the entry spells them (not yet normalised)."""
+    process, vocabulary = _import_agentic()
+    onto = process.ONTOLOGY
+    return {
+        "extra": list(vocabulary.EXTRAS),
+        "role": [r.name for r in onto.roles],
+        "action": [a.name for a in onto.actions],
+        "attachment": [at.name for a in onto.actions for at in a.attachments],
+        "status": [v for s in onto.status_schemes for v in s.values],
+        "record type": [t for a in onto.actions for t in a.writes],
+        "tier": [t.name for t in process.TIERS.tiers],
+    }
+
+
+def agentic_terms(extra: Path | None = None) -> dict[str, str]:
+    """The agentic process's terms, read from the agentic entry: term -> where it comes from.
+
+    Its declared names as words (`AGENTIC_COLLISIONS` left out), the plurals of its record types and roles, the
+    extra words it declares (`agentic_entry.vocabulary.EXTRAS`), and the words of the optional `extra` file."""
+    got: dict[str, str] = {}
+    for kind, names in agentic_entry_names().items():
+        for name in names:
+            word = name.lower() if kind == "extra" else _canon(name)
+            if word and word not in AGENTIC_COLLISIONS:
+                got.setdefault(word, f"agentic {kind}")
+                if kind in PLURAL_KINDS and not word.endswith("s"):
+                    got.setdefault(word + "s", f"agentic {kind}")
+    if extra is not None:
+        for word in _term_file(extra)[0]:
+            got.setdefault(word, "agentic term file")
+    return got
+
+
+def _term_file(path: Path) -> tuple[list[str], frozenset[str]]:
+    """The words of an extra term file: (every word, the ordinary ones).
 
     One term per line, `#` starts a comment; a `[ordinary]` line starts the ordinary English words (scanned in
     code only), a `[distinctive]` line returns to the others (scanned everywhere). A term may be several words."""
-    got: dict[str, str] = {}
+    got: list[str] = []
     ordinary: set[str] = set()
     group = "distinctive"
     for raw in path.read_text().splitlines():
@@ -246,7 +405,7 @@ def agentic_terms(path: Path) -> tuple[dict[str, str], frozenset[str]]:
                     f"{path}: unknown group {word!r} (use [distinctive] or [ordinary])"
                 )
             continue
-        got[word.lower()] = "agentic term file"
+        got.append(word.lower())
         if group == "ordinary":
             ordinary.add(word.lower())
     return got, frozenset(ordinary)
@@ -398,7 +557,12 @@ def scan_imports(base: Path) -> list[str]:
                 names = [mod] + ([f"{mod}.{a.name}" for a in node.names] if mod == "byoo" else [])
             for name in names:
                 top = name.split(".")[0]
-                if top in {"scat_tools", ANT_ENTRY_PACKAGE}:
+                if top in {
+                    "scat_tools",
+                    ANT_ENTRY_PACKAGE,
+                    AGENTIC_ENTRY_PACKAGE,
+                    GLOSSARY_ENTRY_PACKAGE,
+                }:
                     problems.append(
                         f"{rel}:{node.lineno}: imports {name} (the base imports no pairing)"
                     )
@@ -413,7 +577,9 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", type=Path, default=DEFAULT_BASE)
     ap.add_argument("--ant-terms", type=Path, default=None, help="extra ANT words, one per line")
-    ap.add_argument("--agentic-terms", type=Path, default=DEFAULT_AGENTIC_TERMS)
+    ap.add_argument(
+        "--agentic-terms", type=Path, default=None, help="extra agentic words, one per line"
+    )
     ap.add_argument("--words", action="store_true", help="the vocabulary check only")
     ap.add_argument("--imports", action="store_true", help="the import rule only")
     args = ap.parse_args(argv)
@@ -423,7 +589,7 @@ def main(argv: list[str] | None = None) -> int:
         if args.ant_terms is not None and not args.ant_terms.is_file():
             print(f"cannot read the ANT term file {args.ant_terms}", file=sys.stderr)
             return 2
-        if not args.agentic_terms.is_file():
+        if args.agentic_terms is not None and not args.agentic_terms.is_file():
             print(f"cannot read the agentic term file {args.agentic_terms}", file=sys.stderr)
             return 2
         terms, ordinary = build_terms(args.ant_terms, args.agentic_terms)
@@ -432,12 +598,15 @@ def main(argv: list[str] | None = None) -> int:
             print(h)
         if hits:
             print(
-                f"vocabulary: {len(hits)} hit(s) of SCAT, ANT or agentic words in {args.base}",
+                f"vocabulary: {len(hits)} hit(s) of SCAT, ANT, agentic or glossary words in {args.base}",
                 file=sys.stderr,
             )
             failed = True
         else:
-            print(f"vocabulary: no SCAT, ANT or agentic word in {args.base} ({len(terms)} terms)")
+            print(
+                f"vocabulary: no SCAT, ANT or agentic word and no glossary word in {args.base} "
+                f"({len(terms)} terms)"
+            )
     if args.imports or both:
         problems = scan_imports(args.base)
         for p in problems:

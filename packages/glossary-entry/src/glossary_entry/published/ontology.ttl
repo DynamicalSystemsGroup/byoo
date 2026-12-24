@@ -1,0 +1,134 @@
+@prefix glossary: <https://example.org/glossary#> .
+@prefix kc: <https://w3id.org/kc#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+glossary:audience a owl:Class ;
+    rdfs:subClassOf kc:Vertex .
+
+glossary:definition_text a owl:DatatypeProperty ;
+    rdfs:domain glossary:definition ;
+    rdfs:range xsd:string .
+
+glossary:license a owl:DatatypeProperty ;
+    rdfs:domain glossary:source ;
+    rdfs:range xsd:string .
+
+glossary:license_page a owl:DatatypeProperty ;
+    rdfs:domain glossary:source ;
+    rdfs:range xsd:string .
+
+glossary:locator a owl:DatatypeProperty ;
+    rdfs:domain glossary:definition ;
+    rdfs:range xsd:string .
+
+glossary:name a owl:DatatypeProperty ;
+    rdfs:range xsd:string .
+
+glossary:provenance a owl:DatatypeProperty ;
+    rdfs:comment "Allowed values: inferred, explicit" ;
+    rdfs:domain glossary:canonical_definition ;
+    rdfs:range xsd:string .
+
+glossary:retrieved a owl:DatatypeProperty ;
+    rdfs:domain glossary:source ;
+    rdfs:range xsd:string .
+
+glossary:signedOffAt a owl:DatatypeProperty ;
+    rdfs:domain glossary:canonical_definition ;
+    rdfs:range xsd:string .
+
+glossary:signedOffBy a owl:DatatypeProperty ;
+    rdfs:domain glossary:canonical_definition ;
+    rdfs:range xsd:string .
+
+glossary:term a owl:Class ;
+    rdfs:subClassOf kc:Vertex .
+
+glossary:trusts a owl:Class ;
+    rdfs:subClassOf kc:Edge .
+
+glossary:url a owl:DatatypeProperty ;
+    rdfs:domain glossary:source ;
+    rdfs:range xsd:string .
+
+glossary:uses a owl:Class ;
+    rdfs:subClassOf kc:Edge .
+
+<https://w3id.org/kc> a owl:Ontology ;
+    rdfs:label "Knowledge Complex Core Ontology" ;
+    rdfs:comment "Abstract topological backbone: Element, Vertex, Edge, Face, Complex." .
+
+kc:hasElement a owl:ObjectProperty ;
+    rdfs:label "hasElement" ;
+    rdfs:comment "Membership relation: an element belongs to this complex." ;
+    rdfs:domain kc:Complex ;
+    rdfs:range kc:Element .
+
+kc:uri a owl:DatatypeProperty ;
+    rdfs:label "uri" ;
+    rdfs:comment """Optional URI pointing to the source file for this element.
+        Accepts any URI scheme (file:///, https://, etc.).
+        At-most-one per element (sh:maxCount 1 enforced in kc_core_shapes.ttl).""" ;
+    rdfs:domain kc:Element ;
+    rdfs:range xsd:anyURI .
+
+kc:Complex a owl:Class ;
+    rdfs:label "Complex" ;
+    rdfs:comment """A simplicial complex: a collection of elements (simplices) that is
+        closed under the boundary operator. If a simplex is in the complex, all its
+        boundary elements must also be in the complex. Topological validity of the
+        composition is enforced by SHACL (see kcs:ComplexShape).""" .
+
+kc:Face a owl:Class ;
+    rdfs:label "Face" ;
+    rdfs:comment "Abstract 2-simplex. Boundary: exactly 3 edges. Concrete types must subclass this." ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass kc:Edge ;
+            owl:onProperty kc:boundedBy ;
+            owl:qualifiedCardinality "3"^^xsd:nonNegativeInteger ],
+        kc:Element .
+
+glossary:definition a owl:Class ;
+    rdfs:subClassOf kc:Edge .
+
+kc:boundedBy a owl:ObjectProperty ;
+    rdfs:label "boundedBy" ;
+    rdfs:comment """Boundary operator (∂). Maps a k-simplex to its bounding
+        (k-1)-simplices. Cardinality is enforced per subclass via OWL restrictions.
+        Vertices (k=0) have empty boundary. For k>=1, cardinality = k+1.
+        All elements are unoriented (boundary is an unordered set).""" ;
+    rdfs:domain kc:Element ;
+    rdfs:range kc:Element .
+
+glossary:canonical_definition a owl:Class ;
+    rdfs:subClassOf kc:Face .
+
+glossary:source a owl:Class ;
+    rdfs:subClassOf kc:Vertex .
+
+kc:Edge a owl:Class ;
+    rdfs:label "Edge" ;
+    rdfs:comment "Abstract 1-simplex. Boundary: exactly 2 vertices. Concrete types must subclass this." ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onClass kc:Vertex ;
+            owl:onProperty kc:boundedBy ;
+            owl:qualifiedCardinality "2"^^xsd:nonNegativeInteger ],
+        kc:Element .
+
+kc:Vertex a owl:Class ;
+    rdfs:label "Vertex" ;
+    rdfs:comment "Abstract 0-simplex. Empty boundary (∂v = ∅). Concrete types must subclass this." ;
+    rdfs:subClassOf kc:Element .
+
+kc:Element a owl:Class ;
+    rdfs:label "Element" ;
+    rdfs:comment """Abstract topological element (k-simplex). All KC types are elements.
+        The simplex order k determines boundary cardinality:
+          k=0 (Vertex): empty boundary (cardinality 0)
+          k=1 (Edge):   2 boundary vertices
+          k=2 (Face):   3 boundary edges
+          k>=1 general: (k+1) boundary (k-1)-simplices
+        Higher orders can be defined by subclassing Element.""" .
+
