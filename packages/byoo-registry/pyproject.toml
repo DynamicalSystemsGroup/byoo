@@ -1,0 +1,27 @@
+[project]
+name = "byoo-registry"
+version = "0.1.0"
+description = "byoo's registry of entries and pairings (a DCAT catalogue read by rdflib), and the pairing agentic-glossary"
+requires-python = ">=3.12"
+readme = "README.md"
+license = "Apache-2.0"
+license-files = ["LICENSE", "NOTICE"]
+dependencies = ["byoo>=0.1.0,<0.2", "byoo-agentic>=0.1.0,<0.2", "byoo-glossary>=0.1.0,<0.2", "rdflib>=7.6,<8"]
+
+[project.entry-points."byoo_surface.entries"]
+agentic-glossary = "byoo_registry.pairing:BUNDLE"
+
+[tool.uv.sources]
+byoo = { workspace = true }
+byoo-agentic = { workspace = true }
+byoo-glossary = { workspace = true }
+
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+only-include = ["src", "pyproject.toml", "LICENSE", "NOTICE"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/byoo_registry"]

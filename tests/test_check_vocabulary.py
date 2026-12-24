@@ -1249,3 +1249,11 @@ def test_the_base_imports_nothing_of_the_glossary_entry(copy):
         assert "glossary_entry" not in path.read_text(), path
     plant(copy, "import glossary_entry", "process/port.py")
     assert any("glossary_entry" in p for p in mod.scan_imports(copy))
+
+
+def test_the_base_imports_nothing_of_the_registry(copy):
+    mod = load_script()
+    for path in BASE.rglob("*.py"):
+        assert "byoo_registry" not in path.read_text(), path
+    plant(copy, "from byoo_registry import pairing", "process/port.py")
+    assert any("byoo_registry" in p for p in mod.scan_imports(copy))
