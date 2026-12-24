@@ -4,6 +4,14 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 17:00: the impure-red remedy is standing
+
+When a red's only fault is a minority of non-assertion failures and the tests are unchanged between red
+and green, the PM applies the e824e4f1 remedy and records the true split in the merge row: the red
+stands, with no history rewrite and no ACE ruling. Reds that are mostly non-assertion, or whose tests
+changed between red and green, come to the ACE. Applied first to B3a (32 on assertions, 2 on
+StopIteration).
+
 ## 24 Dec 16:50: B3 split; B3c makes FaceShape fast; hub and reach to future work
 
 - **B3a and B3b** accepted as the split: one fresh reviewer each, in parallel; the surface shard after
