@@ -20,9 +20,11 @@ from __future__ import annotations
 
 import enum
 import json
+import os
 import subprocess
 import sys
 import unicodedata
+from pathlib import Path
 
 import pytest
 
@@ -49,6 +51,7 @@ from byoo.step import InMemoryTrialPort, Request, Step, Trial
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LIMIT_S = 10
+SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 CALLS: list[str] = []
 
 
@@ -456,13 +459,11 @@ def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(
 
 def test_a_trial_naming_100000_records_of_list_statuses_is_refused_in_time():
     body = """
-import json, os, resource, sys, threading, time
+import json, os, sys, threading, time
+from own_peak import own_peak_bytes
 def _guard():
     while True:
-        rss = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-        if sys.platform != "darwin":
-            rss *= 1024
-        if rss > 1 << 30:
+        if own_peak_bytes() > 1 << 30:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()
@@ -488,6 +489,7 @@ print(json.dumps({"dt": dt, "kind": str(getattr(got, "kind", type(got).__name__)
             capture_output=True,
             text=True,
             timeout=LIMIT_S,
+            env={**os.environ, "PYTHONPATH": SUPPORT},
         )
     except subprocess.TimeoutExpired:
         pytest.fail(f"the case did not finish in {LIMIT_S} s (the child was killed)")

@@ -57,11 +57,12 @@ FULL = os.environ.get("BYOO_FULL") == "1"
 # ---- the child: builds the value there, answers in a few small facts ------------------------------------
 
 CHILD = r"""
-import json, sys
+import json, os, sys
 sys.path.insert(0, sys.argv[2])
+sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
 from byoo.step.canonical import canonical, Uncopyable
+from own_peak import own_peak_bytes
 
-import resource
 import time
 
 spec = json.loads(sys.argv[1])
@@ -69,7 +70,7 @@ NAN = float("nan")
 
 
 def rss():
-    return resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // (1024 * 1024)  # MB (bytes on macOS)
+    return own_peak_bytes() // (1024 * 1024)  # MB
 
 
 def dag(levels, width, bottom=None):
