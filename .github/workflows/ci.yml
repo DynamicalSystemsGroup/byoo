@@ -31,6 +31,8 @@ jobs:
     name: shard ${{ matrix.shard }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests read git history (git show <commit>:, the diff since the import)
       - uses: astral-sh/setup-uv@v6
       - name: pytest ${{ matrix.shard }}
         run: |
@@ -55,6 +57,8 @@ jobs:
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests read git history (git show <commit>:, the diff since the import)
       - uses: astral-sh/setup-uv@v6
       - run: scripts/check.sh --scat
 
@@ -65,5 +69,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests read git history (git show <commit>:, the diff since the import)
       - uses: astral-sh/setup-uv@v6
       - run: uv run --frozen --all-packages python scripts/shards.py coverage
