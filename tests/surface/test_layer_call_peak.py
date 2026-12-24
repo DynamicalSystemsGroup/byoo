@@ -1,4 +1,4 @@
-"""The layer's call drivers hold memory in proportion to the text they are given, not two hundred times it.
+"""The layer's call drivers hold memory in proportion to the text they are given, not a hundred times it.
 
 Unit WP8-CI1-M measured where about 900 MB went when `layer-call-data` ran on a million NULs and `layer-call-names`
 on a million right-to-left characters (`test_surface_bounded.py`, each case in `surface_child.py`, which stops itself
@@ -29,8 +29,9 @@ CHARACTERS = 250_000
 """The length of each text: a quarter of the million of the hostile values these scale down."""
 PER_BYTE = 24
 """Bytes of heap a driver may hold at its peak for each byte of the text as JSON. Measured at a million characters
-after the fix: 9.5 (`layer-call-data`, NULs) and 15.3 (`layer-call-names`, right-to-left), the driver keeping every
-outcome and the tool result made of it (each echoing the text); 24 is about one and a half times the larger."""
+after the fix: 9.5 (`layer-call-data`, NULs) and 15.3 (`layer-call-names`, right-to-left); at a quarter of a million,
+9.4 to 17.5 over the four cases. The driver keeps every outcome and the tool result made of it (each echoing the text);
+24 is about one and a half times the larger at a million (the base takes up the rest at a quarter)."""
 BASE = 16 * 1024 * 1024
 """Bytes of heap a driver may hold whatever its text: the surface it starts and the outcomes of its calls on an empty
 text (under 6 MB measured once the first run has imported and cached what any run needs)."""

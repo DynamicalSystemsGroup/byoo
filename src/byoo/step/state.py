@@ -204,7 +204,7 @@ _REPR = re.compile(
     r"(?:datetime\.(?:date|datetime|time|timedelta|timezone)|zoneinfo\.ZoneInfo|Decimal|Fraction|UUID"
     r"|(?:Pure)?(?:Posix|Windows)Path|IPv[46][A-Za-z]+|range|slice|bytearray|frozenset)\(.*\)"
     r"|set\(\)|datetime\.timezone\.utc|Ellipsis|NotImplemented|\(.*j\)|-?(?:\d[\d.e+-]*|nan|inf)j|b['\"].*['\"]"
-    r"|\{(?:b?(?:'(?:[^'\\]|\\.)*'|\"(?:[^\"\\]|\\.)*\")|-?(?:\d[\d.e+-]*|inf)|nan|True|False|None)(?:, .*)?\}|\{\[.*\}",
+    r"|\{(?:b?(?:'(?:[^'\\]|\\.)*+'|\"(?:[^\"\\]|\\.)*+\")|-?(?:\d[\d.e+-]*|inf)|nan|True|False|None)(?:, .*)?\}|\{\[.*\}",
     re.DOTALL,
 )
 _TAILS = frozenset(")}'\"j")
@@ -216,7 +216,9 @@ def _esc(text: str) -> str:
     part, the pairs of a mapping, a tag of a kind, a cycle, a whole number past the limit, a deque, a value by its kind and
     identity) or the `repr` of a kind it writes by its `repr` (a set, a byte string, a decimal, a date ...) gets one more
     `<` in front, so that no data can have the version of another by looking like it. Other text is as it was. The run
-    of `<` is taken off first (one pass), so that the shape is matched once and not at every length of the run."""
+    of `<` is taken off first (one pass), so that the shape is matched once and not at every length of the run. A quoted
+    member is matched possessively (`*+`): each of its characters is plain or escaped in one way only, so the match is the
+    same, and the matcher keeps no frame per character to go back to (about a hundred bytes each)."""
     body = text.lstrip("<")
     if len(body) < len(text) and _MARK.fullmatch(body):
         return "<" + text
