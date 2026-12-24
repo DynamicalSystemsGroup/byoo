@@ -14,7 +14,7 @@ A document marked "coming" is not written yet and has no link.
 | [User guide](user.md) | Operating an instance by command line or MCP | 0.1.0 |
 | [Reference](../reference/README.md) | Every operation of each installed pairing, and its attributes; generated, never edited by hand | generated from the installed pairings |
 | [Operator guide](operator.md) | Hosting, collective use, backup and restore, identity | 0.1.0 |
-| Author guide (`author.md`) | Writing an entry and registering it | coming |
+| [Author guide](author.md) | Writing an entry, registering it, and getting it to a hosted service | 0.1.0 |
 
 ## Who is given what
 
