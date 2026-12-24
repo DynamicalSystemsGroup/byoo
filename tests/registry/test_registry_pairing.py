@@ -162,3 +162,21 @@ def test_an_agent_re_signing_an_accepted_face_is_refused_and_the_face_stays_acce
     got = step.land(made)
     assert _kind(got) == LOCKED, got
     assert port.records[face] == held
+
+
+LIMIT = "the sign-off names are the accepting person's word, not checked against the attestation."
+"""The named limit (ACE, B4 round 3): neither an operation nor the judge is handed the step's attestation."""
+
+
+def test_the_sign_off_names_are_the_accepting_person_s_word_as_the_registry_says():
+    step, port, face = _step()
+    got = step.land(_accepting(face, by="someone else", at="2001-01-01"))
+    assert isinstance(got, Landing), got
+    (signed,) = got.process_records
+    assert signed.actor == "chief"
+    held = port.records[face]
+    assert (held.get("signedOffBy"), held.get("signedOffAt")) == ("someone else", "2001-01-01")
+    record = " ".join(
+        (ROOT / "docs" / "registry" / "registry.md").read_text(encoding="utf-8").split()
+    )
+    assert LIMIT in record
