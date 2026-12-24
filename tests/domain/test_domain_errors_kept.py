@@ -28,7 +28,7 @@ def same_error(got: OSError, path: str | Path) -> None:
     want = os_error_for(path)
     shown = (repr(got), repr(want))
     assert isinstance(got, type(want)), shown
-    assert (got.errno, Path(got.filename)) == (want.errno, Path(want.filename)), shown
+    assert (got.errno, got.filename) == (want.errno, want.filename), shown
 
 
 def test_a_text_that_is_no_ini_is_still_a_configparser_error():
