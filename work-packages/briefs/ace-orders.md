@@ -4,6 +4,11 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 11:50: FW-38 goes into TQ1
+
+FW-38 (no test pins the version text of a quoted member with an escaped quote; issue #20) is taken up
+by TQ1's refactor units, not left in future work. TQ1 still starts after CI is green on dev.
+
 ## 24 Dec 11:25: Linux CI runs on the gate tree, in parallel
 
 - Add `'ci/**'` to `push: branches:` in `.github/workflows/ci.yml` (one line, a tests-and-deploy change;
