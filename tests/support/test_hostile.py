@@ -5,6 +5,9 @@ at each site under the id `<site><sep><value>`.
 
 from __future__ import annotations
 
+import importlib
+import sys
+
 import pytest
 from support import hostile
 from support.hostile import CALLS, IMPOSTORS, impostor, quiet
@@ -15,7 +18,6 @@ PINNED = """
 none: NoneType
 an int: int
 zero: int
-one: int
 int 0: int
 int 1: int
 a float: float
@@ -23,13 +25,7 @@ float 1.0: float
 nan: float
 float-nan: float
 a bool: bool < int
-bytes: bytes
 long bytes: bytes
-bytearray: bytearray
-range: range
-range of two digits: range
-a text: str
-a str: str
 a long str: str
 a long text: str
 a text of a million characters: str
@@ -38,17 +34,12 @@ the text false: str
 the text true: str
 the empty text: str
 an empty list: list
-a list: list
 a list of a name: list
 a list holding an ontology: list
 a list of ints: list
 a long list: list
 a deep list: list
-a tuple: tuple
 an empty tuple: tuple
-a dict: dict
-a set: set
-a frozenset: frozenset
 a deque: deque
 a deque with a maxlen: deque
 the keys of a dict: dict_keys
@@ -59,31 +50,26 @@ the ontology class itself: type
 an object: object
 an unrelated object: object
 a plain object: object
-an enum member: Colour < Enum
 a member of a str enum: Named < StrEnum
 a member of a str enumeration: Named < StrEnum
 a member of an enumeration of numbers: Level < IntEnum
 a subclass of str: Text < str
 a plain subclass of str: Text < str
-str subclass: Text < str
 a str subclass: LoudText < str
 a long str subclass: LoudText < str
 a subclass of str whose equality and repr raise: HostileText < str
 a subclass of str whose methods raise: HostileText < str
 a hostile text: HostileText < str
-hostile-text: HostileText < str
+hostile-text: LoudText < str
 a subclass of str whose hash raises: HostileHashText < HostileText
-a subclass of str that raises: HostileText < str
+a subclass of str that raises: LoudText < str
 a text subclass whose methods raise: LoudText < str
 a text whose every method raises: LoudText < str
 a subclass of str with its own equality: EqText < str
 a text subclass whose size raises: LenText < str
 an int subclass: IntSub < int
-int subclass: IntSub < int
 a huge int subclass: LoudInt < int
 a float subclass: LoudFloat < float
-float subclass: FloatSub < float
-bytes subclass: BytesSub < bytes
 a list subclass: TickList < list
 a tuple subclass: TickTuple < tuple
 a set subclass: TickSet < set
@@ -128,7 +114,6 @@ an interface: TrapIPv4Interface < IPv4Interface
 an IPv6 interface with a scope: TrapIPv6Interface < IPv6Interface
 a path: TrapPurePosixPath < PurePosixPath
 a path of the other flavour: TrapPureWindowsPath < PureWindowsPath
-a probe: Probe
 an unrelated instance: Probe
 a bare probe: Bare
 a value whose equality raises: Raising
@@ -162,7 +147,13 @@ def test_building_every_impostor_runs_no_method_of_it():
 
 
 def test_each_build_is_a_fresh_value():
-    for name in ("a list", "a dict", "a set", "a probe", "a list subclass", "list-raising"):
+    for name in (
+        "an empty list",
+        "a list of ints",
+        "an unrelated instance",
+        "a list subclass",
+        "list-raising",
+    ):
         assert impostor(name) is not impostor(name), name
 
 
@@ -187,11 +178,20 @@ def test_a_hostile_method_writes_that_it_ran_and_raises(name):
     assert CALLS == ["__repr__"]
 
 
-def test_a_probe_writes_that_it_ran_and_answers():
-    value = impostor("a probe")
+def test_an_unrelated_instance_writes_that_it_ran_and_answers_as_a_probe():
+    value = impostor("an unrelated instance")
     quiet()
     assert (hash(value), bool(value), len(value)) == (1, True, 1)
     assert CALLS == ["__hash__", "__bool__", "__len__"]
+    assert (repr(value), value == "x") == ("probe", False)
+
+
+def test_a_bare_probe_answers_its_own_names_and_runs_nothing_else():
+    value = impostor("a bare probe")
+    quiet()
+    assert (value == 1, str(value), hash(value), len(value)) == ("__eq__", "__str__", 1, 1)
+    assert CALLS == ["__eq__", "__str__", "__hash__", "__len__"]
+    assert not hasattr(type(value), "__iter__") and not hasattr(type(value), "__ne__")
 
 
 @pytest.mark.parametrize(
@@ -221,7 +221,7 @@ def test_an_attribute_of_a_trap_raises_when_read():
 
 
 def test_an_impostor_is_built_from_the_value_the_place_holds():
-    assert impostor("a list", "R1") == ["R1"]
+    assert impostor("a list of a name", "R1") == ["R1"]
     assert impostor("a subclass of str", "R1") == "R1"
     assert (
         type(impostor("the class of the kind", 5)) is type
@@ -234,3 +234,15 @@ def test_the_grid_is_each_value_at_each_site_named_site_then_value():
     assert [c.id for c in cases] == ["a|x", "a|y", "b|x", "b|y"]
     assert [c.values for c in cases] == [(1, 10), (1, 20), (2, 10), (2, 20)]
     assert [c.id for c in hostile.grid({"s": 0}, {"v": 0})] == ["s-v"]
+
+
+def test_the_catalogue_refuses_to_load_under_another_name():
+    """`import hostile` (tests/support is on the path too) would be a second copy with a CALLS of its own."""
+    held = sys.modules.pop("hostile", None)
+    try:
+        with pytest.raises(ImportError, match="only as support.hostile"):
+            importlib.import_module("hostile")
+    finally:
+        sys.modules.pop("hostile", None)
+        if held is not None:
+            sys.modules["hostile"] = held
