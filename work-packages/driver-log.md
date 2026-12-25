@@ -87,7 +87,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 ## Waiting for the chief engineer
 
 - **M3 merged** by him (PR #15, 25 Dec 09:58 New York; merge 4503eeaf); the ACE closed the loop (main merged into dev, behind 0). WP6b-1 and WP6f accepted by that merge.
-- **WP6b-2 acceptance:** the review is delivered (`WP6b-2-review.md`, 272258d1): recommend acceptance once his own run of `docs/guide/agentic.md` in an empty folder works for him (G-3). His act: that run, then the merge of the milestone PR carrying WP6b-2.
+- **WP6b-2 acceptance:** he chose "Accept on tests" (25 Dec, `WP6b-2-decisions.md`): G-3 is met by the guide test; his hands-on run moves to Mission 2's rebuilt guide. His act left: the merge of M4, which carries WP6b-2.
 - Asked, not answered: whether to archive the idle PM4 and PM5 sessions (do not re-ask).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b). Later: publishing on PyPI (the runbook marks his acts).
 
