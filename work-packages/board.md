@@ -488,3 +488,18 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP8-O2b | | being written | review; off the critical path |
 | WP8-O2c | 2dce4ef5 | written | review; off the critical path |
 | WP8-O2d | | todo, off the critical path, staffed by PM8 | test_bounded_everywhere.py: the child is killed at its bound (seconds(400)), and both bases are padded. Measure its 1,020 cases under BYOO_FULL at low load, set the base from the measurements (rule 7), and kill at twice the bound (the WP8-O2c idiom). |
+
+## State at 25 Dec 17:20 (PM7; supersedes the sections above where they differ)
+
+- **gate62** MERGED (6eb1b91b).
+- **gate63** is CLI-NAME's gate no longer (its guide edits broke WP6e's run pins; ACE option A). It holds WP11-U2, WP8-O2, WP8-O2c and DEF-HARNESS-FILES, tree d1262875. The macOS partial re-gate is green; Linux CI is running.
+- **gate64** = CLI-NAME + DEF-BINDING-PINS. Then WP9b (PM8).
+- **Chief engineer's direction 56** (Mission 2 supersedes Mission 1): WP8-O2d is cancelled. WP8-O2b finishes only if its current round passes its next review; otherwise it is superseded.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP11-U2, WP8-O2, WP8-O2c, DEF-HARNESS-FILES | gate63 tree d1262875 | partial re-gate: macOS green | Linux CI, then merge |
+| CLI-NAME | a0b4911d | PASS | gate64 |
+| DEF-BINDING-PINS | f7961394 | written | fresh review, then gate64 |
+| WP8-O2b | 235e6943 | round 3 written | one fresh review; superseded if it fails (direction 56) |
+| WP8-O2d | | CANCELLED (chief engineer's direction 56: Mission 2 supersedes Mission 1; the test is Mission 1's, and Mission 2 rebuilds the suite) | none |
