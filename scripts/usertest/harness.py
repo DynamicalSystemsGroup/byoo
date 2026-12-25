@@ -65,9 +65,13 @@ in. It is never written where the run leaves files: the harness takes it, as it 
 (out of every string of a JSON line, whatever escapes it; a partial line waits for the rest or the end); out
 of every text it writes itself (run.json with its findings and leftovers, the transcript, actions.jsonl);
 and, after the run, out of every file, file or folder name and link target of the agent's working folder
-(before it is copied to OUT/work), of OUT and of each shared folder (by the forms above: a file's bytes are
-not read as JSON). Each such file, name or link is a harness finding that names no credential, and so is
-each file it cannot read ("could not be checked"); the run's records are written whatever it finds.
+(before it is copied to OUT/work), of OUT and of each shared folder: a file that is JSON, whole or line by
+line, out of every string it decodes to (then written again), any other by the forms above; a name by the
+forms above or as the body of a JSON string (renamed to the redacted string, escaped again). Each such file,
+name or link is a harness finding that names no credential, and so is each file it cannot read ("could not
+be checked"); the run's records are written whatever it finds. Its limits: a credential in an encoding the
+harness cannot predict (base64, say) on a line or in a file that is not JSON is not found; and a line of
+output that never ends is held until the run ends, then stripped, so it shows late.
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -176,6 +180,46 @@ def _cleaned(line: bytes, secrets: Sequence[bytes]) -> bytes:
         if changed:
             line = json.dumps(value, ensure_ascii=False).encode()
     return _withheld(line, secrets)
+
+
+def _parses(data: bytes) -> bool:
+    try:
+        json.loads(data)
+    except (ValueError, RecursionError):
+        return False
+    return True
+
+
+def _file_cleaned(data: bytes, secrets: Sequence[bytes]) -> bytes:
+    """A file's bytes with each secret taken out: if the whole file is JSON, or each of its lines is (blank
+    lines aside), as `_cleaned` takes it out of a line; else from its bytes in every form."""
+    body, end = (data[:-1], b"\n") if data.endswith(b"\n") else (data, b"")
+    if _parses(body):
+        return _cleaned(body, secrets) + end
+    lines = body.split(b"\n")
+    if len(lines) > 1 and all(_parses(line) for line in lines if line.strip()):
+        return b"\n".join(_cleaned(line, secrets) for line in lines) + end
+    return _withheld(data, secrets)
+
+
+def _renamed(name: str, secrets: Sequence[bytes]) -> str | None:
+    """A name with each secret taken out, or None if it holds none: by its forms, or as the body of a JSON
+    string (every escape decoded; the new name escaped again, `/` too, so that it stays one name)."""
+    texts = [secret.decode(errors="replace") for secret in secrets]
+    if any(text in name for text in texts):
+        return _redacted(name, secrets)
+    try:
+        decoded = json.loads(f'"{name}"')
+    except (ValueError, RecursionError):
+        return None
+    changed: list = []
+    new = _strings(decoded, texts, changed)
+    return json.dumps(new, ensure_ascii=False)[1:-1].replace("/", "\\/") if changed else None
+
+
+def _shown(path, secrets: Sequence[bytes]) -> str:
+    """A path for a finding: each part of it as `_renamed` would name it."""
+    return "/".join(_renamed(part, secrets) or part for part in str(path).split("/"))
 
 
 def _copy(source, target: Path, secrets: Sequence[bytes] = (), found: list | None = None):
@@ -381,7 +425,7 @@ def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
     texts = [secret.decode(errors="replace") for secret in secrets]
 
     def unchecked(path, error: OSError) -> None:
-        name = _redacted(str(path), secrets)
+        name = _shown(path, secrets)
         findings.append(
             f"{name} could not be checked for the client's credential: {error.strerror}"
         )
@@ -394,7 +438,7 @@ def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
     ) in walked:  # the deepest first, so that a folder is renamed after what it holds
         for name in sorted(files) + sorted(folders):
             path = Path(top) / name
-            shown = _redacted(str(path), secrets)
+            shown = _shown(path, secrets)
             try:
                 if path.is_symlink():
                     target = os.readlink(path)
@@ -406,12 +450,14 @@ def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
                         )
                 elif name in files and path.is_file():
                     data = path.read_bytes()
-                    if any(secret in data for secret in secrets):
+                    cleaned = _file_cleaned(data, secrets)
+                    if cleaned != data:
                         path.chmod(path.stat().st_mode | 0o200)
-                        path.write_bytes(_withheld(data, secrets))
+                        path.write_bytes(cleaned)
                         findings.append(f"the client's credential was found in {shown}; withheld")
-                if any(text in name for text in texts):
-                    renamed = path.with_name(_redacted(name, secrets))
+                new_name = _renamed(name, secrets)
+                if new_name is not None:
+                    renamed = path.with_name(new_name)
                     while os.path.lexists(renamed):
                         renamed = renamed.with_name(renamed.name + "+")
                     path.rename(renamed)
