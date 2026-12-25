@@ -116,6 +116,7 @@ def test_the_agent_reads_its_brief_on_stdin_and_its_output_comes_back_by_pipes(t
     assert got["status"] == 0 and got["stopped"] is None, got
     assert got["leftovers"] == [] and got["harness_findings"] == [], got
     assert got["command"] == AGENT, got
+    assert "channel" in got and got["channel"] is None, got  # present, and null without --channel
 
 
 def test_each_agent_user_starts_with_a_fresh_home_and_working_folder(tmp_path):
@@ -743,6 +744,12 @@ def test_a_file_that_cannot_be_read_is_a_finding_and_the_records_are_still_writt
                 locked.chmod(0o600)
 
 
+def close(out: Path) -> None:
+    """Close the channel, if the run has made its folder (a test's failure then ends the run at once)."""
+    if out.is_dir():
+        (out / "channel.closed").touch()
+
+
 def test_the_credential_is_taken_out_of_the_agents_output_as_it_comes(tmp_path):
     credential = a_credential()
     body = "env\necho env-dumped\nenv >&2\necho env-dumped >&2\ncat > /dev/null\n"
@@ -750,13 +757,12 @@ def test_the_credential_is_taken_out_of_the_agents_output_as_it_comes(tmp_path):
     out = tmp_path / "run"
     try:
         for name in ("agent.out", "agent.err"):
-            until(lambda name=name: "env-dumped" in said(out, name), running)
-            assert credential.encode() not in (out / name).read_bytes(), (
-                name
-            )  # while the run goes on
-        (out / "channel.closed").touch()
+            until(lambda name=name: "env-dumped" in said(out, name), running, seconds=10)
+            held = credential.encode() in (out / name).read_bytes()
+            assert not held, f"{name} held the credential while the run went on"
     finally:
-        status = ended(running)
+        close(out)  # a failure above then ends the run, and is reported as it is
+        status = ended(running, seconds=20)
     assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
 
 
@@ -792,3 +798,127 @@ def test_the_working_folder_is_stripped_before_it_is_copied_out(tmp_path, monkey
         folders = module._sandbox_folders(out / "agent.err") if (out / "agent.err").exists() else {}
         if "working folder" in folders:
             module._remove_made(Path(folders["working folder"]).parent)
+
+
+def loaded():
+    """The harness as a module, for a test of one of its parts."""
+    spec = importlib.util.spec_from_file_location("usertest_harness_in_process", HARNESS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_a_channel_line_not_delivered_is_recorded_without_the_credential(tmp_path):
+    credential = a_credential()
+    body = 'cat > /dev/null\nwhile [ ! -e "$ENTRY_DIR/go" ]; do sleep 0.2; done\n'
+    running = claude_run(tmp_path, credential, body, "--channel")
+    out = tmp_path / "run"
+    closing = "the agent's input was closed"
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        (out / "channel.closed").touch()
+        until(lambda: closing in "".join(said(out, "transcript.jsonl")[-1:]), running)
+        with (out / "channel").open("a") as channel:
+            channel.write(f"Too late: {credential}\n")
+    finally:
+        (tmp_path / "maker" / "go").touch()
+        status = ended(running, seconds=20)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+    got = record(out)
+    actions = [json.loads(line) for line in (out / "actions.jsonl").read_text().splitlines()]
+    late = [a for a in actions if a.get("from") == "harness"]
+    assert len(late) == 1 and late[0]["line"].startswith("Too late: "), actions
+    assert "closed" in late[0]["why"] and got["started"] <= late[0]["at"] <= got["ended"], late
+    assert credential not in late[0]["line"], "the credential is in actions.jsonl"
+    assert any("Too late: " in finding for finding in got["harness_findings"]), got
+    assert holding(credential, out) == [], holding(credential, out)
+
+
+def test_a_channel_line_reaches_the_claude_cli_as_a_user_message_during_the_run(tmp_path):
+    body = "while IFS= read -r line; do printf 'heard %s\\n' \"$line\"; done\n"
+    running = claude_run(tmp_path, a_credential(), body, "--channel")
+    out = tmp_path / "run"
+    heard = []
+    try:
+        until(lambda: len([s for s in said(out) if s.startswith("heard ")]) == 1, running)
+        with (out / "channel").open("a") as channel:
+            channel.write("What is outstanding?\n")
+        until(lambda: len([s for s in said(out) if s.startswith("heard ")]) == 2, running)
+        assert running.poll() is None, "the run ended before the arrival was shown"
+        heard = [json.loads(s[len("heard ") :]) for s in said(out) if s.startswith("heard ")]
+    finally:
+        close(out)
+        status = ended(running, seconds=20)
+    assert status == 0, running.stderr.read()[-800:]
+    assert heard[1]["type"] == "user", heard
+    assert heard[1]["message"]["content"][0]["text"] == "What is outstanding?", heard
+
+
+def test_the_findings_of_the_strip_name_no_credential(tmp_path):
+    """The strip's own findings are redacted where they are made, not only when run.json is written."""
+    module, credential = loaded(), a_credential()
+    folder = tmp_path / "left"
+    folder.mkdir()
+    (folder / f"f-{credential}").write_text(credential)
+    locked = folder / f"m-{credential}"
+    locked.write_text("x")
+    locked.chmod(0)
+    try:
+        findings = module._scrub(folder, [credential.encode()])
+    finally:
+        locked.chmod(0o600)
+    assert any("could not be checked" in f for f in findings), len(findings)
+    assert any("renamed" in f for f in findings), len(findings)
+    assert [f for f in findings if credential in f] == [], "a finding names the credential"
+
+
+def test_an_unlistable_folder_under_the_run_folder_is_a_finding_and_the_records_are_written(
+    tmp_path,
+):
+    running = claude_run(tmp_path, a_credential(), "cat > /dev/null\n", "--channel")
+    out = tmp_path / "run"
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        (out / "locked").mkdir()
+        (out / "locked").chmod(0)
+    finally:
+        close(out)
+        status = ended(running, seconds=20)
+        if (out / "locked").exists():
+            (out / "locked").chmod(0o700)
+    assert status == 0, running.stderr.read()[-800:]
+    findings = record(out)["harness_findings"]
+    assert any("locked could not be checked" in f for f in findings), findings
+
+
+def test_the_transcript_never_holds_the_credential_while_the_run_goes_on(tmp_path):
+    credential = a_credential()
+    running = claude_run(tmp_path, credential, "cat > /dev/null\n", "--channel")
+    out = tmp_path / "run"
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        with (out / "channel").open("a") as channel:
+            channel.write(f"Your key is {credential}\n")
+        until(lambda: any('"evaluator"' in s for s in said(out, "transcript.jsonl")), running)
+        held = credential.encode() in (out / "transcript.jsonl").read_bytes()
+        assert not held, "the transcript held the credential while the run went on"
+    finally:
+        close(out)
+        status = ended(running, seconds=20)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+
+
+def test_a_tool_call_holding_the_credential_in_json_escapes_is_written_without_it(tmp_path):
+    """The output's bytes hold the credential only escaped, so only the actions' own redaction takes it out."""
+    credential = a_credential()
+    call = '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash",'
+    call += '"input":{"command":"echo \\\\u0073%s"}}]}}'
+    body = f"key=$ANTHROPIC_API_KEY\nprintf '{call}\\n' \"${{key#s}}\"\ncat > /dev/null\n"
+    running = claude_run(tmp_path, credential, body)
+    status = ended(running, seconds=60)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+    out = tmp_path / "run"
+    actions = [json.loads(line) for line in (out / "actions.jsonl").read_text().splitlines()]
+    assert [a["tool"] for a in actions] == ["Bash"], actions
+    assert actions[0]["input"]["command"].startswith("echo "), actions
+    assert credential not in (out / "actions.jsonl").read_text(), "actions.jsonl holds it"
