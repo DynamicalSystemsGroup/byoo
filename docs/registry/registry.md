@@ -70,6 +70,14 @@ acceptance (an attestation, PC-26).
   This is R-N7's route: the status change decided by a person, and a threshold from it; the half R-N7 found no CC kind
   for (no sign-off below explicit) is the pairing's own finding. The coupling is judged whole, over each state
   (OD5 (a)); it is record-local by nature (R-N27). `tests/registry/test_registry_pairing.py` pins each case.
+- **The deciders are enforced** (`enforce_deciders=True` on the bundle, PC-12). The base checks the role that
+  decides `accept`, the process's one transition: any role but the chief engineer is refused
+  (`decider-not-allowed`) before its attachments are read, and the trajectory records his acceptance's decider as
+  `enforced`, not `claimed`. So a sign-off on the trajectory is one the base checked was the person's, not one an
+  actor only said was. The writing actions (`add_entry`, `revise_entry`, `retire_entry`), `approve` and `waive` are
+  not transitions and carry no decider. Both agents land the writing actions as before; the ACE lands `approve`
+  and `waive` (of the seed's `GLO-GAP` warning), and the PM is refused both (`not-permitted`) by the process's own
+  permission rules. `tests/registry/test_registry_deciders.py` drives each case through the surface.
 - **The operations** act on records held as plain values (the record's type key, its status and its fields):
   `add_entry` adds one as a draft, `revise_entry` changes its fields, `retire_entry` removes it, `accept` moves its
   status (and signs a face off). `approve` and `waive` append to X_P only. The seed `lanterns` is the glossary

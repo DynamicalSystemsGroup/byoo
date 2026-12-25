@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT, Amendment 1, for the ACE's approval. Approved only by the recorded act below. Nothing in this package is executed before then. |
+| **Status** | APPROVED, Amendment 1 (the ACE, Thu 24 Dec 2026, 19:20, under the chief engineer's mandate; `WP6e-decisions.md`). U1 may start once WP6b-2's pairing (B4) is on `dev`; the runs wait for the rest of the precondition. |
 | **Amendment 1 (24 Dec)** | Re-cut to the chief engineer's choice from TS-E1, "C + first users (Recommended)" (`WP6e-decisions.md`, Thu 24 Dec 10:30, OD1 settled): eight runs (SC-2.1, SC-3.1, SC-3.2, SC-3.3, SC-4.1, SC-5.1, `SC-F.1/heavy`, `SC-F.1/light`), two passes, 21 of the 29 criteria, FW-20's heavy-on-glossary pairing as the one product unit, mission R-14 amended to name the 21 criteria run and the 8 relaxed. The study is `docs/user-testing/studies/ts-e1/ts-e1-test-plan.md` (reviewed, head 867170ab), plan `Dc5e8p2`. The earlier draft (three runs) is in git history. |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP6e-scope-of-work.md`, drafted on the branch `scope-WP6e` from `dev` at `e0aee078` |

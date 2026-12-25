@@ -176,7 +176,6 @@ Terms the documents use and the repository glossary lacks. The glossary is uncha
 | process record | A record that is part of the process factor: a signature, a waiver, or one that another declaration introduces. Appended and not edited. Widens the state-space entry, which names the stage, statuses and signatures. | process-contract.md (PC-1, PC-26, PC-29) |
 | telling | A record in which an item is asserted, with who asserted it. The sense proposed by D-1 section 10; used by the deferred AC-5. | D-1 section 10 |
 | cross term | Any place where the process factor changes what is valid in the domain factor, or the reverse; a coupling constraint is a declared cross term. The sense proposed by D-1 section 10. | coupling-constraints.md |
-| name map | A partial map, declared by a pairing and in neither ontology, from the names a process ontology uses for things of the domain side (record types, checks, tiers) to the paired domain's names; with none, every name is read as written. | process-contract.md (PC-35); assembly-checks.md (RR-82, RR-83) |
 | pairing version | The names and versions an assembled tool's two ontologies state (PC-34, DC-14), which the tool reports; labels, never compared by the base. | process-contract.md (PC-34); domain-contract.md (DC-14); logical.md (ASM-7) |
 
 ## Amendments of WP6b-1 (deliverable D-3)

@@ -359,3 +359,24 @@ when-and-why attributes: >-
 attribute schema: >-
   The required keys of the when-and-why attributes and the rule by which assembly refuses a process entry that lacks
   them (AX-22; mission R-13).
+
+# WP6b-2: the second part of WP6b's terms (the matrix and the evidence mapping), and the terms of the pairing and the finish line (packages/byoo-registry/, docs/registry/, docs/agentic/use-path.md; WP6b-2 scope). Each is the sense those records give it (PC-35, CC-3, DC-16).
+pairing matrix: >-
+  The nine pairings of the three process entries and the three domain entries, each tried with its outcome:
+  assembled with no coupling, assembled with named couplings, or refused with every reason (docs/registry/matrix.md).
+evidence mapping: >-
+  A map from the base's X_P record kinds and trajectory entries to a standard provenance vocabulary, which changes
+  nothing in the base (TS-B2). Not built in WP6b-2: the product is exported in the surface's own form (FW-19).
+name map: >-
+  What a pairing declares to read the process's names as the domain's where the two differ: record types, the
+  checks guards and readers name, and tiers (PC-35). The pairing agentic-glossary maps the tiers only: the process's block is the glossary's problem,
+  its gap the glossary's warning.
+sign-off coupling: >-
+  The law of the pairing agentic-glossary that binds a canonical definition's sign-off to the person's
+  acceptance: below accepted, a definition that is explicit or carries a sign-off is a hard finding, refused as
+  outside the state space (DC-16); from accepted, a threshold (CC-3) puts the glossary's sign-off rule in force.
+finish line: >-
+  The one run that shows byoo in use: in an empty folder, through the command line, a process and a domain chosen
+  by their attributes, an instance started and operated, a refusal met, a finding waived, a person's sign-off, a
+  product exported, and in a fresh session a revision landed and each change's reason read (UC-1a to UC-1d;
+  docs/agentic/use-path.md).
