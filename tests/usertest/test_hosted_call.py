@@ -81,11 +81,15 @@ def served(
         "from byoo_disposable import hook_from\n"
         f"hook = hook_from(Path({str(values)!r}), Path({str(KITS)!r}))\n"
     )
+    store = tmp_path / "store"
+    assert not store.resolve().is_relative_to(ROOT), (
+        store
+    )  # the service's own store, apart from the repository
     port = sdk.free_port()
     env.update(
         {
             config.BINDINGS_VARIABLE: str(host_path(env[config.BINDINGS_VARIABLE])),
-            config.STORE_VARIABLE: str(tmp_path / "store"),
+            config.STORE_VARIABLE: str(store),
             config.TOKEN_HOOK_VARIABLE: "run_hook:hook",
             "BYOO_SURFACE_HOST": "127.0.0.1",
             "BYOO_SURFACE_PORT": str(port),
@@ -103,17 +107,31 @@ def served(
     )
     started(child)
     address = f"http://127.0.0.1:{port}"
-    deadline = time.monotonic() + budgets.seconds(ready_base)
-    while True:
-        assert child.poll() is None, (tmp_path / "service.log").read_text()[-800:]
-        try:
-            if httpx.get(address + ready_path, timeout=2).status_code == 200:
-                break
-        except httpx.TransportError:
-            pass
-        assert time.monotonic() < deadline, (tmp_path / "service.log").read_text()[-800:]
-        time.sleep(0.2)
+    try:
+        deadline = time.monotonic() + budgets.seconds(ready_base)
+        while True:
+            assert child.poll() is None, (tmp_path / "service.log").read_text()[-800:]
+            try:
+                if httpx.get(address + ready_path, timeout=2).status_code == 200:
+                    break
+            except httpx.TransportError:
+                pass
+            assert time.monotonic() < deadline, (tmp_path / "service.log").read_text()[-800:]
+            time.sleep(0.2)
+    except BaseException:
+        stopped(child)
+        raise
     return child, address, {who: value for value, who in bearers.items()}
+
+
+def stopped(child: subprocess.Popen) -> None:
+    """Stop the child and wait for it, so that no service outlives its test."""
+    child.terminate()
+    try:
+        child.wait(timeout=30)
+    except subprocess.TimeoutExpired:
+        child.kill()
+        child.wait(timeout=30)
 
 
 def call(address: str, resource: str, bearer: str, name: str, arguments: dict) -> dict:
@@ -155,12 +173,7 @@ def test_a_client_in_another_process_is_answered_by_the_hosted_glossary_form(tmp
             assert kinds.get(got["value"]["role"]) is wanted, (who, got["value"], kinds)
             assert got["value"]["test"] is True, (who, got["value"])
     finally:
-        child.terminate()
-        try:
-            child.wait(timeout=30)
-        except subprocess.TimeoutExpired:
-            child.kill()
-            child.wait(timeout=30)
+        stopped(child)
 
 
 def test_a_service_that_never_gets_ready_is_stopped_and_reaped(tmp_path):
