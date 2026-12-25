@@ -125,7 +125,10 @@ the done check (RR-73). The pairing resolves them as follows.
   sign-off fields (from its `by` and `at`) in that one step. The same limit holds: the sign-off names are the
   signing person's word, not checked against the attestation. A face at `done` is not revised (the process's
   lock on `record_statement`), and a face the coder moves back below `done` gives its sign-off up (`provenance:
-  inferred`). The deciders are enforced (PC-12).
+  inferred`). The deciders are enforced (PC-12). Part of the coupling is the trial marking: on this pairing
+  `record_statement` supports a trial (PC-30), because SC-3.2's review cycle trials a revision; a trial lands
+  nothing. Heavy's own declaration is unchanged, its trial set still `merge` and `rename` in its entry and on
+  every other domain it pairs with (`tests/registry/test_registry_heavy_glossary.py` guards it).
 - **The seed** `lanterns` is the glossary entry's worked data at the stage `code`, its signed-off face at `done`
   and every other record at `stub`. `tests/registry/test_registry_heavy_glossary.py` pins each case and runs an
   instance from the seed to an exported product.

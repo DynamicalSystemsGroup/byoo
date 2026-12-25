@@ -98,6 +98,21 @@ def test_the_pairing_is_listed_for_the_two_entries_and_assembles_with_the_done_c
     assert names.record_types[coupling.status_type] == FACE
 
 
+@pytest.mark.parametrize("where", ["entry", "scat", "ant"])
+def test_heavy_s_own_declaration_and_its_trial_set_are_unchanged_beside_the_pairing(where):
+    """The pairing's trial marking is its own: once the pairing is loaded (through the catalogue), heavy's trial
+    set is still the rewrites its lifecycle declares, in its entry and on every other domain it pairs with."""
+    cat = catalogue.read()
+    process = cat.find("process", "heavy")
+    catalogue.declared(_listed().declaration)  # the pairing loaded, as the registry loads it
+    if where == "entry":
+        declared = catalogue.declared(process.declaration)
+    else:
+        declared = catalogue.tried(cat, process, cat.find("domain", where))[0].process
+    assert {a.name for a in declared.actions if a.supports_trial} == set(heavy.REWRITES)
+    assert declared.actions == heavy.ontology().actions
+
+
 def test_the_pairing_installs_by_the_name_the_registry_lists():
     name = _listed().installs
     assert name in {p.name for p in entry_points(group=discover.GROUP)}, "no entry point"
