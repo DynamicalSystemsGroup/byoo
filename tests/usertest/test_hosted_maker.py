@@ -2,8 +2,8 @@
 
 `deploy/disposable/up.sh --entry-folder DIR` serves the one entry whose declarations are in DIR, in the registry
 entry's own form (a `pyproject.toml` declaring it in the entry-point group `byoo_surface.entries`, its module
-beside it or under `src/`), as the instance `maker-1`, bound by the entries form's binding file. DIR is mounted
-read-only. A folder that is not such an entry is refused before anything starts, naming what is missing.
+beside it or under `src/`), as the instance `maker-1`, which the entries form's binding file does not bind (this
+test binds it in its own copy). DIR is mounted read-only. A folder that is not such an entry is refused before anything starts, naming what is missing.
 
 The script runs beside a stand-in `docker` that records its arguments and the variables it is given, so nothing
 is started. The composed configuration is read with `docker compose config`, which starts nothing, where a

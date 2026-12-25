@@ -15,9 +15,20 @@
 #   up.sh --entry-folder DIR    the maker's form: the service serves the one entry declared in DIR, in a registry
 #                               entry's own form (a pyproject.toml naming it in the entry-point group
 #                               byoo_surface.entries, its module beside it or under src/), as the instance
-#                               `maker-1`, bound by operator/bindings-entries.json. DIR is mounted read-only. A DIR
+#                               `maker-1`. operator/bindings-entries.json has no row for maker-1, so no one is
+#                               bound there unless BYOO_DISPOSABLE_USERTEST=1 adds operator/bindings-usertest.json's
+#                               (ana) or walker.sh a walker on it. DIR is mounted read-only. A DIR
 #                               that is not such an entry is refused before anything starts, naming what is missing.
 #   up.sh --help                this usage, no docker needed.
+#
+# Two additions read from the runtime folder and the environment, each absent by default:
+#   run/walker.json             one real person, written by walker.sh: the run's binding file (run/bindings.json:
+#                               the form's committed rows and the person's one row, not a test identity) is
+#                               written beside it and compose.walker.yaml points the service at it.
+#   BYOO_DISPOSABLE_USERTEST=1  set by the user-test run harness: operator/bindings-usertest.json's test
+#                               identities join the run's binding file, each gets a bearer value too, and the
+#                               bearer file says so ("usertest": true), so the hook names them. Unset, the form
+#                               is the one shipped.
 set -euo pipefail
 
 names="ant|scat|agentic-glossary|heavy-glossary|glossary|agentic"
@@ -163,6 +174,14 @@ PY
 fi
 run_dir="${here}/run"
 resource="https://surface.test:8443/mcp"
+case "${BYOO_DISPOSABLE_USERTEST:-}" in
+  "") usertest="" ;;
+  1) usertest="${here}/operator/bindings-usertest.json" ;;
+  *)
+    echo "up.sh: BYOO_DISPOSABLE_USERTEST is 1 or unset, not: ${BYOO_DISPOSABLE_USERTEST}" >&2
+    exit 2
+    ;;
+esac
 
 command -v docker >/dev/null 2>&1 || {
   echo "up.sh: no docker command on this machine" >&2
@@ -170,17 +189,48 @@ command -v docker >/dev/null 2>&1 || {
 }
 
 mkdir -p "${run_dir}"
-python3 - "${run_dir}/bearers.json" "${resource}" <<'PY'
+python3 - "${run_dir}/bearers.json" "${resource}" "${usertest}" <<'PY'
 import json, os, secrets, sys
 
-path, audience = sys.argv[1], sys.argv[2]
-made = {secrets.token_urlsafe(24): who for who in ("ana", "bo", "bot")}
+path, audience, usertest = sys.argv[1:4]
+who = ["ana", "bo", "bot"]
+if usertest:  # each user-test run identity too, once
+    with open(usertest) as f:
+        who += sorted({r["subject"] for r in json.load(f)["bindings"]} - set(who))
+made = {secrets.token_urlsafe(24): w for w in who}
+held = {"audience": audience, "bearers": made, **({"usertest": True} if usertest else {})}
 with open(path, "w") as f:
-    json.dump({"audience": audience, "bearers": made}, f)
+    json.dump(held, f)
 os.chmod(path, 0o644)  # read by the service's own user inside the container
-for value, who in made.items():
-    print(f"{who}: {value}")
+for value, w in made.items():
+    print(f"{w}: {value}")
 PY
+form="${here}/operator/bindings.json"
+[ -z "${entries}${folder}" ] || form="${here}/operator/bindings-entries.json"
+binding="${form}"
+if [ -n "${usertest}" ] || [ -f "${run_dir}/walker.json" ]; then
+  binding="${run_dir}/bindings.json"
+  python3 - "${form}" "${usertest}" "${run_dir}/walker.json" "${run_dir}/bindings.json" <<'PY'
+import json, os, sys
+
+form, usertest, walker, path = sys.argv[1:5]
+rows = []
+for given in (form, usertest):
+    if given:
+        with open(given) as f:
+            rows += json.load(f)["bindings"]
+if os.path.isfile(walker):
+    with open(walker) as f:
+        p = json.load(f)
+    person = {k: p[k] for k in ("instance", "subject", "actor", "role")}
+    rows.append({**person, "clients": [p["client"]], "test": False})
+    print(f"up: walker {p['actor']} as {p['subject']} ({p['role']} on {p['instance']}), not a test identity")
+with open(path, "w") as f:
+    json.dump({"bindings": rows}, f, indent=1)
+os.chmod(path, 0o644)
+PY
+  compose_files+=(--file "${here}/compose.walker.yaml")
+fi
 
 docker compose --project-name byoo-surface-disposable "${compose_files[@]}" up --detach --wait --pull never --no-build
 
@@ -203,9 +253,38 @@ PY
   echo "up.sh: ${address} does not accept a connection after ${wait_seconds} s: the runtime's port forward is probably not up" >&2
   exit 1
 }
-if [ -n "${folder}" ]; then
-  echo "up: entry ${BYOO_SURFACE_ENTRY} from ${BYOO_UP_ENTRY_FOLDER} (read-only); instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (bound by operator/bindings-entries.json)"
-elif [ -n "${entries}" ]; then
-  echo "up: entries ${entries}; instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (bound by operator/bindings-entries.json)"
+if [ -n "${entries}${folder}" ]; then
+  # who the binding file the service reads binds on the instance, each row with the file it came from
+  bound="$(python3 - "${binding}" "${BYOO_SURFACE_INSTANCE}" "${form}" "${usertest}" <<'PY'
+import json, os, sys
+
+binding, instance, *sources = sys.argv[1:]
+def shown(path):
+    return "/".join(path.split(os.sep)[-2:])
+def rows(path):
+    with open(path) as f:
+        return [r for r in json.load(f)["bindings"] if r["instance"] == instance]
+if not os.path.isfile(binding):  # a copy of the script alone, without the binding files: name the file only
+    print(f"binding file {shown(binding)}")
+    sys.exit(0)
+origin = {}
+for source in filter(None, sources):
+    for r in rows(source):
+        origin.setdefault(r["subject"], shown(source))
+names = []
+for r in rows(binding):
+    came = origin.get(r["subject"], "run/walker.json") if r.get("test") is True else "run/walker.json"
+    names.append(r["subject"] if came == shown(binding) else f"{r['subject']} from {came}")
+if names:
+    print(f"bound by {shown(binding)}: {', '.join(names)}")
+else:
+    print(f"no one bound: {shown(binding)} has no row for {instance}")
+PY
+)"
+  if [ -n "${folder}" ]; then
+    echo "up: entry ${BYOO_SURFACE_ENTRY} from ${BYOO_UP_ENTRY_FOLDER} (read-only); instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (${bound})"
+  else
+    echo "up: entries ${entries}; instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (${bound})"
+  fi
 fi
 echo "up: ${resource} (on ${address}; the proxy's local root certificate is in its data volume)"
