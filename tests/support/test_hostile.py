@@ -400,3 +400,106 @@ def test_a_place_that_holds_the_text_in_any_form_but_the_formatters_bypasses_it(
         ):
             assert hostile.bypassed(place, text), ascii(place[:200])
             assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
+
+
+def test_a_place_that_holds_the_first_characters_of_the_text_escaped_twice_bypasses_it(monkeypatch):
+    """However few of them: by `ascii` twice, or the formatter's writing with each backslash escaped again, alone or
+    beside a form the formatter made."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined()
+    good = shown.shown_name(text)
+    for n in (10, 30, 45, 100):
+        for bad in (ascii(ascii(text[:n])), shown.shown_name(text[:n]).replace("\\", "\\\\")):
+            for place in (
+                f"tier {bad}",
+                f"tier {good} or {bad}",
+                shown.bounded_text(f"tier {good} or {bad}"),
+            ):
+                assert hostile.bypassed(place, text), (n, ascii(place[:200]))
+                assert not hostile.shown_through_formatter(place, text), (n, ascii(place[:200]))
+
+
+def test_a_place_that_holds_the_head_of_the_text_raw_by_repr_or_by_ascii_bypasses_it_however_short(
+    monkeypatch,
+):
+    """A write cut under the trace's run is still seen by its first characters: raw, by `repr` or by `ascii`, at 8,
+    12, 20 and 63 characters, alone or beside the formatter's output."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    good = shown.shown_name(text)
+    for n in (8, 12, 20, 63):
+        head = text[:n]
+        for bad in (head, repr(head), ascii(head), f"{head!r}"[1:-1], ascii(head)[1:-1]):
+            for place in (f"x {bad}", f"tier {good} or {bad}", f"{bad}, {good}"):
+                assert hostile.bypassed(place, text), (n, ascii(place[:200]))
+                assert not hostile.shown_through_formatter(place, text), (n, ascii(place[:200]))
+
+
+def test_the_formatters_tagged_output_and_a_text_it_shows_whole_do_not_bypass(monkeypatch):
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    for place in (
+        shown.shown_name(text),
+        shown.shown_repr(text),
+        f"tier {shown.shown_name(text)}; as {shown.shown_repr(text)}",
+        shown.bounded_text(text),
+        shown.bounded_text(f"tier {shown.shown_repr(text)}"),
+    ):
+        assert not hostile.bypassed(place, text), ascii(place[:200])
+        assert hostile.shown_through_formatter(place, text), ascii(place[:200])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "n" * 10**6,
+        "w" * 40,
+        "ab\x1bcd\nefab\x1bcd\nef" + "n" * 32,  # its first characters again, inside its own writing
+        hostile.combined() + "n" * 32,
+    ],
+    ids=["a million of one letter", "a word of one letter", "a head that repeats", "combined"],
+)
+def test_a_text_shown_only_through_the_formatter_does_not_bypass_it(monkeypatch, text):
+    """First characters inside the text's own run, or inside a trace the formatter returned, are not a write of
+    their own, however often they occur there."""
+    hostile.formatter_spy(monkeypatch)
+    for place in (
+        shown.shown_name(text),
+        f"tier {shown.shown_name(text)}; as {shown.shown_repr(text)}",
+        shown.bounded_text(text),
+        shown.bounded_text(f"tier {shown.shown_name(text)}"),
+    ):
+        assert not hostile.bypassed(place, text), ascii(place[:200])
+        assert hostile.shown_through_formatter(place, text), ascii(place[:200])
+
+
+def test_a_place_that_holds_raw_a_character_of_the_text_the_formatter_escapes_bypasses_it(
+    monkeypatch,
+):
+    """A raw slice from the middle of the text, with no run and not its first characters, still bypasses by any
+    control, bidirectional mark, separator or surrogate it carries (a newline splits a place, so it does not)."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    good = shown.shown_name(text)
+    escaped = [c for c in dict.fromkeys(text) if c != "\n" and not c.isprintable()]
+    assert len(escaped) >= 6
+    for bad in [text[3:30], *escaped]:
+        for place in (f"x {bad}", f"tier {good} or {bad}"):
+            assert hostile.bypassed(place, text), ascii(place[:200])
+            assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
+    assert not hostile.bypassed(f"{good}\nnext line", text)
+
+
+def test_a_sites_own_repr_of_a_cut_first_in_a_text_the_formatter_shows_whole_bypasses_it(
+    monkeypatch,
+):
+    """The formatter writes no quote between its mark and a text: `shown_repr` puts its quote before the mark."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    for place in (
+        shown.bounded_text(f"{text[:20]!r} is refused"),
+        shown.bounded_text(f"{text[:44]!r} is refused"),
+        shown.shown_name("") + repr(text[:20]),
+    ):
+        assert hostile.bypassed(place, text), ascii(place[:200])
+        assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
