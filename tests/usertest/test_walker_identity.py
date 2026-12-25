@@ -20,12 +20,16 @@ files, up.sh beside a stand-in `docker` that records its arguments, so nothing i
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import importlib
 import io
 import json
 import os
+import re
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -47,6 +51,7 @@ ENTRIES = OPERATOR_DIR / "bindings-entries.json"
 TESTS_SUBJECTS = ("ana", "bo", "bot")
 NAME, ROLE, INSTANCE = "Orla Quennby", "ethnographer", "ant-1"  # an invented person
 SUBJECT = "orla-quennby"
+USERTEST = OPERATOR_DIR / "bindings-usertest.json"
 STAND_IN = '#!/bin/sh\necho "$@" >> "$STAND_IN_LOG"\n'
 
 
@@ -193,6 +198,70 @@ def test_the_walker_form_reads_the_binding_walker_writes():
     compose = yaml.safe_load((ROOT / "deploy" / "compose.yaml").read_text())
     mounts = compose["services"]["surface"]["volumes"]
     assert "./disposable/run:/run/byoo-surface:ro" in mounts  # the runtime folder, read-only
+
+
+def sha256(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def mode(path: Path) -> int:
+    return stat.S_IMODE(path.stat().st_mode)
+
+
+def test_the_service_side_holds_only_digests_and_the_harness_copy_is_private(
+    disposable, tmp_path, monkeypatch
+):
+    done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
+    assert done.returncode == 0, done.stderr
+    (walker,) = re.findall(
+        rf"^{SUBJECT}: (\S+)$", done.stdout, re.MULTILINE
+    )  # printed once, at start
+    up, _, run = upped(tmp_path, "--entries", "ant", BYOO_DISPOSABLE_USERTEST="1")
+    assert up.returncode == 0, up.stderr
+    printed = dict(re.findall(r"^([a-z]+): ([A-Za-z0-9_-]{20,})$", up.stdout, re.MULTILINE))
+    assert set(printed) == {*TESTS_SUBJECTS, *(r["subject"] for r in rows_of(USERTEST))}, up.stdout
+    plain = [walker, *printed.values()]
+    # The service side (the folder mounted into the container): digests only, read by the service's user.
+    for name in ("walker.json", "bearers.json", "bindings.json"):
+        text = (run / name).read_text()
+        assert not [p for p in plain if p in text], f"{name} holds a bearer in plain text"
+        assert mode(run / name) == 0o644, name
+    assert sha256(walker) in (run / "walker.json").read_text()
+    held = json.loads((run / "bearers.json").read_text())
+    assert held["bearers"] == {sha256(v): who for who, v in printed.items()}
+    # The harness's copy of the test bearers: a 0600 file in a 0700 folder; never the walker's bearer.
+    harness = run / "harness"
+    copy = harness / "bearers.json"
+    assert harness.is_dir() and mode(harness) == 0o700, "no private harness folder"
+    assert mode(copy) == 0o600
+    assert json.loads(copy.read_text())["bearers"] == {v: who for who, v in printed.items()}
+    for path in (p for p in run.rglob("*") if p.is_file()):
+        assert walker not in path.read_text(), f"{path.name} holds the walker's bearer"
+    # The hook accepts exactly those bearers, comparing hex digests in constant time over every one.
+    compared: list[tuple] = []
+
+    def recorded(a, b):
+        compared.append((a, b))
+        return hmac.compare_digest(a, b)
+
+    monkeypatch.setattr(disposable.hmac, "compare_digest", recorded)
+    hook = disposable.hook_from(run / "bearers.json")
+    got = hook(walker)
+    assert got is not None and not got.claim.marked and got.claim.subject == SUBJECT
+    assert all(hook(v).claim.marked for v in printed.values())
+    compared.clear()
+    assert hook(printed["ana"]).claim.subject == "ana"
+    assert len(compared) == len(printed) + 1, (
+        compared
+    )  # no early exit: which bearer failed is not shown
+    for a, b in compared:
+        assert all(
+            re.fullmatch(r"[0-9a-f]{64}", str(x, "ascii") if isinstance(x, bytes) else x)
+            for x in (a, b)
+        ), (a, b)
+    assert (
+        hook(sha256(walker)) is None and hook(sha256(printed["ana"])) is None
+    )  # a digest is no bearer
 
 
 # ---- (G-a, G-c) the start check -----------------------------------------------------------------------
