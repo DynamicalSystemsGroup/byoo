@@ -7,6 +7,7 @@ unchanged; and this file's own bidirectional controls, kept here."""
 
 from __future__ import annotations
 
+import re
 import unicodedata
 
 import pytest
@@ -21,13 +22,23 @@ TAG = "\u2983"
 
 
 def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
-    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
+    `TAG`. The result is what an echo place holds where the formatter showed `text`: the tag, then those characters
+    as escaped (a short id the site built from the text may stand between them, as in `th-<text>`)."""
     real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(
-        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
-    )
+    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
     return TAG + real(head)
+
+
+def echoed(mark, texts) -> bool:
+    """The name is in the texts, and each time as the formatter returned it (the tag before it): no text writes it
+    by code of its own beside a place that shows it."""
+    texts = list(texts)
+    bare = mark[len(TAG) :]
+    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
+    return any(shown.search(t) for t in texts) and all(
+        t.count(bare) == len(shown.findall(t)) for t in texts
+    )
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -64,7 +75,7 @@ def test_the_type_name_is_handed_to_the_formatter(monkeypatch):
     mark = tagging_spy(monkeypatch, name)
     with pytest.raises(TypeError) as e:
         Guidance().put("book", "guidance", content)
-    assert mark in str(e.value)
+    assert echoed(mark, [str(e.value)])
 
 
 def test_the_message_for_an_ordinary_type_is_unchanged():

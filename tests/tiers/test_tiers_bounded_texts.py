@@ -19,6 +19,7 @@ astral character alone, printable and shown unchanged. Each site is also checked
 from __future__ import annotations
 
 import functools
+import re
 import sys
 import unicodedata
 from datetime import UTC, datetime
@@ -80,13 +81,23 @@ TAG = "\u2983"
 
 
 def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
-    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
+    `TAG`. The result is what an echo place holds where the formatter showed `text`: the tag, then those characters
+    as escaped (a short id the site built from the text may stand between them, as in `th-<text>`)."""
     real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(
-        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
-    )
+    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
     return TAG + real(head)
+
+
+def echoed(mark, texts) -> bool:
+    """The name is in the texts, and each time as the formatter returned it (the tag before it): no text writes it
+    by code of its own beside a place that shows it."""
+    texts = list(texts)
+    bare = mark[len(TAG) :]
+    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
+    return any(shown.search(t) for t in texts) and all(
+        t.count(bare) == len(shown.findall(t)) for t in texts
+    )
 
 
 def printable_line(text: str) -> bool:
@@ -471,7 +482,7 @@ def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
     monkeypatch.setattr(_HERE, "hold", lambda texts, name, **k: held.append(list(texts)))
     mark = tagging_spy(monkeypatch, ROUTED)
     ROUTES[label](name=ROUTED)
-    assert held and any(mark in t for t in held[-1]), label
+    assert held and echoed(mark, held[-1]), label
 
 
 # ---- an exception message that lists names is cut at the bound of a text -----------------------------------

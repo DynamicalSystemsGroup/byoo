@@ -8,6 +8,7 @@ and three bidirectional controls."""
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import unicodedata
@@ -24,13 +25,23 @@ TAG = "\u2983"
 
 
 def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
-    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
+    `TAG`. The result is what an echo place holds where the formatter showed `text`: the tag, then those characters
+    as escaped (a short id the site built from the text may stand between them, as in `th-<text>`)."""
     real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(
-        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
-    )
+    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
     return TAG + real(head)
+
+
+def echoed(mark, texts) -> bool:
+    """The name is in the texts, and each time as the formatter returned it (the tag before it): no text writes it
+    by code of its own beside a place that shows it."""
+    texts = list(texts)
+    bare = mark[len(TAG) :]
+    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
+    return any(shown.search(t) for t in texts) and all(
+        t.count(bare) == len(shown.findall(t)) for t in texts
+    )
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -90,7 +101,7 @@ def test_the_key_hands_the_record_to_the_formatter(monkeypatch):
     record = combined()
     mark = tagging_spy(monkeypatch, record)
     (key,) = refused(record).args
-    assert mark in key
+    assert echoed(mark, [key])
 
 
 def test_an_ordinary_id_keeps_its_text_and_the_substituted_record_still_answers():
