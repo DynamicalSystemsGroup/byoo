@@ -14,21 +14,23 @@ binding file beside this module (the tests' three identities, two persons and on
 identity). This module supplies only what is code:
 
 - `CRATES`: the synthetic pairing of the surface's tests (their kits, mounted read-only at `KITS`).
-- `hook(presented)`: the test token hook. It accepts only the throwaway bearer values `up.sh` writes for one
-  run (`VALUES`, in the runtime folder that git ignores), names the subject each was made for, stamps the
-  audience `up.sh` wrote beside them, and marks every claim as a test identity, so every act lands under a
-  `synthetic:` actor. The entry point accepts a marked claim only with `BYOO_SURFACE_TEST_IDENTITIES=1`, which
-  it takes only on a resource whose host is reserved for tests. No provider, no account, nothing fetched.
+- `hook(presented)`: the test token hook. It accepts only the throwaway bearer values `up.sh` made for one
+  run, of which `VALUES` (in the runtime folder that git ignores) holds only each value's sha256, compared in
+  constant time over every digest; it names the subject each was made for, stamps the audience `up.sh` wrote
+  beside them, and marks every claim as a test identity, so every act lands under a `synthetic:` actor. The
+  entry point accepts a marked claim only with `BYOO_SURFACE_TEST_IDENTITIES=1`, which it takes only on a
+  resource whose host is reserved for tests. No provider, no account, nothing fetched.
 - The user-test runs' identities (`bindings-usertest.json`, each a test identity), named by the hook only for
   a bearer file `up.sh` wrote under the run harness's flag `BYOO_DISPOSABLE_USERTEST=1` (`"usertest": true`),
   each marked like the three, through its row's client. Without the flag the hook is the one shipped.
 - One walker: a real person acting under their own identity for one walk (protocol section 3 forbids a
   `synthetic:` actor for a real participant). `walker.sh NAME ROLE INSTANCE` writes, in the same runtime
-  folder, the person's row and throwaway bearer (`walker.json`); `up.sh` then writes the run's binding file
-  beside it (`bindings.json`: the form's committed rows, each a test identity, the user-test rows under the
-  flag, and the person's one row, which is not) and lays `compose.walker.yaml` over the form, which points
-  the service at it. The hook gives the walker's bearer an unmarked claim, so the acts land under the
-  person's own actor; it never unmarks a test identity of either file, whatever the walker file names.
+  folder, the person's row and the sha256 of a throwaway bearer (`walker.json`; the value itself is printed
+  once and never written); `up.sh` then writes the run's binding file beside it (`bindings.json`: the form's
+  committed rows, each a test identity, the user-test rows under the flag, and the person's one row, which is
+  not) and lays `compose.walker.yaml` over the form, which points the service at it. The hook gives the
+  walker's bearer an unmarked claim, so the acts land under the person's own actor; it never unmarks a test
+  identity of either file, whatever the walker file names.
 - `startup(environ)`, run when the service imports this module (to name its hook): it refuses to start when
   the binding file holds two or more rows that are not test identities, or holds one in a committed file
   (beside this module), naming them; with exactly one, it writes one line naming that actor, and none
@@ -41,6 +43,7 @@ hook is named), and the installed pairings and the binding are the operator's (d
 from __future__ import annotations
 
 import dataclasses
+import hashlib
 import hmac
 import json
 import os
@@ -72,8 +75,9 @@ __all__ = ["CRATES", "hook", "hook_from", "startup"]
 
 
 def hook_from(values: Path, kits: Path = KITS) -> Any:
-    """The test token hook over the bearer values in `values` and the walker file beside it, read at each
-    call: a test identity's claim marked, the walker's not."""
+    """The test token hook over the bearer digests in `values` and the walker file beside it, read at each
+    call: a test identity's claim marked, the walker's not. The presented value's sha256 is compared with
+    every digest held, in constant time, so a refusal does not show which digest failed."""
     _kits(kits)
     from byoo_surface.layer.identity import Claim
     from byoo_surface.mcp.identity import Verified
@@ -89,12 +93,16 @@ def hook_from(values: Path, kits: Path = KITS) -> Any:
     def hook(presented: str) -> Any:
         held = json.loads(values.read_text())
         named = runs if held.get("usertest") is True else claims
-        claim = named.get(held["bearers"].get(presented, ""))
-        if claim is None and walker.is_file():
+        given = hashlib.sha256(presented.encode()).hexdigest().encode()
+        subject = ""
+        for digest, who in held["bearers"].items():  # no early exit
+            if hmac.compare_digest(given, str(digest).encode()):
+                subject = who
+        claim = named.get(subject)
+        if walker.is_file():
             person = json.loads(walker.read_text())
-            if person["subject"] not in runs and hmac.compare_digest(
-                presented.encode(), str(person["bearer"]).encode()
-            ):
+            same = hmac.compare_digest(given, str(person.get("bearer_sha256", "")).encode())
+            if claim is None and same and person["subject"] not in runs:
                 claim = Claim(ANA.issuer, person["subject"], person["client"], marked=False)
         return None if claim is None else Verified(claim, held["audience"])
 
@@ -102,7 +110,7 @@ def hook_from(values: Path, kits: Path = KITS) -> Any:
 
 
 def hook(presented: str) -> Any:
-    """The service's token hook: the bearer values of this run."""
+    """The service's token hook: the bearer digests of this run."""
     return hook_from(VALUES)(presented)
 
 

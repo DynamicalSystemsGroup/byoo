@@ -29,7 +29,7 @@ from byoo_surface.layer.registry import Registry
 from byoo_surface.mcp import sdk
 from byoo_surface.mcp import settings as config
 from support import budgets
-from test_deploy import disposable_env, host_path
+from test_deploy import digested, disposable_env, host_path
 
 from byoo.process import RoleKind
 
@@ -73,7 +73,7 @@ def served(
     resource = env[config.RESOURCE_VARIABLE]
     bearers = {f"b-{who}": who for who in (*PERSONS, AGENT)}
     values = tmp_path / "bearers.json"
-    values.write_text(json.dumps({"audience": resource, "bearers": bearers}))
+    values.write_text(json.dumps({"audience": resource, "bearers": digested(bearers)}))
     hooks = tmp_path / "hooks"
     hooks.mkdir()
     (hooks / "run_hook.py").write_text(
