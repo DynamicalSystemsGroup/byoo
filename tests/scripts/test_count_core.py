@@ -130,3 +130,47 @@ def test_repo_without_packages_fails_with_message(tmp_path):
     assert "Traceback" not in done.stderr
     assert done.stderr == "count_core: not found: packages\n"
     assert done.returncode == 1
+
+
+def _bare_repo(repo: Path, pyproject: str) -> None:
+    """A folder with a pyproject.toml, a one-line core and an empty packages/."""
+    (repo / "src/byoo").mkdir(parents=True)
+    (repo / "src/byoo/core.py").write_text("a = 1\n")
+    (repo / "packages").mkdir()
+    (repo / "pyproject.toml").write_text(pyproject)
+
+
+@pytest.mark.parametrize("ref", [[], ["--ref", "HEAD"]], ids=["tree", "ref"])
+def test_missing_repo_fails_with_message(tmp_path, ref):
+    repo = tmp_path / "no-such-repo"
+    done = _run("--repo", str(repo), *ref)
+    assert "Traceback" not in done.stderr
+    assert done.stderr == f"count_core: not found: {repo.resolve()}\n"
+    assert done.returncode == 1
+
+
+@pytest.mark.parametrize("ref", [[], ["--ref", "HEAD"]], ids=["tree", "ref"])
+def test_repo_that_is_a_file_fails_with_message(tmp_path, ref):
+    repo = tmp_path / "a-file"
+    repo.write_text("not a folder\n")
+    done = _run("--repo", str(repo), *ref)
+    assert "Traceback" not in done.stderr
+    assert done.stderr == f"count_core: not found: {repo.resolve()}\n"
+    assert done.returncode == 1
+
+
+def test_pyproject_without_project_table_fails_with_message(tmp_path):
+    _bare_repo(tmp_path / "repo", '[tool.x]\nname = "x"\n')
+    done = _run("--repo", str(tmp_path / "repo"))
+    assert "Traceback" not in done.stderr
+    assert done.stderr == "count_core: not found: [project] in pyproject.toml\n"
+    assert done.returncode == 1
+
+
+def test_malformed_pyproject_fails_with_message(tmp_path):
+    _bare_repo(tmp_path / "repo", "[project\n")
+    done = _run("--repo", str(tmp_path / "repo"))
+    assert "Traceback" not in done.stderr
+    assert done.stderr.startswith("count_core: malformed: pyproject.toml: ")
+    assert len(done.stderr.splitlines()) == 1
+    assert done.returncode == 1
