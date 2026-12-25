@@ -23,6 +23,8 @@ import hashlib
 import importlib.util
 import json
 import re
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -473,8 +475,55 @@ def test_sc_3_2_marks_each_test_its_unmet_conditions_gate_as_carried_by_the_agen
     assert unmet <= set(GATES), ("an unmet condition gates no named test", unmet - set(GATES))
     gated = set().union(*(GATES[k] for k in unmet))
     rows = verdicts(text)
-    assert {c for c, v in rows.items() if v == CARRIED} == gated
+    assert {c for c, v in rows.items() if v == CARRIED} == gated - NO_USER_RUN
+    assert {c for c, v in rows.items() if v.startswith(NEITHER)} == gated & NO_USER_RUN
     assert {base(c) for c in rows} == scenario_tests()
+
+
+# ---- R2's part of UC-3 (i): no user run on either pairing, an automated test instead ---------------------
+
+NEITHER = "not tested in a user run on either pairing"
+NO_USER_RUN = {"UC-3 (i), R2 beyond its role"}
+AUTOMATED = (
+    "tests/process/test_guard_permissions.py"
+    "::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it"
+)
+"""The automated test that covers the refusal of a person role acting without the deciding power: the status
+gate, built to enforce deciders, refuses the person role author the change whose decider is the person role
+editor (decider not allowed), and lets editor make it."""
+
+
+@pytest.mark.parametrize("run", ["SC-3.2", "SC-3.2-agentic"])
+def test_r2_s_part_of_uc_3_i_is_untested_in_a_user_run_on_either_pairing_and_names_its_automated_test(
+    run,
+):
+    rows = verdicts(record(run))
+    for test in NO_USER_RUN:
+        verdict = rows.get(test, "")
+        assert verdict.startswith(NEITHER), (run, test, verdict)
+        assert re.findall(r"tests/\S+?\.py::test_\w+", verdict) == [AUTOMATED], (run, verdict)
+
+
+def test_the_automated_test_named_for_r2_s_part_exists_by_that_id():
+    got = subprocess.run(
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            "--collect-only",
+            "-q",
+            "-p",
+            "no:cacheprovider",
+            AUTOMATED,
+        ],
+        check=False,
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    assert got.returncode == 0, got.stdout + got.stderr
+    assert AUTOMATED in got.stdout.splitlines(), got.stdout
 
 
 # ---- what a start hash holds, and the seeded waivers ----------------------------------------------------
@@ -519,7 +568,6 @@ def test_each_seeded_waiver_waives_its_finding_as_the_instance_reads_it_back(nam
 # ---- SC-3.2-agentic: the narrow binding that carries what SC-3.2's pairing leaves untested --------------
 
 CARRIED_HERE = "carried for SC-3.2: to be judged after the run"
-NOT_EITHER = "not tested on this pairing either"
 AGENTIC_GATES = {"R2-deciding": {"UC-3 (i), R2 beyond its role"}}
 """What the narrow binding's own unmet conditions leave untested of what it carries."""
 
@@ -573,14 +621,14 @@ def test_sc_3_2_agentic_carries_exactly_what_sc_3_2_leaves_untested_and_together
     whole = scenario_tests()
     assert {t.split(" ")[0] for t in whole} == {"UC-2", "UC-3"}
     heavy, agentic = verdicts(record("SC-3.2")), verdicts(record("SC-3.2-agentic"))
-    carried = {c for c, v in heavy.items() if v == CARRIED}
+    carried = {c for c, v in heavy.items() if v == CARRIED or v.startswith(NEITHER)}
     assert set(agentic) == carried, (sorted(agentic), sorted(carried))
     unmet = {k for k, v in conditions(record("SC-3.2-agentic")).items() if v == "not met"}
     assert unmet <= set(AGENTIC_GATES), unmet
     gated = set().union(*(AGENTIC_GATES[k] for k in unmet))
     for test, verdict in agentic.items():
         assert base(test) in whole, test
-        wanted = NOT_EITHER if test in gated else CARRIED_HERE
+        wanted = NEITHER if test in gated else CARRIED_HERE
         assert verdict.startswith(wanted), (test, verdict)
-    judged = {base(c) for c, v in heavy.items() if v != CARRIED}
+    judged = {base(c) for c, v in heavy.items() if v != CARRIED and not v.startswith(NEITHER)}
     assert judged | {base(c) for c in agentic} == whole
