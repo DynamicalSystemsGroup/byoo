@@ -66,31 +66,40 @@ def test_every_test_file_is_in_exactly_one_shard():
     assert shards.check(ROOT) == []
 
 
-def test_planted_top_level_file_in_no_shard_fails(tmp_path):
-    tree = _mirror(tmp_path)
-    assert shards.check(tree) == []
-    (tree / "tests" / "test_planted_new_file.py").touch()
-    problems = shards.check(tree)
-    assert any("tests/test_planted_new_file.py" in p and "no shard" in p for p in problems), (
-        problems
+def _in_rest(rel: str, table=None) -> bool:
+    """The file is run by s4-rest: under one of its paths and under none of its ignores."""
+    table = table or shards.SHARDS
+    under = shards._under
+    return any(under(rel, p) for p in table["s4-rest"]["paths"]) and not any(
+        under(rel, p) for p in table["s4-rest"].get("ignore", [])
     )
 
 
-def test_planted_new_directory_in_no_shard_fails(tmp_path):
+def test_planted_top_level_file_lands_in_s4_rest(tmp_path):
+    tree = _mirror(tmp_path)
+    assert shards.check(tree) == []
+    (tree / "tests" / "test_planted_new_file.py").touch()
+    assert shards.check(tree) == []
+    resolved = shards._resolved(shards.SHARDS)
+    assert _in_rest("tests/test_planted_new_file.py", resolved)
+
+
+def test_planted_new_directory_lands_in_s4_rest(tmp_path):
     tree = _mirror(tmp_path)
     assert shards.check(tree) == []
     (tree / "tests" / "planted_dir").mkdir(parents=True)
     (tree / "tests" / "planted_dir" / "test_inside.py").touch()
-    problems = shards.check(tree)
-    assert any("tests/planted_dir/test_inside.py" in p for p in problems), problems
+    assert shards.check(tree) == []
+    resolved = shards._resolved(shards.SHARDS)
+    assert _in_rest("tests/planted_dir/test_inside.py", resolved)
 
 
 def test_a_file_in_two_shards_fails(tmp_path):
     tree = _mirror(tmp_path)
     table = dict(shards.SHARDS)
-    table["s9-twice"] = {"paths": ["tests/test_smoke.py"], "ignore": []}
+    table["s9-twice"] = {"paths": ["tests/factors"], "ignore": []}
     problems = shards.check(tree, table)
-    assert any("tests/test_smoke.py" in p and "2 shards" in p for p in problems), problems
+    assert any("tests/factors/" in p and "2 shards" in p for p in problems), problems
 
 
 def test_a_path_that_does_not_exist_fails(tmp_path):
