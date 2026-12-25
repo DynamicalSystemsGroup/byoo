@@ -17,7 +17,7 @@ from typing import Any
 
 import pytest
 import shown_producers  # noqa: F401 (registers the producers)
-import shown_sites  # noqa: F401 (registers the drivers)
+import shown_sites  # registers the drivers; its SCRATCH is set below
 from shown_drivers import DRIVERS, code_of
 from shown_hostile import HOSTILE, TRIPWIRE, _ticking
 
@@ -40,6 +40,16 @@ class MarkObj:
 MARKER = "ZQXMARKZ\x01"
 """A text that is no valid name, so that the sites that check a name refuse it; its printable head is what is looked for."""
 HEAD = MARKER[:-1]
+
+
+@pytest.fixture(scope="module", autouse=True)
+def _scratch(tmp_path_factory):
+    """The folder the drivers make their stores under (`shown_sites.SCRATCH`), for this module; given back after it."""
+    folder = tmp_path_factory.mktemp("shown-sites")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(shown_sites, "SCRATCH", folder)
+        yield folder
+
 
 # ---- the literal bounds --------------------------------------------------------------------------------------
 
