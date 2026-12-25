@@ -611,6 +611,8 @@ def test_a_candidate_nested_just_under_the_bound_is_shown_as_one_bounded_line(ri
 
 # ---- a handle a request gives is not echoed ------------------------------------------------------------
 
+HANDLE_TAIL = 16
+"""The last characters of a handle by which a place that echoes any piece of its end is told."""
 HANDLES = [
     ("a promotion kept under no handle", "surface.promote", lambda h: {"handle": h}),
     ("a set of handles no trial is kept under", "surface.bulk-land", lambda h: {"handles": [h]}),
@@ -627,8 +629,11 @@ def test_a_handle_no_trial_is_kept_under_is_not_echoed(rig, label, name, argumen
     refused(got, label)
     assert got["kind"] == "surface:unknown-trial", got
     shown = forms.shown(h[:20], forms.NAME_SHOWN)[1:-1]
+    tail = h[
+        -HANDLE_TAIL:
+    ]  # the combined text's last letters: a piece of it from anywhere but its start
     for text in strings(got):
-        assert h not in text and shown not in text, (label, text[:100])
+        assert h not in text and shown not in text and tail not in text, (label, text[:100])
     assert rig.hash() == before
 
 
