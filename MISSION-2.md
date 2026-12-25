@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. Approved only by the recorded act below. Nothing in this mission is executed before then. |
+| **Status** | DRAFT. One of three documents approved before Mission 2 starts: this scope, `MISSION-2-foundations.md` (the theory byoo makes actionable) and `MISSION-2-prior-art.md` (the prior-art index). Approved only by the recorded act below; nothing in this mission is executed before all three are approved. |
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 17); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); `tradespace` 0.3.0, as a model for metric conditions; the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 20); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); `tradespace` 0.3.0, as a model for metric conditions; the first mission and its records |
 
 ## Purpose
 
@@ -46,7 +46,7 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 
 | ID | Deliverable | Serves |
 |---|---|---|
-| D-1 | **Research spike**, first and considerable: *Protocols and Institutions*, the GDS foundations and block-diagram papers, MAIDs, BlockScience's GDS writing, `gds-core`, eBike's AICC framework, Flexo MMS, SysML v2 tooling, SQLite and MongoDB access, data-science pipeline interfaces, OB-CAIE, DEER and CA/CP, and the fit with DSG's mission-twin work (whose private sources are read, never committed). A record of what byoo should take from each | G1 to G6 |
+| D-1 | **Research spike**, first and considerable, starting from `MISSION-2-foundations.md` and `MISSION-2-prior-art.md`: *Protocols and Institutions*, the GDS foundations and block-diagram papers, MAIDs, BlockScience's GDS writing, `gds-core`, eBike's AICC framework, Flexo MMS, SysML v2 tooling, SQLite and MongoDB access, data-science pipeline interfaces, KOI, the data-mesh and *Why Is There Data* papers, OB-CAIE, DEER and CA/CP, and the fit with DSG's mission-twin work (whose private sources are read, never committed). A record of what byoo should take from each | G1 to G6 |
 | D-2 | **Concept audit**: each concept of today's base kept, made a block, moved out, or removed, with its reason, for the chief engineer's approval before the base changes | G1, G7 |
 | D-3 | **Trade studies** for the choices that are hard to undo: how the blocks and the metric vector are declared, the domain interface across the four representations, the oracle interface, the relation to `gds-core`, and the tools for SysML v2, SQLite and MongoDB | G1 to G4, G7 |
 | D-4 | **The contracts, rewritten**: domain, process, metric vector, and the drill-down by stage and step | G1 to G5 |

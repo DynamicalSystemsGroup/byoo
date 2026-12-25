@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:02 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:09 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -116,3 +116,21 @@ Said at about 10:51.
 Said at about 11:02.
 
 > zero may be attainable; and is considered desireable but we're not expecting convergence to be sticky. i am not sure how much of the tradespace machinery is reusable its possible we may need to build an adapter if we want to use it. my preferrence is not to encode a direct dependency but rather to develop the statespace to nonnegative real valued vector as typing enforcement. these are still essentially oracles. they can be built with datascience/ML pipeline style interfaces so we don't need to be responsible for how and where they are authored just ensure they can be dropped in
+
+## 18. Prior art surveyed, not depended on; a tool, not a theory paper
+
+Said at about 11:08.
+
+> make sure the past work on ebike and koi are surveyed. also look at the gds foundations paper and the gds-core code. i don't want any of these things to be dependencies but i want to make sure you have an adequate index for prior art and an understanding of the core concepts. this project exists to make all this theory into a thin actionable tool for declaring and enacting SOPs to deliver coordination mechanisms and policies in situ. this is protocols and institutions but not a theory paper
+
+## 19. Additional prior art
+
+Said at about the time of 18.
+
+> why is there data and data mesh architecture: interoperability, cooperation and coregulation also belong in your survey
+
+## 20. Three documents to approve
+
+Said at about 11:09.
+
+> the prior art index should be a seperate document from the mission. and i think you also get a summary of the protocols and institutions / GDS. so we need 3 docs to be approved before we can start mission 2
