@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 12); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 13); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
 
 ## Purpose
 
@@ -16,6 +16,7 @@ byoo is for instituting **protocols**, in the sense of *Protocols and Institutio
 - The **process ontology** is the protocol. It is built from two building blocks, **lifecycle** and **AICC** (ask, ingest, conform, confirm). Both may loop: neither aims at a final state, because a data product is maintained, not finished.
 - An action is admissible when the actor's role, the lifecycle stage and AICC step, and the affordances of the systems it touches all allow it. byoo mediates only the actions that go through it; actors use it by agreement or by organisational policy, and other systems may change the world without it.
 - byoo stays as thin as possible: one mechanism, used to coordinate activities in many applications and on many surfaces (the command line, MCP and agents today). What an application needs is written in its ontologies, not added to byoo.
+- byoo implements a policy; it does not make one. Deciding the protocol (which properties matter, who holds which authority, what each stage allows) is the organisation's act, done outside byoo; byoo carries out what was decided. Nor does byoo own cloud infrastructure, simulations or any other heavier process: those vary widely by application, and in a concrete byoo-based application they appear as tools that can be called and systems that can be read from or written to, each through its declared affordances.
 
 The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than this idea needs. This mission refactors byoo to the idea above, makes it simpler, and comes before the documentation site (#32) and the PyPI release (#31).
 
@@ -31,6 +32,8 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 ## Non-goals
 
 - The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
+- Policy making: choosing the protocol, its properties and its authorities.
+- Owning or operating cloud infrastructure, simulations, analysis pipelines, model-checking or any other heavier process; byoo calls them, and reads and writes them, only as declared systems of a concrete application.
 - A third building block or a general workflow engine.
 - Enforcing that actors use byoo, administering the systems it touches, or a synchronisation engine.
 - Identity: an actor is a GitHub handle, and users bring their own credentials for other systems (OD-2).
