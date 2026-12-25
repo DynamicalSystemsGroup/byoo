@@ -444,6 +444,36 @@ def test_the_message_of_an_assembly_error_is_bounded_and_its_lines_are_printable
     assert any(r.id == code for r in err.rejections)
 
 
+ROUTED = hostile.combined()
+"""The name the routing checks run: while `hostile.formatter_spy` is on, each text the formatter returns begins with
+`hostile.TAG`, so a place that holds the name in another form shows a site that wrote it by code of its own."""
+
+
+def through_formatter(places, name=ROUTED) -> bool:
+    """No place holds `name` in a form the formatter did not return (`hostile.bypassed`), and one place shows it
+    as the formatter returned it (`hostile.shown_through_formatter`)."""
+    places = list(places)
+    assert [ascii(p[:300]) for p in places if hostile.bypassed(p, name)] == []
+    return any(hostile.shown_through_formatter(p, name) for p in places)
+
+
+@pytest.mark.parametrize("site", ASSEMBLY_SITES)
+def test_a_finding_of_check_1_and_the_message_hand_the_name_to_the_formatter(site, monkeypatch):
+    """The parts of the site's finding hold the name only as the formatter returned it, and one part shows it; no
+    line of the assembly error's message holds it in another form (the spy marks a finding's id too: the formatter
+    shows it)."""
+    code, declared = ASSEMBLY_SITES[site]
+    hostile.formatter_spy(monkeypatch)
+    onto = make(**declared(ROUTED))
+    ours = [r for r in check_process(onto, ("rd",)) if str.replace(r.id, hostile.TAG, "") == code]
+    assert ours, site
+    assert through_formatter(t for r in ours for t in (r.found, r.where, r.required)), site
+    err = caught(assemble, onto, ("rd",))
+    assert isinstance(err, AssemblyError), repr(err)[:200]
+    lines = lines_of(str(err))
+    assert [ascii(line[:300]) for line in lines if hostile.bypassed(line, ROUTED)] == [], site
+
+
 def test_an_assembly_error_holds_every_reason_and_cuts_its_message_at_the_bound_of_a_text():
     ids = tuple(transition(id=f"t{i:03d}") for i in range(300))
     ids += tuple(transition(id=f"t{i:03d}") for i in range(300))
@@ -491,6 +521,13 @@ def test_a_rejection_built_from_a_hostile_text_is_bounded_and_one_printable_line
     assert printable_line(str(r))
 
 
+@pytest.mark.parametrize("part", ["id", "found", "where", "required"])
+def test_a_rejection_hands_a_hostile_text_to_the_formatter(part, monkeypatch):
+    hostile.formatter_spy(monkeypatch)
+    r = Rejection(**{"id": "RR-1", "found": "f", "where": "w", "required": "r", part: ROUTED})
+    assert through_formatter([getattr(r, part)]), part
+
+
 def test_a_rejection_within_the_bound_is_the_text_it_was_built_from():
     r = Rejection("RR-1", "found", "where", "required")
     assert (r.id, r.found, r.where, r.required) == ("RR-1", "found", "where", "required")
@@ -510,6 +547,17 @@ def test_the_reason_of_an_exemption_is_bounded_and_one_printable_line(name):
     got = Admissibility(onto).check("edit", status="draft")
     assert isinstance(got, Admission) and got.status_kept, got
     hold([got.reason], name, shown=False, whole=False)
+
+
+def test_the_reason_of_an_exemption_is_handed_to_the_formatter(monkeypatch):
+    hostile.formatter_spy(monkeypatch)
+    onto = make(
+        admissibility=(AdmissibilityEntry("edit", status="draft", admit=False, reason="no"),),
+        exemptions=(Exemption("edit", "draft", reason=ROUTED),),
+    )
+    got = Admissibility(onto).check("edit", status="draft")
+    assert isinstance(got, Admission) and got.status_kept, got
+    assert through_formatter([got.reason])
 
 
 def test_the_reason_of_an_exemption_within_the_bound_is_the_text_declared():
@@ -760,6 +808,16 @@ def test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line
     got = caught(SITES[site], name)
     assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
     hold(parts(got), name)
+
+
+@pytest.mark.parametrize("site", ECHO_SITES)
+def test_a_refusal_or_a_message_hands_the_name_to_the_formatter(site, monkeypatch):
+    """Each text of the refusal, or the message, holds the name only as the formatter returned it, and one shows
+    it: a site that writes the name by code of its own fails here."""
+    hostile.formatter_spy(monkeypatch)
+    got = caught(SITES[site], ROUTED)
+    assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
+    assert through_formatter(parts(got)), site
 
 
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
@@ -1031,6 +1089,16 @@ def test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_mess
     hold([str(err)], name, shown=False)
     assert len(err.args) == 1 and isinstance(err.args[0], str)
     hold([err.args[0]], name, shown=False)
+
+
+@pytest.mark.parametrize("site", ENTRY_SITES)
+def test_a_name_that_is_not_registered_is_handed_to_the_formatter(site, monkeypatch):
+    """The key error's one argument holds the name as the formatter returned it (its text, `repr` of that
+    argument, writes each backslash twice, so the argument is what is read)."""
+    hostile.formatter_spy(monkeypatch)
+    err = caught(REGISTRY_SITES[site], ROUTED)
+    assert isinstance(err, KeyError), repr(err)[:200]
+    assert through_formatter([err.args[0]]), site
 
 
 @pytest.mark.parametrize("site", REGISTRY_SITES)
