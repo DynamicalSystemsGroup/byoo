@@ -55,15 +55,15 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
    for host and origin checks, the bearer-token verifier, a `/healthz` route and one-call-at-a-time execution [11][12].
    No tool is written by hand: `Service.offered()` renders the layer's catalogue for the instance's installed pairing at
    each call, so an action added to a pairing becomes a tool with no change to the adapter [12]. The adapter package
-   (`mcp/` is 3,099 lines in nine modules) is where Mission 2's R-12 line count will fall, and `sdk.py` and `oidc.py`
-   are over half of it [11].
+   (`mcp/` is 3,099 lines in ten modules) is where part of Mission 2's R-12 count will fall; `sdk.py` and `oidc.py`
+   are 40 percent of it (781 and 469 lines) [11].
 10. **One process serves one instance today.** The service entry point takes one instance and one installed pairing
     from environment or options (`BYOO_SURFACE_INSTANCE`, `_ENTRY`, `_INSTALLED`, `_STORE`, `_BINDINGS`, `_RESOURCE`,
     `_ISSUER`); the command line is an adapter over the same operations layer, building its commands at each call from
     the operations offered, locally or through `--service URL` against a hosted service [11][13]. A class is found by
     name through the entry-point group `byoo_surface.entries`, one per workspace package [11][14]. So "two
     instances side by side" (R-14) is now two containers, or two instances of one entry in one store; the SDK does
-    not stop either.
+    not stop either (my inference).
 11. **The image practice already exists and matches the usual practice.** `deploy/Containerfile` is a single-stage
     build: base `python:3.12.8-slim-bookworm` pinned by tag, uv copied from `ghcr.io/astral-sh/uv:0.9.18`, `git`
     installed without recommends (the store runs the git program), `uv sync --frozen --no-dev --no-editable
