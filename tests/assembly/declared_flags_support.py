@@ -12,7 +12,6 @@ cases (`python -c`, killed on a time limit), so that a case that hangs or grows 
 from __future__ import annotations
 
 import dataclasses
-import functools
 import importlib
 import json
 import pkgutil
@@ -619,9 +618,9 @@ print(json.dumps(dfs.JOBS[{job!r}]({group!r})))
 """
 
 
-@functools.cache
-def outcomes(job: str, group: str) -> dict | list | str:
-    """What a job of the support module gave for a group, run in a child process; or why the child gave none."""
+def outcome(job: str, group: str) -> dict | list | str:
+    """What a job of the support module gave for a group, run in a child process; or why the child gave none.
+    Each run is a new child: the session fixture `outcomes` (`tests/assembly/conftest.py`) holds what it gave."""
     try:
         done = subprocess.run(
             [
@@ -645,7 +644,8 @@ def outcomes(job: str, group: str) -> dict | list | str:
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def got(job: str, group: str, key: str | None = None):
+def got(outcomes, job: str, group: str, key: str | None = None):
+    """What `job` gave for `group` (through the fixture `outcomes`), or its entry `key`."""
     result = outcomes(job, group)
     assert isinstance(result, dict | list), result
     return result if key is None else result[key]

@@ -52,5 +52,9 @@ its own text puts on its path the folders it imports from, and a file that also 
 - *Later:* the child runner and its memory watcher (`tests/support/child.py`, rule 1), the role sizes
   (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/records.py`, rule 3), the hostile values
   (`tests/support/hostile.py`, rule 6) and the pin tables
-  (`tests/support/pins.py`, rule 8); for rule 5, `pythonpath` set once and session fixtures in a folder's
-  `conftest.py`.
+  (`tests/support/pins.py`, rule 8).
+
+A result that more than one test file reads (a child's run, a built registry) is held by a session fixture in
+the folder's `conftest.py` (`tests/assembly/conftest.py`: `outcomes`), not by a cache on a helper module: the
+fixture gives it back when the session ends (rule 5). A registry a module fills is frozen once filled
+(`types.MappingProxyType`).
