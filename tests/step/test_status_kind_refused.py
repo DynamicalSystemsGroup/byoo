@@ -470,6 +470,7 @@ def _guard():
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()
 from byoo.process import *
+from byoo.shown import SORT_CAP
 from byoo.step import InMemoryTrialPort, Request, Step
 ONT = ProcessOntology(
     roles=(Role("p", RoleKind.PERSON),),
