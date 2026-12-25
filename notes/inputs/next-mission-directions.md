@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:51 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:02 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -110,3 +110,9 @@ Said at about 10:45.
 Said at about 10:51.
 
 > i think the metrics vector function of the domain model needs to be a 3rd primary attribute of the concrete class byoo instantiates. it is allowed to be empty. but the key is that its a vector of functions from the statespace (defined by the domain model) to the positive reals. computing or updating that vector happens when the process ontology calls for it. it can also be read from to inform decisions, and probably most importantly a proposed actions consequence on that vectors value can be estimated. some process ontologies may require elementwise improvements or event directional improvement based on inner products. this is precisely how we get back to controls based stability and convergence results even though we support rich statespaces
+
+## 17. Metrics as drop-in oracles, enforced by type
+
+Said at about 11:02.
+
+> zero may be attainable; and is considered desireable but we're not expecting convergence to be sticky. i am not sure how much of the tradespace machinery is reusable its possible we may need to build an adapter if we want to use it. my preferrence is not to encode a direct dependency but rather to develop the statespace to nonnegative real valued vector as typing enforcement. these are still essentially oracles. they can be built with datascience/ML pipeline style interfaces so we don't need to be responsible for how and where they are authored just ensure they can be dropped in
