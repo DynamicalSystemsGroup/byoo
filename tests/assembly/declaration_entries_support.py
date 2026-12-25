@@ -409,6 +409,12 @@ KINDS = (
     "an instance of another declaration class",
 )
 """The kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance."""
+KEPT = "an instance whose methods all raise"
+"""The one kind each entry and each part a reader of `Names` judges takes; every kind of `KINDS` runs once at the
+reader itself (`declared_flags_support.run_readers`). A collection a check of its own reads (`own`) takes them all."""
+KEPT_CONTAINER = "a dict"
+"""The one value each collection a reader of `Names` judges takes in place of itself (as `KEPT`)."""
+SETS = {"set": set, "frozenset": frozenset}
 
 
 def hostile(right: object) -> dict[str, Any]:
@@ -421,6 +427,12 @@ def hostile(right: object) -> dict[str, Any]:
 
 
 _OF_RIGHT = ("the class of the kind", "an instance of another declaration class")
+
+
+def own(row: Row) -> bool:
+    """Whether a check of its own reads the collection, not a reader of `Names`: the couplings' are
+    `coupling_kinds`' (src/byoo/coupling/validate.py:24)."""
+    return row.path.startswith("pair.couplings")
 
 
 STR_KINDS = ("a str", "a long str", "a lone-surrogate str")
@@ -482,17 +494,24 @@ POINTS = {
 }
 
 
-def observe(p: Pairing, points: tuple[str, ...]) -> dict[str, dict]:
-    """What each entry point did with `p`: what it raised, its reasons, and the methods of a value that ran."""
+def observe(p: Pairing, points: tuple[str, ...], value: object = dks.UNSEEN) -> dict[str, dict]:
+    """What each entry point did with `p`: what it raised, its reasons, the methods of a value that ran, and the
+    readers of `Names` `value` was handed to."""
     out = {}
     for name in points:
         del CALLS[:]
         raised, reasons = None, []
-        try:
-            reasons = _out(POINTS[name](p))
-        except Exception as err:  # noqa: BLE001 (the test says what was raised)
-            raised = f"{type(err).__name__}: {str(err)[:200]}"
-        out[name] = {"raised": raised, "reasons": reasons, "calls": list(CALLS)}
+        with dks.reading(value) as seen:
+            try:
+                reasons = _out(POINTS[name](p))
+            except Exception as err:  # noqa: BLE001 (the test says what was raised)
+                raised = f"{type(err).__name__}: {str(err)[:200]}"
+        out[name] = {
+            "raised": raised,
+            "reasons": reasons,
+            "calls": list(CALLS),
+            "routed": sorted(seen),
+        }
     return out
 
 
@@ -505,27 +524,55 @@ def with_value(path: str, value: object) -> Pairing:
     return dks.put(dks.full(), dks.steps(path), value)
 
 
-def run_group(group: str) -> dict[str, dict]:
+def row_kinds(row: Row, whole: bool = False) -> list[str]:
+    """The kinds an entry of `row` takes: not `whole`, the one that runs at the place (`KEPT`), or every kind where
+    a check of its own reads it."""
+    every = whole or own(row)
+    return [k for k in KINDS if (every or k == KEPT) and not (row.str_ok and k in STR_KINDS)]
+
+
+def container_kinds(row: Row, whole: bool = False) -> list[str]:
+    """The values `row`'s collection is replaced by (a set of tiers is a collection of tiers: its members are
+    judged), as `row_kinds` chooses them."""
+    every = whole or own(row)
+    return [
+        k
+        for k in NOT_COLLECTIONS
+        if (every or k == KEPT_CONTAINER) and not (row.path == "tiers.tiers" and k == "a set")
+    ]
+
+
+def run_group(group: str, whole: bool = False) -> dict[str, dict]:
     out: dict[str, dict] = {}
+
+    def follow(value: object) -> object:
+        """The value whose readers are followed (`dks.reading`): none in the whole matrix."""
+        return dks.UNSEEN if whole else value
+
     for row in ROWS:
         if row.group != group:
             continue
         entry = dks.get(dks.full(), [*dks.steps(row.path), ("idx", 0)])
-        for kind, value in hostile(entry).items():
-            if row.str_ok and kind in STR_KINDS:
-                continue
-            out[f"{row.path}|{kind}"] = observe(with_entry(row, value), row.points)
-        for kind, value in NOT_COLLECTIONS.items():
-            if row.path == "tiers.tiers" and kind == "a set":
-                continue  # a set of tiers is a collection of tiers: its members are judged
-            out[f"{row.path}|container|{kind}"] = observe(with_value(row.path, value), row.points)
+        values = hostile(entry)
+        for kind in row_kinds(row, whole):
+            value = values[kind]
+            out[f"{row.path}|{kind}"] = observe(with_entry(row, value), row.points, follow(value))
+        for kind in container_kinds(row, whole):
+            value = NOT_COLLECTIONS[kind]
+            out[f"{row.path}|container|{kind}"] = observe(
+                with_value(row.path, value), row.points, follow(value)
+            )
         if not isinstance(entry, str):
             out[f"{row.path}|subclass"] = observe(with_entry(row, subclass_of(entry)), row.points)
     for one in SINGLES:
         if one.group != group:
             continue
-        for kind, value in hostile(dks.get(dks.full(), dks.steps(one.path))).items():
-            out[f"{one.path}|{kind}"] = observe(with_value(one.path, value), one.points)
+        values = hostile(dks.get(dks.full(), dks.steps(one.path)))
+        for kind in KINDS if whole else (KEPT,):
+            value = values[kind]
+            out[f"{one.path}|{kind}"] = observe(
+                with_value(one.path, value), one.points, follow(value)
+            )
     return out
 
 

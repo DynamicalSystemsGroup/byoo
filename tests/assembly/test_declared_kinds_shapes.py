@@ -262,13 +262,23 @@ def reasons_of(path: str, value) -> list[list[str]]:
     return out["reasons"]
 
 
-@pytest.mark.parametrize("kind", ONE_REASON)
+# the one kind each of these places takes: every kind runs at the reader of `Names` that judges it (the pairs and
+# the types at `pair` and `items`, the initial status at `name`: `test_declared_name_kinds.py`)
+KEPT = {"collection": "a set", "initial": "a subclass of str"}
+ROUTED = {  # each of these places, the value it takes, and the reader of `Names` that judges it
+    **{pair: (path, "a set", "pair") for pair, path in PAIRS.items()},
+    "types": ("domain.types", "a set", "entries"),
+    "initial status": ("domain.types[0].initial_status", "a subclass of str", "name"),
+}
+
+
+@pytest.mark.parametrize("kind", [KEPT["collection"]])
 def test_a_types_declaration_that_is_no_collection_is_one_reason_not_two(kind):
     got = reasons_of("domain.types", ONE_REASON[kind])
     assert len(got) == 1, got
 
 
-@pytest.mark.parametrize("kind", ONE_REASON)
+@pytest.mark.parametrize("kind", [KEPT["collection"]])
 @pytest.mark.parametrize("pair", PAIRS)
 def test_a_pair_of_names_that_is_no_collection_is_one_reason_not_two(pair, kind):
     got = reasons_of(PAIRS[pair], ONE_REASON[kind])
@@ -290,7 +300,17 @@ INITIAL = {  # "bytes", "a list", "an enum member" and "a probe" are the ids the
 }
 
 
-@pytest.mark.parametrize("kind", INITIAL)
+@pytest.mark.parametrize("place", ROUTED)
+def test_each_place_hands_its_value_to_the_reader_of_its_kind(place):
+    """The reader of `Names` its kind has is what judged the value; a place that judged it by a check of its own
+    is a failure here."""
+    path, kind, reader = ROUTED[place]
+    value = (ONE_REASON | {k: make() for k, make in INITIAL.items()})[kind]
+    seen = dks.observed(dks.put(dks.full(), dks.steps(path), value), value)
+    assert reader in seen["routed"], seen["routed"]
+
+
+@pytest.mark.parametrize("kind", [KEPT["initial"]])
 def test_an_initial_status_a_domain_type_leaves_empty_is_a_name_or_none(kind):
     del dks.CALLS[:]
     got = reasons_of("domain.types[0].initial_status", INITIAL[kind]())

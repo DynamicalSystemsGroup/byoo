@@ -7,9 +7,11 @@ time limit), so that a case that hangs or grows is a failure of the test and nev
 
 from __future__ import annotations
 
+import contextlib
 import enum
 import json
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass, replace
 
 from support import hostile
@@ -47,6 +49,7 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
+from byoo.process.kinds import Names
 from byoo.shown import TEXT_BOUND
 from byoo.tiers import WaiverRule
 
@@ -285,6 +288,9 @@ KINDS = {
     "a deep list": (hostile.IMPOSTORS["a deep list"], False),
     "long bytes": (hostile.IMPOSTORS["long bytes"], True),
 }
+KEPT = "a subclass of str"
+"""The one kind each place a reader of `Names` judges takes; every kind of `KINDS` runs once at the reader itself
+(`declared_flags_support.run_readers`). A place judged by a check of its own (`reader` is empty) takes them all."""
 
 
 @dataclass(frozen=True)
@@ -540,17 +546,98 @@ COLLECTIONS: tuple[Coll, ...] = (
 )
 
 NOT_COLLECTIONS = {"an int": 5, "none": None, "a text": "ab", "a probe": None}
+KEPT_COLLECTION = "a probe"
+"""The one value each collection a reader of `Names` judges takes (as `KEPT`)."""
+
+OWN = (
+    "pair.couplings",  # coupling_kinds, src/byoo/coupling/validate.py:24
+    "pair.names.record_types<",  # the name map's entries are check 3's: src/byoo/assembly/pair.py:185
+    "pair.names.record_types{",
+    "pair.names.checks<",
+    "pair.names.checks{",
+    "pair.names.tiers<",
+    "pair.names.tiers{",
+    "domain.types[0].fields[2].target",  # FieldDecl.targets, src/byoo/assembly/domain.py:63
+    "domain.types[0].fields[3].target",
+    "process.status_schemes[1].status_field",  # src/byoo/process/assembly.py:200
+)
+"""The places whose kind a check of their own judges, not a reader of `Names`: each takes every kind."""
+TEXTS = (
+    "process.attributes[0].reason",
+    "domain.types[0].identity",
+    "domain.constraints[3].reason",
+    "domain.exceptions{written-form}",
+)
+
+
+def reader(place: Pos | Coll) -> str:
+    """The reader of `Names` (`src/byoo/process/kinds.py`) the kind of `place` is judged by: a name, a text, a
+    member of a closed set, a collection, a mapping; empty for a place of `OWN`."""
+    if place.path.startswith(OWN):
+        return ""
+    held = get(full(), [s for s in steps(place.path) if s[0] not in ("key", "elem")])
+    if isinstance(place, Coll):
+        return "mapping" if isinstance(held, Mapping) else "items"
+    if isinstance(held, enum.Enum):
+        return "closed"
+    return "text" if place.path in TEXTS else "name"
+
+
+_OF_ENTRIES = ("entries", "each", "pair")
+"""The readers that judge each entry of the collection they are handed."""
+_READERS = ("name", "text", "flag", "closed", "single", "items", "mapping", *_OF_ENTRIES)
+_PLAIN = (tuple, list, set, frozenset)
+UNSEEN = object()  # no value is followed (`reading`)
+
+
+@contextlib.contextmanager
+def reading(value: object = UNSEEN):
+    """The readers of `Names` `value` is handed to while the block runs, as itself or as an entry of a plain
+    collection handed to a reader that judges the entries. No method of a value runs."""
+    seen: set[str] = set()
+    if value is UNSEEN:
+        yield seen
+        return
+    held = {n: getattr(Names, n) for n in _READERS}
+
+    def spy(n, f):
+        def read(self, *args, **kwargs):
+            for v in (*args, *kwargs.values()):
+                plain = n in _OF_ENTRIES and any(type(v) is t for t in _PLAIN)
+                if v is value or (plain and any(e is value for e in v)):
+                    seen.add(n)
+            return f(self, *args, **kwargs)
+
+        return read
+
+    for n, f in held.items():
+        setattr(Names, n, spy(n, f))
+    try:
+        yield seen
+    finally:
+        for n, f in held.items():
+            setattr(Names, n, f)
 
 
 def group_of(pos) -> str:
     return "process" if pos.path.startswith("readers") else pos.group
 
 
-def run_collection(coll: Coll, kind: str) -> dict:
+def collection_cases(whole: bool = False) -> list[tuple[Coll, str]]:
+    every = {c.path for c in COLLECTIONS if whole or not reader(c)}
+    return [
+        (c, k)
+        for c in COLLECTIONS
+        for k in NOT_COLLECTIONS
+        if not (c.none_ok and k == "none") and (c.path in every or k == KEPT_COLLECTION)
+    ]
+
+
+def run_collection(coll: Coll, kind: str, followed: bool = True) -> dict:
     """What `check` did with `coll` holding a value that is no collection."""
     value = Probe() if kind == "a probe" else NOT_COLLECTIONS[kind]
     pairing = put(full(), steps(coll.path), value)
-    return observed(pairing)
+    return observed(pairing, value if followed else UNSEEN)
 
 
 def mutate(pairing: Pairing, pos: Pos, kind: str):
@@ -562,9 +649,11 @@ def mutate(pairing: Pairing, pos: Pos, kind: str):
     return put(pairing, parts, value), value
 
 
-def cases() -> list[tuple[Pos, str]]:
+def cases(whole: bool = True) -> list[tuple[Pos, str]]:
+    """Each place with each kind it can hold; not `whole`, the kinds that run at the place (`KEPT`)."""
     out = []
     for pos in POSITIONS:
+        every = whole or not reader(pos)
         for kind, (_, hashable) in KINDS.items():
             if pos.hashed and not hashable:
                 continue
@@ -572,40 +661,47 @@ def cases() -> list[tuple[Pos, str]]:
                 continue
             if kind in pos.skip_kinds:
                 continue
-            out.append((pos, kind))
+            if every or kind == KEPT:
+                out.append((pos, kind))
     return out
 
 
-def run_case(pos: Pos, kind: str) -> dict:
+def run_case(pos: Pos, kind: str, followed: bool = True) -> dict:
     """What `check` did with `pos` holding a value of `kind`: what it raised, the reasons, the methods of the
-    value that ran, and whether the report as text could be made."""
-    pairing, _ = mutate(full(), pos, kind)
-    return observed(pairing)
+    value that ran, whether the report as text could be made, and (`followed`) the readers of `Names` the value
+    was handed to."""
+    pairing, value = mutate(full(), pos, kind)
+    return observed(pairing, value if followed else UNSEEN)
 
 
-def observed(pairing: Pairing) -> dict:
+def observed(pairing: Pairing, value: object = UNSEEN) -> dict:
     del CALLS[:]
     raised = None
     reasons: list[list[str]] = []
-    try:
-        outcome = check(pairing)
-        reasons = [[r.id, r.found, r.where, r.required] for r in outcome.reasons]
-        str(outcome)
-    except Exception as err:  # noqa: BLE001 (the test says what was raised)
-        raised = f"{type(err).__name__}: {str(err)[:200]}"
-    return {"raised": raised, "reasons": reasons, "calls": list(CALLS)}
-
-
-def run_group(group: str) -> dict[str, dict]:
-    out = {
-        f"{pos.path}|{kind}": run_case(pos, kind) for pos, kind in cases() if group_of(pos) == group
+    with reading(value) as seen:
+        try:
+            outcome = check(pairing)
+            reasons = [[r.id, r.found, r.where, r.required] for r in outcome.reasons]
+            str(outcome)
+        except Exception as err:  # noqa: BLE001 (the test says what was raised)
+            raised = f"{type(err).__name__}: {str(err)[:200]}"
+    return {
+        "raised": raised,
+        "reasons": reasons,
+        "calls": list(CALLS),
+        "routed": sorted(seen),
     }
-    for coll in COLLECTIONS:
+
+
+def run_group(group: str, whole: bool = False) -> dict[str, dict]:
+    out = {
+        f"{pos.path}|{kind}": run_case(pos, kind, not whole)
+        for pos, kind in cases(whole)
+        if group_of(pos) == group
+    }
+    for coll, kind in collection_cases(whole):
         if group_of(coll) == group:
-            for kind in NOT_COLLECTIONS:
-                if coll.none_ok and kind == "none":
-                    continue
-                out[f"{coll.path}|{kind}"] = run_collection(coll, kind)
+            out[f"{coll.path}|{kind}"] = run_collection(coll, kind, not whole)
     return out
 
 
