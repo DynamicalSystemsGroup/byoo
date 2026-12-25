@@ -9,7 +9,8 @@ then decides every clause of UC-1a (i to iii), UC-1b (i to vii), UC-1c (i, iii) 
 (`docs/user-testing/criteria.md`) that a script can decide, and names the ones left to the chief engineer's run.
 
 Each command completes within the bound of WP6b-2 default 9 (`worked.TIME_BOUND_SECONDS`, the glossary entry's
-named bound on one command of the finish line). The record `docs/agentic/use-path.md` is rendered from the run
+named bound on one command of the finish line), asked for through the shared budgets (`tests/support/budgets.py`,
+`tests/README.md` rule 7): the base on the machine the bounds were set on, times this run's calibration. The record `docs/agentic/use-path.md` is rendered from the run
 and must equal the committed file byte for byte; `BYOO_WRITE_USE_PATH=1` rewrites it.
 """
 
@@ -28,6 +29,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from glossary_entry import worked
+from support import budgets
 
 ROOT = Path(__file__).resolve().parents[2]
 RECORD = ROOT / "docs" / "agentic" / "use-path.md"
@@ -344,7 +346,8 @@ def render(walk: list[tuple[Step, int, dict, float, str]]) -> str:
         "order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its",
         "result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief",
         "engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,",
-        f"`lanterns`, all invented. Each command finished in under {worked.TIME_BOUND_SECONDS} s (WP6b-2 default 9).",
+        f"`lanterns`, all invented. Each command finished in under {worked.TIME_BOUND_SECONDS} s (WP6b-2 default 9) on the",
+        "machine the bounds were set on; on another, the bound is that times the run's calibration (`tests/support/budgets.py`).",
         "",
         "```sh",
         *(f"export {k}={v}" for k, v in SETTINGS.items()),
@@ -398,7 +401,9 @@ def test_the_finish_line(tmp_path):
     assert printed and listed == [printed] and used == printed, (printed, listed, used)
     for step, code, got, took, _ in walk:
         assert code == step.exits, (step.line, got)
-        assert took < worked.TIME_BOUND_SECONDS, f"{step.line}: {took:.1f} s (default 9)"
+        assert took < budgets.seconds(worked.TIME_BOUND_SECONDS), (
+            f"{step.line}: {took:.1f} s (default 9)"
+        )
 
     # UC-1a: read the attributes, pick with a cited reason, assemble, start, read back
     keys = list(value("Read the agentic process's attributes, on the glossary")["attributes"])

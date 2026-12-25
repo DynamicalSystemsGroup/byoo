@@ -10,7 +10,8 @@ then `source .venv/bin/activate`), give the settings and the binding file below,
 order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its
 result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief
 engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,
-`lanterns`, all invented. Each command finished in under 10 s (WP6b-2 default 9).
+`lanterns`, all invented. Each command finished in under 10 s (WP6b-2 default 9) on the
+machine the bounds were set on; on another, the bound is that times the run's calibration (`tests/support/budgets.py`).
 
 ```sh
 export BYOO_SURFACE_INSTALLED=scat,ant,agentic-glossary
