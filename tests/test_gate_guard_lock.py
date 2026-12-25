@@ -221,3 +221,24 @@ def test_a_stale_lock_is_overwritten(tmp_path, stale):
     held = re.search(r"^lock: .* holds (\d+)$", r.stdout, re.MULTILINE)
     assert held and int(held.group(1)) != os.getpid(), r.stdout
     assert "start s4-rest" in r.stdout and not Path(lock).exists(), r.stdout
+
+
+TMP_TREE = "/private/var/folders/x/T/pytest-of-z/pytest-1/test_coverage0"
+RUN = f"{WT}/.venv/bin/python -m pytest --collect-only -q -p no:cacheprovider"
+
+
+@pytest.mark.parametrize(
+    ("command", "cwd", "stopped"),
+    [
+        (RUN, TMP_TREE, False),  # a test's own run on a temporary tree: never touched
+        (RUN, WT, True),  # the same run in a worktree: a whole-tree run, stopped
+        (f"{RUN} {WT}/tests/domain/test_locality.py", TMP_TREE, True),  # a target in a worktree
+        (RUN, "", True),  # the working directory unread: judged by the command line, as before
+    ],
+)
+def test_the_guard_acts_only_on_runs_located_in_our_trees(tmp_path, command, cwd, stopped):
+    """Requirement (ACE, 24 Dec, after auto mode denied a test-side BYOO_GUARD_ALLOW): the guard acts only
+    on pytest runs whose working directory or targets lie in the repository's trees (the worktrees, the
+    review trees); a run on a temporary tree is never touched, whatever interpreter it runs under."""
+    stops = dict(guard.would_stop([(301, command, cwd, "")], _live(tmp_path)))
+    assert (301 in stops) is stopped, stops
