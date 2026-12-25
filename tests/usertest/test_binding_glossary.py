@@ -300,6 +300,16 @@ def test_the_seed_builds_and_its_start_hashes_equal_the_record_s(run):
         assert got.get("candidates") == hashlib.sha256(seeds.CANDIDATES.read_bytes()).hexdigest()
 
 
+def contradicting(built, who: str, action: str, params: dict) -> set:
+    """The soft findings A1's revision shows of its own when trialled on the seed: in the trial's review and
+    not among the seed's findings before it (contradictory evidence the revision itself raises)."""
+    session = built.session(who)
+    before = {(r.finding.id, r.finding.record) for r in operations.findings(session).findings}
+    tried = operations.act(session, action, operations.TRIAL, None, {}, params)
+    assert kind(tried) == "Tried", tried
+    return {(f.id, f.record) for f in tried.trial.findings if f.sense == "soft"} - before
+
+
 def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
     seeds = load(SEEDS, "glossary_runs")
     built = seeds.build(seeds.HEAVY)
@@ -313,9 +323,8 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
             built.session(who), "record_statement", operations.TRIAL, None, {}, params
         )
 
-    proposal = trial(
-        "bot", "t-shade__defined_by__src-market", "definition_text", "the shade sold at the stall"
-    )
+    proposal = getattr(seeds, "PROPOSALS", {}).get("SC-3.2")
+    assert proposal is not None, "SC-3.2's seeded revision, which A1 proposes, is not declared"
     second_act = any(a.person_only for a in process.action("record_statement").attachments) or any(
         p.role == "assistant" and p.action == "record_statement" and not p.allow
         for p in process.permissions
@@ -333,8 +342,7 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
         and roles[built.seed.roles["bot"]] == "machine",
         "UC-3": len(acting) >= 3
         and {roles[built.seed.roles[w]] for w in acting} == {"person", "machine"},
-        "seeded-a": kind(proposal) == "Tried"
-        and any(f.sense == "soft" for f in proposal.trial.findings),
+        "seeded-a": bool(contradicting(built, "bot", *proposal)),
         "seeded-b": second_act,
         "seeded-c": kind(
             trial("ana", "t-wick__defined_by__src-handbook", "locator", "chapter 1, p. 3")
