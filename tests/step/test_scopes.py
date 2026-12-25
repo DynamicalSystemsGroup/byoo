@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import sizes
 
 import byoo.step as step_module
 from byoo.assembly import ConcreteTool, Pairing
@@ -593,7 +594,7 @@ HOSTILE = {
     "a frozenset": _planted(frozenset({"c1"})),
     "an object of a kind that raises on a read of its attributes": _planted(Weird()),
     "a value whose kind has a very long name": _planted(type("N" * 5000, (), {})()),
-    "a very long text": _planted("x" * 1_000_000),
+    "a very long text": _planted("x" * sizes.FAR_OVER_TEXT),
     "a very long member name text": _planted("c" * 5000),
     "a scopes mapping that raises": _planted(None, HostileDict(case="c1")),
     "a scopes key that raises": _planted(None, {HostileKey("case"): "c1"}),
