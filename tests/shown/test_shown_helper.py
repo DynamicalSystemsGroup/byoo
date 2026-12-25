@@ -20,8 +20,6 @@ from shown_api import (
 from shown_hostile import HOSTILE, NAMES, TRIPWIRE, HostileFloat, HostileInt, HostileStr
 from support import sizes
 
-from byoo.shown import SORT_CAP
-
 
 def test_the_numbers_are_the_aces():
     assert (shown.TEXT_BOUND, shown.TEXT_SHOWN, shown.NAME_SHOWN, shown.ENTRIES) == (
@@ -126,7 +124,7 @@ def test_names_are_sorted_as_texts_with_the_rest_after_by_their_text_and_nothing
 
 def test_a_hundred_thousand_names_are_listed_in_well_under_a_second():
     start = time.perf_counter()
-    text = shown_names(frozenset(f"t{i}" for i in range(SORT_CAP)))
+    text = shown_names(frozenset(f"t{i}" for i in range(100_000)))
     assert time.perf_counter() - start < 1
     assert text.endswith("and 99000 more") and len(text) < 20_000
 
@@ -202,7 +200,7 @@ def test_an_int_is_decided_by_this_limit_and_not_the_interpreters(monkeypatch):
 
 def test_a_list_nested_100000_deep_is_named_and_raises_nothing():
     x: list = []
-    for _ in range(SORT_CAP):
+    for _ in range(100_000):
         x = [x]
     assert plain_text(x) == "list" and shown_name(x) == "list" and bounded_text(x) == "list"
 

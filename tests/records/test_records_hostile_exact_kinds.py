@@ -187,7 +187,7 @@ HOSTILE = {
     "a str subclass": lambda: TickStr("sub"),
     "a long str subclass": long_str,
     "an int subclass": lambda: TickInt(7),
-    "a huge int subclass": lambda: TickInt(sizes.PAST_INT_DIGITS),
+    "a huge int subclass": lambda: TickInt(10**5000),
     "a float subclass": lambda: TickFloat(1.5),
     "a dataclass whose __getattribute__ raises": DcGetattr,
     "a list subclass whose iteration raises": lambda: TickList(["x" * 5000]),
@@ -457,7 +457,7 @@ def test_the_items_of_a_dict_are_pairs_and_no_list_of_ids():
 
 
 def test_a_huge_deque_of_ids_is_read_once_and_gives_the_ids_sorted():
-    ids = [f"{i:032x}" for i in range(sizes.FAR_OVER_TEXT)]
+    ids = [f"{i:032x}" for i in range(10**6)]
     got = after_of(collections.deque(ids))
     assert got == tuple(ids)
 

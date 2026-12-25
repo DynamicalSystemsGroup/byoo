@@ -18,7 +18,6 @@ import copy
 import pytest
 from step_kit import make, req
 from step_kit import put as put_request
-from support import sizes
 
 from byoo.process import Refusal
 from byoo.step import InMemoryTrialPort, Landing, Trial
@@ -50,11 +49,11 @@ VALUES = {
     "keys of a text and a number": lambda: {1: "one", "a": "two"},
     "keys of a number and none": lambda: {None: "none", 2: "two"},
     "keys that are texts and tuples": lambda: {"a": 1, ("a",): 2, ("b", 1): 3},
-    "a whole number of 5000 digits": lambda: sizes.PAST_INT_DIGITS,
-    "a negative whole number of 5000 digits": lambda: -(sizes.PAST_INT_DIGITS),
-    "a whole number of 5000 digits in a list": lambda: [1, sizes.PAST_INT_DIGITS],
-    "a whole number of 5000 digits as a key's value": lambda: {"n": sizes.PAST_INT_DIGITS},
-    "a set of numbers one of which is of 5000 digits": lambda: {1, sizes.PAST_INT_DIGITS},
+    "a whole number of 5000 digits": lambda: 10**5000,
+    "a negative whole number of 5000 digits": lambda: -(10**5000),
+    "a whole number of 5000 digits in a list": lambda: [1, 10**5000],
+    "a whole number of 5000 digits as a key's value": lambda: {"n": 10**5000},
+    "a set of numbers one of which is of 5000 digits": lambda: {1, 10**5000},
     "a list that holds itself": cycle,
 }
 PLACES = {
@@ -176,19 +175,19 @@ DIFFERENT = {
         lambda: {"1": "x", "a": "y"},
     ),
     "whole numbers of 5000 digits": (
-        lambda: sizes.PAST_INT_DIGITS,
-        lambda: sizes.PAST_INT_DIGITS + 1,
+        lambda: 10**5000,
+        lambda: 10**5000 + 1,
     ),
     "the sign of a whole number of 5000 digits": (
-        lambda: sizes.PAST_INT_DIGITS,
-        lambda: -(sizes.PAST_INT_DIGITS),
+        lambda: 10**5000,
+        lambda: -(10**5000),
     ),
     "a whole number of 5000 digits and of 5001": (
-        lambda: sizes.PAST_INT_DIGITS,
-        lambda: sizes.PAST_INT_DIGITS * 10,
+        lambda: 10**5000,
+        lambda: 10**5001,
     ),
     "a whole number of 5000 digits and its text": (
-        lambda: sizes.PAST_INT_DIGITS,
+        lambda: 10**5000,
         lambda: "1" + "0" * 5000,
     ),
     "a list that holds itself and one that does not": (

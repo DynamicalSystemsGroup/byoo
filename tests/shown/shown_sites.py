@@ -16,7 +16,6 @@ from pathlib import Path
 from typing import Any
 
 from shown_drivers import driver
-from support import sizes
 
 TESTS = Path(__file__).resolve().parent.parent
 
@@ -409,7 +408,7 @@ def step_sites(value: Any) -> list[Any]:
 
 def _unless_huge_range(value: Any, *calls: Callable[[], Any]) -> tuple[Callable[[], Any], ...]:
     """`calls`, or none when `value` is a range of over 10**6 (`len` of a range is safe: it is called on no other)."""
-    return () if isinstance(value, range) and len(value) > sizes.FAR_OVER_TEXT else calls
+    return () if isinstance(value, range) and len(value) > 10**6 else calls
 
 
 @driver("engine-kinds", values="data")
@@ -506,7 +505,7 @@ def step_state(value: Any) -> list[Any]:
         thrown(plain_records, {"a": value}, {}, "the records"),
         thrown(plain_records, value, {}, "the records"),
     ]
-    big = type(value) in (list, tuple, set, dict) and len(value) > sizes.LONG_TEXT
+    big = type(value) in (list, tuple, set, dict) and len(value) > 100_000
     held = [
         {"b": {"type": "book", "status": value}},
         {"b": value},
@@ -547,7 +546,7 @@ def step_data(value: Any) -> list[Any]:
     except Exception:  # noqa: BLE001, S110
         pass
     store = RecordStore(scratch() / "r", Declaration(kinds=STEP_KINDS))
-    big = type(value) in (list, tuple, set, dict) and len(value) > sizes.LONG_TEXT
+    big = type(value) in (list, tuple, set, dict) and len(value) > 100_000
     # a container of 10^6 entries is read whole (about 1.5 s and 300 MB a call): two requests on the plain port
     ports = (
         (t.make()[0],) if big else (t.make()[0], t.make(port=RecordsTrialPort(store, stage=""))[0])
@@ -747,7 +746,7 @@ def _record_sites() -> dict[str, Callable[[Any], Any]]:
     def command(n: Any) -> Any:
         if not isinstance(n, str):
             return None
-        n = n[: sizes.LONG_TEXT]
+        n = n[:100_000]
         d = scratch()
         t.cmd.init_store(d)
         return [

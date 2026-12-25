@@ -41,7 +41,6 @@ from byoo.process import (
     RoleKind,
 )
 from byoo.records import Declaration, RecordStore
-from byoo.shown import SORT_CAP
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -589,7 +588,7 @@ HOSTILE = {
     "bytes": _planted(b"c1"),
     "a NaN": _planted(math.nan),
     "an infinity": _planted(math.inf),
-    "a very large integer": _planted(sizes.PAST_INT_DIGITS),
+    "a very large integer": _planted(10**5000),
     "a tuple": _planted(("c1",)),
     "a set": _planted({"c1"}),
     "a frozenset": _planted(frozenset({"c1"})),
@@ -600,7 +599,7 @@ HOSTILE = {
     "a scopes mapping that raises": _planted(None, HostileDict(case="c1")),
     "a scopes key that raises": _planted(None, {HostileKey("case"): "c1"}),
     "a scopes key that is not a text": _planted(None, {1: "c1", "case": "c1"}),
-    "a scopes key that is a very long text": _planted(None, {"k" * SORT_CAP: "c1", "case": "c1"}),
+    "a scopes key that is a very long text": _planted(None, {"k" * 100_000: "c1", "case": "c1"}),
     "a scopes key that is a control character text": _planted(None, {"a\x00": "c1", "case": "c1"}),
     "a deeply nested value": _planted([[[[[[["c1"]]]]]]]),
 }

@@ -2,7 +2,6 @@
 
 import pytest
 
-from byoo.bounded import NODES
 from byoo.records import KINDS
 
 
@@ -37,4 +36,4 @@ def test_a_name_with_a_control_character_is_carried_escaped(name, shown):
 def test_a_long_name_is_carried_as_its_first_characters_and_its_length():
     shown = args0(KINDS.__getitem__, "n" * 5000)
     assert shown.endswith("... (5000 characters)") and len(shown) < 1100
-    assert len(args0(KINDS.field_types, "\x01" * NODES)) <= 4000
+    assert len(args0(KINDS.field_types, "\x01" * 10_000)) <= 4000

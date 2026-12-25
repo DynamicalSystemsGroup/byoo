@@ -775,7 +775,7 @@ def test_sorted_names_of_what_is_within_the_cap_has_no_marker_entry():
 
 def test_a_million_names_in_a_set_are_read_in_about_a_second():
     start = time.perf_counter()
-    got = shown.shown_names(frozenset(f"t{i}" for i in range(3 * SORT_CAP)), limit=1000)
+    got = shown.shown_names(frozenset(f"t{i}" for i in range(300_000)), limit=1000)
     assert time.perf_counter() - start < 3
     assert got.endswith("and 299000 more")
 

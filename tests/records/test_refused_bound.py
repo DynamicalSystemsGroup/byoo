@@ -29,7 +29,7 @@ from byoo.records.history import Fork
 from byoo.records.kinds import TEXT, build
 from byoo.records.reconcile import fork_finding
 from byoo.records.store import RecordStore
-from byoo.shown import ENTRIES, SORT_CAP, TEXT_BOUND, shown_repr
+from byoo.shown import ENTRIES, TEXT_BOUND, shown_repr
 
 from .test_bounded_texts import AT, NAMES, caught, change, hold, parts, printable_line
 
@@ -165,7 +165,7 @@ def kinds_of(n: int) -> KindRegistry:
 
 
 def test_the_kinds_a_store_accepts_are_listed_up_to_a_cap_and_the_rest_counted():
-    err = caught(build, kinds_of(SORT_CAP), "Nope", {"at": AT})
+    err = caught(build, kinds_of(100_000), "Nope", {"at": AT})
     assert isinstance(err, Refused)
     assert err.required.startswith("one of K0, K1, K2, ") and "K49 and 99950 more" in err.required
     assert "K50," not in err.required and len(err.required) < 500
@@ -173,7 +173,7 @@ def test_the_kinds_a_store_accepts_are_listed_up_to_a_cap_and_the_rest_counted()
 
 
 def test_a_set_of_a_hundred_thousand_statuses_does_not_make_the_refusal_grow(make_store):
-    allowed = {f"s{i}" for i in range(SORT_CAP)}
+    allowed = {f"s{i}" for i in range(100_000)}
     store = make_store(Declaration(statuses=lambda subject: allowed))
     err = caught(store.status_change, "x", "nope")
     assert isinstance(err, Refused)
@@ -182,10 +182,10 @@ def test_a_set_of_a_hundred_thousand_statuses_does_not_make_the_refusal_grow(mak
 
 
 def test_a_history_of_a_hundred_thousand_heads_does_not_make_the_texts_grow():
-    heads = tuple(change("s", f"to{i}", after=()) for i in range(SORT_CAP))
+    heads = tuple(change("s", f"to{i}", after=()) for i in range(100_000))
     finding = fork_finding("s", heads)
     assert len(finding.found) < 1000, len(finding.found)
-    assert f"{SORT_CAP} heads" in finding.found and "and 99950 more" in finding.found
+    assert "100000 heads" in finding.found and "and 99950 more" in finding.found
     assert len(finding.message) < 2000
     assert len(str(ForkError(Fork("s", heads)))) < 2500
     err = caught(RecordStore._check_from, change("s", "x", **{"from": "y"}), "s", heads)

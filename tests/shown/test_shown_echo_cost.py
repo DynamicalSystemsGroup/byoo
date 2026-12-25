@@ -29,10 +29,8 @@ from pathlib import Path
 
 import pytest
 
-from byoo.bounded import NODES
-
 SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
-SMALL = NODES
+SMALL = 10_000
 BIG = 4 * 1024 * 1024
 
 CHILD = r"""
