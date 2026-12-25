@@ -262,18 +262,21 @@ def landings_in(md: str) -> list[tuple[str, list[str]]]:
 
 
 def carried_by(entries: list[dict], records: list[dict]) -> list[tuple[dict, list[dict]]]:
-    """Each trajectory entry with the process records that landed with it, as the trajectory read gives them."""
-    return [
-        (
-            e,
-            [
-                r
-                for r in records
-                if (r["action"], r["actor"], r["at"]) == (e["action"], e["actor"], e["at"])
-            ],
-        )
-        for e in entries
-    ]
+    """Each trajectory entry with the process records that landed with it, as the trajectory read gives them:
+    each entry owns the next records, as many as the attachments it lists, in order (the base's rule,
+    `byoo.tiers.route.WaiverRoute.ledger`). Its action, actor, role and time do not tell two landings apart:
+    the time is recorded to the second. Each record must still name its entry's action, actor, role, time and
+    attachment, and every record must belong to an entry."""
+    out, i = [], 0
+    for e in entries:
+        mine = records[i : i + len(e["attachments"])]
+        i += len(mine)
+        assert [(r["action"], r["actor"], r["role"], r["at"], r["name"]) for r in mine] == [
+            (e["action"], e["actor"], e["role"], e["at"], name) for name in e["attachments"]
+        ], (e, mine)
+        out.append((e, mine))
+    assert i == len(records), records[i:]
+    return out
 
 
 def version_of(value: dict) -> str | None:
