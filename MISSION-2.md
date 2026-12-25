@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 11); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 12); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
 
 ## Purpose
 
@@ -68,7 +68,7 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 | R-8 | The trajectory keeps each AICC pass, attributes only the actions byoo mediated, and records outside changes as observations | A test that runs ask, conform, revise, conform, accept with an outside change between |
 | R-9 | Each of the four representations passes the shared contract suite, runs its example through the command line and MCP, works at a store location the user supplies, and has a guide | The suite and end-to-end tests per representation |
 | R-10 | SCAT's behaviour is preserved; any changed SCAT test is listed and approved | SCAT's suite in CI |
-| R-11 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`), no more core runtime dependencies (two), and each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script at M3 and at the end |
+| R-11 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no runtime dependency beyond the MCP SDK, which byoo may rely on for compatibility with other agentic systems (at M3 the core had two, pyshacl and rdflib, and the surface had MCP); and each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and the dependency lists at M3 and at the end |
 | R-13 | Each pattern example of D-11 runs end to end through the command line and MCP: OB-CAIE's six steps with each sign-off held by its role and coverage recomputed from the record; the CA/CP loop run at least twice, once with concurring and once with contradictory evidence, across at least two persistence points; neither adds code to the core | End-to-end tests; the import-graph and count checks of R-1 and R-11 |
 | R-12 | Hard-to-undo choices come from recorded trade studies; work is test first, in small units, through the gates | D-2; review of the merges |
 
@@ -94,6 +94,7 @@ Good enough is met, no open item remains unresolved, and the supervisor has acce
 - The rules themselves stay out of scope as governed actions (the non-goal on changing the ontologies) *(default)*.
 - WP6e's harness and security fixes, already built, land before this mission starts *(default)*.
 - The pattern examples are synthetic and borrow structure only: the OB-CAIE example uses its own small domain, not the paper's measles case verbatim; the DEER and CA/CP example uses its own small design, not the ADCS demo's files *(default)*.
+- The MCP SDK stays in the surface package, as now, unless D-2 finds the core needs it; either way it is the only runtime dependency the core and surface may add *(default)*.
 - The command is `byoo` (WP7-decisions, 25 Dec) *(default)*.
 
 ## Open decisions (for the supervisor)

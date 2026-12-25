@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:32 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:34 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -80,3 +80,9 @@ Said at about 10:32, with Hollek, Zargham and Kumar, *Ontology-Based Contextual 
 > https://dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework
 >
 > as you rightly noted we do this kind of thing a lot. i want to keep byoo as thin as possible but then use it coordinate activities in a wide range of applications on a wide range of surfaces. you will also see how it fits the mission twin work if you look carefully enough
+
+## 12. MCP as a dependency
+
+Said at about 10:34.
+
+> i am okay with byoo relying on model context protocol as a dependency though that's primarily to ensure compatibility with other agentic systems.
