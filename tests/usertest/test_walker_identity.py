@@ -2,8 +2,9 @@
 
 The disposable form's token hook marks every claim of its three test identities, so their acts land under a
 `synthetic:` actor. A walker (a real person acting under their own identity) is added for one walk by an
-operator step, `deploy/disposable/walker.sh NAME ROLE INSTANCE`, which writes the person's binding row and
-throwaway bearer into the runtime folder that git ignores (`walker.json`), never into a committed file; `up.sh`,
+operator step, `deploy/disposable/walker.sh NAME ROLE INSTANCE`, which prints a throwaway bearer once and writes
+the person's binding row and the bearer's sha256 into the runtime folder that git ignores (`walker.json`), never
+into a committed file (the bearer itself is never written); `up.sh`,
 finding it there, writes the run's binding file beside it (the form's committed rows and the person's one row)
 and lays `compose.walker.yaml` over the form, which points the service at that file. The guardrails:
 
@@ -20,12 +21,16 @@ files, up.sh beside a stand-in `docker` that records its arguments, so nothing i
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import importlib
 import io
 import json
 import os
+import re
 import shutil
 import socket
+import stat
 import subprocess
 import sys
 from pathlib import Path
@@ -47,6 +52,7 @@ ENTRIES = OPERATOR_DIR / "bindings-entries.json"
 TESTS_SUBJECTS = ("ana", "bo", "bot")
 NAME, ROLE, INSTANCE = "Orla Quennby", "ethnographer", "ant-1"  # an invented person
 SUBJECT = "orla-quennby"
+USERTEST = OPERATOR_DIR / "bindings-usertest.json"
 STAND_IN = '#!/bin/sh\necho "$@" >> "$STAND_IN_LOG"\n'
 
 
@@ -118,6 +124,20 @@ def upped(tmp_path: Path, *argv: str, **env: str) -> tuple[subprocess.CompletedP
     return done, calls, here / "run"
 
 
+def sha256(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def digested(bearers: dict[str, str]) -> dict[str, str]:
+    """A bearer file's form: each bearer's sha256 (hex), never the value itself."""
+    return {sha256(value): who for value, who in bearers.items()}
+
+
+def printed_bearer(done: subprocess.CompletedProcess) -> str:
+    (bearer,) = re.findall(rf"^{SUBJECT}: (\S+)$", done.stdout, re.MULTILINE)
+    return bearer
+
+
 def rows_of(path: Path) -> list[dict]:
     return json.loads(path.read_text())["bindings"]
 
@@ -148,7 +168,8 @@ def test_walker_writes_the_person_s_row_and_bearer_into_the_ignored_runtime_fold
     held = json.loads((run / "walker.json").read_text())
     person = (SUBJECT, NAME, f"{SUBJECT}-client", ROLE, INSTANCE)
     assert tuple(held.get(k) for k in ("subject", "actor", "client", "role", "instance")) == person
-    assert len(held["bearer"]) >= 32 and held["bearer"] in done.stdout
+    bearer = printed_bearer(done)
+    assert len(bearer) >= 32 and "bearer" not in held and held["bearer_sha256"] == sha256(bearer)
     assert sorted(p.name for p in run.iterdir()) == ["walker.json"]  # up.sh writes the binding file
     for name in ("walker.json", "bindings.json"):  # the real runtime folder is the one git ignores
         ignored = subprocess.run(
@@ -193,6 +214,96 @@ def test_the_walker_form_reads_the_binding_walker_writes():
     compose = yaml.safe_load((ROOT / "deploy" / "compose.yaml").read_text())
     mounts = compose["services"]["surface"]["volumes"]
     assert "./disposable/run:/run/byoo-surface:ro" in mounts  # the runtime folder, read-only
+
+
+def mode(path: Path) -> int:
+    return stat.S_IMODE(path.stat().st_mode)
+
+
+def test_the_service_side_holds_only_digests_and_the_harness_copy_is_private(
+    disposable, tmp_path, monkeypatch
+):
+    done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
+    assert done.returncode == 0, done.stderr
+    walker = printed_bearer(done)  # printed once, at start
+    up, _, run = upped(tmp_path, "--entries", "ant", BYOO_DISPOSABLE_USERTEST="1")
+    assert up.returncode == 0, up.stderr
+    printed = dict(re.findall(r"^([a-z]+): ([A-Za-z0-9_-]{20,})$", up.stdout, re.MULTILINE))
+    assert set(printed) == {*TESTS_SUBJECTS, *(r["subject"] for r in rows_of(USERTEST))}, up.stdout
+    plain = [walker, *printed.values()]
+    # The service side (the folder mounted into the container): digests only, read by the service's user.
+    for name in ("walker.json", "bearers.json", "bindings.json"):
+        text = (run / name).read_text()
+        assert not [p for p in plain if p in text], f"{name} holds a bearer in plain text"
+        assert mode(run / name) == 0o644, name
+    assert sha256(walker) in (run / "walker.json").read_text()
+    held = json.loads((run / "bearers.json").read_text())
+    assert held["bearers"] == {sha256(v): who for who, v in printed.items()}
+    # The harness's copy of the test bearers: a 0600 file in a 0700 folder; never the walker's bearer.
+    harness = run.parent / "harness"
+    copy = harness / "bearers.json"
+    assert harness.is_dir() and mode(harness) == 0o700, "no private harness folder"
+    assert mode(copy) == 0o600
+    assert json.loads(copy.read_text())["bearers"] == {v: who for who, v in printed.items()}
+    for path in (p for p in (*run.rglob("*"), copy) if p.is_file()):
+        assert walker not in path.read_text(), f"{path.name} holds the walker's bearer"
+    # The hook accepts exactly those bearers, comparing hex digests in constant time over every one.
+    compared: list[tuple] = []
+    real = hmac.compare_digest
+
+    def recorded(a, b):
+        compared.append((a, b))
+        return real(a, b)
+
+    monkeypatch.setattr(disposable.hmac, "compare_digest", recorded)
+    hook = disposable.hook_from(run / "bearers.json")
+    got = hook(walker)
+    assert got is not None and not got.claim.marked and got.claim.subject == SUBJECT
+    assert all(hook(v).claim.marked for v in printed.values())
+    compared.clear()
+    assert hook(printed["ana"]).claim.subject == "ana"
+    assert len(compared) == len(printed) + 1, (
+        compared
+    )  # no early exit: which bearer failed is not shown
+    for a, b in compared:
+        assert all(
+            re.fullmatch(r"[0-9a-f]{64}", str(x, "ascii") if isinstance(x, bytes) else x)
+            for x in (a, b)
+        ), (a, b)
+    assert (
+        hook(sha256(walker)) is None and hook(sha256(printed["ana"])) is None
+    )  # a digest is no bearer
+
+
+def bind_sources() -> list[Path]:
+    """Every bind-mount source of the form's compose files, resolved against each file's folder. A source set
+    at run time (the maker's own folder, `${...}`) is the maker's, never the form's runtime folder."""
+    found = []
+    for path in (ROOT / "deploy" / "compose.yaml", *sorted(DISPOSABLE.glob("compose*.yaml"))):
+        for service in (yaml.safe_load(path.read_text()).get("services") or {}).values():
+            for volume in service.get("volumes", []):
+                if isinstance(volume, dict):
+                    source = volume.get("source", "") if volume.get("type") == "bind" else ""
+                else:
+                    source = volume.split(":")[0] if volume.startswith((".", "/", "~")) else ""
+                if source and "${" not in source:
+                    found.append((path.parent / Path(source).expanduser()).resolve())
+    return found
+
+
+def test_the_harness_copy_is_outside_every_folder_the_containers_mount(tmp_path):
+    done, _, run = upped(tmp_path, "--entries", "ant")
+    assert done.returncode == 0, done.stderr
+    (ana,) = re.findall(r"^ana: (\S+)$", done.stdout, re.MULTILINE)
+    here = run.parent
+    (copy,) = [p for p in here.rglob("*") if p.is_file() and ana in p.read_text()]
+    assert mode(copy) == 0o600 and mode(copy.parent) == 0o700, copy
+    real = (DISPOSABLE / copy.relative_to(here)).resolve()  # where up.sh writes it in the checkout
+    sources = bind_sources()
+    assert DISPOSABLE.resolve() / "run" in sources, sources  # the runtime folder the service reads
+    assert not [s for s in sources if real.is_relative_to(s)], (real, sources)
+    ignored = subprocess.run(["git", "check-ignore", "-q", str(real)], cwd=ROOT, check=False)
+    assert ignored.returncode == 0, f"{real} is not ignored by git"
 
 
 # ---- (G-a, G-c) the start check -----------------------------------------------------------------------
@@ -271,9 +382,10 @@ def test_the_walker_s_claim_lands_under_the_person_s_own_actor_and_the_rest_stay
     done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
     assert done.returncode == 0, done.stderr
     assert upped(tmp_path, "--entries", "ant")[0].returncode == 0
-    bearer = json.loads((run / "walker.json").read_text())["bearer"]
+    bearer = printed_bearer(done)
     values = run / "bearers.json"
-    values.write_text(json.dumps({"audience": "aud", "bearers": {"b-ana": "ana", "b-bot": "bot"}}))
+    bearers = digested({"b-ana": "ana", "b-bot": "bot"})
+    values.write_text(json.dumps({"audience": "aud", "bearers": bearers}))
     hook = disposable.hook_from(values)
     walker, ana, bot = hook(bearer), hook("b-ana"), hook("b-bot")
     assert walker is not None, "the walker's bearer is not accepted"
@@ -292,9 +404,10 @@ def test_the_walker_s_claim_lands_under_the_person_s_own_actor_and_the_rest_stay
 
 def test_a_walker_file_naming_a_test_identity_never_unmarks_it(disposable, tmp_path):
     values = tmp_path / "bearers.json"
-    values.write_text(json.dumps({"audience": "aud", "bearers": {"b-ana": "ana"}}))
+    values.write_text(json.dumps({"audience": "aud", "bearers": digested({"b-ana": "ana"})}))
     for subject in TESTS_SUBJECTS:
-        walker = {"subject": subject, "actor": "X", "client": f"{subject}-client", "bearer": "w-1"}
+        walker = {"subject": subject, "actor": "X", "client": f"{subject}-client"}
+        walker["bearer_sha256"] = sha256("w-1")
         (tmp_path / "walker.json").write_text(json.dumps(walker))
         hook = disposable.hook_from(values)
         assert hook("w-1") is None, subject

@@ -14,7 +14,8 @@ and not to the record is found:
 A row is complete when its Rank is a positive whole number (no two rows share one, and the table is in rank
 order), and its Why, Size (S, M, L, or `none` for an item with nothing left to build) and Depends cells are
 not empty. The rows that wait on `WP6b-2-review.md` and `WP6e-review.md` are not invented: a marked pending
-section names each of those two files while it does not exist, and is refused for a file that exists.
+section names each of those two files while it does not exist or its Status row reads SKELETON, and is
+refused once the file exists with any other status (a file with no Status row counts as filled).
 """
 
 from __future__ import annotations
@@ -141,8 +142,29 @@ def pending_section(text: str) -> str:
     return "\n".join(lines[begin:end])
 
 
-def problems(text: str, expected: set[str], exists) -> list[str]:
-    """Everything wrong with the record `text`; `exists(path)` says whether a review file is there."""
+STATUS_ROW = re.compile(r"^\|[ \t]*\**Status\**[ \t]*\|([^|\n]*)\|", re.MULTILINE)
+
+
+def review_status(text: str) -> str | None:
+    """The Status cell of a review's head table, or None when it has no Status row."""
+    m = STATUS_ROW.search(text)
+    return m.group(1).strip() if m else None
+
+
+def is_skeleton(status: str | None) -> bool:
+    """Whether a Status cell reads SKELETON. A missing Status row (None) counts as filled, not skeleton."""
+    return status is not None and re.match(r"\**SKELETON\b", status) is not None
+
+
+def status_on_disk(path: str) -> str | None:
+    return review_status((ROOT / path).read_text(encoding="utf-8"))
+
+
+def problems(text: str, expected: set[str], exists, status=lambda path: None) -> list[str]:
+    """Everything wrong with the record `text`.
+
+    `exists(path)` says whether a review file is there; `status(path)` gives its Status cell (None for none).
+    """
     found: list[str] = []
     rows = ranked_rows(text)
     seen: dict[str, str] = {}
@@ -181,7 +203,7 @@ def problems(text: str, expected: set[str], exists) -> list[str]:
     for path in named:
         if path not in PENDING_FILES:
             found.append(f"pending names {path}, which is not one of the two review files")
-        elif exists(path):
+        elif exists(path) and not is_skeleton(status(path)):
             found.append(
                 f"{path} exists now: its rows belong in the ranked table, not under pending"
             )
@@ -201,7 +223,7 @@ def on_disk(path: str) -> bool:
 
 
 def test_every_source_row_need_and_observation_has_a_complete_ranked_row():
-    assert problems(real_text(), expected_ids(), on_disk) == []
+    assert problems(real_text(), expected_ids(), on_disk, status_on_disk) == []
 
 
 def test_the_sources_yield_the_whole_expected_set():
@@ -295,6 +317,56 @@ def test_pending_fails_once_a_named_review_file_exists():
     ]
 
 
+SKELETON_REVIEW = "# WPx review\n\n| Field | Value |\n|---|---|\n| **Status** | **SKELETON**, filled before any run |\n"
+FILLED_REVIEW = SKELETON_REVIEW.replace("**SKELETON**, filled before any run", "Filled; verdict GO")
+NO_STATUS_REVIEW = "# WPx review\n\n| Field | Value |\n|---|---|\n| **Scope** | WPx |\n"
+
+
+def test_the_status_row_of_a_review_is_read():
+    assert review_status(SKELETON_REVIEW) == "**SKELETON**, filled before any run"
+    assert review_status(FILLED_REVIEW) == "Filled; verdict GO"
+    assert review_status(NO_STATUS_REVIEW) is None
+    assert is_skeleton(review_status(SKELETON_REVIEW))
+    assert not is_skeleton(review_status(FILLED_REVIEW))
+    assert not is_skeleton(None)
+
+
+def test_pending_is_accepted_for_a_named_review_file_that_exists_as_a_skeleton():
+    found = problems(
+        TABLE + "\n" + PENDING,
+        set(),
+        lambda p: p.endswith("WP6e-review.md"),
+        lambda p: review_status(SKELETON_REVIEW),
+    )
+    assert found == []
+
+
+def test_pending_fails_for_a_named_review_file_that_exists_and_is_filled():
+    found = problems(
+        TABLE + "\n" + PENDING,
+        set(),
+        lambda p: p.endswith("WP6e-review.md"),
+        lambda p: review_status(FILLED_REVIEW),
+    )
+    assert found == [
+        "work-packages/WP6e-review.md exists now: its rows belong in the ranked table, not under pending"
+    ]
+
+
+def test_pending_fails_for_a_named_review_file_that_exists_without_a_status_row():
+    # A review with no Status row counts as filled, so its pending line fires: dropping the row cannot keep
+    # a review pending.
+    found = problems(
+        TABLE + "\n" + PENDING,
+        set(),
+        lambda p: p.endswith("WP6e-review.md"),
+        lambda p: review_status(NO_STATUS_REVIEW),
+    )
+    assert found == [
+        "work-packages/WP6e-review.md exists now: its rows belong in the ranked table, not under pending"
+    ]
+
+
 def test_pending_must_name_each_missing_review_file_and_no_other_file():
     only_one = PENDING.replace("- pending: work-packages/WP6e-review.md\n", "")
     assert any(
@@ -309,13 +381,14 @@ def test_pending_must_name_each_missing_review_file_and_no_other_file():
 
 
 def test_the_pending_section_of_the_record_stands_only_while_the_two_files_do_not_exist():
-    # The same rule on the real record and the real tree: once either file exists this fails, which is
-    # the signal to move its rows into the ranked table and delete its pending line.
+    # The same rule on the real record and the real tree: once either file exists and its Status row no
+    # longer reads SKELETON this fails, which is the signal to move its rows into the ranked table and
+    # delete its pending line.
     text = real_text()
     named = re.findall(r"^- pending: (\S+)", pending_section(text), re.MULTILINE)
     assert set(named) <= set(PENDING_FILES)
-    assert not [p for p in named if on_disk(p)], (
-        "a named review file exists: replace its pending line by rows"
+    assert not [p for p in named if on_disk(p) and not is_skeleton(status_on_disk(p))], (
+        "a named review file exists and is filled: replace its pending line by rows"
     )
 
 
