@@ -8,6 +8,10 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 
 - **Pairing.** The first pairing, agentic on SCAT, is refused (`docs/registry/matrix.md`, 56 reasons), so the run
   is the fallback variant `SC-4.1/agentic-glossary`, on the installed pairing `agentic-glossary`.
+  Pairing heavy-glossary was checked first (the ACE, 25 Dec 04:21), so that condition (c) might be tested: it
+  does not meet the start state. No action of it is plan-mode by default (`record_statement` supports a trial,
+  not by default), it declares no waiver (the start trajectory cannot hold one) and no attachment but the
+  signature (no justification, (b) and (d)). The run stays on the fallback, with UC-15 (iii) and (iv) not tested.
 - **Seed.** `scripts/usertest/seeds.py`, `SC-4.1`: the evaluator makes its calls on the hosted instance
   `agentic-glossary-1` (`deploy/disposable/up.sh --entries agentic-glossary`) through `bo`'s client before the
   run: start from the seed `lanterns`; one landing (a term added), one signature (its acceptance) and one waiver
