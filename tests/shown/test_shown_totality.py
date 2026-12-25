@@ -19,6 +19,8 @@ from shown_api import Raised, attempt, helper, shown
 from shown_hostile import TRIPWIRE, HostileFloat, HostileInt, HostileList, HostileStr
 from support import budgets, sizes
 
+from byoo.shown import INT_DIGITS
+
 # ---- the collection functions are total ---------------------------------------------------------------
 
 
@@ -450,9 +452,9 @@ def test_the_count_of_a_shown_name_is_recognised_between_1001_and_20_digits_only
 
 
 def test_the_digits_of_an_int_are_decided_at_4300_and_not_by_the_interpreter():
-    assert shown.plain_text(10**4299) == "1" + "0" * 4299
-    assert shown.plain_text(10**4300) == "an int of 4301 digits"
-    assert shown.plain_text(-(10**4299)) == "-1" + "0" * 4299
+    assert shown.plain_text(10 ** (INT_DIGITS - 1)) == "1" + "0" * (INT_DIGITS - 1)
+    assert shown.plain_text(10**INT_DIGITS) == f"an int of {INT_DIGITS + 1} digits"
+    assert shown.plain_text(-(10 ** (INT_DIGITS - 1))) == "-1" + "0" * (INT_DIGITS - 1)
 
 
 # ---- escaping ----------------------------------------------------------------------------------------------
@@ -754,7 +756,7 @@ def test_sorted_names_of_an_endless_generator_is_cut_and_the_rest_is_uncounted()
 def test_sorted_names_of_a_sized_collection_over_the_cap_is_cut_and_counted(make):
     got, seconds = _timed(shown.sorted_names, make())
     assert not isinstance(got, Raised), got
-    assert len(got) == SORT_CAP + 1 and got[-1] == "and 50000 more", got[-1]
+    assert len(got) == SORT_CAP + 1 and got[-1] == f"and {SORT_CAP // 2} more", got[-1]
     assert seconds < budgets.seconds(2), seconds
 
 
@@ -777,7 +779,7 @@ def test_a_million_names_in_a_set_are_read_in_about_a_second():
     start = time.perf_counter()
     got = shown.shown_names(frozenset(f"t{i}" for i in range(3 * SORT_CAP)), limit=1000)
     assert time.perf_counter() - start < 3
-    assert got.endswith("and 299000 more")
+    assert got.endswith(f"and {3 * SORT_CAP - 1000} more")
 
 
 def test_the_module_carries_no_work_package_id_and_every_noqa_gives_its_reason():

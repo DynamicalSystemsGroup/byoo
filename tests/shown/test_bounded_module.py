@@ -31,7 +31,7 @@ from shown_hostile import (
 from shown_oracle import nodes, refusal_size, text_size, value_size
 from support import sizes
 
-from byoo.bounded import NODES
+from byoo.bounded import INT_BITS, NODES
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
 from byoo.shown import SORT_CAP
@@ -454,8 +454,8 @@ def test_a7_8_ints_just_under_13288_bits_have_their_digits_charged_against_the_b
 
 
 def test_a7_8_an_int_over_13288_bits_is_shown_by_its_bits_and_one_at_the_limit_is_whole():
-    assert refusal(detail=1 << 13_288).detail == "an int of 13289 bits"
-    whole = (1 << 13_288) - 1
+    assert refusal(detail=1 << INT_BITS).detail == f"an int of {INT_BITS + 1} bits"
+    whole = (1 << INT_BITS) - 1
     assert refusal(detail=whole).detail == whole
     assert refusal(detail=1 << 100_000).detail == "an int of 100001 bits"
     assert refusal(detail=[1 << 100_000, 5]).detail == ["an int of 100001 bits", 5]
