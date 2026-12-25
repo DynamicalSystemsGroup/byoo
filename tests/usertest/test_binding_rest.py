@@ -534,3 +534,22 @@ def test_each_document_is_named_at_the_path_the_run_harness_gives_it_per_actor(r
             assert f"- {at} (" in listed, (run, actor, g, at)
             (row,) = [r for r in table if r[0] == at and actor in r[2].split(", ")]
             assert row[3] == f"docs/{g}", (run, actor, row)
+
+
+def test_sc_4_1_binds_eli_as_a2_only_under_the_harness_flag():
+    """A2 is eli, an ace on agentic-glossary-1, bound only in the run identities the disposable form reads
+    under BYOO_DISPOSABLE_USERTEST=1, never in the binding file it reads by default."""
+    text = record("SC-4.1")
+    e1 = {r[0]: r for r in rows(text, "id")}
+    assert "eli" in e1, sorted(e1)
+    assert e1["eli"][1:4] == ["agent", "ace", "machine"], e1["eli"]
+    assert e1["eli"][4].startswith("A2:") and "eli-client" in e1["eli"][4], e1["eli"]
+    assert "a2" not in e1
+    (a2,) = [r for r in rows(text, "actor") if r[0] == "A2"]
+    assert a2[1] == "eli", a2
+    said = " ".join(text.split())
+    assert (
+        "`eli` is bound on `agentic-glossary-1` only under the harness flag `BYOO_DISPOSABLE_USERTEST=1`"
+        in said
+    )
+    assert not [b for b in json.loads(BINDINGS.read_text())["bindings"] if b["subject"] == "eli"]
