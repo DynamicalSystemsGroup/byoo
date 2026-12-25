@@ -57,7 +57,7 @@ Five further points matter for byoo.
 | X, the state space | Defined by the **domain ontology**; the facts live in systems byoo does not own, each kind with one authoritative source |
 | x, seen in part | byoo's own state is an **observer**: observations with source and time, plus derived and process facts byoo is authoritative for |
 | U, all possible actions | Everything the systems afford: read, write, execute |
-| Uₓ, the protocol | The **process ontology**: lifecycle and AICC blocks, with admissibility by role, stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4) |
+| Uₓ, the protocol | The **process ontology**: lifecycle and AICC blocks, with admissibility by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), intersected with the **role policy**'s permissions for the actor's role, whose identity and roles an upstream authority supplies like an oracle (R-16) |
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
@@ -66,7 +66,7 @@ Five further points matter for byoo.
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The metrics held within a declared tolerance around zero; zero need not be reached or held |
 | Trajectory | Logged as far as the **logging policy** directs (scope R-8, R-9); the state stays in its authoritative systems |
-| Observables and controllables | What each role may read, and may do |
+| Observables and controllables | What each role may read, and may do (the role policy) |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
 ## 4. Levels, arena and parties
@@ -81,7 +81,7 @@ Every logged event passes through the instance; operators act on the world direc
 
 | Party | Its act | In byoo |
 |---|---|---|
-| Command | Sets goals as metrics, provides SOPs, grants authorities; rescopes the metrics from outcomes (the second-order loop of §2) | The metric vector, and the roles and admissibility of the process ontology, as declarations |
+| Command | Sets goals as metrics, provides SOPs, grants authorities; rescopes the metrics from outcomes (the second-order loop of §2) | The metric vector, the role policy, and the process ontology's admissibility, as declarations |
 | Custodian | Provides and secures the systems | The runtime, the stores and their affordances: systems byoo runs on and does not administer |
 | Operator | Produces real-world outcomes | The process's actors: byoo shows them their next actions and records what they did |
 
@@ -92,7 +92,7 @@ A written SOP maps onto a concrete class:
 | The procedure | The process ontology |
 | A run of it (a letter, a term, an evaluation) | A case, with its own position in the blocks |
 | A step, a decision point | A lifecycle stage; an AICC step |
-| A role and its responsibilities | A role and the actions admissible to it |
+| A role and its responsibilities | A role in the role policy, and the actions it permits |
 | A record | A fact in its authoritative system |
 | What to log, when, where and how | The logging policy |
 | A check | Conform, and the metric vector |
@@ -103,7 +103,7 @@ A written SOP maps onto a concrete class:
 
 ## 5. What byoo adds to make the theory usable
 
-- **Declarations, not equations.** X, Uₓ, V and the logging policy are written as data (ontologies, oracle bindings, a policy) that an organisation can read, review and change.
+- **Declarations, not equations.** X, Uₓ, V, the logging policy and the role policy are written as data (ontologies, oracle bindings, a policy) that an organisation can read, review and change.
 - **The two blocks.** Lifecycle and AICC are the recurring shapes of real procedures; both loop, and neither needs a final state.
 - **Estimates, not proofs.** byoo evaluates f\|ₓ on its observed state for one proposed action at a time. It checks the protocol's guarantee per action; it does not prove stability.
 - **Honest limits.** The guarantee covers mediated actions only (§2), and byoo reports what it cannot see with typed results (stale, not afforded, cannot be determined).

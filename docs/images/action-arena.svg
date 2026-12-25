@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img">
 <title>A byoo instance in its action arena, operators first</title>
-<desc>Operators, the primary beneficiaries, use the byoo instance's MCP server together to close the control loop that regulates the real world. The custodian and command are backgrounded above the arena. Machine systems, including the runtime, sit on the left; sensors, actuators and the real world sit on the right. Only byoo is in scope.</desc>
+<desc>Operators, the primary beneficiaries, use the byoo instance's MCP server together to close the control loop that regulates the real world. The custodian and command are backgrounded above the arena. Machine systems, including the identity and role authority and the runtime, sit on the left; sensors, actuators and the real world sit on the right. Only byoo is in scope.</desc>
 <defs>
 <style>
 svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -50,18 +50,19 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 <text class="th" x="28" y="134">Action arena</text>
 <text class="ts" x="28" y="150">Systems, actors, world</text>
 <rect x="24" y="158" width="152" height="356" rx="12" class="line" stroke-width="0.5" stroke-dasharray="3 3"/>
-<g class="gray"><rect x="34" y="168" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="190" text-anchor="middle" dominant-baseline="central">Git repositories</text></g>
-<g class="gray"><rect x="34" y="224" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="246" text-anchor="middle" dominant-baseline="central">Flexo, SysML v2</text></g>
+<g class="gray"><rect x="34" y="168" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="190" text-anchor="middle" dominant-baseline="central">Identity, roles</text></g>
+<g class="gray"><rect x="34" y="224" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="246" text-anchor="middle" dominant-baseline="central">Git, Flexo, SysML</text></g>
 <g class="gray"><rect x="34" y="280" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="302" text-anchor="middle" dominant-baseline="central">Databases, files</text></g>
-<g class="gray"><rect x="34" y="336" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="358" text-anchor="middle" dominant-baseline="central">Tools, analyses</text></g>
+<g class="gray"><rect x="34" y="336" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="358" text-anchor="middle" dominant-baseline="central">Tools, oracles</text></g>
 <g class="gray"><rect x="34" y="392" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="414" text-anchor="middle" dominant-baseline="central">Log stores</text></g>
 <g class="gray"><rect x="34" y="448" width="132" height="56" rx="8" stroke-width="0.5"/><text class="th" x="100" y="466" text-anchor="middle" dominant-baseline="central">Runtime</text><text class="ts" x="100" y="486" text-anchor="middle" dominant-baseline="central">Hardware, registry</text></g>
 <rect x="200" y="150" width="210" height="310" rx="16" class="frame" stroke-width="1"/>
 <text class="th" x="214" y="174">byoo instance (MCP server)</text>
-<g class="purple"><rect x="212" y="190" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="208" text-anchor="middle" dominant-baseline="central">Domain ontology</text><text class="ts" x="305" y="228" text-anchor="middle" dominant-baseline="central">State space: world model</text></g>
-<g class="purple"><rect x="212" y="256" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="274" text-anchor="middle" dominant-baseline="central">Process ontology</text><text class="ts" x="305" y="294" text-anchor="middle" dominant-baseline="central">State machines, guards</text></g>
-<g class="purple"><rect x="212" y="322" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="340" text-anchor="middle" dominant-baseline="central">Metric vector</text><text class="ts" x="305" y="360" text-anchor="middle" dominant-baseline="central">Losses into error ball</text></g>
-<g class="purple"><rect x="212" y="388" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="406" text-anchor="middle" dominant-baseline="central">Logging policy</text><text class="ts" x="305" y="426" text-anchor="middle" dominant-baseline="central">What, when, where, how</text></g>
+<g class="purple"><rect x="212" y="186" width="186" height="48" rx="8" stroke-width="0.5"/><text class="th" x="305" y="202" text-anchor="middle" dominant-baseline="central">Domain ontology</text><text class="ts" x="305" y="220" text-anchor="middle" dominant-baseline="central">State space: world model</text></g>
+<g class="purple"><rect x="212" y="240" width="186" height="48" rx="8" stroke-width="0.5"/><text class="th" x="305" y="256" text-anchor="middle" dominant-baseline="central">Process ontology</text><text class="ts" x="305" y="274" text-anchor="middle" dominant-baseline="central">State machines, guards</text></g>
+<g class="purple"><rect x="212" y="294" width="186" height="48" rx="8" stroke-width="0.5"/><text class="th" x="305" y="310" text-anchor="middle" dominant-baseline="central">Role policy</text><text class="ts" x="305" y="328" text-anchor="middle" dominant-baseline="central">Who may do what</text></g>
+<g class="purple"><rect x="212" y="348" width="186" height="48" rx="8" stroke-width="0.5"/><text class="th" x="305" y="364" text-anchor="middle" dominant-baseline="central">Metric vector</text><text class="ts" x="305" y="382" text-anchor="middle" dominant-baseline="central">Losses into error ball</text></g>
+<g class="purple"><rect x="212" y="402" width="186" height="48" rx="8" stroke-width="0.5"/><text class="th" x="305" y="418" text-anchor="middle" dominant-baseline="central">Logging policy</text><text class="ts" x="305" y="436" text-anchor="middle" dominant-baseline="central">What, when, where, how</text></g>
 <g class="teal"><rect x="430" y="190" width="114" height="56" rx="8" stroke-width="1"/><text class="th" x="487" y="208" text-anchor="middle" dominant-baseline="central">Operators</text><text class="ts" x="487" y="228" text-anchor="middle" dominant-baseline="central">People, agents</text></g>
 <g class="gray"><rect x="430" y="300" width="114" height="44" rx="8" stroke-width="0.5"/><text class="th" x="487" y="322" text-anchor="middle" dominant-baseline="central">Sensors</text></g>
 <g class="gray"><rect x="430" y="372" width="114" height="44" rx="8" stroke-width="0.5"/><text class="th" x="487" y="394" text-anchor="middle" dominant-baseline="central">Actuators</text></g>

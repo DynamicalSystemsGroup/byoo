@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="540" height="630" viewBox="0 0 540 630" role="img">
+<svg xmlns="http://www.w3.org/2000/svg" width="540" height="684" viewBox="0 0 540 684" role="img">
 <title>byoo's three abstraction levels</title>
-<desc>The abstract byoo base class is specialised into concrete classes, each equipped with a domain ontology, a process ontology, a logging policy and a metric vector. Each concrete class is instantiated as working MCP servers, each embedded in a concrete action situation, a data product operators use to interpret the situation and coordinate toward the goals.</desc>
+<desc>The abstract byoo base class is specialised into concrete classes, each equipped with a domain ontology, a process ontology, a logging policy, a metric vector and a role policy. Each concrete class is instantiated as working MCP servers, each embedded in a concrete action situation, a data product operators use to interpret the situation and coordinate toward the goals.</desc>
 <defs>
 <style>
 svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -42,33 +42,34 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 </defs>
 <rect x="20" y="20" width="500" height="100" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="58">Abstract base class</text>
-<rect x="20" y="150" width="500" height="190" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
+<rect x="20" y="150" width="500" height="244" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="188">Concrete classes</text>
-<rect x="20" y="370" width="500" height="206" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
-<text class="th" x="36" y="408">Deployed instances</text>
+<rect x="20" y="424" width="500" height="206" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
+<text class="th" x="36" y="462">Deployed instances</text>
 <line x1="370" y1="164" x2="370" y2="104" class="arr" marker-end="url(#arrow)"/>
 <text class="ts" x="380" y="139">Specialises</text>
-<line x1="350" y1="328" x2="350" y2="416" class="arr" marker-end="url(#arrow)"/>
-<text class="ts" x="360" y="359">Instantiated</text>
+<line x1="350" y1="382" x2="350" y2="470" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="360" y="413">Instantiated</text>
 <g class="purple"><rect x="250" y="40" width="240" height="60" rx="8" stroke-width="0.5"/><text class="th" x="370" y="60" text-anchor="middle" dominant-baseline="central">byoo</text><text class="ts" x="370" y="80" text-anchor="middle" dominant-baseline="central">Base class for SOP MCP servers</text></g>
-<rect x="200" y="166" width="300" height="160" rx="12" class="frame" stroke-width="1"/>
+<rect x="200" y="166" width="300" height="214" rx="12" class="frame" stroke-width="1"/>
 <text class="th" x="214" y="188">Concrete byoo class</text>
 <g class="purple"><rect x="212" y="204" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="226" text-anchor="middle" dominant-baseline="central">Domain ontology</text></g>
 <g class="purple"><rect x="356" y="204" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="424" y="226" text-anchor="middle" dominant-baseline="central">Process ontology</text></g>
 <g class="purple"><rect x="212" y="258" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="280" text-anchor="middle" dominant-baseline="central">Logging policy</text></g>
 <g class="purple"><rect x="356" y="258" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="424" y="280" text-anchor="middle" dominant-baseline="central">Metric vector</text></g>
-<rect x="200" y="386" width="300" height="174" rx="12" class="line" stroke-width="0.5" stroke-dasharray="4 3"/>
-<text class="th" x="214" y="408">Action situation</text>
-<g class="purple"><rect x="214" y="420" width="272" height="56" rx="8" stroke-width="1"/><text class="th" x="350" y="438" text-anchor="middle" dominant-baseline="central">Working MCP server</text><text class="ts" x="350" y="458" text-anchor="middle" dominant-baseline="central">Data product: interpret, coordinate</text></g>
-<g class="teal"><rect x="214" y="502" width="104" height="44" rx="8" stroke-width="1"/><text class="th" x="266" y="524" text-anchor="middle" dominant-baseline="central">Operators</text></g>
-<g class="gray"><rect x="370" y="502" width="116" height="44" rx="8" stroke-width="0.5"/><text class="th" x="428" y="524" text-anchor="middle" dominant-baseline="central">Systems, world</text></g>
-<line x1="266" y1="479" x2="266" y2="499" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-<line x1="428" y1="479" x2="428" y2="499" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-<line x1="321" y1="524" x2="367" y2="524" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-<rect class="purple" x="40" y="596" width="16" height="16" rx="4" stroke-width="0.5"/>
-<text class="ts" x="64" y="608">byoo: base, class, instance</text>
-<rect class="teal" x="260" y="596" width="16" height="16" rx="4" stroke-width="0.5"/>
-<text class="ts" x="284" y="608">Operators</text>
-<rect class="gray" x="380" y="596" width="16" height="16" rx="4" stroke-width="0.5"/>
-<text class="ts" x="404" y="608">Systems and world</text>
+<g class="purple"><rect x="212" y="312" width="280" height="44" rx="8" stroke-width="0.5"/><text class="th" x="352" y="334" text-anchor="middle" dominant-baseline="central">Role policy</text></g>
+<rect x="200" y="440" width="300" height="174" rx="12" class="line" stroke-width="0.5" stroke-dasharray="4 3"/>
+<text class="th" x="214" y="462">Action situation</text>
+<g class="purple"><rect x="214" y="474" width="272" height="56" rx="8" stroke-width="1"/><text class="th" x="350" y="492" text-anchor="middle" dominant-baseline="central">Working MCP server</text><text class="ts" x="350" y="512" text-anchor="middle" dominant-baseline="central">Data product: interpret, coordinate</text></g>
+<g class="teal"><rect x="214" y="556" width="104" height="44" rx="8" stroke-width="1"/><text class="th" x="266" y="578" text-anchor="middle" dominant-baseline="central">Operators</text></g>
+<g class="gray"><rect x="370" y="556" width="116" height="44" rx="8" stroke-width="0.5"/><text class="th" x="428" y="578" text-anchor="middle" dominant-baseline="central">Systems, world</text></g>
+<line x1="266" y1="533" x2="266" y2="553" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="428" y1="533" x2="428" y2="553" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="321" y1="578" x2="367" y2="578" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<rect class="purple" x="40" y="650" width="16" height="16" rx="4" stroke-width="0.5"/>
+<text class="ts" x="64" y="662">byoo: base, class, instance</text>
+<rect class="teal" x="260" y="650" width="16" height="16" rx="4" stroke-width="0.5"/>
+<text class="ts" x="284" y="662">Operators</text>
+<rect class="gray" x="380" y="650" width="16" height="16" rx="4" stroke-width="0.5"/>
+<text class="ts" x="404" y="662">Systems and world</text>
 </svg>

@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 13:11 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 13:18 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -322,3 +322,15 @@ Said at about 12:59.
 Said at about 13:11.
 
 > i want a phase for pinning down the architecture and interface concracts after research before detailed design
+
+## 48. Role-based access control, a fifth part
+
+Said at about 13:18.
+
+> let's hold a space for role based access control, it sits orthogonal to state based access control. this is a 5th slot in byoo, this allows admissible actions to also depend on the role of the actor. but we'll keep that super simple for now. role based access control is a standard concept and we only need it resolve who can do what. this along with the source of identity for the actor is kept minimalist. future scope expands to support a richer identity and role policy. for now let's look at conforming to standards/interface contracts from existing paradigms. reuse do not invent.
+
+## 49. Identity and roles from an upstream authority, like an oracle
+
+Said at about 13:18.
+
+> this is also oracle based. we dont expect to build first class support for identity and roles, that also needs to come from an upstream authority. however our system needs to be able to check that system for a credential and bind the identity to a role

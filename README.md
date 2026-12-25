@@ -2,17 +2,18 @@
 
 byoo turns a standard operating procedure (SOP) into a service that helps the people and agents who carry it out. It is an abstract base class for MCP servers that serve the SOP role in an organisation: bring your own ontology, and byoo provides the mechanism.
 
-![The three levels: the abstract byoo base class; a concrete class with its four parts; a deployed instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
+![The three levels: the abstract byoo base class; a concrete class with its five parts; a deployed instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
 
 - **byoo**, the abstract base class, holds the mechanism and no policy.
-- **A concrete class** equips it with four parts:
+- **A concrete class** equips it with five parts:
   - a domain ontology (the state space);
   - a process ontology (lifecycle and AICC state machines that decide which actions are admissible, with guidance);
   - a metric vector (losses that stand in for the organisation's goals);
-  - a logging policy (what is logged, when, how and where).
+  - a logging policy (what is logged, when, how and where);
+  - a role policy (which roles may take which actions, in standard role-based access control kept minimal; identities and role assignments come from an upstream authority).
 - **A deployed instance** is a running MCP server of one class, in one situation. A class can have any number of instances.
 
-Operators use an instance together to coordinate the work that regulates the real world. byoo's job is to make the right way the easy way: show each operator what is theirs to do and why, refuse what a MUST forbids, warn on what a SHOULD discourages, and record what was done.
+Operators use an instance together to coordinate the work that regulates the real world. byoo's job is to make the right way the easy way: show each operator what is theirs to do and why, given the state and their role, refuse what a MUST forbids, warn on what a SHOULD discourages, and record what was done.
 
 ![A byoo instance in its action arena: operators coordinate through its MCP server; machine systems on the left; sensors, actuators and the real world on the right; command and the custodian in the background.](docs/images/action-arena.svg)
 

@@ -36,11 +36,12 @@ Numbering continues from the first mission.
 | RS4 | Logging practice for large event logs: structured events, JSON Lines, columnar and table formats, partitioning, compaction, retention |
 | RS5 | MCP servers: the SDK's server patterns, serving one concrete class, packaging as a container image with a local build |
 | RS6 | The fit with DSG's mission-twin work (private sources read, never committed; the record abstracted): byoo as the SOP part of a twin |
+| RS7 | Role-based access control with identity and roles from an upstream authority: the NIST core model; the MCP authorization specification and the subject it provides; standard claims and groups for roles (OpenID Connect, SCIM); maintained Python libraries that implement core RBAC; what the first mission's bindings already do |
 
 | WP | Goal | Depends on |
 |---|---|---|
 | **WP11 Concept audit** | Each concept of today's base kept, made a block, moved out, or removed, with its reason; the package layout and documentation checked against the Scientific Python Development Guide; the R-12 count script | Approval (reads the base only) |
-| **WP12 Catalogue outlines** | Each of the sixteen catalogued systems and the existing examples outlined as a concrete byoo class (domain, process, metric vector, logging policy), with its persistence points and surface | Approval |
+| **WP12 Catalogue outlines** | Each of the sixteen catalogued systems and the existing examples outlined as a concrete byoo class (domain, process, metric vector, logging policy, role policy), with its persistence points and surface | Approval |
 
 ## Phase 2: architecture and interface contracts (D-2, D-3)
 
@@ -48,15 +49,15 @@ Functional and logical architecture are pinned here; the physical design stays f
 
 | WP | Goal | Depends on |
 |---|---|---|
-| **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with the architecture trade studies: declaring the blocks and the metric vector; the domain interface across RDF, SysML v2, SQLite and MongoDB; the oracle interface; the logging policy's form; the relation to `gds-core`; MCP server and image packaging (D-2) | WP10, WP11, WP12 |
-| **WP14 Interface contracts and the architecture review** | The contracts between the base and each part, and between an instance and outside systems (domain adapters, oracles, log stores and the event schema, the MCP surface), each with invariants and a version; every catalogue outline checked for fit, misfits resolved or declared out (R-13); the review package; M5 (D-3) | WP13 |
+| **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with the architecture trade studies: declaring the blocks and the metric vector; the domain interface across RDF, SysML v2, SQLite and MongoDB; the oracle interface; the logging policy's form; the relation to `gds-core`; MCP server and image packaging; the role policy against core RBAC, and the authority interface for identities and roles (D-2) | WP10, WP11, WP12 |
+| **WP14 Interface contracts and the architecture review** | The contracts between the base and each part, and between the base and the role policy, and between an instance and outside systems (domain adapters, oracles, log stores and the event schema, the identity and role authority, the MCP surface), each with invariants and a version; every catalogue outline checked for fit, misfits resolved or declared out (R-13); the review package; M5 (D-3) | WP13 |
 
 ## Phase 3: detailed design (D-4)
 
 | WP | Goal | Depends on |
 |---|---|---|
 | **WP15 Component trade studies** | Physical choices inside the contracts: tools for SysML v2, SQLite and MongoDB; log formats and stores; other components the contracts leave open | M5 |
-| **WP16 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, and a logging policy, with two instances of one class side by side, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle), each built against the contracts | M5; WP15 in part |
+| **WP16 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, a logging policy and a role policy with two roles, with two instances of one class side by side, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle), each built against the contracts | M5; WP15 in part |
 | **WP17 Detailed design** | Each component's design inside the contracts; the prototypes' findings; the ACE's acceptance. A finding that needs a contract changed goes back to the chief engineer (R-13) | WP15, WP16 |
 
 WP10, WP11 and WP12 start on approval, alongside phase 0. No code of the base changes before the detailed design is accepted (R-13). Architecture records and contracts go under `notes/mission-2/architecture/`, design records under `notes/mission-2/design/`.
