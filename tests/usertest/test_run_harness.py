@@ -1017,3 +1017,49 @@ def test_the_credential_json_escaped_is_in_no_record_and_out_of_the_output_as_it
         str(p) for p in left if p.is_file() and any(f in p.read_bytes() for f in every)
     ]
     assert named == [] and holding_a_form == [], (len(named), holding_a_form)
+
+
+FILES_WRITTEN = r"""key=$ANTHROPIC_API_KEY
+rest=${key#s}
+for d in . "$ENTRY_DIR"; do
+  printf '{"\\u0073%s": ["\\u0073%s"]}\n' "$rest" "$rest" > "$d/escaped.json"
+  printf '{"k": "\\u0073%s"}\n\n{"n": 1}\n' "$rest" > "$d/escaped.jsonl"
+  printf 'plain %s\n' "$key" > "$d/plain.txt"
+  : > "$d/n-\\u0073$rest"
+done
+cat > /dev/null
+"""
+"""A stand-in's files, in its working folder and the shared one: a JSON file (the credential a key and a value),
+a JSON-lines file, each holding it with its first character escaped (`\u0073`), a text file holding it as it
+is, and a file whose name holds it escaped."""
+
+
+def as_json_name(name: str) -> str:
+    """A name as it reads as the body of a JSON string (every escape decoded), else as it is."""
+    try:
+        return json.loads(f'"{name}"')
+    except ValueError:
+        return name
+
+
+def test_a_file_the_agent_writes_holding_the_credential_json_escaped_is_clean_after_the_run(
+    tmp_path,
+):
+    credential = a_credential()
+    running = claude_run(tmp_path, credential, FILES_WRITTEN)
+    status = ended(running)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+    for folder in (tmp_path / "run" / "work", tmp_path / "maker"):
+        whole = json.loads((folder / "escaped.json").read_text())
+        text = (folder / "escaped.jsonl").read_text()
+        lines = [json.loads(line) for line in text.splitlines() if line]
+        for name, value in (("escaped.json", whole), ("escaped.jsonl", lines)):
+            seen = json.dumps(value, ensure_ascii=False)
+            assert credential not in seen and "withheld" in seen, f"{folder.name}/{name} holds it"
+        assert lines[1] == {"n": 1} and "\n\n" in text, f"{folder.name}/escaped.jsonl: {len(lines)}"
+        plain = (folder / "plain.txt").read_text()
+        assert credential not in plain and "withheld" in plain, f"{folder.name}/plain.txt holds it"
+        names = [as_json_name(p.name) for p in folder.iterdir() if p.name.startswith("n-")]
+        assert len(names) == 1 and credential not in names[0], f"{folder.name}: a name holds it"
+    findings = record(tmp_path / "run")["harness_findings"]
+    assert [f for f in findings if credential in as_json_name(f)] == [], "a finding holds it"
