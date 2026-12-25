@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img">
-<title>A byoo model in its action arena, operators first</title>
-<desc>Operators, the primary beneficiaries, use the byoo model's MCP server together to close the control loop that regulates the real world. The custodian and command are backgrounded above the arena. Machine systems, including the runtime, sit on the left; sensors, actuators and the real world sit on the right. Only the byoo model is in scope.</desc>
+<title>A byoo instance in its action arena, operators first</title>
+<desc>Operators, the primary beneficiaries, use the byoo instance's MCP server together to close the control loop that regulates the real world. The custodian and command are backgrounded above the arena. Machine systems, including the runtime, sit on the left; sensors, actuators and the real world sit on the right. Only byoo is in scope.</desc>
 <defs>
 <style>
 svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -55,9 +55,9 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 <g class="gray"><rect x="34" y="280" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="302" text-anchor="middle" dominant-baseline="central">Databases, files</text></g>
 <g class="gray"><rect x="34" y="336" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="358" text-anchor="middle" dominant-baseline="central">Tools, analyses</text></g>
 <g class="gray"><rect x="34" y="392" width="132" height="44" rx="8" stroke-width="0.5"/><text class="t" x="100" y="414" text-anchor="middle" dominant-baseline="central">Log stores</text></g>
-<g class="gray"><rect x="34" y="448" width="132" height="56" rx="8" stroke-width="0.5"/><text class="th" x="100" y="466" text-anchor="middle" dominant-baseline="central">Runtime</text><text class="ts" x="100" y="486" text-anchor="middle" dominant-baseline="central">Image, hardware</text></g>
+<g class="gray"><rect x="34" y="448" width="132" height="56" rx="8" stroke-width="0.5"/><text class="th" x="100" y="466" text-anchor="middle" dominant-baseline="central">Runtime</text><text class="ts" x="100" y="486" text-anchor="middle" dominant-baseline="central">Hardware, registry</text></g>
 <rect x="200" y="150" width="210" height="310" rx="16" class="frame" stroke-width="1"/>
-<text class="th" x="214" y="174">byoo model (MCP server)</text>
+<text class="th" x="214" y="174">byoo instance (MCP server)</text>
 <g class="purple"><rect x="212" y="190" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="208" text-anchor="middle" dominant-baseline="central">Domain ontology</text><text class="ts" x="305" y="228" text-anchor="middle" dominant-baseline="central">State space: world model</text></g>
 <g class="purple"><rect x="212" y="256" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="274" text-anchor="middle" dominant-baseline="central">Process ontology</text><text class="ts" x="305" y="294" text-anchor="middle" dominant-baseline="central">State machines, guards</text></g>
 <g class="purple"><rect x="212" y="322" width="186" height="56" rx="8" stroke-width="0.5"/><text class="th" x="305" y="340" text-anchor="middle" dominant-baseline="central">Metric vector</text><text class="ts" x="305" y="360" text-anchor="middle" dominant-baseline="central">Losses into error ball</text></g>
@@ -83,7 +83,7 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 <rect class="teal" x="40" y="550" width="16" height="16" rx="4" stroke-width="0.5"/>
 <text class="ts" x="64" y="562">Primary beneficiaries: operators</text>
 <rect class="purple" x="300" y="550" width="16" height="16" rx="4" stroke-width="0.5"/>
-<text class="ts" x="324" y="562">In scope: the byoo model</text>
+<text class="ts" x="324" y="562">In scope: byoo</text>
 <rect class="gray" x="40" y="580" width="16" height="16" rx="4" stroke-width="0.5"/>
 <text class="ts" x="64" y="592">Out of scope: systems, world</text>
 <rect x="300" y="580" width="16" height="16" rx="4" class="line" stroke-width="0.5" stroke-dasharray="3 2"/>

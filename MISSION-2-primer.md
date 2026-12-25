@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 35 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 38 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -64,15 +64,19 @@ Four further points matter for byoo.
 | Rules, norms and shared strategies | **Normative guidance**: MUST and MUST NOT bound Uₓ (violations refused); SHOULD and SHOULD NOT shape g without restricting it (warnings); MAY and MAY NOT state freedoms (scope G2, R-5) |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The conditioned measures held within a small error ball around zero, declared as a tolerance, and visible in the logs; zero need not be attained or held |
-| Trajectory | Logged only as far as the model's fourth part, its **logging policy**, directs: what, when, where and how (scope R-8, R-9). The policy is in the model; the logs live in stores outside it, and the state stays in its authoritative systems. The logs are the evidence |
+| Trajectory | Logged only as far as the concrete class's fourth part, its **logging policy**, directs (scope R-8, R-9); the state stays in its authoritative systems. The logs are the evidence |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
-## 4. The action arena, the three parties, and the procedure
+## 4. The three levels, the action arena, the parties and the procedure
 
 Three levels of abstraction: **byoo**, the abstract base for a family of MCP servers that serve the SOP role within an organisation, holds the mechanism and no policy; a **concrete byoo class** is the base equipped with a domain ontology, a process ontology, a logging policy and a metric vector, and is where a procedure is written; an **instance** is a working MCP server of one class, embedded in a concrete action situation, a data product operators use to interpret that situation and coordinate in furtherance of the goals. One class has many instances, one per situation; the theory of §1 to §3 applies to each instance's trajectory.
 
-A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly, and report to the model; machine reach into the world is through sensors and actuators, the points of integration, which the model reads and drives through its MCP server under declared affordances, like any other system. Nothing reaches a log except through the model, as its logging policy asserts. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Operators are the primary beneficiaries: together, through the model's MCP server, they perform the control loop that regulates the real world, and byoo's aim is to make the right way the easy way for them. Command and the custodian are abstract, backgrounded stakeholders.
+![The three levels of abstraction](docs/images/abstraction-levels.svg)
+
+A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly, and report to the instance; machine reach into the world is through sensors and actuators, the points of integration, which the instance reads and drives through its MCP server under declared affordances, like any other system. Nothing reaches a log except through the instance, as its class's logging policy asserts. A byoo instance, a working MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Operators are the primary beneficiaries: together, through the instance's MCP server, they perform the control loop that regulates the real world, and byoo's aim is to make the right way the easy way for them. Command and the custodian are abstract, backgrounded stakeholders.
+
+![A byoo instance in its action arena](docs/images/action-arena.svg)
 
 | Party | Its act | In byoo |
 |---|---|---|
@@ -89,12 +93,12 @@ A written SOP maps onto a concrete byoo class one to one.
 | A step, a decision point | A lifecycle stage; an AICC step |
 | A role and its responsibilities | A role and the actions admissible to it |
 | A record | A fact in its authoritative system |
-| What to log, when, where and how | The logging policy; the logs themselves live in stores, outside the model |
+| What to log, when, where and how | The logging policy, in the concrete class; the logs live in stores outside it |
 | A check | Conform, and the metric vector |
 | A sign-off | Confirm, held by a role |
 | A hand-off | The next admissible action passing to another role |
 | A deviation | A declared deviation, with its rationale |
-| The procedure as a document | Rendered from the model's declarations |
+| The procedure as a document | Rendered from the concrete class's declarations |
 
 ## 5. What byoo adds to make the theory usable
 
