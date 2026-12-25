@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md` and `MISSION-2-prior-art.md`) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 20 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 22 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -67,16 +67,41 @@ Four further points matter for byoo.
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
-## 4. What byoo adds to make the theory usable
+## 4. The three parties, and the procedure
+
+An organisation's procedure involves three parties, and byoo serves the operator first.
+
+| Party | Its act | In byoo |
+|---|---|---|
+| Command | Sets the objectives, as measures, and grants the authorities | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
+| Custodian | Hosts and secures the systems | The persistence points and their affordances: systems byoo runs on and does not administer |
+| Operator | Produces outcomes in the real world | The actors of the process; byoo represents their world, shows them their next actions, and records what they did |
+
+A written SOP maps onto a concrete byoo model one to one.
+
+| SOP | byoo |
+|---|---|
+| The procedure | The process ontology |
+| A run of it (a letter, a term, an evaluation) | A case, with its own position in the blocks |
+| A step, a decision point | A lifecycle stage; an AICC step |
+| A role and its responsibilities | A role and the actions admissible to it |
+| A record | A fact in its authoritative system |
+| A check | Conform, and the metric vector |
+| A sign-off | Confirm, held by a role |
+| A hand-off | The next admissible action passing to another role |
+| A deviation | A declared deviation, with its rationale |
+| The procedure as a document | Rendered from the model's declarations |
+
+## 5. What byoo adds to make the theory usable
 
 - **Declarations, not equations.** X, Uₓ and V are written as data (ontologies and oracle bindings) that an organisation can read, review and change.
 - **The two blocks.** Lifecycle and AICC are the recurring shapes of real procedures; both loop, and neither needs a final state.
 - **Estimates, not proofs.** byoo evaluates f\|ₓ on its observed state for one proposed action at a time. It checks the protocol's guarantee per action; it does not prove stability.
 - **Honest limits.** The guarantee covers mediated actions only; byoo's picture of the world is imperfect, and it says so with typed results (stale, not afforded, cannot be determined).
 
-## 5. What byoo leaves out
+## 6. What byoo leaves out
 
-- Choosing the protocol or the properties: policy making is the organisation's act.
+- Choosing the protocol, its measures or its authorities: command's act. Hosting and securing: the custodian's. Acting in the world: the operator's.
 - Asserting a control law g.
 - Proofs of stability, reachability analysis and simulation: these are tools a concrete application may call, through declared affordances.
 - Contingent derivatives, differential inclusions and the metric-space assumptions they need.

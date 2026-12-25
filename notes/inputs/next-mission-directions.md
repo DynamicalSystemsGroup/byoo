@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:13 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:18 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -140,3 +140,9 @@ Said at about 11:09.
 Said at about 11:13.
 
 > you can also look through my github and find a ton of ad hoc attempts to do this across lots of domains from social media surfaces to TRL level documentation, to glossaries. you should see the pattern develop in an ad hoc manner constantly. i want all of these to be potentially refactorable as byoo instances. you don't need to do all that refactoring but the more you see that these systems were build then struggled because they were too bespoke, didn't have the legibility, familiarity, ease of use they need
+
+## 22. The operator first
+
+Said at about 11:18. One word, the name of a private proposal, is replaced by a bracket to keep that source private.
+
+> if you look at this through the lens in the digital twin of the organization [proposal] then our focus is on meeting the needs of the operator: command sets objectives to measured and provides authorities, the custodian hosts and secures the system. the operator is focused on generating real world outcomes which this system only represents.
