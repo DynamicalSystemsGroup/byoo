@@ -2,7 +2,7 @@
 
     python scripts/usertest/harness.py --out DIR [--brief FILE] [--client SOURCE] [--document FILE]...
         [--env NAME=VALUE]... [--pass NAME]... [--shared NAME=PATH]... [--timeout SECONDS] [--channel]
-        -- COMMAND [ARG...]
+        (-- COMMAND [ARG...] | --claude [-- CLI-ARG...])
 
 What it does, in order:
   1. Refuses, with exit status 2 and before anything runs, an OUT folder that exists and is not empty, a
@@ -46,6 +46,18 @@ What it does, in order:
      the channel (null without one; else the number of messages given and when and why the input was
      closed), the leftovers and the harness findings (a failure traced to the harness or the sandbox, kept
      apart from the product's).
+With --claude the agent is the Claude Code CLI, the `claude` the caller's PATH finds, copied into `given` as
+`bin/claude` (the sandbox reads nothing of where it is installed) and run there in print mode with streaming
+JSON in and out and one model for every persona, `claude -p --input-format stream-json --output-format
+stream-json --verbose --model claude-sonnet-5-5`, then each CLI-ARG as given (no variable in it is expanded).
+The brief and each line of the channel reach it as stream-json user messages, one each, in one session; the
+model is written to OUT/run.json (`model`, null for a COMMAND), and the tool calls of its output stream, in
+order, to OUT/actions.jsonl (one JSON object a line: `tool`, `input`, `id`). The client's credential
+(ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, each the caller has; a run with neither is refused) reaches it
+by the environment only, as `--pass` does: the fresh home holds no login, and no credentials file is copied
+in. It is never written where the run leaves files: the harness takes it out of agent.out and agent.err as
+they come, and out of every file of OUT (work/ among them) and of each shared folder after the run, each such
+file being a harness finding.
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -77,6 +89,10 @@ RESERVED = {"PATH", "HOME", "TMPDIR", "SANDBOX_CLIENT"}
 MADE = re.compile(r"sandbox\.[A-Za-z0-9]{6}")
 POLL_SECONDS = 0.1
 GRACE_SECONDS = 20.0
+MODEL = "claude-sonnet-5-5"
+CLAUDE = ["-p", "--input-format", "stream-json", "--output-format", "stream-json", "--verbose"]
+CREDENTIALS = ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
+WITHHELD = b"[the client's credential, withheld]"
 NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 CHANNEL, CLOSED, TRANSCRIPT = "channel", "channel.closed", "transcript.jsonl"
 
@@ -89,25 +105,49 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
-def _copy(source, target: Path) -> threading.Thread:
-    """Copy a pipe into a file as the bytes come (unbuffered both ways: the file holds what has come)."""
+def _withheld(data: bytes, secrets: Sequence[bytes]) -> bytes:
+    for secret in secrets:
+        data = data.replace(secret, WITHHELD)
+    return data
+
+
+def _copy(source, target: Path, secrets: Sequence[bytes] = (), found: list | None = None):
+    """Copy a pipe into a file as the bytes come (unbuffered both ways: the file holds what has come), each
+    secret taken out first (a line, or the last bytes that could begin one, waits for the rest; `found` gets
+    the file's name where one was)."""
+    keep = max(map(len, secrets), default=1) - 1
 
     def run() -> None:
+        held = b""
         with source, target.open("wb", buffering=0) as sink:
             while chunk := os.read(source.fileno(), 65536):
-                sink.write(chunk)
+                held = _withheld(held + chunk, secrets)
+                if found is not None and WITHHELD in held and target.name not in found:
+                    found.append(target.name)
+                cut = max(held.rfind(b"\n") + 1, len(held) - keep)
+                sink.write(held[:cut])
+                held = held[cut:]
+            sink.write(held)
 
     thread = threading.Thread(target=run)
     thread.start()
     return thread
 
 
+def _said(text: bytes) -> bytes:
+    """One stream-json user message holding `text`."""
+    content = [{"type": "text", "text": text.decode(errors="replace")}]
+    message = {"type": "user", "message": {"role": "user", "content": content}}
+    return json.dumps(message).encode() + b"\n"
+
+
 def _feed(
-    sink, data: bytes, out: Path | None, ended: threading.Event, channel: dict
+    sink, data: bytes, out: Path | None, ended: threading.Event, channel: dict, stream_json: bool
 ) -> threading.Thread:
     """Write the brief to the agent's input, then close it. With a channel (`out` given), first relay each line
     the evaluator appends to OUT/channel, logging it with its time, until OUT/channel.closed is made or the run
-    ends (`ended`); `channel` gets the number of messages given and when and why the input was closed."""
+    ends (`ended`); `channel` gets the number of messages given and when and why the input was closed. With
+    `stream_json` the brief and each line are given as stream-json user messages."""
 
     def log(who: str, text: str) -> None:
         with (out / TRANSCRIPT).open("a") as transcript:
@@ -122,15 +162,14 @@ def _feed(
         pending = b""
         with (out / CHANNEL).open("rb") as source:
             while True:
-                last = (
-                    out / CLOSED
-                ).exists()  # asked first: every line appended before it is given
+                # asked first, so that every line appended before it is given
+                last = (out / CLOSED).exists()
                 pending += source.read()
                 *lines, pending = pending.split(b"\n")
                 if last and pending:
                     lines.append(pending)
                 for line in lines:
-                    give(line + b"\n")
+                    give(_said(line) if stream_json else line + b"\n")
                     log("evaluator", line.decode(errors="replace"))
                     channel["messages"] += 1
                 if last:
@@ -141,7 +180,8 @@ def _feed(
     def run() -> None:
         why = "the run ended"
         try:
-            give(data)
+            if data:
+                give(_said(data) if stream_json else data)
             if out is not None:
                 why = relay()
         except BrokenPipeError:
@@ -247,6 +287,41 @@ def _leftovers(seen: dict[int, str], root: Path | None, harness_pid: int) -> lis
     return [{"pid": pid, "command": c, "why": why} for pid, (c, why) in sorted(left.items())]
 
 
+def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[Path]:
+    """Take each secret out of every file under `folder` (links not followed); the files it was in."""
+    found = []
+    for top, _, names in os.walk(folder):
+        for path in (Path(top) / name for name in sorted(names)):
+            if path.is_symlink() or not path.is_file():
+                continue
+            data = path.read_bytes()
+            if any(secret in data for secret in secrets):
+                path.chmod(path.stat().st_mode | 0o200)
+                path.write_bytes(_withheld(data, secrets))
+                found.append(path)
+    return found
+
+
+def _actions(output: Path, target: Path) -> None:
+    """The tool calls of a stream-json output, in order, one JSON object a line."""
+    with target.open("w") as sink:
+        for line in output.read_text(errors="replace").splitlines():
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(event, dict) or event.get("type") != "assistant":
+                continue
+            for item in (event.get("message") or {}).get("content") or []:
+                if isinstance(item, dict) and item.get("type") == "tool_use":
+                    call = {
+                        "tool": item.get("name"),
+                        "input": item.get("input"),
+                        "id": item.get("id"),
+                    }
+                    sink.write(json.dumps(call) + "\n")
+
+
 def _sandbox_folders(err: Path) -> dict[str, str]:
     found = {}
     with err.open(errors="replace") as lines:
@@ -316,6 +391,29 @@ def run(args: argparse.Namespace) -> int:
             print(f"harness.py: --pass {name}: the caller has no such variable", file=sys.stderr)
             return 2
         env[name] = os.environ[name]
+    command, cli, secrets = list(args.command), None, []
+    if args.claude:
+        found = shutil.which("claude", path=os.environ.get("PATH", ""))
+        if found is None:
+            print("harness.py: --claude: no claude on the caller's PATH", file=sys.stderr)
+            return 2
+        cli = Path(found).resolve()
+        given_names = [name for name in CREDENTIALS if os.environ.get(name)]
+        if not given_names:
+            print(
+                f"harness.py: --claude needs the client's credential in the caller's environment"
+                f" ({' or '.join(CREDENTIALS)})",
+                file=sys.stderr,
+            )
+            return 2
+        for name in given_names:
+            env[name] = os.environ[name]
+            secrets.append(os.environ[name].encode())
+        wrapper = 'exec "$SANDBOX_CLIENT/bin/claude" "$@"'
+        command = ["/bin/sh", "-c", wrapper, "claude", *CLAUDE, "--model", MODEL, *command]
+    elif not command:
+        print("harness.py: a COMMAND is needed after --, or --claude", file=sys.stderr)
+        return 2
     shared: dict[str, Path] = {}
     for pair in args.shared:
         name, sep, value = pair.partition("=")
@@ -358,6 +456,7 @@ def run(args: argparse.Namespace) -> int:
     if args.channel:
         (out / CHANNEL).touch()
     ended = threading.Event()
+    withheld: list = []
     staging = Path(tempfile.mkdtemp(prefix="usertest.", dir=SHARED))
     findings: list[str] = []
     stopped, status, folders, leftovers = None, None, {}, []
@@ -365,9 +464,12 @@ def run(args: argparse.Namespace) -> int:
     started = _now()
     try:
         given = _given(staging, args.brief, args.document, args.client)
+        if cli is not None:
+            (given / "bin").mkdir()
+            shutil.copy2(cli, given / "bin" / "claude")
         brief = args.brief.read_bytes() if args.brief is not None else b""
         child = subprocess.Popen(
-            ["bash", str(SANDBOX), "--client", str(given), "--keep", *shares, "--", *args.command],
+            ["bash", str(SANDBOX), "--client", str(given), "--keep", *shares, "--", *command],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -375,9 +477,11 @@ def run(args: argparse.Namespace) -> int:
             start_new_session=True,
         )
         threads = [
-            _feed(child.stdin, brief, out if args.channel else None, ended, channel or {}),
-            _copy(child.stdout, out / "agent.out"),
-            _copy(child.stderr, out / "agent.err"),
+            _feed(
+                child.stdin, brief, out if args.channel else None, ended, channel or {}, args.claude
+            ),
+            _copy(child.stdout, out / "agent.out", secrets, withheld),
+            _copy(child.stderr, out / "agent.err", secrets, withheld),
         ]
         deadline = time.monotonic() + args.timeout
         while child.poll() is None:
@@ -428,11 +532,21 @@ def run(args: argparse.Namespace) -> int:
                 findings.append(f"the working folder could not be copied whole: {failed}")
         if root is not None:
             _remove_made(root)
+        if secrets:
+            for folder in (out, *shared.values()):
+                withheld.extend(str(path) for path in _scrub(folder, secrets))
+            findings.extend(
+                f"the client's credential was found in {name} and withheld there"
+                for name in withheld
+            )
+        if args.claude:
+            _actions(out / "agent.out", out / "actions.jsonl")
     finally:
         ended.set()
         shutil.rmtree(staging, ignore_errors=True)
     result = {
-        "command": list(args.command),
+        "command": command,
+        "model": MODEL if args.claude else None,
         "status": status,
         "started": started,
         "ended": _now(),
@@ -475,7 +589,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         action="store_true",
         help="keep the agent's input open for the evaluator's lines appended to OUT/channel",
     )
-    ap.add_argument("command", nargs="+", help="the agent's command, after --")
+    ap.add_argument(
+        "--claude",
+        action="store_true",
+        help="the agent is the Claude Code CLI on the caller's PATH",
+    )
+    ap.add_argument(
+        "command", nargs="*", help="the agent's command (or the CLI's arguments), after --"
+    )
     args = ap.parse_args(argv)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
         signal.signal(sig, _stop_requested)
