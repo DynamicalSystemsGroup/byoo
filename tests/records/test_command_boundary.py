@@ -30,7 +30,7 @@ from byoo.records import command as cmd
 from byoo.records.kinds import TEXT
 from byoo.shown import TEXT_BOUND, shown_name
 
-from .test_bounded_texts import echoed, tagged
+from .test_bounded_texts import echoed, tagged, untagged
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -119,7 +119,9 @@ def test_each_usage_error_is_written_whole_by_the_formatter(tmp_path, shape, mon
     tagged(monkeypatch)
     _code, _out, err = go(*messages(str(tmp_path), name)[shape])
     (line,) = [ln for ln in err.split("\n") if ": error: " in ln]
-    assert echoed(line.split(": error: ", 1)[1], name, whole=True), ascii(line[:200])
+    message = line.split(": error: ", 1)[1]
+    assert echoed(message, name, whole=True), ascii(line[:200])
+    assert not untagged(err, name, whole=message), ascii(err[:400])
 
 
 def test_a_usage_error_with_an_ordinary_name_reads_as_it_always_did():

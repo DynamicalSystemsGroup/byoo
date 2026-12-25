@@ -103,11 +103,15 @@ def echoed(place: str, text: str, *, whole: bool = False) -> bool:
     return MARK + head in place
 
 
-def untagged(place: str, text: str) -> list[str]:
+def untagged(place: str, text: str, *, whole: str | None = None) -> list[str]:
     """The traces of `text` in `place` that are not the formatter's writing of it (empty when every one is): an
-    escaped head with no mark before it, or the head raw or as `ascii` writes it."""
+    escaped head with no mark before it (`whole`: outside `whole`, a text the formatter wrote whole), or the head
+    raw or as `ascii` writes it."""
     head = _ESCAPE(text[:20])
-    bad = [head] * (place.count(head) - place.count(MARK + head))
+    if whole is None:
+        bad = [head] * (place.count(head) - place.count(MARK + head))
+    else:
+        bad = [head] * (place.count(head) - (whole.count(head) if whole.startswith(MARK) else 0))
     return bad + [t for t in {text[:20], ascii(text[:20])[1:-1]} - {head} if t in place]
 
 

@@ -356,6 +356,12 @@ def test_a_scope_refusal_echoes_the_formatters_own_writing_of_a_record_name(
     monkeypatch.setattr(formatter, "_escape", lambda text: mark + escape(text))
     r = mkstep(mkport(label, tmp_path)).trial(plant(**{name: {"type": "doc"}}))
     assert isinstance(r, Refusal) and mark + escape(name[:20]) in r.found, ascii(r.found[:200])
+    head = escape(name[:20])
+    for part in (r.found, r.where, r.required):
+        # any trace of the name in a part is the formatter's writing of it
+        assert part.count(head) == part.count(mark + head) and ascii(name[:20])[1:-1] not in part, (
+            ascii(part[:200])
+        )
 
 
 @pytest.mark.parametrize("label", PORTS)

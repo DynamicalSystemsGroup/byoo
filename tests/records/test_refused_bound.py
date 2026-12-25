@@ -41,6 +41,7 @@ from .test_bounded_texts import (
     parts,
     printable_line,
     tagged,
+    untagged,
 )
 
 KIND = RefusalKind.NOT_ADMISSIBLE
@@ -177,6 +178,8 @@ def test_the_refusal_of_an_unknown_record_name_echoes_the_formatters_own_writing
     tagged(monkeypatch)
     err = caught(store.append, name, note="x")
     assert isinstance(err, Refused) and echoed(err.found, name), ascii(err.found[:200])
+    for part in (err.found, err.where, err.required, err.cause or "", str(err)):
+        assert not untagged(part, name), ascii(part[:200])
 
 
 # ---- the cost: a listing does not grow with what it lists
