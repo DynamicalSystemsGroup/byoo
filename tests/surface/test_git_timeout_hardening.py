@@ -16,7 +16,6 @@ Every stand-in `git` hangs for five seconds at most (three where it ignores the 
 
 from __future__ import annotations
 
-import json
 import os
 import signal
 import stat
@@ -31,6 +30,7 @@ from byoo_surface.layer.refusals import RAISED, Stop, stop
 from byoo_surface.mcp import __main__ as mcp_main
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
+from child import run_child
 from platform_probes import processes_with, was_killed
 from probes_kit import one_line, opened
 from support import budgets
@@ -370,23 +370,13 @@ def test_a_git_that_floods_its_output_is_stopped_past_the_cap_with_memory_held_s
     script = _stand(tmp_path / "fake", real, "for-each-ref", body)
     repo = _bare(tmp_path, real)
     try:
-        done = subprocess.run(
-            [sys.executable, "-c", FLOOD, str(script), str(repo)],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=10,
-            cwd=tmp_path,
-        )
-        stopped = None
-    except subprocess.TimeoutExpired:
-        stopped = "the flood was not stopped within 10 s"
+        done = run_child(FLOOD, args=[str(script), str(repo)], timeout=10, cwd=tmp_path)
     finally:
         for pid in _strays(script):
             os.kill(pid, signal.SIGKILL)
-    assert stopped is None, stopped
-    assert done.returncode == 0, done.stderr[-400:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+    assert done.outcome != "timed out", "the flood was not stopped within 10 s"
+    assert done.outcome == "ok", done.stderr[-400:]
+    out = done.data
     assert out.get("kind") == RAISED, out
     one_line(out["found"])
     assert "`git for-each-ref`" in out["found"] and "output over the limit" in out["found"], out

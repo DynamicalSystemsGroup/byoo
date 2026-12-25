@@ -13,7 +13,20 @@ test follows the rule with the nearest helper that exists.
    start stays outside it only when it needs what script text cannot give: a program's own command line, an
    interpreter flag, pytest itself, a long-lived or concurrent process, or binary stdin. A test starts no thread
    of its own before a pool map or a fork; any fork with live threads shows in pytest's warnings summary
-   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count.
+   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count. The starts that stay outside
+   it, by folder, each with its reason:
+   - `tests/surface`: a program's own command line, whose exit status and output are the contract
+     (`-m byoo_surface.cli` or `.mcp` in `test_cli_describe.py`, `test_cli_paths.py`, `test_forms.py`,
+     `test_first_commands_without_identity.py` and `test_scat_installed_by_name.py`; the installed scripts in
+     `test_ant_installed_by_name.py`, `test_ant_missing_record_named.py`, `test_installed_export.py`,
+     `test_installed_store_default.py`, `test_outside_commands.py`, `test_remote_client_errors.py` and
+     `test_seeds_and_params_shown.py`; `scripts/check_vocabulary.py` in `test_cli_describe.py`,
+     `test_mcp_describe.py`, `test_vocabulary.py` and `test_export.py`; the deployment's commands in
+     `test_deploy.py`); an interpreter flag (`-I` in `test_ant_installed_by_name.py`); pytest itself
+     (`test_no_state_left_between_directories.py`, `test_surface_ids_equal.py`); a long-lived or concurrent
+     process (`test_concurrency.py`, the race in `test_export.py`, the stdio server of `test_mcp_paths.py`, the
+     servers of `test_operator_probes.py`, `test_readiness_records.py`, `test_readiness_busy.py` and
+     `test_readiness_lock.py`); binary stdin (`test_shared_structure.py`).
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
