@@ -12,6 +12,7 @@ network: each seed is built on an in-memory surface with the entry installed by 
 
 from __future__ import annotations
 
+import dataclasses
 import hashlib
 import importlib.util
 import json
@@ -393,3 +394,29 @@ def test_sc_4_1_was_checked_on_heavy_on_glossary_first_which_does_not_meet_its_s
     assert named == {"signature"}, named
     checked = record("SC-4.1").split("## E-1", 1)[0]
     assert re.search(r"heavy-glossary.*checked first", checked), "the record states the check"
+
+
+@pytest.mark.parametrize("run", ("SC-2.1", "SC-4.1"))
+def test_the_trajectory_hash_changes_with_one_word_of_a_justification(run):
+    """Only the times and a waiver's expiry vary with when a seed is made; every other word of an attachment
+    (a justification, a signature, a confirmation, an acceptance) is part of the trajectory hash (UC-14, UC-16)."""
+    m = seeds()
+    before = m.hashes(*m.build(run))["trajectory"]
+    made = m.SEEDS[run]
+
+    def changed():
+        seed = made()
+        calls = list(seed.calls)
+        i = next(
+            i for i, c in enumerate(calls) if c[1] != "surface.start" and "justification" in c[2]
+        )
+        who, name, arguments = calls[i]
+        calls[i] = (
+            who,
+            name,
+            {**arguments, "justification": arguments["justification"] + " Again."},
+        )
+        return dataclasses.replace(seed, calls=tuple(calls))
+
+    m.SEEDS[run] = changed
+    assert m.hashes(*m.build(run))["trajectory"] != before
