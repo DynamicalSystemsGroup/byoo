@@ -489,7 +489,7 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP8-O2c | 2dce4ef5 | written | review; off the critical path |
 | WP8-O2d | | todo, off the critical path, staffed by PM8 | test_bounded_everywhere.py: the child is killed at its bound (seconds(400)), and both bases are padded. Measure its 1,020 cases under BYOO_FULL at low load, set the base from the measurements (rule 7), and kill at twice the bound (the WP8-O2c idiom). |
 
-## State at 25 Dec 17:20 (PM7; supersedes the sections above where they differ)
+## State at 25 Dec 17:02 (PM7; supersedes the sections above where they differ)
 
 - **gate62** MERGED (6eb1b91b).
 - **gate63** is CLI-NAME's gate no longer (its guide edits broke WP6e's run pins; ACE option A). It holds WP11-U2, WP8-O2, WP8-O2c and DEF-HARNESS-FILES, tree d1262875. The macOS partial re-gate is green; Linux CI is running.
