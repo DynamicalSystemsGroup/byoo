@@ -23,14 +23,12 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
-from support.hostile import combined
+from support.hostile import TAG, bypassed, combined, formatter_spy
 
 from byoo.records import Declaration, KindRegistry, KindSpec
 from byoo.records import command as cmd
 from byoo.records.kinds import TEXT
 from byoo.shown import TEXT_BOUND, shown_name
-
-from .test_bounded_texts import echoed, tagged, untagged
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -113,15 +111,20 @@ def test_sn_22_the_commands_own_usage_errors_show_a_hostile_name_as_one_bounded_
 
 @pytest.mark.parametrize("shape", SHAPES)
 def test_each_usage_error_is_written_whole_by_the_formatter(tmp_path, shape, monkeypatch):
-    """The routing check: the message of the error line is the formatter's writing (marked by the spy) of a message
-    that holds the name, not a text the command wrote around it."""
+    """The routing check: the message of the error line is, whole and alone, a text the formatter returned (marked
+    by the spy) of a message that holds the name, and the rest of what the command printed holds no trace of it."""
     name = HOSTILE["combined"]
-    tagged(monkeypatch)
+    formatter_spy(monkeypatch)
+    returned: list[str] = []
+    real = cmd.bounded_text
+    monkeypatch.setattr(
+        cmd, "bounded_text", lambda text: returned.append(real(text)) or returned[-1]
+    )
     _code, _out, err = go(*messages(str(tmp_path), name)[shape])
     (line,) = [ln for ln in err.split("\n") if ": error: " in ln]
     message = line.split(": error: ", 1)[1]
-    assert echoed(message, name, whole=True), ascii(line[:200])
-    assert not untagged(err, name, whole=message), ascii(err[:400])
+    assert message.startswith(TAG) and message in returned, ascii(line[-300:])
+    assert "n" * 16 in message and not bypassed(err.replace(message, ""), name), ascii(err[:400])
 
 
 def test_a_usage_error_with_an_ordinary_name_reads_as_it_always_did():

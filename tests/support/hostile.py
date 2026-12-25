@@ -49,6 +49,7 @@ import fractions
 import ipaddress
 import itertools
 import pathlib
+import re
 import uuid
 from collections.abc import Callable, Mapping
 from typing import Any
@@ -499,24 +500,63 @@ def combined(*leave_out: str) -> str:
     return text if "long" in leave_out else text + HOSTILE_TEXTS["long"]
 
 
+TAG = "\u27e6"
+"""The mark the spy puts before each text the formatter returns: printable, and in no hostile text."""
+
+
 def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """The texts the formatter escapes from now on: every entry of `byoo.shown` that shows a text escapes it, or
-    its first characters, by `shown._escape` (the code under test imports the entries by name, not this)."""
+    """From now on every text the formatter returns begins with `TAG`; the list it gives is the texts the formatter
+    escaped. Every entry of `byoo.shown` that shows a text escapes it, or its first characters, by `shown._escape`
+    (the code under test imports the entries by name, so the spy is put there)."""
     seen: list[str] = []
     real = shown._escape
 
     def spy(text: str) -> str:
         seen.append(text)
-        return real(text)
+        return TAG + real(text)
 
     monkeypatch.setattr(shown, "_escape", spy)
     return seen
 
 
-def shown_through_formatter(seen: list[str], text: str) -> bool:
-    """Whether the formatter, which escaped `seen`, read `text` as a text of its own: the whole of it, or its
-    first characters, at least as many as a name shows (`shown.NAME_SHOWN`)."""
-    return any(
-        type(a) is str and (a == text or (len(a) >= shown.NAME_SHOWN and text.startswith(a)))
-        for a in seen
-    )
+_HEAD = 64
+"""The first characters of a text by which a place is searched for it as given or as `ascii` writes it."""
+_RUN = 16
+"""The least run of the text's last character (the combined text ends in a run of plain letters, which survives every
+escaping) taken as a trace of the text in a place."""
+
+
+def _written(text: str) -> str:
+    """`text` as the formatter's contract writes it: each character `str.isprintable` rejects as `ascii` does."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
+def _traces(place: str, text: str) -> list[bool]:
+    """For each trace of `text` in `place` (a run of its last character, as long as `_RUN` or longer), whether it
+    stands right after `TAG` and the rest of the text as the formatter writes it: the formatter returned it."""
+    last = text[-1]
+    rest = str.rstrip(text, last)
+    if len(text) - len(rest) < _RUN or not last.isalpha() or not last.isascii():
+        raise ValueError("a text a site is checked with ends in a long run of one plain letter")
+    lead = TAG + _written(rest)
+    return [
+        m.start() >= len(lead) and place.startswith(lead, m.start() - len(lead))
+        for m in re.finditer(f"(?<!{last}){last}{{{_RUN},}}", place)
+    ]
+
+
+def bypassed(place: str, text: str) -> bool:
+    """Whether `place` (a text a site made while `formatter_spy` was on) holds `text` in a form the formatter did not
+    return: raw, as `ascii` writes it, or either inside a text the formatter then showed whole, however many times
+    it was escaped; a place with no trace of the text does not."""
+    head = text[:_HEAD]
+    written = _written(head)
+    if any(other != written and other in place for other in (head, ascii(head)[1:-1])):
+        return True
+    return not all(_traces(place, text))
+
+
+def shown_through_formatter(place: str, text: str) -> bool:
+    """Whether `place` shows `text`, and only as the formatter returned it (see `bypassed`): a site that wrote the
+    text by code of its own, anywhere in the place, fails, whatever else it showed through the formatter."""
+    return not bypassed(place, text) and any(_traces(place, text))
