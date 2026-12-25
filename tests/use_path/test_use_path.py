@@ -15,6 +15,7 @@ and must equal the committed file byte for byte; `BYOO_WRITE_USE_PATH=1` rewrite
 
 from __future__ import annotations
 
+import csv
 import json
 import os
 import re
@@ -221,6 +222,13 @@ def run_walk(cwd: Path) -> list[tuple[Step, int, dict, float, str]]:
     return out
 
 
+def ledger() -> list[tuple[str, str, str]]:
+    """The findings planted in the worked data, as its ledger `planted.tsv` lists them: (rule, record, tier)."""
+    text = worked.PLANTED.read_text(encoding="utf-8").splitlines()
+    rows = csv.DictReader(text, delimiter="\t", quoting=csv.QUOTE_NONE)
+    return [(r["rule"], G + r["element"], r["tier"]) for r in rows]
+
+
 def lands(line: str) -> bool:
     """Whether a step's command is one that lands (a start, an action landed, a sign-off)."""
     return bool(re.search(r"\bstart\b|--mode land|\bsignoff\b", line))
@@ -396,8 +404,11 @@ def test_the_finish_line(tmp_path):
     started = value("The person starts the instance, citing an attribute")
     assert started["act"] == "start" and re.fullmatch(r"[0-9a-f]{40}", started["version"])  # (iii)
     assert value("Read the state")["version"] == started["version"]
-    gaps = [f["finding"]["record"] for f in value("Read the findings")["findings"]]
-    assert WICK in gaps and len(gaps) == 2
+    gaps = [
+        (f["finding"]["id"], f["finding"]["record"], f["finding"]["tier"])
+        for f in value("Read the findings")["findings"]
+    ]
+    assert sorted(gaps) == sorted(ledger())  # the worked data's planted findings, and only those
 
     # UC-1b: operate under the process
     trial = value("The agent trials a revision and leaves it for later")
