@@ -7,8 +7,12 @@ One case for each echo site of the package: the pair check (RR-48 to RR-55, RR-6
 RR-83 and RR-89, each part of the name map and each place a name stands), the domain check (RR-29 to RR-47, RR-79),
 the tier half (RR-26 to RR-28, RR-72, RR-85), the name check (RR-74), the attribute half (RR-81) and the printed
 outcome. Each case builds the accepted instance with one hostile name at one place and asserts the reason of that
-site; every other reason the case raises is held to the same form. The names: 10^6 characters; a newline; an
-escape; an astral character; a right-to-left override; a C1 control; a NUL; a lone surrogate.
+site; every other reason the case raises is held to the same form. Each site runs two names: the combined text of
+the shared catalogue (a newline, an escape, a NUL, direction controls, a C1 control, a line separator, a lone
+surrogate and an astral character, then 10^6 characters) and an astral character alone (printable, so shown
+unchanged). Each site also shows that the name went through `byoo.shown` (the spy on its escape): a site that writes
+the name by code of its own fails there. Every hostile text runs alone once, at the formatter
+(`tests/shown/test_shown_echo_differential.py`).
 """
 
 from __future__ import annotations
@@ -17,6 +21,7 @@ from dataclasses import replace
 from types import MappingProxyType, SimpleNamespace
 
 import pytest
+from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
 from test_attributes_check import answered
 from test_attributes_check import proc as attributed
 from test_check2 import base as domain2
@@ -55,16 +60,8 @@ from byoo.process import (
 from byoo.shown import TEXT_BOUND, shown_name
 from byoo.tiers import WaiverRule
 
-NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-}
+NAMES = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+"""The names each site runs (see the docstring)."""
 
 
 def pr(**kw):
@@ -760,6 +757,22 @@ def test_the_reason_at_a_site_is_bounded_one_line_and_shows_the_name(label, host
     # a name appears only as a name is shown (its first 1000 characters and its length), in every part
     for r in sited:
         assert all(LONG_RUN not in part for part in (r.found, r.where, r.required)), (label, r.id)
+
+
+ROUTES = {
+    **{label: make for label, (_rr, make) in ALL.items()},
+    "the printed outcome": outcome_lines,
+}
+
+
+@pytest.mark.parametrize("label", list(ROUTES))
+def test_the_name_at_a_site_is_shown_through_the_formatter(label, monkeypatch):
+    """The site hands the name to `byoo.shown`: one that wrote it by code of its own fails here, whatever it wrote
+    (the full set of hostile texts runs only at the formatter)."""
+    name = NAMES["combined"]
+    seen = formatter_spy(monkeypatch)
+    ROUTES[label](name)
+    assert shown_through_formatter(seen, name), label
 
 
 @HOSTILE
