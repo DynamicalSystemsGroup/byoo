@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 09:48 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:10 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -37,3 +37,7 @@ Said in chat on 25 Dec 2026, between about 09:00 and 09:48 (New York), and quote
 ## 4. Simplicity, tools and dependencies
 
 > we don't need to force it to be pydantic. that came to mind as a familiar tool but we can do research sprints to determine the right tools for this. we want byoo itself to be as simple as possible but no simpler. that means i want you to make sure the refactor isn't a source of bloat. being opinionated about building process ontologies using lifecycle state machines and AICC loops should make the whole thing simpler. use existing libraries where they are trusted dependencies but don't create dependency mess. maintainability, legibility, useability, expressiveness are all part of this. do tradespace studies if/when you need to
+
+## 5. The domain interface and typed errors
+
+> to relax the domain side away from requiring RDF we just need to factor our code so there is a clear interface contract that adds typing for error messages so we can distinguish conformance issues from bugs in the code.
