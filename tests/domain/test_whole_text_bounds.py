@@ -30,7 +30,7 @@ from byoo.domain import (
     run,
 )
 from byoo.domain.guidance import Guidance
-from byoo.shown import TEXT_BOUND
+from byoo.shown import NAME_SHOWN, TEXT_BOUND
 
 BOOK = RecordTypeDecl("book", "book", None, None, (FieldDecl("title", None, None, None),), ())
 DOMAIN = Domain({"book": BOOK}, {})
@@ -41,8 +41,10 @@ RULE = {
     "types": ["book"],
     "fields": ["title"],
 }
-REFUSALS = 5
-"""Rules each refused with a name shown to its first 1000 characters: together past the bound of one text."""
+# each refusal (each id of a group) shows the combined text as a name, at least its first `NAME_SHOWN` characters,
+# so this many of them hold more than `TEXT_BOUND` characters together: a text not bounded as a whole is past it
+REFUSALS = TEXT_BOUND // NAME_SHOWN + 1
+"""Rules refused (records sharing an identity), each naming the combined text: together past the bound of one text."""
 
 
 def test_a_declaration_error_of_many_refusals_is_at_most_the_bound():
