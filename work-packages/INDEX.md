@@ -31,5 +31,5 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 9a | Mission 1 close-out (parked units, CLI-NAME) | in execution under the breakdown | — | — | `MISSION-2-breakdown.md`, `board.md` |
 | 9b | The front doors (D-11) | scope approved by the ACE 2026-12-25 at 5492bb8e; waits on WP9a | 00129fa0 | — | `WP9b-scope-of-work.md`, `WP9b-decisions.md` |
 | 10 | Research spikes RS1 to RS7 | accepted by the ACE 2026-12-25 at 92347f66 | 00129fa0 | 92347f66 | `WP10-scope-of-work.md`, `WP10-decisions.md`, `WP10-review.md`; records in `notes/mission-2/research/` |
-| 11 | Concept audit and the count script | scope approved by the ACE 2026-12-25 at 161912c4; in execution | db38d3ae | — | `WP11-scope-of-work.md`, `WP11-decisions.md` |
+| 11 | Concept audit and the count script | accepted by the ACE 2026-12-25 | db38d3ae | see `WP11-decisions.md` | `WP11-scope-of-work.md`, `WP11-decisions.md`, `WP11-review.md`; `notes/mission-2/research/concept-audit.md`, `spdg-check.md`, `scripts/count_core.py` |
 | 12 | Catalogue outlines | accepted by the ACE 2026-12-25 | 00129fa0 | see `WP12-decisions.md` | `WP12-scope-of-work.md`, `WP12-decisions.md`, `WP12-review.md`; outlines in `notes/mission-2/research/catalogue/` |
