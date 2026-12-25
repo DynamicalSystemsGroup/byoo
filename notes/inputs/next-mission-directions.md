@@ -1,0 +1,39 @@
+# The chief engineer's directions for the next mission (25 Dec 2026)
+
+Said in chat on 25 Dec 2026, between about 09:00 and 09:48 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+
+## 1. AICC
+
+> also a minimal process ontology we should have as an example is "ask, ingent, conform, confirm" (AICC) its a modular pattern designed to accomplish alignment between an actor who owns the substance of a record and an actor that owns the form.
+>
+> the *ask* represents the prompt, solicitation, or UI handling of the inputs of intents by a user (human or machine),
+>
+> the *ingest* step brings the content into a controlled runtime where it can be operated on
+>
+> the *conform* step operates on the input to produce candidate persistent records that provably satisfies a predefined set of admissibility criteria.
+>
+> the *confirm* step produces views from the conformed persisted data, this closes the loop back to ask where it prompts the "user" to accept or revise until they are ready to sign off
+>
+> this of this as a kind of semantics handshake. this loop is primitive process ontology based on a "model view controller" architecture that can be tailored and reused. any stage in a broader lifecycle can use an AICC loop to get content from a "user" and "project it" onto a domain ontology (or a narrow subset of a domain ontology).
+>
+> does this fit with what you built? because most of my actual workflows are lifecycle state machine determining what rules are in effect and what tools are allowed. then the actual work performed with in a stage is AICC shaped
+
+## 2. Lifecycle and AICC as building blocks
+
+> i want lifecycle and aicc to be process ontology building blocks supported in this package. i want the byoo codebase to support these two patterns directly and for our example content to use them. these state machine patterns should be easily instantiated with byoo. the similar "drill down" on the domain ontology uses sparql and shacl to limit what can be written or changed as a function of the lifecycle stage, and also as a function of the which step in the AICC loop. this gives us a general purpose way of building blocks for process ontologies and defining coupling rules.
+>
+> seems like we're getting there but not there yet.
+>
+> my gut is that we merge what we have but that we have to refactor the code to meet this BEFORE we move to docsite and pypi release.
+
+## 3. The domain is not assumed to be RDF; GDS
+
+> i also want my code to be wrapped in such away that the interface contracts do not assume the domain ontology is rdf based. our examples are RDF based but for example we could have a model that's written in SysML v2 for the domain model and the ingest conform steps operate on textual notation (*.sysml files). we'll need to build out set cases where the conformed representation is RDF, sysml v2, or a relational database, or records in nosql such as mongodb.
+>
+> the process ontologies should be pydantic should be thin in memory, and we should entirely focus on state and actor based permissions. (this is a GDS model).
+>
+> my current though remains that i will merge the current version. but your next mission, which we need to scope, is the refactor to bring the codebase into alignment with the core concepts and to ensure its generally applicable: the user brings their own process ontology which defines "the admissible action space" and the domain ontology holds the "statespace"
+
+## 4. Simplicity, tools and dependencies
+
+> we don't need to force it to be pydantic. that came to mind as a familiar tool but we can do research sprints to determine the right tools for this. we want byoo itself to be as simple as possible but no simpler. that means i want you to make sure the refactor isn't a source of bloat. being opinionated about building process ontologies using lifecycle state machines and AICC loops should make the whole thing simpler. use existing libraries where they are trusted dependencies but don't create dependency mess. maintainability, legibility, useability, expressiveness are all part of this. do tradespace studies if/when you need to
