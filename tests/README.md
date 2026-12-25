@@ -8,7 +8,9 @@ test follows the rule with the nearest helper that exists.
 ## Rules
 
 1. **Processes.** Start a process only through the shared child runner or `pool_support`. A test writes no
-   watcher loop, worker cap or reader of a child's JSON line of its own.
+   watcher loop, worker cap or reader of a child's JSON line of its own. A test starts no thread of its own
+   before a pool map or a fork; any fork with live threads shows in the warnings summary (pytest's
+   `filterwarnings` in `pyproject.toml`), and the gate counts it.
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
