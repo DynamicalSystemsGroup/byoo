@@ -107,9 +107,11 @@ IDENTITIES = {  # run -> subject -> (role, class) as E-1 binds it; None: the for
     "SC-2.1": {"ana": ("ethnographer", "synthetic person"), "bo": ("ethnographer", "synthetic person"),
                "bot": ("scribe", "machine")},
     "SC-4.1": {"ana": ("chief-engineer", "synthetic person"), "bo": ("chief-engineer", "synthetic person"),
-               "bot": ("ace", "machine"), "a2": None},
+               "bot": ("ace", "machine"), "eli": ("ace", "machine")},
     "SC-5.1": {"ana": None},
 }  # fmt: skip
+FLAGGED = {("SC-4.1", "eli")}
+"""Identities bound only in the run identities the form reads under BYOO_DISPOSABLE_USERTEST=1."""
 INSTANCE = {"SC-2.1": "ant-1", "SC-4.1": "agentic-glossary-1", "SC-5.1": "maker-1"}
 
 
@@ -284,6 +286,9 @@ def test_each_identity_is_a_test_identity_marked_synthetic(run):
             assert not on, (run, who, "recorded as not bound by the disposable form")
             continue
         assert e1[who] == wanted, (run, who)
+        if (run, who) in FLAGGED:
+            assert not on, (run, who, "bound only under the harness flag")
+            continue
         assert len(on) == 1 and on[0]["test"] is True and on[0]["role"] == wanted[0], (run, who)
     assert any(b["subject"] == "ana" and b["test"] is True for b in bound)
 

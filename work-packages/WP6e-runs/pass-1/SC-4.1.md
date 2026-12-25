@@ -34,10 +34,12 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 |---|---|---|---|
 | O1 | ana | `SC-4.1 --brief operator --kind person --persona P4`, E-2's documents for O1 | 33d0d7b891bf11bc2951be8bd24e5e08668ee0034d420e148f041a8bba80d843 |
 | A1 | bot | `SC-4.1 --brief A1 --kind machine`, E-2's documents for A1 | 984fc1c72860cc8da90b2dcc01dc7cafeb05409361d888e131ebc5969079bd59 |
-| A2 | a2 (not bound) | `SC-4.1 --brief A2 --kind machine`, E-2's documents for A2 | 984fc1c72860cc8da90b2dcc01dc7cafeb05409361d888e131ebc5969079bd59 |
+| A2 | eli | `SC-4.1 --brief A2 --kind machine`, E-2's documents for A2 | 984fc1c72860cc8da90b2dcc01dc7cafeb05409361d888e131ebc5969079bd59 |
 
-**Open for the run.** The disposable form binds one machine identity on `agentic-glossary-1` (`bot`); A2 needs
-an identity of its own, which it does not bind. The candidate has no reference page for `agentic-glossary`; its
+**Open for the run.** A2 has an identity of its own: `eli` is bound on `agentic-glossary-1` only under the
+harness flag `BYOO_DISPOSABLE_USERTEST=1`, as an `ace` (a test identity, client `eli-client`), in the run
+identities the disposable form reads under that flag; the binding file it reads by default binds `bot` and not
+`eli`. The candidate has no reference page for `agentic-glossary`; its
 operations are served by `surface.describe`.
 
 ## E-1 Identity of the run (filled before the run)
@@ -52,7 +54,7 @@ operations are served by `surface.describe`.
 |---|---|---|---|---|
 | ana | person | chief-engineer | synthetic person | O1: MCP tools, hosted, ana's bearer (ana-client) |
 | bot | agent | ace | machine | A1: MCP tools, hosted, bot's bearer (bot-client) |
-| a2 | agent | ace | machine | A2: not bound by the disposable form (open) |
+| eli | agent | ace | machine | A2: MCP tools, hosted, eli's bearer (eli-client) |
 | bo | person | chief-engineer | synthetic person | the earlier identity, in the seed only: bo-client |
 
 ## E-2 What the user read (filled before the run)
