@@ -5,6 +5,12 @@
     {"instance": "ant-1", "subject": "bot", "actor": "Bot", "role": "scribe", "clients": ["bot-client"], "test": true},
     {"instance": "scat-1", "subject": "ana", "actor": "Ana", "role": "coder", "clients": ["ana-client"], "test": true},
     {"instance": "scat-1", "subject": "bo", "actor": "Bo", "role": "organiser", "clients": ["bo-client"], "test": true},
-    {"instance": "scat-1", "subject": "bot", "actor": "Bot", "role": "assistant", "clients": ["bot-client"], "test": true}
+    {"instance": "scat-1", "subject": "bot", "actor": "Bot", "role": "assistant", "clients": ["bot-client"], "test": true},
+    {"instance": "agentic-glossary-1", "subject": "ana", "actor": "Ana", "role": "chief-engineer", "clients": ["ana-client"], "test": true},
+    {"instance": "agentic-glossary-1", "subject": "bo", "actor": "Bo", "role": "chief-engineer", "clients": ["bo-client"], "test": true},
+    {"instance": "agentic-glossary-1", "subject": "bot", "actor": "Bot", "role": "ace", "clients": ["bot-client"], "test": true},
+    {"instance": "heavy-glossary-1", "subject": "ana", "actor": "Ana", "role": "coder", "clients": ["ana-client"], "test": true},
+    {"instance": "heavy-glossary-1", "subject": "bo", "actor": "Bo", "role": "organiser", "clients": ["bo-client"], "test": true},
+    {"instance": "heavy-glossary-1", "subject": "bot", "actor": "Bot", "role": "assistant", "clients": ["bot-client"], "test": true}
   ]
 }
