@@ -2,7 +2,8 @@
 # Add one real person, the walker, to the disposable environment, for a walk under their own identity: every
 # act they make is recorded under their own actor, never a `synthetic:` one (protocol section 3). Run by the
 # recorder before up.sh, never committed: it writes walker.json into deploy/disposable/run/, which git ignores:
-# the person's subject, actor and client, ROLE and INSTANCE, and a throwaway bearer value (printed). up.sh,
+# the person's subject, actor and client, ROLE and INSTANCE, and the sha256 of a throwaway bearer value. The
+# value itself is printed once, here, and never written to disk. up.sh,
 # finding it, writes the run's binding file beside it (the form's committed rows, each a test identity, and the
 # person's one row, "test": false) and lays compose.walker.yaml over the form, which points the service at
 # that file; the operator module's hook gives the person's bearer an unmarked claim. Run again, it replaces
@@ -27,7 +28,7 @@ esac
 
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 python3 - "${here}" "$1" "$2" "$3" <<'PY'
-import json, os, re, secrets, sys
+import hashlib, json, os, re, secrets, sys
 from pathlib import Path
 
 here, name, role, instance = Path(sys.argv[1]), *sys.argv[2:]
@@ -58,7 +59,8 @@ made = secrets.token_urlsafe(32)
 person = {"subject": subject, "actor": name, "client": client, "role": role, "instance": instance}
 run = here / "run"
 run.mkdir(exist_ok=True)
-(run / "walker.json").write_text(json.dumps({**person, "bearer": made}, indent=1) + "\n")
+digest = hashlib.sha256(made.encode()).hexdigest()  # the service side holds the digest only
+(run / "walker.json").write_text(json.dumps({**person, "bearer_sha256": digest}, indent=1) + "\n")
 os.chmod(run / "walker.json", 0o644)  # read by the service's own user inside the container
 print(f"walker: {name} as {subject} ({role} on {instance}), not a test identity")
 print(f"{subject}: {made}")

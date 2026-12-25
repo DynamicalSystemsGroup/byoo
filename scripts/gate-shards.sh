@@ -52,6 +52,12 @@ echo $$ > "$GATE_LOCK" && started $$ >> "$GATE_LOCK" || { echo "gate-shards: can
 trap 'if [ "$(sed -n 1p "$GATE_LOCK" 2>/dev/null)" = "$$" ]; then rm -f "$GATE_LOCK"; fi' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
+# No gate while an evaluator's disposable form is up (scripts/usertest/form.sh's lock): a gate may rebuild its
+# image. Checked after this gate's own lock is written, as form.sh checks the gate's after writing its own.
+FORM_LOCK=${BYOO_FORM_LOCK:-/tmp/byoo-surface-disposable.lock}
+if [ -e "$FORM_LOCK" ]; then
+  echo "gate-shards: a disposable form is up (lock $FORM_LOCK: $(tr '\n' ' ' < "$FORM_LOCK")); nothing started" >&2; exit 2
+fi
 echo "lock: $GATE_LOCK holds $$"
 # Refuse a tree that is not a clean commit (an unmerged path, a conflict marker, an uncommitted change): ACE, 23 Dec.
 if [ "$dry" != 1 ] && [ -n "$(git -C "$tree" status --porcelain)" ]; then echo "gate-shards: $tree is not a clean commit (git status --porcelain shows changes); nothing started" >&2; exit 2; fi
