@@ -58,6 +58,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **Prunes (25 Dec):** no case where a value is accepted is pruned; each pruned site's writer lists every later check the removed cases reach and plants one bypass per check, which must still fail a test; the reviewer re-plants independently (TQ1 briefs 1a72d6dc, 5f6e8c93).
 - **Security reviews (25 Dec):** a stated threat model and a frozen list; a finding outside it goes to the ACE, never into a fix round (WP6e-U2k3, 9c5237a6). An approved requirement wins over an ACE convenience ruling (DEF-TYPEEQ, R4).
 - **The macOS gate lock:** a gate takes it ahead of a single unit's pre-review shard run; a gate's Linux CI is pushed without waiting for the lock, and a gate may be stacked on an unmerged gate tree (the superset rule proves the tree under it).
+- **Importers in G3 (25 Dec):** a unit that changes a test module runs every test file that imports it, by writer and reviewer alike (gate53 and gate56 reds).
 - **PM rotation waits on his click:** until the new PM confirms, the old PM keeps running and keeps its hand-off line current.
 
 ## Recurring jobs (the ACE's session; create again if missing)
@@ -90,31 +91,29 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Fri 25 Dec 2026, 03:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
+As of Fri 25 Dec 2026, 05:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
 
 | Thread | State | Next |
 |---|---|---|
 | M3 (PR #15) | green, mergeable | his merge; then close the loop |
-| WP6b-2 | every unit on dev; review delivered (272258d1); DEF-WHY (records gain `entry`) is in gate55 | his run and merge; at DEF-WHY's merge a row in WP6b-2-decisions.md and an addendum line in WP6b-2-review.md (ACE) |
-| gate55b (DEF-TYPEEQ, DEF-WHY, WP6e U2k3a+b, TQ1-U5b1) | ci/gate55 green; macOS partial re-gate (fast, s4, coverage) after the sandbox interrupt fix, and ci/gate55b running | merge on green (PM6) |
-| gate56 (TQ1-U4b, U5b4, U5b3a, U5b2), stacked on gate55b | ci/gate56 running; macOS after g55b | merge after gate55b |
-| TQ1 | U5b3b (third round, the shared spy re-cut as U5b6), U5f (148 duplicates), U5g (untested bounded-text checks, frozen list); todo: U1c to U1e after U4b, U5b5, U5a1's `_CHILD` lines, test_named_scaling, the finish line by `entry` | |
-| WP6e | kit done once gate55 lands; todo U2f, U2g, U2r (TERM, never INT; pipes; harness findings); runs wait for M3 on main | |
+| WP6b-2 | every unit on dev; review delivered (272258d1) with an addendum for DEF-FINISH and DEF-WHY (377f8b65) | his run and merge |
+| gate58b (DEF-FINISH-2, WP6e-U2k4, WP6e-U2f, DEF-HARNESS-LINUX) | ci/gate58 red on two Linux-only harness tests, now skipped on Linux with a reason (ACE); macOS partial re-run of fast and s4, ci/gate58b | merge on green (PM6) |
+| gate59 (WP6e U2d, U2r, U2w; then U2g, U2h, TQ1-U5f as they pass) | building on gate58b | after gate58b |
+| TQ1 | writing: U1c (kit first), U1c2, U1d, U1e, U5b5a, U5b5b (cut from U5f), U5d2; U5f written 3 h ago, chased at this step-back | |
+| WP6e | U2 bindings: U2d, U2r, U2w pass; U2g, U2h in review; then U3 (findings), U6 (coverage); runs wait for M3 on main | |
 | WP7's rest | waits on WP6b-2 and WP6e | |
-| PM rotation | PM7's card offered (task_ca228846), waiting for his click; PM6 keeps running as PM meanwhile, the hand-off line kept current | PM6 stops when PM7 confirms |
+| PM rotation | PM7's card offered (task_ca228846); PM6 runs on, hand-off line current | PM6 stops when PM7 confirms |
 
-**Step-back Fri 25 Dec 2026, 03:23, measured:**
-- Merges: 9 units in 2 hours (gate54). gate55's single red (the sandbox's interrupt under a background gate) cost a partial re-gate; gate56 is stacked on gate55b so its CI runs meanwhile.
-- Open units: about 23, against about 30 at 01:22: 9 merged, 2 added (U5g, the U5b6 re-cut). Converging.
-- Size and rounds: U5b3b reached a third round and was re-cut (U5b6, the shared spy's short-head fix). Stacked branches measured against their bases, none over ~600.
-- Load 10; disk 94 GiB free; PM5/PM6's scratchpad 1.9 GB.
-- Stale: worktrees TQ1-U5b3 (superseded by U5b3a/b) and gate55 (superseded by gate55b); asked PM6 to remove them, branches kept.
+**Step-back Fri 25 Dec 2026, 05:23, measured:**
+- Merges: 11 units in 2 hours (gate55b, gate56b with gate57b). Each of the three gates had one red seam, fixed by a partial re-gate; stacking kept Linux busy meanwhile.
+- Open units: about 17, against about 23 at 03:22: 11 merged, 5 added (U2d, U2h, U2w, DEF-HARNESS-LINUX; U1c2 and U5b5a/b from splitting). Converging.
+- Size: WP6e U2g and U2r are about 1,600 to 1,700 own lines, mostly run records, reviewed in parts with a delta check each. No unit is on a third failed round.
+- Load 10; disk 93 GiB free; PM5/PM6's scratchpad 2.1 GB.
 
-**Rules and calls since 01:22:**
-- PM rotation waits on the chief engineer's click, so the old PM keeps running and keeps its hand-off line current; draining starts only when the new PM confirms.
-- A gate may be stacked on an unmerged gate tree and its CI pushed at once; a green stacked run proves the tree under it (the superset rule).
-- The sandbox: an interrupt ignored at entry stays ignored; a harness stops a run with TERM (e3b56a24).
-- TQ1-U5g: bounded-text checks that no test catches are untested scope, covered by one test each from a frozen list (2d613e60).
+**Rules and calls since 03:22:**
+- A unit that changes a test module runs every test file that imports it (G3); the cause of gate53's and gate56's reds.
+- The user-test runs: machine actors without a Brief block are fresh agents with their own identity; SC-3.2 is bound on heavy-on-glossary, with a narrow SC-3.2-agentic for the waivers, and "landed" is read as taking effect; a maker's domain is hosted (U2d); his walk takes one unmarked real identity, never committed (U2h); test identities live in their own flagged file so WP6f's D7 stays as accepted.
+- Linux-only behaviour of the user-test sandbox is skipped with a reason, not engineered around; runs are made on macOS.
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
