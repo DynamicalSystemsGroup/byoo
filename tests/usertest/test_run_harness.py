@@ -922,3 +922,43 @@ def test_a_tool_call_holding_the_credential_in_json_escapes_is_written_without_i
     assert [a["tool"] for a in actions] == ["Bash"], actions
     assert actions[0]["input"]["command"].startswith("echo "), actions
     assert credential not in (out / "actions.jsonl").read_text(), "actions.jsonl holds it"
+
+
+def escaped_forms(credential: str) -> list[str]:
+    """The credential as JSON escapes it: as Python's json writes it (ASCII only, or not), and with `/` as `\\/`."""
+    forms = [json.dumps(credential)[1:-1], json.dumps(credential, ensure_ascii=False)[1:-1]]
+    return forms + [form.replace("/", "\\/") for form in forms]
+
+
+def test_the_credential_json_escaped_is_in_no_record_and_out_of_the_output_as_it_comes(tmp_path):
+    credential = a_credential() + '"\\/é'  # a quote, a backslash, a slash and a non-ASCII character
+    forms = escaped_forms(credential)
+    assert all(form != credential for form in forms)
+    printing = "".join(
+        f'printf "%s\\n" "$ESC_{n}"{to}\n'
+        for n in range(len(forms))
+        for to in ("", " >&2", " >> escaped", ' >> "$ENTRY_DIR/escaped"')
+    )
+    body = printing + "echo printed\necho printed >&2\ncat > /dev/null\n"
+    given = [part for n, form in enumerate(forms) for part in ("--env", f"ESC_{n}={form}")]
+    running = claude_run(tmp_path, credential, body, "--channel", *given)
+    out = tmp_path / "run"
+    every = [form.encode() for form in [credential, *forms]]
+    try:
+        for name in ("agent.out", "agent.err"):
+            until(lambda name=name: "printed" in said(out, name), running, seconds=10)
+            data = (out / name).read_bytes()
+            assert not any(form in data for form in every), (
+                f"{name} held a form of it during the run"
+            )
+    finally:
+        close(out)
+        status = ended(running, seconds=20)
+    assert status == 0, f"the run ended with {status}"  # its error output may hold a form of it
+    left = [p for root in (out, tmp_path / "maker") for p in root.rglob("*")]
+    assert out / "work" / "escaped" in left and tmp_path / "maker" / "escaped" in left, left
+    named = [p.name for p in left if any(form.decode() in p.name for form in every)]
+    holding_a_form = [
+        str(p) for p in left if p.is_file() and any(f in p.read_bytes() for f in every)
+    ]
+    assert named == [] and holding_a_form == [], (len(named), holding_a_form)
