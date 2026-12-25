@@ -372,9 +372,13 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
     assert proposal is not None, "SC-3.2's seeded revision, which A1 proposes, is not declared"
     a1 = built.seed.roles["bot"]
 
-    def denied(action, to=None):
+    def denied(action, to=None, frm=None):
         return any(
-            p.role == a1 and p.action == action and not p.allow and p.status in (None, to)
+            p.role == a1
+            and p.action == action
+            and not p.allow
+            and p.status in (None, to)
+            and p.from_status in (None, frm)
             for p in process.permissions
         )
 
@@ -383,9 +387,9 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
     second_act = (
         not denied("stub")
         and not denied("record_statement")
-        and not denied("set_status", "draft")
+        and not denied("set_status", "draft", "stub")
         and any(a.person_only and a.attests for a in process.action("set_status").attachments)
-        and denied("set_status", "done")
+        and denied("set_status", "done", "draft")
     )
     reason = operations.act(
         built.session("bot"),

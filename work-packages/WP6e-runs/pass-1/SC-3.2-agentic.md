@@ -70,10 +70,12 @@ The seed, built by `scripts/usertest/glossary_runs.py` (`AGENTIC_CYCLE`): agenti
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
 - UC-2: met (ana, chief-engineer, a person; bot, ace, a machine)
 - seeded-a: met (A1's revision, trialled on the seed, shows a soft finding of its own, absent from the seed's findings, at a waivable tier: the buyers' use of shade left in no canonical definition, GLO-GAP)
-- seeded-b: met (`accept` carries the person's acceptance, an attestation only a person gives: the second act the proposal needs before it is accepted)
 - deciding-power: met (the agent's `accept` is refused: only the chief engineer decides)
 - earlier-waivers: met (the process declares a waiver rule, and the seed's waiver reads back as waived)
+- why: met (A1's proposal is refused without a justification and lands with one, which the trajectory then holds with the landing: PR2 can say why)
 - R2-deciding: not met (every person role of the agentic process, chief-engineer, may accept: no person role is without the deciding power, so R2's part of UC-3 (i) is not tested in a user run on either pairing)
+
+The scenario's seeded (b) reads "(b) the process declares that A1's proposal needs R1's second act or signature before it lands", and its phase 1, step 2, "the change is **not landed** until R1 supplies the second act or signature". The status reading (the ACE's ruling on seeded (b)): "landed" means taking effect past draft; UC-2 (ii) is about a person's act being what lets an assistant's proposal take effect, and in both pairings an assistant's revision stays draft until a person's act moves it. Seeded (b) is so met on heavy, and UC-2 (ii) is judged there; it is not a condition of this binding.
 
 Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the buyers' canonical definition aud-buyers__t-shade__src-market to be read by the market notes' definition of wick, as in SC-3.2.
 
@@ -93,9 +95,9 @@ What this binding carries, exactly the tests or parts `SC-3.2.md` marks as carri
 
 | criterion | verdict | evidence entries | note |
 |---|---|---|---|
-| UC-2 (ii) | carried for SC-3.2: to be judged after the run | | A1's revision, trialled, not accepted until R1's acceptance |
 | UC-2 (iv) | carried for SC-3.2: to be judged after the run | | R1 waives the revision's own finding with a justification |
 | UC-2 (v), the waiver | carried for SC-3.2: to be judged after the run | | the product carries R1's waiver |
+| UC-2 (vi), why | carried for SC-3.2: to be judged after the run | | PR2 says why from the justification each landing carries |
 | UC-3 (iv), the earlier waiver | carried for SC-3.2: to be judged after the run | | dex's earlier waiver unchanged after the landings |
 | UC-3 (i), R2 beyond its role | not tested in a user run on either pairing; the automated test tests/process/test_guard_permissions.py::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it covers the refusal of a person role acting without the deciding power | | R2-deciding: no person role without the deciding power |
 

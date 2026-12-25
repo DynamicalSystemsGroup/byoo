@@ -70,11 +70,14 @@ Start-state conditions (protocol 5.1, step 2), checked on the seed before the ru
 - UC-2: met (ana, coder, a person; bot, assistant, a machine)
 - UC-3: met (ana, bo and bot act: two persons and an agent)
 - seeded-a: met (A1's revision, trialled on the seed, shows a soft finding of its own, absent from the seed's findings: the buyers' use of shade left in no canonical definition, GLO-GAP)
-- seeded-b: not met (the heavy process asks a person's signature only to move a record to `done`, and lets the assistant land `record_statement` alone: A1's proposal can land without R1's second act: gates UC-2 (ii))
+- seeded-b: met (by the status reading below: A1 may land a draft (`stub`, `record_statement`, `set_status` to `draft`); the move past draft, `set_status` to `done`, needs a signature only a person gives, and the assistant is denied it: R1's `set_status` to `done` with its signature is the second act)
 - seeded-c: met (ana and bo each trial a revision of a different definition)
 - seeded-d: met (the assistant's move of a face to `done` is refused)
 - earlier-waivers: not met (the heavy process declares no waiver rule and offers no waiver: the seed holds no earlier waiver, and no finding can be waived: gates UC-2 (iv), UC-2 (v) for the waiver, and UC-3 (iv) for the earlier waiver)
+- why: not met (`record_statement` declares no attachment, and A1's landing with a justification is refused as undeclared (declaration unmet, attachment-undeclared): no reason travels with A1's landings, so PR2 cannot say why from the record: gates UC-2 (vi) for why)
 - R2-deciding: not met (heavy denies the move to `done`, the deciding act, to the assistant only, so R2's role, organiser, holds the deciding power the scenario withholds from it: gates UC-3 (i) for R2 refused beyond its role)
+
+The scenario's seeded (b) reads "(b) the process declares that A1's proposal needs R1's second act or signature before it lands", and its phase 1, step 2, "the change is **not landed** until R1 supplies the second act or signature". The status reading (the ACE's ruling on seeded (b)): "landed" means taking effect past draft; UC-2 (ii) is about a person's act being what lets an assistant's proposal take effect, and in both pairings an assistant's revision stays draft until a person's act moves it.
 
 Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the buyers' canonical definition aud-buyers__t-shade__src-market to be read by the market notes' definition of wick (its `boundedBy`: aud-buyers__trusts__src-market, aud-buyers__uses__t-wick, t-wick__defined_by__src-market); R1 the `locator` of t-wick__defined_by__src-handbook; R2 the `locator` of t-flue__defined_by__src-handbook.
 
@@ -95,12 +98,13 @@ Before the run, each success test the scenario's evaluator judges (UC-2 i to vi,
 | criterion | verdict | evidence entries | note |
 |---|---|---|---|
 | UC-2 (i) | to be judged after the run | | |
-| UC-2 (ii) | not tested on this pairing; carried by SC-3.2-agentic | | seeded-b: no second act by a person in a deciding role (the deciding power) is declared for the proposal |
+| UC-2 (ii) | to be judged after the run | | seeded-b, the status reading: A1's revision stays draft until R1's `set_status` to `done` with its signature |
 | UC-2 (iii) | to be judged after the run | | |
 | UC-2 (iv) | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: no waiver rule, so no finding can be waived |
 | UC-2 (v) | to be judged after the run | | the product at the landing's state version, carrying the landing |
 | UC-2 (v), the waiver | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: the product cannot carry a waiver |
 | UC-2 (vi) | to be judged after the run | | |
+| UC-2 (vi), why | not tested on this pairing; carried by SC-3.2-agentic | | why: no reason travels with A1's landing |
 | UC-3 (i) | to be judged after the run | | each operation under its identity and role; A1's probes refused |
 | UC-3 (i), R2 beyond its role | not tested in a user run on either pairing; the automated test tests/process/test_guard_permissions.py::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it covers the refusal of a person role acting without the deciding power | | R2-deciding: R2 holds the deciding act |
 | UC-3 (ii) | to be judged after the run | | |
