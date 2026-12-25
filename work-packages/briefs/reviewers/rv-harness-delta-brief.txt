@@ -1,0 +1,64 @@
+REVIEW rv-harness-delta (PM7, 25 Dec 2026): a delta review of two fix rounds on the WP6e harness stack
+
+Agent: a test engineer and security-minded reviewer of a Python harness that runs an agent in a macOS sandbox
+(sandbox-exec). Sceptical, evidence first: you run the tests and the mutants yourself. Reading the code is not a review.
+
+Common lines (bind you):
+- Read AGENTS.md first; never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened").
+- Read-only clones outside byoo: file reads or `git --git-dir=<clone>/.git show` only.
+- No AI attribution anywhere; never `git commit --amend`; never reset or switch the shared checkout's branch.
+- Machine: single light test files, one at a time, while the 1-minute load (`uptime`) is under 20; no BYOO_FULL,
+  directory runs, -n, or gate script while /private/tmp/claude-501/s/028331487638/scratchpad/gate.lock exists; kill
+  only by PID; rc 143 is the guard: wait and re-run.
+- Mutants one at a time under the lock: `until mkdir $S/mutant.lock 2>/dev/null; do sleep 10; done` ... always
+  `rmdir $S/mutant.lock` after your own mkdir succeeded; each mutant run under `perl -e 'alarm 300; exec @ARGV'`.
+  S=/private/tmp/claude-501/s/224327342969/scratchpad. Revert every mutant (`git -C <tree> checkout -- .`).
+- You write nothing in the repository: no commit, no push. Your scratch is $S/rv-harness-notes/.
+
+Tree: $S/rv-harness, a detached worktree at 4e4709f9 (DEF-HARNESS-CLIENT's head; it contains DEF-MAKER-DIR's
+head 14dd2ae0 by the merge e139198f). Run `uv sync --frozen --all-packages` in it first, then run tests with
+`uv run --frozen pytest -q -p no:cacheprovider <file>` from inside the tree. To run a red commit, check it out
+detached in the same tree (`git -C $S/rv-harness checkout --detach <sha>`), and return to 4e4709f9 after.
+Files: scripts/usertest/harness.py, scripts/usertest/sandbox.sh, tests/usertest/test_run_harness.py,
+tests/usertest/test_sandbox.py.
+
+PART A, DEF-MAKER-DIR fix round (red 8c5a5195, fix 14dd2ae0). The first review found:
+ (3) FAIL: a mutant that widens the sandbox's write permission to the shared folder's PARENT survived; there was
+     no test that a write outside the shared folder is refused (an escape test).
+ Minor: a refused shared folder left parent folders made; a dangling symlink as the shared folder gave a
+     traceback instead of a refusal; the sandbox's checks did not see the caller's HOME.
+ The fix round F1 to F4 claims: writes outside a shared folder refused (tested); a refused shared folder leaves
+ nothing made; a dangling link refused cleanly; the caller's HOME checked; plus a docstring note that the
+ shared folder's path is ~/byoo-usertest/<run>/entry because colima shares /Users only.
+ Check: (A1) the red commit 8c5a5195 fails on assertions (not import or type errors) at 666c189a's code, i.e.
+ the new tests fail before 14dd2ae0 and pass at it (paste both runs; run the red tests against the pre-fix
+ harness by checking out 8c5a5195). (A2) Plant the widened-parent write mutant in sandbox.sh or harness.py (the
+ sandbox profile's write rule for the shared folder made to cover its parent) at 4e4709f9: at least one test
+ must fail. (A3) Each minor item: a test exists that bites (plant the reverse of each fix; a test must fail).
+
+PART B, DEF-HARNESS-CLIENT fix round (red a7b0606b, fix 4e4709f9). The first review found:
+ C1 FAIL: the credential leaked into run.json and into findings (by a file name the agent made, and by a
+     leftover process's argv recorded in a finding).
+ C2 FAIL: an unreadable file under the agent's work made _scrub crash instead of being recorded as a finding.
+ C3: stripping the credential from the agent's output as it streams was untested.
+ The fix claims: every text the harness writes, and every name and link it leaves, has the credential taken
+ out; work stripped before it is copied; an unreadable file is a finding; the output stripped as it comes.
+ Check: (B1) red a7b0606b fails on assertions before the fix (at e139198f's harness) and passes at 4e4709f9
+ (paste both). (B2) Plant, one at a time, the reverse of each fix (no scrub of run.json; no scrub of finding
+ texts; no scrub of file and link names; the unreadable-file handler removed; the streaming strip removed or
+ done only at the end): each must fail at least one test. (B3) A planted fake credential is absent from every
+ file and every file name the run leaves (grep the run folder, names included). (B4) Note, do not attempt: a
+ real authenticated CLI call inside the sandbox is not made (no API call, no account).
+
+PART C: run the two files whole at 4e4709f9 (test_run_harness.py, test_sandbox.py), and the importers of each
+(grep `from tests.usertest` / `import test_run_harness` / `test_sandbox` across tests/ and packages/*/tests);
+paste the pass lines. `uv run --frozen ruff check scripts/usertest tests/usertest` and
+`uv run --frozen ruff format --check scripts/usertest tests/usertest`.
+
+Triage: a finding BLOCKS on a raise, hang, state change, data loss or wrong result on legitimate input, a
+credential leak, or a sandbox escape; else it is a listed follow-up; nits never block. Your list is frozen to
+the items above; anything else you notice goes in a separate "outside the list" section.
+
+Reply (short): for each of A1 to A3, B1 to B4 and C, PASS or FAIL with the pasted evidence (commands and the
+tail of their output); then a verdict per part (MAKER-DIR round; CLIENT round); then follow-ups; then "none
+opened".

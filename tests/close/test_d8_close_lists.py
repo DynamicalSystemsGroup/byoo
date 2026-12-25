@@ -9,6 +9,9 @@ the mission names (mission D-8, R-4, R-10, R-12), and each list equals what the 
 - The amendments: each mission amendment file and each amendment candidate AC-n of the contracts' traceability
   is named; every decisions file of the work-packages is pointed to.
 - The breakdown's final state names every package of the board, and each path the record cites exists.
+
+The record closes the first mission. Mission 2's packages (those `work-packages/MISSION-2-breakdown.md` names) and
+its decisions file are pointed to by that breakdown instead, and checked against it here.
 """
 
 from __future__ import annotations
@@ -23,6 +26,16 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "work-packages" / "D-8-close.md"
 IMPORT = "0ed307ac29dbd0ef070caa0bb82a2bf7b14507c1"
 TESTS = "packages/scat-tools/tests"
+MISSION_2 = ROOT / "work-packages" / "MISSION-2-breakdown.md"
+
+
+def mission_2_packages() -> set[str]:
+    """The package ids Mission 2's breakdown names (WP9a onward), which the first mission's close does not list."""
+    return set(re.findall(r"\*\*(WP\d+[a-z]?)\b", MISSION_2.read_text()))
+
+
+def mission_2_decisions() -> set[str]:
+    return {"MISSION-2-decisions.md"} | {f"{p}-decisions.md" for p in mission_2_packages()}
 
 
 def text() -> str:
@@ -119,7 +132,21 @@ def test_every_decisions_file_is_pointed_to():
     files = sorted(p.name for p in (ROOT / "work-packages").glob("*-decisions.md"))
     assert len(files) >= 20
     for name in files:
+        if name in mission_2_decisions():
+            continue
         assert f"work-packages/{name}" in body, name
+
+
+def test_mission_2s_decisions_files_belong_to_its_breakdown():
+    """A decisions file the first mission's close does not list must be Mission 2's, and its package in the breakdown."""
+    body = section("Where the decisions are")
+    unlisted = {
+        p.name
+        for p in (ROOT / "work-packages").glob("*-decisions.md")
+        if f"work-packages/{p.name}" not in body
+    }
+    assert {"WP9a", "WP10", "WP17"} <= mission_2_packages()
+    assert unlisted <= mission_2_decisions(), sorted(unlisted - mission_2_decisions())
 
 
 def test_the_breakdowns_final_state_names_every_package_of_the_board():
@@ -134,7 +161,7 @@ def test_the_breakdowns_final_state_names_every_package_of_the_board():
     }
     assert len(packages) >= 20
     named = {r[0].strip("`") for r in rows(body)}
-    assert packages <= named, sorted(packages - named)
+    assert packages - mission_2_packages() <= named, sorted(packages - mission_2_packages() - named)
 
 
 def test_every_path_the_record_cites_exists():

@@ -1,0 +1,69 @@
+WP6e U4: FIXES OF PASS 1 (frame for the PM's fix-unit briefs; prepared Fri 25 Dec 2026 from dev f2d29fba, with the ACE's rulings of 25 Dec folded in; not issued) (PM6).
+CITED AS in wp6e-u3-brief.txt (SOW, DEC, P, C, S, RUNS, U2B, BT, DR).
+WHEN IT EXISTS: only if U3's fix list holds blocking findings against the finish line's criteria (SOW R-7: "a fix unit exists only for a blocking finding against
+the finish line's criteria"; U4 row: "Empty if there are none"). U1 aside, no other product work: a non-blocking or out-of-line finding has no unit (R-7).
+IF U3 HAS NO BLOCKING FINDING: U4 is recorded as empty, and U5 is the confirming pass (SOW Order; the ACE, 25 Dec, Q4 (a): "U5 is the confirming pass and
+carries the walk dry-run"). (default) The record is a line in work-packages/WP6e-pass-1-summary.md and a DEC row by the ACE; WP6e units never edit board.md.
+Nothing below is cut.
+THE FINISH LINE'S CRITERIA (SOW finish line, item 1): UC-1a to 1d, UC-2, UC-3, UC-4 (i to iii), UC-5 (heavy, light), UC-8 to UC-18, UC-20, UC-24 to UC-27.
+Relaxed parts, not claimed (ACE, 25 Dec, Q2, Q3, M-5/M-7): UC-5's agentic kind, UC-15 (iii) and (iv), UC-3 (i)'s R2 part, UC-2 (iv), UC-2 (v)'s waiver part
+and UC-3 (iv)'s earlier waiver. A finding against one of those parts is out of line, as is a finding against UC-6, 7, 19, 21, 22, 23, 28 or 29 (relaxed, FW-39
+to FW-44) or against none: listed in the summary for U6, with no unit (SOW cut; R-7; ACE, 25 Dec, OPEN-17's default).
+
+THE CUT
+- One unit per finding class (U4 row: "one finding class each"; Size: "U4 is split by finding class in the same way"), about 600 changed lines or fewer, a fresh
+  reviewer each (SOW Units). Past 600 lines: stop at a clean commit and propose the split (BT).
+- (default) A finding class is the rule that fired (B-1 to B-8, C section 2), split further by size. A provisional block (C 2: undecidable) gets a unit only once the ACE rules it blocking.
+- A finding that needs a base change, or a large fix as FW-9 would be, gets no unit: it stays blocking, an outcome (ii) record goes to the ACE, and the ACE rules at
+  the pass-1 triage on narrowing the line or adding the work by amendment (SOW Risk 3; blast radius on src/byoo).
+- The unit table is checked against the findings table: every unit names its findings, every blocking in-line finding has a unit or an ACE ruling (R-7).
+
+WHAT A FIX UNIT MAY EDIT (SOW blast radius)
+- The surface (packages/byoo-surface), an entry (packages/{ant-entry,agentic-entry,glossary-entry,byoo-registry}), or docs/guide/, only for a blocking finding,
+  each edit named by the finding and a red-first test. Tests go beside it (the package's tests, or tests/usertest/ for the run checks).
+- A document defect gets the smallest edit; wording is WP8's (SOW non-goals: "A blocking document defect is fixed here, in the smallest edit; wording is WP8's").
+- NEVER: docs/user-testing/** and src/byoo/** (R-2; a base need goes to the ACE as an outcome (ii) amendment record); packages/scat-tools/** tests; baselines/**;
+  future-work.md; a registry entry other than for the blocking finding; work-packages/{board,INDEX,driver-log}.md; every private repository (blast radius). deploy/
+  belongs to WP6e only through U2's entry listing (blast radius).
+- Harness and sandbox failures, form.sh's included, are harness findings, not byoo's (U2B; ACE, 25 Dec, Q1). scripts/usertest/ is WP6e's (blast radius).
+- (default) A blocking finding against the disposable form itself (deploy/disposable/, e.g. C B-1: "a hosted instance cannot be reached ...") gets no unit
+  until the ACE rules, since deploy/ is in the radius only for U2. It stays blocking and goes to the ACE with the summary, as Risk 3 does for base needs.
+
+TESTS AND GATES
+- Red first on the old head, failing on an assertion; expected values from the contracts, never from the code under test (BT). The reviewer runs the red test on
+  the old head and sees it fail, then on the head and sees it pass (R-7's check).
+- IMPORTERS IN G3: every test file that imports a changed test module is run alone at base and head, and its collect-only ids compared (BT).
+- At each merge `scripts/check.sh --full` exits 0, SCAT at baselines/scat-tools.md, no SCAT or ANT test changed; `git diff <base>..HEAD --stat -- packages/scat-tools
+  baselines`, empty (R-1). `git diff <base>..HEAD --stat -- docs/user-testing src/byoo`, empty (R-2). No attribution (R-10, scripts/check.sh).
+- Gate as pm-handover.md says: gate-shards.sh on a scratch tree, the verdict ending in DONE, merge --no-ff into dev on OK (pm-handover.md, Gate). docs/surface/**
+  needs a re-gate; docs/contracts/** and docs/registry/** do not count as records (RE-GATE RULE).
+- After the merges, before U5: if the surface or an entry changed, the PM's gate tree rebuilds the image, because the evaluator never builds one (ACE, 25 Dec, Q1:
+  "it uses the image the PM's gate tree built"). If docs/guide/ changed, U5 re-pins the briefs and E-2 (wp6e-u5-brief.txt).
+- The chief engineer's walk uses this form too: his blocking finding gets one fix round "(U4 form)" and the walk is repeated once (SOW finish line, item 2; OD2 (a)).
+
+TEMPLATE: ONE FIX UNIT'S BRIEF (fill every ____; delete nothing)
+WP6e-U4____: FIX ____ (finding class ____) FROM PASS 1 (PM6, ____ New York, from `TZ=America/New_York date`).
+BASIS, read first: AGENTS.md; BT (all, IMPORTERS IN G3 included); SOW (blast radius, R-1, R-2, R-7, Risk 3, non-goals); DEC rows ____; the pass-1 summary
+  (work-packages/WP6e-pass-1-summary.md, its fix list), rows ____; the run records RUNS/pass-1/____.md, E-3 entries ____,
+  E-6 rows ____, E-10 entries ____; C section 2 (rule ____) and criterion UC-____ (success test part ____); the contract elements ____ (docs/contracts/____).
+FINDINGS this unit closes (only these):
+  | finding | run | criterion and part | rule | E-3 entries | user's words | what it touches (surface / entry / docs/guide/) |
+  | ____ | ____ | ____ | ____ | ____ | ____ | ____ |
+DO:
+  (a) red first, on the old head ____ (hash), failing on an assertion: test ____ in ____, its expected value from ____ (contract or criterion, never the code);
+  (b) the smallest edit in ____ that makes it pass; for docs/guide/, the smallest edit that removes the defect, wording left to WP8;
+  (c) nothing else: no other finding, no hardening, no non-blocking item (SOW non-goals).
+STOP AND REPORT, never work around: the fix needs src/byoo/** or docs/user-testing/** (an outcome (ii) record for the ACE), or more than about 600 lines, or a file
+  outside FILES.
+GUARDS: R-2 empty; `git diff <base>..HEAD --stat -- packages/scat-tools baselines` empty; the red test fails on ____ and passes on the head; each importer passes
+  alone (G3); the binding and record tests pass (tests/usertest/test_record.py, test_binding_____.py); ruff, vocabulary and --imports; no attribution; no unit
+  ids in source; never `git commit --amend`; no BYOO_FULL, directory runs or gate scripts while the gate lock exists (BT).
+FILES: ____ (the only files this unit may change).
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U4____, branch WP6e-U4____, cut from dev ____. Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U4____/.
+SIZE: about ____ lines (no more than about 600).
+REVIEW: a fresh reviewer, rv-wp6e-u4____-brief.txt: re-runs the red test on the old head and the head; reads each edit against its finding; checks FILES, R-1, R-2.
+REPLY in <= 8 lines: the red and green commits, the test and its old-head failure, the files, the finding each edit closes, anything for the ACE.
+
+OPEN (U4): none left.
+SETTLED (ACE, 25 Dec): OPEN-23 is (default) a line in the pass-1 summary plus a DEC row, with Q4 (a) making U5 the confirming pass. OPEN-21 is (default) the
+rule that fired, split by size. OPEN-22 is (default): a blocking finding against deploy/disposable/ goes to the ACE, with no unit until the ACE rules.

@@ -5,11 +5,11 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
+0. **Mission 2** (approved 25 Dec 13:44, freeze lifted): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 54). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
    files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
-3. The PM is the app session `local_a03dc906-ddaf-4d03-8ccf-bf149790b009` ("byoo PM"). Its agents' briefs are under
-   `work-packages/briefs/`. Read its latest message with `list_events` (limit 10); never read a transcript whole.
+3. The PM is an app session: **PM7** (`local_a4cea24a-b762-4b1b-9d03-5f444028dd3d`, started 25 Dec 13:46 at the unfreeze), briefed from `work-packages/briefs/pm-handover.md` (PM6 to PM7) and `MISSION-2-breakdown.md`. PM6 (`local_d0b13fdb-...`) is retired, idle since the freeze; PM7's old card was dismissed. Agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
 4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
 5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
    committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.
@@ -21,6 +21,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **A unit that touches `packages/byoo-surface` or adds an entry package runs the surface shard (s3 + s3b) once before review** (24 Dec). Three gate reds that day came from cross-cutting tests missing from briefs (vocabulary, deploy D7, producer registration).
 
 - **Read-only repositories are read only by file reads, or by `git --git-dir=<repo>/.git show <rev>:<path>` run from outside** (24 Dec). No `git -C <repo>`: `git status` there writes the index's stat cache. PM5 did this once in glossary-complex at 14:51, with no contents changed, and reported it.
+
+- **Read the last completed CI run, not only the latest** (25 Dec 14:01): record pushes cancel running CI on dev, so a red can hide behind cancelled runs (dev was red from 10:14 to 14:01 on a Mission 1 close test). Each drift check reads `gh run list --branch dev --json conclusion` for the last run with a conclusion other than cancelled, and its failed jobs.
 
 - **CI is part of the gate** (23-24 Dec, WP8-decisions): a gate passes only when GitHub CI is green on dev's merged head. The ACE checks `gh run list --branch dev` on every drift check. A milestone PR is opened only on green CI. Linux failures are reproduced in `work-packages/briefs/ci-rig/ci-linux.sh`.
 
@@ -84,36 +86,40 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- **M3, https://github.com/DynamicalSystemsGroup/byoo/pull/15** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f): PR check green on 5dc1b1a0, mergeable; his to merge. Then the ACE closes the loop and opens the next milestone PR, which carries WP6b-2.
+- **M3 merged** by him (PR #15, 25 Dec 09:58 New York; merge 4503eeaf); the ACE closed the loop (main merged into dev, behind 0). WP6b-1 and WP6f accepted by that merge.
 - **WP6b-2 acceptance:** the review is delivered (`WP6b-2-review.md`, 272258d1): recommend acceptance once his own run of `docs/guide/agentic.md` in an empty folder works for him (G-3). His act: that run, then the merge of the milestone PR carrying WP6b-2.
 - Asked, not answered: whether to archive the idle PM4 and PM5 sessions (do not re-ask).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b). Later: publishing on PyPI (the runbook marks his acts).
 
 ## Waiting inside the run
 
-As of Fri 25 Dec 2026, 05:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
+**Resume plan, at his approval and unfreeze (started 25 Dec 13:44: PM7 running WP9a and drafting the WP9b to WP12 scopes; the ACE's WP8 acceptance review running; recurring jobs recreated: drift check :04/:24/:44, report :07/:37, step-back every two hours at :53)** (`MISSION-2-breakdown.md`): record the approval verbatim in `MISSION-2-decisions.md`; start a fresh PM (dismiss PM7's stale card first) and stop PM6; recreate the recurring jobs; the PM restarts the watchdog and gate guard and runs WP9a (gate62 for the parked six, then CLI-NAME) while the ACE runs WP8's acceptance review; scope WP9b, WP10, WP11 and WP12 (they start together once approved); open M4 on green CI. No code of the base changes before the detailed design is accepted (R-13); the architecture review (M5) is his.
+
+**Unfrozen at Fri 25 Dec 2026, 13:44, by the chief engineer's approval of Mission 2 ("Approve, lift freeze"); the resume plan above runs. Was FROZEN at Fri 25 Dec 2026, 08:05, by the chief engineer's order ("a clean state for testing").** No writer, reviewer, gate or recurring ACE job runs. gate61 merged (4b4ef828), so TQ1's build is complete. Parked, each pushed with no uncommitted work, in its own worktree under `byoo-wt/`: DEF-FORM-GUARD (114c88a2), DEF-HARNESS-CHANNEL (dda4fcff), DEF-HARNESS-CLIENT (4e4709f9), DEF-MAKER-DIR (14dd2ae0), DEF-WALKER-BEARER (be52912e), WP6e-U6a (d9b1abd2); `pm-handover.md`'s hand-off line holds each one's review state. The watchdog and the gate guard are stopped; the ACE's drift check, report and step-back crons are deleted (create them again from "Recurring jobs" when he unfreezes). To resume: the PM restarts the watchdog and the guard, then takes the parked units from the hand-off line.
+
+
+As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15) | green, mergeable | his merge; then close the loop |
-| WP6b-2 | every unit on dev; review delivered (272258d1) with an addendum for DEF-FINISH and DEF-WHY (377f8b65) | his run and merge |
-| gate58b (DEF-FINISH-2, WP6e-U2k4, WP6e-U2f, DEF-HARNESS-LINUX) | ci/gate58 red on two Linux-only harness tests, now skipped on Linux with a reason (ACE); macOS partial re-run of fast and s4, ci/gate58b | merge on green (PM6) |
-| gate59 (WP6e U2d, U2r, U2w; then U2g, U2h, TQ1-U5f as they pass) | building on gate58b | after gate58b |
-| TQ1 | writing: U1c (kit first), U1c2, U1d, U1e, U5b5a, U5b5b (cut from U5f), U5d2; U5f written 3 h ago, chased at this step-back | |
-| WP6e | U2 bindings: U2d, U2r, U2w pass; U2g, U2h in review; then U3 (findings), U6 (coverage); runs wait for M3 on main | |
+| M3 (PR #15) | green, mergeable | his merge; then close the loop; it is now the critical path (WP6e's runs need WP6f accepted) |
+| WP6b-2 | every unit on dev; review delivered (272258d1) with an addendum (377f8b65) | his run and merge |
+| gate61 (TQ1-U5b5a, the last TQ1 unit) | macOS full and ci/gate61 running | merge (PM6); then the ACE's TQ1 acceptance review |
+| WP6e | every U2 binding on dev (gate59b); before any run: DEF-HARNESS-CHANNEL, DEF-MAKER-DIR, DEF-FORM-GUARD (the evaluator's up/down lock), DEF-WALKER-BEARER (digests); U3 to U5 drafts with the ACE's rulings, U6a the review skeleton in its fix round | U3 starts when M3 is on main |
 | WP7's rest | waits on WP6b-2 and WP6e | |
 | PM rotation | PM7's card offered (task_ca228846); PM6 runs on, hand-off line current | PM6 stops when PM7 confirms |
 
-**Step-back Fri 25 Dec 2026, 05:23, measured:**
-- Merges: 11 units in 2 hours (gate55b, gate56b with gate57b). Each of the three gates had one red seam, fixed by a partial re-gate; stacking kept Linux busy meanwhile.
-- Open units: about 17, against about 23 at 03:22: 11 merged, 5 added (U2d, U2h, U2w, DEF-HARNESS-LINUX; U1c2 and U5b5a/b from splitting). Converging.
-- Size: WP6e U2g and U2r are about 1,600 to 1,700 own lines, mostly run records, reviewed in parts with a delta check each. No unit is on a third failed round.
-- Load 10; disk 93 GiB free; PM5/PM6's scratchpad 2.1 GB.
+**Step-back Fri 25 Dec 2026, 07:23, measured:**
+- Merges: 17 units in 2 hours (gate58b, gate59b, gate60). Two gates had one seam each, fixed by partial re-gates.
+- Open units: about 7, against about 17 at 05:22, plus WP6e U3 to U6 and WP7's rest, which wait on M3.
+- Size and rounds: no unit over ~600 own lines or on a third round.
+- Load 27 during g61 with four defect writers: writer test runs told to hold until load is under 20. Disk 91 GiB free; PM5/PM6's scratchpad 2.2 GB.
 
-**Rules and calls since 03:22:**
-- A unit that changes a test module runs every test file that imports it (G3); the cause of gate53's and gate56's reds.
-- The user-test runs: machine actors without a Brief block are fresh agents with their own identity; SC-3.2 is bound on heavy-on-glossary, with a narrow SC-3.2-agentic for the waivers, and "landed" is read as taking effect; a maker's domain is hosted (U2d); his walk takes one unmarked real identity, never committed (U2h); test identities live in their own flagged file so WP6f's D7 stays as accepted.
-- Linux-only behaviour of the user-test sandbox is skipped with a reason, not engineered around; runs are made on macOS.
+**Rules and calls since 05:22:**
+- WP6e preparation: the evaluator agent runs `up.sh`/`down.sh` for its own run only, under a lock, no image builds; parts no user run tests are relaxed with an FW row and the covering automated test, never claimed as met; U5 runs as the confirming pass.
+- Correction: UC-2 and UC-3 are judged on one run (heavy SC-3.2); SC-3.2-agentic is supporting evidence (faee5020).
+- DEF-WALKER-BEARER: service-side bearers stored as digests; M3 untouched, the fix ships in the next milestone PR.
+- A PM keeps a background watcher on each CI run (gate59b sat green 20 minutes unmerged).
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
