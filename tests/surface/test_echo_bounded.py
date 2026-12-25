@@ -49,6 +49,8 @@ from support.hostile import (
 )
 from surface_kit import ANA, ISSUER, ROLES, SEED, bindings_for, kind_installed, surface
 
+from byoo.shown import plain_text
+
 LIMIT = 4000
 INSTANCE = "echo-1"
 FRESH = "fresh-1"
@@ -262,23 +264,45 @@ def spy(monkeypatch):
     monkeypatch.setattr(forms, "_bounded", lambda text, *a, **k: TAG + _BOUNDED(text, *a, **k))
 
 
-def routed(h, outcome, *made):
+def routed(h, outcome, *made, whole=None):
     """Every place of `outcome` that echoes `h` shows it only as a formatter wrote it, right after `TAG`
     (`bypassed`); returns how many places show it so (`shown_through_formatter`). A text that does not end in a
     long run of one plain letter, by which the catalogue finds its traces, is checked by the combined text of the
     same site instead. `made` are texts a site makes of `h` and shows whole (a group's operation name, a folder
     beside a root): a place may show any of them. A place where the platform wrote the text in an exception's message, as `repr` writes it
-    (a file name too long), which the formatter then bounds whole, is left to the bounded check."""
+    (a file name too long), shows the formatter's `TAG` between the exception's name and that text. `whole` is
+    a value a site shows by `plain_text`, holding none of `h` (a candidate of a bad shape): some place shows that
+    text right after `TAG`."""
+    platform = repr(h[:HEAD])[:-1]
+    for place in strings(outcome):
+        named = PLATFORM.search(place)
+        at = place.find(platform, named.end()) if named else -1
+        assert at < 0 or TAG in place[named.end() : at], ascii(place)[:300]
+    if whole is not None:
+        text = TAG + plain_text(whole)[:HEAD]
+        assert any(text in place for place in strings(outcome)), ascii(outcome)[:300]
     try:
         bypassed("", h)
     except ValueError:
         return 0
-    platform = repr(h[:HEAD])[:-1]
     places = [p for p in strings(outcome) if not (PLATFORM.search(p) and platform in p)]
     texts = (h, *made)
     for place in places:
         assert not all(bypassed(place, t) for t in texts), ascii(place)[:300]
     return sum(any(shown_through_formatter(place, t) for t in texts) for place in places)
+
+
+WHOLE = {"a candidate of a bad shape": lambda h: {h: h}}
+"""The value a case's site shows by `plain_text` in place of the request text (see `routed`)."""
+
+
+def shows(label, h):
+    return WHOLE[label](h) if label in WHOLE else None
+
+
+def parsed(err):
+    """A usage error's message is the formatter's: `TAG` stands right after the parser's `error: `."""
+    assert f": error: {TAG}" in err, ascii(err)[-300:]
 
 
 # ---- the library and the MCP tool path ---------------------------------------------------------------
@@ -294,7 +318,7 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_librar
     spy(monkeypatch)
     got = rig.library(name(h), arguments(h), instance=None if instance is None else instance(h))
     refused(got, label)
-    routed(h, got)
+    routed(h, got, whole=shows(label, h))
     assert got.get("kind") != RAISED, got
     assert rig.hash() == before
 
@@ -319,7 +343,11 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_p
         return
     got = rig.mcp(name(h), arguments(h), instance=None if instance is None else instance(h))
     refused(got, label)
-    routed(h if any(_SURROGATE in p for p in strings(got)) else sent(h), got)
+    routed(
+        h if any(_SURROGATE in p for p in strings(got)) else sent(h),
+        got,
+        whole=shows(label, sent(h)),
+    )
     assert got.get("kind") != RAISED, got
     assert rig.hash() == before
 
@@ -359,10 +387,11 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_comman
         assert err.count("\n") <= 8, ascii(err)[:300]
         assert all(c.isprintable() or c == "\n" for c in err), ascii(err)[:300]
         assert not out
+        parsed(err)
     else:
         got = json.loads(out)
         refused(got, label)
-        routed(h, got)
+        routed(h, got, whole=shows(label, h))
         assert got.get("kind") != RAISED, got
     assert rig.hash() == before
 
@@ -389,6 +418,7 @@ def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, monkeypatch, label
         assert len(err) <= 2 * LIMIT + 800, len(err)
         assert all(c.isprintable() or c == "\n" for c in err), ascii(err)[:300]
         assert not out
+        parsed(err)
     else:
         refused(json.loads(out), label)
         routed(h, json.loads(out), "act." + h)
@@ -463,6 +493,7 @@ def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, monkeypatch, op
         assert all(c.isprintable() or c == "\n" for c in err.getvalue()), ascii(err.getvalue())[
             :300
         ]
+        parsed(err.getvalue())
 
 
 # ---- a record name in a finding, an observer's failure, the operator's references -----------------------
