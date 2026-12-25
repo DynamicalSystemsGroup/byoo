@@ -60,10 +60,11 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 <rect x="200" y="386" width="300" height="174" rx="12" class="line" stroke-width="0.5" stroke-dasharray="4 3"/>
 <text class="th" x="214" y="408">Action situation</text>
 <g class="purple"><rect x="214" y="420" width="272" height="56" rx="8" stroke-width="1"/><text class="th" x="350" y="438" text-anchor="middle" dominant-baseline="central">Working MCP server</text><text class="ts" x="350" y="458" text-anchor="middle" dominant-baseline="central">Data product: interpret, coordinate</text></g>
-<g class="teal"><rect x="214" y="502" width="130" height="44" rx="8" stroke-width="1"/><text class="th" x="279" y="524" text-anchor="middle" dominant-baseline="central">Operators</text></g>
-<g class="gray"><rect x="356" y="502" width="130" height="44" rx="8" stroke-width="0.5"/><text class="th" x="421" y="524" text-anchor="middle" dominant-baseline="central">Systems, world</text></g>
-<line x1="279" y1="479" x2="279" y2="499" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
-<line x1="421" y1="479" x2="421" y2="499" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<g class="teal"><rect x="214" y="502" width="104" height="44" rx="8" stroke-width="1"/><text class="th" x="266" y="524" text-anchor="middle" dominant-baseline="central">Operators</text></g>
+<g class="gray"><rect x="370" y="502" width="116" height="44" rx="8" stroke-width="0.5"/><text class="th" x="428" y="524" text-anchor="middle" dominant-baseline="central">Systems, world</text></g>
+<line x1="266" y1="479" x2="266" y2="499" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="428" y1="479" x2="428" y2="499" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="321" y1="524" x2="367" y2="524" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
 <rect class="purple" x="40" y="596" width="16" height="16" rx="4" stroke-width="0.5"/>
 <text class="ts" x="64" y="608">byoo: base, class, instance</text>
 <rect class="teal" x="260" y="596" width="16" height="16" rx="4" stroke-width="0.5"/>
