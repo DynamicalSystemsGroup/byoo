@@ -8,9 +8,9 @@ record (WP6b-2 B5), and its test checks that the two give the same commands in t
 To follow it by hand: in an empty folder, in the environment of a checkout (`uv sync --frozen --all-packages`,
 then `source .venv/bin/activate`), give the settings and the binding file below, then run each command in
 order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its
-result; `HANDLE` is the handle the last trial printed. `chief` is the chief engineer, a person; `agent` is
-the ACE, a machine role. The records are the glossary entry's worked data, `lanterns`, all invented. Each
-command finished in under 10 s (WP6b-2 default 9).
+result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief
+engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,
+`lanterns`, all invented. Each command finished in under 10 s (WP6b-2 default 9).
 
 ```sh
 export BYOO_SURFACE_INSTALLED=scat,ant,agentic-glossary

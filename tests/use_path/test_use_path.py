@@ -193,12 +193,19 @@ def steps() -> list[Step]:
     return [s for s in WALK if isinstance(s, Step)]
 
 
-def run_walk(cwd: Path) -> list[tuple[Step, int, dict, float]]:
+def run_walk(cwd: Path) -> list[tuple[Step, int, dict, float, str]]:
+    """Each step with its exit status, its result, its time and the trial handle it used. A session carries
+    nothing of an earlier one but the settings: `HANDLE` is the handle the session's own `outstanding` lists."""
     (cwd / "roles.json").write_text(ROLES)
     out, handle = [], ""
-    for step in steps():
+    for item in WALK:
+        if isinstance(item, str):
+            handle = ""  # a fresh session
+            continue
+        step = item
+        used = handle if "HANDLE" in step.line else ""
         env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")} | SETTINGS
-        argv = [str(BIN / PROGRAM), "--json", *shlex.split(step.line.replace("HANDLE", handle))]
+        argv = [str(BIN / PROGRAM), "--json", *shlex.split(step.line.replace("HANDLE", used))]
         began = time.perf_counter()
         done = subprocess.run(
             argv, cwd=cwd, env=env, capture_output=True, text=True, timeout=120, check=False
@@ -207,8 +214,10 @@ def run_walk(cwd: Path) -> list[tuple[Step, int, dict, float]]:
         assert "Traceback" not in done.stderr, (step.line, done.stderr[-1500:])
         got = json.loads(done.stdout)
         v = got.get("value")
-        handle = v.get("handle", handle) if isinstance(v, dict) else handle
-        out.append((step, done.returncode, got, took))
+        if step.line == "outstanding" and isinstance(v, dict):
+            listed = [t.get("handle", "") for t in v.get("trials", [])]
+            handle = listed[0] if len(listed) == 1 else ""
+        out.append((step, done.returncode, got, took, used))
     return out
 
 
@@ -281,7 +290,7 @@ def shows(step: Step, got: dict, at: dict[str, int]) -> str:
     return f"landed `{e['action']}` by {e['actor']}, role {e['role']}, on {', '.join(map(short, lands['touched'])) or 'no record (it adds to the process record only)'}; {words(lands['process_records'])}"
 
 
-def render(walk: list[tuple[Step, int, dict, float]]) -> str:
+def render(walk: list[tuple[Step, int, dict, float, str]]) -> str:
     out = [
         "# The finish line: the agentic process on the glossary, a record of the run",
         "",
@@ -293,9 +302,9 @@ def render(walk: list[tuple[Step, int, dict, float]]) -> str:
         "To follow it by hand: in an empty folder, in the environment of a checkout (`uv sync --frozen --all-packages`,",
         "then `source .venv/bin/activate`), give the settings and the binding file below, then run each command in",
         "order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its",
-        "result; `HANDLE` is the handle the last trial printed. `chief` is the chief engineer, a person; `agent` is",
-        "the ACE, a machine role. The records are the glossary entry's worked data, `lanterns`, all invented. Each",
-        f"command finished in under {worked.TIME_BOUND_SECONDS} s (WP6b-2 default 9).",
+        "result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief",
+        "engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,",
+        f"`lanterns`, all invented. Each command finished in under {worked.TIME_BOUND_SECONDS} s (WP6b-2 default 9).",
         "",
         "```sh",
         *(f"export {k}={v}" for k, v in SETTINGS.items()),
@@ -309,7 +318,7 @@ def render(walk: list[tuple[Step, int, dict, float]]) -> str:
         if isinstance(item, str):
             out += ["", f"## {item}"]
             continue
-        step, code, got, _ = next(results)
+        step, code, got, *_ = next(results)
         n += 1
         version = version_of(got.get("value", {})) if got["outcome"] == "result" else None
         exits = f" # exits {step.exits}" if step.exits else ""
@@ -337,13 +346,19 @@ def render(walk: list[tuple[Step, int, dict, float]]) -> str:
 
 def test_the_finish_line(tmp_path):
     walk = run_walk(tmp_path)
-    for step, code, got, took in walk:
-        assert code == step.exits, (step.line, got)
-        assert took < worked.TIME_BOUND_SECONDS, f"{step.line}: {took:.1f} s (default 9)"
     by = dict(zip([s.title for s in steps()], walk, strict=True))
 
     def value(title: str) -> dict:
         return by[title][2].get("value", by[title][2])
+
+    # UC-1d (i): the fresh session reads the trial back from the store, by the handle its own `outstanding` lists
+    printed = value("The agent trials a revision and leaves it for later")["handle"]
+    listed = [t.get("handle") for t in value("Read what is outstanding")["trials"]]
+    used = by["The agent lands the revision it left"][4]
+    assert printed and listed == [printed] and used == printed, (printed, listed, used)
+    for step, code, got, took, _ in walk:
+        assert code == step.exits, (step.line, got)
+        assert took < worked.TIME_BOUND_SECONDS, f"{step.line}: {took:.1f} s (default 9)"
 
     # UC-1a: read the attributes, pick with a cited reason, assemble, start, read back
     keys = list(value("Read the agentic process's attributes, on the glossary")["attributes"])
@@ -390,7 +405,7 @@ def test_the_finish_line(tmp_path):
     assert ("accept", "Chief", "chief-engineer") in actions
     assert all(e["at"] for e in path["entries"])
     seen, changed_by = [], []  # (vii) each new state version follows from a landing
-    for step, _, got, _ in walk:
+    for step, _, got, *_ in walk:
         v = version_of(got.get("value", {})) if got["outcome"] == "result" else None
         if v and (not seen or v != seen[-1]):
             seen.append(v)
