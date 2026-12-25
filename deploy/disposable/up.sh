@@ -20,7 +20,8 @@
 #                               `maker-1`. operator/bindings-entries.json has no row for maker-1, so no one is
 #                               bound there unless BYOO_DISPOSABLE_USERTEST=1 adds operator/bindings-usertest.json's
 #                               (ana) or walker.sh a walker on it. DIR is mounted read-only. A DIR
-#                               that is not such an entry is refused before anything starts, naming what is missing.
+#                               that is not such an entry is refused before anything starts, naming what is missing,
+#                               and so is a DIR that is, holds or lies inside harness/ (never mounted).
 #   up.sh --help                this usage, no docker needed.
 #
 # Two additions read from the runtime folder and the environment, each absent by default:
@@ -118,7 +119,7 @@ if [ -n "${folder}" ]; then
 import ast, re, sys, tomllib
 from pathlib import Path
 
-folder, group = Path(sys.argv[1]), "byoo_surface.entries"
+folder, harness, group = Path(sys.argv[1]), Path(sys.argv[2]), "byoo_surface.entries"
 def refuse(missing):
     sys.exit(f"up.sh: --entry-folder {folder} is not an entry the surface can load: {missing}")
 def bound(body):  # the names a module's top level binds (not inside its functions or classes)
@@ -135,6 +136,9 @@ def bound(body):  # the names a module's top level binds (not inside its functio
                 yield from bound(getattr(node, field, []))
 if not folder.is_dir():
     refuse("no such folder")
+mounted, private = folder.resolve(), harness.resolve()  # symlinks resolved: the folder compose would mount
+if private.is_relative_to(mounted) or mounted.is_relative_to(private):
+    sys.exit(f"up.sh: --entry-folder {folder} is, holds or lies inside {private}, the harness's own folder, which no container may see")
 if not (folder / "pyproject.toml").is_file():
     refuse("no pyproject.toml in it")
 try:
@@ -167,7 +171,7 @@ if not names & {attribute, "*", "__getattr__"}:  # a star import or a module __g
     refuse(f"its module {module} defines no {attribute} (the entry {reference})")
 print(f"{name}|{root}|{reference}")
 PY
-  found="$("${reader[@]}" -c "${check}" "${folder}")" || exit 2
+  found="$("${reader[@]}" -c "${check}" "${folder}" "${here}/harness")" || exit 2
   IFS="|" read -r name root reference <<<"${found}"
   export BYOO_SURFACE_INSTALLED="${reference}" BYOO_SURFACE_ENTRY="${name}" BYOO_SURFACE_INSTANCE="maker-1"
   BYOO_UP_ENTRY_FOLDER="$(cd "${folder}" && pwd)" BYOO_UP_ENTRY_ROOT="/opt/byoo-surface/maker${root}"
