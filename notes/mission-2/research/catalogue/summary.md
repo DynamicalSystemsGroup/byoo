@@ -111,3 +111,11 @@ WP14: this line.
 **Surface**
 
 - An in-sheet view is outside the base, against the operators' need to act where they already work. — `shared-pipelines`
+
+## Lessons for WP13
+
+- A gate on zero, full coverage or closure is a MUST guard on a named condition over observed state, joined by process–domain (R-4, R-5), not process–metric: G4 and R-7's improvement rules apply to the estimated change in V (corrected in `ai-evaluation`, `civic-claims`, `contracts-and-operations`, `document-assurance`).
+- Several systems are not several domain ontologies: one ontology spans systems, one authority per kind of fact (G3, R-1) (corrected in `glossaries`, `social-media-and-brand`).
+- Outside change is expected, noticed and never overwritten, not a misfit (G3, R-6) (corrected in `games-and-education`).
+- "Staged" and a trial are not missing concepts: a refused confirm leaves deferred, staged or compensated (R-6), and V is estimated per trial (R-7) (corrected in `pairing-ant`, `pairing-scat`).
+- AICC steps are not lifecycle stages: AICC loops sit inside stages (G2) (corrected in `letters-of-support`).
