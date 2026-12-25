@@ -166,3 +166,12 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
 - A third failed round means a re-cut, and the re-cut needs a frozen list and a threat model from the ACE at once, or it does not converge.
 - Writers report surprises worth a brief line (U2k3a: plain `mktemp` and the python3 shim fail inside; U2k3b: `cat` cannot write to a caller-opened file). Put them in the next brief.
 - Sizes named in one unit collide with prunes in another: merge dev into prune units early; resolve by keeping dev's value where the case depends on it.
+
+**State at hand-off (25 Dec, 01:57, dev 0b4d1309; PM6).** NOTHING IS RUNNING: no agent, no gate (no gate.lock), no background job of PM6's. gate54 merged at 7e8ceba1; the board's last section (0b4d1309) has the heads.
+- **Ready for gate55:** WP6e-U2k3a+b (c635eed0), DEF-TYPEEQ (c030ef11), DEF-WHY (70b96f96), TQ1-U5b1 (41733b1f). Build `byoo-wt/gate-trees/gate55` from origin/dev, merge dev into each unit first, push ci/gate55 at once (the ACE: Linux runs alongside macOS).
+- **Fix rounds to send:**
+  - TQ1-U4b (83c42742): the D7 kit probe, test_deploy.py:1425, keeps its own environment with tests/surface only, as :1708 does (G1); plus the clean-up the review listed. Both are in pm6-notes at "U4b review FAIL".
+  - TQ1-U5b4 (e9890912): the CLI routing check reads json.loads(out) and asserts the tag; --store gets a kept text that is not a run of one letter. Also swap to U5b1's spy: TAG, formatter_spy, bypassed, shown_through_formatter.
+- **Reviews to staff:** TQ1-U5b2 (bf237243), TQ1-U5b3a (7bc149a9), TQ1-U5b3b (f2329235). Each swaps its local stand-in spy for U5b1's once U5b1 lands, and the routing check is judged per part.
+- **Writers to staff:** TQ1-U5f (worktree cut at 7e8ceba1; brief 09f8189f). After the units they wait on land: the DEF-FINISH follow-on (after DEF-WHY), U5a1's _CHILD lines (after U4b), U1c to U1e (after U4b), U5b5 and the busy-file follow-ons, then WP6e U2f, U2g and U2r.
+- **For the ACE:** mutant.lock2 was overwritten at 01:19 while a writer held it; restate noclobber in the next briefs.
