@@ -144,6 +144,10 @@ KeyText = hostile(
 )  # every method of LoudText raises but its hash, which is str's: it can be a key or a member of a set
 EqText = hostile(str, "__eq__", "__ne__", "__hash__", "__repr__", title="EqText")
 LenText = hostile(str, "__len__", "__iter__", "__bool__", title="LenText")
+LineText = hostile(
+    LoudText, "isprintable", "encode", title="LineText"
+)  # LoudText whose test of one printable line and whose encoding raise too
+HashText = hostile(str, "__hash__", title="HashText")  # its hash raises; its equality is str's
 IntSub = type("IntSub", (int,), {})
 LoudInt = hostile(
     int, *_TEXT, "__format__", "__index__", "__int__", "__add__", "__hash__", title="LoudInt"
@@ -424,6 +428,12 @@ IMPOSTORS: dict[str, Build] = {
         2026, 12, 23, tzinfo=Zone()
     ),
     "an object of a kind with a metaclass of the author's": lambda r: OfMeta(),
+    # read by the scopes and the status field of a step, which test a text for one printable line
+    "a text whose every method raises, isprintable and encode too": lambda r: LineText(r),
+    "a subclass of str whose hash alone raises": lambda r: HashText(r),
+    "a dict subclass whose every method raises, holding the place's entries": lambda r: _odd(
+        dict, "raising"
+    )(r if type(r) is dict else {r: 1}),
 }
 
 

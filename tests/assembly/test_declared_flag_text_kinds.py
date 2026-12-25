@@ -64,9 +64,10 @@ def unharmed(point: str, seen: dict) -> None:
 
 
 ALL = [(at, kind) for at, kind in dfs.all_cases()]
-IDS = [f"{at.path}|{kind}" for at, kind in ALL]
-FLAGS = [(at, kind) for at, kind in ALL if at.is_flag]
-WORDS = [(at, kind) for at, kind in ALL if not at.is_flag]
+KEPT = dfs.all_cases(whole=False)
+FLAGS = [(at, kind) for at, kind in KEPT if at.is_flag]
+WORDS = [(at, kind) for at, kind in KEPT if not at.is_flag]
+ROUTED = [(at, kind) for at, kind in KEPT if dfs.reader(at)]
 
 
 # ---- the table is the base's own
@@ -90,7 +91,7 @@ def test_every_place_of_the_table_is_a_place_of_the_full_pairing():
     assert len(dfs.FIELDS) >= 27 and len(ALL) >= 350
     pairing = dks.full()
     paths = [a.path for a in (*dfs.FIELDS, *dfs.VALUES)]
-    assert len(paths) == len(set(paths))
+    assert len(paths) == len(set(paths)) and {a.path for a, _ in KEPT} == set(paths)
     for at in (*dfs.FIELDS, *dfs.VALUES):
         value = dks.get(pairing, dks.steps(at.path))
         if at.is_flag:
@@ -139,6 +140,16 @@ def test_a_label_or_text_that_is_not_exactly_a_str_is_one_reason_at_its_place(at
         )
         assert at.decl in where and at.what in where, (point, where)
         assert required == TEXT + (", or none" if at.optional else ""), (point, required)
+
+
+@pytest.mark.parametrize(("at", "kind"), ROUTED, ids=[f"{a.path}|{k}" for a, k in ROUTED])
+def test_each_place_hands_its_value_to_the_reader_of_its_kind(at, kind, outcomes):
+    """Where a place runs one kind, the reader of `Names` its kind has (`flag`, `text`) judged it at every entry
+    point (every kind runs at the reader: `test_declared_name_kinds.py`); a place that judged it by a check of its
+    own is a failure here."""
+    seen = dfs.got(outcomes, "cases", at.group, f"{at.path}|{kind}")
+    for point in at.points:
+        assert dfs.reader(at) in seen[point]["routed"], (point, seen[point]["routed"])
 
 
 @pytest.mark.parametrize("group", dfs.GROUPS)
