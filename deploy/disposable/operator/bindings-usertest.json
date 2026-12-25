@@ -1,0 +1,10 @@
+{
+  "bindings": [
+    {"instance": "agentic-glossary-1", "subject": "cy", "actor": "Cy", "role": "chief-engineer", "clients": ["cy-client"], "test": true},
+    {"instance": "agentic-glossary-1", "subject": "dex", "actor": "Dex", "role": "ace", "clients": ["dex-client"], "test": true},
+    {"instance": "agentic-glossary-1", "subject": "eli", "actor": "Eli", "role": "ace", "clients": ["eli-client"], "test": true},
+    {"instance": "heavy-glossary-1", "subject": "cy", "actor": "Cy", "role": "coder", "clients": ["cy-client"], "test": true},
+    {"instance": "heavy-glossary-1", "subject": "dex", "actor": "Dex", "role": "assistant", "clients": ["dex-client"], "test": true},
+    {"instance": "maker-1", "subject": "ana", "actor": "Ana", "role": "ethnographer", "clients": ["ana-client"], "test": true}
+  ]
+}

@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 # Add one real person, the walker, to the disposable environment, for a walk under their own identity: every
 # act they make is recorded under their own actor, never a `synthetic:` one (protocol section 3). Run by the
-# recorder before the walk, never committed: it writes into deploy/disposable/run/, which git ignores,
-#   walker.json     the person's subject, actor, client and a throwaway bearer value (printed);
-#   bindings.json   every row of the committed operator/bindings*.json (each a test identity), and the
-#                   person's one row on INSTANCE in ROLE, with "test": false.
-# The form reads that binding file with compose.walker.yaml laid over its compose files, and the operator
-# module's hook gives the person's bearer an unmarked claim. Run again, it replaces the person (one at most:
-# the form refuses to start with two rows that are not test identities, and names the one it serves in a
-# line at start). reset.sh keeps both files; delete them to end the walk's identity.
+# recorder before up.sh, never committed: it writes walker.json into deploy/disposable/run/, which git ignores:
+# the person's subject, actor and client, ROLE and INSTANCE, and a throwaway bearer value (printed). up.sh,
+# finding it, writes the run's binding file beside it (the form's committed rows, each a test identity, and the
+# person's one row, "test": false) and lays compose.walker.yaml over the form, which points the service at
+# that file; the operator module's hook gives the person's bearer an unmarked claim. Run again, it replaces
+# the person (one at most: the form refuses to start with two rows that are not test identities, and names the
+# one it serves in a line at start). reset.sh keeps walker.json; delete it to end the walk's identity.
 #
-#   walker.sh NAME ROLE INSTANCE    e.g. walker.sh "Grace Hopper" ethnographer ant-1 (subject grace-hopper)
+#   walker.sh NAME ROLE INSTANCE    e.g. walker.sh "Orla Quennby" ethnographer ant-1 (subject orla-quennby)
 #   walker.sh --help                this usage.
 set -euo pipefail
 
@@ -46,7 +45,7 @@ for what, value in (("ROLE", role), ("INSTANCE", instance)):
     if not re.fullmatch(r"[a-z][a-z0-9-]{0,62}", value):
         refused(f"{what} is small letters, digits and hyphens, not {value!r}")
 subject = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
-rows = []
+rows = []  # every committed row, the user-test runs' too, to refuse a test identity's name
 for path in sorted((here / "operator").glob("bindings*.json")):
     for row in json.loads(path.read_text())["bindings"]:
         if row.get("test") is not True:
@@ -55,17 +54,12 @@ for path in sorted((here / "operator").glob("bindings*.json")):
 if subject in {r["subject"] for r in rows} or name.lower() in {r["actor"].lower() for r in rows}:
     refused(f"{name!r} is a test identity's name: the walker is a real person under their own")
 client = f"{subject}-client"
-person = {"instance": instance, "subject": subject, "actor": name, "role": role}
-rows.append({**person, "clients": [client], "test": False})
+made = secrets.token_urlsafe(32)
+person = {"subject": subject, "actor": name, "client": client, "role": role, "instance": instance}
 run = here / "run"
 run.mkdir(exist_ok=True)
-made = secrets.token_urlsafe(32)
-for file, held in (
-    ("walker.json", {"subject": subject, "actor": name, "client": client, "bearer": made}),
-    ("bindings.json", {"bindings": rows}),
-):
-    (run / file).write_text(json.dumps(held, indent=1) + "\n")
-    os.chmod(run / file, 0o644)  # read by the service's own user inside the container
+(run / "walker.json").write_text(json.dumps({**person, "bearer": made}, indent=1) + "\n")
+os.chmod(run / "walker.json", 0o644)  # read by the service's own user inside the container
 print(f"walker: {name} as {subject} ({role} on {instance}), not a test identity")
 print(f"{subject}: {made}")
 PY

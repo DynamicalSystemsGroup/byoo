@@ -18,6 +18,15 @@
 #                               `maker-1`, bound by operator/bindings-entries.json. DIR is mounted read-only. A DIR
 #                               that is not such an entry is refused before anything starts, naming what is missing.
 #   up.sh --help                this usage, no docker needed.
+#
+# Two additions read from the runtime folder and the environment, each absent by default:
+#   run/walker.json             one real person, written by walker.sh: the run's binding file (run/bindings.json:
+#                               the form's committed rows and the person's one row, not a test identity) is
+#                               written beside it and compose.walker.yaml points the service at it.
+#   BYOO_DISPOSABLE_USERTEST=1  set by the user-test run harness: operator/bindings-usertest.json's test
+#                               identities join the run's binding file, each gets a bearer value too, and the
+#                               bearer file says so ("usertest": true), so the hook names them. Unset, the form
+#                               is the one shipped.
 set -euo pipefail
 
 names="ant|scat|agentic-glossary|heavy-glossary|glossary|agentic"
@@ -163,6 +172,14 @@ PY
 fi
 run_dir="${here}/run"
 resource="https://surface.test:8443/mcp"
+case "${BYOO_DISPOSABLE_USERTEST:-}" in
+  "") usertest="" ;;
+  1) usertest="${here}/operator/bindings-usertest.json" ;;
+  *)
+    echo "up.sh: BYOO_DISPOSABLE_USERTEST is 1 or unset, not: ${BYOO_DISPOSABLE_USERTEST}" >&2
+    exit 2
+    ;;
+esac
 
 command -v docker >/dev/null 2>&1 || {
   echo "up.sh: no docker command on this machine" >&2
@@ -170,17 +187,46 @@ command -v docker >/dev/null 2>&1 || {
 }
 
 mkdir -p "${run_dir}"
-python3 - "${run_dir}/bearers.json" "${resource}" <<'PY'
+python3 - "${run_dir}/bearers.json" "${resource}" "${usertest}" <<'PY'
 import json, os, secrets, sys
 
-path, audience = sys.argv[1], sys.argv[2]
-made = {secrets.token_urlsafe(24): who for who in ("ana", "bo", "bot")}
+path, audience, usertest = sys.argv[1:4]
+who = ["ana", "bo", "bot"]
+if usertest:  # each user-test run identity too, once
+    with open(usertest) as f:
+        who += sorted({r["subject"] for r in json.load(f)["bindings"]} - set(who))
+made = {secrets.token_urlsafe(24): w for w in who}
+held = {"audience": audience, "bearers": made, **({"usertest": True} if usertest else {})}
 with open(path, "w") as f:
-    json.dump({"audience": audience, "bearers": made}, f)
+    json.dump(held, f)
 os.chmod(path, 0o644)  # read by the service's own user inside the container
-for value, who in made.items():
-    print(f"{who}: {value}")
+for value, w in made.items():
+    print(f"{w}: {value}")
 PY
+if [ -n "${usertest}" ] || [ -f "${run_dir}/walker.json" ]; then
+  form="${here}/operator/bindings.json"
+  [ -z "${entries}${folder}" ] || form="${here}/operator/bindings-entries.json"
+  python3 - "${form}" "${usertest}" "${run_dir}/walker.json" "${run_dir}/bindings.json" <<'PY'
+import json, os, sys
+
+form, usertest, walker, path = sys.argv[1:5]
+rows = []
+for given in (form, usertest):
+    if given:
+        with open(given) as f:
+            rows += json.load(f)["bindings"]
+if os.path.isfile(walker):
+    with open(walker) as f:
+        p = json.load(f)
+    person = {k: p[k] for k in ("instance", "subject", "actor", "role")}
+    rows.append({**person, "clients": [p["client"]], "test": False})
+    print(f"up: walker {p['actor']} as {p['subject']} ({p['role']} on {p['instance']}), not a test identity")
+with open(path, "w") as f:
+    json.dump({"bindings": rows}, f, indent=1)
+os.chmod(path, 0o644)
+PY
+  compose_files+=(--file "${here}/compose.walker.yaml")
+fi
 
 docker compose --project-name byoo-surface-disposable "${compose_files[@]}" up --detach --wait --pull never --no-build
 

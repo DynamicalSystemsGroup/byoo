@@ -19,12 +19,16 @@ identity). This module supplies only what is code:
   audience `up.sh` wrote beside them, and marks every claim as a test identity, so every act lands under a
   `synthetic:` actor. The entry point accepts a marked claim only with `BYOO_SURFACE_TEST_IDENTITIES=1`, which
   it takes only on a resource whose host is reserved for tests. No provider, no account, nothing fetched.
+- The user-test runs' identities (`bindings-usertest.json`, each a test identity), named by the hook only for
+  a bearer file `up.sh` wrote under the run harness's flag `BYOO_DISPOSABLE_USERTEST=1` (`"usertest": true`),
+  each marked like the three, through its row's client. Without the flag the hook is the one shipped.
 - One walker: a real person acting under their own identity for one walk (protocol section 3 forbids a
   `synthetic:` actor for a real participant). `walker.sh NAME ROLE INSTANCE` writes, in the same runtime
-  folder, the person's throwaway bearer (`walker.json`) and a binding file (`bindings.json`: every committed
-  row, each a test identity, and the person's one row, which is not); the form reads that binding file when
-  `compose.walker.yaml` is laid over it. The hook gives the walker's bearer an unmarked claim, so the acts
-  land under the person's own actor; it never unmarks a test identity, whatever the walker file names.
+  folder, the person's row and throwaway bearer (`walker.json`); `up.sh` then writes the run's binding file
+  beside it (`bindings.json`: the form's committed rows, each a test identity, the user-test rows under the
+  flag, and the person's one row, which is not) and lays `compose.walker.yaml` over the form, which points
+  the service at it. The hook gives the walker's bearer an unmarked claim, so the acts land under the
+  person's own actor; it never unmarks a test identity of either file, whatever the walker file names.
 - `startup(environ)`, run when the service imports this module (to name its hook): it refuses to start when
   the binding file holds two or more rows that are not test identities, or holds one in a committed file
   (beside this module), naming them; with exactly one, it writes one line naming that actor, and none
@@ -51,6 +55,7 @@ from byoo_surface.mcp.settings import BINDINGS_VARIABLE, SettingsError
 KITS = Path("/opt/byoo-surface/kits")
 VALUES = Path("/run/byoo-surface/bearers.json")
 HERE = Path(__file__).resolve().parent
+USERTEST = HERE / "bindings-usertest.json"
 
 
 def _kits(kits: Path) -> None:
@@ -75,14 +80,19 @@ def hook_from(values: Path, kits: Path = KITS) -> Any:
     from surface_kit import ANA, BO, BOT
 
     claims = {c.subject: dataclasses.replace(c, marked=True) for c in (ANA, BO, BOT)}
+    runs = {**claims}  # the user-test runs' identities, each marked, through its row's first client
+    for row in json.loads(USERTEST.read_text())["bindings"] if USERTEST.is_file() else ():
+        if row.get("test") is True and row["subject"] not in runs:
+            runs[row["subject"]] = Claim(ANA.issuer, row["subject"], row["clients"][0], marked=True)
     walker = values.with_name("walker.json")
 
     def hook(presented: str) -> Any:
         held = json.loads(values.read_text())
-        claim = claims.get(held["bearers"].get(presented, ""))
+        named = runs if held.get("usertest") is True else claims
+        claim = named.get(held["bearers"].get(presented, ""))
         if claim is None and walker.is_file():
             person = json.loads(walker.read_text())
-            if person["subject"] not in claims and hmac.compare_digest(
+            if person["subject"] not in runs and hmac.compare_digest(
                 presented.encode(), str(person["bearer"]).encode()
             ):
                 claim = Claim(ANA.issuer, person["subject"], person["client"], marked=False)
