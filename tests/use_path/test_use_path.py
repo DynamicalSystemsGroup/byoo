@@ -55,6 +55,10 @@ ROLES = (
 )
 CHANGE_WORDS = ("justification", "log-entry")
 """What the agentic process says every change and every waiver carries (`docs/agentic/process.md`)."""
+ENFORCED = "enforced"
+"""The decider of the person's sign-off as its landing records it: the pairing enforces its deciders, so the base
+checked that the role deciding `accept` is the chief engineer's (PC-12, `docs/contracts/process-contract.md`;
+`docs/registry/registry.md`), not only that an actor claimed it."""
 
 
 @dataclass(frozen=True)
@@ -443,6 +447,7 @@ def test_the_finish_line(tmp_path):
     assert [(r["name"], r["attests"], r["role"]) for r in acceptance] == [
         ("acceptance", True, "chief-engineer")
     ]
+    assert signed["landing"]["entry"]["decider"] == ENFORCED, signed["landing"]["entry"]  # PC-12
     path = value("Read the trajectory")
     actions = [(e["action"], e["actor"], e["role"]) for e in path["entries"]]
     assert ("waive", "Agent", "ace") in actions  # (vi)
