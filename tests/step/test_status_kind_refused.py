@@ -19,14 +19,11 @@ the base (`test_gate_status_kinds.py`). An object whose own `__hash__`, `__eq__`
 from __future__ import annotations
 
 import enum
-import json
-import os
-import subprocess
-import sys
 import unicodedata
-from pathlib import Path
 
 import pytest
+from child import run_child
+from support import budgets, sizes
 
 from byoo.process import (
     Action,
@@ -51,7 +48,6 @@ from byoo.step import InMemoryTrialPort, Request, Step, Trial
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LIMIT_S = 10
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 CALLS: list[str] = []
 
 
@@ -117,7 +113,7 @@ NOT_TEXT = {
     "a probe": lambda: Probe(),
     "a long list": lambda: [0] * 100_000,
     "a bool": lambda: True,
-    "long bytes": lambda: b"y" * 1_000_000,
+    "long bytes": lambda: b"y" * sizes.FAR_OVER_TEXT,
 }
 TEXTS = {
     "a text": "open",
@@ -459,15 +455,7 @@ def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(
 
 def test_a_trial_naming_100000_records_of_list_statuses_is_refused_in_time():
     body = """
-import json, os, sys, threading, time
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
+import json, time
 from byoo.process import *
 from byoo.step import InMemoryTrialPort, Request, Step
 ONT = ProcessOntology(
@@ -476,26 +464,18 @@ ONT = ProcessOntology(
     actions=(Action("pair", Effect.RECORD, writes=("doc",), supports_trial=True),),
     admissibility=(AdmissibilityEntry("pair"),),
 )
-recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100000)}
+recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100_000)}
 step = Step(ONT, InMemoryTrialPort(stage="", records=recs), operations={"pair": lambda c, p: None})
 t0 = time.perf_counter()
 got = step.trial(Request("pair", "Ann", "p", {}, {"records": list(recs)}))
 dt = time.perf_counter() - t0
 print(json.dumps({"dt": dt, "kind": str(getattr(got, "kind", type(got).__name__)), "found": getattr(got, "found", "")}))
 """
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", body],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-            env={**os.environ, "PYTHONPATH": SUPPORT},
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(body, timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING)
+    if done.outcome == "timed out":
         pytest.fail(f"the case did not finish in {LIMIT_S} s (the child was killed)")
-    assert done.returncode != 97, "the case grew past 1 GB"
+    assert done.outcome != "over the ceiling", "the case grew past 1 GB"
     assert done.returncode == 0, done.stderr[-1500:]
-    got = json.loads(done.stdout.strip().splitlines()[-1])
+    got = done.data
     assert got["kind"] == "declaration-unmet" and "not exactly a str" in got["found"], got
     assert got["dt"] < 5.0, got

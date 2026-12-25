@@ -27,6 +27,8 @@ The rows cover every class, property and named individual of `ontology/material-
 
 `tests/ant/test_oracle.py` compares the entry's findings with what `ant verify` reports on the same data, as multisets of (rule, record, tier, place). Every difference must be one of these, each a row of the table, and each is shown to occur on a seeded graph. None occurs on the worked cases.
 
+Issued: AD-1 to AD-7. Withdrawn: none.
+
 | Id | Difference | Who reports it |
 |---|---|---|
 | AD-1 | a finding of a shape not carried (the waiver shape, the two bare role shapes) | ant-rdf |

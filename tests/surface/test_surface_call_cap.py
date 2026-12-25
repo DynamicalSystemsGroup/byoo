@@ -130,7 +130,9 @@ def test_a_store_setting_raises_the_limit_and_lowers_it(tmp_path):
     assert not _counted(_call(lowered, 50)) and _counted(_call(lowered, 51))
 
 
-@pytest.mark.parametrize("value", [0, -1, 1.5, "12", True, 10**9 + 1, 10**30], ids=repr)
+@pytest.mark.parametrize(
+    "value", [0, -1, 1.5, "12", True, layer_store.CALL_VALUES_MAX + 1, 10**30], ids=repr
+)
 def test_a_setting_that_is_no_whole_number_in_range_is_refused_naming_the_setting(tmp_path, value):
     _have()
     with pytest.raises(Stop) as refused:
@@ -142,14 +144,17 @@ def test_a_setting_that_is_no_whole_number_in_range_is_refused_naming_the_settin
 
 def test_the_largest_setting_is_taken_and_set_limits_checks_it(tmp_path):
     _have()
-    store = GitStore(tmp_path / "s", call_values=10**9)
-    assert store.call_values == 10**9 and GitStore(tmp_path / "t").call_values == CAP
+    largest = layer_store.CALL_VALUES_MAX
+    store = GitStore(tmp_path / "s", call_values=largest)
+    assert store.call_values == largest and GitStore(tmp_path / "t").call_values == CAP
     with pytest.raises(Stop):
         store.set_limits(call_values=0)
-    assert store.call_values == 10**9
+    assert store.call_values == largest
 
 
-@pytest.mark.parametrize("text", ["0", "-5", "1.5", "12x", "", " 7", str(10**30), "1000000001"])
+@pytest.mark.parametrize(
+    "text", ["0", "-5", "1.5", "12x", "", " 7", str(10**30), str(layer_store.CALL_VALUES_MAX + 1)]
+)
 def test_an_invalid_variable_is_refused_naming_the_variable(text):
     _have()
     with pytest.raises(Stop) as refused:
