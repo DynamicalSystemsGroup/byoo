@@ -90,7 +90,22 @@ Not recorded yet: after the run; class and disposition at triage.
 
 ## E-7 Verdict per success test
 
-Not recorded yet: after the run.
+Before the run, each success test the scenario's evaluator judges (UC-2 i to vi, UC-3 i to v) is marked here: the ones the unmet conditions of E-4 gate are not tested on heavy-on-glossary and are carried by the narrow agentic binding, `SC-3.2-agentic.md` (the ACE's ruling of 25 Dec 04:21). The rest are judged after the run.
+
+| criterion | verdict | evidence entries | note |
+|---|---|---|---|
+| UC-2 (i) | to be judged after the run | | |
+| UC-2 (ii) | not tested on this pairing; carried by SC-3.2-agentic | | seeded-b: no second act by a person in a deciding role (the deciding power) is declared for the proposal |
+| UC-2 (iii) | to be judged after the run | | |
+| UC-2 (iv) | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: no waiver rule, so no finding can be waived |
+| UC-2 (v) | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: the product cannot carry a waiver |
+| UC-2 (vi) | to be judged after the run | | |
+| UC-3 (i) | to be judged after the run | | |
+| UC-3 (ii) | to be judged after the run | | |
+| UC-3 (iii) | to be judged after the run | | |
+| UC-3 (iv) | to be judged after the run | | the first landing, the earlier records and signatures, and the order of the landings |
+| UC-3 (iv), the earlier waiver | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: the seed holds no earlier waiver |
+| UC-3 (v) | to be judged after the run | | |
 
 ## E-8 The measures
 
