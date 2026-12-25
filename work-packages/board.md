@@ -369,3 +369,14 @@ Merged into dev: gate57b (TQ1-U4b, U5b2, U5b3a, U5b4, U5b6, U5g; 62a5da91), with
 | U5a1's _CHILD sys.path lines | | todo (ACE approved); U4b landed | cut from dev |
 | U5b5 and the busy-file follow-ons | | todo; gate56b landed | cut from dev |
 | WP6e U3 to U6 | | todo | after U2 lands |
+
+## State at 25 Dec 05:58 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate58b (DEF-FINISH-2, WP6e-U2k4, WP6e-U2f, DEF-HARNESS-LINUX; 7fd3009f). macOS g58 plus the partial re-gate g58b (ACE, 25 Dec 05:03) green; ci/gate58b green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP6e-U2w, U2d, U2r, U2g, U2h; TQ1-U5f; DEF-SEAM-SC51 | f50fcb5b, c4be0df3, ef5fac7c, 6d6d7471, 89203ff9, f72afa3c, c974b470 | reviewed PASS | gate59b (8bdc12e8): macOS g59 full running, then fast and s4 on gate59b; ci/gate59b running (ci/gate59 red on the U2r/U2h seam, fixed by DEF-SEAM-SC51) |
+| TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b | 4f010736, e735d4cc, 763d98da, ad037d80, f17a2e5d, a9397c82 | reviewed; fix rounds checked | gate60 |
+| TQ1-U5b5a (echo_bounded_more, records_port_content) | | writer running | review, then gate60 |
+| WP6e U3 to U6 | | todo | after U2 lands (gate59b) |
