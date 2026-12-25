@@ -39,6 +39,7 @@ from test_record import problems, table
 ROOT = Path(__file__).resolve().parents[2]
 PASS = ROOT / "work-packages" / "WP6e-runs" / "pass-1"
 SCENARIOS = ROOT / "docs" / "user-testing" / "scenarios.md"
+MATRIX = ROOT / "docs" / "registry" / "matrix.md"
 BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
 VARIANTS = ("heavy", "light")
 GIVEN = re.compile(
@@ -237,3 +238,18 @@ def test_the_start_check_names_every_condition_that_concerns_a_carried_criterion
         assert "none to check" in check.group(0), check.group(0)
         for criterion in sorted(carried):
             assert criterion in check.group(0), criterion
+
+
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_the_pairing_carries_the_versions_the_matrix_lists(variant):
+    entry = entry_of(variant)
+    row = re.search(
+        rf"^Process `([a-z]+)` (\S+), domain `([a-z]+)` (\S+); tried as the listed pairing `{entry}`",
+        MATRIX.read_text(),
+        re.MULTILINE,
+    )
+    assert row, entry
+    process, process_version, domain, domain_version = row.groups()
+    pairing = re.search(r"^- Pairing: (.*)$", field(record(variant), "E-1"), re.MULTILINE).group(1)
+    assert f"process {process} ({process_version} at start / " in pairing, pairing
+    assert f"domain {domain} ({domain_version} at start / " in pairing, pairing
