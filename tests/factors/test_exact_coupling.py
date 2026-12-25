@@ -33,6 +33,7 @@ from collections import Counter
 from pathlib import Path
 
 import pytest
+from child import run_child
 from exact_coupling_fixtures import (
     CONFIG,
     INVALID,
@@ -327,7 +328,6 @@ def capture_into(src_root: Path, out: Path) -> None:
     code = (
         "import importlib.util, sys\n"
         "root, path, out = sys.argv[1:4]\n"
-        "sys.path.insert(0, root)\n"
         "import scat_tools\n"
         "assert scat_tools.__file__.startswith(root), scat_tools.__file__\n"
         "spec = importlib.util.spec_from_file_location('capture_findings', path)\n"
@@ -338,12 +338,7 @@ def capture_into(src_root: Path, out: Path) -> None:
         "    open(out + '/' + name, 'wb').write(data)\n"
     )
     out.mkdir(parents=True, exist_ok=True)
-    done = subprocess.run(
-        [sys.executable, "-c", code, str(src_root), str(CAPTURE), str(out)],
-        check=False,
-        capture_output=True,
-        text=True,
-    )
+    done = run_child(code, args=[str(src_root), str(CAPTURE), str(out)], paths=[src_root])
     assert done.returncode == 0, done.stderr
 
 
