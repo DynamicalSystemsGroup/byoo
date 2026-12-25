@@ -19,12 +19,15 @@ a right-to-left override; a C1 control; a NUL; a lone surrogate; bidirectional c
 
 from __future__ import annotations
 
+import importlib
 import json
 import subprocess
 import sys
 import unicodedata
 
 import pytest
+from engine_kit_a14e import routed
+from support import hostile
 
 from byoo.process import (
     Action,
@@ -879,12 +882,51 @@ KIND_SITES = {
 }
 
 
-@pytest.mark.parametrize("kind", KINDS.values(), ids=KINDS)
+# Each site keeps one value that is no text (a raising repr); every value runs once at the shared showing
+# (`shown_name`, `shown_repr`), and each site is checked to hand the value to it, as its own module holds it.
+ONE_KIND = {"a raising repr": KINDS["a raising repr"]}
+
+
+@pytest.mark.parametrize("kind", ONE_KIND.values(), ids=ONE_KIND)
 @pytest.mark.parametrize("site", KIND_SITES)
 def test_a_value_that_is_no_text_is_shown_without_running_a_method_of_it(site, kind):
     got = caught(KIND_SITES[site], kind)
     assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
     hold(parts(got), kind, shown=False)
+
+
+EVERY_KIND = {
+    **{k: (lambda v=v: v) for k, v in KINDS.items() if k not in hostile.IMPOSTORS},
+    **{k: (lambda k=k: hostile.impostor(k)) for k in hostile.IMPOSTORS},
+}
+
+
+@pytest.mark.parametrize("make", EVERY_KIND.values(), ids=EVERY_KIND)
+def test_every_value_is_shown_by_the_shared_showing_without_running_a_method_of_it(make):
+    hostile.quiet()
+    value = make()
+    hold([shown_name(value), shown_repr(value)], value, shown=False, whole=False)
+    assert not hostile.CALLS, hostile.CALLS
+
+
+SHOWN_BY = {
+    "admissibility, the stage asked": ("admissibility", "shown_name"),
+    "admissibility, the status asked": ("admissibility", "shown_name"),
+    "permission, the status asked": ("refusal", "shown_repr"),
+    "permission, the status left": ("permission", "shown_name"),
+    "permission, the role": ("stage", "shown_repr"),
+    "stage, a stage not declared": ("stage", "shown_name"),
+    "status, no change declared": ("status", "shown_name"),
+    "a record not in the state": ("port", "shown_repr"),
+    "a status not in the set": ("ontology", "shown_repr"),
+}
+
+
+@pytest.mark.parametrize("site", KIND_SITES)
+def test_each_site_hands_a_value_that_is_no_text_to_the_shared_showing(site, monkeypatch):
+    module, name = SHOWN_BY[site]
+    where = importlib.import_module(f"byoo.process.{module}")
+    assert routed(monkeypatch, where, name, KIND_SITES[site], ONE_KIND["a raising repr"]), site
 
 
 # ---- member_of ------------------------------------------------------------------------------------------
