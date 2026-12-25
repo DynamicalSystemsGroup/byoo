@@ -99,20 +99,20 @@ O_BOUND += ["enum_member", "refusal"]
 @pytest.mark.parametrize("name", O_BOUND)
 def test_an_echo_of_a_4_mib_control_text_costs_what_a_short_one_does(name):
     got = measure(name)
-    assert got["big"] <= 3 * got["small"] + 0.05, got
-    assert got["big"] < 0.2, got
-    assert got["mb"] <= 20, got
+    assert got["big"] <= 3 * got["small"] + budgets.seconds(0.05), got
+    assert got["big"] < budgets.seconds(0.2), got
+    assert got["mb"] <= budgets.held_under(20 * 10**6) / 10**6, got
 
 
 @pytest.mark.parametrize("kind", ["wide", "mixed", "nbsp", "private", "astral"])
 @pytest.mark.parametrize("name", ["shown_repr", "bounded_text", "refusal"])
 def test_an_echo_of_a_512_kib_text_of_other_escapes_costs_little_time_and_memory(name, kind):
     got = measure(name, kind, big=BIG // 8)
-    assert got["mb"] <= 20, got
-    assert got["big"] < 0.2, got
+    assert got["mb"] <= budgets.held_under(20 * 10**6) / 10**6, got
+    assert got["big"] < budgets.seconds(0.2), got
 
 
 def test_plain_text_of_a_4_mib_control_text_is_the_cheapest_whole_escape():
     got = measure("plain_text")
-    assert got["big"] < 0.4, got
-    assert got["mb"] <= 60, got
+    assert got["big"] < budgets.seconds(0.4), got
+    assert got["mb"] <= budgets.held_under(60 * 10**6) / 10**6, got

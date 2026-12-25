@@ -11,6 +11,7 @@ a child process with a limit; a codec that is slow there is a defect.
 from __future__ import annotations
 
 import pytest
+from support import budgets
 from test_shared_parts import run_child
 
 from byoo.step.canonical import SHARING_EXTRA, SHARING_TOO_WIDE
@@ -90,4 +91,5 @@ def test_the_thirty_by_fifty_record_is_refused_before_any_codec_runs():
 def test_a_record_just_under_the_bound_is_written_by_the_codec_in_time(codec):
     got = run_child(CHILD, {"codec": codec, "rows": ROWS[codec]}, seconds=10)
     assert got["written"] == 1 and got["bytes"] > 100_000
-    assert got["seconds"] < 10 and got["rss_mb"] < 900
+    assert got["seconds"] < budgets.seconds(10)
+    assert got["rss_mb"] < budgets.held_under(900 * 2**20) // 2**20

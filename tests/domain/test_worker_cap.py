@@ -51,6 +51,7 @@ VAR = "BYOO_TEST_WORKERS"
 import pool_support
 from child import run_child
 from platform_probes import processes_with
+from support import budgets
 
 
 @pytest.fixture(scope="module")
@@ -496,4 +497,4 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     assert out["raised"] == "WorkerLost", out
     assert out["assertion"]
     assert "a worker process was lost" in out["message"], out
-    assert out["elapsed"] < 60, out
+    assert out["elapsed"] < budgets.seconds(60), out
