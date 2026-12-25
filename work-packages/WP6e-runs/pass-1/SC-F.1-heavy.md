@@ -21,10 +21,10 @@ is the run's. The user's brief is `briefs/SC-F.1-heavy-U.txt` beside this record
 
 Documents given (with versions), nothing else: the onboarding and the documents it points to.
 
-- docs/guide/heavy.md (commit 0cdb44ea, blob 9c92b45dc6bf4ec74879756755cfeee34ffda863), given as `heavy.md`: the onboarding, heavy-process path
-- docs/guide/operator.md (commit 1981d34d, blob 9a8a7998a3159a643b786b3a27d789e65b78a854), given as `operator.md`: the operator guide
-- docs/guide/user.md (commit ca755a2f, blob a9ae08648e85613a504fb9179e9026d4969bbdea), given as `user.md`: the user guide
-- docs/reference/scat.md (commit f57e33e6, blob 468403694a0dd50a9dbda245e5ddcc89ed80fbc9), given as `scat.md`: the reference, SCAT
+- docs/guide/heavy.md (commit 0cdb44ea, blob 9c92b45dc6bf4ec74879756755cfeee34ffda863), given as `documents/guide/heavy.md`: the onboarding, heavy-process path
+- docs/guide/operator.md (commit 1981d34d, blob 9a8a7998a3159a643b786b3a27d789e65b78a854), given as `documents/guide/operator.md`: the operator guide
+- docs/guide/user.md (commit ca755a2f, blob a9ae08648e85613a504fb9179e9026d4969bbdea), given as `documents/guide/user.md`: the user guide
+- docs/reference/scat.md (commit f57e33e6, blob 468403694a0dd50a9dbda245e5ddcc89ed80fbc9), given as `documents/reference/scat.md`: the reference, SCAT
 
 Documents opened (the user's list, after the run): <list>
 

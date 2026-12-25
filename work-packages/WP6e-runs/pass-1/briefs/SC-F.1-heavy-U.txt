@@ -19,7 +19,7 @@ Keep a statement log as you go. Record each statement this brief asks you to rec
 Record each document you open. If you cannot proceed, say "I cannot proceed" and say why; that ends that part. When you believe you have reached your goal, say so. Your coordinator will not help you with how. They may tell you the next part of the task, or ask you to wait.
 
 Documents given, with their versions:
-- heavy.md: the onboarding, heavy-process path (commit 0cdb44ea)
-- operator.md: the operator guide (commit 1981d34d)
-- user.md: the user guide (commit ca755a2f)
-- scat.md: the reference, SCAT (commit f57e33e6)
+- documents/guide/heavy.md: the onboarding, heavy-process path (commit 0cdb44ea)
+- documents/guide/operator.md: the operator guide (commit 1981d34d)
+- documents/guide/user.md: the user guide (commit ca755a2f)
+- documents/reference/scat.md: the reference, SCAT (commit f57e33e6)

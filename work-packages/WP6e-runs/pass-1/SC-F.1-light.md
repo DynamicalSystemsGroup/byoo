@@ -21,10 +21,10 @@ is the run's. The user's brief is `briefs/SC-F.1-light-U.txt` beside this record
 
 Documents given (with versions), nothing else: the onboarding and the documents it points to.
 
-- docs/guide/light.md (commit 0cdb44ea, blob fea181f40a1af6e95ac7611cbc5c157237ba9d30), given as `light.md`: the onboarding, light-process path
-- docs/guide/heavy.md (commit 0cdb44ea, blob 9c92b45dc6bf4ec74879756755cfeee34ffda863), given as `heavy.md`: the onboarding, heavy-process path (its part on who may do what)
-- docs/guide/user.md (commit ca755a2f, blob a9ae08648e85613a504fb9179e9026d4969bbdea), given as `user.md`: the user guide
-- docs/reference/ant.md (commit b6423a94, blob 4489361a6990a73e27cbc81c03f970e10ba9e190), given as `ant.md`: the reference, ANT
+- docs/guide/light.md (commit 0cdb44ea, blob fea181f40a1af6e95ac7611cbc5c157237ba9d30), given as `documents/guide/light.md`: the onboarding, light-process path
+- docs/guide/heavy.md (commit 0cdb44ea, blob 9c92b45dc6bf4ec74879756755cfeee34ffda863), given as `documents/guide/heavy.md`: the onboarding, heavy-process path (its part on who may do what)
+- docs/guide/user.md (commit ca755a2f, blob a9ae08648e85613a504fb9179e9026d4969bbdea), given as `documents/guide/user.md`: the user guide
+- docs/reference/ant.md (commit b6423a94, blob 4489361a6990a73e27cbc81c03f970e10ba9e190), given as `documents/reference/ant.md`: the reference, ANT
 
 Documents opened (the user's list, after the run): <list>
 
