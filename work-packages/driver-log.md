@@ -127,7 +127,7 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - Units (phases 0 and 1): 26 at 14:00, 31 now (5 added: DEF-HARNESS-TIP, DEF-HARNESS-FILES, WP8-O2, O2b, O2c). Left: 17 at 14:00, 15 now. Remaining is going down, slowly, because phase 0 added defects as fast as it closed them.
 - Gates: gate62 started 14:23, was red on macOS and on Linux (U6a's skeleton tripped a future-work check; Linux sandbox tests asserted macOS's refusal), and was fixed with reviewed partial re-gates. Its macOS re-gate is green, and its Linux CI is still running at this step-back: cycle time already over an hour. gate63's four units (CLI-NAME, WP11-U2, WP8-O2, DEF-HARNESS-FILES) are ready.
 - Rounds: DEF-HARNESS-FILES had one failed review, then passed the PM's delta check. The harness tip had three red rounds inside one unit (escaped forms), not failed reviews. No unit is on a third failed review, so none is re-cut.
-- CI: dev was red from 10:14 to 15:0x on the first mission's close test, hidden behind cancelled runs. Fixed at 4cdb07b4; green on 7bb9dfc9. The drift check now reads the last run not cancelled.
+- CI: dev was red from 10:14 to 15:02 on the first mission's close test, hidden behind cancelled runs. Fixed at 4cdb07b4; green on 7bb9dfc9. The drift check now reads the last run not cancelled.
 - Load: peaked at 25 (13:58, the ACE's WP8 review suite run), under 10 since. Disk: scratchpad 60 MB.
 
 **Strategy and calls:**
