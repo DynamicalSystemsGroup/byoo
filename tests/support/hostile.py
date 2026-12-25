@@ -8,6 +8,10 @@ a second copy under another name would keep a `CALLS` of its own, so it refuses 
 
 `grid(sites, values)` is the cases of each value at each site, with the ids `<site><sep><value>`.
 
+`HOSTILE_TEXTS` maps an id to a text a caller may give that a shown text must hold bounded on one printable line;
+`combined(...)` is one text holding them all, for a site that runs one case; `formatter_spy` and
+`shown_through_formatter` tell whether a site showed a text through `byoo.shown` rather than by code of its own.
+
 An id is here only where one value serves every file that names it (a value more hostile than a file's is taken,
 since it can only make that file's test stricter). These ids stay in their files, each for the reason given:
 
@@ -50,6 +54,9 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 import pytest
+from support import sizes
+
+from byoo import shown
 
 if __name__ != "support.hostile":
     raise ImportError(
@@ -436,21 +443,70 @@ def grid(sites: Mapping[str, Any], values: Mapping[str, Any], sep: str = "-") ->
 
 # ---- hostile texts: what a text that a caller gives may hold, for the checks that a text is shown bounded ----
 
-HOSTILE_TEXTS: dict[str, str] = {}
-COMBINED_PARTS: tuple[str, ...] = ()
+HOSTILE_TEXTS: dict[str, str] = {
+    "long": "n" * sizes.FAR_OVER_TEXT,
+    "newline": "a\nb",
+    "esc": "a\x1bb",
+    "astral": "a\U0001f600b",  # printable: a shown text keeps it unchanged
+    "rtl": "\u05d0\u202e\u05d1",
+    "c1": "a\x85b",
+    "nul": "a\x00b",
+    "surrogate": "a\ud800b",
+    "bidi": "a\u2066b\u200fc",
+    "line-separator": "a\u2028b",
+    "long-newlines": "\n" * sizes.FAR_OVER_TEXT,
+    "newlines": "\n" * sizes.FAR_OVER_TEXT,
+    "million": "x" * sizes.FAR_OVER_TEXT,
+    "escape": "a\x1b[31mb\x1b]0;t\x07c",
+    "word": "w" * shown.TEXT_BOUND,
+    "long name": "n" * sizes.FAR_OVER_TEXT,
+    "c0": "a\x07b\x00c",
+}
+"""Each text by the id the test files give it. An id is here only where one text serves every file that names it;
+these files keep their own text under the id: "bidi" (guidance_type_echo, command_boundary, echo_bounded,
+overlay_key: other direction controls), "esc", "astral" and "long" (command_boundary: an escape sequence, 5000
+astral characters, "x"), "c1" (overlay_key: two C1 controls) and records_port_content's own HOSTILE_TEXTS."""
+COMBINED_PARTS = (
+    "newline",
+    "esc",
+    "nul",
+    "rtl",
+    "bidi",
+    "c1",
+    "line-separator",
+    "surrogate",
+    "astral",
+)
 
 
 def combined(*leave_out: str) -> str:
     """One text that holds every part of `COMBINED_PARTS` but those named, then the long text (unless "long" is
-    named)."""
-    return ""
+    named): the hostile characters come first, where a shown name keeps them."""
+    for part in leave_out:
+        if part != "long" and part not in COMBINED_PARTS:
+            raise KeyError(part)
+    text = "".join(HOSTILE_TEXTS[p] for p in COMBINED_PARTS if p not in leave_out)
+    return text if "long" in leave_out else text + HOSTILE_TEXTS["long"]
 
 
 def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """The texts the formatter escapes from now on."""
-    return []
+    """The texts the formatter escapes from now on: every entry of `byoo.shown` that shows a text escapes it, or
+    its first characters, by `shown._escape` (the code under test imports the entries by name, not this)."""
+    seen: list[str] = []
+    real = shown._escape
+
+    def spy(text: str) -> str:
+        seen.append(text)
+        return real(text)
+
+    monkeypatch.setattr(shown, "_escape", spy)
+    return seen
 
 
 def shown_through_formatter(seen: list[str], text: str) -> bool:
-    """Whether the formatter, which escaped `seen`, read `text` as a text of its own."""
-    return False
+    """Whether the formatter, which escaped `seen`, read `text` as a text of its own: the whole of it, or its
+    first characters, at least as many as a name shows (`shown.NAME_SHOWN`)."""
+    return any(
+        type(a) is str and (a == text or (len(a) >= shown.NAME_SHOWN and text.startswith(a)))
+        for a in seen
+    )
