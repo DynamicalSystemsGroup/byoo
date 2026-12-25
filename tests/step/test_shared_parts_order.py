@@ -156,7 +156,12 @@ def expected(values: list[tuple[str, Any]], params_from: int) -> str | None:
     return C.SHARING_TOO_WIDE if any(kind == "wide" for kind, _ in values) else None
 
 
-@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
+TOO_WIDE_ALONE = (176,)
+"""The first seed of the sequence whose request is refused for its width alone (`step._too_wide`, after every value
+was copied): no seed under `SHARED_PARTS_SEEDS` reaches that refusal, so this one is kept by name."""
+
+
+@pytest.mark.parametrize("seed", [*range(SHARED_PARTS_SEEDS), *TOO_WIDE_ALONE])
 def test_the_first_problem_of_a_request_is_the_walks_over_the_bound_or_not(seed):
     rng = random.Random(seed)
     values = [shapes(rng) for _ in range(rng.randint(2, 4))]
