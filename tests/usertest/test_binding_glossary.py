@@ -48,6 +48,15 @@ RUNS["SC-3.2-agentic"] = "agentic-glossary"
 NOT_YET_RUN = "not recorded yet"
 BINDING = ("E-1", "E-2", "E-4")
 
+HISTORY: dict = {}
+"""This module's readings of the repository's history (`given_history`'s `memo`), emptied after the module."""
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _history_emptied():
+    yield
+    HISTORY.clear()
+
 
 def load(path: Path, name: str):
     assert path.is_file(), f"{path.relative_to(ROOT)} is missing"
@@ -115,7 +124,8 @@ def given_files(run: str, documents: list[tuple[str, str, str]], into: Path) -> 
     """Each document of a set as the run's record pins it, read from history and laid under `into` at its
     path."""
     pinned = {
-        p: given_history.pinned(v, p, PASS / f"{run.replace('/', '-')}.md") for _, v, p in documents
+        p: given_history.pinned(v, p, PASS / f"{run.replace('/', '-')}.md", memo=HISTORY)
+        for _, v, p in documents
     }
     return given_history.laid(pinned, into)
 
