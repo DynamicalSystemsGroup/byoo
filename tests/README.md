@@ -34,6 +34,19 @@ test follows the rule with the nearest helper that exists.
    - `test_check_vocabulary.py`: `scripts/check_vocabulary.py` by path; `test_ci_shards.py`: `scripts/shards.py` by
      path; `test_parent_differential_recorder.py`: the recorder's own start of a side (a program's command line);
      `test_module_state_given_back.py`: pytest itself.
+   - `coupling/test_coupling_build_docs.py`: the docs script by path, and SCAT's environment through `uv run` (a
+     program's command line).
+   - `domain/test_domain_rules_docs.py`, `domain/test_locality_docs.py`: the `docs/*.py` scripts by path (a
+     program's command line).
+   - `domain/test_differential.py`, `domain/test_completeness_differential.py`, `domain/test_status_readers.py`:
+     the SCAT-side scripts in SCAT's environment through `uv run` (a program's command line).
+   - `factors/factors_scratch.py`, `factors/test_exact_coupling.py` (`run_probe_on`): the probe script file with
+     its arguments, whose `__file__` it reads (a program's command line).
+   - `guide/test_reference.py`: the reference script by path; `guide/test_guide_getting_started.py` (`play`,
+     `attribute_keys`): the guide's commands as a reader types them (a program's command line).
+   - `guide/test_author_coverage.py` (the installed command, `--installed`) and
+     `guide/test_reference_commands_run.py` (the reference's commands): the installed program run as the pages
+     show it (a program's command line).
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)

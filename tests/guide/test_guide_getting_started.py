@@ -40,6 +40,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
+from child import run_child
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "guide"
@@ -350,14 +351,7 @@ def remote(url: str, token: str, *words: str, env: dict[str, str] | None = None)
     """The command line in remote mode: `--service URL`, the token in `BYOO_SURFACE_TOKEN`. `surface.test`
     (the disposable form's name) is resolved to this machine inside the process, so no hosts file is edited."""
     full = {**clean_env(), "BYOO_SURFACE_TOKEN": token, **(env or {})}
-    return subprocess.run(
-        [sys.executable, "-c", RESOLVE, "--service", url, *words],
-        env=full,
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
+    return run_child(RESOLVE, args=["--service", url, *words], timeout=120, env=full)
 
 
 def test_the_remote_form_takes_the_commands_the_pages_use(tmp_path):
