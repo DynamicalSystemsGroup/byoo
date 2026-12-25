@@ -138,6 +138,23 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - Stale state cleaned: 30 local branches already merged into dev deleted. RS6's failed branches are gone locally and remotely. Worktrees: 12, every one a live unit or the gate tree. The idle PM sessions (byoo-pm, PM5, PM6) stay as they are: archiving them is the chief engineer's choice, and he has passed over it.
 - PM rotation: PM7's context is large (about 3,400 messages). Rotate to PM8 by draining at the first quiet point after gate63 merges, which is also phase 0's end once WP9b lands. PM8 takes WP9b, then phase 2.
 
+**Step-back Fri 25 Dec 2026, 17:23, measured (since 15:23):**
+- Merges into dev: gate62 (6eb1b91b, 16:06), the six parked units with the harness tip. 20 commits on dev in 2 hours, mostly records.
+- Accepted: WP6b-2, on its tests (the chief engineer, e7d2258e).
+- Directions 55 to 57 (no `byoo-surface`; a minimum viable product; Mission 2 supersedes Mission 1; a small core with examples as fixtures and demonstrations), applied to the mission package with a fresh drift review's mechanical fixes (8e614795).
+- Units (phases 0 and 1): 33 at 16:55 (DEF-BINDING-PINS added at gate63's red). WP8-O2d cancelled and WP8-O2b superseded (direction 56), so 31. Left: 15 at 15:23, 7 now (gate63's four, CLI-NAME, DEF-BINDING-PINS, WP9b), plus WP11's acceptance and M4. Remaining is going down: 8 closed, 2 of them by scope cut.
+- Gates: gate62 took 1 h 43 min (14:23 to 16:06) through two partial re-gates. Gate63 went red on its first run (CLI-NAME broke the pass-1 pins), was re-cut without CLI-NAME, and its Linux run 51852329048 has been going 40 min, 7 of 8 jobs green (s2-domain running).
+- Rounds: WP8-O2b failed three reviews and stopped (superseded, not re-cut, under direction 56). DEF-BINDING-PINS: one failed review, the fix round is in its last review, with a re-cut in place of a third round. About 456 lines, over its 250 budget, inside the 600-line unit limit.
+- CI: dev's last run that wasn't cancelled is green (21:08 UTC); the later runs wait behind gate63. Load 2.2 to 2.8.
+
+**Strategy and calls:**
+- Working: the critical path now moves by subtraction. Direction 56 lets Mission 1's test defects be left as known limits named in merge messages instead of growing units. Rule: a Mission 1 test defect found from now on is a note for Mission 2's rebuilt suite, not a unit, unless it blocks M4's gate.
+- Gate64 is CLI-NAME with DEF-BINDING-PINS when its review passes; WP9b follows. Then M4.
+- PM rotation: PM7 is at about 4,300 messages and mostly waiting. Still drain after gate64. If gate64 hasn't merged by 19:30, drain anyway at the next quiet point. PM8 takes WP9b, M4's PR, WP11's acceptance prep, then WP13's scope under directions 55 to 57.
+- Stale state: 9 worktrees, each a live unit, the gate tree or PM7's reviewer checkout. The only merged local branches are the milestone tags' branches, which stay. PM7's scratchpad is 205 MB, and it is cleaned at the drain. The idle PM sessions stay (his choice, not re-asked).
+- His open question: the minimum-viable-product cut (WP13 proposes it, I cut now, or full scope). Not re-asked.
+
+
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
 new unit. The old PM is stopped when it holds no unit.
