@@ -50,12 +50,17 @@ own="$(cd "${here}/../.." && pwd -P)"
 #   /private/var/select  where /bin/sh finds the shell it runs
 #   /private/etc         the system's configuration (hosts, certificates) a networked client reads
 #   /dev                 the null device and the terminal
+#   /Library/Developer/CommandLineTools   the command-line tools, which the system's shims (/usr/bin/python3
+#                        among them) run
 # and, each literal (the entry itself, nothing below it):
 #   / /etc /var /private /private/var   the root folder (the loader reads it to start any program), the
 #                        root's links into /private and the folders they pass through (the name resolver
 #                        follows them: without them no host name resolves and the network is closed)
-MAC_SYSTEM=(/usr /bin /sbin /System /private/var/select /private/etc /dev)
-MAC_LITERAL=(/ /etc /var /private /private/var)
+#   /private/var/db/xcode_select_link /Library /Library/Developer   the link naming the tools a shim runs,
+#                        and the folders their path passes through
+# Each is read only: writes stay denied there as everywhere outside the command's own folders.
+MAC_SYSTEM=(/usr /bin /sbin /System /private/var/select /private/etc /dev /Library/Developer/CommandLineTools)
+MAC_LITERAL=(/ /etc /var /private /private/var /private/var/db/xcode_select_link /Library /Library/Developer)
 # Linux: the same, bound read-only where they exist (/lib and /lib64 hold the libraries, /etc the
 # configuration, /run/systemd/resolve the name resolver's file that /etc/resolv.conf often links to, so the
 # network stays open); only the working folder and the home are bound writable; /dev, /proc and /tmp are
