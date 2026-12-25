@@ -9,8 +9,8 @@ Reusable. A store's tests subclass `LedgerContract` and supply the `harness` fix
         def harness(self, tmp_path):
             return MyHarness(tmp_path)
 
-`tests/tiers` is on `sys.path` for the tests in that directory (pytest's default import mode). A test
-elsewhere adds it first: `sys.path.insert(0, str(Path(__file__).parents[1] / "tiers"))`.
+`tests/tiers` is on `sys.path` for every test: it is one of the folders pytest's `pythonpath` setting names (in
+`pyproject.toml`), so a test elsewhere imports the suite as it stands.
 
 The harness is the store's side of what a ledger cannot do alone (restart, clone, merge):
 

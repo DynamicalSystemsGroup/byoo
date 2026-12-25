@@ -18,7 +18,6 @@ of cases runs in a child process killed after 10 s (and by itself above 1 GB).
 
 from __future__ import annotations
 
-import functools
 import json
 import re
 import subprocess
@@ -69,8 +68,7 @@ RUNTIME = {
 }
 
 
-@functools.cache
-def outcomes(group: str) -> dict | str:
+def outcome(group: str) -> dict | str:
     """What each entry point did with each case of a group, run in a child process; or why the child gave none."""
     try:
         done = subprocess.run(
@@ -93,8 +91,16 @@ def outcomes(group: str) -> dict | str:
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def got(group: str, key: str) -> dict:
-    result = outcomes(group)
+@pytest.fixture(scope="module")
+def group_outcomes():
+    """What each group gave (`outcome`), each group run once for this module's tests; given back after them."""
+    held: dict = {}
+    yield lambda group: held[group] if group in held else held.setdefault(group, outcome(group))
+    held.clear()
+
+
+def got(group_outcomes, group: str, key: str) -> dict:
+    result = group_outcomes(group)
     assert isinstance(result, dict), result
     return result[key]
 
@@ -173,8 +179,8 @@ def test_every_row_of_the_matrix_is_a_place_of_the_full_pairing():
 
 
 @pytest.mark.parametrize(("row", "kind"), ROW_CASES, ids=[f"{r.path}|{k}" for r, k in ROW_CASES])
-def test_an_entry_that_is_no_declaration_is_one_reason_at_its_place(row, kind):
-    seen = got(row.group, f"{row.path}|{kind}")
+def test_an_entry_that_is_no_declaration_is_one_reason_at_its_place(row, kind, group_outcomes):
+    seen = got(group_outcomes, row.group, f"{row.path}|{kind}")
     for point in row.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -190,8 +196,10 @@ def test_an_entry_that_is_no_declaration_is_one_reason_at_its_place(row, kind):
 @pytest.mark.parametrize(
     ("row", "kind"), CONTAINER_CASES, ids=[f"{r.path}|container|{k}" for r, k in CONTAINER_CASES]
 )
-def test_a_collection_of_declarations_that_is_no_collection_is_a_reason_and_is_not_read(row, kind):
-    seen = got(row.group, f"{row.path}|container|{kind}")
+def test_a_collection_of_declarations_that_is_no_collection_is_a_reason_and_is_not_read(
+    row, kind, group_outcomes
+):
+    seen = got(group_outcomes, row.group, f"{row.path}|container|{kind}")
     for point in row.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -205,8 +213,8 @@ def test_a_collection_of_declarations_that_is_no_collection_is_a_reason_and_is_n
 
 
 @pytest.mark.parametrize("row", des.ROWS, ids=lambda r: r.path)
-def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row):
-    seen = got(row.group, f"{row.path}|subclass")
+def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row, group_outcomes):
+    seen = got(group_outcomes, row.group, f"{row.path}|subclass")
     for point in row.points:
         unharmed(point, seen[point])
         assert seen[point]["reasons"] == [], (point, shows(seen[point]["reasons"]))
@@ -218,8 +226,10 @@ def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row):
 @pytest.mark.parametrize(
     ("one", "kind"), SINGLE_CASES, ids=[f"{o.path}|{k}" for o, k in SINGLE_CASES]
 )
-def test_a_part_of_a_pairing_that_is_no_declaration_is_a_reason_at_its_place(one, kind):
-    seen = got(one.group, f"{one.path}|{kind}")
+def test_a_part_of_a_pairing_that_is_no_declaration_is_a_reason_at_its_place(
+    one, kind, group_outcomes
+):
+    seen = got(group_outcomes, one.group, f"{one.path}|{kind}")
     for point in one.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -283,10 +293,10 @@ def test_a_set_of_tiers_with_an_entry_that_is_no_tier_names_the_member():
     assert "member of tiers" in r.where
 
 
-def test_every_reason_of_the_matrix_belongs_to_a_row_of_the_contract():
+def test_every_reason_of_the_matrix_belongs_to_a_row_of_the_contract(group_outcomes):
     ids: set[str] = set()
     for group in des.GROUPS:
-        result = outcomes(group)
+        result = group_outcomes(group)
         assert isinstance(result, dict), result
         for case in result.values():
             for seen in case.values():

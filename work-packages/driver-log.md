@@ -84,20 +84,32 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 19:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 21:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | **dev's CI green on 5dc1b1a0** (run 51687719522: 37,741 passed, 0 failed); `milestone/m3` moved to 5dc1b1a0 at 20:27 and the PR body notes the extra contents; the PR's own check is running | when the PR check is green, it is the chief engineer's to merge; then close the loop |
-| gate49b (gate48 plus WP6b-2 B3a, B3b, B3c, and B3's worker-cap fix; a0287cd5) | macOS green (partial re-gate, ACE 19:00, plus the D7 re-run on a rebuilt image) | merge on ci/gate49b green (PM5) |
-| gate50 (gate49b plus TQ1-U6a, WP6b-2 B4, WP8-CI1-V, WP8-CI1-W; 98b32702) | macOS and ci/gate50 running | merge on both green (PM5) |
-| WP8-CI1-S (Linux CI as a 5-shard matrix, about 31 min) | round 2: fetch-depth 0, the lock's PID plus start time, one gate at a time | review, then its gate (PM5); later gates' Linux runs drop from about 1 h 50 to about 30 min |
-| PM6's units | TQ1-U1a (reviewed after gate49 merges); WP6b-2 B5a and B5b (in review); TQ1-U4 (writing); class 1 file map (drawing up) | one gate after gate50 |
-| WP6e | Amendment 1 approved (d04b783a); U1 (heavy-on-glossary) briefed (fed20c89) | U1 starts when gate50 merges B4; U2 and the runs wait for M3 and B5 |
-| WP6b-2 acceptance | after B5 merges | the ACE writes `WP6b-2-review.md` with a fresh-context checker |
-| TQ1 | done: U3, U7, U6a (in gate50); writing: U1a, U4; then class 1's rest, tier 2 (2, 2b), U5a to U5e | |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | **PR check green at 22:10** on 5dc1b1a0 (run 51701487145), mergeable; the chief engineer told | his to merge; then close the loop (main into dev, behind 0) |
+| gate49 (WP6b-2 B3a, B3b, B3c) | **merged** at 244e692d (ci/gate49b green) | done |
+| gate50b (TQ1-U6a, WP6b-2 B4, WP8-CI1-V, WP8-CI1-W; 211af135) | macOS green | merge on ci/gate50b green, or on ci/gate51b under the superset rule (PM5) |
+| gate51b (WP6b-2 B4b, B5b with B5a, WP8-CI1-S, plus G51-fix: contracts row, s4-rest as complement; aff74033) | macOS green (partial: fast, s4-rest, coverage; rest carried from gate51); ci/gate51b on the new matrix, one shard left | merge right after gate50 (PM6); then PM5 restarts and narrows the guard, then stops |
+| gate52 | TQ1-U1a (timing pairs running), TQ1-U4 (round 2 in review, heavy runs), WP6e U1 (round 4 passed, 5256da71) | each merges dev first, then one gate (PM6) |
+| TQ1 | writing or in review: U2a (sizes, about 600; leftovers bounded to limit-derived), U2c (ledgers, 844e3b2d, in review); next: U2b, class 1 (U1b to U1e), class 5 (U5a to U5c, prunes) | |
+| WP6b-2 acceptance | after gate51b merges (B5) | the ACE writes `WP6b-2-review.md` with a fresh-context checker |
+| WP6e | U1 ready for gate52; U2 and the runs wait for M3 merged and B5 on dev | |
 | WP7's rest | waits on WP6b-2 and WP6e | |
-| PM rotation | PM6 (`local_d0b13fdb-2091-40fe-8dea-80d0432576d4`) started 19:15 and takes every new unit; PM5 drains gate49b, gate50 and CI1-S | PM5 stops once it holds no unit |
+| PM rotation | PM6 (`local_d0b13fdb-2091-40fe-8dea-80d0432576d4`, since 19:15) takes every new unit; PM5 drains gate50 and the guard restart | PM5 stops once it holds no unit |
+
+**Step-back 21:22, measured:**
+- Merges: 1 merge in 2 hours (gate49). The bottleneck is the old 1 h 35 Linux job; gate51b brings the 31-minute matrix.
+- Size: no unit is over about 600 source lines measured against its base.
+- Failed review rounds: no unit is past a second failed review round.
+- Load: 7 to 10. Disk: 96 GiB free.
+- Scratchpads: PM5's is 6.3 GB (review trees in use), the ACE's 371 MB.
+
+**Rules since 19:22**, in `briefs/ace-orders.md`:
+- the superset rule for Linux proofs;
+- dev merged into every unit before review and before a gate;
+- sizes named only where derived from a limit.
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every

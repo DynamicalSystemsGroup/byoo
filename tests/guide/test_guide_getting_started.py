@@ -362,7 +362,6 @@ def remote(url: str, token: str, *words: str, env: dict[str, str] | None = None)
 
 def test_the_remote_form_takes_the_commands_the_pages_use(tmp_path):
     """`--service URL` with a token reads the entry and the state of a hosted instance, as the pages say."""
-    sys.path.insert(0, str(ROOT / "tests" / "surface"))
     from byoo_surface.stores.git import GitStore
     from test_hosted_git import hosted
 

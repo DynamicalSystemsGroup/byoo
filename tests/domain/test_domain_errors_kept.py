@@ -6,17 +6,13 @@ the fields the error carried (`errno`, `filename`, `lineno`).
 from __future__ import annotations
 
 import configparser
-import sys
 from pathlib import Path
 
 import pytest
+from platform_probes import PATH_MAX, os_error_for
 from rdflib import Namespace
 
 from byoo.domain import load_domain, parse_declarations
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from platform_probes import PATH_MAX, os_error_for
 
 NS = Namespace("https://example.org/shelf#")
 SHELF = Path(__file__).resolve().parent / "data" / "shelf.ttl"

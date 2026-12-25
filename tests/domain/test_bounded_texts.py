@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import subprocess
 import sys
+import types
 import unicodedata
 from typing import ClassVar
 
@@ -297,6 +298,11 @@ def twice_parts(n):
 LINE_BREAKS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"
 
 
+REGISTRY = types.MappingProxyType(
+    REGISTRY
+)  # filled once, by the registrations above: a later one raises
+
+
 @pytest.mark.parametrize("label", sorted(REGISTRY))
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
 def test_a_refusal_of_the_registry_shows_a_name_as_the_formatter_does(label, name):
@@ -435,6 +441,11 @@ def _(n):
     with pytest.raises(LookupError) as e:
         findings(rules, [rec("b1")], exceptions={"k1": "why"})
     return [str(e.value)]
+
+
+FINDING = types.MappingProxyType(
+    FINDING
+)  # filled once, by the registrations above: a later one raises
 
 
 @pytest.mark.parametrize("label", sorted(FINDING))
@@ -815,6 +826,11 @@ PREFIXED = {
 }  # the node is shown by its whole name, the prefix too
 
 
+LOADER = types.MappingProxyType(
+    LOADER
+)  # filled once, by the registrations above: a later one raises
+
+
 @pytest.mark.parametrize("label", sorted(LOADER))
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
 def test_a_refusal_of_the_loader_shows_a_name_as_the_formatter_does(label, name):
@@ -918,6 +934,11 @@ def _(n):
 CONFORMED = {"a severity that maps to no tier, the shape": "urn:shape:"}
 
 
+CONFORMANCE = types.MappingProxyType(
+    CONFORMANCE
+)  # filled once, by the registrations above: a later one raises
+
+
 @pytest.mark.parametrize("label", sorted(CONFORMANCE))
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
 def test_the_conformance_adapter_shows_a_name_as_the_formatter_does(label, name):
@@ -986,6 +1007,11 @@ def _(n):
     with pytest.raises(KeyError) as e:
         Guidance().deliver("book", "guidance", topic=n)
     return [e.value.args[0]]
+
+
+GUIDANCE = types.MappingProxyType(
+    GUIDANCE
+)  # filled once, by the registrations above: a later one raises
 
 
 @pytest.mark.parametrize("label", sorted(GUIDANCE))

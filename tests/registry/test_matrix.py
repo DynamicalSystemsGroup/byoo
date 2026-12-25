@@ -97,4 +97,7 @@ def test_all_nine_pairings_are_tried_and_the_record_equals_the_output():
         for d_name in DOMAINS:
             assert f"## {p_name} on {d_name}\n" in rendered, (p_name, d_name)
     assert "Outcome: assembled with 1 coupling." in rendered.split("## agentic on glossary")[1]
+    heavy = rendered.split("## heavy on glossary")[1].split("\n## ")[0]
+    assert "tried as the listed pairing `heavy-glossary`" in heavy, heavy
+    assert "Outcome: assembled with 1 coupling." in heavy, heavy
     assert RECORD.read_text(encoding="utf-8") == rendered

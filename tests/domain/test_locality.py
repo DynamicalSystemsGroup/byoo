@@ -27,18 +27,19 @@ Tiers: a test over about 20 s skips unless BYOO_FULL=1. The seeds run in the fas
 
 import collections
 import dataclasses
+import functools
 import gzip
 import hashlib
 import json
 import os
-import sys
 import tempfile
 import time
 from pathlib import Path
 
 import pytest
-import scat_records
+import scat_stand_in
 import test_locality_seeds as seeds
+from pool_support import map_in_workers
 from rdflib import Graph
 from rdflib.namespace import SH
 from scat_tools.checks.problem import REGISTRY
@@ -46,10 +47,6 @@ from scat_tools.vault import read_vault
 
 from byoo.domain import conform
 from byoo.domain.region import checked_region, judge_region
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests" / "domain" / "data" / "scat_corpus.json.gz"
@@ -101,7 +98,7 @@ def graph_of(files: dict[str, str], as_done: str | None = None) -> Graph:
             path.write_bytes(text.encode("utf-8", "surrogateescape"))
         vault = read_vault(Path(d))
         page = next((p for p in vault.pages if p.path == as_done), None)
-        return scat_records.records_with_facts(vault, page, NS)
+        return scat_stand_in.records_with_facts(vault, page, NS)
 
 
 def whole(graph: Graph, registry=REGISTRY):
@@ -176,9 +173,10 @@ def broken_files(seed):
     return {**BASE, seed["path"]: seed["text"]}
 
 
-def judge_seed(seed: dict) -> dict:
-    """In a worker: the whole run of a broken vault, whether it finds the break, and both changes over their regions."""
-    base_graph, base_findings = BASE_STATE
+def judge_seed(base: tuple, seed: dict) -> dict:
+    """In a worker: the whole run of a broken vault, whether it finds the break, and both changes over their regions.
+    `base` is (graph, findings) of the base: the mapped function carries it, and a forked worker inherits it."""
+    base_graph, base_findings = base
     after = graph_of(broken_files(seed))
     after_findings = whole(after)
     new = collections.Counter(after_findings) - collections.Counter(base_findings)
@@ -194,14 +192,9 @@ def judge_seed(seed: dict) -> dict:
     }
 
 
-BASE_STATE: tuple = ()  # (graph, findings) of the base, set by the fixture before the workers are forked
-
-
 @pytest.fixture(scope="module")
 def seed_results(base):
-    global BASE_STATE
-    BASE_STATE = base
-    results = pmap(judge_seed, DOC["seeds"])
+    results = pmap(functools.partial(judge_seed, base), DOC["seeds"])
     return {(s["rule"], s["variant"]): r for s, r in zip(DOC["seeds"], results, strict=True)}
 
 

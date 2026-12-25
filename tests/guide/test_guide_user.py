@@ -17,13 +17,11 @@ from __future__ import annotations
 
 import json
 import re
-import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tests" / "surface"))
 
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer import operations as ops

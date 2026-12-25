@@ -28,14 +28,12 @@ import shlex
 import socket
 import ssl
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "guide" / "operator.md"
-sys.path.insert(0, str(ROOT / "tests" / "surface"))
 
 from byoo_surface.cli import local as cli_local
 from byoo_surface.cli import main as cli_main

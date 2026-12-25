@@ -39,9 +39,6 @@ def refused_for(limit: int, name: str = "a.md") -> str:
     )
 
 
-# tests/ is not a package: the children reach the shared peak reading by this path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "support"))
-
 CHILD = textwrap.dedent(
     """
     import json, os, sys, threading, time

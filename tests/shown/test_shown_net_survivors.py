@@ -13,15 +13,9 @@ import fractions
 import pathlib
 import sys
 import types
-from pathlib import Path
 from typing import Any
 
 import pytest
-
-sys.path.insert(
-    0, str(Path(__file__).resolve().parents[1])
-)  # tests/, for the repo-wide test's helpers
-
 import shown_producers  # noqa: F401 (registers the producers)
 import shown_sites  # noqa: F401 (registers the drivers)
 from shown_drivers import DRIVERS, code_of
