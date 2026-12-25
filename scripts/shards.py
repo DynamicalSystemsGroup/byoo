@@ -2,7 +2,7 @@
 
 Each shard is one pytest process: its paths, and the paths it leaves out (`--ignore`, which applies to
 every path of the run). Every test file under tests/ is in exactly one shard; a new test file or
-directory that no shard names fails `check`, so adding one means naming it here.
+directory lands in s4-rest, the complement of the other shards' paths; `check` fails for a file in two shards.
 
     python scripts/shards.py names               the shard names, one per line, in order
     python scripts/shards.py args NAME           the shard's pytest arguments, one per line
@@ -24,7 +24,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
-SHARDS: dict[str, dict[str, list[str]]] = {
+SHARDS: dict[str, dict] = {
     # About 40 tests that each fan out over a process pool.
     "s1-locality": {"paths": ["tests/domain/test_locality.py"], "ignore": []},
     "s2-domain": {
@@ -35,48 +35,21 @@ SHARDS: dict[str, dict[str, list[str]]] = {
     # Its own shard: the surface registers drivers and hostile values in the registry it reads, and
     # after tests/surface in one process it outgrew the memory watchdog (6 GB).
     "s3b-bounded": {"paths": ["tests/test_bounded_everywhere.py"], "ignore": []},
-    "s4-rest": {
-        "paths": [
-            "tests/agentic",
-            "tests/architecture",
-            "tests/assembly",
-            "tests/close",
-            "tests/glossary",
-            "tests/guide",
-            "tests/mechanics",
-            "tests/pairings",
-            "tests/process",
-            "tests/records",
-            "tests/registry",
-            "tests/release",
-            "tests/scat_records",
-            "tests/shown",
-            "tests/step",
-            "tests/support",
-            "tests/tiers",
-            "tests/use_path",
-            "tests/user_testing",
-            "tests/test_bounded_marker_pins.py",
-            "tests/test_check_refs_sh.py",
-            "tests/test_check_sh.py",
-            "tests/test_check_sh_full_env.py",
-            "tests/test_check_vocabulary.py",
-            "tests/test_ci_shards.py",
-            "tests/test_export_deterministic.py",
-            "tests/test_gate_guard_lock.py",
-            "tests/test_import_alone.py",
-            "tests/test_module_state_given_back.py",
-            "tests/test_root_missing_attribute_bounded.py",
-            "tests/test_smoke.py",
-            "tests/test_stakeholder_guard_data_files.py",
-            "tests/test_unique_test_basenames.py",
-        ],
-        "ignore": [],
-    },
+    # Everything under tests/ that no other shard claims: a new test file or directory lands here.
+    "s4-rest": {"complement": True},
 }
 
 TEST_FILE_PATTERNS = ("test_*.py", "*_test.py")  # pytest's default python_files
 SKIP_DIRS = ("__pycache__", ".*", "build", "dist", "node_modules", "venv", "*.egg")  # norecursedirs
+
+
+def _resolved(table) -> dict:
+    """The table with the complement shard spelled out: all of tests/, ignoring every other shard's paths."""
+    taken = [p for shard in table.values() if not shard.get("complement") for p in shard["paths"]]
+    return {
+        name: {"paths": ["tests"], "ignore": taken} if shard.get("complement") else shard
+        for name, shard in table.items()
+    }
 
 
 def names(table=SHARDS) -> list[str]:
@@ -84,7 +57,7 @@ def names(table=SHARDS) -> list[str]:
 
 
 def args(name: str, table=SHARDS) -> list[str]:
-    shard = table[name]
+    shard = _resolved(table)[name]
     return [f"--ignore={p}" for p in shard.get("ignore", [])] + list(shard["paths"])
 
 
@@ -108,6 +81,7 @@ def _under(rel: str, path: str) -> bool:
 def check(root, table=SHARDS) -> list[str]:
     """Every test file in exactly one shard, and every path a shard names exists. [] when it holds."""
     root = Path(root)
+    table = _resolved(table)
     problems = []
     for name, shard in table.items():
         for path in [*shard["paths"], *shard.get("ignore", [])]:
