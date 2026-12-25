@@ -477,6 +477,11 @@ def test_pmap_computes_through_the_helper(modules, monkeypatch, key):
     assert mod.pmap(abs, []) == []
 
 
+LOST = 60
+"""The base in seconds of the time `pmap` may take to fail on a lost worker (`budgets.seconds`); the child is killed
+at twice it (a base too), so that the kill sits above the bound at every factor."""
+
+
 @pytest.mark.parametrize("key", ["locality", "locality_ant"])
 def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     """A worker killed from outside fails `pmap`, in a child killed on a time limit (the old pool hung for ever)."""
@@ -484,7 +489,7 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     path = SITES[key]
     code = LOST_CHILD.format(root=ROOT, path=str(path), pids=str(pids))
     env = {**os.environ, VAR: "2"}
-    done = run_child(code, timeout=120, paths=[path.parent], env=env)
+    done = run_child(code, timeout=2 * LOST, paths=[path.parent], env=env)
     if done.outcome == "timed out":
         if pids.exists():
             # only the workers this child recorded, if still ours
@@ -497,4 +502,4 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     assert out["raised"] == "WorkerLost", out
     assert out["assertion"]
     assert "a worker process was lost" in out["message"], out
-    assert out["elapsed"] < budgets.seconds(60), out
+    assert out["elapsed"] < budgets.seconds(LOST), out

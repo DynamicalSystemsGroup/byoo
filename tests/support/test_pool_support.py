@@ -35,9 +35,12 @@ from platform_probes import processes_with
 from support import budgets
 
 SUPPORT = Path(__file__).resolve().parent
-CHILD_TIMEOUT = (
-    60  # a child past this is a hang: it is killed, with its workers, and the test fails
-)
+LOST = 30
+"""The base in seconds of the time a map may take to fail on a lost worker (`budgets.seconds`), the largest bound a
+test of a child judges here."""
+CHILD_TIMEOUT = 2 * LOST
+"""The base of a child's time limit: a child past it is a hang, killed with its workers, and the test fails (twice
+the largest bound, so that the kill sits above every bound at every factor)."""
 
 PRE = """
 import json, multiprocessing, os, resource, signal, sys, threading, time
@@ -144,7 +147,7 @@ def test_a_lost_worker_fails_the_map_and_is_named(tmp_path, how, chunk):
     assert "a worker process was lost" in out["message"], out
     assert f"pid {out['victim']}" in out["message"], out
     assert "SIGKILL" in out["message"], out
-    assert out["elapsed"] < budgets.seconds(30), out
+    assert out["elapsed"] < budgets.seconds(LOST), out
     assert out["children_left"] == 0, "no worker is left behind"
 
 
