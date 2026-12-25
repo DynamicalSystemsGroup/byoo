@@ -24,6 +24,7 @@ names="ant|scat|agentic-glossary|heavy-glossary|glossary|agentic"
 usage="usage: up.sh [--entries NAME[,NAME...] | --entry-folder DIR]   (NAME is one of ${names//|/, }; the first runs the instance NAME-1; DIR's one entry runs maker-1)"
 entries=""
 folder=""
+folder_given=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
     -h | --help)
@@ -47,11 +48,11 @@ while [ "$#" -gt 0 ]; do
         echo "up.sh: --entry-folder needs a value. ${usage}" >&2
         exit 2
       }
-      folder="$2"
+      folder="$2" folder_given=1
       shift 2
       ;;
     --entry-folder=*)
-      folder="${1#--entry-folder=}"
+      folder="${1#--entry-folder=}" folder_given=1
       shift
       ;;
     *)
@@ -72,48 +73,88 @@ if [ -n "${entries}" ]; then
   export BYOO_SURFACE_INSTALLED="${entries}" BYOO_SURFACE_ENTRY="${first}" BYOO_SURFACE_INSTANCE="${first}-1"
   compose_files+=(--file "${here}/compose.entries.yaml")
 fi
+if [ -n "${folder_given}" ] && [ -z "${folder}" ]; then
+  echo "up.sh: --entry-folder needs a folder, not an empty name. ${usage}" >&2
+  exit 2
+fi
 if [ -n "${folder}" ]; then
   [ -z "${entries}" ] || {
     echo "up.sh: give --entries or --entry-folder, not both. ${usage}" >&2
     exit 2
   }
-  # the entry DIR declares: its name, its module's root under DIR ("" or "/src") and its `module:attribute`, |-separated
+  # DIR's pyproject.toml is read with tomllib: python3 if it has it, else python3.12, python3.11, or uv's Python
+  reader=()
+  for candidate in python3 python3.12 python3.11; do
+    if command -v "${candidate}" >/dev/null 2>&1 && "${candidate}" -c "import tomllib" >/dev/null 2>&1; then
+      reader=("${candidate}")
+      break
+    fi
+  done
+  uv_python=(uv run --no-project --no-python-downloads --python ">=3.11" python)
+  if [ "${#reader[@]}" -eq 0 ] && command -v uv >/dev/null 2>&1 \
+    && "${uv_python[@]}" -c "import tomllib" >/dev/null 2>&1; then
+    reader=("${uv_python[@]}")
+  fi
+  [ "${#reader[@]}" -gt 0 ] || {
+    echo "up.sh: --entry-folder: reading DIR's pyproject.toml needs Python 3.11 or later (python3, python3.12 or python3.11 on the PATH, or uv)" >&2
+    exit 2
+  }
+  # the entry DIR declares: its name, its module's root under DIR ("" or "/src") and its `module:attribute`,
+  # |-separated; the attribute is looked for in the module's source, which is read and never imported
   read -r -d '' check <<'PY' || true
-import re, sys
+import ast, re, sys, tomllib
 from pathlib import Path
 
 folder, group = Path(sys.argv[1]), "byoo_surface.entries"
 def refuse(missing):
     sys.exit(f"up.sh: --entry-folder {folder} is not an entry the surface can load: {missing}")
+def bound(body):  # the names a module's top level binds (not inside its functions or classes)
+    for node in body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            yield node.name
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            yield from (a.asname or a.name.split(".")[0] for a in node.names)
+        elif isinstance(node, (ast.Assign, ast.AnnAssign, ast.AugAssign)):
+            for target in getattr(node, "targets", [getattr(node, "target", None)]):
+                yield from (n.id for n in ast.walk(target) if isinstance(n, ast.Name))
+        else:
+            for field in ("body", "orelse", "finalbody", "handlers"):
+                yield from bound(getattr(node, field, []))
 if not folder.is_dir():
     refuse("no such folder")
 if not (folder / "pyproject.toml").is_file():
     refuse("no pyproject.toml in it")
-text = (folder / "pyproject.toml").read_text()
 try:
-    import tomllib
-    points = tomllib.loads(text).get("project", {}).get("entry-points", {}).get(group, {})
-except ImportError:  # a python3 before 3.11: the group's table read line by line
-    table = re.split(r'^\[project\.entry-points\."byoo_surface\.entries"\]\s*$', text, flags=re.M)[1:]
-    body = re.split(r"^\[", table[0], flags=re.M)[0] if table else ""
-    points = dict(re.findall(r'^\s*"?([\w.-]+)"?\s*=\s*"([^"]*)"', body, flags=re.M))
-if not points:
+    points = tomllib.loads((folder / "pyproject.toml").read_text(encoding="utf-8"))
+except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+    refuse(f"its pyproject.toml is not valid TOML ({str(exc).splitlines()[0][:200]})")
+for key in ("project", "entry-points", group):
+    points = points.get(key, {}) if isinstance(points, dict) else {}
+if not points or not isinstance(points, dict):
     refuse(f'no entry declared under [project.entry-points."{group}"] in pyproject.toml')
 if len(points) > 1:
     refuse(f"more than one entry declared under {group} ({', '.join(sorted(points))}): it serves one")
 ((name, reference),) = points.items()
-if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or not re.fullmatch(r"[A-Za-z_][\w.]*:[A-Za-z_]\w*", reference):
+if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]*", name) or not isinstance(reference, str) \
+        or not re.fullmatch(r"[A-Za-z_][\w.]*:[A-Za-z_]\w*", reference):
     refuse(f"the entry {name} = {reference!r} is not a name = \"module:attribute\"")
-module = reference.split(":")[0].replace(".", "/")
+module, attribute = reference.split(":")
 for root in ("/src", ""):
-    base = folder / root.lstrip("/")
-    if (base / f"{module}.py").is_file() or (base / module / "__init__.py").is_file():
-        print(f"{name}|{root}|{reference}")
+    base = folder / root.lstrip("/") / module.replace(".", "/")
+    source = next((p for p in (base.with_suffix(".py"), base / "__init__.py") if p.is_file()), None)
+    if source is not None:
         break
 else:
-    refuse(f"no module {reference.split(':')[0]} in it or in its src/ folder")
+    refuse(f"no module {module} in it or in its src/ folder")
+try:
+    names = set(bound(ast.parse(source.read_bytes()).body))
+except (SyntaxError, ValueError) as exc:
+    refuse(f"its module {module} does not parse ({type(exc).__name__}, line {getattr(exc, 'lineno', '?')})")
+if not names & {attribute, "*", "__getattr__"}:  # a star import or a module __getattr__ may supply it
+    refuse(f"its module {module} defines no {attribute} (the entry {reference})")
+print(f"{name}|{root}|{reference}")
 PY
-  found="$(python3 -c "${check}" "${folder}")" || exit 2
+  found="$("${reader[@]}" -c "${check}" "${folder}")" || exit 2
   IFS="|" read -r name root reference <<<"${found}"
   export BYOO_SURFACE_INSTALLED="${reference}" BYOO_SURFACE_ENTRY="${name}" BYOO_SURFACE_INSTANCE="maker-1"
   BYOO_UP_ENTRY_FOLDER="$(cd "${folder}" && pwd)" BYOO_UP_ENTRY_ROOT="/opt/byoo-surface/maker${root}"
