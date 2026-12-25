@@ -88,7 +88,7 @@ As of Thu 24 Dec 2026, 19:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **do not merge** until dev's CI is green | dev's CI on 5dc1b1a0 (gate48's merge) is running; green releases it to the chief engineer; close the loop after he merges |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | **dev's CI green on 5dc1b1a0** (run 51687719522: 37,741 passed, 0 failed); `milestone/m3` moved to 5dc1b1a0 at 20:27 and the PR body notes the extra contents; the PR's own check is running | when the PR check is green, it is the chief engineer's to merge; then close the loop |
 | gate49b (gate48 plus WP6b-2 B3a, B3b, B3c, and B3's worker-cap fix; a0287cd5) | macOS green (partial re-gate, ACE 19:00, plus the D7 re-run on a rebuilt image) | merge on ci/gate49b green (PM5) |
 | gate50 (gate49b plus TQ1-U6a, WP6b-2 B4, WP8-CI1-V, WP8-CI1-W; 98b32702) | macOS and ci/gate50 running | merge on both green (PM5) |
 | WP8-CI1-S (Linux CI as a 5-shard matrix, about 31 min) | round 2: fetch-depth 0, the lock's PID plus start time, one gate at a time | review, then its gate (PM5); later gates' Linux runs drop from about 1 h 50 to about 30 min |
