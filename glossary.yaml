@@ -380,3 +380,11 @@ finish line: >-
   by their attributes, an instance started and operated, a refusal met, a finding waived, a person's sign-off, a
   product exported, and in a fresh session a revision landed and each change's reason read (UC-1a to UC-1d;
   docs/agentic/use-path.md).
+getting-started path: >-
+  One of the three guides that take a new user from an empty folder to a first data product on one process kind
+  (heavy, light or agentic), each run as written by a test (docs/guide/heavy.md, light.md, agentic.md).
+release set: >-
+  The distributions published together at a release: byoo, byoo-surface, byoo-ant and scat-tools
+  (docs/release/runbook.md, docs/release/readiness.md).
+release runbook: >-
+  The ordered steps that publish the release set, marking which are the chief engineer's acts (docs/release/runbook.md).
