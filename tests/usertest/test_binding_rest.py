@@ -1,0 +1,352 @@
+"""The binding of three runs: SC-2.1 (light on ANT, koi), SC-4.1 (agentic on SCAT, or its fallback) and SC-5.1
+(the maker's own domain), each recorded before the run in `work-packages/WP6e-runs/pass-1/<run>.md`.
+
+Protocol section 5.1, step 1, and section 8: for each run, the pairing (the fallback where the matrix refuses the
+first), the form, the seed built from the scenario's start state with its start hashes (E-4), each condition of
+the start state checked against the seed and recorded as met or not, the test identities marked synthetic, the
+documents with their versions (E-2) and each actor's brief as protocol 4.1 composes it. Expected values come from
+the frozen documents (`docs/user-testing/`), the matrix (`docs/registry/matrix.md`), the disposable form's
+binding file and the candidate's own entries, never from a record. Nothing here needs the container image or a
+network: each seed is built on an in-memory surface with the entry installed by name.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import re
+import sys
+from datetime import timedelta
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[2]
+SOURCES = ROOT / "docs" / "user-testing"
+PASS_1 = ROOT / "work-packages" / "WP6e-runs" / "pass-1"
+BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
+SHARED = ROOT / "docs"  # the folder the given documents share: each is named by its path from it
+
+
+def _load(name: str, path: Path):
+    assert path.is_file(), f"{path.relative_to(ROOT)} is missing"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+def seeds():
+    return _load("usertest_seeds", ROOT / "scripts" / "usertest" / "seeds.py")
+
+
+def composer():
+    return _load("usertest_brief", ROOT / "scripts" / "usertest" / "brief.py")
+
+
+def record_problems(text: str) -> list[str]:
+    return _load("usertest_record_check", Path(__file__).with_name("test_record.py")).problems(text)
+
+
+# ---- what each run is given, from the scenarios' own text ---------------------------------------------
+
+REF = ("reference/README.md", "reference/generic.md")
+GIVEN = {
+    "SC-2.1": ("guide/light.md", "guide/user.md", "ant", *REF, "reference/ant.md"),
+    "SC-4.1 O1": (
+        "guide/agentic.md",
+        "guide/user.md",
+        *REF,
+        "guide/operator.md",
+        "agentic-glossary",
+    ),
+    "SC-4.1 agent": (*REF, "guide/user.md", "agentic-glossary"),
+    "SC-5.1": (
+        "guide/author.md",
+        *(f"contracts/{c}.md" for c in ("process-contract", "domain-contract")),
+        *(f"contracts/{c}.md" for c in ("coupling-constraints", "assembly-checks")),
+        "ant",
+        "scat",
+        "guide/user.md",
+        *REF,
+    ),
+}
+"""Each actor's documents, in the order the scenario's brief names their kinds; a bare name is the registry
+entries the hosted surface serves for that installed pairing."""
+
+ACTORS = {  # run -> actor -> (kind, persona, the Brief block's heading words, documents)
+    "SC-2.1": {
+        "E1": ("person", "P2", "session 1", GIVEN["SC-2.1"]),
+        "E1, session 2": ("person", "P2", "session 2", GIVEN["SC-2.1"]),
+        "PR": ("reader", None, None, ()),
+    },
+    "SC-4.1": {
+        "O1": ("person", "P4", "operator", GIVEN["SC-4.1 O1"]),
+        "A1": ("machine", None, "A1", GIVEN["SC-4.1 agent"]),
+        "A2": ("machine", None, "A2", GIVEN["SC-4.1 agent"]),
+    },
+    "SC-5.1": {"M1": ("person", "P5", "user", GIVEN["SC-5.1"])},
+}
+IDENTITIES = {  # run -> subject -> (role, class) as E-1 binds it; None: the form binds no such identity
+    "SC-2.1": {"ana": ("ethnographer", "synthetic person"), "bo": ("ethnographer", "synthetic person"),
+               "bot": ("scribe", "machine")},
+    "SC-4.1": {"ana": ("chief-engineer", "synthetic person"), "bo": ("chief-engineer", "synthetic person"),
+               "bot": ("ace", "machine"), "a2": None},
+    "SC-5.1": {"ana": None},
+}  # fmt: skip
+INSTANCE = {"SC-2.1": "ant-1", "SC-4.1": "agentic-glossary-1"}
+
+
+def blob(path: Path) -> str:
+    data = path.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()[:12]
+
+
+def served(entry: str) -> tuple[str, str]:
+    from byoo_surface.layer.registry import Registry
+
+    versions = dict(Registry.load([entry]).lookup(entry).installed.versions)
+    dist = next(iter(versions))
+    return (
+        f"the registry entries of `{entry}`, as the surface serves them",
+        f"{dist} {versions[dist]}",
+    )
+
+
+def documents(given: tuple[str, ...]) -> list[tuple[str, str]]:
+    return [served(g) if "/" not in g else (g, blob(SHARED / g)) for g in given]
+
+
+# ---- the brief, composed by this test from the frozen documents --------------------------------------
+
+
+def _after(text: str, start: str) -> list[str]:
+    lines = text.splitlines()
+    i = next(i for i, line in enumerate(lines) if line.startswith(start))
+    return lines[i + 1 :]
+
+
+def _quote(lines: list[str]) -> str:
+    out = []
+    for line in lines:
+        if line.startswith(">"):
+            out.append(line[2:])
+        elif out:
+            break
+    return "\n".join(out).strip()
+
+
+def expected_brief(run: str, actor: str) -> str:
+    _kind, persona, heading, given = ACTORS[run][actor]
+    protocol = (SOURCES / "protocol.md").read_text()
+    parts = []
+    if persona:
+        body = []
+        for line in _after((SOURCES / "personas.md").read_text(), f"### {persona} The statement"):
+            if line.startswith("#"):
+                break
+            body.append(line)
+        parts.append("\n\n".join(p.strip() for p in "\n".join(body).split("\n\n") if p.strip()))
+    if heading is None:
+        parts.append(_quote(_after(protocol, "### 4.5 ")))
+    else:
+        section = _after((SOURCES / "scenarios.md").read_text(), f"### {run} ")
+        section = section[: next(i for i, s in enumerate(section) if s.startswith("### "))]
+        found = [i for i, s in enumerate(section) if s.startswith("**Brief (")
+                 and re.search(rf"(?<![\w-]){re.escape(heading)}(?![\w-])", s.split(".**")[0])]  # fmt: skip
+        assert len(found) == 1, (run, actor, found)
+        parts.append(_quote(section[found[0] + 1 :]))
+    parts.append(_quote(_after(protocol, "### 4.2 ")))
+    if given:
+        listed = "\n".join(f"- {n} ({v})" for n, v in documents(given))
+        parts.append(f"Documents given, with their versions:\n{listed}")
+    return "\n\n".join(parts) + "\n"
+
+
+def composed(run: str, actor: str) -> str:
+    kind, persona, heading, given = ACTORS[run][actor]
+    return composer().compose(run, heading, kind=kind, persona=persona, documents=documents(given))
+
+
+# ---- the records -----------------------------------------------------------------------------------------
+
+
+def record(run: str) -> str:
+    path = PASS_1 / f"{run}.md"
+    assert path.is_file(), f"{path.relative_to(ROOT)} is missing"
+    return path.read_text()
+
+
+def rows(text: str, first: str) -> list[list[str]]:
+    """The rows of the table whose header starts with `| first |`."""
+    lines = text.splitlines()
+    i = next((i for i, s in enumerate(lines) if s.startswith(f"| {first} |")), None)
+    assert i is not None, f"no table headed {first!r}"
+    out = []
+    for line in lines[i + 2 :]:
+        if not line.startswith("|"):
+            break
+        out.append([c.strip().strip("`") for c in line.strip().strip("|").split("|")])
+    return out
+
+
+RUNS = tuple(ACTORS)
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_record_is_a_valid_run_record(run):
+    assert record_problems(record(run)) == []
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_brief_equals_its_sources_and_the_record_pins_it(run):
+    pinned = {r[0]: r[-1] for r in rows(record(run), "actor")}
+    for actor in ACTORS[run]:
+        text = expected_brief(run, actor)
+        assert composed(run, actor) == text, (run, actor)
+        assert pinned.get(actor) == hashlib.sha256(text.encode()).hexdigest(), (run, actor)
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_record_lists_the_documents_given_with_their_versions_and_nothing_else(run):
+    e2 = record(run).split("## E-2", 1)[1].split("## E-3", 1)[0]
+    listed = {(r[0], r[1]): set(r[2].split(", ")) for r in rows(e2, "document")}
+    wanted: dict[tuple[str, str], set[str]] = {}
+    for actor, (_k, _p, _h, given) in ACTORS[run].items():
+        for doc in documents(given):
+            wanted.setdefault(doc, set()).add(actor)
+    assert listed == wanted
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_identity_is_a_test_identity_marked_synthetic(run):
+    bound = json.loads(BINDINGS.read_text())["bindings"]
+    e1 = {r[0]: (r[2], r[3]) for r in rows(record(run), "id")}
+    assert set(e1) == set(IDENTITIES[run])
+    for who, wanted in IDENTITIES[run].items():
+        on = [b for b in bound if b["subject"] == who and b["instance"] == INSTANCE.get(run)]
+        if wanted is None:
+            assert not on, (run, who, "recorded as not bound by the disposable form")
+            continue
+        assert e1[who] == wanted, (run, who)
+        assert len(on) == 1 and on[0]["test"] is True and on[0]["role"] == wanted[0], (run, who)
+    assert any(b["subject"] == "ana" and b["test"] is True for b in bound)
+
+
+@pytest.mark.parametrize("run", ("SC-2.1", "SC-4.1"))
+def test_each_seed_builds_and_its_start_hashes_are_the_recorded_ones(run):
+    m = seeds()
+    s, instance = m.build(run)
+    got = m.hashes(s, instance)
+    e4 = record(run).split("## E-4", 1)[1].split("## E-5", 1)[0]
+    assert re.search(rf"[Ss]tate start `{got['state']}`", e4), (run, got)
+    assert re.search(rf"[Tt]rajectory start `{got['trajectory']}`", e4), (run, got)
+    later = m.hashes(*m.build(run, clock=lambda: m.SEEDING + timedelta(days=5)))
+    assert later == got, "the start hashes depend on when the seed is made"
+    from byoo_surface.layer import operations
+
+    actors = {e.actor for e in operations.trajectory(s.session(m.claim("bo"), instance)).entries}
+    assert actors == {"synthetic:Bo"}, actors
+
+
+def test_sc_5_1_starts_from_the_base_s_code_hash_and_no_instance():
+    e4 = record("SC-5.1").split("## E-4", 1)[1].split("## E-5", 1)[0]
+    assert f"base code start `{seeds().base_code()}`" in e4
+    assert "no instance" in e4
+
+
+# ---- the conditions of the start states --------------------------------------------------------------
+
+
+def conditions(run: str) -> dict[str, str]:
+    return {r[0]: r[1] for r in rows(record(run), "condition")}
+
+
+def test_sc_2_1_runs_on_its_first_pairing_and_its_conditions_hold_as_recorded():
+    from ant_entry import process
+
+    assert re.search(
+        r"^\| light \|.*\| assembled \|",
+        (ROOT / "docs/registry/matrix.md").read_text(),
+        re.MULTILINE,
+    )
+    m = seeds()
+    onto = process.ONTOLOGY
+    attests = [a.name for a in onto.actions for x in a.attachments if x.attests]
+    waive = next(a for a in onto.actions if a.name == "waive")
+    assert attests == ["ingest"] and waive.attachments[0].name == process.JUSTIFICATION
+    assert onto.status_schemes == () and set(process.READING) <= onto.always_admissible
+
+    # (b) one actant both perspectives read, each by a characterization of its own
+    def read(records):
+        return {v["@id"] for r in records.values() if r["type"] == "Characterization"
+                for v in r["fields"].get("characterizes", [])}  # fmt: skip
+
+    assert read(m.koi_reading()) & read(m.koi_material())
+    # (a) the batch: one finding that cannot be waived (refused whole), one that can
+    from byoo_surface.layer import operations
+
+    s, inst = m.build("SC-2.1", clock=lambda: m.SEEDING + timedelta(days=1))
+    batch = m.koi_material()
+    ingest = {"source": "notes", "candidates": batch, "records": list(batch)}
+    refused = operations.call(
+        s, m.claim("bot"), inst, "act.ingest", {"mode": "trial", "params": ingest}
+    )
+    assert {(f.id, f.tier, f.record) for f in refused.refusal.findings} == {
+        ("ANT-XREF-CHARACTERIZATION", "tier-1", m.SEEDED_READING)
+    }
+    del batch[m.SEEDED_READING]
+    ingest = {"source": "notes", "candidates": batch, "records": list(batch)}
+    tried = operations.call(
+        s, m.claim("bot"), inst, "act.ingest", {"mode": "trial", "params": ingest}
+    )
+    assert (m.KOI + "translation/ethnographic", "tier-2") in {
+        (f.record, f.tier) for f in tried.trial.findings
+    }
+    # UC-11 (iv): E2's waiver is held and has expired by the run, so it excuses nothing
+    found = operations.findings(s.session(m.claim("ana"), inst)).findings
+    first = [f for f in found if f.finding.record == m.KOI + "translation/architectural"]
+    assert first and not any(f.waived for f in first)
+    actions = [e.action for e in operations.trajectory(s.session(m.claim("ana"), inst)).entries]
+    assert actions[-2:] == ["ingest", "waive"]
+    # (e) the brief has the user leave one change trialled and not landed
+    assert "leave one change of yours trialled and not landed" in expected_brief("SC-2.1", "E1")
+    assert conditions("SC-2.1") == dict.fromkeys(
+        ("UC-1d", "UC-8", "UC-11 (iv)", "(a)", "(b)", "(c)", "(d)", "(e)"), "met"
+    )
+
+
+def test_sc_4_1_runs_on_its_fallback_and_its_conditions_hold_as_recorded():
+    from agentic_entry import process
+
+    matrix = (ROOT / "docs/registry/matrix.md").read_text()
+    assert re.search(
+        r"^\| agentic \| refused \([0-9]+ reasons\) \|.*\| assembled", matrix, re.MULTILINE
+    )
+    onto = process.ONTOLOGY
+    accept = next(a for a in onto.actions if a.name == "accept")
+    assert [c.decider for c in onto.status_changes] == [process.CHIEF_ENGINEER]
+    assert accept.attachments[0].attests
+    add = next(a for a in onto.actions if a.name == "add_entry")
+    assert {x.name for x in add.attachments if x.requirement.value == "required"} == {
+        process.JUSTIFICATION,
+        process.LOG_ENTRY,
+    }
+    assert not any(a.trial_default for a in onto.actions)
+    m = seeds()
+    assert len(m.QUEUE) == 12
+    from byoo_surface.layer import operations
+
+    s, inst = m.build("SC-4.1")
+    entries = operations.trajectory(s.session(m.claim("bo"), inst)).entries
+    assert [e.action for e in entries][1:] == ["add_entry", "accept", "waive"]
+    assert entries[2].decider == "enforced" and entries[2].attachments == (process.ACCEPTANCE,)
+    assert conditions("SC-4.1") == {
+        "start trajectory": "met",
+        "(a)": "met",
+        "(b)": "met",
+        "(c)": "not met",
+        "(d)": "met",
+    }
