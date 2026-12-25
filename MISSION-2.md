@@ -80,7 +80,7 @@ An operator sees, across all running cases, what is theirs to do, what they may 
   - the OB-CAIE and DEER patterns.
 
   The catalogue is outlined.
-- **G8. Simpler.** Smaller, clearer and leaner in dependencies than at M3.
+- **G8. Simpler and documented.** Smaller, clearer and leaner in dependencies than at M3. Laid out and documented to scientific Python practice, so that standard tools generate the reference documentation from the code.
 
 ## Non-goals
 
@@ -89,7 +89,7 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 - Persisting or rebuilding the full state; a data platform for the logs *(default)*.
 - Enforcing use, administering the systems byoo touches, or a synchronisation engine; identity beyond a GitHub handle (OD-2).
 - Rebuilding the catalogued systems here; surfaces beyond MCP and the command line *(default)*.
-- The documentation site (#32), the PyPI release (#31), a hosted service (#34), a graphical interface, performance work.
+- Publishing the documentation site (#32; the documentation builds locally), the PyPI release (#31), a hosted service (#34), a graphical interface, performance work.
 
 ## How the work is organised
 
@@ -113,7 +113,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | 0. Close Mission 1 | Land the parked units and the `byoo` command; accept TQ1; WP6b-2 after his run of the agentic guide; the scat-tools licence (PC-30) to him; rewrite the front doors | M4; D-11 | His merge of M4 |
 | 1. Research | Flexo MMS and SysML v2; SQLite and MongoDB; oracle interfaces; large event logs; MCP servers and images; the fit with DSG's mission-twin work | D-1 | ACE |
 | 2. Design | Concept audit; catalogue outlines; trade studies; throwaway prototypes; draft contracts | D-2, D-3 | **His design review**; M5 |
-| 3. Core | Contracts written; base refactored, SCAT's suite green | D-4, D-5 | ACE |
+| 3. Core | Contracts written; base refactored and documented, SCAT's suite green | D-4, D-5 | ACE |
 | 4. Representations and examples | Four representations; examples rebuilt; pattern examples | D-6, D-7 | ACE; M6 |
 | 5. Operator surface | Operator's view, rendered procedure, guides; WP6e's runs and the rest of WP7 | D-8, D-9 | ACE |
 | 6. Close | Simplicity record; README to the delivered state; fresh acceptance review | D-10, D-11 | His acceptance; M7 |
@@ -129,7 +129,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | D-5 | **The refactored base**, serving each class as an MCP server with a command line and an image definition | G1 to G6 |
 | D-6 | **Four representations** (RDF, SysML v2, SQLite, MongoDB), each with an example, and one example spanning systems | G3, G7 |
 | D-7 | **Example classes**: the existing processes and domains rebuilt; OB-CAIE and DEER | G7 |
-| D-8 | **Operator surface and guides**: the operator's view, the rendered procedure, and guides from writing a class to instantiating it (twice) and using it | G6 |
+| D-8 | **Operator surface and documentation**: the operator's view; the rendered procedure; guides from writing a class to instantiating it (twice) and using it; the documentation source with its generated API reference | G6, G8 |
 | D-9 | **WP6e and the rest of WP7**, moved from the first mission (OD-1) | G6, G7 |
 | D-10 | **Simplicity record** (M3 against the end) and the decisions log | G8 |
 | D-11 | **Front doors**: `AGENTS.md` and `README.md`, below | G6 |
@@ -141,7 +141,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
   - the organisation and method (work packages, the decision loop, verbal approvals quoted);
   - branching;
   - the rules (no AI attribution, read-only repositories, private sources never committed);
-  - tooling;
+  - tooling, including the docstring convention and the documentation build;
   - where state lives.
 - **`README.md`** covers:
   - what byoo is, with both figures;
@@ -169,11 +169,12 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and dependency lists at M3 and at the end |
 | R-13 | No change to `src/byoo` before the design review except phase 0's units; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` to the review's record; D-2, D-3 |
 | R-14 | Bring your own: a user writes a class outside the repository with no change to byoo; any class runs as two instances side by side with separate state, cases and logs; the guides' path runs as written | A class in a temporary folder outside the repository; two instances of one example; the guides run as tests through the installed command and MCP |
+| R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; the documentation build in CI, warnings as errors |
 
 ## Definitions
 
 - **Good:** operators carry out procedures through byoo with less effort than without it; command trusts the record; each catalogued system could be rebuilt on byoo as a short class instead of a bespoke tool; byoo is smaller and clearer than before.
-- **Good enough:** R-1 to R-14 met, D-1 to D-11 complete, and the design review passed before phase 3.
+- **Good enough:** R-1 to R-15 met, D-1 to D-11 complete, and the design review passed before phase 3.
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
@@ -188,7 +189,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 - SQLite and MongoDB are tested against real local stores; `gds-core` is surveyed, never a dependency; other tools come from D-3.
 - Example classes are synthetic and borrow structure only.
 - The non-goals marked *(default)*.
-- Records go under `docs/mission-2/`, code under `src/byoo/` and `packages/`.
+- The documentation uses Sphinx with numpydoc and autodoc, organised as tutorials, how-to guides, explanation and reference. `docs/` holds the documentation source; the first mission's build records move out of it where nothing reads them, and Mission 2's research and design records go under `notes/mission-2/`. Code stays under `src/byoo/` and `packages/`.
 
 ## Decisions
 

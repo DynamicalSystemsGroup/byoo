@@ -26,7 +26,7 @@ Numbering continues from the first mission.
 
 ## Phase 1: research spikes (D-1)
 
-**WP10 Research spikes.** Read-only; each unit a short record under `docs/mission-2/research/`, sources cited, ending in "what byoo takes, what it leaves". Units run in parallel.
+**WP10 Research spikes.** Read-only; each unit a short record under `notes/mission-2/research/`, sources cited, ending in "what byoo takes, what it leaves". Units run in parallel.
 
 | Unit | Question |
 |---|---|
@@ -41,7 +41,7 @@ Numbering continues from the first mission.
 
 | WP | Goal | Depends on |
 |---|---|---|
-| **WP11 Concept audit** | Each concept of today's base kept, made a block, moved out, or removed, with its reason (D-2) | Approval (reads the base only) |
+| **WP11 Concept audit** | Each concept of today's base kept, made a block, moved out, or removed, with its reason; the package layout and documentation checked against the Scientific Python Development Guide (D-2) | Approval (reads the base only) |
 | **WP12 Catalogue outlines** | Each of the sixteen catalogued systems and the existing examples outlined as a concrete byoo class (domain, process, metric vector, logging policy), with its persistence points and surface; misfits recorded (R-13) | Approval |
 | **WP13 Trade studies** | Declaring the blocks and the metric vector; the domain interface across RDF, SysML v2, SQLite and MongoDB; the oracle interface; the logging policy's form, event schema and stores; the relation to `gds-core`; the MCP server and image packaging (D-3) | WP10, WP11 |
 | **WP14 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, and a logging policy, with two instances of one class side by side, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle) | WP12; WP13 in part |
