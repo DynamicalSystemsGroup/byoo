@@ -1,9 +1,11 @@
 """The review's coverage table names every criterion and every success test, judged or relaxed as the scope says.
 
-The review is the one record under `work-packages/` named `*-review.md` with a section headed "The coverage
-table"; its scope is the scope of work beside it. Each row of the table is one success test. Expected values come
-from the criteria (`docs/user-testing/criteria.md`), the matrix of `scenarios.md` section 8.1, the scope's lists of
-judged and relaxed criteria and the future-work list, never from the review, which gives only the rows checked.
+The review is the record the scope names in its D-5 row (the one scope whose D-5 names a review and "the
+coverage table"). Each row of the table is one success test. Expected values come from the criteria
+(`docs/user-testing/criteria.md`), the matrix of `scenarios.md` section 8.1, the scope's lists of judged and
+relaxed criteria and the future-work list, never from the review, which gives only the rows checked. A relaxed
+part (a part of a judged test that no user run tests) names an existing test node; a record bound as supporting
+evidence only is cited by no judged row.
 """
 
 from __future__ import annotations
@@ -20,12 +22,11 @@ TENS = {"twenty": 20, "thirty": 30, "forty": 40, "fifty": 50}
 
 
 def words_to_int(words: str) -> int:
-    """'thirty-two' as 32 (the criteria state their count in words)."""
+    """A count in words ('thirty-two') as an integer: the criteria state their count so."""
     return sum(TENS.get(w) or UNITS.split(" ").index(w) for w in words.split("-"))
 
 
 def success_tests() -> list[str]:
-    """Each success test's id, from the criteria's headings (UC-1 has one per act)."""
     tests = re.findall(r"^#### (UC-\d+[a-d]?) ", (SOURCES / "criteria.md").read_text(), M)
     assert tests, "no criterion heading in criteria.md"
     return tests
@@ -50,15 +51,17 @@ def table(body: str, first: str) -> list[list[str]]:
     return [[c.strip() for c in ln.strip("|").split("|")] for ln in lines if ln.startswith(first)]
 
 
-def review() -> Path:
-    found = [p for p in RECORDS.glob("*-review.md") if "\n## The coverage table" in p.read_text()]
-    assert len(found) == 1, f"one review with a coverage table expected, found {found}"
+def scope() -> tuple[Path, Path]:
+    """The scope whose D-5 row names a review with the coverage table, and that review."""
+    d5 = r"^\| D-5 \|.*?`([\w-]+-review\.md)`.*the coverage table"
+    hits = ((s, re.search(d5, s.read_text(), M)) for s in RECORDS.glob("*-scope-of-work.md"))
+    found = [(s, RECORDS / m[1]) for s, m in hits if m]
+    assert len(found) == 1 and found[0][1].is_file(), f"one scope and its review expected: {found}"
     return found[0]
 
 
 def scope_line(pattern: str) -> str:
-    path = review().with_name(review().name.replace("-review.md", "-scope-of-work.md"))
-    line = re.search(rf"^\*\*The \w+ {pattern}\*\*.*$", path.read_text(), M)
+    line = re.search(rf"^\*\*The \w+ {pattern}\*\*.*$", scope()[0].read_text(), M)
     assert line, f"the scope has no line '{pattern}'"
     return line[0]
 
@@ -73,15 +76,23 @@ def relaxed() -> dict[str, str]:
 
 
 def matrix() -> dict[str, set[str]]:
-    """scenarios.md 8.1: each scenario's marked columns ('1a', '2', ...)."""
     body = (SOURCES / "scenarios.md").read_text().split("### 8.1", 1)[1].split("### 8.2", 1)[0]
     head, *rest = table(body, "| ")
     return {r[0]: {head[i] for i, c in enumerate(r) if c == "x"} for r in rest}
 
 
+def section(heading: str) -> str:
+    parts = re.split(rf"^## {heading}.*$", scope()[1].read_text(), flags=M)
+    assert len(parts) == 2, f"the review has no section '{heading}'"
+    return re.split(r"^## ", parts[1], flags=M)[0]
+
+
 def rows() -> list[list[str]]:
-    body = re.split(r"^## The coverage table.*$", review().read_text(), flags=M)[1]
-    return table(re.split(r"^## ", body, flags=M)[0], "| UC-")
+    return table(section("The coverage table"), "| UC-")
+
+
+def paths(text: str) -> list[str]:
+    return re.findall(r"work-packages/[\w./-]+?\.md", text)
 
 
 def test_every_criterion_and_success_test_is_a_row():
@@ -113,7 +124,25 @@ def test_every_relaxed_row_names_its_future_work_row():
 def test_every_judged_row_names_existing_records_of_scenarios_that_carry_it():
     carried = matrix()
     for row in (r for r in rows() if r[0] in judged()):
-        test, paths = row[1].split()[0], re.findall(r"work-packages/[\w./-]+?\.md", row[3])
-        assert paths and all((ROOT / p).is_file() for p in paths), (test, paths)
-        scenarios = {m[0] for p in paths if (m := re.match(r"SC-[\dF]+\.\d+", Path(p).name))}
+        test, cited = row[1].split()[0], paths(row[3])
+        assert cited and all((ROOT / p).is_file() for p in cited), (test, cited)
+        scenarios = {m[0] for p in cited if (m := re.match(r"SC-[\dF]+\.\d+", Path(p).name))}
         assert any(test.removeprefix("UC-") in carried.get(s, ()) for s in scenarios), row[:4]
+
+
+def test_every_relaxed_part_names_existing_test_nodes_and_existing_supporting_records():
+    parts = table(section("Relaxed parts"), "| RP-")
+    assert parts, "the review lists no relaxed part"
+    for part in parts:
+        nodes = re.findall(r"([\w/.-]+\.py)::(\w+)", part[4])
+        assert nodes, part[:2]
+        for file, name in nodes:
+            assert re.search(rf"^def {name}\(", (ROOT / file).read_text(), M), (part[0], file, name)
+        assert all((ROOT / p).is_file() for p in paths(part[5])), part[:2]
+
+
+def test_no_judged_row_cites_a_record_bound_as_supporting_only():
+    supporting = set(paths(section("Records bound as supporting evidence only")))
+    assert supporting and all((ROOT / p).is_file() for p in supporting), supporting
+    for row in (r for r in rows() if r[0] in judged()):
+        assert not supporting & set(paths(row[3])), row[:4]
