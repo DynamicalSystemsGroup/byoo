@@ -26,6 +26,7 @@ import pytest
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
 from support import budgets, sizes
+from support.hostile import combined, formatter_spy, shown_through_formatter
 
 from byoo.domain import (
     DeclarationError,
@@ -1025,6 +1026,36 @@ GUIDANCE = types.MappingProxyType(
 def test_a_message_of_the_guidance_store_shows_a_name_as_the_formatter_does(label, name):
     """DC-12: the message is at most the bound, one printable line, and holds the name as shown."""
     hold(GUIDANCE[label](name), name)
+
+
+# ---- each site hands the name to the formatter
+
+ROUTED = combined()
+# a section's name and the first word of a locality statement hold no line break
+UNBROKEN = combined("newline", "c1", "line-separator")
+ROUTES = {
+    **{f"registry, {k}": (lambda n, f=f: f(n)[1]) for k, f in REGISTRY.items()},
+    "a section written twice": lambda n: twice_parts(n)[1],
+    **{f"finding, {k}": (lambda n, f=f: (f(n), n)[1]) for k, f in FINDING.items()},
+    **{
+        f"loader, {k}": (lambda n, f=f, k=k: (f(n), PREFIXED.get(k, "") + n)[1])
+        for k, f in LOADER.items()
+    },
+    **{
+        f"conformance, {k}": (lambda n, f=f, k=k: (f(n), CONFORMED.get(k, "") + n)[1])
+        for k, f in CONFORMANCE.items()
+    },
+    **{f"guidance, {k}": (lambda n, f=f: (f(n), n)[1]) for k, f in GUIDANCE.items()},
+}
+ROUTED_AS = {"registry, locality: none of the three": UNBROKEN, "a section written twice": UNBROKEN}
+
+
+@pytest.mark.parametrize("label", sorted(ROUTES))
+def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
+    """The name (as the site holds it) reaches `byoo.shown`: a site that shows it by code of its own fails here."""
+    seen = formatter_spy(monkeypatch)
+    expected = ROUTES[label](ROUTED_AS.get(label, ROUTED))
+    assert shown_through_formatter(seen, expected), label
 
 
 def test_a_message_of_the_guidance_store_within_the_bound_is_unchanged():

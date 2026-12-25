@@ -11,6 +11,7 @@ import sys
 import unicodedata
 
 import pytest
+from support.hostile import combined, formatter_spy, shown_through_formatter
 
 from byoo.coupling import overlay
 from byoo.shown import TEXT_BOUND, shown_name
@@ -69,6 +70,13 @@ def test_the_key_of_the_refusal_is_one_bounded_printable_line_as_shown(label):
     assert printable_line(key)
     assert len(str(e)) <= 2 * TEXT_BOUND
     assert printable_line(str(e))
+
+
+def test_the_key_hands_the_record_to_the_formatter(monkeypatch):
+    """The record reaches `byoo.shown`: a key shown by code of its own fails here."""
+    seen = formatter_spy(monkeypatch)
+    refused(combined())
+    assert shown_through_formatter(seen, combined())
 
 
 def test_an_ordinary_id_keeps_its_text_and_the_substituted_record_still_answers():

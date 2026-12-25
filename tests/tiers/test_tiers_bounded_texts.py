@@ -17,10 +17,13 @@ NUL; a lone surrogate; bidirectional controls; a line separator.
 
 from __future__ import annotations
 
+import functools
+import sys
 import unicodedata
 from datetime import UTC, datetime
 
 import pytest
+from support.hostile import combined, formatter_spy, shown_through_formatter
 
 from byoo.process import (
     Action,
@@ -390,6 +393,63 @@ def test_the_kind_of_an_expiry_that_is_no_time_is_one_bounded_printable_escaped_
     assert isinstance(got, Refusal), repr(got)[:200]
     shown = CLASS_NAMES[label]
     hold(parts(got), shown if len(shown) <= 80 else shown[:80])
+
+
+# ---- each site hands the name to the formatter
+
+ROUTED = combined()
+_HERE = sys.modules[__name__]
+ROUTES = {
+    "an advisory tier that blocks": test_an_advisory_tier_that_blocks_is_shown_as_one_bounded_printable_line,
+    "a tier declared twice": test_a_tier_declared_twice_is_shown_as_one_bounded_printable_line,
+    "a tier not declared": test_a_tier_that_is_not_declared_is_shown_as_one_bounded_printable_line,
+    "a declared tier, listed": test_a_declared_tier_with_a_hostile_name_is_listed_as_one_bounded_printable_line,
+    **{
+        f"not waivable, the {f}": functools.partial(
+            test_a_tier_that_is_not_waivable_is_shown_as_one_bounded_printable_line, f
+        )
+        for f in ("tier", "constraint", "subject")
+    },
+    **{
+        f"a tier the desk does not read, the {f}": functools.partial(
+            test_a_tier_the_desk_does_not_read_is_shown_as_one_bounded_printable_line, f
+        )
+        for f in ("tier", "constraint", "subject")
+    },
+    "the waivable tiers": test_the_waivable_tiers_the_desk_names_are_shown_as_one_bounded_printable_line,
+    **{
+        f"no waiver rule, the {f}": functools.partial(
+            test_a_tier_no_waiver_rule_of_the_action_is_for_is_shown_as_one_bounded_printable_line,
+            f,
+        )
+        for f in ("tier", "action")
+    },
+    "names no finding, the action": (
+        test_the_action_of_a_waiver_that_names_no_finding_is_shown_as_one_bounded_printable_line
+    ),
+    **{
+        f"names no finding, the {w}": functools.partial(
+            test_the_parameters_of_a_waiver_that_names_no_finding_are_shown_as_one_bounded_line, w
+        )
+        for w in ("rule_name", "record_name")
+    },
+    "justified by nothing": (
+        test_the_action_of_a_waiver_that_is_justified_by_nothing_is_one_bounded_printable_line
+    ),
+    "a justification missing": test_a_justification_that_is_missing_is_shown_as_one_bounded_printable_line,
+    "an expiry malformed": test_an_expiry_that_is_malformed_is_shown_as_one_bounded_printable_line,
+    "an expiry past": test_an_expiry_that_is_past_is_shown_as_one_bounded_printable_line,
+}
+
+
+@pytest.mark.parametrize("label", ROUTES)
+def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
+    """The site's own case, with its check of the texts (`hold`, which shows the name itself) left out, under a spy
+    on the formatter: a site that shows the name by code of its own fails here."""
+    monkeypatch.setattr(_HERE, "hold", lambda *a, **k: None)
+    seen = formatter_spy(monkeypatch)
+    ROUTES[label](name=ROUTED)
+    assert shown_through_formatter(seen, ROUTED), label
 
 
 # ---- an exception message that lists names is cut at the bound of a text -----------------------------------

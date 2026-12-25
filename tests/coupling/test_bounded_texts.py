@@ -22,6 +22,7 @@ from dataclasses import replace
 from typing import ClassVar
 
 import pytest
+from support.hostile import combined, formatter_spy, shown_through_formatter
 
 from byoo.coupling import (
     Coupling,
@@ -264,6 +265,17 @@ def test_a_reason_shows_a_name_as_the_formatter_does(label, name):
     hold(CASES[label](name), name)
 
 
+ROUTED = combined()
+
+
+@pytest.mark.parametrize("label", sorted(CASES))
+def test_a_reason_hands_the_name_to_the_formatter(label, monkeypatch):
+    """The name reaches `byoo.shown`: a site that shows it by code of its own fails here."""
+    seen = formatter_spy(monkeypatch)
+    CASES[label](ROUTED)
+    assert shown_through_formatter(seen, ROUTED), label
+
+
 # ---- the evaluator, derive_status and the hypothetical refusal
 
 MESSAGES = {}
@@ -422,6 +434,13 @@ def test_a_message_shows_a_name_as_the_formatter_does(label, name):
     """The messages of the evaluator and of `derive_status`: at most the bound, one printable line, holding the
     name as shown."""
     hold(MESSAGES[label](name), name)
+
+
+@pytest.mark.parametrize("label", sorted(MESSAGES))
+def test_a_message_hands_the_name_to_the_formatter(label, monkeypatch):
+    seen = formatter_spy(monkeypatch)
+    MESSAGES[label](ROUTED)
+    assert shown_through_formatter(seen, ROUTED), label
 
 
 # ---- several long names in one text, and the shape of the whole
