@@ -6,8 +6,9 @@ caller's name stands.
 - The identity checker words a group that shares an identity once, bounded there: every finding of the group holds
   that one text, the very object (a finding keeps a message already within the bound as it is).
 - A refusal of the loader, of the conformance adapter, and of the guidance store is one text the formatter returned
-  whole (`byoo.shown.bounded_text`): the formatter spy marks each text the formatter returns, and the refusal begins
-  with the mark.
+  whole (`byoo.shown.bounded_text`): the formatter spy marks each text the formatter returns and keeps each text it
+  escaped, and the refusal is the mark and the last text escaped, the whole refusal (a text that begins with a shown
+  name begins with the mark too, so the mark alone does not tell).
 """
 
 from __future__ import annotations
@@ -111,9 +112,9 @@ def guidance_held_twice() -> None:
     ],
 )
 def test_a_refusal_is_one_text_the_formatter_returned_whole(monkeypatch, refuse):
-    formatter_spy(monkeypatch)
+    escaped = formatter_spy(monkeypatch)
     with pytest.raises((ValueError, LookupError)) as e:
         refuse()
     text = str(e.value)
-    assert text.startswith(TAG), text[:200]
+    assert escaped and text == TAG + escaped[-1], text[:200]
     assert len(text) <= TEXT_BOUND

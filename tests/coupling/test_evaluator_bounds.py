@@ -1,8 +1,9 @@
 """The evaluator's refusals are each one text the formatter returned whole: a second law of a kind on one
 constraint, and a recorded status outside the status set, each built with the combined hostile text where the
 caller's name or status stands. The name in the text is shown as a name; the whole text is then shown through
-`byoo.shown.bounded_text`, so a later part (a long kind, a long list of statuses) cannot carry it past the bound. The
-formatter spy marks each text the formatter returns: the refusal begins with the mark."""
+`byoo.shown.bounded_text`, so the whole is within the bound however its parts add up. The formatter spy marks each text the formatter returns and keeps each text it escaped: the refusal is the mark and
+the last text escaped, the whole refusal (a text that begins with a shown name begins with the mark too, so the
+mark alone does not tell)."""
 
 from __future__ import annotations
 
@@ -39,9 +40,9 @@ def recorded_status_outside() -> None:
     ids=["a second law of a kind on one constraint", "a recorded status outside the set"],
 )
 def test_a_refusal_of_the_evaluator_is_one_text_the_formatter_returned_whole(monkeypatch, refuse):
-    formatter_spy(monkeypatch)
+    escaped = formatter_spy(monkeypatch)
     with pytest.raises(ValueError) as e:
         refuse()
     text = str(e.value)
-    assert text.startswith(TAG), text[:200]
+    assert escaped and text == TAG + escaped[-1], text[:200]
     assert len(text) <= TEXT_BOUND
