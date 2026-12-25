@@ -87,9 +87,14 @@ def test_the_thirty_by_fifty_record_is_refused_before_any_codec_runs():
     assert got["codecs_ran"] == [] and got["kept"] is True
 
 
+WRITE = 10
+"""The base in seconds of the time a codec may take to write the record (`budgets.seconds`); the child is killed at
+twice it (a base too), so that the kill sits above the bound at every factor."""
+
+
 @pytest.mark.parametrize("codec", ["turtle", "markdown"])
 def test_a_record_just_under_the_bound_is_written_by_the_codec_in_time(codec):
-    got = run_child(CHILD, {"codec": codec, "rows": ROWS[codec]}, seconds=10)
+    got = run_child(CHILD, {"codec": codec, "rows": ROWS[codec]}, seconds=2 * WRITE)
     assert got["written"] == 1 and got["bytes"] > 100_000
-    assert got["seconds"] < budgets.seconds(10)
+    assert got["seconds"] < budgets.seconds(WRITE)
     assert got["rss_mb"] < budgets.held_under(900 * 2**20) // 2**20
