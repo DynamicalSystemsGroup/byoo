@@ -94,9 +94,8 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 
 ## Pending: rows that wait on reviews not yet written
 
-Two reviews do not exist, so the rows that depend on them are not written. Each line below stays until its file exists; the test then fails until the line is removed and the review's open observations are ranked in the table above.
+One review does not exist yet, so the rows that depend on it are not written. Each line below stays until its file exists; the test then fails until the line is removed and the review's open observations are ranked in the table above.
 
-- pending: work-packages/WP6b-2-review.md
 - pending: work-packages/WP6e-review.md
 
-What each will add. The open observations of `WP6b-2-review.md`, and the three routed needs it owns (m1, the locality levers, coupling locality: `WP6b-1-review.md` G-1), with R-22's digest comparison against the baseline (G-2). The outcome of the nine pairings and of SN-3 and SN-8 as routed there will confirm or move the rows FW-18 to FW-22, SN-3 and SN-8. The open observations of `WP6e-review.md` and every finding WP6e set aside, including its ruling on UC-23's third case (`WP6f-review.md`, the finding rule), will confirm or move FW-27, FW-29, FW-39 to FW-44 and TR-AC-5.
+`WP6b-2-review.md` now exists and leaves no observation open: m1 is recorded (no lock differs per action), no locality lever or coupling locality was built (FW-22 confirmed), the clones' digests are in its R-12 row, and the nine pairings' outcomes are in `docs/registry/matrix.md`, which confirms FW-18 to FW-22 as written. SN-3 and SN-8 stay as ranked, since the lean registry form does not carry them. What `WP6e-review.md` will add: its open observations and every finding WP6e set aside, including its ruling on UC-23's third case (`WP6f-review.md`, the finding rule), will confirm or move FW-27, FW-29, FW-39 to FW-44 and TR-AC-5.

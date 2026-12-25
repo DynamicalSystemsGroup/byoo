@@ -84,32 +84,31 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 21:22 (step-back). The board holds the rows.
+As of Thu 24 Dec 2026, 23:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | **PR check green at 22:10** on 5dc1b1a0 (run 51701487145), mergeable; the chief engineer told | his to merge; then close the loop (main into dev, behind 0) |
-| gate49 (WP6b-2 B3a, B3b, B3c) | **merged** at 244e692d (ci/gate49b green) | done |
-| gate50b (TQ1-U6a, WP6b-2 B4, WP8-CI1-V, WP8-CI1-W; 211af135) | macOS green | merge on ci/gate50b green, or on ci/gate51b under the superset rule (PM5) |
-| gate51b (WP6b-2 B4b, B5b with B5a, WP8-CI1-S, plus G51-fix: contracts row, s4-rest as complement; aff74033) | macOS green (partial: fast, s4-rest, coverage; rest carried from gate51); ci/gate51b on the new matrix, one shard left | merge right after gate50 (PM6); then PM5 restarts and narrows the guard, then stops |
-| gate52 | TQ1-U1a (timing pairs running), TQ1-U4 (round 2 in review, heavy runs), WP6e U1 (round 4 passed, 5256da71) | each merges dev first, then one gate (PM6) |
-| TQ1 | writing or in review: U2a (sizes, about 600; leftovers bounded to limit-derived), U2c (ledgers, 844e3b2d, in review); next: U2b, class 1 (U1b to U1e), class 5 (U5a to U5c, prunes) | |
-| WP6b-2 acceptance | after gate51b merges (B5) | the ACE writes `WP6b-2-review.md` with a fresh-context checker |
-| WP6e | U1 ready for gate52; U2 and the runs wait for M3 merged and B5 on dev | |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | PR check green at 22:10 on 5dc1b1a0 (run 51701487145), mergeable | the chief engineer's to merge; then close the loop (main into dev, behind 0) |
+| WP6b-2 | **every unit on dev** (B1, B2, B3a to B3c, B4, B4b, B4c, B5a, B5b; gate49 to gate52); the B4c list bypass was found after merge and fixed | the ACE's acceptance review is running (fresh-context checker); then `WP6b-2-review.md`, then his run of the finish line and his merge of the milestone PR carrying it |
+| gate53 (TQ1-U2c, U2b with U2a and U2a-2, U1b, U5a0) | macOS and ci/gate53 running | merge on both green (PM6) |
+| TQ1 | writing: U5a1 to U5a4 (in parallel on U5a0); next: U4b (after U1b), U1c to U1e, U5b, U5c, the seeds prune, the duplicates map | |
+| WP6e | U1 on dev (gate52); U2 started at 23:13 (U2k kit first, then U2f, U2g, U2r); the runs wait for M3 on main (fb11ab2d) | |
 | WP7's rest | waits on WP6b-2 and WP6e | |
-| PM rotation | PM6 (`local_d0b13fdb-2091-40fe-8dea-80d0432576d4`, since 19:15) takes every new unit; PM5 drains gate50 and the guard restart | PM5 stops once it holds no unit |
+| PM rotation | PM6 (`local_d0b13fdb-2091-40fe-8dea-80d0432576d4`, since 19:15) holds every unit; PM5 stopped at 21:35 | rotate to PM7 at the next quiet point after gate53 merges (handover refreshed first) |
 
-**Step-back 21:22, measured:**
-- Merges: 1 merge in 2 hours (gate49). The bottleneck is the old 1 h 35 Linux job; gate51b brings the 31-minute matrix.
-- Size: no unit is over about 600 source lines measured against its base.
-- Failed review rounds: no unit is past a second failed review round.
-- Load: 7 to 10. Disk: 96 GiB free.
-- Scratchpads: PM5's is 6.3 GB (review trees in use), the ACE's 371 MB.
+**Step-back 23:22, measured:**
+- Merges: about 14 units in 2 hours, through gate50, gate51b, WP8-GUARD-SCOPE and gate52. Up from 1 in the 2 hours before; the 31-minute CI is on.
+- Size and rounds: no unit is past 600 source lines against its base (U5a0 at 682 with a docstring list, accepted by PM6), and none is past a second failed review round.
+- Load 17. Disk: 98 GiB free.
+- Scratchpads: PM5's is 1.7 GB, the ACE's 549 MB.
+- Worktrees: no merged unit left.
 
-**Rules since 19:22**, in `briefs/ace-orders.md`:
-- the superset rule for Linux proofs;
-- dev merged into every unit before review and before a gate;
-- sizes named only where derived from a limit.
+**Rules and calls since 21:22:**
+- Time: record times come from `date`.
+- B4c's fix lives once, in pairing.py; WP6e U1 imports it.
+- Child processes inherit the import roots (TQ1-U4b) instead of a listing rule.
+- U5a is cut by folder, with the shared catalogue first, so the folder units run in parallel.
+- WP6e U2 starts before M3; only the runs wait.
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
