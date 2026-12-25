@@ -31,7 +31,7 @@ Not recorded yet: filled at the replay, with the comparison.
 
 The same seed as SC-3.3 (`AGENTIC`), built locally:
 - state start 4fedd720eb49dcf3159364432eadb798108831c1c3ee2e46435a44ade850e632 (the instance's digest)
-- trajectory start c65d35675270626428c4ecac6383a0368afac3ad0ca2250550e5b5d65dd48ba5 (each time left out)
+- trajectory start c65d35675270626428c4ecac6383a0368afac3ad0ca2250550e5b5d65dd48ba5 (only each time and a waiver's expiry value left out; every attachment word kept)
 - candidates start 07809079820fcbe307461ddab94c00da1114d77126436e11eab920b426b6ad6e (the prepared set)
 
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the replay:

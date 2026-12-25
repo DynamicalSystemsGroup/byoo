@@ -64,7 +64,7 @@ Not recorded yet: filled after the run (protocol 5.2, 5.3, and 5.4's recipe for 
 
 The seed, built by `scripts/usertest/glossary_runs.py` (`HEAVY`): heavy-glossary's seed `lanterns`, started by cy; dex stubs the mantle's definition and its canonical definition; cy signs off that face and the makers' flue face (`set_status` to `done`, with a signature). 28 entries.
 - state start 74fb8f16b9ab759e822807e877ef6ebc2aa57bc7e8d0f89525e250b3b8a12209 (the instance's digest)
-- trajectory start a971de74508be3d22135e578fbc520772fe827c5d0db1451f2805d9bebb7adc6 (each time left out)
+- trajectory start a971de74508be3d22135e578fbc520772fe827c5d0db1451f2805d9bebb7adc6 (only each time and a waiver's expiry value left out; every attachment word kept)
 
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
 - UC-2: met (ana, coder, a person; bot, assistant, a machine)

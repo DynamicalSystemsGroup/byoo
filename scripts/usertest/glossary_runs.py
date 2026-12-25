@@ -9,7 +9,9 @@ seed is the pairing's own seed `lanterns`, then a list of requests landed in ord
 marked synthetic. The evaluator rebuilds a seed on the hosted instance with the same requests.
 
 The start hashes are the state's digest (the instance's own, over the stage and the records) and a hash of the
-trajectory with its process records, each time left out (`at`): a hosted instance stamps its own times.
+trajectory with its process records, leaving out only what varies between replays: each time (`at`), since a
+hosted instance stamps its own, and a waiver's expiry value. Every other attachment word (a signature, a
+justification, an acceptance) is in it, so a changed word changes the hash.
 """
 
 from __future__ import annotations
@@ -237,9 +239,20 @@ def build(seed: Seed) -> Built:
     return Built(surface, seed, tuple(landed))
 
 
+EXPIRY = "expiry"
+"""The waiver's attachment whose value is a time, and so varies between replays."""
+
+
 def _untimed(value: Any) -> Any:
+    """`value` without what varies between replays: each time (`at`) and a waiver's expiry value. Every other
+    attachment word (a signature, a justification, an acceptance) stays."""
     if isinstance(value, dict):
-        return {k: _untimed(v) for k, v in value.items() if k != "at"}
+        expiry = value.get("name") == EXPIRY and "content" in value
+        return {
+            k: _untimed(v)
+            for k, v in value.items()
+            if k != "at" and not (expiry and k == "content")
+        }
     if isinstance(value, list):
         return [_untimed(v) for v in value]
     return value

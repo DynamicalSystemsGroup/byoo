@@ -57,7 +57,7 @@ Not recorded yet: filled after the run (protocol 5.2, 5.3; each message R1 relay
 
 The seed, built by `scripts/usertest/glossary_runs.py` (`AGENTIC`): agentic-glossary's seed `lanterns`, started by ana; ana accepts each entry not yet accepted (each face with its sign-off); bot waives the buyers' gap on wick, with its justification. 26 entries, each reviewed.
 - state start 4fedd720eb49dcf3159364432eadb798108831c1c3ee2e46435a44ade850e632 (the instance's digest)
-- trajectory start c65d35675270626428c4ecac6383a0368afac3ad0ca2250550e5b5d65dd48ba5 (each time left out)
+- trajectory start c65d35675270626428c4ecac6383a0368afac3ad0ca2250550e5b5d65dd48ba5 (only each time and a waiver's expiry value left out; every attachment word kept)
 - candidates start 07809079820fcbe307461ddab94c00da1114d77126436e11eab920b426b6ad6e (the sha256 of the prepared set the user holds)
 
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
