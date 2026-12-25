@@ -446,3 +446,44 @@ def test_the_formatters_tagged_output_and_a_text_it_shows_whole_do_not_bypass(mo
     ):
         assert not hostile.bypassed(place, text), ascii(place[:200])
         assert hostile.shown_through_formatter(place, text), ascii(place[:200])
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "n" * 10**6,
+        "w" * 40,
+        "ab\x1bcd\nefab\x1bcd\nef" + "n" * 32,  # its first characters again, inside its own writing
+        hostile.combined() + "n" * 32,
+    ],
+    ids=["a million of one letter", "a word of one letter", "a head that repeats", "combined"],
+)
+def test_a_text_shown_only_through_the_formatter_does_not_bypass_it(monkeypatch, text):
+    """First characters inside the text's own run, or inside a trace the formatter returned, are not a write of
+    their own, however often they occur there."""
+    hostile.formatter_spy(monkeypatch)
+    for place in (
+        shown.shown_name(text),
+        f"tier {shown.shown_name(text)}; as {shown.shown_repr(text)}",
+        shown.bounded_text(text),
+        shown.bounded_text(f"tier {shown.shown_name(text)}"),
+    ):
+        assert not hostile.bypassed(place, text), ascii(place[:200])
+        assert hostile.shown_through_formatter(place, text), ascii(place[:200])
+
+
+def test_a_place_that_holds_raw_a_character_of_the_text_the_formatter_escapes_bypasses_it(
+    monkeypatch,
+):
+    """A raw slice from the middle of the text, with no run and not its first characters, still bypasses by any
+    control, bidirectional mark, separator or surrogate it carries (a newline splits a place, so it does not)."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    good = shown.shown_name(text)
+    escaped = [c for c in dict.fromkeys(text) if c != "\n" and not c.isprintable()]
+    assert len(escaped) >= 6
+    for bad in [text[3:30], *escaped]:
+        for place in (f"x {bad}", f"tier {good} or {bad}"):
+            assert hostile.bypassed(place, text), ascii(place[:200])
+            assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
+    assert not hostile.bypassed(f"{good}\nnext line", text)
