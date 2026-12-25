@@ -20,10 +20,10 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
    `isError: true` tool-execution errors, the latter meant for the model to self-correct on [4]. This maps onto G1's
    "typed errors, a conformance finding is never a bug": a refusal is a tool-execution error with a typed body, a
    defect is a protocol error.
-3. **The tool list may vary with the caller's authorization but not with the connection.** It must be deterministic in
-   order and must not vary "per-connection or as a side effect of other requests" [4]. A catalogue computed from a
-   class's declarations at each call, filtered by role, is therefore within the rules; a list that grows as an
-   instance advances through stages is not, unless the change is announced by list-changed and is a function of
+3. **The tool list may vary with the caller's authorization but not with the connection.** Servers SHOULD return it in a
+   deterministic order; it MUST NOT vary "per-connection or as a side effect of other requests" [4]. A catalogue
+   computed from a class's declarations at each call, filtered by role, fits that text; a list that grows as an
+   instance advances through stages would not, unless the change is announced by list-changed and is a function of
    stored state rather than of the connection.
 4. **State is explicit under the new revision.** The specification's own guidance for stateful tools is to return a
    handle from a creating tool and accept it as an argument later, validating the caller's authority on every call
@@ -39,16 +39,16 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
    follow it and should take credentials from the environment [6]. This is the actor-credential split RS7 needs: a
    verified token subject over HTTP, an environment or flag value over stdio and the command line.
 7. **The Python SDK has two lines.** `mcp` 1.30.0 (7 Sep 2026) is the 1.x line, which byoo locks (`mcp>=1.30,<2`);
-   it still receives critical fixes and security patches, and its README tells users to keep `<2` [7][8][9]. `mcp`
-   2.4.1 on PyPI supports the 2026-07-28 revision, needs Python 3.11 or later, is MIT licensed [7][10]. Both are MIT.
+   it still receives critical fixes and security patches, and its README tells users to keep `<2`, while the same README
+   calls v2 the current stable release [7][8][9]. `mcp` 2.4.1 (23 Dec 2026, not a pre-release [19]) supports the 2026-07-28 revision, needs Python 3.11 or later, is MIT licensed [7][10]. Both are MIT.
 8. **v2 breaks what byoo's adapter uses.** FastMCP is renamed `MCPServer` (`mcp.server.mcpserver`); the low-level
    `Server`'s decorators (`@server.list_tools()`, `@server.call_tool()`) become `on_*` constructor keywords with
-   `(ctx, params)` handlers that return full result types; tool exceptions no longer become `isError` results; the
+   `(ctx, params)` handlers that return full result types; on the low-level `Server`, tool exceptions no longer become `isError` results (`MCPServer`'s `@mcp.tool()` still converts generic exceptions to them); the
    lifespan runs once at the session-manager's start under HTTP; `stateless_http`, host and port move from the
    constructor to the `run`/`streamable_http_app` calls; the WebSocket transport and `McpError` (now `MCPError`) go;
    `httpx` and `httpx-sse` give way to `httpx2`; `pydantic-settings` is dropped; `opentelemetry-api` and an exactly
    pinned `mcp-types` are added; POST bodies are limited to 4 MiB by default [10].
-9. **How the first mission uses the SDK.** `byoo_surface/mcp/sdk.py` (781 lines) holds every `mcp` import so that "a
+9. **How the first mission uses the SDK.** `byoo_surface/mcp/sdk.py` (781 lines) holds every `mcp` import of byoo_surface (scat-tools imports FastMCP directly [20]) so that "a
    change of the SDK touches one file"; it builds the low-level `Server` with exactly two handlers (`tools/list`,
    `tools/call`), turns the SDK's own input check off (`validate_input=False`, "the schema describes and never
    gates"), returns `structuredContent` and `isError`, and wraps the SDK's streamable HTTP app in its own middleware
@@ -64,21 +64,21 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
     name through the entry-point group `byoo_surface.entries`, one per workspace package [11][14]. So "two
     instances side by side" (R-14) is now two containers, or two instances of one entry in one store; the SDK does
     not stop either (my inference).
-11. **The image practice already exists and matches the usual practice.** `deploy/Containerfile` is a single-stage
-    build: base `python:3.12.8-slim-bookworm` pinned by tag, uv copied from `ghcr.io/astral-sh/uv:0.9.18`, `git`
+11. **The image practice already exists and matches the usual practice.** `deploy/Containerfile` has one build stage after a uv helper stage: base `python:3.12.8-slim-bookworm` pinned by tag, uv copied from `ghcr.io/astral-sh/uv:0.9.18`, `git`
     installed without recommends (the store runs the git program), `uv sync --frozen --no-dev --no-editable
     --compile-bytecode` on named packages, a system user at uid 10001, a volume for the git store, `EXPOSE 8000`,
     environment defaults, a Python `HEALTHCHECK` on `/healthz`, an exec-form `ENTRYPOINT`. Its compose file runs it
     read-only, all capabilities dropped, `no-new-privileges`, behind a Caddy proxy published on 127.0.0.1 only; the
     build is a local one and nothing is pushed [15][16]. The comment in it says to pin bases by digest for a hosted
     build.
-12. **Published guidance agrees, and adds two things.** uv's Docker guide recommends a two-stage build (a builder with
-    `uv sync --frozen --no-install-project --no-editable`, then `uv sync --locked --no-editable`, with a cache mount
-    and `UV_LINK_MODE=copy`), copying only `/app/.venv` into a fresh final stage, `UV_NO_DEV=1`, and pinning the uv
-    image by version, by digest for reproducibility; it does not cover non-root users [17]. Docker's practice: multi-stage
+12. **Published guidance agrees, and adds two things.** uv's Docker guide shows a two-stage example (a builder with
+    `uv sync --frozen --no-install-project --no-editable`, then `uv sync --locked --no-editable`, with a cache mount),
+    copying only `/app/.venv` into a fresh final stage. Its other sections give `UV_NO_DEV=1`, `UV_LINK_MODE=copy` and
+    `--compile-bytecode`, and say to pin the uv image by version or digest (its example uses `:latest`); it does not
+    cover non-root users [17]. Docker's practice: multi-stage
     builds, `.dockerignore`, minimal packages, digest-pinned bases, an explicit non-root uid, exec-form entry points
-    so the application is PID 1 [18]. byoo's image lacks the second stage (it ships `uv` and the build's tree) and the
-    digest pins; it has the rest.
+    so the application is PID 1 [18]. Against these, byoo's image today ships `uv` and the build's tree in
+    its final image and pins bases by tag, not digest [15]; the other practices listed are present.
 13. **Local build, no registry.** Nothing in the first mission's image path pushes or pulls beyond the build's own
     fetches (base images, the git package, locked wheels); the README says "the person who builds runs it", and
     `up.sh` runs with `--pull never` [13][15]. The fetch at build time is the only network use, and it is by hash from
@@ -86,10 +86,10 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
 
 ## Where sources disagree or are thin
 
-- **SDK v1 against v2.** The specification's current revision is 2026-07-28 but byoo's locked 1.30.0 predates it; I
-  could not confirm from the sources read which protocol revisions 1.30.0 negotiates (the v1 README names none), nor
-  the v2 release date or whether any 2.x release is still labelled a pre-release; PyPI's metadata showed 2.4.1 as
-  latest [7]. The v2 migration guide was read only to 100,000 of 194,000 characters; its auth and low-level
+- **SDK v1 against v2 (settled).** The specification's current revision is 2026-07-28; mcp 1.30.0 negotiates
+  2024-11-05, 2025-03-26, 2025-06-18 and 2025-11-25 (`SUPPORTED_PROTOCOL_VERSIONS` on the v1.x branch, read from the
+  branch, not the tag) [21], so it does not speak the stateless revision. 2.4.1 was released 23 Dec 2026 and is not a
+  pre-release [19]. The v2 migration guide was read only to 100,000 of 194,000 characters; its auth and low-level
   sections are summarised, not read in full [10].
 - **Statelessness.** The specification's HTTP transport is stateless; byoo's `call_tool` already runs one call at a
   time and keeps no per-connection state, so the move is small on the wire, but I did not read v1's session-manager
@@ -105,15 +105,16 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
 ## What byoo takes, what it leaves
 
 - **Takes:** the low-level server with two handlers and a catalogue rendered from the class's declarations, with the
-  SDK's input check off; typed refusals as `isError` results and defects as protocol errors; `structuredContent` with
+  SDK's input check off; typed refusals as `isError` results and defects as protocol errors (the first mission's pattern); `structuredContent` with
   a text mirror; explicit handles for instances and cases; the one-file SDK seam; role-filtered tool lists; token
   authorization only on HTTP, and stdio's actor from the environment or an option; Origin and Host checks and `/healthz`;
-  a read-only, non-root, capability-dropped container on a loopback-only proxy for local builds; a two-stage uv build
-  with digest-pinned bases.
-- **Leaves:** FastMCP or `MCPServer` as the surface (it registers tools by hand, which contradicts G1's catalogue
-  rule); resources and prompts as core concepts until an operator view needs them (G6); the SDK's own OAuth provider
+  a read-only, non-root, capability-dropped container on a loopback-only proxy for local builds.
+- **Leaves:** hand-registered tools (the SDK's high-level decorators register one tool per function; the catalogue
+  rule of G1 has no counterpart there; whether to use them is D-2's); resources and prompts as core concepts until an operator view needs them (G6); the SDK's own OAuth provider
   and client; the deprecated HTTP+SSE transport; session reliance (the new revision has none); any registry push or
-  hosted deployment (outward acts are the supervisor's); SDK 2 until D-2 prices the migration.
+  hosted deployment (outward acts are the supervisor's).
+- **Options for D-2 and D-4, undecided here:** SDK 1.x or 2.x (v2 migration items in finding 8, the 1.x line's
+  protocol range in the thin-sources section); a one-stage or two-stage image and digest or tag pins (findings 11, 12).
 
 ## Feeds
 
@@ -123,8 +124,8 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
 - R-14: one image, one process per instance today; D-2 decides one process per instance or many.
 - R-12: the adapter's 3,099 lines and the SDK's dependency set (v1: `httpx-sse`, `pydantic-settings`, `sse-starlette`,
   `python-multipart`, `jsonschema`; v2 swaps and adds more) count against the bar.
-- D-2's MCP and image study: stay on 1.x or move to 2.x; per-instance process or multi-class server; stateless HTTP;
-  single-stage or two-stage image; digest pinning. D-4: base-image and uv-version choices; D-5: the image definition.
+- D-2's MCP and image study: SDK line (1.x or 2.x) with its migration cost; per-instance process or multi-class server;
+  stateless HTTP; image stages and base pins. D-4: base-image and uv-version choices; D-5: the image definition.
 
 ## Sources
 
@@ -146,3 +147,6 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
 16. `deploy/disposable/compose.entries.yaml`, `compose.maker.yaml`, `up.sh`
 17. https://docs.astral.sh/uv/guides/integration/docker/
 18. https://docs.docker.com/build/building/best-practices/
+19. https://pypi.org/project/mcp/2.4.1/ (release 23 Dec 2026, no pre-release label; read 25 Dec 2026)
+20. `packages/scat-tools/src/scat_tools/mcp_server/server.py`, `reader.py`, `stage.py` (FastMCP imports)
+21. https://raw.githubusercontent.com/modelcontextprotocol/python-sdk/v1.x/src/mcp/shared/version.py (branch v1.x)
