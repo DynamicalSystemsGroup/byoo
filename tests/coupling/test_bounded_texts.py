@@ -24,8 +24,9 @@ from dataclasses import replace
 from typing import ClassVar
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
+from support.hostile import HOSTILE_TEXTS, combined
 
+from byoo import shown as formatter
 from byoo.coupling import (
     Coupling,
     CouplingError,
@@ -47,6 +48,21 @@ from .shelf import FACTS, TYPE, ladder, threshold
 # Each site runs one text that holds every hostile part (`combined`) and "astral", which is printable and shown
 # unchanged; the full set of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py).
 KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+
+# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
+TAG = "\u2983"
+
+
+def tagging_spy(monkeypatch, text):
+    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
+    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    real, head = formatter._escape, text[:8]
+    monkeypatch.setattr(
+        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
+    )
+    return TAG + real(head)
+
+
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -263,10 +279,10 @@ ROUTED = KEPT["combined"]
 
 @pytest.mark.parametrize("label", sorted(CASES))
 def test_a_reason_hands_the_name_to_the_formatter(label, monkeypatch):
-    """The name reaches `byoo.shown`: a site that shows it by code of its own fails here."""
-    seen = formatter_spy(monkeypatch)
-    CASES[label](ROUTED)
-    assert shown_through_formatter(seen, ROUTED), label
+    """A part of the reason holds the name as the formatter returned it: a site that writes it by code of its own
+    fails here."""
+    mark = tagging_spy(monkeypatch, ROUTED)
+    assert any(mark in t for t in CASES[label](ROUTED)), label
 
 
 # ---- the evaluator, derive_status and the hypothetical refusal
@@ -431,9 +447,8 @@ def test_a_message_shows_a_name_as_the_formatter_does(label, name):
 
 @pytest.mark.parametrize("label", sorted(MESSAGES))
 def test_a_message_hands_the_name_to_the_formatter(label, monkeypatch):
-    seen = formatter_spy(monkeypatch)
-    MESSAGES[label](ROUTED)
-    assert shown_through_formatter(seen, ROUTED), label
+    mark = tagging_spy(monkeypatch, ROUTED)
+    assert any(mark in t for t in MESSAGES[label](ROUTED)), label
 
 
 # ---- several long names in one text, and the shape of the whole

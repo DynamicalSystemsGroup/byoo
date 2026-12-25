@@ -13,10 +13,25 @@ import sys
 import unicodedata
 
 import pytest
-from support.hostile import combined, formatter_spy, shown_through_formatter
+from support.hostile import combined
 
+from byoo import shown as formatter
 from byoo.coupling import overlay
 from byoo.shown import TEXT_BOUND, shown_name
+
+# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
+TAG = "\u2983"
+
+
+def tagging_spy(monkeypatch, text):
+    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
+    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    real, head = formatter._escape, text[:8]
+    monkeypatch.setattr(
+        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
+    )
+    return TAG + real(head)
+
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -71,10 +86,11 @@ def test_the_key_of_the_refusal_is_one_bounded_printable_line_as_shown(label):
 
 
 def test_the_key_hands_the_record_to_the_formatter(monkeypatch):
-    """The record reaches `byoo.shown`: a key shown by code of its own fails here."""
-    seen = formatter_spy(monkeypatch)
-    refused(combined())
-    assert shown_through_formatter(seen, combined())
+    """The key is the record as the formatter returned it: a key written by code of its own fails here."""
+    record = combined()
+    mark = tagging_spy(monkeypatch, record)
+    (key,) = refused(record).args
+    assert mark in key
 
 
 def test_an_ordinary_id_keeps_its_text_and_the_substituted_record_still_answers():

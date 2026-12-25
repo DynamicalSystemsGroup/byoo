@@ -24,8 +24,9 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
+from support.hostile import HOSTILE_TEXTS, combined
 
+from byoo import shown as formatter
 from byoo.process import (
     Action,
     AdmissibilityEntry,
@@ -73,6 +74,19 @@ CLASS_NAMES = {k: v for k, v in NAMES.items() if k not in ("nul", "surrogate")}
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
 AT = "2026-12-21T12:00:00+00:00"
+
+# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
+TAG = "\u2983"
+
+
+def tagging_spy(monkeypatch, text):
+    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
+    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    real, head = formatter._escape, text[:8]
+    monkeypatch.setattr(
+        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
+    )
+    return TAG + real(head)
 
 
 def printable_line(text: str) -> bool:
@@ -451,12 +465,13 @@ ROUTES = {
 
 @pytest.mark.parametrize("label", ROUTES)
 def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
-    """The site's own case, with its check of the texts (`hold`, which shows the name itself) left out, under a spy
-    on the formatter: a site that shows the name by code of its own fails here."""
-    monkeypatch.setattr(_HERE, "hold", lambda *a, **k: None)
-    seen = formatter_spy(monkeypatch)
+    """The site's own case, its texts kept in place of their check (`hold`, which shows the name itself): one of them
+    holds the name as the formatter returned it, so a site that writes it by code of its own fails here."""
+    held = []
+    monkeypatch.setattr(_HERE, "hold", lambda texts, name, **k: held.append(list(texts)))
+    mark = tagging_spy(monkeypatch, ROUTED)
     ROUTES[label](name=ROUTED)
-    assert shown_through_formatter(seen, ROUTED), label
+    assert held and any(mark in t for t in held[-1]), label
 
 
 # ---- an exception message that lists names is cut at the bound of a text -----------------------------------

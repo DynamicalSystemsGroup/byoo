@@ -29,8 +29,9 @@ import pytest
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
 from support import budgets, sizes
-from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
+from support.hostile import HOSTILE_TEXTS, combined
 
+from byoo import shown as formatter
 from byoo.domain import (
     DeclarationError,
     Domain,
@@ -78,6 +79,20 @@ def kept(sites, own=None):
         for s in sorted(sites)
         for k, t in own.get(s, KEPT).items()
     ]
+
+
+# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
+TAG = "\u2983"
+
+
+def tagging_spy(monkeypatch, text):
+    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
+    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    real, head = formatter._escape, text[:8]
+    monkeypatch.setattr(
+        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
+    )
+    return TAG + real(head)
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -1062,29 +1077,34 @@ def test_a_message_of_the_guidance_store_shows_a_name_as_the_formatter_does(labe
 # ---- each site hands the name to the formatter
 
 ROUTED = KEPT["combined"]
-ROUTES = {
-    **{f"registry, {k}": (lambda n, f=f: f(n)[1]) for k, f in REGISTRY.items()},
-    "a section written twice": lambda n: twice_parts(n)[1],
-    **{f"finding, {k}": (lambda n, f=f: (f(n), n)[1]) for k, f in FINDING.items()},
+ROUTES = {  # each site: its texts, and the name as it holds it
+    **{f"registry, {k}": f for k, f in REGISTRY.items()},
+    "a section written twice": twice_parts,
+    **{f"finding, {k}": (lambda n, f=f: (f(n), n)) for k, f in FINDING.items()},
     **{
-        f"loader, {k}": (lambda n, f=f, k=k: (f(n), PREFIXED.get(k, "") + n)[1])
+        f"loader, {k}": (lambda n, f=f, k=k: ([f(n)], PREFIXED.get(k, "") + n))
         for k, f in LOADER.items()
     },
     **{
-        f"conformance, {k}": (lambda n, f=f, k=k: (f(n), CONFORMED.get(k, "") + n)[1])
+        f"conformance, {k}": (lambda n, f=f, k=k: (f(n), CONFORMED.get(k, "") + n))
         for k, f in CONFORMANCE.items()
     },
-    **{f"guidance, {k}": (lambda n, f=f: (f(n), n)[1]) for k, f in GUIDANCE.items()},
+    **{f"guidance, {k}": (lambda n, f=f: (f(n), n)) for k, f in GUIDANCE.items()},
 }
 ROUTED_AS = {"registry, locality: none of the three": UNBROKEN, "a section written twice": UNBROKEN}
 
 
 @pytest.mark.parametrize("label", sorted(ROUTES))
 def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
-    """The name (as the site holds it) reaches `byoo.shown`: a site that shows it by code of its own fails here."""
-    seen = formatter_spy(monkeypatch)
-    expected = ROUTES[label](ROUTED_AS.get(label, ROUTED))
-    assert shown_through_formatter(seen, expected), label
+    """A text of the site holds the name (as the site holds it) as the formatter returned it: a site that writes it
+    by code of its own fails here."""
+    text = ROUTED_AS.get(label, ROUTED)
+    _, expected = ROUTES[label](
+        text
+    )  # the name as the site holds it (a prefix, white space as one space)
+    mark = tagging_spy(monkeypatch, expected)
+    texts, _ = ROUTES[label](text)
+    assert any(mark in t for t in texts), label
 
 
 def test_a_message_of_the_guidance_store_within_the_bound_is_unchanged():

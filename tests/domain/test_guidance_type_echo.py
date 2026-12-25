@@ -10,10 +10,25 @@ from __future__ import annotations
 import unicodedata
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
+from support.hostile import HOSTILE_TEXTS, combined
 
+from byoo import shown as formatter
 from byoo.domain.guidance import Guidance
 from byoo.shown import TEXT_BOUND, type_name
+
+# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
+TAG = "\u2983"
+
+
+def tagging_spy(monkeypatch, text):
+    """From now on each text the formatter escapes that begins as `text` does comes back behind `TAG`. The result is
+    what an echo place holds where the formatter showed `text`: the tag, then its first characters as escaped."""
+    real, head = formatter._escape, text[:8]
+    monkeypatch.setattr(
+        formatter, "_escape", lambda t: TAG + real(t) if t.startswith(head) else real(t)
+    )
+    return TAG + real(head)
+
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -42,13 +57,14 @@ def test_the_type_of_content_that_is_not_text_is_shown_bounded_on_one_line(label
 
 
 def test_the_type_name_is_handed_to_the_formatter(monkeypatch):
-    """The class's name reaches `byoo.shown` (a class cannot be named with a NUL or a lone surrogate)."""
+    """The message holds the class's name as the formatter returned it (a class cannot be named with a NUL or a
+    lone surrogate)."""
     name = NAMES["combined"]
     content = type(name, (), {})()
-    seen = formatter_spy(monkeypatch)
-    with pytest.raises(TypeError):
+    mark = tagging_spy(monkeypatch, name)
+    with pytest.raises(TypeError) as e:
         Guidance().put("book", "guidance", content)
-    assert shown_through_formatter(seen, name)
+    assert mark in str(e.value)
 
 
 def test_the_message_for_an_ordinary_type_is_unchanged():
