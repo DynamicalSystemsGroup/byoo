@@ -59,8 +59,16 @@ def entries_env(names: list[str]) -> dict[str, str]:
     return env
 
 
-def served(tmp_path: Path, names: list[str]) -> tuple[subprocess.Popen, str, dict[str, str]]:
-    """The service started in a child process; its address and the bearer value of each test identity."""
+def served(
+    tmp_path: Path,
+    names: list[str],
+    ready_path: str = sdk.READY_PATH,
+    ready_base: float = READY_BASE_SECONDS,
+    started=lambda child: None,
+) -> tuple[subprocess.Popen, str, dict[str, str]]:
+    """The service started in a child process, once its readiness route (`ready_path`) answers within the
+    budget of `ready_base` seconds; its address and the bearer value of each test identity. `started` is given
+    the child as soon as it is started."""
     env = entries_env(names)
     resource = env[config.RESOURCE_VARIABLE]
     bearers = {f"b-{who}": who for who in (*PERSONS, AGENT)}
@@ -93,12 +101,13 @@ def served(tmp_path: Path, names: list[str]) -> tuple[subprocess.Popen, str, dic
         stdout=log,
         stderr=subprocess.STDOUT,
     )
+    started(child)
     address = f"http://127.0.0.1:{port}"
-    deadline = time.monotonic() + budgets.seconds(READY_BASE_SECONDS)
+    deadline = time.monotonic() + budgets.seconds(ready_base)
     while True:
         assert child.poll() is None, (tmp_path / "service.log").read_text()[-800:]
         try:
-            if httpx.get(address + sdk.READY_PATH, timeout=2).status_code == 200:
+            if httpx.get(address + ready_path, timeout=2).status_code == 200:
                 break
         except httpx.TransportError:
             pass
@@ -152,3 +161,14 @@ def test_a_client_in_another_process_is_answered_by_the_hosted_glossary_form(tmp
         except subprocess.TimeoutExpired:
             child.kill()
             child.wait(timeout=30)
+
+
+def test_a_service_that_never_gets_ready_is_stopped_and_reaped(tmp_path):
+    names = [*PAIRINGS, DOMAIN, PROCESS]
+    children: list[subprocess.Popen] = []
+    with pytest.raises(AssertionError):
+        served(tmp_path, names, ready_path="/never-ready", ready_base=1.0, started=children.append)
+    (child,) = children
+    assert child.returncode is not None, child.pid  # stopped and waited for
+    with pytest.raises(ProcessLookupError):  # the platform knows no such process any more
+        os.kill(child.pid, 0)
