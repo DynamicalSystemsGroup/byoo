@@ -24,7 +24,7 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
   - `give --entries or --entry-folder, not both`;
   - `--entry-folder: reading DIR's pyproject.toml needs Python 3.11 or later (python3, python3.12 or python3.11 on the PATH, or uv)`;
   - a DIR that `is not an entry the surface can load`, for: `no such folder`; `no pyproject.toml in it`;
-    `its pyproject.toml is not valid TOML`; `no entry declared under [project.entry-points.`"byoo_surface.entries"];
+    `its pyproject.toml is not valid TOML`; `no entry declared under [project.entry-points.` with the group's name;
     `more than one entry declared under` the group; `the entry` given not as `name = "module:attribute"`;
     `no module` of that name in DIR or its `src/` folder; `its module` not parsing; `its module` defining no
     such attribute (read from its source, never imported).
@@ -43,9 +43,10 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 |---|---|---|---|
 | M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | b3009086d2e6b609c6f1a09a60144a743f95ec623a55e56f6ec9b7c9157eca23 |
 
-**Open for the run.** `ana` is to be bound on `maker-1` (a row the identity unit adds) in the light process's
-person role (`ethnographer`), the planned pairing; a maker who chooses the heavy fallback needs that row's role changed to the heavy person role
-before the form is brought up.
+**Open for the run.** `ana`'s row on `maker-1` is still to be added: a later unit adds it to a flagged
+run-identities file, in the light process's person role (`ethnographer`), the planned pairing. No binding file
+committed under `deploy/` names `maker-1` yet. A maker who chooses the heavy fallback needs that row's role
+changed to the heavy person role before the form is brought up.
 
 ## E-1 Identity of the run (filled before the run)
 
