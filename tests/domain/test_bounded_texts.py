@@ -19,6 +19,7 @@ formatter.
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import types
@@ -31,6 +32,7 @@ from rdflib.namespace import SH
 from support import budgets, sizes
 from support.hostile import (
     HOSTILE_TEXTS,
+    TAG,
     bypassed,
     combined,
     formatter_spy,
@@ -88,14 +90,19 @@ def kept(sites, own=None):
 
 def routed(parts, text, given=None, also=()) -> bool:
     """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
-    returned it, and holds no first characters of the text as the caller gave it (`given`, by default `text`) raw
-    or as `ascii` writes them; one part shows it. Call it while `formatter_spy` is on."""
+    returned it; and the first characters of the text as the caller gave it (`given`, by default `text`) stand in
+    it only where the formatter returned them (the tag, a short id or prefix between), never raw or as `ascii` writes
+    them. One part shows it. Call it while `formatter_spy` is on."""
     parts, forms = list(parts), (text, *also)
     short = (text if given is None else given)[:8]
     written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
     traces = {short, ascii(short)[1:-1]} - {written}
+    returned = re.compile(re.escape(TAG) + r"[\w:-]{0,12}" + re.escape(written))
     return all(
-        any(not bypassed(p, f) for f in forms) and not any(t in p for t in traces) for p in parts
+        any(not bypassed(p, f) for f in forms)
+        and not any(t in p for t in traces)
+        and p.count(written) == len(returned.findall(p))
+        for p in parts
     ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
 
 
