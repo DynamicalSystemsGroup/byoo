@@ -57,7 +57,7 @@ its own text puts on its path the folders it imports from, and a file that also 
   (never below the base; a factor over `FACTOR_LIMIT` fails the test), `CHILD_CEILING` and `held_under(base_bytes)`
   (rule 7).
 - *Later:* the child runner and its memory watcher (`tests/support/child.py`, rule 1), the role sizes
-  (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/records.py`, rule 3), the hostile values
+  (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/ledgers.py`, rule 3), the hostile values
   (`tests/support/hostile.py`, rule 6) and the pin tables
   (`tests/support/pins.py`, rule 8).
 

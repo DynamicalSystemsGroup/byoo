@@ -23,6 +23,7 @@ for a file removed); `test_locality_neighbours.py` reads that file and nothing e
 
 import gzip
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -34,6 +35,7 @@ from test_locality_seeds import (
 )
 
 DATA = Path(__file__).resolve().parent / "data" / "locality_neighbour_seeds.json.gz"
+RULES_RECORD = Path(__file__).resolve().parents[2] / "docs" / "domain-rules.md"
 
 KIOSK = "narrative/kiosk-pitch.md"
 DESK = "narrative/desk-day.md"
@@ -201,7 +203,12 @@ def test_there_is_one_seed_for_each_of_the_neighbourhood_rules():
     declared = {r.id for r in REGISTRY.rules.values() if (reach_of(r) or 0) >= 1}
     seeded = {s["rule"] for s in recorded()["seeds"]}
     assert seeded == declared, sorted(seeded ^ declared)
-    assert len(declared) == 18
+    rows = re.findall(
+        r"^\| `SCAT-[A-Z0-9-]+` .*\| neighbourhood \d+ \|$",
+        RULES_RECORD.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
+    assert len(declared) == len(rows)
 
 
 if __name__ == "__main__":
