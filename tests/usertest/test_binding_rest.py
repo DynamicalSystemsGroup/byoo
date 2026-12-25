@@ -366,6 +366,9 @@ def test_sc_4_1_runs_on_its_fallback_and_its_conditions_hold_as_recorded():
     entries = operations.trajectory(s.session(m.claim("bo"), inst)).entries
     assert [e.action for e in entries][1:] == ["add_entry", "accept", "waive"]
     assert entries[2].decider == "enforced" and entries[2].attachments == (process.ACCEPTANCE,)
+    # the waiver excuses a finding the state holds, read back from the instance, not from the action's name
+    waived = [r for r in operations.findings(s.session(m.claim("ana"), inst)).findings if r.waived]
+    assert [(r.finding.id, r.waiver is not None) for r in waived] == [("GLO-GAP", True)], waived
     assert conditions("SC-4.1") == {
         "start trajectory": "met",
         "(a)": "met",
