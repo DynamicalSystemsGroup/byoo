@@ -351,3 +351,21 @@ Merged into dev: gate55b (WP6e-U2k3a+b, DEF-TYPEEQ, DEF-WHY, TQ1-U5b1; 2de87bcf)
 | TQ1 class 1: U1c, U1d, U1e | | todo | after U4b lands |
 | U5b5 and the busy-file follow-ons | | todo | after gate56 |
 | WP6e U2f, U2g, U2r | | todo; U2k3 landed; the briefs carry the rulings (pm-handover's PM6 section) | cut from dev |
+
+## State at 25 Dec 04:47 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate57b (TQ1-U4b, U5b2, U5b3a, U5b4, U5b6, U5g; 62a5da91), with gate56b in it. macOS g57 plus the partial re-gate g57b (ACE, 25 Dec 03:44) green; ci/gate57b green. Their worktrees, branches and gate trees removed (U5b3b too, merged earlier).
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| DEF-FINISH-2, WP6e-U2k4, WP6e-U2f | c04a3dc4, 91c281f2, 8f3d41a3 | reviewed PASS | gate58 (tree 25a346de): macOS full run starting, ci/gate58 running |
+| WP6e-U2w (walk sheet) | f50fcb5b | reviewed; fix delta PASS | gate59 |
+| WP6e-U2d (host a maker's entry) | c4be0df3 | reviewed; fix delta PASS | gate59 |
+| WP6e-U2r (SC-2.1, SC-4.1, SC-5.1 bindings) | ef5fac7c | seeds and records reviewed; fix rounds delta PASS | gate59 |
+| WP6e-U2g (glossary bindings, SC-3.2-agentic) | 145d9a10 | seeds PASS; records and SC-3.2-agentic FAIL; fix round running (the ACE's two rulings in it) | delta, then gate59 |
+| WP6e-U2h (one real person; flagged run identities) | 60e9027c | round 2 written; review in two parts running | gate59, with or after U2g and U2r |
+| TQ1-U5f (148 duplicates) | | writer running | review, then gate59 |
+| TQ1 class 1: U1c, U1d, U1e | | todo; U4b landed | cut from dev |
+| U5a1's _CHILD sys.path lines | | todo (ACE approved); U4b landed | cut from dev |
+| U5b5 and the busy-file follow-ons | | todo; gate56b landed | cut from dev |
+| WP6e U3 to U6 | | todo | after U2 lands |
