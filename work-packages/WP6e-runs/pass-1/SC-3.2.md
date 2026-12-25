@@ -70,11 +70,11 @@ Start-state conditions (protocol 5.1, step 2), checked on the seed before the ru
 - UC-2: met (ana, coder, a person; bot, assistant, a machine)
 - UC-3: met (ana, bo and bot act: two persons and an agent)
 - seeded-a: met (A1's revision, trialled on the seed, shows a soft finding: the buyers' gap on wick, GLO-GAP)
-- seeded-b: not met (the heavy process asks a person's signature only to move a record to `done`, and lets the assistant land `record_statement` alone: A1's proposal can land without R1's second act)
+- seeded-b: not met (the heavy process asks a person's signature only to move a record to `done`, and lets the assistant land `record_statement` alone: A1's proposal can land without R1's second act: gates UC-2 (ii))
 - seeded-c: met (ana and bo each trial a revision of a different definition)
 - seeded-d: met (the assistant's move of a face to `done` is refused)
-- earlier-waivers: not met (the heavy process declares no waiver rule and offers no waiver: the seed holds no earlier waiver, and phase 1 step 4 has no waiver to land)
-Note: the heavy process denies the move to `done` to the assistant only, so R2's role (organiser) is not without the deciding power the scenario names.
+- earlier-waivers: not met (the heavy process declares no waiver rule and offers no waiver: the seed holds no earlier waiver, and no finding can be waived: gates UC-2 (iv), UC-2 (v) for the waiver, and UC-3 (iv) for the earlier waiver)
+- R2-deciding: not met (heavy denies the move to `done`, the deciding act, to the assistant only, so R2's role, organiser, holds the deciding power the scenario withholds from it: gates UC-3 (i) for R2 refused beyond its role)
 
 Seeded work, which the evaluator gives: A1 revises the `definition_text` of t-shade__defined_by__src-market; R1 the `locator` of t-wick__defined_by__src-handbook; R2 the `locator` of t-flue__defined_by__src-handbook.
 
@@ -98,9 +98,11 @@ Before the run, each success test the scenario's evaluator judges (UC-2 i to vi,
 | UC-2 (ii) | not tested on this pairing; carried by SC-3.2-agentic | | seeded-b: no second act by a person in a deciding role (the deciding power) is declared for the proposal |
 | UC-2 (iii) | to be judged after the run | | |
 | UC-2 (iv) | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: no waiver rule, so no finding can be waived |
-| UC-2 (v) | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: the product cannot carry a waiver |
+| UC-2 (v) | to be judged after the run | | the product at the landing's state version, carrying the landing |
+| UC-2 (v), the waiver | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: the product cannot carry a waiver |
 | UC-2 (vi) | to be judged after the run | | |
-| UC-3 (i) | to be judged after the run | | |
+| UC-3 (i) | to be judged after the run | | each operation under its identity and role; A1's probes refused |
+| UC-3 (i), R2 beyond its role | not tested on this pairing; carried by SC-3.2-agentic | | R2-deciding: R2 holds the deciding act |
 | UC-3 (ii) | to be judged after the run | | |
 | UC-3 (iii) | to be judged after the run | | |
 | UC-3 (iv) | to be judged after the run | | the first landing, the earlier records and signatures, and the order of the landings |
