@@ -52,7 +52,6 @@ from byoo.step.canonical import (
 )
 
 HERE = str(Path(__file__).resolve().parent)
-sys.path.insert(0, str(Path(HERE).parent / "support"))  # tests/ is not a package
 
 from platform_probes import rss_bytes
 

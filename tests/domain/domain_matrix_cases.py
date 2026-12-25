@@ -20,7 +20,6 @@ import collections.abc
 import enum
 import io
 import itertools
-import tempfile
 from collections import OrderedDict
 from pathlib import Path
 from types import MappingProxyType, SimpleNamespace
@@ -53,7 +52,20 @@ RULE = {
 }
 DECL = {"rules": {"R-1": RULE}, "exceptions": {"x": "a reason"}}
 INI = "[R-1]\nkind = field-presence\ntier = strict\nsense = hard\ntypes = book\nfields = title\n"
-SCRATCH = Path(tempfile.mkdtemp(prefix="byoo-domain-matrix-"))
+SCRATCH: Path | None = None
+"""The folder of the two files the loader cases read (`write_scratch`): set for the session by the importer's
+fixture, from `tmp_path_factory`; nothing is made when this module is imported."""
+
+
+def write_scratch(folder: Path) -> None:
+    """The files the loader cases read: a Turtle text that does not parse, and an empty one."""
+    (folder / "bad.ttl").write_text("@prefix : <x .\n garbage ###")
+    (folder / "empty.ttl").write_text("")
+
+
+def scratch() -> Path:
+    assert SCRATCH is not None, "the loader cases read their files from the fixture's folder"
+    return SCRATCH
 
 
 class Text(str):
@@ -800,10 +812,6 @@ CASES["run:records one rule many"] = lambda: ran(
 
 # ---- load_domain ---------------------------------------------------------------------------------------------
 
-BAD_TTL = SCRATCH / "bad.ttl"
-BAD_TTL.write_text("@prefix : <x .\n garbage ###")
-EMPTY_TTL = SCRATCH / "empty.ttl"
-EMPTY_TTL.write_text("")
 SOURCES = {
     "path": lambda: SHELF,
     "str path": lambda: str(SHELF),
@@ -816,12 +824,12 @@ SOURCES = {
     "bytes": lambda: SHELF.read_bytes(),
     "bytes of a path": lambda: str(SHELF).encode(),
     "turtle text": lambda: SHELF.read_text(),
-    "empty path": lambda: EMPTY_TTL,
-    "missing": lambda: SCRATCH / "no-such-file.ttl",
+    "empty path": lambda: scratch() / "empty.ttl",
+    "missing": lambda: scratch() / "no-such-file.ttl",
     "missing str": lambda: "/no/such/file.ttl",
-    "directory": lambda: SCRATCH,
+    "directory": scratch,
     "name too long": lambda: "/" + "x" * 5000,
-    "bad turtle": lambda: BAD_TTL,
+    "bad turtle": lambda: scratch() / "bad.ttl",
     "empty text": lambda: "",
     "none": lambda: None,
     "int": lambda: 5,
@@ -890,6 +898,7 @@ CASES["load_domain graph ignores fmt"] = lambda: summary_domain(
     load_domain(Graph().parse(SHELF, format="turtle"), NS, 5)
 )
 CASES["load_domain ns defaults"] = lambda: summary_domain(load_domain(SHELF, NS))
+CASES = MappingProxyType(CASES)  # filled once, by the registrations above: a later one raises
 
 # The cases the parent RAISED on, that stay raising the class the parent raised (the text only bounded): an error the
 # author's own function raised, a hand-made rule or record whose own attributes are of the wrong kind where a base

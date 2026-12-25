@@ -16,6 +16,7 @@ from __future__ import annotations
 import os
 import subprocess
 import sys
+import types
 import unicodedata
 from dataclasses import replace
 from typing import ClassVar
@@ -252,6 +253,9 @@ def _(n):
     )
 
 
+CASES = types.MappingProxyType(CASES)  # filled once, by the registrations above: a later one raises
+
+
 @pytest.mark.parametrize("label", sorted(CASES))
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
 def test_a_reason_shows_a_name_as_the_formatter_does(label, name):
@@ -405,6 +409,11 @@ def _(n):
     with pytest.raises(CouplingError) as e:
         Evaluator((threshold("c1", n),), FACTS)
     return [str(e.value)]
+
+
+MESSAGES = types.MappingProxyType(
+    MESSAGES
+)  # filled once, by the registrations above: a later one raises
 
 
 @pytest.mark.parametrize("label", sorted(MESSAGES))

@@ -10,7 +10,7 @@ import tracemalloc
 
 import pytest
 import surface_layer
-import surface_producers  # noqa: F401 (puts tests/shown on the path)
+import surface_producers  # noqa: F401 (registers the surface's drivers)
 from support import budgets
 
 # isort: split

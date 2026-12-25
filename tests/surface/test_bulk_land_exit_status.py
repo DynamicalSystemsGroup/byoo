@@ -15,13 +15,11 @@ from __future__ import annotations
 
 import io
 import json
-import sys
 from pathlib import Path
 
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "tests" / "surface"))
 
 from byoo_surface.cli import main as cli_main
 from byoo_surface.mcp.identity import TOKEN_VARIABLE

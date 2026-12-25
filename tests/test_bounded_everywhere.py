@@ -37,20 +37,14 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-from support import budgets
-
-sys.path.insert(0, str(Path(__file__).resolve().parent / "shown"))
-
 import shown_producers  # noqa: F401 (registers the base's producers)
 import shown_sites  # noqa: F401 (registers the base's drivers)
-
-sys.path.append(str(Path(__file__).resolve().parent / "surface"))
-
 import surface_producers  # noqa: F401 (registers the surface's drivers: the cases are then the same in any run)
 from shown_drivers import DRIVERS, Driver, called_codes, code_family, code_of, discover
 from shown_hostile import TRIPWIRE, canon
 from shown_oracle import json_utf8, text_size
 from shown_sites import caught
+from support import budgets
 
 import byoo
 from byoo.process import Refusal
@@ -341,6 +335,8 @@ CHILD = f"""
 import json, os, sys, threading, time
 sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})
 sys.path.insert(0, {str(Path(__file__).resolve().parent / "support")!r})
+sys.path.insert(0, {str(Path(__file__).resolve().parent / "shown")!r})
+sys.path.append({str(Path(__file__).resolve().parent / "surface")!r})
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def watch():
