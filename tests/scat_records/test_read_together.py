@@ -456,6 +456,8 @@ def test_the_answers_are_the_same_under_different_hash_seeds(tmp_path, ticker):
             env={"PYTHONHASHSEED": seed, "PATH": ""},
         )
         assert done.outcome == "ok", done.stderr
+        # the one JSON line is the whole of the output, as when the output was read whole
+        assert "\n" not in done.stdout.strip(), done.stderr
         got = done.data
         assert got["answers"] == expected["answers"], seed
         assert got["unjoined"] == expected["unjoined"], seed

@@ -87,6 +87,8 @@ def measure(name: str, kind: str = "ctrl", small: int = SMALL, big: int = BIG) -
         ceiling=budgets.CHILD_CEILING,
     )
     assert done.outcome == "ok", (done.outcome, done.stderr[-500:])
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in done.stdout.strip(), (done.outcome, done.stderr[-500:])
     return done.data
 
 
