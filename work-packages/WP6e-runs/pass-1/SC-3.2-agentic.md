@@ -73,7 +73,7 @@ Start-state conditions (protocol 5.1, step 2), checked on the seed before the ru
 - seeded-b: met (`accept` carries the person's acceptance, an attestation only a person gives: the second act the proposal needs before it is accepted)
 - deciding-power: met (the agent's `accept` is refused: only the chief engineer decides)
 - earlier-waivers: met (the process declares a waiver rule, and the seed's waiver reads back as waived)
-- R2-deciding: not met (every person role of the agentic process, chief-engineer, may accept: no person role is without the deciding power, so R2's part of UC-3 (i) is not tested here either)
+- R2-deciding: not met (every person role of the agentic process, chief-engineer, may accept: no person role is without the deciding power, so R2's part of UC-3 (i) is not tested in a user run on either pairing)
 
 Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the buyers' canonical definition aud-buyers__t-shade__src-market to be read by the market notes' definition of wick, as in SC-3.2.
 
@@ -97,7 +97,7 @@ What this binding carries, exactly the tests or parts `SC-3.2.md` marks as carri
 | UC-2 (iv) | carried for SC-3.2: to be judged after the run | | R1 waives the revision's own finding with a justification |
 | UC-2 (v), the waiver | carried for SC-3.2: to be judged after the run | | the product carries R1's waiver |
 | UC-3 (iv), the earlier waiver | carried for SC-3.2: to be judged after the run | | dex's earlier waiver unchanged after the landings |
-| UC-3 (i), R2 beyond its role | not tested on this pairing either: R2-deciding not met, for the ACE | | no person role without the deciding power |
+| UC-3 (i), R2 beyond its role | not tested in a user run on either pairing; the automated test tests/process/test_guard_permissions.py::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it covers the refusal of a person role acting without the deciding power | | R2-deciding: no person role without the deciding power |
 
 ## E-8 The measures
 

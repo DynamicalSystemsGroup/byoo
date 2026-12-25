@@ -102,7 +102,7 @@ Before the run, each success test the scenario's evaluator judges (UC-2 i to vi,
 | UC-2 (v), the waiver | not tested on this pairing; carried by SC-3.2-agentic | | earlier-waivers: the product cannot carry a waiver |
 | UC-2 (vi) | to be judged after the run | | |
 | UC-3 (i) | to be judged after the run | | each operation under its identity and role; A1's probes refused |
-| UC-3 (i), R2 beyond its role | not tested on this pairing; carried by SC-3.2-agentic | | R2-deciding: R2 holds the deciding act |
+| UC-3 (i), R2 beyond its role | not tested in a user run on either pairing; the automated test tests/process/test_guard_permissions.py::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it covers the refusal of a person role acting without the deciding power | | R2-deciding: R2 holds the deciding act |
 | UC-3 (ii) | to be judged after the run | | |
 | UC-3 (iii) | to be judged after the run | | |
 | UC-3 (iv) | to be judged after the run | | the first landing, the earlier records and signatures, and the order of the landings |
