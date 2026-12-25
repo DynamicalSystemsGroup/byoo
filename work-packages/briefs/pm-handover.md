@@ -251,3 +251,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **U2f:** now at 8f3d41a3 (the routed machine brief, delta PASS); that is the head for gate58.
   - **U2r:** fix round running (A1; the SC-4.1 check; identities; SC-5.1 to U2d).
   - **U2g:** fix round running (A1s; SC-3.2's not-tested marks; SC-3.2-agentic as a third review part, per the ACE).
+- **04:25 update:**
+  - **ci/gate57b:** GREEN. The macOS g57b partial run is in s3; then merge gate57b (gate56b and gate57b together, with the row 'partial re-gate (ACE, 25 Dec 03:44)').
+  - **gate58:** byoo-wt/gate-trees/gate58 at 25a346de, holding DEF-FINISH-2, U2k4 and U2f 8f3d41a3. ci/gate58 is pushed; the macOS full run is queued behind g57b. U5f goes to gate59.
+  - **Clean-up:** ci/gate56 and ci/gate57 deleted.
+  - **U2r:** SEEDS review FAIL (a waiver's IRI; a hash rule too broad), folded into its fix round.
