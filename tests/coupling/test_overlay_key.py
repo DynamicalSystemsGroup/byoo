@@ -1,19 +1,42 @@
 """A hypothetical-status source with no recorded source refuses a record other than the substituted one with a
 `KeyError` whose key is the record as the formatter shows it: one bounded printable line, whatever the record
-is, and the same in every process (a set's text must not depend on the hash seed). The twelve hostile records
-below are each shown through `shown_name`; an ordinary id keeps its text."""
+is, and the same in every process (a set's text must not depend on the hash seed). The hostile records below
+are each shown through `shown_name`; an ordinary id keeps its text. The texts: one holding every hostile part
+(`combined`; the full set runs once at the formatter), and two of this file's own, kept here: two C1 controls,
+and three bidirectional controls."""
 
 from __future__ import annotations
 
 import os
+import re
 import subprocess
 import sys
 import unicodedata
 
 import pytest
+from support.hostile import TAG, bypassed, combined, formatter_spy, shown_through_formatter
 
 from byoo.coupling import overlay
 from byoo.shown import TEXT_BOUND, shown_name
+
+
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it; and the first characters of the text as the caller gave it (`given`, by default `text`) stand in
+    it only where the formatter returned them (the tag, a short id or prefix between), never raw or as `ascii` writes
+    them. One part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    returned = re.compile(re.escape(TAG) + r"[\w:-]{0,12}" + re.escape(written))
+    return all(
+        any(not bypassed(p, f) for f in forms)
+        and not any(t in p for t in traces)
+        and p.count(written) == len(returned.findall(p))
+        for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
+
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -35,13 +58,9 @@ def printable_line(text: str) -> bool:
 
 
 CASES = {
-    "long name": lambda: "n" * 10**6,
-    "newline": lambda: "a\nb",
-    "esc": lambda: "a\x1bb",
-    "c0": lambda: "a\x07b\x00c",
+    "combined": combined,
     "c1": lambda: "a\x85b\x9fc",
     "bidi": lambda: "a\u202eb\u2066c\u200fd",
-    "surrogate": lambda: "a\ud800b",
     "list of 10^6": lambda: ["x"] * 10**6,
     "set": lambda: {"alpha", "beta", "gamma", "delta", "epsilon"},
     "instance, class name of 10^6": lambda: type("C" * 10**6, (), {})(),
@@ -69,6 +88,14 @@ def test_the_key_of_the_refusal_is_one_bounded_printable_line_as_shown(label):
     assert printable_line(key)
     assert len(str(e)) <= 2 * TEXT_BOUND
     assert printable_line(str(e))
+
+
+def test_the_key_hands_the_record_to_the_formatter(monkeypatch):
+    """The key is the record as the formatter returned it: a key written by code of its own fails here."""
+    record = combined()
+    formatter_spy(monkeypatch)
+    (key,) = refused(record).args
+    assert routed([key], record)
 
 
 def test_an_ordinary_id_keeps_its_text_and_the_substituted_record_still_answers():

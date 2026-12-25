@@ -9,13 +9,17 @@ the key `existence`, RR-86 to RR-88, a section written twice, the completeness r
 every checker of the runner (field presence, value in a set, reference resolution, identity, the three
 completeness families), the runner's own refusal, the loader's refusals of a target list, the conformance
 adapter's refusals and findings, and the guidance store. Each case builds the instance with one hostile name at
-one place and asserts the texts of that site. The names: 10^6 characters; a newline; an escape; an astral
-character; a right-to-left override; a C1 control; a NUL; a lone surrogate; bidirectional controls; a line
-separator.
+one place and asserts the texts of that site. The names at each site: one text holding a newline, an escape, a
+NUL, a right-to-left override, bidirectional controls, a C1 control, a line separator, a lone surrogate and an
+astral character, then 10^6 characters (`combined`; the full set runs once at the formatter); and an astral
+character alone, printable and shown unchanged. Where a text is accepted, or a site shows it unchanged (a locality
+statement shows a line break as a space), every text runs. Each site is also checked to hand the name to the
+formatter.
 """
 
 from __future__ import annotations
 
+import re
 import subprocess
 import sys
 import types
@@ -26,6 +30,14 @@ import pytest
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
 from support import budgets, sizes
+from support.hostile import (
+    HOSTILE_TEXTS,
+    TAG,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
 from byoo.domain import (
     DeclarationError,
@@ -45,17 +57,55 @@ from byoo.domain.guidance import Guidance
 from byoo.shown import TEXT_BOUND, shown_name, shown_repr
 
 NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
+    k: HOSTILE_TEXTS[k]
+    for k in (
+        "long",
+        "newline",
+        "esc",
+        "astral",
+        "rtl",
+        "c1",
+        "nul",
+        "surrogate",
+        "bidi",
+        "line-separator",
+    )
 }
+KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+# a section's name and the first word of a locality statement hold no line break
+UNBROKEN = combined("newline", "c1", "line-separator")
+# a locality statement writes a line break as a space: it shows each of these as "a b", unchanged
+BROKEN = {k: NAMES[k] for k in ("newline", "c1", "line-separator")}
+
+
+def kept(sites, own=None):
+    """Each site with the kept texts, or with those `own` gives it; the ids are `<text>-<site>`, as before."""
+    own = own or {}
+    return [
+        pytest.param(s, t, id=f"{k}-{s}")
+        for s in sorted(sites)
+        for k, t in own.get(s, KEPT).items()
+    ]
+
+
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it; and the first characters of the text as the caller gave it (`given`, by default `text`) stand in
+    it only where the formatter returned them (the tag, a short id or prefix between), never raw or as `ascii` writes
+    them. One part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    returned = re.compile(re.escape(TAG) + r"[\w:-]{0,12}" + re.escape(written))
+    return all(
+        any(not bypassed(p, f) for f in forms)
+        and not any(t in p for t in traces)
+        and p.count(written) == len(returned.findall(p))
+        for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
+
+
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -295,16 +345,23 @@ def twice_parts(n):
     raise AssertionError("a section written twice was not refused")
 
 
-LINE_BREAKS = "\n\r\x0b\x0c\x1c\x1d\x1e\x85\u2028\u2029"
-
-
 REGISTRY = types.MappingProxyType(
     REGISTRY
 )  # filled once, by the registrations above: a later one raises
 
 
-@pytest.mark.parametrize("label", sorted(REGISTRY))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+LOCALITY = {
+    "locality: a record rule given a reach": {**KEPT, **BROKEN},
+    "locality: a reach that is no number": {**KEPT, **BROKEN},
+    "locality: none of the three": {
+        "combined without line breaks": UNBROKEN,
+        **BROKEN,
+        "astral": KEPT["astral"],
+    },
+}
+
+
+@pytest.mark.parametrize(("label", "name"), kept(REGISTRY, LOCALITY))
 def test_a_refusal_of_the_registry_shows_a_name_as_the_formatter_does(label, name):
     """R-10, RR-45 to RR-47, RR-86 to RR-88: each part of each refusal is at most the bound, one printable line,
     and holds the name as shown (escaped; a long name by its first 1000 characters and its length)."""
@@ -313,7 +370,7 @@ def test_a_refusal_of_the_registry_shows_a_name_as_the_formatter_does(label, nam
 
 
 @pytest.mark.parametrize(
-    "name", [v for v in NAMES.values() if not any(c in v for c in LINE_BREAKS)]
+    "name", [pytest.param(UNBROKEN, id="combined without line breaks"), KEPT["astral"]]
 )
 def test_a_section_written_twice_shows_its_name_as_the_formatter_does(name):
     """The section is a rule id: the refusal of `parse_declarations` holds it as shown."""
@@ -321,7 +378,7 @@ def test_a_section_written_twice_shows_its_name_as_the_formatter_does(name):
     hold(texts, expected)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_declaration_error_is_one_printable_line_for_one_refusal(name):
     (r,) = refused({"R": {**RULE, "tier": name}}, tiers=("t",))[:1]
     err = DeclarationError([r])
@@ -448,8 +505,11 @@ FINDING = types.MappingProxyType(
 )  # filled once, by the registrations above: a later one raises
 
 
-@pytest.mark.parametrize("label", sorted(FINDING))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+# a long name's message is plain ASCII: of the texts, only it reaches the byte count's own path (byoo/bounded.py:94)
+ASCII_MESSAGE = {k: {**KEPT, "long": NAMES["long"]} for k in FINDING if "runner" not in k}
+
+
+@pytest.mark.parametrize(("label", "name"), kept(FINDING, ASCII_MESSAGE))
 def test_a_finding_shows_a_name_as_the_formatter_does(label, name):
     """DC-9 to DC-11: the message of a finding is at most the bound, one printable line, and holds the name as
     shown."""
@@ -837,8 +897,7 @@ LOADER = types.MappingProxyType(
 )  # filled once, by the registrations above: a later one raises
 
 
-@pytest.mark.parametrize("label", sorted(LOADER))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize(("label", "name"), kept(LOADER))
 def test_a_refusal_of_the_loader_shows_a_name_as_the_formatter_does(label, name):
     """DC-4: a refusal of a target list is at most the bound, one printable line, and holds the name as shown."""
     hold([LOADER[label](name)], PREFIXED.get(label, "") + name)
@@ -945,8 +1004,8 @@ CONFORMANCE = types.MappingProxyType(
 )  # filled once, by the registrations above: a later one raises
 
 
-@pytest.mark.parametrize("label", sorted(CONFORMANCE))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+# the finding's message: its rule, record and place are accepted and kept as written, for every text
+@pytest.mark.parametrize(("label", "name"), kept(CONFORMANCE, {"the finding's message": NAMES}))
 def test_the_conformance_adapter_shows_a_name_as_the_formatter_does(label, name):
     """R-8: a refusal or a finding of the adapter is at most the bound, one printable line, and holds the name
     as shown (a finding's own parts are bounded and escaped as a text; a refusal's names are shown as names)."""
@@ -1020,11 +1079,50 @@ GUIDANCE = types.MappingProxyType(
 )  # filled once, by the registrations above: a later one raises
 
 
-@pytest.mark.parametrize("label", sorted(GUIDANCE))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize(("label", "name"), kept(GUIDANCE))
 def test_a_message_of_the_guidance_store_shows_a_name_as_the_formatter_does(label, name):
     """DC-12: the message is at most the bound, one printable line, and holds the name as shown."""
     hold(GUIDANCE[label](name), name)
+
+
+# ---- each site hands the name to the formatter
+
+ROUTED = KEPT["combined"]
+ROUTES = {  # each site: its texts, and the name as it holds it
+    **{f"registry, {k}": f for k, f in REGISTRY.items()},
+    "a section written twice": twice_parts,
+    **{f"finding, {k}": (lambda n, f=f: (f(n), n)) for k, f in FINDING.items()},
+    **{
+        f"loader, {k}": (lambda n, f=f, k=k: ([f(n)], PREFIXED.get(k, "") + n))
+        for k, f in LOADER.items()
+    },
+    **{
+        f"conformance, {k}": (lambda n, f=f, k=k: (f(n), CONFORMED.get(k, "") + n))
+        for k, f in CONFORMANCE.items()
+    },
+    **{f"guidance, {k}": (lambda n, f=f: (f(n), n)) for k, f in GUIDANCE.items()},
+}
+# a locality statement folds white space: its sites run a text with none, so the text as given is the name it holds
+ROUTED_AS = {
+    "registry, locality: a record rule given a reach": UNBROKEN,
+    "registry, locality: a reach that is no number": UNBROKEN,
+    "registry, locality: none of the three": UNBROKEN,
+    "a section written twice": UNBROKEN,
+}
+_HERE, _PARTS = sys.modules[__name__], parts
+
+
+@pytest.mark.parametrize("label", sorted(ROUTES))
+def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
+    """A text of the site holds the name (as the site holds it) as the formatter returned it: a site that writes it
+    by code of its own fails here."""
+    text = ROUTED_AS.get(label, ROUTED)
+    _, expected = ROUTES[label](text)  # the name as the site holds it (a prefix before it)
+    # every part of every refusal, each read on its own (a tagged key no longer reads as the key a site asks for)
+    monkeypatch.setattr(_HERE, "parts", lambda refusals, key=None: _PARTS(refusals))
+    formatter_spy(monkeypatch)
+    texts, _ = ROUTES[label](text)
+    assert routed(texts, expected, given=text), label
 
 
 def test_a_message_of_the_guidance_store_within_the_bound_is_unchanged():
