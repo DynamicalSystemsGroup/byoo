@@ -221,6 +221,31 @@ def run_walk(cwd: Path) -> list[tuple[Step, int, dict, float, str]]:
     return out
 
 
+def lands(line: str) -> bool:
+    """Whether a step's command is one that lands (a start, an action landed, a sign-off)."""
+    return bool(re.search(r"\bstart\b|--mode land|\bsignoff\b", line))
+
+
+def given(step: Step) -> tuple[str, list[str]]:
+    """A landing step's action, as the product names it, and the justification words the walk gave it."""
+    argv = shlex.split(step.line.removeprefix("--actor chief "))
+    action = {"start": "@start", "act": argv[1]}.get(argv[0]) or argv[argv.index("--action") + 1]
+    said = [argv[i + 1] for i, a in enumerate(argv) if a == "--justification"]
+    return action, said
+
+
+def landings_in(md: str) -> list[tuple[str, list[str]]]:
+    """Each landing of `product.md`'s "Landings" section (WP6f, `docs/surface/design.md` 10.1: per landing the
+    action and the justification or signature), as its action and the words of its justification records."""
+    part = md.split("\n## Landings\n", 1)[1].split("\n## ", 1)[0]
+    out = []
+    for block in re.split(r"^### \d+\. ", part, flags=re.MULTILINE)[1:]:
+        head, *lines = block.split("\n")
+        found = (re.fullmatch(r'- "justification": (".*")', line) for line in lines)
+        out.append((json.loads(head), [json.loads(m[1]) for m in found if m]))
+    return out
+
+
 def version_of(value: dict) -> str | None:
     for path in (("version",), ("landed", "version"), ("trial", "version")):
         v = value
@@ -410,9 +435,7 @@ def test_the_finish_line(tmp_path):
         if v and (not seen or v != seen[-1]):
             seen.append(v)
             changed_by.append(step.line)
-    assert all(re.search(r"\bstart\b|--mode land|\bsignoff\b", line) for line in changed_by), (
-        changed_by
-    )
+    assert all(lands(line) for line in changed_by), changed_by
     assert len(seen) == len(value("Read why each change was made")["entries"])
 
     # UC-1c: the product, in the instance's form, at the instance's version
@@ -435,6 +458,9 @@ def test_the_finish_line(tmp_path):
     assert after["manifest"]["version"] == revised["version"] and after["rebuilt"] is False  # (iii)
     md = (Path(after["current"]) / "product.md").read_text()
     assert f'locator: "{NEW_LOCATOR}"' in md
+    # the product carries each landing's justification, in the words the walk gave it (UC-1c)
+    landed = [s for s, _, got, *_ in walk if got["outcome"] == "result" and lands(s.line)]
+    assert landings_in(md) == [given(s) for s in landed]
     # the face, signed off in the person's one step (UC-1b iii)
     face = md.split(f'#### "{FACE}"')[1].split("####")[0]
     for field in ('provenance: "explicit"', 'signedOffBy: "Chief"', 'status: "accepted"'):
