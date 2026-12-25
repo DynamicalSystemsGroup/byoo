@@ -13,11 +13,10 @@ Each case runs in a process of its own, killed after 10 seconds (a hang is a fai
 
 from __future__ import annotations
 
-import json
 import os
-import subprocess
-import sys
 from pathlib import Path
+
+from child import run_child
 
 HERE = Path(__file__).resolve().parent
 
@@ -111,20 +110,17 @@ os._exit(0)
 
 
 def _run(mode: str) -> dict:
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, mode],
-            env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=10,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        CHILD,
+        args=[mode],
+        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
+        input="",
+        timeout=10,
+    )
+    if done.outcome == "timed out":
         return {"killed": True}
-    text = done.stdout.decode("utf-8", "replace").strip()
-    assert text, done.stderr.decode("utf-8", "replace")[-600:]
-    return json.loads(text.splitlines()[-1])
+    assert done.outcome == "ok", done.stderr[-600:]
+    return done.data
 
 
 def _at(log: list, what: str, tag: str) -> float | None:
