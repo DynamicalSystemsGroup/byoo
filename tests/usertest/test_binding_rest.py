@@ -420,3 +420,15 @@ def test_the_trajectory_hash_changes_with_one_word_of_a_justification(run):
 
     m.SEEDS[run] = changed
     assert m.hashes(*m.build(run))["trajectory"] != before
+
+
+def test_each_served_entry_is_versioned_by_its_distribution_as_the_matrix_lists_it():
+    listed = dict(
+        re.findall(
+            r"tried as the listed pairing `([^`]+)` \(([^)]+)\)",
+            (ROOT / "docs" / "registry" / "matrix.md").read_text(),
+        )
+    )
+    assert set(listed) >= {"ant", "scat", "agentic-glossary", "heavy-glossary"}, listed
+    for entry, version in listed.items():
+        assert served(entry)[1] == version, (entry, served(entry)[1], version)
