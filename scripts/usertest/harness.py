@@ -60,12 +60,13 @@ model is written to OUT/run.json (`model`, null for a COMMAND), and the tool cal
 order, to OUT/actions.jsonl (one JSON object a line: `tool`, `input`, `id`). The client's credential
 (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, each the caller has; a run with neither is refused) reaches it
 by the environment only, as `--pass` does: the fresh home holds no login, and no credentials file is copied
-in. It is never written where the run leaves files: the harness takes it out of agent.out and agent.err as
-they come; out of every text it writes itself (run.json with its findings and leftovers, the transcript,
-actions.jsonl); and, after the run, out of every file, file or folder name and link target of the agent's
-working folder (before it is copied to OUT/work), of OUT and of each shared folder. Each such file, name or
-link is a harness finding that names no credential, and so is each file it cannot read ("could not be
-checked"); the run's records are written whatever it finds.
+in. It is never written where the run leaves files: the harness takes it, as it is and as JSON escapes it
+(ASCII only or not, `/` as it is or as `\\/`), out of agent.out and agent.err as they come (a form cut
+across two reads is still caught); out of every text it writes itself (run.json with its findings and
+leftovers, the transcript, actions.jsonl); and, after the run, out of every file, file or folder name and
+link target of the agent's working folder (before it is copied to OUT/work), of OUT and of each shared
+folder. Each such file, name or link is a harness finding that names no credential, and so is each file it
+cannot read ("could not be checked"); the run's records are written whatever it finds.
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -113,6 +114,21 @@ def _now() -> str:
     return datetime.now(UTC).isoformat(timespec="seconds")
 
 
+def _forms(secrets: Sequence[bytes]) -> list[bytes]:
+    """Each secret in every form the run's records can hold it: as it is, and as JSON escapes it (ASCII only
+    or not, with `/` as it is or as `\\/`); the longest first, so that no form is cut by a shorter one."""
+    found = set()
+    for secret in secrets:
+        plain = secret.decode(errors="replace")
+        texts = (plain, json.dumps(plain)[1:-1], json.dumps(plain, ensure_ascii=False)[1:-1])
+        found |= {
+            secret,
+            *(t.encode() for t in texts),
+            *(t.replace("/", "\\/").encode() for t in texts),
+        }
+    return sorted(found, key=len, reverse=True)
+
+
 def _withheld(data: bytes, secrets: Sequence[bytes]) -> bytes:
     for secret in secrets:
         data = data.replace(secret, WITHHELD)
@@ -120,11 +136,13 @@ def _withheld(data: bytes, secrets: Sequence[bytes]) -> bytes:
 
 
 def _redacted(text: str, secrets: Sequence[bytes]) -> str:
-    """A text the harness writes, each secret taken out (as it is, and as JSON escapes it)."""
+    """A text the harness writes, each secret taken out (as it is, and as JSON escapes it once more)."""
+    forms = set()
     for secret in secrets:
         plain = secret.decode(errors="replace")
-        for form in (plain, json.dumps(plain)[1:-1]):
-            text = text.replace(form, WITHHELD.decode())
+        forms |= {plain, json.dumps(plain)[1:-1]}
+    for form in sorted(forms, key=len, reverse=True):
+        text = text.replace(form, WITHHELD.decode())
     return text
 
 
@@ -500,6 +518,8 @@ def run(args: argparse.Namespace) -> int:
         for name in given_names:
             env[name] = os.environ[name]
             secrets.append(os.environ[name].encode())
+        # every form taken out, from the output as it comes to the last record
+        secrets = _forms(secrets)
         wrapper = 'exec "$SANDBOX_CLIENT/bin/claude" "$@"'
         command = ["/bin/sh", "-c", wrapper, "claude", *CLAUDE, "--model", MODEL, *command]
     elif not command:
