@@ -286,3 +286,23 @@ def test_links_between_given_documents_resolve_and_a_link_to_one_not_given_does_
     assert (work / "followed-from-start").read_bytes() == reference.read_bytes()
     assert (work / "followed-from-reference").read_bytes() == onboarding.read_bytes()
     assert (work / "not-given").read_text() == "unresolved\n"
+
+
+LINUX_REASON = "the Linux sandbox ends its pid namespace on TERM; runs are made on macOS"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "test_a_run_past_its_time_is_stopped_with_term",
+        "test_processes_left_behind_are_recorded_and_stopped_by_pid",
+    ],
+)
+def test_the_stop_and_leftover_tests_skip_on_linux_only_with_the_reason(name):
+    marks = [
+        mark
+        for mark in getattr(globals()[name], "pytestmark", [])
+        if mark.name == "skipif" and mark.kwargs.get("reason") == LINUX_REASON
+    ]
+    assert len(marks) == 1, (name, getattr(globals()[name], "pytestmark", []))
+    assert marks[0].args == (sys.platform.startswith("linux"),), marks[0]
