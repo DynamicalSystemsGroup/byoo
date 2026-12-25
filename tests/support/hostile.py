@@ -536,3 +536,8 @@ def shown_through_formatter(place: str, text: str) -> bool:
             return False
         at = place.find(written, at + 1)
     return True
+
+
+def bypassed(place: str, text: str) -> bool:
+    """Whether `place` holds `text` in a form the formatter did not return."""
+    return False

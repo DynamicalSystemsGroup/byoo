@@ -328,21 +328,40 @@ def test_a_place_shows_a_text_through_the_formatter_when_each_time_it_holds_it_i
     monkeypatch,
 ):
     hostile.formatter_spy(monkeypatch)
-    for text in (hostile.combined("long"), hostile.combined()):
-        shown_once = f"tier {shown.shown_name(text)}"
-        assert hostile.shown_through_formatter(shown_once, text)
-        assert hostile.shown_through_formatter(f"{shown_once}, as {shown.shown_repr(text)}", text)
+    for text in (hostile.combined(), "a " + hostile.combined()):
+        for place in (
+            f"tier {shown.shown_name(text)}",
+            f"tier {shown.shown_name(text)}, as {shown.shown_repr(text)}",
+            shown.bounded_text(
+                f"tier {shown.shown_name(text)}"
+            ),  # a part the formatter shows whole again
+            shown.bounded_text(text),  # the part is the text, shown whole
+        ):
+            assert hostile.shown_through_formatter(place, text), ascii(place[:200])
+            assert not hostile.bypassed(place, text), ascii(place[:200])
 
 
-def test_a_place_that_holds_the_text_written_by_other_code_or_not_at_all_is_not_shown_through_it(
-    monkeypatch,
-):
+def test_a_place_with_no_trace_of_the_text_neither_shows_it_nor_bypasses_the_formatter(monkeypatch):
     hostile.formatter_spy(monkeypatch)
     text = hostile.combined()
-    written = ascii(text[: shown.NAME_SHOWN])[1:-1]
-    assert not hostile.shown_through_formatter(f"tier {text}", text)
-    assert not hostile.shown_through_formatter(f"tier {written}", text)
-    assert not hostile.shown_through_formatter(shown.bounded_text(f"tier {text}"), text)
-    assert not hostile.shown_through_formatter(f"tier {shown.shown_name(text)} or {written}", text)
-    assert not hostile.shown_through_formatter("tier t1", text)
-    assert not hostile.shown_through_formatter(shown.bounded_text(written), text)
+    for place in ("tier t1", shown.bounded_text("a name nnnn"), ""):
+        assert not hostile.shown_through_formatter(place, text)
+        assert not hostile.bypassed(place, text)
+
+
+def test_a_place_that_holds_the_text_in_any_form_but_the_formatters_bypasses_it(monkeypatch):
+    """Raw, by `ascii`, or by either inside a text the formatter then shows whole (escaped once or twice), beside
+    a form the formatter made or alone."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined()
+    good = shown.shown_name(text)
+    for bad in (text, ascii(text)[1:-1], f"{text!a}", ascii(text[: shown.NAME_SHOWN])[1:-1]):
+        for place in (
+            f"tier {bad}",
+            shown.bounded_text(f"tier {bad}"),
+            shown.bounded_text(shown.bounded_text(f"tier {bad}")),
+            f"tier {good} or {bad}",
+            shown.bounded_text(f"tier {good} or {bad}"),
+        ):
+            assert hostile.bypassed(place, text), ascii(place[:200])
+            assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
