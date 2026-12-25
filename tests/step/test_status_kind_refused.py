@@ -45,9 +45,13 @@ from byoo.process import (
     StatusChange,
     StatusGate,
     StatusScheme,
+    permission,
 )
+from byoo.process import status as status_module
 from byoo.shown import TEXT_BOUND, shown_repr
 from byoo.step import InMemoryTrialPort, Request, Step, Trial
+from byoo.step import state as state_module
+from byoo.step import step as step_module
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LIMIT_S = 10
@@ -452,6 +456,75 @@ def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(
         ]
         assert shown_repr(value) in got.found and "not exactly a str" in got.found, got.found[:200]
         lines_ok(got)
+
+
+# ---- each entry asks the shared rule (`status_kind_refusal`, `read_status`), never a check of its own
+
+
+def change_to(value):
+    return Request("lock", "Ann", "keeper", {}, {"record": "a", "to": value})
+
+
+ROUTES = {  # an entry: the module it reads the rule from, the rule, the value kept for it, and the call
+    "permissions, the status asked": (
+        permission,
+        "status_kind_refusal",
+        "a subclass of str",
+        lambda v: Permissions(ontology()).check("keeper", "edit", status=v),
+    ),
+    "permissions, the status left": (
+        permission,
+        "read_status",
+        "a subclass of str",
+        lambda v: Permissions(ontology()).check("keeper", "edit", from_status=v),
+    ),
+    "the gate, the status to": (
+        status_module,
+        "status_kind_refusal",
+        "a subclass of str",
+        lambda v: StatusGate(ontology()).decide("lock", "open", v, role="keeper"),
+    ),
+    "the gate, the status left": (
+        status_module,
+        "read_status",
+        "a subclass of str",
+        lambda v: StatusGate(ontology()).decide("lock", v, "locked", role="keeper"),
+    ),
+    "the step, a status of a str kind": (
+        state_module,
+        "status_kind_refusal",
+        "a subclass of str",
+        lambda v: step_over({"a": {"type": "doc", "status": v}}).trial(edit("a")),
+    ),
+    "the step, a status of another kind": (
+        step_module,
+        "status_kind_refusal",
+        "a list",
+        lambda v: step_over({"a": {"type": "doc", "status": v}}).trial(edit("a")),
+    ),
+    "the step, the status a change moves to": (
+        status_module,
+        "status_kind_refusal",
+        "a list",
+        lambda v: step_over({"a": {"type": "doc", "status": "open"}}).trial(change_to(v)),
+    ),
+}
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_each_entry_asks_the_shared_rule_of_the_status(route, monkeypatch):
+    module, rule, kept, call = ROUTES[route]
+    value = NOT_TEXT[kept]()
+    seen = []
+    real = getattr(module, rule)
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    monkeypatch.setattr(module, rule, spy)
+    caught(call, value)
+    assert any(type(v) is type(value) and v == value for v in seen), (route, seen[:3])
 
 
 # ---- time and size

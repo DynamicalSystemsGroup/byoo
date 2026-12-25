@@ -42,6 +42,8 @@ from byoo.step import (
     Trial,
     TrialCopy,
 )
+from byoo.step import state as state_module
+from byoo.step import step as step_module
 from byoo.step.step import json_copy
 
 CALLS: list[str] = []
@@ -390,6 +392,51 @@ def test_the_region_judge_refuses_a_state_that_holds_a_subclass_of_an_other_stan
     assert isinstance(got, Refusal), shown(got)
     assert got.kind is RefusalKind.DECLARATION_UNMET and "not plain data" in got.found
     assert "e" not in port.records and port.trajectory() == () and CALLS == []
+
+
+# ---- each entry judges the kind at the one shared copy (`plain_copy`), never by a check of its own
+
+SITES = {
+    "copy": lambda note: InMemoryTrialPort(stage="", records=state_of(note)).copy(),
+    "write_record": lambda note: InMemoryTrialPort(stage="", records={}).write_record(
+        "b9", {"type": "book", "note": note}
+    ),
+    "replace": lambda note: InMemoryTrialPort(stage="s", records=state_of("plain")).replace(
+        TrialCopy("t", {"b9": {"type": "book", "note": note}}), (), ENTRY
+    ),
+    "scoped": lambda note: TrialCopy("", state_of(note)).scoped({}),
+    "json_copy": lambda note: json_copy(state_of(note)),
+    "trial": lambda note: make(port=InMemoryTrialPort(stage="", records=state_of(note)))[0].trial(
+        req("look")
+    ),
+    "land": lambda note: make(port=InMemoryTrialPort(stage="", records=state_of(note)))[0].land(
+        req("look")
+    ),
+}
+
+
+def handed_to_the_shared_copy(monkeypatch, value, call):
+    """Whether `call()` hands `value` to `plain_copy` (as the state module and the step look it up)."""
+    seen = []
+    real = state_module.plain_copy
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    for module in (state_module, step_module):
+        monkeypatch.setattr(module, "plain_copy", spy)
+    caught(call)
+    return any(v is value for v in seen)
+
+
+@pytest.mark.parametrize("site", SITES)
+def test_each_entry_hands_a_subclass_of_an_other_standard_kind_to_the_shared_copy(
+    site, monkeypatch
+):
+    value = EXOTIC["a decimal"][1]()
+    note = PLACES["five levels down"](value)
+    assert handed_to_the_shared_copy(monkeypatch, value, lambda: SITES[site](note)), site
 
 
 # ---- what each other pins: the copy of a plain kind keeps what the plain kind holds

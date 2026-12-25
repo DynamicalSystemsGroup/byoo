@@ -18,6 +18,7 @@ import enum
 import unicodedata
 
 import pytest
+from support.hostile import CALLS, impostor, quiet
 
 from byoo.process import (
     Action,
@@ -132,6 +133,16 @@ def test_a_record_type_that_is_no_text_is_refused_as_undeclared(label, entry):
     assert got.kind is RefusalKind.DECLARATION_UNMET and got.cause == "write-undeclared", got
     assert "write" in got.found and "`write`" in got.where
     assert port.records == {} and step.trajectory() == ()
+
+
+@pytest.mark.parametrize("entry", ["trial", "land"])
+def test_a_record_type_is_judged_by_its_type_alone_and_never_asked_for_its_class(entry):
+    """The step's own exact test (`issubclass(type(kind), str)`): `isinstance` would ask the value its `__class__`."""
+    step, port = step_of(writes(lambda: impostor("an object of the author's class")))
+    quiet()
+    got = run(step, entry)
+    assert isinstance(got, Refusal) and got.cause == "write-undeclared", repr(got)[:200]
+    assert port.records == {} and CALLS == []
 
 
 def test_a_record_type_the_state_held_and_the_operation_removed_is_read_the_same_way():

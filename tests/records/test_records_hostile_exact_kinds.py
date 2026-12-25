@@ -49,6 +49,7 @@ from byoo.records import (
     reconcile_records,
     to_turtle,
 )
+from byoo.records import kinds as kinds_module
 from byoo.records.kinds import build
 from byoo.shown import TEXT_BOUND
 
@@ -701,6 +702,53 @@ def test_a_record_made_by_hand_with_a_value_that_is_no_text_is_not_written_and_n
     got = run(to_turtle, record)
     held(label, {"to_turtle": got})
     assert isinstance(got, StoreError), type(got).__name__
+
+
+# ---- each entry judges the kind at the package's one rule for it, never by a check of its own
+
+INSTANT = {  # the entries that read an instant
+    "normalise_instant": lambda v, r, s: normalise_instant(v),
+    "build": lambda v, r, s: build(KINDS, "Waiver", waiver(at=v)),
+    "append": lambda v, r, s: s.append("Waiver", **waiver(at=v)),
+    "status_change": lambda v, r, s: s.status_change("s", "t", at=v),
+}
+KIND = {  # the entries that look up a kind (`r` is a record of that kind)
+    "to_turtle": lambda v, r, s: to_turtle(r),
+    "field_types": lambda v, r, s: KINDS.field_types(v),
+    "getitem": lambda v, r, s: KINDS[v],
+    "contains": lambda v, r, s: v in KINDS,
+    "build": lambda v, r, s: build(KINDS, v, {"at": AT}),
+}
+IDS = {  # the entries that read a list of ids
+    "build": lambda v, r, s: build(KINDS, "StatusChange", change(after=v)),
+    "append": lambda v, r, s: s.append("StatusChange", **change(after=v)),
+}
+ROUTES = [  # each entry, the rule it asks (`_is_text` of a text, `_id_items` of a list of ids), the value kept
+    pytest.param(rule, kept, call, id=f"{what}, {site}")
+    for what, rule, kept, calls in (
+        ("the instant", "_is_text", "a str subclass", INSTANT),
+        ("the kind", "_is_text", "a huge int subclass", KIND),
+        ("the ids", "_id_items", "a dict subclass", IDS),
+    )
+    for site, call in calls.items()
+]
+
+
+@pytest.mark.parametrize(("rule", "kept", "call"), ROUTES)
+def test_each_entry_asks_the_packages_rule_of_the_kind(rule, kept, call, store, monkeypatch):
+    value = {**HOSTILE, **CONTAINERS}[kept]()
+    record = Record(value, {"at": AT})
+    seen = []
+    real = getattr(kinds_module, rule)
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    monkeypatch.setattr(kinds_module, rule, spy)
+    run(call, value, record, store)
+    assert any(v is value for v in seen), (rule, kept)
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
 
 
 # ---- the ordinary values of the package are as they were -------------------------------------------------

@@ -2253,6 +2253,24 @@ def test_a_scalar_subclass_is_refused_at_every_level(tmp_path, level):
     assert _refusal_text_on_both(tmp_path, request) == subclass_wording(field, "str", "_S")
 
 
+@pytest.mark.parametrize("level", ["content", "a parameter"])
+def test_a_content_and_a_parameter_ask_the_shared_rule_of_a_scalar_subclass(
+    tmp_path, level, monkeypatch
+):
+    module = _canonical_module()
+    asked = []
+    real = module.scalar_subclass_refusal
+
+    def spy(t, base):
+        asked.append(t)
+        return real(t, base)
+
+    monkeypatch.setattr(module, "scalar_subclass_refusal", spy)
+    attachments, params = LEVELS[level](_S("t"))
+    _refusal_text_on_both(tmp_path, put({"b3": book("Three")}, attachments=attachments, **params))
+    assert _S in asked, asked
+
+
 def test_a_scalar_subclass_in_a_trials_parameters_is_refused(tmp_path):
     request = put({"b3": book("Three")})
     trial_of = _trial_with({"books": {"b3": book("Three")}, "odd": _I(1)})

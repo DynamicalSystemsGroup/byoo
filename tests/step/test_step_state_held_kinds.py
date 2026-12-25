@@ -33,6 +33,8 @@ from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
 from byoo.shown import TEXT_BOUND
 from byoo.step import InMemoryTrialPort, TrajectoryEntry, TrialCopy
+from byoo.step import state as state_module
+from byoo.step import step as step_module
 from byoo.step.step import json_copy
 
 CALLS: list[str] = []
@@ -313,6 +315,44 @@ def test_a_trial_cannot_change_an_object_the_state_holds():
         assert isinstance(got, Refusal), (entry, shown(got))
         assert held.n == 0
     assert port.records["b1"]["note"] is held
+
+
+# ---- each entry judges the value at the one shared copy (`plain_copy`), never by a check of its own
+
+SITES = {
+    "copy": lambda rec: InMemoryTrialPort(stage="", records={"b1": rec}).copy(),
+    "write_record": lambda rec: InMemoryTrialPort(stage="", records={}).write_record("b9", rec),
+    "replace": lambda rec: InMemoryTrialPort(stage="s", records={}).replace(
+        TrialCopy("t", {"b9": rec}), (), ENTRY
+    ),
+    "scoped": lambda rec: TrialCopy("", {"b1": rec}).scoped({}),
+    "json_copy": lambda rec: json_copy({"b1": rec}),
+    "trial": lambda rec: make(port=InMemoryTrialPort(stage="", records={"b1": rec}))[0].trial(
+        req("look")
+    ),
+    "land": lambda rec: make(port=InMemoryTrialPort(stage="", records={"b1": rec}))[0].land(
+        req("look")
+    ),
+}
+
+
+@pytest.mark.parametrize("site", SITES)
+def test_each_entry_hands_a_value_that_is_no_plain_data_to_the_shared_copy(site, monkeypatch):
+    value = HOSTILE["an object of the author's class"][0]()
+    record = {"type": "book", "title": "A title", **PLACES["a mapping key"][0](lambda: value)}
+    del CALLS[:]
+    seen = []
+    real = state_module.plain_copy
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    for module in (state_module, step_module):
+        monkeypatch.setattr(module, "plain_copy", spy)
+    caught(SITES[site], record)
+    assert any(v is value for v in seen), site
+    assert CALLS == []
 
 
 # ---- the reason names the kind and is bounded
