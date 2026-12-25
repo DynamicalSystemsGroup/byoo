@@ -68,6 +68,30 @@ def bound_before_the_run() -> set[str]:
     return set(re.findall(r"E-\d+", step.group(0)))
 
 
+def data_kinds() -> tuple[str, ...]:
+    """The kinds of data E-9 must state the run's data are, from its row in section 6.1 ("the data are public
+    or synthetic")."""
+    row = re.search(r"^\| \*\*E-9\*\*.*$", section(PROTOCOL.read_text(), "6.1"), re.MULTILINE)
+    assert row, "the protocol's table has no E-9 row"
+    form = re.search(r"the data are (\w+) or (\w+)", row.group(0))
+    assert form, "the protocol's E-9 row does not say what the data are"
+    return form.groups()
+
+
+NEGATION = re.compile(r"\b(not|never|neither|nor|no longer)\b|n't\b", re.IGNORECASE)
+
+
+def states_the_data_kind(statement: str) -> bool:
+    """Whether `statement` says, in the protocol's form and with no negation in that clause, that the data are
+    one of the protocol's kinds."""
+    kinds = "|".join(map(re.escape, data_kinds()))
+    form = re.compile(rf"\bdata (?:are|is) (?:{kinds})(?: or (?:{kinds}))?\b", re.IGNORECASE)
+    return any(
+        form.search(clause) and not NEGATION.search(clause)
+        for clause in re.split(r"[.;:\n]", statement)
+    )
+
+
 PERSON_CLASSES = {"real person", "synthetic person"}
 
 # ---- the check -----------------------------------------------------------------------------------------
@@ -129,7 +153,10 @@ def problems(text: str) -> list[str]:
                 found.append(f"E-1: a synthetic run holds a real person's identity {who!r}")
     e3 = fields.get("E-3", "")
     if e3.strip() and not not_recorded(e3):
-        for row in table(e3, "identity", "role", "class"):
+        operations = table(e3, "identity", "role", "class")
+        if not operations:
+            found.append("E-3 has no operation table (identity, role, class)")
+        for row in operations:
             who, cls = row.get("identity", ""), row.get("class", "").lower()
             role, bound = row.get("role", ""), identities.get(row.get("identity", ""))
             person_role = bound is not None and bound[1] in PERSON_CLASSES and bound[0] == role
@@ -141,7 +168,7 @@ def problems(text: str) -> list[str]:
     e9 = fields.get("E-9", "")
     if not re.search(r"no private content", e9, re.IGNORECASE):
         found.append("E-9 does not state that no private content was used")
-    if not re.search(r"\b(public|synthetic)\b", e9, re.IGNORECASE):
+    if not states_the_data_kind(e9):
         found.append("E-9 does not state that the data are public or synthetic")
     if not re.search(r"data source:\s*[^\s<]", e9, re.IGNORECASE):
         found.append("E-9 does not name the data source")
