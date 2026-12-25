@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:36 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:37 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -92,3 +92,9 @@ Said at about 10:34.
 Said at about 10:36.
 
 > we're getting there. i think now we should make sure we're clear that byoo doesn't handle the policy making, it provides an implementation of a policy, and it doesn't own the cloud infrastructure or simulations, or any other heavier processes, those vary widely by application and appear as tools that can be called, systems that can be read to our written from in a concrete byoo based application.
+
+## 14. A machine-mediated standard operating procedure
+
+Said at about 10:37.
+
+> another way to think of a byoo model is as machine mediate standard operating procedure. its not just text it actually facilitates the enactment of that SOP

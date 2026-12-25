@@ -6,11 +6,13 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 13); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 14); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
 
 ## Purpose
 
 byoo is for instituting **protocols**, in the sense of *Protocols and Institutions*: an organisation is a generalised dynamical system x⁺ = f(x, u); a protocol restricts each actor to a state-dependent set of admissible actions Uₓ, with guidance for their use, so that the properties the organisation cares about endure (the institution) while the actors keep their freedom to choose. byoo asserts no control law.
+
+Put plainly, a concrete byoo model is a **machine-mediated standard operating procedure**: not text that describes the procedure, but the procedure in a form that helps people and agents enact it, showing each actor what they may do next, checking it, carrying it out through the systems involved, and keeping the record.
 
 - The **domain ontology** characterises the state space and its properties. The facts live in systems byoo does not own (git repositories, Flexo MMS, databases, files), each with its own read, write and execute affordances, and each fact has exactly one authoritative source. byoo's own state is an **observer**: an imperfect estimate of the world, plus the derived and process facts for which byoo itself is the authority.
 - The **process ontology** is the protocol. It is built from two building blocks, **lifecycle** and **AICC** (ask, ingest, conform, confirm). Both may loop: neither aims at a final state, because a data product is maintained, not finished.
