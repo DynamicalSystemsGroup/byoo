@@ -12,9 +12,12 @@ escaped line within the bound, in the `Refusal` and in every exception message, 
 the package: `Admissibility.check`, `Permissions.check` and `require_actor`, `check_attachments`, `check_writes`
 and `check_trial_supported`, `StageEngine`, `StatusGate`, the registries and `check_process` and `assemble`.
 
-One parametrized case for each echo site (the names: 10^6 characters; a newline; an escape; an astral character;
-a right-to-left override; a C1 control; a NUL; a lone surrogate; bidirectional controls; a line separator).
-`member_of` reads a value through the enumeration's own table of values.
+Each echo site runs two names: one text holding a newline, an escape, a NUL, a right-to-left override,
+bidirectional controls, a C1 control, a line separator, a lone surrogate and an astral character, then 10^6
+characters (`hostile.combined`); and an astral character alone, which is printable and shown unchanged. The full set
+of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py), and each site that shows
+the name is checked to hand it to the formatter (`hostile.formatter_spy`). `member_of` reads a value through the
+enumeration's own table of values.
 """
 
 from __future__ import annotations
@@ -64,18 +67,8 @@ from byoo.process import (
 from byoo.process.assembly import member_of
 from byoo.shown import NAME_SHOWN, TEXT_BOUND, shown_name, shown_repr
 
-NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
-}
+NAMES = {"combined": hostile.combined(), "astral": hostile.HOSTILE_TEXTS["astral"]}
+"""The names each site runs (see the docstring)."""
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
 
@@ -88,6 +81,11 @@ def printable_line(text: str) -> bool:
     )
 
 
+def written(text: str) -> str:
+    """`text` as the formatter writes it: each character `str.isprintable` rejects as `ascii` writes it."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
 def hold(texts, name, *, shown: bool = True, whole: bool = True) -> None:
     """Each text is at most the bound and one printable line; unless `shown` is off, one of them holds the name
     as the formatter shows it; unless `whole` is off, no text holds more of a name than a name shows (a text
@@ -98,9 +96,13 @@ def hold(texts, name, *, shown: bool = True, whole: bool = True) -> None:
         assert isinstance(t, str)
         assert len(t) <= TEXT_BOUND, len(t)
         assert printable_line(t), repr(t[:80])
-    if whole and isinstance(name, str) and len(name) > NAME_SHOWN:
-        # no echo of a name holds more of it than a name shows: the bound of a text is not what cuts it
-        assert all(name[: NAME_SHOWN + 1] not in t for t in texts), [t[:80] for t in texts]
+    more = (
+        written(name[: NAME_SHOWN + 1])[: NAME_SHOWN + 1] if whole and isinstance(name, str) else ""
+    )
+    if len(more) > NAME_SHOWN:
+        # no echo of a name holds more of it, as the formatter writes it, than a name shows: the bound of a text
+        # is not what cuts it
+        assert all(more not in t for t in texts), [t[:80] for t in texts]
     if shown:
         forms = (shown_name(name), shown_repr(name))
         assert any(form in t for t in texts for form in forms), [t[:200] for t in texts]
@@ -444,7 +446,7 @@ def test_the_message_of_an_assembly_error_is_bounded_and_its_lines_are_printable
     assert any(r.id == code for r in err.rejections)
 
 
-ROUTED = hostile.combined()
+ROUTED = NAMES["combined"]
 """The name the routing checks run: while `hostile.formatter_spy` is on, each text the formatter returns begins with
 `hostile.TAG`, so a place that holds the name in another form shows a site that wrote it by code of its own."""
 
@@ -1052,8 +1054,6 @@ def test_a_declaration_whose_kind_is_no_text_is_refused_without_running_a_method
 
 # ---- the registries: a name that is not registered ----------------------------------------------------------
 
-REGISTRY_NAMES = {**NAMES, "long-newlines": "\n" * 10**6}
-
 
 def advise_unregistered(name):
     """A detect transition whose reader is not registered, through `StageEngine.advise`."""
@@ -1081,7 +1081,7 @@ ENTRY_SITES = [site for site in REGISTRY_SITES if site.startswith(("StageEngine.
 in `REGISTRY_SITES` for the ordinary name below and for the net's driver."""
 
 
-@pytest.mark.parametrize("name", REGISTRY_NAMES.values(), ids=REGISTRY_NAMES)
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
 @pytest.mark.parametrize("site", ENTRY_SITES)
 def test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message(site, name):
     err = caught(REGISTRY_SITES[site], name)
