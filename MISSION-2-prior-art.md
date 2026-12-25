@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. Approved with `MISSION-2.md` (the scope) and `MISSION-2-primer.md` (the theory). |
+| **Status** | DRAFT. One approval covers this index, `MISSION-2.md`, `MISSION-2-primer.md`, `work-packages/MISSION-2-breakdown.md` and the scope's defaults. Informative: the scope governs. |
 | **Supervisor (accountable)** | mzargham |
 | **Rule** | None of these is a dependency of byoo. They are surveyed for concepts and vocabulary. Private sources are named and described only in abstracted form; nothing from them is quoted or copied. |
 
@@ -14,18 +14,18 @@ Most of byoo's ideas have been built before, in DSG's and BlockScience's work, u
 |---|---|
 | State space as data, admissible actions, h = f ∘ g | GDS Foundations; gds-core |
 | Protocol, property as loss, institution as stability | *Protocols and Institutions* |
-| Domain ontology / process ontology split | OB-CAIE (DSO / EPO); eBike (framework / DomainConfig); SCAT; ANT |
-| AICC | eBike (fixed loop, gate outcomes); data mesh (acquire, conform, enrich, aggregate, publish) |
-| Lifecycle with loops | eBike (stages, re-entry); SCAT (lifecycle as data); CA/CP |
-| Admissibility as data | eBike (deontic tables); gds-core (admissibility constraints) |
+| Domain ontology / process ontology split | OB-CAIE (DSO / EPO); an AICC assessment pipeline (framework / domain configuration); SCAT; ANT |
+| AICC | the AICC pipeline (fixed loop, gate outcomes); data mesh (acquire, conform, enrich, aggregate, publish) |
+| Lifecycle with loops | the AICC pipeline (stages, re-entry); SCAT (lifecycle as data); CA/CP |
+| Admissibility as data | the AICC pipeline (tool gating as data); gds-core (admissibility constraints) |
 | One authority per kind of fact; observer | KOI (scoped authority, a cache that knows it may be stale); data mesh (domain data product owners); DSG's mission-twin work (one authoritative source) |
 | Persistence points and affordances | DEER (four layers, four stores) |
 | The custodian level (out of scope) | Governed compute (kernel, plane, signed registries, custody) |
 | Outside changes as disturbances | gds-core (disturbance inputs); KOI (events) |
-| Verification (conform) vs validation (confirm) | eBike; ANT; INCOSE document assurance; ADCS demo ("a tool says pass, a person says satisfied") |
+| Verification (conform) vs validation (confirm) | the AICC pipeline; ANT; INCOSE document assurance; ADCS demo ("a tool says pass, a person says satisfied") |
 | Metric vector, losses | *Protocols and Institutions* (V); GDS §4.4 (vector of properties); an unpublished DSG draft on data (two kinds of loss); tradespace (metric conditions) |
-| Logging policy; logs kept outside | eBike (append-only event log, source layers); OB-CAIE (requirement to attestation); DEER (evidence in its own append-only store); KOI (NEW, UPDATE, FORGET events; manifests as content hashes); DSG's mission-twin work (logs kept outside the twin) |
-| Heavy processes as tools | eBike (expert systems as tools); DSG's mission-twin work (the engine outside the twin); gds-core (not a simulation engine) |
+| Logging policy; logs kept outside | the AICC pipeline (append-only event log); OB-CAIE (requirement to attestation); DEER (evidence in its own append-only store); KOI (NEW, UPDATE, FORGET events; manifests as content hashes); DSG's mission-twin work (logs kept outside the twin) |
+| Heavy processes as tools | the AICC pipeline (expert systems as tools); DSG's mission-twin work (the engine outside the twin); gds-core (not a simulation engine) |
 
 ## Sources
 
@@ -45,7 +45,7 @@ Most of byoo's ideas have been built before, in DSG's and BlockScience's work, u
 
 **DEER and CA/CP** (ADCS lifecycle demo; public). Declaration (SysML v2 in Flexo MMS), execution (git), evidence (append-only data), realisation (images and services), each in its own store; continuous analysis and publication, where each design change re-runs the analyses and an engineer's judgement, with rationale, is recorded and republished. *Takes:* DEER as a pattern example across persistence points (scope G7, R-11). *Leaves:* the analyses, which are tools; CA/CP, a reporting stream to other data products, as future scope.
 
-**eBike** (DSG; private, abstracted). A document-to-assessment pipeline whose framework is a nested state machine: a session lifecycle, domain stages, and a fixed ask-ingest-conform-confirm loop that the framework, not the language model, advances; gate outcomes that include re-entry to an earlier stage; tool gating by stage and step at normative levels; provenance on every artefact; an append-only event log. *Takes:* AICC, re-entry as an explicit loop, guard results as typed records, admissibility as data, provenance on evidence. *Leaves:* its single in-memory store and rollback, its prompts and runtimes. *Sharpens:* its metrics inform but never trigger, which byoo keeps as one of the improvement rules; byoo guards both MUST and MUST NOT and warns on SHOULD and SHOULD NOT (scope G2, R-5).
+**An AICC assessment pipeline** (DSG; private, abstracted). A document-to-assessment pipeline built as a nested state machine: a session lifecycle, domain stages, and an ask-ingest-conform-confirm loop that the framework, not a language model, advances; gates that can send work back to an earlier stage; tool gating by stage and step; provenance on every artefact. *Takes:* AICC, re-entry as an explicit loop, guard results as typed records, admissibility as data. *Leaves:* its store, prompts and runtimes. *Sharpens:* its metrics inform but never trigger, which byoo keeps as one of the improvement rules.
 
 **scat-tools** (public) and **ant-rdf** (public). The first mission's two pairings, surveyed in `notes/inputs/prior-art-survey.md`: SCAT's lifecycle as data and status-dependent requirements; ANT's ingest loop (dry run, review, confirmation, commit), tiered severity and one mechanism with many front-ends.
 
@@ -57,17 +57,17 @@ Most of byoo's ideas have been built before, in DSG's and BlockScience's work, u
 
 **tradespace** 0.3.0 (DynamicalSystemsGroup; public). Conditions attributes into strictly positive, larger-is-better metrics through a declared map whose orientation, shift and scale are the analyst's choice. *Takes:* the idea that a metric's map is declared, not derived, inverted to losses. *Leaves:* the frontier estimator; no adapter in Mission 2.
 
-**Governed compute** (DSG; public write-up, *Governed Compute, End to End*, https://docs.dynamicalsystemsgroup.com/governed-compute/, September 2026; repositories private except `cats`). How DSG runs the custodian level: a kernel that is the system of record and alone decides; a plane that builds machines in a walled project and proves their teardown from the cloud's own inventory; signed registries holding the rules, pinned into every run; every permit naming a human; access by group only; no long-lived credentials; evidence as a byproduct, replayable by an outsider. Its principles (integrate, do not invent; compliance by construction; machines verify, humans validate; requirements are given) are byoo's too (scope R-12, R-5, R-7). *Takes:* awareness of the custodian behind the backgrounded box. *Leaves:* all of it; out of scope.
+**Governed compute** (DSG; public write-up, *Governed Compute, End to End*, https://docs.dynamicalsystemsgroup.com/governed-compute/, September 2026). How DSG runs the custodian level: a kernel that decides, a plane that builds machines and proves their teardown, and signed registries holding the rules, with every permit naming a human and the evidence a byproduct of the work. Its principles (integrate, do not invent; compliance by construction; machines verify, humans validate) are byoo's too. Out of scope; listed so the custodian behind the backgrounded box is understood.
 
-**DSG's mission-twin work and governed-work kernel** (DSG; private, abstracted). A mission twin holds a unit's admissible actions, each actor within a scope of authority a human grants, with state derived from evidence and sources keeping their authority; an engine, a blueprint for a problem class, and a twin bound to one scope are separate layers. The kernel separates machine verification from human validation and treats the log as the system. *Takes:* byoo's place: not a twin, but possibly its SOP part, each SOP an instance of a concrete class. *Leaves:* the engine, the runtime, the authorisation regime, and the log as the system.
+**DSG's mission-twin work** (DSG; private, abstracted). A mission twin holds a unit's admissible actions, each actor within a scope of authority a human grants, with state derived from evidence and sources keeping their authority. *Takes:* byoo's place: not a twin, but possibly its SOP part. *Leaves:* the engine, the runtime and the authorisation regime.
 
 ## Ad hoc instances of the pattern
 
-Across the chief engineer's and DSG's repositories (about 580, surveyed by name, description and, where cloned, README), the same pattern is built again and again, each time from scratch, inside one application: a domain written as an ontology or schema, a procedure with gates and human sign-off, evidence kept as a record, and a bespoke command line, validator or app as the surface. Several were rebuilt more than once: about eight eBike repositories, six glossary repositories, some thirty KOI repositories, two for TRL documentation, six for requirements traceability. Private repositories appear here by domain only.
+Across the chief engineer's and DSG's repositories, the same pattern is built again and again, each time from scratch, inside one application: a domain written as an ontology or schema, a procedure with gates and human sign-off, evidence kept as a record, and a bespoke command line, validator or app as the surface. Several were rebuilt more than once. Private repositories appear here by domain only.
 
 | Domain | What was built (abstracted) | Repository | As a concrete byoo class |
 |---|---|---|---|
-| Social media engagement | A personal mission twin for worthwhile engagement; the person is always the actuator | private | Domain: posts, people, topics on the platform (read only); process: a lifecycle of draft and ratify with AICC on each reply; V: engagement worth, time spent |
+| Social media engagement | A personal tool for deliberate engagement; the person always acts | private | Domain: posts, people, topics on the platform (read only); process: a lifecycle of draft and ratify with AICC on each reply; V: engagement worth, time spent |
 | Social media and brand | A brand knowledge complex and a social-media complex, typed and human-approved | private | Domain: brand entities and relations; process: AICC per assertion; V: unapproved or unconnected elements |
 | Technology readiness documentation | A TRL documentation ontology whose higher levels add stricter shapes without touching the core | private | Lifecycle: the TRL levels, re-enterable; each level narrows what may be written; V: unmet criteria at the current level |
 | Glossaries | Several governed glossaries: a master glossary with per-audience views, terms with coordinates and readiness, an authoritative terminology register | private | Domain: terms, sources, audiences; process: propose, rule, admit, with AICC between term owner and editor; V: terms not ready, uncited anchors |
@@ -76,9 +76,9 @@ Across the chief engineer's and DSG's repositories (about 580, surveyed by name,
 | Service delivery and portfolio | Lifecycle models of service delivery and an R&D portfolio tracker that records rather than commands, with hard gates | private | Lifecycle: the delivery or portfolio stages, looping; V: projects without traced objectives |
 | AI evaluation | OB-CAIE as an executable specification; earlier process-ontology prototypes | `caie-spec` (public), private prototypes | The OB-CAIE pattern example |
 | Civic claims | An assurance layer where evidence supports a human's judgement rather than emitting verdicts; a feedback loop | `civic-claim-provenance` (public), private | Domain: claims, data, evidence; process: AICC with the human judging; V: claims lacking support |
-| Policy and eligibility | An eligibility demo: a versioned policy graph, deterministic calculations, and an AICC agent; reviewers approve dated releases | private | Domain: policy rules and cases; lifecycle: amend, review, release; V: cases whose results changed unexpectedly |
+| Policy and eligibility | A demo with a versioned policy graph, deterministic calculations and an AICC agent | private | Domain: policy rules and cases; lifecycle: amend, review, release; V: cases whose results changed unexpectedly |
 | Contracts and operations | Evidence-chain contract negotiation; a whitepaper's review operation rendered as an executable specification | `vendor-fraud-review-formal` (public), private | Domain: terms, evidence; process: the negotiation or review as AICC loops |
-| Shared pipelines | A common operating picture over a spreadsheet the team keeps as canonical; the team need not learn git | private | Domain: the sheet (authoritative, read and write); process: pipeline stages; surface: where the team already works |
+| Shared pipelines | A shared operating picture over a team's own canonical tool | private | Domain: the sheet (authoritative, read and write); process: pipeline stages; surface: where the team already works |
 | Document assurance | Verification and validation of documents with human accountability, as typed complexes and a spec registry | `assurances-audits-accountability` (public), private | Domain: documents and specs; process: verify (conform), validate (confirm), sign |
 | Governed work | A governed-work kernel and its organisation, platform and infrastructure repositories; a firm modelled as a distributed control system | private | The heavy runtime byoo is not; a source of principles |
 | Games and education | A control-theoretic strategy game on an actor-network state space; an interactive systems-engineering primer | private | Domain: the actor network; process: the game's admissible moves; V: mission progress |

@@ -42,10 +42,10 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 </defs>
 <g><rect x="40" y="20" width="260" height="56" rx="8" class="line" stroke-width="0.5" stroke-dasharray="4 3"/>
 <text class="t" x="170" y="38" text-anchor="middle" dominant-baseline="central">Custodian</text>
-<text class="ts" x="170" y="58" text-anchor="middle" dominant-baseline="central">Provides and secures the system</text></g>
+<text class="ts" x="170" y="58" text-anchor="middle" dominant-baseline="central">Provides and secures the systems</text></g>
 <g><rect x="380" y="20" width="260" height="56" rx="8" class="line" stroke-width="0.5" stroke-dasharray="4 3"/>
 <text class="t" x="510" y="38" text-anchor="middle" dominant-baseline="central">Command</text>
-<text class="ts" x="510" y="58" text-anchor="middle" dominant-baseline="central">Objectives, authorities, SOPs</text></g>
+<text class="ts" x="510" y="58" text-anchor="middle" dominant-baseline="central">Goals, SOPs, authorities</text></g>
 <rect x="12" y="110" width="656" height="420" rx="20" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="28" y="134">Action arena</text>
 <text class="ts" x="28" y="150">Systems, actors, world</text>

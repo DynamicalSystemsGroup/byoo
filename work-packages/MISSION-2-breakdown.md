@@ -22,7 +22,7 @@ Numbering continues from the first mission.
 | WP | Goal | Depends on | Notes |
 |---|---|---|---|
 | **WP9a Mission 1 close-out** | Gate the six parked units (DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a, DEF-HARNESS-CHANNEL with its two follow-ups, DEF-MAKER-DIR, DEF-HARNESS-CLIENT) and CLI-NAME; the ACE's acceptance review of WP8 (TQ1); put the scat-tools licence (PC-30) to the chief engineer; open M4 on green CI with a reviewer's guide | The freeze lifted | Existing scopes and briefs (`pm-handover.md`, `cli-name-byoo.md`); no new scope. WP6b-2's acceptance needs the chief engineer's own run of `docs/guide/agentic.md` (`WP6b-2-review.md`, G-3), then his merge of M4 |
-| **WP9b The repository's front doors** (D-11) | A fresh `AGENTS.md` and `README.md` as `MISSION-2.md` scopes them, the README carrying both figures (`docs/images/action-arena.svg`, `docs/images/abstraction-levels.svg`); `ORG.md` touched only for the PM rotation by phase | Approval of the three documents | One writer, one fresh reviewer; read by the chief engineer in M4 |
+| **WP9b The repository's front doors** (D-11) | `AGENTS.md`, `README.md` and the PM-rotation line of `ORG.md` were drafted with the Mission 2 documents; WP9b checks them against the state at M4 and corrects them | Approval of the three documents | One writer, one fresh reviewer; read by the chief engineer in M4 |
 
 ## Phase 1: research spikes (D-1)
 
@@ -47,8 +47,8 @@ Numbering continues from the first mission.
 | **WP14 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, and a logging policy, with two instances of one class side by side, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle) | WP12; WP13 in part |
 | **WP15 Draft contracts and the design review** | The contracts drafted from WP11 to WP14; the design review package; M5 | WP11 to WP14 |
 
-WP10, WP11 and WP12 start together; no code of the base changes before the design review (R-13).
+WP10, WP11 and WP12 start on approval, alongside phase 0; no code of the base changes before the design review (R-13). Design records go under `notes/mission-2/design/`.
 
 ## Phases 3 to 6
 
-Broken down after the design review, from WP15's contracts: contracts and core (D-4, D-5), representations and examples (D-6, D-7), the operator surface and the guides' whole path from defining a concrete class to using its running instance, with WP6e's runs and the rest of WP7 (D-8, D-9), and the close (D-10, D-11's README refresh).
+Broken down after the design review, from WP15's contracts: contracts and core (D-4, D-5), representations and examples (D-6, D-7), the operator surface and the guides' whole path from defining a concrete class to using its running instance, with WP6e's runs and the rest of WP7 (D-8, D-9), and the close (D-10, D-11's README refresh). Phase 3 also sets up the MkDocs documentation, adds the docstring lint to CI (R-15), and moves the first mission's build records out of `docs/` where nothing reads them.

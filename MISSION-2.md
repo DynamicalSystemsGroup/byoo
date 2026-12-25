@@ -18,13 +18,13 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
   - A **process ontology**: lifecycle and AICC state machines that decide which actions are admissible in each state, with normative guidance.
   - A **metric vector**: losses that stand in for command's goals in the real world; it may be empty.
   - A **logging policy**: what is logged, when, how and where. The logs themselves live outside byoo.
-- **An instance**: a running MCP server of one class, embedded in one action situation. It is a data product that operators use to read the situation and coordinate. A class can have any number of instances.
+- **A deployed instance**: a running MCP server of one class, embedded in one action situation. It is a data product that operators use to read the situation and coordinate. A class can have any number of instances.
 
 The repository defines the base class, carries a few example classes, and shows how to write, instantiate and use one's own: bring your own ontology.
 
-![The three levels: the abstract byoo base; a concrete class with its four parts; an instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
+![The three levels: the abstract byoo base; a concrete class with its four parts; a deployed instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
 
-An instance works inside an **action arena**. The arena holds machine systems, which the instance reads, writes and calls through declared affordances, and the real world. The instance reaches the real world only through sensors and actuators or through operators' reports.
+An instance's action situation is its part of a wider **action arena**. The arena holds machine systems, which the instance reads, writes and calls through declared affordances, and the real world. The instance reaches the real world only through sensors and actuators or through operators' reports.
 
 **Operators**, people and agents, are the primary beneficiaries. Together they use the instance to run the control loop that regulates the real world, and byoo's job is to make the right way the easy way. Two parties stay in the background:
 
@@ -35,7 +35,7 @@ The primer gives the theory: the SOP is a protocol in the sense of *Protocols an
 
 ![A byoo instance in its action arena: operators coordinate through its MCP server; machine systems on the left; sensors, actuators and the real world on the right; command and the custodian in the background.](docs/images/action-arena.svg)
 
-DSG has built this pattern many times, each time bespoke; the prior-art index catalogues sixteen. Those systems were hard to read, learn and use, above all for operators. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than the idea needs. This mission refactors byoo to the idea and keeps it thin. It comes before the documentation site (#32) and the PyPI release (#31).
+DSG has built this pattern many times, each time bespoke; the prior-art index catalogues sixteen. Those systems were hard to read, learn and use, above all for operators. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than the idea needs. This mission refactors byoo to the idea and keeps it thin.
 
 ## Stakeholders
 
@@ -93,14 +93,7 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 
 ## How the work is organised
 
-Kept in `ORG.md`:
-
-| Role | Who | Holds |
-|---|---|---|
-| Product owner | The chief engineer | The mission, the design review, milestone merges |
-| Product management | The ACE | Package scopes and acceptance under his mandate; the driver log; milestone PRs *(default)* |
-| Scrum master | A PM session, replaced at each phase boundary or when its context grows | Units, worktrees, the merge gate into `dev`, the board |
-| Performers | Specialised agents, fresh per unit, one brief and one set of files each | The unit; a fresh reviewer checks it |
+The chief engineer is product owner; the ACE is product management, holding package scopes and acceptance under his mandate and opening milestone PRs *(default)*; a PM session, replaced at each phase boundary or when its context grows, runs delivery; specialised performer agents do the units. `ORG.md` and `AGENTS.md` hold the detail.
 
 Every package has an explicit scope, approved before work and reviewed against after, per the supervisor's skills (`work-packages/README.md`). Work is test first and in small units. State lives in files: scopes, decisions, the driver log, the board and `work-packages/INDEX.md`.
 
@@ -134,22 +127,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | D-10 | **Simplicity record** (M3 against the end) and the decisions log | G8 |
 | D-11 | **Front doors**: `AGENTS.md` and `README.md`, below | G6 |
 
-**Front doors (D-11).** Short and current, pointing to sources rather than repeating them.
-
-- **`AGENTS.md`** (read through `CLAUDE.md`) covers:
-  - what byoo is, pointing to these documents;
-  - the organisation and method (work packages, the decision loop, verbal approvals quoted);
-  - branching;
-  - the rules (no AI attribution, read-only repositories, private sources never committed);
-  - tooling, including the docstring convention and the documentation build;
-  - where state lives.
-- **`README.md`** covers:
-  - what byoo is, with both figures;
-  - its status;
-  - installation and the guides' path (write a class, instantiate it, use it);
-  - the packages;
-  - links to these documents;
-  - the licence.
+**Front doors (D-11).** `AGENTS.md` for agents and `README.md` for users: short, current, pointing to these documents rather than repeating them.
 
 ## Requirements
 
@@ -166,7 +144,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | R-9 | Each class's logging policy states what, when, how and where; byoo logs exactly that, to those stores; events are append-only, immutable, schema-versioned, attributed by case, time and actor, content-hashed, partitioned by time and case, and written through a store interface; retention is declared; an instance's working state and response time do not grow with the logs | Two policies over one run log different things and nothing more; a long log keeps size and latency flat; a rewrite refused; partitions and retention checked |
 | R-10 | Each class renders, from its declarations alone, a readable procedure: purpose, roles, stages and steps, checks, sign-offs, metrics, guidance | Each example's rendering, read by the chief engineer |
 | R-11 | Each representation passes the shared contract suite and runs its example through MCP and the command line; each pattern example runs end to end with no code added to the core; SCAT's behaviour is preserved, any changed SCAT test listed and approved | The suites, end-to-end tests and SCAT's suite in CI |
-| R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and dependency lists at M3 and at the end |
+| R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | A count script written in WP11 (`.py` lines under `src/byoo`; the entries' process modules) and the dependency lists, at M3 and at the end |
 | R-13 | No change to `src/byoo` before the design review except phase 0's units; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` to the review's record; D-2, D-3 |
 | R-14 | Bring your own: a user writes a class outside the repository with no change to byoo; any class runs as two instances side by side with separate state, cases and logs; the guides' path runs as written | A class in a temporary folder outside the repository; two instances of one example; the guides run as tests through the installed command and MCP |
 | R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; a strict documentation build in CI |

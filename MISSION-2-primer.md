@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. Approved with `MISSION-2.md` (the scope) and `MISSION-2-prior-art.md` (the prior-art index). |
+| **Status** | DRAFT. One approval covers this primer, `MISSION-2.md`, `MISSION-2-prior-art.md`, `work-packages/MISSION-2-breakdown.md` and the scope's defaults. Informative: the scope governs. |
 | **Supervisor (accountable)** | mzargham |
 | **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452) |
 
@@ -71,11 +71,11 @@ Five further points matter for byoo.
 
 ## 4. Levels, arena and parties
 
-The theory applies at the level of an **instance**: one running MCP server of a **concrete class** (byoo equipped with a domain ontology, a process ontology, a metric vector and a logging policy), with its own trajectory. **byoo** itself is the abstract base class and holds no policy; a class can have any number of instances.
+The theory applies to each **deployed instance** of a **concrete class** (scope, "Intent"): each has its own trajectory.
 
 ![The three levels of abstraction](docs/images/abstraction-levels.svg)
 
-An instance works in an **action arena**: the machine systems it reads, writes and calls through declared affordances, and the real world, which it reaches through sensors and actuators or through operators' reports. Every logged event passes through the instance. Operators, the primary beneficiaries, use the instance together to run the control loop that regulates the real world.
+Every logged event passes through the instance; operators act on the world directly and report to it.
 
 ![A byoo instance in its action arena](docs/images/action-arena.svg)
 
