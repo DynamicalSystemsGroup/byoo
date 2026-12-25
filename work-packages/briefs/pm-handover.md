@@ -236,3 +236,7 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2f:** all three review parts PASS (composer, bindings, harness, with the fix deltas); 7f0b7319 has origin/dev merged.
   - **gate58 queue:** DEF-FINISH-2 (c04a3dc4), WP6e-U2k4 (91c281f2), WP6e-U2f (7f0b7319), and U5f once it passes. Build gate58 on gate57b after gate57b is green and merged.
   - **Running:** U2g, U2r and U5f writers; g57 on macOS (then g57b's partial run); ci/gate57b.
+- **04:20 update:**
+  - **g57 on macOS:** every shard green except s3's 9 known cases. The g57b partial run (fast, s3, coverage) started at 04:18.
+  - **WP6e-U2r:** bound (6881973a, 895 lines); its SEEDS review is running. Three rulings are asked of the ACE: SC-2.1's A1 brief, hosting SC-5.1, SC-4.1's condition (c). U2r owns bindings-entries.json for the run groups.
+  - **WP6e-U2w:** the walk sheet, split out of U2r; byoo-wt/WP6e-U2w; writer running.
