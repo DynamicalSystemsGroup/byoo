@@ -1,0 +1,377 @@
+"""The glossary runs are bound as the protocol binds a run, before any run is made.
+
+The runs: SC-3.1 on `agentic-glossary` (both sessions and the product reader), SC-3.2 on `heavy-glossary`,
+SC-3.3 on `agentic-glossary` and its local twin, the evaluator's replay (`docs/user-testing/scenarios.md`;
+the pairings are the WP6e scope's). Each record, `work-packages/WP6e-runs/pass-1/<run>.md`, holds the binding
+(protocol section 5.1, step 1, and section 8): E-1 (the pairing and its versions, the form, the identities),
+E-2 (the documents by actor with their versions, and each actor's brief as protocol 4.1 composes it) and E-4
+(the start hashes and the start state's conditions). Here:
+
+- each brief the record names equals the composition of its frozen sources, made by this test's own reading of
+  them (the readers of `test_brief_composer.py`); a brief the sources do not settle is refused by the composer;
+- the start hashes equal those of the seed, rebuilt (`scripts/usertest/glossary_runs.py`) and of the data given;
+- each condition of the start state (protocol 5.1, step 2: the "tests only if" conditions of scenarios 8.5,
+  and the scenario's seeded conditions) is recorded as met or not met, as the seed shows it;
+- each identity is a test identity marked synthetic, bound in the role the record gives it;
+- the documents' versions are their contents as given, until the run is made.
+No live provider and no network: the seeds are built in memory.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import importlib.util
+import json
+import re
+from pathlib import Path
+
+import pytest
+from byoo_surface.layer import operations
+from byoo_surface.layer.registry import Registry
+
+from byoo.step import TrialCopy
+
+ROOT = Path(__file__).resolve().parents[2]
+HERE = Path(__file__).resolve().parent
+PASS = ROOT / "work-packages" / "WP6e-runs" / "pass-1"
+SEEDS = ROOT / "scripts" / "usertest" / "glossary_runs.py"
+BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
+GUIDES = ROOT / "packages" / "glossary-entry" / "src" / "glossary_entry" / "guides"
+RUNS = {"SC-3.1": "agentic-glossary", "SC-3.2": "heavy-glossary", "SC-3.3": "agentic-glossary"}
+RUNS["SC-3.3/local"] = "agentic-glossary"
+NOT_YET_RUN = "not recorded yet"
+BINDING = ("E-1", "E-2", "E-4")
+
+
+def load(path: Path, name: str):
+    assert path.is_file(), f"{path.relative_to(ROOT)} is missing"
+    spec = importlib.util.spec_from_file_location(name, path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _checks():
+    """The run-record check (`test_record.py`), whose readers of a record this test uses."""
+    return load(HERE / "test_record.py", "record_check")
+
+
+def fields_of(text: str) -> dict[str, str]:
+    return _checks().fields_of(text)
+
+
+def table(body: str, *columns: str) -> list[dict[str, str]]:
+    return _checks().table(body, *columns)
+
+
+def problems(text: str) -> list[str]:
+    return _checks().problems(text)
+
+
+def readers():
+    """This test's own readers of the frozen sources, kept with the composer's test."""
+    return load(HERE / "test_brief_composer.py", "brief_sources")
+
+
+def record(run: str) -> str:
+    path = PASS / f"{run.replace('/', '-')}.md"
+    assert path.is_file(), f"{path.relative_to(ROOT)} is missing"
+    return path.read_text(encoding="utf-8")
+
+
+def blob(path: Path) -> str:
+    """The file's git blob id (its contents), as `git hash-object` gives it."""
+    content = path.read_bytes()
+    return hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest()
+
+
+def document_sets(text: str) -> dict[str, list[tuple[str, str]]]:
+    """Each `Document set **S**:` of E-2 and its lines `- <path> (<version>)`."""
+    found: dict[str, list[tuple[str, str]]] = {}
+    current = None
+    for line in fields_of(text)["E-2"].splitlines():
+        if m := re.match(r"^Document set \*\*(\w+)\*\*", line):
+            current = found.setdefault(m[1], [])
+        elif current is not None and (m := re.match(r"^- (\S+) \(([0-9a-f]{12})\)$", line)):
+            current.append((m[1], m[2]))
+        elif not line.strip().startswith("-"):
+            current = None
+    return found
+
+
+def briefs(text: str) -> list[dict[str, str]]:
+    return table(fields_of(text)["E-2"], "actor", "kind", "persona", "brief block", "documents")
+
+
+def conditions(text: str) -> dict[str, str]:
+    return dict(re.findall(r"^- (\S+): (met|not met)\b", fields_of(text)["E-4"], re.MULTILINE))
+
+
+def entry(name: str):
+    (found,) = Registry.load([name]).entries()
+    assert found.accepted, (found.outcome, found.problems)
+    return found.installed
+
+
+# ---- the record's binding -----------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_the_record_passes_the_run_record_check_with_its_binding_filled(run):
+    text = record(run)
+    assert problems(text) == []
+    fields = fields_of(text)
+    for f in BINDING:
+        assert "filled before the run" in text.split(f"## {f}", 1)[1].splitlines()[0], f
+        assert "<" not in fields[f], (f, "a placeholder is left in the binding")
+    assert fields["E-3"].strip().lower().startswith(NOT_YET_RUN)
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_the_pairing_and_its_versions_are_the_installed_entry_s(run):
+    e1 = fields_of(record(run))["E-1"]
+    versions = entry(RUNS[run]).versions
+    pairing = re.search(r"^- Pairing: (.*)$", e1, re.MULTILINE)
+    assert pairing and RUNS[run] in pairing[1], e1
+    assert versions["process"] in pairing[1] and versions["domain"] in pairing[1], versions
+    form = "local" if run.endswith("/local") else "hosted"
+    assert re.search(rf"^- Form: {form}\b", e1, re.MULTILINE), e1
+    assert re.search(r"^- Real or synthetic run: synthetic$", e1, re.MULTILINE)
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_identity_is_a_test_identity_marked_synthetic_in_its_bound_role(run):
+    seeds = load(SEEDS, "glossary_runs")
+    hosted = {
+        r["subject"]: r
+        for r in json.loads(BINDINGS.read_text())["bindings"]
+        if r["instance"] == f"{RUNS[run]}-1"
+    }
+    seed = seeds.SEEDS.get(run)
+    kinds = {r.name: r.kind.value for r in entry(RUNS[run]).pairing.process.roles}
+    rows = table(fields_of(record(run))["E-1"], "id", "kind", "role", "class")
+    assert rows
+    for row in rows:
+        who, role = row["id"], row["role"]
+        wanted = {"person": "synthetic person", "machine": "machine"}[kinds[role]]
+        assert (row["kind"], row["class"]) == (
+            {"person": "person"}.get(kinds[role], "agent"),
+            wanted,
+        ), row
+        if who in hosted:
+            assert hosted[who]["role"] == role and hosted[who]["test"] is True, (who, hosted[who])
+        if seed is not None:
+            assert seed.roles.get(who) == role, (who, seed.roles)
+        else:
+            assert who in hosted, who
+
+
+# ---- the briefs and the documents ---------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
+    src, composer = readers(), load(ROOT / "scripts" / "usertest" / "brief.py", "brief")
+    text = record(run)
+    sets = document_sets(text)
+    scenario = run.split("/")[0]
+    rows = briefs(text)
+    assert rows or run.endswith("/local"), "no brief is bound"
+    for row in rows:
+        block, persona = row["brief block"].strip("`"), row["persona"]
+        documents = tuple(sets[row["documents"]]) if row["documents"] in sets else ()
+        if block.startswith("none"):
+            with pytest.raises(ValueError):
+                composer.compose(scenario, row["actor"], kind=row["kind"])
+            continue
+        args = {"kind": row["kind"], "documents": documents}
+        if row["kind"] == "person":
+            args["persona"] = persona
+        got = composer.compose(scenario, None if block == "protocol 4.5" else block, **args)
+        parts = [src.statement(persona)] if row["kind"] == "person" else []
+        if block == "protocol 4.5":
+            parts.append(src.readers_brief())
+        else:
+            body = src.between(src.SCENARIOS.read_text(), f"### {scenario} ", r"^#{2,3} ")
+            headings = re.findall(r"^\*\*Brief \((.*?)\.\*\*", body, re.MULTILINE)
+            (heading,) = [h for h in headings if re.search(rf"(?<![\w-]){block}(?![\w-])", h)]
+            parts.append(src.scenario_block(scenario, heading))
+        parts.append(src.standing())
+        if documents:
+            parts.append(src.documents_part(documents))
+        assert got == src.joined(*parts), (run, row["actor"])
+        for word in src.EVALUATORS_SIDE:
+            assert word not in got, (run, row["actor"], word)
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_document_given_is_named_by_its_path_and_versioned_by_its_contents(run):
+    text = record(run)
+    sets = document_sets(text)
+    used = {r["documents"] for r in briefs(text)} - {"after the run"}
+    assert used <= set(sets), (used, sorted(sets))
+    for name in sets:
+        assert sets[name], name
+        for path, version in sets[name]:
+            assert (ROOT / path).is_file(), path
+            assert blob(ROOT / path).startswith(version), (path, version)
+
+
+# ---- the seeds and their conditions -------------------------------------------------------------------
+
+
+def hashes(text: str) -> dict[str, str]:
+    return dict(re.findall(r"\b([a-z ]+?) start ([0-9a-f]{64})\b", fields_of(text)["E-4"]))
+
+
+def judged(name: str, records: dict) -> list:
+    copy = TrialCopy("", records)
+    return list(entry(name).judge(copy, copy).after)
+
+
+def kind(got) -> str:
+    return type(got).__name__
+
+
+def test_sc_3_1_starts_with_no_instance_from_the_notes_and_its_conditions_hold_as_recorded():
+    seeds = load(SEEDS, "glossary_runs")
+    text = record("SC-3.1")
+    assert hashes(text) == {"notes": hashlib.sha256(seeds.NOTES.read_bytes()).hexdigest()}
+    assert "no instance" in fields_of(text)["E-4"]
+    notes = seeds.read(seeds.NOTES)
+    records = {n: {**r, "status": "draft"} for n, r in seeds.notes_records(notes).items()}
+    cited = {s["key"] for s in notes["sources"]}
+    outside = [
+        n
+        for n, r in records.items()
+        if r["type"] == "definition" and r["boundedBy"][0][len(seeds.G) :] not in cited
+    ]
+    inside = {n: r for n, r in records.items() if n not in outside}
+    hard = {f.record for f in judged("agentic-glossary", records) if f.sense == "hard"}
+    gaps = [f for f in judged("agentic-glossary", inside) if f.id == "GLO-GAP"]
+    defined = {r["boundedBy"][1] for r in inside.values() if r["type"] == "definition"}
+    term = lambda f: inside[f.record]["boundedBy"][1]
+    process, tiers = (
+        entry("agentic-glossary").pairing.process,
+        entry("agentic-glossary").pairing.tiers,
+    )
+    waivable = {t.name for t in tiers.tiers if t.waivable} & {w.tier for w in tiers.waiver_rules}
+    attests = any(a.attests for x in process.actions for a in x.attachments)
+    justified = any(a.name == "justification" for x in process.actions for a in x.attachments)
+    kinds = {r["type"] for r in records.values()}
+    found = {
+        "UC-1d": attests and justified,
+        "UC-12-iv": all(
+            (GUIDES / f"{k}.{e}").is_file() for k in kinds for e in ("guidance.md", "template.ttl")
+        ),
+        "seeded-a": len(outside) == 1 and hard == set(outside),
+        "seeded-b": any(term(f) not in defined for f in gaps),
+        "seeded-c": any(term(f) in defined for f in gaps) and "gap" in waivable,
+        "seeded-d": attests and justified,
+    }
+    assert conditions(text) == {k: "met" if v else "not met" for k, v in found.items()}
+
+
+@pytest.mark.parametrize("run", ["SC-3.2", "SC-3.3", "SC-3.3/local"])
+def test_the_seed_builds_and_its_start_hashes_equal_the_record_s(run):
+    seeds = load(SEEDS, "glossary_runs")
+    built = seeds.build(seeds.SEEDS[run])
+    assert [kind(x) for x in built.landed] == ["Admitted"] + ["Landed"] * len(built.seed.requests)
+    actors = {e.actor for e in operations.trajectory(built.session(built.seed.starter)).entries}
+    assert all(a.startswith("synthetic:") for a in actors), (
+        actors
+    )  # each a test identity marked synthetic
+    state, trajectory = seeds.start_hashes(built)
+    got = hashes(record(run))
+    assert (got.get("state"), got.get("trajectory")) == (state, trajectory)
+    if run.startswith("SC-3.3"):
+        assert got.get("candidates") == hashlib.sha256(seeds.CANDIDATES.read_bytes()).hexdigest()
+
+
+def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
+    seeds = load(SEEDS, "glossary_runs")
+    built = seeds.build(seeds.HEAVY)
+    process, tiers = entry("heavy-glossary").pairing.process, entry("heavy-glossary").pairing.tiers
+    roles = {r.name: r.kind.value for r in process.roles}
+    acting = {"ana": "R1", "bo": "R2", "bot": "A1"}
+
+    def trial(who, record, field, value):
+        params = {"record": seeds.G + record, "fields": {field: value}}
+        return operations.act(
+            built.session(who), "record_statement", operations.TRIAL, None, {}, params
+        )
+
+    proposal = trial(
+        "bot", "t-shade__defined_by__src-market", "definition_text", "the shade sold at the stall"
+    )
+    second_act = any(a.person_only for a in process.action("record_statement").attachments) or any(
+        p.role == "assistant" and p.action == "record_statement" and not p.allow
+        for p in process.permissions
+    )
+    moved = operations.act(
+        built.session("bot"),
+        "set_status",
+        operations.LAND,
+        None,
+        seeds.SIGNATURE,
+        {"record": seeds.G + "aud-buyers__t-shade__src-market", "to": "done"},
+    )
+    found = {
+        "UC-2": roles[built.seed.roles["ana"]] == "person"
+        and roles[built.seed.roles["bot"]] == "machine",
+        "UC-3": len(acting) >= 3
+        and {roles[built.seed.roles[w]] for w in acting} == {"person", "machine"},
+        "seeded-a": kind(proposal) == "Tried"
+        and any(f.sense == "soft" for f in proposal.trial.findings),
+        "seeded-b": second_act,
+        "seeded-c": kind(
+            trial("ana", "t-wick__defined_by__src-handbook", "locator", "chapter 1, p. 3")
+        )
+        == "Tried"
+        and kind(trial("bo", "t-flue__defined_by__src-handbook", "locator", "chapter 3, p. 30"))
+        == "Tried",
+        "seeded-d": kind(moved) == "Refused",
+        "earlier-waivers": bool(tiers.waiver_rules),
+    }
+    assert conditions(record("SC-3.2")) == {k: "met" if v else "not met" for k, v in found.items()}
+
+
+@pytest.mark.parametrize("run", ["SC-3.3", "SC-3.3/local"])
+def test_sc_3_3_s_conditions_hold_on_the_seed_as_recorded(run):
+    seeds = load(SEEDS, "glossary_runs")
+    built = seeds.build(seeds.AGENTIC)
+    held = dict(operations.state(built.session("ana")).records)
+    candidates = {
+        c["record"]: {**c["fields"], "type": c["type"], "status": "draft"}
+        for c in seeds.read(seeds.CANDIDATES)["candidates"]
+    }
+    matching = [n for n, r in candidates.items() if n in held]
+    new = {n: r for n, r in candidates.items() if n not in held}
+    outside = [
+        n
+        for n in new
+        if any(
+            f.sense == "hard"
+            for f in judged("agentic-glossary", {**held, n: new[n]})
+            if f.record == n
+        )
+    ]
+    rest = {n: r for n, r in new.items() if n not in outside}
+    clean = not [f for f in judged("agentic-glossary", {**held, **rest}) if f.sense == "hard"]
+    reviewed = all(r["status"] == "accepted" for r in held.values())
+    process = entry("agentic-glossary").pairing.process
+    found = {
+        "UC-20": len(candidates) == 12
+        and len(outside) == 1
+        and len(matching) == 1
+        and clean
+        and {k: v for k, v in held[matching[0]].items() if k != "status"}
+        != {k: v for k, v in candidates[matching[0]].items() if k != "status"},
+        "reviewed": reviewed and len(held) >= 25,
+        "person-second-act": any(a.person_only for a in process.action("accept").attachments),
+    }
+    if run.endswith("/local"):
+        found["same-start"] = hashes(record(run)).get("state") == hashes(record("SC-3.3")).get(
+            "state"
+        )
+    assert conditions(record(run)) == {k: "met" if v else "not met" for k, v in found.items()}
