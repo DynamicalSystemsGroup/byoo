@@ -37,6 +37,7 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
+from child import run_child
 from entries_kit import waiver_params
 from support import budgets
 from surface_kit import ANA, ROOT, SEED, T0, crate
@@ -394,20 +395,14 @@ print(json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in te._run(Path(sys.
 def test_R16_two_processes_give_the_same_bytes(tmp_path):
     here = {k: hashlib.sha256(v).hexdigest() for k, v in _run(tmp_path / "here").items()}
     for seed in ("1", "2"):
-        got = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                SCRIPT,
-                str(tmp_path / f"there{seed}"),
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
+        got = run_child(
+            SCRIPT,
+            args=[str(tmp_path / f"there{seed}")],
             cwd=ROOT,
             env={**os.environ, "PYTHONHASHSEED": seed},
         )
-        assert json.loads(got.stdout.strip().splitlines()[-1]) == here
+        assert got.outcome == "ok", got.stderr[-500:]
+        assert got.data == here
 
 
 def test_R16_ordering_does_not_depend_on_the_order_records_were_written(tmp_path):

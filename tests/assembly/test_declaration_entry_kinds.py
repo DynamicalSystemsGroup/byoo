@@ -18,16 +18,15 @@ of cases runs in a child process killed after 10 s (and by itself above 1 GB).
 
 from __future__ import annotations
 
-import json
 import re
-import subprocess
-import sys
 import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
 import declaration_entries_support as des
 import pytest
+from child import run_child
+from support import budgets
 
 from byoo.assembly import check
 from byoo.shown import TEXT_BOUND
@@ -38,16 +37,7 @@ LIMIT_S = 10
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 _CHILD = """
-import json, os, sys, threading, time
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-sys.path.insert(0, {here!r})
+import json
 import declaration_entries_support as des
 print(json.dumps(des.run_group({group!r})))
 """
@@ -69,25 +59,16 @@ RUNTIME = {
 
 def outcome(group: str) -> dict | str:
     """What each entry point did with each case of a group, run in a child process; or why the child gave none."""
-    try:
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                _CHILD.format(here=str(HERE), group=group),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        _CHILD.format(group=group), timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING, paths=[HERE]
+    )
+    if done.outcome == "timed out":
         return f"the group {group} did not finish in {LIMIT_S} s (the child was killed)"
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         return f"the group {group} grew past 1 GB (the child stopped itself)"
-    if done.returncode != 0:
+    if done.outcome != "ok":
         return f"the child of the group {group} failed: {done.stderr[-1500:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 @pytest.fixture(scope="module")

@@ -1,0 +1,37 @@
+DEF-HARNESS-TIP: ONE COMMIT PAIR AT THE TIP OF THE HARNESS STACK (PM7, 25 Dec 2026). Read work-packages/briefs/
+BRIEF-TEMPLATE.txt (IMPORTERS IN G3), scripts/usertest/harness.py (module docstring, the channel relay, _scrub, the
+streaming strip) and tests/usertest/test_run_harness.py.
+
+WORKTREE /Users/z/Documents/GitHub/byoo-wt/DEF-HARNESS-CLIENT, branch DEF-HARNESS-CLIENT at 4e4709f9. The stack beneath
+it (CHANNEL dda4fcff, MAKER-DIR 14dd2ae0, CLIENT 4e4709f9) is reviewed PASS; this unit adds tests and the smallest fixes
+they need, and nothing else. Scratch: your own folder under /private/tmp/claude-501/s/224327342969/scratchpad/tip/.
+
+ITEMS
+T1 (CHANNEL follow-up). A channel line the harness did not deliver (the input was closed or the run ended before the
+   line was relayed) is recorded: as a harness entry in actions.jsonl (time, the line, why not delivered) and as a
+   finding in run.json. The credential scrub applies to both, as to every record.
+T2 (CHANNEL follow-up). A run without --channel writes "channel": null in run.json; the test pins the key present and
+   null (not absent).
+T3 (CLIENT). A line appended to OUT/channel mid-run reaches the client as a stream-json user message during the run,
+   with the stand-in CLI reading its input and showing the arrival before the run ends.
+T4 (delta review). A test for the finding-text redaction inside _scrub, which fails when that inner layer is removed
+   even though run.json is redacted last.
+T5 (delta review). A test with an unlistable directory under the run folder, which fails when the walk's onerror is
+   removed (a finding, not a crash; the records are still written).
+T6 (delta review). Tests for the transcript and actions.jsonl redaction, each failing when its layer is removed.
+T7 (delta review). The streaming test fails by an assertion with a message within a bounded wait (seconds, not the
+   60 s subprocess timeout) when the streaming strip is missing.
+
+ORDER: tests first, as a separate earlier commit that collects and fails on assertions for T1 to T3 (and T7's form).
+T4 to T6 pin layers that already work: for each, show the mutant that removes the layer and the test that fails on it
+(report the pytest line). Then the fix commit. All reverted mutants; the tree clean at the end.
+
+GUARDS: test_run_harness.py and test_sandbox.py pass as single files; their importers (grep tests/ and packages/*/tests
+for either module; at the last review, test_binding_glossary.py and test_binding_rest.py load harness.py) pass; ruff
+check and ruff format --check clean on scripts/usertest and tests/usertest. No change outside scripts/usertest/ and
+tests/usertest/. No containers. No real authenticated call. Machine: single files only, load under 20, and nothing if
+/private/tmp/claude-501/s/028331487638/scratchpad/gate.lock exists (a gate is running); kill only by PID. No AI
+attribution; never --amend; never touch the shared checkout. dsg-ant-private: never opened.
+
+SIZE: about 300 lines or fewer. Push the branch. REPLY in <= 12 lines: the two commits, red output (the failing ids),
+green output, the mutant table for T4 to T6, importers run, and "none opened".

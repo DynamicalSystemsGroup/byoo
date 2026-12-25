@@ -37,8 +37,8 @@ is fine; only the results are pickled. The workers are `Process`es of the fork c
 size asked for (the stub of `test_worker_cap.py` records it where the map starts, and forks nothing).
 
 This module imports the standard library only: the sites reach it through pytest's `pythonpath` (tests/ is not a
-package), and two of them are scripts that run in SCAT's environment and put this folder on their path themselves. `worker_cap` below is the same text as the sites' own (checked
-in `tests/domain/test_worker_cap.py`).
+package), and two of them are scripts that run in SCAT's environment and put this folder on their path themselves. The sites import `worker_cap` below and hold no copy of
+it (checked in `tests/domain/test_worker_cap.py`).
 """
 
 import multiprocessing

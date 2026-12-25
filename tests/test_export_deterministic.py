@@ -10,10 +10,10 @@ import importlib.util
 import re
 import shutil
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from child import run_child
 from rdflib import BNode, Graph, URIRef
 from rdflib.compare import isomorphic
 from rdflib.namespace import RDF, RDFS
@@ -44,9 +44,8 @@ NAMED = re.compile(r"[:/](telling/[0-9a-f]+|statement/.+/(nodes|types)/\d+)$")
 
 def _run(vault: Path, out: Path, seed: int) -> bytes:
     env = {"PYTHONHASHSEED": str(seed), "PATH": "/usr/bin:/bin"}
-    subprocess.run(
-        [sys.executable, "-c", CHILD, str(vault), str(out), str(seed)], check=True, env=env
-    )
+    done = run_child(CHILD, args=[str(vault), str(out), str(seed)], env=env)
+    assert done.returncode == 0, done.stderr
     return out.read_bytes()
 
 

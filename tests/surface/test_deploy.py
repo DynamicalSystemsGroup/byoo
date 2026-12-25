@@ -61,6 +61,7 @@ from byoo_surface.mcp.identity import TOKEN_VARIABLE
 from byoo_surface.mcp.lines import one_line
 from byoo_surface.mcp.oidc import FETCH_DEADLINE, KEY_GRACE, KEY_SET_TTL, LEEWAY, REFETCH_GAP
 from byoo_surface.mcp.server import Service, hosted_app
+from child import run_child
 from support import budgets
 from surface_kit import ANA, BO, BOT, ISSUER, PACKAGE, ROOT, bindings_for, started
 from test_mcp_paths import hook_for
@@ -1430,14 +1431,11 @@ def test_D7_probe_the_kits_the_disposable_service_imports_need_no_test_tool():
         "import sys, surface_kit; "
         "print(sorted(m for m in sys.modules if m in ('pytest', 'yaml', 'httpx', 'hypothesis')))"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", code],
+    done = run_child(
+        code,
         env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT / "tests" / "surface")},
         cwd=ROOT,
-        capture_output=True,
-        text=True,
         timeout=120,
-        check=False,
     )
     assert done.returncode == 0 and done.stdout.strip() == "[]", done.stdout + done.stderr
 
@@ -1625,23 +1623,9 @@ def test_D7_the_health_check_reaches_a_wildcard_bind_on_the_loopback_address():
         env = {"PATH": os.environ.get("PATH", ""), config.PORT_VARIABLE: "9100"}
         if bind:
             env[config.HOST_VARIABLE] = bind
-        done = subprocess.run(
-            [sys.executable, "-c", fake + code],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        )
+        done = run_child(fake + code, env=env, timeout=30)
         assert done.returncode == 0 and done.stdout.strip() == url, (bind, done.stdout, done.stderr)
-    default = subprocess.run(
-        [sys.executable, "-c", fake + code],
-        env={"PATH": os.environ.get("PATH", "")},
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
+    default = run_child(fake + code, env={"PATH": os.environ.get("PATH", "")}, timeout=30)
     assert default.stdout.strip().endswith(f":{image_env()[config.PORT_VARIABLE]}{sdk.READY_PATH}")
 
 

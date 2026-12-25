@@ -5,9 +5,14 @@ The root environment does not install scat_tools, so the test runs this script i
 the values it pins. The script builds vaults from SCAT's own fixture helpers (packages/scat-tools/tests/checks/
 helpers.py, imported, not edited), runs the existing checks API and prints what each reader does today.
 Nothing here changes any SCAT file. `SCAT_SRC` (an environment variable, read by the test) points the import
-at another copy of SCAT, to show that a changed reader makes the test fail.
+at another copy of SCAT, to show that a changed reader makes the test fail. Each vault is built in a folder of its
+own under `--scratch DIR` (the test's `tmp_path`), or without it under a temporary folder removed when the run
+ends.
 """
 
+import argparse
+import contextlib
+import itertools
 import json
 import sys
 import tempfile
@@ -31,10 +36,14 @@ STATUSES = ("stub", "draft", "done")
 DESK = helpers.DESK
 C = "concern/safe-handling.md"
 GHOST = helpers.row("holds", "staff", "ghost")
+# the folder the vaults are built in, given once by the program (`--scratch DIR`), and a count of those built
+SCRATCH: list[Path] = []
+MADE = itertools.count()
 
 
 def make(files: dict[str, str]):
-    root = Path(tempfile.mkdtemp())
+    root = SCRATCH[0] / f"vault-{next(MADE)}"
+    root.mkdir(parents=True)
     for rel, text in files.items():
         p = root / rel
         p.parent.mkdir(parents=True, exist_ok=True)
@@ -252,4 +261,13 @@ SCENARIOS = {
 }
 
 if __name__ == "__main__":
-    print(json.dumps({k: f() for k, f in SCENARIOS.items()}, indent=1, sort_keys=True))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--scratch", help="the folder the vaults are built in (else a temporary one)")
+    a = ap.parse_args()
+    with (
+        contextlib.nullcontext(a.scratch)
+        if a.scratch
+        else tempfile.TemporaryDirectory(prefix="status-probe-")
+    ) as scratch:
+        SCRATCH.append(Path(scratch))
+        print(json.dumps({k: f() for k, f in SCENARIOS.items()}, indent=1, sort_keys=True))

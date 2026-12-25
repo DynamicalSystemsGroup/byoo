@@ -22,7 +22,6 @@ import logging
 import os
 import re
 import secrets
-import subprocess
 import sys
 import threading
 import time
@@ -38,6 +37,7 @@ from byoo_surface.layer.identity import Claim
 from byoo_surface.mcp import __main__ as entry
 from byoo_surface.mcp import lines, oidc, sdk, settings
 from byoo_surface.mcp.identity import Verified
+from child import run_child
 from test_oidc import RSA_KEY, public_jwk
 from test_operator_probes import HERE, REAL_ISSUER, _send, every_record, probe_env
 
@@ -744,20 +744,15 @@ def _through_the_start_path(tmp_path, detail: str, canary: str):
             settings.LOG_DETAIL_VARIABLE: detail,
         },
     )
-    done = subprocess.run(
-        [sys.executable, "-c", CHILD, json.dumps(env), canary],
+    done = run_child(
+        CHILD,
+        args=[json.dumps(env), canary],
         env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
-        stdin=subprocess.DEVNULL,
-        capture_output=True,
+        input="",
         cwd=tmp_path,
         timeout=60,
-        check=False,
     )
-    return (
-        done.returncode,
-        done.stdout.decode("utf-8", "replace"),
-        done.stderr.decode("utf-8", "replace"),
-    )
+    return done.returncode, done.stdout, done.stderr
 
 
 def test_U13_the_start_path_leaves_the_process_writing_no_request_value_with_the_fixed_log_detail(

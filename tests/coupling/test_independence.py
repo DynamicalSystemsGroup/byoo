@@ -1,14 +1,14 @@
 """R-22, base side: the factors stay independent in code."""
 
-import subprocess
-import sys
 from pathlib import Path
+
+from child import run_child
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "byoo"
 
 
 def run(code):
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+    done = run_child(code)
     assert done.returncode == 0, done.stderr
 
 
