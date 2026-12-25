@@ -166,6 +166,15 @@ def test_a_target_that_is_no_name_and_no_ordered_list_is_refused(target):
     assert "`r`" in r.found and "not a type name" in r.found
 
 
+def test_a_target_that_is_a_subclass_of_str_naming_a_declared_type_is_refused():
+    """The target's own check reads its kind exactly (`FieldDecl.targets`; no reader of names judges it, so every
+    kind above runs here): a subclass of `str` that names a declared type is no name, and read by `isinstance` it
+    would pass."""
+    (r,) = judged(decl(impostor("a subclass of str", "T2")))
+    assert r.id == "RR-33" and r.where == WHERE + "type T1, reference r"
+    assert "`r`" in r.found and "not a type name" in r.found
+
+
 def test_a_nested_list_member_is_refused_as_not_a_type_name():
     (r,) = judged(decl(("T2", ["T3"])))
     assert r.id == "RR-33" and "not a type name" in r.found and "`['T3']`" in r.found
