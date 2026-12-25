@@ -7,10 +7,12 @@ name of any other kind is, and not hashed (a list raised `TypeError`).
 
 from __future__ import annotations
 
-import enum
+import importlib
 from dataclasses import replace
 
 import pytest
+from engine_kit_a14e import routed
+from support.hostile import CALLS, IMPOSTORS, impostor
 
 from byoo.process import (
     Action,
@@ -26,8 +28,7 @@ from byoo.process import (
     StageEngine,
     StatusGate,
 )
-
-CALLS: list[str] = []
+from byoo.process.stage import plain_name
 
 
 class Probe:
@@ -51,10 +52,6 @@ class Probe:
     del _ran
 
 
-class Text(str):
-    """A subclass of `str`: an action it names is read as its plain characters."""
-
-
 class LoudText(str):
     """A subclass of `str` whose own methods raise: none of them runs."""
 
@@ -71,12 +68,6 @@ class LoudText(str):
         raise RuntimeError("the repr of a name ran")
 
     __str__ = __repr__
-
-
-class Named(enum.StrEnum):
-    WRITE = "write"
-    PEEK = "peek"
-    NOTHING = "nothing"
 
 
 ONTOLOGY = ProcessOntology(
@@ -143,17 +134,20 @@ NOT_TEXTS = {
     "a float": 1.5,
     "bytes": b"x",
     "a list": [],
-    "a list of a name": ["write"],
+    "a list of a name": impostor("a list of a name", "write"),
     "a dict": {"write": 1},
     "a set": {"write"},
     "a tuple": ("write",),
-    "a type": int,
+    "a type": impostor("a type"),
     "a probe": Probe(),
-    "a long list": [0] * 100_000,
+    "a long list": impostor("a long list"),
 }
+# Each site keeps one action of no str kind; the whole catalogue runs once at the shared check (`plain_name`), and
+# each site is checked to hand its action to it.
+KEPT = {"a probe": NOT_TEXTS["a probe"]}
 
 
-@pytest.mark.parametrize("value", NOT_TEXTS.values(), ids=NOT_TEXTS)
+@pytest.mark.parametrize("value", KEPT.values(), ids=KEPT)
 def test_an_action_of_no_str_kind_is_refused_as_undeclared(value):
     adm = Admissibility(ONTOLOGY)
     for kw in ({}, {"stage": "A"}, {"stage": "A", "status": "s"}):
@@ -165,7 +159,7 @@ def test_an_action_of_no_str_kind_is_refused_as_undeclared(value):
         assert not CALLS, CALLS
 
 
-@pytest.mark.parametrize("value", NOT_TEXTS.values(), ids=NOT_TEXTS)
+@pytest.mark.parametrize("value", KEPT.values(), ids=KEPT)
 def test_an_action_of_no_str_kind_is_open_in_no_stage(value):
     adm = Admissibility(ONTOLOGY)
     got, exc = outcome(lambda: adm.always_open(value))
@@ -177,9 +171,9 @@ def test_an_action_of_no_str_kind_is_open_in_no_stage(value):
 
 
 KINDS = {
-    "a subclass of str": lambda n: Text(n),
+    "a subclass of str": lambda n: impostor("a subclass of str", n),
     "a subclass of str that raises": lambda n: LoudText(n),
-    "a member of a str enumeration": lambda n: Named(n),
+    "a member of a str enumeration": lambda n: impostor("a member of a str enumeration", n),
 }
 
 
@@ -204,3 +198,40 @@ def test_an_action_of_a_str_kind_is_read_as_its_plain_characters(make):
     assert outcome(lambda: adm.stages_admitting(make("write")))[0] == ("A",)
     assert outcome(lambda: adm.stages_admitting(make("peek")))[0] == ("A", "B")
     assert not CALLS, CALLS
+
+
+# ---- the whole catalogue at the shared check, and each site routed through it
+
+# every impostor of the catalogue and of this file that is no name (not exactly a str)
+EVERY = {
+    **{k: (lambda k=k: impostor(k, "write")) for k in IMPOSTORS},
+    **{k: (lambda v=v: v) for k, v in NOT_TEXTS.items() if k not in IMPOSTORS},
+    **{k: (lambda m=m: m("write")) for k, m in KINDS.items() if k not in IMPOSTORS},
+}
+EVERY = {k: v for k, v in EVERY.items() if type(v()) is not str}
+
+
+@pytest.mark.parametrize("make", EVERY.values(), ids=EVERY)
+def test_every_impostor_is_read_by_the_shared_check_as_its_characters_or_as_no_name(make):
+    value = make()
+    got = plain_name(value)
+    if issubclass(type(value), str):
+        assert type(got) is str and got == str.__str__(value)
+    else:
+        assert got is None
+    assert not CALLS, CALLS
+
+
+ADMISSIBILITY = importlib.import_module("byoo.process.admissibility")
+SITES = {
+    "Admissibility.check": lambda v: Admissibility(ONTOLOGY).check(v, stage="A"),
+    "Admissibility.always_open": lambda v: Admissibility(ONTOLOGY).always_open(v),
+    "Admissibility.stages_admitting": lambda v: Admissibility(ONTOLOGY).stages_admitting(v),
+}
+
+
+@pytest.mark.parametrize("site", SITES)
+def test_each_site_hands_its_action_to_the_shared_check(site, monkeypatch):
+    assert routed(monkeypatch, ADMISSIBILITY, "_plain", SITES[site], KEPT["a probe"]), (
+        f"{site} does not call it"
+    )
