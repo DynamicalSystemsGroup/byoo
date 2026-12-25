@@ -27,6 +27,7 @@ import unicodedata
 from pathlib import Path
 
 import pytest
+from support import sizes
 
 from byoo.process import (
     Action,
@@ -117,7 +118,7 @@ NOT_TEXT = {
     "a probe": lambda: Probe(),
     "a long list": lambda: [0] * 100_000,
     "a bool": lambda: True,
-    "long bytes": lambda: b"y" * 1_000_000,
+    "long bytes": lambda: b"y" * sizes.FAR_OVER_TEXT,
 }
 TEXTS = {
     "a text": "open",
@@ -476,7 +477,7 @@ ONT = ProcessOntology(
     actions=(Action("pair", Effect.RECORD, writes=("doc",), supports_trial=True),),
     admissibility=(AdmissibilityEntry("pair"),),
 )
-recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100000)}
+recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100_000)}
 step = Step(ONT, InMemoryTrialPort(stage="", records=recs), operations={"pair": lambda c, p: None})
 t0 = time.perf_counter()
 got = step.trial(Request("pair", "Ann", "p", {}, {"records": list(recs)}))

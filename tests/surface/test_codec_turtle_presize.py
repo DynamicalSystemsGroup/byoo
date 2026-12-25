@@ -29,7 +29,7 @@ TURTLE = forms.resolve(ANT_FORM)
 BASE = "https://w3id.org/ant/cases/hotel-keys/"
 NAME = BASE + "actant/a"
 PATH = "cases/hotel-keys/actant.ttl"
-DEFAULT = 16 * 1024 * 1024
+DEFAULT = forms.FILE_BYTES
 XSD = "http://www.w3.org/2001/XMLSchema#"
 
 

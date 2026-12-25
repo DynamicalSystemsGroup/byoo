@@ -24,6 +24,7 @@ import unicodedata
 
 import pytest
 from step_kit import make, put
+from support import sizes
 
 from byoo.process import (
     Action,
@@ -53,7 +54,7 @@ from byoo.step.judge import refuse_outside
 from byoo.step.records_port import _untag
 
 NAMES = {
-    "long": "n" * 10**6,
+    "long": "n" * sizes.FAR_OVER_TEXT,
     "newline": "a\nb",
     "esc": "a\x1bb",
     "astral": "a\U0001f600b",
@@ -311,7 +312,7 @@ class Hostile(str):
 
 @pytest.mark.parametrize(
     "version",
-    [5, None, ["a"], {"a": 1}, b"\x00", "x" * 10**6, "a\nb", Hostile("v")],
+    [5, None, ["a"], {"a": 1}, b"\x00", "x" * sizes.FAR_OVER_TEXT, "a\nb", Hostile("v")],
     ids=["int", "none", "list", "dict", "bytes", "long", "newline", "hostile-text"],
 )
 def test_a_trial_given_with_a_version_that_is_no_text_is_a_changed_state_not_a_raise(version):

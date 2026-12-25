@@ -18,6 +18,7 @@ import json
 
 import pytest
 from shelf_rdf import ONTOLOGY, OPERATIONS, REGISTRY, SEED, SHAPES, graph_of, name_of
+from support import sizes
 from test_step_version_values import EXPECTED_FIXED, EXPECTED_SEEDED, FIXED, seeded_states
 
 from byoo.process import Refusal
@@ -45,7 +46,7 @@ class Raising:
 class Million:
     def __repr__(self):
         CALLS.append("repr")
-        return "x" * 1_000_000
+        return "x" * sizes.FAR_OVER_TEXT
 
 
 def cycle():
