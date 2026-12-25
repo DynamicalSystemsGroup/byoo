@@ -1,15 +1,12 @@
 """One driver run on one hostile value, and what came out of it; not a test module.
 
-`run_case` is run by the property test for the quick values. As a script it is the child of a full run: it stops
-itself above a gigabyte, so a value that blows a producer up fails one test, not the run.
+`run_case` is run by the property test for the quick values. `in_a_child` runs it in a child process for a full
+run, under the watcher that stops the child above a gigabyte, so a value that blows a producer up fails one test,
+not the run.
 """
 
 from __future__ import annotations
 
-import json
-import os
-import sys
-import threading
 import time
 from typing import Any
 
@@ -17,14 +14,17 @@ import surface_layer  # noqa: F401 (registers the layer's drivers)
 import surface_producers  # noqa: F401 (registers the drivers and the extra hostile value)
 
 # isort: split
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
+from child import ChildResult, run_child
 from shown_drivers import DRIVERS
 from shown_hostile import TRIPWIRE
+from support import budgets
 from surface_checks import problems
 
-KILLED = 97
-"""The exit status of a child that stopped itself for its memory."""
+CHILD = """
+import json, sys
+from surface_child import run_case
+print(json.dumps(run_case(sys.argv[1], sys.argv[2])[0]))
+"""
 
 
 def run_case(name: str, label: str) -> tuple[dict[str, Any], list[Any]]:
@@ -48,12 +48,7 @@ def run_case(name: str, label: str) -> tuple[dict[str, Any], list[Any]]:
     return found, items
 
 
-def _watch() -> None:
-    while own_peak_bytes() < CHILD_CEILING:
-        time.sleep(0.05)
-    os._exit(KILLED)
-
-
-if __name__ == "__main__":
-    threading.Thread(target=_watch, daemon=True).start()
-    print(json.dumps(run_case(sys.argv[1], sys.argv[2])[0]))
+def in_a_child(name: str, label: str, timeout: float) -> ChildResult:
+    """What `run_case` found for the driver `name` on the value `label`, in a child process given `timeout` seconds
+    and stopped above the one ceiling."""
+    return run_child(CHILD, args=[name, label], timeout=timeout, ceiling=budgets.CHILD_CEILING)

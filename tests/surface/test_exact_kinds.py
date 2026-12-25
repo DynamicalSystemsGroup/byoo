@@ -15,8 +15,6 @@ the machine.
 
 from __future__ import annotations
 
-import pickle
-import subprocess
 import sys
 from pathlib import Path
 from typing import Any
@@ -26,6 +24,7 @@ from byoo_surface import forms
 from byoo_surface.layer import bulk, flags, promote, session
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
+from child import run_child
 from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import one_line
 from sets_kit import held
@@ -37,24 +36,13 @@ from test_shared_structure import _pack, _sess, dag
 
 SECONDS = 10
 CEILING = budgets.held_under(budgets.CHILD_CEILING // 2)
-HERE = str(Path(__file__).resolve().parent)
 NAMES = {"markdown": "concerns/a.md", "turtle": "https://example.org/a"}
 FORMS = {"markdown": SCAT_FORM, "turtle": ANT_FORM}
 PLACES = ("direct", "nested")
 CHILD = """
-import os, pickle, sys, threading, time
-from own_peak import own_peak_bytes
-ceiling = int(sys.argv[2])
-
-def watch():
-    while True:
-        if own_peak_bytes() > ceiling:
-            os._exit(97)
-        time.sleep(0.02)
-
-threading.Thread(target=watch, daemon=True).start()
+import json, sys
 import test_exact_kinds as m
-sys.stdout.buffer.write(pickle.dumps(m.outcome(*sys.argv[3:])))
+print(json.dumps(m.outcome(*sys.argv[1:])))
 """
 
 
@@ -98,19 +86,14 @@ def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
 
 
 def in_child(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, HERE, str(CEILING), route, kind, place],
-            capture_output=True,
-            check=False,
-            timeout=SECONDS,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(CHILD, args=[route, kind, place], timeout=SECONDS, ceiling=CEILING)
+    if done.outcome == "timed out":
         pytest.fail(f"{route} {kind} {place}: still running after {SECONDS} s")
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         pytest.fail(f"{route} {kind} {place}: held more than {CEILING} bytes")
-    assert done.returncode == 0, done.stderr.decode(errors="replace")[-600:]
-    return pickle.loads(done.stdout)
+    assert done.outcome == "ok", done.stderr[-600:]
+    status, text, ran = done.data
+    return status, text, ran
 
 
 KINDS = [

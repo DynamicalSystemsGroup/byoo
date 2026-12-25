@@ -28,11 +28,11 @@ rows, 4194305 for the empty lists, the same for 5 and for 10 million.
 from __future__ import annotations
 
 import json
-import subprocess
-import sys
 import textwrap
 
 import pytest
+from child import run_child
+from support import budgets
 from test_codec_front_floor import BOUNDS, DEFAULT, refused_for
 
 # seconds the slowest of 20 runs of each case took (10 with the machine as it was, 10 under two CPU burners)
@@ -59,19 +59,8 @@ def at_most(kind: str, limit: int = DEFAULT) -> int:
 
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
-    from budgets import CHILD_CEILING
+    import json, sys
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > CHILD_CEILING:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import SCAT_FORM
 
@@ -124,18 +113,13 @@ CHILD = textwrap.dedent(
 
 def _child(kind: str, size: int, standin: bool = False, limit: int = DEFAULT) -> dict:
     spec = json.dumps({"kind": kind, "size": size, "limit": limit, "standin": standin})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=60.0,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=60.0, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{kind} {size}: not finished in 60 s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 @pytest.mark.parametrize("size", [5_000_000, 10_000_000])

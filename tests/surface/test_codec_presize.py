@@ -14,13 +14,13 @@ from __future__ import annotations
 import hashlib
 import json
 import random
-import subprocess
-import sys
 import textwrap
 
 import pytest
 from byoo_surface import forms
+from child import run_child
 from forms_kit import SCAT_FORM
+from support import budgets
 
 PAGES = forms.resolve(SCAT_FORM)
 LIMIT = forms.NODES
@@ -31,19 +31,8 @@ REFUSED = (
 
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
-    from budgets import CHILD_CEILING
+    import json, sys, time
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > CHILD_CEILING:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import SCAT_FORM
 
@@ -73,18 +62,13 @@ CHILD = textwrap.dedent(
 
 def _child(kind: str, size: int, timeout: float = 20.0) -> dict:
     spec = json.dumps({"kind": kind, "size": size})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=timeout, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{kind} {size}: not finished in {timeout} s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 def _refused_at_once(got: dict) -> None:
@@ -247,18 +231,11 @@ CYCLE = textwrap.dedent(
 
 
 def test_the_count_never_follows_a_part_into_itself():
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CYCLE],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(CYCLE, timeout=10)
+    if done.outcome == "timed out":
         pytest.fail("the count walked a cycle (the child was stopped)")
-    assert done.returncode == 0, done.stderr[-500:]
-    got = json.loads(done.stdout)
+    assert done.outcome == "ok", done.stderr[-500:]
+    got = done.data
     assert got[:2] == [3, 4]
     assert all("contains itself" in x for x in got[2:]), got
 
@@ -310,15 +287,8 @@ HOSTILE = textwrap.dedent(
 
 
 def test_the_count_runs_no_code_of_a_subclass_of_a_list_a_mapping_or_a_scalar():
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", HOSTILE],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(HOSTILE, timeout=10)
+    if done.outcome == "timed out":
         pytest.fail("the count ran the code of a subclass (the child was stopped)")
     assert done.returncode == 0, done.stderr[-500:]
     # the record, its 4 fields and the two members of the third: each subclass is one value, not walked

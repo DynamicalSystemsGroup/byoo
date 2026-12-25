@@ -4,42 +4,38 @@
 hosted app (`mcp.server.hosted_app`: the HTTP transport, the body limit, the dispatcher, a started instance in
 memory) on a free port, posts one `tools/call` with the given JSON as its arguments, and prints what it saw:
 the HTTP status, the seconds the request took, the memory the process grew by, and the start of the reply. The
-child stops itself above a gigabyte; a hung request is stopped by the parent's timeout.
+child is stopped above the one ceiling (a gigabyte), and a hung request by its time limit.
 """
 
 from __future__ import annotations
 
 import json
-import os
-import subprocess
-import sys
-import threading
 import time
-from pathlib import Path
 from typing import Any
 
-HERE = Path(__file__).resolve().parent
-KILLED = 97
+from child import run_child
+from support import budgets
+
+CHILD = """
+import json, sys
+from surface_hosted import _serve_and_post
+print(json.dumps(_serve_and_post(sys.argv[1], sys.stdin.read())))
+"""
 
 
 def post(tool: str, arguments: str, timeout: float = 120.0) -> dict[str, Any]:
     """The child's account of one request (`arguments` is the JSON text of the call's arguments)."""
-    done = subprocess.run(
-        [sys.executable, str(Path(__file__)), tool],
-        input=arguments,
-        capture_output=True,
-        text=True,
-        timeout=timeout,
-        check=False,
+    done = run_child(
+        CHILD, args=[tool], input=arguments, timeout=timeout, ceiling=budgets.CHILD_CEILING
     )
-    if done.returncode == KILLED:
+    if done.outcome == "over the ceiling":
         return {"killed": True}
-    assert done.returncode == 0, done.stderr[-600:]
-    return json.loads(done.stdout.splitlines()[-1])
+    assert done.outcome == "ok", done.stderr[-600:]
+    return done.data
 
 
 def _megabytes() -> float:
-    from own_peak import own_peak_bytes  # tests/support is on the path of the child (see below)
+    from own_peak import own_peak_bytes  # tests/support is on the child's path too
 
     return own_peak_bytes() / 1e6
 
@@ -81,16 +77,3 @@ def _serve_and_post(tool: str, arguments: str) -> dict[str, Any]:
         "reply": r.text[:1500],
         "body_bytes": len(body),
     }
-
-
-def _watch() -> None:
-    from budgets import CHILD_CEILING  # tests/support is on the path of the child (below)
-
-    while _megabytes() * 1e6 < CHILD_CEILING:
-        time.sleep(0.05)
-    os._exit(KILLED)
-
-
-if __name__ == "__main__":
-    threading.Thread(target=_watch, daemon=True).start()
-    print(json.dumps(_serve_and_post(sys.argv[1], sys.stdin.read())))

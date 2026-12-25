@@ -14,13 +14,13 @@ from __future__ import annotations
 import hashlib
 import json
 import random
-import subprocess
-import sys
 import textwrap
 
 import pytest
 from byoo_surface import forms
+from child import run_child
 from forms_kit import SCAT_FORM
+from support import budgets
 
 PAGES = forms.resolve(SCAT_FORM)
 DEFAULT = 16 * 1024 * 1024
@@ -40,19 +40,8 @@ def refused_for(limit: int, name: str = "a.md") -> str:
 
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
-    from budgets import CHILD_CEILING
+    import json, sys, time
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > CHILD_CEILING:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import SCAT_FORM
 
@@ -87,18 +76,13 @@ CHILD = textwrap.dedent(
 
 def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 30.0) -> dict:
     spec = json.dumps({"kind": kind, "size": size, "limit": limit})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=timeout, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{kind} {size}: not finished in {timeout} s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 def _refused_at_once(got: dict, seconds: float, limit: int = DEFAULT) -> None:
