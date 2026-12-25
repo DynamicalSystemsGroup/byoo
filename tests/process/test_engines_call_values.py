@@ -11,6 +11,7 @@ methods do: it is accepted as it was (`test_engines_accepted_kinds.py` pins that
 
 from __future__ import annotations
 
+import importlib
 from functools import partial
 
 import engine_kit_a14e as kit
@@ -22,6 +23,7 @@ from engine_kit_a14e import (
     Probe,
     outcome,
     port,
+    routed,
     verdict,
 )
 
@@ -76,6 +78,16 @@ NOT_ITERABLE = {
 }
 
 
+# Each site keeps one value of its kind: a name of no str kind (a probe, which records every method of it that runs)
+# and a name map that is no mapping (a bare probe). The whole catalogue runs once at the shared check of a name
+# (`plain_name`, in `test_admissibility_hand_built_kinds.py`), and each site is checked to hand its value to its
+# shared check (`routed`).
+PROBE = "a probe"
+ONE_STAGE = {PROBE: STAGES[PROBE]}
+ONE_NAME = {PROBE: NAMES[PROBE]}
+ONE_MAP = {"a bare probe": NOT_MAPPINGS["a bare probe"]}
+
+
 def same(a, b):
     """Both are the same answer: the same refusal (kind and cause) or the same kind of value."""
     if isinstance(a, Refusal) or isinstance(b, Refusal):
@@ -109,7 +121,7 @@ STAGE_CALLS = {
 }
 
 
-@pytest.mark.parametrize("value", STAGES.values(), ids=STAGES)
+@pytest.mark.parametrize("value", ONE_STAGE.values(), ids=ONE_STAGE)
 @pytest.mark.parametrize("call", STAGE_CALLS.values(), ids=STAGE_CALLS)
 def test_a_stage_of_no_str_kind_is_an_undeclared_stage(call, value):
     got, exc = outcome(lambda: call(value))
@@ -119,7 +131,7 @@ def test_a_stage_of_no_str_kind_is_an_undeclared_stage(call, value):
     )
 
 
-@pytest.mark.parametrize("value", STAGES.values(), ids=STAGES)
+@pytest.mark.parametrize("value", ONE_STAGE.values(), ids=ONE_STAGE)
 def test_the_refusal_of_a_stage_of_no_str_kind_names_what_it_is_bounded(value):
     got, exc = outcome(lambda: Admissibility(ONTOLOGY).check("act", stage=value))
     assert exc is None and isinstance(got, Refusal), verdict(got, exc) or kit.brief(got, exc)
@@ -183,7 +195,7 @@ BY_KIND = {
 
 
 @pytest.mark.parametrize("case", BY_KIND, ids=BY_KIND)
-@pytest.mark.parametrize("which", range(len(NAMES)), ids=NAMES)
+@pytest.mark.parametrize("which", [list(NAMES).index(PROBE)], ids=[PROBE])
 def test_a_name_of_no_str_kind_is_refused_by_its_kind(case, which):
     values, call = BY_KIND[case]
     key = list(NAMES)[which]
@@ -253,7 +265,7 @@ def test_record_types_written_that_are_no_collection_of_names_are_refused(value)
     assert got.kind is RefusalKind.DECLARATION_UNMET
 
 
-@pytest.mark.parametrize("value", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("value", ONE_NAME.values(), ids=ONE_NAME)
 def test_a_record_type_written_that_is_no_str_is_not_listed_and_no_method_of_it_runs(value):
     for names in (None, {"T": "T"}):
         got, exc = outcome(partial(check_writes, ONTOLOGY, "act", ["T", value], names))
@@ -262,7 +274,7 @@ def test_a_record_type_written_that_is_no_str_is_not_listed_and_no_method_of_it_
         assert verdict(got, exc) is None
 
 
-@pytest.mark.parametrize("value", NOT_MAPPINGS.values(), ids=NOT_MAPPINGS)
+@pytest.mark.parametrize("value", ONE_MAP.values(), ids=ONE_MAP)
 def test_a_name_map_that_is_no_mapping_is_refused(value):
     if value is None or (isinstance(value, list) and not value):
         pytest.skip(
@@ -284,3 +296,54 @@ def test_the_whole_of_a_large_collection_written_is_judged():
     assert check_writes(ONTOLOGY, "act", ["T"] * 100_000) is None
     admitted = Admissibility(ONTOLOGY).check("act", stage="A")
     assert isinstance(admitted, Admission)
+
+
+# ---- each site hands its value to the shared check of its kind
+
+ADMISSIBILITY, PERMISSION, STAGE, ATTACHMENTS = (
+    importlib.import_module(f"byoo.process.{m}")
+    for m in ("admissibility", "permission", "stage", "attachments")
+)
+# an always admissible action is admitted before its stage is read: that site reads no stage
+STAGE_CHECKS = {
+    "Admissibility.check, an action with an entry": (ADMISSIBILITY, "read_status"),
+    "Admissibility.check, an action with no entry": (ADMISSIBILITY, "read_status"),
+    "Permissions.check": (PERMISSION, "read_status"),
+    "Permissions.check, an allow rule": (PERMISSION, "read_status"),
+    "StatusGate.decide": (PERMISSION, "read_status"),
+    "StageEngine.exits": (STAGE, "read_status"),
+    "StageEngine.resolve_move": (STAGE, "plain_name"),
+}
+NAME_CHECKS = {
+    case: (
+        ATTACHMENTS
+        if case.startswith("check_")
+        else STAGE
+        if case.startswith("StageEngine")
+        else PERMISSION,
+        "plain_name",
+    )
+    for case in BY_KIND
+}
+ROUTES = {
+    **{f"the stage, {k}": (*v, STAGE_CALLS[k]) for k, v in STAGE_CHECKS.items()},
+    **{f"the name, {k}": (*v, BY_KIND[k][1]) for k, v in NAME_CHECKS.items()},
+    "a record type written, check_writes": (
+        ATTACHMENTS,
+        "plain_name",
+        lambda v: check_writes(ONTOLOGY, "act", ["T", v]),
+    ),
+}
+
+
+@pytest.mark.parametrize("site", ROUTES)
+def test_each_site_hands_its_value_to_the_shared_check(site, monkeypatch):
+    module, name, call = ROUTES[site]
+    assert routed(monkeypatch, module, name, call, NAMES[PROBE]), f"{site} does not call {name}"
+
+
+def test_a_name_map_is_read_by_the_shared_reading(monkeypatch):
+    def call(v):
+        return check_writes(ONTOLOGY, "act", ["T"], v)
+
+    assert routed(monkeypatch, ATTACHMENTS, "read_attr", call, NOT_MAPPINGS["a bare probe"])

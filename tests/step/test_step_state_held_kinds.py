@@ -19,7 +19,6 @@ from __future__ import annotations
 import collections
 import datetime
 import decimal
-import enum
 import fractions
 import ipaddress
 import pathlib
@@ -28,121 +27,26 @@ import uuid
 import pytest
 from step_kit import make, req
 from step_kit import put as put_request
+from support.hostile import CALLS, Loud, impostor
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
 from byoo.shown import TEXT_BOUND
 from byoo.step import InMemoryTrialPort, TrajectoryEntry, TrialCopy
+from byoo.step import state as state_module
+from byoo.step import step as step_module
+from byoo.step.state import plain_records
 from byoo.step.step import json_copy
 
-CALLS: list[str] = []
-
-
-def loud(name):
-    def method(self, *a, **k):
-        CALLS.append(name)
-        raise RuntimeError(f"{name} ran")
-
-    return method
-
-
-class Loud:
-    """An object of the author's class whose every method of interest records that it ran."""
-
-    __deepcopy__ = loud("deepcopy")
-    __copy__ = loud("copy")
-    __reduce_ex__ = loud("reduce_ex")
-    __reduce__ = loud("reduce")
-    __eq__ = loud("eq")
-    __repr__ = loud("repr")
-    __str__ = loud("str")
-    __bool__ = loud("bool")
-    __getstate__ = loud("getstate")
-
-    def __hash__(self):
-        CALLS.append("hash")
-        return 7
-
-    @property
-    def __class__(self):
-        CALLS.append("class")
-        return Loud
-
-
-class LoudText(str):
-    __eq__ = loud("eq")
-    __repr__ = loud("repr")
-    __str__ = loud("str")
-    __reduce_ex__ = loud("reduce_ex")
-
-    def __hash__(self):
-        CALLS.append("hash")
-        return 7
-
-
-class LoudInt(int):
-    __repr__ = loud("repr")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudList(list):
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudDict(dict):
-    items = loud("items")
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudSet(set):
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudTuple(tuple):
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class Colour(enum.StrEnum):
-    RED = "red"
-
-
-class Zone(datetime.tzinfo):
-    def utcoffset(self, when):
-        CALLS.append("utcoffset")
-        return datetime.timedelta(0)
-
-
-class Meta(type):
-    def __eq__(cls, other):
-        CALLS.append("metaclass eq")
-        return False
-
-    def __hash__(cls):
-        CALLS.append("metaclass hash")
-        return 1
-
-
-class OfMeta(metaclass=Meta):
-    pass
-
-
-class Money(decimal.Decimal):
-    pass
-
-
-# the values the port refuses: name -> (a function that makes one, whether it can be a key or a set member)
+# the values the port refuses (`support.hostile`): name -> (a function that makes one, whether it can be a key)
 HOSTILE = {
-    "an object of the author's class": (Loud, True),
-    "a plain object": (object, True),
-    "a time with a zone of the author's kind": (
-        lambda: datetime.datetime(2026, 12, 23, tzinfo=Zone()),
-        True,
-    ),
-    "an object of a kind with a metaclass of the author's": (OfMeta, True),
+    name: (lambda name=name: impostor(name), True)
+    for name in (
+        "an object of the author's class",
+        "a plain object",
+        "a time with a zone of the author's kind",
+        "an object of a kind with a metaclass of the author's",
+    )
 }
 PLACES = {
     "a field": (lambda v: {"note": v()}, False),
@@ -160,6 +64,8 @@ CASES = [
     for pn, (p, needs_hash) in PLACES.items()
     if hashable or not needs_hash
 ]
+# each entry is tried with one of them; every one is tried at the shared copy (`plain_records`), which they all ask
+KEPT = [c for c in CASES if c.id == "an object of the author's class as a mapping key"]
 
 
 @pytest.fixture(autouse=True)
@@ -208,7 +114,7 @@ ENTRY = TrajectoryEntry("put", "Kim", "keeper", None, "2026-12-23T00:00:00Z")
 # ---- the port refuses every value that is not plain data, and runs no method of it
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_port_refuses_to_copy_a_state_that_holds_such_a_value(value, place):
     port = held_by(value, place)
     held = port.records["b1"]
@@ -217,7 +123,7 @@ def test_the_port_refuses_to_copy_a_state_that_holds_such_a_value(value, place):
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_port_refuses_to_write_a_record_that_holds_such_a_value(value, place):
     port = InMemoryTrialPort(stage="", records={"b1": {"type": "book", "title": "T"}})
     record = {"type": "book", "title": "A title", **place(value)}
@@ -241,7 +147,7 @@ def test_the_port_refuses_a_replacement_whose_copy_holds_such_a_value_and_change
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_records_of_a_scope_of_a_copy_that_holds_such_a_value_are_refused(value, place):
     record = {"type": "book", "title": "A title", **place(value)}
     copy = TrialCopy("", {"b1": record})
@@ -250,7 +156,7 @@ def test_the_records_of_a_scope_of_a_copy_that_holds_such_a_value_are_refused(va
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_step_copy_of_records_that_hold_such_a_value_is_refused(value, place):
     records = {"b1": {"type": "book", "title": "A title", **place(value)}}
     del CALLS[:]
@@ -258,10 +164,18 @@ def test_the_step_copy_of_records_that_hold_such_a_value_is_refused(value, place
     assert CALLS == []
 
 
+@pytest.mark.parametrize(("value", "place"), CASES)
+def test_the_shared_copy_refuses_every_value_that_is_no_plain_data(value, place):
+    record = {"type": "book", "title": "A title", **place(value)}
+    del CALLS[:]
+    bounded(caught(plain_records, {"b1": record}, {}, "the records"))
+    assert CALLS == []
+
+
 # ---- the step returns the refusal, over a state that holds one and when its operation writes one
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 @pytest.mark.parametrize("entry", ("trial", "land"))
 def test_the_step_refuses_over_a_state_that_holds_such_a_value(entry, value, place):
     port = held_by(value, place)
@@ -313,6 +227,44 @@ def test_a_trial_cannot_change_an_object_the_state_holds():
         assert isinstance(got, Refusal), (entry, shown(got))
         assert held.n == 0
     assert port.records["b1"]["note"] is held
+
+
+# ---- each entry judges the value at the one shared copy (`plain_copy`), never by a check of its own
+
+SITES = {
+    "copy": lambda rec: InMemoryTrialPort(stage="", records={"b1": rec}).copy(),
+    "write_record": lambda rec: InMemoryTrialPort(stage="", records={}).write_record("b9", rec),
+    "replace": lambda rec: InMemoryTrialPort(stage="s", records={}).replace(
+        TrialCopy("t", {"b9": rec}), (), ENTRY
+    ),
+    "scoped": lambda rec: TrialCopy("", {"b1": rec}).scoped({}),
+    "json_copy": lambda rec: json_copy({"b1": rec}),
+    "trial": lambda rec: make(port=InMemoryTrialPort(stage="", records={"b1": rec}))[0].trial(
+        req("look")
+    ),
+    "land": lambda rec: make(port=InMemoryTrialPort(stage="", records={"b1": rec}))[0].land(
+        req("look")
+    ),
+}
+
+
+@pytest.mark.parametrize("site", SITES)
+def test_each_entry_hands_a_value_that_is_no_plain_data_to_the_shared_copy(site, monkeypatch):
+    value = HOSTILE["an object of the author's class"][0]()
+    record = {"type": "book", "title": "A title", **PLACES["a mapping key"][0](lambda: value)}
+    del CALLS[:]
+    seen = []
+    real = state_module.plain_copy
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    for module in (state_module, step_module):
+        monkeypatch.setattr(module, "plain_copy", spy)
+    caught(SITES[site], record)
+    assert any(v is value for v in seen), site
+    assert CALLS == []
 
 
 # ---- the reason names the kind and is bounded

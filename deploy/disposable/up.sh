@@ -8,12 +8,15 @@
 # wait for it (default 30).
 #
 #   up.sh                       the default form: the tests' synthetic `crates` pairing (instance crates-1).
-#   up.sh --entries ant,scat    the entries form: the service serves the named entries (ant, scat), the instance
-#                               `<first name>-1` runs the first, bound by operator/bindings-entries.json.
+#   up.sh --entries ant,scat    the entries form: the service serves the named entries, the instance
+#                               `<first name>-1` runs the first, bound by operator/bindings-entries.json. The
+#                               names: ant, scat, agentic-glossary, heavy-glossary, glossary and agentic (the
+#                               last two are an entry with one side only, read by name and not run).
 #   up.sh --help                this usage, no docker needed.
 set -euo pipefail
 
-usage="usage: up.sh [--entries NAME[,NAME...]]   (NAME is ant or scat; the first runs the instance NAME-1)"
+names="ant|scat|agentic-glossary|heavy-glossary|glossary|agentic"
+usage="usage: up.sh [--entries NAME[,NAME...]]   (NAME is one of ${names//|/, }; the first runs the instance NAME-1)"
 entries=""
 while [ "$#" -gt 0 ]; do
   case "$1" in
@@ -43,8 +46,8 @@ done
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 compose_files=(--file "${here}/../compose.yaml")
 if [ -n "${entries}" ]; then
-  if [[ ! "${entries}" =~ ^(ant|scat)(,(ant|scat))*$ ]]; then
-    echo "up.sh: --entries names ant and scat only, comma-separated: ${entries}. ${usage}" >&2
+  if [[ ! "${entries}" =~ ^(${names})(,(${names}))*$ ]]; then
+    echo "up.sh: --entries names only the entries this form lists, comma-separated, not: ${entries}. ${usage}" >&2
     exit 2
   fi
   first="${entries%%,*}"

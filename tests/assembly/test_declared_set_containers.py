@@ -17,6 +17,13 @@ import pytest
 from byoo.assembly import check
 
 TUPLE_ONLY = [row for row in des.ROWS if row.path != "tiers.tiers"]
+KEPT = "set"  # the one each collection a reader of `Names` judges takes; both run at the reader (`items`)
+CASES = [
+    pytest.param(row, make, id=f"{row.path}-{name}")
+    for row in TUPLE_ONLY
+    for name, make in des.SETS.items()
+    if name == KEPT or des.own(row)
+]
 
 
 def reasons_of(pairing):
@@ -27,8 +34,7 @@ def reasons_of(pairing):
         return (), f"{type(err).__name__}: {str(err)[:100]}"
 
 
-@pytest.mark.parametrize("make", [set, frozenset], ids=["set", "frozenset"])
-@pytest.mark.parametrize("row", TUPLE_ONLY, ids=lambda r: r.path)
+@pytest.mark.parametrize(("row", "make"), CASES)
 def test_a_set_where_a_tuple_or_a_list_is_wanted_is_one_reason_of_its_kind(row, make):
     members = make({5, "x"})  # members that are no declaration: they are not judged
     reasons, raised = reasons_of(dks.put(dks.full(), dks.steps(row.path), members))
@@ -40,3 +46,12 @@ def test_a_set_where_a_tuple_or_a_list_is_wanted_is_one_reason_of_its_kind(row, 
         "which is not a tuple or a list"
     )
     assert "entry" not in r.found.split(":")[0], r.found
+
+
+@pytest.mark.parametrize("row", [r for r in TUPLE_ONLY if not des.own(r)], ids=lambda r: r.path)
+def test_each_collection_hands_the_set_to_the_reader_of_its_kind(row):
+    """The reader of `Names` that judges a collection (`items`) is what refused the set; a collection that judged
+    it by a check of its own is a failure here."""
+    members = des.SETS[KEPT]({5, "x"})
+    seen = dks.observed(dks.put(dks.full(), dks.steps(row.path), members), members)
+    assert "items" in seen["routed"], seen["routed"]

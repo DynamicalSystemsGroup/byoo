@@ -15,11 +15,10 @@ import unicodedata
 from typing import Any
 
 import pytest
+from support.hostile import CALLS, impostor
 
 from byoo.shown import TEXT_BOUND
 from byoo.tiers import Tier, TierSet
-
-CALLS: list[str] = []
 
 
 class Probe:
@@ -42,44 +41,36 @@ class Probe:
     del _ran
 
 
-class Text(str):
-    """A subclass of `str`: a name is exactly a `str`."""
-
-
-class LoudText(str):
-    """A subclass of `str` whose own methods raise."""
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a name ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a name ran")
-
-    __str__ = __repr__
-    __hash__ = str.__hash__
-
-
-HOSTILE: dict[str, Any] = {
-    "none": None,
-    "an int": 5,
-    "zero": 0,
+LOCAL: dict[str, Any] = {  # values of this file's own (see the catalogue's docstring)
     "one": 1,
-    "a float": 1.5,
     "bytes": b"x",
-    "a type": int,
-    "an unrelated object": object(),
     "a probe": Probe(),
-    "a subclass of str": Text("x"),
-    "a subclass of str that raises": LoudText("x"),
-    "the text false": "false",
-    "an empty list": [],
-    "a list of ints": [5, 6],
-    "an empty tuple": (),
     "a dict": {"a": 1},
     "a set": {"a"},
     "a text": "plant",
+}
+HOSTILE: dict[str, Any] = {
+    k: LOCAL[k] if k in LOCAL else impostor(k)
+    for k in (
+        "none",
+        "an int",
+        "zero",
+        "one",
+        "a float",
+        "bytes",
+        "a type",
+        "an unrelated object",
+        "a probe",
+        "a subclass of str",
+        "a subclass of str that raises",
+        "the text false",
+        "an empty list",
+        "a list of ints",
+        "an empty tuple",
+        "a dict",
+        "a set",
+        "a text",
+    )
 }
 A = Tier("a", blocks=True, waivable=False, advisory=False)
 B = Tier("b", blocks=False, waivable=True, advisory=False)
@@ -109,13 +100,34 @@ def one_reason(call, place: str, phrase: str) -> None:
 
 
 FLAGS = ("blocks", "waivable", "advisory")
+FULL_FLAG, KEPT = "blocks", "one"
+"""The three flags are judged by one check (the test below shows it): every value is tried at `FULL_FLAG`, and the
+other flags keep `KEPT`, the number 1, which equals `True` and hashes as it does."""
+FLAG_CASES = [
+    pytest.param(flag, label, id=f"{label}-{flag}")
+    for label in HOSTILE
+    for flag in FLAGS
+    if flag == FULL_FLAG or label == KEPT
+]
 
 
-@pytest.mark.parametrize("flag", FLAGS)
-@pytest.mark.parametrize("label", [k for k in HOSTILE])
+@pytest.mark.parametrize(("flag", "label"), FLAG_CASES)
 def test_a_flag_of_a_tier_that_is_not_exactly_a_bool_is_a_reason_at_its_place(flag, label):
     kw = {"blocks": False, "waivable": False, "advisory": False, flag: HOSTILE[label]}
     one_reason(lambda: Tier("a", **kw), f"tier 'a', {flag}", "exactly a bool")
+
+
+def test_the_three_flags_of_a_tier_are_refused_by_its_one_check_of_a_flag():
+    def raised_at(flag):
+        kw = {"blocks": False, "waivable": False, "advisory": False, flag: HOSTILE[KEPT]}
+        _got, exc = refusal_of(lambda: Tier("a", **kw))
+        assert isinstance(exc, ValueError), f"{flag}: {type(exc).__name__}"
+        tb = exc.__traceback__
+        while tb.tb_next is not None:
+            tb = tb.tb_next
+        return tb.tb_frame.f_code, tb.tb_lineno
+
+    assert len({raised_at(flag) for flag in FLAGS}) == 1, "a flag is judged by a check of its own"
 
 
 @pytest.mark.parametrize(
