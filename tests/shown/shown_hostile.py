@@ -27,9 +27,10 @@ import time
 from collections.abc import Callable
 from typing import Any
 
-from support import sizes
+from byoo.shown import INT_DIGITS
 
 N_LONG = 1_000_000
+PAST_INT = 10 ** (INT_DIGITS + 700)  # more digits than `byoo.shown.INT_DIGITS` allows (5001)
 
 
 class _Tripwire:
@@ -117,7 +118,7 @@ class SleepyRepr:
 class AllocatingRepr:
     def __repr__(self) -> str:
         TRIPWIRE.tick("AllocatingRepr.__repr__")
-        return "x" * (100 * sizes.FAR_OVER_TEXT)
+        return "x" * (10**8)
 
     __str__ = __repr__
 
@@ -248,7 +249,7 @@ def _cycle_dc() -> Any:
 
 
 LONG = "L" * N_LONG
-ODD = 'a\x00b\x1b\x7f\u202e\u2028\ud800\U0001f600\u0301"\\\n' * sizes.LONG_TEXT
+ODD = 'a\x00b\x1b\x7f\u202e\u2028\ud800\U0001f600\u0301"\\\n' * 100_000
 
 NAMES: dict[str, Callable[[], str]] = {
     "a million characters": lambda: LONG,
@@ -270,26 +271,26 @@ NAMES: dict[str, Callable[[], str]] = {
     "1000 control characters": lambda: "\x01" * 1000,
     "2000 control characters": lambda: "\x01" * 2000,
     "a str subclass": lambda: HostileStr("sub"),
-    "a long str subclass": lambda: HostileStr("s" * (sizes.LONG_TEXT // 2)),
+    "a long str subclass": lambda: HostileStr("s" * (50_000)),
 }
 
 HOSTILE: dict[str, Callable[[], Any]] = {
     **NAMES,
     "an int of 100000 digits": lambda: 10**100_000,
-    "an int of 5000 digits": lambda: sizes.PAST_INT_DIGITS,
-    "a negative int of 5000 digits": lambda: -(sizes.PAST_INT_DIGITS),
+    "an int of 5000 digits": lambda: PAST_INT,
+    "a negative int of 5000 digits": lambda: -(PAST_INT),
     "an int of 13000 bits": lambda: (1 << 13000) - 1,
     "an int of 100000 bits": lambda: 1 << 100_000,
     "an int subclass": lambda: HostileInt(7),
-    "a huge int subclass": lambda: HostileInt(sizes.PAST_INT_DIGITS),
+    "a huge int subclass": lambda: HostileInt(PAST_INT),
     "nan": lambda: float("nan"),
     "inf": lambda: float("inf"),
     "-inf": lambda: float("-inf"),
     "a float subclass": lambda: HostileFloat(1.5),
     "none": lambda: None,
     "true": lambda: True,
-    "bytes of 10 MB": lambda: b"\xff" * sizes.HUGE_TEXT,
-    "bytearray of 10 MB": lambda: bytearray(sizes.HUGE_TEXT),
+    "bytes of 10 MB": lambda: b"\xff" * 10_000_000,
+    "bytearray of 10 MB": lambda: bytearray(10_000_000),
     "memoryview": lambda: memoryview(b"abc" * 1000),
     "nested list 100000 deep": lambda: _nest("list", 100_000),
     "nested dict 100000 deep": lambda: _nest("dict", 100_000),
@@ -332,7 +333,7 @@ HOSTILE: dict[str, Callable[[], Any]] = {
     "a range": lambda: range(10**18),
     "a slice": lambda: slice("x" * 5000, None),
     "a Decimal": lambda: decimal.Decimal("1E+999999"),
-    "a Fraction": lambda: fractions.Fraction(sizes.PAST_INT_DIGITS, 3),
+    "a Fraction": lambda: fractions.Fraction(PAST_INT, 3),
     "a datetime": lambda: datetime.datetime(2020, 1, 1, tzinfo=datetime.UTC),
     "a path": lambda: pathlib.PurePosixPath("p" * 5000),
     "a function": lambda: lambda: "x" * 5000,
