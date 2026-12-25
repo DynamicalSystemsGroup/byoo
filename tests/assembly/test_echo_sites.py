@@ -14,7 +14,7 @@ escape; an astral character; a right-to-left override; a C1 control; a NUL; a lo
 from __future__ import annotations
 
 from dataclasses import replace
-from types import SimpleNamespace
+from types import MappingProxyType, SimpleNamespace
 
 import pytest
 from test_attributes_check import answered
@@ -725,6 +725,12 @@ def outcome_lines(n: str) -> list[str]:
 # ---- the assertions
 
 LONG_RUN = "n" * 1001  # more of the 10^6-character name than a name shows
+PAIR_CASES = MappingProxyType(
+    PAIR_CASES
+)  # filled once, by the registrations above: a later one raises
+DOMAIN_CASES = MappingProxyType(
+    DOMAIN_CASES
+)  # filled once, by the registrations above: a later one raises
 ALL = {**{k: v for k, v in PAIR_CASES.items()}, **DOMAIN_CASES, **OTHER_CASES}
 HOSTILE = pytest.mark.parametrize("hostile", list(NAMES), ids=list(NAMES))
 

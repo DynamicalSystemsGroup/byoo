@@ -1053,3 +1053,5 @@ for actor in (5, b"p", ["p"], object(), None, "", "p"):
             f"B1 require_actor {a} {L(actor)}",
             lambda a=a, actor=actor: Permissions(ONTOLOGY).require_actor(a, actor),
         )
+
+CASES = types.MappingProxyType(CASES)  # filled once, by the registrations above: a later one raises

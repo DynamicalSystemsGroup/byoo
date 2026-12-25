@@ -890,6 +890,7 @@ CASES["load_domain graph ignores fmt"] = lambda: summary_domain(
     load_domain(Graph().parse(SHELF, format="turtle"), NS, 5)
 )
 CASES["load_domain ns defaults"] = lambda: summary_domain(load_domain(SHELF, NS))
+CASES = MappingProxyType(CASES)  # filled once, by the registrations above: a later one raises
 
 # The cases the parent RAISED on, that stay raising the class the parent raised (the text only bounded): an error the
 # author's own function raised, a hand-made rule or record whose own attributes are of the wrong kind where a base
