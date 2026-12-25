@@ -40,6 +40,7 @@ BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 _CHILD = """
 import json, os, sys, threading, time
 sys.path.insert(0, {support!r})
+sys.path.insert(0, os.path.dirname({support!r}))
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
@@ -133,7 +134,7 @@ def unharmed(point: str, seen: dict) -> None:
 ROW_CASES = [
     (row, kind)
     for row in des.ROWS
-    for kind in des.hostile(row.cls)
+    for kind in des.KINDS
     if not (row.str_ok and kind in des.STR_KINDS)
 ]
 CONTAINER_CASES = [
@@ -144,7 +145,7 @@ CONTAINER_CASES = [
         row.path == "tiers.tiers" and kind == "a set"
     )  # a set of tiers is a collection of tiers
 ]
-SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.hostile(one.cls)]
+SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.KINDS]
 
 
 # ---- the matrix is the base's own

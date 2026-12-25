@@ -17,6 +17,7 @@ from dataclasses import replace
 import pytest
 from rdflib import Graph, Namespace
 from support import budgets
+from support.hostile import impostor
 
 from byoo.assembly.domain import (
     DomainDeclaration,
@@ -156,7 +157,7 @@ def judged(d) -> tuple:
 
 @pytest.mark.parametrize(
     "target",
-    [5, 5.0, {"T1", "T2"}, frozenset({"T2"}), {"a": 1}, b"T2", None],
+    [5, 5.0, {"T1", "T2"}, frozenset({"T2"}), {"a": 1}, b"T2", impostor("none")],
     ids=["int", "float", "set", "frozenset", "dict", "bytes", "none"],
 )
 def test_a_target_that_is_no_name_and_no_ordered_list_is_refused(target):

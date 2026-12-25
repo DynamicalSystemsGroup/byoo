@@ -24,38 +24,27 @@ from pathlib import Path
 
 import declared_kinds_support as dks
 import pytest
+from support.hostile import IMPOSTORS
 
 HERE = Path(__file__).resolve().parent
 LIMIT_S = 10
 BOUND = dks.BOUND
 
 
-class LenText(str):
-    """A text of a subclass whose size, iteration and truth raise: read by its kind, none of them runs."""
-
-    def __len__(self):
-        dks.CALLS.append("__len__")
-        raise RuntimeError("the size of a text ran")
-
-    def __iter__(self):
-        dks.CALLS.append("__iter__")
-        raise RuntimeError("the iteration of a text ran")
-
-    def __bool__(self):
-        dks.CALLS.append("__bool__")
-        raise RuntimeError("the truth of a text ran")
+def _shared(kind: str):
+    return lambda: IMPOSTORS[kind]("abc")
 
 
-NOT_COLLECTIONS = {
-    "none": lambda: None,
-    "an int": lambda: 5,
-    "a float": lambda: 1.5,
+NOT_COLLECTIONS = {  # "an enum member", "a text" and "a probe" are the ids the catalogue leaves to each file
+    "none": _shared("none"),
+    "an int": _shared("an int"),
+    "a float": _shared("a float"),
     "an enum member": lambda: dks.Colour.RED,
     "a text": lambda: "abc",
-    "a text of a million characters": lambda: "x" * 10**6,
+    "a text of a million characters": _shared("a text of a million characters"),
     "a probe": lambda: dks.Probe(),
-    "a text subclass whose size raises": lambda: LenText("abc"),
-    "a hostile text": lambda: dks.HostileText("abc"),
+    "a text subclass whose size raises": _shared("a text subclass whose size raises"),
+    "a hostile text": _shared("a hostile text"),
 }
 FIELDS = {
     "stages": ("domain.stages", "stages"),
@@ -115,6 +104,7 @@ LABELS = (
 _CHILD = """
 import json, os, sys, threading, time
 sys.path.insert(0, {support!r})
+sys.path.insert(0, os.path.dirname({support!r}))
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
@@ -257,10 +247,10 @@ def test_the_place_of_a_reason_does_not_say_its_words_twice(group):
 # ---- one reason for one fault
 
 
-ONE_REASON = {
-    "an int": 5,
+ONE_REASON = {  # "a text", "a set" and "bytes" are the ids the catalogue leaves to each file
+    "an int": IMPOSTORS["an int"]("abc"),
     "a text": "abc",
-    "none": None,
+    "none": IMPOSTORS["none"]("abc"),
     "a set": {"a"},
     "bytes": b"x",
 }
@@ -286,14 +276,16 @@ def test_a_pair_of_names_that_is_no_collection_is_one_reason_not_two(pair, kind)
     assert "which is not a" in got[0][1], got
 
 
-INITIAL = {
-    "an int": lambda: 5,
-    "a float": lambda: 1.5,
+INITIAL = {  # "bytes", "a list", "an enum member" and "a probe" are the ids the catalogue leaves to each file
+    "an int": lambda: IMPOSTORS["an int"]("a"),
+    "a float": lambda: IMPOSTORS["a float"]("a"),
     "bytes": lambda: b"x",
     "a list": lambda: ["a"],
     "an enum member": lambda: dks.Colour.RED,
-    "a subclass of str": lambda: dks.Text("a"),
-    "a subclass of str whose methods raise": lambda: dks.HostileText("a"),
+    "a subclass of str": lambda: IMPOSTORS["a subclass of str"]("a"),
+    "a subclass of str whose methods raise": lambda: IMPOSTORS[
+        "a subclass of str whose methods raise"
+    ]("a"),
     "a probe": lambda: dks.Probe(),
 }
 

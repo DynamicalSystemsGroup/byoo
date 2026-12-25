@@ -12,6 +12,8 @@ import json
 import re
 from dataclasses import dataclass, replace
 
+from support import hostile
+
 from byoo.assembly import Pairing, check
 from byoo.assembly.domain import (
     Completeness,
@@ -245,114 +247,43 @@ def put(obj, parts, value):
     return type(obj)((set(obj) - {arg}) | {value})
 
 
-# ---- the values that are not exactly a str
+# ---- the values that are not exactly a str: the catalogue's (`support.hostile`), and the ids it leaves to this file
 
 
-CALLS: list[str] = []
-
-
-class Probe:
-    """A value that is no text and records every method of it that runs (the test says none did)."""
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        return "probe"
-
-    def __str__(self):
-        CALLS.append("__str__")
-        return "probe"
-
-    def __format__(self, spec):
-        CALLS.append("__format__")
-        return "probe"
-
-    def __hash__(self):
-        CALLS.append("__hash__")
-        return 1
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        return False
-
-    def __bool__(self):
-        CALLS.append("__bool__")
-        return True
-
-    def __len__(self):
-        CALLS.append("__len__")
-        return 1
-
-    def __iter__(self):
-        CALLS.append("__iter__")
-        return iter(())
-
-    def __lt__(self, other):
-        CALLS.append("__lt__")
-        return False
-
-
-class HostileText(str):
-    """A text of a subclass whose own methods raise: judged by its type, before any method of it runs."""
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a name ran")
-
-    def __ne__(self, other):
-        CALLS.append("__ne__")
-        raise RuntimeError("the equality of a name ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a name ran")
-
-    def __str__(self):
-        CALLS.append("__str__")
-        raise RuntimeError("the str of a name ran")
-
-    __hash__ = str.__hash__
-
-
-class HostileHashText(HostileText):
-    def __hash__(self):
-        CALLS.append("__hash__")
-        raise RuntimeError("the hash of a name ran")
+CALLS = hostile.CALLS
+Probe = hostile.Probe
 
 
 class Colour(enum.Enum):
     RED = "red"
 
 
-class Text(str):
-    """A text of a subclass: the characters of the name it stands for."""
-
-
-def _deep(n: int = 3000) -> list:
-    out: list = []
-    for _ in range(n):
-        out = [out]
-    return out
-
-
-# kind -> (builds the value from the text the place held, whether the value can be hashed)
+# kind -> (builds the value from the text the place held, whether the value can be hashed); the ids the catalogue
+# leaves to each file ("bytes", "a list", "a tuple", "a dict", "a set", "an enum member", "a probe") are built here
 KINDS = {
-    "an int": (lambda s: 5, True),
-    "a float": (lambda s: 1.5, True),
+    "an int": (hostile.IMPOSTORS["an int"], True),
+    "a float": (hostile.IMPOSTORS["a float"], True),
     "bytes": (lambda s: b"x", True),
-    "none": (lambda s: None, True),
+    "none": (hostile.IMPOSTORS["none"], True),
     "a list": (lambda s: [s], False),
     "a tuple": (lambda s: (s, s), True),
     "a dict": (lambda s: {s: 1}, False),
     "a set": (lambda s: {s}, False),
     "an enum member": (lambda s: Colour.RED, True),
-    "a subclass of str": (lambda s: Text(s), True),
-    "a member of a str enum": (lambda s: enum.StrEnum("Named", {"X": s}).X, True),
+    "a subclass of str": (hostile.IMPOSTORS["a subclass of str"], True),
+    "a member of a str enum": (hostile.IMPOSTORS["a member of a str enum"], True),
     "a probe": (lambda s: Probe(), True),
-    "a subclass of str whose equality and repr raise": (lambda s: HostileText(s), True),
-    "a subclass of str whose hash raises": (lambda s: HostileHashText(s), False),
-    "a long list": (lambda s: [0] * 100_000, False),
-    "a deep list": (lambda s: _deep(), False),
-    "long bytes": (lambda s: b"y" * 1_000_000, True),
+    "a subclass of str whose equality and repr raise": (
+        hostile.IMPOSTORS["a subclass of str whose equality and repr raise"],
+        True,
+    ),
+    "a subclass of str whose hash raises": (
+        hostile.IMPOSTORS["a subclass of str whose hash raises"],
+        False,
+    ),
+    "a long list": (hostile.IMPOSTORS["a long list"], False),
+    "a deep list": (hostile.IMPOSTORS["a deep list"], False),
+    "long bytes": (hostile.IMPOSTORS["long bytes"], True),
 }
 
 

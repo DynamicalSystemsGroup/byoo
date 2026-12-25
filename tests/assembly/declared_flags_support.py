@@ -24,6 +24,7 @@ from pathlib import Path
 
 import declaration_entries_support as des
 import declared_kinds_support as dks
+import support.hostile
 
 HERE = Path(__file__).resolve().parent
 LIMIT_S = 10
@@ -451,61 +452,34 @@ def classified() -> set[str]:
     return out
 
 
-# ---- the values that are not exactly a bool
+# ---- the values that are not exactly a bool: the catalogue's (`support.hostile`), and the ids it leaves to this file
 
 
-class IntSub(int):
-    """A number of a subclass of `int` (a `bool` cannot be subclassed, so this is the nearest a flag gets)."""
-
-
-class RaisingBool:
-    """An object whose truth, number and every other method raise and record that they ran."""
-
-    def __bool__(self):
-        CALLS.append("__bool__")
-        raise RuntimeError("the truth of a flag ran")
-
-    def __int__(self):
-        CALLS.append("__int__")
-        raise RuntimeError("the number of a flag ran")
-
-    def __index__(self):
-        CALLS.append("__index__")
-        raise RuntimeError("the index of a flag ran")
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a flag ran")
-
-    def __hash__(self):
-        CALLS.append("__hash__")
-        raise RuntimeError("the hash of a flag ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a flag ran")
-
-    def __str__(self):
-        CALLS.append("__str__")
-        raise RuntimeError("the str of a flag ran")
-
-
+LOCAL = {
+    "a list": lambda r: [1],
+    "a dict": lambda r: {"a": 1},
+    "bytes": lambda r: b"x",
+    "a probe": lambda r: Probe(),
+}
 FLAG_KINDS = {
-    "the text false": lambda: "false",
-    "the text true": lambda: "true",
-    "the empty text": lambda: "",
-    "int 0": lambda: 0,
-    "int 1": lambda: 1,
-    "float 1.0": lambda: 1.0,
-    "none": lambda: None,
-    "an empty list": list,
-    "a list": lambda: [1],
-    "a dict": lambda: {"a": 1},
-    "bytes": lambda: b"x",
-    "an int subclass": lambda: IntSub(1),
-    "a probe": lambda: Probe(),
-    "an object whose truth raises": lambda: RaisingBool(),
-    "a subclass of str whose methods raise": lambda: dks.HostileText("false"),
+    k: LOCAL.get(k) or support.hostile.IMPOSTORS[k]
+    for k in (
+        "the text false",
+        "the text true",
+        "the empty text",
+        "int 0",
+        "int 1",
+        "float 1.0",
+        "none",
+        "an empty list",
+        "a list",
+        "a dict",
+        "bytes",
+        "an int subclass",
+        "a probe",
+        "an object whose truth raises",
+        "a subclass of str whose methods raise",
+    )
 }
 BOOLS = (True, False)
 
@@ -515,7 +489,7 @@ def values_for(at: At) -> dict[str, object]:
     if at.is_flag:
         kinds = FLAG_KINDS
         skip = {"none"} if at.role == "flag-unsaid" else set()
-        return {k: make() for k, make in kinds.items() if k not in skip}
+        return {k: make("false") for k, make in kinds.items() if k not in skip}
     skip = {"none"} if at.optional else set()
     return {k: make("x") for k, (make, _) in dks.KINDS.items() if k not in skip}
 
@@ -604,6 +578,7 @@ def run_words(group: str) -> list[str]:
 _CHILD = """
 import json, os, sys, threading, time
 sys.path.insert(0, {support!r})
+sys.path.insert(0, os.path.dirname({support!r}))
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():

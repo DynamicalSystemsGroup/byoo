@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import declared_kinds_support as dks
+import support.hostile
 
 from byoo.assembly import Pairing, assemble, check
 from byoo.assembly.attributes import check_attributes
@@ -55,8 +56,6 @@ from byoo.process import assemble as process_assemble
 from byoo.tiers import WaiverRule
 
 CALLS = dks.CALLS
-Probe = dks.Probe
-HostileText = dks.HostileText
 
 
 @dataclass(frozen=True)
@@ -376,73 +375,52 @@ NOT_COLLECTIONS = {
 }
 
 
-class Raising:
-    """An instance of a class of the author's own whose every method raises and records that it ran: the report
-    reads its type and nothing else of it."""
-
-    def __getattribute__(self, name):
-        CALLS.append(f"__getattribute__({name})")
-        raise RuntimeError("an attribute of an entry was read")
-
-    def __getattr__(self, name):
-        CALLS.append("__getattr__")
-        raise RuntimeError("an attribute of an entry was read")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of an entry ran")
-
-    def __str__(self):
-        CALLS.append("__str__")
-        raise RuntimeError("the str of an entry ran")
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of an entry ran")
-
-    def __hash__(self):
-        CALLS.append("__hash__")
-        raise RuntimeError("the hash of an entry ran")
-
-    def __bool__(self):
-        CALLS.append("__bool__")
-        raise RuntimeError("the truth of an entry ran")
-
-    def __len__(self):
-        CALLS.append("__len__")
-        raise RuntimeError("the length of an entry ran")
-
-    def __iter__(self):
-        CALLS.append("__iter__")
-        raise RuntimeError("an entry was iterated")
-
-
 def _other(cls: type):
     """An instance of a declaration class that is not `cls`."""
     return Rung("s0", None) if cls is not Rung else Exemption("a1", "s2", "kept")
 
 
-def hostile(cls: type) -> dict[str, Any]:
-    """The values that are no `cls`, each built fresh, so that a record of the methods that ran is its own."""
+LOCAL = {  # the ids the catalogue (`support.hostile`) leaves to each file: their values here
+    "bytes": lambda r: b"x",
+    "a str": lambda r: "R1",
+    "a dict": lambda r: {"name": "R1"},
+    "a list": lambda r: ["R1"],
+    "a tuple": lambda r: ("R1", "R1"),
+    "a set": lambda r: {"R1"},
+    "an instance of another declaration class": lambda r: _other(type(r)),
+}
+KINDS = (
+    "none",
+    "an int",
+    "a float",
+    "bytes",
+    "a str",
+    "a long str",
+    "a lone-surrogate str",
+    "a subclass of str whose methods raise",
+    "a dict",
+    "a list",
+    "a tuple",
+    "a set",
+    "a type",
+    "the class of the kind",
+    "an unrelated instance",
+    "an instance whose methods all raise",
+    "an instance of another declaration class",
+)
+"""The kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance."""
+
+
+def hostile(right: object) -> dict[str, Any]:
+    """The values that are no declaration of the kind `right` is (one as the place holds it), each built fresh, so
+    that a record of the methods that ran is its own."""
     return {
-        "none": None,
-        "an int": 5,
-        "a float": 1.5,
-        "bytes": b"x",
-        "a str": "R1",
-        "a long str": "x" * 10**6,
-        "a lone-surrogate str": "\ud800",
-        "a subclass of str whose methods raise": HostileText("R1"),
-        "a dict": {"name": "R1"},
-        "a list": ["R1"],
-        "a tuple": ("R1", "R1"),
-        "a set": {"R1"},
-        "a type": int,
-        "the class of the kind": cls,
-        "an unrelated instance": Probe(),
-        "an instance whose methods all raise": Raising(),
-        "an instance of another declaration class": _other(cls),
+        k: (LOCAL.get(k) or support.hostile.IMPOSTORS[k])(right if k in _OF_RIGHT else "R1")
+        for k in KINDS
     }
+
+
+_OF_RIGHT = ("the class of the kind", "an instance of another declaration class")
 
 
 STR_KINDS = ("a str", "a long str", "a lone-surrogate str")
@@ -532,7 +510,8 @@ def run_group(group: str) -> dict[str, dict]:
     for row in ROWS:
         if row.group != group:
             continue
-        for kind, value in hostile(row.cls).items():
+        entry = dks.get(dks.full(), [*dks.steps(row.path), ("idx", 0)])
+        for kind, value in hostile(entry).items():
             if row.str_ok and kind in STR_KINDS:
                 continue
             out[f"{row.path}|{kind}"] = observe(with_entry(row, value), row.points)
@@ -540,13 +519,12 @@ def run_group(group: str) -> dict[str, dict]:
             if row.path == "tiers.tiers" and kind == "a set":
                 continue  # a set of tiers is a collection of tiers: its members are judged
             out[f"{row.path}|container|{kind}"] = observe(with_value(row.path, value), row.points)
-        entry = dks.get(dks.full(), [*dks.steps(row.path), ("idx", 0)])
         if not isinstance(entry, str):
             out[f"{row.path}|subclass"] = observe(with_entry(row, subclass_of(entry)), row.points)
     for one in SINGLES:
         if one.group != group:
             continue
-        for kind, value in hostile(one.cls).items():
+        for kind, value in hostile(dks.get(dks.full(), dks.steps(one.path))).items():
             out[f"{one.path}|{kind}"] = observe(with_value(one.path, value), one.points)
     return out
 
