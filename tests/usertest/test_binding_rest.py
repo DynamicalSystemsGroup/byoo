@@ -35,6 +35,15 @@ SOURCES = ROOT / "docs" / "user-testing"
 PASS_1 = ROOT / "work-packages" / "WP6e-runs" / "pass-1"
 BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
 
+HISTORY: dict = {}
+"""This module's readings of the repository's history (`given_history`'s `memo`), emptied after the module."""
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _history_emptied():
+    yield
+    HISTORY.clear()
+
 
 def _load(name: str, path: Path):
     assert path.is_file(), f"{path.relative_to(ROOT)} is missing"
@@ -135,7 +144,7 @@ def laid_out(given: tuple[str, ...], run: str) -> dict[str, str]:
         sources = given_history.laid(
             {
                 f"docs/{g}": given_history.pinned(
-                    pinned[f"docs/{g}"], f"docs/{g}", PASS_1 / f"{run}.md"
+                    pinned[f"docs/{g}"], f"docs/{g}", PASS_1 / f"{run}.md", memo=HISTORY
                 )
                 for g in files
             },
@@ -185,12 +194,16 @@ def frozen(run: str, actor: str) -> dict[str, str]:
     assert found, (run, "the record pins no version of personas.md and scenarios.md")
     names = ("personas", "scenarios")
     out = {
-        n: given_history.pinned(v, f"docs/user-testing/{n}.md", PASS_1 / f"{run}.md").decode()
+        n: given_history.pinned(
+            v, f"docs/user-testing/{n}.md", PASS_1 / f"{run}.md", memo=HISTORY
+        ).decode()
         for n, v in zip(names, found.groups(), strict=True)
     }
     sha = {r[0]: r[-1] for r in rows(record(run), "actor")}[actor]
     assert re.fullmatch(r"[0-9a-f]{64}", sha), (run, actor, sha)
-    at = given_history.written_at(sha, "docs/user-testing/protocol.md", PASS_1 / f"{run}.md")
+    at = given_history.written_at(
+        sha, "docs/user-testing/protocol.md", PASS_1 / f"{run}.md", memo=HISTORY
+    )
     return out | {"protocol": at.decode()}
 
 
