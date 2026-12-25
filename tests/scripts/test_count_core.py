@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.util
 import json
 import subprocess
 import sys
@@ -12,6 +13,14 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "count_core.py"
 M3 = "5dc1b1a0"
+
+
+def _process_modules() -> dict[str, str]:
+    """The script's one table of process modules, read from the script itself."""
+    spec = importlib.util.spec_from_file_location("count_core", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.PROCESS_MODULES
 
 
 def _has_ref(ref: str) -> bool:
@@ -78,3 +87,31 @@ def test_missing_ref_fails_with_message():
     done = _run("--ref", "no-such-ref-anywhere")
     assert done.returncode != 0
     assert "no-such-ref-anywhere" in done.stderr
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", *args],
+        cwd=repo,
+        check=True,
+        capture_output=True,
+    )
+
+
+def test_ref_counts_only_py_files(tmp_path):
+    repo = tmp_path / "repo"
+    files = {
+        "pyproject.toml": '[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n',
+        "src/byoo/core.py": "a = 1\nb = 2\nc = 3\n",
+        "src/byoo/shapes.ttl": "one\ntwo\nthree\nfour\nfive\n",
+        **{path: "x = 1\n" for path in _process_modules().values()},
+    }
+    for path, text in files.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+    _git(repo, "init", "-q")
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-q", "-m", "fixture")
+    done = _run("--repo", str(repo), "--ref", "HEAD", "--json")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["core_lines"] == 3
