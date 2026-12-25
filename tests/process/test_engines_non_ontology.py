@@ -12,9 +12,12 @@ holds is judged by assembly (an ontology with an entry that is no declaration is
 
 from __future__ import annotations
 
+import importlib
+
 import engine_kit_a14e as kit
 import pytest
-from engine_kit_a14e import NOT_ONTOLOGIES, ONTOLOGY, outcome, port, verdict
+from engine_kit_a14e import NOT_ONTOLOGIES, ONTOLOGY, one_line, outcome, port, routed, verdict
+from support import hostile
 
 from byoo.assembly import ConcreteTool
 from byoo.process import (
@@ -27,12 +30,14 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
+from byoo.process.stage import Reads, kind_refusal, not_of_kind, view
 from byoo.step import InMemoryTrialPort, Request, Step
 
 
 @pytest.fixture(autouse=True)
 def _clean():
     kit.CALLS.clear()
+    hostile.quiet()
 
 
 T1 = ONTOLOGY.transitions[1]
@@ -71,9 +76,13 @@ ENTRIES = {
 DUCKS = ("a probe", "the ontology class itself")
 WRONG = {k: v for k, v in NOT_ONTOLOGIES.items() if k not in DUCKS}
 WRONG["a bare probe"] = kit.Bare()
+# Each site keeps one value of the wrong kind; the whole catalogue runs once at the shared reading (`view`, and
+# `not_of_kind` and `kind_refusal`, which name what it read), and each site is checked to hand its value to it.
+KEPT = "a text subclass whose methods raise"
+ONE = {KEPT: WRONG[KEPT]}
 
 
-@pytest.mark.parametrize("value", WRONG.values(), ids=WRONG)
+@pytest.mark.parametrize("value", ONE.values(), ids=ONE)
 @pytest.mark.parametrize("entry", ENTRIES.values(), ids=ENTRIES)
 def test_a_value_that_is_no_ontology_is_a_bounded_reason(entry, value):
     got, exc = outcome(lambda: entry(value))
@@ -91,7 +100,7 @@ TOOLS = {
 NOT_PAIRINGS = {k: v for k, v in WRONG.items() if k != "a pairing"}
 
 
-@pytest.mark.parametrize("value", NOT_PAIRINGS.values(), ids=NOT_PAIRINGS)
+@pytest.mark.parametrize("value", ONE.values(), ids=ONE)
 @pytest.mark.parametrize("entry", TOOLS.values(), ids=TOOLS)
 def test_a_value_that_is_no_pairing_is_a_bounded_reason(entry, value):
     got, exc = outcome(lambda: entry(value))
@@ -108,7 +117,7 @@ ACTIONS = {
         {k: v for k, v in WRONG.items() if k != "a dict"},
     ),
 }
-PENDING = [(name, key) for name, (_, values) in ACTIONS.items() for key in values]
+PENDING = [(name, KEPT) for name in ACTIONS]
 
 
 @pytest.mark.parametrize(("name", "key"), PENDING, ids=[f"{n}, {k}" for n, k in PENDING])
@@ -131,3 +140,68 @@ def test_an_ontology_of_a_subclass_of_the_declaration_is_an_ontology():
     assert StatusGate(onto).change("s0", "s1") is not None
     assert StageEngine(onto, port()).exits() == (ONTOLOGY.transitions[1],)
     assert check_trial_supported(onto, "act") is None
+
+
+# ---- the whole catalogue at the shared reading, and each site routed through it
+
+EVERY = {
+    **{k: (lambda k=k: hostile.impostor(k)) for k in hostile.IMPOSTORS},
+    **{k: (lambda v=v: v) for k, v in NOT_ONTOLOGIES.items() if k not in hostile.IMPOSTORS},
+    "a bare probe": kit.Bare,
+}
+
+
+@pytest.mark.parametrize("make", EVERY.values(), ids=EVERY)
+def test_every_impostor_is_read_by_the_shared_reading_and_named_in_one_bounded_line(make):
+    value = make()
+    assert type(view(value, type(ONTOLOGY), "the process ontology")) is Reads
+    assert one_line(str(not_of_kind(value, "the process ontology", "a ProcessOntology")))
+    got = kind_refusal(value, "the request", "a request")
+    assert verdict(got, None) is None, verdict(got, None)
+    assert not hostile.CALLS, hostile.CALLS
+
+
+def module(name):
+    return importlib.import_module(f"byoo.{name}")
+
+
+READERS = {
+    "Admissibility": "process.admissibility",
+    "Permissions": "process.permission",
+    "StatusGate": "process.status",
+    "StageEngine": "process.stage",
+    "Step": "step.step",
+    "check_": "process.attachments",
+    "a tool whose process ontology is the value": "process.admissibility",
+}
+ROUTES = {
+    **{
+        f"the ontology, {k}": (
+            module(
+                "step.step"
+                if k.endswith("its step")
+                else next(v for p, v in READERS.items() if k.startswith(p))
+            ),
+            "reads_ontology",
+            entry,
+        )
+        for k, entry in ENTRIES.items()
+    },
+    **{f"the pairing, {k}": (module("assembly"), "view", entry) for k, entry in TOOLS.items()},
+    "the action, pending_attachments": (
+        module("process.attachments"),
+        "view",
+        ACTIONS["a value that is no action"][0],
+    ),
+    "the supplied, pending_attachments": (
+        module("process.attachments"),
+        "read_attr",
+        ACTIONS["supplied that is no mapping"][0],
+    ),
+}
+
+
+@pytest.mark.parametrize("site", ROUTES)
+def test_each_site_hands_its_value_to_the_shared_reading(site, monkeypatch):
+    where, name, call = ROUTES[site]
+    assert routed(monkeypatch, where, name, call, ONE[KEPT]), f"{site} does not call {name}"
