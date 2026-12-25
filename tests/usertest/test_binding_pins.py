@@ -124,14 +124,17 @@ def test_on_a_shallow_clone_every_pin_fails_naming_the_shallow_history(tmp_path)
     full, shallow = tmp_path / "full", tmp_path / "shallow"
     full.mkdir()
     _git("init", "-q", cwd=full)
-    old, new = _commit(full, "one\n"), _commit(full, "two\n")
-    assert given_history.pinned(old[:12], "a.md", full) == b"one\n"
+    old = _commit(full, "one\n")
+    _commit(full, f"- a.md ({old[:12]})\n", "record.md")
+    new = _commit(full, "two\n")
+    _commit(full, f"- a.md ({new[:12]})\n", "record.md")
+    assert given_history.pinned(new[:12], "a.md", full / "record.md", full) == b"two\n"
     with pytest.raises(pytest.fail.Exception, match="names no single blob"):
-        given_history.pinned("0" * 12, "a.md", full)
+        given_history.pinned("0" * 12, "a.md", full / "record.md", full)
     _git("clone", "-q", "--depth", "1", full.as_uri(), str(shallow), cwd=tmp_path)
     for blob in (old, new):  # the one the clone holds as well as the one it lacks
         with pytest.raises(pytest.fail.Exception, match=re.escape(given_history.SHALLOW)):
-            given_history.pinned(blob[:12], "a.md", shallow)
+            given_history.pinned(blob[:12], "a.md", shallow / "record.md", shallow)
 
 
 def test_a_pin_holds_only_for_its_exact_path_at_the_commit_that_wrote_it_into_its_record(tmp_path):

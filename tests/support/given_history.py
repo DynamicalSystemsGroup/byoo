@@ -2,17 +2,19 @@
 
 A record of a run is the evidence of what it was given: each document by its git blob (in full or by a 12-hex
 prefix) and the repository path it was given from, or each source at a commit the record names. A page edited
-after the run leaves the record true, so a pin is checked against history, never against the working tree: the
-prefix resolves to exactly one blob (`git rev-parse --verify --quiet <pin>^{blob}`), and that blob was the
-content of the named path at some commit of HEAD's history (`git log -m --find-object=<blob> HEAD -- <path>` is
-not empty; `-m` counts a blob a merge made). HEAD's history, not `--all`: the evidence is the branch's own, not a
-stray ref's. The content is then the blob's own (`git cat-file blob`). A shallow clone cannot show history, so
-every reading fails on one first, rather than passing on what it happens to hold.
+after the run leaves the record true, so a pin is checked against history, never against the working tree, and
+against the record that pins it: the prefix resolves to exactly one blob (`git rev-parse --verify --quiet
+<pin>^{blob}`), and at C, the commit that wrote the record's line holding the pin (`git blame --line-porcelain`
+of the record as it stands), the path is that blob (`git rev-parse C:<path>`). So a version the path had at
+another time fails, as does an uncommitted pin, and the path is literal, never a pattern. The content is then
+the blob's own (`git cat-file blob`). A shallow clone cannot show history, so every reading fails on one first,
+rather than passing on what it happens to hold.
 """
 
 from __future__ import annotations
 
 import functools
+import re
 import subprocess
 from pathlib import Path
 
@@ -29,6 +31,7 @@ def _git(root: Path, *args: str) -> subprocess.CompletedProcess:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, check=False)
 
 
+@functools.cache  # a clone does not become shallow within a run; a failure is not cached
 def _full_history(root: Path) -> None:
     got = _git(root, "rev-parse", "--is-shallow-repository")
     if got.returncode != 0:
@@ -48,16 +51,76 @@ def resolve(pin: str, root: Path = ROOT) -> str:
     return got.stdout.decode().strip()
 
 
-@functools.cache  # a pin and HEAD's history do not change within a run
-def pinned(pin: str, path: str, root: Path = ROOT) -> bytes:
-    """The content of `path` as the pin gives it: a blob that was that path at some commit of HEAD's history."""
+NOT_COMMITTED = "0" * 40
+"""The commit `git blame` gives a line not yet committed."""
+
+
+@functools.cache  # keyed by the record's text and HEAD, which a run does not change
+def _blame(root: Path, record: str, text: str, head: str) -> tuple[tuple[str, str], ...]:
+    got = _git(root, "blame", "--line-porcelain", "--", record)
+    if got.returncode != 0:
+        pytest.fail(f"git blames no record {record}: {got.stderr.decode().strip()}")
+    commit, out = "", []
+    for line in got.stdout.decode().splitlines():
+        if line.startswith("\t"):
+            out.append((commit, line[1:]))
+        elif re.match(r"[0-9a-f]{40} \d+ \d+", line):
+            commit = line[:40]
+    return tuple(out)
+
+
+def _state(record: Path, root: Path) -> tuple[str, str, str]:
+    """The record's repository path, its text as it stands, and HEAD: what a reading of it depends on."""
+    _full_history(root)
+    head = _git(root, "rev-parse", "HEAD").stdout.decode().strip()
+    return record.resolve().relative_to(root.resolve()).as_posix(), record.read_text(), head
+
+
+def _writers(needle: str, rel: str, text: str, head: str, root: Path) -> list[str]:
+    found = [c for c, line in _blame(root, rel, text, head) if needle in line]
+    if not found:
+        pytest.fail(f"{rel} holds no line with {needle}")
+    if NOT_COMMITTED in found:
+        pytest.fail(
+            f"the line of {rel} holding {needle} is not committed, so no commit is tied to it"
+        )
+    return found
+
+
+def pinned(pin: str, path: str, record: Path, root: Path = ROOT) -> bytes:
+    """The content of `path` as the record's pin gives it: the blob that was that path at the commit that
+    wrote the pin into the record."""
+    return _pinned(pin, path, *_state(record, root), root)
+
+
+@functools.cache  # keyed by the record's text and HEAD; a failure is not cached
+def _pinned(pin: str, path: str, rel: str, text: str, head: str, root: Path) -> bytes:
     blob = resolve(pin, root)
-    found = _git(
-        root, "log", "-m", "-n1", "--format=%H", f"--find-object={blob}", "HEAD", "--", path
-    )
-    if found.returncode != 0 or not found.stdout.strip():
-        pytest.fail(f"the pin {pin} ({blob}) was never the content of {path} in HEAD's history")
+    for commit in _writers(pin, rel, text, head, root):
+        got = _git(root, "rev-parse", "--verify", "--quiet", f"{commit}:{path}")
+        if got.returncode != 0 or got.stdout.decode().strip() != blob:
+            pytest.fail(
+                f"the pin {pin} is not the content of {path} at {commit[:12]}, the commit that wrote it"
+                f" into {rel}"
+            )
     return _git(root, "cat-file", "blob", blob).stdout
+
+
+def written_at(needle: str, path: str, record: Path, root: Path = ROOT) -> bytes:
+    """The content of `path` at the commit that wrote the record's line holding `needle`: one content, where
+    several lines hold it."""
+    rel, text, head = _state(record, root)
+    shown = {}
+    for commit in set(_writers(needle, rel, text, head, root)):
+        got = _git(root, "cat-file", "blob", f"{commit}:{path}")
+        if got.returncode != 0:
+            pytest.fail(
+                f"{path} is not in {commit[:12]}, the commit that wrote {needle} into {rel}"
+            )
+        shown[commit] = got.stdout
+    if len(set(shown.values())) != 1:
+        pytest.fail(f"the lines of {rel} holding {needle} were written over different {path}")
+    return next(iter(shown.values()))
 
 
 def at_commit(commit: str, path: str, root: Path = ROOT) -> bytes:

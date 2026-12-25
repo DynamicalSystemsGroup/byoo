@@ -102,20 +102,22 @@ def scenarios(run: str) -> str:
 
 def sources(run: str, into: Path) -> Path:
     """The brief's sources laid under `into` at their repository paths: personas.md and scenarios.md at the
-    record's commit, read from history; protocol.md, which no record pins, as it stands."""
-    files = {
-        SOURCE.format(n): given_history.at_commit(frozen_at(run), SOURCE.format(n))
-        for n in ("personas", "scenarios")
-    }
+    record's commit, read from history, and protocol.md, which no record pins, at that commit too."""
+    names = ("personas", "scenarios", "protocol")
+    commit = frozen_at(run)
     given_history.laid(
-        files | {SOURCE.format("protocol"): (ROOT / SOURCE.format("protocol")).read_bytes()}, into
+        {SOURCE.format(n): given_history.at_commit(commit, SOURCE.format(n)) for n in names}, into
     )
     return into
 
 
-def given_files(documents: list[tuple[str, str, str]], into: Path) -> list[Path]:
-    """Each document of a set as its pin gives it, read from history and laid under `into` at its path."""
-    return given_history.laid({p: given_history.pinned(v, p) for _, v, p in documents}, into)
+def given_files(run: str, documents: list[tuple[str, str, str]], into: Path) -> list[Path]:
+    """Each document of a set as the run's record pins it, read from history and laid under `into` at its
+    path."""
+    pinned = {
+        p: given_history.pinned(v, p, PASS / f"{run.replace('/', '-')}.md") for _, v, p in documents
+    }
+    return given_history.laid(pinned, into)
 
 
 def record(run: str) -> str:
@@ -225,6 +227,15 @@ def test_each_identity_is_a_test_identity_marked_synthetic_in_its_bound_role(run
 @pytest.mark.parametrize("run", RUNS)
 def test_each_brief_equals_the_composition_of_its_frozen_sources(run, tmp_path):
     frozen = sources(run, tmp_path)
+    for n in (
+        "personas",
+        "scenarios",
+        "protocol",
+    ):  # no record pins a glossary brief's text: its sources
+        at = given_history.at_commit(
+            frozen_at(run), SOURCE.format(n)
+        )  # are those of the record's commit
+        assert (frozen / SOURCE.format(n)).read_bytes() == at, (run, n, "not the record's commit's")
     src, composer = readers(frozen), load(ROOT / "scripts" / "usertest" / "brief.py", "brief")
     text = record(run)
     sets = document_sets(text)
@@ -283,7 +294,7 @@ def test_each_document_given_is_named_by_its_path_and_versioned_by_its_contents(
     assert used <= set(sets), (used, sorted(sets))
     for name in sets:
         assert sets[name], name
-        files = given_files(sets[name], tmp_path / name)
+        files = given_files(run, sets[name], tmp_path / name)
         for (_, version, path), file in zip(sets[name], files, strict=True):
             assert blob(file).startswith(version), (path, version)
 
@@ -296,7 +307,7 @@ def test_each_document_is_named_by_the_path_the_harness_gives_its_set(run, tmp_p
     sets = given_sets(record(run))
     for name in sorted({r["documents"] for r in briefs(record(run))} & set(sets)):
         assert sets[name], (run, name, "no document of the set is named by its path and source")
-        files = given_files(sets[name], tmp_path / "pinned" / name)
+        files = given_files(run, sets[name], tmp_path / "pinned" / name)
         given = harness._given(tmp_path / name, None, files, None)
         laid = {str(f.relative_to(given)) for f in (given / "documents").rglob("*") if f.is_file()}
         assert {n for n, _, _ in sets[name]} == laid, (run, name, sorted(laid))

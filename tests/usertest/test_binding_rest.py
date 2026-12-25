@@ -133,7 +133,12 @@ def laid_out(given: tuple[str, ...], run: str) -> dict[str, str]:
     assert all(f"docs/{g}" in pinned for g in files), (run, "a document given is not pinned", files)
     with tempfile.TemporaryDirectory() as tmp:
         sources = given_history.laid(
-            {f"docs/{g}": given_history.pinned(pinned[f"docs/{g}"], f"docs/{g}") for g in files},
+            {
+                f"docs/{g}": given_history.pinned(
+                    pinned[f"docs/{g}"], f"docs/{g}", PASS_1 / f"{run}.md"
+                )
+                for g in files
+            },
             Path(tmp) / "pinned",
         )
         root = harness()._given(Path(tmp), None, sources, None)
@@ -150,7 +155,9 @@ def laid_out(given: tuple[str, ...], run: str) -> dict[str, str]:
 def pins(run: str) -> dict[str, str]:
     """Each file of E-2 by its repository path, and the git blob (a 12-hex prefix) the record versions it by."""
     e2 = record(run).split("## E-2", 1)[1].split("## E-3", 1)[0]
-    return {r[3]: r[1] for r in rows(e2, "document") if r[3].startswith("docs/")}
+    out = {r[3]: r[1] for r in rows(e2, "document") if r[3].startswith("docs/")}
+    assert all(re.fullmatch(r"[0-9a-f]{12}", v) for v in out.values()), (run, out)
+    return out
 
 
 def served(entry: str) -> tuple[str, str]:
@@ -170,17 +177,21 @@ def documents(given: tuple[str, ...], run: str) -> list[tuple[str, str]]:
     return [served(g) if "/" not in g else (at[g], pinned[f"docs/{g}"]) for g in given]
 
 
-def frozen(run: str) -> dict[str, str]:
-    """The brief's sources by name: personas.md and scenarios.md at the blobs the record pins (E-1's Run line),
-    read from history; protocol.md, which no record pins, as it stands."""
+def frozen(run: str, actor: str) -> dict[str, str]:
+    """The brief's sources by name, read from history: personas.md and scenarios.md at the blobs the record
+    pins (E-1's Run line); protocol.md, which no record pins, at the commit that wrote the actor's brief's
+    sha256 into the record."""
     found = re.search(r"`personas\.md` ([0-9a-f]{12}), `scenarios\.md` ([0-9a-f]{12})", record(run))
     assert found, (run, "the record pins no version of personas.md and scenarios.md")
     names = ("personas", "scenarios")
     out = {
-        n: given_history.pinned(v, f"docs/user-testing/{n}.md").decode()
+        n: given_history.pinned(v, f"docs/user-testing/{n}.md", PASS_1 / f"{run}.md").decode()
         for n, v in zip(names, found.groups(), strict=True)
     }
-    return out | {"protocol": (SOURCES / "protocol.md").read_text()}
+    sha = {r[0]: r[-1] for r in rows(record(run), "actor")}[actor]
+    assert re.fullmatch(r"[0-9a-f]{64}", sha), (run, actor, sha)
+    at = given_history.written_at(sha, "docs/user-testing/protocol.md", PASS_1 / f"{run}.md")
+    return out | {"protocol": at.decode()}
 
 
 # ---- the brief, composed by this test from the frozen documents --------------------------------------
@@ -204,7 +215,7 @@ def _quote(lines: list[str]) -> str:
 
 def expected_brief(run: str, actor: str) -> str:
     _kind, persona, heading, given = ACTORS[run][actor]
-    texts = frozen(run)
+    texts = frozen(run, actor)
     protocol = texts["protocol"]
     parts = []
     if (run, actor) in ROUTED:
@@ -235,7 +246,7 @@ def expected_brief(run: str, actor: str) -> str:
 def composed(run: str, actor: str) -> str:
     kind, persona, heading, given = ACTORS[run][actor]
     with tempfile.TemporaryDirectory() as tmp:
-        sources = {f"docs/user-testing/{n}.md": t.encode() for n, t in frozen(run).items()}
+        sources = {f"docs/user-testing/{n}.md": t.encode() for n, t in frozen(run, actor).items()}
         given_history.laid(sources, Path(tmp))
         return composer().compose(
             run,
