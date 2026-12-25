@@ -30,8 +30,8 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 |---|---|---|---|
 | M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | 023870a0f022cdf44ddc281bec913f91ea30061f4206e09579cb6b8a4a3eb6a4 |
 
-**Open for the run.** `ana` is bound on `maker-1` in the light process's person role (`ethnographer`), the
-planned pairing; a maker who chooses the heavy fallback needs that row's role changed to the heavy person role
+**Open for the run.** `ana` is to be bound on `maker-1` (a row the identity unit adds) in the light process's
+person role (`ethnographer`), the planned pairing; a maker who chooses the heavy fallback needs that row's role changed to the heavy person role
 before the form is brought up.
 
 ## E-1 Identity of the run (filled before the run)
