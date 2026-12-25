@@ -1,0 +1,377 @@
+"""Run one agent user of a run in the sandbox, against the hosted instance, and collect what it leaves.
+
+    python scripts/usertest/harness.py --out DIR [--brief FILE] [--client SOURCE] [--document FILE]...
+        [--env NAME=VALUE]... [--pass NAME]... [--timeout SECONDS] -- COMMAND [ARG...]
+
+What it does, in order:
+  1. Refuses, with exit status 2 and before anything runs, an OUT folder that exists and is not empty, and a
+     client SOURCE the sandbox refuses (the sandbox's own check is asked first).
+  2. Gathers what the run gives into one folder, `given`: `brief.md` (FILE), `documents/` (each FILE at its
+     path from the folder all the FILEs share, so that a relative link between two given documents resolves;
+     a document not given is not copied, and a link to it stays unresolved) and `client/` (SOURCE, a file or
+     a folder), made in the system's shared temporary folder.
+  3. Starts COMMAND in `scripts/usertest/sandbox.sh --client given --keep`: a fresh working folder and a fresh
+     home holding only `given` (`$SANDBOX_CLIENT`). The agent's environment is the run's own, never the
+     caller's: PATH=/usr/bin:/bin:/usr/sbin:/sbin, the sandbox's HOME, TMPDIR (the home) and SANDBOX_CLIENT,
+     each `--env NAME=VALUE`, and each `--pass NAME` with the caller's value (a secret stays off the command
+     line). The hosted instance's address and the identity's bearer reach the agent this way; the sandbox
+     leaves the network open.
+  4. Pipes only: the brief is written to the agent's standard input, which is then closed; its standard output
+     and error are pipes, copied as they come into OUT/agent.out and OUT/agent.err (the sandbox's own first
+     lines, naming its folders, are in agent.err). No file the harness opens is given to the agent.
+  5. Past SECONDS (default 3600), or on an interrupt or termination of the harness, stops the run with TERM to
+     the sandbox, never INT (an interrupt ignored when the sandbox starts stays ignored); the sandbox stops the
+     agent's whole process group and exits 143. A sandbox still running 20 seconds after it is killed by pid,
+     and that is a harness finding.
+  6. Finds the processes the agent left behind: every process seen descending from the sandbox during the run
+     that still runs, and every process whose working folder is inside the run's folders. Each is recorded
+     with its pid and command as a harness finding, and stopped by pid (TERM, then KILL).
+  7. Copies the agent's working folder into OUT/work (links kept as links, never followed), then removes the
+     run's folders and `given`.
+  8. Writes OUT/run.json: the command, the exit status, the stop, the sandbox's folders, the leftovers and the
+     harness findings (a failure traced to the harness or the sandbox, kept apart from the product's).
+Exit status: the sandbox's (the command's; 143 after a stop by TERM; 2 for a refusal; 3 with no sandbox).
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import signal
+import subprocess
+import sys
+import tempfile
+import threading
+import time
+from collections.abc import Sequence
+from datetime import UTC, datetime
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+SANDBOX = ROOT / "scripts" / "usertest" / "sandbox.sh"
+SHARED = Path("/private/tmp") if sys.platform == "darwin" else Path("/tmp")
+PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+MADE = re.compile(r"sandbox\.[A-Za-z0-9]{6}")
+POLL_SECONDS = 0.1
+GRACE_SECONDS = 20.0
+
+
+REQUESTS: list[str] = []
+"""Why the harness was told to stop (an interrupt or a termination of the harness itself), if it was."""
+
+
+def _now() -> str:
+    return datetime.now(UTC).isoformat(timespec="seconds")
+
+
+def _copy(source, target: Path) -> threading.Thread:
+    """Copy a pipe into a file as the bytes come (unbuffered both ways: the file holds what has come)."""
+
+    def run() -> None:
+        with source, target.open("wb", buffering=0) as sink:
+            while chunk := os.read(source.fileno(), 65536):
+                sink.write(chunk)
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    return thread
+
+
+def _feed(sink, data: bytes) -> threading.Thread:
+    def run() -> None:
+        try:
+            sink.write(data)
+        except BrokenPipeError:
+            pass
+        finally:
+            try:
+                sink.close()
+            except BrokenPipeError:
+                pass
+
+    thread = threading.Thread(target=run)
+    thread.start()
+    return thread
+
+
+def _processes() -> dict[int, tuple[int, str]]:
+    """Every process of the machine: pid -> (parent pid, command line)."""
+    listing = subprocess.run(
+        ["ps", "-axww", "-o", "pid=,ppid=,command="],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={"PATH": PATH},
+    ).stdout
+    found = {}
+    for line in listing.splitlines():
+        parts = line.split(None, 2)
+        if len(parts) >= 2 and parts[0].isdigit() and parts[1].isdigit():
+            found[int(parts[0])] = (int(parts[1]), parts[2] if len(parts) == 3 else "")
+    return found
+
+
+def _descendants(root: int, table: dict[int, tuple[int, str]]) -> dict[int, str]:
+    children: dict[int, list[int]] = {}
+    for pid, (parent, _) in table.items():
+        children.setdefault(parent, []).append(pid)
+    found, todo = {}, list(children.get(root, []))
+    while todo:
+        pid = todo.pop()
+        if pid not in found:
+            found[pid] = table[pid][1]
+            todo.extend(children.get(pid, []))
+    return found
+
+
+def _working_folders() -> dict[int, str]:
+    """The working folder of each of this account's processes: pid -> path."""
+    found = {}
+    if sys.platform == "darwin":
+        listing = subprocess.run(
+            ["lsof", "-nP", "-a", "-u", str(os.getuid()), "-d", "cwd", "-Fpn"],
+            check=False,
+            capture_output=True,
+            text=True,
+            env={"PATH": PATH},
+        ).stdout
+        pid = None
+        for line in listing.splitlines():
+            if line.startswith("p") and line[1:].isdigit():
+                pid = int(line[1:])
+            elif line.startswith("n") and pid is not None:
+                found[pid] = line[1:]
+    else:
+        for entry in Path("/proc").iterdir():
+            if entry.name.isdigit():
+                try:
+                    found[int(entry.name)] = os.readlink(entry / "cwd")
+                except OSError:
+                    pass
+    return found
+
+
+def _stop_by_pid(pid: int) -> None:
+    for sig, wait in ((signal.SIGTERM, 3.0), (signal.SIGKILL, 3.0)):
+        try:
+            os.kill(pid, sig)
+        except ProcessLookupError:
+            return
+        deadline = time.monotonic() + wait
+        while time.monotonic() < deadline:
+            try:
+                os.kill(pid, 0)
+            except ProcessLookupError:
+                return
+            time.sleep(POLL_SECONDS)
+
+
+def _leftovers(seen: dict[int, str], root: Path | None, harness_pid: int) -> list[dict]:
+    """The processes still running that the run left: seen descending from the sandbox, or in its folders."""
+    table = _processes()
+    left = {}
+    folders = _working_folders() if root is not None else {}
+    for pid, folder in folders.items():
+        inside = folder == str(root) or folder.startswith(f"{root}/")
+        if inside and pid in table and pid != harness_pid:
+            left[pid] = (table[pid][1], f"its working folder is {folder}")
+    for pid, command in seen.items():  # the same command as last seen, so not a pid used again
+        if pid in table and pid not in left and table[pid][1] == command:
+            left[pid] = (command, "seen descending from the sandbox during the run")
+    return [{"pid": pid, "command": c, "why": why} for pid, (c, why) in sorted(left.items())]
+
+
+def _sandbox_folders(err: Path) -> dict[str, str]:
+    found = {}
+    with err.open(errors="replace") as lines:
+        for line in lines:
+            if not line.startswith("sandbox.sh: ") or len(found) == 3:
+                break
+            for key in ("working folder", "home", "client"):
+                if line.startswith(f"sandbox.sh: {key} "):
+                    found[key] = line[len(f"sandbox.sh: {key} ") :].rstrip("\n")
+    return found
+
+
+def _sandbox_folders_when_written(err: Path, wait: float = 5.0) -> dict[str, str]:
+    """The sandbox's folders, once its lines naming them have reached the file (or the wait is over)."""
+    deadline = time.monotonic() + wait
+    while True:
+        found = _sandbox_folders(err) if err.exists() else {}
+        if ("working folder" in found and "home" in found) or time.monotonic() >= deadline:
+            return found
+        time.sleep(POLL_SECONDS)
+
+
+def _remove_made(root: Path) -> None:
+    """Only a folder the sandbox made, by the name it gives, in the shared temporary folder."""
+    if root.parent == SHARED and MADE.fullmatch(root.name) and root.is_dir():
+        subprocess.run(["chmod", "-R", "u+w", str(root)], check=False, env={"PATH": PATH})
+        shutil.rmtree(root, ignore_errors=True)
+
+
+def _given(
+    staging: Path, brief: Path | None, documents: Sequence[Path], client: Path | None
+) -> Path:
+    given = staging / "given"
+    (given / "documents").mkdir(parents=True)
+    if brief is not None:
+        shutil.copyfile(brief, given / "brief.md")
+    if documents:  # each at its path from the folder they all share, so links between them resolve
+        sources = [document.resolve() for document in documents]
+        shared = Path(os.path.commonpath([source.parent for source in sources]))
+        for source in sources:
+            target = given / "documents" / source.relative_to(shared)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
+    if client is not None:
+        if client.is_dir():
+            shutil.copytree(client, given / "client", symlinks=True)
+        else:
+            (given / "client").mkdir()
+            shutil.copy2(client, given / "client" / client.name)
+    return given
+
+
+def run(args: argparse.Namespace) -> int:
+    out: Path = args.out
+    if out.exists() and (not out.is_dir() or any(out.iterdir())):
+        print(f"harness.py: {out} exists and is not empty", file=sys.stderr)
+        return 2
+    env = {"PATH": PATH}
+    for pair in args.env:
+        name, sep, value = pair.partition("=")
+        if not sep or not name:
+            print(f"harness.py: --env takes NAME=VALUE, not {pair!r}", file=sys.stderr)
+            return 2
+        env[name] = value
+    for name in args.pass_:
+        if name not in os.environ:
+            print(f"harness.py: --pass {name}: the caller has no such variable", file=sys.stderr)
+            return 2
+        env[name] = os.environ[name]
+    if args.client is not None:
+        check = subprocess.run(
+            ["bash", str(SANDBOX), "--client", str(args.client), "--", "/usr/bin/true"],
+            check=False,
+            capture_output=True,
+            text=True,
+            env={"PATH": PATH},
+        )
+        if check.returncode == 2:
+            sys.stderr.write(check.stderr)
+            return 2
+    out.mkdir(parents=True, exist_ok=True)
+    staging = Path(tempfile.mkdtemp(prefix="usertest.", dir=SHARED))
+    findings: list[str] = []
+    stopped, status, folders, leftovers = None, None, {}, []
+    seen: dict[int, str] = {}
+    started = _now()
+    try:
+        given = _given(staging, args.brief, args.document, args.client)
+        brief = args.brief.read_bytes() if args.brief is not None else b""
+        child = subprocess.Popen(
+            ["bash", str(SANDBOX), "--client", str(given), "--keep", "--", *args.command],
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            env=env,
+            start_new_session=True,
+        )
+        threads = [
+            _feed(child.stdin, brief),
+            _copy(child.stdout, out / "agent.out"),
+            _copy(child.stderr, out / "agent.err"),
+        ]
+        deadline = time.monotonic() + args.timeout
+        while child.poll() is None:
+            seen.update(_descendants(child.pid, _processes()))
+            if time.monotonic() >= deadline:
+                REQUESTS.append(f"past its time ({args.timeout:g} seconds)")
+            if REQUESTS:
+                break
+            time.sleep(POLL_SECONDS)
+        if child.poll() is None:
+            stopped = {"signal": "TERM", "why": REQUESTS[0], "at": _now()}
+            child.send_signal(signal.SIGTERM)
+            try:
+                child.wait(timeout=GRACE_SECONDS)
+            except subprocess.TimeoutExpired:
+                findings.append(
+                    f"the sandbox (pid {child.pid}) still ran {GRACE_SECONDS:g} seconds after TERM;"
+                    " it was killed by pid"
+                )
+                child.kill()
+                child.wait()
+        status = child.returncode
+        # The sandbox's lines are written before its command starts, so they are in agent.err by now; the
+        # copies end once every process holding the pipes has ended, which a process left behind may not.
+        folders = _sandbox_folders_when_written(out / "agent.err")
+        work = Path(folders["working folder"]) if "working folder" in folders else None
+        root = work.parent if work is not None else None
+        leftovers = _leftovers(seen, root, os.getpid())
+        for entry in leftovers:
+            findings.append(
+                f"a process left behind (pid {entry['pid']}: {entry['command']}; {entry['why']})"
+                " was stopped by pid"
+            )
+            _stop_by_pid(entry["pid"])
+        for thread in threads:
+            thread.join(timeout=GRACE_SECONDS)
+            if thread.is_alive():
+                findings.append(
+                    "an output pipe was still held open after the run and its processes left behind"
+                    " were stopped; the output collected is what came before"
+                )
+                break
+        if work is not None and work.is_dir():
+            try:
+                shutil.copytree(work, out / "work", symlinks=True)
+            except (OSError, shutil.Error) as failed:
+                findings.append(f"the working folder could not be copied whole: {failed}")
+        if root is not None:
+            _remove_made(root)
+    finally:
+        shutil.rmtree(staging, ignore_errors=True)
+    result = {
+        "command": list(args.command),
+        "status": status,
+        "started": started,
+        "ended": _now(),
+        "stopped": stopped,
+        "working_folder": folders.get("working folder"),
+        "home": folders.get("home"),
+        "leftovers": leftovers,
+        "harness_findings": findings,
+    }
+    (out / "run.json").write_text(json.dumps(result, indent=2) + "\n")
+    return status
+
+
+def _stop_requested(signum, frame) -> None:
+    REQUESTS.append(f"the harness was sent {signal.Signals(signum).name}")
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    ap.add_argument(
+        "--out", type=Path, required=True, help="a new or empty folder for what the run leaves"
+    )
+    ap.add_argument("--brief", type=Path, help="the actor's brief (scripts/usertest/brief.py)")
+    ap.add_argument("--client", type=Path, help="the agent's client: a file or a folder")
+    ap.add_argument("--document", type=Path, action="append", default=[], help="a document given")
+    ap.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
+    ap.add_argument("--pass", dest="pass_", action="append", default=[], metavar="NAME")
+    ap.add_argument("--timeout", type=float, default=3600.0, metavar="SECONDS")
+    ap.add_argument("command", nargs="+", help="the agent's command, after --")
+    args = ap.parse_args(argv)
+    for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
+        signal.signal(sig, _stop_requested)
+    return run(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())
