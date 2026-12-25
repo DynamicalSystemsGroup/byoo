@@ -17,6 +17,8 @@ from __future__ import annotations
 import ast
 from pathlib import Path
 
+import pytest
+
 TESTS = Path(__file__).resolve().parent
 SHARED = ("sys.path", "sys.modules", "os.environ")
 MUTATORS = frozenset(
@@ -193,6 +195,32 @@ def test_the_scan_sees_a_cache_on_a_helper_only_where_two_test_files_import_it(t
     assert shared_caches(tmp_path / "tests") == [
         "tests/a/kit.py:3: once (imported by tests/a/test_one.py, tests/test_two.py)"
     ]
+
+
+# every other way to change the path, the loaded modules, the environment or the working directory at import:
+# each is planted alone in a module, at its line 2
+PLANTED = {
+    "an alias of sys": "import sys as s\ns.path.insert(0, 'x')\n",
+    "an alias of os": "import os as o\no.environ['X'] = '1'\n",
+    "sys.path imported by its name": "from sys import path\npath.append('x')\n",
+    "sys.modules imported under an alias": "from sys import modules as m\nm['x'] = None\n",
+    "os.environ imported by its name": "from os import environ\nenviron.update(X='1')\n",
+    "a site directory": "import site\nsite.addsitedir('x')\n",
+    "a site directory imported by its name": "from site import addsitedir\naddsitedir('x')\n",
+    "setattr on sys": "import sys\nsetattr(sys, 'path', [])\n",
+    "setattr on os": "import os\nsetattr(os, 'environ', {})\n",
+    "os.environb": "import os\nos.environb[b'X'] = b'1'\n",
+    "a change of directory": "import os\nos.chdir('/')\n",
+    "a change of directory imported by its name": "from os import chdir\nchdir('/')\n",
+}
+
+
+@pytest.mark.parametrize("form", PLANTED)
+def test_the_guard_names_each_form_planted_in_a_module(tmp_path, form):
+    tests = tmp_path / "tests"
+    tests.mkdir()
+    (tests / "planted.py").write_text(PLANTED[form], encoding="utf-8")
+    assert [edit.split(": ")[0] for edit in edits_at_import(tests)] == ["tests/planted.py:2"]
 
 
 # ---- the tests

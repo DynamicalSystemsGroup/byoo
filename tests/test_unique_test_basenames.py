@@ -52,3 +52,16 @@ def test_no_two_helper_modules_of_directories_without_an_init_share_a_basename()
         if len(paths) > 1
     }
     assert not clashes, clashes
+
+
+def test_no_helper_module_has_the_name_of_a_folder():
+    """A folder of `tests` is a namespace package of its name for every folder on the path (`tests` itself is on
+    pytest's `pythonpath`), and a module of the same name is found before it, or not, by what else is on the path:
+    a module and a folder of one name are the same clash as two modules."""
+    folders = {p.name for p in TESTS.rglob("*") if p.is_dir() and "__pycache__" not in p.parts}
+    clashes = {
+        name: [str(p) for p in paths]
+        for name, paths in unpackaged_helper_modules().items()
+        if name.removesuffix(".py") in folders
+    }
+    assert not clashes, clashes
