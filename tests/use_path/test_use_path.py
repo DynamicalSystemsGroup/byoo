@@ -10,8 +10,9 @@ then decides every clause of UC-1a (i to iii), UC-1b (i to vii), UC-1c (i, iii) 
 
 Each command completes within the bound of WP6b-2 default 9 (`worked.TIME_BOUND_SECONDS`, the glossary entry's
 named bound on one command of the finish line), asked for through the shared budgets (`tests/support/budgets.py`,
-`tests/README.md` rule 7): the base on the machine the bounds were set on, times this run's calibration. The record `docs/agentic/use-path.md` is rendered from the run
-and must equal the committed file byte for byte; `BYOO_WRITE_USE_PATH=1` rewrites it.
+`tests/README.md` rule 7): the base on the machine the bounds were set on, times this run's calibration. The
+record `docs/agentic/use-path.md` is rendered from the run and must equal the committed file byte for byte;
+`BYOO_WRITE_USE_PATH=1` rewrites it.
 """
 
 from __future__ import annotations
