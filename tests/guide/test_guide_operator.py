@@ -466,7 +466,7 @@ def _outside_commands() -> list[list[str]]:
     return [
         shlex.split(ln)
         for ln in _indented()
-        if ln.startswith("byoo-surface ") and ("admit-outside" in ln or "--outside" in ln)
+        if ln.startswith("byoo ") and ("admit-outside" in ln or "--outside" in ln)
     ]
 
 

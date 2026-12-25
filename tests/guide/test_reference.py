@@ -1,7 +1,7 @@
 """R-6 (WP8, unit W-B1; needs H-10, H-11): the generated reference in `docs/reference/`.
 
 The reference is rendered from the surface's `describe` (the list the MCP adapter's `tools/list` and
-`byoo-surface describe --json` give) over each installed pairing alone, with no instance and no binding. These
+`byoo describe --json` give) over each installed pairing alone, with no instance and no binding. These
 tests derive every expectation from `describe` itself, never from a copied list:
 
 - (a) coverage both ways: per installed pairing, every operation name and, per operation, every parameter name

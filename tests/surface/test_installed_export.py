@@ -30,7 +30,7 @@ import pytest
 from child import run_child
 
 HERE = Path(__file__).resolve().parent
-SCRIPT = Path(sys.executable).parent / "byoo-surface"
+SCRIPT = Path(sys.executable).parent / "byoo"
 BUNDLE = "surface_kit:CRATES"
 ERROR_STATUS = 4
 INSTANCE = "yard-1"

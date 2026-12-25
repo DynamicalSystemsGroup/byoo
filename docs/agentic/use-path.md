@@ -7,7 +7,7 @@ record (WP6b-2 B5), and its test checks that the two give the same commands in t
 
 To follow it by hand: in an empty folder, in the environment of a checkout (`uv sync --frozen --all-packages`,
 then `source .venv/bin/activate`), give the settings and the binding file below, then run each command in
-order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its
+order. The test runs each as shown, in a fresh process, with `--json` added after `byoo` to read its
 result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief
 engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,
 `lanterns`, all invented. Each command finished in under 10 s (WP6b-2 default 9) on the
@@ -32,7 +32,7 @@ EOF
 ### 1. Read the installed pairings
 
 ```sh
-byoo-surface entries
+byoo entries
 ```
 
 UC-1a (i), UC-1a (ii). Exit 0. It shows: `scat` accepted, seeds small; `ant` accepted, seeds hotel-keys; `agentic-glossary` accepted, seeds lanterns.
@@ -40,7 +40,7 @@ UC-1a (i), UC-1a (ii). Exit 0. It shows: `scat` accepted, seeds small; `ant` acc
 ### 2. Read the heavy process's attributes
 
 ```sh
-byoo-surface attributes --entry scat
+byoo attributes --entry scat
 ```
 
 UC-1a (i). Exit 0. It shows: keys: who acts, agents or people; what a decision must carry to be admitted; how deep review goes; what is signed and by whom. How deep review goes: "A page reaches done only when SCAT's check of the page, run as if it were done, passes; moving from coding to synthesis is detected from every narrative being done with no error.".
@@ -48,7 +48,7 @@ UC-1a (i). Exit 0. It shows: keys: who acts, agents or people; what a decision m
 ### 3. Read the light process's attributes
 
 ```sh
-byoo-surface attributes --entry ant
+byoo attributes --entry ant
 ```
 
 UC-1a (i). Exit 0. It shows: keys: who acts, agents or people; what a decision must carry to be admitted; how deep review goes; what is signed and by whom. How deep review goes: "Light.".
@@ -56,7 +56,7 @@ UC-1a (i). Exit 0. It shows: keys: who acts, agents or people; what a decision m
 ### 4. Read the agentic process's attributes, on the glossary
 
 ```sh
-byoo-surface attributes --entry agentic-glossary
+byoo attributes --entry agentic-glossary
 ```
 
 UC-1a (i). Exit 0. It shows: keys: who acts, agents or people; what a decision must carry to be admitted; how deep review goes; what is signed and by whom. How deep review goes: "Light per change, firm at acceptance.".
@@ -64,7 +64,7 @@ UC-1a (i). Exit 0. It shows: keys: who acts, agents or people; what a decision m
 ### 5. The person starts the instance, citing an attribute
 
 ```sh
-byoo-surface --actor chief start --entry agentic-glossary --seed lanterns --justification "agentic on glossary: agents do the work and a person accepts each canonical definition (who acts, agents or people)"
+byoo --actor chief start --entry agentic-glossary --seed lanterns --justification "agentic on glossary: agents do the work and a person accepts each canonical definition (who acts, agents or people)"
 ```
 
 UC-1a (i), UC-1a (iii). Exit 0. It shows: admitted; `@start` by Chief, role chief-engineer, carrying justification, admission; findings: 2.
@@ -72,7 +72,7 @@ UC-1a (i), UC-1a (iii). Exit 0. It shows: admitted; `@start` by Chief, role chie
 ### 6. Read the state
 
 ```sh
-byoo-surface state
+byoo state
 ```
 
 UC-1a (iii), UC-1b (i). Exit 0. It shows: records: 26; statuses: accepted 1, draft 25.
@@ -80,7 +80,7 @@ UC-1a (iii), UC-1b (i). Exit 0. It shows: records: 26; statuses: accepted 1, dra
 ### 7. Read the findings
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 UC-1a (iii), UC-1b (i). Exit 0. It shows: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`, waived: no; `GLO-GAP` (warning) on `aud-makers__uses__t-mantle`, waived: no.
@@ -88,7 +88,7 @@ UC-1a (iii), UC-1b (i). Exit 0. It shows: `GLO-GAP` (warning) on `aud-buyers__us
 ### 8. The agent adds the handbook's definition of mantle
 
 ```sh
-byoo-surface act add_entry --mode land --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#t-mantle", "https://example.org/glossary#src-handbook"], "definition_text": "the fine mesh that glows white over the flame", "locator": "chapter 4", "uri": "definition.yaml#t-mantle__defined_by__src-handbook"}}' --justification "makers use mantle and no source defines it; the handbook, which they trust, does" --log-entry "added t-mantle__defined_by__src-handbook"
+byoo act add_entry --mode land --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#t-mantle", "https://example.org/glossary#src-handbook"], "definition_text": "the fine mesh that glows white over the flame", "locator": "chapter 4", "uri": "definition.yaml#t-mantle__defined_by__src-handbook"}}' --justification "makers use mantle and no source defines it; the handbook, which they trust, does" --log-entry "added t-mantle__defined_by__src-handbook"
 ```
 
 UC-1b (iii). Exit 0. It shows: landed `add_entry` by Agent, role ace, on `t-mantle__defined_by__src-handbook`; justification "makers use mantle and no source defines it; the handbook, which they trust, does"; log-entry "added t-mantle__defined_by__src-handbook".
@@ -96,7 +96,7 @@ UC-1b (iii). Exit 0. It shows: landed `add_entry` by Agent, role ace, on `t-mant
 ### 9. The agent adds the makers' canonical definition of mantle
 
 ```sh
-byoo-surface act add_entry --mode land --params '{"record": "https://example.org/glossary#aud-makers__t-mantle__src-handbook", "type": "canonical-definition", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers__trusts__src-handbook", "https://example.org/glossary#aud-makers__uses__t-mantle", "https://example.org/glossary#t-mantle__defined_by__src-handbook"], "provenance": "inferred", "uri": "canonical_definition.yaml#aud-makers__t-mantle__src-handbook"}}' --justification "the makers trust the handbook, which defines mantle, so its reading is their canonical definition" --log-entry "added aud-makers__t-mantle__src-handbook"
+byoo act add_entry --mode land --params '{"record": "https://example.org/glossary#aud-makers__t-mantle__src-handbook", "type": "canonical-definition", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers__trusts__src-handbook", "https://example.org/glossary#aud-makers__uses__t-mantle", "https://example.org/glossary#t-mantle__defined_by__src-handbook"], "provenance": "inferred", "uri": "canonical_definition.yaml#aud-makers__t-mantle__src-handbook"}}' --justification "the makers trust the handbook, which defines mantle, so its reading is their canonical definition" --log-entry "added aud-makers__t-mantle__src-handbook"
 ```
 
 UC-1b (iii). Exit 0. It shows: landed `add_entry` by Agent, role ace, on `aud-makers__t-mantle__src-handbook`; justification "the makers trust the handbook, which defines mantle, so its reading is their canonical definition"; log-entry "added aud-makers__t-mantle__src-handbook".
@@ -104,7 +104,7 @@ UC-1b (iii). Exit 0. It shows: landed `add_entry` by Agent, role ace, on `aud-ma
 ### 10. The agent waives the buyers' gap on wick
 
 ```sh
-byoo-surface act waive --mode land --params '{"rule": "GLO-GAP", "record": "https://example.org/glossary#aud-buyers__uses__t-wick"}' --justification "buyers learn wick at the stall; no source they trust is in this review yet" --log-entry "waived GLO-GAP on aud-buyers__uses__t-wick"
+byoo act waive --mode land --params '{"rule": "GLO-GAP", "record": "https://example.org/glossary#aud-buyers__uses__t-wick"}' --justification "buyers learn wick at the stall; no source they trust is in this review yet" --log-entry "waived GLO-GAP on aud-buyers__uses__t-wick"
 ```
 
 UC-1b (v). Exit 0. It shows: landed `waive` by Agent, role ace, on no record (it adds to the process record only); justification "buyers learn wick at the stall; no source they trust is in this review yet"; log-entry "waived GLO-GAP on aud-buyers__uses__t-wick".
@@ -112,7 +112,7 @@ UC-1b (v). Exit 0. It shows: landed `waive` by Agent, role ace, on no record (it
 ### 11. Read the findings again
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 UC-1b (v). Exit 0. It shows: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`, waived: yes.
@@ -120,7 +120,7 @@ UC-1b (v). Exit 0. It shows: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`, 
 ### 12. The agent tries to sign off the canonical definition itself
 
 ```sh
-byoo-surface signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Agent", "at": "2026-12-24"}' --attachments '{"acceptance": "accepted"}' # exits 3
+byoo signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Agent", "at": "2026-12-24"}' --attachments '{"acceptance": "accepted"}' # exits 3
 ```
 
 UC-1b (iv). Exit 3. It shows: refused, kind `decider-not-allowed`: "role 'ace' tried the change"; nothing was written.
@@ -128,7 +128,7 @@ UC-1b (iv). Exit 3. It shows: refused, kind `decider-not-allowed`: "role 'ace' t
 ### 13. The person signs it off
 
 ```sh
-byoo-surface --actor chief signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Chief", "at": "2026-12-24"}' --attachments '{"acceptance": "I read the handbook on mantle: this is the makers canonical definition"}'
+byoo --actor chief signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Chief", "at": "2026-12-24"}' --attachments '{"acceptance": "I read the handbook on mantle: this is the makers canonical definition"}'
 ```
 
 UC-1b (iii). Exit 0. It shows: landed `accept` by Chief, role chief-engineer, on `aud-makers__t-mantle__src-handbook`; acceptance "I read the handbook on mantle: this is the makers canonical definition".
@@ -136,7 +136,7 @@ UC-1b (iii). Exit 0. It shows: landed `accept` by Chief, role chief-engineer, on
 ### 14. The agent trials a revision and leaves it for later
 
 ```sh
-byoo-surface act revise_entry --mode trial --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "fields": {"locator": "chapter 4, p. 52"}}'
+byoo act revise_entry --mode trial --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "fields": {"locator": "chapter 4, p. 52"}}'
 ```
 
 UC-1b (ii). Exit 0. It shows: a trial of `revise_entry` on `t-mantle__defined_by__src-handbook`: locator "chapter 4" to "chapter 4, p. 52"; findings: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`; attachments still required: justification, log-entry; the version is the one of step 13.
@@ -144,7 +144,7 @@ UC-1b (ii). Exit 0. It shows: a trial of `revise_entry` on `t-mantle__defined_by
 ### 15. Export the product
 
 ```sh
-byoo-surface product
+byoo product
 ```
 
 UC-1c (i), UC-1c (iii). Exit 0. It shows: files: manifest.json, product.md, product.ttl; pairing `agentic-glossary`, landings 5, rebuilt by this read: no; its version is the one of step 13.
@@ -152,7 +152,7 @@ UC-1c (i), UC-1c (iii). Exit 0. It shows: files: manifest.json, product.md, prod
 ### 16. Read the trajectory
 
 ```sh
-byoo-surface trajectory
+byoo trajectory
 ```
 
 UC-1b (vi), UC-1b (vii). Exit 0. It shows: `@start` by Chief, role chief-engineer; `add_entry` by Agent, role ace; `add_entry` by Agent, role ace; `waive` by Agent, role ace; `accept` by Chief, role chief-engineer.
@@ -162,7 +162,7 @@ UC-1b (vi), UC-1b (vii). Exit 0. It shows: `@start` by Chief, role chief-enginee
 ### 17. Read what is outstanding
 
 ```sh
-byoo-surface outstanding
+byoo outstanding
 ```
 
 UC-1d (i), UC-1b (ii). Exit 0. It shows: findings not waived: 0; trials not landed: `revise_entry` by Agent, role ace; the version is the one of step 13.
@@ -170,7 +170,7 @@ UC-1d (i), UC-1b (ii). Exit 0. It shows: findings not waived: 0; trials not land
 ### 18. The agent lands the revision it left
 
 ```sh
-byoo-surface act revise_entry --mode land --trial=HANDLE --justification "the handbook gives mantle on p. 52; a page lets a reader check it" --log-entry "revised the locator of t-mantle__defined_by__src-handbook"
+byoo act revise_entry --mode land --trial=HANDLE --justification "the handbook gives mantle on p. 52; a page lets a reader check it" --log-entry "revised the locator of t-mantle__defined_by__src-handbook"
 ```
 
 UC-1d (ii). Exit 0. It shows: landed `revise_entry` by Agent, role ace, on `t-mantle__defined_by__src-handbook`; justification "the handbook gives mantle on p. 52; a page lets a reader check it"; log-entry "revised the locator of t-mantle__defined_by__src-handbook".
@@ -178,7 +178,7 @@ UC-1d (ii). Exit 0. It shows: landed `revise_entry` by Agent, role ace, on `t-ma
 ### 19. Read the product again
 
 ```sh
-byoo-surface product
+byoo product
 ```
 
 UC-1d (iii). Exit 0. It shows: files: manifest.json, product.md, product.ttl; pairing `agentic-glossary`, landings 6, rebuilt by this read: no; its version is the one of step 18.
@@ -186,7 +186,7 @@ UC-1d (iii). Exit 0. It shows: files: manifest.json, product.md, product.ttl; pa
 ### 20. Read why each change was made
 
 ```sh
-byoo-surface trajectory
+byoo trajectory
 ```
 
 UC-1d (iv). Exit 0. It shows: `@start` by Chief, role chief-engineer; `add_entry` by Agent, role ace; `add_entry` by Agent, role ace; `waive` by Agent, role ace; `accept` by Chief, role chief-engineer; `revise_entry` by Agent, role ace.

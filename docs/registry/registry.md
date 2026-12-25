@@ -36,7 +36,7 @@ attributes read without being operated. On the catalogue it returns, `listed(kin
 name, version)` one entry (a name or version not listed is refused, naming what is listed), and `pairing_of(process,
 domain)` the pairing listed for two entries, found by their names and versions (OD-A0-3). `declared(reference)`
 imports the declaration a descriptor names. An operator installs a pairing by its `installs` name:
-`byoo-surface --installed agentic-glossary`.
+`byoo --installed agentic-glossary`.
 
 A new entry or a new version is a new descriptor in that folder: no code of the registry or the base changes. An
 entry ships its own code in its own distribution, which declares its bundle in the entry-point group
@@ -92,7 +92,7 @@ acceptance (an attestation, PC-26).
 ## The pairing `heavy-glossary`
 
 `byoo_registry.heavy_glossary`: the heavy process (SCAT's lifecycle, as the registry's `heavy` entry declares it)
-over the glossary, installed by its name: `byoo-surface --installed heavy-glossary`. Its default construction was
+over the glossary, installed by its name: `byoo --installed heavy-glossary`. Its default construction was
 refused with 70 reasons, all at check 3: the process's record types (RR-48, RR-82), the glossary's tier `problem`
 (RR-54) and the done check (RR-73). The pairing resolves them as follows.
 

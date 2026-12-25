@@ -11,7 +11,7 @@ entry's own code then refuses without (SCAT's `stub` and its `type`: the table m
 user must give) is refused by that code in its own words, naming the member, and is not bad-arguments
 (`GOT_BY_GET`).
 
-Each check runs the `byoo-surface` console script as a subprocess in a fresh temporary directory with a folder
+Each check runs the `byoo` console script as a subprocess in a fresh temporary directory with a folder
 store, and only the settings a user gives (the installed entry, the instance, the actor, a binding file). No kit
 of the tests is imported; the tables are read from the entries' own bundles to be compared with what the command
 shows and with what the operations do.
@@ -52,7 +52,7 @@ def _run(folder: Path, installed: str, *argv: str, actor: str = "ana"):
     env = {k: v for k, v in os.environ.items() if not k.startswith(("BYOO_", "PYTHON"))}
     done = subprocess.run(
         [
-            str(BIN / "byoo-surface"),
+            str(BIN / "byoo"),
             "--installed",
             installed,
             "--instance",

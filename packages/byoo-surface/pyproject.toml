@@ -19,7 +19,7 @@ dependencies = [
 ]
 
 [project.scripts]
-byoo-surface = "byoo_surface.cli.main:main"
+byoo = "byoo_surface.cli.main:main"
 
 [tool.uv.sources]
 byoo = { workspace = true }

@@ -1,4 +1,4 @@
-"""The installed `byoo-surface` admits an outside change, or returns to the last written version (R-17, MX-8).
+"""The installed `byoo` admits an outside change, or returns to the last written version (R-17, MX-8).
 
 Every row runs the console script as a subprocess in a fresh temporary directory with only the settings a user
 gives: `--store DIR`, `--installed module:attribute` (the tests' own bundle, a file on `PYTHONPATH`), `--instance`,
@@ -29,7 +29,7 @@ import pytest
 from byoo_surface.cli.main import ERROR_LIMIT
 
 HERE = Path(__file__).resolve().parent
-SCRIPT = Path(sys.executable).parent / "byoo-surface"
+SCRIPT = Path(sys.executable).parent / "byoo"
 BUNDLE = "surface_kit:CRATES"
 INSTANCE = "yard-1"
 START = ("start", "--entry", "crates", "--justification", "first", "--seed", "two")

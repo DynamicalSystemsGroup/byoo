@@ -1,5 +1,5 @@
 """WP6b-2 R-11 (G4, D-5): the finish line, "set a process, maintain a data product", run once on the pairing
-`agentic-glossary` through the real `byoo-surface` command line, in an empty folder, with a folder store.
+`agentic-glossary` through the real `byoo` command line, in an empty folder, with a folder store.
 
 One run of the steps below, each a fresh process of the installed command with `--json` added after the program
 name, in a temporary folder: the person (`chief`, the chief engineer) starts the instance, the agent (`agent`, the
@@ -38,7 +38,7 @@ RECORD = ROOT / "docs" / "agentic" / "use-path.md"
 GLOSSARY = ROOT / "glossary.yaml"
 WRITE = os.environ.get("BYOO_WRITE_USE_PATH") == "1"
 BIN = Path(sys.executable).parent
-PROGRAM = "byoo-surface"
+PROGRAM = "byoo"
 G = "https://example.org/glossary#"
 DEFINITION = f"{G}t-mantle__defined_by__src-handbook"
 FACE = f"{G}aud-makers__t-mantle__src-handbook"
@@ -370,7 +370,7 @@ def render(walk: list[tuple[Step, int, dict, float, str]]) -> str:
         "",
         "To follow it by hand: in an empty folder, in the environment of a checkout (`uv sync --frozen --all-packages`,",
         "then `source .venv/bin/activate`), give the settings and the binding file below, then run each command in",
-        "order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its",
+        "order. The test runs each as shown, in a fresh process, with `--json` added after `byoo` to read its",
         "result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief",
         "engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,",
         f"`lanterns`, all invented. Each command finished in under {worked.TIME_BOUND_SECONDS} s (WP6b-2 default 9) on the",

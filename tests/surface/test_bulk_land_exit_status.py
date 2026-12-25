@@ -7,7 +7,7 @@ refusal's status (3), like every other refusal of the command line; the printed 
 and so does a `bulk-trial` report, whether or not the set would land (a trial is a report, never a write). A
 handle with no kept trial is the surface's own error (4), as for `act`, and is left as it was.
 
-The command is the real remote command line (`byoo-surface --service URL ... --json`) against a hosted
+The command is the real remote command line (`byoo --service URL ... --json`) against a hosted
 service on a local port, as the user guide's tests run it.
 """
 
