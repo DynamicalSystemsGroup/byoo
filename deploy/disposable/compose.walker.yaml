@@ -1,6 +1,7 @@
-# The walker form of the disposable environment: laid over the other compose files, the service reads the
-# binding file walker.sh writes in the runtime folder (mounted read-only by compose.yaml): every committed row,
-# each a test identity, and one real person's row. Everything else is the form's own.
+# The run's binding form of the disposable environment: laid over the other compose files by up.sh when the
+# runtime folder holds a walker (walker.sh's walker.json) or BYOO_DISPOSABLE_USERTEST=1 is set, the service reads
+# the binding file up.sh writes in the runtime folder (mounted read-only by compose.yaml): the form's committed
+# rows, the user-test rows under the flag, and the walker's one row. Everything else is the form's own.
 services:
   surface:
     environment:

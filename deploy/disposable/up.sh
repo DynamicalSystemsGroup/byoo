@@ -15,7 +15,9 @@
 #   up.sh --entry-folder DIR    the maker's form: the service serves the one entry declared in DIR, in a registry
 #                               entry's own form (a pyproject.toml naming it in the entry-point group
 #                               byoo_surface.entries, its module beside it or under src/), as the instance
-#                               `maker-1`, bound by operator/bindings-entries.json. DIR is mounted read-only. A DIR
+#                               `maker-1`. operator/bindings-entries.json has no row for maker-1, so no one is
+#                               bound there unless BYOO_DISPOSABLE_USERTEST=1 adds operator/bindings-usertest.json's
+#                               (ana) or walker.sh a walker on it. DIR is mounted read-only. A DIR
 #                               that is not such an entry is refused before anything starts, naming what is missing.
 #   up.sh --help                this usage, no docker needed.
 #
@@ -203,9 +205,11 @@ os.chmod(path, 0o644)  # read by the service's own user inside the container
 for value, w in made.items():
     print(f"{w}: {value}")
 PY
+form="${here}/operator/bindings.json"
+[ -z "${entries}${folder}" ] || form="${here}/operator/bindings-entries.json"
+binding="${form}"
 if [ -n "${usertest}" ] || [ -f "${run_dir}/walker.json" ]; then
-  form="${here}/operator/bindings.json"
-  [ -z "${entries}${folder}" ] || form="${here}/operator/bindings-entries.json"
+  binding="${run_dir}/bindings.json"
   python3 - "${form}" "${usertest}" "${run_dir}/walker.json" "${run_dir}/bindings.json" <<'PY'
 import json, os, sys
 
@@ -249,9 +253,38 @@ PY
   echo "up.sh: ${address} does not accept a connection after ${wait_seconds} s: the runtime's port forward is probably not up" >&2
   exit 1
 }
-if [ -n "${folder}" ]; then
-  echo "up: entry ${BYOO_SURFACE_ENTRY} from ${BYOO_UP_ENTRY_FOLDER} (read-only); instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (bound by operator/bindings-entries.json)"
-elif [ -n "${entries}" ]; then
-  echo "up: entries ${entries}; instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (bound by operator/bindings-entries.json)"
+if [ -n "${entries}${folder}" ]; then
+  # who the binding file the service reads binds on the instance, each row with the file it came from
+  bound="$(python3 - "${binding}" "${BYOO_SURFACE_INSTANCE}" "${form}" "${usertest}" <<'PY'
+import json, os, sys
+
+binding, instance, *sources = sys.argv[1:]
+def shown(path):
+    return "/".join(path.split(os.sep)[-2:])
+def rows(path):
+    with open(path) as f:
+        return [r for r in json.load(f)["bindings"] if r["instance"] == instance]
+if not os.path.isfile(binding):  # a copy of the script alone, without the binding files: name the file only
+    print(f"binding file {shown(binding)}")
+    sys.exit(0)
+origin = {}
+for source in filter(None, sources):
+    for r in rows(source):
+        origin.setdefault(r["subject"], shown(source))
+names = []
+for r in rows(binding):
+    came = origin.get(r["subject"], "run/walker.json") if r.get("test") is True else "run/walker.json"
+    names.append(r["subject"] if came == shown(binding) else f"{r['subject']} from {came}")
+if names:
+    print(f"bound by {shown(binding)}: {', '.join(names)}")
+else:
+    print(f"no one bound: {shown(binding)} has no row for {instance}")
+PY
+)"
+  if [ -n "${folder}" ]; then
+    echo "up: entry ${BYOO_SURFACE_ENTRY} from ${BYOO_UP_ENTRY_FOLDER} (read-only); instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (${bound})"
+  else
+    echo "up: entries ${entries}; instance ${BYOO_SURFACE_INSTANCE} runs ${BYOO_SURFACE_ENTRY} (${bound})"
+  fi
 fi
 echo "up: ${resource} (on ${address}; the proxy's local root certificate is in its data volume)"

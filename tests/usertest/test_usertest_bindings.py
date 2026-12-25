@@ -218,10 +218,9 @@ def test_up_names_what_binds_the_maker_s_instance_with_and_without_the_flag(tmp_
     assert USERTEST.is_file(), f"{USERTEST}: missing"
     binders = [p.name for p in COMMITTED_FILES if binding_maker(p)]
     assert binders, "no committed file binds maker-1"
+    entry = maker_entry(tmp_path)
     for flag in ({}, FLAG):
-        done, _, _ = upped(
-            tmp_path / str(bool(flag)), "--entry-folder", str(maker_entry(tmp_path)), **flag
-        )
+        done, _, _ = upped(tmp_path / str(bool(flag)), "--entry-folder", str(entry), **flag)
         assert done.returncode == 0, done.stderr
         (line,) = [w for w in done.stdout.splitlines() if f"instance {MAKER}" in w]
         if flag:  # the run's binding file, its maker-1 row from the file that holds one
