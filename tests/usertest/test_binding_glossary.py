@@ -389,6 +389,15 @@ def test_sc_3_3_s_conditions_hold_on_the_seed_as_recorded(run):
     outside = sorted(
         {f.record for f in judged("agentic-glossary", {**held, **new}) if f.sense == "hard"}
     )
+    # which one is outside, from the data's own declarations: the candidate whose boundary names a record that
+    # is neither in the instance nor among the candidates (a source not in the instance); exactly it has the
+    # hard findings
+    declared = [
+        n
+        for n, r in new.items()
+        if any(b not in held and b not in new for b in r.get("boundedBy", []))
+    ]
+    assert len(declared) == 1 and outside == declared, (declared, outside)
     rest = {n: r for n, r in new.items() if n not in outside}
     clean = not [f for f in judged("agentic-glossary", {**held, **rest}) if f.sense == "hard"]
     reviewed = all(r["status"] == "accepted" for r in held.values())
