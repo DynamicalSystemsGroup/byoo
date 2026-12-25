@@ -12,7 +12,7 @@ once for a vault (and for each page judged as done), and a call keeps the findin
 
 WP5e-U5 adds: the eight rules of `docs/rule-form/classification.md` (they are compared whether or not the shapes
 file states them yet, so a missing shape shows as a difference), the loader facts L7 to L13 in the graph
-(`scat_records.records_with_facts`), and multiplicity: a finding is counted as many times as SCAT's problem says
+(`scat_stand_in.records_with_facts`), and multiplicity: a finding is counted as many times as SCAT's problem says
 (`repeat`) and as many times as the shapes report it, and the report lists, for every rule, the calls where the two
 counts differ. Options:
 
@@ -33,7 +33,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import scat_records
+import scat_stand_in
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import SH
 from scat_tools.checks import run as checks_run
@@ -66,7 +66,7 @@ EIGHT = frozenset(
 
 
 def page_path(iri) -> str:
-    _, kind, tail = scat_records.decode(iri)
+    _, kind, tail = scat_stand_in.decode(iri)
     assert kind == "page", iri
     return tail
 
@@ -84,12 +84,12 @@ def vault_where(finding, graph):
 def link_where(finding, graph):
     """A finding on a link of a body: the page it is in, the name it names, the line it is on."""
     node = URIRef(finding.record)
-    page = graph.value(node, scat_records.REC.inPage)
+    page = graph.value(node, scat_stand_in.REC.inPage)
     path = page_path(page)
     return (
         path,
-        f"link [[{graph.value(node, scat_records.REC.linkName)}]]",
-        int(graph.value(node, scat_records.REC.line)),
+        f"link [[{graph.value(node, scat_stand_in.REC.linkName)}]]",
+        int(graph.value(node, scat_stand_in.REC.line)),
         None,
     )
 
@@ -97,7 +97,7 @@ def link_where(finding, graph):
 def cell_where(finding, graph):
     """A finding on a cell of a row: the page, `row n cell `holds``, the cell's line and column."""
     node = URIRef(finding.record)
-    rec = scat_records.REC
+    rec = scat_stand_in.REC
     row = graph.value(node, rec.inRow)
     holds = str(graph.value(node, rec.holds)).replace("edge-type", "type")
     return (
@@ -110,7 +110,7 @@ def cell_where(finding, graph):
 
 def row_where(finding, graph):
     node = URIRef(finding.record)
-    rec = scat_records.REC
+    rec = scat_stand_in.REC
     return (
         page_path(graph.value(node, rec.inPage)),
         f"row {graph.value(node, rec.n)}",
@@ -121,7 +121,7 @@ def row_where(finding, graph):
 
 def link_column_where(finding, graph):
     file, where, line, _ = link_where(finding, graph)
-    return (file, where, line, int(graph.value(URIRef(finding.record), scat_records.REC.column)))
+    return (file, where, line, int(graph.value(URIRef(finding.record), scat_stand_in.REC.column)))
 
 
 def table_where(finding, graph):
@@ -139,13 +139,13 @@ def body_where(finding, graph):
 def fm_parse_where(finding, graph):
     """The page and the line the parser named (L7), when it named one."""
     node = URIRef(finding.record)
-    line = graph.value(node, scat_records.REC.frontmatterErrorLine)
+    line = graph.value(node, scat_stand_in.REC.frontmatterErrorLine)
     return (page_path(finding.record), "frontmatter", int(line) if line is not None else None, None)
 
 
 def old_shape_where(finding, graph):
     """SCAT-OLD-SHAPE: the one finding for the vault (`vault shape`), or a narrative's old key."""
-    _, kind, _ = scat_records.decode(finding.record)
+    _, kind, _ = scat_stand_in.decode(finding.record)
     if kind == "vault":
         return (VAULT_FILE, "vault shape", None, None)
     return where_of(finding, graph)
@@ -153,7 +153,7 @@ def old_shape_where(finding, graph):
 
 def table_header_where(finding, graph):
     """SCAT-TABLE-HEADER: the page, `table header`, and the header's line and column (L10)."""
-    node, rec = URIRef(finding.record), scat_records.REC
+    node, rec = URIRef(finding.record), scat_stand_in.REC
     return (
         page_path(finding.record),
         "table header",
@@ -164,7 +164,7 @@ def table_header_where(finding, graph):
 
 def item_where(finding, graph):
     """SCAT-STATEMENT: the page of the item, `statement`, the item's line (L11), column 1."""
-    node, rec = URIRef(finding.record), scat_records.REC
+    node, rec = URIRef(finding.record), scat_stand_in.REC
     return (
         page_path(graph.value(node, rec.inPage)),
         "statement",
@@ -176,7 +176,7 @@ def item_where(finding, graph):
 def parts_where(finding, graph):
     """SCAT-NARRATIVE-PARTS: the narrative, `statements`, the line of the first statement of the second part (the
     focus node of the shape is that statement, L12), column 1."""
-    node, rec = URIRef(finding.record), scat_records.REC
+    node, rec = URIRef(finding.record), scat_stand_in.REC
     return (
         page_path(graph.value(node, rec.inNarrative)),
         "statements",
@@ -223,37 +223,37 @@ def vault_level(key) -> bool:
 # seeded defects in a scratch copy of a loader fact (R-8): each edits the records graph of a vault after the loader
 # stated it, and the comparison must then fail for the rule named
 def _seed_drop_invalid_toml(g):
-    g.remove((None, scat_records.REC.configParse, Literal("invalid")))
+    g.remove((None, scat_stand_in.REC.configParse, Literal("invalid")))
 
 
 def _seed_front_matter_line(g):
-    for s_, _, o in list(g.triples((None, scat_records.REC.frontmatterErrorLine, None))):
-        g.set((s_, scat_records.REC.frontmatterErrorLine, Literal(int(o) + 1)))
+    for s_, _, o in list(g.triples((None, scat_stand_in.REC.frontmatterErrorLine, None))):
+        g.set((s_, scat_stand_in.REC.frontmatterErrorLine, Literal(int(o) + 1)))
 
 
 def _seed_drop_attribution_problem(g):
-    g.remove((None, scat_records.REC.attributionProblem, None))
+    g.remove((None, scat_stand_in.REC.attributionProblem, None))
 
 
 def _seed_cell_count(g):
-    for s_, _, o in list(g.triples((None, scat_records.REC.cellCount, None))):
-        g.set((s_, scat_records.REC.cellCount, Literal(int(o) + 1)))
+    for s_, _, o in list(g.triples((None, scat_stand_in.REC.cellCount, None))):
+        g.set((s_, scat_stand_in.REC.cellCount, Literal(int(o) + 1)))
 
 
 def _seed_drop_old_folder_remnant(g):
-    g.remove((None, scat_records.REC.oldShapeRemnant, Literal("folder")))
+    g.remove((None, scat_stand_in.REC.oldShapeRemnant, Literal("folder")))
 
 
 def _seed_unscoped_occurrences(g):
     """Each end of a hop is the page itself, not the page as one narrative tells it: a path leaves the narrative."""
-    rec = scat_records.REC
+    rec = scat_stand_in.REC
     for pred in (rec.hopFrom, rec.hopTo):
         for hop, _, occ in list(g.triples((None, pred, None))):
             g.set((hop, pred, g.value(occ, rec.occurrenceOf)))
 
 
 def _seed_statement_links_blind(g):
-    g.remove((None, scat_records.REC.leadText, None))
+    g.remove((None, scat_stand_in.REC.leadText, None))
 
 
 FACT_SEEDS = {
@@ -303,7 +303,7 @@ def _conform_chunk(args):
     if only:
         restrict(shapes, only)
     found = conform(data, shapes, registry=REGISTRY, tiers=TIERS)
-    return [(scat_records.decode(f.record)[0], shape_key(f, data)) for f in found]
+    return [(scat_stand_in.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
 def worker_cap() -> int:
@@ -365,7 +365,7 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
             gkey not in graphs
         ):  # the records of each distinct vault go in one graph, each under its own namespace
             graphs[gkey] = f"g{len(graphs)}:"
-            records = scat_records.records_with_facts(vault, as_done, graphs[gkey])
+            records = scat_stand_in.records_with_facts(vault, as_done, graphs[gkey])
             for name in seed or ():
                 FACT_SEEDS[name][1](records)
             texts[graphs[gkey]] = records.serialize(format="nt")

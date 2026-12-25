@@ -54,16 +54,6 @@ def test_no_two_helper_modules_of_directories_without_an_init_share_a_basename()
     assert not clashes, clashes
 
 
-KNOWN_FOLDER_CLASHES = {
-    "scat_records.py": "tests/domain/scat_records.py and the folder tests/scat_records: the module is imported by "
-    "its name from docs/rule-form/scat_side.py and the folder is named in docs/ and in scat-tools' tests, so a "
-    "rename crosses files this suite does not own; the module is found before the folder (a regular module wins "
-    "over a namespace package) wherever tests/domain is on the path, which is wherever it is imported",
-}
-"""A clash found when the case was written, held by name until its rename lands; the case fails on any other and
-on this one once it is gone, so the entry cannot outlive it."""
-
-
 def test_no_helper_module_has_the_name_of_a_folder():
     """A folder of `tests` is a namespace package of its name for every folder on the path (`tests` itself is on
     pytest's `pythonpath`), and a module of the same name is found before it, or not, by what else is on the path:
@@ -74,4 +64,4 @@ def test_no_helper_module_has_the_name_of_a_folder():
         for name, paths in unpackaged_helper_modules().items()
         if name.removesuffix(".py") in folders
     }
-    assert set(clashes) == set(KNOWN_FOLDER_CLASHES), clashes
+    assert not clashes, clashes

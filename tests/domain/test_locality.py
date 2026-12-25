@@ -37,7 +37,7 @@ import time
 from pathlib import Path
 
 import pytest
-import scat_records
+import scat_stand_in
 import test_locality_seeds as seeds
 from pool_support import map_in_workers
 from rdflib import Graph
@@ -98,7 +98,7 @@ def graph_of(files: dict[str, str], as_done: str | None = None) -> Graph:
             path.write_bytes(text.encode("utf-8", "surrogateescape"))
         vault = read_vault(Path(d))
         page = next((p for p in vault.pages if p.path == as_done), None)
-        return scat_records.records_with_facts(vault, page, NS)
+        return scat_stand_in.records_with_facts(vault, page, NS)
 
 
 def whole(graph: Graph, registry=REGISTRY):
