@@ -30,8 +30,9 @@ PROBE = 1.0
 """The base in seconds of the time a probe may take (`budgets.seconds`); the child stops waiting for a probe at twice
 it, scaled by the same factor, so that the probe's own limit sits above the bound at every factor."""
 KILL = 2 * 7 * (0.5 + PROBE)
-"""The base of a case's time limit: twice the seven probes of the longest case, each at its bound (`READY_BOUND`,
-0.5 in the child, and `PROBE`), so that the kill sits above the bounds at every factor."""
+"""The base of a case's time limit: twice seven probes, each at its bound (`READY_BOUND`, 0.5 in the child, and
+`PROBE`), so that the kill sits above the bounds at every factor; the longest case (it recovers) runs eight
+probes and a 0.5 s sleep, which the doubling still covers."""
 
 CHILD = r"""
 import json, os, sys, threading, time
