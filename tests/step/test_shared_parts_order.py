@@ -1,4 +1,4 @@
-"""WP6b-1 unit A13, the review round (B1): the first problem of a request is the first problem, over the bound or not.
+"""The first problem of a request is the first problem, over the bound or not (a finding of the sharing bound's review).
 
 A request whose values are over the bound is refused for it only when none of them has another problem
 (`byoo.step.step._canonical_request`, the contract's "after every value was copied and none had another
