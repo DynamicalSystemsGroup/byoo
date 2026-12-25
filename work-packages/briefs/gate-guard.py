@@ -3,8 +3,9 @@
 While a gate is running (its lock file names a live PID with that process's start time: scripts/gate-shards.sh
 writes its own PID and start time there when it starts and removes the file on exit; the path is named in scripts/gate-lock-path, or GATE_LOCK; a missing file, or
 one naming a dead PID or a PID whose start time differs (reused), means no gate; command lines are not read for this), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
-list) that is OUR OWN (its command line or its working directory holds the worktrees folder or the scratchpad) and
-that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
+list) that is OUR OWN (its working directory, or a path it runs, lies under the worktrees folder or the scratchpad,
+where the review trees are; a run whose working directory cannot be read is judged by its command line) and that is
+OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
 
 - runs a directory, or no path at all (a whole-tree run);
 - uses `-n` / `--numprocesses` (xdist) or `-p xdist`;
@@ -12,7 +13,8 @@ that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE secon
   test_locality_ant, the probe3d tests);
 - runs, under `BYOO_FULL=1`, a file of the HEAVY list (the files whose full tier takes many minutes).
 
-A run the PM has scheduled between gates is not stopped: the guard acts only while a gate runs, and a process whose
+A run on a temporary tree (a test's own pytest under tmp_path, say) is never touched, whatever interpreter runs it:
+where a run is, not which interpreter it uses, makes it ours. A run the PM has scheduled between gates is not stopped: the guard acts only while a gate runs, and a process whose
 environment holds `BYOO_GUARD_ALLOW=1` is skipped. Only PIDs are signalled, never names or groups, and only after
 their command line has been read and matched; the PID, the working directory and the command line of each stop are
 appended to LOG.
@@ -49,6 +51,8 @@ WITH_VALUE = {
     "--maxfail", "--durations", "--durations-min", "--numprocesses", "--confcutdir", "--import-mode",
     "--junitxml", "--basetemp", "--capture", "--color", "--log-level", "--timeout", "--cov",
 }  # fmt: skip
+PLACE_OPTIONS = {"--rootdir", "-c", "--confcutdir", "--directory", "--project"}
+"""Options whose value names where a run is (pytest's, and uv run's --directory and --project)."""
 LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/gate-guard.log"
 GRACE = 2
 
@@ -177,10 +181,29 @@ def _paths(tokens: list[str], cwd: str) -> list[str]:
     return found
 
 
+def _under(path: str, root: str) -> bool:
+    return (os.path.normpath(path) + "/").startswith(root.rstrip("/") + "/")
+
+
+def _located(command: str, cwd: str) -> bool:
+    """Whether the run lies in our trees: its working directory, or a path it runs, under a root of OURS.
+    The interpreter's own path does not count, so a test's run on a temporary tree is not ours. A run whose
+    working directory could not be read is judged by its command line."""
+    if not cwd:
+        return any(o in command for o in OURS)
+    words = _tokens(command) if _is_pytest(command) else command.split()[1:]
+    named = _paths(words, cwd)
+    every = command.split()
+    named += [every[i + 1] for i in range(len(every) - 1) if every[i] in PLACE_OPTIONS]
+    named += [w.split("=", 1)[1] for w in every if w.split("=", 1)[0] in PLACE_OPTIONS and "=" in w]
+    places = [cwd, *(p if os.path.isabs(p) else os.path.join(cwd, p) for p in named)]
+    return any(_under(place, o) for place in places for o in OURS)
+
+
 def verdict(pid: int, command: str, cwd: str, env: str) -> str | None:
     """Why this process is to be stopped, or None."""
     in_gate = GATE_TREE.search(command) or GATE_TREE.search(cwd)
-    ours = any(o in command or o in cwd for o in OURS)
+    ours = _located(command, cwd)
     if in_gate or not ours or "BYOO_GUARD_ALLOW=1" in env:
         return None
     if _is_never(command):
