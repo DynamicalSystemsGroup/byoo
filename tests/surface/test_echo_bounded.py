@@ -40,8 +40,6 @@ from probes_kit import tree_hash
 from support.hostile import HOSTILE_TEXTS, combined
 from surface_kit import ANA, ISSUER, ROLES, SEED, bindings_for, kind_installed, surface
 
-from byoo import shown as byoo_shown
-
 LIMIT = 4000
 INSTANCE = "echo-1"
 FRESH = "fresh-1"
@@ -231,12 +229,10 @@ def refused(encoded, what):
 _WRITE = forms._bounded
 """The surface formatter's writer, read before any spy takes its place: `shown`, `bounded` and `fitted` each
 write a text by it, and the code under test reaches it through the module, whatever name it imported."""
-_ESCAPE = byoo_shown._escape
-"""The shared formatter's escape (`byoo.shown`), which bounds what a refusal's detail holds."""
 HEAD = 6
 """How many first characters of a caller's text mark that a string echoes it."""
 TAG = "\u2042"
-"""What a spied formatter writes in place of the first character of a caller's text: printable and one
+"""What the spied formatter writes in place of the first character of a caller's text: printable and one
 character, so a tagged text keeps its length and its line."""
 
 
@@ -246,8 +242,8 @@ def _marks(h):
 
 
 def spy(monkeypatch, *texts):
-    """From now on each formatter tags `texts` where it writes them: a place that echoes one of them through a
-    formatter holds the tag, a place that writes it by code of its own holds it untagged."""
+    """From now on the surface's formatter tags `texts` where it writes them: a place that echoes one of them
+    through it holds the tag, a place that writes it by code of its own holds it untagged."""
     marks = set().union(*map(_marks, texts))
 
     def tagged(written):
@@ -256,14 +252,13 @@ def spy(monkeypatch, *texts):
         return written
 
     monkeypatch.setattr(forms, "_bounded", lambda text, *a, **k: tagged(_WRITE(text, *a, **k)))
-    monkeypatch.setattr(byoo_shown, "_escape", lambda text: tagged(_ESCAPE(text)))
 
 
 def routed(h, outcome):
-    """No place of `outcome` echoes `h` untagged: every place that shows it got it from a formatter. A printable
-    text of the seven (a run of one letter) is left out: a refusal's bound keeps a printable field within its
-    bounds as it is, so an untagged copy of it proves nothing (the astral text, printable too, is not)."""
-    if h.isprintable() and h in NAMED.values():
+    """No place of `outcome` echoes `h` untagged: every place that shows it got it from the formatter. A run of
+    one letter (two of the seven) is left out: every part of it looks like its first characters, so no tag marks
+    where it starts."""
+    if len(set(h)) == 1:
         return
     marks = _marks(h)
     untagged = [s for s in strings(outcome) if any(m in s for m in marks)]
