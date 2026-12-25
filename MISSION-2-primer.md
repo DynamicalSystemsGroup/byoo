@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 34 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 35 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -70,11 +70,11 @@ Four further points matter for byoo.
 
 ## 4. The action arena, the three parties, and the procedure
 
-A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly, and report to the model; machine reach into the world is through sensors and actuators, the points of integration, which the model reads and drives through its MCP server under declared affordances, like any other system. Nothing reaches a log except through the model, as its logging policy asserts. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Command and the custodian are abstract stakeholders, and byoo serves the operator first.
+A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly, and report to the model; machine reach into the world is through sensors and actuators, the points of integration, which the model reads and drives through its MCP server under declared affordances, like any other system. Nothing reaches a log except through the model, as its logging policy asserts. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Operators are the primary beneficiaries: together, through the model's MCP server, they perform the control loop that regulates the real world, and byoo's aim is to make the right way the easy way for them. Command and the custodian are abstract, backgrounded stakeholders.
 
 | Party | Its act | In byoo |
 |---|---|---|
-| Command | Sets the objectives, as measures, and grants the authorities, informed by real-world outcomes: the slower, second-order loop of §2, outside byoo | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
+| Command | Sets the objectives, as measures, provides the SOPs and grants the authorities, informed by real-world outcomes: the slower, second-order loop of §2, outside byoo | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
 | Custodian | Hosts and secures the systems | The runtime (a container image on cloud or local hardware), the persistence points, their affordances and the log stores: systems byoo runs on and does not administer |
 | Operator | Produces outcomes in the real world | The actors of the process; byoo represents their world, shows them their next actions, and records what they did |
 
