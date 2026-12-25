@@ -1,0 +1,12 @@
+# Social media and brand
+
+1. **System.** Social media and brand; private; the index's description only (no public source is named). Everything beyond the row is inferred and marked.
+2. **Domain ontology.** Brand entities and relations (row): typed, held in a brand knowledge complex; byoo writes, subject to approval. A second complex for social media is also in the row; its kinds of fact are not described (inferred: posts and channels). One authority per kind: not stated; inferred as each complex's own store.
+3. **Process ontology.** Stages (inferred): asserted, approved, connected. AICC per assertion (row): a human approves each assertion (substance), the agent shapes it to the types (form). Guards: typed and human-approved (row). Re-entry on rejection or revision: inferred.
+4. **Metric vector.** Unapproved or unconnected elements (row), two losses. Oracle: counts over the complexes (inferred). Requires improvement or informs: not stated; inferred as informing, with no action gated on it.
+5. **Logging policy.** Triggers (inferred): an assertion proposed, approved or rejected, any refusal. Logged: assertion, actor, time, content hash.
+6. **Role policy.** Roles: the approving human and the proposing agent are the two the row implies (inferred). Authority: not stated; open.
+7. **Couplings.** Role–process: only the human approves an assertion (row, by "human-approved"). Process–domain: approval writes the element or relation as approved; a stage observes its type check (inferred). Domain–metric: the two losses read approval and connection state of elements. Process–metric: none if the metrics only inform (inferred). Process–logging: assertion events. Domain–logging: none beyond the base's.
+8. **Persistence points.** Elements and relations in the complexes (owner: the brand and social-media complexes, inferred). Events in an append-only store (inferred). A refused confirm leaves the assertion staged, unapproved (inferred).
+9. **Surface.** The operator's list of assertions awaiting approval and of unconnected elements (inferred). MCP actions `propose_assertion`, `approve_assertion`; the CLI mirrors them (inferred).
+10. **Misfits.** The row names two complexes, which may be two domain ontologies; a class has one domain ontology, so this strains the domain ontology unless they are one with two kinds of fact. Beyond that, none found on the row's evidence; the row is thin, so this is a weak check.

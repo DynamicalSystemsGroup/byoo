@@ -1,0 +1,12 @@
+# Social media engagement
+
+1. **System.** Social media engagement; private; the index's description only (no public source is named). Everything below beyond the row is inferred and marked.
+2. **Domain ontology.** Posts, people and topics on the platform: the platform itself, byoo only reads (row). Drafts and ratified replies: inferred; the operator's own store, byoo writes. The operator's engagement record: inferred, same store.
+3. **Process ontology.** Stages: draft, ratified (row: "draft and ratify"). Guard: a reply is ratified only after the person confirms. AICC on each reply: the person holds substance, the agent holds form (row: the person always acts; the split is inferred). Re-entry from ratified to draft: inferred, not in the row.
+4. **Metric vector.** Engagement worth and time spent (row). Oracles: not stated (inferred: the person's own judgement and a time log). Whether improvement is required or the metric only informs: not stated; inferred as informing, since the person always acts.
+5. **Logging policy.** Triggers (inferred): a draft created, a reply ratified, any refusal. Logged: reply, topic, actor, time, content hash.
+6. **Role policy.** One role, the person (row: the person always acts). Authority: the person's own identity; the platform account is the nearest candidate (inferred).
+7. **Couplings.** Role–process: the one role may take every action. Process–domain: ratify observes the post and the person replied to; the stages write drafts and ratified replies only (inferred). Domain–metric: engagement worth reads posts and replies; time spent reads the operator's log (inferred). Process–metric: none if the metrics only inform (inferred). Process–logging: draft and ratify events. Domain–logging: none beyond the base's.
+8. **Persistence points.** Platform facts on the platform (read only). Drafts, ratifications and events in the operator's store (inferred). A refused confirm leaves the draft staged. Posting to the platform is the person's own act, outside byoo (row: the person always acts).
+9. **Surface.** The person's list of drafts awaiting ratification and of recent engagement (inferred). MCP actions `propose_reply`, `ratify_reply`; the CLI mirrors them (inferred).
+10. **Misfits.** The platform is outside byoo's authority and never written, so the final posting step is not an action byoo can land; this strains process–domain (the last stage ends where byoo stops, not in a write). Beyond that, none found on the row's evidence; the row is thin, so this is a weak check.
