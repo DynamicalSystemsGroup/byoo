@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import pytest
 from support import sizes
-from support.hostile import formatter_spy
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records import (
@@ -32,7 +31,17 @@ from byoo.records.reconcile import fork_finding
 from byoo.records.store import RecordStore
 from byoo.shown import ENTRIES, LISTED, TEXT_BOUND, shown_repr
 
-from .test_bounded_texts import AT, SITE, caught, change, hold, parts, printable_line, routed
+from .test_bounded_texts import (
+    AT,
+    SITE,
+    caught,
+    change,
+    echoed,
+    hold,
+    parts,
+    printable_line,
+    tagged,
+)
 
 KIND = RefusalKind.NOT_ADMISSIBLE
 HOSTILE = "a\nb\x1bc\x00d\u202ee\u2066f\ud800g\x85h\u2028i"
@@ -148,23 +157,26 @@ def test_sn_22_an_unknown_record_name_with_controls_is_one_printable_escaped_lin
     assert "rec\\nord\\x1b[31m\\x00\\u202e\\u2066\\ud800" in str(written)
 
 
-@pytest.fixture
-def seen(monkeypatch) -> list[str]:
-    """The texts the formatter escapes while the test runs."""
-    return formatter_spy(monkeypatch)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_sn_22_an_unknown_record_name_through_the_stores_append_is_bounded_and_printable(
+    make_store, name
+):
+    """SN-22, through the store's own write: the combined hostile name (every hostile name runs once at the
+    formatter itself) and the astral one."""
+    err = caught(make_store().append, name, note="x")
+    assert isinstance(err, Refused)
+    hold(parts(err), name)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_sn_22_an_unknown_record_name_through_the_stores_append_is_bounded_and_printable(
-    make_store, name, seen
+def test_the_refusal_of_an_unknown_record_name_echoes_the_formatters_own_writing_of_it(
+    make_store, name, monkeypatch
 ):
-    """SN-22, through the store's own write: the combined hostile name (every hostile name runs once at the
-    formatter itself) and the astral one, shown through the formatter."""
+    """The routing check: the refusal's found is the formatter's writing of the name (marked by the spy)."""
     store = make_store()
-    with routed(seen, name):
-        err = caught(store.append, name, note="x")
-    assert isinstance(err, Refused)
-    hold(parts(err), name)
+    tagged(monkeypatch)
+    err = caught(store.append, name, note="x")
+    assert isinstance(err, Refused) and echoed(err.found, name), ascii(err.found[:200])
 
 
 # ---- the cost: a listing does not grow with what it lists

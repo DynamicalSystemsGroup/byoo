@@ -11,14 +11,14 @@ renaming carried away, a change with no `from`, a `from` that is no head), the s
 reconciliation findings (fork, orphan, unrecorded status), the fork error, the ledger and the command's lines.
 The names: 10^6 characters; a newline; an escape; an astral character; a right-to-left override; a C1 control; a
 NUL; a lone surrogate; bidirectional controls; a line separator. Each site runs two of them: one text that holds
-them all (`support.hostile.combined`, less what the site refuses before it shows a name; both, where the whole text
-takes another branch), and the astral one, which is printable and shown unchanged; every hostile text runs once at the formatter itself
-(`tests/shown/test_shown_echo_differential.py`), and each site checks that it showed the name through it.
+them all (`support.hostile.combined`, less what the site refuses before it shows a name; both, where the whole
+text takes another branch), and the astral one, which is printable and shown unchanged. Every hostile text runs
+once at the formatter itself (`tests/shown/test_shown_echo_differential.py`), and a routing check per site (the
+last test) finds the formatter's own writing of the name in the place where the site echoes it.
 """
 
 from __future__ import annotations
 
-import contextlib
 import io
 import unicodedata
 from datetime import UTC, datetime
@@ -26,8 +26,9 @@ from datetime import UTC, datetime
 import pytest
 from rdflib import Graph
 from support import sizes
-from support.hostile import HOSTILE_TEXTS, combined, formatter_spy
+from support.hostile import HOSTILE_TEXTS, combined
 
+from byoo import shown as formatter
 from byoo.process import RefusalKind
 from byoo.records import (
     KINDS,
@@ -47,7 +48,7 @@ from byoo.records import command as cmd
 from byoo.records.history import Fork, current_status
 from byoo.records.kinds import TEXT, AlteredRecord, Field, FieldType, build
 from byoo.records.reconcile import Finding, reconcile_records
-from byoo.shown import NAME_SHOWN, TEXT_BOUND, shown_name, shown_repr
+from byoo.shown import TEXT_BOUND, shown_name, shown_repr
 
 NAMES = {
     k: HOSTILE_TEXTS[k]
@@ -83,20 +84,23 @@ TEXT_SITE = kept("esc", "nul", "surrogate")  # what a text field takes (TEXT_NAM
 READER_SITE = kept("long", "nul", "surrogate")  # what a Turtle file can hold (READER_NAMES)
 
 
-@pytest.fixture
-def seen(monkeypatch) -> list[str]:
-    """The texts the formatter escapes while the test runs."""
-    return formatter_spy(monkeypatch)
+MARK = "\u2983"
+_ESCAPE = formatter._escape
 
 
-@contextlib.contextmanager
-def routed(seen: list[str], text: str):
-    """The site run in the block shows `text` through the formatter (`byoo.shown`), not by code of its own: the
-    formatter read the text, or a text that holds it (its first `NAME_SHOWN` characters, at least)."""
-    seen.clear()
-    yield
-    head = text[:NAME_SHOWN]
-    assert any(type(a) is str and head in a for a in seen), [ascii(a[:80]) for a in seen[:8]]
+def tagged(monkeypatch) -> None:
+    """Every text the formatter writes begins with `MARK` from now on, so that a test finds where a site put the
+    formatter's own writing of a name (a stand-in for the shared tagging spy)."""
+    monkeypatch.setattr(formatter, "_escape", lambda text: MARK + _ESCAPE(text))
+
+
+def echoed(place: str, text: str, *, whole: bool = False) -> bool:
+    """Whether `place`, where a site echoes `text`, holds the formatter's writing of it: the mark, then the escaped
+    first characters of `text` (`whole`: the formatter wrote the whole place, so the mark is first)."""
+    head = _ESCAPE(text[:20])
+    if whole:
+        return place.startswith(MARK) and head in place
+    return MARK + head in place
 
 
 def printable_line(text: str) -> bool:
@@ -155,67 +159,59 @@ def change(subject, to, **more):
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_an_unknown_kind_is_shown_as_one_bounded_printable_line(name, seen):
-    with routed(seen, name):
-        err = caught(build, KINDS, name, {"at": AT})
+def test_an_unknown_kind_is_shown_as_one_bounded_printable_line(name):
+    err = caught(build, KINDS, name, {"at": AT})
     hold(parts(err), name)
     assert isinstance(err, Refused)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_field_the_kind_does_not_have_is_shown_as_one_bounded_printable_line(name, seen):
-    with routed(seen, name):
-        err = caught(build, KINDS, "Waiver", waiver(**{name: "x"}))
+def test_a_field_the_kind_does_not_have_is_shown_as_one_bounded_printable_line(name):
+    err = caught(build, KINDS, "Waiver", waiver(**{name: "x"}))
     hold(parts(err), name)
     assert isinstance(err, Refused)
 
 
 # the whole combined text is refused as a text with a control character; the one less those reaches the choices
 @pytest.mark.parametrize("name", (SITE | TEXT_SITE).values(), ids=SITE | TEXT_SITE)
-def test_a_value_outside_the_choices_is_shown_as_one_bounded_printable_line(name, seen):
-    with routed(seen, name):
-        err = caught(build, KINDS, "Renaming", {"at": AT, "from": "a", "to": "b", "how": name})
+def test_a_value_outside_the_choices_is_shown_as_one_bounded_printable_line(name):
+    err = caught(build, KINDS, "Renaming", {"at": AT, "from": "a", "to": "b", "how": name})
     hold(parts(err), name, shown=not set(name) & set("\x1b\x00\ud800"))
     assert isinstance(err, Refused)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_text_with_a_control_character_is_shown_as_one_bounded_printable_line(name, seen):
-    with routed(seen, name + "\x00"):
-        err = caught(build, KINDS, "Waiver", waiver(subject=name + "\x00"))
+def test_a_text_with_a_control_character_is_shown_as_one_bounded_printable_line(name):
+    err = caught(build, KINDS, "Waiver", waiver(subject=name + "\x00"))
     hold(parts(err), name + "\x00")
     assert isinstance(err, Refused)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_value_that_is_not_an_id_is_shown_as_one_bounded_printable_line(name, seen):
+def test_a_value_that_is_not_an_id_is_shown_as_one_bounded_printable_line(name):
     for kind, field in (("Participation", "signoff"),):
-        with routed(seen, name):
-            err = caught(build, KINDS, kind, {"at": AT, "who": "w", "role": "r", field: name})
+        err = caught(build, KINDS, kind, {"at": AT, "who": "w", "role": "r", field: name})
         hold(parts(err), name)
         assert isinstance(err, Refused)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_list_of_ids_with_a_bad_member_is_shown_as_one_bounded_printable_line(name, seen):
+def test_a_list_of_ids_with_a_bad_member_is_shown_as_one_bounded_printable_line(name):
     ok = "0" * 32
     for raw in (name, [ok, name]):
-        with routed(seen, name):
-            err = caught(
-                build, KINDS, "StatusChange", {"at": AT, "subject": "s", "to": "t", "after": raw}
-            )
+        err = caught(
+            build, KINDS, "StatusChange", {"at": AT, "subject": "s", "to": "t", "after": raw}
+        )
         hold(parts(err), name)
         assert isinstance(err, Refused)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_an_instant_that_is_not_one_is_shown_as_one_bounded_printable_line(name, seen):
-    with routed(seen, name):
-        err = caught(normalise_instant, name)
+def test_an_instant_that_is_not_one_is_shown_as_one_bounded_printable_line(name):
+    err = caught(normalise_instant, name)
     hold(parts(err), name)
     assert isinstance(err, Refused)
-    with routed(seen, name):
-        err = caught(build, KINDS, "Waiver", waiver(expires=name))
+    err = caught(build, KINDS, "Waiver", waiver(expires=name))
     hold(parts(err), name)
 
 
@@ -253,14 +249,12 @@ def test_a_list_of_ids_with_members_of_different_types_is_refused_as_a_text_not_
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_kind_or_field_name_that_is_not_plain_is_shown_as_one_bounded_printable_line(name, seen):
+def test_a_kind_or_field_name_that_is_not_plain_is_shown_as_one_bounded_printable_line(name):
     bad = name + "-"  # a name of letters of any length is plain
-    with routed(seen, bad):
-        err = caught(KindRegistry, [KindSpec(bad, required={})])
+    err = caught(KindRegistry, [KindSpec(bad, required={})])
     assert isinstance(err, ValueError)
     hold(parts(err), bad)
-    with routed(seen, bad):
-        err = caught(KindRegistry, [KindSpec("Ok", required={bad: TEXT})])
+    err = caught(KindRegistry, [KindSpec("Ok", required={bad: TEXT})])
     assert isinstance(err, ValueError)
     hold(parts(err), bad)
 
@@ -270,14 +264,12 @@ def test_a_kind_or_field_name_that_is_not_plain_is_shown_as_one_bounded_printabl
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_record_the_registry_does_not_know_is_not_written_and_is_shown_as_one_bounded_printable_line(
-    name, seen
+    name,
 ):
-    with routed(seen, name):
-        err = caught(to_turtle, Record(name, {"at": AT}))
+    err = caught(to_turtle, Record(name, {"at": AT}))
     assert isinstance(err, StoreError)
     hold(parts(err), name)
-    with routed(seen, name):
-        err = caught(to_turtle, Record("Waiver", {"at": AT, name: "x"}))
+    err = caught(to_turtle, Record("Waiver", {"at": AT, name: "x"}))
     assert isinstance(err, StoreError)
     hold(parts(err), name)
 
@@ -305,7 +297,7 @@ SINCE_SITE = kept("nul", "surrogate")  # a since (cut to a long text)
 
 
 @pytest.mark.parametrize("key", READER_SITE)
-def test_a_file_that_holds_a_hostile_name_is_refused_as_one_bounded_printable_line(key, seen):
+def test_a_file_that_holds_a_hostile_name_is_refused_as_one_bounded_printable_line(key):
     name = READER_SITE[key]
     cases = {
         "kind": turtle(kind=uchars(name)),
@@ -314,8 +306,7 @@ def test_a_file_that_holds_a_hostile_name_is_refused_as_one_bounded_printable_li
         "instant": turtle("Waiver", "expires", f'"{uchars(name)}"', XSD_TIME),
     }
     for label, text in cases.items():
-        with routed(seen, name):
-            err = caught(from_turtle, text)
+        err = caught(from_turtle, text)
         assert isinstance(err, StoreError), (label, repr(err))
         hold(parts(err), name)
 
@@ -341,27 +332,21 @@ def test_a_file_with_many_subjects_says_how_many_in_a_bounded_text():
 
 
 @pytest.mark.parametrize("key", TEXT_SITE)
-def test_a_status_outside_the_declared_set_is_shown_as_one_bounded_printable_line(
-    make_store, key, seen
-):
+def test_a_status_outside_the_declared_set_is_shown_as_one_bounded_printable_line(make_store, key):
     name = TEXT_SITE[key]
     store = make_store(Declaration(statuses=lambda subject: {"ok", name}))
-    with routed(seen, name):
-        err = caught(store.status_change, name, name + "!")
+    err = caught(store.status_change, name, name + "!")
     assert isinstance(err, Refused), repr(err)[:200]
     hold(parts(err), name)
     hold(parts(err), name + "!", shown=False)
 
 
 @pytest.mark.parametrize("key", TEXT_SITE)
-def test_a_name_a_renaming_carried_away_is_shown_as_one_bounded_printable_line(
-    make_store, key, seen
-):
+def test_a_name_a_renaming_carried_away_is_shown_as_one_bounded_printable_line(make_store, key):
     name = TEXT_SITE[key]
     store = make_store()
     store.append("Renaming", **{"from": name}, to=name + "2", how="carries")
-    with routed(seen, name):
-        err = caught(store.status_change, name, "x")
+    err = caught(store.status_change, name, "x")
     assert isinstance(err, Refused), repr(err)[:200]
     assert err.kind is RefusalKind.NOT_ADMISSIBLE
     hold(parts(err), name)
@@ -375,13 +360,12 @@ def test_a_name_a_renaming_carried_away_is_shown_as_one_bounded_printable_line(
 
 @pytest.mark.parametrize("key", TEXT_SITE)
 def test_a_change_with_no_from_on_a_subject_with_a_head_is_shown_as_one_bounded_printable_line(
-    make_store, key, seen
+    make_store, key
 ):
     name = TEXT_SITE[key]
     store = make_store()
     store.status_change(name, name + "1")
-    with routed(seen, name):
-        err = caught(store.status_change, name, "x")
+    err = caught(store.status_change, name, "x")
     assert isinstance(err, Refused), repr(err)[:200]
     assert err.cause == "from-missing"
     hold(parts(err), name)
@@ -433,15 +417,14 @@ def test_a_hook_that_returns_a_value_that_is_no_refusal_is_shown_by_its_type(mak
 
 
 @pytest.mark.parametrize("key", READER_SITE)
-def test_a_file_a_store_cannot_read_is_named_in_one_bounded_printable_line(make_store, key, seen):
+def test_a_file_a_store_cannot_read_is_named_in_one_bounded_printable_line(make_store, key):
     name = READER_SITE[key]
     store = make_store()
     store.append("SignOff", over="x")
     (store.directory / f"{name}.ttl").write_text("x", encoding="utf-8")
     problems = store.verify()
     assert [p.kind for p in problems] == ["foreign"]
-    with routed(seen, name):
-        err = caught(store.records)
+    err = caught(store.records)
     assert isinstance(err, StoreError)
     hold(parts(err), name)
     assert "1 problem(s)" in str(err)
@@ -455,42 +438,35 @@ def finding_texts(f: Finding) -> list[str]:
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_fork_finding_shows_the_subject_and_the_heads_in_one_bounded_printable_line(name, seen):
+def test_a_fork_finding_shows_the_subject_and_the_heads_in_one_bounded_printable_line(name):
     records = [change(name, name + "A"), change(name, name + "B")]
-    with routed(seen, name):
-        (finding,) = reconcile_records(records, {name: None})
+    (finding,) = reconcile_records(records, {name: None})
     assert finding.kind == "fork"
     hold(finding_texts(finding), name)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_an_orphan_finding_shows_the_name_in_one_bounded_printable_line(name, seen):
-    with routed(seen, name):
-        (finding,) = reconcile_records([change(name, "open")], {})
+def test_an_orphan_finding_shows_the_name_in_one_bounded_printable_line(name):
+    (finding,) = reconcile_records([change(name, "open")], {})
     assert finding.kind == "orphan-record"
     hold(finding_texts(finding), name)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_an_unrecorded_status_finding_shows_names_in_one_bounded_printable_line(name, seen):
-    with routed(seen, name):
-        (finding,) = reconcile_records([change(name, name + "to")], {name: name + "page"})
+def test_an_unrecorded_status_finding_shows_names_in_one_bounded_printable_line(name):
+    (finding,) = reconcile_records([change(name, name + "to")], {name: name + "page"})
     assert finding.kind == "unrecorded-status"
     hold(finding_texts(finding), name)
     hold(finding_texts(finding), name + "page", shown=False)
-    with routed(seen, name):
-        (finding,) = reconcile_records([], {name: name + "page"}, initial=name + "initial")
+    (finding,) = reconcile_records([], {name: name + "page"}, initial=name + "initial")
     hold(finding_texts(finding), name)
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_fork_error_shows_the_subject_and_the_statuses_in_one_bounded_printable_line(name, seen):
+def test_a_fork_error_shows_the_subject_and_the_statuses_in_one_bounded_printable_line(name):
     heads = (change(name, name + "A"), change(name, name + "B"))
-    with routed(seen, name):
-        text = str(ForkError(Fork(name, heads)))
-    hold([text], name)
-    with routed(seen, name):
-        err = caught(current_status, list(heads), name)
+    hold([str(ForkError(Fork(name, heads)))], name)
+    err = caught(current_status, list(heads), name)
     assert isinstance(err, ForkError)
     hold(parts(err), name)
 
@@ -541,12 +517,9 @@ def lines_hold(text: str, name: str, *, shown: bool = True) -> None:
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_the_check_lines_show_a_hostile_page_name_in_bounded_printable_lines(tmp_path, name, seen):
+def test_the_check_lines_show_a_hostile_page_name_in_bounded_printable_lines(tmp_path, name):
     cmd.init_store(tmp_path)
-    with routed(seen, name):
-        code, out, err = run(
-            "check", "--vault", str(tmp_path), pages={name: name + "x"}, initial=name
-        )
+    code, out, err = run("check", "--vault", str(tmp_path), pages={name: name + "x"}, initial=name)
     assert code == cmd.EXIT_FINDING, (code, out[:200], err[:200])
     lines_hold(out, name)
     assert out.count("\n") == 3, out[:300]  # the finding and its two fixes, one line each
@@ -555,25 +528,21 @@ def test_the_check_lines_show_a_hostile_page_name_in_bounded_printable_lines(tmp
 # a store is made at each of these paths, so each is an accepted text: never pruned
 @pytest.mark.parametrize("key", READER_NAMES)
 def test_the_command_shows_a_hostile_vault_path_and_file_name_in_bounded_printable_lines(
-    tmp_path, key, seen
+    tmp_path, key
 ):
     name = NAMES[key]
     vault = tmp_path / name
-    with routed(seen, str(vault)):
-        code, out, err = run("check", "--vault", str(vault))
+    code, out, err = run("check", "--vault", str(vault))
     assert code == cmd.EXIT_NO_STORE
     lines_hold(out, str(vault))
-    with routed(seen, str(cmd.store_directory(vault))):
-        code, out, err = run("init", "--vault", str(vault))
+    code, out, err = run("init", "--vault", str(vault))
     assert code == cmd.EXIT_OK
     lines_hold(out, str(cmd.store_directory(vault)))
-    with routed(seen, str(cmd.store_directory(tmp_path / (name + "none")))):
-        code, out, err = run("sign-off", "--vault", str(tmp_path / (name + "none")), "--over", "x")
+    code, out, err = run("sign-off", "--vault", str(tmp_path / (name + "none")), "--over", "x")
     assert code == cmd.EXIT_REFUSED
     lines_hold(err, str(cmd.store_directory(tmp_path / (name + "none"))))
     (cmd.store_directory(vault) / f"{name}.ttl").write_text("x", encoding="utf-8")
-    with routed(seen, name):
-        code, out, err = run("check", "--vault", str(vault))
+    code, out, err = run("check", "--vault", str(vault))
     assert code == cmd.EXIT_FINDING
     lines_hold(out, name)
 
@@ -581,45 +550,34 @@ def test_the_command_shows_a_hostile_vault_path_and_file_name_in_bounded_printab
 # each actor is accepted (the append is made): never pruned
 @pytest.mark.parametrize("key", [k for k in TEXT_NAMES if k != "long"])
 def test_the_line_that_reports_an_append_shows_a_hostile_actor_in_one_bounded_printable_line(
-    tmp_path, key, seen
+    tmp_path, key
 ):
     name = NAMES[key]
     cmd.init_store(tmp_path)
-    with routed(seen, name):
-        code, out, err = run("sign-off", "--vault", str(tmp_path), "--over", "x", "--actor", name)
+    code, out, err = run("sign-off", "--vault", str(tmp_path), "--over", "x", "--actor", name)
     assert code == cmd.EXIT_OK, (out, err)
     lines_hold(out, name)
     assert out.count("\n") == 1
 
 
 @pytest.mark.parametrize("key", TEXT_LINE_SITE)
-def test_the_line_of_a_refusal_is_bounded_and_one_printable_line(tmp_path, key, seen):
+def test_the_line_of_a_refusal_is_bounded_and_one_printable_line(tmp_path, key):
     name = TEXT_LINE_SITE[key]
     cmd.init_store(tmp_path)
-    with routed(seen, name):
-        code, out, err = run(
-            "status-change",
-            "--vault",
-            str(tmp_path),
-            "--subject",
-            name,
-            "--to",
-            "x",
-            "--from",
-            name,
-        )
+    code, out, err = run(
+        "status-change", "--vault", str(tmp_path), "--subject", name, "--to", "x", "--from", name
+    )
     assert code == cmd.EXIT_REFUSED, (out, err)
     lines_hold(err, name)
     assert err.count("\n") == 1
 
 
 @pytest.mark.parametrize("key", SINCE_SITE)
-def test_a_since_that_names_no_copy_is_shown_as_one_bounded_printable_line(tmp_path, key, seen):
+def test_a_since_that_names_no_copy_is_shown_as_one_bounded_printable_line(tmp_path, key):
     name = SINCE_SITE[key][: sizes.LONG_TEXT]
     cmd.init_store(tmp_path)
     try:
-        with routed(seen, name):
-            code, out, err = run("check", "--vault", str(tmp_path), "--since", name)
+        code, out, err = run("check", "--vault", str(tmp_path), "--since", name)
     except OSError as stop:  # a name too long for the file system is no directory
         pytest.fail(repr(stop)[:200])
     assert code == cmd.EXIT_SINCE, (code, out[:200], err[:200])
@@ -628,10 +586,9 @@ def test_a_since_that_names_no_copy_is_shown_as_one_bounded_printable_line(tmp_p
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_finding_built_by_anyone_holds_its_three_texts_bounded_and_on_one_line(name, seen):
+def test_a_finding_built_by_anyone_holds_its_three_texts_bounded_and_on_one_line(name):
     """The finding is a choke point of its own: a pairing that builds one with a hostile text holds it bounded."""
-    with routed(seen, name):
-        finding = Finding("fork", "s", (), name, name, name, ())
+    finding = Finding("fork", "s", (), name, name, name, ())
     hold([finding.found, finding.where, finding.required, finding.message], "", shown=False)
     clean = Finding("fork", "s", (), "f", "w", "r", ())
     assert (clean.found, clean.where, clean.required) == ("f", "w", "r")
@@ -639,9 +596,216 @@ def test_a_finding_built_by_anyone_holds_its_three_texts_bounded_and_on_one_line
 
 
 @pytest.mark.parametrize("name", SITE.values(), ids=SITE)
-def test_a_store_error_built_by_anyone_holds_its_message_bounded_and_on_one_line(name, seen):
+def test_a_store_error_built_by_anyone_holds_its_message_bounded_and_on_one_line(name):
     for error in (StoreError, AlteredRecord):
-        with routed(seen, name):
-            text = str(error(name))
-        hold([text], "", shown=False)
+        hold([str(error(name))], "", shown=False)
     assert str(StoreError("a short message")) == "a short message" and str(StoreError()) == ""
+
+
+# ---- the routing check: each site echoes the formatter's own writing of the name, in the place it echoes it
+
+
+def refusal(err) -> dict[str, str]:
+    assert isinstance(err, Refused | StoreError | ValueError | TypeError | ForkError), repr(err)[
+        :200
+    ]
+    if isinstance(err, Refused):
+        return {"found": err.found, "where": err.where, "required": err.required}
+    return {"message": str(err)}
+
+
+def finding(f: Finding) -> dict[str, str]:
+    return {"found": f.found, "where": f.where, "required": f.required}
+
+
+def statuses(make_store, name):
+    return make_store(Declaration(statuses=lambda subject: {"ok", name}))
+
+
+def carried(make_store, name):
+    store = make_store()
+    store.append("Renaming", **{"from": name}, to=name + "2", how="carries")
+    return store
+
+
+def headed(make_store, name):
+    store = make_store()
+    store.status_change(name, name + "1")
+    return store
+
+
+def unreadable(make_store, name):
+    store = make_store()
+    store.append("SignOff", over="x")
+    (store.directory / f"{name}.ttl").write_text("x", encoding="utf-8")
+    return store
+
+
+def command(tmp_path, *argv, **more) -> dict[str, str]:
+    cmd.init_store(tmp_path)
+    _code, out, err = run(*argv, **more)
+    return {"out": out, "err": err}
+
+
+ROUTES = {  # site: (the text it runs, what it echoes of it, the places it echoes it in)
+    "an unknown kind": (SITE, lambda n: n, lambda n, s, t: [refusal(caught(build, KINDS, n, {"at": AT}))]),
+    "a field the kind does not have": (
+        SITE, lambda n: n, lambda n, s, t: [refusal(caught(build, KINDS, "Waiver", waiver(**{n: "x"})))],
+    ),
+    "a value outside the choices": (
+        TEXT_SITE, lambda n: n,
+        lambda n, s, t: [refusal(caught(build, KINDS, "Renaming", {"at": AT, "from": "a", "to": "b", "how": n}))],
+    ),
+    "a value with a control character outside the choices": (
+        SITE, lambda n: n,
+        lambda n, s, t: [refusal(caught(build, KINDS, "Renaming", {"at": AT, "from": "a", "to": "b", "how": n}))],
+    ),
+    "a text with a control character": (
+        SITE, lambda n: n + "\x00",
+        lambda n, s, t: [refusal(caught(build, KINDS, "Waiver", waiver(subject=n + "\x00")))],
+    ),
+    "a value that is not an id": (
+        SITE, lambda n: n,
+        lambda n, s, t: [
+            refusal(caught(build, KINDS, "Participation", {"at": AT, "who": "w", "role": "r", "signoff": n}))
+        ],
+    ),
+    "a list of ids with a bad member": (
+        SITE, lambda n: n,
+        lambda n, s, t: [
+            refusal(caught(build, KINDS, "StatusChange", {"at": AT, "subject": "s", "to": "t", "after": raw}))
+            for raw in (n, ["0" * 32, n])
+        ],
+    ),
+    "an instant that is not one": (
+        SITE, lambda n: n,
+        lambda n, s, t: [
+            refusal(caught(normalise_instant, n)), refusal(caught(build, KINDS, "Waiver", waiver(expires=n)))
+        ],
+    ),
+    "a kind or field name that is not plain": (
+        SITE, lambda n: n + "-",
+        lambda n, s, t: [
+            refusal(caught(KindRegistry, [KindSpec(n + "-", required={})])),
+            refusal(caught(KindRegistry, [KindSpec("Ok", required={n + "-": TEXT})])),
+        ],
+    ),
+    "a record the registry does not know": (
+        SITE, lambda n: n,
+        lambda n, s, t: [
+            refusal(caught(to_turtle, Record(n, {"at": AT}))),
+            refusal(caught(to_turtle, Record("Waiver", {"at": AT, n: "x"}))),
+        ],
+    ),
+    "a file that holds a hostile name": (
+        READER_SITE, lambda n: n,
+        lambda n, s, t: [
+            refusal(caught(from_turtle, text))
+            for text in (
+                turtle(kind=uchars(n)),
+                turtle("StatusChange", "after", f"<urn:byoo:rec/{uchars(n)}>"),
+                turtle("Waiver", "expires", f'"{uchars(n)}"', XSD_TIME),
+            )
+        ],
+    ),
+    "a file that holds a hostile field name": (
+        READER_SITE, lambda n: "urn:byoo:" + n, lambda n, s, t: [refusal(caught(from_turtle, turtle(pred=uchars(n))))],
+    ),
+    "a status outside the declared set": (
+        TEXT_SITE, lambda n: n, lambda n, s, t: [refusal(caught(statuses(s, n).status_change, n, n + "!"))],
+    ),
+    "a name a renaming carried away": (
+        TEXT_SITE, lambda n: n, lambda n, s, t: [refusal(caught(carried(s, n).status_change, n, "x"))],
+    ),
+    "a change with no from on a subject with a head": (
+        TEXT_SITE, lambda n: n, lambda n, s, t: [refusal(caught(headed(s, n).status_change, n, "x"))],
+    ),
+    "a file a store cannot read": (
+        READER_SITE, lambda n: n, lambda n, s, t: [refusal(caught(unreadable(s, n).records))],
+    ),
+    "a fork finding": (
+        SITE, lambda n: n,
+        lambda n, s, t: [finding(f) for f in reconcile_records([change(n, n + "A"), change(n, n + "B")], {n: None})],
+    ),
+    "an orphan finding": (
+        SITE, lambda n: n, lambda n, s, t: [finding(f) for f in reconcile_records([change(n, "open")], {})],
+    ),
+    "an unrecorded status finding": (
+        SITE, lambda n: n,
+        lambda n, s, t: [
+            *(finding(f) for f in reconcile_records([change(n, n + "to")], {n: n + "page"})),
+            *(finding(f) for f in reconcile_records([], {n: n + "page"}, initial=n + "initial")),
+        ],
+    ),
+    "a fork error": (
+        SITE, lambda n: n,
+        lambda n, s, t: [
+            {"message": str(ForkError(Fork(n, (change(n, n + "A"), change(n, n + "B")))))},
+            refusal(caught(current_status, [change(n, n + "A"), change(n, n + "B")], n)),
+        ],
+    ),
+    "the check lines": (
+        SITE, lambda n: n, lambda n, s, t: [command(t, "check", "--vault", str(t), pages={n: n + "x"}, initial=n)],
+    ),
+    "the line of a refusal": (
+        TEXT_LINE_SITE, lambda n: n,
+        lambda n, s, t: [command(t, "status-change", "--vault", str(t), "--subject", n, "--to", "x", "--from", n)],
+    ),
+    "a since that names no copy": (
+        SINCE_SITE, lambda n: n[: sizes.LONG_TEXT],
+        lambda n, s, t: [command(t, "check", "--vault", str(t), "--since", n[: sizes.LONG_TEXT])],
+    ),
+    "a finding built by anyone": (
+        SITE, lambda n: n, lambda n, s, t: [finding(Finding("fork", "s", (), n, n, n, ()))],
+    ),
+    "a store error built by anyone": (
+        SITE, lambda n: n, lambda n, s, t: [{"message": str(error(n))} for error in (StoreError, AlteredRecord)],
+    ),
+}  # fmt: skip
+PLACES = {  # the place each site echoes the name in
+    "an unknown kind": "found",
+    "a field the kind does not have": "found",
+    "a value outside the choices": "found",
+    "a value with a control character outside the choices": "found",
+    "a text with a control character": "found",
+    "a value that is not an id": "found",
+    "a list of ids with a bad member": "found",
+    "an instant that is not one": "found",
+    "a kind or field name that is not plain": "message",
+    "a record the registry does not know": "message",
+    "a file that holds a hostile name": "message",
+    "a file that holds a hostile field name": "message",
+    "a status outside the declared set": "where",
+    "a name a renaming carried away": "where",
+    "a change with no from on a subject with a head": "where",
+    "a file a store cannot read": "message",
+    "a fork finding": "found",
+    "an orphan finding": "found",
+    "an unrecorded status finding": "found",
+    "a fork error": "message",
+    "the check lines": "out",
+    "the line of a refusal": "err",
+    "a since that names no copy": "err",
+    "a finding built by anyone": "found",
+    "a store error built by anyone": "message",
+}
+
+
+@pytest.mark.parametrize(
+    ("site", "name"),
+    [
+        pytest.param(s, n, id=f"{s}-{k}")
+        for s, (texts, _, _) in ROUTES.items()
+        for k, n in texts.items()
+    ],
+)
+def test_each_site_echoes_the_formatters_own_writing_of_the_name(
+    site, name, make_store, tmp_path, monkeypatch
+):
+    """The site shows the name through `byoo.shown`, in the place it echoes it: the formatter's writing of the name
+    (marked by the spy) is there, not a writing of the site's own beside some other text the formatter wrote."""
+    _, shown_of, places = ROUTES[site]
+    tagged(monkeypatch)
+    for got in places(name, make_store, tmp_path):
+        held = sorted(k for k, v in got.items() if echoed(v, shown_of(name)))
+        assert PLACES[site] in held, (site, held, {k: ascii(v[:120]) for k, v in got.items()})

@@ -3,7 +3,7 @@ raises.
 
 - The parser's own messages (an unknown record type or subcommand, a value outside a field's choices, an extra
   positional argument, an unknown option) are at most the bound of a text and print a name as one escaped line
-  (SN-22, the record-name half, through `main`), shown through `byoo.shown` (each message runs the combined
+  (SN-22, the record-name half, through `main`), written whole by `byoo.shown` (each message runs the combined
   hostile text; every hostile text runs once at the formatter itself); the list of names an invalid choice offers
   is capped.
 - `--since` and `--vault` may hold what the file system or the process cannot (a name too long, a NUL, a lone
@@ -23,14 +23,14 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
-from support.hostile import combined, formatter_spy
+from support.hostile import combined
 
 from byoo.records import Declaration, KindRegistry, KindSpec
 from byoo.records import command as cmd
 from byoo.records.kinds import TEXT
 from byoo.shown import TEXT_BOUND, shown_name
 
-from .test_bounded_texts import routed
+from .test_bounded_texts import echoed, tagged
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -69,14 +69,9 @@ def one_line(text: str, lines: int = 1) -> None:
 
 # ---- the parser's messages
 
-# no part of the combined text is shown unchanged in a usage error (the astral one is cut, five thousand of it)
+# one case per message: the combined text (this file's astral case, five thousand astral characters, was cut, not
+# shown unchanged, so it is not kept)
 HOSTILE = {"combined": combined()}
-
-
-@pytest.fixture
-def seen(monkeypatch) -> list[str]:
-    """The texts the formatter escapes while the test runs."""
-    return formatter_spy(monkeypatch)
 
 
 def messages(vault: str, name: str) -> dict[str, list[str]]:
@@ -98,14 +93,13 @@ SHAPES = list(messages("v", "n"))
 @pytest.mark.parametrize("shape", SHAPES)
 @pytest.mark.parametrize("key", HOSTILE)
 def test_sn_22_the_commands_own_usage_errors_show_a_hostile_name_as_one_bounded_printable_line(
-    tmp_path, key, shape, seen
+    tmp_path, key, shape
 ):
     """SN-22 (the record-name half, through `main`): an unknown record type, option, argument or choice that holds
     a newline, an escape, a NUL, bidirectional controls, a lone surrogate, an astral character and 10^6 characters
     is printed through the formatter as one escaped line within the bound; the exit status is the usage status."""
     name = HOSTILE[key]
-    with routed(seen, name):
-        code, out, err = go(*messages(str(tmp_path), name)[shape])
+    code, out, err = go(*messages(str(tmp_path), name)[shape])
     assert code == cmd.EXIT_USAGE
     assert out == ""
     assert len(err) < 3 * TEXT_BOUND, len(err)
@@ -115,6 +109,17 @@ def test_sn_22_the_commands_own_usage_errors_show_a_hostile_name_as_one_bounded_
     error_lines = [ln for ln in err.split("\n") if ": error: " in ln]
     assert len(error_lines) == 1, err[:300]
     assert shown_name(name[:20]) in error_lines[0]
+
+
+@pytest.mark.parametrize("shape", SHAPES)
+def test_each_usage_error_is_written_whole_by_the_formatter(tmp_path, shape, monkeypatch):
+    """The routing check: the message of the error line is the formatter's writing (marked by the spy) of a message
+    that holds the name, not a text the command wrote around it."""
+    name = HOSTILE["combined"]
+    tagged(monkeypatch)
+    _code, _out, err = go(*messages(str(tmp_path), name)[shape])
+    (line,) = [ln for ln in err.split("\n") if ": error: " in ln]
+    assert echoed(line.split(": error: ", 1)[1], name, whole=True), ascii(line[:200])
 
 
 def test_a_usage_error_with_an_ordinary_name_reads_as_it_always_did():

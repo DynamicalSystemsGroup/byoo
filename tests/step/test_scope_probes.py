@@ -21,8 +21,9 @@ from pathlib import Path
 
 import pytest
 from support import sizes
-from support.hostile import combined, formatter_spy
+from support.hostile import combined
 
+from byoo import shown as formatter
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
     Action,
@@ -35,7 +36,6 @@ from byoo.process import (
     StatusScheme,
 )
 from byoo.records import Declaration, RecordStore
-from byoo.shown import NAME_SHOWN
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -340,16 +340,22 @@ def test_a_value_of_one_printable_line_of_at_most_1000_characters_lands(label, v
 @pytest.mark.parametrize("label", PORTS)
 # the combined hostile name; every hostile name runs once at the formatter itself
 @pytest.mark.parametrize("name", [combined()], ids=["combined"])
-def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(
-    label, name, tmp_path, monkeypatch
-):
-    seen = formatter_spy(monkeypatch)
+def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(label, name, tmp_path):
     r = refused(label, tmp_path, {name: {"type": "doc"}})
-    assert any(type(a) is str and name[:NAME_SHOWN] in a for a in seen), (
-        "not shown through byoo.shown"
-    )
     for text in (r.found, r.where):
         assert text.isprintable() and len(text) < 3000, text[:80]
+
+
+@pytest.mark.parametrize("label", PORTS)
+def test_a_scope_refusal_echoes_the_formatters_own_writing_of_a_record_name(
+    label, tmp_path, monkeypatch
+):
+    """The routing check: where the refusal names the record, the formatter's writing of the name is there (every
+    text the formatter writes begins with a mark, a stand-in for the shared tagging spy)."""
+    name, mark, escape = combined(), "\u2983", formatter._escape
+    monkeypatch.setattr(formatter, "_escape", lambda text: mark + escape(text))
+    r = mkstep(mkport(label, tmp_path)).trial(plant(**{name: {"type": "doc"}}))
+    assert isinstance(r, Refusal) and mark + escape(name[:20]) in r.found, ascii(r.found[:200])
 
 
 @pytest.mark.parametrize("label", PORTS)
