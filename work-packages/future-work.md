@@ -2,7 +2,7 @@
 
 Work found during the build that byoo does not need in order to be used, and which the ACE decided not to do now. Each item says what it would do, why it was set aside, and where its partial work is. The parent's behaviour (the code before the item) stays the reference: what the parent does today is acceptable, and these items would only improve it. WP7 ranks them among the recommended future work. Each item has a GitHub issue. Partial work that was dropped is parked on a `feature/FW-n-...` branch named in its row and its issue. Those branches get no further work before the first release, and they are donors to pick up later from dev.
 
-Issued: FW-1 to FW-46. Withdrawn: FW-24, FW-25, FW-26, FW-28, FW-37.
+Issued: FW-1 to FW-48. Withdrawn: FW-24, FW-25, FW-26, FW-28, FW-37.
 
 | Item | What it would do | Why set aside | Partial work |
 |---|---|---|---|
