@@ -13,7 +13,7 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
 **Flexo MMS (Layer 1)**
 
 1. Flexo MMS describes itself as "a version control system for model data", native RDF, not a drop-in for the older JSON-document MMS [1].
-   Services: Layer 1 (the API), Auth (LDAP, JWT) and Store (S3 for large objects), over a quad store [1][2].
+   Services: Layer 1 (the API), Auth and Store, over a quad store [1][2].
 2. Layer 1 is plain HTTP with Turtle, SPARQL and Graph Store payloads. The shipped examples show: `PUT /orgs/{o}`, `PUT /orgs/{o}/repos/{r}`
    (Turtle with `dct:title`); `PUT .../branches/{b}/graph` loads a model; `GET .../branches/{b}/graph` reads it; `POST .../branches/{b}/query`
    (`application/sparql-query`) reads by SPARQL; `POST .../branches/{b}/update` (`application/sparql-update`) writes;
@@ -37,15 +37,15 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
    commits, branches, tags and elements. Cookbook recipes show: `GET/POST /projects`; `GET/POST /projects/{p}/branches` (a branch has a `head`
    commit); `POST /projects/{p}/tags` (a tag names a `taggedCommit`); `GET /projects/{p}/commits/{c}/elements` reads a model as of one commit [9].
 8. A write is a commit: `POST /projects/{p}/commits` with `change` a list of `DataVersion` entries, each `{payload, identity}`. A new element
-   has a payload only; an update carries the payload and the element's `identity.@id`; a delete has `payload: null` and the identity.
-   `previousCommit` names the parent; `?branchId=` commits onto a branch [9]. Commits are immutable and addressed by id, so
+   has a payload only; an update carries the payload and the element's `identity.@id`; a delete has `payload: null` and the identity; the payload also repeats `identifier`, equal to the element id.
+   `previousCommit` names the parent; `?branchId=` commits onto a branch [9]. Commits are addressed by id and, by inference from the commit model (the Cookbook does not state immutability), immutable, so
    "the model as of commit c" is stable and a read is repeatable.
 9. The specification text is a PDF; its PDF host answered 403 to this reader, so items 7 and 8 rest on the release repository's statement and the
    Cookbook's executable recipes, not on the specification text [8][9]. Merge and diff: the cookbook page names none; not settled here.
 
 **Flexo's SysML v2 service and Python clients**
 
-10. `Open-MBEE/flexo-mms-sysmlv2` (Apache-2.0, JVM, Gradle, JDK 21, last push 11 Nov 2026) serves the OMG API over Flexo. Optional validation of
+10. `Open-MBEE/flexo-mms-sysmlv2`, README on the `develop` branch (the default; `main`'s is a stub) (Apache-2.0, JVM, Gradle, JDK 21, last push 11 Nov 2026) serves the OMG API over Flexo. Optional validation of
     commits (off, warn, reject) and textual notation (via an OpenSysML gRPC service). Its README says validation serialises commits per branch
     within one instance and that writers that bypass the service, or other instances, are not covered [10]. How it maps projects, commits and
     branches onto Layer 1 is not described there.
@@ -57,8 +57,8 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
 12. A parsing and transformation toolkit, `Open-MBEE/sysml-toolkit` (Rust, Apache-2.0, last commit 20 Sep 2026 in the clone): text to and from
     interchange JSON, checks, `.kpar` archives, and "Flexo change record" `{payload, identity}` envelopes; Python binding `sysmlv2` built with
     maturin, abi3 wheels [13]. Its declared diagnostics policy: unresolved references are warnings, and a pipeline that gates a Flexo commit
-    uses `check --strict` [13]. The PyPI name `sysmlv2` is held by an unrelated 0.0.1 placeholder (3 Aug 2026), so the binding is a source
-    build, not a `pip install` [14][13]. This is a dependency-weight fact: a Rust toolchain and a wheel of our own.
+    uses `check --strict` [13]; that oracle was not run here. The binding is not on PyPI under that name (held by an unrelated 0.0.1 placeholder, 3 Aug 2026); the toolkit documents a maturin source
+    build [14][13]. This is a dependency-weight fact: a Rust toolchain and a wheel of our own.
 13. The Pilot Implementation (Xtext/Eclipse, JVM; EPL) is the reference parser and the normative element-id behaviour; its Jupyter kernel
     talks to the API [15]. It is a tool, not a library for Python.
 
@@ -115,7 +115,7 @@ any assumption that the OMG and Layer 1 views are one store; merge and diff sema
 7. `packages/byoo-registry/pyproject.toml`, `packages/ant-entry/pyproject.toml` (rdflib and pyshacl use), this repository
 8. https://github.com/Systems-Modeling/SysML-v2-Release (README: API and Services 1.0, adopted 30 Jun 2025; https://www.omg.org/spec/SystemsModelingAPI/1.0 returned 403)
 9. https://github.com/Systems-Modeling/SysML-v2-API-Cookbook, notebooks `Project_Commit_Branch_Tag_Recipe.ipynb` and `Element_Create_Update_Delete.ipynb` (raw, read 25 Dec 2026)
-10. https://github.com/Open-MBEE/flexo-mms-sysmlv2 (README; commit date via the GitHub API, 2026-11-11)
+10. https://github.com/Open-MBEE/flexo-mms-sysmlv2 (README on the `develop` branch; commit date via the GitHub API, 2026-11-11)
 11. https://pypi.org/pypi/flexo-sysml/json, https://pypi.org/pypi/sysml2kit/json, https://pypi.org/pypi/mbse4u-sysmlv2-helpers/json (read 25 Dec 2026)
 12. https://github.com/Systems-Modeling/SysML-v2-API-Python-Client (README; last commit 2021-10-14 via the GitHub API)
 13. `/Users/z/Documents/GitHub/sysml-toolkit` (Open-MBEE/sysml-toolkit at af839f0, 2026-09-20): `README.md`, `INTEROP.md`, `CLI.md`, `SDK.md`, `crates/sysmlv2-py/README.md`, `crates/sysmlv2-py/pyproject.toml`
