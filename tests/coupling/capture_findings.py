@@ -26,7 +26,7 @@ import gzip
 import hashlib
 import io
 import json
-import multiprocessing
+import os
 import re
 import sys
 import tempfile
@@ -34,6 +34,10 @@ from pathlib import Path
 
 from scat_tools.checks import run as checks_run
 from scat_tools.vault import read_vault
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests/domain/data/scat_corpus.json.gz"
@@ -136,6 +140,19 @@ def dump(name: str, header: dict, rows: list) -> bytes:
     return buf.getvalue()
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
+    try:
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
+    return min(n, 64) if n > 0 else 4
+
+
 def capture() -> dict[str, bytes]:
     raw = CORPUS.read_bytes()
     corpus = json.loads(gzip.decompress(raw))
@@ -150,14 +167,10 @@ def capture() -> dict[str, bytes]:
     per_vault: dict[str, list] = {k: [] for k in order}
     for n, call in enumerate(calls):
         per_vault[vault_key(call)].append((n, call))
-    ctx = multiprocessing.get_context("fork")
-    with ctx.Pool(8) as pool:
-        recorded = dict(
-            x
-            for part in pool.map(_recorded_job, [(k, per_vault[k]) for k in order], 4)
-            for x in part
-        )
-        status = pool.map(_status_job, order, 4)
+    jobs = [(k, per_vault[k]) for k in order]
+    parts = map_in_workers(_recorded_job, jobs, workers=worker_cap(), recycle=1, chunksize=4)
+    recorded = dict(x for part in parts for x in part)
+    status = map_in_workers(_status_job, order, workers=worker_cap(), recycle=1, chunksize=4)
     files: dict[str, bytes] = {}
     header = {"corpus_sha256": sha(raw), "calls": len(calls), "vaults": len(order)}
     files["recorded.json.gz"] = dump("recorded", header, [recorded[n] for n in range(len(calls))])

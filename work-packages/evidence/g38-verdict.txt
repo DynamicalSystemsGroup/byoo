@@ -1,0 +1,18 @@
+fast: rc=0
+s1-locality: rc=0
+s2-domain: rc=0
+s3-surface: rc=1
+s3b-bounded: rc=0
+s4-rest: rc=0
+scat: rc=0
+scat-lint: rc=0
+collect-all: rc=0
+collect-union: rc=0
+s1-locality: 40 passed, 228 warnings in 1139.70s (0:18:59)
+s2-domain: 3972 passed, 2 skipped, 943 warnings in 1952.07s (0:32:32)
+s3-surface: 5 failed, 9837 passed, 40 warnings in 1737.69s (0:28:57)
+s3b-bounded: 1128 passed, 3 warnings in 799.87s (0:13:19)
+s4-rest: 22299 passed, 8 skipped, 341 warnings in 860.99s (0:14:20)
+scat-tools: 5759 passed, 26 skipped, total 5785 equals the baseline
+coverage: the shards' test ids equal the whole tree's (37294 ids)
+DONE

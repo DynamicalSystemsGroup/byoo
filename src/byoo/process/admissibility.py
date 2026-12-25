@@ -24,8 +24,11 @@ from __future__ import annotations
 from dataclasses import dataclass
 from enum import StrEnum
 
+from byoo.bounded import bound_fields
 from byoo.process.ontology import AdmissibilityEntry, ProcessOntology
-from byoo.process.refusal import Refusal, RefusalKind
+from byoo.process.refusal import Refusal, RefusalKind, read_status
+from byoo.process.stage import plain_name, reads_ontology
+from byoo.shown import shown_name, shown_repr
 
 
 class AdmissibilityCause(StrEnum):
@@ -44,22 +47,49 @@ class Admission:
     status_kept: bool = False
     reason: str = ""
 
+    def __post_init__(self) -> None:
+        bound_fields(self, "reason")
+
 
 class Admissibility:
     """The admissibility of the actions of one process ontology."""
 
     def __init__(self, ontology: ProcessOntology):
-        self._onto = ontology
-        self._declared = {a.name for a in ontology.actions}
+        # like `Permissions` and the other engines, it holds the ontology and reads it when it is asked: an
+        # ontology that assembly accepted is what it reads (a value that lacks what is read of one is a bounded reason where it is read)
+        self._onto = reads_ontology(ontology)
+        self._names: frozenset[str] | None = None
+
+    @property
+    def _declared(self) -> frozenset[str]:
+        if self._names is None:
+            self._names = frozenset(a.name for a in self._onto.actions)
+        return self._names
 
     def check(
         self, action: str, *, stage: str | None = None, status: str | None = None
     ) -> Admission | Refusal:
         """Admit `action` at `stage` and `status` (each optional), or refuse it with a typed refusal."""
         onto = self._onto
+        where = _where(stage, status)  # the status as shown, safely
+        asked = action
+        # a name of a str kind is read as its plain characters (no method of it runs); a value of no str kind is no
+        # declared action, and is neither hashed nor compared
+        action = _plain(asked)
+        if action is None:
+            return self._refuse(
+                asked,
+                where,
+                AdmissibilityCause.UNDECLARED,
+                "a declared action",
+                f"action {shown_repr(asked)}, which is not a str",
+            )
         if action in onto.always_admissible:
             return Admission()
-        where = _where(stage, status)
+        # the record's status as `read_status` reads it: a str kind as its characters, any other kind by its kind
+        status = read_status(status)
+        # a stage of no str kind is an undeclared stage, read as a status is: never compared by a method of its own
+        stage = read_status(stage)
         if action not in self._declared:
             return self._refuse(action, where, AdmissibilityCause.UNDECLARED, "a declared action")
         entries = [e for e in onto.admissibility if e.action == action]
@@ -73,7 +103,9 @@ class Admissibility:
                 if stage is not None and stage == onto.unrecorded
                 else AdmissibilityCause.NO_ENTRY
             )
-            return self._refuse(action, where, cause, f"an entry admitting `{action}` {where}")
+            return self._refuse(
+                action, where, cause, f"an entry admitting `{shown_name(action)}` {where}"
+            )
         refusing = [e for e in matching if not e.admit]
         if refusing:
             for x in onto.exemptions:
@@ -86,7 +118,8 @@ class Admissibility:
 
     def always_open(self, action: str) -> bool:
         """PC-16: `action` is in the always-admissible set."""
-        return action in self._onto.always_admissible
+        plain = _plain(action)
+        return plain is not None and plain in self._onto.always_admissible
 
     def stages_admitting(self, action: str) -> tuple[str, ...]:
         """The stages, in the ontology's order, in which `action` has an admitting entry (PC-14).
@@ -95,6 +128,9 @@ class Admissibility:
         in every stage.
         """
         stages = self._onto.stages
+        action = _plain(action)
+        if action is None:
+            return ()
         if action in self._onto.always_admissible:
             return stages
         entries = [e for e in self._onto.admissibility if e.action == action and e.admit]
@@ -104,22 +140,28 @@ class Admissibility:
         return tuple(s for s in stages if s in named)
 
     @staticmethod
-    def _refuse(action: str, where: str, cause: AdmissibilityCause, required: str) -> Refusal:
+    def _refuse(
+        action: str, where: str, cause: AdmissibilityCause, required: str, found: str = ""
+    ) -> Refusal:
         return Refusal(
             RefusalKind.NOT_ADMISSIBLE,
-            found=f"action `{action}` {where}",
+            found=found or f"action `{shown_name(action)}` {where}",
             where=where,
             required=required,
             cause=cause,
         )
 
 
+_plain = plain_name
+"""The characters of an action name of a str kind, as `read_status` reads a status, else None."""
+
+
 def _where(stage: str | None, status: str | None) -> str:
     parts = []
     if stage is not None:
-        parts.append(f"at stage `{stage}`")
+        parts.append(f"at stage `{shown_name(stage)}`")
     if status is not None:
-        parts.append(f"on a record with status `{status}`")
+        parts.append(f"on a record with status `{shown_name(status)}`")
     return " ".join(parts) if parts else "anywhere"
 
 

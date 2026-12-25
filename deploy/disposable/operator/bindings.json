@@ -1,0 +1,7 @@
+{
+  "bindings": [
+    {"instance": "crates-1", "subject": "ana", "actor": "Ana", "role": "keeper", "clients": ["ana-client"], "test": true},
+    {"instance": "crates-1", "subject": "bo", "actor": "Bo", "role": "keeper", "clients": ["bo-client"], "test": true},
+    {"instance": "crates-1", "subject": "bot", "actor": "Bot", "role": "robot", "clients": ["bot-client"], "test": true}
+  ]
+}

@@ -1,0 +1,62 @@
+# The surface's service image: the MCP adapter's hosted form (streamable HTTP) on one port, the git store on
+# one persistent volume. Built from the repository root:
+#   docker compose --file deploy/compose.yaml build
+# (building fetches the base images, the git package and the locked Python packages from the internet: the
+# person who builds runs it; see deploy/README.md). Pin the base images by digest when you build for a
+# hosted service (docs/surface/readiness.md).
+
+FROM ghcr.io/astral-sh/uv:0.9.18 AS uv
+
+FROM python:3.12.8-slim-bookworm
+
+# git: the store runs the git program.
+RUN apt-get update \
+ && apt-get install --yes --no-install-recommends git \
+ && rm -rf /var/lib/apt/lists/*
+
+COPY --from=uv /uv /usr/local/bin/uv
+
+# The workspace's packages the service imports, installed from the lock as it is: the surface and the base,
+# and every entry's package, which the surface installs by name (the installed pairings `agentic`, `ant`,
+# `glossary` and `scat`: it imports none of them), no extras, no development tools, no editable installs.
+# (tests/surface/test_deploy.py reads the imports and the entry-point declarations and checks this list
+# against them.)
+WORKDIR /opt/byoo-surface/app
+COPY pyproject.toml uv.lock LICENSE NOTICE README.md ./
+COPY src ./src
+COPY packages ./packages
+RUN uv sync --frozen --no-dev --package byoo-surface --package byoo --package byoo-agentic --package byoo-ant \
+    --package byoo-glossary --package scat-tools --no-editable --compile-bytecode
+
+# A user of its own, not root; the volume belongs to it.
+RUN groupadd --system --gid 10001 surface \
+ && useradd --system --uid 10001 --gid surface --home-dir /var/lib/byoo-surface --no-create-home surface \
+ && mkdir -p /var/lib/byoo-surface \
+ && chown surface:surface /var/lib/byoo-surface
+
+# The persistent volume: the git store's repositories (one bare repository per instance).
+VOLUME ["/var/lib/byoo-surface"]
+USER 10001:10001
+
+# The service's port inside the container; only the proxy publishes anything.
+EXPOSE 8000
+
+# The hosted form's defaults, the same for every deployment of the image: serve over HTTP, on every address
+# inside the container (only the proxy reaches it), on port 8000, the store under the persistent volume. The
+# rest is the operator's, set in the container's environment (deploy/hosted.env; the disposable environment's
+# in compose.yaml): the installed pairings, the binding file, the instance, the resource URL and the issuer.
+ENV BYOO_SURFACE_HTTP=1 \
+    BYOO_SURFACE_HOST=0.0.0.0 \
+    BYOO_SURFACE_PORT=8000 \
+    BYOO_SURFACE_STORE=/var/lib/byoo-surface/store
+
+# Liveness and readiness: the readiness route (empty body; 200 when the store answers for the instance, 503
+# when not). It reads no token and is the one route answered whatever the Host header, so the health check's
+# own Host is not an allowed host to configure. It follows the port and bind address the environment sets
+# (BYOO_SURFACE_PORT, BYOO_SURFACE_HOST; a wildcard bind is reached on the loopback address), so a container
+# started on another port is still checked where it serves.
+HEALTHCHECK --interval=10s --timeout=5s --start-period=20s --retries=3 \
+  CMD ["/opt/byoo-surface/app/.venv/bin/python", "-c", "import os, sys, urllib.request; h = os.environ.get('BYOO_SURFACE_HOST') or '127.0.0.1'; h = {'0.0.0.0': '127.0.0.1', '::': '::1'}.get(h, h); h = '[' + h + ']' if ':' in h else h; p = os.environ.get('BYOO_SURFACE_PORT') or '8000'; sys.exit(0 if urllib.request.urlopen('http://' + h + ':' + p + '/healthz', timeout=4).status == 200 else 1)"]
+
+# Configured by environment alone (python -m byoo_surface.mcp --help lists every variable); no command.
+ENTRYPOINT ["/opt/byoo-surface/app/.venv/bin/python", "-m", "byoo_surface.mcp"]

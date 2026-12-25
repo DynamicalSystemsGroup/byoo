@@ -1,12 +1,12 @@
 # Board
-State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit of work. Updated by the PM.
+State values: `todo`, `active`, `built` (written, reviewed or awaiting review or gate), `review`, `merged`, `accepted`, `absorbed`, `blocked`. One row per unit of work. Updated by the PM.
 | Unit | Agent | Branch | State | Waits on | Done |
 |---|---|---|---|---|---|
-| WP0 | ACE (PM: pm agent) | dev | review | WP0-U1, WP0-U2, WP0-U3 | WP0 scope R-1 to R-11 checked and the acceptance review recorded |
+| WP0 | ACE (PM: pm agent) | dev | accepted | WP0-U1, WP0-U2, WP0-U3 | accepted; M1 merged to main 2026-12-20 (9e2f2496) (INDEX.md) |
 | WP0-U1 | Python developer | WP0-U1 | merged | | its deliverables committed on its branch and checked |
 | WP0-U2 | release engineer | WP0-U2 | merged | | D-4 and D-5 committed; R-7 and R-8 checks pasted |
 | WP0-U3 | technical writer | WP0-U3 | merged | | its deliverables committed on its branch and checked |
-| WP1 | ACE (PM: pm agent) | dev | review | WP1-U1 to U6, then U7 (checks), U8 (record) | WP1 scope R-1 to R-14 checked and the acceptance review recorded |
+| WP1 | ACE (PM: pm agent) | dev | accepted | WP1-U1 to U6, then U7 (checks), U8 (record) | accepted; M1 merged to main 2026-12-20 (9e2f2496) (INDEX.md) |
 | WP1-U1 | ontology designer | WP1-U1 | merged | | rows for src/scat_tools top level and guides |
 | WP1-U2 | ontology designer | WP1-U2 | merged | | rows for checks/ |
 | WP1-U3 | ontology designer | WP1-U3 | merged | | rows for mcp_server/ and ops/ |
@@ -15,13 +15,13 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP1-U6 | ontology engineer | WP1-U6 | merged | | ANT gaps, narrative, K1-K7, prior-art questions |
 | WP1-U7 | test engineer | WP1-U7 | merged | | check scripts and assembly |
 | WP1-U8 | technical writer | WP1-U8 | merged | | the D-1 record |
-| WP2 | ACE (PM: pm agent) | dev | review | ACE's three decisions in WP2-decisions.md (WP2-review.md written) | WP2 R-1..R-17 and WP2-review.md; the ACE's decisions TS-1, TS-2/4, TS-3 |
+| WP2 | ACE (PM: pm agent) | dev | merged | accepted by the ACE; merged to main with M2 (dc76a3c8) | WP2 R-1..R-17 and WP2-review.md; the ACE's decisions TS-1, TS-2/4, TS-3 |
 | WP2-U4a | Python developer / test engineer | WP2-U4a | merged | | tradelib.py, check_studies.py, fixtures |
 | WP2-U1 | trade analyst | WP2-U1 | merged | | TS-1 study |
 | WP2-U2 | trade analyst | WP2-U2 | merged | | TS-2/TS-4 study (mission D-6) |
 | WP2-U3 | trade analyst | WP2-U3 | merged | | TS-3 study |
 | WP2-U4b | systems engineer | WP2-U4b | merged | | joint-consistency, README index |
-| WP3 | ACE (PM: pm agent) | dev | review | ACE's acceptance; WP3-review.md G-1, G-2 fixed in U9, C-1..C-16 calls | WP3 R-1..R-17 |
+| WP3 | ACE (PM: pm agent) | dev | merged | accepted by the ACE; merged to main with M2 (dc76a3c8) | WP3 R-1..R-17 |
 | WP3-U1 | ontology designer | WP3-U1 | merged | | process contract |
 | WP3-U2 | ontology designer | WP3-U2 | merged | | domain contract |
 | WP3-U3 | ontology designer | WP3-U3 | merged | | coupling-constraint form |
@@ -29,15 +29,15 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP3-U5 | systems analyst | WP3-U5 | merged | | G-7 spike |
 | WP3-U6 | systems architect | WP3-U6 | merged | | logical.md |
 | WP3-U7 | integrator | WP3-U7 | merged | | traceability.md, check.py, review draft |
-| WP4 | ACE (PM: pm agent) | dev | review | ACE's acceptance (WP4-review.md written; CI green) | WP4 R-1..R-13 and WP4-review.md |
+| WP4 | ACE (PM: pm agent) | dev | merged | accepted by the ACE; merged to main with M2 (dc76a3c8) | WP4 R-1..R-13 and WP4-review.md |
 | WP4-U1 | release engineer | WP4-U1 | merged | | import, wiring, baseline |
 | WP4-U2 | release engineer | WP4-U2 | merged | | CI count rule (environment skips) |
 | WP3-U8 | technical writer | WP3-U8 | merged | | check.py defects fixed |
 | WP3-U9 | technical writer | WP3-U9 | merged | | review gaps G-1, G-2 |
 | WP4-F1 | release engineer | WP4-F1 | merged | | skips pinned per platform; contracts check in the fast tier; reviewer ran --full (5741 passed, 26 skipped) |
-| WP2b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (01f41430); D-6 decided (iv-a) | spike units U1 to U5 merged; WP2b-review.md |
-| WP5a | ACE (PM: pm agent) | dev | merged | accepted by the ACE (209a288c) | process carve-out; U1 to U7 merged; baseline 5746/26/5772 |
-| WP5b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (6aa27be6) | domain carve-out; U0 to U7 merged |
+| WP2b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (01f41430); D-6 decided (iv-a); merged to main with M2 (dc76a3c8) | spike units U1 to U5 merged; WP2b-review.md |
+| WP5a | ACE (PM: pm agent) | dev | merged | accepted by the ACE (209a288c); merged to main with M2 (dc76a3c8) | process carve-out; U1 to U7 merged; baseline 5746/26/5772 |
+| WP5b | ACE (PM: pm agent) | dev | merged | accepted by the ACE (6aa27be6); merged to main with M2 (dc76a3c8) | domain carve-out; U0 to U7 merged |
 | WP5a-U1 | Python developer | WP5a-U1 | merged | | wiring, skeleton, process structures, ports |
 | WP5a-U2 | Python developer | WP5a-U2 | merged | | stage engine (ACE ran review and gate; baseline +4) |
 | WP5a-U3 | Python developer | WP5a-U3 | merged | ACE's gate (rebased onto dev; baseline +2 rule) | status set and seam |
@@ -50,18 +50,18 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5b-U5 | Python developer | WP5b-U5 | merged | | guidance and role-voice split |
 | WP5b-U6 | systems analyst | WP5b-U6 | merged | | status-reader locator (ACE ran review and gate) |
 | WP2b-U1..U5 | researchers and engineers | WP2b-U1..U5 | merged | | converter prototype, measures, readout |
-| WP5c | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (9508d764; the final `--full` pasted in WP5c-review.md) | coupling, tiers, assembly, test pairings, R-11 checks; WP5c-review.md written (22 met, 8 met with note) |
+| WP5c | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (9508d764; the final `--full` pasted in WP5c-review.md); merged to main with M2 (dc76a3c8) | coupling, tiers, assembly, test pairings, R-11 checks; WP5c-review.md written (22 met, 8 met with note) |
 | WP5c-U0 | systems analyst / test engineer | WP5c-U0 | merged | | build map, golden captures |
 | WP5c-U1 | Python developer | WP5c-U1 | merged | | tiers, waivers, ledger interface |
 | WP5c-U2 | Python developer | WP5c-U2 | merged | | coupling form, evaluator |
 | WP5c-U7 | Python developer | WP5c-U7 | merged | | completeness checkers |
 | WP5c-U8 | Python developer | WP5c-U8 | merged | | assembly reason type, check 2 |
 | WP5c-U12 | test engineer | WP5c-U12 | merged |  | R-11 independence checks (R-28, R-29) |
-| WP5d | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (96caa337; the final `--full` pasted in WP5d-review.md) | records store, export, SCAT adoption; U1 to U10 merged |
+| WP5d | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (96caa337; the final `--full` pasted in WP5d-review.md); merged to main with M2 (dc76a3c8) | records store, export, SCAT adoption; U1 to U10 merged |
 | WP5d-U0 | technical writer | WP5d-U0 | merged | | five glossary terms |
 | WP5d-U1 | prototype engineer | WP5d-U1 | merged | | end-to-end prototype, readout |
 | WP5d-U2 | Python developer | WP5d-U2 | merged |  | deterministic export; ordinal tests added |
-| WP5e | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (9508d764; the final `--full` pasted in WP5e-review.md) | the 31 rules as plain shapes over loader facts (23 judging, 4 with loader facts, 4 relays); real-loader differential; declared exceptions |
+| WP5e | ACE (PM: PM4 session) | dev | merged | accepted by the ACE (9508d764; the final `--full` pasted in WP5e-review.md); merged to main with M2 (dc76a3c8) | the 31 rules as plain shapes over loader facts (23 judging, 4 with loader facts, 4 relays); real-loader differential; declared exceptions |
 | WP3-F1 | Python test engineer | WP3-F1 | merged | | R-11 accepts a term proposed or adopted |
 | WP5c-U3 | Python developer | WP5c-U3 | merged |  | derived aggregate (CC-6); merged-tree --full green, SCAT equals baseline |
 | WP5c-U4 | Python developer | WP5c-U4 | merged |  | SCAT adopts thresholds and ladders; review PASS, narrow re-review PASS, --full green (5747/26/5773, +1 guard case for coupling.py) |
@@ -103,5 +103,157 @@ State values: `todo`, `active`, `review`, `merged`, `blocked`. One row per unit 
 | WP5d-U10 | test engineer | WP5d-U10 | merged | | R-11 on SCAT real vaults, two real-vault clones, a raw marker as status |
 | WP5d-U9 | technical writer | WP5d-U9 | merged | | the WP5d review package (R-19 carries the final --full on dev 9508d764) |
 | WP5e-U8 | technical writer | WP5e-U8 | merged | | WP5e review package (merge 424a163c) |
-| M2 tidiness | technical writer (T-1, T-4 to T-6); the renames T-2 and the cruft T-3 are on branch M2-T2T3, merged into this one | M2-T1456 | review | a fresh reviewer on the whole pass; the PM's merged-tree `--full` gate | T-1 to T-6 of `M2-tidiness.md`: review rows in line with the final `--full`, one name for declared exceptions, small cruft, records, glossary against the code, branches and worktrees |
-| M2 PR | ACE | dev | todo | the tidiness pass merged; `M2-reviewers-guide.md` | the PR from `dev` to `main` for M2 (WP2 to WP5e); the ACE opens it, the chief engineer merges |
+| M2 tidiness | technical writer | M2-T1456 | merged | | merge df544396; the reviewer found no defects |
+| M2 PR | ACE | milestone/m2 | merged | | PR #2 merged into main by the chief engineer 2026-12-21 (dc76a3c8); branch milestone/m2 kept for now |
+| WP5f | ACE (PM: PM4 session) | dev | accepted |  | ACCEPTED by the ACE 2026-12-21 at 0468ff6e (INDEX.md); signatures, plan mode, atomic apply, locality |
+| WP5f-U0 | technical writer | WP5f-U0 | merged | | contract amendments: PC-32, DC-15, DC-16, RR-76 to RR-79, BI-79 to BI-82, tenth kind DECLARATION_UNMET; review PASS x3, --full green (merge 62b856f1) |
+| WP5f-U1 | test engineer | WP5f-U1 | merged | | the three shapes and their conformance test (R-5); 18 passed, 8 skipped until U2/U3 (skip ids in docs/mechanics/shapes.md); review PASS twice, --full green (merge 1beab82e) |
+| WP5f-U4 | ontology engineer, test engineer | WP5f-U4 | merged | | locality per rule (9 record, 18 neighbourhood, 5 global), equivalence with 34 break seeds and 18 neighbour seeds, RR-79 refusal at load; review PASS x2, --full green |
+| WP5f-U6 | Python developer | WP5f-U6 | merged | | the agentic word list in the vocabulary check (R-15); review PASS, --full green (baseline 5757/26/5783) |
+| WP5f-U2 | Python developer | WP5f-U2 | merged | | action declaration, attachments, RR-23/8/76/77, tenth refusal kind, SCAT instance declarations (status changes only); review PASS, --full green |
+| WP5f-C1 | technical writer | WP5f-C1 | merged | | contract wording: malformed locality refused at registry load; DC-16 by kind and id |
+| WP5f-U3 | Python developer | WP5f-U3 | merged | | the step: trial, land, trajectory; DC-16; STATE_CHANGED; named-record admissibility; zero skips in tests/mechanics; review PASS x3, --full green |
+| WP5f-C2 | technical writer | WP5f-C2 | merged | | RR-25 names an attachment requirement |
+| WP5f-C3 | technical writer | WP5f-C3 | merged | | STATE_CHANGED under PC-31 (ACE) |
+| WP5f-U7 | test engineer | WP5f-U7 | merged | review PASS x2; combined --full gate OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT merge/rename equality test (on the unreplaced instance), WP5f-review.md, glossary block; first review PASS |
+| WP5f-U8 | ontology engineer | WP5f-U8 | merged | combined --full gate with U7 OK (rc=0, root 2393, SCAT 5757/26/5783) | SCAT instance: written record types for all twelve writing actions; review PASS; 69 tests incl. merge/rename trials through the step |
+| WP6 | ACE (PM: PM4) | dev | accepted | | accepted by the ACE at ebf254db (3985d095); his --full with the clone set: rc 0, root 2888 passed, 0 skipped, SCAT at the baseline |
+| WP6-U0 | data engineer | WP6-U0 | merged | | merge 813b7a2c: snapshot incl. koi (15 files), inverted guard, manifest and notices; gate OK (SCAT 5757/26/5783), narrow re-review PASS |
+| WP6-U1 | ontology engineer | WP6-U1 | merged | | merge 1489d0ba: ANT domain entry, alignment table (101 rows), oracle equal to ant-rdf on hotel-keys and koi, DC-14 rows; gate OK (SCAT 5757/26/5783); review PASS after F-1..F-3 closed |
+| WP6-U2 | Python developer | WP6-U2 | merged | | merge 3d9f2420: light process entry, attributes, light shape on the entry, PC-27 row; gate OK, review PASS (27 mutants killed) |
+| WP6-U3 | developer | WP6-U1b | merged | | merged 7f1a3dff on gate OK (with the N-11 fix and the edit_record killing test) |
+| WP6-U4 | test engineer | WP6-U4 | merged | | merged d123fa71 on --full gate OK (base 990b7547) and a fast check on the merged tree; review PASS (R-12 met; N-15 carried) |
+| WP6-U5 | developer | WP6-U5 | merged | | merged f4448091; gate OK on an older base, accepted for this case by the ACE; U4 gate covers the combination |
+| WP6-U6 | test engineer, fresh reviewer | WP6-U6 | merged | | merged 389113a7: review PASS (3 wording fixes), needs table of 17 rows; dropped-escape mutant run and red; fast check rc 0 |
+| WP6c | ACE (PM: pm agent) | dev | merged | | ACCEPTED by the ACE at 2db20664 (b1eb85f7); leftovers: F-8, F-8b to WP6e (first edit of the finding rule), F-9 (UC-29 restore/migrate order) to WP6d |
+| WP6c-U1 | technical writer | WP6c-U1 | merged | | merge 08fb7f41: criteria.md (29 criteria) and the glossary block |
+| WP6c-U2 | reviewer | WP6c-U2 | merged | | merge 7ec8852c: WP6c-review.md (20 samples decided; F-1..F-7 closed; F-8, F-8b, F-9 low) |
+| WP6d | ACE (PM: pm agent) | dev | accepted | WP6d-U1, WP6d-U2 | scope APPROVED (445dadfd; merged fe67f3b3); personas, scenarios, protocol written and reviewed; fast check.sh gate |
+| WP6d-U1 | technical writer | WP6d-U1 | done | | merged f135433a (fast check rc 0); review and re-review closed F-1..F-13 and N-1 |
+| WP6d-U2 | reviewer | WP6d-U2 | done | | merged f135433a; WP6d-review.md with the re-review |
+| WP6f | ACE (PM: pm agent) | dev | active | WP6f-U0..U2 (studies), then the ACE decision gate, U3 design note, then code units U4..U12 | scope APPROVED (4ff5e725; merged aefb4d19); studies and design done; code units U4..U12 merged; the operating-surface hardening units (U12c, U12d, U13 stack, U15, U16, U17, U13-8, U14, U11b) are in flight: see their rows; acceptance after they merge |
+| WP6f-U2 | trade analyst | WP6f-U2 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP6f-U3 | systems architect | WP6f-U3 | merged | | merged 77691eea (fast check rc 0); design note and needs SN-1..SN-14; OP-1..OP-13 and defaults U3-1..U3-29 ruled by the ACE |
+| WP6f-U4 | developer | WP6f-U4 | merged | | merged aee03009 on --full gate OK (base d123fa71), review PASS + fix round re-check PASS, ACE approved the uv.lock member |
+| WP6f-U5 | developer | WP6f-U5 | merged | | gate #1 with U6 and U7 (--full rc 0; U5 final 946d22c1 stands on the ACE pre-ruling plus fast check and BYOO_FULL=1 tests/surface); git store, concurrency, outside changes |
+| WP6f-U6 | developer | WP6f-U6 | merged | | gate #1; snapshot, return, migrate |
+| WP6f-U7 | developer | WP6f-U7 | merged | | gate #1; sets, flags, promote, staleness |
+| WP6-U5b | developer | WP6-U5b | merged | | merged 2c3cd559 on reviewer PASS (9/10 mutants; the dropped-escape survivor has a killing test, mutant run left to WP6-U6) and a fast check |
+| WP6f-U1 | trade analyst | WP6f-U1 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP6f-U0 | trade analyst | WP6f-U0 | merged | | merged 234ae76c (fast check rc 0); studies decided by the ACE at the 22:15 gate |
+| WP7 | ACE (PM: pm agent) | | todo | WP6e, WP8 | the architecture note; takes the findings into account; D-8 closed; gains D-13, the ranked recommended future work (amendment 4) |
+| WP8 | ACE (PM: pm agent) | | active | WP6f (onboarding lands before WP6e's last pass, which tests it); finishes after WP6e | onboarding, documentation, release readiness (amendment 4, amended 21 Dec: the onboarding lands before WP6e's last pass); scope drafted alongside WP6f; publishing stays with the chief engineer; scat-tools has no licence file (matters only at release); units W-A, W-A2, W-A3, W-B1 merged (rows below) |
+| WP6e | ACE (PM: pm agent) | | todo | WP6b, WP6d, WP6f | refinement on the candidate solution until the criteria are met (amendment 2) |
+| WP6-U6b | developer | WP6-U6b | merged | | merged b235e3b7: the ant-rdf clone path read from BYOO_ANT_RDF_CLONE (tests skip when unset); fast check rc 0 |
+| WP6f-U8 | developer | WP6f-U8 | merged | | gate #2 (with U9, A3); MCP adapter; uv.lock/pyproject approved; code-before-tests breach recorded, red-first killing tests added |
+| WP6f-U9 | developer | WP6f-U9 | merged | | gate #2; command line |
+| WP6f-U10 | developer | WP6f-U10 | merged | | merged ab3a57a1 on gate #3a (--full rc 0, SCAT 5757/26/5783); export after-write observer; the Watched wrapper dropped for U4b's hook |
+| WP6f-U4b | developer | WP6f-U4b | merged | | merged 23461b21 on gate #3a; wiring, after-write hook, bundle adapter, SN-17..SN-21; form-clash refusal |
+| WP6b-1 | ACE (PM: pm agent) | | active | A0-A4 merged (A0 readings, A1 TS-B1 C, A2 TS-B2 X2, A3 N-11, A4 contract text); A5, A6 built or running; A9 started; A7 after A6; A8 after A6, A7; A6b (switch on RR-85 and the step route, ANT adopts) proposed; A10 last | base, contracts and studies: A0-A9, A11, A6c-1, A6c-2a/2b, A8 merged; A6c-2c, A8b built; A13 running; A6c-2d..2g, A6c-3, A14, A10 to do (rows below) |
+| WP6b-2 | ACE (PM: pm agent) | | todo | WP6b-1 accepted | entries, registries, matrix (B0-B5) |
+| WP6b-A5 | developer | WP6b-A5 | merged | | gate #4 (merge 20fb02ce); declarations: names, versions, four attributes, RR-80..RR-84 |
+| WP6b-A6 | developer | WP6b-A6 | merged | | gate #4; waiver route with tier match (PC-22 step side) |
+| WP6b-A9 | developer | WP6b-A9 | merged | | gate #4; region route with a base checker (N-15) |
+| WP6b-A6b | developer | WP6b-A6b | merged | | gate #4; RR-85 on, route in the step, PC-13, ANT tier-2 as a waiver rule, desk bypass closed, RegionJudge wired, kits to RR-80/84/85; second rule at one tier refused |
+| WP6f-U11 | developer | WP6f-U11 | merged | | gate #4; deploy definitions, disposable environment, readiness record (17 steps, his acts) |
+| WP8-W-A | release engineer | WP8-WA | merged | | gate #4; per-member licences, imports, versions 0.1.0, sdist trim, byoo-ant rename; ACE approved the pyproject/lock diff |
+| WP8-W-B1 | technical writer | WP8-WB1 | merged | | gate #4; reference generator and docs/reference (R-6) |
+| WP6b-A7 | developer | WP6b-A7 | merged | | merge cc662584 on a partial re-gate (ACE, cdc3356f): BYOO_FULL test file 1638 passed, SCAT 5757/26/5783, fast check rc 0 (the first --full gate #6a failed on a NaN equality in the test's own sweep, fixed test-only at d48ce945); typed attachment content SN-19; A6c cases 1 to 9 in its README |
+| WP6b-A11 | developer | WP6b-A11 | merged | | merge 6bb9ccf0 on gate #5b (--full rc 0, SCAT 5757/26/5783); N-5 a reference's target is one or more type names; `existence = elsewhere` (RR-86 to RR-88); ANT blank literal AD-3; the unbounded echo and a >4300-digit int / 100000-deep list in finding text go to A6c |
+| WP6f-U12 | developer | WP6f-U12 | merged | merged to dev e975ac48 with A8: partial re-gate (ACE, 46565cb5): gate9 7223 root tests passed bar one U12 test (torn-refs flake, wall clock: fixed in the test, clock seam, 4 tests); SCAT 5757/26/5783 rc=0; fast check rc=0; torn_refs x3 rc=0 | review of 4297c0fa not clean; the round-6 hardening moved to U12c, the echoes to U15 |
+| U12-R10 | developer | WP6f-U12 | merged (fixed without timing, 63af6108; stale row corrected 23 Dec 16:05) | | defect found in merged work (the git store's reader took the instant between a landing's two ref moves as an outside change, once, under load; `test_R10_a_reader_pinning...`): fixed test first with no timing-dependent fix (ACE) in U12 round 5 |
+| WP6f-U13 | developer | WP6f-U13 | absorbed | into the stack U13-2 .. U13-7 (ACE slice plan) | the seventh review of d2452982 was not clean; the unit was re-cut into the six-slice stack; branch WP6f-U13 is a read-only reference (delete after the stack merges) |
+| WP6f-U13-1 | developer | | merged | merged to dev (150e5842): full gate8 on b3b372bb plus the slice, rc 0, SCAT 5757/26/5783 equals the baseline; re-gate rule: records only since b3b372bb (ACE, decisions/driver-log/briefs/board only, each scanned before its push); the fast check on the merged tree was stopped by the PM at 23 percent on the ACE's order | identity: oidc.py, identity.py, the dependency commit (about 460 source lines); test_oidc |
+| WP6f-U13-2 | developer | | merged | U13-1 merged | merged to dev (quick shards on dev+U13-2 rc=0, 8546 ids equal; tests/surface BYOO_FULL=1 2116 passed rc=0); U13-3..7 follow as one stack head after the merge-forward |
+| WP6f-U13-3 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
+| WP6f-U13-4 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
+| WP6f-U13-5 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
+| WP6f-U13-6 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
+| WP8-W-A2 | release engineer | WP8-WA2 | merged | | gate #5a; scat-tools requirements bounded to admit locked versions |
+| WP8-W-A3 | release engineer | WP8-WA3 | merged | | gate #5a; every published requirement has a floor and an upper bound; dependency groups left unbounded (ACE) |
+| WP6f-U11b | developer | WP6f-U11b | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
+| WP6b-A6c-1 | developer | WP6b-A6c | merged | merged to dev (b7f59e07): partial re-gate (ACE, WP6b-1-decisions 20:16 row): byoo suite 5837/6 + lint/format/lock from gate7-full.log, SCAT alone 5757/26/5783 = baseline, fast check on the merged tree rc 0; the review fixes at 0ad8d0bb were approved by the ACE after its own read | the step name map and RR-89 only (red 95e066ce, green 00ebb4b5; about 65 source and contract lines) |
+| WP6b-A6c-2 | developer | WP6b-A6c-2 | merged (2a to 2g; 2d 9614aab7, 2e 2fcab873, 2g 29acf251 on dev; stale row corrected 23 Dec 16:05) | 2a, 2b, 2c merged; 2d built 57831d1c, fresh review running (ab548d2260edc7586); 2e writer started stacked on 2d; 2f, 2g after | 2a/2b merged (30e49f8a); 2c assembly built 2d6fda00, review FAIL on one block (a name-map end with __eq__ raising against others), fix round running; 2d coupling+domain, 2e records, 2f step+tiers, 2g process next (SN-22 in 2e/2f); then A6c-3 |
+| WP6b-A6c-3 | developer | | merged | (g33; dev 297cc375) | writer aa3191e35ec904539; findings outside its files to findings.txt |
+| WP6f-U20b | test engineer | WP6f-U20b | merged (sized gate g28u) | dev | head 26dbf568: visit count deterministic (<= pulls*(limit//bytes+1)+2; real counts 2.8M-4.2M vs whole-record walk 3.5M-5M+), took backstops items 5.5, none5M 3.0, none10M 3.6, shared 6.0, pairs 19.0 s (max(3x old, 4x slowest)), child timeout 20->30 s; 43 tests; 5 mutants killed | writer ae534b18e2bee6546 |  |
+| WP6b-A6c-3r | developer | WP6b-A6c-3r | merged (g28; pool-peak partial re-gate) | A6c-3's findings.txt; load under 15 | writer a830255d42b267ce0 | |  |
+| WP6b-A6c-3g | developer | WP6b-A6c-3g | merged (g27) | A6c-3's findings.txt; load under 15 | head f787adc9 (+6/-3 byoo/__init__.py; 66 tests, 6 mutants); text change: backslash shown undoubled | |  |
+| WP6f-U14 | developer | WP6f-U14a / U14b | U14a head 86e9d839 (OrderedDict family copy; delta verified by PM) was in g34, which is RED (not merged): 26 ids of tests/test_bounded_everywhere.py that only a whole-tree collection runs (the surface drivers in the base file's generic tests): U14a takes a GATE-FIX round limited to the 26 reds (ACE 15:37): (1) the base file and its child import the surface producers (TI-4 folded in), (2) the codec's exception messages bounded in src, (3) layer-declared fed the missing hostile values or an unfit with its reason; then a fresh narrow reviewer reads (2) and a partial re-gate (fast, surface + that file, sweeps, rest). U14c (scope +1): S1/S2 killers + lower codec-write memory (kill kept). U14b also takes the nested-list HTTP 500 | writer a3fdf037d2d244de1 | |
+| WP6f-U12b | developer | | absorbed | into WP6f-U13-8 (ACE): both touch ready() and /healthz | /healthz answers 503 not-ready on `surface:busy` (a held ref lock), naming the lock file; live test and mutant; U11b's readiness wording follows if needed; WP6f acceptance needs it (scope +1, ACE) |
+| WP6f-U12c | developer | WP6f-U12c | merged | merged to dev 2d60603c (partial re-gate (ACE, a4515c6b): quick shards rc=0 bar one skip in a test body, fixed to skipif; fixed files + whole tests/surface BYOO_FULL=1 rc=0); U12d next | the git store's lock hardening |
+| WP6f-U15 | developer | WP6f-U15 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
+| WP6f-U16 | developer | WP6f-U16 | merged | head babe38be after a failed first review (findings/outstanding/stale read the status the default way: fixed with the read-path table, 21 tests, 3 mutants killed); in the next full gate | merged (gate g19, 000594cf) |
+| WP6f-U12d | developer | WP6f-U12d | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
+| WP6f-U13-7 | developer | | merged | | merged into dev (gate g19, 23 Dec: dev 000594cf); stack head c1a5b1e5 |
+| WP6f-U13-8 | developer | | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
+| WP6f-U17 | developer | WP6f-U17 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
+| WP6f-U18 | developer | WP6f-U18 | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | before WP6f acceptance |
+| WP6f-U12e | test engineer | WP6f-U12e | merged | - | dev dbe7d621 (sized gate g26u: fast rc0, surface BYOO_FULL=1 8804 passed in 16:37; the one-off test passed there too) | writer starting | |
+| WP6f-U12f | test engineer | WP6f-U12f | merged (g31, tests only) dev 8e26e6fd; burners 10/10 iterations clean | - | opened by ACE ruling (a test that fails under load is a defect): git-timeout files, inventory + deterministic reds first, burners after g29; writer a3c1c2f8d09b2da17 | | |
+| WP6f-U19 | developer | WP6f-U19 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
+| WP6f-U20 | developer | WP6f-U20 | merged (f1c9e540 and U20b 26dbf568 are on dev; stale row corrected 23 Dec 16:05) | g24 | head f1c9e540 (low 1 judged true: no fix) | |
+| TI-1 | developer | | merged | merged to dev 25b40952 (quick shards on dev+TI-1+U12c rc=0; its own single-process fast check rc=0; four real-fork files pass) | the test worker cap BYOO_TEST_WORKERS |
+| TI-2 | developer | TI-2 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | before the next gate |
+| TI-3 | developer | TI-3 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) | |
+| WP6b-A6c-2e | developer | WP6b-A6c-2e | merged (2fcab873 on dev, with A6c-2g 29acf251; stale row corrected 23 Dec 16:05) | g24 with U20 (2e's merge brings 2d) | head 2fcab873 (merge of 2d 9614aab7; factors 193, records and scat_records green) | |
+| WP6b-A6c-2f | developer | WP6b-A6c-2f | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | writer a314ae9df8d91ec66 started | |
+| WP6b-A6c-2g | developer | WP6b-A6c-2g | merged | - | dev 0ace2067 (gate g26 + partial re-gate of test_codec_front_floor, ACE 40950e62) | writer started | |
+| WP6b-A8 | developer | WP6b-A8 | merged | merged to dev 2dceddab (partial re-gate (ACE, 46565cb5)); A8b and U16 may start | scope values on records (part 1 built, approved) and the status field named by the declaration (PC-3, RR-90); one merge |
+| WP6b-A8b | developer | WP6b-A8b | merged | | merged into dev (gate g20, 23 Dec: dev 0bbe90a7) |
+| WP6b-A13 | developer | WP6b-A13 | merged | - | dev d9417b33 (gate g23 + domain rerun + D7 on the rebuilt image) |
+| WP6b-A15 | developer | WP6b-A15 | merged | tests only (ACE, scope +1): the 13 GB test `test_probe3d_a_refusal_with_a_million_entries...` shares one wide object; plus a 1,000-distinct case; head 4f77622d; in the gate g19 | merged (gate g19, 000594cf) | the g19 merge |
+| WP6b-A16 | developer | WP6b-A16 | merged | - | dev 2f803a76 (gate g25 + partial re-gate g25b, ACE d8a5d9dd) | writer a10b49f62c64daf75 started | |
+| WP6b-A14 | developer | WP6b-A14 | merged (g29; via A14b) | B1 reach shape, B2 DomainDeclaration five fields; L1, L6; docs sentence for RR-83 to the ACE | head d8f74973 (c0c224fb + docs f6a5a7a2 + tests-only 202 old->new d8f74973) |
+| WP6b-A14b | developer | WP6b-A14b | merged (g29; worktree removed) | stacked on A14 | +139/-29 src in 4 files; 652 tests; 12 mutants; differential 468 variants identical | writer a3fb7a3235de00858 |  |
+| WP6b-A18 | developer | WP6b-A18 | merged (g29) | stacked on A14 | head 07bfeb32 | writer a52dbdad35c9e2d11 |  |
+| WP6b-A18b | developer | WP6b-A18b | merged (g32, in A18d) dev 609fe270 | A18 final head | writer a2473173929be7342, from 07bfeb32 | brief wp6b-brief-a18b.txt |  |
+| WP6b-A14c | developer | WP6b-A14c | merged (g30, alone, full) dev d3ec63a1; worktrees and branches removed | A14b verified (same files) | writer ac839fd547e19b4ee; merges A14 forward when A14 lands | brief wp6b-brief-a14c.txt |  |
+| WP6b-A14d | developer | WP6b-A14d | merged (g31) dev a574049c; worktree and branch removed | A14c verified (same files) | Facts, TierSet, Admissibility and other public hand-reachable entry points judge their input; a test pins that check()/assemble reach check_pair, facts_of only after checks 1 and 2 | brief wp6b-brief-a14d.txt |  |
+| WP6b-A18d | developer | WP6b-A18d | merged (g32, with A18b and A18e) dev 609fe270: fast rc 0; locality 40; domain 2989/2 skipped; surface 9010; rest 18063; SCAT 5757/26; collect 30107; worktrees removed | A18b round committed (stacked) | the VERSION TEXT: keys ordered with no author method (B1), every plain kind and subclass written by content so a state and its copy share one version (B2), the _tame memo; gate A18b + A18d together | ACE re-cut 23 Dec |  |
+| WP6b-A18e | python developer | WP6b-A18e | merged (g32, in A18d) dev 609fe270 | - | ZoneInfo regression (B1), lenient pin (L1), key hash (L2); stacked on A18b c4980274; L4 awaits ACE | | |
+| WP6b-A18f | developer | WP6b-A18f | review PASSED; round 2 delta verified by PM; head 8f69ad2a (corpus tests renamed `..._is_pinned`); in g35 (running) | A18d merged | the version text of a state tells apart a tuple from a list, a non-str key from its text, a text from a kind's repr, exact Counter/OrderedDict/defaultdict from a mapping, a cycle by its ancestor; ordinary states byte-identical; one-time change for the others | writer a021c532ab2c6040c; reviewer a308259110bf7cb2e | |
+| WP6b-A18c | developer | WP6b-A18c | todo | A18b merged/verified | surface keep str(), depth-bounded copy refusal (RecursionError), records_port onto the same copy; reachability first | ACE 23 Dec, F1-F3 |  |
+| WP6b-TI-3b | developer | WP6f-TI-3b | merged (g29t sized) | dev | pool recycling asserted by held counts and PIDs, not RSS (tests only) | writer ab32f40cc75ad9444; ACE g28 pool-peak flake |  |
+| WP6b-A17 | developer | WP6b-A17 | review PASSED (b32ec854; merged dev 2a05cd3b); in g35 (running; g34 was red for another unit, A17's ids all passed there) | A14, A14b, A14c and A14d merged (same process/ files, one writer per file set) | the process/assembly checks are quadratic at 10^5 declarations (RR-2 duplicates, grouping, reachability): seen-sets and an indexed reachability, identical findings and order, test first (ACE: a defect fix, a large ontology is legitimate input) | brief wp6b-brief-a17.txt |
+| WP6b-A6c-3 | test engineer | WP6b-A6c-3 | merged | (g33; dev 297cc375) | registry interface first (U14 stacks on it), repo-wide property test | writer aa3191e35ec904539 started | |
+| WP6b-A6c-4 | developer | WP6b-A6c-4 | merged | (g33; dev 297cc375) | an echo's cost O(bound), not O(input): cut before escaping in shown.py (ACE: scope +1; A6c-3's review must not move); red 4 MiB control-character echo in a child process; differential vs old code; delta check by PM | | |
+| WP6b-A14e | developer | WP6b-A14e | review of rounds 2-3 (fdf19707) FAILED: 2 contract-text blocks + N1-N4 narrowings; ROUND 4 running (ACE 15:50: restore N1-N4 by the parent-oracle method, reads_as drops its lookup-override refusal, B2 wrap every dict() failure, B1 sentence, the 11-sentence split); a fail of the next review re-cuts it | A14d merged | the engines handed a non-ontology (Permissions, StatusGate, StageEngine, Step, check_attachments, check_trial_supported, check_writes, pending_attachments, ConcreteTool) and stage/status call values; files: process/permission, status, stage, attachments, guard, step/step.py | writer aad8087782bbfba75 | |
+| WP6b-A14f | developer | WP6b-A14f | WITHDRAWN, superseded by A14f-1, A14f-2, A14f-3 (two failed reviews at the size cap; head f0f671f0 stays as the donor, worktree WP6b-A14f) | | coupling and tier call values, waiver family, registries, parse_declarations: re-cut by package, the parent as oracle | | |
+| WP6b-A14g | developer | WP6b-A14g | todo (scope +1, ACE 23 Dec; RE-SCOPED 15:50 to the parent-oracle method) | A14e merged (same files) | the collaborators the author supplies (Step port, clock, judge, ConcreteTool.step clock, StageEngine(port)/(registry), enforce_deciders read as exactly bool, assemble/check given a non-Pairing): NO refusal at construction; where the parent raised at use, a bounded reason; parent-differential first | ~60 lines est. | |
+| WP6b-A14h | developer | WP6b-A14h | todo (scope +1, ACE 23 Dec) | A14e and A14f merged | `process/refusal.read_status` and `process/stage.reads_as` call `byoo.kinds_of` (settled by the parent where `has` and `reads_as` differ); `facts_kinds` (A14d) reads a str-kind name as plain characters (red first; A14d's sentence becomes 'a name of no str kind') | | |
+| WP6b-A17b | developer | WP6b-A17b | built (head 53e0cca3; 7+/1- src; PM delta check OK); in g35 (running) | A17 head b32ec854 | the RR-53 finding text rendered once per status_type (10^5 missed asks over 10 s today; the parent costs the same); findings and order byte-identical; red first | writer a8b5f35abbb316978 | |
+| WP6f-U14c | developer | WP6f-U14c | todo (scope +1, ACE 23 Dec) | U14a merged | S1 (`dict.copy` vs `dict(arguments)`) and S2 (empty iterating subclass returned as the subclass) killer tests; codec-write driver memory cut (peak 950 MB vs the 1<<30 kill; kill kept) | | |
+
+| WP6b-A14f-1 | developer | WP6b-A14f1 | active: writer a8a65995c0820db74 (coupling call values + `src/byoo/kinds_of.py` without `has`; shown net for coupling); red first, then fix | the re-cut of A14f (ACE 15:28) | brief wp6b-brief-a14f1.txt + wp6b-brief-a14f-recut-common.txt (the parent is the oracle; duck collaborators called; a raise becomes a bounded reason; data whole) | | |
+| WP6b-A14f-2 | developer | WP6b-A14f2 | built, head 479891ab (src +244/-64; red 3c91e0cc 476/1648 and 202/238 on assertions; 1647-case parent matrix: 476 differ, all where the parent raised; 18 mutants killed); fresh reviewer abf22c1eb29110670 running | the re-cut of A14f (ACE 15:28) | brief wp6b-brief-a14f2.txt | writer ae94758091f63c0e4 | |
+| WP6b-A14f-3 | developer | WP6b-A14f3 | built, head b15df5c8 (src +219/-28; red ff88c52d 154/879 on assertions; 715-case parent matrix; 14 mutants; contract sentence 'A refusal is whole' in assembly-checks.md); fresh reviewer a470d787161638529 running on ec1373d1 | the re-cut of A14f (ACE 15:28); kinds_of.py (3947cffb of A14f-1) merged alone | domain registry and loader call values: data whole, bounded text, duck collaborators called, library error classes kept | writer a1de24238cc10ceae | |
+| WP6b-TI-4 | developer | | FOLDED into U14a's gate fix (ACE 15:37; scope -1) | | the base net file imports the surface producers itself so its ids do not depend on what else is collected | | |
+| WP6f-U21 | developer | | CANCELLED, never entered (ACE 15:20; scope -1): deploy/Containerfile.dockerignore already limits the build context; our build-cache entries total ~1 GB | | | | |
+| g34 | PM | gate34 (tree removed) | RED, not merged: every shard rc 0 but the coverage check showed 443 ids of tests/test_bounded_everywhere.py in no shard; run whole (932 ids) 26 failed (surface drivers in the base file's generic tests) | | U14a gate-fix round; A17, A17b, A18f went into g35 | | |
+| g35 | PM | gate35 | RUNNING since 15:53 (full, 2 workers, image rebuilt): dev + A17 + A17b + A18f; gate-shards now runs test_bounded_everywhere with the surface shard | | verdict S/g35-verdict.txt | | |
+## State at 23 Dec 17:xx (supersedes the rows above where they differ)
+
+- **g35 PASSED and is merged** (7de16db2): A17, A17b, A18f. **G36 RUNNING** (gate36, label g36; image build context fixed in the gate commit b8328e40, the readmes of W-A4's `readme` fields): U14a 8ec10f64, A14e 049f247f, A14f-3 45d67752, U14d+U14e a24d9bda, U22 63395bd9, U27 101a4034, U24a 8f0d2ba5, U24b c181edfc, W-D, W-C3 bd56ff4a, W-C1, W-B2 (partial), W-A4.
+- **Dropped to feature branches** (ACE 16:04, 17:xx): A14f-1 (FW-1, `feature/FW-1-coupling-kind-reasons`), A14f-2 (FW-2, `feature/FW-2-tiers-kind-reasons`), A14f (`feature/FW-1-2-a14f-original`), A14g, A14h, A18c, U14c. U14b(i) not built (FW-8). The A14f worktrees are removed; the local branches stay.
+- **Built, for G37:** U23 d7dde2c4 (export/product reachable; sentence awaiting the ACE), U30 4c2e8e6f (remote client errors), U24b-B1 fix 55ed9cbe (security review block: record names that collide on a case-blind file system; refused in `_lay`).
+- **In flight:** U26 (admit-outside/return; writer aed7cf61256590b0e, cut from U23), U29 (seeds and params keys shown; aab02a7201a6ca59b, cut from WP6f-int1 = origin/dev + U22 + U24a + U24b). **Queued:** U28 (read views need no identity; local default actor) behind U26 (shared `cli/local.py`), U25 (the image serves ANT and SCAT; waits for U24b, docker run by the PM), W-B2 finish (heavy.md, light.md, the getting-started test; waits for U22-U25).
+- **Then:** G37 = U23, U24b-B1, U26, U28, U29, U30, U25, W-B2 finish, then A10 (WP6b-1 review), the WP6f review and the M3 PR.
+- **Audit F-1..F-14** (done): recorded gaps 1-12; the cut taken: U28, U29, U30 and the W-C3 additions (done, bd56ff4a); FW-11..13 deferred.
+
+## State at 23 Dec 20:xx (supersedes the rows and sections above where they differ)
+
+- **Everything built is merged and gated.** G38 (first run, surface 5 reds, fixed), G38b (partial, ACE-approved) and **G39, the final sharded `--full`** (every shard rc 0: surface 9853, bounded 1128, locality 40, domain 3972/2, rest 22299/8, SCAT 5759/26 = baseline 5785, lint ok, coverage 37305 ids; the fast stage's one red was the reviews brief's own wording, fixed and re-checked): `work-packages/evidence/g39-verdict.txt`. Merged: A17, A17b, A18f, A14e, A14f-3, U14a, U23, U24b, U25, U26, U28 to U32, GF1, the WB2b work, A10 (the docs tidy, ANT's `PROVISIONAL` removed). The rows above that read todo, built, active or in a gate for those units are out of date.
+- **Dropped to feature branches** (FW-1 to FW-17, `work-packages/future-work.md`): A14f-1, A14f-2, A14g, A14h, A18c, U14c and the rest listed there.
+- **The two reviews are the deliverable:** `WP6b-1-review.md` and `WP6f-review.md`, each judged once by a fresh reviewer, the ACE's dispositions in `WP6b-1-decisions.md` (20:14) and `WP6f-decisions.md` (20:09). **Next:** the M3 PR text (the ACE opens the PR; the chief engineer merges).
+
+## State at 24 Dec 08:3x: WP8-CI1, the Linux CI (PM5; supersedes the rows and sections above where they differ)
+
+| Unit | Head | Concern | Review | Linux rig | State |
+|---|---|---|---|---|---|
+| WP8-CI1-H1 + H2 (branch WP8-CI1-H2) | d468e273 | one own-peak memory reading for every child watcher (`tests/support/own_peak.py`); H round 2: the helper's own test measures in a fresh child | H1 FAIL (in-process peak test), fixed in round 2, PM delta-checked; H2 PASS | all touched files green | review-passed, waits for the combined gate |
+| WP8-CI1-G | 8dfb4b8e | the git store gives git no caller value as an argument (product); round 2 killing tests; round 3 producers registered | PASS | git files and `test_bounded_everywhere -k git` green | review-passed |
+| WP8-CI1-R | 7d26a84f | the release set's offline install from a locked-sync cache; round 2 restores the extras case | PASS | green on a fresh cache | review-passed |
+| WP8-CI1-T | 3bdb6cf3 | two test helpers kept under Linux's per-argument limit; round 2 names the limits (`tests/support/platform_limits.py`, ERROR_LIMIT multiple) | PASS (round 1); round 2 PM delta-checked | round 1 green | review-passed |
+| WP8-CI1-P | 40aa8434 | a platform's narrower OSError accepted by MRO where the parent recorded OSError (ACE ruling) | PASS | to run | review-passed |
+
+Next: rig `scripts/check.sh --full` in one process on the combined tree (running), then the T and P deltas in the rig, then the macOS full gate, merge, push; the pass is GitHub CI green on dev. Review observations: FW-34 to FW-36 (#16 to #18).

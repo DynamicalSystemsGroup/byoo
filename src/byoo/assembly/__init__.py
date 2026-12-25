@@ -8,30 +8,35 @@ and it says in its report whether check 3 ran or did not. It accepts the pairing
 list of reasons; it never accepts with a repair, and it never changes what it was given.
 
 A pairing that passes all three yields the concrete tool: the base equipped with that one instance, which hands
-out the engines that read it (admissibility, permissions, the status gate, the coupling evaluator, the tiers
-and the waiver desk). Assembly judges form and not policy: a pairing with another permission rule, stage set or
+out the engines that read it (admissibility, permissions, the status gate, the coupling evaluator, the tiers,
+the waiver desk and the step). Assembly judges form and not policy: a pairing with another permission rule, stage set or
 tier set is accepted equally if it is well formed and compatible, and one that declares no coupling is accepted
 and then runs as two independent factors (CC-1).
 
-Elements held: the composition of check 1 (the tier half, AX-7, beside WP5a's AX-1 to AX-6), check 2 (AX-8 to
-AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28 and RR-29 to RR-70.
+Elements held: the composition of check 1 (the tier half, AX-7, and the attribute half, AX-22, beside WP5a's
+AX-1 to AX-6), check 2 (AX-8 to AX-14) and check 3 (AX-15 to AX-20), whose reasons include RR-26 to RR-28,
+RR-29 to RR-70 and RR-80 to RR-85 (RR-85 judged against the process ontology); and ASM-7, the pairing version the concrete tool reports (PC-34, DC-14).
 """
 
 from __future__ import annotations
 
-from collections.abc import Collection
+from collections.abc import Callable, Collection, Mapping
 from dataclasses import dataclass, field
+from datetime import datetime
+from typing import Any
 
+from byoo.assembly.attributes import check_attributes
 from byoo.assembly.domain import (
     DomainDeclaration,
     RecordedException,
     check_domain,
     recorded_exceptions,
 )
+from byoo.assembly.kinds import domain_kinds
 from byoo.assembly.names import check_names
 from byoo.assembly.pair import PairDeclaration, check_pair, facts_of
 from byoo.assembly.reason import AssemblyError, Rejection
-from byoo.assembly.tiers import TierDeclaration, check_tiers
+from byoo.assembly.tiers import TierDeclaration, check_tiers, waiver_route
 from byoo.coupling import Evaluator
 from byoo.process import (
     Admissibility,
@@ -41,14 +46,28 @@ from byoo.process import (
     StatusGate,
     check_process,
 )
-from byoo.tiers import InMemoryLedger, Tier, TierSet, WaiverDesk, WaiverLedger
+from byoo.process.stage import view
+from byoo.shown import bounded_text, joined, shown_name
+from byoo.step import Judge, Operation, ScopeDeclaration, Step, TrialPort
+from byoo.tiers import (
+    InMemoryLedger,
+    Tier,
+    TierSet,
+    WaiverDesk,
+    WaiverLedger,
+    WaiverRoute,
+    WaiverRule,
+)
+from byoo.tiers.waiver import ACTION as WAIVE_ACTION
 
 __all__ = [
     "AssemblyError",
     "ConcreteTool",
+    "Label",
     "Outcome",
     "PairDeclaration",
     "Pairing",
+    "PairingVersion",
     "Rejection",
     "assemble",
     "check",
@@ -71,9 +90,26 @@ class Pairing:
 
 
 @dataclass(frozen=True)
+class Label:
+    """A name and a version an ontology states (PC-34, DC-14), each None where it states none."""
+
+    name: str | None = None
+    version: str | None = None
+
+
+@dataclass(frozen=True)
+class PairingVersion:
+    """ASM-7: what an assembled tool reports as its pairing version, the labels its two ontologies state.
+    Labels are found by equality; the base compares no versions."""
+
+    process: Label
+    domain: Label
+
+
+@dataclass(frozen=True)
 class Outcome:
-    """What a run of assembly found. `check1` holds the reasons of the process ontology, its tiers and its
-    names; `check2` those of the domain ontology; `check3` those of the pair, or None when check 3 did not run."""
+    """What a run of assembly found. `check1` holds the reasons of the process ontology, its tiers, its
+    names and its attributes; `check2` those of the domain ontology; `check3` those of the pair, or None when check 3 did not run."""
 
     check1: tuple[Rejection, ...]
     check2: tuple[Rejection, ...]
@@ -102,10 +138,13 @@ class Outcome:
         recorded = [
             line
             for e in self.exceptions
-            for line in (
-                f"exception recorded: {e.kind} ({e.reason}); "
-                + (f"used by {', '.join(e.used_by)}" if e.used_by else "used by no constraint"),
-                *(f"  {rule}: {why}" for rule, why in e.rule_reasons),
+            for line in map(
+                bounded_text,
+                (
+                    f"exception recorded: {shown_name(e.kind)} ({shown_name(e.reason)}); "
+                    + (f"used by {joined(e.used_by)}" if e.used_by else "used by no constraint"),
+                    *(f"  {shown_name(rule)}: {shown_name(why)}" for rule, why in e.rule_reasons),
+                ),
             )
         ]
         return "\n".join([*(str(r) for r in self.reasons), *recorded, self.note])
@@ -114,14 +153,21 @@ class Outcome:
 def check(pairing: Pairing) -> Outcome:
     """Run assembly on `pairing` and report; the instance is not changed and nothing is raised."""
     p = pairing
-    check1 = (
-        *check_process(p.process, p.readers),
-        *check_names(p.process),
-        *check_tiers(p.tiers),
+    # each check reads the same names, so a name that is not exactly a text is reported once, not once per check
+    check1 = tuple(
+        dict.fromkeys(
+            (
+                *check_process(p.process, p.readers),
+                *check_names(p.process),
+                *check_tiers(p.tiers, p.process),
+                *(check_attributes(p.process, p.tiers) if p.tiers is not None else ()),
+            )
+        )
     )
     check2 = check_domain(p.domain)
     check3 = None if check1 or check2 else check_pair(p.process, p.domain, p.tiers, p.pair)
-    return Outcome(tuple(check1), tuple(check2), check3, recorded_exceptions(p.domain))
+    kept = () if domain_kinds(p.domain) else recorded_exceptions(p.domain)
+    return Outcome(check1, tuple(check2), check3, kept)
 
 
 @dataclass(frozen=True)
@@ -130,28 +176,95 @@ class ConcreteTool:
 
     pairing: Pairing
 
+    @property
+    def _p(self) -> Any:
+        """The pairing as the parent read it: a duck is simply called, and a value that lacks a part is a
+        `NotReadable` of one bounded line where the part is read."""
+        return view(self.pairing, Pairing, "the pairing")
+
+    @property
+    def pairing_version(self) -> PairingVersion:
+        """ASM-7: the name and version each of the two ontologies states, as its own label."""
+        p, d = self._p.process, self._p.domain
+        return PairingVersion(Label(p.name, p.version), Label(d.name, d.version))
+
     def admissibility(self) -> Admissibility:
-        return Admissibility(self.pairing.process)
+        return Admissibility(self._p.process)
 
     def permissions(self) -> Permissions:
-        return Permissions(self.pairing.process)
+        return Permissions(self._p.process)
 
     def status_gate(self, guards: GuardRegistry | None = None) -> StatusGate:
-        return StatusGate(self.pairing.process, guards)
+        return StatusGate(self._p.process, guards)
 
     def evaluator(self) -> Evaluator:
-        p = self.pairing
+        p = self._p
         return Evaluator(p.pair.couplings, facts_of(p.process, p.domain, p.tiers, p.pair))
 
     def tier_set(self) -> TierSet:
         return TierSet(
-            tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in self.pairing.tiers.tiers)
+            tuple(Tier(t.name, t.blocks, t.waivable, t.advisory) for t in self._p.tiers.tiers)
         )
 
-    def waiver_desk(self, ledger: WaiverLedger | None = None) -> WaiverDesk:
-        """The only way a waiver gets in: who may append is the pairing's permission rule (PC-22)."""
+    def step(
+        self,
+        port: TrialPort,
+        operations: Mapping[str, Operation],
+        *,
+        guards: GuardRegistry | None = None,
+        enforce_deciders: bool = False,
+        judge: Judge | None = None,
+        clock: Callable[[], datetime] | None = None,
+        scopes: ScopeDeclaration | None = None,
+    ) -> Step:
+        """The step over this pairing's process ontology and `port` (MX-1 to MX-5): `operations` are the
+        domain side's operations by action name; `judge` judges a trial copy, with the couplings in force
+        when it is given `evaluator()` (CC-7(c)). `scopes` is the declaration of scope values to ask of a written
+        record (`scope_declaration()`); none given, none is asked."""
+        return Step(
+            self._p.process,
+            port,
+            operations,
+            guards,
+            enforce_deciders,
+            judge=judge,
+            clock=clock,
+            waivers=self.waiver_route(),
+            scopes=scopes,
+            record_names=self._p.pair.names.record_types,
+        )
+
+    def scope_declaration(self) -> ScopeDeclaration:
+        """DC-7: the scope dimensions the pairing's domain declares and the dimensions each type uses; empty where
+        it declares none. A pairing's entry gives it to `step` to have the values of a written record asked."""
+        return ScopeDeclaration.of(self._p.domain)
+
+    def waiver_route(self) -> WaiverRoute | None:
+        """The step's waiver route (PC-29, MX-6): the pairing's waiver rules, its tiers and its domain rules'
+        tiers, read through the tier part of the name map (PC-35); None where it declares no waiver rule."""
+        p = self._p
+        if not any(isinstance(r, WaiverRule) for r in p.tiers.waiver_rules):
+            return None
+        return waiver_route(p.tiers, p.domain, p.pair.names.tiers)
+
+    def waiver_desk(
+        self, ledger: WaiverLedger | None = None, *, action: str | None = None
+    ) -> WaiverDesk:
+        """The waiver desk, an append outside the step: who may append is the pairing's permission rule
+        (PC-22), and the desk goes through the waiver rules as the step does (PC-29): `action` may append a
+        waiver only at a tier whose rule names it. `action` defaults to the one waive action the rules name,
+        and to `waive` where they name none or several."""
+        route = self.waiver_route()
+        if action is None:
+            named = {r.action for r in route.rules} if route is not None else set()
+            action = named.pop() if len(named) == 1 else WAIVE_ACTION
         return WaiverDesk(
-            ledger if ledger is not None else InMemoryLedger(), self.tier_set(), self.permissions()
+            ledger if ledger is not None else InMemoryLedger(),
+            route.domain_tiers if route is not None else self.tier_set(),
+            self.permissions(),
+            action,
+            route=route,
+            admissibility=self.admissibility() if route is not None else None,
         )
 
 

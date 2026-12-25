@@ -44,7 +44,8 @@ def test_scat_pairing_is_made_of_scats_own_parts_and_declares_nothing_of_its_own
     assert tuple(p.readers) == readers.REGISTRY.names()
     assert p.pair.couplings == coupling.COUPLINGS
     assert [t.name for t in p.tiers.tiers] == list(coupling.TIERS.names)
-    assert {t.key for t in p.domain.types} == set(TBOX.page_types) - {"index"}
+    # WP6b-1 (ACE): the index is a generated type the state holds, declared with no domain rule (RR-82)
+    assert {t.key for t in p.domain.types} == set(TBOX.page_types)
 
 
 def test_scat_domain_holds_each_rule_of_the_registry_and_records_the_exceptions_with_their_reasons():

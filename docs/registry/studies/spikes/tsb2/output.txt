@@ -1,0 +1,19 @@
+TS-B2 spike output (prov_spike.py). Synthetic `crates` pairing; counts only.
+landings: 5; refusals: 1 (nothing appended for a refusal, MX-9)
+records in the store by kind: Attached 1, Landed 5, Participation 1, SignOff 1
+triples: 162 with EARL, 110 PROV-O only
+
+pass  parses with rdflib and round-trips (same triples)  (162 triples)
+pass  no blank node (TS-F5's ask, TS-3's finding)  (0 found)
+pass  every prov: term is a PROV-O term (rdflib's closed PROV namespace)  (0 unknown)
+pass  every earl: term is in the EARL 1.0 Schema list  ([])
+pass  one activity per landing (UC-27 (iii): provenance equals the trajectory)  (5 activities, 5 landings)
+pass  each landing names agent, role and time (UC-1c; R-20)  (0 lacking)
+pass  each landing of an action declaring an attachment carries its justification or signature, attributed to a person (UC-1d (iv); R-20)  (0 lacking, over actions ['excuse', 'load_all'])
+pass  PROV-CONSTRAINTS start precedes end (as an offline query)  (0 violations)
+pass  PROV-CONSTRAINTS generation uniqueness (as an offline query)  (0 violations)
+pass  PROV-CONSTRAINTS generation within its activity's interval (as an offline query)  (0 violations)
+pass  PROV-CONSTRAINTS entity and activity disjoint (as an offline query)  (0 violations)
+pass  PROV-O qualification agrees with its unqualified form  (0 violations)
+pass  prov:hadRole only on an Association (its PROV-O domain)  (0 violations)
+pass  PC-21: every manual (person) assertion is by a prov:Person  (0 violations)

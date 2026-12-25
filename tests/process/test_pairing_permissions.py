@@ -36,10 +36,11 @@ LAB = ProcessOntology(
         Role("auditor", RoleKind.PERSON),
     ),
     stages=("room", "review"),
+    # the written types check 1 requires since WP6b-1 (RR-84), in the shelf's type names
     actions=(
-        Action("set_status", Effect.STATUS),
-        Action("record_edge", Effect.RECORD),
-        Action("stub", Effect.RECORD),
+        Action("set_status", Effect.STATUS, writes=("book",)),
+        Action("record_edge", Effect.RECORD, writes=("book", "shelf")),
+        Action("stub", Effect.RECORD, writes=("book", "shelf", "reader")),
         Action("export", Effect.READ),
     ),
     # no status lock: record_edge is open at every status; `stub` is shut in the room

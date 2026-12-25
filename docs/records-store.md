@@ -395,3 +395,168 @@ with no store the check reads and makes nothing and its output is byte for byte 
 (`tests/scat_records/test_check_silent_without_store.py`); with a store, a clean vault gives the same documents
 as without one (`test_nothing_else.py`). An altered or unreadable record file is the `store-error` finding, so
 `scat check` still runs. Tests: `tests/scat_records/test_check_findings.py`.
+
+## The step's records (WP5f-U3)
+
+The step's trial port over this store (`byoo.step.RecordsTrialPort`, WP5f OD3 (b)) keeps X_P and the
+trajectory here, with the kind registry `byoo.step.STEP_KINDS`: the five kinds above, `SignOff` with four
+optional fields added, and two kinds added. The store itself is unchanged: the same append, the same checks,
+the same one file per record.
+
+- **`SignOff`** gains the optional text fields `action` (the action the signature landed with), `name` (the
+  attachment's name in that action's declaration), `version` (the guidance version, PC-27, when given) and
+  `seq` (the place of its landing in the trajectory). A sign-off the step writes holds what it attests in
+  `over`, the attestation's content in `note`, and the identity, role and time in `by`, `role` and `at`; a
+  `Participation` names the identity and role that signed. A sign-off made without the four fields is
+  byte-identical to one under the five kinds.
+- **`Attached`** (required `action`, `name`, `content`, `seq`): an attachment that lands in X_P and is not an
+  attestation (PC-32).
+- **`Landed`** (required `action`, `seq`; optional `decider`, `attachments`, `findings`): one landed action of
+  the trajectory (MX-9), with the actor and role in `by` and `role`; `attachments` and `findings` are JSON
+  text.
+
+The records of one landing are appended together, all or none (`byoo.records.batch.append_together`): if an
+append fails, the files that call wrote are taken away before the failure is raised. Otherwise these records
+are as append-only as every other: no call edits or removes one, a file rewritten with other bytes is refused
+when the store is read, and a file taken away is found by `check_since`
+(`tests/step/test_records_port_append_only.py`).
+
+## Attachment content is typed content (WP6b-1, SN-19)
+
+*Added 2026-12-22 by WP6b-1 (unit A4), under OD2 (a) of `work-packages/WP6b-1-decisions.md` (02:29); the need is
+SN-19, numbered in `work-packages/WP6f-decisions.md` (01:14). The requirement is R-9 of the WP6b scope; unit A7
+builds it, test first, in `src/byoo/step/records_port.py`, and `tests/step/test_records_port_content.py` (planned)
+holds it.*
+
+**The requirement.** The step's records port (`byoo.step.RecordsTrialPort`) keeps the content of an attachment
+that lands in X_P as the value the landing was given, and gives the same value back when the records are read:
+equal, of the same kind, with nothing added, dropped or rewritten. The base reads no attachment's content (PC-32),
+so it may not narrow what a content can be. In particular each of these lands and reads back equal:
+
+- a mapping (keys and values of their own kinds, nested, as given), and a sequence;
+- an empty string, which is a content and not an absent one (an attachment that was not supplied has no record at
+  all);
+- text that holds a control character (a line feed, a tab, a carriage return, or any other).
+
+The same holds for the content of an attestation (a `SignOff`'s `note`, written by the step) and for the
+parameters of a landing, which the step keeps with what it lands (PC-29 as amended; the trajectory, MX-9). The
+in-memory port and the records port give the same value back for the same landing.
+
+**What stays as it is.** The store's own rules are unchanged: one file per record, the id a function of the whole
+content, append-only, every append verifying the store first, records read in `(at, id)` order; a record whose
+content differs is another record. The kinds and fields of the five kinds of WP5d, and their bytes, are unchanged,
+and so are WP5d's tests. How the port writes a typed content into a record is the port's choice, and it is not a
+contract: the surface's marked canonical JSON (WP6f) is a workaround for the port as it was and does not define
+this requirement.
+
+**Why.** The port held an attachment's content in a text field, so a mapping, an empty string or a control character
+was refused, while the step's other port and the contracts accept any content. A justification or log that carries
+a structured manifest (a sealed trace among them, the scope's default 8) needs a mapping.
+
+**How the port writes it (unit A7; the port's choice, not a contract).** An ordinary text, one the store's text
+field takes (`byoo.records.takes_text`, the store's own text rule), is written as it is, byte for byte as before.
+Any other content is written as tagged JSON (a tuple, a set, a frozenset, bytes and a mapping tagged, a set's
+elements and a mapping's pairs sorted by their written form, in ASCII), and the record names that field in an
+optional field `typed` that `SignOff`, `Attached` and `Landed` gain in `STEP_KINDS`; only a field so named is read
+as tagged JSON, so a text that looks like it reads back as text and a store written before reads back unchanged.
+**One canonical copy at the boundary (round 5, the ACE's ruling).** The step first rebuilds every attachment's
+content and every parameter as a canonical plain copy (`byoo.step.canonical`): builtin values only, read by exact
+type and, for a subclass of a plain container kind (a `list`, `tuple`, `dict`, `set` or `frozenset` subclass: a
+named tuple, an `OrderedDict`) or an `IntEnum` or `StrEnum` member, through the base type's own operations, so no
+method the subclass defines is called (a subclass of a plain scalar kind is refused: round 7, below); iterative,
+nested at most `CONTENT_DEPTH` (200) deep, with no cycle. A part held in several places is copied once and the copy keeps the sharing; a part met again is read at the depth it is met at. The values of one request (every attachment's content and every parameter, taken together; the parameters of a trial given with a landing are counted on their own against the same bound) whose copies, every place counted, hold more than `SHARING_EXTRA` (1000000) values beyond those they hold once are refused, after every value was copied and none had another problem (the refusal names the value at which the running total passed the bound); a mapping or set that itself takes the places hashing reads over the bound (its own keys or elements, with those before it, read more than `SHARING_EXTRA` places beyond those they hold once) is refused as too wide before its entries are hashed, so a problem inside it (a key that holds a list, keys that become equal) is not the one reported; a request with no part held twice is never refused for its size. A content's integer has at most `INT_BITS` (14284) bits; a
+parameter's at most `PARAM_INT_BITS` (2126), at most 640 decimal digits, because parameters are kept as canonical
+JSON (SN-15) and 640 is the smallest setting of the interpreter's digit limit. Both ports, and everything after the
+boundary, read only the copy: a container subclass or an enum member lands, and reads back from either port, as its
+base kind. What cannot be
+copied (another kind, among them a plain `Enum` or `Flag` member, a generator, a mapping that is not a `dict`;
+a cycle; a value too deep; an integer too long; keys or set elements that become equal once copied; any error
+while copying) is refused with PC-25's `DECLARATION_UNMET` naming the attachment or parameter, one wording per
+cause and the same on both ports, and nothing is written. The records port copies what it is handed the same way.
+An integer of more than 64 bits is written as `{"int": "<hex>"}` and read with `int(text, 16)`, so it is written
+and read whatever the interpreter's digit limit; no integer was ever stored in decimal above 64 bits by an earlier
+version of this unit (it is unreleased: none exist). `tests/step/test_records_port_content.py` holds it.
+An integer written as a typed text has exactly one text, `format(value, "x")`, and only texts of that form are read
+(the pattern `_HEX`, `-?[1-9a-f][0-9a-f]*`): an optional `-` and then lower-case hexadecimal digits, the first of them
+not `0`. So a leading zero (`01`, and `0` and `-0` themselves), an upper-case digit, a `0x` prefix, a `_`, a `+`, a
+space, any other character, the empty text, and a value that is not a text are refused as not a tagged value, a
+`StoreError` on read. The rule is on the text, not on the size: an integer of at most 64 bits, which the port writes as
+a JSON number, is outside it, and a typed text for one (`{"int": "1"}`, never written) is read as that integer too, so
+such an integer has two encodings that read as the same value. `tests/step/test_records_port_hex_pins.py` holds these.
+
+**The bounds and the exact refusal wording (for SN-19).** Each is PC-25's `DECLARATION_UNMET`, the same on both
+ports, with `where` naming the attachment (``attachment `<name>` of action `<action>` ``), the parameter
+(``parameter `<key>` of action `<action>` ``), or the request's dict (``the attachments of action `<action>` ``,
+``the parameters of action `<action>` ``, ``the trial's parameters of action `<action>` ``); `found` is:
+
+| Cause | `found` |
+|---|---|
+| a content's integer over 14284 bits (written in hexadecimal, `{"int": "<hex>"}`, above 64 bits) | `a number too long to write as text` |
+| a parameter's integer over 2126 bits (640 decimal digits: parameters are canonical JSON, SN-15, decimal) | `a number too long to write as text` |
+| containers nested more than 200 deep | `a value nested too deeply (more than 200 levels)` |
+| a container that holds itself | `a value that holds itself` |
+| the values of one request hold parts in several places beyond the bound (summed over the request) | `values with parts held in several places, whose copies would hold more than 1000000 values beyond those they hold once` |
+| a mapping that is not a `dict`, inside a content or a parameter | `a mapping that is not a dict (kind <kind>): pass a dict` |
+| the request's attachments, parameters or a trial's parameters not a `dict` (never read) | `a mapping that is not a dict: pass a dict` |
+| a NaN in a dict key or a set element | `a NaN in a mapping key or a set element (it does not read back as itself)` |
+| keys (or request names) equal once copied | `a mapping whose keys are equal once copied` |
+| set elements equal once copied | `a set whose elements are equal once copied` |
+| a parameter's dict key not a text | `a mapping with a key that is not a text` |
+| a request name not a text | `a name that is not a text, or a mapping that cannot be read` |
+| another kind (an object, a plain `Enum` or `Flag` member, a generator; bytes or a set in a parameter) | `a value of kind <kind>` |
+| any error while copying | `a value that raised an error when read` |
+| the request's action, actor, role or guidance version a `str` subclass (`where`: `the request`) | ``the action: a str subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly`` (and `the actor`, `the role`, `the guidance version`) |
+| the request's action not a text, or its actor, role or guidance version neither a text nor none | ``the action: a value of kind <kind>`` (likewise) |
+| any string in any refusal, built anywhere (its `found`, `where`, `required`, `cause`, and every string in its `detail`), longer than 4000 characters (`byoo.process.refusal.REFUSAL_TEXT_BOUND`) | its first 3900 characters, then ``... (first 3900 shown, <N> characters)`` |
+| a request's name (an action, an attachment, a parameter, a rule, a record) longer than 1000 characters, where a refusal names it | its first 1000 characters, then ``... (<N> characters)`` |
+| a container in a refusal's `detail` (a dict, list, tuple, set or frozenset, at any depth) with more than 1000 entries (`DETAIL_ENTRIES`) | its first 1000 entries, then one entry ``and <N> more`` (a dict: that key, with none) |
+| a list of names a refusal's text itself lists (the record kinds a store accepts, the fields of a kind, the choices of a field, the statuses a subject may take, the current heads of a history, in `byoo.records`) with more than 50 entries (`byoo.records.kinds.LISTED`) | its first 50 names, each shown as a name is (row above), then ``and <N> more``; a text of any length is still cut at 4000 characters (first row) |
+| a refusal as a whole (its found, where, required, cause and detail, in that order, against one budget) beyond 52000 bytes (`REFUSAL_BYTES`: UTF-8 bytes as JSON writes it without ASCII escapes, a `"` or `\` two bytes, a control character two or six, a lone surrogate six) or 10000 nodes in its detail (`DETAIL_NODES`: strings, other values, containers); a detail nested deeper than 100 levels or holding itself; an integer over 13288 bits | the string that crosses the budget keeps the characters that fit, then ``... (first <K> shown, <N> characters)``; no further entries kept, each open container ending with ``and <N> more``; ``a value nested too deeply, or holding itself, not shown``; ``an int of <N> bits``. A refusal written as JSON in UTF-8 is under 64 KiB, whatever it was built from |
+
+No refusal text is unbounded (round 9, one choke point). The `Refusal` type bounds every string it holds at
+construction (`found`, `where`, `required`, `cause`, and every string anywhere in `detail`: dict keys and values,
+elements, a dataclass's fields), so no site, present or future, can emit an unbounded text: a string longer than
+`REFUSAL_TEXT_BOUND` (4000 characters) keeps its first 3900 and its length; `detail` stays structured data. The
+bound is chosen from evidence: over the whole test suite (5053 tests, SCAT's records and pairing shapes, ANT's
+entry on its synthetic and hotel-keys data) the longest real refusal text is 260 characters (a `required` listing
+an action's record types), the longest real `detail` string 234, the longest real name 66 (an ANT IRI) and the
+longest text in ANT's process declaration 296; 4000 is about fifteen times the longest real text, so real texts
+pass intact. The refusal is also bounded as a whole (rounds 10 and 11, the table above): at most 1000 entries per
+container in its detail, 10000 nodes, and one budget of 52000 UTF-8 bytes (as JSON writes it) shared in order by
+its found, where, required, cause and detail, so that a refusal written as JSON in UTF-8 is under 64 KiB whatever
+it was built from, non-ASCII and control characters included. Real details hold one string of at most 234
+characters or tens of entries, and ANT's whole process, domain and tier declarations passed as a detail come
+through unchanged. Where a site names a request's name it shows it whole up to `NAME_SHOWN` (1000 characters, about
+fifteen times the longest real name), else its first 1000 and its length (``<first 1000>... (<N> characters)``);
+a kind's name at most 80 characters; a waiver's expiry or parameters by kind in a bounded form, never their repr
+(`the str "<up to 40 characters>"`, `a str of <N> characters (first 40 shown: "...")`, `the int <n>` or
+`an int of <N> bits` past 64 bits, `the float <x>`, `the bool <b>`, `bytes of <N> bytes`, `a list of <N> items`,
+`a dict of <N> entries`).
+
+What is shown of a refusal is also a display rule, kept at the same choke point. The `found`, `where`, `required` and `cause` of a `Refusal` are escaped for display when it is built. A refusal escapes every character that `str.isprintable` rejects (control characters, DEL, the C1 controls, U+2028 and U+2029, the bidirectional controls and lone surrogates, and also no-break and zero-width spaces, soft hyphens, other format characters, and private-use, tag and unassigned code points), written as `ascii` writes it (for example `\xa0`, `\u200b`, `\U000e0001`). Ordinary text, non-ASCII letters and the backslash itself are unchanged, so a refusal that echoes an unknown name is one printable line. The 4000-character bound counts the escaped text, and a cut never falls inside an escape. The strings in `detail` are data: they are cut but not escaped, and whatever shows a refusal escapes them. In `detail`, bytes and bytearrays show as ``<N> bytes``, and a `str`, `int` or `float` subclass becomes the plain value. A dataclass, or any value that is not a text, a number, a truth value, none, an enumeration member with the standard hash and equality of its kind, or a tuple or frozenset of these, used as a dict key or set element, shows as its type's name (keys that come out equal are told apart, ``<name> #2``). A set or frozenset of more than 1000 entries keeps its least 1000 in a fixed order, the same whatever the hash seed. The last entry ``and <N> more`` is recognised again after a JSON round trip, so bounding a bounded detail changes nothing.
+
+Why NaN keys are refused: NaN is not equal to itself, so two NaN keys are two keys in memory, while JSON reads every
+NaN back as one value: the records port would give back one key where the in-memory port keeps two. A NaN as a value
+or a list element lands. NaN and the infinities are written as JSON's `NaN`, `Infinity` and `-Infinity`, which
+Python reads and writes but which are not standard JSON. A `dict` subclass lands as a `dict`; a `MappingProxyType`
+or any other mapping that is not a `dict` is refused.
+
+**What the step accepts (the records-store half of PC-32's note).** The step accepts only builtin content (text,
+number, truth value, none, bytes, and lists, tuples, sets, frozensets and dicts of these), within the bounds this
+section states. A subclass of str, int, float or bytes, other than an IntEnum or StrEnum member, is refused under the
+tenth kind of PC-25 naming the attachment, because it can carry what its base kind cannot hold.
+
+**Subclasses of the scalar kinds are refused (round 7, the ACE's ruling).** A subclass of `str`, `int`, `float` or
+`bytes` can carry what its base kind cannot hold (an rdflib `Literal` carries a language and a datatype; converting
+it kept only its lexical text, a silent loss), so it is refused at every level (a request's name, a value, a nested
+element, a dict key, a set element, a parameter, a trial's parameter, and the request's action, actor, role and
+guidance version, each copied as a plain `str`), with PC-25's `DECLARATION_UNMET` and `found`
+naming the field first:
+``<field>: a <base> subclass (kind <kind>): pass the plain value and encode a term's language and datatype explicitly``
+(`an int subclass`: the article follows the kind's first letter),
+where `<field>` is ``attachment `<name>` ``, ``parameter `<key>` ``, `a name` (a request's attachment or parameter
+name), or, at the records port, ``<record kind> field `<field>` ``; `<kind>` is the kind's own name read through
+`type` (no method of the value runs, no repr), at most 80 characters shown. A caller encodes such a value explicitly
+(`str(term)` for an IRI, or a JSON-LD value object such as `{"@value": "lit", "@language": "en"}`). `IntEnum` and
+`StrEnum` members and `bool` still land as their base values; exact builtins land unchanged. The rule is
+`byoo.step.canonical.scalar_subclass_refusal`, and no path converts such a subclass.

@@ -7,6 +7,7 @@ from collections.abc import Callable, Iterable
 from typing import TYPE_CHECKING
 
 from byoo.coupling.declaration import Reason
+from byoo.shown import shown_name
 
 if TYPE_CHECKING:
     from byoo.coupling.evaluate import Evaluator, Finding, Graded
@@ -27,7 +28,7 @@ def overlay(status_of: Callable[[str], str] | None, record: str, status: str):
         if r == record:
             return status
         if status_of is None:
-            raise KeyError(r)
+            raise KeyError(shown_name(r))
         return status_of(r)
 
     return read

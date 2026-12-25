@@ -5,30 +5,106 @@ from __future__ import annotations
 
 from collections.abc import Sequence
 
-from byoo.coupling.declaration import DIRECTION, KINDS, Coupling, CouplingError, Facts, Reason
+from byoo.coupling.declaration import (
+    DIRECTION,
+    KINDS,
+    Coupling,
+    CouplingError,
+    Facts,
+    Reason,
+    Rung,
+)
+from byoo.coupling.facts import facts_kinds
+from byoo.shown import shown_list, shown_name, shown_repr
+
+_NAME = "a name that is exactly a str"
+_TEXT = "a text that is exactly a str"
+
+
+def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
+    """The names of the declarations that are not exactly a `str` (nor none, where none is the declaration's own
+    answer), and the entries of the couplings and of a ladder that are no declaration (a subclass of one is one): a
+    reason for each, naming the coupling and the place. No method of a value runs (its kind is read by `type`
+    alone), and no reason is built from the declarations' own comparisons."""
+    out: list[Reason] = []
+
+    def sequence(value: object, what: str, where: str) -> list:
+        if type(value) in (tuple, list):
+            return list(value)
+        problem = f"{what}: {shown_repr(value)}, which is not a tuple or a list"
+        out.append(Reason("RR-56", problem, where, "a collection of declarations"))
+        return []
+
+    def name(
+        rr: str, where: str, what: str, value: object, none_ok: bool = False, kind: str = _NAME
+    ) -> None:
+        if type(value) is str or (none_ok and value is None):
+            return
+        found = f"{what}: {shown_repr(value)}, which is not exactly a str"
+        out.append(Reason(rr, found, f"{where}, {what}", kind + (", or none" if none_ok else "")))
+
+    def entries(value: object, what: str, where: str, kind: type, phrase: str, rr: str) -> list:
+        """The (place, entry) pairs of a tuple or a list whose entries are `kind`; each other is a reason."""
+        got = []
+        held = where if where == what else f"{where}, {what}"
+        for k, v in enumerate(sequence(value, what, held)):
+            if issubclass(type(v), kind):
+                got.append((k, v))
+            else:
+                found = f"entry {k} of {what}: {shown_repr(v)}, which is not {phrase}"
+                place = f"entry {k} of {what}" if where == what else f"{where}, entry {k} of {what}"
+                out.append(Reason(rr, found, place, phrase))
+        return got
+
+    for _, c in entries(couplings, "couplings", "couplings", Coupling, "a coupling", "RR-56"):
+        where = f"coupling {shown_name(c.id)}"
+        name("RR-56", where, "id", c.id)
+        name("RR-61", where, "kind", c.kind)
+        name("RR-57", where, "constraint", c.constraint)
+        name("RR-58", where, "status type", c.status_type)
+        name("RR-63", where, "reason", c.reason, True, _TEXT)
+        name("RR-62", where, "direction", c.direction)
+        name("RR-59", where, "threshold", c.threshold, True)
+        name("RR-60", where, "tier", c.tier, True)
+        for j, rung in entries(c.ladder, "ladder", where, Rung, "a rung", "RR-59"):
+            name("RR-59", where, f"rung {j}, status", rung.status)
+            name("RR-60", where, f"rung {j}, tier", rung.tier, True)
+    return tuple(out)
 
 
 def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reason, ...]:
+    wrong = (*coupling_kinds(couplings), *facts_kinds(facts))
+    if wrong:
+        return wrong
     out: list[Reason] = []
     seen: set[str] = set()
     for c in couplings:
-        where = f"coupling constraint {c.id}"
+        where = f"coupling constraint {shown_name(c.id)}"
         if c.id in seen:
             out.append(
                 Reason(
                     "RR-56",
-                    f"id {c.id!r} declared twice",
-                    f"the second declaration of {c.id}",
+                    f"id {shown_repr(c.id)} declared twice",
+                    f"the second declaration of {shown_name(c.id)}",
                     "ids unique",
                 )
             )
         seen.add(c.id)
         if c.kind not in KINDS:
             out.append(
-                Reason("RR-61", f"kind {c.kind!r}", where, "one of threshold, ladder, aggregate")
+                Reason(
+                    "RR-61",
+                    f"kind {shown_repr(c.kind)}",
+                    where,
+                    "one of threshold, ladder, aggregate",
+                )
             )
         if c.direction != DIRECTION:
-            out.append(Reason("RR-62", f"direction {c.direction!r}", where, "direction X_P to X_D"))
+            out.append(
+                Reason(
+                    "RR-62", f"direction {shown_repr(c.direction)}", where, "direction X_P to X_D"
+                )
+            )
         if not c.reason or not c.reason.strip():
             out.append(Reason("RR-63", "no reason", where, "a reason"))
         own = facts.constraints.get(c.constraint)
@@ -36,7 +112,7 @@ def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reaso
             out.append(
                 Reason(
                     "RR-57",
-                    f"{c.constraint!r} not declared",
+                    f"{shown_repr(c.constraint)} not declared",
                     where,
                     "a declared domain constraint or derived value",
                 )
@@ -45,7 +121,7 @@ def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reaso
             out.append(
                 Reason(
                     "RR-57",
-                    f"{c.constraint!r} not declared",
+                    f"{shown_repr(c.constraint)} not declared",
                     where,
                     "a declared domain constraint or derived value",
                 )
@@ -55,31 +131,36 @@ def verify_couplings(couplings: Sequence[Coupling], facts: Facts) -> tuple[Reaso
             out.append(
                 Reason(
                     "RR-58",
-                    f"type {c.status_type!r} is not status-bearing",
+                    f"type {shown_repr(c.status_type)} is not status-bearing",
                     where,
                     "a status-bearing type",
                 )
             )
         if c.kind == "threshold" and sset is not None and c.threshold not in sset:
             out.append(
-                Reason("RR-59", f"status {c.threshold!r}", where, f"members of {list(sset.names)}")
+                Reason(
+                    "RR-59",
+                    f"status {shown_repr(c.threshold)}",
+                    where,
+                    f"members of {shown_list(sset.names)}",
+                )
             )
         if c.kind == "aggregate":
             if c.tier is not None and c.tier not in facts.tiers:
                 out.append(
                     Reason(
                         "RR-60",
-                        f"tier {c.tier!r}",
+                        f"tier {shown_repr(c.tier)}",
                         where,
-                        f"a declared tier of {list(facts.tiers.names)}",
+                        f"a declared tier of {shown_list(facts.tiers.names)}",
                     )
                 )
             for action in facts.written_by.get(c.constraint, ()):
                 out.append(
                     Reason(
                         "RR-67",
-                        f"{c.constraint} written by {action}",
-                        f"{c.constraint} and {action}",
+                        f"{shown_name(c.constraint)} written by {shown_name(action)}",
+                        f"{shown_name(c.constraint)} and {shown_name(action)}",
                         "a read-only derived value",
                     )
                 )
@@ -97,19 +178,24 @@ def _ladder(c, couplings, facts, sset, own) -> list[Reason]:
     ]
     by_status: dict[str, int] = {}
     for rung in c.ladder:
-        where = f"rung {rung.status} of ladder {c.id}"
+        where = f"rung {shown_name(rung.status)} of ladder {shown_name(c.id)}"
         known_tier = rung.tier is None or rung.tier in facts.tiers
         if sset is not None and rung.status not in sset:
             out.append(
-                Reason("RR-59", f"status {rung.status!r}", where, f"members of {list(sset.names)}")
+                Reason(
+                    "RR-59",
+                    f"status {shown_repr(rung.status)}",
+                    where,
+                    f"members of {shown_list(sset.names)}",
+                )
             )
         if not known_tier:
             out.append(
                 Reason(
                     "RR-60",
-                    f"tier {rung.tier!r}",
+                    f"tier {shown_repr(rung.tier)}",
                     where,
-                    f"a declared tier of {list(facts.tiers.names)}",
+                    f"a declared tier of {shown_list(facts.tiers.names)}",
                 )
             )
         by_status[rung.status] = by_status.get(rung.status, 0) + 1
@@ -119,7 +205,7 @@ def _ladder(c, couplings, facts, sset, own) -> list[Reason]:
             out.append(
                 Reason(
                     "RR-64",
-                    f"tier {rung.tier} stricter than own tier {own.tier}",
+                    f"tier {shown_name(rung.tier)} stricter than own tier {shown_name(own.tier)}",
                     where,
                     "a tier no stricter than the own tier",
                 )
@@ -128,7 +214,7 @@ def _ladder(c, couplings, facts, sset, own) -> list[Reason]:
             out.append(
                 Reason(
                     "RR-68",
-                    f"tier {rung.tier} on hard constraint {c.constraint}",
+                    f"tier {shown_name(rung.tier)} on hard constraint {shown_name(c.constraint)}",
                     where,
                     "rungs of the own tier or silent only",
                 )
@@ -136,7 +222,12 @@ def _ladder(c, couplings, facts, sset, own) -> list[Reason]:
     for status, n in by_status.items():
         if n > 1:
             out.append(
-                Reason("RR-65", f"{n} rungs at {status}", f"ladder {c.id}", "one rung per status")
+                Reason(
+                    "RR-65",
+                    f"{n} rungs at {shown_name(status)}",
+                    f"ladder {shown_name(c.id)}",
+                    "one rung per status",
+                )
             )
     if sset is not None:
         for t in thresholds:
@@ -151,8 +242,8 @@ def _ladder(c, couplings, facts, sset, own) -> list[Reason]:
                     out.append(
                         Reason(
                             "RR-66",
-                            f"silent rung at {rung.status}, threshold {t}",
-                            f"ladder {c.id}",
+                            f"silent rung at {shown_name(rung.status)}, threshold {shown_name(t)}",
+                            f"ladder {shown_name(c.id)}",
                             "no silent rung at or above the threshold",
                         )
                     )

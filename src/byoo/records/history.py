@@ -17,7 +17,8 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import datetime
 
-from byoo.records.kinds import Record, normalise_instant
+from byoo.records.kinds import LISTED, Record, normalise_instant
+from byoo.shown import bounded_text, shown_list, shown_name
 
 
 def _ordered(records: Iterable[Record]) -> list[Record]:
@@ -54,9 +55,9 @@ class ForkError(Exception):
     """A status was asked of a subject whose history forks; the answer would be a silent choice."""
 
     def __init__(self, fork: Fork):
-        super().__init__(
-            f"{fork.subject}: heads {list(fork.ids)} (to {[r['to'] for r in fork.heads]})"
-        )
+        ids = shown_list(fork.ids, limit=LISTED)
+        tos = shown_list([r["to"] for r in fork.heads], limit=LISTED)
+        super().__init__(bounded_text(f"{shown_name(fork.subject)}: heads {ids} (to {tos})"))
         self.fork = fork
 
 

@@ -1,0 +1,21 @@
+A6c-2c..2g plan note (planning only, no code). Sizes = changed source lines of the parked wip (WP6b-A6c-2-wip) per package, vs 2b-ii; tests come on top.
+
+Call sites (src/byoo; Refusal( constructions / f-string echoes of a name / raise X(f"...")):
+- process : 19 / 20 / 9   admissibility (found "action `A` where", required echoes), stage, status, permission, attachments, assembly (declaration texts), guard, detect, port, ontology
+- assembly: 0 / 11 / 0    pair (RR-89 text), domain, tiers, names, attributes (findings, not Refusal)
+- domain  : 5 / 9 / 6     registry (reasons/findings), completeness, loader, conform, guidance
+- coupling: 0 / 3 / 4     declaration, evaluate, validate, aggregate
+- records : 1 / 39 / 29   kinds (Refused rebuild), serialize, store, reconcile, history, ledger, command
+- step    : 14 / 14 / 8   step.py (unknown action LookupError at :387, DECLARATION_UNMET refusals), judge, records_port, canonical
+- tiers   : 9 / 6 / 5     route, waiver, tierset
+
+Proposed cut (the ACE-approved order; each <= ~600 source lines, one concern: migrate that package's texts to byoo.shown / bound_fields / bound_refusal):
+- 2c assembly   (~220): pair/domain/tiers/names/attributes + named tests from A6c-1 review: unhashable/raising-hash map keys-values raise at assembly; RR-89 text bounded, one line for newline names
+- 2d coupling + domain (~320): incl. A11 loader/registry/completeness port, tests/domain/test_bounded_texts.py and the A11 test edits
+- 2e records    (~170): kinds/serialize/store/reconcile (Refused rebuild via bound_refusal, D2 test Refused.of(r).refusal == r); SN-22 record-name half
+- 2f step + tiers (~155): written-type fix + tests/step/test_written_type_unhashable.py (str subclass with raising __eq__), judge/records_port/canonical, tiers; SN-22 action-name half
+- 2g process    (~275): admissibility/stage/status/permission/attachments/assembly + member_of; bound_fields in __post_init__ of the process declarations
+- A6c-3: repo-wide property test + registry (shown_registry.py, shown_drivers.py, test_bounded_everywhere.py)
+
+SN-22: after 2b-ii every Refusal's found/where/required is already escaped at the choke point (Refusal.__post_init__), so an unknown action in a Refusal (admissibility "action `a<NL>b` anywhere") is printable already. What is still raw are the NON-Refusal echoes: exception messages (step.py:387 LookupError uses !r, but records/kinds, records/serialize, records/store, tiers/waiver, process/ontology f-string raises) and findings/reasons. So the named test 'SN-22: an unknown action name and an unknown record name holding a newline, ESC, NUL, bidi controls and a lone surrogate appear in the refusal as one printable escaped line' goes in 2e (write of an unknown record type, real entry point) and 2f (step run with an unknown action), each with the sentence 'SN-22' in the docstring; the Refusal half passes on arrival (a killer), the message/finding half is red first. The surface's one-line form stays in U15's table.
+Caveat for 2d: 'domain' reasons already hold names the registry echoes ("type `t` is not declared by the domain"): bounded by bound_fields, escaped by bounded_text.

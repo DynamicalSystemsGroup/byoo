@@ -1,0 +1,14 @@
+fast: rc=0
+s2b-workercap: rc=0
+s3-surface: rc=0
+s4-rest: rc=0
+scat: rc=0
+scat-lint: rc=0
+collect-all: rc=0
+collect-union: rc=0
+s2b-workercap: 163 passed in 48.95s
+s3-surface: 9853 passed, 40 warnings in 1621.81s (0:27:01)
+s4-rest: 22299 passed, 8 skipped, 341 warnings in 800.75s (0:13:20)
+scat-tools: 5759 passed, 26 skipped, total 5785 equals the baseline
+coverage: the shards' test ids equal the whole tree's (37305 ids)
+DONE

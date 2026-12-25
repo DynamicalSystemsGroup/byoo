@@ -18,7 +18,7 @@ It holds an abstract base for ontology-governed models: a generalised dynamical 
 
 ## Branching
 
-`dev` takes day-to-day commits (records, scopes, notes, spikes, work in progress). `main` receives only merges of pull requests from `dev`.
+`dev` takes day-to-day commits (records, scopes, notes, spikes, work in progress). `main` receives only merges of pull requests from `dev`. After each such merge, close the loop: merge `main` back into `dev` (a merge with no file changes), then check that `git rev-list --count origin/dev..origin/main` is 0 and `git diff origin/main origin/dev -- . ':!work-packages'` holds only what `dev` has added since.
 
 ## The imported SCAT code
 

@@ -19,16 +19,23 @@ Nothing here reads a file, writes one or opens a store: it takes graphs and retu
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 
 from rdflib import BNode, Graph, Namespace, URIRef
 from rdflib.namespace import RDF, SH
 
+from byoo.domain.neighbourhood import widen
 from byoo.domain.registry import Finding, Registry
+from byoo.shown import bounded_text, shown_name
 
 CONFORM = Namespace("https://w3id.org/byoo/conform#")
 
 _SHACL_TIERS = {SH.Violation: "violation", SH.Warning: "warning", SH.Info: "info"}
+
+
+def _term(term: object) -> str:
+    """A term of a graph (an IRI, a blank node, a literal) as a message shows it: its text, as a name."""
+    return shown_name(str(term))
 
 
 def _rule_of(shapes: Graph, shape) -> str | None:
@@ -72,7 +79,7 @@ def _sense(registry: Registry | None, rule: str, tier: str) -> str:
         return ""
     r = registry.rules.get(rule)
     if r is None:
-        raise LookupError(f"rule {rule} is not in the registry")
+        raise LookupError(bounded_text(f"rule {shown_name(rule)} is not in the registry"))
     return r.sense
 
 
@@ -82,33 +89,67 @@ def conform(
     *,
     registry: Registry | None = None,
     tiers: Mapping[URIRef, str] | None = None,
+    focus: Collection[URIRef] | None = None,
+    reach: int = 0,
 ) -> tuple[Finding, ...]:
     """Validate the records `data` against the `shapes` and return one finding for each violation.
 
     `registry`, when given, supplies the sense of each finding and refuses a rule it does not declare.
     `tiers` maps a SHACL severity to a tier of the pairing. The findings come in a fixed order (rule, record,
     place, message) so that a run can be compared with another.
+
+    `focus`, when given, limits the findings to those about these records, and the engine is shown only what a
+    rule of that `reach` can read from them: the records within `reach` hops of the focus (see `neighbourhood`)
+    and what they state. A finding about a record outside the focus is not made. None judges every record; an
+    empty focus judges nothing. The engine's own `focus_nodes` is not used: it filters the records that a
+    nested shape (`sh:not`, `sh:or`, `sh:node`, `sh:qualifiedValueShape`) is evaluated on as well, so a value
+    that is a literal or a record outside the focus is never judged and the nested shape reads as satisfied.
     """
     from pyshacl import validate  # the one place the engine is named
 
+    if focus is not None:
+        if not focus:
+            return ()
+        wanted = {str(n) for n in focus}
+        shown = Graph()
+        for prefix, namespace in data.namespaces():  # the engine's messages are written with them
+            shown.bind(prefix, namespace)
+        for node in widen((data,), focus, reach):
+            for triple in data.triples((node, None, None)):
+                shown.add(triple)
+            for triple in data.triples((None, None, node)):
+                shown.add(triple)
+        found = conform(shown, shapes, registry=registry, tiers=tiers)
+        return tuple(f for f in found if f.record in wanted)
+
     tiers = {**_SHACL_TIERS, **(tiers or {})}
+    # the engine adds axioms to the shapes graph it is handed: it is handed a copy (same triples, blank nodes and
+    # prefixes), so that the caller's graph is never changed (N-11)
+    engine_shapes = Graph(bind_namespaces="none")
+    for prefix, namespace in shapes.namespaces():
+        engine_shapes.bind(prefix, namespace)
+    engine_shapes += shapes
     _, report, text = validate(
-        data, shacl_graph=shapes, inference="none", advanced=True, allow_warnings=True
+        data, shacl_graph=engine_shapes, inference="none", advanced=True, allow_warnings=True
     )
     if not isinstance(report, Graph):  # the engine refused the shapes: it says why
         raise ValueError(  # noqa: TRY004 (a refusal of the shapes, not a wrong type of argument)
-            f"the shapes graph is refused: {getattr(report, 'message', text)}"
+            bounded_text(f"the shapes graph is refused: {getattr(report, 'message', text)}")
         )
     found = []
     for res in report.subjects(RDF.type, SH.ValidationResult):
         source = report.value(res, SH.sourceShape)
         rule = _rule_of(shapes, source)
         if rule is None:
-            raise ValueError(f"shape {source} states no rule: it needs a `conform:rule` id")
+            raise ValueError(
+                bounded_text(f"shape {_term(source)} states no rule: it needs a `conform:rule` id")
+            )
         severity = report.value(res, SH.resultSeverity)
         tier = tiers.get(severity)
         if tier is None:
-            raise ValueError(f"severity {severity} of shape {source} maps to no tier")
+            raise ValueError(
+                bounded_text(f"severity {_term(severity)} of shape {_term(source)} maps to no tier")
+            )
         focus = report.value(res, SH.focusNode)
         place = _place_of(shapes, source, report.value(res, SH.resultPath))
         message = str(report.value(res, SH.resultMessage) or "")

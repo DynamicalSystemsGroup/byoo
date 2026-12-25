@@ -1,0 +1,687 @@
+"""The matrix of the declared-name-kinds test: a pairing that declares every kind of declaration, the positions of
+it that hold a name, and the values that are not exactly a `str`, put at each position in turn.
+
+The module is imported by the test and by the child process that runs a group of cases (`python -c`, killed on a
+time limit), so that a case that hangs or grows is a failure of the test and never a hang of the run.
+"""
+
+from __future__ import annotations
+
+import enum
+import json
+import re
+from dataclasses import dataclass, replace
+
+from byoo.assembly import Pairing, check
+from byoo.assembly.domain import (
+    Completeness,
+    Constraint,
+    DomainDeclaration,
+    EdgeDecl,
+    FieldDecl,
+    TypeDecl,
+)
+from byoo.assembly.pair import Ask, GuardDecl, NameMap, PairDeclaration
+from byoo.assembly.tiers import TierDecl, TierDeclaration
+from byoo.coupling import Coupling, Rung
+from byoo.process import (
+    REQUIRED_KEYS,
+    Action,
+    AdmissibilityEntry,
+    Attachment,
+    Attribute,
+    Attribution,
+    Citation,
+    Direction,
+    Effect,
+    Enforcement,
+    Exemption,
+    PermissionRule,
+    PredicateKind,
+    ProcessOntology,
+    Role,
+    RoleKind,
+    StatusChange,
+    StatusScheme,
+    Transition,
+)
+from byoo.shown import TEXT_BOUND
+from byoo.tiers import WaiverRule
+
+
+def full() -> Pairing:
+    """An accepted pairing with every declaration of the three ontologies, the tiers and the pair in it."""
+    process = ProcessOntology(
+        roles=(Role("R1", RoleKind.PERSON), Role("M1", RoleKind.MACHINE)),
+        unrecorded="U",
+        stages=("A", "B"),
+        transitions=(
+            Transition("t0", "U", "A", PredicateKind.PERSON, "R1", Direction.START, "go"),
+            Transition(
+                "t1", "A", "B", PredicateKind.PERSON, "R1", Direction.FORWARD, "on", guard="g1"
+            ),
+            Transition("t2", "B", "A", PredicateKind.DETECT, "M1", Direction.BACKWARD, "rdr1"),
+        ),
+        status_schemes=(
+            StatusScheme(("T1",), ("s0", "s1", "s2"), "s0", declared_least="s0"),
+            StatusScheme(("T3",), ("p0", "p1"), "p0", status_field="state"),
+        ),
+        status_changes=(StatusChange("c1", "s0", "s1", "R1", guard="g1"),),
+        actions=(
+            Action("a1", Effect.RECORD, writes=("T1",), attachments=(Attachment("n1"),)),
+            Action("a2", Effect.STATUS, writes=("T1",)),
+            Action("a3", Effect.READ),
+            Action("a6", Effect.STAGE),
+            Action(
+                "a7",
+                Effect.PROCESS_RECORD,
+                attachments=(Attachment("j", Attribution.REQUIRED, lands=True),),
+            ),
+        ),
+        admissibility=(AdmissibilityEntry("a1", "A", "s0", True, "ok"),),
+        exemptions=(Exemption("a1", "s2", "kept"),),
+        always_admissible=frozenset({"a3"}),
+        permissions=(
+            PermissionRule("R1", "a1", True, "r", "s0", "A", Enforcement.BASE, "s0", "fix"),
+        ),
+        attributes=(
+            *(Attribute(k, "R1 does it.", (Citation("role", ("R1",)),)) for k in REQUIRED_KEYS),
+            Attribute(
+                "all",
+                "everything",
+                (
+                    Citation("action", ("a1",)),
+                    Citation("attachment", ("a1", "n1")),
+                    Citation("stage", ("A",)),
+                    Citation("transition", ("t0",)),
+                    Citation("status change", ("c1",)),
+                    Citation("permission rule", ("R1", "a1")),
+                    Citation("admissibility entry", ("a1",)),
+                    Citation("tier", ("t1",)),
+                    Citation("waiver rule", ("t2",)),
+                ),
+            ),
+        ),
+        name="P",
+        version="1",
+    )
+
+    def plain(key: str) -> TypeDecl:
+        return TypeDecl(key, identity="by key", fields=(FieldDecl("f1", "text"),))
+
+    t1 = TypeDecl(
+        "T1",
+        identity="by key",
+        fields=(
+            FieldDecl("f1", "text"),
+            FieldDecl("f2", "value-set", value_set="vs1"),
+            FieldDecl("r1", "reference", target="T2", role="owner", cardinality="exactly-one"),
+            FieldDecl("r2", "reference", target=("T2", "T3"), role="peer", cardinality="any"),
+        ),
+        scopes=("D1",),
+        shareable=True,
+        identity_fields=("f1",),
+    )
+    domain = DomainDeclaration(
+        types=(t1, plain("T2"), plain("T3")),
+        value_sets={"vs1": ("a", "b")},
+        dimensions={"D1": ("m1", "m2")},
+        edges=(
+            EdgeDecl("e1", ends=(("T1", "T2"),), opposes="e2"),
+            EdgeDecl("e2", ends=(("T2", "T1"),)),
+        ),
+        constraints=(
+            Constraint(
+                "c1",
+                "field-presence",
+                tier="t2",
+                sense="soft",
+                types=("T1",),
+                fields=(("T1", "f1"),),
+                reach=("D1", "m1"),
+            ),
+            Constraint(
+                "c2",
+                "field-presence",
+                tier="t1",
+                sense="hard",
+                types=("T1",),
+                fields=(("T1", "f2"),),
+            ),
+            Constraint("c3", "edge-ends", tier="t3", sense="soft", edge_types=("e1",)),
+            Constraint("c4", "written-form", tier="t3", sense="soft", reason="its own reason"),
+        ),
+        completeness=(Completeness("k1", "completeness-coverage", types=("T1", "T2"), tier="t2"),),
+        templates={"T1": "a template"},
+        guidance={"T2": "a guidance text"},
+        exceptions={"written-form": "why"},
+        name="D",
+        version="2",
+    )
+    tiers = TierDeclaration(
+        tiers=(
+            TierDecl("t1", True, False, False),
+            TierDecl("t2", False, True, False),
+            TierDecl("t3", False, False, True),
+        ),
+        waiver_rules=(WaiverRule("t2", "a7", "j", None, "rule", "record"),),
+    )
+    pair = PairDeclaration(
+        state_fields=(("T1", "f2"),),
+        operations=frozenset({"a1"}),
+        guards=(
+            GuardDecl(
+                "g1", asks=(Ask("findings-of-check", check="c1", status="s2", status_type="T1"),)
+            ),
+            GuardDecl(
+                "rdr1", kind="reader", asks=(Ask("count-by-status", status="s1", status_type="T1"),)
+            ),
+        ),
+        couplings=(
+            Coupling("k1", "threshold", "c1", "T1", reason="r", threshold="s1"),
+            Coupling(
+                "k2", "ladder", "c3", "T1", reason="r", ladder=(Rung("s0", "t3"), Rung("s1", None))
+            ),
+            Coupling("k3", "aggregate", "d1", "T1", reason="r", tier="t3"),
+        ),
+        derived=frozenset({"d1", "d2"}),
+        written_by={"d2": ("a1",)},
+        names=NameMap(record_types={"X1": "T2"}, checks={"x1": "c2"}, tiers={"xt": "t1"}),
+    )
+    return Pairing(process, domain, tiers, pair, readers=("rdr1",))
+
+
+# ---- a path into a pairing: `process.transitions[1].decider`, `domain.value_sets{vs1}[0]`, ...
+
+
+_TOKEN = re.compile(r"\.?(\w+)|\[(\d+)\]|\{([^}]*)\}|<([^>]*)>|\|([^|]*)\|")
+
+
+def steps(path: str) -> list[tuple[str, object]]:
+    """The steps of a path: an attribute, an index `[n]`, the value of a mapping at a key `{k}`, a key of a
+    mapping `<k>` (replaced), a member of a set `|m|` (replaced)."""
+    out: list[tuple[str, object]] = []
+    for m in _TOKEN.finditer(path):
+        attr, idx, val, key, elem = m.groups()
+        if attr:
+            out.append(("attr", attr))
+        elif idx:
+            out.append(("idx", int(idx)))
+        elif val is not None:
+            out.append(("val", val))
+        elif key is not None:
+            out.append(("key", key))
+        else:
+            out.append(("elem", elem))
+    return out
+
+
+def get(obj, parts):
+    for kind, arg in parts:
+        if kind == "attr":
+            obj = getattr(obj, arg)
+        elif kind in ("idx", "val"):
+            obj = obj[arg]
+        else:
+            return arg
+    return obj
+
+
+def put(obj, parts, value):
+    """`obj` with the place `parts` names holding `value` (the objects along the way are rebuilt)."""
+    if not parts:
+        return value
+    (kind, arg), rest = parts[0], parts[1:]
+    if kind == "attr":
+        return replace(obj, **{arg: put(getattr(obj, arg), rest, value)})
+    if kind == "idx":
+        seq = list(obj)
+        seq[arg] = put(seq[arg], rest, value)
+        return type(obj)(seq)
+    if kind == "val":
+        return {**obj, arg: put(obj[arg], rest, value)}
+    if kind == "key":
+        return {(value if k == arg else k): v for k, v in obj.items()}
+    return type(obj)((set(obj) - {arg}) | {value})
+
+
+# ---- the values that are not exactly a str
+
+
+CALLS: list[str] = []
+
+
+class Probe:
+    """A value that is no text and records every method of it that runs (the test says none did)."""
+
+    def __repr__(self):
+        CALLS.append("__repr__")
+        return "probe"
+
+    def __str__(self):
+        CALLS.append("__str__")
+        return "probe"
+
+    def __format__(self, spec):
+        CALLS.append("__format__")
+        return "probe"
+
+    def __hash__(self):
+        CALLS.append("__hash__")
+        return 1
+
+    def __eq__(self, other):
+        CALLS.append("__eq__")
+        return False
+
+    def __bool__(self):
+        CALLS.append("__bool__")
+        return True
+
+    def __len__(self):
+        CALLS.append("__len__")
+        return 1
+
+    def __iter__(self):
+        CALLS.append("__iter__")
+        return iter(())
+
+    def __lt__(self, other):
+        CALLS.append("__lt__")
+        return False
+
+
+class HostileText(str):
+    """A text of a subclass whose own methods raise: judged by its type, before any method of it runs."""
+
+    def __eq__(self, other):
+        CALLS.append("__eq__")
+        raise RuntimeError("the equality of a name ran")
+
+    def __ne__(self, other):
+        CALLS.append("__ne__")
+        raise RuntimeError("the equality of a name ran")
+
+    def __repr__(self):
+        CALLS.append("__repr__")
+        raise RuntimeError("the repr of a name ran")
+
+    def __str__(self):
+        CALLS.append("__str__")
+        raise RuntimeError("the str of a name ran")
+
+    __hash__ = str.__hash__
+
+
+class HostileHashText(HostileText):
+    def __hash__(self):
+        CALLS.append("__hash__")
+        raise RuntimeError("the hash of a name ran")
+
+
+class Colour(enum.Enum):
+    RED = "red"
+
+
+class Text(str):
+    """A text of a subclass: the characters of the name it stands for."""
+
+
+def _deep(n: int = 3000) -> list:
+    out: list = []
+    for _ in range(n):
+        out = [out]
+    return out
+
+
+# kind -> (builds the value from the text the place held, whether the value can be hashed)
+KINDS = {
+    "an int": (lambda s: 5, True),
+    "a float": (lambda s: 1.5, True),
+    "bytes": (lambda s: b"x", True),
+    "none": (lambda s: None, True),
+    "a list": (lambda s: [s], False),
+    "a tuple": (lambda s: (s, s), True),
+    "a dict": (lambda s: {s: 1}, False),
+    "a set": (lambda s: {s}, False),
+    "an enum member": (lambda s: Colour.RED, True),
+    "a subclass of str": (lambda s: Text(s), True),
+    "a member of a str enum": (lambda s: enum.StrEnum("Named", {"X": s}).X, True),
+    "a probe": (lambda s: Probe(), True),
+    "a subclass of str whose equality and repr raise": (lambda s: HostileText(s), True),
+    "a subclass of str whose hash raises": (lambda s: HostileHashText(s), False),
+    "a long list": (lambda s: [0] * 100_000, False),
+    "a deep list": (lambda s: _deep(), False),
+    "long bytes": (lambda s: b"y" * 1_000_000, True),
+}
+
+
+@dataclass(frozen=True)
+class Pos:
+    """A place of `full()` that holds a name. `decl` and `what` are the words a reason names it by; `none_ok`
+    says that none is the declaration's own answer there (so none is not a wrong kind); `hashed` says that the
+    place is a member of a set or a key of a mapping (so a value that cannot be hashed cannot be put there);
+    `wording` replaces `not exactly a str` where the place's reason has always been another sentence."""
+
+    path: str
+    decl: str
+    what: str
+    none_ok: bool = False
+    hashed: bool = False
+    wording: str = "not exactly a str"
+    skip_kinds: tuple[str, ...] = ()
+    group: str = ""
+
+
+def _p(path, decl, what, flags="", wording="not exactly a str", skip=()):
+    return Pos(
+        path,
+        decl,
+        what,
+        "o" in flags,
+        "h" in flags,
+        wording,
+        tuple(skip),
+        path.split(".")[0],
+    )
+
+
+POSITIONS: tuple[Pos, ...] = (
+    # the process ontology
+    _p("process.roles[0].name", "role", "name"),
+    _p("process.unrecorded", "process ontology", "unrecorded stage", "o"),
+    _p("process.stages[0]", "process ontology", "entry 0 of stages"),
+    _p("process.transitions[1].id", "transition", "id"),
+    _p("process.transitions[1].from_", "transition", "from stage"),
+    _p("process.transitions[1].to", "transition", "to stage"),
+    _p("process.transitions[1].decider", "transition", "decider"),
+    _p("process.transitions[2].predicate", "transition", "predicate"),
+    _p("process.transitions[1].guard", "transition", "guard", "o"),
+    _p("process.status_schemes[0].record_types[0]", "status set", "entry 0 of record types"),
+    _p("process.status_schemes[0].values[0]", "status set", "entry 0 of values"),
+    _p("process.status_schemes[0].initial", "status set", "initial status"),
+    _p("process.status_schemes[0].declared_least", "status set", "least element", "o"),
+    _p("process.status_schemes[1].status_field", "status set", "status field", "", "not a text"),
+    _p("process.status_changes[0].id", "status change", "id"),
+    _p("process.status_changes[0].from_", "status change", "from status"),
+    _p("process.status_changes[0].to", "status change", "to status"),
+    _p("process.status_changes[0].decider", "status change", "decider"),
+    _p("process.status_changes[0].guard", "status change", "guard", "o"),
+    _p("process.actions[0].name", "action", "name"),
+    _p("process.actions[0].writes[0]", "action", "entry 0 of writes"),
+    _p("process.actions[0].attachments[0].name", "action", "attachment 0, name"),
+    _p("process.admissibility[0].action", "admissibility entry", "action"),
+    _p("process.admissibility[0].stage", "admissibility entry", "stage", "o"),
+    _p("process.admissibility[0].status", "admissibility entry", "status", "o"),
+    _p("process.exemptions[0].action", "exemption", "action"),
+    _p("process.exemptions[0].status", "exemption", "status"),
+    _p("process.always_admissible|a3|", "process ontology", "member of always admissible", "h"),
+    _p("process.permissions[0].role", "permission rule", "role"),
+    _p("process.permissions[0].action", "permission rule", "action"),
+    _p("process.permissions[0].stage", "permission rule", "stage", "o"),
+    _p("process.permissions[0].status", "permission rule", "status", "o"),
+    _p("process.permissions[0].from_status", "permission rule", "status left", "o"),
+    _p("process.attributes[0].key", "attribute", "key"),
+    _p("process.attributes[0].cites[0].kind", "attribute", "citation 0, kind"),
+    _p("process.attributes[0].cites[0].names[0]", "attribute", "entry 0 of names of citation 0"),
+    _p("process.attributes[4].cites[1].names[1]", "attribute", "entry 1 of names of citation 1"),
+    _p("process.attributes[0].reason", "attribute", "reason"),
+    # the closed sets: a text of the set, or a member of its enumeration
+    _p("process.roles[0].kind", "role", "kind", "", ""),
+    _p("process.transitions[1].trigger", "transition", "predicate kind", "", ""),
+    _p("process.transitions[1].direction", "transition", "direction", "", ""),
+    _p("process.actions[0].effect", "action", "effect"),
+    _p("process.actions[0].attribution", "action", "attribution", "", ""),
+    _p("process.actions[0].attachments[0].requirement", "action", "requirement", "", ""),
+    _p("process.permissions[0].enforcement", "permission rule", "enforcement", "", ""),
+    # the tiers
+    _p("tiers.tiers[0].name", "tier", "name"),
+    _p("tiers.waiver_rules[0].tier", "waiver rule", "tier"),
+    _p("tiers.waiver_rules[0].action", "waiver rule", "action", "o"),
+    _p("tiers.waiver_rules[0].justification", "waiver rule", "justification", "o"),
+    _p("tiers.waiver_rules[0].expiry", "waiver rule", "expiry", "o"),
+    _p("tiers.waiver_rules[0].constraint", "waiver rule", "parameter naming the rule", "o"),
+    _p("tiers.waiver_rules[0].record", "waiver rule", "parameter naming the record", "o"),
+    # the domain ontology
+    _p("domain.types[0].key", "type", "key"),
+    _p("domain.types[0].identity", "type", "identity statement", "o"),
+    _p("domain.types[0].fields[0].key", "type", "field 0, key"),
+    _p("domain.types[0].fields[0].kind", "type", "field 0, value kind", "o"),
+    _p("domain.types[0].fields[1].value_set", "type", "field 1, value set", "o"),
+    _p("domain.types[0].fields[2].role", "type", "field 2, role", "o"),
+    _p("domain.types[0].fields[2].cardinality", "type", "field 2, cardinality", "o"),
+    _p(
+        "domain.types[0].fields[2].target",
+        "type",
+        "reference",
+        "",
+        "not a type name",
+        ("a list", "a tuple"),
+    ),
+    _p("domain.types[0].fields[3].target[0]", "type", "reference", "", "not a type name"),
+    _p("domain.types[0].scopes[0]", "type", "entry 0 of scopes"),
+    _p("domain.types[0].identity_fields[0]", "type", "entry 0 of identity fields"),
+    _p("domain.edges[0].key", "edge type", "key"),
+    _p("domain.edges[0].ends[0][0]", "edge type", "end 0, first type"),
+    _p("domain.edges[0].ends[0][1]", "edge type", "end 0, second type"),
+    _p("domain.edges[0].opposes", "edge type", "opposite", "o"),
+    _p("domain.constraints[0].id", "constraint", "id"),
+    _p("domain.constraints[0].kind", "constraint", "kind", "o"),
+    _p("domain.constraints[0].tier", "constraint", "tier", "o"),
+    _p("domain.constraints[0].sense", "constraint", "sense", "o"),
+    _p("domain.constraints[0].types[0]", "constraint", "entry 0 of types"),
+    _p("domain.constraints[0].fields[0][0]", "constraint", "field 0, type"),
+    _p("domain.constraints[0].fields[0][1]", "constraint", "field 0, field"),
+    _p("domain.constraints[2].edge_types[0]", "constraint", "entry 0 of edge types"),
+    _p("domain.constraints[0].reach[0]", "constraint", "reach, dimension"),
+    _p("domain.constraints[0].reach[1]", "constraint", "reach, member", "o"),
+    _p("domain.constraints[3].reason", "constraint", "reason", "o"),
+    _p("domain.completeness[0].id", "completeness rule", "id"),
+    _p("domain.completeness[0].family", "completeness rule", "family", "o"),
+    _p("domain.completeness[0].types[0]", "completeness rule", "entry 0 of types"),
+    _p("domain.completeness[0].tier", "completeness rule", "tier", "o"),
+    _p("domain.value_sets<vs1>", "domain ontology", "key of value sets", "h"),
+    _p("domain.value_sets{vs1}[0]", "domain ontology", "entry 0 of value set vs1"),
+    _p("domain.dimensions<D1>", "domain ontology", "key of dimensions", "h"),
+    _p("domain.dimensions{D1}[0]", "domain ontology", "entry 0 of dimension D1"),
+    _p("domain.templates<T1>", "domain ontology", "key of templates", "h"),
+    _p("domain.guidance<T2>", "domain ontology", "key of guidance texts", "h"),
+    _p("domain.exceptions<written-form>", "domain ontology", "key of exceptions", "h"),
+    _p("domain.exceptions{written-form}", "domain ontology", "exception written-form, reason"),
+    # the pair
+    _p("pair.state_fields[0][0]", "pair", "process state 0, type"),
+    _p("pair.state_fields[0][1]", "pair", "process state 0, field"),
+    _p("pair.operations|a1|", "pair", "member of operations", "h"),
+    _p("pair.guards[0].name", "guard", "name"),
+    _p("pair.guards[0].kind", "guard", "kind"),
+    _p("pair.guards[0].asks[0].question", "guard", "ask 0, question", "o"),
+    _p("pair.guards[0].asks[0].check", "guard", "ask 0, check", "o"),
+    _p("pair.guards[0].asks[0].status", "guard", "ask 0, status", "o"),
+    _p("pair.guards[0].asks[0].status_type", "guard", "ask 0, status type", "o"),
+    _p("pair.couplings[0].id", "coupling", "id"),
+    _p("pair.couplings[0].kind", "coupling", "kind"),
+    _p("pair.couplings[0].constraint", "coupling", "constraint"),
+    _p("pair.couplings[0].status_type", "coupling", "status type"),
+    _p("pair.couplings[0].reason", "coupling", "reason", "o"),
+    _p("pair.couplings[0].direction", "coupling", "direction"),
+    _p("pair.couplings[0].threshold", "coupling", "threshold", "o"),
+    _p("pair.couplings[1].ladder[0].status", "coupling", "rung 0, status"),
+    _p("pair.couplings[1].ladder[0].tier", "coupling", "rung 0, tier", "o"),
+    _p("pair.couplings[2].tier", "coupling", "tier", "o"),
+    _p("pair.derived|d1|", "pair", "member of derived", "h"),
+    _p("pair.written_by<d2>", "pair", "key of written by", "h"),
+    _p("pair.written_by{d2}[0]", "pair", "entry 0 of writers of d2"),
+    _p("pair.names.record_types<X1>", "name map", "record type part", "h"),
+    _p("pair.names.record_types{X1}", "name map", "record type part", ""),
+    _p("pair.names.checks<x1>", "name map", "check part", "h"),
+    _p("pair.names.checks{x1}", "name map", "check part", ""),
+    _p("pair.names.tiers<xt>", "name map", "tier part", "h"),
+    _p("pair.names.tiers{xt}", "name map", "tier part", ""),
+    _p("readers[0]", "pairing", "entry 0 of readers"),
+)
+
+
+@dataclass(frozen=True)
+class Coll:
+    """A place of `full()` that holds a collection (of declarations or of names), or a mapping."""
+
+    path: str
+    decl: str
+    what: str
+    group: str = ""
+    none_ok: bool = False
+
+
+def _c(path, decl, what, none_ok=False):
+    return Coll(
+        path,
+        decl,
+        what,
+        "process" if path.startswith("readers") else path.split(".")[0],
+        none_ok,
+    )
+
+
+COLLECTIONS: tuple[Coll, ...] = (
+    *(
+        _c(f"process.{f}", "process ontology", f.replace("_", " "))
+        for f in (
+            "roles",
+            "stages",
+            "transitions",
+            "status_schemes",
+            "status_changes",
+            "actions",
+            "admissibility",
+            "exemptions",
+            "always_admissible",
+            "permissions",
+            "attributes",
+        )
+    ),
+    _c("process.actions[0].writes", "action", "writes"),
+    _c("process.actions[0].attachments", "action", "attachments"),
+    _c("process.status_schemes[0].record_types", "status set", "record types"),
+    _c("process.status_schemes[0].values", "status set", "values"),
+    _c("process.attributes[0].cites", "attribute", "citations"),
+    _c("process.attributes[0].cites[0].names", "attribute", "names"),
+    _c("tiers.tiers", "tier set", "tiers"),
+    _c("tiers.waiver_rules", "tier set", "waiver rules"),
+    *(
+        _c(f"domain.{f}", "domain ontology", f.replace("_", " "))
+        for f in (
+            "types",
+            "value_sets",
+            "dimensions",
+            "edges",
+            "constraints",
+            "completeness",
+            "templates",
+            "guidance",
+            "exceptions",
+        )
+    ),
+    _c("domain.types[0].fields", "type", "fields"),
+    _c("domain.types[0].scopes", "type", "scopes"),
+    _c("domain.types[0].identity_fields", "type", "identity fields"),
+    _c("domain.edges[0].ends", "edge type", "ends"),
+    _c("domain.edges[0].ends[0]", "edge type", "end"),
+    _c("domain.constraints[0].types", "constraint", "types"),
+    _c("domain.constraints[0].fields", "constraint", "fields"),
+    _c("domain.constraints[0].fields[0]", "constraint", "field"),
+    _c("domain.constraints[2].edge_types", "constraint", "edge types"),
+    _c("domain.constraints[0].reach", "constraint", "reach", True),
+    _c("domain.completeness[0].types", "completeness rule", "types"),
+    _c("domain.value_sets{vs1}", "domain ontology", "value set"),
+    _c("domain.dimensions{D1}", "domain ontology", "dimension"),
+    *(
+        _c(f"pair.{f}", "pair", f.replace("_", " "))
+        for f in ("state_fields", "operations", "guards", "couplings", "derived", "written_by")
+    ),
+    _c("pair.state_fields[0]", "pair", "process state"),
+    _c("pair.guards[0].asks", "guard", "asks"),
+    _c("pair.couplings[1].ladder", "coupling", "ladder"),
+    _c("pair.written_by{d2}", "pair", "writers"),
+    _c("pair.names.record_types", "name map", "record type part"),
+    _c("pair.names.checks", "name map", "check part"),
+    _c("pair.names.tiers", "name map", "tier part"),
+    _c("readers", "pairing", "readers"),
+)
+
+NOT_COLLECTIONS = {"an int": 5, "none": None, "a text": "ab", "a probe": None}
+
+
+def group_of(pos) -> str:
+    return "process" if pos.path.startswith("readers") else pos.group
+
+
+def run_collection(coll: Coll, kind: str) -> dict:
+    """What `check` did with `coll` holding a value that is no collection."""
+    value = Probe() if kind == "a probe" else NOT_COLLECTIONS[kind]
+    pairing = put(full(), steps(coll.path), value)
+    return observed(pairing)
+
+
+def mutate(pairing: Pairing, pos: Pos, kind: str):
+    """`pairing` with the place `pos` names holding a value of `kind`, and the text the place held."""
+    parts = steps(pos.path)
+    text = parts[-1][1] if parts[-1][0] in ("key", "elem") else get(pairing, parts)
+    make, _ = KINDS[kind]
+    value = make(text if isinstance(text, str) else "x")
+    return put(pairing, parts, value), value
+
+
+def cases() -> list[tuple[Pos, str]]:
+    out = []
+    for pos in POSITIONS:
+        for kind, (_, hashable) in KINDS.items():
+            if pos.hashed and not hashable:
+                continue
+            if pos.none_ok and kind == "none":
+                continue
+            if kind in pos.skip_kinds:
+                continue
+            out.append((pos, kind))
+    return out
+
+
+def run_case(pos: Pos, kind: str) -> dict:
+    """What `check` did with `pos` holding a value of `kind`: what it raised, the reasons, the methods of the
+    value that ran, and whether the report as text could be made."""
+    pairing, _ = mutate(full(), pos, kind)
+    return observed(pairing)
+
+
+def observed(pairing: Pairing) -> dict:
+    del CALLS[:]
+    raised = None
+    reasons: list[list[str]] = []
+    try:
+        outcome = check(pairing)
+        reasons = [[r.id, r.found, r.where, r.required] for r in outcome.reasons]
+        str(outcome)
+    except Exception as err:  # noqa: BLE001 (the test says what was raised)
+        raised = f"{type(err).__name__}: {str(err)[:200]}"
+    return {"raised": raised, "reasons": reasons, "calls": list(CALLS)}
+
+
+def run_group(group: str) -> dict[str, dict]:
+    out = {
+        f"{pos.path}|{kind}": run_case(pos, kind) for pos, kind in cases() if group_of(pos) == group
+    }
+    for coll in COLLECTIONS:
+        if group_of(coll) == group:
+            for kind in NOT_COLLECTIONS:
+                if coll.none_ok and kind == "none":
+                    continue
+                out[f"{coll.path}|{kind}"] = run_collection(coll, kind)
+    return out
+
+
+GROUPS = ("process", "tiers", "domain", "pair")
+BOUND = TEXT_BOUND
+
+if __name__ == "__main__":
+    import sys
+
+    print(json.dumps(run_group(sys.argv[1])))

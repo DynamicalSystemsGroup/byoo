@@ -164,3 +164,198 @@ relay: >-
   since parsing YAML or TOML is the loader's work and not a rule's; four of SCAT's rule ids are relays.
 declared exceptions: >-
   Constraints that a pairing declares under one of three named kinds (`written-form`, `configuration`, `exception`), each with its reason, which check 2 accepts while every other check still applies and the outcome lists.
+
+# WP5f: terms of the action declaration, the step and local checks (src/byoo/process/{ontology,attachments}.py, src/byoo/step/, src/byoo/domain/{registry,region,neighbourhood}.py). Each is the sense the code or the record gives it (PC-13, PC-25, PC-26, PC-30 to PC-32, DC-15, DC-16, MX-3 to MX-5).
+action declaration: >-
+  What a process ontology declares of one action (PC-13): its effect, the record types it may write (an upper bound
+  on what a trial of it may create, alter or remove), its attachments, whether it supports plan mode and whether
+  plan mode is its default (`supports_trial`, `trial_default`); attribution is read as the actor attachment's
+  requirement, so an older declaration means what it meant.
+attachment: >-
+  A named item an action must, may or may not carry when it is proposed (required, optional, none), declared per
+  action with whether it lands in X_P as a process record, whether only a person role may supply it and whether it
+  is an attestation (PC-32); the process ontology says what it means, and the base checks only its presence, the
+  kind of role that supplies it and its landing, never its content.
+signature: >-
+  A recorded attestation by an identity in a role that a stated move or predicate holds (PC-26), with the identity,
+  the role, the time, what it attests and, when given, a guidance version (PC-27): the attachment of kind
+  attestation, supplied by a person role only and appended to X_P when its action lands, never edited.
+trial: >-
+  The result of running a proposed action without applying it (plan mode's review artefact, PC-30): the changes, the
+  touched set, the findings the proposed state would have and the required attachments not yet supplied, or the
+  refusal the action would get; it changes no state and appends nothing (`Step.trial`).
+land: >-
+  To make the trial copy of an action the new state whole or not at all, appending in the same act the attachments
+  that land and one trajectory record (PC-31, `Step.land`); the checks before it run in a fixed order (admit; a
+  person's second act on a trial when trial is the default; the declaration; the state unchanged since the trial;
+  the judgement), and the first refusal wins.
+touched set: >-
+  The records a trial creates, alters or removes, found by comparing the trial copy with the state and never taken
+  from the action's word; the record types among them must be ones the action declares it may write.
+locality: >-
+  How far a rule looks from the record it judges, declared per rule (DC-15): record (the record alone),
+  neighbourhood (the record and the records within a declared reach), or global (the whole state, with its reason);
+  a rule that declares none is global.
+declared reach: >-
+  The number of hops, at least one, that a neighbourhood rule declares it looks from the record it judges, counted
+  along references and edges in either direction (DC-15).
+checked region: >-
+  For a change, the records it creates, alters or removes, widened for each rule by that rule's reach in the state
+  before or the state after; the record and neighbourhood rules are run over it, global rules over the whole state,
+  and the findings outside it are carried from the state before (DC-15's equivalence statement).
+introduced finding: >-
+  A hard finding of a trial copy whose kind (constraint, completeness rule or coupling constraint), id and record
+  have no hard finding in the state before (DC-16); only an introduced finding makes a result refused as outside the
+  state space, and a finding already present is reported without refusing.
+not in the state space: >-
+  The one refusal kind of the domain side (DC-16, code `NOT_IN_STATE_SPACE`): the trial copy has an introduced
+  finding, and the refusal carries each one as what was found, where and what is required.
+declaration not met: >-
+  The tenth refusal kind of the process side (PC-25, code `DECLARATION_UNMET`): a required attachment missing, an
+  attachment the action does not declare or one supplied by a role that may not supply it, a record type written
+  outside the declaration, or a trial asked of an action that does not support one; an attestation from a machine
+  role keeps the kind of PC-10 and PC-21.
+state changed since the trial: >-
+  The base's own refusal of a landing on a state that differs from the one its trial was made on (PC-31, code
+  `STATE_CHANGED`), issued on behalf of the base's apply and outside the process side's ten kinds and the domain
+  side's one; the state is left as it was.
+
+# WP6c: terms of user testing (docs/user-testing/criteria.md; mission amendments 2 and 3). Each is the sense the criteria give it.
+persona: >-
+  A kind of person who would use byoo, stated with their goal, what they know, what they bring and what would make
+  them give up (amendment 2).
+scenario: >-
+  A task for a persona with a stated start, a goal and a success test, run on one registry pairing (amendment 2).
+synthetic user: >-
+  An agent briefed only with a persona and a scenario, reading only what a user of that kind would read: the
+  documents, the registry entries and the public surface (amendment 2, defaults 1 and 2).
+candidate solution: >-
+  The state after WP6b, with the operating surface of WP6f, which lands before the refinement loops (amendments 2 and 3):
+  what user testing is run on.
+data product: >-
+  What an instance exports in a stated form, kept current as actions land, with the provenance the trajectory
+  records (amendment 3).
+acceptance criterion: >-
+  A statement of what "usable" means for a persona, with a success test that a scenario run can pass or fail from its
+  evidence alone (`UC-n` in docs/user-testing/criteria.md).
+finding (user testing): >-
+  A place where a user got stuck, misread, or met a failure or surprise, recorded against one acceptance criterion
+  with a class and, later, a disposition. It is not a domain finding, which is a failing constraint of the domain.
+blocking finding: >-
+  A finding that, while it stands in a run, fails the criterion it is recorded against in that run, whether or not
+  its success test passes; it stands from its recording to the end of its pass, whatever its disposition.
+disposition: >-
+  A finding's triage outcome: a fix inside an approved scope, a candidate for a later package, or an amendment
+  (amendment 2). It never changes the finding's class.
+pass: >-
+  One run of every scenario by fresh synthetic users, with its findings and their dispositions. A pass meets the
+  criteria when every criterion is met in it and every finding has a disposition (mission R-14).
+measure: >-
+  A quantity every run records (operations taken, documents consulted, refusals met, time, times stopped, findings),
+  with no threshold; read for trend across passes and never part of a verdict.
+
+# WP6d: terms of the tests (docs/user-testing/{personas,scenarios,protocol}.md). Each is the sense those documents give it.
+brief: >-
+  What a user is given for a run: the persona statement, the scenario's start and goal as the user sees them with the
+  statements the user will be asked to record, the standing part of every brief, and the documents of the persona by
+  kind. Nothing else: no evaluator's checks, no seeded conditions, no code.
+evaluator: >-
+  The role in a run that prepares the start, coordinates the actors by the scenario's holds, releases and probes only,
+  chooses after the run the entries a success test leaves to the evaluator, and judges each success test from the run
+  record alone. Never the user.
+product reader: >-
+  A person or an agent given only an exported data product, who answers the evaluator's questions about entries
+  chosen after the run (UC-1c, UC-13) or about each landing (UC-2).
+fresh user: >-
+  A user with no memory of an earlier session of the same instance: a fresh agent, or the person on another day,
+  given only what the run record says of the end of the earlier session (UC-1d).
+variant: >-
+  One run of a scenario on a stated pairing and form, written `SC-k.n/<pairing or form>`. Variants of one scenario are
+  one task, not several.
+dry-run read: >-
+  A reviewer's walk through each scenario, before the candidate solution exists, against the criteria and the
+  contracts, with a check that a fresh agent given only a brief states its goal and what it must record.
+run record: >-
+  The evidence a run leaves, in the one form of the criteria (E-1 to E-10 and M-1 to M-6), the same for synthetic and
+  real users, with each field's author stated (protocol.md, section 6).
+test identity: >-
+  An identity of the disposable test environment, marked synthetic, under which a synthetic user plays a person in a
+  person role. A synthetic person's act never counts as a real person's acceptance, and the run record shows which
+  it was.
+ordinary-use run: >-
+  A real-user run made from the chief engineer's own use of byoo, with no brief, no scenario and no session ritual: the
+  run record is filled afterwards from the instance's own records and his findings, and a field that cannot be
+  filled is "not recorded".
+
+# WP6: terms of the ANT pairing (packages/ant-entry/, docs/ant/; WP6 scope, "Terms"; mission amendment 1). Each is the sense those records give it.
+entry: >-
+  One instance in a registry: the data and declarations of one domain ontology or one process ontology, with
+  whatever plain functions the contracts let it supply (readers, operations, guards, checkers by rule id; PC-11,
+  MX-10). Amendment 1's word. SCAT's and ANT's entries take one form: data files the base's loaders read, and one
+  module that hands out a bundle of the base's own types.
+worked case: >-
+  A case of ant-rdf's `instances/cases/`, read into the tool through a pairing and run through the base's step
+  (trial, land), with what it shows recorded (docs/ant/cases.md).
+alignment: >-
+  For each term of a source ontology, one of: carried (the same IRI and sense in the conformed ontology), mapped
+  (carried in a changed form, with the change stated), or not carried (with the reason); docs/ant/alignment.md and
+  its table for ant-rdf.
+
+# WP6f: terms of the operating surface (packages/byoo-surface/, docs/surface/; WP6f scope, "Terms"; mission amendment 3). Each is the sense those records give it.
+operating surface: >-
+  The operations layer and its adapters, through which a person or an agent sets a process, operates it and
+  produces data products (amendment 3).
+operations layer: >-
+  The one layer of surface operations over the base's public API. The adapters call it and nothing else.
+surface operation: >-
+  One thing the layer does for a caller (for example, trial an action, take a snapshot). It is not the domain
+  operation a pairing supplies for an action (IF-2).
+adapter: >-
+  A thin front-end over the layer (the MCP server, the command line). An adapter gates nothing (IF-4): what it
+  offers is derived from the pairing's declarations.
+installed pairing: >-
+  A pairing as the surface holds it: its declarations with the functions its entries supply (operations, judge,
+  guards, readers, seeds) and its optional parts (attributes, waivers, marks, form, migrations), made from the
+  bundle an entry exports.
+form: >-
+  The installed pairing's part that writes X_D as the files a store keeps and reads them back: SCAT's pages,
+  ANT's Turtle. A pairing that declares none is kept in the store's generic JSON codec.
+instance: >-
+  One pairing at one pairing version, with its store, its state and its trajectory, wherever it is held. Refines
+  "model instance".
+admission: >-
+  A change of state that no process declares (a start, a snapshot, a return, a migration), admitted through the
+  state-space membership check of MX-8 and recorded in the trajectory.
+snapshot: >-
+  A kept, readable copy of an instance at a state version.
+return: >-
+  Going back to a snapshot, with the return itself recorded and the trajectory append-only.
+migration: >-
+  Moving an instance's data to a revised pairing version, with a snapshot first and a report of what changed (UC-29).
+staleness: >-
+  That an item tied to the records it reads has drifted from them, or lost them (UC-23).
+build manifest: >-
+  The record of one export: the state version, a digest per output and the form, so the same state gives the same
+  bytes.
+hosted form: >-
+  An instance served over a remote transport to clients that do not share its store (criteria E-1).
+local form: >-
+  An instance run on the user's own machine, its state files kept where the user can read them.
+worked instance: >-
+  A pairing set, operated and exported end to end through both adapters, with a record of the run
+  (docs/surface/worked.md; mission D-11).
+
+# WP6b: terms of the registries and the attribute schema (WP6b scope, "Terms", the table's first part, which WP6b-1's A10 owns: D-12). "pairing matrix" and "evidence mapping" are the second part and are appended by WP6b-2's B5. Each is the sense the records give it (PC-33, PC-34, DC-14, AX-22).
+registry: >-
+  The logical place where entries of one kind (process ontologies or domain ontologies) are found by name and
+  version. Its physical form is the trade study TS-B1's, and no code of it sits in the base.
+entry version: >-
+  The name and version an entry states in its own declaration (DC-14 for a domain ontology, PC-34 for a process
+  ontology), which an assembled tool reports as its pairing version.
+when-and-why attributes: >-
+  What a process entry states so that a tool's maker can choose it: at least who acts, what a decision must carry to
+  be admitted, how deep review goes, and what is signed and by whom, each citing the declarations that make it true
+  (PC-33).
+attribute schema: >-
+  The required keys of the when-and-why attributes and the rule by which assembly refuses a process entry that lacks
+  them (AX-22; mission R-13).

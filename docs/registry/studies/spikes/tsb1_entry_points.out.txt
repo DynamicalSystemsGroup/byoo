@@ -1,0 +1,21 @@
+Q1 workspace member scat-tools console_scripts: [('scat', 'scat_tools.cli:main'), ('scat-mcp', 'scat_tools.mcp_server.__main__:main')]
+ok   Q1 an editable workspace member's entry points are listed
+Q1 scat-tools direct_url.json dir_info: "dir_info":{"editable":true}}
+ok   Q1 the member is an editable install
+Q1 ant-entry declares entry-point groups: none
+Q2 entries in group: [('demo', 'tsb1_sentinel_entry:INSTALLED', 'demo-process', '1.0'), ('fourth', 'tsb1_sentinel_entry:FOURTH', 'fourth-process', '0.1')] (2.0 ms)
+ok   Q2 name, value and version listed
+ok   Q2 the entry's module was not imported
+Q3 attributes read from the dist-info file: e:entry e:name "demo" ; e:version "1.0" ;
+ok   Q3 attributes read without import
+ok   Q3 entry points alone carry no attributes (only name = module:attribute)
+Q4 distributions() sees versions: ['1.0', '2.0'] ; entry_points() returns versions: ['1.0']
+ok   Q4 entry_points() de-duplicates one distribution name: only the first on the path
+ok   Q4 distributions() still sees both
+ok   Q5 a fourth distribution is found by the same call
+Q6 files() of the editable ant-entry: ['_editable_impl_ant_entry.pth'] ...
+ok   Q6 files() of an editable install lists no package source (only the .pth and dist-info)
+Q6 ant_entry located by find_spec; domain/ant.ttl holds owl:versionInfo lines: 1
+ok   Q6 a data file in the package read without importing it
+ok   load() imports the entry (the entry code was imported)
+RESULT: pass

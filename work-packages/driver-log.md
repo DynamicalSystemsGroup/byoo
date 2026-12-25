@@ -3,6 +3,67 @@
 Kept by the ACE. Two lists: what is waiting for the chief engineer, and the calls the ACE made under the mandate, each
 with its basis, so he can audit them at any time. His own words are quoted in the decisions files, not here.
 
+## Re-entry (the ACE reads this first, after any compaction or restart)
+
+1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
+   files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
+2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
+3. The PM is the app session `local_a03dc906-ddaf-4d03-8ccf-bf149790b009` ("byoo PM"). Its agents' briefs are under
+   `work-packages/briefs/`. Read its latest message with `list_events` (limit 10); never read a transcript whole.
+4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
+5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
+   committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.
+
+## Standing rules (one line each; the decisions row holds the basis and his words)
+
+- **The merge bottleneck is the gate cycle, not the units** (24 Dec 17:22): no unit merge for two hours while seven units passed review, because each gate costs about 1 h on macOS plus about 1 h 50 min on Linux CI, and cross-unit interactions are found only there. CI runs in parallel shards (WP8-CI1-S).
+
+- **A unit that touches `packages/byoo-surface` or adds an entry package runs the surface shard (s3 + s3b) once before review** (24 Dec). Three gate reds that day came from cross-cutting tests missing from briefs (vocabulary, deploy D7, producer registration).
+
+- **Read-only repositories are read only by file reads, or by `git --git-dir=<repo>/.git show <rev>:<path>` run from outside** (24 Dec). No `git -C <repo>`: `git status` there writes the index's stat cache. PM5 did this once in glossary-complex at 14:51, with no contents changed, and reported it.
+
+- **CI is part of the gate** (23-24 Dec, WP8-decisions): a gate passes only when GitHub CI is green on dev's merged head. The ACE checks `gh run list --branch dev` on every drift check. A milestone PR is opened only on green CI. Linux failures are reproduced in `work-packages/briefs/ci-rig/ci-linux.sh`.
+
+| Rule | Where it is recorded |
+|---|---|
+| The ACE holds the gates; a PR per milestone; only the chief engineer merges to `main`, tags, releases, publishes | `MISSION-decisions.md` (2026-12-20) |
+| Defects are fixed, test first, under the mandate: never a limit, a D-13 candidate or an escalation | `WP6b-1-decisions.md` 09:06 (22 Dec) |
+| Unbounded echo is one class: one helper, a repo-wide test | `WP6b-1-decisions.md` (aab69b77) |
+| Review triage by threat model: a raise, hang, wrong result, data loss, contract disagreement or release hazard blocks; hostile core edge cases go to named acceptance tests | `WP6b-1-decisions.md` 13:57 (84f5d080) |
+| At the hosted surface every hostile finding blocks the slice that owns it | `WP6f-decisions.md` (a227e6f9) |
+| Logging at the surface is by allow-list; full detail only on loopback, opt-in | `WP6f-decisions.md` (b2fb54d7, d0c6d150) |
+| Gates: a partial re-gate is separate real logs, never a hand-built log; BYOO_FULL=1 for --full-only tests | `WP6b-1-decisions.md` (cdc3356f) |
+| Small units: one concern, about 600 source lines or fewer; review judges the unit's own diff; findings outside it become new small units; a third failed round means re-cut | `WP6f-decisions.md` (b09e166e) |
+| Gates sized to the slice: no change under `src/`, `packages/scat-tools/`, `packages/*-entry/`, `baselines/` or `uv.lock` means the fast check plus `tests/surface` under BYOO_FULL=1 | `WP6f-decisions.md` (ba9a0840), `WP6b-1-decisions.md` (8e4ff510) |
+| No slice leaves dev's hosted form weaker than it is | `WP6f-decisions.md` (ba9a0840) |
+| Resource cap: at load above 25 on 10 CPUs nothing new starts; at most two agent suite runs plus one gate, each `-n 2` or less; the gate first; kill only by PID after checking the command line | this file (recorded 22 Dec 18:50; given to the PM 22 Dec, about 15:40) |
+| While a `--full` gate runs, other agents run single test files only, unless the 1-minute load is under 15, when one agent suite run at a time (`-n 2` or less) may go alongside; test pools take `BYOO_TEST_WORKERS` (default 4) | `WP6b-1-decisions.md` (test worker cap, 22 Dec 19:5x) |
+| A delta review blocks only on its own lines and only for a raise, hang, state change, data loss, wrong result on legitimate input, fail-open security result or contract/code disagreement; other findings are follow-up items before the package's acceptance; nits never block | `WP6f-decisions.md` (22 Dec, 20:0x) |
+| One gate at a time (a `--full` or a sized gate), until the test worker cap TI-1 lands; then two at a time with `BYOO_TEST_WORKERS=4` while load is under 15. TI-1's own checks run beside gate #9 (its branch honours the cap) | this file (22 Dec, 21:45; load 40 with two gates) |
+| A full gate may run as parallel sharded real logs (fast stages; root suite in path shards, `test_locality.py` alone; SCAT judged alone), with a coverage check that the shards' test IDs equal the whole tree's collection; quick and sized gates shard the same way, without BYOO_FULL and SCAT (23 Dec, 00:05: a quick check took 52 minutes) | WP6b-1-decisions (22 Dec, 23:25) |
+| A test of a hang or a blow-up runs the case in a subprocess with a time limit that kills it (`subprocess.run(timeout=…)`), never in-process or in a thread, sized so that unfixed code passes the limit long before it uses about 1 GB. On macOS, `RLIMIT_AS` and `RLIMIT_DATA` are not enforced | this file (23 Dec, 00:35; a runaway U17 test reached 13 GB and load 125) |
+| Memory: a locality pool worker holds about 800 MB. While a full gate runs, its locality shard uses `BYOO_TEST_WORKERS=2`; reviewers run no differential or locality files; writers run single files only. The gate script holds each shard until the 1-minute load is under 15 | this file (23 Dec, 01:00; load 93 and 4.3 of 5 GB swap with a gate, two reviewers' differential runs and writers' directory runs) |
+| Memory watchdog: the PM runs one watchdog for the run. Every 5 s it stops by PID any python process whose command line holds a byoo worktree or the PM's scratch path and whose resident memory is over 2 GB, and logs each stop. A differential against the old tree walk uses only inputs the old walk finishes in under a second | this file (23 Dec, 01:05; a reviewer's DAG differential reached 5.5 GB and swap 23 GB, the third memory incident tonight) |
+| Full gates are batched: the next `--full` takes every unit review-passed by the time the first is ready plus 20 minutes; on a failure the owner is found per unit, and the clean units merge | this file (22 Dec, 20:00; the gate is the critical path) |
+| Mutants: one per hold of a lock slot (`mutant.lock`, and `mutant.lock2` while load is under 15; the PM alone uses `mutant.lock.pm` for mutants that decide a merge; take, apply, run with a time limit, restore, release); release only a lock you took; a stuck holder is stopped by its own agent, by its PID | `work-packages/briefs/` common rules (22 Dec, 20:2x and 21:1x) |
+| Every record commit runs the attribution scan (`scripts/check.sh`'s pattern, files and messages) before it is pushed | `WP6b-1-decisions.md` (gate #7, 22 Dec 20:2x) |
+| After a milestone PR merges: merge `main` back into `dev`, check behind = 0 | `AGENTS.md` (9a761068) |
+| Draft statuses are a success; never force progression without a declared gate | `MISSION-decisions.md`; memory |
+| Reports: the critical path, blockers, rework, deferrals ("Deferred or documented instead of fixed"); a burn-down on acceptance or scope change, by package and by unit | memory; this file |
+- **Gate trees live under `$HOME`** (`byoo-wt/gate-trees/`), so the container smoke's bind mounts work under Colima; a test pool that loses a worker must fail, not hang (TI-3); the watchdog's gate-tree limit is 6 GB (RSS counts fork-shared pages; WP6b-1-decisions, g23 re-run).
+- **Sharded gates run with 2 workers per shard** (`gate-shards.sh <tree> <label> 2`); 4 drove the load to 62 (WP6b-1-decisions, g23 restart).
+- **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
+- Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
+- Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash). The start bar for a heavy run is: no other heavy run of ours, and load under 20, since the machine idles at 15 to 18 with no byoo process (Zoom, Spotlight, Chrome; measured 23 Dec 11:55). Heavy runs go one at a time; each stops itself over 25. **Usable (WP6f-decisions 16:4x):** the getting-started tests (`tests/guide/test_guide_getting_started.py`, run through the installed command) are the measure of usable. **Classifier denials:** a run the auto-mode classifier denies is never retried in another form, by the writer, the PM or the ACE. It is reported verbatim and waits for the chief engineer. **During a gate** the PM runs nothing else. **Convergence (WP6b-1-decisions, 23 Dec 16:2x):** the unit list is frozen; a defect is a failure against the scope's requirements or a change from the parent on parent-accepted input; other findings go to `work-packages/future-work.md`; round 2 and later are the PM's delta check, not a new fresh reviewer; gates are batched about hourly. A hand-built-kind unit writes its accept-tests from a parent differential over a shape matrix before its fix (four units today narrowed legitimate input and failed review on it). Every brief says "quick single files only while a gate runs"; the PM checks `ps` for FULL runs before starting a gate (load 58 at 13:10). Instructions alone did not hold (load 66 at 13:35, a writer ran the domain differential beside g32), so the gate watchdog enforces it: while a gate runs, it TERMs any pytest outside the gate tree that runs a directory, `-n`, `BYOO_FULL=1`, or a file on the never-outside-a-gate list, and logs the PID and command line.
+
+## Recurring jobs (the ACE's session; create again if missing)
+
+- **Periodic report**, at :07 and :37: from git, the board, this file and the PM's latest message, under ~200 words.
+  Landed, working, waiting, calls, and what is his to decide. Correct a stalled pipeline first.
+- **Drift check**, at :04, :24 and :44: is the PM working, piped, and within the rules? Silent, "pm ok", unless action is needed.
+- **Step-back**, every two hours at :53: measure merges, rounds, unit sizes, load and disk. Re-cut, clean up stale
+  state, rotate the PM at a quiet point. Then **refresh the two sections below and "Standing rules" in this file**.
+
 ## The mandate (2026-12-20, verbatim in `MISSION-decisions.md`)
 
 - **Gates:** "ACE holds them". The ACE writes or approves every package scope and amendment inside `MISSION.md`, accepts
@@ -18,16 +79,33 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-None now. The M2 PR (`dev` to `main`) is his to merge once the ACE opens it; it waits on the tidiness pass below.
+- **OD1 is settled** (24 Dec): plan C plus the first-user runs, from TS-E1. **The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15, is held: its CI is red until WP8-CI1 lands** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
+- To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
 
 ## Waiting inside the run
 
-As of 2026-12-21, after the acceptance of WP5d (07:53). All packages of M2 (WP2 to WP5e) are accepted, each on the ACE's verification (`WP5c-decisions.md`, `WP5d-decisions.md`, `WP5e-decisions.md`, rows of 07:20 and 07:53).
+As of Thu 24 Dec 2026, 17:23 (step-back). The board holds the rows.
 
-| Who | Waits on | Board row |
+| Thread | State | Next |
 |---|---|---|
-| The PM (PM4) | the M2 tidiness pass (`M2-tidiness.md`, T-1 to T-6): in review on branch `M2-T1456`, with the renames and the cruft of T-2 and T-3 from branch `M2-T2T3` merged into it; a fresh reviewer on the whole pass, then the merged-tree `--full` gate through the PM's gate script, then the merge into `dev` | `M2 tidiness`: review |
-| The ACE | the tidiness pass merged, then `M2-reviewers-guide.md` and the M2 PR (`dev` to `main`): the ACE opens it | `M2 PR`: todo |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until dev's CI is green | close the loop after it merges |
+| Dev's CI | 44f396a0: 1 failed of 37,443; ci/gate46 showed only the 4 reds macOS found, and N's timing case passed on Linux | gate48 merges; CI green on dev releases M3 to the chief engineer |
+| gate48 (gate47: TQ1-U3, WP8-CI1-N r4, WP6b-2 B1 r4 and B2 r2, TQ1-U7; plus U7 r3; a13f6ae3) | macOS: every shard green at gate47 except the "ACE" docstring that U7 r3 fixes; the rest shard re-running in full mode. ci/gate48 running | merge when both are green |
+| Next gate | WP6b-2 B3a, B3b, B3c, all reviewed (B3c: whole judgement on 1,000 records 102.9 s to 2.26 s) | the surface shard, then one gate |
+| After gate48 | the PM handover, then a fresh PM card; TQ1 class 6 (with the load-sensitive timing case, B3c's bound); the fork fix (class 1's first unit); **WP8-CI1-S, CI in parallel shards** | |
+| WP6b-2 | B4 (the pairing), B5 (`docs/guide/agentic.md`) | after B3 |
+| WP6e (plan C, U1 to U6) | approved; U1 waits on WP6b-2's pairing | |
+| TQ1 | U3, U7 done; class 6, class 1 (fork first), class 4; tier 2: 2, 2b; U5a to U5e | |
+| WP7's rest | waits on WP6b-2 and WP6e | |
+
+**PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
+units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
+new unit. The old PM is stopped when it holds no unit.
+
+**Measuring sizes:** a stacked branch's diff against dev includes its base. Measure a unit's own size against its
+base, not against dev.
+
+From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions files, not in the table below.
 
 ## Calls made under the mandate
 
@@ -64,3 +142,13 @@ As of 2026-12-21, after the acceptance of WP5d (07:53). All packages of M2 (WP2 
 | 2026-12-21 07:25 | M2 tidiness pass scoped (T-1 to T-6: review rows, one name for declared exceptions, small cruft, records, glossary, branches); design candidates listed, not done | `work-packages/M2-tidiness.md` |
 | 2026-12-21 07:53 | WP5d accepted at 96caa337 (ACE, under the mandate); M2's packages are all accepted; the tidiness pass runs, then the M2 PR | `WP5d-decisions.md` |
 | 2026-12-21 08:30 | Mission amendment 1 approved by the chief engineer: two registries (three process ontologies with when-and-why attributes, three domain ontologies), the nine-pairing matrix, couplings codified where a pairing needs them; M3 re-cut (WP5f, WP6, WP6b, WP7) | `MISSION-decisions.md`, `MISSION-amendment-1.md`, `breakdown.md` |
+| 2026-12-21 08:54 | WP5f scope approved (ACE, under the mandate): OD1 (a) (the action declaration; a signature is an attestation attachment; PC-26 keeps its name), OD2 (a), OD3 (b), OD4 (a), OD5 (a), OD6 (a) (contract changes within the mission, by the WP3 C-10 precedent; PC-30 unchanged, (b) noted for the chief engineer) | `WP5f-decisions.md` |
+| 2026-12-21 09:36 | **M2 accepted by the chief engineer**: PR #2 (`milestone/m2` at cc1e9b28) merged into `main` by mzargham at 14:36 UTC, merge dc76a3c8; CI green on both checks. M3 continues (WP5f in progress) | PR #2 |
+| 2026-12-21 11:47 | Gate lapse caught (ACE drift check): WP5f-U2 was merged on a `--full` gate of a tree without U4, which merged during that gate, plus a fast check. A `--full` on the dev tip 48a44edf (U4 + U2 + C2) is running. Rule added: when dev moves during a gate, the merged tree is re-gated before merging | PM report; `WP5f-decisions.md` |
+| 2026-12-21 12:28 | The re-gate of the dev tip 48a44edf (U4 + U2 + C2) passed: rc 0, root 2200 passed and 4 skipped, SCAT 5757/26/5783 equal to the baseline. The WP5f-U2 gate lapse is closed | PM report |
+| 2026-12-21 15:12 | **WP5f accepted by the ACE** at 0468ff6e on its own `--full` (rc 0, root 2393 passed and 0 skipped, SCAT 5757/26/5783) and the review. M3 continues: WP6 (ANT), then WP6b, then WP7. Its scope draft is with the ACE. The koi case data, which names real people, waits on the chief engineer before it is copied | ACE |
+| 2026-12-21 15:36 | Chief engineer: koi is kept as published, not pseudonymised; structures borrowed from the private DSG case must be pseudonymised, ideally as synthetic data of the same form (`WP6-decisions.md`) | chief engineer |
+| 2026-12-21 15:41 | **Paused at the chief engineer's request** (relocating; he resumes in a few hours). Nothing running and nothing uncommitted, except U0's untracked `REVIEW-NOTES.md`; `board.md` at a4fa43cd holds the heads. WP6-U0 `ff627adf`: snapshot with koi, `tests/ant` 10 passed; its next steps are a fast check, a narrow re-review, a merged-tree `--full`, then merge. WP6-U1 `5e8bf526`: design in `HANDOFF.md`, next tests first. WP6-U2 `6bdf2c00`: tests red until `process.py` and `attributes.py` are written. No WP6 agent read `dsg-ant-private`. The ACE's reports and drift checks are stopped and restart on resume. **On resume:** the ACE messages the PM, which resumes U0's gate path and then U1 and U2 | ACE |
+- Mon 21 Dec 2026, 20:25: WP6c accepted by the ACE at 2db20664 (fast check rc 0; review R-4 and R-6 complete). Leftovers F-8, F-8b to WP6e; F-9 to WP6d. WP6d's scope can start.
+- Mon 21 Dec 2026, 22:02: WP6d accepted by the ACE at f7e980ca (fast check rc 0; 0 problem cells). UC-5 and E-4 leftovers to WP6e.
+- Tue 22 Dec 2026, 02:18: WP6 accepted by the ACE at ebf254db (own `check.sh --full` rc 0: root 2888 passed, 0 skipped with the clone set; SCAT 5757/26/5783 equals the baseline). Needs routed to WP6b and WP7. WP6b's scope can start.

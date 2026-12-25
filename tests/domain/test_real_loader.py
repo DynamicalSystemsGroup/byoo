@@ -41,9 +41,9 @@ import ast
 import gzip
 import hashlib
 import json
-import multiprocessing
 import os
 import re
+import sys
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -58,6 +58,10 @@ from rdflib.namespace import RDF, SKOS
 from scat_tools.checks import run as checks_run
 from scat_tools.checks.ctx import NODE_TYPES, Ctx
 from scat_tools.vault import read_vault
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tests" / "domain"
@@ -352,10 +356,23 @@ def all_rules() -> set[str]:
 RULES = sorted(all_rules())
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
+    try:
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
+    return min(n, 64) if n > 0 else 4
+
+
 def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
     """The findings of the shapes over each side's graphs, as keys by namespace, by the differential's own worker.
     All sides go to one pool."""
-    workers = max(1, min(8, os.cpu_count() or 1))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1))
     jobs, labels = [], []
     for side, graphs in graphs_by_side.items():
         texts = {prep.ns[g]: graph.serialize(format="nt") for g, graph in graphs.items()}
@@ -366,8 +383,7 @@ def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
             if chunk:
                 jobs.append((str(SHAPES), None, chunk))  # no restriction: the 31
                 labels.append(side)
-    with multiprocessing.get_context("fork").Pool(workers) as pool:
-        parts = pool.map(differential._conform_chunk, jobs)
+    parts = map_in_workers(differential._conform_chunk, jobs, workers=workers, recycle=1)
     keyed = {side: defaultdict(list) for side in graphs_by_side}
     for side, part in zip(labels, parts, strict=True):
         for ns, key in part:

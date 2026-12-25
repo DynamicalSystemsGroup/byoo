@@ -11,9 +11,20 @@ tools are always open. Setting the top status is a declared status change with t
 a guard, `DONE_CHECK`, that the pairing supplies (`ops/status.py` registers it: SCAT's existing done check); the
 assistant is a machine role, and the two things it never does (set the top status, move a page out of it) are
 permission rules the base enforces for the identity the MCP front-end binds.
+
+The action declarations add what the base's step reads and SCAT's own runtime does not: a status change
+requires a person's signature (an attestation attachment, PC-26, PC-32), and merge and rename support plan
+mode, as a trial that is not applied (PC-30). Every action that writes also declares the record types it can
+write (PC-13), the upper bound the step holds a trial to. None is plan-mode-by-default. The stage move is not a declared
+action here (the stage tools are base mechanism, PC-7), so it declares no signature.
+
+The ontology also states its name and version (PC-34; the version is that of the scat-tools package that
+declares it) and its when-and-why attributes (PC-33), each answer citing the declarations of
+this module that make it true, the tiers cited being those SCAT's pairing carries (`pairing.TIERS`).
 """
 
 from functools import lru_cache
+from importlib import metadata
 
 from byoo.process import (
     ANY,
@@ -21,6 +32,10 @@ from byoo.process import (
     Admissibility,
     AdmissibilityEntry,
     Admission,
+    Attachment,
+    Attribute,
+    Attribution,
+    Citation,
     Direction,
     Effect,
     Exemption,
@@ -39,6 +54,8 @@ from byoo.process import (
 
 from scat_tools import guides
 from scat_tools.process.status import STATUS_SCHEME
+from scat_tools.tbox import INDEX_TYPE, LINK_TYPE, TBOX
+from scat_tools.vault import CONTRIBUTOR
 
 UNKNOWN = "unknown"
 """The unrecorded stage: no stage is recorded in `lifecycle.toml` (contracts/lifecycle.md, section 3)."""
@@ -76,6 +93,40 @@ LOCKS = ("record_edge", "remove_edge", "record_statement", "remove_statement")
 REWRITES = ("merge", "rename")
 """The actions that rewrite a `done` narrative's links and keep it `done`: declared exemptions."""
 
+_NODES = tuple(sorted(TBOX.layers))
+_NARRATIVE = TBOX.table_type.slug
+_REWRITTEN = (*_NODES, _NARRATIVE, LINK_TYPE)
+"""The page types a rewrite of links reaches: the node pages and the narratives that link the node, and the
+link pages that name it. A contributor page is never read or written by either action."""
+
+WRITES = {
+    "stub": (*_NODES, _NARRATIVE, CONTRIBUTOR),
+    "stub_links": _NODES,
+    "set_broader": _NODES,
+    "link_page": (LINK_TYPE,),
+    "index": (INDEX_TYPE,),
+    "set_status": tuple(sorted(k for k, t in TBOX.page_types.items() if t.carries_status)),
+    "record_edge": (*_NODES, _NARRATIVE),
+    "remove_edge": (_NARRATIVE,),
+    "record_statement": (*_NODES, _NARRATIVE),
+    "remove_statement": (_NARRATIVE,),
+    "merge": (*_REWRITTEN, INDEX_TYPE),
+    "rename": _REWRITTEN,
+}
+"""The record types each writing action can change, add or remove (an upper bound, PC-13): a stub makes one
+page of the type it is given; the two link makers make the node pages their rows and hops name, and a row or
+statement lands in a narrative (record-edge also makes a missing narrative); a status change touches a page of a
+type that carries a status; a grouping rewrites one node page; the link page and the index make their own
+type; merge also makes sure the index files exist, which rename never does."""
+
+SIGNATURE = Attachment(
+    "signature", Attribution.REQUIRED, lands=True, person_only=True, attests=True
+)
+"""A person's signature on a move: an attestation, appended to X_P when the move lands."""
+
+SIGNED = (SET_STATUS,)
+"""The actions that require the signature: the status change."""
+
 _STATUS_TOOL = SET_STATUS
 _WRITING = (
     "stub",
@@ -112,7 +163,16 @@ def _effect(tool: str) -> Effect:
 def _actions(inst: dict) -> tuple[Action, ...]:
     names = dict.fromkeys(t for s in inst["stages"].values() for t in s["tools"])
     names |= dict.fromkeys(READING)
-    return tuple(Action(n, _effect(n)) for n in names)
+    return tuple(
+        Action(
+            n,
+            _effect(n),
+            writes=WRITES.get(n, ()),
+            attachments=(SIGNATURE,) if n in SIGNED else (),
+            supports_trial=n in REWRITES,
+        )
+        for n in names
+    )
 
 
 def _admissibility(inst: dict) -> tuple[AdmissibilityEntry, ...]:
@@ -172,6 +232,71 @@ PERMISSIONS = (
 """What the assistant never does, enforced by the base for the identity the MCP front-end binds."""
 
 
+NAME = "SCAT lifecycle"
+"""The process ontology's name (PC-34)."""
+
+VERSION = metadata.version("scat-tools")
+"""The process ontology's version (PC-34): the version of the scat-tools package that declares it."""
+
+
+def _cite(kind: str, *names: str) -> Citation:
+    return Citation(kind, names)
+
+
+ATTRIBUTES = (
+    Attribute(
+        "who-acts",
+        "Both. The person roles (the organiser and the coder) decide the stage moves; setting a page to "
+        "done and moving it out of done are the coder's; any other status change is open to every role, "
+        "the assistant, a machine role, included; the assistant never sets a page to done or moves one "
+        "out of it.",
+        (
+            _cite("role", "organiser"),
+            _cite("role", "coder"),
+            _cite("role", ASSISTANT),
+            _cite("status change", "reach-done"),
+            _cite("status change", "leave-done"),
+            _cite("status change", "revise"),
+            _cite("permission rule", ASSISTANT, SET_STATUS),
+        ),
+    ),
+    Attribute(
+        "what-is-carried",
+        "A status change carries a person's signature; reaching done passes the done check as its guard; "
+        "a stage move by a person predicate is the say-so of its deciding role; an action on a done "
+        "narrative's rows or statements is refused.",
+        (
+            _cite("attachment", SET_STATUS, SIGNATURE.name),
+            _cite("status change", "reach-done"),
+            _cite("transition", "L2"),
+            _cite("admissibility entry", "record_edge"),
+        ),
+    ),
+    Attribute(
+        "how-deep",
+        "A page reaches done only when SCAT's check of the page, run as if it were done, passes; moving "
+        "from coding to synthesis is detected from every narrative being done with no error. Findings are "
+        "graded error, which blocks, and warning, which only advises; no finding can be waived.",
+        (
+            _cite("status change", "reach-done"),
+            _cite("transition", "L5"),
+            _cite("tier", "error"),
+            _cite("tier", "warning"),
+        ),
+    ),
+    Attribute(
+        "what-is-signed",
+        "A status change: a person's signature, an attestation, lands with it. Leaving done is the coder's.",
+        (
+            _cite("attachment", SET_STATUS, SIGNATURE.name),
+            _cite("status change", "leave-done"),
+            _cite("role", "coder"),
+        ),
+    ),
+)
+"""The when-and-why attributes of SCAT's process (PC-33), each citing the declarations that make it true."""
+
+
 def build(inst: dict) -> ProcessOntology:
     """SCAT's process ontology (stages, deciders, admissibility), from a parsed lifecycle instance."""
     deciders = sorted({t["decides"] for t in inst["transitions"]})
@@ -193,6 +318,9 @@ def build(inst: dict) -> ProcessOntology:
         status_schemes=(STATUS_SCHEME,),
         status_changes=STATUS_CHANGES,
         permissions=PERMISSIONS,
+        attributes=ATTRIBUTES,
+        name=NAME,
+        version=VERSION,
     )
 
 

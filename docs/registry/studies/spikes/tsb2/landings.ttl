@@ -1,0 +1,204 @@
+@prefix agent: <urn:byoo:agent/> .
+@prefix b: <urn:byoo:> .
+@prefix earl: <http://www.w3.org/ns/earl#> .
+@prefix finding: <urn:byoo:finding/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix r: <urn:byoo:rec/> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix role: <urn:byoo:role/> .
+@prefix rule: <urn:byoo:rule/> .
+@prefix subject: <urn:byoo:record/> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+finding:1a3cb172205f280a4e4f6b103ea2a1ef a earl:Assertion,
+        prov:Entity ;
+    earl:assertedBy agent:the-step-judge ;
+    earl:mode earl:automatic ;
+    earl:result finding:1a3cb172205f280a4e4f6b103ea2a1ef-result ;
+    earl:subject subject:c2 ;
+    earl:test rule:crate-colour ;
+    prov:generatedAtTime "2026-12-21T12:01:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:the-step-judge ;
+    prov:wasGeneratedBy r:87691502f46127700cc8e9ccea528dbe-activity ;
+    b:sense "soft" ;
+    b:tier "nudge" .
+
+finding:451aea1d625bbb6678f8362aabe18623 a earl:Assertion,
+        prov:Entity ;
+    earl:assertedBy agent:the-step-judge ;
+    earl:mode earl:automatic ;
+    earl:result finding:451aea1d625bbb6678f8362aabe18623-result ;
+    earl:subject subject:c2 ;
+    earl:test rule:crate-colour ;
+    prov:generatedAtTime "2026-12-21T12:02:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:the-step-judge ;
+    prov:wasGeneratedBy r:142f01fd3b99bc00f7446df95732fca9-activity ;
+    b:sense "soft" ;
+    b:tier "nudge" .
+
+finding:7911813ad63edb52b3115c1778cd4184 a earl:Assertion,
+        prov:Entity ;
+    earl:assertedBy agent:the-step-judge ;
+    earl:mode earl:automatic ;
+    earl:result finding:7911813ad63edb52b3115c1778cd4184-result ;
+    earl:subject subject:c2 ;
+    earl:test rule:crate-colour ;
+    prov:generatedAtTime "2026-12-21T12:03:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:the-step-judge ;
+    prov:wasGeneratedBy r:53015adff6ef13921a5a42eb7d441bb6-activity ;
+    b:sense "soft" ;
+    b:tier "nudge" .
+
+finding:92dec351b20f3fed0b3098741c44fa8d a earl:Assertion,
+        prov:Entity ;
+    earl:assertedBy agent:the-step-judge ;
+    earl:mode earl:automatic ;
+    earl:result finding:92dec351b20f3fed0b3098741c44fa8d-result ;
+    earl:subject subject:c2 ;
+    earl:test rule:crate-colour ;
+    prov:generatedAtTime "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:the-step-judge ;
+    prov:wasGeneratedBy r:967b1f9b3fd852d362b19b53518f5324-activity ;
+    b:sense "soft" ;
+    b:tier "nudge" .
+
+finding:b4911d7c0fbabbfd468ab79dd2905232 a earl:Assertion,
+        prov:Entity ;
+    earl:assertedBy agent:the-step-judge ;
+    earl:mode earl:automatic ;
+    earl:result finding:b4911d7c0fbabbfd468ab79dd2905232-result ;
+    earl:subject subject:c2 ;
+    earl:test rule:crate-colour ;
+    prov:generatedAtTime "2026-12-21T12:04:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:the-step-judge ;
+    prov:wasGeneratedBy r:f03b89901969d0821447843378955d8a-activity ;
+    b:sense "soft" ;
+    b:tier "nudge" .
+
+r:1b9eea38733d38c427a6882dd8e5b74f a prov:Entity ;
+    rdfs:label "excuse/words" ;
+    prov:generatedAtTime "2026-12-21T12:03:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:bo ;
+    prov:wasGeneratedBy r:53015adff6ef13921a5a42eb7d441bb6-activity .
+
+r:dc5ec675aa056e22a7488bd61e9a3cbf-assertion a earl:Assertion ;
+    earl:assertedBy agent:ana ;
+    earl:mode earl:manual ;
+    earl:result r:dc5ec675aa056e22a7488bd61e9a3cbf-result ;
+    earl:subject r:142f01fd3b99bc00f7446df95732fca9-activity ;
+    earl:test <urn:byoo:attachment/load_all/stamp> ;
+    prov:wasDerivedFrom r:dc5ec675aa056e22a7488bd61e9a3cbf ;
+    b:over "load_all {\"crates\": {\"c5\": {\"colour\": \"red\", \"status\": \"open\", \"type\": \"crate\", \"weight\": 3}, \"c6\": {\"colour\": \"red\", \"status\": \"open\", \"type\": \"crate\", \"weight\": 3}}}" .
+
+finding:1a3cb172205f280a4e4f6b103ea2a1ef-result a earl:TestResult ;
+    earl:outcome earl:failed .
+
+finding:451aea1d625bbb6678f8362aabe18623-result a earl:TestResult ;
+    earl:outcome earl:failed .
+
+finding:7911813ad63edb52b3115c1778cd4184-result a earl:TestResult ;
+    earl:outcome earl:failed .
+
+finding:92dec351b20f3fed0b3098741c44fa8d-result a earl:TestResult ;
+    earl:outcome earl:failed .
+
+finding:b4911d7c0fbabbfd468ab79dd2905232-result a earl:TestResult ;
+    earl:outcome earl:failed .
+
+r:142f01fd3b99bc00f7446df95732fca9-association a prov:Association ;
+    prov:agent agent:ana ;
+    prov:hadRole role:keeper .
+
+r:53015adff6ef13921a5a42eb7d441bb6-association a prov:Association ;
+    prov:agent agent:bo ;
+    prov:hadRole role:keeper .
+
+r:87691502f46127700cc8e9ccea528dbe-association a prov:Association ;
+    prov:agent agent:bot ;
+    prov:hadRole role:robot .
+
+r:967b1f9b3fd852d362b19b53518f5324-association a prov:Association ;
+    prov:agent agent:ana ;
+    prov:hadRole role:keeper .
+
+r:dc5ec675aa056e22a7488bd61e9a3cbf a prov:Entity ;
+    rdfs:label "load_all/stamp" ;
+    prov:generatedAtTime "2026-12-21T12:02:00+00:00"^^xsd:dateTime ;
+    prov:wasAttributedTo agent:ana ;
+    prov:wasGeneratedBy r:142f01fd3b99bc00f7446df95732fca9-activity .
+
+r:dc5ec675aa056e22a7488bd61e9a3cbf-result a earl:TestResult ;
+    earl:outcome earl:passed .
+
+r:f03b89901969d0821447843378955d8a-activity a prov:Activity ;
+    rdfs:label "move" ;
+    prov:endedAtTime "2026-12-21T12:04:00+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation r:f03b89901969d0821447843378955d8a-association ;
+    prov:startedAtTime "2026-12-21T12:04:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:ana ;
+    prov:wasInformedBy r:53015adff6ef13921a5a42eb7d441bb6-activity ;
+    b:decider "enforced" ;
+    b:landedAs r:f03b89901969d0821447843378955d8a ;
+    b:seq "00000005" .
+
+r:f03b89901969d0821447843378955d8a-association a prov:Association ;
+    prov:agent agent:ana ;
+    prov:hadRole role:keeper .
+
+role:robot a prov:Role .
+
+agent:bot a prov:Agent,
+        prov:SoftwareAgent .
+
+r:87691502f46127700cc8e9ccea528dbe-activity a prov:Activity ;
+    rdfs:label "pack" ;
+    prov:endedAtTime "2026-12-21T12:01:00+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation r:87691502f46127700cc8e9ccea528dbe-association ;
+    prov:startedAtTime "2026-12-21T12:01:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:bot ;
+    prov:wasInformedBy r:967b1f9b3fd852d362b19b53518f5324-activity ;
+    b:landedAs r:87691502f46127700cc8e9ccea528dbe ;
+    b:seq "00000002" .
+
+r:967b1f9b3fd852d362b19b53518f5324-activity a prov:Activity ;
+    rdfs:label "pack" ;
+    prov:endedAtTime "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation r:967b1f9b3fd852d362b19b53518f5324-association ;
+    prov:startedAtTime "2026-12-21T12:00:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:ana ;
+    b:landedAs r:967b1f9b3fd852d362b19b53518f5324 ;
+    b:seq "00000001" .
+
+agent:bo a prov:Agent,
+        prov:Person .
+
+r:53015adff6ef13921a5a42eb7d441bb6-activity a prov:Activity ;
+    rdfs:label "excuse" ;
+    prov:endedAtTime "2026-12-21T12:03:00+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation r:53015adff6ef13921a5a42eb7d441bb6-association ;
+    prov:startedAtTime "2026-12-21T12:03:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:bo ;
+    prov:wasInformedBy r:142f01fd3b99bc00f7446df95732fca9-activity ;
+    b:landedAs r:53015adff6ef13921a5a42eb7d441bb6 ;
+    b:seq "00000004" .
+
+r:142f01fd3b99bc00f7446df95732fca9-activity a prov:Activity ;
+    rdfs:label "load_all" ;
+    prov:endedAtTime "2026-12-21T12:02:00+00:00"^^xsd:dateTime ;
+    prov:qualifiedAssociation r:142f01fd3b99bc00f7446df95732fca9-association ;
+    prov:startedAtTime "2026-12-21T12:02:00+00:00"^^xsd:dateTime ;
+    prov:wasAssociatedWith agent:ana ;
+    prov:wasInformedBy r:87691502f46127700cc8e9ccea528dbe-activity ;
+    b:landedAs r:142f01fd3b99bc00f7446df95732fca9 ;
+    b:seq "00000003" .
+
+role:keeper a prov:Role .
+
+agent:ana a earl:Assertor,
+        prov:Agent,
+        prov:Person .
+
+agent:the-step-judge a earl:Assertor,
+        prov:Agent,
+        prov:SoftwareAgent .
+

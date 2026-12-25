@@ -18,8 +18,9 @@ from typing import Any
 from byoo.process.guard import GuardRegistry
 from byoo.process.ontology import ProcessOntology, StatusChange
 from byoo.process.permission import Permissions, Permitted
-from byoo.process.refusal import Refusal, RefusalKind
-from byoo.process.stage import ANY
+from byoo.process.refusal import Refusal, RefusalKind, read_status, status_kind_refusal
+from byoo.process.stage import ANY, plain_name, reads_ontology
+from byoo.shown import shown_name, shown_repr
 
 
 @dataclass(frozen=True)
@@ -30,6 +31,11 @@ class StatusAllowed:
     change: StatusChange
     decider_checked: bool
     permitted: Permitted
+
+
+def _status_to_refusal(to: object, detail: object = None) -> Refusal | None:
+    """The refusal of a status to that is not exactly a text. The status left is not refused (`_left`)."""
+    return status_kind_refusal(to, "the status to", False, detail)
 
 
 class StatusGate:
@@ -43,33 +49,43 @@ class StatusGate:
         enforce_deciders: bool = False,
     ):
         self.ontology = ontology
+        self._onto = reads_ontology(ontology)
         self.guards = guards
         self.enforce_deciders = enforce_deciders
         self.permissions = Permissions(ontology)
 
     def change(self, current: Any, to: str) -> StatusChange | None:
-        """The declared change from `current` to `to`, or None when it is no change or none is declared."""
-        if current == to:
+        """The declared change from `current` to `to`, or None when it is no change or none is declared. A status
+        left that is not exactly a text is read by its kind alone (`read_status`); a status to that is not declares none."""
+        if type(to) is not str:
             return None
-        for c in self.ontology.status_changes:
-            if c.from_ in (current, ANY) and c.to in (to, ANY):
+        left = read_status(current)
+        if left == to:
+            return None
+        for c in self._onto.status_changes:
+            if c.from_ in (left, ANY) and c.to in (to, ANY):
                 return c
         return None
 
     def guard(self, current: Any, to: str, subject: Any) -> Refusal | None:
-        """Run the guard of the change from `current` to `to` on `subject`; a failing guard is a refusal."""
+        """Run the guard of the change from `current` to `to` on `subject`; a failing guard is a refusal, and so
+        is a status to that is not exactly a text: its detail is a tuple, empty, as the detail of a failing guard is a
+        tuple of what it found, for a caller that reads every guard's detail so."""
+        refusal = _status_to_refusal(to, ())
+        if refusal is not None:
+            return refusal
         c = self.change(current, to)
         if c is None or c.guard is None:
             return None
         if self.guards is None:
-            raise KeyError(f"no guard registry: cannot run {c.guard!r}")
+            raise KeyError(f"no guard registry: cannot run {shown_repr(c.guard)}")
         verdict = self.guards.run(c.guard, subject)
         if verdict.passes:
             return None
         return Refusal(
             RefusalKind.GUARD_FAILED,
             found=verdict.found,
-            where=f"status change {c.id}: {current} to {to}",
+            where=f"status change {shown_name(c.id)}: {shown_name(current)} to {shown_name(to)}",
             required=verdict.required,
             cause=c.guard,
             detail=verdict.account,
@@ -86,23 +102,28 @@ class StatusGate:
         stage: str | None = None,
     ) -> StatusAllowed | Refusal:
         """May `role` change a record from `current` to `to` by `action`? Refuse, or say what applies."""
+        refusal = _status_to_refusal(to)
+        if refusal is not None:
+            return refusal
         c = self.change(current, to)
         if c is None:
             return Refusal(
                 RefusalKind.UNDECLARED_MOVE,
-                found=f"no status change from {current} to {to} is declared",
-                where=f"change {current} to {to}",
+                found=f"no status change from {shown_name(current)} to {shown_name(to)} is declared",
+                where=f"change {shown_name(current)} to {shown_name(to)}",
                 required="a declared status change",
             )
         got = self.permissions.check(role, action, stage=stage, status=to, from_status=current)
         if isinstance(got, Refusal):
             return got
+        # the permission check passed it, so it is a name of a str kind: compared as its characters
+        role = plain_name(role)
         if self.enforce_deciders and c.decider not in (role, ANY):
             return Refusal(
                 RefusalKind.DECIDER_NOT_ALLOWED,
-                found=f"role {role!r} tried the change",
-                where=f"change {current} to {to} ({c.id})",
-                required=f"the decider, role {c.decider!r}",
+                found=f"role {shown_repr(role)} tried the change",
+                where=f"change {shown_name(current)} to {shown_name(to)} ({shown_name(c.id)})",
+                required=f"the decider, role {shown_repr(c.decider)}",
             )
         refusal = self.guard(current, to, subject)
         if refusal is not None:

@@ -1,6 +1,6 @@
-Passed: 5757
+Passed: 5759
 Skipped: 26
-Total: 5783
+Total: 5785
 Environment-skips: 7
 Failed: 0
 
@@ -186,3 +186,7 @@ Cases 4 to 8 are the five cases of one added seed, `RECORDS-a-status-edited-by-h
 Correction of the earlier note of this section, which read 5749 to 5751 (5775 to 5777) and counted +2, the guard case and the seeded test: the true figure at that head was +3, because the guard also runs over the new test file (5752 passed, 26 skipped, 5778 total). The five seed cases then made the eight.
 
 No existing test was lost or turned into a skip. Existing tests changed, each only in a rule count or an id list (31 to 32): `tests/domain/test_registry.py`, `tests/assembly/test_scat_pairing.py`, `packages/scat-tools/tests/checks/test_coverage.py` and `test_scopes.py`, and in the six-failure fix `tests/machine/test_closing_guards.py`, `tests/machine/test_harness_coverage.py` and `tests/scripts/test_rules_without_tests.py`. The new tests of the check are at the repository root, `tests/scat_records/`, and are not in this baseline (among them the test of the quoted vault path in a command).
+
+## Wed 23 Dec 2026, WP6f-U24b and WP8-W-A4: +2 guard cases (5757 to 5759 passed, 5783 to 5785 total)
+
+Two files are added under `packages/scat-tools/src/scat_tools/`: `bundle.py` (WP6f-U24b: SCAT as an installable bundle, found by name) and `README.md` (WP8-W-A4: the readme the package's `readme` field names, kept out of the wheel by one `exclude` line). `tests/test_stakeholder_guard.py::test_the_old_word_does_not_name_the_s_layer` is parametrized over every file in `src/scat_tools`, so it gains two passing cases: `...[src/scat_tools/bundle.py]` and `...[src/scat_tools/README.md]`. No case is removed or changed. `Passed:` goes from 5757 to 5759 and `Total:` from 5783 to 5785 (5759 passed, 26 skipped). `Skipped:` and `Environment-skips:` are unchanged. Recorded by the ACE's ruling of 23 Dec 2026 (WP6f-decisions, the g36 row).

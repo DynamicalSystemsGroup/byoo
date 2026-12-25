@@ -26,8 +26,8 @@ import argparse
 import gzip
 import hashlib
 import json
-import multiprocessing
 import os
+import sys
 import tempfile
 import time
 from collections import Counter, defaultdict
@@ -42,6 +42,10 @@ from scat_tools.checks.problem import REGISTRY
 from scat_tools.vault import read_vault
 
 from byoo.domain import CONFORM, conform
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+
+from pool_support import WorkerMap
 
 TIERS = {SH.Violation: "error", SH.Warning: "warning"}
 VAULT_FILE = "scat.toml"
@@ -301,6 +305,19 @@ def _conform_chunk(args):
     return [(scat_records.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
+def worker_cap() -> int:
+    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
+    text = os.environ.get("BYOO_TEST_WORKERS", "")
+    try:
+        n = int(text)
+    except (
+        ValueError
+    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
+        text = text.strip()
+        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
+    return min(n, 64) if n > 0 else 4
+
+
 def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     started = time.time()
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:
@@ -352,13 +369,13 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
                 FACT_SEEDS[name][1](records)
             texts[graphs[gkey]] = records.serialize(format="nt")
         prepared.append((n, call, gkey, pages))
-    workers = max(1, min(8, os.cpu_count() or 1))
+    workers = max(1, min(worker_cap(), os.cpu_count() or 1))
     chunks = [[] for _ in range(workers)]
     for i, ns in enumerate(sorted(texts, key=lambda k: -len(texts[k]))):
         chunks[i % workers].append(texts[ns])  # the largest first, dealt round the workers
-    with multiprocessing.get_context("fork").Pool(workers) as pool:
-        # the shapes run in the workers while this process runs the check functions
-        pending = pool.map_async(_conform_chunk, [(str(shapes_path), only, c) for c in chunks if c])
+    jobs = [(str(shapes_path), only, c) for c in chunks if c]
+    # the shapes run in the workers while this process runs the check functions
+    with WorkerMap(_conform_chunk, jobs, workers=workers, recycle=1) as pending:
         oracles = []
         for n, call, gkey, pages in prepared:
             vault = vaults[gkey[0]]
