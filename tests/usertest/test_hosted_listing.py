@@ -96,3 +96,21 @@ def test_the_disposable_binding_file_binds_the_test_identities_on_each_glossary_
             wanted = RoleKind.MACHINE if who == AGENT else RoleKind.PERSON
             assert kinds.get(row["role"]) is wanted, (name, who, row["role"], kinds)
             assert row["test"] is True and row["clients"] == [f"{who}-client"], (name, row)
+
+
+def test_under_the_user_test_flag_each_glossary_pairing_binds_the_union_exactly():
+    # Without the flag the form binds the shipped set (above); with it, the run's binding file binds that set
+    # and the user-test file's rows on the instance, no more and no fewer, each in a role of its pairing.
+    usertest = DISPOSABLE / "operator" / "bindings-usertest.json"
+    assert usertest.is_file(), f"{usertest}: missing"
+    shipped, extra = (json.loads(p.read_text())["bindings"] for p in (BINDINGS, usertest))
+    registry = Registry.load(PAIRINGS)
+    for name in PAIRINGS:
+        kinds = {r.name: r.kind for r in registry.lookup(name).installed.pairing.process.roles}
+        added = {r["subject"]: r for r in extra if r["instance"] == f"{name}-1"}
+        assert not set(added) & {*PERSONS, AGENT}, (name, sorted(added))
+        bound = [r["subject"] for r in (*shipped, *extra) if r["instance"] == f"{name}-1"]
+        assert sorted(bound) == sorted({*PERSONS, AGENT, *added}), (name, bound)
+        for who, row in added.items():
+            assert row["role"] in kinds, (name, who, row["role"], kinds)
+            assert row["test"] is True and row["clients"] == [f"{who}-client"], (name, row)

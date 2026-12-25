@@ -1,0 +1,14 @@
+# The maker's form of the disposable environment: the service serves one entry of the maker's own, from a folder
+# of declarations on this machine, in place of the registry's entries. `up.sh --entry-folder DIR` puts this file
+# over compose.yaml and compose.entries.yaml (whose binding file binds the instance `maker-1`), sets the entries
+# form's three variables from DIR's one entry, and sets the two below: DIR itself, mounted read-only, and the
+# folder in the container the entry's module is imported from (DIR, or its src/ folder).
+services:
+  surface:
+    environment:
+      PYTHONPATH: ${BYOO_UP_ENTRY_ROOT:?set by up.sh --entry-folder}
+    volumes:
+      - type: bind
+        source: ${BYOO_UP_ENTRY_FOLDER:?set by up.sh --entry-folder}
+        target: /opt/byoo-surface/maker
+        read_only: true

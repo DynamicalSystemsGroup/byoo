@@ -15,7 +15,9 @@ What it holds (the slices' own tests say what each site shows; this one is the n
   long keys, objects whose repr sleeps or allocates). Nothing raises out of the driver; no method of a hostile
   object ran; every text is at most `TEXT_BOUND` characters on printable lines; a refusal is within 64 KiB as JSON writes it (UTF-8, no ASCII escapes) and every other text
   within the bound of its kind (`BOUND_BYTES`); a driver run takes under `TIME_BOUND` seconds on the machine the bounds were set on (`time_limit`); and what is built is
-  built again as it is: a dataclass rebuilt from its own fields is equal to it.
+  built again as it is: a dataclass rebuilt from its own fields is equal to it. The surface drivers' values that
+  `tests/surface/test_surface_bounded.py` runs by default are left out here (`SURFACE_COVERED`): that file runs
+  the same driver with the same value under checks that imply these; the drivers' other values stay.
 - **Real texts are unchanged.** The worked cases' findings of the second entry and the first pairing's refusals
   are pinned by count and digest.
 
@@ -40,6 +42,7 @@ import pytest
 import shown_producers  # noqa: F401 (registers the base's producers)
 import shown_sites  # noqa: F401 (registers the base's drivers)
 import surface_producers  # noqa: F401 (registers the surface's drivers: the cases are then the same in any run)
+import test_surface_bounded as surface_bounded
 from shown_drivers import DRIVERS, Driver, called_codes, code_family, code_of, discover
 from shown_hostile import TRIPWIRE, canon
 from shown_oracle import json_utf8, text_size
@@ -119,6 +122,17 @@ def slow(name: str, label: str) -> bool:
     return label in HEAVY or (name in SLOW_DRIVERS and label in SLOW_NAMES)
 
 
+SURFACE_COVERED = frozenset(
+    (name, label)
+    for name in surface_bounded.NAMES_OF_DRIVERS
+    for label in surface_bounded.QUICK
+    if label in DRIVERS[name].hostile() and (name, label) not in surface_bounded.SLOW
+)
+"""The cases `tests/surface/test_surface_bounded.py` runs by default (its `QUICK` values less its `SLOW` ones): it
+checks no error, no method of the value run, the total length, no raw character, the bytes and a tighter time,
+which imply this file's checks for what these drivers return. Left out here in both runs."""
+
+
 CASES = [
     pytest.param(
         name,
@@ -134,6 +148,7 @@ CASES = [
     )
     for name, d in sorted(DRIVERS.items())
     for label in d.hostile()
+    if (name, label) not in SURFACE_COVERED
 ]
 
 
@@ -487,6 +502,9 @@ def test_every_driver_is_given_the_hostile_values_that_matter_and_a_case_is_skip
         )
         assert driver.unfit <= {"empty"}, f"{name}: a value is left out of a driver"
     assert len(CASES) >= 240
+    assert SURFACE_COVERED and SURFACE_COVERED <= set(surface_bounded.CASES), (
+        "a case left out here that the surface's own file does not run"
+    )
     for case in CASES:
         name, label = case.values
         assert [bool(m.args[0]) for m in case.marks] == [slow(name, label) and not FULL], case.id
