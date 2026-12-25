@@ -27,6 +27,7 @@ from pathlib import Path
 import pytest
 import test_guide_getting_started as paths
 import test_guide_links as links
+from child import run_child
 
 from byoo.assembly import ConcreteTool, assemble
 
@@ -144,15 +145,7 @@ def test_the_broken_variants_print_the_reasons_the_guide_states(tmp_path):
     assert len(snippets) == len(shown) >= 1
     env = {**paths.clean_env(), "PYTHONPATH": "."}
     for code, stated in zip(snippets, shown, strict=True):
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            cwd=tmp_path,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            check=False,
-        )
+        done = run_child(code, timeout=120, env=env, cwd=tmp_path)
         assert done.returncode == 0, done.stderr
         assert done.stdout.strip() == stated.strip()
 
