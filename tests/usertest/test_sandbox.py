@@ -573,3 +573,35 @@ def test_the_command_line_tools_open_nothing_else_of_library():
     assert listed.returncode == 0 and listed.out.stat().st_size, sizes(listed)
     listed = sandboxed(SH, "-c", 'echo ran; ls "$0"', str(other))
     assert listed.returncode != 0 and holds(listed.out, "ran\n"), sizes(listed)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="the sandbox-exec profile (macOS only)")
+@pytest.mark.parametrize(
+    ("script", "expected"),
+    [
+        ('cd "$PWD" && pwd', "work"),
+        ('cd "$HOME" && pwd', "home"),
+        ('mkdir -p "$HOME/a/b" && cd "$HOME/a/b" && echo made', None),
+    ],
+    ids=["cd-into-the-working-folder", "cd-into-the-home", "mkdir-p-in-the-home"],
+)
+def test_the_system_shell_resolves_the_sandboxs_own_folders(script, expected):
+    # /bin/sh's cd and mkdir -p look at every folder on the way down (their metadata only): a run whose
+    # agent works in a plain shell fails on the sandbox, not on what it was given, unless they can.
+    ready()
+    done = sandboxed(SH, "-c", script)
+    assert done.returncode == 0, sizes(done)
+    work, home = folders(done)
+    shown = {"work": f"{work}\n", "home": f"{home}\n", None: "made\n"}[expected]
+    assert holds(done.out, shown), sizes(done)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="the sandbox-exec profile (macOS only)")
+def test_the_folders_on_the_way_to_the_sandboxs_own_are_not_listed():
+    # what lets a shell resolve its folders (the metadata of each folder on the way) lists none of them
+    ready()
+    for folder in (SHARED, None):
+        target = str(folder) if folder else '$(dirname "$PWD")'
+        listed = sandboxed(SH, "-c", f'echo ran; ls "{target}"')
+        assert listed.returncode != 0 and holds(listed.out, "ran\n"), (folder, sizes(listed))
+    refused_inside_and_read_outside(FILE.parent, FILE)

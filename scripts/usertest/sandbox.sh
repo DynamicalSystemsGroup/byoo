@@ -19,10 +19,12 @@
 # for them, and nothing else, when the command ends.
 #
 # The command, and every process it starts, reads only those two folders and the system's libraries and
-# tools (the lists below). Every other folder is denied: the repository's checkouts, ~/.claude and every
-# scratch folder among them. It writes only in those two folders and to the null device, the terminal and its
-# own open files (/dev/fd); every other write is denied as reads are. Every file the caller left open, past
-# standard input, output and error, is closed first. The network is not limited.
+# tools (the lists below), and on macOS it sees the metadata, never a listing, of each folder on the way to
+# its two, so that a shell can enter them (cd, mkdir -p). Every other folder is denied: the repository's
+# checkouts, ~/.claude and every scratch folder among them. It writes only in those two folders and to the
+# null device, the terminal and its own open files (/dev/fd); every other write is denied as reads are. Every
+# file the caller left open, past standard input, output and error, is closed first. The network is not
+# limited.
 #
 # SOURCE is the one path read outside the sandbox, once, to copy it in. A source that is, holds or sits inside
 # a denied place is refused, as a defence: every checkout of the repository (every worktree git lists for the
@@ -36,6 +38,10 @@
 # ignored when the sandbox starts (as a shell gives a command it starts in the background) stays ignored: a
 # shell cannot trap a signal ignored at its start. A termination always stops the run and removes its folder
 # as above; a caller that stops a run sends it TERM.
+# On Linux the stop is bwrap's: TERM ends bwrap, and with it the command's pid namespace whole
+# (--die-with-parent), so every process inside is killed at once, without a trap of the command's running, and
+# every process the command left (detached or not) ends with the namespace, as it does when the command ends
+# by itself. Runs are made on macOS, where the command's group is sent TERM and waited for as above.
 #
 # Exit status: the command's; 2 for a usage error or a refused source, before anything runs; 3 where no
 # mechanism works; 128 and the signal's number after a signal. The mechanism is the system's own:
@@ -61,7 +67,10 @@ own="$(cd "${here}/../.." && pwd -P)"
 #                        follows them: without them no host name resolves and the network is closed)
 #   /private/var/db/xcode_select_link /Library /Library/Developer   the link naming the tools a shim runs,
 #                        and the folders their path passes through
-# Each is read only: writes stay denied there as everywhere outside the command's own folders.
+# Each is read only: writes stay denied there as everywhere outside the command's own folders. Besides
+# these, the metadata (and only the metadata: never a listing) of each folder from / down to the working
+# folder and the home, each literal (/private/tmp and the folder made for the run among them): /bin/sh's cd
+# and mkdir -p look at each folder on the way down, and without them they fail ("Not a directory").
 MAC_SYSTEM=(/usr /bin /sbin /System /private/var/select /private/etc /dev /Library/Developer/CommandLineTools)
 MAC_LITERAL=(/ /etc /var /private /private/var /private/var/db/xcode_select_link /Library /Library/Developer)
 # Linux: the same, bound read-only where they exist (/lib and /lib64 hold the libraries, /etc the
@@ -93,7 +102,16 @@ profile() { # the macOS profile allowing reads and writes of the paths given, be
   for path in "${MAC_SYSTEM[@]}" "$@"; do
     p+=" (subpath $(quoted "${path}"))"
   done
-  p+=") (deny file-write*) (allow file-write*"
+  p+=")"
+  local up=() # the metadata of each folder above the paths given, from / down (each literal)
+  for path in "$@"; do
+    while [ "${path}" != / ]; do
+      path="$(dirname "${path}")"
+      up+=(" (literal $(quoted "${path}"))")
+    done
+  done
+  [ "${#up[@]}" -eq 0 ] || p+=" (allow file-read-metadata${up[*]})"
+  p+=" (deny file-write*) (allow file-write*"
   for path in "${MAC_WRITE_LITERAL[@]}"; do
     p+=" (literal $(quoted "${path}"))"
   done
