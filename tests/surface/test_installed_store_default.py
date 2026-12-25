@@ -25,7 +25,6 @@ from pathlib import Path
 
 import pytest
 
-HERE = Path(__file__).resolve().parent
 SCRIPT = Path(sys.executable).parent / "byoo-surface"
 BUNDLE = "surface_kit:CRATES"
 REFUSED_STATUS = 4
@@ -50,7 +49,6 @@ def user(tmp_path):
 
     def run(*argv, environ=None, path=None):
         env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
-        env["PYTHONPATH"] = str(HERE)
         if path is not None:
             env["PATH"] = str(path)
         env.update(environ or {})

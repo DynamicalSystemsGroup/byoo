@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import random
 import re
 import subprocess
@@ -94,13 +93,11 @@ CHILD = textwrap.dedent(
 
 
 def _child(items: int, size: int, limit: int | None, timeout: float = 20.0) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"items": items, "size": size, "limit": limit})
     try:
         done = subprocess.run(
             [sys.executable, "-c", CHILD, spec],
             check=False,
-            env=env,
             capture_output=True,
             text=True,
             timeout=timeout,

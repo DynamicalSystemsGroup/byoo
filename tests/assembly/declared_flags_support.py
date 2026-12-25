@@ -678,8 +678,6 @@ def run_words(group: str) -> list[str]:
 
 _CHILD = """
 import json, os, sys, threading, time
-sys.path.insert(0, {support!r})
-sys.path.insert(0, os.path.dirname({support!r}))
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
@@ -702,9 +700,7 @@ def outcome(job: str, group: str) -> dict | list | str:
             [
                 sys.executable,
                 "-c",
-                _CHILD.format(
-                    here=str(HERE), support=str(HERE.parent / "support"), job=job, group=group
-                ),
+                _CHILD.format(here=str(HERE), job=job, group=group),
             ],
             check=False,
             capture_output=True,

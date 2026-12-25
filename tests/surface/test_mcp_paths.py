@@ -605,9 +605,6 @@ def stdio_surface():
 
 def _stdio(actor: str | None, calls):
     env = {k: v for k, v in os.environ.items() if k != ACTOR_VARIABLE}
-    env["PYTHONPATH"] = os.pathsep.join(
-        [str(ROOT / "tests" / "surface"), env.get("PYTHONPATH", "")]
-    )
     if actor:
         env[ACTOR_VARIABLE] = actor
     args = ["-m", "byoo_surface.mcp", "--surface", "test_mcp_paths:stdio_surface"]

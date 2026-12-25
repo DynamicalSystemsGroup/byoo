@@ -1,0 +1,28 @@
+WP6e-U2h: ONE REAL PERSON ON THE DISPOSABLE FORM, FOR THE CHIEF ENGINEER'S WALK (ACE, Fri 25 Dec 04:27: "(a), cut U2h. The marking is a safety feature, so add guardrails, each with a red test first") (PM6).
+WHY: finish line item 2 (WP6e-scope-of-work.md, lines 104 to 116) has him walk "on a hosted instance in the disposable environment, under his own identity, with the acts of a person made by him". The disposable form's token hook (deploy/disposable/operator/byoo_disposable.py) marks every claim as a test identity, so his acts would land as `synthetic:`, which protocol section 3 forbids for a real participant.
+BASIS, read first:
+- AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (IMPORTERS IN G3 included);
+- deploy/README.md; deploy/disposable/ (up.sh, operator/byoo_disposable.py, operator/bindings*.json, the runtime folder that git ignores, where up.sh writes the throwaway bearers);
+- how the entry point takes claims and BYOO_SURFACE_TEST_IDENTITIES (packages/byoo-surface: the token hook and the binding check);
+- protocol.md sections 3 and 7.9; work-packages/WP6e-runs/walk/ on branch WP6e-U2w (read only).
+DO, each guardrail with its own red test first, failing on an assertion:
+(G-a) The disposable form takes at most ONE binding row marked test: false: a real person. With two or more it refuses to start, naming the rows.
+(G-b) That row comes from the recorder at walk time, never from a file committed to the repository: a runtime file in the git-ignored runtime folder, written by a small operator step (for example deploy/disposable/walker.sh NAME ROLE INSTANCE, your design), with its own throwaway bearer written beside the others. The committed bindings files stay all-test: a test reads every committed bindings*.json and asserts every row has test: true.
+(G-c) At startup the form logs one line naming which actor is unmarked (and none when there is none).
+(G-d) Every other row stays marked, and BYOO_SURFACE_TEST_IDENTITIES behaves as before for them: the existing usertest and deploy tests pass unchanged. The unmarked claim lands under the person's own actor, not `synthetic:`.
+Tests run without a container where they can: the hook and the startup check are Python, called directly. A hosted check that needs the image is marked to run only where it exists. Never build or start the image while a gate runs.
+NOT YOURS: up.sh and deploy/README.md (WP6e-U2d is changing them). Document in walker.sh's header and byoo_disposable.py's docstring. Once U2d's branch has passed review, the PM has you merge it and add one README paragraph as a last commit. operator/bindings-entries.json belongs to WP6e-U2r; don't edit it, only read it in the test.
+GUARDS: R-2 empty; the existing deploy, usertest and guide-operator tests pass; G3 (callers of byoo_disposable and of the bindings files); ruff, vocabulary and --imports; no attribution; no unit ids.
+FILES: deploy/disposable/operator/byoo_disposable.py, deploy/disposable/walker.sh (new, if you choose it), tests/usertest/test_walker_identity.py (new); later, deploy/README.md (one paragraph).
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2h, branch WP6e-U2h, cut from dev. Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U2h/.
+SIZE: about 150 lines.
+REPLY in <= 8 lines: the design (where the row lives, how the recorder writes it), the guardrails' tests, the files.
+ROUND 2: THE RUN IDENTITIES (ACE, Fri 25 Dec 04:32, ruling (b) on WP6f's D7: "D7 belongs to WP6f ... its file and test stay exactly as accepted. The user-test identities are WP6e's concern, not the shipped disposable form's"). Starts after WP6e-U2d passes review. First merge WP6e-U2d into your branch. Input: WP6e-U2r's patch /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U2r/item3-bindings.patch (rows eli, cy, dex; ana on maker-1). Take its rows and ideas, not its test changes: its loosening of test_hosted_listing is refused.
+DO, red first:
+(R2-a) deploy/disposable/operator/bindings-usertest.json (new): the WP6e run identities, all test: true. The form reads it ONLY when a flag the run harness sets asks for it (your naming, e.g. BYOO_DISPOSABLE_USERTEST=1). Without the flag the form behaves exactly as WP6f shipped it: bindings-entries.json, its hook identities and up.sh's bearers unchanged, and test_deploy's D7 and every WP6f test untouched and passing.
+(R2-b) With the flag, the hook accepts each test identity the two files name (the shipped file plus bindings-usertest.json), and up.sh writes a throwaway bearer for each. The walker's single unmarked row (round 1) still comes only from the runtime file, never committed in either file.
+(R2-c) The new file's own exact test: a missing or extra row fails. Its expected rows are DERIVED from the WP6e run bindings that name them, read from the records' E-1 identity tables under work-packages/WP6e-runs/pass-1/ (and the branch's SC-5.1 binding for maker-1), not typed. If a record that names an identity isn't on dev yet, the test reads what is there and the PM checks it again at the gate.
+(R2-d) test_hosted_listing stays exact: without the flag, the shipped set; with it, the union.
+(R2-e) deploy/README.md: one paragraph on the walker (round 1) and one on the flag.
+FILES, round 2: also deploy/disposable/up.sh (the bearers under the flag), deploy/disposable/operator/bindings-usertest.json (new), tests/usertest/test_hosted_listing.py (the union under the flag, still exact), tests/usertest/test_usertest_bindings.py (new), deploy/README.md. NOT: bindings-entries.json, tests/surface/test_deploy.py.
+SIZE, round 2: about 200 lines.

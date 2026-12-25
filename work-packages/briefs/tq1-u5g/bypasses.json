@@ -1,0 +1,62 @@
+{
+ "L03-evaluate128": {
+  "file": "src/byoo/coupling/evaluate.py",
+  "line": 128,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L03b-evaluate47": {
+  "file": "src/byoo/coupling/evaluate.py",
+  "line": 47,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L06-declerror": {
+  "file": "src/byoo/domain/registry.py",
+  "line": 107,
+  "old": "bounded_lines(self.refusals, \"refusals\")",
+  "new": "\"\\n\".join(map(str, self.refusals))"
+ },
+ "L09-identity": {
+  "file": "src/byoo/domain/registry.py",
+  "line": 650,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L10-jsonbytes-ascii": {
+  "file": "src/byoo/bounded.py",
+  "line": 95,
+  "old": "return 2 + str.__len__(text)",
+  "new": "return 1 + str.__len__(text)"
+ },
+ "L11-loader": {
+  "file": "src/byoo/domain/loader.py",
+  "line": 163,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L12-conform82": {
+  "file": "src/byoo/domain/conform.py",
+  "line": 82,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L13-guidance23": {
+  "file": "src/byoo/domain/guidance.py",
+  "line": 23,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L13b-guidance29": {
+  "file": "src/byoo/domain/guidance.py",
+  "line": 29,
+  "old": "bounded_text(",
+  "new": "("
+ },
+ "L14-process-refusal": {
+  "file": "src/byoo/process/refusal.py",
+  "line": 82,
+  "old": "if after is not before:",
+  "new": "if False:"
+ }
+}

@@ -11,11 +11,7 @@ import os
 import sys
 import threading
 import time
-from pathlib import Path
 from typing import Any
-
-if __name__ == "__main__":  # the child of a full run: pytest's `pythonpath` does not reach it
-    sys.path[:0] = [str(Path(__file__).resolve().parents[1] / f) for f in ("shown", "support")]
 
 import surface_layer  # noqa: F401 (registers the layer's drivers)
 import surface_producers  # noqa: F401 (registers the drivers and the extra hostile value)

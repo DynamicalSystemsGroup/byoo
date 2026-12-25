@@ -15,6 +15,7 @@ from byoo.coupling.declaration import (
     Rung,
 )
 from byoo.coupling.facts import facts_kinds
+from byoo.kinds_of import kind_among
 from byoo.shown import shown_list, shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
@@ -29,7 +30,7 @@ def coupling_kinds(couplings: object) -> tuple[Reason, ...]:
     out: list[Reason] = []
 
     def sequence(value: object, what: str, where: str) -> list:
-        if type(value) in (tuple, list):
+        if kind_among(type(value), (tuple, list)):
             return list(value)
         problem = f"{what}: {shown_repr(value)}, which is not a tuple or a list"
         out.append(Reason("RR-56", problem, where, "a collection of declarations"))

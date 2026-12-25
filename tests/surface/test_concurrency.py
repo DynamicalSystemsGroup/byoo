@@ -35,7 +35,7 @@ from byoo_surface.layer.store import Intent, VersionMoved, digest
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
 from entries_kit import waiver_params
-from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
+from surface_kit import ANA, BO, SEED, as_held, bindings_for, crate, kind_installed, surface
 
 from byoo.step import StepRefusalKind, TrialCopy
 
@@ -381,7 +381,6 @@ WHOLE_ROUNDS = 10 if os.environ.get("BYOO_FULL") == "1" else 4
 
 CHILD = r"""
 import json, sys
-sys.path[:0] = [{here!r}]
 import test_concurrency as t
 t.writer({root!r}, {who!r})
 """
@@ -455,7 +454,7 @@ def writer(root: str, who: str) -> None:
 
 
 def _spawn(root: Path, who: str) -> subprocess.Popen:
-    code = CHILD.format(here=str(HERE), root=str(root), who=who)
+    code = CHILD.format(root=str(root), who=who)
     return subprocess.Popen(
         [sys.executable, "-c", code],
         stdin=subprocess.PIPE,
@@ -584,7 +583,7 @@ def test_SN17_a_whole_set_write_is_one_commit_and_one_move_of_the_version_ref(tm
     assert _commits(a.store) == commits + 1 and len(_reflog(a.store)) == moves + 1
     t = ops.trajectory(a.session(ANA, INSTANCE))
     assert t.entries == (*before_t.entries, *entries)
-    assert t.process_records == (*before_t.process_records, *records)
+    assert as_held(t.process_records) == (*as_held(before_t.process_records), *records)
     acts = a.store.history(INSTANCE)
     assert [x.action for x in acts[-3:]] == ["pack", "excuse", "pack"]
     assert (
@@ -682,7 +681,6 @@ HAMMER_ROUNDS = 40 if os.environ.get("BYOO_FULL") == "1" else 8
 
 PINNER = r"""
 import sys
-sys.path[:0] = [{here!r}]
 import test_concurrency as t
 t.pinner({root!r}, {stop!r})
 """
@@ -711,7 +709,7 @@ def test_R10_a_reader_pinning_while_three_writers_race_never_sees_a_torn_pair_of
     ops.start(a.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
     stop = tmp_path / "stop"
     reader = subprocess.Popen(
-        [sys.executable, "-c", PINNER.format(here=str(HERE), root=str(tmp_path), stop=str(stop))],
+        [sys.executable, "-c", PINNER.format(root=str(tmp_path), stop=str(stop))],
         stdout=subprocess.PIPE,
         text=True,
         cwd=str(HERE),

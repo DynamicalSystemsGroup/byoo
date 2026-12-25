@@ -18,7 +18,6 @@ from __future__ import annotations
 
 import copy
 import textwrap
-from pathlib import Path
 
 import pytest
 from child import run_child
@@ -29,7 +28,6 @@ from byoo.step.state import plain_copy, state_version
 LIMIT_SECONDS = 10
 RSS_LIMIT_MB = budgets.held_under(250 * 10**6) / 10**6
 """Megabytes a case may hold at its peak (a budget under the one ceiling, `budgets.held_under`)."""
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 CEILING = budgets.held_under(1000 * 10**6)
 """Bytes of its own peak at which the watcher stops a case's child (a budget under the one ceiling)."""
 
@@ -60,7 +58,7 @@ TAIL = 'print(json.dumps({"versions": out, "rss_mb": rss_mb()}))\n'
 def in_child(body):
     """Run `body` (it sets `out`, a list of versions) in a child process: (versions, peak MB), or why it was stopped."""
     code = HEAD + textwrap.dedent(body).strip("\n") + "\n" + TAIL
-    done = run_child(code, timeout=LIMIT_SECONDS, ceiling=CEILING, paths=[SUPPORT])
+    done = run_child(code, timeout=LIMIT_SECONDS, ceiling=CEILING)
     if done.outcome == "timed out":
         return f"stopped after {LIMIT_SECONDS} s"
     if done.returncode != 0:

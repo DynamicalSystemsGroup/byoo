@@ -386,8 +386,6 @@ def test_R16_exporting_the_same_state_twice_gives_the_same_bytes(tmp_path):
 SCRIPT = """
 import hashlib, json, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[2])
-sys.path.append(str(Path(sys.argv[2]).parent))  # tests/, for `support`
 import test_export as te
 print(json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in te._run(Path(sys.argv[1])).items()}))
 """
@@ -402,7 +400,6 @@ def test_R16_two_processes_give_the_same_bytes(tmp_path):
                 "-c",
                 SCRIPT,
                 str(tmp_path / f"there{seed}"),
-                str(ROOT / "tests" / "surface"),
             ],
             check=True,
             capture_output=True,
@@ -965,8 +962,6 @@ def test_R16_two_exporters_on_one_root_keep_current_whole_and_never_move_it_back
 RACE = """
 import fcntl, hashlib, json, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[2])
-sys.path.append(str(Path(sys.argv[2]).parent))  # tests/, for `support`
 import test_export as te
 from surface_kit import ANA, crate
 root, rounds = Path(sys.argv[1]), int(sys.argv[3])

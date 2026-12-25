@@ -33,8 +33,6 @@ def share(tenths: int) -> int:
 CHILD = r"""
 import json, os, sys, tempfile, time
 from dataclasses import replace
-sys.path.insert(0, sys.argv[2])
-sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
 from own_peak import own_peak_bytes
 from step_kit import SEED, book, make, req
 from byoo.process import Refusal

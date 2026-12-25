@@ -22,14 +22,11 @@ is 16 MiB of text, which the caller asked for): it is held to the cheapest way t
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
-from pathlib import Path
 
 import pytest
 
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 SMALL = 10_000
 BIG = 4 * 1024 * 1024
 
@@ -98,7 +95,6 @@ def measure(name: str, kind: str = "ctrl", small: int = SMALL, big: int = BIG) -
         text=True,
         timeout=10,
         check=False,
-        env={**os.environ, "PYTHONPATH": SUPPORT},
     )
     assert done.returncode == 0, (done.returncode, done.stderr[-500:])
     return json.loads(done.stdout)

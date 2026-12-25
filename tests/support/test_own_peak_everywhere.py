@@ -1,8 +1,8 @@
 """Every memory watcher of the tests reads its peak through `own_peak.py`, and nothing else reads `ru_maxrss`.
 
 `test_own_peak.py` holds this for the surface group; this file holds it for the rest of the tests (the step,
-assembly, process, shown and domain groups). Children that a test writes out put `tests/support` on their path
-(the way `tests/surface` does) and read `own_peak_bytes()`; a reading of `ru_maxrss` or `getrusage` is the old
+assembly, process, shown and domain groups). Children that a test writes out have `tests/support` on their path
+(inherited through `PYTHONPATH`) and read `own_peak_bytes()`; a reading of `ru_maxrss` or `getrusage` is the old
 one that, on Linux, a child of a large parent read as over a gigabyte at once. A file whose children run under the
 shared watcher (`child.py`: `run_child(..., ceiling=...)` or `WATCHER`) reads it there.
 """

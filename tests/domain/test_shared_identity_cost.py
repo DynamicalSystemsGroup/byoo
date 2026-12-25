@@ -6,15 +6,11 @@ it, and the message of an ordinary group is as it was."""
 
 from __future__ import annotations
 
-import os
 import subprocess
 import sys
-from pathlib import Path
 
 from byoo.domain import Domain, FieldDecl, Record, RecordTypeDecl, load_registry, run
 from byoo.shown import TEXT_BOUND, bounded_text, joined
-
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
 SETUP = """
 import sys, time
@@ -47,7 +43,6 @@ def test_8000_records_sharing_an_identity_with_900_character_ids_are_checked_in_
             text=True,
             timeout=10,
             check=True,
-            env={**os.environ, "PYTHONPATH": SUPPORT},
         )
     except subprocess.TimeoutExpired:
         raise AssertionError("the check did not finish within 10 seconds") from None

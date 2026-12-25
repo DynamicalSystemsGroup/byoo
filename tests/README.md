@@ -46,9 +46,12 @@ test follows the rule with the nearest helper that exists.
 `tests/` is not a package. The folders the tests share (`tests/support`, `tests/surface`, `tests/shown`,
 `tests/step`, `tests/tiers` and `tests` itself) are on the path for the whole run, set once by pytest's
 `pythonpath` in `pyproject.toml`: a test imports these helpers directly and edits no `sys.path`
-(`tests/test_no_state_at_import.py` fails on an edit at import). A child process does not inherit the setting:
-its own text puts on its path the folders it imports from, and a file that also runs as a program does so in its
-`if __name__ == "__main__":` block. A new shared folder is added to the setting, not to a test.
+(`tests/test_no_state_at_import.py` fails on an edit at import). A child process inherits the setting: the root
+`conftest.py` puts the same folders first on `PYTHONPATH` when the session starts, so a module a child loads
+imports the helpers as a test does, without a path line of its own
+(`tests/support/test_child_inherits_import_roots.py`). A child given an environment of its own (`env=` without
+`os.environ`) puts on its path what it needs, and a path line in a child's own text is only a backstop, kept where
+the child is also run outside pytest. A new shared folder is added to the setting, not to a test.
 
 - `tests/support/pool_support.py`: workers for a map (`map_in_workers`, `WorkerMap`), the worker cap
   (`worker_cap`) and the failures of a lost or late worker (rule 1).
@@ -64,7 +67,9 @@ its own text puts on its path the folders it imports from, and a file that also 
 - `tests/support/sizes.py`: the sizes several tests share, each derived from a product limit the tested code reads
   (rule 3).
 - `tests/support/ledgers.py`: the readers of the records' ledgers, `declared_ids` and `table_ids` (rule 3).
-- `tests/support/hostile.py`: the shared impostor catalogue, `IMPOSTORS` and `grid`, imported only as
+- `tests/support/hostile.py`: the shared impostor catalogue, `IMPOSTORS` and `grid`; the hostile texts,
+  `HOSTILE_TEXTS`, and `combined()`, one text holding them all for a site's one case; `formatter_spy` (with
+  `shown_through_formatter`), which tells whether a site showed a text through `byoo.shown`. Imported only as
   `support.hostile` (rule 6).
 - *Later:* the pin tables
   (`tests/support/pins.py`, rule 8).

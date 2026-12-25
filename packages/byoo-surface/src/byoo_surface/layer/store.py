@@ -30,6 +30,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any, Protocol, runtime_checkable
 
+from byoo.kinds_of import kind_among
 from byoo.step import ProcessRecord, TrajectoryEntry, TrialCopy, TrialPort
 from byoo.step.state import state_version
 from byoo_surface import forms
@@ -64,7 +65,8 @@ GIT_TIMEOUT_MAX = 3600
 def lock_wait_problem(value: Any) -> str | None:
     """Why `value` cannot be the setting `lock_wait`, or None: a number of seconds from 0 (do not wait) to
     `LOCK_WAIT_MAX`."""
-    ok = type(value) in (int, float) and 0 <= value <= LOCK_WAIT_MAX  # NaN fails the comparison
+    # NaN fails the comparison
+    ok = kind_among(type(value), (int, float)) and 0 <= value <= LOCK_WAIT_MAX
     if ok:
         return None
     return forms.fitted(
@@ -90,7 +92,8 @@ def call_values_problem(value: Any) -> str | None:
 def git_timeout_problem(value: Any) -> str | None:
     """Why `value` cannot be the setting `git_timeout`, or None: a number of seconds above 0 up to
     `GIT_TIMEOUT_MAX`."""
-    ok = type(value) in (int, float) and 0 < value <= GIT_TIMEOUT_MAX  # NaN fails the comparison
+    # NaN fails the comparison
+    ok = kind_among(type(value), (int, float)) and 0 < value <= GIT_TIMEOUT_MAX
     if ok:
         return None
     return forms.fitted(

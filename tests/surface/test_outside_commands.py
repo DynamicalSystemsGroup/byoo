@@ -67,7 +67,6 @@ def user(tmp_path):
 
     def run(*argv, actor="ana", store=None, stored=True):
         env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
-        env["PYTHONPATH"] = str(HERE)
         place = (
             ["--store", str(store if store is not None else tmp_path / "store")] if stored else []
         )

@@ -8,6 +8,10 @@ a second copy under another name would keep a `CALLS` of its own, so it refuses 
 
 `grid(sites, values)` is the cases of each value at each site, with the ids `<site><sep><value>`.
 
+`HOSTILE_TEXTS` maps an id to a text a caller may give that a shown text must hold bounded on one printable line;
+`combined(...)` is one text holding them all, for a site that runs one case; `formatter_spy` and
+`shown_through_formatter` tell whether a site showed a text through `byoo.shown` rather than by code of its own.
+
 An id is here only where one value serves every file that names it (a value more hostile than a file's is taken,
 since it can only make that file's test stricter). These ids stay in their files, each for the reason given:
 
@@ -45,11 +49,15 @@ import fractions
 import ipaddress
 import itertools
 import pathlib
+import re
 import uuid
 from collections.abc import Callable, Mapping
 from typing import Any
 
 import pytest
+from support import sizes
+
+from byoo import shown
 
 if __name__ != "support.hostile":
     raise ImportError(
@@ -213,6 +221,12 @@ Meta = hostile(type, "__eq__", "__hash__", answers={"__eq__": False, "__hash__":
 OfMeta = Meta(
     "OfMeta", (), {}
 )  # an object of a kind whose metaclass compares and hashes it by code of its own
+Posing = hostile(
+    type, "__eq__", "__ne__", answers={"__eq__": True, "__ne__": False}, title="Posing"
+)
+OfPosing = Posing(
+    "OfPosing", (), {}
+)  # a kind whose metaclass says it equals every kind (its hash stays type's)
 Level = enum.IntEnum("Level", {"ONE": 1})
 
 
@@ -421,6 +435,7 @@ IMPOSTORS: dict[str, Build] = {
         2026, 12, 23, tzinfo=Zone()
     ),
     "an object of a kind with a metaclass of the author's": lambda r: OfMeta(),
+    "an object of a kind whose metaclass says it equals every kind": lambda r: OfPosing(),
     # read by the scopes and the status field of a step, which test a text for one printable line
     "a text whose every method raises, isprintable and encode too": lambda r: LineText(r),
     "a subclass of str whose hash alone raises": lambda r: HashText(r),
@@ -442,3 +457,161 @@ def grid(sites: Mapping[str, Any], values: Mapping[str, Any], sep: str = "-") ->
         for sn, s in sites.items()
         for vn, v in values.items()
     ]
+
+
+# ---- hostile texts: what a text that a caller gives may hold, for the checks that a text is shown bounded ----
+
+HOSTILE_TEXTS: dict[str, str] = {
+    "long": "n" * sizes.FAR_OVER_TEXT,
+    "newline": "a\nb",
+    "esc": "a\x1bb",
+    "astral": "a\U0001f600b",  # printable: a shown text keeps it unchanged
+    "rtl": "\u05d0\u202e\u05d1",
+    "c1": "a\x85b",
+    "nul": "a\x00b",
+    "surrogate": "a\ud800b",
+    "bidi": "a\u2066b\u200fc",
+    "line-separator": "a\u2028b",
+    "long-newlines": "\n" * sizes.FAR_OVER_TEXT,
+    "newlines": "\n" * sizes.FAR_OVER_TEXT,
+    "million": "x" * sizes.FAR_OVER_TEXT,
+    "escape": "a\x1b[31mb\x1b]0;t\x07c",
+    "word": "w" * shown.TEXT_BOUND,
+    "long name": "n" * sizes.FAR_OVER_TEXT,
+    "c0": "a\x07b\x00c",
+}
+"""Each text by the id the test files give it. An id is here only where one text serves every file that names it;
+these files keep their own text under the id: "bidi" (guidance_type_echo, command_boundary, echo_bounded,
+overlay_key: other direction controls), "esc", "astral" and "long" (command_boundary: an escape sequence, 5000
+astral characters, "x"), "c1" (overlay_key: two C1 controls) and records_port_content's own HOSTILE_TEXTS."""
+COMBINED_PARTS = (
+    "newline",
+    "esc",
+    "nul",
+    "rtl",
+    "bidi",
+    "c1",
+    "line-separator",
+    "surrogate",
+    "astral",
+)
+
+
+def combined(*leave_out: str) -> str:
+    """One text that holds every part of `COMBINED_PARTS` but those named, then the long text (unless "long" is
+    named): the hostile characters come first, where a shown name keeps them."""
+    for part in leave_out:
+        if part != "long" and part not in COMBINED_PARTS:
+            raise KeyError(part)
+    text = "".join(HOSTILE_TEXTS[p] for p in COMBINED_PARTS if p not in leave_out)
+    return text if "long" in leave_out else text + HOSTILE_TEXTS["long"]
+
+
+TAG = "\u27e6"
+"""The mark the spy puts before each text the formatter returns: printable, and in no hostile text."""
+
+
+def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """From now on every text the formatter returns begins with `TAG`; the list it gives is the texts the formatter
+    escaped. Every entry of `byoo.shown` that shows a text escapes it, or its first characters, by `shown._escape`
+    (the code under test imports the entries by name, so the spy is put there)."""
+    seen: list[str] = []
+    real = shown._escape
+
+    def spy(text: str) -> str:
+        seen.append(text)
+        return TAG + real(text)
+
+    monkeypatch.setattr(shown, "_escape", spy)
+    return seen
+
+
+_SHORT = 8
+"""The first characters of a text by which a place is searched for it: any write of the text, cut to `_SHORT`
+characters or longer, holds them (raw, as `ascii`, `repr` or the formatter writes them, or escaped twice)."""
+_RUN = 16
+"""The least run of the text's last character (the combined text ends in a run of plain letters, which survives every
+escaping) taken as a trace of the text in a place."""
+
+
+def _written(text: str) -> str:
+    """`text` as the formatter's contract writes it: each character `str.isprintable` rejects as `ascii` does."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
+def _lead_and_runs(place: str, text: str) -> tuple[str, list[re.Match]]:
+    last = text[-1]
+    rest = str.rstrip(text, last)
+    if len(text) - len(rest) < _RUN or not last.isalpha() or not last.isascii():
+        raise ValueError("a text a site is checked with ends in a long run of one plain letter")
+    return TAG + _written(rest), list(re.finditer(f"(?<!{last}){last}{{{_RUN},}}", place))
+
+
+def _traces(place: str, text: str) -> list[bool]:
+    """For each trace of `text` in `place` (a run of its last character, as long as `_RUN` or longer), whether it
+    stands right after `TAG` and the rest of the text as the formatter writes it: the formatter returned it."""
+    lead, runs = _lead_and_runs(place, text)
+    return [m.start() >= len(lead) and place.startswith(lead, m.start() - len(lead)) for m in runs]
+
+
+def _returned(place: str, text: str) -> list[tuple[int, int]]:
+    """Where `place` holds a trace of `text` the formatter returned: from its `TAG` to the end of its run."""
+    lead, runs = _lead_and_runs(place, text)
+    return [
+        (m.start() - len(lead), m.end())
+        for m in runs
+        if m.start() >= len(lead) and place.startswith(lead, m.start() - len(lead))
+    ]
+
+
+def _escaped_again(head: str) -> set[str]:
+    """`head` escaped twice: as `ascii(ascii(...))` writes it, and as the formatter writes it with each backslash
+    escaped again (the formatter never doubles a backslash: it is printable)."""
+    return {ascii(ascii(head)[1:-1])[1:-1], _written(head).replace("\\", "\\\\")} - {_written(head)}
+
+
+def _heads(place: str, text: str) -> list[bool]:
+    """For each place where `place` holds the first `_SHORT` characters of `text` as the formatter writes them,
+    whether they stand right after `TAG` (`shown_repr` puts its quote before it), or inside a trace the formatter
+    returned: the formatter returned them, and did not show them whole again inside a text of the site's own. First
+    characters that are all the text's last letter are a piece of its run, which `_traces` reads: none is counted."""
+    head = text[:_SHORT]
+    if set(head) == {text[-1]}:
+        return []
+    written = _written(head)
+    lead = re.compile(f"{TAG}$")
+    returned = _returned(place, text)
+    return [
+        bool(lead.search(place, 0, m.start()))
+        or any(a < m.start() and m.start() + len(written) <= b for a, b in returned)
+        for m in re.finditer(f"(?={re.escape(written)})", place)
+    ]
+
+
+def _raw_controls(place: str, text: str) -> bool:
+    """Whether `place` holds, raw, a character of `text` the formatter escapes (a control, a bidirectional mark, a
+    separator, a surrogate), from any slice of it: a newline splits a place, so it is not one of them."""
+    return any(c in place for c in set(text) if c != "\n" and not c.isprintable())
+
+
+def bypassed(place: str, text: str) -> bool:
+    """Whether `place` (a text a site made while `formatter_spy` was on) holds `text` in a form the formatter did not
+    return, cut to any length from `_SHORT` characters up: raw, as `ascii` or `repr` writes it, escaped twice, or
+    inside a text the formatter then showed whole (where its first characters, or its trace, do not stand right
+    after `TAG`); or any slice of it that holds, raw, a character the formatter escapes. A place with no trace of
+    the text does not."""
+    head = text[:_SHORT]
+    written = _written(head)
+    if any(
+        other != written and other in place for other in (head, ascii(head)[1:-1], repr(head)[1:-1])
+    ):
+        return True
+    if any(twice in place for twice in _escaped_again(head)) or _raw_controls(place, text):
+        return True
+    return not all(_heads(place, text)) or not all(_traces(place, text))
+
+
+def shown_through_formatter(place: str, text: str) -> bool:
+    """Whether `place` shows `text`, and only as the formatter returned it (see `bypassed`): a site that wrote the
+    text by code of its own, anywhere in the place, fails, whatever else it showed through the formatter."""
+    return not bypassed(place, text) and any(_traces(place, text))

@@ -57,7 +57,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash). The start bar for a heavy run is: no other heavy run of ours, and load under 20, since the machine idles at 15 to 18 with no byoo process (Zoom, Spotlight, Chrome; measured 23 Dec 11:55). Heavy runs go one at a time; each stops itself over 25. **Usable (WP6f-decisions 16:4x):** the getting-started tests (`tests/guide/test_guide_getting_started.py`, run through the installed command) are the measure of usable. **Classifier denials:** a run the auto-mode classifier denies is never retried in another form, by the writer, the PM or the ACE. It is reported verbatim and waits for the chief engineer. **During a gate** the PM runs nothing else. **Convergence (WP6b-1-decisions, 23 Dec 16:2x):** the unit list is frozen; a defect is a failure against the scope's requirements or a change from the parent on parent-accepted input; other findings go to `work-packages/future-work.md`; round 2 and later are the PM's delta check, not a new fresh reviewer; gates are batched about hourly. A hand-built-kind unit writes its accept-tests from a parent differential over a shape matrix before its fix (four units today narrowed legitimate input and failed review on it). Every brief says "quick single files only while a gate runs"; the PM checks `ps` for FULL runs before starting a gate (load 58 at 13:10). Instructions alone did not hold (load 66 at 13:35, a writer ran the domain differential beside g32), so the gate watchdog enforces it: while a gate runs, it TERMs any pytest outside the gate tree that runs a directory, `-n`, `BYOO_FULL=1`, or a file on the never-outside-a-gate list, and logs the PID and command line.
 - **Prunes (25 Dec):** no case where a value is accepted is pruned; each pruned site's writer lists every later check the removed cases reach and plants one bypass per check, which must still fail a test; the reviewer re-plants independently (TQ1 briefs 1a72d6dc, 5f6e8c93).
 - **Security reviews (25 Dec):** a stated threat model and a frozen list; a finding outside it goes to the ACE, never into a fix round (WP6e-U2k3, 9c5237a6). An approved requirement wins over an ACE convenience ruling (DEF-TYPEEQ, R4).
-- **The macOS gate lock:** a gate takes it ahead of a single unit's pre-review shard run; a gate's Linux CI is pushed without waiting for the lock.
+- **The macOS gate lock:** a gate takes it ahead of a single unit's pre-review shard run; a gate's Linux CI is pushed without waiting for the lock, and a gate may be stacked on an unmerged gate tree (the superset rule proves the tree under it).
+- **PM rotation waits on his click:** until the new PM confirms, the old PM keeps running and keeps its hand-off line current.
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -89,33 +90,31 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
-As of Fri 25 Dec 2026, 01:23 (step-back). The board holds the rows.
+As of Fri 25 Dec 2026, 03:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
 
 | Thread | State | Next |
 |---|---|---|
 | M3 (PR #15) | green, mergeable | his merge; then close the loop |
-| WP6b-2 | every unit on dev; review delivered (272258d1); DEF-WHY (records gain `entry`) changes its answer additively | his run and merge; at DEF-WHY's merge a row in WP6b-2-decisions.md and an addendum line in WP6b-2-review.md (ACE) |
-| gate54 (U5a1 to U5a4, U5c, U5d, WP6e U2k1, U2k2, DEF-FINISH) | macOS took the lock 01:09; ci/gate54 running | merge on both green (PM6) |
-| gate55 lineup | DEF-TYPEEQ (PASS), WP6e U2k3a and U2k3b (PASS); DEF-WHY, U4b, U5b1 to U5b4 as they pass | after gate54 |
-| TQ1 | in review or fix: U4b, U5b1, U5b4; writing: U5b2, U5b3 (721 lines, split at review if its own diff stays over ~600), U5e map; todo: U1c to U1e (after U4b), U5b5, the duplicates removal, U5a1's _CHILD path lines, test_named_scaling | |
-| WP6e | kit: U2k1, U2k2 in gate54; U2k3a/b pass; todo: U2f, U2g, U2r; the runs wait for M3 on main | |
-| DEF | DEF-FINISH (gate54), DEF-TYPEEQ (gate55), DEF-WHY (review), then the finish line pairs by `entry` | |
+| WP6b-2 | every unit on dev; review delivered (272258d1); DEF-WHY (records gain `entry`) is in gate55 | his run and merge; at DEF-WHY's merge a row in WP6b-2-decisions.md and an addendum line in WP6b-2-review.md (ACE) |
+| gate55b (DEF-TYPEEQ, DEF-WHY, WP6e U2k3a+b, TQ1-U5b1) | ci/gate55 green; macOS partial re-gate (fast, s4, coverage) after the sandbox interrupt fix, and ci/gate55b running | merge on green (PM6) |
+| gate56 (TQ1-U4b, U5b4, U5b3a, U5b2), stacked on gate55b | ci/gate56 running; macOS after g55b | merge after gate55b |
+| TQ1 | U5b3b (third round, the shared spy re-cut as U5b6), U5f (148 duplicates), U5g (untested bounded-text checks, frozen list); todo: U1c to U1e after U4b, U5b5, U5a1's `_CHILD` lines, test_named_scaling, the finish line by `entry` | |
+| WP6e | kit done once gate55 lands; todo U2f, U2g, U2r (TERM, never INT; pipes; harness findings); runs wait for M3 on main | |
 | WP7's rest | waits on WP6b-2 and WP6e | |
-| PM rotation | PM6 drains: starts no new agents; rotates after gate54 merges and its running agents report; handover refreshed (a676f2b1) | ACE offers PM7's card when PM6 appends its hand-off state |
+| PM rotation | PM7's card offered (task_ca228846), waiting for his click; PM6 keeps running as PM meanwhile, the hand-off line kept current | PM6 stops when PM7 confirms |
 
-**Step-back Fri 25 Dec 2026, 01:23, measured:**
-- Merges: 6 units in 2 hours (gate53), with 9 in gate54 and about 7 behind it. The macOS gate lock is the bottleneck (load 5 to 15 while waiting), so gates take it ahead of single-unit shard runs, and Linux CI is pushed without waiting for the lock.
-- Open units: about 30, against about 22 at 23:22. Of the rise, 6 merged and 14 were added: re-cuts (U5b into 5, U2k into 4, U2k3 into 2, U5a1 into 2) and four defect units (TYPEEQ, FINISH, WHY, and WHY's follow-on). The work itself is shrinking; the count rose from splitting it.
-- Size and rounds: U2k3 reached a third failed round and was re-cut, with its threat model bounded and its review list frozen. U5b3 is at 721 lines while being written.
-- Load 11.5; disk 96 GiB free; PM5/PM6's scratchpad 2.5 GB.
-- Stale: worktrees WP6e-U2k and WP6e-U2k3, superseded by their re-cuts (branches kept); origin/ci/wp8-ci1-s (asked PM6 to delete).
+**Step-back Fri 25 Dec 2026, 03:23, measured:**
+- Merges: 9 units in 2 hours (gate54). gate55's single red (the sandbox's interrupt under a background gate) cost a partial re-gate; gate56 is stacked on gate55b so its CI runs meanwhile.
+- Open units: about 23, against about 30 at 01:22: 9 merged, 2 added (U5g, the U5b6 re-cut). Converging.
+- Size and rounds: U5b3b reached a third round and was re-cut (U5b6, the shared spy's short-head fix). Stacked branches measured against their bases, none over ~600.
+- Load 10; disk 94 GiB free; PM5/PM6's scratchpad 1.9 GB.
+- Stale: worktrees TQ1-U5b3 (superseded by U5b3a/b) and gate55 (superseded by gate55b); asked PM6 to remove them, branches kept.
 
-**Rules and calls since 23:22:**
-- Prunes: no accepted case is pruned; the writer lists every later check the removed cases reach and plants one bypass per check (5f6e8c93).
-- Security reviews get a stated threat model and a frozen list; a finding outside it goes to the ACE, not into a fix round (9c5237a6).
-- An approved requirement wins over an ACE convenience ruling (R4 over the one-helper ruling in DEF-TYPEEQ).
-- Two parts of the product that must agree (the two formatters; forms.py and kind_among) get an agreement test rather than a merge.
-- Failures traced to the user-test sandbox are harness findings, kept apart from byoo's (a550be70).
+**Rules and calls since 01:22:**
+- PM rotation waits on the chief engineer's click, so the old PM keeps running and keeps its hand-off line current; draining starts only when the new PM confirms.
+- A gate may be stacked on an unmerged gate tree and its CI pushed at once; a green stacked run proves the tree under it (the superset rule).
+- The sandbox: an interrupt ignored at entry stays ignored; a harness stops a run with TERM (e3b56a24).
+- TQ1-U5g: bounded-text checks that no test catches are untested scope, covered by one test each from a frozen list (2d613e60).
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every

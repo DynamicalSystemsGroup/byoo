@@ -93,7 +93,6 @@ def test_R6_describe_json_as_a_program_equals_the_catalogue(tmp_path):
          "--bindings", str(bindings), "--instance", "c", "--actor", "ana",
          "describe", "--entry", "crates", "--json"],
         capture_output=True, text=True, cwd=ROOT, check=False,
-        env={**os.environ, "PYTHONPATH": str(ROOT / "tests" / "surface")},
     )  # fmt: skip
     assert got.returncode == 0, got.stderr
     expected = catalogue.catalogue(kind_installed("crates").pairing)
@@ -283,8 +282,7 @@ def test_R6_describe_json_as_a_program_needs_no_instance_and_no_identity(kind):
         [sys.executable, "-m", "byoo_surface.cli", "--installed",
          f"test_cli_paths:{kind.upper()}", "describe", "--entry", kind, "--json"],
         capture_output=True, text=True, cwd=ROOT, check=False,
-        env={k: v for k, v in os.environ.items() if k != "BYOO_ACTOR"}
-        | {"PYTHONPATH": str(ROOT / "tests" / "surface")},
+        env={k: v for k, v in os.environ.items() if k != "BYOO_ACTOR"},
     )  # fmt: skip
     assert got.returncode == 0, got.stdout + got.stderr
     expected = catalogue.catalogue(kind_installed(kind).pairing)
