@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:18 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:23 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -146,3 +146,15 @@ Said at about 11:13.
 Said at about 11:18. One word, the name of a private proposal, is replaced by a bracket to keep that source private.
 
 > if you look at this through the lens in the digital twin of the organization [proposal] then our focus is on meeting the needs of the operator: command sets objectives to measured and provides authorities, the custodian hosts and secures the system. the operator is focused on generating real world outcomes which this system only represents.
+
+## 23. Three documents, the paradigm and the plan
+
+Said at about 11:23.
+
+> we get 3 documents:
+>
+> * mission needs to directly address our intents, stakeholders, and what success looks like; per or existing patterns for scopes of work but just large enough that it can be broken down
+> * the theory primer
+> * the prior art index (redacted as needed)
+>
+> keep in mind that we will be using our own ai coding paradigm which requires the ACE, the rotating PMs and the task specific performer agents. we will also need a high level plan that starts with appropriate research and design spikes before we start doing heavy refactoring.

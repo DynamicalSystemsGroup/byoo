@@ -1,12 +1,12 @@
-# Mission 2 prior art: an index
+# Mission 2 prior-art index
 
 | | |
 |---|---|
-| **Status** | DRAFT. One of three documents (with `MISSION-2.md` and `MISSION-2-foundations.md`) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
+| **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-primer.md`, the theory primer) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
 | **Rule** | None of these is a dependency of byoo. They are surveyed for concepts and vocabulary. Private sources are named and described only in abstracted form; nothing from them is quoted or copied. |
 
-byoo makes the theory in `MISSION-2-foundations.md` into a thin tool for declaring and enacting standard operating procedures. Most of its ideas have been built before, in DSG's and BlockScience's work, usually inside one application. This index records where, what each source contributes, and what byoo leaves behind.
+byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring and enacting standard operating procedures. Most of its ideas have been built before, in DSG's and BlockScience's work, usually inside one application. This index records where, what each source contributes, and what byoo leaves behind.
 
 ## Concept index
 
