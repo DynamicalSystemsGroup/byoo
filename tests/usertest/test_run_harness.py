@@ -20,6 +20,10 @@ every run carries (the rulings on how runs are made) and the sandbox's own form 
 - a client source the sandbox refuses is refused before anything runs (exit 2);
 - `DIR/run.json` records the command, the exit status, the stop, the leftovers and the harness findings.
 
+On Linux the sandbox (bwrap) ends its pid namespace when TERM stops it: the client's own TERM trap never runs,
+and the processes it left end with the namespace, leaving none to record. Runs are made on macOS, so the two
+tests of the stop and the leftovers skip on Linux, with that reason; a test pins each skip.
+
 Every agent here is a stand-in shell script, never a live agent or provider. The stand-ins print only their own
 data, never a file of the repository.
 """
@@ -72,6 +76,8 @@ def record(out: Path) -> dict:
 
 
 AGENT = ["/bin/sh", "-c", 'exec "$SANDBOX_CLIENT/client/agent.sh"']
+LINUX_REASON = "the Linux sandbox ends its pid namespace on TERM; runs are made on macOS"
+skip_on_linux = pytest.mark.skipif(sys.platform.startswith("linux"), reason=LINUX_REASON)
 
 
 def test_the_agent_reads_its_brief_on_stdin_and_its_output_comes_back_by_pipes(tmp_path):
@@ -186,6 +192,7 @@ def test_the_agent_reaches_a_hosted_instance_on_the_loopback_address(tmp_path):
     assert (out / "agent.out").read_text() == "hosted-answer\n"
 
 
+@skip_on_linux
 def test_a_run_past_its_time_is_stopped_with_term(tmp_path):
     client = stand_in(
         tmp_path,
@@ -221,6 +228,7 @@ def processes_named(marker: str) -> list[int]:
     return pids
 
 
+@skip_on_linux
 def test_processes_left_behind_are_recorded_and_stopped_by_pid(tmp_path):
     detach = "/usr/bin/perl -e 'use POSIX (); POSIX::setsid(); exec @ARGV' /bin/sleep"
     client = stand_in(
@@ -286,3 +294,20 @@ def test_links_between_given_documents_resolve_and_a_link_to_one_not_given_does_
     assert (work / "followed-from-start").read_bytes() == reference.read_bytes()
     assert (work / "followed-from-reference").read_bytes() == onboarding.read_bytes()
     assert (work / "not-given").read_text() == "unresolved\n"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "test_a_run_past_its_time_is_stopped_with_term",
+        "test_processes_left_behind_are_recorded_and_stopped_by_pid",
+    ],
+)
+def test_the_stop_and_leftover_tests_skip_skip_on_linux_only_with_the_reason(name):
+    marks = [
+        mark
+        for mark in getattr(globals()[name], "pytestmark", [])
+        if mark.name == "skipif" and mark.kwargs.get("reason") == LINUX_REASON
+    ]
+    assert len(marks) == 1, (name, getattr(globals()[name], "pytestmark", []))
+    assert marks[0].args == (sys.platform.startswith("linux"),), marks[0]

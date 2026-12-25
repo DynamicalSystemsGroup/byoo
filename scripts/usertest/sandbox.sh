@@ -38,6 +38,10 @@
 # ignored when the sandbox starts (as a shell gives a command it starts in the background) stays ignored: a
 # shell cannot trap a signal ignored at its start. A termination always stops the run and removes its folder
 # as above; a caller that stops a run sends it TERM.
+# On Linux the stop is bwrap's: TERM ends bwrap, and with it the command's pid namespace whole
+# (--die-with-parent), so every process inside is killed at once, without a trap of the command's running, and
+# every process the command left (detached or not) ends with the namespace, as it does when the command ends
+# by itself. Runs are made on macOS, where the command's group is sent TERM and waited for as above.
 #
 # Exit status: the command's; 2 for a usage error or a refused source, before anything runs; 3 where no
 # mechanism works; 128 and the signal's number after a signal. The mechanism is the system's own:
