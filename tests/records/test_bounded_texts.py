@@ -26,9 +26,14 @@ from datetime import UTC, datetime
 import pytest
 from rdflib import Graph
 from support import sizes
-from support.hostile import HOSTILE_TEXTS, combined
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
-from byoo import shown as formatter
 from byoo.process import RefusalKind
 from byoo.records import (
     KINDS,
@@ -82,37 +87,6 @@ def kept(*leave_out: str) -> dict[str, str]:
 SITE = kept()
 TEXT_SITE = kept("esc", "nul", "surrogate")  # what a text field takes (TEXT_NAMES)
 READER_SITE = kept("long", "nul", "surrogate")  # what a Turtle file can hold (READER_NAMES)
-
-
-MARK = "\u2983"
-_ESCAPE = formatter._escape
-
-
-def tagged(monkeypatch) -> None:
-    """Every text the formatter writes begins with `MARK` from now on, so that a test finds where a site put the
-    formatter's own writing of a name (a stand-in for the shared tagging spy)."""
-    monkeypatch.setattr(formatter, "_escape", lambda text: MARK + _ESCAPE(text))
-
-
-def echoed(place: str, text: str, *, whole: bool = False) -> bool:
-    """Whether `place`, where a site echoes `text`, holds the formatter's writing of it: the mark, then the escaped
-    first characters of `text` (`whole`: the formatter wrote the whole place, so the mark is first)."""
-    head = _ESCAPE(text[:20])
-    if whole:
-        return place.startswith(MARK) and head in place
-    return MARK + head in place
-
-
-def untagged(place: str, text: str, *, whole: str | None = None) -> list[str]:
-    """The traces of `text` in `place` that are not the formatter's writing of it (empty when every one is): an
-    escaped head with no mark before it (`whole`: outside `whole`, a text the formatter wrote whole), or the head
-    raw or as `ascii` writes it."""
-    head = _ESCAPE(text[:20])
-    if whole is None:
-        bad = [head] * (place.count(head) - place.count(MARK + head))
-    else:
-        bad = [head] * (place.count(head) - (whole.count(head) if whole.startswith(MARK) else 0))
-    return bad + [t for t in {text[:20], ascii(text[:20])[1:-1]} - {head} if t in place]
 
 
 def printable_line(text: str) -> bool:
@@ -486,9 +460,8 @@ def test_a_fork_error_shows_the_subject_and_the_statuses_in_one_bounded_printabl
 # ---- the ledger
 
 
-@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_waiver_whose_instant_is_not_written_canonically_is_shown_as_one_bounded_printable_line(
-    make_store, name
+    make_store,
 ):
     class W:
         constraint, subject, justification, by = "c", "s", "j", "alice"
@@ -622,12 +595,13 @@ def refusal(err) -> dict[str, str]:
         :200
     ]
     if isinstance(err, Refused):
-        return {"found": err.found, "where": err.where, "required": err.required}
+        return {"found": err.found, "where": err.where, "required": err.required, "cause": err.cause or "",
+                "text": str(err)}  # fmt: skip
     return {"message": str(err)}
 
 
 def finding(f: Finding) -> dict[str, str]:
-    return {"found": f.found, "where": f.where, "required": f.required}
+    return {"found": f.found, "where": f.where, "required": f.required, "message": f.message}
 
 
 def statuses(make_store, name):
@@ -678,8 +652,7 @@ ROUTES = {  # site: (the text it runs, what it echoes of it, the places it echoe
         lambda n, s, t: [refusal(caught(build, KINDS, "Renaming", {"at": AT, "from": "a", "to": "b", "how": n}))],
     ),
     "a text with a control character": (
-        SITE, lambda n: n + "\x00",
-        lambda n, s, t: [refusal(caught(build, KINDS, "Waiver", waiver(subject=n + "\x00")))],
+        SITE, lambda n: n, lambda n, s, t: [refusal(caught(build, KINDS, "Waiver", waiver(subject=n + "\x00")))],
     ),
     "a value that is not an id": (
         SITE, lambda n: n,
@@ -701,7 +674,7 @@ ROUTES = {  # site: (the text it runs, what it echoes of it, the places it echoe
         ],
     ),
     "a kind or field name that is not plain": (
-        SITE, lambda n: n + "-",
+        SITE, lambda n: n,
         lambda n, s, t: [
             refusal(caught(KindRegistry, [KindSpec(n + "-", required={})])),
             refusal(caught(KindRegistry, [KindSpec("Ok", required={n + "-": TEXT})])),
@@ -780,6 +753,17 @@ ROUTES = {  # site: (the text it runs, what it echoes of it, the places it echoe
         SITE, lambda n: n, lambda n, s, t: [{"message": str(error(n))} for error in (StoreError, AlteredRecord)],
     ),
 }  # fmt: skip
+RUN = (
+    "n" * 32
+)  # a text a routing check reads ends in a long run of one plain letter (`support.hostile.bypassed`)
+
+
+def routed(texts: dict[str, str]) -> str:
+    """The text a site's routing check runs: the site's combined text, ending in a long run of one plain letter."""
+    text = next(iter(texts.values()))
+    return text if text.endswith(RUN) else text + RUN
+
+
 PLACES = {  # the place each site echoes the name in
     "an unknown kind": "found",
     "a field the kind does not have": "found",
@@ -810,26 +794,23 @@ PLACES = {  # the place each site echoes the name in
 
 
 @pytest.mark.parametrize(
-    ("site", "name"),
-    [
-        pytest.param(s, n, id=f"{s}-{k}")
-        for s, (texts, _, _) in ROUTES.items()
-        for k, n in texts.items()
-    ],
+    ("site", "name"), [pytest.param(s, routed(r[0]), id=s) for s, r in ROUTES.items()]
 )
 def test_each_site_echoes_the_formatters_own_writing_of_the_name(
     site, name, make_store, tmp_path, monkeypatch
 ):
-    """The site shows the name through `byoo.shown`, in the place it echoes it: the formatter's writing of the name
-    (marked by the spy) is there, not a writing of the site's own beside some other text the formatter wrote, and each
-    part the site gives holds no trace of the name but the formatter's writing of it."""
+    """The site shows the name through `byoo.shown`, in the place it echoes it, as the formatter returned it (marked
+    by the spy), and no part the site gives (a cause and the whole text included) holds the name in any other form:
+    raw, by `ascii` or `repr`, or inside a text the formatter then showed whole."""
     _, shown_of, places = ROUTES[site]
-    tagged(monkeypatch)
+    formatter_spy(monkeypatch)
+    text = shown_of(name)
     for got in places(name, make_store, tmp_path):
-        stray = {k: untagged(v, shown_of(name)) for k, v in got.items()}
-        assert not any(stray.values()), (
+        assert [k for k, v in got.items() if bypassed(v, text)] == [], (
             site,
-            {k: ascii(v[:120]) for k, v in got.items() if stray[k]},
+            {k: ascii(v[:160]) for k, v in got.items()},
         )
-        held = sorted(k for k, v in got.items() if echoed(v, shown_of(name)))
-        assert PLACES[site] in held, (site, held, {k: ascii(v[:120]) for k, v in got.items()})
+        assert shown_through_formatter(got[PLACES[site]], text), (
+            site,
+            ascii(got[PLACES[site]][:160]),
+        )

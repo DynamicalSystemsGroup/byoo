@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import pytest
 from support import sizes
+from support.hostile import bypassed, combined, formatter_spy, shown_through_formatter
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records import (
@@ -36,12 +37,9 @@ from .test_bounded_texts import (
     SITE,
     caught,
     change,
-    echoed,
     hold,
     parts,
     printable_line,
-    tagged,
-    untagged,
 )
 
 KIND = RefusalKind.NOT_ADMISSIBLE
@@ -169,17 +167,19 @@ def test_sn_22_an_unknown_record_name_through_the_stores_append_is_bounded_and_p
     hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_the_refusal_of_an_unknown_record_name_echoes_the_formatters_own_writing_of_it(
-    make_store, name, monkeypatch
+    make_store, monkeypatch
 ):
-    """The routing check: the refusal's found is the formatter's writing of the name (marked by the spy)."""
-    store = make_store()
-    tagged(monkeypatch)
+    """The routing check: the refusal's found shows the combined name as the formatter returned it (marked by the
+    spy), and no part (the cause and the whole text included) holds the name in any other form."""
+    name, store = combined(), make_store()
+    formatter_spy(monkeypatch)
     err = caught(store.append, name, note="x")
-    assert isinstance(err, Refused) and echoed(err.found, name), ascii(err.found[:200])
+    assert isinstance(err, Refused) and shown_through_formatter(err.found, name), ascii(
+        err.found[:200]
+    )
     for part in (err.found, err.where, err.required, err.cause or "", str(err)):
-        assert not untagged(part, name), ascii(part[:200])
+        assert not bypassed(part, name), ascii(part[:200])
 
 
 # ---- the cost: a listing does not grow with what it lists
