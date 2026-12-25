@@ -1,10 +1,10 @@
-"""The agent users' sandbox refuses a read of the repository (UC-25; the scope's R-4).
+"""The agent users' sandbox refuses a read of the repository (UC-25).
 
-The protocol keeps synthetic agent users out of the repository and the test files by the sandbox WP6e binds
-(protocol section 9; criteria UC-25: a user reads only the documents their kind is given). Its form: a process
-started by `scripts/usertest/sandbox.sh WORKDIR COMMAND...` works in WORKDIR, a folder outside the repository,
-and every read under each checkout of the repository (every worktree git lists for it) is refused to it and to
-every process it starts. Here a process started in that form tries to read a repository file and to list the
+The protocol keeps synthetic agent users out of the repository and the test files by the sandbox the binding
+provides (protocol section 9; criteria UC-25: a user reads only the documents their kind is given). Its form: a
+process started by `scripts/usertest/sandbox.sh WORKDIR COMMAND...` works in WORKDIR, a folder outside the
+repository, and every read under each checkout of the repository (every worktree git lists for it) is refused
+to it and to every process it starts. Here a process started in that form tries to read a repository file and to list the
 repository, and fails; the same read outside the sandbox succeeds, and a file of its own working folder is read,
 so the refusal is the sandbox's and the sandbox is otherwise usable. A working folder inside the repository is
 refused before anything runs.
