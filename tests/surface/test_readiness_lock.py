@@ -14,17 +14,16 @@ remove once no git process runs).
 from __future__ import annotations
 
 import hashlib
-import json
 import logging
 import os
 import subprocess
-import sys
 import threading
 import time
 from pathlib import Path
 
 import pytest
 from byoo_surface.stores import git as gitstore
+from child import run_child
 from test_readiness import INSTANCE, Served
 from test_readiness_busy import LOGGER, _started, _warnings
 
@@ -202,17 +201,16 @@ def test_held_lock_scans_a_hundred_thousand_refs_in_about_a_second_and_never_wal
     last.write_text("")
     (git_dir / "objects" / "ab").mkdir(exist_ok=True)
     (git_dir / "objects" / "ab" / "not-a-ref.lock").write_text("")
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", SCAN, str(tmp_path / "store")],
-            env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=10,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        SCAN,
+        args=[str(tmp_path / "store")],
+        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
+        input="",
+        timeout=10,
+    )
+    if done.outcome == "timed out":
         pytest.fail("the scan did not end in 10 seconds")
-    got = json.loads(done.stdout.decode().strip().splitlines()[-1])
+    assert done.outcome == "ok", done.stderr[-600:]
+    got = done.data
     assert got["found"] == str(last), got
     assert got["took"] < 1.0, got

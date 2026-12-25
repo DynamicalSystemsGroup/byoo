@@ -17,13 +17,11 @@ test run); the children are small (one service over a memory store).
 
 from __future__ import annotations
 
-import json
 import os
-import subprocess
-import sys
 from pathlib import Path
 
 from byoo_surface.mcp import sdk
+from child import run_child
 from support import budgets
 
 HERE = Path(__file__).resolve().parent
@@ -124,20 +122,17 @@ os._exit(0)
 
 def _run(scenario: str) -> dict:
     """One scenario in a process of its own, killed at 10 s; its answers, or `{"killed": True}`."""
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, scenario],
-            env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=10,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        CHILD,
+        args=[scenario],
+        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
+        input="",
+        timeout=10,
+    )
+    if done.outcome == "timed out":
         return {"killed": True}
-    text = done.stdout.decode("utf-8", "replace").strip()
-    assert text, done.stderr.decode("utf-8", "replace")[-600:]
-    return json.loads(text.splitlines()[-1])
+    assert done.outcome == "ok", done.stderr[-600:]
+    return done.data
 
 
 def test_the_probe_answers_in_under_a_second_while_the_token_hook_is_blocked_by_many_requests():
