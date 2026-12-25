@@ -16,11 +16,11 @@ killed from outside made `map()` wait for ever. The five sites no longer build a
 `tests/support/pool_support.py` (`map_in_workers`, or `WorkerMap`), which sizes the pool by the same cap, recycles
 its workers and fails (never hangs) when one is lost; section (e) below checks that statically.
 
-Where the rule lives. The four places do not share a directory or an environment: two are test modules in
+Where the rule lives. The sites do not share a directory or an environment: three are test modules in
 `tests/domain` and `tests/ant`, two are scripts that run in SCAT's environment (`scat_differential.py`,
-`capture_findings.py`) and `tests/` is not a package, so a shared module would not import from all four. Each
-file therefore holds the same short function `worker_cap`, and `test_the_four_functions_are_the_same_text`
-proves they are identical. The pinning tests below create no real pool: the helper's `WorkerMap.__enter__`,
+`capture_findings.py`). All of them reach `tests/support` (pytest's `pythonpath`, or the scripts' own path line), so
+each imports the helper's one `worker_cap` and holds no copy: `test_the_four_functions_are_the_same_text` and
+`test_the_helper_reads_the_cap_with_the_same_text` check that. The pinning tests below create no real pool: the helper's `WorkerMap.__enter__`,
 where a map starts its workers, is replaced by a recorder that notes the pool size it was given and stops
 (TQ1-U1a: the helper no longer builds a `multiprocessing` pool, so the recorder sits where the size is used).
 """
@@ -239,17 +239,24 @@ def test_no_literal_eight_is_left(key):
 
 
 def test_the_four_functions_are_the_same_text():
-    texts = {}
+    """One text for every site: each imports the helper's `worker_cap` and writes no copy of its own, and the
+    helper's reads the variable from the environment."""
     for key in SITES:
-        text = source(key)
-        node = next(
+        body = ast.parse(source(key)).body
+        copies = [n for n in body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"]
+        assert not copies, key
+        assert [
             n
-            for n in ast.parse(text).body
-            if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-        )
-        texts[key] = ast.get_source_segment(text, node)
-    assert len(set(texts.values())) == 1, texts
-    assert "os.environ" in next(iter(texts.values()))
+            for n in body
+            if isinstance(n, ast.ImportFrom)
+            and n.module == "pool_support"
+            and "worker_cap" in {a.name for a in n.names}
+        ], key
+    text = HELPER.read_text()
+    node = next(
+        n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
+    )
+    assert "os.environ" in ast.get_source_segment(text, node)
 
 
 # (d) the guard against a sixth site (TI-2)
@@ -424,24 +431,11 @@ def test_a_helper_only_file_fans_out_through_the_helper_alone(path):
     }, f"{path} does not import pool_support"
 
 
-def test_the_helper_reads_the_cap_with_the_same_text():
-    text = HELPER.read_text()
-    node = next(
-        n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
+def test_the_helper_reads_the_cap_with_the_same_text(modules):
+    """The cap each site reads is the helper's own function, not a copy of its text."""
+    assert {key: modules[key].worker_cap for key in SITES} == dict.fromkeys(
+        SITES, pool_support.worker_cap
     )
-    mine = ast.get_source_segment(text, node)
-    theirs = {
-        ast.get_source_segment(
-            source(k),
-            next(
-                n
-                for n in ast.parse(source(k)).body
-                if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-            ),
-        )
-        for k in SITES
-    }
-    assert theirs == {mine}
 
 
 LOST_CHILD = """

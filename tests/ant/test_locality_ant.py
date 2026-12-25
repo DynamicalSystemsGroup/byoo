@@ -48,7 +48,7 @@ from pathlib import Path
 
 import pytest
 from ant_entry import domain
-from pool_support import map_in_workers
+from pool_support import map_in_workers, worker_cap
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, SH
 
@@ -67,19 +67,6 @@ RECORDS_OF_CASE = {
     "hotel-keys": 30,
     "koi": 54,
 }  # as `docs/ant/cases.md` (Worked cases) records them
-
-
-def worker_cap() -> int:
-    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
-    text = os.environ.get("BYOO_TEST_WORKERS", "")
-    try:
-        n = int(text)
-    except (
-        ValueError
-    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
-        text = text.strip()
-        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
-    return min(n, 64) if n > 0 else 4
 
 
 def pmap(fn, items):

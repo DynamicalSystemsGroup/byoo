@@ -46,7 +46,7 @@ from byoo.domain import CONFORM, conform
 if __name__ == "__main__":  # run as a program: pytest's `pythonpath` does not reach it
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 
-from pool_support import WorkerMap
+from pool_support import WorkerMap, worker_cap
 
 TIERS = {SH.Violation: "error", SH.Warning: "warning"}
 VAULT_FILE = "scat.toml"
@@ -304,19 +304,6 @@ def _conform_chunk(args):
         restrict(shapes, only)
     found = conform(data, shapes, registry=REGISTRY, tiers=TIERS)
     return [(scat_stand_in.decode(f.record)[0], shape_key(f, data)) for f in found]
-
-
-def worker_cap() -> int:
-    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
-    text = os.environ.get("BYOO_TEST_WORKERS", "")
-    try:
-        n = int(text)
-    except (
-        ValueError
-    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
-        text = text.strip()
-        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
-    return min(n, 64) if n > 0 else 4
 
 
 def main(corpus_path, shapes_path, out_path, only=None, seed=None):

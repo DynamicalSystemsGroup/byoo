@@ -39,7 +39,7 @@ from pathlib import Path
 import pytest
 import scat_stand_in
 import test_locality_seeds as seeds
-from pool_support import map_in_workers
+from pool_support import map_in_workers, worker_cap
 from rdflib import Graph
 from rdflib.namespace import SH
 from scat_tools.checks.problem import REGISTRY
@@ -62,19 +62,6 @@ FAST_STATES = 6  # states of the recorded corpus the fast tier judges
 FAST_LARGEST = 40  # ... none with more files than this
 
 SHAPES = Graph().parse(SHAPES_FILE, format="turtle")
-
-
-def worker_cap() -> int:
-    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
-    text = os.environ.get("BYOO_TEST_WORKERS", "")
-    try:
-        n = int(text)
-    except (
-        ValueError
-    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
-        text = text.strip()
-        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
-    return min(n, 64) if n > 0 else 4
 
 
 def pmap(fn, items, chunksize=1):

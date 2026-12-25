@@ -52,7 +52,7 @@ import pytest
 import scat_differential as differential
 import scat_stand_in
 import scat_vault_adapter
-from pool_support import map_in_workers
+from pool_support import map_in_workers, worker_cap
 from rdflib import Graph, Literal
 from rdflib.namespace import RDF, SKOS
 from scat_tools.checks import run as checks_run
@@ -355,19 +355,6 @@ RULES = sorted(all_rules())
 # the record store, which is no part of the graph; `docs/domain-rules.md`, route `function`).
 NOT_ON_THE_ENGINE = {"SCAT-RECORDS"}
 ON_THE_ENGINE = declared_ids(ROOT / "docs" / "domain-rules.md", "SCAT") - NOT_ON_THE_ENGINE
-
-
-def worker_cap() -> int:
-    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
-    text = os.environ.get("BYOO_TEST_WORKERS", "")
-    try:
-        n = int(text)
-    except (
-        ValueError
-    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
-        text = text.strip()
-        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
-    return min(n, 64) if n > 0 else 4
 
 
 def conform_all(graphs_by_side: dict, prep: Prepared) -> dict:
