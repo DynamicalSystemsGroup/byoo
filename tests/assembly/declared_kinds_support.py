@@ -557,7 +557,7 @@ OWN = (
     "pair.names.checks{",
     "pair.names.tiers<",
     "pair.names.tiers{",
-    "domain.types[0].fields[2].target",  # FieldDecl.targets, src/byoo/assembly/domain.py:63
+    "domain.types[0].fields[2].target",  # check 2 judges it: src/byoo/assembly/domain.py:225
     "domain.types[0].fields[3].target",
     "process.status_schemes[1].status_field",  # src/byoo/process/assembly.py:200
 )

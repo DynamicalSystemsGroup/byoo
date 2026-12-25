@@ -167,7 +167,7 @@ def test_a_target_that_is_no_name_and_no_ordered_list_is_refused(target):
 
 
 def test_a_target_that_is_a_subclass_of_str_naming_a_declared_type_is_refused():
-    """The target's own check reads its kind exactly (`FieldDecl.targets`; no reader of names judges it, so every
+    """The target's own check reads its kind exactly (check 2, `check_domain`; no reader of names judges it, so every
     kind above runs here): a subclass of `str` that names a declared type is no name, and read by `isinstance` it
     would pass."""
     (r,) = judged(decl(impostor("a subclass of str", "T2")))
