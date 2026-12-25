@@ -11,8 +11,13 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 - **The maker's environment** (protocol 9, scenarios section 6): the documents, and an environment in which the
   maker assembles what they write against the base's public API, byoo installed as a wheel in it; the base is
   read only to the maker. Assembly is a library call there, and E-1 records it so after the run.
-- **The instance** the maker sets is hosted; the maker's client is the agent's own MCP tools against it, with
-  `ana`'s bearer.
+- **The instance** the maker sets is hosted (the ACE, 25 Dec 04:21): the evaluator brings up the disposable form
+  with `deploy/disposable/up.sh --entry-folder DIR` on the maker's folder (never with `--entries`). It mounts DIR
+  read only and serves instance `maker-1`, bound by the `maker-1` rows of the binding file. To be hosted, the
+  maker's declarations take a registry entry's own form: a `pyproject.toml` with exactly one row under
+  `[project.entry-points."byoo_surface.entries"]`, `name = "module:attribute"`, the module beside it or under
+  `src/`, and the entry-point name equal to the bundle's own name; `up.sh` refuses any other form (exit 2)
+  before it starts. The maker's client is the agent's own MCP tools against `maker-1`, with `ana`'s bearer.
 - **Pairing.** The maker's new domain with the registry process the maker chooses by its when-and-why
   attributes; the planned one is the light process, the fallback the heavy process. E-1 records the one chosen.
 
@@ -25,21 +30,21 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 |---|---|---|---|
 | M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | 023870a0f022cdf44ddc281bec913f91ea30061f4206e09579cb6b8a4a3eb6a4 |
 
-**Open for the run.** The disposable form serves only the entries `up.sh` lists, so the maker's pairing cannot be
-hosted on it as it stands; the operator guide's way for an author's entry to reach a hosted service is the
-route, and the binding of `ana` on that instance follows it.
+**Open for the run.** `ana` is bound on `maker-1` in the light process's person role (`ethnographer`), the
+planned pairing; a maker who chooses the heavy fallback needs that row's role changed to the heavy person role
+before the form is brought up.
 
 ## E-1 Identity of the run (filled before the run)
 
 - Run: persona P5, scenario SC-5.1 (versions: `personas.md` 12960ca65fc6, `scenarios.md` 2038cbec4329), pass 1, date: after the run
 - Pairing: process chosen by the maker (planned: ANT light process 0.1.0+d71b34e; fallback: SCAT lifecycle 0.2.0), at start / at end after the run; domain the maker's own, written in the run
 - Surface: the base's public API and documents (to write and assemble); the operating surface (MCP) to set and run
-- Form: the maker's environment as provided; the instance hosted (to be confirmed as recorded by the instance)
+- Form: the maker's environment as provided; the instance hosted, `up.sh --entry-folder DIR`, instance `maker-1` (to be confirmed as recorded by the instance)
 - Real or synthetic run: synthetic
 
 | id | kind | role | class | client |
 |---|---|---|---|---|
-| ana | person | maker; in the instance set, the chosen process's person role | synthetic person | M1: the assembly environment, and MCP tools against the hosted instance with ana's bearer |
+| ana | person | ethnographer | synthetic person | M1, the maker, in the light process's person role on `maker-1`: the assembly environment, and MCP tools against `maker-1` with ana's bearer (ana-client) |
 
 ## E-2 What the user read (filled before the run)
 
