@@ -542,6 +542,12 @@ def container_kinds(row: Row, whole: bool = False) -> list[str]:
     ]
 
 
+def single_kinds(one: Single, whole: bool = False) -> list[str]:
+    """The kinds a part takes: not `whole`, `KEPT`, and none where an entry point takes none for a part not given
+    (an accepted value is never pruned)."""
+    return [k for k in KINDS if whole or k == KEPT or (k == "none" and one.absent)]
+
+
 def run_group(group: str, whole: bool = False) -> dict[str, dict]:
     out: dict[str, dict] = {}
 
@@ -568,7 +574,7 @@ def run_group(group: str, whole: bool = False) -> dict[str, dict]:
         if one.group != group:
             continue
         values = hostile(dks.get(dks.full(), dks.steps(one.path)))
-        for kind in KINDS if whole else (KEPT,):
+        for kind in single_kinds(one, whole):
             value = values[kind]
             out[f"{one.path}|{kind}"] = observe(
                 with_value(one.path, value), one.points, follow(value)

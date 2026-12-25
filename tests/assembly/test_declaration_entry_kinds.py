@@ -133,11 +133,11 @@ def unharmed(point: str, seen: dict) -> None:
 
 ROW_CASES = [(row, kind) for row in des.ROWS for kind in des.row_kinds(row)]
 CONTAINER_CASES = [(row, kind) for row in des.ROWS for kind in des.container_kinds(row)]
-SINGLE_CASES = [(one, des.KEPT) for one in des.SINGLES]
+SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.single_kinds(one)]
 ROUTED = (
     [(f"{r.path}|{k}", r, "entries") for r, k in ROW_CASES if not des.own(r)]
     + [(f"{r.path}|container|{k}", r, "items") for r, k in CONTAINER_CASES if not des.own(r)]
-    + [(f"{o.path}|{k}", o, "single") for o, k in SINGLE_CASES]
+    + [(f"{o.path}|{k}", o, "single") for o, k in SINGLE_CASES if k == des.KEPT]
 )
 
 
