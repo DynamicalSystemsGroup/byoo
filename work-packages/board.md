@@ -400,3 +400,73 @@ Merged into dev: gate60 (TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b; 2723084d). macOS 
 | TQ1-U5b5a (the last TQ1 unit) | gate61 93b42d53 | reviewed PASS; gate60 merged in, with the U1c conflict resolved and checked | ci/gate61 and macOS g61 full running |
 | DEF-WALKER-BEARER | | writer running (the ACE's ruling: service-side bearers as digests) | review, then a gate; ships in the next milestone PR |
 | WP6e U3 to U6 | | prep: U3/U4/U5 briefs drafting; WP6e-U6a (the review skeleton) writing | no run until M3 merges and the ACE says start |
+
+## State at 25 Dec 08:55 (PM6; FROZEN at the chief engineer's order; supersedes the sections above where they differ)
+
+Merged into dev: gate61 (TQ1-U5b5a; 4b4ef828). All TQ1 units are on dev. Nothing is running.
+
+| Unit | Branch head | State | Next, when unfrozen |
+|---|---|---|---|
+| DEF-WALKER-BEARER | be52912e | reviewed PASS | gate62 |
+| DEF-FORM-GUARD | 114c88a2 | reviewed PASS | gate62 |
+| WP6e-U6a | d9b1abd2 | reviewed PASS | gate62 |
+| DEF-HARNESS-CHANNEL | dda4fcff | reviewed PASS; two follow-ups not started | follow-ups, then gate62 |
+| DEF-MAKER-DIR | 14dd2ae0 | fix round done | PM delta check, then gate62 |
+| DEF-HARNESS-CLIENT | 4e4709f9 | fix round done | PM delta check plus the mid-run arrival test, then gate62 |
+| CLI-NAME (the command is `byoo`; brief work-packages/briefs/cli-name-byoo.md, a3afff82) | | queued: the first unit after the parked six | write and review; about 95 files including tests and deploy, so gated on its own or with the parked units, never stacked under a running gate |
+
+## State at 25 Dec 13:51 (PM7; Mission 2 approved, freeze lifted; supersedes the sections above where they differ)
+
+Guards running from PM7's scratchpad (/private/tmp/claude-501/s/224327342969/scratchpad): watchdog pid 71346, gate guard pid 71347; the gate lock stays at scripts/gate-lock-path's path.
+
+| Unit | Branch head | State | Next |
+|---|---|---|---|
+| DEF-WALKER-BEARER | be52912e | reviewed PASS | gate62 |
+| DEF-FORM-GUARD | 114c88a2 | reviewed PASS | gate62 |
+| WP6e-U6a | d9b1abd2 | reviewed PASS | gate62 |
+| DEF-HARNESS-CHANNEL | dda4fcff | reviewed PASS | follow-ups at the stack tip, then gate62 |
+| DEF-MAKER-DIR | 14dd2ae0 | fix round F1 to F4: fresh delta review running (rv-harness-delta-brief.txt) | gate62 |
+| DEF-HARNESS-CLIENT | 4e4709f9 | fix round C1 to C3: same delta review running | stack-tip commit (CHANNEL follow-ups; the mid-run arrival test), then gate62 |
+| CLI-NAME | (cut from acd7b9a3) | writer running in byoo-wt/CLI-NAME | review; gate63 on its own after gate62 |
+| WP9b, WP10, WP11, WP12 scopes | | scope agents drafting (scope-agent-m2-brief.txt) | PM check, then the ACE's approval |
+
+## State at 25 Dec 13:55 (PM7; supersedes the sections above where they differ)
+
+Scopes approved by the ACE (5492bb8e): WP9b, WP10, WP12. WP11's scope (db38d3ae) is with the ACE.
+
+| Unit | Branch | State | Next |
+|---|---|---|---|
+| WP10-RS1 to RS7 | WP10-RS1 … WP10-RS7 (byoo-wt/WP10-RSn, from 5492bb8e) | researchers running (wp10-rs-brief-common.txt; RS6's private addendum in PM7's scratchpad only) | a fresh reviewer each; merge into dev (records, no gate) |
+| WP12-C0 | WP12-C0 | writer running (the outline form) | review; then C1 to C5 in parallel, then C6 |
+| WP9b | | waits on WP9a's six and CLI-NAME | writer, then a cold reviewer |
+| WP9a's six, CLI-NAME | as in the section above | delta review and CLI-NAME writer running | gate62, then gate63 |
+
+## State at 25 Dec 14:01 (PM7; supersedes the sections above where they differ)
+
+All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, no gate): WP12-C0 (bca7d8e2), WP10-RS4 (20d9edc7), RS2 (ca0a507b), WP11-U3 (d9873310), RS3, RS5, RS7 (f830c5ea, 36f125a4, 7d202d32), RS1 (22e2ef81).
+
+| Unit | Branch head | State | Next |
+|---|---|---|---|
+| WP10-RS6 | WP10-RS6b 24f4441d | first version FAILED confidentiality (remote branch deleted); rewritten on a fresh branch; fresh re-review running | merge on PASS |
+| WP11-U1 (concept audit) | WP11-U1-audit | writer running | review, merge |
+| WP11-U2 (count script) | WP11-U2-count c32b1091 | review running | sized gate with CLI-NAME (gate63) |
+| WP12-C1 to C5 | WP12-Cn | writers running (wp12-outline-brief-common.txt) | review each; then C6 summary |
+| CLI-NAME | 3672a726 | written (red 87b67323); review running | gate63 after gate62 |
+| WP9a harness stack | 4e4709f9 | delta review running | stack-tip commit, gate62 |
+
+## State at 25 Dec 14:12 (PM7)
+
+- **WP10:** RS1 to RS7 on dev (RS6 at 3276416e). Ready for the ACE's acceptance. The ACE is reviewing the RS6 incident. New rule (ACE 14:05, now in both research briefs): a record drawn from private sources is pushed only after its confidentiality review passes.
+- **WP9a:** the harness delta review PASSED (MAKER-DIR and CLIENT fix rounds). DEF-HARNESS-TIP (brief def-harness-tip-brief.txt) is being written at the stack's tip. CLI-NAME's fresh review PASSED; it waits for gate63. Then gate62 runs with the six.
+- **WP11:** U2 review PASS with 2 fixes, fix round running. U1 written (4e7779e0, 279 lines), fresh review running (rv-wp11-u1-brief.txt). U3 merged.
+- **WP12:** fresh reviews of C1 to C5 are in. No leaks and no missing headings. Fix rounds are running for all five, committed locally and not pushed until checked. C6 comes after.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a | be52912e, 114c88a2, d9b1abd2 | PASS | gate62 |
+| DEF-HARNESS-CHANNEL, MAKER-DIR, CLIENT | dda4fcff, 14dd2ae0, 4e4709f9 | PASS (delta) | TIP commit, then gate62 |
+| CLI-NAME | 3672a726 | PASS | gate63 (with WP11-U2) |
+| WP11-U1 | 4e7779e0 | written | review |
+| WP11-U2 | c32b1091 | PASS, 2 fixes | fix round, then gate63 |
+| WP12-C1 to C5 | 057e480d, 6c6d1b24, 7f9f7dd4, cbffd11a, aa56fd8a | reviewed | fix rounds, then PM delta check |
+| WP12-C6 | | queued | after C1 to C5 |

@@ -1,0 +1,32 @@
+REVIEW of a WP12 outline unit (PM7, 25 Dec 2026). The dispatch names the unit, its branch, commit and files.
+
+Agent: a fresh reviewer, a systems engineer checking outlines against the approved scope and the mission. Sceptical,
+evidence first. You commit nothing.
+
+Read: AGENTS.md; work-packages/WP12-scope-of-work.md (R-1 to R-7 are your checks); work-packages/briefs/
+wp12-outline-brief-common.txt (what the writer was given); notes/mission-2/research/catalogue/_form.md; MISSION-2.md
+(intent, five parts, coupling policies, R-1, R-3, R-6, R-9, R-16, R-17); notes/mission-2/architecture/
+coupling-hypothesis.md; MISSION-2-prior-art.md ("Ad hoc instances" table). Read the files with
+`git -C /Users/z/Documents/GitHub/byoo show <commit>:<path>` and `git -C ... show --stat <commit>`.
+
+Frozen list, each PASS or FAIL with evidence, per file:
+(R-1) Ten numbered headings in the form's order, none blank: run `grep -nE '^[0-9]+\. \*\*' <file>` and compare with
+      _form.md's ten (paste).
+(R-3) One authority per kind of fact; persistence points (including what a refused confirm leaves, or why not
+      applicable); surface.
+(R-4) Misfits named, each with the part or coupling it strains; "none" justified in a line. Judge each misfit: is it a
+      real strain on MISSION-2.md's design, or a misreading the writer could resolve from the mission text? List
+      misreadings as fixes.
+(R-5) Confidentiality: a private system (as the index marks it) carries no detail beyond the index row and public
+      sources: compare each statement with the row; anything not in the row must be marked inferred or come from a
+      cited public source. No repository name, path, person or product beyond the row. Public systems cite public URLs,
+      not local paths.
+(R-6) Mission 2's terms in their sense; no new concept (a needed one appears as a misfit).
+(R-7) The commit touches only notes/mission-2/research/catalogue/<its slugs> (not _form.md, not summary.md).
+Also: no AI attribution in files or commit message. Thinness is allowed where the row is all there is (scope default
+4), but the outline must still say so.
+
+Triage: a confidentiality leak or a wrong statement of MISSION-2.md blocks; a missing heading blocks; otherwise listed
+fixes. Never open /Users/z/Documents/GitHub/dsg-ant-private ("none opened"); never open a local clone of a system the
+index marks private; public clones by file reads only.
+Reply (short): per file, each item PASS/FAIL with evidence; a numbered fix list; a verdict; "none opened".

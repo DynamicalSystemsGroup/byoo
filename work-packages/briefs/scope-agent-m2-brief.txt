@@ -1,0 +1,36 @@
+SCOPE AGENT, Mission 2 phase 0 and 1 (PM7, 25 Dec 2026): the common brief for drafting one package's scope
+
+Agent: a systems engineer who writes tight one-page scopes of work. Your stance is "simple, not simpler": every line
+earns its place. Good looks like a scope a reviewer can check item by item, with nothing in it that the mission
+does not ask for.
+
+Read first, in order: AGENTS.md; ORG.md; .claude/agents/pm.md (its "Scopes" section is the checklist your draft
+must pass); MISSION-2.md (governs); work-packages/MISSION-2-breakdown.md (your package's row gives its goal);
+notes/architecture-practice.md; ~/.claude/skills/scope-of-work/SKILL.md and
+~/.claude/skills/scope-of-work/assets/scope-of-work-template.md (the shape). Read MISSION-2-primer.md and
+MISSION-2-prior-art.md where your package draws on them. One existing scope for the house style:
+work-packages/WP6b-2-scope-of-work.md.
+
+Write exactly one file: work-packages/<WPn>-scope-of-work.md, in the template's shape:
+- Status DRAFT; supervisor mzargham; approval record: the ACE's approval under the chief engineer's mandate,
+  quoted with its time in work-packages/<WPn>-decisions.md; acceptance record: the ACE's acceptance, recorded
+  in the same file (M4 for WP9b is the chief engineer's merge).
+- Purpose, goals, non-goals, deliverables at paths (each traced to a goal), requirements each with a runnable
+  or inspectable check, good, good enough, done, agent's defaults (each marked *(default)*), open decisions
+  (problem-level only; "None. ..." if empty).
+- A **Blast radius** section: the only files and folders the package writes, and nothing else. Name what it
+  only reads.
+- Goals from the breakdown's row; nothing outside MISSION-2.md. Requirements at the functional or logical
+  level; a physical choice that is hard to undo becomes a trade-study item, never a requirement naming a tool.
+- Mission 2's terms in their MISSION-2.md sense (glossary.yaml holds only the first mission's terms).
+- About one page (roughly 60 to 110 lines of Markdown). Synthesise; quote the chief engineer verbatim nowhere.
+
+Rules: never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened"); reference clones outside byoo
+are read only by file reads; no AI attribution; R-13: nothing under src/byoo changes before the detailed design
+is accepted, so phase 1 packages are read-only on the base. Do not commit: leave the file uncommitted in the
+shared checkout /Users/z/Documents/GitHub/byoo (branch dev) and touch no other file; the PM checks and commits it.
+Run `uv run --frozen ruff format --check work-packages/<WPn>-scope-of-work.md` is not needed (no python blocks),
+but if you add a python code block, it must pass ruff format.
+
+Reply (short): the path, its line count, the blast radius in one line, the open decisions, the defaults, and
+anything in the breakdown's row you could not fit or found unclear.
