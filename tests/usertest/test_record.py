@@ -295,3 +295,41 @@ def test_every_record_under_the_runs_directory_is_complete():
     records = [p for p in sorted(RUNS.rglob("*.md")) if p != TEMPLATE]
     bad = {str(p.relative_to(ROOT)): problems(p.read_text()) for p in records}
     assert {p: why for p, why in bad.items() if why} == {}
+
+
+def test_an_operation_log_with_no_class_column_fails():
+    broken = re.sub(r"\| class \| path \|", "| path |", COMPLETE)
+    broken = broken.replace("| synthetic person | MCP |", "| MCP |").replace(
+        "| machine | MCP |", "| MCP |"
+    )
+    assert "| class | path |" not in broken
+    assert "E-3 has no operation table (identity, role, class)" in problems(broken)
+
+
+def test_an_operation_log_written_as_prose_fails():
+    prose = "ana started the instance at 10:00; bot acted at 10:01.\n"
+    broken = without_field(COMPLETE, "E-3") + "\n## E-3 The operation log\n\n" + prose
+    assert "E-3 has no operation table (identity, role, class)" in problems(broken)
+
+
+def test_an_identity_table_with_no_class_column_fails():
+    broken = COMPLETE.replace(
+        "| id | kind | role | class | client |", "| id | kind | role | client |"
+    )
+    broken = broken.replace("| synthetic person | ana-client |", "| ana-client |")
+    broken = broken.replace("| machine | bot-client |", "| bot-client |")
+    assert "E-1 has no identity table (id, kind, role, class, client)" in problems(broken)
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "No private content used: the data are not public or synthetic.",
+        "No private content used: the data are neither public nor synthetic.",
+        "No private content used, though the data aren't synthetic.",
+    ],
+)
+def test_a_record_whose_E9_denies_public_or_synthetic_data_fails(statement):
+    broken = COMPLETE.replace("No private content used: the data are synthetic.", statement)
+    assert statement in broken
+    assert "E-9 does not state that the data are public or synthetic" in problems(broken)
