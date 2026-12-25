@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 27 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 28 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -63,7 +63,7 @@ Four further points matter for byoo.
 | V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty; its functions are drop-in oracles, checked by type |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The declared properties holding over time, visible in the trajectory |
-| Trajectory | Logged as far as the **history**, the model's fourth part, asserts: a policy saying what is logged, how and where (scope R-8, R-9). The state stays in its authoritative systems; the logs are the evidence |
+| Trajectory | Logged as the model's fourth part, its **logging policy**, directs: what, when, where and how (scope R-8, R-9). The policy is in the model; the logs live in stores outside it, and the state stays in its authoritative systems. The logs are the evidence |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
@@ -86,7 +86,7 @@ A written SOP maps onto a concrete byoo model one to one.
 | A step, a decision point | A lifecycle stage; an AICC step |
 | A role and its responsibilities | A role and the actions admissible to it |
 | A record | A fact in its authoritative system |
-| What must be logged, how and where | The history: the logging policy |
+| What to log, when, where and how | The logging policy; the logs themselves live in stores, outside the model |
 | A check | Conform, and the metric vector |
 | A sign-off | Confirm, held by a role |
 | A hand-off | The next admissible action passing to another role |

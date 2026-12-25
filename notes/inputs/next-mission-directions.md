@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:34 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:35 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -184,3 +184,9 @@ Said at about 11:32.
 Said at about 11:34.
 
 > byoo is not itself a mission twin it could be a peice of one. its the SOP part
+
+## 28. The SOP is not the log
+
+Said at about 11:35.
+
+> an SOP tells you what to log, when to log, where to log and how to log; but it is not itself the log. make sense?
