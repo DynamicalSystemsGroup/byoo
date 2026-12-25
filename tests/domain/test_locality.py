@@ -27,6 +27,7 @@ Tiers: a test over about 20 s skips unless BYOO_FULL=1. The seeds run in the fas
 
 import collections
 import dataclasses
+import functools
 import gzip
 import hashlib
 import json
@@ -172,9 +173,10 @@ def broken_files(seed):
     return {**BASE, seed["path"]: seed["text"]}
 
 
-def judge_seed(seed: dict) -> dict:
-    """In a worker: the whole run of a broken vault, whether it finds the break, and both changes over their regions."""
-    base_graph, base_findings = BASE_STATE
+def judge_seed(base: tuple, seed: dict) -> dict:
+    """In a worker: the whole run of a broken vault, whether it finds the break, and both changes over their regions.
+    `base` is (graph, findings) of the base: the mapped function carries it, and a forked worker inherits it."""
+    base_graph, base_findings = base
     after = graph_of(broken_files(seed))
     after_findings = whole(after)
     new = collections.Counter(after_findings) - collections.Counter(base_findings)
@@ -190,14 +192,9 @@ def judge_seed(seed: dict) -> dict:
     }
 
 
-BASE_STATE: tuple = ()  # (graph, findings) of the base, set by the fixture before the workers are forked
-
-
 @pytest.fixture(scope="module")
 def seed_results(base):
-    global BASE_STATE
-    BASE_STATE = base
-    results = pmap(judge_seed, DOC["seeds"])
+    results = pmap(functools.partial(judge_seed, base), DOC["seeds"])
     return {(s["rule"], s["variant"]): r for s, r in zip(DOC["seeds"], results, strict=True)}
 
 
