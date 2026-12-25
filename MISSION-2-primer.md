@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. One approval covers this primer, `MISSION-2.md`, `MISSION-2-prior-art.md`, `work-packages/MISSION-2-breakdown.md` and the scope's defaults. Informative: the scope governs. |
+| **Status** | **Approved** 25 Dec 2026, 13:44, in one approval with `MISSION-2.md`, `MISSION-2-prior-art.md`, `work-packages/MISSION-2-breakdown.md` and the scope's defaults. Informative: the scope governs. |
 | **Supervisor (accountable)** | mzargham |
 | **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452) |
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT, approved together with the three Mission 2 documents. A plan, not a contract; phases as in `MISSION-2.md`, "High-level plan". |
+| **Status** | **Approved** 25 Dec 2026, 13:44, together with the three Mission 2 documents. A plan, not a contract; phases as in `MISSION-2.md`, "High-level plan". |
 | **Planned by** | The ACE, under the mandate as it carries into Mission 2 (`MISSION-2.md`, agent's defaults) |
 | **Run by** | The organisation in `MISSION-2.md`, "How the work is organised" |
 

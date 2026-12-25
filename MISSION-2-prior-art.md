@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. One approval covers this index, `MISSION-2.md`, `MISSION-2-primer.md`, `work-packages/MISSION-2-breakdown.md` and the scope's defaults. Informative: the scope governs. |
+| **Status** | **Approved** 25 Dec 2026, 13:44, in one approval with `MISSION-2.md`, `MISSION-2-primer.md`, `work-packages/MISSION-2-breakdown.md` and the scope's defaults. Informative: the scope governs. |
 | **Supervisor (accountable)** | mzargham |
 | **Rule** | None of these is a dependency of byoo. They are surveyed for concepts and vocabulary. Private sources are named and described only in abstracted form; nothing from them is quoted or copied. |
 

@@ -9,7 +9,7 @@ byoo is an abstract base class for MCP servers that serve the SOP role in an org
 3. [`work-packages/README.md`](work-packages/README.md) and `work-packages/INDEX.md`.
 4. [`notes/architecture-practice.md`](notes/architecture-practice.md): functional, logical and physical architecture; reuse of stable tools.
 
-`MISSION-2.md` governs; the breakdown plans; the primer and the prior-art index are informative. Mission 2 is a draft until the chief engineer approves it, and nothing runs before that approval lifts the freeze of 25 Dec; then work resumes from the plan in `work-packages/driver-log.md`, which is also where the ACE re-enters after any restart or compaction.
+`MISSION-2.md` governs; the breakdown plans; the primer and the prior-art index are informative. Mission 2 was approved, and the freeze lifted, on 25 Dec 2026 at 13:44; work runs from the plan in `work-packages/driver-log.md`, which is also where the ACE re-enters after any restart or compaction.
 
 ## Organisation
 

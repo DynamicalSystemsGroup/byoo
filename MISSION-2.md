@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. One approval covers this scope with its defaults, `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3; phase 3 refined after the architecture review). Nothing is executed before approval. |
+| **Status** | **Approved** by the chief engineer, verbally, 25 Dec 2026, 13:44 (`work-packages/MISSION-2-decisions.md`). The approval covered this scope with its defaults, `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3; phase 3 refined after the architecture review). |
 | **Supervisor (accountable)** | mzargham |
 | **Records** | Approval: verbal, quoted with the time in `work-packages/MISSION-2-decisions.md`. Acceptance: his merge of the phase-7 milestone PR |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), from `main` after M4 |
@@ -185,4 +185,4 @@ Research, then architecture and interface contracts, then detailed design, all b
 - **OD-2** (25 Dec, 09:58): RDF, SysML v2, MongoDB and SQLite, all usable; stores may be remote; permissions by state and role; identity deferred, later refined by directions 48 and 49 (G9).
 - **OD-3** (25 Dec, 09:58): a measured simplicity bar (R-12).
 - **The command is `byoo`** (25 Dec, 08:54; `WP7-decisions.md`).
-- Open: the agent's defaults, as one item.
+- **Approval** (25 Dec, 13:44): the scope, its defaults, the primer, the prior-art index and the breakdown; the freeze lifted.

@@ -5,7 +5,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
-0. **Mission 2** (drafted 25 Dec, awaiting approval): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 54). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
+0. **Mission 2** (approved 25 Dec 13:44, freeze lifted): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 54). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
    files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
@@ -85,7 +85,6 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 ## Waiting for the chief engineer
 
 - **M3 merged** by him (PR #15, 25 Dec 09:58 New York; merge 4503eeaf); the ACE closed the loop (main merged into dev, behind 0). WP6b-1 and WP6f accepted by that merge.
-- **Mission 2 approval**: the four documents (scope, primer, prior-art index, the phase 0 to 3 breakdown) and the defaults, then lifting the freeze. Until then nothing runs.
 - **WP6b-2 acceptance:** the review is delivered (`WP6b-2-review.md`, 272258d1): recommend acceptance once his own run of `docs/guide/agentic.md` in an empty folder works for him (G-3). His act: that run, then the merge of the milestone PR carrying WP6b-2.
 - Asked, not answered: whether to archive the idle PM4 and PM5 sessions (do not re-ask).
 - To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b). Later: publishing on PyPI (the runbook marks his acts).
@@ -94,7 +93,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 **Resume plan, at his approval and unfreeze** (`MISSION-2-breakdown.md`): record the approval verbatim in `MISSION-2-decisions.md`; start a fresh PM (dismiss PM7's stale card first) and stop PM6; recreate the recurring jobs; the PM restarts the watchdog and gate guard and runs WP9a (gate62 for the parked six, then CLI-NAME) while the ACE runs WP8's acceptance review; scope WP9b, WP10, WP11 and WP12 (they start together once approved); open M4 on green CI. No code of the base changes before the detailed design is accepted (R-13); the architecture review (M5) is his.
 
-**FROZEN at Fri 25 Dec 2026, 08:05, by the chief engineer's order ("a clean state for testing").** No writer, reviewer, gate or recurring ACE job runs. gate61 merged (4b4ef828), so TQ1's build is complete. Parked, each pushed with no uncommitted work, in its own worktree under `byoo-wt/`: DEF-FORM-GUARD (114c88a2), DEF-HARNESS-CHANNEL (dda4fcff), DEF-HARNESS-CLIENT (4e4709f9), DEF-MAKER-DIR (14dd2ae0), DEF-WALKER-BEARER (be52912e), WP6e-U6a (d9b1abd2); `pm-handover.md`'s hand-off line holds each one's review state. The watchdog and the gate guard are stopped; the ACE's drift check, report and step-back crons are deleted (create them again from "Recurring jobs" when he unfreezes). To resume: the PM restarts the watchdog and the guard, then takes the parked units from the hand-off line.
+**Unfrozen at Fri 25 Dec 2026, 13:44, by the chief engineer's approval of Mission 2 ("Approve, lift freeze"); the resume plan above runs. Was FROZEN at Fri 25 Dec 2026, 08:05, by the chief engineer's order ("a clean state for testing").** No writer, reviewer, gate or recurring ACE job runs. gate61 merged (4b4ef828), so TQ1's build is complete. Parked, each pushed with no uncommitted work, in its own worktree under `byoo-wt/`: DEF-FORM-GUARD (114c88a2), DEF-HARNESS-CHANNEL (dda4fcff), DEF-HARNESS-CLIENT (4e4709f9), DEF-MAKER-DIR (14dd2ae0), DEF-WALKER-BEARER (be52912e), WP6e-U6a (d9b1abd2); `pm-handover.md`'s hand-off line holds each one's review state. The watchdog and the gate guard are stopped; the ACE's drift check, report and step-back crons are deleted (create them again from "Recurring jobs" when he unfreezes). To resume: the PM restarts the watchdog and the guard, then takes the parked units from the hand-off line.
 
 
 As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
