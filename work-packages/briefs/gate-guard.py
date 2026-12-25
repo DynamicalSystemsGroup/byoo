@@ -24,6 +24,7 @@ Usage: python3 gate-guard.py [interval_s=2]   (nohup, one copy)   |   --selftest
 
 from __future__ import annotations
 
+import itertools
 import os
 import re
 import signal
@@ -51,6 +52,8 @@ WITH_VALUE = {
     "--maxfail", "--durations", "--durations-min", "--numprocesses", "--confcutdir", "--import-mode",
     "--junitxml", "--basetemp", "--capture", "--color", "--log-level", "--timeout", "--cov",
 }  # fmt: skip
+PLACE_OPTIONS = {"--rootdir", "-c", "--confcutdir", "--directory", "--project"}
+"""Options whose value names where a run is (pytest's, and uv run's --directory and --project)."""
 LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/gate-guard.log"
 GRACE = 2
 
@@ -190,7 +193,11 @@ def _located(command: str, cwd: str) -> bool:
     if not cwd:
         return any(o in command for o in OURS)
     words = _tokens(command) if _is_pytest(command) else command.split()[1:]
-    places = [cwd, *(p if os.path.isabs(p) else os.path.join(cwd, p) for p in _paths(words, cwd))]
+    named = _paths(words, cwd)
+    every = command.split()
+    named += [v for o, v in itertools.pairwise(every) if o in PLACE_OPTIONS]
+    named += [w.split("=", 1)[1] for w in every if w.split("=", 1)[0] in PLACE_OPTIONS and "=" in w]
+    places = [cwd, *(p if os.path.isabs(p) else os.path.join(cwd, p) for p in named)]
     return any(_under(place, o) for place in places for o in OURS)
 
 
