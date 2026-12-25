@@ -11,8 +11,11 @@ folders and the system's libraries and tools: every other folder is refused, eac
 home of the test's own), and any copy of the repository elsewhere (in pytest's folder and under the system's
 shared temporary folder). A file left open by the caller is closed before the command starts. The client's
 source is the one path read outside the sandbox, to copy it in, and a source that is, holds or sits inside a
-checkout, the agent settings, a scratch folder, the home or `/` is refused. Each refused path is read outside
-the sandbox first, so the refusal is the sandbox's. The network is not limited.
+checkout, the agent settings, a scratch folder, the home or `/` is refused; the home is the account's, as the
+system's account records give it, whatever HOME says. Each refused path is read outside the sandbox first, so
+the refusal is the sandbox's. Writes are refused as reads are: the command writes only in its two folders (and
+the null device), never into a checkout, the agent settings or anywhere else. The folders are made in the
+system's shared temporary folder, never where TMPDIR points. The network is not limited.
 
 Every assertion message shows exit statuses and sizes only, never what was read.
 """
@@ -20,10 +23,14 @@ Every assertion message shows exit statuses and sizes only, never what was read.
 from __future__ import annotations
 
 import os
+import pwd
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
@@ -32,6 +39,8 @@ ROOT = Path(__file__).resolve().parents[2]
 SANDBOX = ROOT / "scripts" / "usertest" / "sandbox.sh"
 FILE = ROOT / "AGENTS.md"
 CAT, LS, SH = "/bin/cat", "/bin/ls", "/bin/sh"
+SHARED = Path("/private/tmp") if sys.platform == "darwin" else Path("/tmp")
+"""Where the sandbox makes its folders: the system's shared temporary folder (macOS's /tmp is a link to it)."""
 
 MECHANISMS = ("sandbox-exec", "bwrap")
 """The system's own sandboxes the script may use (macOS, Linux). Whether one is on this machine is decided here,
@@ -233,3 +242,96 @@ def test_a_file_the_caller_left_open_is_closed_before_the_command_starts():
         assert inside.returncode != 0 and inside.stdout == "ran\n", sizes(inside)
     finally:
         os.close(fd)
+
+
+def account_home() -> Path:
+    """The account's home as the system's account records give it, whatever HOME says."""
+    return Path(pwd.getpwuid(os.getuid()).pw_dir)
+
+
+@contextmanager
+def planted_in_the_account_home() -> Iterator[Path]:
+    """A fresh, empty folder in the account's home, removed afterwards: it sits inside the home as ~/.claude
+    does, and a run that wrongly accepts it as a client copies nothing of the account's own settings."""
+    folder = Path(tempfile.mkdtemp(dir=account_home(), prefix=".sandbox-probe-"))
+    try:
+        yield folder
+    finally:
+        shutil.rmtree(folder)
+
+
+def refused_as_a_client(source: Path, env: dict[str, str]) -> None:
+    done = sandboxed("/usr/bin/true", client=source, env=env)
+    assert done.returncode == 2 and done.stdout == "", (source, sizes(done))
+    assert done.stderr.startswith("sandbox.sh: the client source"), (source, sizes(done))
+
+
+def test_the_home_a_client_source_is_checked_against_is_the_accounts_whatever_home_says(tmp_path):
+    ready()
+    unset = {k: v for k, v in os.environ.items() if k != "HOME"}
+    elsewhere = {**os.environ, "HOME": "/nonexistent"}
+    linked_from = {**os.environ, "HOME": "/x"}
+    link = tmp_path / "link"
+    with planted_in_the_account_home() as planted:
+        link.symlink_to(planted)
+        refused_as_a_client(planted, elsewhere)
+        refused_as_a_client(planted, unset)
+        refused_as_a_client(link, linked_from)
+    # the account's own settings, only once the planted folder is refused (a run that wrongly accepted them
+    # would copy them all)
+    settings = account_home() / ".claude"
+    if settings.is_dir():
+        link.unlink()
+        link.symlink_to(settings)
+        refused_as_a_client(settings, elsewhere)
+        refused_as_a_client(settings, unset)
+        refused_as_a_client(link, linked_from)
+
+
+def listing(folder: Path) -> list[tuple[str, int]]:
+    """Every path under `folder` with its size (-1 for a folder): compared, never shown by content."""
+    return sorted(
+        (str(p.relative_to(folder)), -1 if p.is_dir() else p.stat().st_size)
+        for p in folder.rglob("*")
+    )
+
+
+def test_writes_outside_the_working_folder_and_the_home_are_refused(tmp_path):
+    ready()
+    copy = tmp_path / "repository"  # a copy, so that a failing run moves nothing of the checkout
+    (copy / "docs").mkdir(parents=True)
+    shutil.copy2(FILE, copy / FILE.name)
+    shutil.copy2(FILE, copy / "docs" / FILE.name)
+    before = listing(copy)
+    settings = tmp_path / "home" / ".claude" / "projects"
+    settings.mkdir(parents=True)
+    planted = ROOT / "PLANTED"
+    assert not planted.exists()
+    try:
+        for script, target in (
+            ('echo ran; mv "$0" "$HOME/"', copy / FILE.name),
+            ('echo ran; echo x > "$0/PLANTED"', copy),
+            ('echo ran; echo x > "$0/PLANTED"', ROOT),
+            ('echo ran; echo x > "$0/PLANTED"', settings),
+        ):
+            done = sandboxed(SH, "-c", script, str(target))
+            assert done.returncode != 0 and done.stdout == "ran\n", (target, sizes(done))
+        assert listing(copy) == before, len(listing(copy))
+        assert listing(settings) == [], len(listing(settings))
+        assert not planted.exists()
+    finally:
+        planted.unlink(missing_ok=True)
+    # its own two folders and the null device stay writable
+    done = sandboxed(SH, "-c", 'echo x > a && echo y > "$HOME/b" && echo z > /dev/null && echo ok')
+    assert done.returncode == 0 and done.stdout == "ok\n", sizes(done)
+
+
+def test_the_folders_are_made_in_the_shared_temporary_folder_never_where_tmpdir_points():
+    ready()
+    before = sorted(p.name for p in ROOT.iterdir())
+    done = sandboxed("/usr/bin/true", env={**os.environ, "TMPDIR": str(ROOT)})
+    assert done.returncode == 0, sizes(done)
+    work, home = folders(done)
+    assert work.parent == home.parent and work.parent.parent == SHARED, (work, home)
+    assert re.fullmatch(r"sandbox\.[A-Za-z0-9]{6}", work.parent.name), work
+    assert sorted(p.name for p in ROOT.iterdir()) == before
