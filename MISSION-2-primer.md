@@ -98,7 +98,7 @@ A written SOP maps onto a concrete class:
 | A step, a decision point | A lifecycle stage; an AICC step |
 | A role and its responsibilities | A role in the role policy, and the actions it permits |
 | A record | A fact in its authoritative system |
-| What to log, when, where and how | The logging policy |
+| What to log, when, where and how | The logging policy: triggers and payloads drawn from the process's and domain's events, through its couplings |
 | A check | Conform, and the metric vector |
 | A sign-off | Confirm, held by a role |
 | A hand-off | The next admissible action passing to another role |

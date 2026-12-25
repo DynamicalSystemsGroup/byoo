@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 13:34 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 13:38 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -346,3 +346,9 @@ Said at about 13:29.
 Said at about 13:34.
 
 > can you draw a figure of the dependency structure. i want to minimize the explicit dependence on the domain ontology, my feeling is you over coupled it. there is likely to be some coupling but we want to factor out the coupling into its own policies
+
+## 52. Logging depends on process and domain events
+
+Said at about 13:38.
+
+> logging policy needs to depend on the kinds of events process ontology and domain ontology define so we can say what needs to be logged in terms of what triggers a log and what gets logged when the trigger fires

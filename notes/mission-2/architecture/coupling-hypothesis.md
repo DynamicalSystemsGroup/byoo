@@ -10,10 +10,10 @@ A first cut, written before the research, for the chief engineer to react to. WP
 
 | Part | Says, in its own terms only |
 |---|---|
-| Domain ontology | Kinds of fact, their schemas and their authorities |
-| Process ontology | Stages, steps, actions and guards over the process's own state (stage, step, AICC status) and over named conditions it does not define |
+| Domain ontology | Kinds of fact, their schemas and their authorities; the kinds of event its facts undergo (observed, written, changed outside) |
+| Process ontology | Stages, steps, actions and guards over the process's own state (stage, step, AICC status) and over named conditions it does not define; the kinds of event it emits (an action taken, a transition, a sign-off) |
 | Metric vector | Losses with typed inputs, tolerances, and a version |
-| Logging policy | Which of the base's event types to log, when, how and where |
+| Logging policy | Triggers and payloads in its own terms, and how and where to log: format, stores, partitions, retention |
 | Role policy | Role names, and how the authority's claims or groups map onto them |
 
 ## Class level: the coupling policies
@@ -24,8 +24,10 @@ A first cut, written before the research, for the chief engineer to react to. WP
 | Process–domain | process ontology, domain ontology | Which domain facts each named condition observes, and which kinds of fact each stage and step may write |
 | Metric–domain | metric vector, domain ontology | Which domain state each loss's oracle evaluates: the conditioning map |
 | Process–metric | process ontology, metric vector | Which actions need an estimated improvement, and under which rule |
+| Process–logging | process ontology, logging policy | Which process events trigger a log, and which process state is logged when they fire |
+| Domain–logging | domain ontology, logging policy | Which domain events trigger a log, and which facts are logged when they fire |
 
-There is no logging coupling: the logging policy names only the base's event types and filters on their attributes.
+The base adds its own events (refusals, checks, metric computations, authority results), which the logging policy may name directly, and the envelope every logged event carries (case, time, actor, content hash, schema version).
 
 ## Where coupling would still creep in
 
@@ -54,11 +56,11 @@ Coupling policies bind nothing outside. An instance is a class, plus these four 
    - The base evaluates the two separately. They commute, and the action proceeds only if both permit; a refusal reports every check that failed.
 3. **Estimate.** Only where the process–metric coupling requires it, and only after both checks permit: the metric–domain coupling feeds the oracles and the rule is applied.
 4. **Land** through the domain adapter.
-5. **Log** as the logging policy says.
+5. **Log.** Each event that fires a trigger, from the process, the domain or the base, is logged with its payload, as the logging policy and its couplings say.
 
 ## Open for WP13
 
 - Whether the role policy also limits what a role may read.
 - Whether improvement rules may name single metrics.
-- Whether the base owns the event schema outright, or each part contributes its event types to it.
+- How event kinds are declared in the process and domain ontologies, and how they version with the envelope.
 - Whether a coupling policy belongs to the class or can be shared between classes that share parts.
