@@ -15,11 +15,10 @@ import unicodedata
 from typing import Any
 
 import pytest
+from support.hostile import CALLS, impostor
 
 from byoo.shown import TEXT_BOUND
 from byoo.tiers import Tier, TierSet
-
-CALLS: list[str] = []
 
 
 class Probe:
@@ -42,44 +41,36 @@ class Probe:
     del _ran
 
 
-class Text(str):
-    """A subclass of `str`: a name is exactly a `str`."""
-
-
-class LoudText(str):
-    """A subclass of `str` whose own methods raise."""
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a name ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a name ran")
-
-    __str__ = __repr__
-    __hash__ = str.__hash__
-
-
-HOSTILE: dict[str, Any] = {
-    "none": None,
-    "an int": 5,
-    "zero": 0,
+LOCAL: dict[str, Any] = {  # values of this file's own (see the catalogue's docstring)
     "one": 1,
-    "a float": 1.5,
     "bytes": b"x",
-    "a type": int,
-    "an unrelated object": object(),
     "a probe": Probe(),
-    "a subclass of str": Text("x"),
-    "a subclass of str that raises": LoudText("x"),
-    "the text false": "false",
-    "an empty list": [],
-    "a list of ints": [5, 6],
-    "an empty tuple": (),
     "a dict": {"a": 1},
     "a set": {"a"},
     "a text": "plant",
+}
+HOSTILE: dict[str, Any] = {
+    k: LOCAL[k] if k in LOCAL else impostor(k)
+    for k in (
+        "none",
+        "an int",
+        "zero",
+        "one",
+        "a float",
+        "bytes",
+        "a type",
+        "an unrelated object",
+        "a probe",
+        "a subclass of str",
+        "a subclass of str that raises",
+        "the text false",
+        "an empty list",
+        "a list of ints",
+        "an empty tuple",
+        "a dict",
+        "a set",
+        "a text",
+    )
 }
 A = Tier("a", blocks=True, waivable=False, advisory=False)
 B = Tier("b", blocks=False, waivable=True, advisory=False)

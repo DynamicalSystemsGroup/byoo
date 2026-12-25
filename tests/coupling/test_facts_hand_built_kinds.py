@@ -22,6 +22,7 @@ from types import MappingProxyType
 from typing import Any
 
 import pytest
+from support.hostile import CALLS, impostor
 
 from byoo.coupling import (
     Coupling,
@@ -39,8 +40,6 @@ from byoo.coupling.facts import facts_kinds
 from byoo.shown import TEXT_BOUND
 
 from .shelf import FACTS, TYPE, ladder, threshold
-
-CALLS: list[str] = []
 
 
 class Probe:
@@ -67,41 +66,32 @@ class Probe:
     del _ran
 
 
-class Text(str):
-    """A subclass of `str`: a name is exactly a `str`."""
-
-
-class LoudText(str):
-    """A subclass of `str` whose own methods raise."""
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a name ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a name ran")
-
-    __str__ = __repr__
-    __hash__ = str.__hash__
-
-
-HOSTILE: dict[str, Any] = {
-    "none": None,
-    "an int": 5,
-    "a float": 1.5,
+LOCAL: dict[str, Any] = {  # values of this file's own (see the catalogue's docstring)
     "bytes": b"x",
-    "a type": int,
-    "an unrelated object": object(),
     "a probe": Probe(),
-    "a subclass of str": Text("x"),
-    "a subclass of str that raises": LoudText("x"),
-    "an empty list": [],
-    "a list of ints": [5, 6],
-    "an empty tuple": (),
     "a dict": {"a": 1},
     "a set": {"a"},
     "a text": "plant",
+}
+HOSTILE: dict[str, Any] = {
+    k: LOCAL[k] if k in LOCAL else impostor(k)
+    for k in (
+        "none",
+        "an int",
+        "a float",
+        "bytes",
+        "a type",
+        "an unrelated object",
+        "a probe",
+        "a subclass of str",
+        "a subclass of str that raises",
+        "an empty list",
+        "a list of ints",
+        "an empty tuple",
+        "a dict",
+        "a set",
+        "a text",
+    )
 }
 
 
@@ -428,12 +418,15 @@ def aggregate_on(name: str):
 SETS = {"a set": set, "a frozenset": frozenset}
 PAST_THE_CAP = 100_001  # more members than `sorted_names` reads
 BAD_MEMBERS = {
-    "an int": 5,
-    "none": None,
-    "bytes": b"x",
-    "a subclass of str": Text("x"),
-    "a subclass of str that raises": LoudText("x"),
-    "an unrelated object": object(),
+    k: HOSTILE[k]
+    for k in (
+        "an int",
+        "none",
+        "bytes",
+        "a subclass of str",
+        "a subclass of str that raises",
+        "an unrelated object",
+    )
 }
 
 
@@ -532,7 +525,7 @@ def test_a_legitimate_kind_stays_accepted_with_the_result_of_the_plain_kind(make
 
 def bad_members(n: int) -> list:
     """`n` bad members of mixed kinds, no two equal: ints, none, bytes, a subclass of str, plain objects."""
-    mixed = [None, b"x", Text("x"), *(object() for _ in range(3))]
+    mixed = [None, b"x", impostor("a subclass of str"), *(object() for _ in range(3))]
     return [*mixed, *range(n)][:n]
 
 

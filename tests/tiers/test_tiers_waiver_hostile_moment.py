@@ -21,6 +21,7 @@ import unicodedata
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
+from support.hostile import CALLS, impostor, quiet
 
 from byoo.process import Refusal
 from byoo.shown import TEXT_BOUND
@@ -96,8 +97,10 @@ def run(fn, *args, **kwargs):
 @pytest.fixture(autouse=True)
 def _reset():
     TRIPWIRE.ran.clear()
+    quiet()
     yield
     TRIPWIRE.ran.clear()
+    quiet()
 
 
 def bounded(label: str, got) -> None:
@@ -116,10 +119,7 @@ def route_check(expiry, at):
     )
 
 
-NOT_TIMES = {
-    "a str subclass": lambda: TickStr("sub"),
-    "a long str subclass": lambda: TickStr("s" * 50_000),
-}
+NOT_TIMES = {k: (lambda k=k: impostor(k, "sub")) for k in ("a str subclass", "a long str subclass")}
 
 
 @pytest.mark.parametrize("label", NOT_TIMES)
@@ -131,12 +131,12 @@ def test_a_str_subclass_that_is_no_time_is_refused_as_any_text_is_and_its_repr_n
         "in_force": run(Waiver("c", "s", "j", "by", AT).in_force, v),
         "landing time": run(route_check, "2000-01-01T00:00:00+00:00", v),
     }
-    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert not TRIPWIRE.ran and not CALLS, (TRIPWIRE.ran[:5], CALLS[:5])
     for site, outcome in got.items():
         assert isinstance(outcome, ValueError), (site, type(outcome).__name__)
         bounded(site, outcome)
     refused = run(route_check, v, AT)
-    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert not TRIPWIRE.ran and not CALLS, (TRIPWIRE.ran[:5], CALLS[:5])
     assert isinstance(refused, Refusal), type(refused).__name__
     assert refused.cause == "waiver-expiry-malformed", refused.cause
     bounded("expiry", refused)

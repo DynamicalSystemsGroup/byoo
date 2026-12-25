@@ -15,11 +15,9 @@ the machine.
 
 from __future__ import annotations
 
-import itertools
 import pickle
 import subprocess
 import sys
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -33,6 +31,7 @@ from probes_kit import one_line
 from sets_kit import held
 from sets_kit import started as sets_started
 from support import budgets
+from support.hostile import CALLS, impostor, quiet
 from surface_kit import ANA, BO
 from test_shared_structure import _pack, _sess, dag
 
@@ -41,31 +40,6 @@ CEILING = budgets.held_under(budgets.CHILD_CEILING // 2)
 HERE = str(Path(__file__).resolve().parent)
 NAMES = {"markdown": "concerns/a.md", "turtle": "https://example.org/a"}
 FORMS = {"markdown": SCAT_FORM, "turtle": ANT_FORM}
-BASES = {
-    "list": (list, [1, 2]),
-    "tuple": (tuple, (1, 2)),
-    "dict": (dict, {"a": 1}),
-    "set": (set, {1, 2}),
-    "frozenset": (frozenset, frozenset({1, 2})),
-    "mapping": (Mapping, {"a": 1}),
-}
-METHODS = (
-    "__iter__",
-    "__len__",
-    "__getitem__",
-    "__contains__",
-    "__eq__",
-    "__ne__",
-    "__hash__",
-    "__repr__",
-    "__str__",
-    "__bool__",
-    "__reversed__",
-    "items",
-    "keys",
-    "values",
-    "get",
-)
 PLACES = ("direct", "nested")
 CHILD = """
 import os, pickle, sys, threading, time
@@ -87,63 +61,18 @@ sys.stdout.buffer.write(pickle.dumps(m.outcome(*sys.argv[3:])))
 """
 
 
-def subclass(base: type, mode: str, ran: list[str]) -> type:
-    """A subclass of `base` whose methods each note in `ran` that they ran, then raise (`raising`) or do what
-    the kind's own method does (`counting`); `endless` never ends iterating."""
-    if (
-        mode == "meta"
-    ):  # the class's own metaclass compares, shows and hashes it by code that notes it ran
-        return _with_meta(base, ran)
-    body: dict[str, Any] = {}
-    for name in METHODS:
-        inherited = getattr(base, name, None)
-        if not hasattr(base, name) or (inherited is None and mode == "counting"):
-            continue
-
-        def method(self, *a: Any, _name: str = name, **k: Any) -> Any:
-            ran.append(_name)
-            if mode == "raising":
-                raise RuntimeError(_name)
-            return getattr(base, _name)(self, *a, **k)
-
-        body[name] = method
-    if mode == "endless":
-        body = {"__iter__": lambda self: itertools.count()} if base is not dict else {}
-        if base is dict:
-            body["items"] = lambda self: ((str(i), i) for i in itertools.count())
-    return type("Odd" + base.__name__.title(), (base,), body)
-
-
-def _with_meta(base: type, ran: list[str]) -> type:
-    def trap(name: str) -> Any:
-        def method(self: Any, *a: Any) -> Any:
-            ran.append(name)
-            raise RuntimeError(name)
-
-        return method
-
-    meta = type(
-        "Meta",
-        (type,),
-        {n: trap(n) for n in ("__eq__", "__ne__", "__repr__", "__str__")}
-        | {"__hash__": type.__hash__},
-    )
-    return meta("Odd" + base.__name__.title(), (base,), {})
-
-
-def kind_of(kind: str, ran: list[str]) -> type:
-    base = kind.split("-")[0]
-    if base == "mapping":
-        return _mapping(kind.split("-")[1], ran)
-    return subclass(BASES[base][0], kind.split("-")[1], ran)
-
-
-def value_of(cls: type, kind: str, place: str, ran: list[str]) -> Any:
-    held = cls(BASES[kind.split("-")[0]][1])
-    ran.clear()
+def value_of(kind: str, place: str) -> Any:
+    """A fresh value of the catalogue's impostor `kind` (`<base>-<mode>`) put `place`; `CALLS` is emptied once it
+    is built, so that it holds the methods of the value that ran after."""
+    held = impostor(kind)
+    quiet()
     if place == "shared":  # the one value held in many places of a value with shared parts
         return dag(4, 3, held)
     return held if place == "direct" else {"x": [held]}
+
+
+def methods_run() -> list[str]:
+    return sorted(set(CALLS))
 
 
 def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
@@ -154,12 +83,10 @@ def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
         return layer_outcome(route, kind, place)
     if route in SET_ROUTES or route in ARGUMENT_ROUTES:
         return set_outcome(route, kind, place)
-    ran: list[str] = []
-    cls = kind_of(kind, ran)
-    value = value_of(cls, kind, place, ran)
+    value = value_of(kind, place)
     try:
         if route == "same":
-            got = forms.same(value, value_of(cls, kind, place, ran))
+            got = forms.same(value, value_of(kind, place))
             status, text = ("returned", repr(got))
         else:
             files = forms.resolve(FORMS[route]).write(
@@ -170,7 +97,7 @@ def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
         status, text = "refused", str(refused)
     except Exception as exc:  # noqa: BLE001
         status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
-    return status, text, sorted(set(ran))
+    return status, text, methods_run()
 
 
 def in_child(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
@@ -273,36 +200,11 @@ LAYER_KINDS = [
 LAYER_PLACES = ("direct", "shared")
 
 
-def _mapping(mode: str, ran: list[str]) -> type:
-    """A mapping that is no dict (a subclass of the `Mapping` ABC) whose every method notes in `ran` that it
-    ran, then raises (`raising`) or answers as a mapping of its content does (`counting`)."""
-    real: dict[str, Any] = {
-        "__getitem__": lambda self, key: self.held[key],
-        "__iter__": lambda self: iter(self.held),
-        "__len__": lambda self: len(self.held),
-    }
-    body: dict[str, Any] = {"__init__": lambda self, content: setattr(self, "held", dict(content))}
-    for name in ("__contains__", "__eq__", "__repr__", "__str__", "items", "keys", "values", "get"):
-        real[name] = getattr(Mapping, name, None) or getattr(object, name)
-    for name, function in real.items():
-
-        def method(self: Any, *a: Any, _name: str = name, _real: Any = function, **k: Any) -> Any:
-            ran.append(_name)
-            if mode == "raising":
-                raise RuntimeError(_name)
-            return _real(self, *a, **k)
-
-        body[name] = method
-    return type("OddMapping", (Mapping,), body)
-
-
 def layer_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
     """What `route` came to for a value of `kind` put `place`: "refused" with the refusal's line (the
     operations' `bad-arguments` error, or the problem `forms.terms_problem` finds), "returned", or "raised" with
     the kind of what it raised; and which methods of the subclass ran."""
-    ran: list[str] = []
-    cls = kind_of(kind, ran)
-    value = value_of(cls, kind, place, ran)
+    value = value_of(kind, place)
     try:
         if route == "terms":
             found = forms.terms_problem(value)
@@ -318,7 +220,7 @@ def layer_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str
                 status, text = "returned", type(got).__name__
     except Exception as exc:  # noqa: BLE001
         status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
-    return status, text, sorted(set(ran))
+    return status, text, methods_run()
 
 
 @pytest.mark.parametrize("place", LAYER_PLACES)
@@ -370,25 +272,14 @@ ARGUMENT_ROUTES = (  # the list or mapping the caller hands in is itself the sub
     "signoff_batch",
 )
 SET_KINDS = LAYER_KINDS
-NAMED = {"list": ["s1"], "tuple": ("s1",), "dict": {"s1": 1}, "mapping": {"s1": 1}}
-
-
-def _sets_value(route: str, kind: str, place: str, ran: list[str]) -> Any:
-    cls = kind_of(kind, ran)
-    if route in ARGUMENT_ROUTES:
-        held_value = cls(NAMED[kind.split("-")[0]])
-        ran.clear()
-        return held_value
-    return value_of(cls, kind, place, ran)
 
 
 def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
     """What `route`, an entry that takes values for the step on the pairing with sets, came to for a value of
     `kind` put `place`: "refused" (the `bad-arguments` error), "changed" when the state moved, "returned", or
     "raised"; its text; and which methods of the subclass ran."""
-    ran: list[str] = []
     s, instance = sets_started()
-    value = _sets_value(route, kind, place, ran)
+    value = value_of(kind, place)
     ana, bo = s.session(ANA, instance), s.session(BO, instance)
     lift = {"records": ["s1"]}
     try:
@@ -436,7 +327,7 @@ def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]
             status = "changed"
     except Exception as exc:  # noqa: BLE001
         status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
-    return status, text, sorted(set(ran))
+    return status, text, methods_run()
 
 
 @pytest.mark.parametrize("place", LAYER_PLACES)
@@ -528,13 +419,12 @@ def call_outcome(name: str, kind: str, place: str) -> tuple[str, str, list[str]]
     """What `ops.call` of the operation `name` came to with `kind` put `place` in an argument: "refused" with the
     `bad-arguments` line, or "returned" with the kind of the answer and its first line, and which methods of
     the subclass ran."""
-    ran: list[str] = []
     s, instance = sets_started()
-    value = value_of(kind_of(kind, ran), kind, place, ran)
+    value = value_of(kind, place)
     got = ops.call(s, ANA, instance, name, {"params": {"x": value}})
     if isinstance(got, SurfaceError):
-        return ("refused" if got.kind == BAD_ARGUMENTS else "error"), got.found, sorted(set(ran))
-    return "returned", type(got).__name__, sorted(set(ran))
+        return ("refused" if got.kind == BAD_ARGUMENTS else "error"), got.found, methods_run()
+    return "returned", type(got).__name__, methods_run()
 
 
 @pytest.mark.parametrize("place", LAYER_PLACES)

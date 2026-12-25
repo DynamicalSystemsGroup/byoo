@@ -11,66 +11,19 @@ at its version, its state, its history and its trajectory, and no method of the 
 
 from __future__ import annotations
 
-import datetime
-import enum
-
 import pytest
 from byoo_surface.layer import memory
 from byoo_surface.layer import operations as ops
 from entries_kit import CRATES_OPERATIONS, crate
+from support.hostile import CALLS, impostor, quiet
 from surface_kit import ANA, SEED, bindings_for, crates_installed, surface
 
 from byoo.shown import TEXT_BOUND
 from byoo.step.state import Refused
 
-CALLS: list[str] = []
-
-
-def loud(name):
-    def method(self, *a, **k):
-        CALLS.append(name)
-        raise RuntimeError(f"{name} ran")
-
-    return method
-
-
-class Loud:
-    __deepcopy__ = loud("deepcopy")
-    __reduce_ex__ = loud("reduce_ex")
-    __eq__ = loud("eq")
-    __repr__ = loud("repr")
-    __str__ = loud("str")
-
-    def __hash__(self):
-        CALLS.append("hash")
-        return 7
-
-
-class LoudText(str):
-    __reduce_ex__ = loud("reduce_ex")
-    __repr__ = loud("repr")
-
-
-class LoudDict(dict):
-    items = loud("items")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class Colour(enum.StrEnum):
-    RED = "red"
-
-
-class Zone(datetime.tzinfo):
-    def utcoffset(self, when):
-        CALLS.append("utcoffset")
-        return datetime.timedelta(0)
-
-
 HOSTILE = {
-    "an object of the author's class": Loud,
-    "a time with a zone of the author's kind": lambda: datetime.datetime(
-        2026, 12, 23, tzinfo=Zone()
-    ),
+    k: (lambda k=k: impostor(k))
+    for k in ("an object of the author's class", "a time with a zone of the author's kind")
 }
 PLACES = {
     "a field": lambda c, v: c.update(note=v()),
@@ -81,9 +34,9 @@ PLACES = {
 
 @pytest.fixture(autouse=True)
 def clean():
-    del CALLS[:]
+    quiet()
     yield
-    del CALLS[:]
+    quiet()
 
 
 def caught(fn, *args, **kw):
