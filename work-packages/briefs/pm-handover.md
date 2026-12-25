@@ -217,3 +217,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **gate56:** RED in s3, 9 cases of tests/surface/test_echo_bounded_more.py, which imports test_echo_bounded's HOSTILE that U5b4 changed; ci/gate56 is red the same way. The fix is out to U5b4's writer (that file gets its own catalogue values, ids equal to dev's).
   - **g57 on macOS:** running since 03:43; its s3 will fail the same way.
   - **Re-gate:** the ACE is asked; default: gate57b re-runs fast, s3 and coverage, ci/gate57b runs the full matrix, and gate56b and gate57b merge together.
+- **03:47 update:**
+  - **WP6e U2f:** brief wp6e-brief-u2-runs.txt (6d32c4b8); worktree byoo-wt/WP6e-U2f; its writer commits the shared tools first (the brief composer, the run harness) and reports the hash. Cut U2g and U2r from that commit; their writers are not started yet.
+  - **DEF-FINISH-2:** worktree byoo-wt/DEF-FINISH-2; its writer is running.
+  - **TQ1-U5b4:** the gate-red fix is out to its writer. When it lands, rebuild gate56b and gate57b and run the approved partial re-gate (fast, s3 and coverage on gate57b; ci/gate57b on the full matrix; one merge).
+- **03:49 update:** U5b4's fix for the gate56 red (9b241ecb) passed the delta check; the importer's ids equal dev's. gate56b is 9067cc8a and gate57b is e4965614. ci/gate57b is pushed; ci/gate57 is cancelled. The macOS partial re-gate on gate57b (fast, s3-surface, coverage) is queued behind g57, whose other shards carry, as do g56's. Merge gate57b as one, with the row 'partial re-gate (ACE, 25 Dec 03:44)'.
