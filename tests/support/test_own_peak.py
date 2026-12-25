@@ -133,7 +133,7 @@ def test_a_child_started_by_exec_reads_its_own_peak_not_its_parents():
     done = run_child(CHILD, timeout=10)
     assert done.returncode == 0, done.stderr[-400:]
     child = int(done.stdout.split()[-1])
-    assert child < 100 * MB, (
+    assert child < budgets.held_under(100 * MB), (
         f"the child read {child / MB:.0f} MB; {len(held) // MB} MB is the parent's"
     )
 

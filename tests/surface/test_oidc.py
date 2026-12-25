@@ -455,7 +455,9 @@ def test_R11_a_slow_name_lookup_and_connect_then_a_drip_is_still_cut_at_the_dead
         t.start()
         t.join(5)
         assert outcome, "the fetch was still running after 5 s with a 1 s deadline"
-        assert outcome[0][0] == "TimeoutError" and outcome[0][1] < 1.5, outcome
+        assert outcome[0][0] == "TimeoutError" and outcome[0][1] < 1.0 + budgets.seconds(0.5), (
+            outcome
+        )
 
 
 @pytest.mark.parametrize("claim", ["exp", "nbf", "iat"])
@@ -747,7 +749,9 @@ def test_R11_a_fetch_that_drips_is_cut_at_its_overall_deadline(path):
         t.start()
         t.join(4)
         assert outcome, "the fetch was still running after 4 s with a 1 s deadline"
-        assert outcome[0][0] == "TimeoutError" and outcome[0][1] < 2.5, outcome
+        assert outcome[0][0] == "TimeoutError" and outcome[0][1] < 1.0 + budgets.seconds(1.5), (
+            outcome
+        )
         # and the fetch itself stopped: the provider sees the connection go within a second or so
         assert stub.dropped.wait(2), "the abandoned fetch kept reading"
 

@@ -22,7 +22,7 @@ from typing import Any
 
 import pytest
 from step_kit import SEED, T0, book, make, put
-from support import sizes
+from support import budgets, sizes
 from support.hostile import formatter_spy, shown_through_formatter
 
 from byoo import bounded
@@ -2901,7 +2901,7 @@ def test_a_refusal_whose_detail_holds_many_strings_is_bounded_as_a_whole(label):
     detail = HUGE_DETAILS[label]()
     start = time.perf_counter()
     got = Refusal(RefusalKind.DECLARATION_UNMET, BIG, BIG, BIG, cause=BIG, detail=detail)
-    assert time.perf_counter() - start < 2, label
+    assert time.perf_counter() - start < budgets.seconds(2), label
     assert _refusal_size(got) < REFUSAL_BYTES, (label, _refusal_size(got))
     _all_bounded(got, label)
 
@@ -3127,7 +3127,7 @@ def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_i
     detail = [big] * 20 + [wide] * 1_000_000
     start = time.perf_counter()
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
-    assert time.perf_counter() - start < 2
+    assert time.perf_counter() - start < budgets.seconds(2)
     assert _utf8_size(got) < REFUSAL_BYTES, (repr(char), _utf8_size(got))
 
 
@@ -3141,7 +3141,7 @@ def test_probe3d_a_refusal_with_a_thousand_distinct_wide_texts_is_under_64_kib_i
     detail = [big] * 20 + [char * 2000 + str(i) for i in range(1000)]
     start = time.perf_counter()
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
-    assert time.perf_counter() - start < 2
+    assert time.perf_counter() - start < budgets.seconds(2)
     assert _utf8_size(got) < REFUSAL_BYTES, (repr(char), _utf8_size(got))
 
 

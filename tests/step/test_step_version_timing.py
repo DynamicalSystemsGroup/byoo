@@ -16,6 +16,7 @@ import time
 from collections import deque
 
 import pytest
+from support import budgets
 
 from byoo.step.state import state_version
 
@@ -49,7 +50,7 @@ def test_the_version_of_20000_ordinary_records_costs_little_more_than_writing_th
     state = records(20000)
     version = best(lambda: state_version("", state))
     as_json = best(lambda: json.dumps(["", state], sort_keys=True, default=repr))
-    assert version < 9 * as_json + 0.02, (version, as_json)
+    assert version < 9 * as_json + budgets.seconds(0.02), (version, as_json)
 
 
 SHAPES = {
@@ -70,7 +71,7 @@ def test_the_time_of_the_version_grows_linearly_with_the_size_of_the_state(name)
     small, large = SHAPES[name](50_000), SHAPES[name](100_000)
     t_small = best(lambda: state_version("", small), 2)
     t_large = best(lambda: state_version("", large), 2)
-    assert t_large < 3.5 * t_small + 0.05, (t_small, t_large)
+    assert t_large < 3.5 * t_small + budgets.seconds(0.05), (t_small, t_large)
 
 
 @pytest.mark.skipif(not FULL, reason="a million elements, about 20 s: only under BYOO_FULL=1")
@@ -81,4 +82,4 @@ def test_the_version_of_a_million_elements_is_written_at_a_cost_linear_in_it(nam
     half, whole = SHAPES[name](500_000), SHAPES[name](1_000_000)
     t_half = best(lambda: state_version("", half), 1)
     t_whole = best(lambda: state_version("", whole), 1)
-    assert t_whole < 3.5 * t_half + 0.1, (t_half, t_whole)
+    assert t_whole < 3.5 * t_half + budgets.seconds(0.1), (t_half, t_whole)

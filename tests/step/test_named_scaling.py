@@ -73,7 +73,7 @@ print(json.dumps({{"dt": dt, "ok": got == expected, "n": len(got)}}))
 def test_100000_distinct_names_come_back_in_the_same_order_in_under_a_second():
     got = _named_case(f'[f"r{{i}}" for i in range({BIG})]', '{"records": names}', "names")
     assert got["ok"] and got["n"] == BIG
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_100000_names_of_1000_distinct_ones_give_each_once_in_first_seen_order():
@@ -83,13 +83,13 @@ def test_100000_names_of_1000_distinct_ones_give_each_once_in_first_seen_order()
         '[f"r{i}" for i in range(1000)]',
     )
     assert got["ok"] and got["n"] == 1000, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_one_name_given_100000_times_comes_back_once():
     got = _named_case(f'["x"] * {BIG}', '{"records": names}', '["x"]')
     assert got["ok"] and got["n"] == 1, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_a_name_given_again_far_down_a_long_list_is_taken_at_its_first_place():
@@ -99,7 +99,7 @@ def test_a_name_given_again_far_down_a_long_list_is_taken_at_its_first_place():
         f'[f"r{{i}}" for i in range({BIG})]',
     )
     assert got["ok"] and got["n"] == BIG, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_the_single_record_comes_first_and_once_among_100000():
@@ -109,7 +109,7 @@ def test_the_single_record_comes_first_and_once_among_100000():
         '["r5"] + [n for n in names if n != "r5"]',
     )
     assert got["ok"] and got["n"] == BIG, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 # ---- `_named` on small requests
@@ -334,7 +334,7 @@ state = TrialCopy("", {{n: {{"status": "s" + n}} for n in names}})""",
         '["s" + n for n in names]',
     )
     assert got["ok"] and got["n"] == BIG, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_100000_records_of_1000_distinct_statuses_give_each_once_in_first_seen_order():
@@ -344,7 +344,7 @@ state = TrialCopy("", {{n: {{"status": "s" + str(i % 1000)}} for i, n in enumera
         '["s" + str(i) for i in range(1000)]',
     )
     assert got["ok"] and got["n"] == 1000, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_100000_records_of_one_status_give_it_once():
@@ -354,7 +354,7 @@ state = TrialCopy("", {{n: {{"status": "open"}} for n in names}})""",
         '["open"]',
     )
     assert got["ok"] and got["n"] == 1, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def _text(value: str) -> str:
@@ -535,7 +535,7 @@ def test_100000_records_of_distinct_statuses_that_cannot_be_hashed_are_refused_i
         "status_kind_refusal(state.records['r0']['status'], 'the status of record `r0`')",
     )
     assert got["ok"], (label, got)
-    assert got["dt"] < SECOND, (label, got)
+    assert got["dt"] < budgets.seconds(SECOND), (label, got)
 
 
 def test_100000_records_of_texts_and_one_status_that_is_a_list_last_are_refused_in_under_a_second():
@@ -545,7 +545,7 @@ state = TrialCopy("", {{n: {{"status": "s" + n}} for n in names[:-1]}} | {{names
         "status_kind_refusal([1], f'the status of record `{names[-1]}`')",
     )
     assert got["ok"], got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_100000_records_of_a_few_statuses_that_cannot_be_hashed_are_refused_in_first_seen_order():
@@ -571,7 +571,7 @@ print(json.dumps({{"dt": dt, "ok": all(seen), "n": len(seen)}}))
 """
     )
     assert got["ok"] and got["n"] == 5, got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_a_trial_naming_100000_records_of_distinct_statuses_that_cannot_be_hashed_is_refused_in_time():
@@ -592,7 +592,7 @@ print(json.dumps({{"dt": dt, "trial": type(got).__name__, "found": getattr(got, 
     ), got
     # the rest of a trial of 100,000 records (the copy of the state) takes about a second itself: the
     # bound is a few times that, and far below what a scan of the statuses takes (minutes)
-    assert got["dt"] < 5.0, got
+    assert got["dt"] < budgets.seconds(5.0), got
 
 
 # ---- through the entry point
@@ -625,7 +625,7 @@ print(json.dumps({{"dt": dt, "trial": type(got).__name__}}))
 """
     )
     assert got["trial"] == "Trial", got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_a_trial_naming_40000_records_of_distinct_statuses_is_read_in_under_a_second():
@@ -641,7 +641,7 @@ print(json.dumps({"dt": dt, "trial": type(got).__name__}))
 """
     )
     assert got["trial"] == "Trial", got
-    assert got["dt"] < SECOND, got
+    assert got["dt"] < budgets.seconds(SECOND), got
 
 
 def test_a_refusal_names_a_repeated_record_once():

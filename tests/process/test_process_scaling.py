@@ -79,7 +79,8 @@ def _child(family: str, n: int) -> dict:
 
 @pytest.mark.parametrize("family", CASES)
 def test_a_large_ontology_is_checked_in_time_that_grows_with_its_size(family):
-    n, bound, count = CASES[family]
+    n, base, count = CASES[family]
+    bound = budgets.seconds(base)
     got = _child(family, n)
     print(f"{family}: {n} entries, {got['seconds']:.3f} s, bound {bound} s")
     assert got["count"] == count

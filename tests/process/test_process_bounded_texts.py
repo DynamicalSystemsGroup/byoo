@@ -1261,7 +1261,7 @@ def test_the_message_of_a_hundred_thousand_long_reasons_is_built_up_to_the_bound
     assert got["all"] == 100_000 and got["same"]
     assert got["length"] <= TEXT_BOUND
     assert got["lines"][-1].startswith("and 9999") and got["lines"][-1].endswith(" more")
-    assert got["added"] < MEMORY_LIMIT, got["added"]
+    assert got["added"] < budgets.held_under(MEMORY_LIMIT), got["added"]
 
 
 class Counted:

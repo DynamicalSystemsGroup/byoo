@@ -20,6 +20,7 @@ from pathlib import Path
 
 import pytest
 from child import run_child
+from support import budgets
 
 HERE = Path(__file__).resolve().parent
 LIMIT_SECONDS = 10
@@ -75,7 +76,7 @@ def _peak(name: str, kind: str) -> dict:
 @pytest.mark.parametrize(("name", "kind"), CASES, ids=[f"{n}|{k}" for n, k in CASES])
 def test_a_call_driver_holds_heap_in_proportion_to_its_text(name, kind):
     got = _peak(name, kind)
-    bound = PER_BYTE * got["size"] + BASE
+    bound = budgets.held_under(PER_BYTE * got["size"] + BASE)
     assert got["problems"] == 0
     assert got["peak"] <= bound, (
         f"{name} | {CHARACTERS} {kind}: a heap peak of {got['peak'] / 1e6:.0f} MB, over {bound / 1e6:.0f} MB "
@@ -114,7 +115,7 @@ def test_a_text_shaped_as_a_set_of_one_long_quoted_text_is_told_in_proportion_to
     done = run_child(SET_CHILD, args=[QUOTES[quote], str(SET_CHARACTERS)], timeout=LIMIT_SECONDS)
     assert done.outcome == "ok", done.stderr[-500:]
     got = done.data
-    bound = TEXT_PER_BYTE * got["size"] + TEXT_BASE
+    bound = budgets.held_under(TEXT_PER_BYTE * got["size"] + TEXT_BASE)
     assert got["peak"] <= bound, (
         f"a {quote}-quoted member of {SET_CHARACTERS} characters: a heap peak of {got['peak'] / 1e6:.0f} MB, "
         f"over {bound / 1e6:.0f} MB"

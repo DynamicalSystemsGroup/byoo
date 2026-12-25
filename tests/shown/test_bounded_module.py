@@ -27,7 +27,7 @@ from shown_hostile import (
     canon,
 )
 from shown_oracle import nodes, refusal_size, text_size, value_size
-from support import sizes
+from support import budgets, sizes
 from test_records_port_content import HUGE_DETAILS
 
 from byoo.bounded import INT_BITS, NODES
@@ -247,7 +247,8 @@ def test_d4_5_replacing_a_changed_dataclass_never_runs_its_init_or_post_init():
         start = time.perf_counter()
         r = refusal(detail=held)
         again = dataclasses.replace(r)
-        assert time.perf_counter() - start < 1  # the 3 s sleep of its __post_init__ did not run
+        # 3 is not a budget: under the 3 s sleep of its __post_init__ at any factor, so the sleep did not run
+        assert time.perf_counter() - start < min(budgets.seconds(1), 3)
     finally:
         ARMED["on"] = False
     assert type(r.detail) is DcPostInit and r.detail.a.endswith(
@@ -521,7 +522,7 @@ def test_probe6_frozenset_and_hostile_keys_and_a_dict_holding_itself_are_bounded
     refusal(detail=frozenset(range(10**6)))
     refusal(detail=hostile_key)
     refusal(detail={("x" * 5000, 1): 1})
-    assert time.perf_counter() - start < 5 and TRIPWIRE.count == 0, TRIPWIRE.names
+    assert time.perf_counter() - start < budgets.seconds(5) and TRIPWIRE.count == 0, TRIPWIRE.names
 
 
 @pytest.mark.parametrize(
@@ -568,7 +569,7 @@ def test_p_size2b_the_whole_refusal_stays_under_64_kib_for_every_scalar_and_shap
     for label, detail in cases.items():
         start = time.perf_counter()
         r = Refusal(K, "f", "w", "r", detail=detail)
-        assert time.perf_counter() - start < 3, label
+        assert time.perf_counter() - start < budgets.seconds(3), label
         assert refusal_size(r) <= REFUSAL_BYTES, label
         # and as the whole refusal's JSON, frame and kind included, it is under 64 KiB
         assert refusal_size(r) + 200 < 64 * 1024, label

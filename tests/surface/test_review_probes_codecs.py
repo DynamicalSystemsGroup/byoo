@@ -45,6 +45,7 @@ from probes_kit import (
 from rdflib import Graph, URIRef
 from scat_tools import vault
 from scat_tools.pairing import read_pages
+from support import budgets
 from surface_kit import ANA, ROOT
 
 PAGES = forms.resolve(SCAT_FORM)
@@ -321,7 +322,7 @@ def test_R19_a_page_whose_aliases_expand_past_the_bound_is_refused_at_once(level
             PAGES.read({"a.md": _bomb(levels)})
         one_line(str(refused.value))
         assert "a.md" in str(refused.value)
-    assert time.monotonic() - began < 5
+    assert time.monotonic() - began < budgets.seconds(5)
 
 
 @pytest.mark.parametrize("depth", [300, 3000])

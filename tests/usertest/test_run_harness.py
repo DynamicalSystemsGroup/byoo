@@ -42,6 +42,7 @@ import time
 from pathlib import Path
 
 import pytest
+from support import budgets
 
 ROOT = Path(__file__).resolve().parents[2]
 HARNESS = ROOT / "scripts" / "usertest" / "harness.py"
@@ -204,7 +205,7 @@ def test_a_run_past_its_time_is_stopped_with_term(tmp_path):
     out = tmp_path / "run"
     began = time.monotonic()
     done = harness(out, "--client", str(client), "--timeout", "3", command=AGENT)
-    assert time.monotonic() - began < 60
+    assert time.monotonic() - began < budgets.seconds(60)
     assert done.returncode == 128 + signal.SIGTERM, (done.returncode, done.stderr[-800:])
     got = record(out)
     assert got["status"] == 128 + signal.SIGTERM, got

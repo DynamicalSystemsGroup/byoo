@@ -93,7 +93,7 @@ def test_U13_the_jwt_shape_scan_is_linear(text):
     start = time.perf_counter()
     lines.JWT_SHAPED.search(text)
     lines.redacted(text)
-    assert time.perf_counter() - start < 0.05
+    assert time.perf_counter() - start < budgets.seconds(0.05)
 
 
 @pytest.mark.parametrize("shape", sorted(SHAPES))

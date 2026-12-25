@@ -25,6 +25,7 @@ from byoo_surface.stores import outside
 from byoo_surface.stores.git import GitStore
 from forms_kit import SCAT_FORM
 from probes_kit import change_first, form_files, one_line, outsider, started
+from support import budgets
 from surface_kit import ANA, ROOT
 
 PAGES = forms.resolve(SCAT_FORM)
@@ -128,7 +129,7 @@ def test_a_raised_value_bound_reads_a_small_alias_bomb_without_hanging():
     assert got["a.md"]["type"] == "c"
     with pytest.raises(ValueError):  # a larger bomb still stops at the raised bound
         PAGES.read({"a.md": _bomb(9)}, limits=forms.Limits(expanded_values=2_000_000))
-    assert time.monotonic() - began < 30
+    assert time.monotonic() - began < budgets.seconds(30)
 
 
 def test_the_nesting_bound_is_fixed_whatever_the_settings():

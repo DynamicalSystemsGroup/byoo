@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 import pytest
+from support import budgets
 
 from byoo.records import Record, RecordStore, to_turtle
 
@@ -87,7 +88,9 @@ def test_loading_ten_times_the_largest_real_vault_is_well_under_a_second(tmp_pat
         print(
             f"\nload of {n} records (10 x {largest}): {fastest:.3f} s fastest, {slowest:.3f} s slowest of 3"
         )
-    assert fastest < 5, "the trigger is 1 s; 5 s here only guards against a broken reader"
+    assert fastest < budgets.seconds(5), (
+        "the trigger is 1 s; 5 s here only guards against a broken reader"
+    )
 
 
 @pytest.mark.skipif(
@@ -101,4 +104,4 @@ def test_loading_ten_times_the_synthetic_500_page_vault(tmp_path, capsys):
         print(
             f"\nload of 5000 records (10 x 500): {fastest:.3f} s fastest, {slowest:.3f} s slowest of 3"
         )
-    assert fastest < 30
+    assert fastest < budgets.seconds(30)

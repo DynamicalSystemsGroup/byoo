@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 
 from child import run_child
+from support import budgets
 
 HERE = Path(__file__).resolve().parent
 
@@ -132,7 +133,8 @@ def test_two_overlapping_calls_run_one_after_the_other_and_a_probe_is_answered_m
     assert "killed" not in got, "the run did not end in 10 seconds"
     log = got["log"]
     assert _at(log, "start", "slow-b") >= _at(log, "commit", "slow-a"), log
-    assert got["probe"][0] == 200 and got["probe"][1] < 1.0, got
+    # 1.8 is not a budget: a probe held behind both slow calls (1 s each, the probe sent 0.4 s in) takes longer
+    assert got["probe"][0] == 200 and got["probe"][1] < min(budgets.seconds(1.0), 1.8), got
 
 
 def test_a_call_waiting_its_turn_whose_client_has_gone_is_not_run():

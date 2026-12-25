@@ -21,6 +21,7 @@ from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import CASE
 from shown_drivers import DRIVERS, called_codes, code_of
 from shown_hostile import HOSTILE, TRIPWIRE
+from support import budgets
 from surface_checks import problems, texts
 from surface_child import in_a_child, run_case
 from surface_forms import ACTANT, LABEL, _actant
@@ -86,8 +87,9 @@ only, each with its measured seconds."""
 
 
 def _limit(name: str, label: str) -> float:
-    """Five times the measured seconds: of the driver for a quick value, of the case if listed in `SLOW`, else 60."""
-    return 5 * SLOW.get((name, label), MEASURED[name] if label in QUICK else 60.0)
+    """Five times the measured seconds: of the driver for a quick value, of the case if listed in `SLOW`, else 60 (a
+    budget, `budgets.seconds`)."""
+    return budgets.seconds(5 * SLOW.get((name, label), MEASURED[name] if label in QUICK else 60.0))
 
 
 def _labels(name: str) -> list[str]:

@@ -18,7 +18,7 @@ from shown_api import (
     shown_repr,
 )
 from shown_hostile import HOSTILE, NAMES, TRIPWIRE, HostileFloat, HostileInt, HostileStr
-from support import sizes
+from support import budgets, sizes
 
 from byoo.shown import ENTRIES, INT_DIGITS
 
@@ -127,7 +127,7 @@ def test_names_are_sorted_as_texts_with_the_rest_after_by_their_text_and_nothing
 def test_a_hundred_thousand_names_are_listed_in_well_under_a_second():
     start = time.perf_counter()
     text = shown_names(frozenset(f"t{i}" for i in range(100_000)))
-    assert time.perf_counter() - start < 1
+    assert time.perf_counter() - start < budgets.seconds(1)
     assert text.endswith(f"and {100_000 - ENTRIES} more") and len(text) < 20_000
 
 
@@ -314,7 +314,7 @@ def test_the_formatter_never_raises_never_runs_a_method_and_is_quick(label):
     for fn in (plain_text, bounded_text, shown_name, quoted, shown_repr):
         out = fn(value)
         assert type(out) is str
-    assert time.perf_counter() - start < 2, label
+    assert time.perf_counter() - start < budgets.seconds(2), label
     assert len(bounded_text(value)) <= 4000
     assert len(shown_name(value)) <= 1100
     assert TRIPWIRE.count == 0, (label, TRIPWIRE.names)
