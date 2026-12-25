@@ -75,7 +75,10 @@ class Tree:
     def packages(self) -> list[str]:
         """The names under packages/."""
         if self.ref is None:
-            return sorted(p.name for p in (self.root / "packages").iterdir() if p.is_dir())
+            base = self.root / "packages"
+            if not base.is_dir():
+                raise Missing("not found: packages")
+            return sorted(p.name for p in base.iterdir() if p.is_dir())
         out = self._git(
             "ls-tree", "--name-only", self.ref, "packages/", what=f"packages at {self.ref}"
         )
