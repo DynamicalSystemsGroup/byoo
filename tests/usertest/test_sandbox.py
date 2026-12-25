@@ -504,3 +504,30 @@ def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder
         script.wait(timeout=30)
         if made is not None and made.exists() and re.fullmatch(r"sandbox\.\w{6}", made.name):
             shutil.rmtree(made)
+
+
+SHIM, SELECTED = Path("/usr/bin/python3"), Path("/var/db/xcode_select_link")
+TOOLS = Path("/Library/Developer/CommandLineTools")
+
+
+@pytest.mark.skipif(
+    sys.platform != "darwin"
+    or not SHIM.exists()
+    or not SELECTED.is_symlink()
+    or SELECTED.resolve() != TOOLS,
+    reason="no macOS python3 shim choosing the command-line tools on this machine",
+)
+def test_the_systems_python3_shim_starts_in_the_sandbox():
+    ready()
+    done = sandboxed(str(SHIM), "-c", "pass")
+    assert done.returncode == 0, sizes(done)
+
+
+@pytest.mark.skipif(sys.platform != "darwin", reason="no /Library on this system (macOS only)")
+def test_the_command_line_tools_open_nothing_else_of_library():
+    ready()
+    other = Path("/Library/Preferences")
+    listed = outside(LS, str(other))
+    assert listed.returncode == 0 and listed.out.stat().st_size, sizes(listed)
+    listed = sandboxed(SH, "-c", 'echo ran; ls "$0"', str(other))
+    assert listed.returncode != 0 and holds(listed.out, "ran\n"), sizes(listed)
