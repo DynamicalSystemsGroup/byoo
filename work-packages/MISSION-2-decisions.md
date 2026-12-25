@@ -5,3 +5,4 @@ Verbal approvals and decisions of the chief engineer, quoted verbatim with the t
 | Time | Item | Record |
 |---|---|---|
 | Fri 25 Dec 2026, 09:51 | **Draft written (ACE)** | Drafted from the directions 1 to 5, with three open decisions (OD-1 the relation to the first mission, OD-2 how far the non-RDF cases go, OD-3 the simplicity bar) and the agent's defaults as one item. Not approved; nothing in it is executed. |
+| Fri 25 Dec 2026, 09:51 | **OD-1 decided (the chief engineer)** | Asked as a pop-up with three options; he chose "Close first, move WP6e": close the first mission at its next milestone without WP6e's runs; WP6e and WP7's rest move into Mission 2 and run on the rebuilt examples. Typed by the ACE. |

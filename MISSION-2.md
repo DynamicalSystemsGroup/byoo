@@ -54,6 +54,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 | D-7 | **The surface, guides and reference, adapted** where they describe the base or process authoring | G6 |
 | D-8 | **The simplicity record**: the measurements of D-1 repeated at the end, with the reasons for any growth | G7 |
 | D-9 | **Decisions log and work breakdown** | process |
+| D-10 | **WP6e and the rest of WP7, carried from the first mission (OD-1)**: user tests on the rebuilt examples, onboarding and the remaining documentation | G6 |
 
 ## Requirements
 
@@ -79,7 +80,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 
 ## Definition of good enough
 
-- R-1 to R-12 (with R-5a) met; D-1 to D-9 complete.
+- R-1 to R-12 (with R-5a) met; D-1 to D-10 complete.
 
 ## Definition of done
 
@@ -93,7 +94,7 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 - The tool candidates listed in D-2 are a starting list; each study may add or drop candidates *(default list)*.
 - Whether byoo depends on `gds-core` is settled by D-2's study, not assumed: the first mission's default (no dependency, a later adapter) is reopened *(default)*.
 - The surface keeps the `byoo` command name (WP7-decisions, 25 Dec) *(default)*.
-- WP6e's user tests run on the rebuilt examples, as a package of this mission or after it, as OD-1 decides; their harness and security fixes land before this mission starts *(default)*.
+- WP6e's harness and security fixes, already built, land before this mission starts; its user tests are a package of this mission (OD-1) *(default)*.
 - The test suite is refactored with the code: tests of removed concepts are removed with them, listed in the unit that removes them *(default)*.
 - R-1 reads "the interface contracts do not assume the domain ontology is rdf based" as: the core imports no RDF or SHACL library *(default)*.
 - R-6 reads "accept or revise until they are ready to sign off" as: each revise round is kept, so the trajectory shows how the record reached sign-off *(default)*.
@@ -103,7 +104,7 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 
 ## Open decisions (for the supervisor)
 
-- **OD-1. How this mission relates to the first.** The first mission still has WP6b-2's acceptance, WP6e's user tests and the rest of WP7 open. Options: (a) close the first mission at its next milestone without WP6e's runs, and move WP6e and the rest of WP7 into this mission, run on the rebuilt examples; (b) make this refactor amendment 5 of the first mission, which then closes after it; (c) run WP6e on today's examples first, close the first mission, then start this one.
+- **OD-1. Decided (Fri 25 Dec 2026, 09:51).** The first mission closes at its next milestone without WP6e's runs; WP6e and the rest of WP7 move into this mission and run on the rebuilt examples.
 - **OD-2. How far the non-RDF cases go.** Options: (a) contract proofs: each representation implements the contract well enough to pass the shared suite and run one example pairing end to end in tests; (b) usable backends a user could adopt today, with their surface support and guides; (c) RDF and SysML v2 usable, the relational and document cases as contract proofs.
 - **OD-3. The simplicity bar** (the stopping criterion for G7). Options: (a) measured: the core's lines fewer than at M3 (15,029 in `src/byoo`), its runtime dependencies no more than at M3, and each process entry shorter than its M3 version; (b) the chief engineer's review of the simplicity record, with no numeric bar; (c) both.
 - **Agent's defaults**, as one item.
