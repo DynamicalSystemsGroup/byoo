@@ -64,7 +64,7 @@ Four further points matter for byoo.
 | Rules, norms and shared strategies | **Normative guidance**: MUST and MUST NOT bound Uₓ (violations refused); SHOULD and SHOULD NOT shape g without restricting it (warnings); MAY and MAY NOT state freedoms (scope G2, R-5) |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The conditioned measures held within a small error ball around zero, declared as a tolerance, and visible in the logs; zero need not be attained or held |
-| Trajectory | Logged as the model's fourth part, its **logging policy**, directs: what, when, where and how (scope R-8, R-9). The policy is in the model; the logs live in stores outside it, and the state stays in its authoritative systems. The logs are the evidence |
+| Trajectory | Logged only as far as the model's fourth part, its **logging policy**, directs: what, when, where and how (scope R-8, R-9). The policy is in the model; the logs live in stores outside it, and the state stays in its authoritative systems. The logs are the evidence |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
@@ -99,11 +99,11 @@ A written SOP maps onto a concrete byoo model one to one.
 - **Declarations, not equations.** X, Uₓ, V and the logging policy are written as data (ontologies, oracle bindings, a policy) that an organisation can read, review and change.
 - **The two blocks.** Lifecycle and AICC are the recurring shapes of real procedures; both loop, and neither needs a final state.
 - **Estimates, not proofs.** byoo evaluates f\|ₓ on its observed state for one proposed action at a time. It checks the protocol's guarantee per action; it does not prove stability.
-- **Honest limits.** The guarantee covers mediated actions only; byoo's picture of the world is imperfect, and it says so with typed results (stale, not afforded, cannot be determined).
+- **Honest limits.** The guarantee covers mediated actions only (§2), and byoo reports what it cannot see with typed results (stale, not afforded, cannot be determined).
 
 ## 6. What byoo leaves out
 
-- Choosing the protocol, its measures or its authorities: command's act. Hosting and securing: the custodian's. Acting in the world: the operator's.
+- The three parties' own acts (§4).
 - Asserting a control law g.
 - Proofs of stability, reachability analysis and simulation: these are tools a concrete application may call, through declared affordances.
 - Contingent derivatives, differential inclusions and the metric-space assumptions they need.
