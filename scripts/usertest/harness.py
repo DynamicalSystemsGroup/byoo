@@ -30,6 +30,9 @@ What it does, in order:
      run's folders and `given`.
   8. Writes OUT/run.json: the command, the exit status, the stop, the sandbox's folders, the leftovers and the
      harness findings (a failure traced to the harness or the sandbox, kept apart from the product's).
+On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
+agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
+the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
 Exit status: the sandbox's (the command's; 143 after a stop by TERM; 2 for a refusal; 3 with no sandbox).
 """
 
