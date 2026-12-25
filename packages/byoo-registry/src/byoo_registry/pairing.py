@@ -20,7 +20,9 @@ What the two entries declare, brought together, and what the pairing adds beside
   "status": <the process's status>, <field key>: <a text, or a list of texts>}`;
 - the judge: each whole state through the glossary entry's findings, each graded by the base's evaluator under
   the pairing's couplings (`ConcreteTool.evaluator()`, CC-7), judged whole (OD5 (a));
-- the seed `lanterns`, the glossary entry's worked data, each face it shows signed off seeded as accepted.
+- the seed `lanterns`, the glossary entry's worked data, each face it shows signed off seeded as accepted;
+- the deciders enforced (PC-12): `accept` by any role but the chief engineer is refused, and the trajectory records
+  his acceptance's decider as enforced, not claimed.
 
 `BUNDLE` is what the name `agentic-glossary` stands for in the entry-point group `byoo_surface.entries`.
 """
@@ -303,6 +305,7 @@ class Bundle:
     seeds: Mapping[str, Any] = field(default_factory=dict)
     attributes: Any = None
     params: Mapping[str, Mapping[str, Mapping[str, Any]]] = field(default_factory=dict)
+    enforce_deciders: bool = False
 
 
 BUNDLE = Bundle(
@@ -322,4 +325,6 @@ BUNDLE = Bundle(
         for a in PROCESS.attributes
     },
     params=PARAMS,
+    # a claimed decider is never checked; enforced, accept by any role but the person's is refused (PC-12)
+    enforce_deciders=True,
 )
