@@ -16,8 +16,11 @@ import re
 from pathlib import Path
 
 _LEDGER = re.compile(
-    r"^Issued: (?P<issued>.+?)\.(?: Withdrawn: (?P<withdrawn>.+?)\.)?\s*$", re.MULTILINE
+    r"^Issued: (?P<issued>.*?)\.(?: Withdrawn: (?P<withdrawn>.*?)\.)?\s*$", re.MULTILINE
 )
+_ID = r"[A-Za-z][A-Za-z0-9]*(?:-[A-Za-z0-9]+)*?"
+_SINGLE = re.compile(rf"(?P<prefix>{_ID})-(?P<tail>[A-Za-z0-9]+)")
+_RANGE = re.compile(rf"(?P<prefix>{_ID})-(?P<lo>\d+) to (?P=prefix)-(?P<hi>\d+)")
 
 
 def _token(prefix: str) -> str:
@@ -25,22 +28,41 @@ def _token(prefix: str) -> str:
     return rf"(?<![\w-]){re.escape(prefix)}-[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*"
 
 
+def _items(path: Path, clause: str, text: str) -> list[str]:
+    items = [item.strip() for item in text.split(",")]
+    for item in items:
+        single = _SINGLE.fullmatch(item)
+        # An item is `PREFIX-n to PREFIX-m` or one id; a last part that starts with a digit is a number, so it
+        # holds only digits (a mistyped `FW-4O` is refused, never read as a name).
+        ok = _RANGE.fullmatch(item) or (
+            single and not re.fullmatch(r"\d+[A-Za-z]+", single["tail"])
+        )
+        assert ok, (
+            f"{path.name}: the ledger's {clause} has an item that is no id or range: {item!r}"
+        )
+    return items
+
+
 def declared_ids(path: Path, prefix: str) -> frozenset[str]:
-    """The ids of kind `prefix` that the record's one ledger line issues and does not withdraw."""
+    """The ids of kind `prefix` that the record's one ledger line issues and does not withdraw. A line, or an
+    item of it, that does not read is refused, so that no id is dropped silently."""
     found = _LEDGER.findall(path.read_text(encoding="utf-8"))
     assert len(found) == 1, (
         f"{path.name} must hold exactly one ledger line (`Issued: ...`), has {len(found)}"
     )
     issued, withdrawn = found[0]
+    assert withdrawn, (
+        f"{path.name}: the ledger line has no `Withdrawn:` part (write `Withdrawn: none.`)"
+    )
     ids: set[str] = set()
-    for item in issued.split(","):
-        item = item.strip()
-        span = re.fullmatch(rf"{re.escape(prefix)}-(\d+) to {re.escape(prefix)}-(\d+)", item)
-        if span:
-            ids |= {f"{prefix}-{n}" for n in range(int(span[1]), int(span[2]) + 1)}
-        elif re.fullmatch(_token(prefix), item):
+    for item in _items(path, "Issued", issued):
+        span = _RANGE.fullmatch(item)
+        if span and span["prefix"] == prefix:
+            ids |= {f"{prefix}-{n}" for n in range(int(span["lo"]), int(span["hi"]) + 1)}
+        elif not span and re.fullmatch(_token(prefix), item):
             ids.add(item)
-    return frozenset(ids - set(re.findall(_token(prefix), withdrawn)))
+    gone = set() if withdrawn == "none" else set(_items(path, "Withdrawn", withdrawn))
+    return frozenset(ids - gone)
 
 
 def table_ids(text: str, prefix: str) -> frozenset[str]:
