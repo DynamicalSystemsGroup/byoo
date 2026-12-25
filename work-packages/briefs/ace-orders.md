@@ -17,6 +17,15 @@ macOS plus 1 h 50 min single-job Linux). After gate48 merges, start **WP8-CI1-S*
 Green means every job is green. Target about 30 min. No runner, secret or settings change. One fresh
 reviewer. See WP8-decisions.
 
+## 24 Dec 20:25: the superset rule for Linux proofs
+
+A gate tree that contains another gate's tree proves that gate on Linux when its own run is green. If a
+later gate (here gate51, on the new 31-minute matrix) is green on macOS and on its ci/ run before an
+older gate's single-job run finishes, the older gates merge at once, in order, each stating "Linux
+proof: ci/<later gate> run <id>, a superset tree (ACE)". Then the later gate merges. The older runs are
+cancelled after the merges. A red that only an older tree holds needs no action, since the merged state
+is the proven one.
+
 ## 24 Dec 17:35: fork with live threads goes into TQ1 class 1; gate-shards.sh takes a shard list
 
 - `pool_support.map_in_workers` forks replacement workers while its threads run (Python 3.12 warns
