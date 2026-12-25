@@ -211,3 +211,4 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **ci/gate55:** green.
   - **TQ1-U5g:** cut from gate55b (byoo-wt/TQ1-U5g); its writer is running.
   - **Still to land in gate57:** TQ1-U5b6 (the spy, which carries U5b3b's step changes; writer running, then a fresh review), TQ1-U5f (writer running) and TQ1-U5g.
+- **03:36 update:** TQ1-U5b6 at 64ed2f14 and TQ1-U5g at fa42ec7f passed the PM's delta checks; they go to gate57, on gate56's tree, with TQ1-U5f when its writer and review are done. gate55b waits only on ci/gate55b's s2. g56 macOS is running.
