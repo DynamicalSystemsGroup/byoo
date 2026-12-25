@@ -468,7 +468,7 @@ def test_the_agent_writes_a_shared_folder_the_caller_reads_while_the_run_goes_on
         tmp_path,
         'echo "[project]" > "$ENTRY_DIR/pyproject.toml"\n'
         'cat "$ENTRY_DIR/../neighbour.txt" >/dev/null 2>&1 && echo neighbour-read\n'
-        '/bin/cat "$0" >/dev/null 2>&1 && echo repository-read\n'
+        '/bin/cat "$1" >/dev/null 2>&1 && echo repository-read\n'
         'while [ ! -e "$ENTRY_DIR/seen" ]; do sleep 0.2; done\necho done\n',
     )
     (tmp_path / "neighbour.txt").write_text("a neighbour of the shared folder\n")

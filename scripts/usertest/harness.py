@@ -1,11 +1,13 @@
 """Run one agent user of a run in the sandbox, against the hosted instance, and collect what it leaves.
 
     python scripts/usertest/harness.py --out DIR [--brief FILE] [--client SOURCE] [--document FILE]...
-        [--env NAME=VALUE]... [--pass NAME]... [--timeout SECONDS] [--channel] -- COMMAND [ARG...]
+        [--env NAME=VALUE]... [--pass NAME]... [--shared NAME=PATH]... [--timeout SECONDS] [--channel]
+        -- COMMAND [ARG...]
 
 What it does, in order:
-  1. Refuses, with exit status 2 and before anything runs, an OUT folder that exists and is not empty, and a
-     client SOURCE the sandbox refuses (the sandbox's own check is asked first).
+  1. Refuses, with exit status 2 and before anything runs, an OUT folder that exists and is not empty, a
+     shared PATH that exists and is not an empty folder, and a client SOURCE or a shared PATH the sandbox
+     refuses (the sandbox's own check is asked first).
   2. Gathers what the run gives into one folder, `given`: `brief.md` (FILE), `documents/` (each FILE at its
      path from the folder all the FILEs share, so that a relative link between two given documents resolves;
      a document not given is not copied, and a link to it stays unresolved) and `client/` (SOURCE, a file or
@@ -15,7 +17,12 @@ What it does, in order:
      caller's: PATH=/usr/bin:/bin:/usr/sbin:/sbin, the sandbox's HOME, TMPDIR (the home) and SANDBOX_CLIENT,
      each `--env NAME=VALUE`, and each `--pass NAME` with the caller's value (a secret stays off the command
      line). The hosted instance's address and the identity's bearer reach the agent this way; the sandbox
-     leaves the network open.
+     leaves the network open. Each `--shared NAME=PATH` gives the agent PATH (made if it is missing) as a
+     shared folder (`sandbox.sh --share`), named to it by the variable NAME: the agent reads and writes it in
+     place, so a process outside the sandbox reads what it writes while the run goes on (the disposable
+     form's `up.sh --entry-folder` mounting a maker's folder, say). PATH goes where the container runtime
+     shares, such as a folder under the account's home outside every checkout; the system's shared temporary
+     folder, where the sandbox's own folders are, may not be shared with it. Nothing else is opened by it.
   4. Pipes only: the brief is written to the agent's standard input, which is then closed; its standard output
      and error are pipes, copied as they come into OUT/agent.out and OUT/agent.err (the sandbox's own first
      lines, naming its folders, are in agent.err). No file the harness opens is given to the agent.
@@ -34,10 +41,11 @@ What it does, in order:
      that still runs, and every process whose working folder is inside the run's folders. Each is recorded
      with its pid and command as a harness finding, and stopped by pid (TERM, then KILL).
   7. Copies the agent's working folder into OUT/work (links kept as links, never followed), then removes the
-     run's folders and `given`.
-  8. Writes OUT/run.json: the command, the exit status, the stop, the sandbox's folders, the channel (null
-     without one; else the number of messages given and when and why the input was closed), the leftovers and
-     the harness findings (a failure traced to the harness or the sandbox, kept apart from the product's).
+     run's folders and `given`. Each shared folder is left in place, as the agent left it.
+  8. Writes OUT/run.json: the command, the exit status, the stop, the sandbox's folders, the shared folders,
+     the channel (null without one; else the number of messages given and when and why the input was
+     closed), the leftovers and the harness findings (a failure traced to the harness or the sandbox, kept
+     apart from the product's).
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -65,9 +73,11 @@ ROOT = Path(__file__).resolve().parents[2]
 SANDBOX = ROOT / "scripts" / "usertest" / "sandbox.sh"
 SHARED = Path("/private/tmp") if sys.platform == "darwin" else Path("/tmp")
 PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
+RESERVED = {"PATH", "HOME", "TMPDIR", "SANDBOX_CLIENT"}
 MADE = re.compile(r"sandbox\.[A-Za-z0-9]{6}")
 POLL_SECONDS = 0.1
 GRACE_SECONDS = 20.0
+NAME = re.compile(r"[A-Za-z_][A-Za-z0-9_]*")
 CHANNEL, CLOSED, TRANSCRIPT = "channel", "channel.closed", "transcript.jsonl"
 
 
@@ -306,9 +316,33 @@ def run(args: argparse.Namespace) -> int:
             print(f"harness.py: --pass {name}: the caller has no such variable", file=sys.stderr)
             return 2
         env[name] = os.environ[name]
-    if args.client is not None:
+    shared: dict[str, Path] = {}
+    for pair in args.shared:
+        name, sep, value = pair.partition("=")
+        if not sep or not value or not NAME.fullmatch(name) or name in env or name in RESERVED:
+            print(
+                f"harness.py: --shared takes NAME=PATH, a name of its own, not {pair!r}",
+                file=sys.stderr,
+            )
+            return 2
+        folder = Path(value)
+        if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+            print(
+                f"harness.py: --shared {name}: {folder} is not a new or empty folder",
+                file=sys.stderr,
+            )
+            return 2
+        shared[name] = folder
+    made = [folder for folder in shared.values() if not folder.exists()]
+    for folder in made:
+        folder.mkdir(parents=True)
+    shared = {name: folder.resolve() for name, folder in shared.items()}
+    env.update({name: str(folder) for name, folder in shared.items()})
+    shares = [part for folder in shared.values() for part in ("--share", str(folder))]
+    if args.client is not None or shares:
+        client = ["--client", str(args.client)] if args.client is not None else []
         check = subprocess.run(
-            ["bash", str(SANDBOX), "--client", str(args.client), "--", "/usr/bin/true"],
+            ["bash", str(SANDBOX), *client, *shares, "--", "/usr/bin/true"],
             check=False,
             capture_output=True,
             text=True,
@@ -316,6 +350,8 @@ def run(args: argparse.Namespace) -> int:
         )
         if check.returncode == 2:
             sys.stderr.write(check.stderr)
+            for folder in made:
+                folder.rmdir()
             return 2
     out.mkdir(parents=True, exist_ok=True)
     channel = {"messages": 0, "closed": None} if args.channel else None
@@ -331,7 +367,7 @@ def run(args: argparse.Namespace) -> int:
         given = _given(staging, args.brief, args.document, args.client)
         brief = args.brief.read_bytes() if args.brief is not None else b""
         child = subprocess.Popen(
-            ["bash", str(SANDBOX), "--client", str(given), "--keep", "--", *args.command],
+            ["bash", str(SANDBOX), "--client", str(given), "--keep", *shares, "--", *args.command],
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
@@ -403,6 +439,7 @@ def run(args: argparse.Namespace) -> int:
         "stopped": stopped,
         "working_folder": folders.get("working folder"),
         "home": folders.get("home"),
+        "shared": {name: str(folder) for name, folder in shared.items()},
         "channel": channel,
         "leftovers": leftovers,
         "harness_findings": findings,
@@ -425,6 +462,13 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--document", type=Path, action="append", default=[], help="a document given")
     ap.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
     ap.add_argument("--pass", dest="pass_", action="append", default=[], metavar="NAME")
+    ap.add_argument(
+        "--shared",
+        action="append",
+        default=[],
+        metavar="NAME=PATH",
+        help="a folder the agent writes and others read during the run, named to it by NAME",
+    )
     ap.add_argument("--timeout", type=float, default=3600.0, metavar="SECONDS")
     ap.add_argument(
         "--channel",

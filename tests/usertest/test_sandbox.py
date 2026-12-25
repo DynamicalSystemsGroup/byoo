@@ -628,6 +628,7 @@ def test_a_shared_folder_is_read_and_written_and_opens_nothing_else(tmp_path):
     )
     assert done.returncode == 0 and holds(done.out, "made\n"), sizes(done)
     assert holds(shared / "entry", "made\n")  # on the caller's side, as the command left it
+    (shared / "entry").unlink()  # a shared folder is given empty
     read = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(FILE), shares=(shared,))
     assert read.returncode != 0 and holds(read.out, "ran\n"), sizes(read)
     read = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(neighbour), shares=(shared,))
