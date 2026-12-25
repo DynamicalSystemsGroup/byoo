@@ -15,7 +15,6 @@ import dataclasses
 import importlib
 import json
 import pkgutil
-import subprocess
 import sys
 import types
 import typing
@@ -25,6 +24,8 @@ from pathlib import Path
 import declaration_entries_support as des
 import declared_kinds_support as dks
 import support.hostile
+from child import run_child
+from support import budgets
 
 from byoo.assembly.kinds import CHECK1
 from byoo.assembly.reason import reason
@@ -677,16 +678,7 @@ def run_words(group: str) -> list[str]:
 # ---- the child process that runs a job: killed on a time limit, and by itself above 1 GB
 
 _CHILD = """
-import json, os, sys, threading, time
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-sys.path.insert(0, {here!r})
+import json
 import declared_flags_support as dfs
 print(json.dumps(dfs.JOBS[{job!r}]({group!r})))
 """
@@ -695,25 +687,19 @@ print(json.dumps(dfs.JOBS[{job!r}]({group!r})))
 def outcome(job: str, group: str) -> dict | list | str:
     """What a job of the support module gave for a group, run in a child process; or why the child gave none.
     Each run is a new child: the session fixture `outcomes` (`tests/assembly/conftest.py`) holds what it gave."""
-    try:
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                _CHILD.format(here=str(HERE), job=job, group=group),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        _CHILD.format(job=job, group=group),
+        timeout=LIMIT_S,
+        ceiling=budgets.CHILD_CEILING,
+        paths=[HERE],
+    )
+    if done.outcome == "timed out":
         return f"{job} of the group {group} did not finish in {LIMIT_S} s (the child was killed)"
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         return f"{job} of the group {group} grew past 1 GB (the child stopped itself)"
-    if done.returncode != 0:
+    if done.outcome != "ok":
         return f"the child of {job} of the group {group} failed: {done.stderr[-1500:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 def got(outcomes, job: str, group: str, key: str | None = None):

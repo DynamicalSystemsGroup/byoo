@@ -16,14 +16,13 @@ that was read one character at a time is a failure of the test and never a hang 
 
 from __future__ import annotations
 
-import json
 import re
-import subprocess
-import sys
 from pathlib import Path
 
 import declared_kinds_support as dks
 import pytest
+from child import run_child
+from support import budgets
 from support.hostile import IMPOSTORS
 
 HERE = Path(__file__).resolve().parent
@@ -102,16 +101,7 @@ LABELS = (
 )
 
 _CHILD = """
-import json, os, sys, threading, time
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-sys.path.insert(0, {here!r})
+import json
 import test_declared_kinds_shapes as m
 print(json.dumps({{l: m.dks.observed(m.build(l)) for l in m.LABELS if m.group(l) == {group!r}}}))
 """
@@ -126,25 +116,16 @@ def group(label: str) -> str:
 
 
 def outcome(which: str) -> dict | str:
-    try:
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                _CHILD.format(here=str(HERE), group=which),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        _CHILD.format(group=which), timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING, paths=[HERE]
+    )
+    if done.outcome == "timed out":
         return f"the cases did not finish in {LIMIT_S} s (the child was killed)"
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         return "the cases grew past 1 GB (the child stopped itself)"
-    if done.returncode != 0:
+    if done.outcome != "ok":
         return f"the child failed: {done.stderr[-1500:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 @pytest.fixture(scope="module")
