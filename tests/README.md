@@ -13,7 +13,16 @@ test follows the rule with the nearest helper that exists.
    start stays outside it only when it needs what script text cannot give: a program's own command line, an
    interpreter flag, pytest itself, a long-lived or concurrent process, or binary stdin. A test starts no thread
    of its own before a pool map or a fork; any fork with live threads shows in pytest's warnings summary
-   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count.
+   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count. The starts that stay, by
+   folder, each with its reason:
+   - `coupling/test_coupling_build_docs.py`: the docs script by path, and SCAT's environment through `uv run` (a
+     program's command line).
+   - `domain/test_domain_rules_docs.py`, `domain/test_locality_docs.py`: the `docs/*.py` scripts by path (a
+     program's command line).
+   - `factors/factors_scratch.py`, `factors/test_exact_coupling.py` (`run_probe_on`): the probe script file with
+     its arguments, whose `__file__` it reads (a program's command line).
+   - `guide/test_reference.py`: the reference script by path; `guide/test_guide_getting_started.py` (`play`,
+     `attribute_keys`): the guide's commands as a reader types them (a program's command line).
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
