@@ -62,7 +62,7 @@ a subclass of str whose methods raise: HostileText < str
 a hostile text: HostileText < str
 hostile-text: LoudText < str
 a subclass of str whose hash raises: HostileHashText < HostileText
-a subclass of str that raises: LoudText < str
+a subclass of str that raises: KeyText < str
 a text subclass whose methods raise: LoudText < str
 a text whose every method raises: LoudText < str
 a subclass of str with its own equality: EqText < str
