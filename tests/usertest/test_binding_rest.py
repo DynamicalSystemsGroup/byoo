@@ -20,6 +20,7 @@ import json
 import re
 import subprocess
 import sys
+import tempfile
 from datetime import timedelta
 from pathlib import Path
 
@@ -110,6 +111,28 @@ IDENTITIES = {  # run -> subject -> (role, class) as E-1 binds it; None: the for
     "SC-5.1": {"ana": None},
 }  # fmt: skip
 INSTANCE = {"SC-2.1": "ant-1", "SC-4.1": "agentic-glossary-1", "SC-5.1": "maker-1"}
+
+
+def harness():
+    return _load("usertest_harness", ROOT / "scripts" / "usertest" / "harness.py")
+
+
+def laid_out(given: tuple[str, ...]) -> dict[str, str]:
+    """Where the run harness puts each given file, read back from the harness's own layout of the actor's
+    given set (`documents/<path from the folder they share>`); the registry entries are served, not files."""
+    files = [g for g in given if "/" in g]
+    if not files:
+        return {}
+    with tempfile.TemporaryDirectory() as tmp:
+        root = harness()._given(Path(tmp), None, [SHARED / g for g in files], None)
+        made = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
+        assert len(made) == len(files), made
+        out = {}
+        for g in files:
+            at = max((m for m in made if f"/{g}".endswith(m.removeprefix("documents"))), key=len)
+            assert (root / at).read_bytes() == (SHARED / g).read_bytes(), (g, at)
+            out[g] = at
+    return out
 
 
 def blob(path: Path) -> str:
@@ -495,3 +518,15 @@ def test_sc_5_1_s_identity_is_still_to_be_bound_on_maker_1_and_no_committed_bind
     assert BINDINGS in files, files
     for f in files:
         assert "maker-1" not in f.read_text(), f
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_document_is_named_at_the_path_the_run_harness_gives_it_per_actor(run):
+    e2 = record(run).split("## E-2", 1)[1].split("## E-3", 1)[0]
+    table = rows(e2, "document")
+    for actor, (_k, _p, _h, given) in ACTORS[run].items():
+        listed = expected_brief(run, actor).split("Documents given, with their versions:\n", 1)[-1]
+        for g, at in laid_out(given).items():
+            assert f"- {at} (" in listed, (run, actor, g, at)
+            (row,) = [r for r in table if r[0] == at and actor in r[2].split(", ")]
+            assert row[3] == f"docs/{g}", (run, actor, row)
