@@ -21,6 +21,7 @@ import random
 from typing import Any
 
 import pytest
+from support.sizes import SHARED_PARTS_SEEDS
 from test_shared_parts import generate, old_canonical
 from test_shared_parts_budget import request as run_request
 
@@ -155,7 +156,7 @@ def expected(values: list[tuple[str, Any]], params_from: int) -> str | None:
     return C.SHARING_TOO_WIDE if any(kind == "wide" for kind, _ in values) else None
 
 
-@pytest.mark.parametrize("seed", range(400))
+@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
 def test_the_first_problem_of_a_request_is_the_walks_over_the_bound_or_not(seed):
     rng = random.Random(seed)
     values = [shapes(rng) for _ in range(rng.randint(2, 4))]

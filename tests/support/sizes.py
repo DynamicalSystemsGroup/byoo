@@ -28,6 +28,12 @@ limit (4300) for writing an int as text. 10**5000."""
 PAST_INT_DIGITS_COUNT = shown.INT_DIGITS + 701
 """The number of digits of `PAST_INT_DIGITS`, as `byoo.shown` names it in a text (``an int of <N> digits``)."""
 
+SHARED_PARTS_SEEDS = 50
+"""The random seeds a test of shared parts draws its small values from, one case each: the first 50 of the sequence
+the test draws (seeds 0 to 49), so the cases kept are a subset of the 300 there were. The fixed edge shapes beside
+them are kept whole. The number is the chief engineer's prune choice of Thu 24 Dec 2026, 12:56, in the decisions
+record of the test-suite audit: random seeds down to 50 per function, the fixed edge shapes kept."""
+
 
 def over(limit: int, by: int = 1) -> int:
     """`limit` and `by` more: one past the limit by default, the limit itself at `by=0`, one under at `by=-1`."""
