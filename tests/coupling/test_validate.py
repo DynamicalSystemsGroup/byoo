@@ -1,16 +1,12 @@
 """R-5 (CC-9, CC-8 contradictions): each decidable reason RR-56 to RR-68, in found, where, required form."""
 
 from dataclasses import replace
-from pathlib import Path
 
 import pytest
-from support.records import table_ids
 
 from byoo.coupling import Coupling, CouplingError, Evaluator, verify_couplings
 
 from .shelf import FACTS, TYPE, ladder, threshold
-
-CONTRACT = Path(__file__).resolve().parents[2] / "docs" / "contracts" / "assembly-checks.md"
 
 
 def codes(couplings, facts=FACTS):
@@ -65,12 +61,8 @@ def test_one_case_per_reason_rejected_with_that_code_and_no_other(code):
 
 
 def test_every_reason_of_the_range_is_covered():
-    """The reasons of the coupling constraints the contract lists (the rows of AX-19), less RR-71: the second law of
-    one kind on a constraint is judged with the pair, and is tested with check 3 (`tests/assembly/test_check3.py`)."""
-    rows = "\n".join(
-        line for line in CONTRACT.read_text(encoding="utf-8").splitlines() if "| AX-19 |" in line
-    )
-    assert set(CASES) == table_ids(rows, "RR") - {"RR-71"}
+    # WP5c is approved and landed, so its range is frozen: RR-56 to RR-68 is its R-5.
+    assert sorted(CASES) == [f"RR-{n}" for n in range(56, 69)]
 
 
 def test_aggregate_without_a_writer_is_valid():

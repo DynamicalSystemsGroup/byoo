@@ -18,7 +18,7 @@ import pytest
 from ant_entry import domain as entry
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SH
-from support.records import declared_ids
+from support.records import declared_ids, table_ids
 
 ANT = Namespace("https://w3id.org/ant#")
 ROOT = Path(__file__).resolve().parents[2]
@@ -246,5 +246,4 @@ def test_every_carried_shape_row_names_the_rule_it_states(table):
 def test_the_note_explains_the_table():
     text = MD.read_text(encoding="utf-8")
     assert "alignment.tsv" in text
-    for n in range(1, 7):
-        assert f"AD-{n}" in text
+    assert table_ids(text, "AD") == declared_ids(MD, "AD")
