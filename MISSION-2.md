@@ -28,8 +28,8 @@ This mission refactors byoo so that its code matches that idea and is generally 
 - **G2. The lifecycle building block.** A lifecycle state machine is instantiated directly with byoo: its stages, its transitions with their deciders and guards, and per stage the rules in effect and the actions allowed.
 - **G3. The AICC building block.** An ask, ingest, conform, confirm loop is instantiated directly with byoo, over a target in the domain. *Conform* produces candidate records that provably meet the stated admissibility criteria; *confirm* produces views of them and asks the actor to accept or revise, until they sign off. An AICC loop can run inside a lifecycle stage.
 - **G4. The drill-down, as the coupling rules.** What may be written or changed is limited as a function of the lifecycle stage and of the AICC step, stated in the domain's own language (for RDF, SHACL and SPARQL). This is the general way of stating coupling rules between the process and the domain.
-- **G5. Contracts that do not assume RDF.** The domain side is factored behind a clear interface contract whose errors are typed, so that a conformance finding (the content does not meet the domain's rules) is always told apart from a bug in the code ("Directions" 5). The contract holds for any representation of the state. Four cases show it: the conformed representation is RDF, SysML v2 textual notation (`*.sysml` files), a relational database, or records in a document store such as MongoDB.
-- **G6. The examples use the building blocks.** The registry's process entries (agentic, heavy, light) are rebuilt from lifecycle and AICC; the domain entries (SCAT, ANT, glossary) run on the refactored base; and each non-RDF case runs an example pairing end to end.
+- **G5. Contracts that do not assume RDF.** The domain side is factored behind a clear interface contract whose errors are typed, so that a conformance finding (the content does not meet the domain's rules) is always told apart from a bug in the code ("Directions" 5). The contract holds for any representation of the state, and for a store that is local or remote. Four representations are usable, to force the contracts to be generic (OD-2): RDF, SysML v2 textual notation (`*.sysml` files), a local SQLite database, and a local MongoDB.
+- **G6. The examples use the building blocks.** The registry's process entries (agentic, heavy, light) are rebuilt from lifecycle and AICC; the domain entries (SCAT, ANT, glossary) run on the refactored base; and each of the other three representations runs an example pairing end to end.
 - **G7. Simpler.** byoo is easier to read, maintain, use and extend than at M3, with few dependencies, each a trusted library ("Directions" 4).
 
 ## Non-goals
@@ -39,7 +39,8 @@ This mission refactors byoo so that its code matches that idea and is generally 
 - **New operations on the surface.** The command line and MCP server are adapted to the refactored base; they gain no operations beyond what the building blocks need.
 - **Keeping today's Python interfaces.** Nothing is published, so interfaces may change; SCAT's user-facing behaviour is still preserved (R-8).
 - **A graphical interface, a live hosted service (#34), performance work.**
-- **The corpus catalogue and other new domains**, beyond the non-RDF cases of G5.
+- **The corpus catalogue and other new domains**, beyond the representation cases of G5.
+- **Identity** (OD-2). For now an actor's identifier is a GitHub handle, and the user brings their own credentials for any other system they need to create, read, update, delete or execute in; byoo stores and manages no such credentials. The identity concept is deferred.
 
 ## Deliverables
 
@@ -49,7 +50,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 | D-2 | **Trade studies**, before the choices they settle: how process ontologies and the blocks are declared (the standard library, pydantic, attrs, msgspec, an existing state-machine library) *(default list)*; the state-space interface and the drill-down across the four representations; the relation to `gds-core` (an adapter, a dependency, or none); each tool for the non-RDF cases | G1 to G5, G7 |
 | D-3 | **The contracts, rewritten**: the process contract in terms of the two blocks, the representation-neutral domain contract, and the drill-down | G1, G4, G5 |
 | D-4 | **The refactored base**, with the lifecycle and AICC blocks and their nesting | G1 to G4 |
-| D-5 | **The four representation cases** (RDF, SysML v2 text, relational, document store), each with an example pairing | G5, G6 |
+| D-5 | **The four representations, usable**: RDF, SysML v2 text, SQLite and MongoDB, each with an example pairing, its surface support and a guide | G5, G6 |
 | D-6 | **The examples, rebuilt**: agentic, heavy and light from the blocks; SCAT, ANT and the glossary on the new base | G6 |
 | D-7 | **The surface, guides and reference, adapted** where they describe the base or process authoring | G6 |
 | D-8 | **The simplicity record**: the measurements of D-1 repeated at the end, with the reasons for any growth | G7 |
@@ -64,7 +65,8 @@ This mission refactors byoo so that its code matches that idea and is generally 
 | R-2 | Every example process ontology is declared by instantiating the lifecycle and AICC blocks | Inspection of each entry, and a test that assembles each |
 | R-3 | The actions admitted are a function of the lifecycle stage, the AICC step, the state of the records touched and the actor, and of nothing else | Tests that vary each input alone, and a test that no other input changes the answer |
 | R-4 | A write outside what the current stage and AICC step allow is refused, with a reason naming both, in every representation | One contract test suite, run against each of the four representations |
-| R-5 | Each representation passes the same contract test suite and runs its example pairing end to end | The suite and the end-to-end test, per representation |
+| R-5 | Each of the four representations is usable: it passes the same contract test suite, runs its example pairing end to end through the command line and the MCP server, and has a guide a user can follow | The suite, the end-to-end tests through the surface, and a guide walk per representation |
+| R-5b | No part of the core assumes the store is local: a store is reached through a connection the user supplies, and a store at a non-default location works the same | Inspection of the interface, and a test that runs the contract suite against a store at a supplied location |
 | R-5a | The domain interface's errors are typed: a conformance finding and a failure of the code are distinct types, and no code failure is ever reported as a finding or a finding as a code failure | A contract test, run against each representation, that plants each kind and checks how it is reported |
 | R-6 | An AICC loop records each revise round, so that what was asked, conformed, shown and decided can be read back | A test that runs ask, conform, revise, conform, accept, and reads the rounds back |
 | R-7 | Each concept the audit (D-1) removes or moves out of the core is gone from the core, and each one it keeps is used by an example | Inspection against D-1; a test that each kept concept is reached by an example |
@@ -92,6 +94,8 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 - The first packages are D-1 (the concept audit) and D-2's trade studies, before any code changes; the work breakdown is planned from them *(default)*.
 - D-1's dispositions come to the chief engineer for approval as one item, as a decision gate, before the base is changed *(default)*.
 - The tool candidates listed in D-2 are a starting list; each study may add or drop candidates *(default list)*.
+- The SQLite and MongoDB cases are tested against real local servers or files, not mocks, with the CI setup (for example a MongoDB service container) chosen in D-2 *(default)*.
+- "Usable" for a representation means R-5: the contract suite, the example end to end through the surface, and a guide *(default)*.
 - Whether byoo depends on `gds-core` is settled by D-2's study, not assumed: the first mission's default (no dependency, a later adapter) is reopened *(default)*.
 - The surface keeps the `byoo` command name (WP7-decisions, 25 Dec) *(default)*.
 - WP6e's harness and security fixes, already built, land before this mission starts; its user tests are a package of this mission (OD-1) *(default)*.
@@ -105,6 +109,6 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 ## Open decisions (for the supervisor)
 
 - **OD-1. Decided (Fri 25 Dec 2026, 09:51).** The first mission closes at its next milestone without WP6e's runs; WP6e and the rest of WP7 move into this mission and run on the rebuilt examples.
-- **OD-2. How far the non-RDF cases go.** Options: (a) contract proofs: each representation implements the contract well enough to pass the shared suite and run one example pairing end to end in tests; (b) usable backends a user could adopt today, with their surface support and guides; (c) RDF and SysML v2 usable, the relational and document cases as contract proofs.
+- **OD-2. Decided (Fri 25 Dec 2026, 09:58).** RDF, SysML v2, a local MongoDB and a local SQLite, all usable, to force the contracts to be generic; stores may also be remote; permissions are state- and role-based; identity is deferred (an actor is a GitHub handle; the user brings their own credentials for other systems).
 - **OD-3. The simplicity bar** (the stopping criterion for G7). Options: (a) measured: the core's lines fewer than at M3 (15,029 in `src/byoo`), its runtime dependencies no more than at M3, and each process entry shorter than its M3 version; (b) the chief engineer's review of the simplicity record, with no numeric bar; (c) both.
 - **Agent's defaults**, as one item.
