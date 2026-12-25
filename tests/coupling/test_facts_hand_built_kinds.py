@@ -14,6 +14,7 @@ import dataclasses
 import os
 import subprocess
 import sys
+import types
 import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, replace
@@ -21,6 +22,7 @@ from types import MappingProxyType
 from typing import Any
 
 import pytest
+from support.hostile import CALLS, impostor
 
 from byoo.coupling import (
     Coupling,
@@ -34,11 +36,10 @@ from byoo.coupling import (
     check,
     verify_couplings,
 )
-from byoo.shown import TEXT_BOUND
+from byoo.coupling.facts import facts_kinds
+from byoo.shown import SORT_CAP, TEXT_BOUND
 
 from .shelf import FACTS, TYPE, ladder, threshold
-
-CALLS: list[str] = []
 
 
 class Probe:
@@ -65,41 +66,32 @@ class Probe:
     del _ran
 
 
-class Text(str):
-    """A subclass of `str`: a name is exactly a `str`."""
-
-
-class LoudText(str):
-    """A subclass of `str` whose own methods raise."""
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a name ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a name ran")
-
-    __str__ = __repr__
-    __hash__ = str.__hash__
-
-
-HOSTILE: dict[str, Any] = {
-    "none": None,
-    "an int": 5,
-    "a float": 1.5,
+LOCAL: dict[str, Any] = {  # values of this file's own (see the catalogue's docstring)
     "bytes": b"x",
-    "a type": int,
-    "an unrelated object": object(),
     "a probe": Probe(),
-    "a subclass of str": Text("x"),
-    "a subclass of str that raises": LoudText("x"),
-    "an empty list": [],
-    "a list of ints": [5, 6],
-    "an empty tuple": (),
     "a dict": {"a": 1},
     "a set": {"a"},
     "a text": "plant",
+}
+HOSTILE: dict[str, Any] = {
+    k: LOCAL[k] if k in LOCAL else impostor(k)
+    for k in (
+        "none",
+        "an int",
+        "a float",
+        "bytes",
+        "a type",
+        "an unrelated object",
+        "a probe",
+        "a subclass of str",
+        "a subclass of str that raises",
+        "an empty list",
+        "a list of ints",
+        "an empty tuple",
+        "a dict",
+        "a set",
+        "a text",
+    )
 }
 
 
@@ -256,13 +248,40 @@ POSITIONS = (
 )
 
 
-def cases():
+CHECKS = {"exactly a str": "name", "a tuple or a list": "names", "a mapping": "entries"}
+"""The check inside `facts_kinds` that judges a place, by what the place says a value is not; a place that holds
+one declaration is judged by `single`, and `derived` by a check of its own."""
+
+
+def check_of(pos: Position) -> str | None:
+    return None if pos.name == "derived" else CHECKS.get(pos.phrase, "single")
+
+
+def kept(pos: Position) -> str:
+    """The one impostor every place of a kind keeps."""
+    return "a subclass of str that raises" if pos.phrase == "exactly a str" else "a probe"
+
+
+FULL = {"name": "status name", "names": "status names", "entries": "statuses", "single": "facts"}
+"""The one place of each check that is tried with every value; every other place of that check keeps its `kept`
+impostor (the test of routing below shows that it is judged by the same check), and `derived`, judged by a check
+of its own, is tried with every value."""
+
+
+def every_case():
     unhashable = ("an empty list", "a list of ints", "a dict", "a set")
     for p in POSITIONS:
         for label in HOSTILE:
             if label in p.valid or (p.key and label in unhashable):
                 continue
             yield pytest.param(p, label, id=f"{p.name}-{label}")
+
+
+def cases():
+    for case in every_case():
+        p, label = case.values
+        if check_of(p) is None or FULL[check_of(p)] == p.name or label == kept(p):
+            yield case
 
 
 COUPLINGS = (threshold("c1", "bud"), ladder("c3", [("sprout", "note")]))
@@ -305,7 +324,57 @@ def test_a_value_that_is_not_what_the_field_says_is_one_reason_at_its_place(pos,
     assert "which is not" in r.found and pos.phrase in r.found + r.required, str(r)
 
 
-@pytest.mark.parametrize(("pos", "label"), list(cases())[::7])
+# ---- each place hands its value to the check of its kind in `facts_kinds`
+
+
+def handed(check: str, run) -> list[object]:
+    """The values the check `check` inside `facts_kinds` was handed while `run` ran."""
+    codes = {
+        c
+        for c in facts_kinds.__code__.co_consts
+        if isinstance(c, types.CodeType) and c.co_name == check
+    }
+    got: list[object] = []
+
+    def profile(frame: types.FrameType, event: str, arg: object) -> None:
+        if event == "call" and frame.f_code in codes:
+            got.append(frame.f_locals["value"])
+
+    old = sys.getprofile()
+    sys.setprofile(profile)
+    try:
+        run()
+    finally:
+        sys.setprofile(old)
+    return got
+
+
+ROUTED = [p for p in POSITIONS if check_of(p) is not None]
+
+
+@pytest.mark.parametrize("pos", ROUTED, ids=[p.name for p in ROUTED])
+def test_each_place_hands_its_value_to_the_check_of_its_kind(pos):
+    value = HOSTILE[kept(pos)]
+    got = handed(check_of(pos), lambda: verify_couplings(COUPLINGS, pos.build(value)))
+    assert any(v is value for v in got), f"{pos.name} is not judged by `{check_of(pos)}`"
+
+
+def test_a_member_of_a_set_is_handed_to_the_check_of_a_name():
+    value = HOSTILE["a subclass of str that raises"]
+    for make in SETS.values():
+        facts = replace(FACTS, derived=make({"d1", value}))
+        got = handed("name", lambda f=facts: verify_couplings(COUPLINGS, f))
+        assert any(v is value for v in got), (
+            f"a member of a {make.__name__} is not judged by `name`"
+        )
+
+
+CHECKED = "constraint tier-a subclass of str that raises"
+"""Of the cases this test once took (every seventh), the one it keeps: `check` and `Evaluator` hand the facts to
+`verify_couplings`, whose every place is tried above."""
+
+
+@pytest.mark.parametrize(("pos", "label"), [c for c in list(every_case())[::7] if c.id == CHECKED])
 def test_check_and_the_evaluator_refuse_it_with_that_reason(pos, label):
     facts = pos.build(HOSTILE[label])
     wanted = [str(r) for r in reasons_of(facts)]
@@ -366,18 +435,26 @@ def aggregate_on(name: str):
 
 
 SETS = {"a set": set, "a frozenset": frozenset}
-PAST_THE_CAP = 100_001  # more members than `sorted_names` reads
+PAST_THE_CAP = SORT_CAP + 1  # more members than `sorted_names` reads
 BAD_MEMBERS = {
-    "an int": 5,
-    "none": None,
-    "bytes": b"x",
-    "a subclass of str": Text("x"),
-    "a subclass of str that raises": LoudText("x"),
-    "an unrelated object": object(),
+    k: HOSTILE[k]
+    for k in (
+        "an int",
+        "none",
+        "bytes",
+        "a subclass of str",
+        "a subclass of str that raises",
+        "an unrelated object",
+    )
 }
 
 
-@pytest.mark.parametrize("label", BAD_MEMBERS)
+MEMBER_KEPT = "a subclass of str that raises"
+"""A set's members are judged by one check: every bad member is tried inside the cap of a set, and the other
+cases keep this one."""
+
+
+@pytest.mark.parametrize("label", [MEMBER_KEPT])
 @pytest.mark.parametrize("make", SETS.values(), ids=SETS)
 def test_a_set_member_past_the_cap_of_the_display_sort_is_judged(make, label):
     derived = make({*(str(i) for i in range(PAST_THE_CAP)), BAD_MEMBERS[label]})
@@ -389,8 +466,15 @@ def test_a_set_member_past_the_cap_of_the_display_sort_is_judged(make, label):
     assert "member of derived" in got[0].where + got[0].found, str(got[0])
 
 
-@pytest.mark.parametrize("label", BAD_MEMBERS)
-@pytest.mark.parametrize("make", SETS.values(), ids=SETS)
+@pytest.mark.parametrize(
+    ("make", "label"),
+    [
+        pytest.param(make, label, id=f"{name}-{label}")
+        for name, make in SETS.items()
+        for label in BAD_MEMBERS
+        if make is set or label == MEMBER_KEPT
+    ],
+)
 def test_a_set_member_inside_the_cap_is_judged(make, label):
     facts = replace(FACTS, derived=make({"d1", "d2", BAD_MEMBERS[label]}))
     got = reasons_of(facts)
@@ -472,7 +556,7 @@ def test_a_legitimate_kind_stays_accepted_with_the_result_of_the_plain_kind(make
 
 def bad_members(n: int) -> list:
     """`n` bad members of mixed kinds, no two equal: ints, none, bytes, a subclass of str, plain objects."""
-    mixed = [None, b"x", Text("x"), *(object() for _ in range(3))]
+    mixed = [None, b"x", impostor("a subclass of str"), *(object() for _ in range(3))]
     return [*mixed, *range(n)][:n]
 
 

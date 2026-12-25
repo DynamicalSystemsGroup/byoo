@@ -21,6 +21,7 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
+from support import sizes
 
 from byoo.records import Declaration, KindRegistry, KindSpec
 from byoo.records import command as cmd
@@ -71,8 +72,8 @@ HOSTILE = {
     "bidi": "a\u2066b\u202ec",
     "surrogate": "a\ud800b",
     "astral": "\U0001f600" * 5000,
-    "long": "x" * 10**6,
-    "newlines": "\n" * 10**6,
+    "long": "x" * sizes.FAR_OVER_TEXT,
+    "newlines": "\n" * sizes.FAR_OVER_TEXT,
 }
 
 

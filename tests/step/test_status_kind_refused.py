@@ -19,14 +19,12 @@ the base (`test_gate_status_kinds.py`). An object whose own `__hash__`, `__eq__`
 from __future__ import annotations
 
 import enum
-import json
-import os
-import subprocess
-import sys
 import unicodedata
-from pathlib import Path
 
 import pytest
+from child import run_child
+from support import budgets
+from support.hostile import impostor
 
 from byoo.process import (
     Action,
@@ -45,13 +43,17 @@ from byoo.process import (
     StatusChange,
     StatusGate,
     StatusScheme,
+    permission,
 )
+from byoo.process import status as status_module
+from byoo.process.refusal import NO_STATUS, read_status, status_kind_refusal
 from byoo.shown import TEXT_BOUND, shown_repr
 from byoo.step import InMemoryTrialPort, Request, Step, Trial
+from byoo.step import state as state_module
+from byoo.step import step as step_module
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LIMIT_S = 10
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 CALLS: list[str] = []
 
 
@@ -95,16 +97,7 @@ class Colour(enum.Enum):
     RED = "open"
 
 
-class Text(str):
-    """A text of a subclass, with the characters of a status."""
-
-
-Named = enum.StrEnum("Named", {"OPEN": "open"})
-
-NOT_TEXT = {
-    "an int": lambda: 5,
-    "a float": lambda: 1.5,
-    "nan": lambda: float("nan"),
+LOCAL = {  # this file's own values; `support.hostile` builds the others, from the text of a status
     "bytes": lambda: b"open",
     "a list": lambda: ["open"],
     "a tuple": lambda: ("open", "locked"),
@@ -112,13 +105,19 @@ NOT_TEXT = {
     "a set": lambda: {"open"},
     "a frozenset": lambda: frozenset({"open"}),
     "an enum member": lambda: Colour.RED,
-    "a subclass of str": lambda: Text("open"),
-    "a member of a str enum": lambda: Named.OPEN,
     "a probe": lambda: Probe(),
-    "a long list": lambda: [0] * 100_000,
-    "a bool": lambda: True,
-    "long bytes": lambda: b"y" * 1_000_000,
 }
+NOT_TEXT = {
+    name: LOCAL.get(name, lambda name=name: impostor(name, "open"))
+    for name in (
+        *("an int", "a float", "nan", "bytes", "a list", "a tuple", "a dict", "a set"),
+        *("a frozenset", "an enum member", "a subclass of str", "a member of a str enum"),
+        *("a probe", "a long list", "a bool", "long bytes"),
+    )
+}
+# each entry is tried with one of them (a str subclass, which a check by `isinstance` would let pass); every one is
+# tried at the shared rules every entry asks (`status_kind_refusal`, `read_status`)
+KEPT = {"a subclass of str": NOT_TEXT["a subclass of str"]}
 TEXTS = {
     "a text": "open",
     "the empty text": "",
@@ -290,7 +289,7 @@ def test_an_always_admissible_action_is_admitted_whatever_the_status():
 # ---- permissions
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", KEPT.values(), ids=KEPT)
 def test_permissions_refuse_a_status_that_is_not_exactly_a_str(make):
     value = make()
     got = caught(Permissions(ontology()).check, "keeper", "edit", status=value)
@@ -335,7 +334,7 @@ def test_the_gate_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind(make
     assert CALLS == [], CALLS
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", KEPT.values(), ids=KEPT)
 def test_the_gate_refuses_a_status_to_that_is_not_exactly_a_str(make):
     value = make()
     got = caught(StatusGate(ontology()).decide, "lock", "open", value, role="keeper")
@@ -358,11 +357,7 @@ def test_the_gate_judges_texts_and_a_record_with_no_status_as_before():
 # ---- the step
 
 
-@pytest.mark.parametrize(
-    "make",
-    [m for k, m in NOT_TEXT.items() if k != "a long list"],
-    ids=[k for k in NOT_TEXT if k != "a long list"],
-)
+@pytest.mark.parametrize("make", KEPT.values(), ids=KEPT)
 @pytest.mark.parametrize("entry", ["trial", "land"])
 def test_the_step_refuses_a_record_whose_status_is_not_exactly_a_str_and_names_the_record(
     make, entry
@@ -430,11 +425,8 @@ def test_the_step_refuses_a_record_of_a_type_that_names_its_own_status_field():
     refused_status(got, ["open"], "record `a`")
 
 
-@pytest.mark.parametrize(
-    "make",
-    [NOT_TEXT[k] for k in ("a list", "a dict", "an int", "a probe")],
-    ids=["a list", "a dict", "an int", "a probe"],
-)
+# a str subclass given as a parameter is copied as its text first, so this entry is tried with a list
+@pytest.mark.parametrize("make", [NOT_TEXT["a list"]], ids=["a list"])
 def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(make):
     value = make()
     step = step_over({"a": {"type": "doc", "status": "open"}})
@@ -454,20 +446,92 @@ def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(
         lines_ok(got)
 
 
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_the_shared_rules_refuse_every_status_that_is_not_exactly_a_str_and_read_it_by_its_kind(
+    make,
+):
+    value = make()
+    refused_status(status_kind_refusal(value, "the status asked"), value, "the status asked")
+    left = read_status(value)
+    assert left == str.__str__(value) if is_str_kind(value) else left is NO_STATUS
+    assert CALLS == [], CALLS
+
+
+# ---- each entry asks the shared rule (`status_kind_refusal`, `read_status`), never a check of its own
+
+
+def change_to(value):
+    return Request("lock", "Ann", "keeper", {}, {"record": "a", "to": value})
+
+
+ROUTES = {  # an entry: the module it reads the rule from, the rule, the value kept for it, and the call
+    "permissions, the status asked": (
+        permission,
+        "status_kind_refusal",
+        "a subclass of str",
+        lambda v: Permissions(ontology()).check("keeper", "edit", status=v),
+    ),
+    "permissions, the status left": (
+        permission,
+        "read_status",
+        "a subclass of str",
+        lambda v: Permissions(ontology()).check("keeper", "edit", from_status=v),
+    ),
+    "the gate, the status to": (
+        status_module,
+        "status_kind_refusal",
+        "a subclass of str",
+        lambda v: StatusGate(ontology()).decide("lock", "open", v, role="keeper"),
+    ),
+    "the gate, the status left": (
+        status_module,
+        "read_status",
+        "a subclass of str",
+        lambda v: StatusGate(ontology()).decide("lock", v, "locked", role="keeper"),
+    ),
+    "the step, a status of a str kind": (
+        state_module,
+        "status_kind_refusal",
+        "a subclass of str",
+        lambda v: step_over({"a": {"type": "doc", "status": v}}).trial(edit("a")),
+    ),
+    "the step, a status of another kind": (
+        step_module,
+        "status_kind_refusal",
+        "a list",
+        lambda v: step_over({"a": {"type": "doc", "status": v}}).trial(edit("a")),
+    ),
+    "the step, the status a change moves to": (
+        status_module,
+        "status_kind_refusal",
+        "a list",
+        lambda v: step_over({"a": {"type": "doc", "status": "open"}}).trial(change_to(v)),
+    ),
+}
+
+
+@pytest.mark.parametrize("route", ROUTES)
+def test_each_entry_asks_the_shared_rule_of_the_status(route, monkeypatch):
+    module, rule, kept, call = ROUTES[route]
+    value = NOT_TEXT[kept]()
+    seen = []
+    real = getattr(module, rule)
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    monkeypatch.setattr(module, rule, spy)
+    caught(call, value)
+    assert any(type(v) is type(value) and v == value for v in seen), (route, seen[:3])
+
+
 # ---- time and size
 
 
 def test_a_trial_naming_100000_records_of_list_statuses_is_refused_in_time():
     body = """
-import json, os, sys, threading, time
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
+import json, time
 from byoo.process import *
 from byoo.step import InMemoryTrialPort, Request, Step
 ONT = ProcessOntology(
@@ -476,26 +540,18 @@ ONT = ProcessOntology(
     actions=(Action("pair", Effect.RECORD, writes=("doc",), supports_trial=True),),
     admissibility=(AdmissibilityEntry("pair"),),
 )
-recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100000)}
+recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100_000)}
 step = Step(ONT, InMemoryTrialPort(stage="", records=recs), operations={"pair": lambda c, p: None})
 t0 = time.perf_counter()
 got = step.trial(Request("pair", "Ann", "p", {}, {"records": list(recs)}))
 dt = time.perf_counter() - t0
 print(json.dumps({"dt": dt, "kind": str(getattr(got, "kind", type(got).__name__)), "found": getattr(got, "found", "")}))
 """
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", body],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-            env={**os.environ, "PYTHONPATH": SUPPORT},
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(body, timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING)
+    if done.outcome == "timed out":
         pytest.fail(f"the case did not finish in {LIMIT_S} s (the child was killed)")
-    assert done.returncode != 97, "the case grew past 1 GB"
+    assert done.outcome != "over the ceiling", "the case grew past 1 GB"
     assert done.returncode == 0, done.stderr[-1500:]
-    got = json.loads(done.stdout.strip().splitlines()[-1])
+    got = done.data
     assert got["kind"] == "declaration-unmet" and "not exactly a str" in got["found"], got
     assert got["dt"] < 5.0, got

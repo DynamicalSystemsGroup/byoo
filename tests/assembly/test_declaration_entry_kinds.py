@@ -40,6 +40,7 @@ BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 _CHILD = """
 import json, os, sys, threading, time
 sys.path.insert(0, {support!r})
+sys.path.insert(0, os.path.dirname({support!r}))
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
@@ -130,21 +131,14 @@ def unharmed(point: str, seen: dict) -> None:
             assert one_line(part), f"{point}: {part[:100]!r}"
 
 
-ROW_CASES = [
-    (row, kind)
-    for row in des.ROWS
-    for kind in des.hostile(row.cls)
-    if not (row.str_ok and kind in des.STR_KINDS)
-]
-CONTAINER_CASES = [
-    (row, kind)
-    for row in des.ROWS
-    for kind in des.NOT_COLLECTIONS
-    if not (
-        row.path == "tiers.tiers" and kind == "a set"
-    )  # a set of tiers is a collection of tiers
-]
-SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.hostile(one.cls)]
+ROW_CASES = [(row, kind) for row in des.ROWS for kind in des.row_kinds(row)]
+CONTAINER_CASES = [(row, kind) for row in des.ROWS for kind in des.container_kinds(row)]
+SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.single_kinds(one)]
+ROUTED = (
+    [(f"{r.path}|{k}", r, "entries") for r, k in ROW_CASES if not des.own(r)]
+    + [(f"{r.path}|container|{k}", r, "items") for r, k in CONTAINER_CASES if not des.own(r)]
+    + [(f"{o.path}|{k}", o, "single") for o, k in SINGLE_CASES if k == des.KEPT]
+)
 
 
 # ---- the matrix is the base's own
@@ -165,7 +159,8 @@ def test_the_collections_of_declarations_are_the_ones_the_base_holds():
 def test_every_row_of_the_matrix_is_a_place_of_the_full_pairing():
     import declared_kinds_support as dks
 
-    assert len(des.ROWS) >= 22 and len(ROW_CASES) >= 350
+    assert len(des.ROWS) >= 22 and sum(len(des.row_kinds(r, whole=True)) for r in des.ROWS) >= 350
+    assert {r.path for r, _ in ROW_CASES} == {r.path for r in des.ROWS}
     paths = [r.path for r in des.ROWS]
     assert len(paths) == len(set(paths))
     pairing = dks.full()
@@ -291,6 +286,16 @@ def test_a_set_of_tiers_with_an_entry_that_is_no_tier_names_the_member():
     r = reasons[0]
     assert r.found == "member of tiers: 5, which is not a tier", r.found
     assert "member of tiers" in r.where
+
+
+@pytest.mark.parametrize(("key", "place", "reader"), ROUTED, ids=[k for k, _, _ in ROUTED])
+def test_each_place_hands_its_value_to_the_reader_of_its_kind(key, place, reader, group_outcomes):
+    """Where a place runs one kind, the reader of `Names` its kind has (`entries`, `items`, `single`) judged it at
+    every entry point (every kind runs at the reader: `test_declared_name_kinds.py`); a place that judged it by a
+    check of its own is a failure here."""
+    seen = got(group_outcomes, place.group, key)
+    for point in place.points:
+        assert reader in seen[point]["routed"], (point, seen[point]["routed"])
 
 
 def test_every_reason_of_the_matrix_belongs_to_a_row_of_the_contract(group_outcomes):

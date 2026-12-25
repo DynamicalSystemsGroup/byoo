@@ -14,8 +14,11 @@ malformed declaration (R-10). One broken fixture per reason.
 from pathlib import Path
 
 import pytest
+from support.ledgers import declared_ids
 
 from byoo.domain import DeclarationError, load_domain, load_registry, parse_declarations
+
+DOC = Path(__file__).resolve().parents[2] / "docs" / "domain-rules.md"
 
 DATA = Path(__file__).resolve().parent / "data"
 SHELF = "https://example.org/shelf#"
@@ -201,7 +204,7 @@ def test_each_of_scats_32_rules_states_a_locality_and_each_global_one_a_reason()
     from scat_tools.checks.problem import REGISTRY
 
     rules = REGISTRY.rules
-    assert len(rules) == 32
+    assert set(rules) == declared_ids(DOC, "SCAT")
     for rid, rule in rules.items():
         assert rule.locality_declared, f"{rid} states no locality"
         assert rule.locality in ("record", "neighbourhood", "global"), rid
