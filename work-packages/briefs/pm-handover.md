@@ -232,3 +232,32 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2k4:** review PASS (91c281f2); gate58 holds DEF-FINISH-2 and U2k4, and U5f once it passes.
   - **U2f's review:** split three ways (rv-wp6e-u2-brief.txt). The composer and bindings reviewers are running; the harness is reviewed after its document-layout fix round, which is out to U2f's writer.
   - **Two defaults are with the ACE:** the install from a checkout as a likely U3 finding; the client as MCP tools with ana's bearer.
+- **04:17 update:**
+  - **WP6e-U2f:** all three review parts PASS (composer, bindings, harness, with the fix deltas); 7f0b7319 has origin/dev merged.
+  - **gate58 queue:** DEF-FINISH-2 (c04a3dc4), WP6e-U2k4 (91c281f2), WP6e-U2f (7f0b7319), and U5f once it passes. Build gate58 on gate57b after gate57b is green and merged.
+  - **Running:** U2g, U2r and U5f writers; g57 on macOS (then g57b's partial run); ci/gate57b.
+- **04:20 update:**
+  - **g57 on macOS:** every shard green except s3's 9 known cases. The g57b partial run (fast, s3, coverage) started at 04:18.
+  - **WP6e-U2r:** bound (6881973a, 895 lines); its SEEDS review is running. Three rulings are asked of the ACE: SC-2.1's A1 brief, hosting SC-5.1, SC-4.1's condition (c). U2r owns bindings-entries.json for the run groups.
+  - **WP6e-U2w:** the walk sheet, split out of U2r; byoo-wt/WP6e-U2w; writer running.
+- **04:21 update:**
+  - **The ACE's U2 rulings** are in WP6e-decisions, 04:21.
+  - **U2f:** writer adding the routed machine brief to the composer; delta check after.
+  - **U2d:** maker's entry hosted from a folder; byoo-wt/WP6e-U2d; writer running.
+  - **U2g:** bound (43fd81a0, 1,085 lines); SEEDS review running. After the composer change: a fix round for the A1 briefs, then the new narrow SC-3.2-agentic unit.
+  - **U2r:** SEEDS review running. After the composer change and U2d's interface: a fix round for SC-2.1's A1, the SC-4.1 check on heavy-glossary, SC-5.1 hosted through U2d, and the identities (A2; cy and dex for U2g; maker-1 rows) in bindings-entries.json, which U2r alone edits.
+  - **U2w:** writer running.
+- **04:23 update:**
+  - **U2f:** now at 8f3d41a3 (the routed machine brief, delta PASS); that is the head for gate58.
+  - **U2r:** fix round running (A1; the SC-4.1 check; identities; SC-5.1 to U2d).
+  - **U2g:** fix round running (A1s; SC-3.2's not-tested marks; SC-3.2-agentic as a third review part, per the ACE).
+- **04:25 update:**
+  - **ci/gate57b:** GREEN. The macOS g57b partial run is in s3; then merge gate57b (gate56b and gate57b together, with the row 'partial re-gate (ACE, 25 Dec 03:44)').
+  - **gate58:** byoo-wt/gate-trees/gate58 at 25a346de, holding DEF-FINISH-2, U2k4 and U2f 8f3d41a3. ci/gate58 is pushed; the macOS full run is queued behind g57b. U5f goes to gate59.
+  - **Clean-up:** ci/gate56 and ci/gate57 deleted.
+  - **U2r:** SEEDS review FAIL (a waiver's IRI; a hash rule too broad), folded into its fix round.
+- **04:32 update:**
+  - **WP6e-U2w:** PASS (f50fcb5b, after its fix delta); goes to gate59.
+  - **WP6e-U2h:** round 2 written into its brief (the run identities in bindings-usertest.json under a flag; WP6f's D7 untouched, per the ACE). It starts after U2d passes review.
+  - **WP6e-U2r:** reverting its held identity commit, then its two-part review.
+  - **Machine:** g57b's s3 is at about 66% on macOS; ci/gate58 is running.
