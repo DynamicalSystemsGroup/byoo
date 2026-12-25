@@ -17,6 +17,12 @@ macOS plus 1 h 50 min single-job Linux). After gate48 merges, start **WP8-CI1-S*
 Green means every job is green. Target about 30 min. No runner, secret or settings change. One fresh
 reviewer. See WP8-decisions.
 
+## 24 Dec 21:20: dev merged into every unit before review and before a gate
+
+A unit merges `origin/dev` into its branch before its review starts, and again before it enters a gate.
+Seams between units (gate46, gate49, gate51, and TQ1-U2c's ledger against FW-47 and FW-48 on dev) are
+cheapest to find in the unit, not in the gate.
+
 ## 24 Dec 20:25: the superset rule for Linux proofs
 
 A gate tree that contains another gate's tree proves that gate on Linux when its own run is green. If a
