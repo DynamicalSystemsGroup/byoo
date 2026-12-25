@@ -20,7 +20,7 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
   - A **logging policy**: what is logged, when, how and where. The logs themselves live outside byoo.
 - **An instance**: a running MCP server of one class, embedded in one action situation. It is a data product that operators use to read the situation and coordinate. A class can have any number of instances.
 
-In machine-learning terms: an abstract pattern, concrete patterns, and data products in production. The repository defines the base class, carries a few example classes, and shows how to write, instantiate and use one's own: bring your own ontology.
+The repository defines the base class, carries a few example classes, and shows how to write, instantiate and use one's own: bring your own ontology.
 
 ![The three levels: the abstract byoo base; a concrete class with its four parts; an instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
 

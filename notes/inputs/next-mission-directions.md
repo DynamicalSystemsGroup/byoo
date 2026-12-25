@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 12:48 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:50 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -298,3 +298,9 @@ Said at about 12:47, on the rewritten documents.
 Said at about 12:48.
 
 > the word family doesn't seem to add much. maybe say pattern
+
+## 44. No "in machine-learning terms"
+
+Said at about 12:50.
+
+> i don't think we can say "in machine-learning terms" since i don't know if they would say it that way. i am drawing on experience build ML systems in production so i know this abstraction hierarchy works but i tend to be idiosyncratic in my phrasing
