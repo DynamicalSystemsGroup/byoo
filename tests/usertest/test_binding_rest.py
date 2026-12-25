@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import importlib.metadata
 import importlib.util
 import json
 import re
@@ -113,13 +114,12 @@ def blob(path: Path) -> str:
 
 
 def served(entry: str) -> tuple[str, str]:
-    from byoo_surface.layer.registry import Registry
-
-    versions = dict(Registry.load([entry]).lookup(entry).installed.versions)
-    dist = next(iter(versions))
+    """The registry entries of an installed pairing (or a one-sided entry) the surface serves, versioned by the
+    distribution that declares it in the entry-point group, as the matrix names a listed pairing."""
+    (point,) = importlib.metadata.entry_points(group="byoo_surface.entries", name=entry)
     return (
         f"the registry entries of `{entry}`, as the surface serves them",
-        f"{dist} {versions[dist]}",
+        f"{point.dist.name} {point.dist.version}",
     )
 
 
