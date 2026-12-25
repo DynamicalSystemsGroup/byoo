@@ -1,7 +1,7 @@
 """One request to the hosted MCP entry, made from a child process that serves it; not a test module.
 
-`post(tool, arguments_json)` is what the parent calls: it starts this file as a child, which serves the real
-hosted app (`mcp.server.hosted_app`: the HTTP transport, the body limit, the dispatcher, a started instance in
+`post(tool, arguments_json)` is what the parent calls: it starts a child (`run_child`, the JSON on its stdin) that
+imports this module's `_serve_and_post`, which serves the real hosted app (`mcp.server.hosted_app`: the HTTP transport, the body limit, the dispatcher, a started instance in
 memory) on a free port, posts one `tools/call` with the given JSON as its arguments, and prints what it saw:
 the HTTP status, the seconds the request took, the memory the process grew by, and the start of the reply. The
 child is stopped above the one ceiling (a gigabyte), and a hung request by its time limit.
