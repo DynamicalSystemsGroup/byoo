@@ -922,6 +922,8 @@ else:
 def _refusal(kind, which):
     got = run_child(_DRIVER, args=[kind, which], input=json.dumps(OPERATOR_TEXTS), timeout=10)
     assert got.outcome == "ok", got.stderr[-500:]
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in got.stdout.strip(), got.stderr[-500:]
     return got.data
 
 
@@ -961,6 +963,8 @@ def test_the_empty_folder_refusal_shows_a_hostile_module_name_as_one_bounded_lin
     folder.mkdir()
     got = run_child(code, input=json.dumps(OPERATOR_TEXTS[kind]), timeout=10, cwd=folder)
     assert got.outcome == "ok", got.stderr[-500:]
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in got.stdout.strip(), got.stderr[-500:]
     said = got.data
     assert said["type"] == "SettingsError", said
     one_bounded_line(said["text"], "the empty-folder refusal")

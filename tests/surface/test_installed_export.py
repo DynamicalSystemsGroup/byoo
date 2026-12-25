@@ -365,6 +365,8 @@ def test_the_mcp_tools_list_marks_export_as_writing_files_and_product_as_read_on
     )
     done = run_child(probe)
     assert done.outcome == "ok", done.stderr
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in done.stdout.strip(), done.stderr
     marks = done.data
     assert marks["surface.export"] == {"readOnlyHint": False, "idempotentHint": True}
     assert marks["surface.product"] == {"readOnlyHint": True}

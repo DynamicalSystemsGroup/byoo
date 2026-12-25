@@ -236,6 +236,8 @@ def client_process(url: str, token: str, name: str, args: dict, cwd: Path) -> di
         CLIENT, args=[url, token, name, json.dumps(args)], cwd=cwd, env=env, timeout=120
     )
     assert done.outcome == "ok", done.stderr
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in done.stdout.strip(), done.stderr
     return done.data
 
 

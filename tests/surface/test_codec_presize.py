@@ -235,6 +235,8 @@ def test_the_count_never_follows_a_part_into_itself():
     if done.outcome == "timed out":
         pytest.fail("the count walked a cycle (the child was stopped)")
     assert done.outcome == "ok", done.stderr[-500:]
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in done.stdout.strip(), done.stderr[-500:]
     got = done.data
     assert got[:2] == [3, 4]
     assert all("contains itself" in x for x in got[2:]), got
