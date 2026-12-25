@@ -12,7 +12,8 @@ import os
 import sys
 from pathlib import Path
 
-from child import STOPPED, WATCHER, ChildResult, run_child
+import pytest
+from child import STOPPED, WATCHER, ChildResult, run_child, uses_the_watcher
 from support import budgets
 
 HERE = Path(__file__).resolve().parent
@@ -118,3 +119,26 @@ def test_the_environment_is_passed_as_given_and_not_merged(monkeypatch):
 def test_the_child_is_this_interpreter():
     got = run_child("import json, sys\nprint(json.dumps(sys.executable))")
     assert (got.outcome, got.data) == ("ok", sys.executable)
+
+
+@pytest.mark.parametrize(
+    ("text", "watched"),
+    [
+        ("from child import run_child\nrun_child(code, ceiling=CHILD_CEILING)\n", True),
+        ("from child import run_child as start\nstart(code, ceiling=LIMIT)\n", True),
+        ("from child import WATCHER\nscript = WATCHER + body\n", True),
+        ("from child import run_child\nrun_child(code, timeout=10)\n", False),
+        ("def run_child(code, ceiling=None): ...\nrun_child(code, ceiling=1)\n", False),
+        ("# from child import run_child, ceiling=\n", False),
+    ],
+    ids=[
+        "run_child with a ceiling",
+        "run_child renamed",
+        "WATCHER",
+        "no ceiling",
+        "its own",
+        "a comment",
+    ],
+)
+def test_a_file_uses_the_watcher_only_when_it_imports_it_and_asks_for_a_ceiling(text, watched):
+    assert uses_the_watcher(text) is watched

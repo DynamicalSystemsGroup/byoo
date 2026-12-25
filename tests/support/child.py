@@ -19,11 +19,15 @@ and never merged with this process's (None inherits it).
 `WATCHER` is the watcher's text at `CHILD_CEILING`, for a script that a test writes out and runs itself: it puts this
 folder on the script's path, and a daemon thread stops the process with status `STOPPED` once `own_peak_bytes()`
 passes the ceiling. A thread runs only while Python code does, so the time limit is the stop of last resort.
+
+`uses_the_watcher(text)` tells whether the text of a test file starts its children under this watcher; the guards
+that every watcher reads `own_peak_bytes` (`test_own_peak.py`, `test_own_peak_everywhere.py`) accept it.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import subprocess
 import sys
 from collections.abc import Mapping, Sequence
@@ -59,6 +63,14 @@ def _watcher(ceiling: int) -> str:
 
 
 WATCHER = _watcher(budgets.CHILD_CEILING)
+
+_IMPORTED = re.compile(r"^from child import [^\n]*\b(?:run_child|WATCHER)\b", re.MULTILINE)
+
+
+def uses_the_watcher(text: str) -> bool:
+    """Whether the text of a test file starts its children under this watcher: it imports `run_child` or `WATCHER`
+    from here, and passes a `ceiling=` or uses `WATCHER`."""
+    return _IMPORTED.search(text) is not None and ("ceiling=" in text or "WATCHER" in text)
 
 
 @dataclass(frozen=True)
