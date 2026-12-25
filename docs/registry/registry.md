@@ -88,9 +88,8 @@ acceptance (an attestation, PC-26).
 
 `byoo_registry.heavy_glossary`: the heavy process (SCAT's lifecycle, as the registry's `heavy` entry declares it)
 over the glossary, installed by its name: `byoo-surface --installed heavy-glossary`. Its default construction was
-refused with
-70 reasons, all at check 3: the process's record types (RR-48, RR-82), the glossary's tier `problem` (RR-54) and
-the done check (RR-73). The pairing resolves them as follows.
+refused with 70 reasons, all at check 3: the process's record types (RR-48, RR-82), the glossary's tier `problem`
+(RR-54) and the done check (RR-73). The pairing resolves them as follows.
 
 - **The actions offered** are the writing actions a glossary record can carry, each with an operation on records
   held as plain values: `stub` adds a record at `stub`, `record_statement` writes its fields (an empty value
@@ -107,7 +106,7 @@ the done check (RR-73). The pairing resolves them as follows.
   | `concern` | `term` | what that group holds (an interest; a word it uses) |
   | `technology` | `source` | what provides (an affordance; a definition) |
   | `contributor` | `source` | to whom an account is attributed |
-  | `affordance` | `definition` | the relation from what provides to what is held |
+  | `affordance` | `definition` | the middle link of the chain: SCAT's stakeholder holds a concern, which is addressed by an affordance, which is provided by a technology; set against the glossary's audience uses a term, which a definition gives from a source, the affordance stands where the definition does |
   | `narrative` | `canonical-definition` | the element bounded by edges that a person signs |
 
   No offered action writes `trusts` or `uses`: those records are kept as the seed holds them. The tier part

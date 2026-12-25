@@ -73,8 +73,8 @@ NAMES = NameMap(
         # to whom an account is attributed: SCAT's person a narrative is attributed to, the glossary's
         # authority a definition is stated by
         "contributor": "source",
-        # the relation from what provides to what is held: SCAT's affordance, "a relation" a technology offers
-        # that addresses a concern, the glossary's edge by which a source defines a term
+        # the middle link of the chain: stakeholder holds concern, addressed by affordance, provided by
+        # technology, set against audience uses term, which a definition gives from a source
         "affordance": "definition",
         # the element bounded by edges that a person signs: SCAT's narrative, the union of the edges it
         # tells, set `done` with a person's signature; the glossary's face, closed by three edges and made

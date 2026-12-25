@@ -192,11 +192,20 @@ def _kind(got) -> str | None:
     return None if kind is None else str(kind.value)
 
 
+BELOW = STATUS_SCHEME.values[: STATUS_SCHEME.values.index(TOP)]
+"""Every status of heavy's own scheme below the top one (the order runs upward)."""
+
+
+@pytest.mark.parametrize("status", BELOW)
 @pytest.mark.parametrize(
     "fields", [{k: v} for k, v in SIGNED.items()] + [SIGNED], ids=[*SIGNED, "all-three"]
 )
-def test_the_assistant_writing_a_sign_off_on_a_face_below_the_top_status_is_refused(fields):
+def test_the_assistant_writing_a_sign_off_on_a_face_below_the_top_status_is_refused(fields, status):
     step, port, face = _step()
+    if status != INITIAL:
+        moved = Request("set_status", "coder-1", CODER, SIGNATURE, {"record": face, "to": status})
+        assert isinstance(step.land(moved), Landing)
+    assert port.records[face]["status"] == status
     before = dict(port.records[face])
     params = {"record": face, "fields": fields}
     got = step.land(Request("record_statement", "assistant-1", heavy.ASSISTANT, {}, params))
