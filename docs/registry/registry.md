@@ -81,7 +81,12 @@ acceptance (an attestation, PC-26).
   permission rules. `tests/registry/test_registry_deciders.py` drives each case through the surface.
 - **The operations** act on records held as plain values (the record's type key, its status and its fields):
   `add_entry` adds one as a draft, `revise_entry` changes its fields, `retire_entry` removes it, `accept` moves its
-  status (and signs a face off). `approve` and `waive` append to X_P only. The seed `lanterns` is the glossary
+  status (and signs a face off). `approve` and `waive` append to X_P only. A field the glossary's published shapes
+  declare single-valued (`sh:maxCount 1`: `name`, `uri`, `url`, `retrieved`, `license`, `license_page`,
+  `definition_text`, `locator`, `provenance`, `signedOffBy`, `signedOffAt`) holds one value: a record holding a
+  list there, even of one member whose graph is the same, is a hard finding of the pairing's judgement
+  (`SINGLE-VALUED`), refused as outside the state space (DC-16). An operation's error is no refusal (the surface
+  reports it as raised), so the state space is where the form is held. The seed `lanterns` is the glossary
   entry's worked data, its signed-off face seeded as accepted.
 
 ## The pairing `heavy-glossary`
