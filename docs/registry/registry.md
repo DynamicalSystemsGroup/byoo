@@ -87,9 +87,8 @@ acceptance (an attestation, PC-26).
 ## The pairing `heavy-glossary`
 
 `byoo_registry.heavy_glossary`: the heavy process (SCAT's lifecycle, as the registry's `heavy` entry declares it)
-over the glossary. The distribution does not yet declare it in the group `byoo_surface.entries`, so an operator
-installs it as `byoo_registry.heavy_glossary:BUNDLE`, and it is then named `heavy-glossary`. Its default
-construction was refused with
+over the glossary, installed by its name: `byoo-surface --installed heavy-glossary`. Its default construction was
+refused with
 70 reasons, all at check 3: the process's record types (RR-48, RR-82), the glossary's tier `problem` (RR-54) and
 the done check (RR-73). The pairing resolves them as follows.
 
