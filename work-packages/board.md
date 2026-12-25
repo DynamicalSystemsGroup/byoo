@@ -429,3 +429,14 @@ Guards running from PM7's scratchpad (/private/tmp/claude-501/s/224327342969/scr
 | DEF-HARNESS-CLIENT | 4e4709f9 | fix round C1 to C3: same delta review running | stack-tip commit (CHANNEL follow-ups; the mid-run arrival test), then gate62 |
 | CLI-NAME | (cut from acd7b9a3) | writer running in byoo-wt/CLI-NAME | review; gate63 on its own after gate62 |
 | WP9b, WP10, WP11, WP12 scopes | | scope agents drafting (scope-agent-m2-brief.txt) | PM check, then the ACE's approval |
+
+## State at 25 Dec 13:55 (PM7; supersedes the sections above where they differ)
+
+Scopes approved by the ACE (5492bb8e): WP9b, WP10, WP12. WP11's scope (db38d3ae) is with the ACE.
+
+| Unit | Branch | State | Next |
+|---|---|---|---|
+| WP10-RS1 to RS7 | WP10-RS1 … WP10-RS7 (byoo-wt/WP10-RSn, from 5492bb8e) | researchers running (wp10-rs-brief-common.txt; RS6's private addendum in PM7's scratchpad only) | a fresh reviewer each; merge into dev (records, no gate) |
+| WP12-C0 | WP12-C0 | writer running (the outline form) | review; then C1 to C5 in parallel, then C6 |
+| WP9b | | waits on WP9a's six and CLI-NAME | writer, then a cold reviewer |
+| WP9a's six, CLI-NAME | as in the section above | delta review and CLI-NAME writer running | gate62, then gate63 |
