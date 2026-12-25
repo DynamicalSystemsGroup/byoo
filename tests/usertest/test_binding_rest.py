@@ -513,18 +513,27 @@ def test_sc_5_1_s_form_and_instance_are_the_ones_up_sh_itself_names():
     assert f"instance `{instance}`" in form, form
 
 
-def test_sc_5_1_s_identity_is_still_to_be_bound_on_maker_1_and_no_committed_binding_file_names_it():
-    """ana's row on maker-1 is added by a later unit, to a flagged run-identities file: until then the record
-    says so, and no binding file committed under deploy/ names the instance."""
+def test_sc_5_1_s_identity_is_bound_on_maker_1_only_in_the_flagged_run_identities():
+    """ana is bound on maker-1 as a test identity only in operator/bindings-usertest.json, which the form reads
+    under BYOO_DISPOSABLE_USERTEST=1; no other committed binding file names the instance."""
     assert INSTANCE["SC-5.1"] == "maker-1"
-    said = " ".join(record("SC-5.1").split())
-    assert "`ana`'s row on `maker-1` is still to be added" in said
-    assert "a later unit adds it to a flagged run-identities file" in said
+    text = record("SC-5.1")
+    e1 = {r[0]: r for r in rows(text, "id")}
+    assert "ana" in e1 and "maker-1" in e1["ana"][4], e1
+    said = " ".join(text.split())
+    assert (
+        "`ana` is bound on `maker-1` only in `deploy/disposable/operator/bindings-usertest.json`, under the"
+        " harness flag `BYOO_DISPOSABLE_USERTEST=1`, as a test identity"
+    ) in said
+    assert "still to be added" not in said
+    flagged = BINDINGS.with_name("bindings-usertest.json")
+    on = [b for b in json.loads(flagged.read_text())["bindings"] if b["instance"] == "maker-1"]
+    assert [(b["subject"], b["role"], b["test"]) for b in on] == [("ana", e1["ana"][2], True)], on
     committed = subprocess.run(
         ["git", "ls-files", "--", "deploy"], cwd=ROOT, capture_output=True, text=True, check=True
     ).stdout.split()
-    files = [ROOT / f for f in committed if f.endswith(".json") and "binding" in f]
-    assert BINDINGS in files, files
+    files = {ROOT / f for f in committed if f.endswith(".json") and "binding" in f} - {flagged}
+    assert BINDINGS in files and BINDINGS.with_name("bindings.json") in files, files
     for f in files:
         assert "maker-1" not in f.read_text(), f
 
