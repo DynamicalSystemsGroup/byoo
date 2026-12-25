@@ -40,7 +40,7 @@ from byoo.step import (
     Request,
     TrajectoryEntry,
 )
-from byoo.step.canonical import INT_BITS
+from byoo.step.canonical import INT_BITS, PARAM_INT_BITS
 
 ROOT = Path(__file__).resolve().parents[2]
 AT = T0.isoformat()
@@ -1411,7 +1411,7 @@ CAUSES = [
         {"attachments": {"note": -(1 << INT_BITS)}},
         "a number too long to write as text",
     ),
-    ("parameter too long", {"odd": 1 << 2126}, "a number too long to write as text"),
+    ("parameter too long", {"odd": 1 << PARAM_INT_BITS}, "a number too long to write as text"),
     ("kind", {"attachments": {"note": _Opaque()}}, "a value of kind _Opaque"),
     ("enum", {"attachments": {"note": _Plain.A}}, "a value of kind _Plain"),
     ("generator", {"attachments": {"note": (i for i in range(2))}}, "a value of kind generator"),
@@ -1599,7 +1599,7 @@ def test_a_dict_subclass_whose_methods_raise_lands_as_a_dict(tmp_path):
 # integers: bounded by bits, written and read independent of the interpreter's digit limit
 
 
-@pytest.mark.parametrize("bits", [64, 65, 2126, 14284])
+@pytest.mark.parametrize("bits", [64, 65, PARAM_INT_BITS, INT_BITS])
 @pytest.mark.parametrize(
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
@@ -1616,7 +1616,7 @@ def test_an_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, bits,
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
 def test_a_parameter_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, write, read):
-    big = (1 << 2126) - 1
+    big = (1 << PARAM_INT_BITS) - 1
     with digit_limit(write):
         step, _ = stepped(tmp_path / "r")
         assert isinstance(step.land(put({"b3": book("Three")}, odd=[big, -big])), Landing)
@@ -1656,7 +1656,15 @@ def _hostile_leaf(rng: random.Random) -> Any:
     choices = [
         lambda: rng.choice(list(_hostile_values().values()))[0],
         lambda: HUGE * rng.choice([1, -1]),
-        lambda: (1 << rng.choice([63, 64, 65, 2126, 2127, 14284, 14285])) * rng.choice([1, -1]),
+        lambda: (
+            (
+                1
+                << rng.choice(
+                    [63, 64, 65, PARAM_INT_BITS, PARAM_INT_BITS + 1, INT_BITS, INT_BITS + 1]
+                )
+            )
+            * rng.choice([1, -1])
+        ),
         lambda: rng.choice([math.nan, math.inf, -math.inf, 1e308, -0.0]),
         lambda: chr(rng.choice([0xD800, 0xDFFF, 0, 0x2028])) + "x",
         lambda: _BadStr(rng.choice([" ", "a", "b\x00"])),
@@ -1702,7 +1710,7 @@ FIXED = [  # the deterministic cases the integer mutants must fail on, whatever 
     -(1 << INT_BITS),
     {"k": [1 << (INT_BITS + 1)]},
     (1 << INT_BITS) - 1,
-    1 << 2127,
+    1 << (PARAM_INT_BITS + 1),
 ]
 
 
@@ -2406,7 +2414,7 @@ def _waiver_refusals(tmp_path, request):
 EXPIRIES = {
     "ten-million-character str": (
         TEN_MILLION,
-        'a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
+        f'a str of {sizes.HUGE_TEXT} characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
     ),
     "short words": ("next week", 'the str "next week"'),
     "control characters": ("a\x00b\u2028", 'the str "a\\u0000b\\u2028"'),
@@ -2471,7 +2479,7 @@ def test_the_waiver_records_messages_name_a_time_by_its_kind():
         kit.Waiver("c", "s", "known", "Kim", TEN_MILLION)
     assert len(str(caught.value)) <= TEXT_BOUND
     assert str(caught.value) == (
-        'at a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
+        f'at a str of {sizes.HUGE_TEXT} characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
     )
     with pytest.raises(ValueError) as caught:
         kit.Waiver("c", "s", "known", "Kim", "2027-01-01T00:00:00")
@@ -2483,7 +2491,7 @@ def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, wh
     given = {"attachments": {LONG_NAME: _S("t")}} if where == "attachment" else {LONG_NAME: _S("t")}
     request = put({"b3": book("Three")}, **given)
     assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
-        f"{where} `{'n' * 1000}... (10000000 characters)`", "str", "_S"
+        f"{where} `{'n' * 1000}... ({sizes.HUGE_TEXT} characters)`", "str", "_S"
     )
 
 

@@ -22,6 +22,7 @@ from typing import Any
 
 import pytest
 from test_shared_parts import generate, old_canonical
+from test_shared_parts_budget import LIMIT
 from test_shared_parts_budget import request as run_request
 
 from byoo.step import Request
@@ -112,7 +113,8 @@ def test_a_request_over_the_bound_with_no_other_problem_is_refused_for_it():
 def test_the_same_at_the_real_bound_through_the_step(holder, shape, act):
     value = {"unhashable": ["unhash", holder], "twins": ["twins", holder]}[shape]
     expected = {"unhashable": C.UNHASHABLE, "twins": C.ELEMENTS_COLLIDE}[shape]
-    for order in ([["widekey", 1_100_000], value], [value, ["widekey", 1_100_000]]):
+    wide_key = LIMIT + LIMIT // 10  # a key past the bound by a tenth of it
+    for order in ([["widekey", wide_key], value], [value, ["widekey", wide_key]]):
         got = run_request({"request": {"note": ["list", order]}, "act": act}, seconds=30)
         assert got["type"] == "Refusal" and got["found"] == expected
 
