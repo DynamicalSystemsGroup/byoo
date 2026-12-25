@@ -129,7 +129,7 @@ def test_the_floor_pulls_no_more_than_the_limit_and_one_unit_whatever_the_record
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == refused_for(DEFAULT)
     assert 0 < got["pulled"] <= at_most(kind), got["pulled"]
-    assert got["peak"] < 300 * 1024 * 1024, got["peak"]
+    assert got["peak"] < budgets.held_under(300 * 1024 * 1024), got["peak"]
 
 
 @pytest.mark.parametrize(

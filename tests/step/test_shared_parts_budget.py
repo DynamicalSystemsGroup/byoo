@@ -18,11 +18,17 @@ built there and never shown.
 from __future__ import annotations
 
 import pytest
+from support import budgets
 from test_shared_parts import child, refused, run_child, verdict
 
 from byoo.step.canonical import SHARING_EXTRA, SHARING_TOO_WIDE
 
 LIMIT = 1_000_000
+
+
+def mib(base: int) -> int:
+    """A memory bound of `base` MiB, as `rss_mb` counts them (`budgets.held_under`)."""
+    return budgets.held_under(base * 2**20) // 2**20
 
 
 def share(tenths: int) -> int:
@@ -183,7 +189,7 @@ def test_a_table_of_25000_rows_that_each_hold_the_same_tuple_lands_and_reads_bac
     assert got["type"] == "Landing", got.get("found")
     assert got["equal"] is True
     assert got.get("read_equal", True) is True
-    assert got["seconds"] < 10 and got["rss_mb"] < 500
+    assert got["seconds"] < budgets.seconds(10) and got["rss_mb"] < mib(500)
 
 
 def test_a_table_just_under_the_bound_lands_in_time_and_memory():
@@ -191,7 +197,7 @@ def test_a_table_just_under_the_bound_lands_in_time_and_memory():
     got = request({"request": {"note": ["table", rows]}, "act": "land"}, seconds=20)
     assert got["type"] == "Landing", got.get("found")
     assert got["equal"] is True
-    assert got["seconds"] < 2 and got["rss_mb"] < 500
+    assert got["seconds"] < budgets.seconds(2) and got["rss_mb"] < mib(500)
 
 
 def test_a_table_just_over_the_bound_is_refused():
@@ -209,7 +215,7 @@ def test_many_parameters_that_hold_the_same_shared_part_are_refused_quickly(many
     got = request({"request": {"params": params, "same": True}, "act": "trial"})
     assert got["type"] == "Refusal"
     assert got["kind"] == "declaration-unmet" and got["found"] == SHARING_TOO_WIDE
-    assert got["seconds"] < 1 and got["rss_mb"] < 500
+    assert got["seconds"] < budgets.seconds(1) and got["rss_mb"] < mib(500)
 
 
 def test_the_refusal_names_the_value_at_which_the_running_total_passed_the_bound():
@@ -232,7 +238,7 @@ def test_the_refusal_names_the_first_value_to_pass_the_bound_not_the_last_after_
 
 def test_an_exponential_dag_is_refused_well_under_a_second():
     got = child({"value": ["dag", [30, 2]]})
-    assert got["found"] == SHARING_TOO_WIDE and got["seconds"] < 1
+    assert got["found"] == SHARING_TOO_WIDE and got["seconds"] < budgets.seconds(1)
 
 
 # ---- the running total, exactly -------------------------------------------------------------------------------
@@ -329,12 +335,12 @@ def test_a_problem_after_the_bound_in_the_same_value_is_still_the_first_problem(
 def test_a_big_key_held_by_a_thousand_mappings_is_read_once(size):
     got = child({"value": ["keys_dicts", [1000, size]]}, seconds=10)
     assert got["outcome"] == "refused" and got["found"] == SHARING_TOO_WIDE
-    assert got["seconds"] < 2 and got["rss_mb"] < 1000
+    assert got["seconds"] < budgets.seconds(2) and got["rss_mb"] < mib(1000)
 
 
 def test_a_big_key_held_by_a_few_mappings_is_copied():
     got = child({"value": ["keys_dicts", [5, 100_000]]}, seconds=10)
-    assert got["outcome"] == "ok" and got["seconds"] < 2
+    assert got["outcome"] == "ok" and got["seconds"] < budgets.seconds(2)
 
 
 # ---- F4: the hash of a key, exactly at the bound --------------------------------------------------------------

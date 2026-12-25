@@ -189,8 +189,12 @@ def test_the_hosted_entry_refuses_what_a_body_of_4_mib_can_hold_at_once_and_with
     got = post(tool, arguments)
     assert not got.get("killed"), "the entry grew past a gigabyte"
     assert got["status"] == 200 and "call_values" in got["reply"], got["reply"][:300]
-    assert got["seconds"] <= 1.0, f"{got['seconds']:.1f} s: the body itself takes about 0.2"
-    assert got["grew_mb"] <= 220, f"grew {got['grew_mb']:.0f} MB: the body is parsed in about 175"
+    assert got["seconds"] <= budgets.seconds(1.0), (
+        f"{got['seconds']:.1f} s: the body itself takes about 0.2"
+    )
+    assert got["grew_mb"] <= budgets.held_under(220 * 10**6) / 10**6, (
+        f"grew {got['grew_mb']:.0f} MB: the body is parsed in about 175"
+    )
 
 
 # ---- the body limit of the hosted entry ----------------------------------------------------------------------

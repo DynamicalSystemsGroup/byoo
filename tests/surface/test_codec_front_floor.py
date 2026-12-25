@@ -88,8 +88,8 @@ def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 30.0) ->
 def _refused_at_once(got: dict, seconds: float, limit: int = DEFAULT) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == refused_for(limit)
-    assert got["took"] < seconds, got["took"]
-    assert got["peak"] < 300 * 1024 * 1024, got["peak"]
+    assert got["took"] < budgets.seconds(seconds), got["took"]
+    assert got["peak"] < budgets.held_under(300 * 1024 * 1024), got["peak"]
 
 
 @pytest.mark.parametrize("kind", ["items", "pairs", "none"])
