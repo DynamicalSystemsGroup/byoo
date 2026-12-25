@@ -17,7 +17,7 @@ uv sync --frozen --all-packages
 source .venv/bin/activate
 ```
 
-Everything below uses the `byoo-surface` command from that environment. Three settings keep it short: the entry to install, the folder that holds the instance, and the instance's name.
+Everything below uses the `byoo` command from that environment. Three settings keep it short: the entry to install, the folder that holds the instance, and the instance's name.
 
 ```sh
 export BYOO_SURFACE_INSTALLED=scat
@@ -30,7 +30,7 @@ export BYOO_SURFACE_INSTANCE=scat-1
 These need no instance and no identity. `entries` shows that SCAT is installed, its versions and the seed it starts from:
 
 ```sh
-byoo-surface entries
+byoo entries
 ```
 
 ```text
@@ -49,7 +49,7 @@ byoo-surface entries
 `attributes` is the entry's own statement of when and why to use it. Read it before you choose heavy, and cite it in your reason:
 
 ```sh
-byoo-surface attributes --entry scat
+byoo attributes --entry scat
 ```
 
 ```text
@@ -74,7 +74,7 @@ There are four keys: *who acts, agents or people*; *what a decision must carry t
 `describe` lists every operation with the keys its `params` reads. For `stub`, `name` and `type` are required:
 
 ```sh
-byoo-surface describe --entry scat
+byoo describe --entry scat
 ```
 
 ```text
@@ -87,7 +87,7 @@ byoo-surface describe --entry scat
 ## Start
 
 ```sh
-byoo-surface start --entry scat --seed small --justification "heavy: a person signs each status change (what is signed and by whom)"
+byoo start --entry scat --seed small --justification "heavy: a person signs each status change (what is signed and by whom)"
 ```
 
 ```text
@@ -102,7 +102,7 @@ entry:
 The first state is admitted only if it is inside the domain's state space, and your words are recorded with it. The `version` identifies this state; every change makes a new one. You act as your operating system user, in a person role (`coder`).
 
 ```sh
-byoo-surface state
+byoo state
 ```
 
 ```text
@@ -123,7 +123,7 @@ digest: ...
 ## Land an action: make a page
 
 ```sh
-byoo-surface act stub --mode land --params '{"name": "late-returns", "type": "concern"}'
+byoo act stub --mode land --params '{"name": "late-returns", "type": "concern"}'
 ```
 
 ```text
@@ -142,7 +142,7 @@ landing:
 `set_status` takes `record` and `to`, and a required attachment, the `signature` of the person making the change:
 
 ```sh
-byoo-surface act set_status --mode land --params '{"record": "stakeholder/funders.md", "to": "draft"}' --signature "signed: the page is started"
+byoo act set_status --mode land --params '{"record": "stakeholder/funders.md", "to": "draft"}' --signature "signed: the page is started"
 ```
 
 ```text
@@ -165,7 +165,7 @@ The landing carries a finding: a page needs a `description` before it can be `do
 Try to finish the page. The process refuses, with four parts: `kind`, `found`, `where`, `required`. The command exits with status 3.
 
 ```sh
-byoo-surface act set_status --mode land --params '{"record": "stakeholder/funders.md", "to": "done"}' --signature "signed: finished" # exits 3
+byoo act set_status --mode land --params '{"record": "stakeholder/funders.md", "to": "done"}' --signature "signed: finished" # exits 3
 ```
 
 ```text
@@ -188,7 +188,7 @@ That is the done guard: a page reaches `done` only when SCAT's check passes. Not
 The data product is rebuilt after every landing, in a folder next to the store. `product` names it and its files:
 
 ```sh
-byoo-surface product
+byoo product
 ```
 
 ```text
@@ -225,7 +225,7 @@ EOF
 export BYOO_SURFACE_BINDINGS=roles.json
 export BYOO_SURFACE_STORE=./scat-roles
 export BYOO_SURFACE_INSTANCE=scat-2
-byoo-surface --actor cora start --entry scat --seed small --justification "first state"
+byoo --actor cora start --entry scat --seed small --justification "first state"
 ```
 
 ```text
@@ -240,7 +240,7 @@ entry:
 Moving a `done` page out of `done` is the coder's. The organiser's attempt is refused, because the move belongs to another role:
 
 ```sh
-byoo-surface --actor olga act set_status --mode land --params '{"record": "concern/quick-checkout.md", "to": "draft"}' --signature "olga" # exits 3
+byoo --actor olga act set_status --mode land --params '{"record": "concern/quick-checkout.md", "to": "draft"}' --signature "olga" # exits 3
 ```
 
 ```text
@@ -256,7 +256,7 @@ byoo-surface --actor olga act set_status --mode land --params '{"record": "conce
 The assistant's is refused too, because it may never move a page out of `done`:
 
 ```sh
-byoo-surface --actor bot act set_status --mode land --params '{"record": "concern/quick-checkout.md", "to": "draft"}' --signature "bot" # exits 3
+byoo --actor bot act set_status --mode land --params '{"record": "concern/quick-checkout.md", "to": "draft"}' --signature "bot" # exits 3
 ```
 
 ```text
@@ -270,7 +270,7 @@ byoo-surface --actor bot act set_status --mode land --params '{"record": "concer
 The coder may:
 
 ```sh
-byoo-surface --actor cora act set_status --mode land --params '{"record": "concern/quick-checkout.md", "to": "draft"}' --signature "Cora reopens it"
+byoo --actor cora act set_status --mode land --params '{"record": "concern/quick-checkout.md", "to": "draft"}' --signature "Cora reopens it"
 ```
 
 ```text

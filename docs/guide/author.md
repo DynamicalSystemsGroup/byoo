@@ -116,7 +116,7 @@ export BYOO_SURFACE_INSTALLED=notes_entry:BUNDLE
 export BYOO_SURFACE_STORE=./notes-store
 export BYOO_SURFACE_INSTANCE=notes-1
 export BYOO_ACTOR=ana
-byoo-surface entries
+byoo entries
 ```
 
 ```text
@@ -137,8 +137,8 @@ byoo-surface entries
 `start` admits the first state. Then add a note with no text: the operation runs on a trial copy, your `judge` finds the hard finding that copy would have, and the base refuses the result because it lies outside the state space (`DC-16`). `--mode land` applies the action to the state; the other mode, `trial`, runs it on a copy and changes nothing, for actions that support a trial (yours does not). The refusal exits 3 and says what was found, where and what is required.
 
 ```sh
-byoo-surface start --entry notes --justification "first state"
-byoo-surface act add_note --mode land --params '{"name": "n1", "record": {"type": "note"}}' # exits 3
+byoo start --entry notes --justification "first state"
+byoo act add_note --mode land --params '{"name": "n1", "record": {"type": "note"}}' # exits 3
 ```
 
 ```text
@@ -152,7 +152,7 @@ byoo-surface act add_note --mode land --params '{"name": "n1", "record": {"type"
 With text, the note lands:
 
 ```sh
-byoo-surface act add_note --mode land --params '{"name": "n1", "record": {"type": "note", "text": "hello"}}'
+byoo act add_note --mode land --params '{"name": "n1", "record": {"type": "note", "text": "hello"}}'
 ```
 
 ```text
@@ -164,7 +164,7 @@ landing:
 ```
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 ```text
@@ -174,7 +174,7 @@ findings: []
 `describe` lists the operations the surface offers for the entry, yours among them, as it does for every entry (the [reference](../reference/README.md) is generated from it):
 
 ```sh
-byoo-surface describe --entry notes
+byoo describe --entry notes
 ```
 
 ```text
@@ -276,6 +276,6 @@ dependencies = ["byoo>=0.1.0,<0.2"]
 notes = "notes_entry:BUNDLE"
 ```
 
-The command line then finds it by the name: `byoo-surface --installed notes entries` is the `entries` command above with the name in place of `module:attribute`. The surface imports no entry, and the entry imports no surface: it reads your bundle by its parts. A catalogue of entries, the registries of process and of domain ontologies, is not part of this version of the guide.
+The command line then finds it by the name: `byoo --installed notes entries` is the `entries` command above with the name in place of `module:attribute`. The surface imports no entry, and the entry imports no surface: it reads your bundle by its parts. A catalogue of entries, the registries of process and of domain ontologies, is not part of this version of the guide.
 
 **A hosted service.** A hosted service serves only the pairings its operator installed, and has no operation for adding one. You assemble and check your entry with the base's own interface, as above, then give the operator the name of your distribution or the `module:attribute` reference. The operator makes it importable, adds it to `BYOO_SURFACE_INSTALLED` and restarts the service; the [operator guide](operator.md#how-an-authors-entry-reaches-a-hosted-service) has the steps. A pairing the service refuses to offer is listed, with its reasons, by `surface.entries`.

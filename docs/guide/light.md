@@ -13,7 +13,7 @@ uv sync --frozen --all-packages
 source .venv/bin/activate
 ```
 
-Everything below uses the `byoo-surface` command from that environment. Three settings keep it short: the entry to install, the folder that holds the instance, and the instance's name.
+Everything below uses the `byoo` command from that environment. Three settings keep it short: the entry to install, the folder that holds the instance, and the instance's name.
 
 ```sh
 export BYOO_SURFACE_INSTALLED=ant
@@ -26,7 +26,7 @@ export BYOO_SURFACE_INSTANCE=ant-1
 These need no instance and no identity. `entries` shows that ANT is installed and the seed it starts from:
 
 ```sh
-byoo-surface entries
+byoo entries
 ```
 
 ```text
@@ -44,7 +44,7 @@ byoo-surface entries
 `attributes` is the entry's own statement of when and why to use it. Read it before you choose light, and cite it in your reason:
 
 ```sh
-byoo-surface attributes --entry ant
+byoo attributes --entry ant
 ```
 
 ```text
@@ -68,7 +68,7 @@ There are four keys: *who acts, agents or people*; *what a decision must carry t
 `describe` lists every operation with the keys its `params` reads. ANT offers `ingest`, `upload`, `create_record`, `edit_record`, `remove_record` and `waive`, and the reads `verify`, `compile` and `query`:
 
 ```sh
-byoo-surface describe --entry ant
+byoo describe --entry ant
 ```
 
 ```text
@@ -81,7 +81,7 @@ byoo-surface describe --entry ant
 ## Start
 
 ```sh
-byoo-surface start --entry ant --seed hotel-keys --justification "light: only an ingest batch needs a person's confirmation (how deep review goes)"
+byoo start --entry ant --seed hotel-keys --justification "light: only an ingest batch needs a person's confirmation (how deep review goes)"
 ```
 
 ```text
@@ -96,7 +96,7 @@ entry:
 The first state is admitted only if it is inside the domain's state space, and your words are recorded with it. The `version` identifies this state; every change makes a new one. You act as your operating system user, in a person role (`ethnographer`), so on your own machine you can do what both roles do: how to separate them is in the [heavy path](heavy.md#who-may-do-what).
 
 ```sh
-byoo-surface state
+byoo state
 ```
 
 ```text
@@ -114,7 +114,7 @@ digest: ...
 Make a record. Its `name` is its identifier; `record` holds `type`, `fields` and `scope`. This one has no description, and the domain says no (status 3). The refusal has four parts, `kind`, `found`, `where` and `required`:
 
 ```sh
-byoo-surface act create_record --mode land --params '{"name": "https://w3id.org/ant/cases/hotel-keys/actant/lobby", "record": {"type": "Actant", "fields": {"label": ["Lobby"]}, "scope": {"case": "hotel-keys"}}}' # exits 3
+byoo act create_record --mode land --params '{"name": "https://w3id.org/ant/cases/hotel-keys/actant/lobby", "record": {"type": "Actant", "fields": {"label": ["Lobby"]}, "scope": {"case": "hotel-keys"}}}' # exits 3
 ```
 
 ```text
@@ -130,7 +130,7 @@ byoo-surface act create_record --mode land --params '{"name": "https://w3id.org/
 Nothing was written. Give it the description it needs:
 
 ```sh
-byoo-surface act create_record --mode land --params '{"name": "https://w3id.org/ant/cases/hotel-keys/actant/lobby", "record": {"type": "Actant", "fields": {"label": ["Lobby"], "description": ["Where guests wait."]}, "scope": {"case": "hotel-keys"}}}'
+byoo act create_record --mode land --params '{"name": "https://w3id.org/ant/cases/hotel-keys/actant/lobby", "record": {"type": "Actant", "fields": {"label": ["Lobby"], "description": ["Where guests wait."]}, "scope": {"case": "hotel-keys"}}}'
 ```
 
 ```text
@@ -148,7 +148,7 @@ landing:
 `edit_record` takes `name` and `fields` (a field's new list of values; an empty list removes the field):
 
 ```sh
-byoo-surface act edit_record --mode land --params '{"name": "https://w3id.org/ant/cases/hotel-keys/actant/fob", "fields": {"label": ["A brass fob"]}}'
+byoo act edit_record --mode land --params '{"name": "https://w3id.org/ant/cases/hotel-keys/actant/fob", "fields": {"label": ["A brass fob"]}}'
 ```
 
 ```text
@@ -164,7 +164,7 @@ landing:
 An ingest brings in a batch, and is two acts: a trial that writes nothing, then a landing that carries the person's confirmation. Landing it with no trial is refused:
 
 ```sh
-byoo-surface act ingest --mode land --params '{"candidates": {"https://w3id.org/ant/cases/hotel-keys/actant/desk": {"type": "Actant", "fields": {"label": ["Front desk"], "description": ["The desk where a guest leaves the key."]}, "scope": {"case": "hotel-keys"}}}}' # exits 3
+byoo act ingest --mode land --params '{"candidates": {"https://w3id.org/ant/cases/hotel-keys/actant/desk": {"type": "Actant", "fields": {"label": ["Front desk"], "description": ["The desk where a guest leaves the key."]}, "scope": {"case": "hotel-keys"}}}}' # exits 3
 ```
 
 ```text
@@ -178,7 +178,7 @@ byoo-surface act ingest --mode land --params '{"candidates": {"https://w3id.org/
 Try it:
 
 ```sh
-byoo-surface act ingest --mode trial --params '{"candidates": {"https://w3id.org/ant/cases/hotel-keys/actant/desk": {"type": "Actant", "fields": {"label": ["Front desk"], "description": ["The desk where a guest leaves the key."]}, "scope": {"case": "hotel-keys"}}}}'
+byoo act ingest --mode trial --params '{"candidates": {"https://w3id.org/ant/cases/hotel-keys/actant/desk": {"type": "Actant", "fields": {"label": ["Front desk"], "description": ["The desk where a guest leaves the key."]}, "scope": {"case": "hotel-keys"}}}}'
 ```
 
 ```text
@@ -194,7 +194,7 @@ trial:
 The trial shows what would change, and the findings after. Land it by its `handle` (replace `HANDLE` with the one printed; it is written with `=` because a handle may start with `-`), carrying the confirmation:
 
 ```sh
-byoo-surface act ingest --mode land --trial=HANDLE --confirmation "yes, these"
+byoo act ingest --mode land --trial=HANDLE --confirmation "yes, these"
 ```
 
 ```text
@@ -215,7 +215,7 @@ landing:
 The records so far leave findings, each with a tier: tier-1 blocks and cannot be waived, tier-2 may be waived by a person, tier-3 advises.
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 ```text
@@ -236,7 +236,7 @@ findings:
 A waiver needs the person's reason, as the attachment `justification`. Without it the landing is refused:
 
 ```sh
-byoo-surface act waive --mode land --params '{"rule": "ANT-PROGRAM-CARRIED", "record": "https://w3id.org/ant/cases/hotel-keys/program/take-key"}' # exits 3
+byoo act waive --mode land --params '{"rule": "ANT-PROGRAM-CARRIED", "record": "https://w3id.org/ant/cases/hotel-keys/program/take-key"}' # exits 3
 ```
 
 ```text
@@ -251,7 +251,7 @@ byoo-surface act waive --mode land --params '{"rule": "ANT-PROGRAM-CARRIED", "re
 With it, the finding stays visible and is marked waived:
 
 ```sh
-byoo-surface act waive --mode land --justification "the carrier is named in chapter 3" --params '{"rule": "ANT-PROGRAM-CARRIED", "record": "https://w3id.org/ant/cases/hotel-keys/program/take-key"}'
+byoo act waive --mode land --justification "the carrier is named in chapter 3" --params '{"rule": "ANT-PROGRAM-CARRIED", "record": "https://w3id.org/ant/cases/hotel-keys/program/take-key"}'
 ```
 
 ```text
@@ -264,7 +264,7 @@ landing:
 ```
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 ```text
@@ -279,7 +279,7 @@ version: ...
 The data product is rebuilt after every landing, in a folder next to the store. `product` names it and its files:
 
 ```sh
-byoo-surface product
+byoo product
 ```
 
 ```text

@@ -6,17 +6,17 @@ Passages marked *as of version 0.1.0* describe behaviour that may change. The ex
 
 ## Before you start
 
-Your operator gives you the address of the service and a token that names you. Every command below is the `byoo-surface` command line with that service, written `bs`:
+Your operator gives you the address of the service and a token that names you. Every command below is the `byoo` command line with that service, written `bs`:
 
 ```
 export BYOO_SERVICE=<the address your operator gave you>
 export BYOO_SURFACE_TOKEN=<your token>
-bs() { byoo-surface --service "$BYOO_SERVICE" "$@"; }
+bs() { byoo --service "$BYOO_SERVICE" "$@"; }
 ```
 
 Where the examples say "as the scribe" or "as the ethnographer", set `BYOO_SURFACE_TOKEN` to that person's token first. The same operations are offered as tools to any MCP client under the names in the reference (`surface.state` is `state` here, `act.ingest` is `act ingest`), with the same arguments and the same answers.
 
-Working alone on your own machine, with no service, the same commands run locally (`byoo-surface --installed ant --store DIR ...`, see the getting-started guides) and need no bindings file: with none you hold every person role, so separation of duties needs a bindings file; the log records the role each act was made in, and a local actor's name is not checked.
+Working alone on your own machine, with no service, the same commands run locally (`byoo --installed ant --store DIR ...`, see the getting-started guides) and need no bindings file: with none you hold every person role, so separation of duties needs a bindings file; the log records the role each act was made in, and a local actor's name is not checked.
 
 Every call answers in one of three ways, and the exit status tells which:
 
