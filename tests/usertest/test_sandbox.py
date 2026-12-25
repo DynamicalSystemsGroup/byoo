@@ -478,23 +478,29 @@ def throw_away(made: Path) -> None:
 
 
 @pytest.mark.parametrize(
-    ("sig", "to_the_group", "command"),
+    ("sig", "to_the_group", "command", "interrupt_at_entry"),
     [
-        (signal.SIGINT, True, "sleep 300 & echo ready; wait"),
-        (signal.SIGTERM, False, "sleep 300 & echo ready; wait"),
-        (signal.SIGHUP, False, "sleep 300 & echo ready; wait"),
-        (signal.SIGTERM, False, READ_ONLY),
+        (signal.SIGINT, True, "sleep 300 & echo ready; wait", signal.SIG_DFL),
+        (signal.SIGTERM, False, "sleep 300 & echo ready; wait", signal.SIG_DFL),
+        (signal.SIGHUP, False, "sleep 300 & echo ready; wait", signal.SIG_DFL),
+        (signal.SIGTERM, False, READ_ONLY, signal.SIG_DFL),
+        (signal.SIGTERM, False, "sleep 300 & echo ready; wait", signal.SIG_IGN),
     ],
     ids=[
         "interrupt-to-the-group",
         "termination-to-the-script",
         "hang-up-to-the-script",
         "termination-with-a-read-only-folder-left",
+        "termination-with-the-interrupt-ignored-at-entry",
     ],
 )
 def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder(
-    sig, to_the_group, command
+    sig, to_the_group, command, interrupt_at_entry
 ):
+    # The script starts with the interrupt as given here, whatever this run's own is: at its
+    # default, as a terminal gives it, or ignored, as a shell gives a command it starts in the
+    # background. A shell cannot trap a signal ignored when it starts, so that interrupt stays
+    # ignored; a termination still stops the run.
     ready()
     out, err = outputs()
     seen: list[int] = []
@@ -505,6 +511,8 @@ def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder
             stdout=o,
             stderr=e,
             start_new_session=True,  # its own process group, which an interrupt is sent to
+            # no thread of this test runs while it starts, so the hook is safe
+            preexec_fn=lambda: signal.signal(signal.SIGINT, interrupt_at_entry),  # noqa: PLW1509
         )
     try:
         started = until(lambda: out.stat().st_size == len("ready\n"))
