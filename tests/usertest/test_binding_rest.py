@@ -55,6 +55,10 @@ def record_problems(text: str) -> list[str]:
 # ---- what each run is given, from the scenarios' own text ---------------------------------------------
 
 REF = ("reference/README.md", "reference/generic.md")
+REGISTRY = tuple(
+    sorted(p.name for p in importlib.metadata.entry_points(group="byoo_surface.entries"))
+)
+"""Every entry the registry declares, read from the entry-point group the hosted form serves from."""
 GIVEN = {
     "SC-2.1": ("guide/light.md", "guide/user.md", "ant"),
     "SC-2.1 A1": (*REF, "reference/ant.md"),
@@ -70,8 +74,7 @@ GIVEN = {
         "guide/author.md",
         *(f"contracts/{c}.md" for c in ("process-contract", "domain-contract")),
         *(f"contracts/{c}.md" for c in ("coupling-constraints", "assembly-checks")),
-        "ant",
-        "scat",
+        *REGISTRY,
         "guide/user.md",
         *REF,
     ),
