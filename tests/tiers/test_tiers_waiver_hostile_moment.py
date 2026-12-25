@@ -122,7 +122,22 @@ def route_check(expiry, at):
 NOT_TIMES = {k: (lambda k=k: impostor(k, "sub")) for k in ("a str subclass", "a long str subclass")}
 
 
+KEPT = "a str subclass"
+"""Each place a time is read keeps this one value; every value is tried at the one reading of a time below."""
+
+
 @pytest.mark.parametrize("label", NOT_TIMES)
+def test_the_one_reading_of_a_time_refuses_a_str_subclass_that_is_no_time_and_runs_none_of_it(
+    label,
+):
+    v = NOT_TIMES[label]()
+    got = run(waiver_module._moment, "at", v)
+    assert not TRIPWIRE.ran and not CALLS, (TRIPWIRE.ran[:5], CALLS[:5])
+    assert isinstance(got, ValueError), type(got).__name__
+    bounded("at", got)
+
+
+@pytest.mark.parametrize("label", [KEPT])
 def test_a_str_subclass_that_is_no_time_is_refused_as_any_text_is_and_its_repr_never_runs(label):
     v = NOT_TIMES[label]()
     got = {
@@ -161,7 +176,7 @@ def test_each_place_a_time_is_read_hands_it_to_the_one_reading_of_a_time(monkeyp
     for module in (waiver_module, route_module):
         monkeypatch.setattr(module, "_moment", spy)
     for site, call in SITES.items():
-        v = NOT_TIMES["a str subclass"]()
+        v = NOT_TIMES[KEPT]()
         handed.clear()
         run(call, v)
         assert any(h is v for h in handed), f"{site}: the time is not read by `_moment`"

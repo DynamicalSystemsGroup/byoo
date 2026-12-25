@@ -223,9 +223,29 @@ def layer_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str
     return status, text, methods_run()
 
 
-@pytest.mark.parametrize("place", LAYER_PLACES)
-@pytest.mark.parametrize("kind", LAYER_KINDS)
-@pytest.mark.parametrize("route", ["act_trial", "act_land", "terms"])
+KEPT, KEPT_ENDLESS = "list-raising", "list-endless"
+"""The one impostor (held directly) that each entry handing a value to the walk keeps: the walk, `forms.terms_problem`,
+is the route `terms`, tried with every kind in every place, and the test of routing below shows that each entry
+hands its value to it."""
+WALKED = ("act_trial", "act_land", "terms")
+ENDLESS_WALKED = (
+    "act_trial",
+    "act_land",
+    "terms",
+    "plain",
+)  # `plain` is judged by a walk of its own
+
+
+@pytest.mark.parametrize(
+    ("route", "kind", "place"),
+    [
+        pytest.param(route, kind, place, id=f"{route}-{kind}-{place}")
+        for route in WALKED
+        for kind in LAYER_KINDS
+        for place in LAYER_PLACES
+        if route == "terms" or (kind, place) == (KEPT, "direct")
+    ],
+)
 def test_a_subclass_of_a_container_in_a_request_is_refused_by_its_kind_and_none_of_its_methods_runs(
     route, kind, place
 ):
@@ -244,8 +264,15 @@ def test_a_subclass_of_a_container_is_made_plain_by_no_method_of_its_own(kind, p
     assert ran == [], ran
 
 
-@pytest.mark.parametrize("route", ["act_trial", "act_land", "terms", "plain"])
-@pytest.mark.parametrize("kind", ["list-endless", "tuple-endless", "dict-endless"])
+@pytest.mark.parametrize(
+    ("route", "kind"),
+    [
+        pytest.param(route, kind, id=f"{kind}-{route}")
+        for route in ENDLESS_WALKED
+        for kind in ENDLESS
+        if route in ("terms", "plain") or kind == KEPT_ENDLESS
+    ],
+)
 def test_a_subclass_that_never_ends_in_a_request_is_answered_in_time(route, kind):
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
@@ -271,7 +298,6 @@ ARGUMENT_ROUTES = (  # the list or mapping the caller hands in is itself the sub
     "promote_records",
     "signoff_batch",
 )
-SET_KINDS = LAYER_KINDS
 
 
 def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
@@ -330,8 +356,8 @@ def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]
     return status, text, methods_run()
 
 
-@pytest.mark.parametrize("place", LAYER_PLACES)
-@pytest.mark.parametrize("kind", SET_KINDS)
+@pytest.mark.parametrize("place", ["direct"])
+@pytest.mark.parametrize("kind", [KEPT])
 @pytest.mark.parametrize("route", SET_ROUTES)
 def test_a_subclass_of_a_container_in_a_value_an_entry_hands_the_step_is_refused_by_its_kind(
     route, kind, place
@@ -343,7 +369,7 @@ def test_a_subclass_of_a_container_in_a_value_an_entry_hands_the_step_is_refused
     assert ran == [], ran
 
 
-@pytest.mark.parametrize("kind", SET_KINDS)
+@pytest.mark.parametrize("kind", [KEPT])
 @pytest.mark.parametrize("route", ARGUMENT_ROUTES)
 def test_a_subclass_of_a_container_that_is_an_entry_s_own_argument_is_refused_by_its_kind(
     route, kind
@@ -356,7 +382,7 @@ def test_a_subclass_of_a_container_that_is_an_entry_s_own_argument_is_refused_by
 
 
 @pytest.mark.parametrize("route", ["bulk_params", "promote_attach", "call_bulk", "bulk_handles"])
-@pytest.mark.parametrize("kind", ["list-endless", "tuple-endless", "dict-endless"])
+@pytest.mark.parametrize("kind", [KEPT_ENDLESS])
 def test_a_subclass_that_never_ends_in_an_entry_s_value_is_answered_in_time(route, kind):
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
@@ -405,7 +431,7 @@ def refusals(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 @pytest.mark.parametrize("route", ROUTED)
 def test_each_entry_hands_its_value_to_the_walk_that_refuses_a_kind(monkeypatch, route):
     found = refusals(monkeypatch)
-    status, text, _ran = outcome(route, "list-raising", "direct")
+    status, text, _ran = outcome(route, KEPT, "direct")
     assert ROUTED[route] in found, (route, found, status, text[:120])
 
 
@@ -427,10 +453,8 @@ def call_outcome(name: str, kind: str, place: str) -> tuple[str, str, list[str]]
     return "returned", type(got).__name__, methods_run()
 
 
-@pytest.mark.parametrize("place", LAYER_PLACES)
-@pytest.mark.parametrize(
-    "kind", ["list-raising", "tuple-raising", "dict-raising", "mapping-raising"]
-)
+@pytest.mark.parametrize("place", ["direct"])
+@pytest.mark.parametrize("kind", [KEPT])
 @pytest.mark.parametrize("name", [*HOSTILE_NAMES, "act.lift"])
 def test_a_subclass_in_an_argument_is_refused_by_its_kind_before_the_operation_is_looked_for(
     name, kind, place

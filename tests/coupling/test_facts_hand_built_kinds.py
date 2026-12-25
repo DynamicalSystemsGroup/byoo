@@ -248,13 +248,40 @@ POSITIONS = (
 )
 
 
-def cases():
+CHECKS = {"exactly a str": "name", "a tuple or a list": "names", "a mapping": "entries"}
+"""The check inside `facts_kinds` that judges a place, by what the place says a value is not; a place that holds
+one declaration is judged by `single`, and `derived` by a check of its own."""
+
+
+def check_of(pos: Position) -> str | None:
+    return None if pos.name == "derived" else CHECKS.get(pos.phrase, "single")
+
+
+def kept(pos: Position) -> str:
+    """The one impostor every place of a kind keeps."""
+    return "a subclass of str that raises" if pos.phrase == "exactly a str" else "a probe"
+
+
+FULL = {"name": "status name", "names": "status names", "entries": "statuses", "single": "facts"}
+"""The one place of each check that is tried with every value; every other place of that check keeps its `kept`
+impostor (the test of routing below shows that it is judged by the same check), and `derived`, judged by a check
+of its own, is tried with every value."""
+
+
+def every_case():
     unhashable = ("an empty list", "a list of ints", "a dict", "a set")
     for p in POSITIONS:
         for label in HOSTILE:
             if label in p.valid or (p.key and label in unhashable):
                 continue
             yield pytest.param(p, label, id=f"{p.name}-{label}")
+
+
+def cases():
+    for case in every_case():
+        p, label = case.values
+        if check_of(p) is None or FULL[check_of(p)] == p.name or label == kept(p):
+            yield case
 
 
 COUPLINGS = (threshold("c1", "bud"), ladder("c3", [("sprout", "note")]))
@@ -299,19 +326,6 @@ def test_a_value_that_is_not_what_the_field_says_is_one_reason_at_its_place(pos,
 
 # ---- each place hands its value to the check of its kind in `facts_kinds`
 
-CHECKS = {"exactly a str": "name", "a tuple or a list": "names", "a mapping": "entries"}
-"""The check inside `facts_kinds` that judges a place, by what the place says a value is not; a place that holds
-one declaration is judged by `single`, and `derived` by a check of its own."""
-
-
-def check_of(pos: Position) -> str | None:
-    return None if pos.name == "derived" else CHECKS.get(pos.phrase, "single")
-
-
-def kept(pos: Position) -> str:
-    """The one impostor every place of a kind keeps."""
-    return "a subclass of str that raises" if pos.phrase == "exactly a str" else "a probe"
-
 
 def handed(check: str, run) -> list[object]:
     """The values the check `check` inside `facts_kinds` was handed while `run` ran."""
@@ -355,7 +369,12 @@ def test_a_member_of_a_set_is_handed_to_the_check_of_a_name():
         )
 
 
-@pytest.mark.parametrize(("pos", "label"), list(cases())[::7])
+CHECKED = "constraint tier-a subclass of str that raises"
+"""Of the cases this test once took (every seventh), the one it keeps: `check` and `Evaluator` hand the facts to
+`verify_couplings`, whose every place is tried above."""
+
+
+@pytest.mark.parametrize(("pos", "label"), [c for c in list(every_case())[::7] if c.id == CHECKED])
 def test_check_and_the_evaluator_refuse_it_with_that_reason(pos, label):
     facts = pos.build(HOSTILE[label])
     wanted = [str(r) for r in reasons_of(facts)]
@@ -430,7 +449,12 @@ BAD_MEMBERS = {
 }
 
 
-@pytest.mark.parametrize("label", BAD_MEMBERS)
+MEMBER_KEPT = "a subclass of str that raises"
+"""A set's members are judged by one check: every bad member is tried inside the cap of a set, and the other
+cases keep this one."""
+
+
+@pytest.mark.parametrize("label", [MEMBER_KEPT])
 @pytest.mark.parametrize("make", SETS.values(), ids=SETS)
 def test_a_set_member_past_the_cap_of_the_display_sort_is_judged(make, label):
     derived = make({*(str(i) for i in range(PAST_THE_CAP)), BAD_MEMBERS[label]})
@@ -442,8 +466,15 @@ def test_a_set_member_past_the_cap_of_the_display_sort_is_judged(make, label):
     assert "member of derived" in got[0].where + got[0].found, str(got[0])
 
 
-@pytest.mark.parametrize("label", BAD_MEMBERS)
-@pytest.mark.parametrize("make", SETS.values(), ids=SETS)
+@pytest.mark.parametrize(
+    ("make", "label"),
+    [
+        pytest.param(make, label, id=f"{name}-{label}")
+        for name, make in SETS.items()
+        for label in BAD_MEMBERS
+        if make is set or label == MEMBER_KEPT
+    ],
+)
 def test_a_set_member_inside_the_cap_is_judged(make, label):
     facts = replace(FACTS, derived=make({"d1", "d2", BAD_MEMBERS[label]}))
     got = reasons_of(facts)

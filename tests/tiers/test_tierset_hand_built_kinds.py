@@ -100,10 +100,18 @@ def one_reason(call, place: str, phrase: str) -> None:
 
 
 FLAGS = ("blocks", "waivable", "advisory")
+FULL_FLAG, KEPT = "blocks", "one"
+"""The three flags are judged by one check (the test below shows it): every value is tried at `FULL_FLAG`, and the
+other flags keep `KEPT`, the number 1, which equals `True` and hashes as it does."""
+FLAG_CASES = [
+    pytest.param(flag, label, id=f"{label}-{flag}")
+    for label in HOSTILE
+    for flag in FLAGS
+    if flag == FULL_FLAG or label == KEPT
+]
 
 
-@pytest.mark.parametrize("flag", FLAGS)
-@pytest.mark.parametrize("label", [k for k in HOSTILE])
+@pytest.mark.parametrize(("flag", "label"), FLAG_CASES)
 def test_a_flag_of_a_tier_that_is_not_exactly_a_bool_is_a_reason_at_its_place(flag, label):
     kw = {"blocks": False, "waivable": False, "advisory": False, flag: HOSTILE[label]}
     one_reason(lambda: Tier("a", **kw), f"tier 'a', {flag}", "exactly a bool")
@@ -111,7 +119,7 @@ def test_a_flag_of_a_tier_that_is_not_exactly_a_bool_is_a_reason_at_its_place(fl
 
 def test_the_three_flags_of_a_tier_are_refused_by_its_one_check_of_a_flag():
     def raised_at(flag):
-        kw = {"blocks": False, "waivable": False, "advisory": False, flag: HOSTILE["one"]}
+        kw = {"blocks": False, "waivable": False, "advisory": False, flag: HOSTILE[KEPT]}
         _got, exc = refusal_of(lambda: Tier("a", **kw))
         assert isinstance(exc, ValueError), f"{flag}: {type(exc).__name__}"
         tb = exc.__traceback__

@@ -25,11 +25,9 @@ HOSTILE = {
     k: (lambda k=k: impostor(k))
     for k in ("an object of the author's class", "a time with a zone of the author's kind")
 }
-PLACES = {
-    "a field": lambda c, v: c.update(note=v()),
-    "a nested list": lambda c, v: c.update(note={"a": [v()]}),
-    "a tuple": lambda c, v: c.update(note=(v(),)),
-}
+# Each value is tried at one place: the store hands the records to the step's plain copy (the test below shows
+# it), which walks every place of them.
+PLACES = {"a field": lambda c, v: c.update(note=v())}
 
 
 @pytest.fixture(autouse=True)
