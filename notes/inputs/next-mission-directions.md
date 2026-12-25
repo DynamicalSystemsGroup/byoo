@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:44 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:46 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -204,3 +204,9 @@ Said at about 11:44.
 > command and custodian are named as abstract stakeholders which address the higher level goal setting and policymaking, as well as the provision and security of the relevant software and its production deployment.
 >
 > we need to make sure we're very clear about what is and is not in scope
+
+## 30. The real world in the picture
+
+Said at about 11:46, on the picture of direction 29.
+
+> the operators have bidirectional arrow with the real world, and the software systems can read and write to the real world insofar as sensors and actuators are provided.
