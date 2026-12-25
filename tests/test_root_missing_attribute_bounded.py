@@ -8,10 +8,9 @@ name before the module sees it."""
 
 import random
 import string
-import subprocess
-import sys
 
 import pytest
+from child import run_child
 
 import byoo
 from byoo.shown import NAME_SHOWN
@@ -311,7 +310,5 @@ def test_importing_the_root_stays_light_and_cycle_free():
         "else:\n"
         "    raise SystemExit('no refusal')\n"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, timeout=10, check=False
-    )
+    done = run_child(code, timeout=10)
     assert done.returncode == 0, done.stderr

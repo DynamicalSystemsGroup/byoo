@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from child import ChildResult, run_child
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "check_vocabulary.py"
@@ -937,14 +938,8 @@ UNREADABLE = (
 )
 
 
-def run_without_the_entry(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, "-c", UNREADABLE, *args],
-        check=False,
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-    )
+def run_without_the_entry(*args: str) -> ChildResult:
+    return run_child(UNREADABLE, args=args, cwd=ROOT)
 
 
 def test_an_entry_that_cannot_be_imported_is_an_error_with_a_message_not_a_pass():
