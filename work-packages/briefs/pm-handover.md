@@ -240,3 +240,10 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **g57 on macOS:** every shard green except s3's 9 known cases. The g57b partial run (fast, s3, coverage) started at 04:18.
   - **WP6e-U2r:** bound (6881973a, 895 lines); its SEEDS review is running. Three rulings are asked of the ACE: SC-2.1's A1 brief, hosting SC-5.1, SC-4.1's condition (c). U2r owns bindings-entries.json for the run groups.
   - **WP6e-U2w:** the walk sheet, split out of U2r; byoo-wt/WP6e-U2w; writer running.
+- **04:21 update:**
+  - **The ACE's U2 rulings** are in WP6e-decisions, 04:21.
+  - **U2f:** writer adding the routed machine brief to the composer; delta check after.
+  - **U2d:** maker's entry hosted from a folder; byoo-wt/WP6e-U2d; writer running.
+  - **U2g:** bound (43fd81a0, 1,085 lines); SEEDS review running. After the composer change: a fix round for the A1 briefs, then the new narrow SC-3.2-agentic unit.
+  - **U2r:** SEEDS review running. After the composer change and U2d's interface: a fix round for SC-2.1's A1, the SC-4.1 check on heavy-glossary, SC-5.1 hosted through U2d, and the identities (A2; cy and dex for U2g; maker-1 rows) in bindings-entries.json, which U2r alone edits.
+  - **U2w:** writer running.
