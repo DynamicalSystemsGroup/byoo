@@ -448,7 +448,6 @@ LOST_CHILD = """
 # {root}
 import importlib.util, json, os, signal, sys, time
 sys.path.insert(0, {here!r})
-sys.path.insert(0, {support!r})  # the site imports the helper: pytest's `pythonpath` does not reach a child
 spec = importlib.util.spec_from_file_location("site", {path!r})
 mod = importlib.util.module_from_spec(spec)
 sys.modules["site"] = mod
@@ -484,9 +483,7 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     """A worker killed from outside fails `pmap`, in a child killed on a time limit (the old pool hung for ever)."""
     pids = tmp_path / "pids"
     path = SITES[key]
-    code = LOST_CHILD.format(
-        root=ROOT, here=str(path.parent), support=str(HELPER.parent), path=str(path), pids=str(pids)
-    )
+    code = LOST_CHILD.format(root=ROOT, here=str(path.parent), path=str(path), pids=str(pids))
     env = {**os.environ, VAR: "2"}
     try:
         done = subprocess.run(

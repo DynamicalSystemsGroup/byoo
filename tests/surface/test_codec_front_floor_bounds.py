@@ -28,7 +28,6 @@ rows, 4194305 for the empty lists, the same for 5 and for 10 million.
 from __future__ import annotations
 
 import json
-import os
 import subprocess
 import sys
 import textwrap
@@ -124,13 +123,11 @@ CHILD = textwrap.dedent(
 
 
 def _child(kind: str, size: int, standin: bool = False, limit: int = DEFAULT) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"kind": kind, "size": size, "limit": limit, "standin": standin})
     try:
         done = subprocess.run(
             [sys.executable, "-c", CHILD, spec],
             check=False,
-            env=env,
             capture_output=True,
             text=True,
             timeout=60.0,
