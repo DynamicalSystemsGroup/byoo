@@ -24,6 +24,8 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
 
 The repository defines the base class, carries a few example classes, and shows how to write, instantiate and use one's own: bring your own ontology.
 
+Mission 2 aims at a minimum viable product: one the chief engineer can use to instantiate MCP servers that serve as executable SOPs. What the first mission delivered is its starting point, not a constraint on its names or shape.
+
 ![The three levels: the abstract byoo base; a concrete class with its five parts; a deployed instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
 
 ![A concrete class's dependency structure: five independent parts joined by six coupling policies, all in the base's vocabulary.](docs/images/dependency-structure.svg)
@@ -185,4 +187,5 @@ Research, then architecture and interface contracts, then detailed design, all b
 - **OD-2** (25 Dec, 09:58): RDF, SysML v2, MongoDB and SQLite, all usable; stores may be remote; permissions by state and role; identity deferred, later refined by directions 48 and 49 (G9).
 - **OD-3** (25 Dec, 09:58): a measured simplicity bar (R-12).
 - **The command is `byoo`** (25 Dec, 08:54; `WP7-decisions.md`).
+- **No `byoo-surface`** (25 Dec, 16:59; direction 55): the first mission's name is not kept. The package, command, image, MCP server and settings Mission 2 delivers carry byoo's own names.
 - **Approval** (25 Dec, 13:44): the scope, its defaults, the primer, the prior-art index and the breakdown; the freeze lifted.

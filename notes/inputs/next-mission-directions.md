@@ -364,3 +364,9 @@ Said at about 13:43, on the dependency figure.
 Said at about 13:43.
 
 > you need to do another broad consistency and drift check. we always need to revisit our mission package after iterations to make sure the whole thing is ready.
+
+## 55. The name, and a minimum viable product
+
+Said at about 16:59, after the ACE explained that `byoo-surface` was the agents' name for the operating surface of the first mission's amendment 3.
+
+> i do not like the name so don't keep it. i think even if we accept it as part of what was delivered in mission-1 the scope of mission-2 reorients towards a minimum viable product i can use to instantiate MCP servers to serve as executable SOPs
