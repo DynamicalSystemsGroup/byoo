@@ -33,10 +33,12 @@ test follows the rule with the nearest helper that exists.
 
 ## Where the shared helpers live
 
-`tests/` is not a package. Until the class-4 unit sets pytest's `pythonpath` (approved, in `pyproject.toml`),
-the existing tests reach `tests/support` by inserting it into `sys.path` when the file is imported. That is the
-known class-4 defect, which rule 5 forbids; once class 4 lands, a new test imports these helpers directly and
-does not copy the pattern.
+`tests/` is not a package. The folders the tests share (`tests/support`, `tests/surface`, `tests/shown`,
+`tests/step`, `tests/tiers` and `tests` itself) are on the path for the whole run, set once by pytest's
+`pythonpath` in `pyproject.toml`: a test imports these helpers directly and edits no `sys.path`
+(`tests/test_no_state_at_import.py` fails on an edit at import). A child process does not inherit the setting:
+its own text puts on its path the folders it imports from, and a file that also runs as a program does so in its
+`if __name__ == "__main__":` block. A new shared folder is added to the setting, not to a test.
 
 - `tests/support/pool_support.py`: workers for a map (`map_in_workers`, `WorkerMap`), the worker cap
   (`worker_cap`) and the failures of a lost or late worker (rule 1).

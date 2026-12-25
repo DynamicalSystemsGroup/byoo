@@ -15,7 +15,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 SCAT = ROOT / "packages" / "scat-tools"
-sys.path.insert(0, str(SCAT / "tests" / "checks"))
+if (
+    __name__ == "__main__"
+):  # a program, run in SCAT's environment: it reaches SCAT's fixture helpers
+    sys.path.insert(0, str(SCAT / "tests" / "checks"))
 
 import helpers
 from scat_tools.checks import check_page, check_page_at_done, check_vault

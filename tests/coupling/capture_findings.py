@@ -35,7 +35,8 @@ from pathlib import Path
 from scat_tools.checks import run as checks_run
 from scat_tools.vault import read_vault
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+if __name__ == "__main__":  # run as a program: pytest's `pythonpath` does not reach it
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 
 from pool_support import map_in_workers
 

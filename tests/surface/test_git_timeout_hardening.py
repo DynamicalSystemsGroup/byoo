@@ -31,6 +31,7 @@ from byoo_surface.layer.refusals import RAISED, Stop, stop
 from byoo_surface.mcp import __main__ as mcp_main
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
+from platform_probes import processes_with, was_killed
 from probes_kit import one_line, opened
 from support import budgets
 from test_git_timeout import (
@@ -47,10 +48,6 @@ from test_git_timeout import (
     _strays,
     _try,
 )
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from platform_probes import processes_with, was_killed
 
 
 @pytest.fixture

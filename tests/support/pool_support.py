@@ -36,9 +36,8 @@ The items and `fn` reach the workers by fork (they are inherited, not pickled), 
 is fine; only the results are pickled. The workers are `Process`es of the fork context; `WorkerMap.workers` is the
 size asked for (the stub of `test_worker_cap.py` records it where the map starts, and forks nothing).
 
-This module imports the standard library only: the sites reach it with
-`sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))` (tests/ is not a package), and two of
-them are scripts that run in SCAT's environment. `worker_cap` below is the same text as the sites' own (checked
+This module imports the standard library only: the sites reach it through pytest's `pythonpath` (tests/ is not a
+package), and two of them are scripts that run in SCAT's environment and put this folder on their path themselves. `worker_cap` below is the same text as the sites' own (checked
 in `tests/domain/test_worker_cap.py`).
 """
 

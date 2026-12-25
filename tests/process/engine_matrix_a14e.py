@@ -16,7 +16,6 @@ import sys
 import types
 from unittest.mock import MagicMock, Mock, create_autospec
 
-sys.path.insert(0, "tests/process")
 import engine_kit_a14e as kit
 from engine_kit_a14e import ONTOLOGY, LoudText, Named, Shelf, Text
 

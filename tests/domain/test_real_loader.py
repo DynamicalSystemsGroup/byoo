@@ -43,7 +43,6 @@ import hashlib
 import json
 import os
 import re
-import sys
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -53,15 +52,12 @@ import pytest
 import scat_differential as differential
 import scat_records
 import scat_vault_adapter
+from pool_support import map_in_workers
 from rdflib import Graph, Literal
 from rdflib.namespace import RDF, SKOS
 from scat_tools.checks import run as checks_run
 from scat_tools.checks.ctx import NODE_TYPES, Ctx
 from scat_tools.vault import read_vault
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tests" / "domain"

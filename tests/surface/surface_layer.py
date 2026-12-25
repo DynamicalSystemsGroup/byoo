@@ -5,15 +5,8 @@ returns every text that came out, the errors caught among them (`surface_checks.
 from __future__ import annotations
 
 import dataclasses
-import sys
 from collections.abc import Callable, Iterable
-from pathlib import Path
 from typing import Any
-
-HERE = Path(__file__).resolve().parent
-for folder in (HERE, HERE.parent / "shown", HERE.parent / "support"):
-    if str(folder) not in sys.path:
-        sys.path.insert(0, str(folder))
 
 from byoo_surface.cli import local
 from byoo_surface.export.reading import ExportFault

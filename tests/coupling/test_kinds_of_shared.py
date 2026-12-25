@@ -7,20 +7,15 @@ bounded line of a class that the old `except` still catches, and a raise of a co
 from __future__ import annotations
 
 import enum
-import sys
 import types
 from collections import deque
-from pathlib import Path
 from typing import ClassVar
 
 import pytest
+from platform_probes import os_error_for
 
 from byoo.kinds_of import bounded_lines, is_empty, kept_as, raised_by, str_kind_text
 from byoo.shown import TEXT_BOUND
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from platform_probes import os_error_for
 
 
 class Loud(str):

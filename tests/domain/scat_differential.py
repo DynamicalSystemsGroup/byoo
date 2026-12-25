@@ -43,7 +43,8 @@ from scat_tools.vault import read_vault
 
 from byoo.domain import CONFORM, conform
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+if __name__ == "__main__":  # run as a program: pytest's `pythonpath` does not reach it
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 
 from pool_support import WorkerMap
 

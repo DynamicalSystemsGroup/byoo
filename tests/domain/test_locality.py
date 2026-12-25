@@ -31,7 +31,6 @@ import gzip
 import hashlib
 import json
 import os
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -39,6 +38,7 @@ from pathlib import Path
 import pytest
 import scat_records
 import test_locality_seeds as seeds
+from pool_support import map_in_workers
 from rdflib import Graph
 from rdflib.namespace import SH
 from scat_tools.checks.problem import REGISTRY
@@ -46,10 +46,6 @@ from scat_tools.vault import read_vault
 
 from byoo.domain import conform
 from byoo.domain.region import checked_region, judge_region
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests" / "domain" / "data" / "scat_corpus.json.gz"

@@ -26,6 +26,9 @@ members = ["packages/*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+# The folders the tests share, put on the path once for the whole run (tests/ is not a package): no test module
+# edits sys.path when it is imported. A child process does not inherit this; it sets its own path.
+pythonpath = ["tests/support", "tests/surface", "tests/shown", "tests/step", "tests/tiers", "tests"]
 
 [tool.ruff]
 line-length = 100
