@@ -8,7 +8,9 @@ test follows the rule with the nearest helper that exists.
 ## Rules
 
 1. **Processes.** Start a process only through the shared child runner or `pool_support`. A test writes no
-   watcher loop, worker cap or reader of a child's JSON line of its own.
+   watcher loop, worker cap or reader of a child's JSON line of its own. A test starts no thread of its own
+   before a pool map or a fork; any fork with live threads shows in pytest's warnings summary (`filterwarnings`
+   in `pyproject.toml`), and the gate verdicts record the count.
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
@@ -18,7 +20,12 @@ test follows the rule with the nearest helper that exists.
    say a process was killed, not by which signal number, unless the contract names the signal (then by its name,
    `signal.SIGKILL`, never read from the code under test).
 5. **No state at import.** Change no `sys.path`, `sys.modules`, environment variable, working directory or
-   module global when a test file is imported; use a fixture, which gives it back.
+   module global when a test file is imported, under any name (`tests/test_no_state_at_import.py`); use a
+   fixture, which gives it back. Four registrations at import are designed exemptions, each an append-only
+   registry filled once: `register_hostile` into `shown_hostile` (hostile values added beside the drivers that
+   use them), `@driver` into `shown_drivers.DRIVERS` (a driver registered where it is defined), rows into
+   `byoo.shown_registry.REGISTRY` (the producers' table the repo-wide net reads) and `budgets._measured` (the
+   session's time factor, measured once by design).
 6. **Hostile values.** Take hostile values and impostor kinds from the shared hostile module; a new one is added
    there, not in the test that needs it.
 7. **Time and memory.** No wall-clock or memory number is a pass condition except through the shared budgets
@@ -33,10 +40,12 @@ test follows the rule with the nearest helper that exists.
 
 ## Where the shared helpers live
 
-`tests/` is not a package. Until the class-4 unit sets pytest's `pythonpath` (approved, in `pyproject.toml`),
-the existing tests reach `tests/support` by inserting it into `sys.path` when the file is imported. That is the
-known class-4 defect, which rule 5 forbids; once class 4 lands, a new test imports these helpers directly and
-does not copy the pattern.
+`tests/` is not a package. The folders the tests share (`tests/support`, `tests/surface`, `tests/shown`,
+`tests/step`, `tests/tiers` and `tests` itself) are on the path for the whole run, set once by pytest's
+`pythonpath` in `pyproject.toml`: a test imports these helpers directly and edits no `sys.path`
+(`tests/test_no_state_at_import.py` fails on an edit at import). A child process does not inherit the setting:
+its own text puts on its path the folders it imports from, and a file that also runs as a program does so in its
+`if __name__ == "__main__":` block. A new shared folder is added to the setting, not to a test.
 
 - `tests/support/pool_support.py`: workers for a map (`map_in_workers`, `WorkerMap`), the worker cap
   (`worker_cap`) and the failures of a lost or late worker (rule 1).
@@ -50,5 +59,9 @@ does not copy the pattern.
 - *Later:* the child runner and its memory watcher (`tests/support/child.py`, rule 1), the role sizes
   (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/records.py`, rule 3), the hostile values
   (`tests/support/hostile.py`, rule 6) and the pin tables
-  (`tests/support/pins.py`, rule 8); for rule 5, `pythonpath` set once and session fixtures in a folder's
-  `conftest.py`.
+  (`tests/support/pins.py`, rule 8).
+
+A result that more than one test file reads (a child's run, a built registry) is held by a session fixture in
+the folder's `conftest.py` (`tests/assembly/conftest.py`: `outcomes`), not by a cache on a helper module: the
+fixture gives it back when the session ends (rule 5). A registry a module fills is frozen once filled
+(`types.MappingProxyType`).

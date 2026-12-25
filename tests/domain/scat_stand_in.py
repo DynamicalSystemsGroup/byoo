@@ -25,6 +25,7 @@ import json
 import re
 import tomllib
 import urllib.parse
+from types import MappingProxyType
 
 from rdflib import RDF, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import OWL, SKOS, XSD
@@ -36,16 +37,22 @@ from scat_tools.tbox import SCAT, ttl_text
 from scat_tools.vault import blank_code, entry_target, link_entries
 
 REC = Namespace("https://w3id.org/scat/records#")
-KEYS = {}  # page type key -> class, from scat.ttl
-EDGE_CLASS = {}  # edge type slug -> its term in scat.ttl: a row is a record of that class
-_g = Graph().parse(data=ttl_text(), format="turtle")
-for cls, key in _g.subject_objects(SCAT.key):
-    if str(key) in PAGE_TYPES and (cls, RDF.type, OWL.Class) in _g:
-        KEYS[str(key)] = cls
 
 
-for term, slug in _g.subject_objects(SCAT.slug):
-    EDGE_CLASS[str(slug)] = term
+def _classes() -> tuple[MappingProxyType, MappingProxyType]:
+    """From scat.ttl, read once: page type key -> class, and edge type slug -> its term (a row is a record of that
+    class)."""
+    g = Graph().parse(data=ttl_text(), format="turtle")
+    keys = {
+        str(key): cls
+        for cls, key in g.subject_objects(SCAT.key)
+        if str(key) in PAGE_TYPES and (cls, RDF.type, OWL.Class) in g
+    }
+    edges = {str(slug): term for term, slug in g.subject_objects(SCAT.slug)}
+    return MappingProxyType(keys), MappingProxyType(edges)
+
+
+KEYS, EDGE_CLASS = _classes()
 
 
 class Ids:

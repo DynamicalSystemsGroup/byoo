@@ -43,22 +43,18 @@ import json
 import os
 import re
 import statistics
-import sys
 import time
 from pathlib import Path
 
 import pytest
 from ant_entry import domain
+from pool_support import map_in_workers
 from rdflib import Graph, Literal, Namespace, URIRef
 from rdflib.namespace import RDF, SH
 
 from byoo.domain import Registry
 from byoo.domain.neighbourhood import widen
 from byoo.domain.region import CheckedRegion, checked_region, judge_region, reach_of, touched_set
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 CASES_DOC = ROOT / "docs" / "ant" / "cases.md"

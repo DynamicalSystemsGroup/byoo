@@ -1,7 +1,7 @@
 """WP5e U6a, U6b: the adapter from SCAT's `read_vault` to the records graph, the real loader of the differential.
 
 `load(root)` reads a vault directory with SCAT's own `read_vault` and builds the graph the domain conformance
-engine is run over, in the same form as the stand-in (`scat_records.py`; the vocabulary is documented there): `rec:`
+engine is run over, in the same form as the stand-in (`scat_stand_in.py`; the vocabulary is documented there): `rec:`
 names the properties and markers of a record, the page types are the classes of `scat.ttl`. It states the loader
 facts L1 to L13 of `docs/rule-form/loader-facts.md`.
 

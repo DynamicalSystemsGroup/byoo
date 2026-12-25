@@ -23,6 +23,8 @@ from byoo_surface.layer import discover
 from byoo_surface.layer.registry import Registry
 from glossary_entry import domain as glossary
 from glossary_entry import worked
+from rdflib import Graph, Literal
+from rdflib.namespace import SH
 
 from byoo.assembly import Pairing, assemble, check
 from byoo.step import COUPLING_CONSTRAINT, InMemoryTrialPort, Landing, Request, TrialCopy
@@ -180,3 +182,107 @@ def test_the_sign_off_names_are_the_accepting_person_s_word_as_the_registry_says
         (ROOT / "docs" / "registry" / "registry.md").read_text(encoding="utf-8").split()
     )
     assert LIMIT in record
+
+
+# ---- a field the glossary declares single-valued holds one text, never a list --------------------------------
+
+SINGLE_VALUED = "SINGLE-VALUED"
+"""The finding of a single-valued field holding a list, as `registry.md` names it."""
+UNATTESTED = "SIGNOFF-ONLY-BY-ACCEPTANCE"
+"""The sign-off coupling's finding below `accepted`, as `registry.md` names it."""
+
+
+def _single_valued() -> set[str]:
+    """The field keys whose predicate the published shapes declare `sh:maxCount 1`, read from the schema itself."""
+    shapes = Graph().parse(glossary.PUBLISHED_SHAPES)
+    one = {
+        shapes.value(prop, SH.path)
+        for prop in shapes.objects(None, SH.property)
+        if shapes.value(prop, SH.maxCount) is not None and int(shapes.value(prop, SH.maxCount)) == 1
+    }
+    return {key for key, p in glossary.FIELD_PREDICATES.items() if p in one}
+
+
+def test_the_schema_declares_the_sign_off_fields_single_valued_and_registry_names_the_finding():
+    assert set(SIGNED) <= _single_valued()
+    assert "boundedBy" not in _single_valued()
+    record = (ROOT / "docs" / "registry" / "registry.md").read_text(encoding="utf-8")
+    assert f"`{SINGLE_VALUED}`" in record
+
+
+def _listed_fields(fields):
+    return {k: [v] for k, v in fields.items()}
+
+
+@pytest.mark.parametrize("key", list(SIGNED))
+@pytest.mark.parametrize("action", ["revise_entry", "add_entry"])
+def test_an_agent_writing_a_sign_off_field_as_a_one_element_list_on_a_draft_face_is_refused(
+    key, action
+):
+    step, port, face = _step()
+    before = dict(port.records)
+    fields = _listed_fields({key: SIGNED[key]})
+    if action == "add_entry":
+        record = {k: v for k, v in port.records[face].items() if k not in ("type", "status", key)}
+        made = {"record": face + "-again", "type": FACE, "fields": {**record, **fields}}
+        named = face + "-again"
+    else:
+        made, named = {"record": face, "fields": fields}, face
+    got = step.land(Request(action, "ace-1", agentic.ACE, CARRIED, made))
+    assert _kind(got) == OUTSIDE, got
+    found = {(f.id, f.record, f.place) for f in got.findings}
+    assert (SINGLE_VALUED, named, key) in found, found
+    assert (UNATTESTED, named) in {(i, r) for i, r, _ in found}, found
+    assert port.records == before
+
+
+def _draft_holding(records, key):
+    """A draft record whose type declares `key`, by name, from the glossary's declaration."""
+    types = {t.key for t in glossary.declaration().types if key in {f.key for f in t.fields}}
+    return next(
+        n for n, r in sorted(records.items()) if r["type"] in types and r["status"] == "draft"
+    )
+
+
+@pytest.mark.parametrize("key", sorted(_single_valued()))
+def test_an_agent_writing_any_single_valued_field_as_a_list_is_refused_though_its_graph_is_the_same(
+    key,
+):
+    step, port, _ = _step()
+    name = _draft_holding(port.records, key)
+    before = dict(port.records)
+    value = port.records[name].get(key, "a text")
+    made = {"record": name, "fields": {key: [value]}}
+    got = step.land(Request("revise_entry", "ace-1", agentic.ACE, CARRIED, made))
+    assert _kind(got) == OUTSIDE, got
+    assert (SINGLE_VALUED, name, key) in {(f.id, f.record, f.place) for f in got.findings}
+    assert port.records == before
+
+
+def test_a_list_holding_explicit_planted_on_a_draft_face_is_found_unattested():
+    copy = pairing.seed()
+    face = next(
+        n for n, r in sorted(copy.records.items()) if r["type"] == FACE and r["status"] == "draft"
+    )
+    copy.records[face] = {**copy.records[face], "provenance": ["explicit"]}
+    found = {(f.id, f.record, f.place, f.sense) for f in pairing.unattested(copy)}
+    assert (UNATTESTED, face, "provenance", "hard") in found, found
+
+
+def test_the_seed_reads_a_face_s_provenance_as_its_members(monkeypatch):
+    graph = worked.graph()
+    (face,) = {
+        s
+        for s, o in graph.subject_objects(glossary.FIELD_PREDICATES["provenance"])
+        if str(o) == "explicit"
+    }
+    graph.add((face, glossary.FIELD_PREDICATES["provenance"], Literal("inferred")))
+    monkeypatch.setattr(pairing.worked, "graph", lambda: graph)
+    assert pairing.seed().records[str(face)]["status"] == agentic.ACCEPTED
+
+
+def test_the_checkpoint_is_read_through_the_name_map_so_a_second_pairing_reuses_it():
+    # the face signed at `accepted`; a hard finding is the glossary's problem, the agentic process's block
+    point = pairing.CHECKPOINT
+    assert (point.face, point.threshold, point.tier) == (FACE, agentic.ACCEPTED, "block")
+    assert set(SIGNED) <= point.single == _single_valued()

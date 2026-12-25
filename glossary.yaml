@@ -153,7 +153,7 @@ differential test: >-
   the eight rules of WP5e, also by their counts.
 records loader: >-
   What turns a vault into the records graph the shapes run over, of which two exist, both in `tests/domain/` (the
-  stand-in `scat_records.py` and the adapter over SCAT's `read_vault`, `scat_vault_adapter.py`), neither judging a
+  stand-in `scat_stand_in.py` and the adapter over SCAT's `read_vault`, `scat_vault_adapter.py`), neither judging a
   rule's condition.
 loader fact: >-
   A statement a records loader makes in the graph for the shapes to read (L1 to L13 of

@@ -18,6 +18,7 @@ import json
 import warnings
 from pathlib import Path
 
+import domain_matrix_cases
 import pytest
 from domain_matrix_cases import CASES, LEFT, WRONG_KIND
 
@@ -27,6 +28,16 @@ from byoo.shown import TEXT_BOUND
 PARENT = json.loads(
     (Path(__file__).resolve().parent / "data" / "domain_parent_outcomes.json").read_text()
 )
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _scratch(tmp_path_factory):
+    """The folder of the files the loader cases read, made once for the session and given back after it."""
+    folder = tmp_path_factory.mktemp("domain-matrix")
+    domain_matrix_cases.write_scratch(folder)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(domain_matrix_cases, "SCRATCH", folder)
+        yield folder
 
 
 def left_raising(name: str) -> bool:

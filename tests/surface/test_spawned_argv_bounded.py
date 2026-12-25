@@ -17,17 +17,12 @@ from __future__ import annotations
 
 import os
 import subprocess
-import sys
-from pathlib import Path
 
 import pytest
 import test_outside_commands as outside
 from byoo_surface.cli.main import ERROR_LIMIT
-from probes_kit import _env, index_file
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
 from platform_limits import MAX_ARG_STRLEN
+from probes_kit import _env, index_file
 
 OPTION_FLOOR_FACTOR = 20
 """The fewest times `ERROR_LIMIT` the unknown long option must hold, so the test still shows it cut short."""

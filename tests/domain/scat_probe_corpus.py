@@ -24,8 +24,11 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT / "docs" / "rule-form"))
-sys.path.insert(0, str(ROOT / "packages" / "scat-tools" / "tests" / "checks"))
+if (
+    __name__ == "__main__"
+):  # a program, run in SCAT's environment: it reaches the probes and SCAT's helpers
+    sys.path.insert(0, str(ROOT / "docs" / "rule-form"))
+    sys.path.insert(0, str(ROOT / "packages" / "scat-tools" / "tests" / "checks"))
 
 import helpers as H  # SCAT's own test helpers
 import scat_side  # the probes of the classification by run

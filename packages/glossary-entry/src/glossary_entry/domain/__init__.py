@@ -250,17 +250,24 @@ def boundary_types(rule, domain, records):
 
 
 def sign_off(rule, domain, records):
-    """GLO-SIGNOFF: an explicit face carries signedOffBy and signedOffAt; a face not explicit carries neither."""
+    """GLO-SIGNOFF: an explicit face carries signedOffBy and signedOffAt; a face not explicit carries neither. Each
+    value is read by its members (`_listed`), as a field of several values is: a face is explicit when `explicit`
+    is among its provenances, and a sign-off field is held when one of its values is not blank."""
     for r in records:
         if r.type in rule.types:
-            held = [k for k in ("signedOffBy", "signedOffAt") if str(r.values.get(k, "")).strip()]
-            if r.values.get("provenance") == "explicit" and len(held) < 2:
+            held = [
+                k
+                for k in ("signedOffBy", "signedOffAt")
+                if any(str(v).strip() for v in _listed(r.values.get(k)))
+            ]
+            explicit = "explicit" in _listed(r.values.get("provenance"))
+            if explicit and len(held) < 2:
                 yield (
                     r.id,
                     "an explicit canonical definition needs signedOffBy and signedOffAt",
                     "provenance",
                 )
-            elif r.values.get("provenance") != "explicit" and held:
+            elif not explicit and held:
                 yield r.id, "a sign-off on a canonical definition that is not explicit", held[0]
 
 

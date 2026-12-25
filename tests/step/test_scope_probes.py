@@ -67,7 +67,13 @@ DOM = DomainDeclaration(
     ),
     dimensions={"region": ("r1", "r2", "r3"), "phase": (), "epoch": ("e1",)},
 )
-PLANT = {}
+PLANT: dict = {}  # the records `plant` hands its operation; each test has its own (`_own_plant`)
+
+
+@pytest.fixture(autouse=True)
+def _own_plant(monkeypatch):
+    """A test's planted records are its own, and are let go after it (they may be hostile or a million long)."""
+    monkeypatch.setitem(globals(), "PLANT", {})
 
 
 def _put(copy_, params):

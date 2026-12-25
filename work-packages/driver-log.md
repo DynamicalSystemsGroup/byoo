@@ -88,7 +88,7 @@ As of Thu 24 Dec 2026, 21:22 (step-back). The board holds the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | dev's CI green on 5dc1b1a0 (run 51687719522: 37,741 passed, 0 failed); `milestone/m3` moved to 5dc1b1a0 at 20:27; the PR's own check (old single job) is due about 22:00 | on green, the chief engineer's to merge; then close the loop |
+| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | **PR check green at 22:10** on 5dc1b1a0 (run 51701487145), mergeable; the chief engineer told | his to merge; then close the loop (main into dev, behind 0) |
 | gate49 (WP6b-2 B3a, B3b, B3c) | **merged** at 244e692d (ci/gate49b green) | done |
 | gate50b (TQ1-U6a, WP6b-2 B4, WP8-CI1-V, WP8-CI1-W; 211af135) | macOS green | merge on ci/gate50b green, or on ci/gate51b under the superset rule (PM5) |
 | gate51b (WP6b-2 B4b, B5b with B5a, WP8-CI1-S, plus G51-fix: contracts row, s4-rest as complement; aff74033) | macOS green (partial: fast, s4-rest, coverage; rest carried from gate51); ci/gate51b on the new matrix, one shard left | merge right after gate50 (PM6); then PM5 restarts and narrows the guard, then stops |

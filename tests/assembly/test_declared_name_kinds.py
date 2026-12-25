@@ -16,7 +16,6 @@ run. An object whose own `__hash__`, `__eq__` or `__repr__` raises is the author
 
 from __future__ import annotations
 
-import functools
 import json
 import re
 import subprocess
@@ -61,8 +60,7 @@ print(json.dumps(dks.run_group({group!r})))
 """
 
 
-@functools.cache
-def outcomes(group: str) -> dict | str:
+def outcome(group: str) -> dict | str:
     """What `check` did with each case of a group, run in a child process; or why the child gave none."""
     try:
         done = subprocess.run(
@@ -85,8 +83,16 @@ def outcomes(group: str) -> dict | str:
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def got(group: str, key: str) -> dict:
-    result = outcomes(group)
+@pytest.fixture(scope="module")
+def group_outcomes():
+    """What each group gave (`outcome`), each group run once for this module's tests; given back after them."""
+    held: dict = {}
+    yield lambda group: held[group] if group in held else held.setdefault(group, outcome(group))
+    held.clear()
+
+
+def got(group_outcomes, group: str, key: str) -> dict:
+    result = group_outcomes(group)
     assert isinstance(result, dict), result
     return result[key]
 
@@ -125,8 +131,8 @@ def test_the_matrix_is_whole():
 
 
 @pytest.mark.parametrize(("pos", "kind"), CASES, ids=IDS)
-def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind):
-    result = got(dks.group_of(pos), f"{pos.path}|{kind}")
+def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind, group_outcomes):
+    result = got(group_outcomes, dks.group_of(pos), f"{pos.path}|{kind}")
     assert result["raised"] is None, f"check raised {result['raised']}"
     assert result["calls"] == [], f"a method of the value ran: {result['calls']}"
     bounded_lines(result["reasons"])
@@ -143,8 +149,8 @@ def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind):
     COLLECTION_CASES,
     ids=[f"{c.path}|{k}" for c, k in COLLECTION_CASES],
 )
-def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind):
-    result = got(dks.group_of(coll), f"{coll.path}|{kind}")
+def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind, group_outcomes):
+    result = got(group_outcomes, dks.group_of(coll), f"{coll.path}|{kind}")
     assert result["raised"] is None, f"check raised {result['raised']}"
     assert result["calls"] == [], f"a method of the value ran: {result['calls']}"
     bounded_lines(result["reasons"])
@@ -156,10 +162,10 @@ def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind):
     assert named, [f"{rr}: {found}; at {where}" for rr, found, where, _ in result["reasons"]][:6]
 
 
-def test_every_reason_the_matrix_found_belongs_to_a_row_of_the_contract():
+def test_every_reason_the_matrix_found_belongs_to_a_row_of_the_contract(group_outcomes):
     ids = set()
     for group in dks.GROUPS:
-        result = outcomes(group)
+        result = group_outcomes(group)
         assert isinstance(result, dict), result
         for case in result.values():
             ids |= {rr for rr, *_ in case["reasons"]}

@@ -1,7 +1,7 @@
 """WP5e R-14, R-18 (G4): the differential, replayed over SCAT's real loader, and not over the oracle's own input.
 
 WP5b's differential (`test_differential.py`) proves that the shapes return what SCAT's check functions return.
-Its input graph, though, is built by the stand-in (`scat_records.py`), which asks SCAT's check context (`Ctx`)
+Its input graph, though, is built by the stand-in (`scat_stand_in.py`), which asks SCAT's check context (`Ctx`)
 what a page's type, status, table and row ends are: the oracle helps to build the input it is then judged on.
 Here the corpus is replayed a second time with the input built by the adapter (`scat_vault_adapter.py`), which
 reaches a vault only through SCAT's `read_vault` and imports nothing from `scat_tools.checks`.
@@ -43,7 +43,6 @@ import hashlib
 import json
 import os
 import re
-import sys
 import time
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
@@ -51,17 +50,14 @@ from pathlib import Path
 
 import pytest
 import scat_differential as differential
-import scat_records
+import scat_stand_in
 import scat_vault_adapter
+from pool_support import map_in_workers
 from rdflib import Graph, Literal
 from rdflib.namespace import RDF, SKOS
 from scat_tools.checks import run as checks_run
 from scat_tools.checks.ctx import NODE_TYPES, Ctx
 from scat_tools.vault import read_vault
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from pool_support import map_in_workers
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tests" / "domain"
@@ -71,7 +67,7 @@ SHAPES = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 SCAT_SRC = ROOT / "packages" / "scat-tools" / "src" / "scat_tools"
 ADAPTER = DOMAIN / "scat_vault_adapter.py"
 THIS = Path(__file__)
-REC = scat_records.REC
+REC = scat_stand_in.REC
 
 LOADER_FACT = "a loader fact missing"
 SHAPE_DEFECT = "a defect in a shape"
@@ -101,7 +97,7 @@ INPUT_BUILDERS = ("materialise", "adapter_graphs")
 # R-18: the scan. A source is clean when it imports nothing of the checks and names no check context.
 # ---------------------------------------------------------------------------------------------------------
 
-STAND_IN_MODULES = {"scat_records", "scat_differential"}
+STAND_IN_MODULES = {"scat_stand_in", "scat_differential"}
 FORBIDDEN_NAMES = {"Ctx", "ctx", "checks_run", "checks", *STAND_IN_MODULES}
 
 
@@ -196,7 +192,7 @@ def test_no_oracle_input_the_scan_finds_what_it_is_to_find():
         "from scat_tools.checks.ctx import Ctx",
         "import scat_tools.checks.run as r",
         "from scat_tools import checks",
-        "import scat_records",
+        "import scat_stand_in",
         "from scat_differential import records",
         "x = Ctx(vault)",
         "y = scat_tools.checks.ctx",
@@ -341,7 +337,7 @@ def standin_graphs(prep: Prepared) -> dict:
     for gkey, ns in prep.ns.items():
         vault = prep.vaults[gkey[0]]
         as_done = next((p for p in vault.pages if p.path == gkey[1]), None) if gkey[1] else None
-        out[gkey] = scat_records.records_with_facts(vault, as_done, ns)
+        out[gkey] = scat_stand_in.records_with_facts(vault, as_done, ns)
     return out
 
 
@@ -812,7 +808,7 @@ def test_no_oracle_input_the_stub_stops_the_standin(tmp_path, monkeypatch):
     monkeypatch.setattr(Ctx, "__init__", refuse)
     vault = tiny_vault(tmp_path)
     with pytest.raises(AssertionError, match="check context was constructed"):
-        scat_records.records(vault, None, "g0:")
+        scat_stand_in.records(vault, None, "g0:")
 
 
 @slow

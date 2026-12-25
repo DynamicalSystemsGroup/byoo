@@ -24,6 +24,7 @@ name it is installed by.
 | pairing | `scat` | `scat-tools` | heavy on scat, with SCAT's couplings |
 | pairing | `ant` | `byoo-ant` | light on ant, no coupling |
 | pairing | `agentic-glossary` | `byoo-registry` | agentic on glossary, with the sign-off coupling |
+| pairing | `heavy-glossary` | `byoo-registry` | heavy on glossary, with a name map and the sign-off coupling |
 
 The versions are in the descriptors, and `tests/registry/test_registry_catalogue.py` checks each against its
 entry's declaration.
@@ -80,14 +81,67 @@ acceptance (an attestation, PC-26).
   permission rules. `tests/registry/test_registry_deciders.py` drives each case through the surface.
 - **The operations** act on records held as plain values (the record's type key, its status and its fields):
   `add_entry` adds one as a draft, `revise_entry` changes its fields, `retire_entry` removes it, `accept` moves its
-  status (and signs a face off). `approve` and `waive` append to X_P only. The seed `lanterns` is the glossary
+  status (and signs a face off). `approve` and `waive` append to X_P only. A field the glossary's published shapes
+  declare single-valued (`sh:maxCount 1`: `name`, `uri`, `url`, `retrieved`, `license`, `license_page`,
+  `definition_text`, `locator`, `provenance`, `signedOffBy`, `signedOffAt`) holds one value: a record holding a
+  list there, even of one member whose graph is the same, is a hard finding of the pairing's judgement
+  (`SINGLE-VALUED`), refused as outside the state space (DC-16). An operation's error is no refusal (the surface
+  reports it as raised), so the state space is where the form is held. The seed `lanterns` is the glossary
   entry's worked data, its signed-off face seeded as accepted.
+
+## The pairing `heavy-glossary`
+
+`byoo_registry.heavy_glossary`: the heavy process (SCAT's lifecycle, as the registry's `heavy` entry declares it)
+over the glossary, installed by its name: `byoo-surface --installed heavy-glossary`. Its default construction was
+refused with 70 reasons, all at check 3: the process's record types (RR-48, RR-82), the glossary's tier `problem`
+(RR-54) and the done check (RR-73). The pairing resolves them as follows.
+
+- **The actions offered** are the writing actions a glossary record can carry, each with an operation on records
+  held as plain values: `stub` adds a record at `stub`, `record_statement` writes its fields (an empty value
+  removes one) and may be trialled first (PC-30; a trial changes nothing), and `set_status` moves its status.
+  As in SCAT's own bundle, the actions whose effect is on a page's body text, its link pages or its generated
+  index are not offered, with their admissibility entries and exemptions; so the two types only they write,
+  `link` and `index`, need no mapping.
+- **The name map** (PC-35). Its record-type part reads each type the offered actions write as the glossary type
+  whose definition plays the same part. Both sides' definitions are the reason:
+
+  | heavy (SCAT) | glossary | the part both play |
+  |---|---|---|
+  | `stakeholder` | `audience` | a group of people that holds the rest |
+  | `concern` | `term` | what that group holds (an interest; a word it uses) |
+  | `technology` | `source` | what provides (an affordance; a definition) |
+  | `contributor` | `source` | to whom an account is attributed |
+  | `affordance` | `definition` | the middle link of the chain: SCAT's stakeholder holds a concern, which is addressed by an affordance, which is provided by a technology; set against the glossary's audience uses a term, which a definition gives from a source, the affordance stands where the definition does |
+  | `narrative` | `canonical-definition` | the element bounded by edges that a person signs |
+
+  No offered action writes `trusts` or `uses`: those records are kept as the seed holds them. The tier part
+  reads the heavy process's `error` as the glossary's `problem` (both block, neither is waived); `warning` is the
+  same name on both sides. The heavy process has no waiver, so no glossary finding is waived here.
+- **The done check** (`reach-done`'s guard): the record, read at `done`, has no hard finding of the glossary's
+  rules but the sign-off the move itself writes. The detect reader of the move from coding holds when every
+  face is `done` and the state has no hard finding.
+- **The sign-off coupling** is `agentic-glossary`'s rule at the heavy process's top status: below `done` a face
+  that is explicit or carries either sign-off field is the hard finding `SIGNOFF-ONLY-BY-ACCEPTANCE`, refused as
+  outside the state space (DC-16); from `done` the threshold `SIGNOFF-FROM-ACCEPTANCE` (on the status of
+  `narrative`, which the map reads as the face) puts `GLO-SIGNOFF` in force. The one path to a signed face is
+  the coder's `set_status` to `done`, which carries a person's signature (an attestation, PC-26) and which only the
+  coder decides, past the done check; its operation writes the status, `provenance: explicit` and the two
+  sign-off fields (from its `by` and `at`) in that one step. The same limit holds: the sign-off names are the
+  signing person's word, not checked against the attestation. A face at `done` is not revised (the process's
+  lock on `record_statement`), and a face the coder moves back below `done` gives its sign-off up (`provenance:
+  inferred`). The deciders are enforced (PC-12). Part of the coupling is the trial marking: on this pairing
+  `record_statement` supports a trial (PC-30), because SC-3.2's review cycle trials a revision; a trial lands
+  nothing. Heavy's own declaration is unchanged, its trial set still `merge` and `rename` in its entry and on
+  every other domain it pairs with (`tests/registry/test_registry_heavy_glossary.py` guards it).
+- **The seed** `lanterns` is the glossary entry's worked data at the stage `code`, its signed-off face at `done`
+  and every other record at `stub`. `tests/registry/test_registry_heavy_glossary.py` pins each case and runs an
+  instance from the seed to an exported product.
 
 ## The matrix
 
 All nine pairings of the three process entries and the three domain entries are tried, and each outcome is
-recorded in `docs/registry/matrix.md`, which `tests/registry/test_matrix.py` renders and compares exactly. Three
-assemble: `scat` and `agentic-glossary` with their couplings, `ant` with none. The other six are tried with the
-default construction and refused, each with every reason: the record types the process writes and the tiers it
-judges by are not the domain's, and nothing maps them (RR-48, RR-82, RR-54); heavy's done-check guard is also not
-supplied (RR-73). Name maps and couplings for them are FW-20.
+recorded in `docs/registry/matrix.md`, which `tests/registry/test_matrix.py` renders and compares exactly. Four
+assemble: `scat`, `agentic-glossary` and `heavy-glossary` with their couplings, `ant` with none. The other five
+are tried with the default construction and refused, each with every reason: the record types the process writes
+and the tiers it judges by are not the domain's, and nothing maps them (RR-48, RR-82, RR-54); heavy's done-check
+guard is also not supplied (RR-73). Name maps and couplings for them are FW-20.

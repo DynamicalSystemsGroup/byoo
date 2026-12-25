@@ -6,7 +6,7 @@ from __future__ import annotations
 import types
 
 import pytest
-import surface_layer  # noqa: F401 (puts tests/shown on the path)
+import surface_layer  # noqa: F401 (registers the layer's drivers)
 
 # isort: split
 

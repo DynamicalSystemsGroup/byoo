@@ -12,7 +12,6 @@ import dataclasses
 import pickle
 import sys
 import time
-from pathlib import Path
 
 import pytest
 from shown_api import REFUSAL_BYTES, Raised, attempt, bound, bounded_module
@@ -30,13 +29,11 @@ from shown_hostile import (
 )
 from shown_oracle import nodes, refusal_size, text_size, value_size
 from support import sizes
+from test_records_port_content import HUGE_DETAILS
 
 from byoo.bounded import INT_BITS, NODES
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
-
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "step"))
-from test_records_port_content import HUGE_DETAILS
 
 K = RefusalKind.DECLARATION_UNMET
 

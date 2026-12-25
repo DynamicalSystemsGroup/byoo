@@ -2,7 +2,7 @@
 
 One small vault for each fact (more than one where the alternatives of a fact cannot be in one vault: a missing
 key and a bad value of the attribution mode, say). `tests/domain/test_loader_facts.py` runs both loaders (the
-stand-in `scat_records.py` and the real adapter `scat_vault_adapter.py`) over each and asserts the fact is stated,
+stand-in `scat_stand_in.py` and the real adapter `scat_vault_adapter.py`) over each and asserts the fact is stated,
 equal between them and equal to what the document says.
 
 Runs in SCAT's environment (the old words of L13 are read from SCAT's migration, `scat_tools.ops.migrate`, where
