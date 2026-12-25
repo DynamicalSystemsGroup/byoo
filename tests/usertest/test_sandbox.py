@@ -465,19 +465,43 @@ def alive(pid: int) -> bool:
     return True
 
 
+READ_ONLY = "mkdir d && touch d/f && chmod 555 d && echo ready; sleep 300"
+"""A command that leaves a folder it cannot write in behind (as Go's module cache does)."""
+
+
+def throw_away(made: Path) -> None:
+    """Remove a folder the sandbox left, read-only folders in it included, while it has mktemp's name."""
+    if made.exists() and re.fullmatch(r"sandbox\.\w{6}", made.name):
+        for folder in [made, *(p for p in made.rglob("*") if p.is_dir() and not p.is_symlink())]:
+            folder.chmod(0o700)
+        shutil.rmtree(made)
+
+
 @pytest.mark.parametrize(
-    ("sig", "to_the_group"),
-    [(signal.SIGINT, True), (signal.SIGTERM, False), (signal.SIGHUP, False)],
-    ids=["interrupt-to-the-group", "termination-to-the-script", "hang-up-to-the-script"],
+    ("sig", "to_the_group", "command"),
+    [
+        (signal.SIGINT, True, "sleep 300 & echo ready; wait"),
+        (signal.SIGTERM, False, "sleep 300 & echo ready; wait"),
+        (signal.SIGHUP, False, "sleep 300 & echo ready; wait"),
+        (signal.SIGTERM, False, READ_ONLY),
+    ],
+    ids=[
+        "interrupt-to-the-group",
+        "termination-to-the-script",
+        "hang-up-to-the-script",
+        "termination-with-a-read-only-folder-left",
+    ],
 )
-def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder(sig, to_the_group):
+def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder(
+    sig, to_the_group, command
+):
     ready()
     out, err = outputs()
     seen: list[int] = []
     made = None
     with out.open("wb") as o, err.open("wb") as e:
         script = subprocess.Popen(
-            ["bash", str(SANDBOX), "--", SH, "-c", "sleep 300 & echo ready; wait"],
+            ["bash", str(SANDBOX), "--", SH, "-c", command],
             stdout=o,
             stderr=e,
             start_new_session=True,  # its own process group, which an interrupt is sent to
@@ -502,8 +526,18 @@ def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder
             if alive(pid):
                 os.kill(pid, signal.SIGKILL)
         script.wait(timeout=30)
-        if made is not None and made.exists() and re.fullmatch(r"sandbox\.\w{6}", made.name):
-            shutil.rmtree(made)
+        if made is not None:
+            throw_away(made)
+
+
+def test_a_read_only_folder_the_command_leaves_is_removed_and_its_status_kept():
+    ready()
+    done = sandboxed(SH, "-c", READ_ONLY.replace("; sleep 300", ""))
+    work, _home = folders(done)
+    try:
+        assert (done.returncode, work.parent.exists()) == (0, False), (sizes(done), work.parent)
+    finally:
+        throw_away(work.parent)
 
 
 SHIM, SELECTED = Path("/usr/bin/python3"), Path("/var/db/xcode_select_link")
