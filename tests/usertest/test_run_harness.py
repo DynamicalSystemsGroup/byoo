@@ -9,7 +9,10 @@ every run carries (the rulings on how runs are made) and the sandbox's own form 
 - the documents keep their places relative to one another (each at its path from the folder all of them share,
   under `$SANDBOX_CLIENT/documents`), so a relative link between two given documents resolves; a document not
   given is not copied in, and a link to it stays unresolved;
-- the brief also reaches the agent on its standard input;
+- the brief also reaches the agent on its standard input; with `--channel`, the input stays open after it, and
+  each line the evaluator appends to `DIR/channel` during the run reaches the agent as the evaluator wrote it,
+  logged with its time in `DIR/transcript.jsonl`; the input closes when the evaluator makes
+  `DIR/channel.closed`, or when the run's time ends;
 - pipes only: the agent's standard output and error are pipes, copied by the harness into `agent.out` and
   `agent.err` in DIR; the files the agent leaves in its working folder are copied into `DIR/work` after the run;
 - the agent's environment is the one the run gives (a fixed PATH, HOME and TMPDIR naming the home, the client,
@@ -311,3 +314,143 @@ def test_the_stop_and_leftover_tests_skip_skip_on_linux_only_with_the_reason(nam
     ]
     assert len(marks) == 1, (name, getattr(globals()[name], "pytestmark", []))
     assert marks[0].args == (sys.platform.startswith("linux"),), marks[0]
+
+
+def started(out: Path, *args: str, command: list[str]) -> subprocess.Popen:
+    """The harness started in the background, for a test that acts while the run goes on."""
+    assert HARNESS.is_file(), f"{HARNESS.relative_to(ROOT)} is missing"
+    argv = [sys.executable, str(HARNESS), "--out", str(out), *args, "--", *command]
+    return subprocess.Popen(argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+
+
+def until(holds, running: subprocess.Popen, seconds: float = 30.0) -> None:
+    deadline = time.monotonic() + seconds
+    while not holds():
+        assert running.poll() is None, f"the harness ended first (exit {running.returncode})"
+        assert time.monotonic() < deadline, "not within the wait"
+        time.sleep(0.1)
+
+
+def ended(running: subprocess.Popen, seconds: float = 60.0) -> int:
+    try:
+        return running.wait(timeout=seconds)
+    finally:
+        if running.poll() is None:
+            running.terminate()
+            running.wait()
+
+
+def said(out: Path) -> list[str]:
+    return (out / "agent.out").read_text().splitlines() if (out / "agent.out").exists() else []
+
+
+def transcript(out: Path) -> list[dict]:
+    assert (out / "transcript.jsonl").is_file(), sorted(p.name for p in out.iterdir())
+    return [json.loads(line) for line in (out / "transcript.jsonl").read_text().splitlines()]
+
+
+ANSWERING = (
+    'read -r brief\necho "brief: $brief"\n'
+    'while read -r line; do echo "answer: $line"; done\necho input-ended\n'
+)
+
+
+def test_a_message_the_evaluator_writes_mid_run_reaches_the_agent_and_is_answered(tmp_path):
+    client = stand_in(tmp_path, ANSWERING)
+    brief = tmp_path / "brief.md"
+    brief.write_text("A stand-in brief.\n")
+    out = tmp_path / "run"
+    running = started(
+        out, "--brief", str(brief), "--client", str(client), "--channel", command=AGENT
+    )
+    try:
+        until(lambda: "brief: A stand-in brief." in said(out), running)
+        assert said(out) == ["brief: A stand-in brief."], said(out)  # nothing more until it is told
+        with (out / "channel").open("a") as channel:
+            channel.write("Hold until both trials are shown.\n")
+        until(lambda: len(said(out)) == 2, running)
+        assert said(out)[1] == "answer: Hold until both trials are shown.", said(out)
+        (out / "channel.closed").touch()
+    finally:
+        status = ended(running)
+    assert status == 0, running.stderr.read()[-800:]
+    assert said(out)[2:] == ["input-ended"], said(out)
+
+
+def test_the_transcript_logs_each_message_with_its_time(tmp_path):
+    client = stand_in(tmp_path, ANSWERING)
+    out = tmp_path / "run"
+    running = started(out, "--client", str(client), "--channel", command=AGENT)
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        with (out / "channel").open("a") as channel:
+            channel.write("Read your documents.\nWhat is outstanding?\n")
+        until(lambda: len(said(out)) == 3, running)
+        (out / "channel.closed").touch()
+    finally:
+        status = ended(running)
+    assert status == 0, running.stderr.read()[-800:]
+    got = record(out)
+    words = [e for e in transcript(out) if e["from"] == "evaluator"]
+    assert [e["text"] for e in words] == ["Read your documents.", "What is outstanding?"], words
+    for entry in words:
+        assert got["started"] <= entry["at"] <= got["ended"], (entry, got)
+    assert transcript(out)[-1]["from"] == "harness", transcript(out)
+    assert got["channel"]["messages"] == 2, got
+
+
+def test_closing_the_channel_ends_the_agents_input(tmp_path):
+    client = stand_in(tmp_path, "cat > heard\necho input-ended\n")
+    brief = tmp_path / "brief.md"
+    brief.write_text("brief\n")
+    out = tmp_path / "run"
+    running = started(
+        out, "--brief", str(brief), "--client", str(client), "--channel", command=AGENT
+    )
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        with (out / "channel").open("a") as channel:
+            channel.write("Go on to the next part.\n")
+        (out / "channel.closed").touch()
+    finally:
+        status = ended(running)
+    assert status == 0, running.stderr.read()[-800:]
+    assert said(out) == ["input-ended"], said(out)
+    assert (out / "work" / "heard").read_text() == "brief\nGo on to the next part.\n"
+    got = record(out)
+    assert (
+        got["stopped"] is None and got["channel"]["closed"]["why"] == "the evaluator closed it"
+    ), got
+
+
+def test_a_run_with_a_channel_and_no_message_gives_the_agent_the_brief_alone(tmp_path):
+    client = stand_in(tmp_path, "cat > brief-as-read\n")
+    brief = tmp_path / "brief.md"
+    brief.write_text("Where you are.\n")
+    out = tmp_path / "run"
+    running = started(
+        out, "--brief", str(brief), "--client", str(client), "--channel", command=AGENT
+    )
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        (out / "channel.closed").touch()
+    finally:
+        status = ended(running)
+    assert status == 0, running.stderr.read()[-800:]
+    assert (out / "work" / "brief-as-read").read_bytes() == brief.read_bytes()
+    assert [e for e in transcript(out) if e["from"] == "evaluator"] == []
+    got = record(out)
+    assert got["leftovers"] == [] and got["harness_findings"] == [], got
+
+
+def test_an_open_channel_keeps_the_input_open_until_the_runs_time_ends(tmp_path):
+    client = stand_in(tmp_path, "echo started\ncat > heard\n")
+    out = tmp_path / "run"
+    done = harness(out, "--client", str(client), "--channel", "--timeout", "3", command=AGENT)
+    assert done.returncode == 128 + signal.SIGTERM, (done.returncode, done.stderr[-800:])
+    got = record(out)
+    assert got["stopped"]["signal"] == "TERM", got
+    assert got["channel"]["closed"]["why"] == "the run ended", got
+    assert transcript(out)[-1]["text"] == "the agent's input was closed: the run ended", transcript(
+        out
+    )
