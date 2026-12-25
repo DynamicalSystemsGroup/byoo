@@ -40,13 +40,13 @@ partitioning, compaction, retention.
    commit followed by lazy physical deletion [6][7][8]. For a log that must be immutable, compaction is the one that
    needs care: it must preserve events byte-for-byte or re-attest them, otherwise it is a rewrite.
 8. **Hive-style partitioning is a directory convention.** `key=value` directories (for example
-   `date=2026-12-25/case=c1/`) are pruned by name by common readers; Delta states the same layout is only a convention
-   while the log holds the truth [7]. Iceberg derives partition predicates from column predicates so the layout can
-   change without changing queries [6]. I could not read the DuckDB page [9] (a redirect), so the reader-pruning claim
-   rests on [7] and on general practice, not a primary source I read.
+   `date=2026-12-25/case=c1/`) are read by DuckDB as partition keys and values, and filters on those keys skip the
+   files in non-matching folders [9]. Delta states the same layout is only a convention while the log holds the truth
+   [7]. Iceberg derives partition predicates from column predicates so the layout can change without changing
+   queries [6].
 9. **Tamper evidence has a known pattern.** RFC 6962 (Certificate Transparency): a log is an ever-growing Merkle tree;
-   a later tree contains every earlier tree as a prefix; inclusion and consistency proofs of size about log2(n) show a
-   record is present and history is unchanged; it makes tampering detectable, not impossible, and relies on signed
+   a later tree contains every earlier tree as a prefix; inclusion (audit) proofs show a record is present and
+   consistency proofs show history is unchanged, the latter bounded by ceil(log2(n))+1 nodes; it makes tampering detectable, not impossible, and relies on signed
    roots held by others [10]. A simple hash chain (each event carries the hash of its predecessor) detects an edit
    inside the chain; it cannot detect a rewrite of the whole file that recomputes every hash, unless the latest hash
    is anchored somewhere the writer cannot alter (my reasoning, confirmed by the probe below).
@@ -59,9 +59,9 @@ partitioning, compaction, retention.
     not the log. After a cold restart it recovered that hash by reading the last 4 KiB of the file (270 µs). Full-file
     verification passed; editing one middle line made it fail. Probe:
     `/private/tmp/claude-501/s/224327342969/scratchpad/WP10-RS4/probe.py`, not committed. One machine, one run, a hot
-    cache: indicative only.
+    cache: indicative only. The measured latency includes opening, writing and closing the file on every append.
 12. **Working state stays flat by construction.** What keeps latency flat is that the writer's state is a handful of
-    values (tail hash, partition handles) and reads of the log are not on the write path. In Delta, readers use
+    values (tail hash, partition paths) and reads of the log are not on the write path. In Delta, readers use
     checkpoints for the same reason [7]. In byoo, R-9's "state and response time do not grow with the logs" means no
     operation may scan the log; any need to read history (a case's earlier events) goes through the store interface
     and a partition, not a full scan. This is a design consequence, not a claim by a source.
@@ -80,17 +80,19 @@ partitioning, compaction, retention.
 
 ## What byoo takes, what it leaves
 
-**Takes.** (a) JSON Lines, one event per line, UTF-8, `\n` terminated, as the default core format; Hive-style
-`date=.../case=.../` directories, one writer per file, `O_APPEND`, one `write` per line, standard library only
-[1][7][11]. (b) A CloudEvents-shaped envelope (`id`, `source`, `type`, `time`, `subject`=case, extension attributes
-for actor, role, provenance kind, schema version, hash, previous hash) and OpenTelemetry's two-clock distinction
-(occurrence versus observation) [2][4]. (c) A per-partition hash chain with the head hash as the only writer state,
-and a stated option to anchor the head outside the store [9][10][11]. (d) A store interface that covers: append (one
-event, returns an identifier or refuses), read by case and time range (a bounded partition scan, never the whole log),
+**Takes.** As candidates for D-2 and D-4; the format and store choice belongs to those studies. MISSION-2.md's default
+already names local append-only files partitioned by date and case, standard library only; this record decides
+nothing beyond it. (a) byoo could take JSON Lines (one event per line, UTF-8, `\n` terminated) in Hive-style
+`date=.../case=.../` directories, one writer per file, `O_APPEND`, one `write` per line [1][7][9][11]. (b) byoo could take
+a CloudEvents-shaped envelope (`id`, `source`, `type`, `time`, `subject`=case, extension attributes for actor, role,
+provenance kind, schema version, hash, previous hash) and OpenTelemetry's two-clock distinction (occurrence versus
+observation) [2][4]. (c) byoo could take a per-partition hash chain with the head hash as the only writer state, and
+an option to anchor the head outside the store [10][11]. (d) A store interface could cover: append (one event,
+returns an identifier or refuses), read by case and time range (a bounded partition scan, never the whole log),
 verify (chain and anchor), list partitions, declare and apply retention (whole-partition expiry by date, itself
-logged), seal a closed partition (no more appends), and refuse any rewrite or delete outside retention. Compaction, if
-any, is a sealed-partition operation that must reproduce the same events and hashes. Capabilities a store lacks
-(ranged reads, atomic multi-event append) are declared, not assumed.
+logged), seal a closed partition (no more appends), and refuse any rewrite or delete outside retention. Compaction,
+if any, could be a sealed-partition operation that reproduces the same events and hashes. Capabilities a store lacks
+(ranged reads, atomic multi-event append) could be declared, not assumed.
 **Leaves.** Parquet or Arrow, Iceberg or Delta, query engines, dashboards, joins across cases, long-term analytics and
 the data platform that ingests the logs: all outside byoo, reached by an exporter or by a remote store from D-4.
 Remote object stores and their commit protocols, Merkle proofs and signed roots (a later option), and the choice of
@@ -115,6 +117,6 @@ anchor are D-4's. Retention periods are each class's declaration, not byoo's.
 6. https://raw.githubusercontent.com/apache/iceberg/main/format/spec.md (main, first 100,000 characters, read 25 Dec 2026)
 7. https://raw.githubusercontent.com/delta-io/delta/master/PROTOCOL.md (master, first 100,000 characters, read 25 Dec 2026)
 8. https://iceberg.apache.org/docs/latest/maintenance/ (headings only, read 25 Dec 2026)
-9. https://duckdb.org/docs/stable/data/partitioning/hive_partitioning (redirect only; not relied on)
+9. https://duckdb.org/docs/2.0/data/partitioning/hive_partitioning.html (read 25 Dec 2026)
 10. https://datatracker.ietf.org/doc/html/rfc6962 (RFC 6962, read 25 Dec 2026)
 11. https://pubs.opengroup.org/onlinepubs/9799919799/functions/write.html (POSIX.1-2024, read 25 Dec 2026)
