@@ -2428,7 +2428,13 @@ def test_no_refusal_text_is_longer_than_the_bound_for_any_cause(
     _bounded_on_both(tmp_path, put({"b3": book("Three")}, attachments=attachments, **given))
 
 
-@pytest.mark.parametrize("label", list(HOSTILE_PIECES))
+SHOWN_PIECES = ["ten-million-character str"]
+"""The hostile piece the long name's site runs: the name is shown by the formatter whatever the piece; the other
+pieces reach a check of their own (a number too long, a value nested too deeply) that `CAUSES` runs with the
+long name, or the same check of kinds as this one."""
+
+
+@pytest.mark.parametrize("label", SHOWN_PIECES)
 def test_a_hostile_value_under_a_long_name_is_refused_with_bounded_text(
     tmp_path, monkeypatch, label
 ):
