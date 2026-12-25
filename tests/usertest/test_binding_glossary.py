@@ -298,6 +298,18 @@ def test_the_seed_builds_and_its_start_hashes_equal_the_record_s(run):
     assert (got.get("state"), got.get("trajectory")) == (state, trajectory)
     if run.startswith("SC-3.3"):
         assert got.get("candidates") == hashlib.sha256(seeds.CANDIDATES.read_bytes()).hexdigest()
+        # the reviewed record a candidate shares its key with, hashed on its own: its content, status and
+        # signatures (scenarios.md, SC-3.3's start state), so that it can be shown unchanged after the import
+        held = operations.state(built.session(built.seed.starter)).records
+        (reviewed,) = [
+            c["record"] for c in seeds.read(seeds.CANDIDATES)["candidates"] if c["record"] in held
+        ]
+        assert hasattr(seeds, "record_hash"), "no hash of one record, with its signatures"
+        assert got.get("reviewed record") == seeds.record_hash(built, reviewed)
+        assert (
+            f"reviewed record start {got.get('reviewed record')} ({reviewed[len(seeds.G) :]}"
+            in record(run)
+        )
 
 
 def contradicting(built, who: str, action: str, params: dict) -> set:
