@@ -600,3 +600,46 @@ def test_a_claude_run_with_no_credential_in_the_callers_environment_is_refused(t
     done = subprocess.run(argv, check=False, capture_output=True, text=True, env=env, timeout=60)
     assert done.returncode == 2 and "credential" in done.stderr, (done.returncode, done.stderr)
     assert not (out / "agent.out").exists()
+
+
+def test_a_refused_shared_folder_leaves_no_folder_the_harness_made(tmp_path):
+    first = (
+        ROOT / f"usertest-probe-{os.urandom(6).hex()}"
+    )  # inside a checkout: the sandbox refuses it
+    try:
+        out = tmp_path / "run"
+        done = harness(out, "--shared", f"ENTRY_DIR={first}/inner", command=["/usr/bin/true"])
+        assert done.returncode == 2, (done.returncode, done.stderr[-800:])
+        assert not first.exists(), first
+    finally:
+        shutil.rmtree(first, ignore_errors=True)
+
+
+def test_a_shared_path_that_is_a_dangling_link_is_refused_in_one_line(tmp_path):
+    link = tmp_path / "maker"
+    link.symlink_to(tmp_path / "nowhere")
+    done = harness(tmp_path / "run", "--shared", f"ENTRY_DIR={link}", command=["/usr/bin/true"])
+    assert done.returncode == 2, (done.returncode, done.stderr[-800:])
+    assert len(done.stderr.splitlines()) == 1 and "--shared" in done.stderr, done.stderr
+    assert not (tmp_path / "nowhere").exists()
+
+
+@pytest.mark.parametrize("given", ["--shared", "--client"])
+def test_the_callers_home_is_checked_by_the_sandbox_as_well_as_the_accounts(tmp_path, given):
+    home = tmp_path / "home"
+    (home / ".claude" / "projects").mkdir(parents=True)
+    place = home / ".claude" / "projects" / "entry"
+    if given == "--shared":
+        value = f"ENTRY_DIR={place}"
+    else:
+        place.mkdir()
+        (place / "agent.sh").write_text("#!/bin/sh\n")
+        value = str(place)
+    out = tmp_path / "run"
+    caller = {**os.environ, "HOME": str(home)}
+    done = harness(out, given, value, command=["/usr/bin/true"], env=caller)
+    assert done.returncode == 2, (done.returncode, done.stderr[-800:])
+    assert "sandbox.sh: the" in done.stderr, done.stderr[-800:]
+    assert not (out / "agent.out").exists()
+    if given == "--shared":
+        assert not place.exists(), place

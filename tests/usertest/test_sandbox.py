@@ -672,3 +672,24 @@ def test_an_empty_shared_folder_inside_a_home_is_given(tmp_path):
     env = {**os.environ, "HOME": str(home)}
     done = sandboxed(SH, "-c", 'echo made > "$0/entry"', str(maker), env=env, shares=(maker,))
     assert done.returncode == 0 and holds(maker / "entry", "made\n"), sizes(done)
+
+
+def test_a_write_outside_the_shared_folder_is_refused(tmp_path):
+    ready()
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    (tmp_path / "sibling").mkdir()
+    (tmp_path / "shared2").mkdir()  # a neighbour whose name begins with the shared folder's
+    targets = [
+        tmp_path / "escaped",  # the parent, by its own path
+        shared / ".." / "escaped-up",  # the parent, through the shared folder
+        shared / ".." / "sibling" / "escaped",  # a sibling, through the shared folder
+        tmp_path / "shared2" / "escaped",
+    ]
+    for target in targets:
+        done = sandboxed(
+            SH, "-c", 'echo ran; echo escaped > "$1"', str(shared), str(target), shares=(shared,)
+        )
+        assert done.returncode != 0 and holds(done.out, "ran\n"), (target, sizes(done))
+        assert not target.exists(), target
+    assert listing(shared) == [], listing(shared)
