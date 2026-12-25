@@ -32,6 +32,7 @@ from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from glossary_entry import domain as glossary
 from glossary_entry import worked
+from rdflib import Literal
 from scat_tools.pairing import TIERS as HEAVY_TIERS
 from scat_tools.process import instance as heavy
 from scat_tools.process.status import STATUS_SCHEME
@@ -264,3 +265,61 @@ def test_a_face_at_the_top_status_is_not_revised_and_leaving_it_withdraws_the_si
     held = port.records[face]
     assert held["status"] == INITIAL and held["provenance"] != "explicit"
     assert "signedOffBy" not in held and "signedOffAt" not in held
+
+
+# ---- a list on a single-valued field, and a provenance read by its members --------------------------------
+
+SINGLE_VALUED = "SINGLE-VALUED"
+"""The finding of a single-valued field holding a list, as `registry.md` names it."""
+UNATTESTED = "SIGNOFF-ONLY-BY-ACCEPTANCE"
+"""The sign-off coupling's finding below the threshold, as `registry.md` names it."""
+BLOCKING = next(t.name for t in HEAVY_TIERS.tiers if t.blocks)
+"""The heavy process's tier that blocks, which the name map reads as the glossary's `problem`."""
+
+
+@pytest.mark.parametrize("key", list(SIGNED))
+@pytest.mark.parametrize("action", ["record_statement", "stub"])
+def test_the_assistant_writing_a_sign_off_field_as_a_one_element_list_on_a_draft_face_is_refused(
+    key, action
+):
+    step, port, face = _step()
+    before = dict(port.records)
+    fields = {key: [SIGNED[key]]}
+    if action == "stub":
+        record = {k: v for k, v in port.records[face].items() if k not in ("type", "status", key)}
+        params = {"record": face + "-again", "type": FACE, "fields": {**record, **fields}}
+        named = face + "-again"
+    else:
+        params, named = {"record": face, "fields": fields}, face
+    got = step.land(Request(action, "assistant-1", heavy.ASSISTANT, {}, params))
+    assert _kind(got) == OUTSIDE, got
+    found = {(f.id, f.record, f.place, f.tier) for f in got.findings}
+    assert (SINGLE_VALUED, named, key, BLOCKING) in found, found
+    assert (UNATTESTED, named, BLOCKING) in {(i, r, t) for i, r, _, t in found}, found
+    assert port.records == before
+
+
+def test_a_face_moved_below_the_top_status_gives_up_a_provenance_held_as_a_list():
+    installed = _bundle()
+    copy = installed.seeds[SEED]()
+    face = next(n for n, r in sorted(copy.records.items()) if r["type"] == FACE)
+    copy.records[face] = {
+        **copy.records[face],
+        **{k: [v] for k, v in SIGNED.items()},
+        "status": TOP,
+    }
+    installed.operations["set_status"](copy, {"record": face, "to": INITIAL})
+    held = copy.records[face]
+    assert "explicit" not in (
+        held["provenance"] if isinstance(held["provenance"], list) else [held["provenance"]]
+    )
+    assert "signedOffBy" not in held and "signedOffAt" not in held
+
+
+def test_the_seed_reads_a_face_s_provenance_as_its_members(monkeypatch):
+    graph = worked.graph()
+    provenance = glossary.FIELD_PREDICATES["provenance"]
+    (face,) = {s for s, o in graph.subject_objects(provenance) if str(o) == "explicit"}
+    graph.add((face, provenance, Literal("inferred")))
+    monkeypatch.setattr(worked, "graph", lambda: graph)
+    assert _bundle().seeds[SEED]().records[str(face)]["status"] == TOP
