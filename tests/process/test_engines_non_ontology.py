@@ -154,8 +154,13 @@ def test_an_ontology_of_a_subclass_of_the_declaration_is_an_ontology():
 
 # ---- the whole catalogue at the shared reading, and each site routed through it
 
+# built from the ontology where the sites built them so (a list holding it, its class), else from a text
+FROM_ONTOLOGY = ("a list holding an ontology", "the ontology class itself")
 EVERY = {
-    **{k: (lambda k=k: hostile.impostor(k)) for k in hostile.IMPOSTORS},
+    **{
+        k: (lambda k=k: hostile.impostor(k, ONTOLOGY if k in FROM_ONTOLOGY else "x"))
+        for k in hostile.IMPOSTORS
+    },
     **{k: (lambda v=v: v) for k, v in NOT_ONTOLOGIES.items() if k not in hostile.IMPOSTORS},
     "a bare probe": kit.Bare,
 }
