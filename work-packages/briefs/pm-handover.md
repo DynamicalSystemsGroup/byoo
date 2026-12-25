@@ -223,3 +223,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **TQ1-U5b4:** the gate-red fix is out to its writer. When it lands, rebuild gate56b and gate57b and run the approved partial re-gate (fast, s3 and coverage on gate57b; ci/gate57b on the full matrix; one merge).
 - **03:49 update:** U5b4's fix for the gate56 red (9b241ecb) passed the delta check; the importer's ids equal dev's. gate56b is 9067cc8a and gate57b is e4965614. ci/gate57b is pushed; ci/gate57 is cancelled. The macOS partial re-gate on gate57b (fast, s3-surface, coverage) is queued behind g57, whose other shards carry, as do g56's. Merge gate57b as one, with the row 'partial re-gate (ACE, 25 Dec 03:44)'.
 - **04:02 update:** DEF-FINISH-2 review PASS (byoo-wt/DEF-FINISH-2, c04a3dc4); it goes to gate58 with U5f. g57 is still running on macOS; ci/gate57b is in progress.
+- **04:05 update:**
+  - **WP6e U2f's shared tools:** 196a67fe (brief.py, harness.py). U2f is binding SC-F.1.
+  - **U2g and U2r:** cut from 196a67fe (byoo-wt/WP6e-U2g and byoo-wt/WP6e-U2r); writers running.
+  - **New defect unit WP6e-U2k4** (brief wp6e-brief-u2k4.txt): inside the sandbox /bin/sh's plain cd fails, because the parent folders can't be read. The fix allows metadata reads only; byoo-wt/WP6e-U2k4; writer running.
+  - **DEF-FINISH-2:** review PASS; it goes to gate58.
