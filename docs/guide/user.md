@@ -147,7 +147,7 @@ bs promote-trial --action ACTION --records '["RECORD1"]'
 bs promote --handle=HANDLE
 ```
 
-`signoff` takes every flag when `--batch` is left out. `promote-trial` lists what would enter the deliverable and what is left out as working material, with the reason.
+`signoff` takes every flag when `--batch` is left out. A status change signs one record: give a batch of that one record and the action's other parameters, as in `--params '{"to": "accepted"}'`. An action that lands only on a person's act on a trial is signed off on its trial: `--trial HANDLE`, the trial's own parameters landed. `promote-trial` lists what would enter the deliverable and what is left out as working material, with the reason.
 
 ## Snapshot and return
 

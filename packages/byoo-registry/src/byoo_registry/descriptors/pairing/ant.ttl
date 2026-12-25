@@ -1,0 +1,14 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/pairing/ant/0.1.0> a dcat:Dataset, reg:Pairing ;
+    dct:identifier "ant" ;
+    dcat:version "0.1.0" ;
+    dct:title "ant" ;
+    dct:description "ANT as it is: the light process on ANT's domain, with no coupling (two independent factors)." ;
+    reg:distribution "byoo-ant" ;
+    reg:declaration "ant_entry.pairing:PAIRING" ;
+    reg:process <https://w3id.org/byoo/registry/process/light/0.1.0+d71b34e> ;
+    reg:domain <https://w3id.org/byoo/registry/domain/ant/0.1.0-draft+d71b34e.1> ;
+    reg:installs "ant" .

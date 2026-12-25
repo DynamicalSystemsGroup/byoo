@@ -1,0 +1,174 @@
+# The glossary entry's worked data: a small synthetic complex on an invented subject (lantern making), in the
+# complex's own written form (elements in the `glossary:` namespace, each a member of the complex, each with its
+# kc:uri; edge and face IRIs built from what they join, as the complex's tool builds them, src/kcg/ids.py).
+#
+# Everything here is invented: the audiences, the sources (no real document), the terms and the definitions'
+# texts. Two findings are planted, both soft (planted.tsv): a term used and defined by no source (outstanding,
+# acted on by adding a definition and its face), and a term used whose only definition comes from a source the
+# audience does not trust (waivable). One canonical definition is signed off (explicit): a person's reading,
+# which the pairing's sign-off coupling reads.
+
+@prefix glossary: <https://example.org/glossary#> .
+@prefix kc:       <https://w3id.org/kc#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+glossary:_complex a kc:Complex ;
+    kc:hasElement glossary:aud-makers, glossary:aud-buyers,
+        glossary:src-handbook, glossary:src-primer, glossary:src-market,
+        glossary:t-wick, glossary:t-shade, glossary:t-flue, glossary:t-mantle,
+        glossary:aud-makers__trusts__src-handbook, glossary:aud-makers__trusts__src-primer,
+        glossary:aud-buyers__trusts__src-market,
+        glossary:aud-makers__uses__t-wick, glossary:aud-makers__uses__t-shade, glossary:aud-makers__uses__t-flue,
+        glossary:aud-makers__uses__t-mantle, glossary:aud-buyers__uses__t-shade, glossary:aud-buyers__uses__t-wick,
+        glossary:t-wick__defined_by__src-handbook, glossary:t-shade__defined_by__src-primer,
+        glossary:t-flue__defined_by__src-handbook, glossary:t-shade__defined_by__src-market,
+        glossary:aud-makers__t-wick__src-handbook, glossary:aud-makers__t-shade__src-primer,
+        glossary:aud-makers__t-flue__src-handbook, glossary:aud-buyers__t-shade__src-market .
+
+# Audiences
+
+glossary:aud-makers a glossary:audience ;
+    kc:uri "audience.yaml#aud-makers"^^xsd:anyURI ;
+    glossary:name "Lantern makers" .
+
+glossary:aud-buyers a glossary:audience ;
+    kc:uri "audience.yaml#aud-buyers"^^xsd:anyURI ;
+    glossary:name "Lantern buyers" .
+
+# Sources (invented)
+
+glossary:src-handbook a glossary:source ;
+    kc:uri "source.yaml#src-handbook"^^xsd:anyURI ;
+    glossary:name "The Lantern-Wright's Handbook (invented)" ;
+    glossary:url "https://example.org/sources/lantern-wrights-handbook" ;
+    glossary:license "none stated" ;
+    glossary:retrieved "2026-12-01" .
+
+glossary:src-primer a glossary:source ;
+    kc:uri "source.yaml#src-primer"^^xsd:anyURI ;
+    glossary:name "A Glassworker's Primer (invented)" ;
+    glossary:url "https://example.org/sources/glassworkers-primer" ;
+    glossary:license "CC BY 4.0 (stated on the title page)" ;
+    glossary:license_page "https://example.org/sources/glassworkers-primer/licence" ;
+    glossary:retrieved "2026-12-02" .
+
+glossary:src-market a glossary:source ;
+    kc:uri "source.yaml#src-market"^^xsd:anyURI ;
+    glossary:name "Market Day Notes (invented)" ;
+    glossary:url "https://example.org/sources/market-day-notes" ;
+    glossary:license "none stated" .
+
+# Terms
+
+glossary:t-wick a glossary:term ;
+    kc:uri "term.yaml#t-wick"^^xsd:anyURI ;
+    glossary:name "wick" .
+
+glossary:t-shade a glossary:term ;
+    kc:uri "term.yaml#t-shade"^^xsd:anyURI ;
+    glossary:name "shade" .
+
+glossary:t-flue a glossary:term ;
+    kc:uri "term.yaml#t-flue"^^xsd:anyURI ;
+    glossary:name "flue" .
+
+glossary:t-mantle a glossary:term ;
+    kc:uri "term.yaml#t-mantle"^^xsd:anyURI ;
+    glossary:name "mantle" .
+
+# Trusts: an audience trusts a source
+
+glossary:aud-makers__trusts__src-handbook a glossary:trusts ;
+    kc:uri "trusts.yaml#aud-makers__trusts__src-handbook"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers, glossary:src-handbook .
+
+glossary:aud-makers__trusts__src-primer a glossary:trusts ;
+    kc:uri "trusts.yaml#aud-makers__trusts__src-primer"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers, glossary:src-primer .
+
+glossary:aud-buyers__trusts__src-market a glossary:trusts ;
+    kc:uri "trusts.yaml#aud-buyers__trusts__src-market"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-buyers, glossary:src-market .
+
+# Uses: an audience uses a term
+
+glossary:aud-makers__uses__t-wick a glossary:uses ;
+    kc:uri "uses.yaml#aud-makers__uses__t-wick"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers, glossary:t-wick .
+
+glossary:aud-makers__uses__t-shade a glossary:uses ;
+    kc:uri "uses.yaml#aud-makers__uses__t-shade"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers, glossary:t-shade .
+
+glossary:aud-makers__uses__t-flue a glossary:uses ;
+    kc:uri "uses.yaml#aud-makers__uses__t-flue"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers, glossary:t-flue .
+
+# planted: makers use "mantle", and no source defines it (GLO-GAP)
+glossary:aud-makers__uses__t-mantle a glossary:uses ;
+    kc:uri "uses.yaml#aud-makers__uses__t-mantle"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers, glossary:t-mantle .
+
+glossary:aud-buyers__uses__t-shade a glossary:uses ;
+    kc:uri "uses.yaml#aud-buyers__uses__t-shade"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-buyers, glossary:t-shade .
+
+# planted: buyers use "wick", defined only by the handbook, which buyers do not trust (GLO-GAP)
+glossary:aud-buyers__uses__t-wick a glossary:uses ;
+    kc:uri "uses.yaml#aud-buyers__uses__t-wick"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-buyers, glossary:t-wick .
+
+# Definitions: a source defines a term, its text copied with a locator
+
+glossary:t-wick__defined_by__src-handbook a glossary:definition ;
+    kc:uri "definition.yaml#t-wick__defined_by__src-handbook"^^xsd:anyURI ;
+    kc:boundedBy glossary:t-wick, glossary:src-handbook ;
+    glossary:definition_text "the woven cord that draws oil up to the flame" ;
+    glossary:locator "chapter 2" .
+
+glossary:t-shade__defined_by__src-primer a glossary:definition ;
+    kc:uri "definition.yaml#t-shade__defined_by__src-primer"^^xsd:anyURI ;
+    kc:boundedBy glossary:t-shade, glossary:src-primer ;
+    glossary:definition_text "the glass that spreads the light of a flame" ;
+    glossary:locator "p. 14" .
+
+glossary:t-flue__defined_by__src-handbook a glossary:definition ;
+    kc:uri "definition.yaml#t-flue__defined_by__src-handbook"^^xsd:anyURI ;
+    kc:boundedBy glossary:t-flue, glossary:src-handbook ;
+    glossary:definition_text "the opening at the top that lets the smoke out" ;
+    glossary:locator "chapter 3" .
+
+glossary:t-shade__defined_by__src-market a glossary:definition ;
+    kc:uri "definition.yaml#t-shade__defined_by__src-market"^^xsd:anyURI ;
+    kc:boundedBy glossary:t-shade, glossary:src-market ;
+    glossary:definition_text "the part of a lantern a buyer looks at first" ;
+    glossary:locator "entry 7" .
+
+# Canonical definitions: the faces, one wherever an audience uses a term and trusts a source that defines it
+
+glossary:aud-makers__t-wick__src-handbook a glossary:canonical_definition ;
+    kc:uri "canonical_definition.yaml#aud-makers__t-wick__src-handbook"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers__trusts__src-handbook, glossary:aud-makers__uses__t-wick,
+        glossary:t-wick__defined_by__src-handbook ;
+    glossary:provenance "inferred" .
+
+# signed off: a person's reading (explicit), with who signed and when
+glossary:aud-makers__t-shade__src-primer a glossary:canonical_definition ;
+    kc:uri "canonical_definition.yaml#aud-makers__t-shade__src-primer"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers__trusts__src-primer, glossary:aud-makers__uses__t-shade,
+        glossary:t-shade__defined_by__src-primer ;
+    glossary:provenance "explicit" ;
+    glossary:signedOffBy "reviewer (synthetic)" ;
+    glossary:signedOffAt "2026-12-20" .
+
+glossary:aud-makers__t-flue__src-handbook a glossary:canonical_definition ;
+    kc:uri "canonical_definition.yaml#aud-makers__t-flue__src-handbook"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-makers__trusts__src-handbook, glossary:aud-makers__uses__t-flue,
+        glossary:t-flue__defined_by__src-handbook ;
+    glossary:provenance "inferred" .
+
+glossary:aud-buyers__t-shade__src-market a glossary:canonical_definition ;
+    kc:uri "canonical_definition.yaml#aud-buyers__t-shade__src-market"^^xsd:anyURI ;
+    kc:boundedBy glossary:aud-buyers__trusts__src-market, glossary:aud-buyers__uses__t-shade,
+        glossary:t-shade__defined_by__src-market ;
+    glossary:provenance "inferred" .

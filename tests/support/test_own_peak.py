@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pytest
 from own_peak import own_peak_bytes, parse_vmhwm
+from support import budgets
 
 HERE = Path(__file__).resolve().parent
 TESTS = HERE.parent
@@ -93,7 +94,7 @@ def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
     kind_before, kind_after, before, after, held = done.stdout.split()[-5:]
     assert (kind_before, kind_after) == ("int", "int")
     before, after = int(before), int(after)
-    assert 1 * MB < before < 200 * MB, before
+    assert 1 * MB < before < budgets.held_under(200 * MB), before
     assert after >= before + 60 * MB, (before, after)
     assert after < 2048 * MB, after
     assert int(held) == 80 * MB
@@ -105,8 +106,10 @@ def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
 # unmapped, so the pages go back) and runs the check there: it must hold in a process whose peak is already high.
 HIGH = """
 import mmap
+import os
 import sys
 sys.path.insert(0, sys.argv[1])
+sys.path.append(os.path.dirname(sys.argv[1]))  # tests/, for `support`
 big = mmap.mmap(-1, 300 << 20)
 for _ in range(300):
     big.write(b"\\x01" * (1 << 20))

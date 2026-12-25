@@ -32,6 +32,7 @@ from byoo_surface.mcp import __main__ as mcp_main
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
 from probes_kit import one_line, opened
+from support import budgets
 from test_git_timeout import (
     HANG,
     HERE,
@@ -131,7 +132,7 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
         tmp_path / "fake",
         real,
         "for-each-ref",
-        f"    trap '' TERM\n    : > {ready}\n    exec sleep 3",
+        f"    trap '' TERM\n    : > {ready}\n    exec sleep {budgets.seconds(3):g}",
     )
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
     seen = _recording(monkeypatch)
@@ -144,9 +145,8 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
     _refused(got, "for-each-ref")
     hung = [p for p in seen if p.args[0] == str(script)]
     assert hung and was_killed(hung[-1].returncode, signal.SIGKILL), [p.returncode for p in hung]
-    assert took < 2.3, (
-        took
-    )  # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3
+    # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3 (margin and hang scaled)
+    assert took < 0.3 + budgets.seconds(2.0), took
 
 
 # ---- what a git forked goes with it ---------------------------------------------------------------------------------

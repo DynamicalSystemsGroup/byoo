@@ -11,12 +11,65 @@ permissions:
 
 concurrency: {group: 'ci-${{ github.ref }}', cancel-in-progress: false}
 
+# The macOS sharded gate's environment (scripts/gate-shards.sh): the full tier, and the test worker
+# processes the runner has cores for (ubuntu-latest on a public repository: 4).
+env:
+  BYOO_FULL: '1'
+  BYOO_TEST_WORKERS: '4'
+
+# The run is green only when every job is.
 jobs:
-  check:
+  # One job per test shard. The names equal `python3 scripts/shards.py names` (tests/test_ci_shards.py
+  # holds them equal); each job's selection is read from scripts/shards.py, the list the gate reads.
+  shard:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [s1-locality, s2-domain, s3-surface, s3b-bounded, s4-rest]
+    name: shard ${{ matrix.shard }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests read git history (git show <commit>:, the diff since the import)
+      - uses: astral-sh/setup-uv@v6
+      - name: pytest ${{ matrix.shard }}
+        run: |
+          mapfile -t sel < <(python3 scripts/shards.py args "${{ matrix.shard }}")
+          uv run --frozen --all-packages pytest -q -p no:cacheprovider -rfE --tb=short "${sel[@]}"
+
+  # check.sh's checks without its tests: lint, format, lock, attribution, contracts, architecture trace,
+  # vocabulary and imports.
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0 # the attribution step reads the commit range
       - uses: astral-sh/setup-uv@v6
-      - run: scripts/check.sh --full
+      - run: scripts/check.sh --checks
+
+  # SCAT's full suite, judged against its baseline, and its own lint and format.
+  scat:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests read git history (git show <commit>:, the diff since the import)
+      - uses: astral-sh/setup-uv@v6
+      - run: scripts/check.sh --scat
+
+  # Every test file in exactly one shard, and the union of the shards' collected ids equals the whole
+  # collection of tests/ (a shard left out of scripts/shards.py fails here).
+  coverage:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # tests read git history (git show <commit>:, the diff since the import)
+      - uses: astral-sh/setup-uv@v6
+      - run: uv run --frozen --all-packages python scripts/shards.py coverage

@@ -60,6 +60,7 @@ from byoo_surface.mcp.identity import TOKEN_VARIABLE
 from byoo_surface.mcp.lines import one_line
 from byoo_surface.mcp.oidc import FETCH_DEADLINE, KEY_GRACE, KEY_SET_TTL, LEEWAY, REFETCH_GAP
 from byoo_surface.mcp.server import Service, hosted_app
+from support import budgets
 from surface_kit import ANA, BO, BOT, ISSUER, PACKAGE, ROOT, bindings_for, started
 from test_mcp_paths import hook_for
 
@@ -2539,11 +2540,12 @@ def test_D7_up_returns_only_when_the_published_address_accepts_a_connection(tmp_
     port = _free_local_port()
     stop = threading.Event()
     thread = _listen_after(2.0, port, stop)
+    wait = 20
     started = time.monotonic()
     try:
         done = subprocess.run(
             ["bash", str(script)],
-            env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: "20"},
+            env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: str(wait)},
             capture_output=True,
             text=True,
             timeout=30,
@@ -2554,7 +2556,8 @@ def test_D7_up_returns_only_when_the_published_address_accepts_a_connection(tmp_
         thread.join(timeout=5)
     elapsed = time.monotonic() - started
     assert done.returncode == 0, done.stderr
-    assert 1.5 <= elapsed <= 10, elapsed  # it waited for the listener, and not for the bound
+    # it waited for the listener, and not for the bound
+    assert 1.5 <= elapsed <= budgets.seconds(10) and elapsed < wait, elapsed
     last = done.stdout.strip().splitlines()[-1]
     assert last.startswith("up: ") and f"127.0.0.1:{port}" in last, done.stdout
 

@@ -1,0 +1,12 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/domain/scat/0.3.0> a dcat:Dataset, reg:DomainEntry ;
+    dct:identifier "scat" ;
+    dcat:version "0.3.0" ;
+    dct:title "SCAT ontology" ;
+    dct:description "Pick it for a coded study of a technology's stakeholders, concerns and narratives as SCAT codes them: a vault of pages with typed links." ;
+    reg:distribution "scat-tools" ;
+    reg:declaration "scat_tools.pairing:PAIRING.domain" ;
+    reg:recordType "affordance", "concern", "contributor", "link", "narrative", "stakeholder", "technology", "index" .

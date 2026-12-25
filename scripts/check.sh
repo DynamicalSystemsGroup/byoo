@@ -5,24 +5,29 @@
 #   ./scripts/check.sh --full  the fast tier plus SCAT's full suite and its own lint (over six
 #                              minutes); this is what CI and the PM's merge gate run.
 #                              --full sets BYOO_FULL=1; slow tests (over about 20 seconds) skip unless it is set
+#   ./scripts/check.sh --checks  the fast tier's checks without its tests (lint, format, lock, attribution,
+#                              contracts, architecture trace, vocabulary): CI's checks job and the sharded gate
+#   ./scripts/check.sh --scat    SCAT's full suite and its own lint and format only: CI's SCAT job
 # The uv run steps are --frozen so that only the lock step touches or checks the lock.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 
-full=0
+full=0 checks=0 scat=0
 case "${1-}" in
   "") ;;
+  --checks) checks=1 ;;
+  --scat) scat=1 ;;
   --scat-judge) # test hook: judge a saved pytest output file against the baseline, and stop
     [ "$#" -eq 2 ] && [ -f "$2" ] || { echo "usage: scripts/check.sh --scat-judge FILE" >&2; exit 2; }
     SCAT_JUDGE_ONLY=1 ;;
   --full) full=1; export BYOO_FULL=1 ;;
   *)
-    echo "usage: scripts/check.sh [--full]" >&2
+    echo "usage: scripts/check.sh [--full|--checks|--scat]" >&2
     exit 2
     ;;
 esac
 [ -n "${SCAT_JUDGE_ONLY-}" ] || [ "$#" -le 1 ] || {
-  echo "usage: scripts/check.sh [--full]" >&2
+  echo "usage: scripts/check.sh [--full|--checks|--scat]" >&2
   exit 2
 }
 
@@ -34,9 +39,20 @@ ATTRIBUTION_EXCLUDE=(
   work-packages/WP0-review.md        # records the attribution trial strings it was reviewed with
 )
 
+# Which phases a tier runs: the tests (the fast and full tiers), the checks (all but --scat), SCAT's suite and
+# lint (--full and --scat, below). A step outside its tier's phases is skipped.
+phase=tests
+in_tier() {
+  case "$phase" in
+    tests) [ "$checks" -eq 0 ] && [ "$scat" -eq 0 ] ;;
+    checks) [ "$scat" -eq 0 ] ;;
+    *) return 0 ;;
+  esac
+}
 step() {
   local name=$1
   shift
+  in_tier || return 0
   echo "==> $name"
   if ! "$@"; then
     echo "FAILED: $name" >&2
@@ -143,7 +159,9 @@ if [ -n "${SCAT_JUDGE_ONLY-}" ]; then
 fi
 
 # --all-packages installs the workspace members (scat-tools), which the root tests import.
+phase=tests
 step "tests" uv run --frozen --all-packages pytest
+phase=checks
 step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
@@ -151,7 +169,8 @@ step "attribution" attribution
 step "contracts (docs/contracts/check.py)" uv run --frozen docs/contracts/check.py
 step "architecture trace (docs/architecture/check.py)" uv run --frozen docs/architecture/check.py
 step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen --all-packages python scripts/check_vocabulary.py
-if [ "$full" -eq 1 ]; then
+phase=scat
+if [ "$full" -eq 1 ] || [ "$scat" -eq 1 ]; then
   step "scat-tools tests (packages/scat-tools, full suite)" scat_suite
   step "scat-tools lint (member configuration)" bash -c \
     'cd packages/scat-tools && uv run --frozen --package scat-tools ruff check .'

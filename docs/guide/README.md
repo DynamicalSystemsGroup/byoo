@@ -10,7 +10,7 @@ A document marked "coming" is not written yet and has no link.
 |---|---|---|
 | [Getting started, heavy](heavy.md) (a process as in SCAT) | From nothing to a first data product on a heavy process | 0.1.0 |
 | [Getting started, light](light.md) (a process as in ANT) | From nothing to a first data product on a light process | 0.1.0 |
-| Getting started, agentic | From nothing to a first data product on an agentic process | coming |
+| [Getting started, agentic](agentic.md) (a process as byoo's own, on the glossary) | From nothing to a first data product on an agentic process, kept up in a second session | 0.1.0 |
 | [User guide](user.md) | Operating an instance by command line or MCP | 0.1.0 |
 | [Reference](../reference/README.md) | Every operation of each installed pairing, and its attributes; generated, never edited by hand | generated from the installed pairings |
 | [Operator guide](operator.md) | Hosting, collective use, backup and restore, identity | 0.1.0 |
