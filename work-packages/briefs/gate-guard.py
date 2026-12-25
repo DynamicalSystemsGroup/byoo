@@ -24,7 +24,6 @@ Usage: python3 gate-guard.py [interval_s=2]   (nohup, one copy)   |   --selftest
 
 from __future__ import annotations
 
-import itertools
 import os
 import re
 import signal
@@ -195,7 +194,7 @@ def _located(command: str, cwd: str) -> bool:
     words = _tokens(command) if _is_pytest(command) else command.split()[1:]
     named = _paths(words, cwd)
     every = command.split()
-    named += [v for o, v in itertools.pairwise(every) if o in PLACE_OPTIONS]
+    named += [every[i + 1] for i in range(len(every) - 1) if every[i] in PLACE_OPTIONS]
     named += [w.split("=", 1)[1] for w in every if w.split("=", 1)[0] in PLACE_OPTIONS and "=" in w]
     places = [cwd, *(p if os.path.isabs(p) else os.path.join(cwd, p) for p in named)]
     return any(_under(place, o) for place in places for o in OURS)
