@@ -1,0 +1,120 @@
+"""The one child starter (`child.py`): each outcome of `run_child`, and each of its keywords, on a child that shows it.
+
+A child is judged by the JSON of its last line (`ok`), by its exit status or its plain output (`no JSON line`, `exit
+<n>`), by the time limit (`timed out`) or by the watcher (`over the ceiling`). The time limit is a base in seconds,
+asked for through the budgets module; the ceiling starts the one watcher, `WATCHER` at `CHILD_CEILING`. The
+environment is passed as given, never merged with this process's own.
+"""
+
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+from child import STOPPED, WATCHER, ChildResult, run_child
+from support import budgets
+
+HERE = Path(__file__).resolve().parent
+MB = 1 << 20
+
+
+def test_a_json_last_line_is_the_data_of_an_ok_child():
+    got = run_child('print("a first line")\nimport json\nprint(json.dumps({"a": [1, "b"]}))')
+    assert isinstance(got, ChildResult)
+    assert (got.outcome, got.data, got.returncode) == ("ok", {"a": [1, "b"]}, 0)
+    assert got.stdout.splitlines()[0] == "a first line"
+
+
+def test_a_child_with_no_json_line_is_judged_by_its_exit_status_and_its_plain_output():
+    got = run_child("print('int int 1 2')")
+    assert (got.outcome, got.data, got.returncode) == ("no JSON line", None, 0)
+    assert got.stdout.split() == ["int", "int", "1", "2"]
+    silent = run_child("pass")
+    assert (silent.outcome, silent.data, silent.returncode, silent.stdout) == (
+        "no JSON line",
+        None,
+        0,
+        "",
+    )
+
+
+def test_a_failed_child_gives_its_exit_status_and_keeps_the_tail_of_its_stderr():
+    got = run_child("import sys\nsys.stderr.write('x' * 5000 + 'the end')\nsys.exit(4)")
+    assert (got.outcome, got.data, got.returncode) == ("exit 4", None, 4)
+    assert got.stderr[-7:] == "the end" and len(got.stderr) == 5007
+
+
+def test_a_raised_error_is_an_exit_with_its_traceback_on_stderr():
+    got = run_child("raise ValueError('named')")
+    assert got.outcome == "exit 1" and got.returncode == 1
+    assert got.stderr.rstrip().endswith("ValueError: named")
+
+
+def test_a_hung_child_is_killed_on_the_time_limit():
+    got = run_child("import time\nprint('started', flush=True)\ntime.sleep(60)", timeout=1)
+    assert (got.outcome, got.data, got.returncode) == ("timed out", None, None)
+    assert got.stdout == "started\n"
+
+
+def test_the_time_limit_is_a_base_scaled_by_the_budgets_factor(monkeypatch):
+    monkeypatch.setenv(budgets.FACTOR_AT_LEAST, "3")
+    got = run_child("import time, json\ntime.sleep(1.5)\nprint(json.dumps('done'))", timeout=1)
+    assert (got.outcome, got.data) == ("ok", "done")
+
+
+def test_a_child_past_its_ceiling_is_stopped_by_the_watcher():
+    ceiling = budgets.held_under(64 * MB)
+    got = run_child(
+        f"import time\nheld = b'\\x01' * (2 * {ceiling})\ntime.sleep(60)",
+        ceiling=ceiling,
+        timeout=30,
+    )
+    assert (got.outcome, got.returncode) == ("over the ceiling", STOPPED)
+
+
+def test_without_a_ceiling_the_watchers_status_is_an_ordinary_exit():
+    got = run_child(f"import os\nos._exit({STOPPED})")
+    assert (got.outcome, got.returncode) == (f"exit {STOPPED}", STOPPED)
+
+
+def test_a_child_under_its_ceiling_runs_with_the_watcher_beside_it():
+    got = run_child(
+        "import json, threading\nprint(json.dumps([t.daemon for t in threading.enumerate()]))",
+        ceiling=budgets.CHILD_CEILING,
+    )
+    assert (got.outcome, got.data) == ("ok", [False, True])
+
+
+def test_the_watcher_text_starts_a_watcher_at_the_one_ceiling():
+    assert f"> {budgets.CHILD_CEILING}" in WATCHER and "own_peak_bytes" in WATCHER
+    got = run_child(WATCHER + "import json, threading\nprint(json.dumps(threading.active_count()))")
+    assert (got.outcome, got.data) == ("ok", 2)
+
+
+def test_the_args_are_the_childs_argv():
+    got = run_child("import json, sys\nprint(json.dumps(sys.argv[1:]))", args=["a b", "{}"])
+    assert (got.outcome, got.data) == ("ok", ["a b", "{}"])
+
+
+def test_the_paths_come_first_on_the_childs_path_in_order(tmp_path):
+    (tmp_path / "planted_for_the_child.py").write_text("VALUE = 7\n")
+    got = run_child(
+        "import json, sys\nimport planted_for_the_child as p\nprint(json.dumps([p.VALUE, sys.path[:2]]))",
+        paths=[tmp_path, HERE],
+    )
+    assert (got.outcome, got.data) == ("ok", [7, [str(tmp_path), str(HERE)]])
+
+
+def test_the_environment_is_passed_as_given_and_not_merged(monkeypatch):
+    monkeypatch.setenv("BYOO_CHILD_ONLY_HERE", "parent")
+    code = "import json, os\nprint(json.dumps([os.environ.get(k) for k in ('BYOO_CHILD_ONLY_HERE', 'GIVEN')]))"
+    stripped = run_child(code, env={"PATH": os.environ.get("PATH", ""), "GIVEN": "yes"})
+    assert (stripped.outcome, stripped.data) == ("ok", [None, "yes"])
+    inherited = run_child(code)
+    assert (inherited.outcome, inherited.data) == ("ok", ["parent", None])
+
+
+def test_the_child_is_this_interpreter():
+    got = run_child("import json, sys\nprint(json.dumps(sys.executable))")
+    assert (got.outcome, got.data) == ("ok", sys.executable)
