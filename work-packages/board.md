@@ -440,3 +440,16 @@ Scopes approved by the ACE (5492bb8e): WP9b, WP10, WP12. WP11's scope (db38d3ae)
 | WP12-C0 | WP12-C0 | writer running (the outline form) | review; then C1 to C5 in parallel, then C6 |
 | WP9b | | waits on WP9a's six and CLI-NAME | writer, then a cold reviewer |
 | WP9a's six, CLI-NAME | as in the section above | delta review and CLI-NAME writer running | gate62, then gate63 |
+
+## State at 25 Dec 14:01 (PM7; supersedes the sections above where they differ)
+
+All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, no gate): WP12-C0 (bca7d8e2), WP10-RS4 (20d9edc7), RS2 (ca0a507b), WP11-U3 (d9873310), RS3, RS5, RS7 (f830c5ea, 36f125a4, 7d202d32), RS1 (22e2ef81).
+
+| Unit | Branch head | State | Next |
+|---|---|---|---|
+| WP10-RS6 | WP10-RS6b 24f4441d | first version FAILED confidentiality (remote branch deleted); rewritten on a fresh branch; fresh re-review running | merge on PASS |
+| WP11-U1 (concept audit) | WP11-U1-audit | writer running | review, merge |
+| WP11-U2 (count script) | WP11-U2-count c32b1091 | review running | sized gate with CLI-NAME (gate63) |
+| WP12-C1 to C5 | WP12-Cn | writers running (wp12-outline-brief-common.txt) | review each; then C6 summary |
+| CLI-NAME | 3672a726 | written (red 87b67323); review running | gate63 after gate62 |
+| WP9a harness stack | 4e4709f9 | delta review running | stack-tip commit, gate62 |
