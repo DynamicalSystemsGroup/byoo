@@ -468,6 +468,25 @@ def test_an_argument_of_the_wrong_kind_is_refused_naming_it_and_the_kind_it_take
     assert rig.hash() == before
 
 
+def test_each_argument_of_the_wrong_kind_is_refused_by_the_dispatcher_s_one_check_of_kinds(
+    rig, monkeypatch
+):
+    check, refused = ops._kinds, []
+
+    def spy(arguments, spec):
+        try:
+            check(arguments, spec)
+        except Stop:
+            refused.append(spec)
+            raise
+
+    monkeypatch.setattr(ops, "_kinds", spy)
+    for label, name, arguments, _argument, _kind in WRONG:
+        refused.clear()
+        rig.library(name, arguments)
+        assert refused, f"{label}: not refused by `_kinds`"
+
+
 @pytest.mark.parametrize("depth", [501, 5000, 100_000])
 @pytest.mark.parametrize("shape", [dict, list])
 def test_an_argument_nested_without_end_is_refused_naming_it(rig, depth, shape):
