@@ -31,7 +31,18 @@ from byoo.records.reconcile import fork_finding
 from byoo.records.store import RecordStore
 from byoo.shown import ENTRIES, LISTED, TEXT_BOUND, shown_repr
 
-from .test_bounded_texts import AT, NAMES, caught, change, hold, parts, printable_line
+from .test_bounded_texts import (
+    AT,
+    SITE,
+    caught,
+    change,
+    echoed,
+    hold,
+    parts,
+    printable_line,
+    tagged,
+    untagged,
+)
 
 KIND = RefusalKind.NOT_ADMISSIBLE
 HOSTILE = "a\nb\x1bc\x00d\u202ee\u2066f\ud800g\x85h\u2028i"
@@ -147,14 +158,28 @@ def test_sn_22_an_unknown_record_name_with_controls_is_one_printable_escaped_lin
     assert "rec\\nord\\x1b[31m\\x00\\u202e\\u2066\\ud800" in str(written)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_sn_22_an_unknown_record_name_through_the_stores_append_is_bounded_and_printable(
     make_store, name
 ):
-    """SN-22, through the store's own write, for every hostile name."""
+    """SN-22, through the store's own write: the combined hostile name (every hostile name runs once at the
+    formatter itself) and the astral one."""
     err = caught(make_store().append, name, note="x")
     assert isinstance(err, Refused)
     hold(parts(err), name)
+
+
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_the_refusal_of_an_unknown_record_name_echoes_the_formatters_own_writing_of_it(
+    make_store, name, monkeypatch
+):
+    """The routing check: the refusal's found is the formatter's writing of the name (marked by the spy)."""
+    store = make_store()
+    tagged(monkeypatch)
+    err = caught(store.append, name, note="x")
+    assert isinstance(err, Refused) and echoed(err.found, name), ascii(err.found[:200])
+    for part in (err.found, err.where, err.required, err.cause or "", str(err)):
+        assert not untagged(part, name), ascii(part[:200])
 
 
 # ---- the cost: a listing does not grow with what it lists
