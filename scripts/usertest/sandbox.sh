@@ -30,10 +30,14 @@
 # account's, as the system's account records give it (dscl on macOS, getent on Linux), whatever HOME says;
 # where HOME names another folder, that folder and its .claude are refused too.
 #
+# A signal to the sandbox (an interrupt, a termination or a hang-up, to it or to its process group) stops
+# the command's whole process group (the command runs in a group of its own), waits for it, removes the
+# folder made for the run as above (unless --keep) and exits with 128 and the signal's number.
+#
 # Exit status: the command's; 2 for a usage error or a refused source, before anything runs; 3 where no
-# mechanism works. The mechanism is the system's own: sandbox-exec on macOS (a profile that denies every
-# read and every write, then allows the paths below), bwrap (bubblewrap) on Linux (a new root holding only
-# those paths, the system's read-only).
+# mechanism works; 128 and the signal's number after a signal. The mechanism is the system's own:
+# sandbox-exec on macOS (a profile that denies every read and every write, then allows the paths below), bwrap
+# (bubblewrap) on Linux (a new root holding only those paths, the system's read-only).
 set -euo pipefail
 
 usage="usage: sandbox.sh [--client SOURCE] [--keep] -- COMMAND [ARG...] | sandbox.sh --check"
@@ -55,9 +59,11 @@ MAC_LITERAL=(/ /etc /var /private /private/var)
 # Linux: the same, bound read-only where they exist (/lib and /lib64 hold the libraries, /etc the
 # configuration, /run/systemd/resolve the name resolver's file that /etc/resolv.conf often links to, so the
 # network stays open); only the working folder and the home are bound writable; /dev, /proc and /tmp are
-# bwrap's own, fresh and empty of the host's processes and files, and gone when the command ends. Its own process namespace (--unshare-pid) and a new session (--new-session: no writing to the
-# caller's terminal); the network namespace is the host's. Not run on the machine this was written on
-# (macOS); Linux with bwrap runs it.
+# bwrap's own, fresh and empty of the host's processes and files, and gone when the command ends. Its own
+# process namespace (--unshare-pid), a new session (--new-session: no writing to the caller's terminal), and
+# ended with bwrap (--die-with-parent: when a signal stops bwrap, every process inside goes with it); the
+# network namespace is the host's. Not run on the machine this was written on (macOS); Linux with bwrap
+# runs it.
 LINUX_SYSTEM=(/usr /bin /sbin /lib /lib64 /etc /run/systemd/resolve)
 
 quoted() {
@@ -91,15 +97,20 @@ profile() { # the macOS profile allowing reads and writes of the paths given, be
 
 bwrap_system() { # bwrap's arguments for the system's paths and its own /dev, /proc and /tmp
   local path
-  printf '%s\0' --unshare-pid --new-session --proc /proc --dev /dev --tmpfs /tmp
+  printf '%s\0' --unshare-pid --new-session --die-with-parent --proc /proc --dev /dev --tmpfs /tmp
   for path in "${LINUX_SYSTEM[@]}"; do
     printf '%s\0' --ro-bind-try "${path}" "${path}"
   done
 }
 
+# macOS: what starts the command in a session of its own (perl's POSIX module; macOS has no setsid command).
+NEW_SESSION='use POSIX (); POSIX::setsid(); $SIG{INT} = $SIG{QUIT} = "DEFAULT";
+  exec { $ARGV[0] } @ARGV or die "sandbox.sh: $ARGV[0]: $!\n"'
+
 mechanism=""
 system=()
-if command -v sandbox-exec >/dev/null 2>&1 && sandbox-exec -p "$(profile)" /usr/bin/true 2>/dev/null; then
+if command -v sandbox-exec >/dev/null 2>&1 && [ -x /usr/bin/perl ] &&
+  sandbox-exec -p "$(profile)" /usr/bin/true 2>/dev/null; then
   mechanism="sandbox-exec"
 elif command -v bwrap >/dev/null 2>&1; then
   while IFS= read -r -d '' a; do system+=("${a}"); done < <(bwrap_system)
@@ -205,6 +216,34 @@ fi
   exit 3
 }
 
+made="" child=""
+remove_made() { # only the folder mktemp made below, and only while it has the name mktemp gave it
+  if [ "${keep}" -eq 0 ]; then
+    case "${made##*/}" in
+      sandbox.??????) rm -r -f -- "${made}" ;;
+    esac
+  fi
+}
+stop() { # on a signal ($1, its number): stop the command's process group, wait for it, remove the folder
+  trap '' INT TERM HUP
+  if [ -n "${child}" ]; then
+    kill -TERM -- "-${child}" 2>/dev/null || true
+    local tenths=0 # up to five seconds for the group to end, then it is killed
+    while kill -0 -- "-${child}" 2>/dev/null && [ "${tenths}" -lt 50 ]; do
+      sleep 0.1
+      tenths=$((tenths + 1))
+    done
+    kill -KILL -- "-${child}" 2>/dev/null || true
+    wait "${child}" 2>/dev/null || true
+  fi
+  cd /
+  remove_made
+  exit $((128 + $1))
+}
+trap 'stop 2' INT
+trap 'stop 15' TERM
+trap 'stop 1' HUP
+
 case "$(uname -s)" in
   Darwin) shared=/private/tmp ;;
   *) shared=/tmp ;;
@@ -234,22 +273,28 @@ done
 
 cd "${work}"
 status=0
+# The command runs in the background in a process group of its own, so that the script waits for it where a
+# signal's trap runs at once, and stops the group whole. On macOS the group is a session of its own (as
+# bwrap's --new-session on Linux), so that a command reading the caller's terminal is never stopped for it;
+# its standard input is kept (<&0) and its interrupt and quit signals are restored (a background command
+# starts with them ignored). bwrap's group is made by job control (set -m, for its start only): bwrap
+# makes the session inside.
 case "${mechanism}" in
   sandbox-exec)
     HOME="${home}" TMPDIR="${home}" SANDBOX_CLIENT="${copy}" \
-      sandbox-exec -p "$(profile "${work}" "${home}")" "$@" || status=$?
+      /usr/bin/perl -e "${NEW_SESSION}" sandbox-exec -p "$(profile "${work}" "${home}")" "$@" <&0 &
     ;;
   bwrap)
+    set -m
     bwrap "${system[@]}" --bind "${work}" "${work}" --bind "${home}" "${home}" \
       --setenv HOME "${home}" --setenv TMPDIR "${home}" --setenv SANDBOX_CLIENT "${copy}" \
-      --chdir "${work}" -- "$@" || status=$?
+      --chdir "${work}" -- "$@" &
+    set +m
     ;;
 esac
+child=$!
+wait "${child}" || status=$?
+child=""
 cd /
-# Remove only the folder mktemp made above, and only when it still has the name mktemp gave it.
-if [ "${keep}" -eq 0 ]; then
-  case "${made##*/}" in
-    sandbox.??????) rm -r -f -- "${made}" ;;
-  esac
-fi
+remove_made
 exit "${status}"
