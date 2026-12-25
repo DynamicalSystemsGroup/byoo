@@ -21,10 +21,13 @@ import unicodedata
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
+from support.hostile import CALLS, impostor, quiet
 
 from byoo.process import Refusal
 from byoo.shown import TEXT_BOUND
 from byoo.tiers import Tier, TierSet, Waiver, WaiverRoute, WaiverRule
+from byoo.tiers import route as route_module
+from byoo.tiers import waiver as waiver_module
 
 AT = "2026-12-21T12:00:00+00:00"
 LATER = "2026-12-22T12:00:00+00:00"
@@ -94,8 +97,10 @@ def run(fn, *args, **kwargs):
 @pytest.fixture(autouse=True)
 def _reset():
     TRIPWIRE.ran.clear()
+    quiet()
     yield
     TRIPWIRE.ran.clear()
+    quiet()
 
 
 def bounded(label: str, got) -> None:
@@ -114,13 +119,25 @@ def route_check(expiry, at):
     )
 
 
-NOT_TIMES = {
-    "a str subclass": lambda: TickStr("sub"),
-    "a long str subclass": lambda: TickStr("s" * 50_000),
-}
+NOT_TIMES = {k: (lambda k=k: impostor(k, "sub")) for k in ("a str subclass", "a long str subclass")}
+
+
+KEPT = "a str subclass"
+"""Each place a time is read keeps this one value; every value is tried at the one reading of a time below."""
 
 
 @pytest.mark.parametrize("label", NOT_TIMES)
+def test_the_one_reading_of_a_time_refuses_a_str_subclass_that_is_no_time_and_runs_none_of_it(
+    label,
+):
+    v = NOT_TIMES[label]()
+    got = run(waiver_module._moment, "at", v)
+    assert not TRIPWIRE.ran and not CALLS, (TRIPWIRE.ran[:5], CALLS[:5])
+    assert isinstance(got, ValueError), type(got).__name__
+    bounded("at", got)
+
+
+@pytest.mark.parametrize("label", [KEPT])
 def test_a_str_subclass_that_is_no_time_is_refused_as_any_text_is_and_its_repr_never_runs(label):
     v = NOT_TIMES[label]()
     got = {
@@ -129,15 +146,40 @@ def test_a_str_subclass_that_is_no_time_is_refused_as_any_text_is_and_its_repr_n
         "in_force": run(Waiver("c", "s", "j", "by", AT).in_force, v),
         "landing time": run(route_check, "2000-01-01T00:00:00+00:00", v),
     }
-    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert not TRIPWIRE.ran and not CALLS, (TRIPWIRE.ran[:5], CALLS[:5])
     for site, outcome in got.items():
         assert isinstance(outcome, ValueError), (site, type(outcome).__name__)
         bounded(site, outcome)
     refused = run(route_check, v, AT)
-    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+    assert not TRIPWIRE.ran and not CALLS, (TRIPWIRE.ran[:5], CALLS[:5])
     assert isinstance(refused, Refusal), type(refused).__name__
     assert refused.cause == "waiver-expiry-malformed", refused.cause
     bounded("expiry", refused)
+
+
+SITES = {  # each place a time of a waiver is read, and a call that hands it the value
+    "at": lambda v: Waiver("c", "s", "j", "by", v),
+    "expires": lambda v: Waiver("c", "s", "j", "by", AT, v),
+    "in_force": lambda v: Waiver("c", "s", "j", "by", AT).in_force(v),
+    "landing time": lambda v: route_check("2000-01-01T00:00:00+00:00", v),
+    "expiry": lambda v: route_check(v, AT),
+}
+
+
+def test_each_place_a_time_is_read_hands_it_to_the_one_reading_of_a_time(monkeypatch):
+    moment, handed = waiver_module._moment, []
+
+    def spy(field, value):
+        handed.append(value)
+        return moment(field, value)
+
+    for module in (waiver_module, route_module):
+        monkeypatch.setattr(module, "_moment", spy)
+    for site, call in SITES.items():
+        v = NOT_TIMES[KEPT]()
+        handed.clear()
+        run(call, v)
+        assert any(h is v for h in handed), f"{site}: the time is not read by `_moment`"
 
 
 def test_a_str_subclass_that_is_a_time_is_read_as_its_own_characters():

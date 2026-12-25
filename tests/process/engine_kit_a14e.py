@@ -3,7 +3,8 @@ small accepted process ontology, the values of the wrong kind (each a hostile on
 of it that runs, a text subclass whose own methods raise), and the verdict a test gives an outcome.
 
 Not a test file: `test_engines_non_ontology.py`, `test_engines_call_values.py` and `test_engines_accepted_kinds.py`
-import it.
+import it. The impostor files of this folder take `routed` from it, the check that a site calls the shared check of
+its kind.
 """
 
 from __future__ import annotations
@@ -209,6 +210,21 @@ def outcome(call):
         return call(), None
     except Exception as e:  # noqa: BLE001
         return None, e
+
+
+def routed(monkeypatch, module, name, call, value) -> bool:
+    """Whether `call(value)` hands `value` itself to `name`, the shared check of its kind, as `module` (the site's
+    own module) holds it: a site that judged the value by a check of its own would not."""
+    seen = []
+    real = getattr(module, name)
+
+    def spy(*args, **kwargs):
+        seen.extend(a is value for a in (*args, *kwargs.values()))
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(module, name, spy)
+    outcome(lambda: call(value))
+    return any(seen)
 
 
 def accepted(call):

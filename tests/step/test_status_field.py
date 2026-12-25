@@ -23,6 +23,7 @@ from typing import Any
 
 import pytest
 from support import sizes
+from support.hostile import impostor
 
 from byoo.process import (
     Action,
@@ -353,23 +354,15 @@ def test_the_default_pairing_is_the_same_whether_the_field_is_named_or_left_out(
 # ---- a malformed name is refused by check 1 as RR-90 ----------------------------------------------------
 
 
-class Hostile(str):
-    """A text whose every method raises: none may be called."""
-
-    def _no(self, *a, **k):
-        raise RuntimeError("a method of the value was called")
-
-    __eq__ = __ne__ = __hash__ = __str__ = __repr__ = __len__ = __iter__ = __bool__ = _no
-    __format__ = __getitem__ = __contains__ = strip = isprintable = encode = _no  # type: ignore[assignment]
-
-
 MALFORMED: dict[str, Any] = {
-    "a number": 5,
-    "a truth value": True,
-    "none": None,
+    "a number": impostor("an int"),
+    "a truth value": impostor("a bool"),
+    "none": impostor("none"),
     "bytes": b"state",
     "a list": ["state"],
-    "a text subclass whose methods raise": Hostile("state"),
+    "a text subclass whose methods raise": impostor(
+        "a text whose every method raises, isprintable and encode too", "state"
+    ),
     "an empty text": "",
     "a blank text": "   ",
     "a tab": "\t",
