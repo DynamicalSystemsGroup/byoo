@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import ast
 import importlib
+import importlib.metadata
 import json
 import math
 import os
@@ -2652,7 +2653,25 @@ def test_D7_the_entries_binding_file_binds_the_people_of_the_ant_and_scat_roles(
 
     bound = operator.read_bindings(str(ENTRIES_BINDINGS), setting(config.ISSUER_VARIABLE))
     rows = json.loads(ENTRIES_BINDINGS.read_text())["bindings"]
-    assert len(rows) == 6 and all(r.get("test") is True for r in rows)
+    assert all(r.get("test") is True for r in rows), rows
+    # Exactly the rows the declared entries give: each `byoo_surface.entries` entry whose bundle is a
+    # pairing runs the instance `<name>-1` (up.sh's rule), with the two persons in a person role of its
+    # process and the agent in a machine role, each through its own client. An entry with one side only (a
+    # domain or a process) runs no instance and has no row. A missing or an extra row fails.
+    want: dict[tuple[str, str], str] = {}
+    for point in importlib.metadata.entry_points(group="byoo_surface.entries"):
+        if getattr(point.load(), "pairing", None) is not None:
+            for claim in (ANA, BO, BOT):
+                want[(f"{point.name}-1", claim.subject)] = "MACHINE" if claim is BOT else "PERSON"
+    got = {(r["instance"], r["subject"]): r for r in rows}
+    assert len(got) == len(rows) and set(got) == set(want), (sorted(got), sorted(want))
+    for (instance, subject), kind in want.items():
+        point = instance.removesuffix("-1")
+        (entry,) = importlib.metadata.entry_points(group="byoo_surface.entries", name=point)
+        kinds = {r.name: r.kind.name for r in entry.load().pairing.process.roles}
+        row = got[(instance, subject)]
+        assert kinds.get(row["role"]) == kind, (instance, subject, row["role"], kinds)
+        assert row["clients"] == [f"{subject}-client"], row
     expected = {
         "ant-1": (ANT, {"ana": "ethnographer", "bo": "ethnographer", "bot": "scribe"}),
         "scat-1": (SCAT, {"ana": "coder", "bo": "organiser", "bot": "assistant"}),
