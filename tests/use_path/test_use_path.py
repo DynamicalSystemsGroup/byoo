@@ -317,7 +317,10 @@ def shows(step: Step, got: dict, at: dict[str, int]) -> str:
         changed = ", ".join(
             f'{k} "{before.get(k)}" to "{after[k]}"' for k in after if after[k] != before.get(k)
         )
-        return f"a trial of `{t['action']}` on {short(name)}: {changed}; attachments still required: {', '.join(t['pending_attachments'])}; the version is the one of step {at[t['version']]}"
+        found = "; ".join(
+            f"`{f['id']}` ({f['tier']}) on {short(f['record'])}" for f in t["findings"]
+        )
+        return f"a trial of `{t['action']}` on {short(name)}: {changed}; findings: {found or 'none'}; attachments still required: {', '.join(t['pending_attachments'])}; the version is the one of step {at[t['version']]}"
     lands = landing_of(v)["landing"]
     e = lands["entry"]
     return f"landed `{e['action']}` by {e['actor']}, role {e['role']}, on {', '.join(map(short, lands['touched'])) or 'no record (it adds to the process record only)'}; {words(lands['process_records'])}"
@@ -415,6 +418,11 @@ def test_the_finish_line(tmp_path):
     signed = value("The person signs it off")["landed"]
     assert trial["trial"]["pending_attachments"] == list(CHANGE_WORDS)  # (ii) the review artefact
     assert trial["trial"]["changes"][DEFINITION][1]["locator"] == NEW_LOCATOR
+    # its findings: the planted ones (`planted.tsv`) but the gap the walk filled, the usage its canonical
+    # definition is bounded by; the waived gap is still a finding of the state, marked waived only when read
+    filled = set(json.loads(_FACE)["fields"]["boundedBy"])
+    found = [(f["id"], f["record"], f["tier"]) for f in trial["trial"]["findings"]]
+    assert found == [p for p in ledger() if p[1] not in filled], found
     assert (
         trial["trial"]["version"]
         == signed["version"]

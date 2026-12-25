@@ -138,7 +138,7 @@ UC-1b (iii). Exit 0. It shows: landed `accept` by Chief, role chief-engineer, on
 byoo-surface act revise_entry --mode trial --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "fields": {"locator": "chapter 4, p. 52"}}'
 ```
 
-UC-1b (ii). Exit 0. It shows: a trial of `revise_entry` on `t-mantle__defined_by__src-handbook`: locator "chapter 4" to "chapter 4, p. 52"; attachments still required: justification, log-entry; the version is the one of step 13.
+UC-1b (ii). Exit 0. It shows: a trial of `revise_entry` on `t-mantle__defined_by__src-handbook`: locator "chapter 4" to "chapter 4, p. 52"; findings: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`; attachments still required: justification, log-entry; the version is the one of step 13.
 
 ### 15. Export the product
 
