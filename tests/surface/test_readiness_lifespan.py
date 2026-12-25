@@ -15,11 +15,10 @@ import json
 import os
 import re
 import secrets
-import subprocess
-import sys
 from pathlib import Path
 
 from byoo_surface.mcp import sdk, settings
+from child import run_child
 from test_operator import hosted_env
 
 HERE = Path(__file__).resolve().parent
@@ -52,18 +51,15 @@ def _failed_start(tmp_path, detail: str, canary: str) -> tuple[int, list[str]]:
     env = hosted_env(
         tmp_path, port, **{settings.PORT_VARIABLE: str(port), settings.LOG_DETAIL_VARIABLE: detail}
     )
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, json.dumps(env), canary],
-            env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            timeout=10,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        raise AssertionError("the start did not end in 10 seconds") from None
-    return done.returncode, done.stderr.decode("utf-8", "replace").splitlines()
+    done = run_child(
+        CHILD,
+        args=[json.dumps(env), canary],
+        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
+        input="",
+        timeout=10,
+    )
+    assert done.outcome != "timed out", "the start did not end in 10 seconds"
+    return done.returncode, done.stderr.splitlines()
 
 
 def test_a_failed_startup_is_refused_in_a_line_of_its_own_with_nothing_the_failure_carried(

@@ -1,0 +1,155 @@
+WP6e U3: PASS 1 AND TRIAGE (draft PM brief, prepared Fri 25 Dec 2026 from dev f2d29fba, with the ACE's rulings of 25 Dec folded in; not issued) (PM6).
+PRECONDITION: M3 merged on main (SOW Precondition; DEC 24 Dec 23:13: the runs "wait for M3 on main"), and the ACE says start; DEF-FORM-GUARD, DEF-HARNESS-CHANNEL
+and DEF-MAKER-DIR merged on dev (ACE, 25 Dec: "fixed before any run"). No run before all of them.
+CITED AS: SOW work-packages/WP6e-scope-of-work.md; DEC work-packages/WP6e-decisions.md; P docs/user-testing/protocol.md; C criteria.md; S scenarios.md;
+RUNS work-packages/WP6e-runs/; U2B work-packages/briefs/wp6e-brief-u2-runs.txt; BT work-packages/briefs/BRIEF-TEMPLATE.txt; DR deploy/README.md.
+BASIS, read first: AGENTS.md; BT (all of it, IMPORTERS IN G3 included); SOW (U3 row, Size, finish line, R-3 to R-8, defaults 5 and 8); DEC (all rows; 04:21 and
+04:42); U2B (THE RULES EVERY RUN UNIT CARRIES, with the ACE's 04:11 ruling); P sections 2 to 6; C sections 2 and 3; S your scenarios and 8.1, 8.5, 8.8;
+personas.md section 2; your records under RUNS/pass-1/; DR steps 1 to 4. docs/user-testing/** is FROZEN (SOW R-2). Never open dsg-ant-private (BT).
+
+THE COMMON MACHINERY (every run)
+- Machine: runs are made on macOS (scripts/usertest/harness.py header; DEF-HARNESS-LINUX).
+- Image: the evaluator never builds one. It uses the image the PM's gate tree built; "if it's missing, the run stops and asks" (ACE, 25 Dec, Q1 (b)). up.sh never
+  builds or pulls (deploy/disposable/up.sh header; DR step 1).
+- Form (after DEF-FORM-GUARD): the evaluator agent may run up.sh and down.sh "for its own run only" (ACE, 25 Dec, Q1 (b)), through scripts/usertest/form.sh,
+  never up.sh directly. form.sh takes a lock file with noclobber, so only one form runs at a time; it never runs while a gate runs; it runs down.sh on every exit
+  path; and leftover containers are recorded as a harness finding (ACE, 25 Dec). Its command line is DEF-FORM-GUARD's, and it passes up.sh the run's arguments:
+  `--entries NAME`, or `--entry-folder DIR` for SC-5.1.
+- (default) BYOO_DISPOSABLE_USERTEST=1 is set on every run (DR step 2: "The user-test runs set BYOO_DISPOSABLE_USERTEST=1"), and E-1's form line records it.
+  The flag adds bindings-usertest.json's test identities and a bearer for each: cy and dex on both glossary instances, eli on agentic-glossary-1, ana on
+  maker-1 (up.sh header; DR step 2 and its table). The instance is `<first name>-1`. MCP is at https://surface.test:8443/mcp (DR step 3). down.sh keeps the
+  instance; reset.sh discards it (DR step 4).
+- (default) Name and certificate: before the first run the PM checks that surface.test resolves to 127.0.0.1 on the machine (DR step 3; a machine setting, made
+  by the person, not by an agent). The proxy's root certificate, copied out as DR step 3 says, goes into each actor's CLIENT folder.
+- Shared instance names: ant-1 (SC-F.1/light starts with it never started; SC-2.1 seeds it) and agentic-glossary-1 (SC-3.1 starts with none; SC-3.2-agentic,
+  SC-3.3 and SC-4.1 each seed it). Runs go one at a time, as Q1's lock enforces, with reset.sh between two runs on the same name.
+- Actor start (harness.py docstring, usage line):
+    python scripts/usertest/harness.py --out OUT --brief BRIEF --client CLIENT --document FILE... --env NAME=VALUE... --pass NAME... --timeout SECONDS -- COMMAND
+  - OUT must be new or empty (else exit 2). Each --document lands under documents/ at its path from the folder the given FILEs share, as E-2 names them.
+  - The brief goes on standard input. The address goes by --env, the bearer by --pass (the remote mode reads BYOO_SURFACE_TOKEN, DR step 3).
+  - The run leaves OUT/agent.out, agent.err, work/ and run.json. Harness findings are kept apart from byoo's (U2B).
+  - (after DEF-HARNESS-CHANNEL) During a run the evaluator writes to a channel: the holds and releases (SC-3.2 phase 2, P 5.4); the relays to A1 (DEC
+    04:21); its questions (S SC-3.1, Evaluator's acts); the next part of the task (P 4.4). Each write is logged in E-3 as the evaluator's act or a relay.
+  - The client is "the agent's own MCP tools against the hosted instance with the identity's bearer" (ACE 04:11, in U2B). (default) CLIENT holds the MCP
+    configuration (the address and the bearer's variable name) and the proxy certificate, nothing else.
+  - OPEN: which agent program COMMAND names. No record or brief names one.
+  - (default) OUT lives under /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-runs/pass-1/<run>/<actor>/ and is not committed. E-3 copies from it what
+    the instance does not keep (P 5.2), so every verdict rests on the record alone. Kept until U6 is accepted.
+- Briefs: SC-F.1's are files (RUNS/pass-1/briefs/SC-F.1-{heavy,light}-U.txt). The rest are composed by scripts/usertest/brief.py. The SC-2.1, SC-4.1 and SC-5.1
+  records give each command line and its sha256; the glossary records give the actor, block and document set (test_binding_glossary.py). (default) The PM
+  composes each into RUNS/pass-1/briefs/<run>-<actor>.txt, checks it, and commits it with the record.
+- Seeds: `uv run python scripts/usertest/seeds.py SC-2.1|SC-4.1|SC-5.1` and `uv run python scripts/usertest/glossary_runs.py` print the start hashes, built in
+  memory; the same calls are made on the hosted instance before the run (both headers): "The state read before the run must equal E-4" (SC-2.1.md, SC-4.1.md).
+  (default) Before the first seeded run, a small unit, red first, adds a script in scripts/usertest/ ("only if a script is needed", SOW blast radius). It plays a
+  seed's calls on the hosted instance through each identity's client and hashes the read-back with the seed scripts' own digests.
+- Freshness: a new agent for every actor of every run; a fresh evaluator for the pass; no agent in two roles (P 4.3); a fresh, empty home per agent (U2B).
+- Void rule: a log that shows a fetch of byoo's source, its records or this build's history voids the run, and the run is made again with a fresh agent. A wheel
+  installed the documented way is allowed; "install from a checkout" blocking is a pass-1 finding (U2B, ACE 04:11; DEC 04:21).
+- (default) The records' "Open for the run" gaps stay as written: no reference page for agentic-glossary or heavy-glossary, no ANT domain guidance, the operator
+  guide given whole, the heavy path walking SCAT's domain. If a run meets one, it is a candidate finding, triaged like any other (as 04:11 treats the checkout).
+- Time: no criterion has a time threshold (C drafting rule 4). A run ends at "goal reached", at "I cannot proceed", or when the evaluator stops it because "a
+  pass's practical budget is spent", with the reason recorded (P 5.5). (default) --timeout is 3600 s per actor session, the harness's own default. A stop by
+  TERM (exit 143) is recorded with its reason. A group's unit brief may set another budget, stated in the summary.
+
+THE RUNS. For each: the record; the actors (identity, role, brief block, documents); the form; the seed and its start hashes (first 8 characters; in full in the
+record). E-1, E-2 and E-4 and E-9's start check were bound on Fri 25 Dec, 04:06 (SC-F.1) and 04:15 (SC-2.1, SC-4.1, SC-5.1) (RUNS/pass-1/*.md).
+G1, FIRST USERS
+ 1 SC-F.1-heavy.md. U: ana, coder, a synthetic person (synthetic:Ana), with the brief briefs/SC-F.1-heavy-U.txt and the documents docs/guide/heavy.md 9c92b45d,
+   operator.md 9a8a7998, user.md a9ae0864 and docs/reference/scat.md 46840369. Form: --entries scat, on scat-1. No seed and no instance (E-4: "State none"); the
+   user takes the onboarding's `small`. Pairing: heavy 0.2.0 with scat 0.3.0. Diagnostic for UC-5 unless this is the last pass (E-1, C V-3).
+ 2 SC-F.1-light.md. U: ana, ethnographer, with the brief briefs/SC-F.1-light-U.txt and the documents light.md fea181f4, heavy.md (its part on who may do what),
+   user.md and docs/reference/ant.md 4489361a. Form: --entries ant. No seed; the user takes `hotel-keys`.
+G2, THE GLOSSARY. Its first commit, red first (ACE, 25 Dec, M-5 and M-7, with the defaults approved together), does four things:
+   - SC-3.2.md's E-7 carries UC-2 and UC-3 whole;
+   - SC-3.2-agentic.md's E-7 says it judges nothing and is supporting evidence, and drops UC-2 (vi);
+   - the stale lines "cy and dex are not yet bound" are fixed in both records;
+   - the binding tests are narrowed to match.
+ 3 SC-3.1.md. Actors:
+   - R1: ana, chief-engineer, block "session 1", documents S1. The fresh user in session 2 plays R1, with "session 2" and S1.
+   - A1: bot, ace, routed (the standing part and S2), tasked only by relays (DEC 04:21).
+   - PR: protocol 4.5, given the product after the run.
+   Form: --entries agentic-glossary, with no instance at the start. Notes sha256 9d76a20b. Conditions UC-1d, UC-12-iv and seeded (a) to (d) are met. down.sh
+   keeps the instance between sessions; session 2 starts from E-10 only (P 5.4). Its documents are not trimmed (ACE, 25 Dec, Q3).
+ 4 SC-3.2.md. UC-2 and UC-3 are judged here alone: "one run, three or more identities, in order" (ACE, 25 Dec, M-5/M-7; this corrects the 04:21 "covered
+   whole"). UC-2 (vi) is judged on heavy only.
+   - Actors: R1 ana (coder, block R1, S1); R2 bo (organiser, R2, S1); A1 bot (assistant, A1, S2); PR2 after the run.
+   - Form: --entries heavy-glossary; cy and dex make the seed. Seed HEAVY, 29 entries: state b27dde82, trajectory 8e79672e.
+   - Phase 2 follows P 5.4's recipe. Seeded (b) is read as taking effect (DEC 04:42).
+ 5 SC-3.2-agentic.md. Bound and run as supporting evidence: a user run that shows the waivers on another pairing. It judges nothing (ACE, 25 Dec).
+   - Actors: R1 ana (chief-engineer); A1 bot (ace); PR2. Phase 1 only.
+   - Seed AGENTIC_CYCLE, 27 entries: state 2be7f71f, trajectory fda25339.
+ 6 SC-3.3.md. R1: ana, chief-engineer, block "the user", S1 (with data/SC-3.3-candidates.json). A1: bot, ace, routed, S2. Seed AGENTIC, 26 entries: state
+   4fedd720, trajectory c65d3567, candidates 07809079, the reviewed record t-flue a137492c. Its E-3 request list is the replay's input.
+ 7 SC-3.3-local.md, after 6. The evaluator replays SC-3.3's requests on a local instance from the same seed and compares the landed results and refusals, with
+   time and identity values ignored (C UC-4 (ii)). (default) The replay uses operator.md's local command line (`byoo-surface --installed ... --store DIR
+   --instance NAME --bindings FILE --actor ...`), seed first. A replay script, if needed, goes in scripts/usertest/.
+G3, THE REST
+ 8 SC-2.1.md. E1: ana, ethnographer, in session 1 (brief sha256 e63a2d45) and session 2 (99e92e22). A1: bot, scribe, routed (d95eed22). PR: 1519d3d9. E2 is bo,
+   in the seed only. Form: --entries ant. Seed SC-2.1, made through bo: state 0ade8c2e, trajectory da1d9945, material 0e54693d.
+ 9 SC-4.1.md, the fallback SC-4.1/agentic-glossary (heavy-glossary does not meet the start state, DEC 04:21). O1: ana (33d0d7b8). A1: bot. A2: eli (both
+   984fc1c7). Seed SC-4.1: state 48da6323, trajectory ae4f913d. The queue: items 1 to 6 go to A1, 7 to 12 to A2.
+10 SC-5.1.md. M1: ana, ethnographer on maker-1 (bound only under the flag); brief 1e06da00; base code start 30c83869.
+   - (after DEF-MAKER-DIR) DIR sits in a shared folder that the form can mount during the run; form.sh brings it up with `--entry-folder DIR`.
+   - (default) If the maker picks heavy, the evaluator holds M1 through the channel; the PM changes maker-1's role row in a commit named by the run; the form
+     comes up again. Each step goes in E-3.
+
+AFTER EACH RUN (P 5.3, 6.1; TEMPLATE.md): fill E-1's end, E-2's opened list, E-3 (per actor, with each operation's class; coordination, probes and channel
+writes marked), E-4's ends, E-5, E-6, E-7 (from the record alone, with its entries), E-8, E-9 and E-10 (with the entries chosen after the run, and the time).
+
+JUDGING UNITS (SOW Size: one unit per about 23 success tests, 61 a pass), re-counted for the 25 Dec rulings:
+- J1, first users: 12 (UC-1a, UC-5, UC-24 to UC-27 on each SC-F.1 variant).
+- J2, the glossary: 24 (SC-3.1 11; SC-3.2 7, UC-2 and UC-3 whole on heavy; SC-3.3 6, with the twin's UC-4 (ii)). SC-3.2-agentic: 0, down from 4 parts.
+- J3, the rest: 25 (SC-2.1 11, SC-4.1 7, SC-5.1 7).
+- Pass total: 61, as S 8.1 counts it.
+- Not claimed, inside those tests: UC-2 (iv), UC-2 (v)'s waiver part, UC-3 (i)'s R2 part, UC-3 (iv)'s earlier waiver (all J2) and UC-15 (iii), (iv) (J3).
+  UC-5's agentic kind, which was never in S 8.1's count, is not claimed either.
+- Each judge is fresh and reads the record alone (C drafting rule 6; SOW R-8). For each carried success test the judge writes a table:
+  | run | part | verdict (pass / fail / not tested / relaxed) | evidence entries | blocking finding standing | run passes the criterion (V-1) |
+  then one line: met in pass 1 by V-2, with UC-4's coverage. (default) The summary joins the V-2 lines of criteria that more than one unit judges.
+RELAXED, NOT CLAIMED. Each is a relaxed row in WP6e-review.md's coverage table, with an FW row and its reason (ACE, 25 Dec, Q2, Q3, M-5/M-7):
+- UC-15 (iii), (iv) and UC-3 (i)'s R2 part, each citing an automated test as evidence of the behaviour. For UC-3 (i), SC-3.2.md E-7 names
+  tests/process/test_guard_permissions.py::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it. (default) For UC-15, U6 names the test or
+  states that there is none.
+- UC-2 (iv), UC-2 (v)'s waiver part, and UC-3 (iv)'s earlier waiver.
+- UC-5's agentic kind. Cite the chief engineer's own run of docs/guide/agentic.md (WP6b-2's G-3) once it happens. UC-5 is judged on SC-F.1 heavy and light.
+- New FW rows: WP6e never edits future-work.md (SOW blast radius). (default) U6 lists the proposed rows, and the ACE adds them.
+
+TRIAGE (C section 2; P 2; SOW R-6, default 5). The triager is the PM's, never a user; ties go to the ACE.
+ 1 Criterion: the one whose pass condition the finding makes fail; else the one whose statement it concerns; of two, the lower id; else "none" (N-4, N-6 only).
+ 2 Class: B-3, B-4, B-5, B-6, B-7, B-8, then B-2, then B-1; the first that holds makes it blocking and is the rule. Else N-1 to N-5 in order; else N-6.
+   B-8 is triaged wherever it appears (SOW cut). A declared gate is not B-8. A trend in the measures is never a finding (C 2).
+ 3 If the evidence cannot decide between a B and an N rule: blocking provisionally, the missing evidence named, to the ACE (C 2; R-6).
+ 4 Disposition (it never changes the class):
+   - blocking against the finish line's criteria: the fix list (U4, R-7);
+   - needing a base change or a large fix: stays blocking, an outcome (ii) record to the ACE (SOW Risk 3);
+   - non-blocking, against a relaxed criterion or part, or against none: listed in the summary for U6 (ACE, 25 Dec), no unit;
+   - a user's "this blocked me" sets nothing (P 7.6).
+
+PASS SUMMARY AND FIX LIST: work-packages/WP6e-pass-1-summary.md, with the fix list in it (ACE, 25 Dec).
+- It holds: the runs, their stops and void re-runs; the harness findings, apart; the findings table (id, run, criterion, E-3, class, rule, disposition); M-1 to
+  M-6 (C 3.1); the triager's check of the evaluator (P 2); J1 to J3's V-2 lines; item 1 met or not (V-3 over the cut set, less the relaxed rows); the items
+  for the ACE; the non-blocking findings for U6.
+- The fix list has one row per blocking in-line finding, grouped into U4 units by finding class. An empty list means U5 is the confirming pass (ACE, 25 Dec, Q4 (a)).
+
+THE REVIEWER'S CHECKS (a fresh reviewer per unit, SOW Units)
+- R-3: test_record.py passes over every record, and three records are read whole. The reviewer also searches each run's E-1, E-3 and E-5 to E-10 for "Not recorded
+  yet" and "<" (test_record.py accepts both).
+- R-4: briefs equal their sources (test_binding_*.py), and the sandbox probe passes (test_sandbox.py). R-5: each E-1 says hosted.
+- R-6: five findings are re-classed from their evidence; if there are fewer than five, all of them (ACE, 25 Dec).
+- (default) Two success tests per run are rechecked (as R-8). R-2's diff is empty. R-10: no attribution.
+
+UNIT RULES
+- Units: G1, G2 and G3 (default 8), then J1, J2 and J3, then the triage. About 600 lines or fewer each, else stop and propose a split (BT). A fresh reviewer for each.
+- The PM pushes the records to dev (AGENTS.md, Branching). No amend, no AI attribution, no unit ids in source; the load and gate.lock rules apply (BT).
+REPLY in <= 12 lines: per run, the record, its stop and any void re-runs; the findings by class; the fix list; what goes to the ACE.
+
+OPEN (U3): one left. OPEN-5: which agent program the harness's COMMAND names (no record or brief names it).
+SETTLED (ACE, 25 Dec):
+- by ruling: OPEN-1 and OPEN-4 (Q1 (b)), OPEN-6 (DEF-HARNESS-CHANNEL), OPEN-11 (DEF-MAKER-DIR), OPEN-16 (Q3);
+- by the defaults approved together: OPEN-13, 14, 17, 18, 19;
+- by the 25 Dec M-5 and M-7 rulings: SC-3.2's split.
+DEFAULTS set here:
+- OPEN-2 (the flag on every run), OPEN-3 (the name and the certificate), OPEN-5's CLIENT part, OPEN-7 (OUT), OPEN-8 (the seed script), OPEN-9 (the budget);
+- OPEN-10 (the local replay), OPEN-12 (maker-1 on heavy), OPEN-15 (the gaps);
+- OPEN-20: the ACE adds the 04:11 ruling as a row in DEC;
+- OPEN-29 (new): U6 lists the proposed FW rows, and the ACE adds them.

@@ -9,12 +9,11 @@ import dataclasses
 import enum
 import inspect
 import re
-import subprocess
-import sys
 import threading
 import time
 
 import pytest
+from child import run_child
 from shown_api import Raised, attempt, helper, shown
 from shown_hostile import TRIPWIRE, HostileFloat, HostileInt, HostileList, HostileStr
 from support import budgets, sizes
@@ -346,13 +345,7 @@ print(shown.shown_names(frozenset(range(3000)), limit=5))
 def test_every_text_built_from_a_set_is_the_same_whatever_the_hash_seed():
     outs = set()
     for seed in ("0", "1", "2", "3", "4"):
-        run = subprocess.run(
-            [sys.executable, "-c", _SEED_PROGRAM],
-            capture_output=True,
-            text=True,
-            env={"PYTHONHASHSEED": seed, "PATH": ""},
-            check=False,
-        )
+        run = run_child(_SEED_PROGRAM, env={"PYTHONHASHSEED": seed, "PATH": ""})
         assert run.returncode == 0, run.stderr
         outs.add(run.stdout)
     assert len(outs) == 1, outs

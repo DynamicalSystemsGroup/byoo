@@ -20,13 +20,13 @@ formatter.
 from __future__ import annotations
 
 import re
-import subprocess
 import sys
 import types
 import unicodedata
 from typing import ClassVar
 
 import pytest
+from child import run_child
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
 from support import budgets, sizes
@@ -712,9 +712,8 @@ print(len(got), max(len(f.message) for f in got), round(time.perf_counter() - st
 
 
 def in_a_child(code: str) -> tuple[int, int, float]:
-    out = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, timeout=10, check=True
-    )
+    out = run_child(code, timeout=10)
+    assert out.returncode == 0, out.stderr[-3000:]
     count, longest, took = out.stdout.split()
     return int(count), int(longest), float(took)
 

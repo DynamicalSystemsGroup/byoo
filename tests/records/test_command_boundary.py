@@ -23,6 +23,7 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
+from child import run_child
 from support.hostile import TAG, bypassed, combined, formatter_spy
 
 from byoo.records import Declaration, KindRegistry, KindSpec
@@ -266,14 +267,7 @@ except Exception as err:
 def test_the_heads_a_from_refusal_lists_are_in_one_order_whatever_the_hash_seed():
     seen = []
     for seed in ("1", "2"):
-        done = subprocess.run(
-            [sys.executable, "-c", HEADS],
-            env={**os.environ, "PYTHONHASHSEED": seed},
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=False,
-        )
+        done = run_child(HEADS, env={**os.environ, "PYTHONHASHSEED": seed}, timeout=10)
         assert done.returncode == 0, done.stderr[-300:]
         seen.append(done.stdout)
     assert seen[0] == seen[1]

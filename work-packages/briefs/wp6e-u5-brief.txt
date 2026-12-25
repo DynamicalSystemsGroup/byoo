@@ -1,0 +1,83 @@
+WP6e U5: PASS 2, THE DECIDING PASS (draft PM brief, prepared Fri 25 Dec 2026 from dev f2d29fba, with the ACE's rulings of 25 Dec folded in; not issued) (PM6).
+CITED AS in wp6e-u3-brief.txt (SOW, DEC, P, C, S, RUNS, U2B, BT, DR). That brief's COMMON MACHINERY (form.sh after DEF-FORM-GUARD, the channel after
+DEF-HARNESS-CHANNEL, the maker's DIR after DEF-MAKER-DIR), AFTER EACH RUN, TRIAGE, RELAXED and UNIT RULES hold here unchanged; this brief says only what differs.
+WAITS ON: U4 merged (its last fix gated, R-1), or U3 when U4 is empty (SOW U5 row: "U4 (or U3 if none)").
+WHAT IT IS: "the same eight runs by fresh agents on the fixed head, the walk dry-run by a synthetic user; judge the finish line" (SOW U5 row). It runs even when pass
+1 met item 1: "U5 is the confirming pass and carries the walk dry-run" (ACE, 25 Dec, Q4 (a)). Pass 2 is the last pass (SOW Order; default 3).
+
+THE RUNS AND THEIR RECORDS (SOW D-2; default 2)
+- RUNS/pass-2/SC-F.1-heavy.md and SC-F.1-light.md, with their briefs in RUNS/pass-2/briefs/SC-F.1-{heavy,light}-U.txt.
+- RUNS/pass-2/SC-3.1.md, SC-3.2.md, SC-3.2-agentic.md, SC-3.3.md, SC-3.3-local.md, SC-2.1.md, SC-4.1.md and SC-5.1.md.
+- SC-3.2-agentic is bound and run again as supporting evidence; it judges nothing (ACE, 25 Dec, M-5/M-7).
+- RUNS/pass-2/walk.md: the walk dry-run, in RECORD.md's form (ACE, 25 Dec, default approved; the file name is the default).
+- Every actor is a fresh agent, and so is the evaluator; no agent of pass 1 acts again (P 4.3).
+- The head is dev after U4's merges. If U4 changed the surface or an entry, the PM's gate tree builds the image there; the evaluator never builds one and stops and
+  asks if it is missing (ACE, 25 Dec, Q1 (b)). OUT goes under .../scratchpad/WP6e-runs/pass-2/<run>/<actor>/ (U3's default).
+- Groups, forms, actors, the flag, order, harness, time and void rules: as in U3. (default) The PM's records go in WP6e-pass-2-summary.md's run table.
+
+WHAT IS RE-BOUND (P 5.1 step 1; E-1, E-2 and E-4 filled again before each run)
+- E-1: pass 2, the date, and the entries' versions at the start, read again (a U4 fix to an entry changes them).
+- E-4: every start hash rebuilt on the new head:
+  - `uv run python scripts/usertest/glossary_runs.py`: HEAVY, AGENTIC_CYCLE, AGENTIC, the notes, the candidates, t-flue;
+  - `uv run python scripts/usertest/seeds.py SC-2.1|SC-4.1|SC-5.1`.
+  Each seed is made again on the hosted instance by U3's seed script and read back equal to E-4. SC-5.1's base hash is recomputed (R-2 keeps src/byoo
+  unchanged, so 30c83869 is expected).
+- E-2 and the briefs: re-pinned only where a document changed. A U4 edit to docs/guide/ changes that file's blob in E-2, the SC-F.1 brief files (which list each
+  document with its commit; test_binding_first_users.py derives them), and the brief sha256 for SC-2.1, SC-4.1 and SC-5.1.
+- Start-state conditions: checked again on each new seed (P 5.1 step 2; S 8.5).
+- UC-5 (heavy and light): pass 2 is the last pass, so the onboarding version given to it is the one judged (C UC-5; P 8).
+- (default) The binding tests are parametrised over pass-1 and pass-2 in U5's first commit, red first. test_usertest_bindings.py keeps deriving its rows from the
+  pass-1 records, since the identities carry over unchanged.
+
+WHAT IS CARRIED, unchanged (frozen, or ruled)
+- Persona and scenario versions, every persona statement and Brief block, and the standing part (docs/user-testing/** frozen, R-2; P 4.1, 4.2).
+- Pairings: SC-3.1 and SC-3.3 on agentic-glossary (DEC 23 Dec 20:58); SC-3.2 on heavy-glossary, judging UC-2 and UC-3 whole (ACE, 25 Dec, M-5/M-7), with
+  seeded (b) read as DEC 04:42 reads it; SC-4.1 on its fallback; SC-5.1 hosted through --entry-folder (DEC 04:21).
+- Identities, the binding files, the seed call lists, RUNS/data/, document sets where nothing changed, SC-3.1's untrimmed documents (Q3), and the relaxed parts.
+- SC-3.3-local replays pass 2's SC-3.3.
+
+THE WALK DRY-RUN (SOW D-3: "its readiness is dry-run by a synthetic user in pass 2"; ACE, 25 Dec, Q4 (a) and the defaults approved together)
+- What the user is given: RUNS/walk/SHEET.txt plus the standing part of P 4.2.
+- Identity: a test identity, never a real person's (P 3 rule 4). walker.sh is not used; it refuses a test identity's name (DR step 2).
+- Record: RUNS/pass-2/walk.md, in RECORD.md's form. Its E-1 says "synthetic" and the class "synthetic person"; the recorder fills it afterwards (RECORD.md header).
+- (default) The instance and form: the user chooses by the sheet's step 3, through form.sh. Two sittings, with down.sh between them keeping the store (SHEET step 6).
+- (default) "Ready" means: from the record alone, UC-1a to UC-1d pass for it (finish line item 2's test; P 7.9). Its findings are triaged as in U3.
+
+THE VERDICT TABLE (R-8): in WP6e-review.md, with the pass-2 summary pointing to it (ACE, 25 Dec, default approved).
+- J1, J2 and J3 judge again for pass 2, with fresh judges, by run group: 12, 24 and 25 success tests (U3's counts, re-counted for the 25 Dec rulings).
+- Columns: | success test | runs that carry it | verdict per run, with entries | blocking finding standing (V-1) | met in pass 2 (V-2, with coverage) |
+- Rows, with the runs that carry each:
+  - UC-1a: SC-F.1/heavy, SC-F.1/light, SC-3.1, SC-5.1. UC-1b: SC-3.1, SC-2.1, SC-5.1. UC-1c and UC-1d: SC-3.1, SC-2.1.
+  - UC-2 and UC-3: SC-3.2 alone, whole except the relaxed parts. UC-4: (i) SC-3.1 and SC-3.2; (ii) SC-3.3 with SC-3.3-local; (iii) every run recorded as passing.
+  - UC-5: SC-F.1 heavy and light. UC-8 to UC-11: SC-2.1. UC-12 and UC-13: SC-3.1. UC-14 to UC-16: SC-4.1. UC-17 and UC-18: SC-5.1. UC-20: SC-3.3.
+  - UC-24 to UC-26: the main records of the eight scenarios (S 8.1). UC-27: the same, less SC-5.1. SC-3.2-agentic and SC-3.3-local carry no row of their own.
+  - Relaxed, not met: UC-5 agentic, UC-15 (iii) and (iv), UC-3 (i)'s R2 part, UC-2 (iv), UC-2 (v)'s waiver part, UC-3 (iv)'s earlier waiver. Each has its FW row,
+    its reason and, where named, its automated test. (default) U6 lists the proposed FW rows, and the ACE adds them.
+- V-1: a run passes a criterion when its test passes and no blocking finding stands against it; a blocking finding stands to the end of its pass.
+- V-2: a criterion is met when every run that tests it passes it and at least one such run exists; UC-4 needs its coverage. UC-5's coverage of three kinds
+  holds for heavy and light, with agentic relaxed (Q3).
+- V-3 over the cut set: every criterion met, less the relaxed parts, and every finding of the pass dispositioned.
+- The reviewer rechecks two success tests per run from the record (R-8).
+
+THE FINISH LINE'S TEST (SOW, fixed)
+- Item 1 is decided here. In pass 2 "every carried success test of the cut set passes in every run that tests it, no blocking finding stands, and every finding
+  of the pass has a disposition (V-1, V-2, V-3 over the cut set's 21 criteria)", read with the relaxed rows above (ACE, 25 Dec).
+- Item 2, the chief engineer's walk, is his to run when he chooses (default 6; U6). Pass 2 shows only that the sheet is ready (D-3).
+- NO PASS 3: if pass 2 does not meet item 1, "there is no pass 3 inside this package: the ACE takes the criteria and findings to the chief engineer" (SOW Order;
+  default 3; G2). Pass 2's findings are triaged as in U3; no fix unit follows them here.
+- The summary, work-packages/WP6e-pass-2-summary.md (ACE, 25 Dec), states whether item 1 is met, with V-3's line and a pointer to WP6e-review.md's table.
+- The reviewer's checks: as in U3 (R-3 to R-6; all findings if fewer than five), plus R-8's recheck.
+REPLY in <= 12 lines: per run, the record and its stop; the not-met rows; the walk dry-run's result; whether item 1 is met; what goes to the ACE.
+
+OPEN (U5): none left.
+SETTLED (ACE, 25 Dec): OPEN-25 (the walk dry-run) and OPEN-28 (the verdict table in WP6e-review.md) by the defaults approved together; OPEN-26 by Q4 (a);
+OPEN-27 by Q2 (relaxed rows, with FW rows and automated tests). OPEN-24 is (default): binding tests parametrised over both passes.
+
+ALL OPEN ITEMS LEFT (three files): one.
+- OPEN-5 (U3): which agent program the harness's COMMAND names. No record or brief names it; its CLIENT part has a default.
+- Defaults the ACE has not yet seen:
+  - U3: OPEN-2 (the flag on every run), OPEN-3 (surface.test checked by the PM, the certificate in CLIENT), OPEN-7 (OUT under the scratchpad, not committed),
+    OPEN-8 (a seed script, red first), OPEN-9 (3600 s per actor session), OPEN-10 (the local command line), OPEN-12 (on heavy: hold, commit the row, restart),
+    OPEN-15 (gaps as candidate findings), OPEN-20 (a DEC row for 04:11), and the new OPEN-29 (U6 lists the FW rows, the ACE adds them).
+  - U4: OPEN-21 (the class is the rule), OPEN-22 (deploy/disposable/ findings go to the ACE), OPEN-23 (U4-empty in the summary and DEC).
+  - U5: OPEN-24 (binding tests over both passes).

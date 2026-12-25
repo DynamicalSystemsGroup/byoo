@@ -6,11 +6,10 @@ value."""
 from __future__ import annotations
 
 import ast
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from child import run_child
 
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "byoo"
@@ -22,9 +21,7 @@ PROBE = (
 
 
 def test_importing_the_tiers_pulls_in_no_records_module_no_step_and_no_rdflib():
-    run = subprocess.run(
-        [sys.executable, "-c", PROBE], capture_output=True, text=True, timeout=10, check=False
-    )
+    run = run_child(PROBE, timeout=10)
     assert run.returncode == 0, run.stderr[-300:]
     assert run.stdout.strip() == "[]", run.stdout[:300]
 
