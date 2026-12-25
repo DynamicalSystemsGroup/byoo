@@ -15,7 +15,7 @@ Numbering continues from the first mission.
 | **M4** | Mission 1 | WP6b-2, WP8 (TQ1), the parked defect units, CLI-NAME, WP9b | The chief engineer's merge |
 | **M5** | Phase 2 | The research record, the architecture record and the interface contracts | The chief engineer's architecture review and merge |
 | **M6** | Phase 5 | Detailed design, refactored base, representations, examples | The chief engineer's merge |
-| **M7** | Mission 2 | Operator surface, guides, WP6e and the rest of WP7, simplicity record | The chief engineer's acceptance and merge |
+| **M7** | Mission 2 | Operator surface, guides, simplicity record | The chief engineer's acceptance and merge |
 
 ## Phase 0: close Mission 1; orient the repository
 
@@ -64,4 +64,4 @@ WP10, WP11 and WP12 start once the ACE approves their scopes, alongside phase 0.
 
 ## Phases 4 to 7
 
-Broken down after the detailed design: core, implementing the contracts (D-5), representations and examples (D-6, D-7), the operator surface and the guides' whole path from defining a concrete class to using its running instance, with WP6e's runs and the rest of WP7 (D-8, D-9), and the close (D-10, D-11's README refresh). Phase 4 also sets up the MkDocs documentation, adds the docstring lint to CI (R-15), and moves the first mission's build records out of `docs/` where nothing reads them.
+Broken down after the detailed design: core, implementing the contracts (D-5), representations and examples (D-6, D-7), the operator surface and the guides' whole path from defining a concrete class to using its running instance (D-8), and the close (D-10, D-11's README refresh). Phase 4 also sets up the MkDocs documentation, adds the docstring lint to CI (R-15), and moves the first mission's build records out of `docs/` where nothing reads them.
