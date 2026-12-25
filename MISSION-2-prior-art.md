@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Rule** | None of these is a dependency of byoo. They are surveyed for concepts and vocabulary. Private sources are named and described only in abstracted form; nothing from them is quoted or copied. |
 
-byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring and enacting standard operating procedures. Most of its ideas have been built before, in DSG's and BlockScience's work, usually inside one application. This index records where, what each source contributes, and what byoo leaves behind.
+byoo makes the theory in `MISSION-2-primer.md` into a thin tool, scoped in `MISSION-2.md`, for declaring and enacting standard operating procedures. Most of its ideas have been built before, in DSG's and BlockScience's work, usually inside one application. This index records where, what each source contributes, and what byoo leaves behind.
 
 ## Concept index
 
@@ -18,7 +18,7 @@ byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring an
 | AICC | eBike (fixed loop, gate outcomes); data mesh (acquire, conform, enrich, aggregate, publish) |
 | Lifecycle with loops | eBike (stages, re-entry); SCAT (lifecycle as data); CA/CP |
 | Admissibility as data | eBike (deontic tables); gds-core (admissibility constraints) |
-| One authority per kind of fact; observer | KOI (scoped authority, a cache that knows it may be stale); data mesh (domain data product owners); mission-twin note (ASOT) |
+| One authority per kind of fact; observer | KOI (scoped authority, a cache that knows it may be stale); data mesh (domain data product owners); DSG's mission-twin work (one authoritative source) |
 | Persistence points and affordances | DEER (four layers, four stores) |
 | Outside changes as disturbances | gds-core (disturbance inputs); KOI (events) |
 | Verification (conform) vs validation (confirm) | eBike; ANT; INCOSE document assurance; ADCS demo ("a tool says pass, a person says satisfied") |
@@ -32,7 +32,7 @@ byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring an
 
 **Generalized Dynamical Systems Part I: Foundations** (Zargham and Shorish, 2022; public). Defines a GDS over arbitrary data structures: state space, admissible input map U : X → ℘(U), update map f, input map g left unspecified, h = f ∘ g, reachability, and P-controllability (design for observable properties, possibly a vector). *Takes:* the vocabulary and the stance that the designer restricts U and leaves g to actors. *Leaves:* contingent derivatives, differential inclusions, metric-space assumptions.
 
-**Protocols and Institutions** (Zargham and Ben-Meir; public). Organisation as GDS, protocol as Uₓ, property as loss V, institution as ΔV ≤ 0 under the protocol; stability as enduring pattern, second-order rules, bounded non-compliance, polycentric action-situations. *Takes:* the whole framing (see the foundations document). *Leaves:* proofs.
+**Protocols and Institutions** (Zargham and Ben-Meir; public). Organisation as GDS, protocol as Uₓ, property as loss V, institution as ΔV ≤ 0 under the protocol; stability as enduring pattern, second-order rules, bounded non-compliance, polycentric action-situations. *Takes:* the whole framing (primer §2–3). *Leaves:* proofs.
 
 **Why Is There Data?** (Sisson; draft). Data as the serialised output of a computation; source data, information, knowledge, understanding and decision as modalities produced by modes of processing; an effective system processing data from an effected system and acting back on it; "intelligence" (efficiency, internal) and "wisdom" (effectiveness, needing the effected system) as KPIs. *Takes:* byoo as an effective system that observes and acts on an effected one; two kinds of loss. *Leaves:* the DIKUD taxonomy as a required structure.
 
@@ -40,9 +40,9 @@ byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring an
 
 ### Process and domain patterns
 
-**OB-CAIE** (Hollek, Zargham and Kumar, arXiv:2610.00529; public). A domain-specific ontology (the what) and an evaluation process ontology (the how), the process fixed while the domain varies; six steps with sign-offs held by role and separation of powers; scenarios blocked by domain rules before they become probes; the chain requirement → acceptance criterion → probe → evidence → attestation; coverage computed exactly from the record. *Takes:* a pattern example (Mission 2, R-13). *Leaves:* the evaluation harness.
+**OB-CAIE** (Hollek, Zargham and Kumar, arXiv:2610.00529; public). A domain-specific ontology (the what) and an evaluation process ontology (the how), the process fixed while the domain varies; six steps with sign-offs held by role and separation of powers; scenarios blocked by domain rules before they become probes; the chain requirement → acceptance criterion → probe → evidence → attestation; coverage computed exactly from the record. *Takes:* a pattern example (scope G7, R-11). *Leaves:* the evaluation harness.
 
-**DEER and CA/CP** (ADCS lifecycle demo; public). Declaration (SysML v2 in Flexo MMS), execution (git), evidence (append-only data), realisation (images and services), each in its own store; continuous analysis and publication, where each design change re-runs the analyses and an engineer's judgement, with rationale, is recorded and republished. *Takes:* a pattern example across persistence points. *Leaves:* the analyses themselves, which are tools.
+**DEER and CA/CP** (ADCS lifecycle demo; public). Declaration (SysML v2 in Flexo MMS), execution (git), evidence (append-only data), realisation (images and services), each in its own store; continuous analysis and publication, where each design change re-runs the analyses and an engineer's judgement, with rationale, is recorded and republished. *Takes:* a pattern example across persistence points (scope G7, R-11). *Leaves:* the analyses themselves, which are tools.
 
 **eBike** (DSG; private, abstracted). A document-to-assessment pipeline whose generic framework is a nested state machine: session lifecycle, domain stages, and a fixed ask-ingest-conform-confirm loop that the framework, not the language model, advances. Four gate outcomes (accepted, accepted with modifications, rejected, rejected with re-entry to an earlier stage); one domain manifest of stages, transitions, tools, views and guards; deontic tool gating by stage and step (shall, should, shall not, may), with "shall not" the only hard block; provenance tags (human, model, deterministic) on every artefact; deterministic views shown at confirm; an append-only event log. *Takes:* AICC, gate outcomes, re-entry as an explicit loop, guard results as typed records, admissibility as data, provenance on evidence, an actor schema of observables, controllables and obligations. *Leaves:* its single in-memory store and snapshot rollback (byoo cannot roll back systems it does not own: writes are deferred to confirm, staged where the authority allows, or undone by admissible compensating actions); its prompt hierarchy and runtimes. *Sharpens:* its metrics inform but never trigger, which byoo keeps as one choice among the improvement rules.
 
@@ -56,7 +56,7 @@ byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring an
 
 **tradespace** 0.3.0 (DynamicalSystemsGroup; public). Conditions attributes into strictly positive, larger-is-better metrics through a declared map whose orientation, shift and scale are the analyst's choice. *Takes:* the idea that a metric's map is declared, not derived, inverted to losses. *Leaves:* the frontier estimator; no adapter in Mission 2.
 
-**DSG's mission-twin work and governed-work kernel** (DSG; private, abstracted). A mission twin holds a unit's admissible actions, each actor within a scope of authority a human grants, with state derived from evidence, sources keeping their authority, and complexity under a budget; a three-layer stack separates a domain-agnostic engine, a blueprint for a problem class and a twin bound to one scope. A prototype governed-work kernel separates machine verification from human validation, keeps the log as the system, and keeps domain nouns out of its core. *Takes:* confirmation that byoo is the thin protocol layer such twins need, a blueprint being a pair of ontologies and a twin a concrete byoo model. *Leaves:* the engine, the runtime and the authorisation regime.
+**DSG's mission-twin work and governed-work kernel** (DSG; private, abstracted). A mission twin holds a unit's admissible actions, each actor within a scope of authority a human grants, with state derived from evidence, sources keeping their authority, and complexity under a budget; a three-layer stack separates a domain-agnostic engine, a blueprint for a problem class and a twin bound to one scope. A prototype governed-work kernel separates machine verification from human validation, keeps the log as the system, and keeps domain nouns out of its core. *Takes:* confirmation that byoo is the thin protocol layer such twins need, a blueprint being a pair of ontologies and a twin a concrete byoo model. *Leaves:* the engine, the runtime, the authorisation regime, and the log as the system (byoo's history is a logging policy, not the state).
 
 ## Ad hoc instances of the pattern
 
@@ -81,13 +81,13 @@ Across the chief engineer's and DSG's repositories (about 580, surveyed by name,
 | Games and education | A control-theoretic strategy game on an actor-network state space; an interactive systems-engineering primer | private | Domain: the actor network; process: the game's admissible moves; V: mission progress |
 | Work packages | The supervisor-gated work-package skills this project itself runs on | private | Lifecycle: scope, execute, accept; AICC between supervisor (substance) and agent (form) |
 
-**Why they struggled.** Most served command (traceability, assurance, sign-off) and left the operator to learn a bespoke tool; the two that put the operator first kept the operator's own tools canonical (the shared sheet; the person as the only actuator). Each is sound in idea and bespoke in form: its own ontology tooling, gate code, validator, command line and documentation, learned again by every user and maintainer. They are hard to read for anyone outside the project, unfamiliar in shape from one to the next, and costly to change, so several were rebuilt or stalled. byoo's purpose is to make each of these a concrete byoo model: the same three parts, the same two blocks, the same surfaces, so that what differs between them is only what is genuinely different, written in their own ontologies.
+**Why they struggled.** Most served command (traceability, assurance, sign-off) and left the operator to learn a bespoke tool; the two that put the operator first kept the operator's own tools canonical (the shared sheet; the person as the only actuator). Each is sound in idea and bespoke in form: its own ontology tooling, gate code, validator, command line and documentation, learned again by every user and maintainer. They are hard to read for anyone outside the project, unfamiliar in shape from one to the next, and costly to change, so several were rebuilt or stalled. byoo's purpose is to make each of these a concrete byoo model: the same four parts, the same two blocks, the same surfaces, so that what differs between them is only what is genuinely different, written in their own ontologies.
 
 ## What the survey changes in Mission 2
 
-- Writes to systems byoo does not own cannot be rolled back; the contracts must say how a refused confirm leaves the world (deferred, staged, or compensated).
+- Writes to systems byoo does not own cannot be rolled back; the contracts must say how a refused confirm leaves the world (deferred, staged, or compensated; scope R-6).
 - Loops are first class: re-entry is an edge, not an exception.
 - Every admissibility rule, action and metric declares what it reads and writes.
-- Each part of a concrete model says whether it may be empty (the metric vector may).
-- "Inform, don't trigger" is one improvement setting, beside elementwise and directional.
-- The catalogue above is the test of generality: each entry should be expressible as a concrete byoo model, and the design is checked against it on paper before code changes.
+- Each part of a concrete model says whether it may be empty (the metric vector may; scope R-1).
+- "Inform, don't trigger" is one improvement setting, beside elementwise and directional (scope G4).
+- The catalogue above is the test of generality: each entry should be expressible as a concrete byoo model, and the design is checked against it on paper before code changes (scope R-13, phase 2).

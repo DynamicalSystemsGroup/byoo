@@ -4,9 +4,9 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 25 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 26 (`notes/inputs/next-mission-directions.md`) |
 
-This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
+This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
 ## 1. Generalized dynamical systems
 
@@ -56,14 +56,14 @@ Four further points matter for byoo.
 | X, the state space | Defined by the **domain ontology**; the facts live in systems byoo does not own, each kind with one authoritative source |
 | x, seen in part | byoo's own state is an **observer**: observations with source and time, plus derived and process facts byoo is authoritative for |
 | U, all possible actions | Everything the systems afford: read, write, execute |
-| Uₓ, the protocol | The **process ontology**: lifecycle and AICC blocks, with admissibility by role, stage, step and affordance |
+| Uₓ, the protocol | The **process ontology**: lifecycle and AICC blocks, with admissibility by role, stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4) |
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
 | V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty; its functions are drop-in oracles, checked by type |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The declared properties holding over time, visible in the trajectory |
-| Trajectory | Recorded as far as the **history**, the fourth part of a model, asserts: a logging policy saying what is logged, how and where. The state itself stays in its authoritative systems; logs are kept out of the model's working state, append-only and partitioned; they are the evidence |
+| Trajectory | Logged as far as the **history**, the model's fourth part, asserts: a policy saying what is logged, how and where (scope R-8, R-9). The state stays in its authoritative systems; the logs are the evidence |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
@@ -74,7 +74,7 @@ An organisation's procedure involves three parties, and byoo serves the operator
 | Party | Its act | In byoo |
 |---|---|---|
 | Command | Sets the objectives, as measures, and grants the authorities | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
-| Custodian | Hosts and secures the systems | The persistence points and their affordances: systems byoo runs on and does not administer |
+| Custodian | Hosts and secures the systems | The persistence points, their affordances and the log stores: systems byoo runs on and does not administer |
 | Operator | Produces outcomes in the real world | The actors of the process; byoo represents their world, shows them their next actions, and records what they did |
 
 A written SOP maps onto a concrete byoo model one to one.
@@ -95,7 +95,7 @@ A written SOP maps onto a concrete byoo model one to one.
 
 ## 5. What byoo adds to make the theory usable
 
-- **Declarations, not equations.** X, Uₓ and V are written as data (ontologies and oracle bindings) that an organisation can read, review and change.
+- **Declarations, not equations.** X, Uₓ, V and the logging policy are written as data (ontologies, oracle bindings, a policy) that an organisation can read, review and change.
 - **The two blocks.** Lifecycle and AICC are the recurring shapes of real procedures; both loop, and neither needs a final state.
 - **Estimates, not proofs.** byoo evaluates f\|ₓ on its observed state for one proposed action at a time. It checks the protocol's guarantee per action; it does not prove stability.
 - **Honest limits.** The guarantee covers mediated actions only; byoo's picture of the world is imperfect, and it says so with typed results (stale, not afforded, cannot be determined).
