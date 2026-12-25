@@ -30,13 +30,16 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 
 | actor | identity | composed by `scripts/usertest/brief.py` | sha256 of the brief |
 |---|---|---|---|
-| E1 | ana | `SC-2.1 --brief "session 1" --kind person --persona P2`, E-2's documents for E1 | 6b8bfa741269af5584a8db7d34167185a7a9f8d5cd1ebd8ae3b58d1c13d0947c |
-| E1 (session 2) | ana | `SC-2.1 --brief "session 2" --kind person --persona P2`, E-2's documents for E1 | d38093edbb655151b5c76d6c4d1961d42e0677b748af59954af5001c582ea56d |
+| E1 | ana | `SC-2.1 --brief "session 1" --kind person --persona P2`, E-2's documents for E1 | a2a37a6de4870515647a261420b89fb6849dfa095255e71ebdc96545dfe7f085 |
+| E1 (session 2) | ana | `SC-2.1 --brief "session 2" --kind person --persona P2`, E-2's documents for E1 | fdf403666313acef513f1fc3fab2adb58636bc220006b5ceb93a3732a678bc23 |
 | PR | none | `SC-2.1 --kind reader` (protocol 4.5), no document | 1519d3d9372379efcefa98079bf7457bd61d61c457699db62ab48f3d43642453 |
+| A1 | bot | `SC-2.1 --brief A1 --kind machine --routed`, E-2's documents for A1 (the reference E1's brief routes through it) | 3460813594cfccb70709691d75fbe3af1f16c67f9acacaeb29ada3cb7cd836f8 |
 
-**Open for the run.** A1 has no Brief block in the scenario, and the composer refuses a machine actor's brief
-without one (protocol 4.1 gives A1 only its scenario brief): A1 is not briefed until that is ruled. E2 acts only
-in the seed. The scenario names ANT's domain guidance, and the candidate has no document of that kind; the
+**A1** (the ACE, 25 Dec 04:21): the scenario gives A1 no Brief block, so A1 is a fresh agent with its own
+identity and client, briefed with the standing part and the reference that E1's brief routes through it.
+A1's task comes only from E1's relayed messages, each relay recorded in E-3 as E1's act. E2 acts only in the seed.
+
+**Open for the run.** The scenario names ANT's domain guidance, and the candidate has no document of that kind; the
 user is given the rest.
 
 ## E-1 Identity of the run (filled before the run)
@@ -63,9 +66,9 @@ documents opened are added after the run.
 | `guide/light.md` | fea181f40a1a | E1, E1 (session 2) |
 | `guide/user.md` | a9ae08648e85 | E1, E1 (session 2) |
 | the registry entries of `ant`, as the surface serves them | byoo-ant 0.1.0 | E1, E1 (session 2) |
-| `reference/README.md` | 29d089ed1449 | E1, E1 (session 2) |
-| `reference/generic.md` | dd813d0aadd6 | E1, E1 (session 2) |
-| `reference/ant.md` | 4489361a6990 | E1, E1 (session 2) |
+| `reference/README.md` | 29d089ed1449 | A1 |
+| `reference/generic.md` | dd813d0aadd6 | A1 |
+| `reference/ant.md` | 4489361a6990 | A1 |
 
 ## E-3 The operation log
 
