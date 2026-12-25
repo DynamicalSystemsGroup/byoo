@@ -149,37 +149,68 @@ def _scalar(value: Any) -> bool:
     return value is None or isinstance(value, str | int | float | bool)
 
 
-def plural(
-    copy: TrialCopy, tier: str = "block", single: frozenset[str] = SINGLE
-) -> tuple[Finding, ...]:
-    """Each single-valued field a record holds as a list (or any value of several parts): hard, on the field. Its
-    graph may be the same as one value's, but the state space holds one value there, so a list is outside it."""
-    out = []
-    for name, rec in copy.records.items():
-        for key in sorted(k for k in single.intersection(rec) if not _scalar(rec[k])):
-            message = f"`{key}` holds one value, as the glossary declares it (sh:maxCount 1), not a list or other collection"
-            out.append(Finding(CONSTRAINT, SINGLE_VALUED, name, tier, "hard", message, key))
-    return tuple(out)
+@dataclass(frozen=True)
+class Checkpoint:
+    """The sign-off coupling's checks below its threshold, under the names a pairing gives them, so that a second
+    pairing of the glossary reuses them: the record type signed (`face`, as the records name it), the status order
+    (`statuses`, upward) and the status the person's act reaches (`threshold`), the process's tier of a finding
+    (`tier`), the person's act a finding's message names (`by`) and the single-valued fields (`single`)."""
 
+    face: str
+    statuses: tuple[str, ...]
+    threshold: str
+    tier: str
+    by: str
+    single: frozenset[str] = SINGLE
 
-def unattested(copy: TrialCopy) -> tuple[Finding, ...]:
-    """Each face that is explicit or carries a sign-off while its status is below `accepted`: hard, on the field."""
-    out = []
-    for name, rec in copy.records.items():
-        status = copy.status_of(name)
-        below = status not in _SCHEME.values[_SCHEME.values.index(process.ACCEPTED) :]
-        held = [k for k in SIGNATURE if rec.get(k)]
-        held = ["provenance", *held] if explicit(rec) else held
-        if rec.get("type") == FACE and below and held:
-            said = f"it holds {', '.join(held)} at status {status}"
-            message = f"a face is explicit or signed off only by a person's acceptance; {said}"
-            law = {"coupling": UNATTESTED, "status": status}
-            out.append(
-                Finding(
-                    COUPLING_CONSTRAINT, UNATTESTED, name, "block", "hard", message, held[0], **law
+    @classmethod
+    def of(cls, coupling: Coupling, names: NameMap, statuses, by: str, tier: str = "problem"):
+        """The checkpoint of a pairing's threshold `coupling`, its status type and the domain's `tier` read through
+        the pairing's name map: a hard finding is the glossary's `problem`."""
+        face = names.record_types.get(coupling.status_type, coupling.status_type)
+        (own,) = [t for t, d in names.tiers.items() if d == tier]
+        return cls(face, tuple(statuses), coupling.threshold, own, by)
+
+    def below(self, status: Any) -> bool:
+        """Whether `status` is below the threshold (one not in the order is)."""
+        return status not in self.statuses[self.statuses.index(self.threshold) :]
+
+    def plural(self, copy: TrialCopy) -> tuple[Finding, ...]:
+        """Each single-valued field a record holds as a list (or another collection): hard, on the field. Its graph
+        may be one value's, but the state space holds one value there, so a list is outside it."""
+        out = []
+        for name, rec in copy.records.items():
+            for key in sorted(k for k in self.single.intersection(rec) if not _scalar(rec[k])):
+                message = (
+                    f"`{key}` holds one value, as the glossary declares it (sh:maxCount 1), "
+                    "not a list or other collection"
                 )
-            )
-    return tuple(out)
+                out.append(
+                    Finding(CONSTRAINT, SINGLE_VALUED, name, self.tier, "hard", message, key)
+                )
+        return tuple(out)
+
+    def unattested(self, copy: TrialCopy) -> tuple[Finding, ...]:
+        """Each face that is explicit or carries a sign-off while its status is below the threshold: hard, on the
+        field."""
+        out = []
+        for name, rec in copy.records.items():
+            status = copy.status_of(name)
+            held = [k for k in SIGNATURE if rec.get(k)]
+            held = ["provenance", *held] if explicit(rec) else held
+            if rec.get("type") == self.face and self.below(status) and held:
+                said = f"it holds {', '.join(held)} at status {status}"
+                message = f"a face is explicit or signed off only by {self.by}; {said}"
+                law = {"coupling": UNATTESTED, "status": status}
+                found = (COUPLING_CONSTRAINT, UNATTESTED, name, self.tier, "hard", message, held[0])
+                out.append(Finding(*found, **law))
+        return tuple(out)
+
+
+CHECKPOINT = Checkpoint.of(SIGN_OFF, NAMES, _SCHEME.values, "a person's acceptance")
+"""`agentic-glossary`'s checkpoint: a face below `accepted`, found at the process's `block`."""
+unattested = CHECKPOINT.unattested
+plural = CHECKPOINT.plural
 
 
 OPERATIONS = {
@@ -233,10 +264,12 @@ def evaluator():
     return ConcreteTool(PAIRING).evaluator()
 
 
-def findings(copy: TrialCopy, graded_by=None) -> tuple[Finding, ...]:
+def findings(
+    copy: TrialCopy, graded_by=None, checkpoint: Checkpoint = CHECKPOINT
+) -> tuple[Finding, ...]:
     """The glossary's findings on a whole state, each graded by an evaluator of the base (the pairing's unless
     another is given): a finding a law governs names the law and the status it read, and one the law silences is
-    not found."""
+    not found; with the checks of `checkpoint` (the pairing's unless another is given)."""
     ev = graded_by or evaluator()
     out = []
     for f in domain.findings(graph_of(copy.records)):
@@ -251,19 +284,20 @@ def findings(copy: TrialCopy, graded_by=None) -> tuple[Finding, ...]:
             law = {"id": g.law, "tier": g.tier, "coupling": g.law, "status": g.status}
             found = replace(found, kind=COUPLING_CONSTRAINT, **law)
         out.append(found)
-    out += unattested(copy) + plural(copy)
+    out += checkpoint.unattested(copy) + checkpoint.plural(copy)
     return tuple(sorted(out, key=lambda f: (f.id, f.record, f.place or "", f.message)))
 
 
-def judge(given: Pairing = PAIRING) -> WholeJudge:
-    """The step's judge under the couplings of `given`: each whole state through `findings`, judged once."""
+def judge(given: Pairing = PAIRING, checkpoint: Checkpoint = CHECKPOINT) -> WholeJudge:
+    """The step's judge under the couplings of `given` and the checks of `checkpoint`: each whole state through
+    `findings`, judged once."""
     held: dict[str, tuple[Finding, ...]] = {}
     graded_by = functools.cache(lambda: ConcreteTool(given).evaluator())
 
     def findings_of(copy: TrialCopy) -> tuple[Finding, ...]:
         key = hashlib.sha256(json.dumps(copy.records, sort_keys=True).encode()).hexdigest()
         if key not in held:
-            held[key] = findings(copy, graded_by())
+            held[key] = findings(copy, graded_by(), checkpoint)
         return held[key]
 
     return WholeJudge(findings_of)

@@ -279,3 +279,10 @@ def test_the_seed_reads_a_face_s_provenance_as_its_members(monkeypatch):
     graph.add((face, glossary.FIELD_PREDICATES["provenance"], Literal("inferred")))
     monkeypatch.setattr(pairing.worked, "graph", lambda: graph)
     assert pairing.seed().records[str(face)]["status"] == agentic.ACCEPTED
+
+
+def test_the_checkpoint_is_read_through_the_name_map_so_a_second_pairing_reuses_it():
+    # the face signed at `accepted`; a hard finding is the glossary's problem, the agentic process's block
+    point = pairing.CHECKPOINT
+    assert (point.face, point.threshold, point.tier) == (FACE, agentic.ACCEPTED, "block")
+    assert set(SIGNED) <= point.single == _single_valued()
