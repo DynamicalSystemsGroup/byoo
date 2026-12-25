@@ -277,7 +277,7 @@ Details, rulings and the gate50 plan: `work-packages/briefs/pm-handover.md` (PM5
 
 ## State at 24 Dec 23:11 (PM6; supersedes the rows and sections above where they differ)
 
-Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, PM5, Linux proof ci/gate51b), gate51b (WP6b2-B4b, WP6b2-B5 (B5a, B5b), WP8-CI1-S, G51-fix; d8258828), WP8-GUARD-SCOPE (1488b6dc, PM5: the gate guard acts only on runs located in our trees) and gate52 (WP6b2-B4c, TQ1-U1a, TQ1-U4, WP6e-U1; 0539baed, macOS green and ci/gate52 run 51717558976 green; fork-with-threads warnings 21, against gate51's 1518). WP6b-2's units, B4c included, are all on dev: its acceptance review is the ACE's.
+Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, PM5, Linux proof ci/gate51b), gate51b (WP6b2-B4b, WP6b2-B5 (B5a, B5b), WP8-CI1-S, G51-fix; d8258828), WP8-GUARD-SCOPE (1488b6dc, PM5: the gate guard acts only on runs located in our trees) and gate52 (WP6b2-B4c, TQ1-U1a, TQ1-U4, WP6e-U1; 0539baed, macOS green and ci/gate52 run 51717558976 green; fork-with-threads warnings 21, against gate51's 1518). WP6b-2: reviewed (`WP6b-2-review.md`, 272258d1: acceptance recommended with the listed gaps noted); waits on the chief engineer's own run of `docs/guide/agentic.md` and the milestone PR after M3.
 
 | Unit | Head | State | Next |
 |---|---|---|---|
