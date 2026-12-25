@@ -28,7 +28,7 @@ import yaml
 from byoo_surface.mcp import sdk
 from byoo_surface.mcp import settings as config
 from support import budgets
-from test_deploy import disposable_env
+from test_deploy import digested, disposable_env
 from test_hosted_call import call, stopped
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -139,6 +139,36 @@ def test_up_refuses_a_folder_that_is_not_an_entry_before_anything_starts(tmp_pat
     assert done.stderr.startswith("up.sh: ") and named in done.stderr, done.stderr
     assert done.stderr.count("\n") == 1, done.stderr
     assert calls == "" and not (tmp_path / "deploy" / "disposable" / "run").exists()
+
+
+@pytest.mark.parametrize(
+    "where", ["disposable", "its parent", "a link to it", "the harness folder"]
+)
+def test_up_refuses_a_folder_whose_mount_would_show_the_harness_folder(tmp_path, where):
+    """The harness's copy of the test bearers (deploy/disposable/harness/) is never mounted: a maker's folder
+    that is it, holds it or lies inside it is refused in one line, symlinks resolved, before anything starts."""
+    disposable = tmp_path / "deploy" / "disposable"
+    entry = maker_folder(
+        tmp_path
+    )  # a valid entry, moved to where it would mount the harness folder
+    place = {
+        "disposable": disposable,
+        "its parent": disposable.parent,
+        "a link to it": disposable,
+        "the harness folder": disposable / "harness",
+    }[where]
+    place.mkdir(parents=True, exist_ok=True)
+    for item in entry.iterdir():
+        shutil.move(str(item), str(place / item.name))
+    folder = place
+    if where == "a link to it":
+        folder = tmp_path / "link"
+        folder.symlink_to(disposable, target_is_directory=True)
+    done, calls, _ = up(tmp_path, "--entry-folder", str(folder))
+    assert done.returncode == 2 and done.stdout == "" and calls == "", done
+    assert done.stderr.startswith("up.sh: --entry-folder") and "harness" in done.stderr, done.stderr
+    assert done.stderr.count("\n") == 1, done.stderr
+    assert not (disposable / "run").exists()
 
 
 def test_up_refuses_a_folder_together_with_listed_entries(tmp_path):
@@ -269,7 +299,8 @@ def test_a_client_in_another_process_is_answered_by_the_maker_s_instance(tmp_pat
     run = tmp_path / "run"
     run.mkdir()
     bearers = {f"b-{who}": who for who in ROLES}
-    (run / "bearers.json").write_text(json.dumps({"audience": resource, "bearers": bearers}))
+    held = {"audience": resource, "bearers": digested(bearers)}
+    (run / "bearers.json").write_text(json.dumps(held))
     rows = [
         {
             "instance": INSTANCE,

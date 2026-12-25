@@ -98,7 +98,7 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 
 ## Pending: rows that wait on reviews not yet written
 
-One review does not exist yet, so the rows that depend on it are not written. Each line below stays until its file exists; the test then fails until the line is removed and the review's open observations are ranked in the table above.
+One review is not filled yet, so the rows that depend on it are not written. Each line below stays until its review is filled (its file exists and its Status row no longer reads SKELETON); the test then fails until the line is removed and the review's open observations are ranked in the table above.
 
 - pending: work-packages/WP6e-review.md
 

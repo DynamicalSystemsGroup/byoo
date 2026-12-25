@@ -31,6 +31,7 @@ from test_walker_identity import (
     ROLE,
     ROOT,
     TESTS_SUBJECTS,
+    digested,
     rows_of,
     upped,
     walked,
@@ -170,7 +171,11 @@ def values(tmp_path):
     def made(usertest: bool) -> Path:
         path = tmp_path / "bearers.json"
         bearers = {f"b-{who}": who for who in ("ana", "cy", "dex", "eli")}
-        held = {"audience": "aud", "bearers": bearers, **({"usertest": True} if usertest else {})}
+        held = {
+            "audience": "aud",
+            "bearers": digested(bearers),
+            **({"usertest": True} if usertest else {}),
+        }
         path.write_text(json.dumps(held))
         return path
 

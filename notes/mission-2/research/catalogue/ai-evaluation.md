@@ -18,4 +18,5 @@
 10. **Misfits.**
     - "A person may not hold two roles" (independence between roles) is a constraint on role assignment: it strains the role policy, and is Mission 2's future scope.
     - Two lifecycles, contracting with the evaluation nested in one of its steps, strain the process ontology: the form has no word for nesting.
+    - Logging policy and domain–logging: the record is itself the log, so one store holds the domain facts and their events, which strains the separation of the two (as in `contracts-and-operations`).
     - The DSO varies per evaluated domain, with the EPO fixed, so one class per domain shares the process ontology: a part swap under R-17, not a misfit *(inferred: the sources do not say whether one instance serves several domains)*.
