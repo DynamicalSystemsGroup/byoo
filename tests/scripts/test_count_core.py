@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -173,4 +174,85 @@ def test_malformed_pyproject_fails_with_message(tmp_path):
     assert "Traceback" not in done.stderr
     assert done.stderr.startswith("count_core: malformed: pyproject.toml: ")
     assert len(done.stderr.splitlines()) == 1
+    assert done.returncode == 1
+
+
+_DEPS = '[project]\nname = "x"\ndependencies = {}\n'
+
+
+def _locked(path: Path, locked: list[Path]) -> None:
+    """Deny every access to path; the fixture gives it back after the test."""
+    if os.geteuid() == 0:
+        pytest.skip("running as root, which chmod 000 does not keep out")
+    path.chmod(0)
+    locked.append(path)
+
+
+def _unreadable_py(tmp: Path, locked: list[Path]) -> list[str]:
+    _bare_repo(tmp / "repo", _DEPS.format('["rdflib"]'))
+    (tmp / "repo/src/byoo/locked.py").write_text("b = 2\n")
+    _locked(tmp / "repo/src/byoo/locked.py", locked)
+    return ["--repo", str(tmp / "repo")]
+
+
+def _unreadable_pyproject(tmp: Path, locked: list[Path]) -> list[str]:
+    _bare_repo(tmp / "repo", _DEPS.format('["rdflib"]'))
+    _locked(tmp / "repo/pyproject.toml", locked)
+    return ["--repo", str(tmp / "repo")]
+
+
+def _unreadable_repo(tmp: Path, locked: list[Path]) -> list[str]:
+    _bare_repo(tmp / "repo", _DEPS.format('["rdflib"]'))
+    _locked(tmp / "repo", locked)
+    return ["--repo", str(tmp / "repo")]
+
+
+def _symlink_loop(tmp: Path, locked: list[Path]) -> list[str]:
+    os.symlink("loop", tmp / "loop")
+    return ["--repo", str(tmp / "loop")]
+
+
+def _pyproject(text: str):
+    def setup(tmp: Path, locked: list[Path]) -> list[str]:
+        _bare_repo(tmp / "repo", text)
+        return ["--repo", str(tmp / "repo")]
+
+    return setup
+
+
+UNREADABLE = [
+    ("unreadable-py", _unreadable_py, "src/byoo/locked.py"),
+    ("unreadable-pyproject", _unreadable_pyproject, "pyproject.toml"),
+    ("unreadable-repo", _unreadable_repo, "--repo"),
+    ("repo-too-long", lambda t, _: ["--repo", str(t / "/".join(["d" * 200] * 30))], "--repo"),
+    ("repo-long-component", lambda t, _: ["--repo", str(t / ("c" * 300))], "--repo"),
+    ("repo-symlink-loop", _symlink_loop, "--repo"),
+    ("deps-string", _pyproject(_DEPS.format('"foo bar"')), "pyproject.toml"),
+    ("deps-empty-name", _pyproject(_DEPS.format('[""]')), "pyproject.toml"),
+    ("deps-no-name", _pyproject(_DEPS.format('[">=1"]')), "pyproject.toml"),
+    ("deps-not-strings", _pyproject(_DEPS.format("[1, 2]")), "pyproject.toml"),
+    ("project-string", _pyproject('project = "x"\n'), "pyproject.toml"),
+    ("project-array", _pyproject('[[project]]\nname = "x"\n'), "pyproject.toml"),
+    ("project-integer", _pyproject("project = 3\n"), "pyproject.toml"),
+]
+
+
+@pytest.fixture
+def locked():
+    """Paths a test made unreadable, given back their permissions afterwards."""
+    paths: list[Path] = []
+    yield paths
+    for path in reversed(paths):
+        path.chmod(0o755)
+
+
+@pytest.mark.parametrize(
+    ("setup", "part"), [c[1:] for c in UNREADABLE], ids=[c[0] for c in UNREADABLE]
+)
+def test_unreadable_input_fails_with_one_line(tmp_path, locked, setup, part):
+    done = _run(*setup(tmp_path, locked))
+    assert "Traceback" not in done.stderr
+    assert done.stderr.startswith("count_core: ")
+    assert len(done.stderr.splitlines()) == 1
+    assert part in done.stderr
     assert done.returncode == 1
