@@ -16,6 +16,12 @@ and that reached an echo of text a caller or an outsider chose:
   that holds the wrong items, a value nested without end): one line that names the argument and the kind it
   takes, never the text of the Python exception that the wrong kind raised;
 - a handle a request gives is not echoed at all.
+
+Each site that shows the text it is given checks that the surface's formatter wrote it (the shared spy). A site
+that refuses a caller's text for what it holds runs one combined hostile text and the astral one (`SHOWN`); the
+seven texts of `HOSTILE` each run once at the formatter (`test_forms_shown_hostile_grid`). A site that takes its
+text (an instance a start admits, a name a pairing runs under, a store root or a service it opens, an action it
+names) keeps the seven.
 """
 
 from __future__ import annotations
@@ -37,7 +43,7 @@ from byoo_surface.layer.refusals import RAISED, Stop, SurfaceError, encode
 from byoo_surface.layer.store import LIMIT_VARIABLES
 from byoo_surface.stores.git import GitStore
 from probes_kit import index_file, outsider, tree_hash, write_file
-from support.hostile import HOSTILE_TEXTS, TAG, bypassed
+from support.hostile import HOSTILE_TEXTS, TAG, bypassed, combined
 from surface_kit import ANA, SEED, bindings_for, kind_installed, surface
 from test_echo_bounded import (
     _BOUNDED,
@@ -61,6 +67,10 @@ HOSTILE = {
 KINDS = list(HOSTILE)
 ARGV_KINDS = [k for k in KINDS if k != "nul"]
 """A process argument cannot hold a NUL."""
+SHOWN = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+"""What a site that refuses a caller's text runs: one text holding every hostile part, and a printable one it
+shows unchanged."""
+ARGV_SHOWN = {**SHOWN, "combined": combined("nul")}
 
 SERVICE_KINDS = ["million", "newline", "escape", "bidi", "word"]
 TOTAL = 20_000
@@ -256,12 +266,18 @@ CLI_STRAY = [
 ]
 
 
-@pytest.mark.parametrize("kind", ARGV_KINDS)
-@pytest.mark.parametrize("label, argv", CLI_STRAY, ids=[c[0] for c in CLI_STRAY])
-def test_a_usage_error_of_the_command_line_is_one_bounded_report(
-    rig, monkeypatch, label, argv, kind
-):
-    h = HOSTILE[kind]
+HELP = "an unoffered name and the help flag"
+"""The one stray case the command line takes: it prints the help of the operation it names, and keeps the seven."""
+STRAY = [
+    pytest.param(label, argv, texts[kind], id=f"{label}-{kind}")
+    for label, argv in CLI_STRAY
+    for texts in [{k: HOSTILE[k] for k in ARGV_KINDS} if label == HELP else ARGV_SHOWN]
+    for kind in texts
+]
+
+
+@pytest.mark.parametrize("label, argv, h", STRAY)
+def test_a_usage_error_of_the_command_line_is_one_bounded_report(rig, monkeypatch, label, argv, h):
     before = rig.hash()
     spy(monkeypatch)
     status, out, err = rig.cli(argv(h))
@@ -321,9 +337,9 @@ def kept(tmp_path_factory):
     return r
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", SHOWN)
 def test_a_version_looked_at_in_a_return_is_shown_as_one_bounded_line(kept, monkeypatch, kind):
-    h = HOSTILE[kind]
+    h = SHOWN[kind]
     before = kept.hash()
     spy(monkeypatch)
     got = kept.library("surface.return", {"name": "keep1", "justification": "j", "looked_at": h})
@@ -351,9 +367,9 @@ def _revised(tmp_path=None):
     return s
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", SHOWN)
 def test_a_version_looked_at_in_a_migration_is_shown_as_one_bounded_line(monkeypatch, kind):
-    h = HOSTILE[kind]
+    h = SHOWN[kind]
     s = _revised()
     arguments = {"revision": "crates-b", "justification": "j", "looked_at": h}
     spy(monkeypatch)
@@ -602,10 +618,10 @@ HANDLES = [
 ]
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", SHOWN)
 @pytest.mark.parametrize("label, name, arguments", HANDLES, ids=[c[0] for c in HANDLES])
 def test_a_handle_no_trial_is_kept_under_is_not_echoed(rig, label, name, arguments, kind):
-    h = HOSTILE[kind]
+    h = SHOWN[kind]
     before = rig.hash()
     got = rig.library(name, arguments(h))
     refused(got, label)
@@ -824,12 +840,12 @@ def test_the_name_an_instance_was_started_under_is_shown_quoted_and_bounded(
 # ---- a version a snapshot is taken at; an optional argument given as none -------------------------------
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", SHOWN)
 def test_a_version_given_to_take_a_snapshot_at_is_shown_as_one_bounded_line(monkeypatch, kind):
     from byoo_surface.layer import snapshot as snap
     from byoo_surface.layer.refusals import Stop
 
-    h = HOSTILE[kind]
+    h = SHOWN[kind]
     s = _revised()
     session = s.session(ANA, INSTANCE)
     spy(monkeypatch)
@@ -954,12 +970,12 @@ def test_a_ref_lock_a_store_finds_held_is_shown_as_one_bounded_line(monkeypatch,
 # ---- the operator's references (the module that reads them is the operator's, not the entry point's) ----
 
 
-@pytest.mark.parametrize("kind", KINDS)
+@pytest.mark.parametrize("kind", SHOWN)
 def test_the_operator_s_reference_is_shown_once_by_the_name_rule(monkeypatch, kind):
     from byoo_surface.mcp import operator
     from byoo_surface.mcp.settings import SettingsError
 
-    h = HOSTILE[kind]
+    h = SHOWN[kind]
     spy(monkeypatch)
     with pytest.raises(SettingsError) as raised:
         operator.named(h)
@@ -1006,7 +1022,7 @@ else:
 def _refusal(kind, which):
     got = subprocess.run(
         [sys.executable, "-c", _DRIVER, kind, which, TAG],
-        input=json.dumps(OPERATOR_TEXTS),
+        input=json.dumps(SHOWN),
         capture_output=True,
         text=True,
         check=False,
@@ -1016,28 +1032,24 @@ def _refusal(kind, which):
     return json.loads(got.stdout)
 
 
-@pytest.mark.parametrize("kind", list(OPERATOR_TEXTS))
+@pytest.mark.parametrize("kind", SHOWN)
 def test_a_url_the_key_set_fetch_refuses_is_shown_by_the_name_rule(monkeypatch, kind):
     got = _refusal(kind, "url")
     spy(monkeypatch)
     assert got["type"] == "ValueError", got
     one_bounded_line(got["text"], "a key-set URL")
-    assert got["text"].endswith(forms.shown(OPERATOR_TEXTS[kind], forms.NAME_SHOWN)), got["text"][
-        -200:
-    ]
-    echoed(OPERATOR_TEXTS[kind], got["text"])
+    assert got["text"].endswith(forms.shown(SHOWN[kind], forms.NAME_SHOWN)), got["text"][-200:]
+    echoed(SHOWN[kind], got["text"])
 
 
-@pytest.mark.parametrize("kind", list(OPERATOR_TEXTS))
+@pytest.mark.parametrize("kind", SHOWN)
 def test_a_host_the_bind_check_refuses_is_shown_by_the_name_rule(monkeypatch, kind):
     got = _refusal(kind, "host")
     spy(monkeypatch)
     assert got["type"] == "Unbindable", got
     one_bounded_line(got["text"], "a bind host")
-    assert got["text"].startswith(forms.shown(OPERATOR_TEXTS[kind], forms.NAME_SHOWN)), got["text"][
-        :200
-    ]
-    echoed(OPERATOR_TEXTS[kind], got["text"])
+    assert got["text"].startswith(forms.shown(SHOWN[kind], forms.NAME_SHOWN)), got["text"][:200]
+    echoed(SHOWN[kind], got["text"])
 
 
 @pytest.mark.parametrize("kind", ["million", "newline", "escape", "bidi", "word"])
