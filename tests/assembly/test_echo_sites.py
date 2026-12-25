@@ -24,6 +24,7 @@ import pytest
 from support.hostile import (
     HOSTILE_TEXTS,
     TAG,
+    bypassed,
     combined,
     formatter_spy,
     shown_through_formatter,
@@ -780,7 +781,7 @@ def _sited(rr, make):
     def places(n):
         sited = [r for r in make(n) if str.replace(r.id, TAG, "") == rr]
         assert sited, rr
-        return [("\n".join(p for r in sited for p in (r.found, r.where, r.required)), n)]
+        return [(p, n) for r in sited for p in (r.found, r.where, r.required)]
 
     return places
 
@@ -793,7 +794,7 @@ def _coupled(n):
 
 ROUTES = {
     **{label: _sited(rr, make) for label, (rr, make) in ALL.items()},
-    "the printed outcome": lambda n: [("\n".join(outcome_lines(n)), n)],
+    "the printed outcome": lambda n: [(line, n) for line in outcome_lines(n)],
     "a reason of the coupling check": _coupled,
 }
 """Each site, as the places it shows a caller's text in (the sited reason's three parts, the printed lines, each
@@ -802,12 +803,14 @@ part of a coupling reason) with the text each must show."""
 
 @pytest.mark.parametrize("label", list(ROUTES))
 def test_the_name_at_a_site_is_shown_through_the_formatter(label, monkeypatch):
-    """Each place the site shows the name in shows what `byoo.shown` returned (the spy marks it): a site that wrote
-    the name by code of its own, or put it raw into a text the formatter then showed whole, fails here, whatever
-    else it showed through the formatter (the full set of hostile texts runs only at the formatter)."""
+    """Each place (each part, each line) holds the name only as `byoo.shown` returned it (the spy marks it), and one
+    place at least shows it: a site that wrote the name by code of its own, or put it raw into a text the formatter
+    then showed whole, fails here, whatever else it showed through the formatter (the full set of hostile texts
+    runs only at the formatter)."""
     formatter_spy(monkeypatch)
-    for place, text in ROUTES[label](NAMES["combined"]):
-        assert shown_through_formatter(place, text), (label, ascii(place[:300]))
+    places = ROUTES[label](NAMES["combined"])
+    assert [ascii(p[:300]) for p, text in places if bypassed(p, text)] == [], label
+    assert any(shown_through_formatter(p, text) for p, text in places), label
 
 
 @HOSTILE
