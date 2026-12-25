@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 32); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 33); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
 
 ## Intent
 
@@ -21,7 +21,7 @@ DSG has built this pattern many times, each time bespoke, inside one application
 | Stakeholder | Their stake | What they need from this mission |
 |---|---|---|
 | **Operators** (people and agents) | Produce the real-world outcomes the model only represents | To see what is theirs to do across every running case, act where they already work, deviate with a recorded reason, and spend less effort than without byoo |
-| **Command** (abstract) | Higher-level goal setting and policy making: sets the objectives, as measures, and grants the authorities | Objectives and authorities written as declarations byoo carries out; a record it can trust |
+| **Command** (abstract) | Higher-level goal setting and policy making: sets the objectives, as measures, and grants the authorities, informed by outcomes in the real world (an outer loop outside byoo) | Objectives and authorities written as declarations byoo carries out; a record it can trust |
 | **Custodians** (abstract) | Provide and secure the software and its production deployment, including the MCP servers and the log stores | byoo to run on the systems they provide, through declared affordances, administering nothing; logs whose size, partitioning and retention they can plan for |
 | **Model authors** | Write an organisation's procedure as a byoo model | To write a model from a written procedure with no byoo code beyond their oracles, and to read it back as the procedure |
 | **DSG** | Owns the catalogued systems and the applications to come | One thin tool to build them on, instead of another bespoke one |
