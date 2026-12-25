@@ -12,7 +12,7 @@ where it is refused.
 
 | process \ domain | scat | ant | glossary |
 |---|---|---|---|
-| heavy | assembled with 22 couplings | refused (77 reasons) | refused (70 reasons) |
+| heavy | assembled with 22 couplings | refused (77 reasons) | assembled with 1 coupling |
 | light | refused (98 reasons) | assembled | refused (74 reasons) |
 | agentic | refused (56 reasons) | refused (38 reasons) | assembled with 1 coupling |
 
@@ -130,80 +130,10 @@ Outcome: refused (77 reasons).
 
 ## heavy on glossary
 
-Process `heavy` 0.2.0, domain `glossary` 1+5216ac9b.1; tried as the default construction.
-Outcome: refused (70 reasons).
+Process `heavy` 0.2.0, domain `glossary` 1+5216ac9b.1; tried as the listed pairing `heavy-glossary` (byoo-registry 0.1.0).
+Outcome: assembled with 1 coupling.
 
-- RR-48: found unresolved name affordance (no mapping); at check 3, pair, process declaration of type affordance; required every status-bearing type a declared domain type, as written or through the name map.
-- RR-48: found unresolved name concern (no mapping); at check 3, pair, process declaration of type concern; required every status-bearing type a declared domain type, as written or through the name map.
-- RR-48: found unresolved name contributor (no mapping); at check 3, pair, process declaration of type contributor; required every status-bearing type a declared domain type, as written or through the name map.
-- RR-48: found unresolved name narrative (no mapping); at check 3, pair, process declaration of type narrative; required every status-bearing type a declared domain type, as written or through the name map.
-- RR-48: found unresolved name stakeholder (no mapping); at check 3, pair, process declaration of type stakeholder; required every status-bearing type a declared domain type, as written or through the name map.
-- RR-48: found unresolved name technology (no mapping); at check 3, pair, process declaration of type technology; required every status-bearing type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action stub, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action stub, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action stub, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action stub, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action stub, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name contributor (no mapping); at check 3, pair, action stub, written type contributor; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name index (no mapping); at check 3, pair, action index, written type index; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action set_status, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action set_status, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name contributor (no mapping); at check 3, pair, action set_status, written type contributor; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action set_status, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action set_status, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action set_status, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action stub_links, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action stub_links, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action stub_links, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action stub_links, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action record_statement, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action record_statement, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action record_statement, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action record_statement, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action record_statement, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action remove_statement, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action record_edge, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action record_edge, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action record_edge, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action record_edge, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action record_edge, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action remove_edge, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name link (no mapping); at check 3, pair, action link_page, written type link; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action set_broader, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action set_broader, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action set_broader, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action set_broader, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action merge, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action merge, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action merge, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action merge, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action merge, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name link (no mapping); at check 3, pair, action merge, written type link; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name index (no mapping); at check 3, pair, action merge, written type index; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name affordance (no mapping); at check 3, pair, action rename, written type affordance; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name concern (no mapping); at check 3, pair, action rename, written type concern; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name stakeholder (no mapping); at check 3, pair, action rename, written type stakeholder; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name technology (no mapping); at check 3, pair, action rename, written type technology; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name narrative (no mapping); at check 3, pair, action rename, written type narrative; required every written type a declared domain type, as written or through the name map.
-- RR-82: found unresolved name link (no mapping); at check 3, pair, action rename, written type link; required every written type a declared domain type, as written or through the name map.
-- RR-73: found guard `done-check` named by status change `reach-done`, which the pairing does not supply; at check 3, pair, status change reach-done; required a guard the pairing supplies.
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-AUDIENCE-FORM; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-TERM-FORM; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-SOURCE-FORM; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-DEFINITION-FORM; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-PROVENANCE; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-ELEMENT-URI; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-EDGE; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-FACE; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-EDGE-ENDS; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-FACE-SIDES; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-SIGNOFF; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-EDGE-ONCE; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-FACE-ONCE; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-SOURCE-LICENSE; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, constraint GLO-DEFINITION-CITED; required a tier of the process side, as named or through the name map (error, warning).
-- RR-54: found unresolved name problem (no mapping); at check 3, pair, completeness rule GLO-CLOSURE; required a tier of the process side, as named or through the name map (error, warning).
-- (check 3, pair, ran)
+- `SIGNOFF-FROM-ACCEPTANCE`
 
 ## light on scat
 
