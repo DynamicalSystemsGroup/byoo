@@ -2,8 +2,9 @@
 
 The disposable form's token hook marks every claim of its three test identities, so their acts land under a
 `synthetic:` actor. A walker (a real person acting under their own identity) is added for one walk by an
-operator step, `deploy/disposable/walker.sh NAME ROLE INSTANCE`, which writes the person's binding row and
-throwaway bearer into the runtime folder that git ignores (`walker.json`), never into a committed file; `up.sh`,
+operator step, `deploy/disposable/walker.sh NAME ROLE INSTANCE`, which prints a throwaway bearer once and writes
+the person's binding row and the bearer's sha256 into the runtime folder that git ignores (`walker.json`), never
+into a committed file (the bearer itself is never written); `up.sh`,
 finding it there, writes the run's binding file beside it (the form's committed rows and the person's one row)
 and lays `compose.walker.yaml` over the form, which points the service at that file. The guardrails:
 
@@ -123,6 +124,20 @@ def upped(tmp_path: Path, *argv: str, **env: str) -> tuple[subprocess.CompletedP
     return done, calls, here / "run"
 
 
+def sha256(value: str) -> str:
+    return hashlib.sha256(value.encode()).hexdigest()
+
+
+def digested(bearers: dict[str, str]) -> dict[str, str]:
+    """A bearer file's form: each bearer's sha256 (hex), never the value itself."""
+    return {sha256(value): who for value, who in bearers.items()}
+
+
+def printed_bearer(done: subprocess.CompletedProcess) -> str:
+    (bearer,) = re.findall(rf"^{SUBJECT}: (\S+)$", done.stdout, re.MULTILINE)
+    return bearer
+
+
 def rows_of(path: Path) -> list[dict]:
     return json.loads(path.read_text())["bindings"]
 
@@ -153,7 +168,8 @@ def test_walker_writes_the_person_s_row_and_bearer_into_the_ignored_runtime_fold
     held = json.loads((run / "walker.json").read_text())
     person = (SUBJECT, NAME, f"{SUBJECT}-client", ROLE, INSTANCE)
     assert tuple(held.get(k) for k in ("subject", "actor", "client", "role", "instance")) == person
-    assert len(held["bearer"]) >= 32 and held["bearer"] in done.stdout
+    bearer = printed_bearer(done)
+    assert len(bearer) >= 32 and "bearer" not in held and held["bearer_sha256"] == sha256(bearer)
     assert sorted(p.name for p in run.iterdir()) == ["walker.json"]  # up.sh writes the binding file
     for name in ("walker.json", "bindings.json"):  # the real runtime folder is the one git ignores
         ignored = subprocess.run(
@@ -200,10 +216,6 @@ def test_the_walker_form_reads_the_binding_walker_writes():
     assert "./disposable/run:/run/byoo-surface:ro" in mounts  # the runtime folder, read-only
 
 
-def sha256(value: str) -> str:
-    return hashlib.sha256(value.encode()).hexdigest()
-
-
 def mode(path: Path) -> int:
     return stat.S_IMODE(path.stat().st_mode)
 
@@ -213,9 +225,7 @@ def test_the_service_side_holds_only_digests_and_the_harness_copy_is_private(
 ):
     done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
     assert done.returncode == 0, done.stderr
-    (walker,) = re.findall(
-        rf"^{SUBJECT}: (\S+)$", done.stdout, re.MULTILINE
-    )  # printed once, at start
+    walker = printed_bearer(done)  # printed once, at start
     up, _, run = upped(tmp_path, "--entries", "ant", BYOO_DISPOSABLE_USERTEST="1")
     assert up.returncode == 0, up.stderr
     printed = dict(re.findall(r"^([a-z]+): ([A-Za-z0-9_-]{20,})$", up.stdout, re.MULTILINE))
@@ -239,10 +249,11 @@ def test_the_service_side_holds_only_digests_and_the_harness_copy_is_private(
         assert walker not in path.read_text(), f"{path.name} holds the walker's bearer"
     # The hook accepts exactly those bearers, comparing hex digests in constant time over every one.
     compared: list[tuple] = []
+    real = hmac.compare_digest
 
     def recorded(a, b):
         compared.append((a, b))
-        return hmac.compare_digest(a, b)
+        return real(a, b)
 
     monkeypatch.setattr(disposable.hmac, "compare_digest", recorded)
     hook = disposable.hook_from(run / "bearers.json")
@@ -340,9 +351,10 @@ def test_the_walker_s_claim_lands_under_the_person_s_own_actor_and_the_rest_stay
     done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
     assert done.returncode == 0, done.stderr
     assert upped(tmp_path, "--entries", "ant")[0].returncode == 0
-    bearer = json.loads((run / "walker.json").read_text())["bearer"]
+    bearer = printed_bearer(done)
     values = run / "bearers.json"
-    values.write_text(json.dumps({"audience": "aud", "bearers": {"b-ana": "ana", "b-bot": "bot"}}))
+    bearers = digested({"b-ana": "ana", "b-bot": "bot"})
+    values.write_text(json.dumps({"audience": "aud", "bearers": bearers}))
     hook = disposable.hook_from(values)
     walker, ana, bot = hook(bearer), hook("b-ana"), hook("b-bot")
     assert walker is not None, "the walker's bearer is not accepted"
@@ -361,9 +373,10 @@ def test_the_walker_s_claim_lands_under_the_person_s_own_actor_and_the_rest_stay
 
 def test_a_walker_file_naming_a_test_identity_never_unmarks_it(disposable, tmp_path):
     values = tmp_path / "bearers.json"
-    values.write_text(json.dumps({"audience": "aud", "bearers": {"b-ana": "ana"}}))
+    values.write_text(json.dumps({"audience": "aud", "bearers": digested({"b-ana": "ana"})}))
     for subject in TESTS_SUBJECTS:
-        walker = {"subject": subject, "actor": "X", "client": f"{subject}-client", "bearer": "w-1"}
+        walker = {"subject": subject, "actor": "X", "client": f"{subject}-client"}
+        walker["bearer_sha256"] = sha256("w-1")
         (tmp_path / "walker.json").write_text(json.dumps(walker))
         hook = disposable.hook_from(values)
         assert hook("w-1") is None, subject

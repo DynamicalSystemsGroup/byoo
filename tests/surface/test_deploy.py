@@ -32,6 +32,7 @@ runtime and a locally built image, and runs only with `--full`.
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib
 import importlib.metadata
 import json
@@ -135,6 +136,11 @@ def env_file(path: Path) -> dict[str, str]:
             name, _, value = line.partition("=")
             out[name.strip()] = value.strip()
     return out
+
+
+def digested(bearers: dict[str, str]) -> dict[str, str]:
+    """The disposable form's bearer file holds each bearer's sha256 (hex), never the value itself."""
+    return {hashlib.sha256(value.encode()).hexdigest(): who for value, who in bearers.items()}
 
 
 def disposable_env() -> dict[str, str]:
@@ -614,7 +620,8 @@ def test_D7_the_disposable_service_starts_from_its_environment_and_serves_marked
     resource = f"http://127.0.0.1:{port}/mcp"
     s = disposable_settings(monkeypatch, tmp_path / "store", resource)
     values = tmp_path / "bearers.json"
-    values.write_text(json.dumps({"audience": resource, "bearers": {"b-1": "ana", "b-2": "bot"}}))
+    bearers = digested({"b-1": "ana", "b-2": "bot"})
+    values.write_text(json.dumps({"audience": resource, "bearers": bearers}))
     monkeypatch.delitem(sys.modules, "byoo_disposable", raising=False)
     monkeypatch.setattr(importlib.import_module("byoo_disposable"), "VALUES", values)
     hook = operator.token_hook(s)
@@ -2787,7 +2794,7 @@ def test_D7_the_entries_form_serves_ant_and_scat_by_name_from_its_own_environmen
     assert tuple(s.installed) == ("ant", "scat") and s.instance == "ant-1" and s.entry == "ant"
     values = tmp_path / "bearers.json"
     bearers = {"b-1": "ana", "b-2": "bo", "b-3": "bot"}
-    values.write_text(json.dumps({"audience": resource, "bearers": bearers}))
+    values.write_text(json.dumps({"audience": resource, "bearers": digested(bearers)}))
     monkeypatch.delitem(sys.modules, "byoo_disposable", raising=False)
     monkeypatch.setattr(importlib.import_module("byoo_disposable"), "VALUES", values)
     hook = operator.token_hook(s)

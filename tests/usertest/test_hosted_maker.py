@@ -28,7 +28,7 @@ import yaml
 from byoo_surface.mcp import sdk
 from byoo_surface.mcp import settings as config
 from support import budgets
-from test_deploy import disposable_env
+from test_deploy import digested, disposable_env
 from test_hosted_call import call, stopped
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -269,7 +269,8 @@ def test_a_client_in_another_process_is_answered_by_the_maker_s_instance(tmp_pat
     run = tmp_path / "run"
     run.mkdir()
     bearers = {f"b-{who}": who for who in ROLES}
-    (run / "bearers.json").write_text(json.dumps({"audience": resource, "bearers": bearers}))
+    held = {"audience": resource, "bearers": digested(bearers)}
+    (run / "bearers.json").write_text(json.dumps(held))
     rows = [
         {
             "instance": INSTANCE,
