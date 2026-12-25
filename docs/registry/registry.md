@@ -74,8 +74,10 @@ acceptance (an attestation, PC-26).
   decides `accept`, the process's one transition: any role but the chief engineer is refused
   (`decider-not-allowed`) before its attachments are read, and the trajectory records his acceptance's decider as
   `enforced`, not `claimed`. So a sign-off on the trajectory is one the base checked was the person's, not one an
-  actor only said was. The writing actions, `approve` and `waive` are not transitions and carry no decider: the
-  agents land them as before. `tests/registry/test_registry_deciders.py` drives each case through the surface.
+  actor only said was. The writing actions (`add_entry`, `revise_entry`, `retire_entry`), `approve` and `waive` are
+  not transitions and carry no decider. Both agents land the writing actions as before; the ACE lands `approve`
+  and `waive` (of the seed's `GLO-GAP` warning), and the PM is refused both (`not-permitted`) by the process's own
+  permission rules. `tests/registry/test_registry_deciders.py` drives each case through the surface.
 - **The operations** act on records held as plain values (the record's type key, its status and its fields):
   `add_entry` adds one as a draft, `revise_entry` changes its fields, `retire_entry` removes it, `accept` moves its
   status (and signs a face off). `approve` and `waive` append to X_P only. The seed `lanterns` is the glossary
