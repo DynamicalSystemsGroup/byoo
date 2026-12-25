@@ -62,6 +62,7 @@ from scat_tools.vault import read_vault
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
 
 from pool_support import map_in_workers
+from support.records import declared_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tests" / "domain"
@@ -354,6 +355,10 @@ def all_rules() -> set[str]:
 
 
 RULES = sorted(all_rules())
+# The record's ledger: every rule id of the catalogue. The replay tries all but SCAT-RECORDS (the 32nd, judged against
+# the record store, which is no part of the graph; `docs/domain-rules.md`, route `function`).
+NOT_ON_THE_ENGINE = {"SCAT-RECORDS"}
+ON_THE_ENGINE = declared_ids(ROOT / "docs" / "domain-rules.md", "SCAT") - NOT_ON_THE_ENGINE
 
 
 def worker_cap() -> int:
@@ -677,7 +682,7 @@ def test_every_mismatch_is_classified_and_listed(result):
 @slow
 def test_the_replay_proves_something(result):
     """A rule that never fires in the corpus proves nothing (as in WP5b R-7). All 31 rules are in the replay."""
-    assert set(result.totals) == set(RULES) and len(RULES) == 31
+    assert set(result.totals) == set(RULES) and set(RULES) == ON_THE_ENGINE
     for rule, c in result.totals.items():
         assert c["oracle"] > 0, f"{rule} never fires in the corpus"
         assert c["standin"] > 0 and c["adapter"] > 0, rule
@@ -699,7 +704,9 @@ def test_the_adapter_answers_the_oracle_where_the_standin_does(result):
 def test_quick_the_replay_covers_all_31_rules_and_the_tables_are_empty(quick_result):
     """No assertion of the slow tier is weakened: the same tables, empty, over a small part of the same corpus."""
     out = quick_result
-    assert len(RULES) == 31 and set(out.totals) == set(RULES), "a rule is left out of the replay"
+    assert set(RULES) == ON_THE_ENGINE and set(out.totals) == set(RULES), (
+        "a rule is left out of the replay"
+    )
     assert not EXPECTED_MISMATCHES and not EXPECTED_INPUT_DIFFERENCES
     new, stale = unlisted(out)
     assert not new and not stale, table(out)

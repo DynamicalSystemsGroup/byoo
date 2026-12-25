@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from support.records import declared_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "docs" / "domain-rules.py"
@@ -45,7 +46,7 @@ def test_every_rule_of_the_table_states_a_locality_and_the_script_passes():
         DOC.read_text(),
         re.MULTILINE,
     )
-    assert len(rows) == 32
+    assert len(rows) == len(declared_ids(DOC, "SCAT"))
 
 
 def test_a_table_that_disagrees_with_rules_ini_fails(tmp_path):
