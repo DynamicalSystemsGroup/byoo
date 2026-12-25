@@ -72,7 +72,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 | R-7 | Each concept the audit (D-1) removes or moves out of the core is gone from the core, and each one it keeps is used by an example | Inspection against D-1; a test that each kept concept is reached by an example |
 | R-8 | SCAT's behaviour is preserved: SCAT's test suite passes (5,759 passed, 26 skipped at M3), and any changed test is listed with its reason and approved | CI, and the list in D-9 |
 | R-9 | Choices that are hard to undo (the declaration form, the state-space interface, dependencies the interfaces lean on, the non-RDF tools) are made by a recorded trade study over trusted, available tools, reuse included | D-2 |
-| R-10 | The simplicity bar of OD-3 is met | D-8 |
+| R-10 | Simpler, measured (OD-3): the core ends with fewer lines than at M3 (14,998 lines of Python in `src/byoo` at M3's head, `5dc1b1a0`), no more runtime dependencies than at M3 (two), and each process entry shorter than its M3 version (agentic 258, light 255, heavy 358 lines) | D-8: the same count script run at M3 and at the end |
 | R-11 | The surface's operations all run through the refactored base, which holds no vocabulary of any entry | The surface's tests and the vocabulary scan |
 | R-12 | Work proceeds test first, in small units, through the gates (macOS sharded gate and Linux CI) | Review of the breakdown and the merges |
 
@@ -95,6 +95,8 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 - D-1's dispositions come to the chief engineer for approval as one item, as a decision gate, before the base is changed *(default)*.
 - The tool candidates listed in D-2 are a starting list; each study may add or drop candidates *(default list)*.
 - The SQLite and MongoDB cases are tested against real local servers or files, not mocks, with the CI setup (for example a MongoDB service container) chosen in D-2 *(default)*.
+- R-10's core is the base without the four representation implementations, which sit beside it; each implementation's lines and dependencies are reported in D-8 next to the core's, so growth there is visible *(default)*.
+- R-10's process entries are measured in the lines of their process declaration modules (`agentic_entry/process.py`, `ant_entry/process.py`, `scat_tools/process/instance.py` at M3) *(default)*.
 - "Usable" for a representation means R-5: the contract suite, the example end to end through the surface, and a guide *(default)*.
 - Whether byoo depends on `gds-core` is settled by D-2's study, not assumed: the first mission's default (no dependency, a later adapter) is reopened *(default)*.
 - The surface keeps the `byoo` command name (WP7-decisions, 25 Dec) *(default)*.
@@ -110,5 +112,5 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 
 - **OD-1. Decided (Fri 25 Dec 2026, 09:51).** The first mission closes at its next milestone without WP6e's runs; WP6e and the rest of WP7 move into this mission and run on the rebuilt examples.
 - **OD-2. Decided (Fri 25 Dec 2026, 09:58).** RDF, SysML v2, a local MongoDB and a local SQLite, all usable, to force the contracts to be generic; stores may also be remote; permissions are state- and role-based; identity is deferred (an actor is a GitHub handle; the user brings their own credentials for other systems).
-- **OD-3. The simplicity bar** (the stopping criterion for G7). Options: (a) measured: the core's lines fewer than at M3 (15,029 in `src/byoo`), its runtime dependencies no more than at M3, and each process entry shorter than its M3 version; (b) the chief engineer's review of the simplicity record, with no numeric bar; (c) both.
+- **OD-3. Decided (Fri 25 Dec 2026, 09:58).** Measured: the core smaller than at M3, its runtime dependencies no more than at M3, and each process entry shorter than its M3 version (R-10).
 - **Agent's defaults**, as one item.
