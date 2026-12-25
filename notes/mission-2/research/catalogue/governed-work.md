@@ -1,0 +1,12 @@
+# Governed work
+
+1. **System.** Governed work: a governed-work kernel and its organisation, platform and infrastructure repositories; a firm modelled as a distributed control system. Private. Source: the index's description only (its row of "Ad hoc instances of the pattern"); no private source read, no repository or person named.
+2. **Domain ontology.** The index's row gives none. Inferred: the organisation's work items, authorities and policies, held by the heavy runtime and its platform. As a byoo class, byoo would read them through a domain adapter and own none of them. This outline cannot say more.
+3. **Process ontology.** None from the row. Inferred: the firm's governed procedures are the SOPs; a byoo instance would serve one of them as a lifecycle with AICC between its roles. Which stages the kernel defines is unknown.
+4. **Metric vector.** Empty: the row names no losses; the row says only that the system is a source of principles.
+5. **Logging policy.** Base events only: nothing in the row names events of the system's own.
+6. **Role policy.** Inferred: the roles are the organisation's, drawn from its upstream identity and role authority, which byoo would consult through the authority interface (MISSION-2 G9) and never own.
+7. **Couplings.** Role–process: roles in the organisation's authority, bound to actions (inferred). Process–domain: only reads of the kernel's state, no writes (inferred). Domain–metric: none (empty vector). Process–metric: none. Process–logging: none beyond the base's. Domain–logging: none beyond the base's.
+8. **Persistence points.** Facts and attestations in the governed-work system, its owner; events in the log stores its custodian provides; a refused confirm leaves the action deferred (inferred: byoo does not write the kernel's records on its own authority).
+9. **Surface.** Per the scope, the outline is what byoo would sit beside, not a class to build: an operator's list of the cases a byoo instance serves for one governed procedure, and MCP and command line operations that call the kernel's own affordances.
+10. **Misfits.** The custodian level is out of scope: the platform and infrastructure that provide, secure and administer the systems byoo runs on are the custodian's (MISSION-2), and byoo is the thin SOP part, not this heavy runtime. Strains: the whole class (this is a neighbour, not a class). Also, a firm modelled as a control system spans many operators' loops, which a single instance's action situation does not (strains the action situation, outside the five parts).
