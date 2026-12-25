@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import collections
 import collections.abc
-import enum
 import json
 import types
 from datetime import UTC, datetime
@@ -21,6 +20,7 @@ from pathlib import Path
 
 import pytest
 from support import sizes
+from support.hostile import impostor
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -246,44 +246,14 @@ def test_none_is_no_restriction_for_the_three_reads(label, tmp_path):
     assert _reads(label, tmp_path, None) == ({"a", "b", "c"},) * 4
 
 
-class OtherMapping(collections.abc.Mapping):
-    def __getitem__(self, key):
-        raise RuntimeError("a method of the mapping was called")
-
-    def __iter__(self):
-        raise RuntimeError("a method of the mapping was called")
-
-    def __len__(self):
-        raise RuntimeError("a method of the mapping was called")
-
-
-class SubDict(dict):
-    def items(self):
-        raise RuntimeError("a method of the mapping was called")
-
-    __iter__ = __len__ = __getitem__ = items
-
-
 @pytest.mark.parametrize("label", PORTS)
-@pytest.mark.parametrize("scope", [OtherMapping(), SubDict(region="r1"), "region", ["region"], 5])
+@pytest.mark.parametrize(
+    "scope", [impostor("mapping-raising"), impostor("dict-raising"), "region", ["region"], 5]
+)
 def test_a_scope_of_another_kind_is_refused_alike_by_the_three_never_by_a_raw_error(
     label, scope, tmp_path
 ):
     assert _reads(label, tmp_path, scope) == ("ValueError",) * 4
-
-
-class Line(str):
-    """A text subclass whose methods raise."""
-
-    def _no(self, *a, **k):
-        raise RuntimeError("a method of the value was called")
-
-    __eq__ = __ne__ = __hash__ = __repr__ = __len__ = __iter__ = __bool__ = __getitem__ = _no
-    __format__ = __contains__ = strip = isprintable = encode = _no  # type: ignore[assignment]
-
-
-class Sort(enum.StrEnum):
-    DOC = "doc"
 
 
 def refused(label, tmp_path, records):
@@ -359,7 +329,14 @@ def test_what_a_refusal_shows_of_a_key_or_a_value_is_one_line(label, tmp_path):
     assert r is not None and r.found.isprintable() and len(r.found) < 3000
 
 
-@pytest.mark.parametrize("kind", [Sort.DOC, Line("doc")], ids=["a str enum", "a hostile text"])
+@pytest.mark.parametrize(
+    "kind",
+    [
+        impostor("a member of a str enum", "doc"),
+        impostor("a text whose every method raises, isprintable and encode too", "doc"),
+    ],
+    ids=["a str enum", "a hostile text"],
+)
 def test_a_record_type_that_is_a_text_subclass_is_no_type(kind):
     ours = decl()
     record = {"type": kind, "scopes": {"region": "r1", "phase": "p"}}
@@ -374,13 +351,8 @@ def test_a_record_type_that_is_a_text_subclass_is_no_type(kind):
 
 
 def test_a_record_whose_scopes_cannot_be_read_is_in_no_scope_and_nothing_is_raised():
-    class Key(str):
-        def __eq__(self, other):
-            raise RuntimeError("a method of the key was called")
-
-        __hash__ = str.__hash__
-
-    record = {"type": "tag", "scopes": {Key("region"): "r1"}}
+    key = impostor("a subclass of str whose equality and repr raise", "region")
+    record = {"type": "tag", "scopes": {key: "r1"}}
     assert in_scope(record, {"region": "r1"}) is False
     assert set(TrialCopy("", {"x": record, "y": tag("r1")}).scoped({"region": "r1"})) == {"y"}
 
@@ -421,18 +393,6 @@ def test_a_long_record_name_in_a_refusal_shows_its_length():
 # ---- a record type that is a text subclass with a hostile hash or equality is no type to the status read ---
 
 
-class HostileHash(str):
-    def __hash__(self):
-        raise RuntimeError("the hash of a type was asked")
-
-
-class HostileEq(str):
-    __hash__ = str.__hash__
-
-    def __eq__(self, other):
-        raise RuntimeError("the equality of a type was asked")
-
-
 STATUS_ONT = ProcessOntology(
     roles=(Role("op", RoleKind.PERSON),),
     status_schemes=(StatusScheme(("a",), ("x", "y"), "x", status_field="state"),),
@@ -449,7 +409,14 @@ def _what_happened(call):
         return f"raised {type(error).__name__}"
 
 
-@pytest.mark.parametrize("kind", [HostileHash, HostileEq], ids=["hash", "eq"])
+@pytest.mark.parametrize(
+    "kind",
+    [
+        lambda v: impostor("a subclass of str whose hash alone raises", v),
+        lambda v: impostor("a subclass of str whose equality and repr raise", v),
+    ],
+    ids=["hash", "eq"],
+)
 @pytest.mark.parametrize("fields", [None, {"a": "state"}], ids=["default map", "renamed map"])
 def test_the_status_of_a_record_of_a_hostile_type_is_read_from_the_default_field(kind, fields):
     records = {"r": {"type": kind("a"), "state": "x", "status": "s"}}
@@ -460,7 +427,10 @@ def test_the_status_of_a_record_of_a_hostile_type_is_read_from_the_default_field
 def test_a_trial_that_touches_a_record_of_a_hostile_hash_type_does_not_raise():
     # (a record of a type with a hostile equality is compared by the step itself when it finds what an action
     # changed; that is not the status read, and is not tested here)
-    seeded = {"r": {"type": HostileHash("a"), "state": "x"}, "q": {"type": "a", "state": "y"}}
+    seeded = {
+        "r": {"type": impostor("a subclass of str whose hash alone raises", "a"), "state": "x"},
+        "q": {"type": "a", "state": "y"},
+    }
     step = Step(STATUS_ONT, InMemoryTrialPort("", seeded), {"put": lambda c, p: None}, judge=None)
     got = _what_happened(lambda: step.trial(Request("put", "Kim", "op", {}, {"record": "r"})))
     assert not isinstance(got, str), got
