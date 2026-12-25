@@ -18,6 +18,7 @@ def _has_ref(ref: str) -> bool:
     done = subprocess.run(
         ["git", "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}"],
         cwd=ROOT,
+        check=False,
         capture_output=True,
     )
     return done.returncode == 0
@@ -30,7 +31,7 @@ needs_m3 = pytest.mark.skipif(
 
 def _run(*args: str) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *args], cwd=ROOT, capture_output=True, text=True
+        [sys.executable, str(SCRIPT), *args], cwd=ROOT, check=False, capture_output=True, text=True
     )
 
 
@@ -59,9 +60,9 @@ def test_m3_figures_in_plain_lines():
     lines = done.stdout.splitlines()
     assert "core_lines 14998" in lines
     assert "dependencies pyshacl rdflib" in lines
-    assert "process agentic 258" in lines
-    assert "process light 255" in lines
-    assert "process heavy 358" in lines
+    assert any(l.startswith("process agentic 258 ") for l in lines)
+    assert any(l.startswith("process light 255 ") for l in lines)
+    assert any(l.startswith("process heavy 358 ") for l in lines)
 
 
 def test_working_tree_by_default():
