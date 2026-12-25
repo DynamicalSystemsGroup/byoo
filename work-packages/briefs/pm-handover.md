@@ -1,4 +1,4 @@
-# PM handover (as of 24 Dec 2026, about 18:45, dev 5dc1b1a0; written by PM5 for PM6; PM4's sections below still hold where the PM5 section does not supersede them)
+# PM handover (as of 25 Dec 2026, about 01:12, dev db9181fe; the PM6 section at the end supersedes everything above where they differ)
 
 Written by the PM session so that a fresh PM can take over. The ACE's re-entry file is `work-packages/driver-log.md`. Refresh this file whenever a thread changes.
 
@@ -130,3 +130,48 @@ Rules added after 18:45 (binding):
 ## Mutant slots (ACE, 22 Dec evening)
 Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` succeeds, release only what you took; the second only while the 1-minute load is under 15), one mutant per hold with a 300 s limit (macOS has no `timeout`: use `perl -e 'alarm 300; exec @ARGV' ...`). The PM has a third slot of its own, `S/mutant.lock.pm`, used only by the PM for the mutants that decide a merge (the delta checks of fix rounds), under the same discipline: one per hold, time-limited, load under 15, released after each. A lock that has existed for a long time is not stale by that fact: find the owner (`ps`, cwd of the process) and ask it; nobody but the holder removes it.
 
+
+## PM6 to PM7 (25 Dec 2026, about 01:12, dev db9181fe; supersedes the PM5 section and everything above where they differ)
+
+**Read first, every turn:** this section, then `work-packages/board.md`'s last "State at" section, then the shared notes `pm6-notes.md` (newest at the bottom) in `/Users/z/Library/Application Support/Claude/side-session-notes/local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f`. Report to the ACE session `local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f` by SendMessage; sign "PM7". Briefs that bind every writer and reviewer: `work-packages/briefs/BRIEF-TEMPLATE.txt` and the package's `*-common.txt`.
+
+### What PM6 holds and hands over
+
+- **TQ1** (tests: quality pass): the units still open, by class. Class 1: U4b (writing; first after gate53), then U1c, U1d, U1e. Class 5: U5a1 to U5a4, U5c, U5d (in gate54); U5b1 (fix round 2: routing checks that bite), then U5b2, U5b3, U5b4 (writing, routing checks in the tagged form), then U5b5 (the busy files, after gate54); U5e (the duplicates map; the ACE reads it). Follow-ons after gate54: test_named_scaling (F5), test_records_port_content (U5c's catalogue).
+- **WP6e** (the user test): U2k1, U2k2 (gate54); U2k3a (passed), U2k3b (in review); then U2f, U2g, U2r. Their briefs must carry: leftover agent processes recorded and stopped by pid as a harness finding (ACE 25 Dec); the void rule (a run whose log shows a fetch of byoo's source or records is void, re-run with a fresh agent), a fresh empty home per agent user, harness findings kept apart from byoo's findings (a failure traced to the sandbox; retry the step outside that cause), pipes only for the agent's output, and the client brings its own interpreter or uses the shim, with its tools using `$TMPDIR`.
+- **Live at hand-over** (heads in the board's last section and pm6-notes): gate54 running (macOS g54 took the lock at 01:09, `$S/g54-verdict.txt`; ci/gate54 run 51734531516); its merge message is not yet written (form: 735594b7; rows from pm6-notes). gate55 lineup: WP6e-U2k3a+b (c635eed0; its merge row says whether the python3 shim test RAN or skipped on the macOS gate), DEF-TYPEEQ (c030ef11, reviewed PASS; its s3 runs in the gate), DEF-WHY and U4b and U5b4 if their reviews pass. Reviews running: U5b4, U4b, DEF-WHY. Fix round: U5b1 (routing checks; then tell U5b2 to U5b4 the spy's API). Writers: U5b2, U5b3, U5e map.
+- **Defects:** DEF-FINISH (gate54), DEF-WHY (surface shard g902 done, vocabulary fix 70b96f96, in review; at merge a row in `WP6b-2-decisions.md`: "DEF-WHY: process records gain `entry` (additive; ACE ruling 25 Dec 00:20)"), then the follow-on that moves the finish line to pair by `entry`. DEF-TYPEEQ (reviewed PASS at c030ef11; gate55).
+- **WP7:** blocked on WP6e and WP8.
+- **Gates:** 54 onward. gate54 lineup on the board.
+
+### Rulings of 25 Dec (binding; recorded in the briefs named)
+
+- **Prune (WP8-decisions, Thu 24 Dec 12:56):** F1 to one impostor per site; F2 to one combined hostile text per site, full sets at the shared validator and at the formatter; F5 to 50 seeds; F6 has no random pairs (left whole); F3/F2 exact duplicates removed. Accepted cases are never pruned. Each pruned function is checked against the code's own branches, not the map. LATER CHECKS: for each pruned site, list every later check the removed cases reached, plant one bypass per check; each must still fail a test at the head; reviewers re-plant independently (`tq1-brief-u5b.txt` and siblings).
+- **Routing checks** (U5b1's review): "the formatter was called during the call" does not bite (a kinds check or a join calls it first). The spy tags what the formatter returns and the check asserts the tag in the site's echo place. Every pruned site plants a bypass that must fail.
+- **Sandbox** (`wp6e-brief-u2k3-recut.txt`): the threat is the agent inside, curious and cooperative; the caller is our harness. Reads denied by default except the working folder, a fresh home, system libraries and tools (including `/Library/Developer/CommandLineTools`, the `/Library` and `/Library/Developer` entries and `/var/db/xcode_select_link`), and the client. Writes denied outside the two folders. Network open. No folder taken from the caller. The home comes from the account. A fixed temp parent. A trap on INT, TERM, HUP. Output off pytest's `-vv`. Review lists are frozen; a finding outside goes to the ACE.
+- **R4 over convenience:** an approved requirement wins over a convenience ruling (forms.py keeps an inline identity check, plus an agreement test against `kind_among`).
+- **DEF-WHY (a):** process records in the "why" answer gain `entry`, additive.
+- **Read-only clones** (24 Dec): by file reads or `git --git-dir=<clone>/.git show/rev-parse/log` only; never `git status`, `git diff`, `git -C`, or the clone as working directory.
+
+### Gate procedure as run for gate52 and gate53
+
+1. Tree `byoo-wt/gate-trees/gateNN` (the guard knows a gate tree only by that name: `gate` plus digits; PM6's `gDT` was stopped by it), from `origin/dev` plus each unit, dev merged into each unit first. `uv sync --frozen --all-packages`.
+2. Push to `ci/gateNN`. Copy `<tree>/scripts/gate-shards.sh` to `$S/gate-shards-gNN.sh` and run `bash $S/gate-shards-gNN.sh <tree> gNN 2` from your own scratchpad in the background; it refuses while `$S/gate.lock` names a live gate. A partial run names shards: `fast s1-locality s2-domain s3-surface s3b-bounded s4-rest scat scat-lint coverage`. Logs `$S/gNN-<shard>.log`, verdict `$S/gNN-verdict.txt` (ends in DONE).
+3. Merge into dev with `--no-ff -F msgfile` only when macOS and CI are both green; the merge rows go in the body (735594b7 is the latest form). Then delete `ci/gateNN`, remove the worktrees and branches, update the board, report to the ACE.
+4. A red that is a seam between units: fix it on the unit, ask the ACE for a partial re-gate of the failing shard, and push the tree with the fix to `ci/gateNNb`. CI's s2 now takes 36 to 55 min.
+
+### Lessons of 25 Dec
+
+- A test fix can hide a product defect: DEF-FINISH's reviewer was asked whether a reader of the answer could do what the test does without the source, and found DEF-WHY.
+- A third failed round means a re-cut, and the re-cut needs a frozen list and a threat model from the ACE at once, or it does not converge.
+- Writers report surprises worth a brief line (U2k3a: plain `mktemp` and the python3 shim fail inside; U2k3b: `cat` cannot write to a caller-opened file). Put them in the next brief.
+- Sizes named in one unit collide with prunes in another: merge dev into prune units early; resolve by keeping dev's value where the case depends on it.
+
+**State at hand-off (25 Dec, 01:57, dev 0b4d1309; PM6).** NOTHING IS RUNNING: no agent, no gate (no gate.lock), no background job of PM6's. gate54 merged at 7e8ceba1; the board's last section (0b4d1309) has the heads.
+- **Ready for gate55:** WP6e-U2k3a+b (c635eed0), DEF-TYPEEQ (c030ef11), DEF-WHY (70b96f96), TQ1-U5b1 (41733b1f). Build `byoo-wt/gate-trees/gate55` from origin/dev, merge dev into each unit first, push ci/gate55 at once (the ACE: Linux runs alongside macOS).
+- **Fix rounds to send:**
+  - TQ1-U4b (83c42742): the D7 kit probe, test_deploy.py:1425, keeps its own environment with tests/surface only, as :1708 does (G1); plus the clean-up the review listed. Both are in pm6-notes at "U4b review FAIL".
+  - TQ1-U5b4 (e9890912): the CLI routing check reads json.loads(out) and asserts the tag; --store gets a kept text that is not a run of one letter. Also swap to U5b1's spy: TAG, formatter_spy, bypassed, shown_through_formatter.
+- **Reviews to staff:** TQ1-U5b2 (bf237243), TQ1-U5b3a (7bc149a9), TQ1-U5b3b (f2329235). Each swaps its local stand-in spy for U5b1's once U5b1 lands, and the routing check is judged per part.
+- **Writers to staff:** TQ1-U5f (worktree cut at 7e8ceba1; brief 09f8189f). After the units they wait on land: the DEF-FINISH follow-on (after DEF-WHY), U5a1's _CHILD lines (after U4b), U1c to U1e (after U4b), U5b5 and the busy-file follow-ons, then WP6e U2f, U2g and U2r.
+- **For the ACE:** mutant.lock2 was overwritten at 01:19 while a writer held it; restate noclobber in the next briefs.

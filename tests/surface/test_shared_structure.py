@@ -32,6 +32,7 @@ from byoo_surface.layer import bulk
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
 from support import budgets
+from support.sizes import SHARED_PARTS_SEEDS
 from surface_kit import ANA, crate, started
 
 SECONDS = 10
@@ -287,7 +288,10 @@ def build(
     return make(len(spec) - 1)
 
 
-SEEDS = range(300)
+SEEDS = range(SHARED_PARTS_SEEDS)
+NESTED_MORE_THAN_FOUR = (81,)
+"""The first seed whose small value is nested more than four levels: no seed of `SEEDS` reaches the refusal at a
+`deepest` of 4, so this one is kept by name beside them."""
 
 
 # ---- forms.terms_problem -------------------------------------------------------------------------------------
@@ -447,7 +451,7 @@ def test_R9_a_value_that_holds_one_part_fifty_times_over_thirty_levels_is_refuse
     assert kind == "ValueError" and str(forms.NODES) in text, (kind, text)
 
 
-@pytest.mark.parametrize("seed", SEEDS[:60])
+@pytest.mark.parametrize("seed", SEEDS)
 def test_R9_a_small_value_with_shared_parts_is_plain_as_the_same_value_with_none_shared(seed):
     spec = spec_of(seed, bad=False)
     assert forms.plain(build(spec)) == forms.plain(build(spec, shared=False))
@@ -697,10 +701,13 @@ def tree_shape_problem(value: Any, deepest: int | None = None) -> str | None:
 
 
 @pytest.mark.parametrize("deepest", [None, 1, 2, 3, 4, 5])
-@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("seed", [*SEEDS, *NESTED_MORE_THAN_FOUR])
 def test_R9_a_small_value_with_shared_parts_gets_the_shape_answer_of_the_walk_of_every_place(
     seed, deepest
 ):
+    """What varies: the random small value (`spec_of(seed)`, one of `SEEDS` or `NESTED_MORE_THAN_FOUR`) and the
+    deepest level a value may reach (`None`, no limit, and 1 to 5). Each level is needed: the walk that meets a
+    part once must answer at that level as the walk of every place does."""
     value = build(spec_of(seed, bad=False))
     assert forms._shape_problem(value, deepest) == tree_shape_problem(value, deepest)
 

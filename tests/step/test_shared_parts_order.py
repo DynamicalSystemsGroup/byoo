@@ -1,4 +1,4 @@
-"""WP6b-1 unit A13, the review round (B1): the first problem of a request is the first problem, over the bound or not.
+"""The first problem of a request is the first problem, over the bound or not (a finding of the sharing bound's review).
 
 A request whose values are over the bound is refused for it only when none of them has another problem
 (`byoo.step.step._canonical_request`, the contract's "after every value was copied and none had another
@@ -21,6 +21,7 @@ import random
 from typing import Any
 
 import pytest
+from support.sizes import SHARED_PARTS_SEEDS
 from test_shared_parts import generate, old_canonical
 from test_shared_parts_budget import request as run_request
 
@@ -155,7 +156,12 @@ def expected(values: list[tuple[str, Any]], params_from: int) -> str | None:
     return C.SHARING_TOO_WIDE if any(kind == "wide" for kind, _ in values) else None
 
 
-@pytest.mark.parametrize("seed", range(400))
+TOO_WIDE_ALONE = (176,)
+"""The first seed of the sequence whose request is refused for its width alone (`step._too_wide`, after every value
+was copied): no seed under `SHARED_PARTS_SEEDS` reaches that refusal, so this one is kept by name."""
+
+
+@pytest.mark.parametrize("seed", [*range(SHARED_PARTS_SEEDS), *TOO_WIDE_ALONE])
 def test_the_first_problem_of_a_request_is_the_walks_over_the_bound_or_not(seed):
     rng = random.Random(seed)
     values = [shapes(rng) for _ in range(rng.randint(2, 4))]
