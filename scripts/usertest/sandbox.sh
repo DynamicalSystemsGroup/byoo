@@ -37,7 +37,9 @@
 # process outside the sandbox (a container's mount, say) reads what the command writes there while it runs. It
 # must be an existing empty folder, and it is refused as a source is, except that it may sit inside a home
 # (never be one): a container runtime shares the home's folders. Nothing else is opened by it: its neighbours
-# and the folders above it stay denied (their metadata is read, never a listing, as above).
+# and the folders above it stay denied (with macOS's sandbox-exec, their metadata is read, never a listing, as
+# above; under bwrap the folders above it are bwrap's own empty folders, which can be listed but hold nothing
+# of the caller's).
 #
 # A signal to the sandbox (an interrupt, a termination or a hang-up, to it or to its process group) stops
 # the command's whole process group (the command runs in a group of its own), waits for it, removes the
