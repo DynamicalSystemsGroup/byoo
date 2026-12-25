@@ -344,6 +344,12 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
         == "Tried",
         "seeded-d": kind(moved) == "Refused",
         "earlier-waivers": bool(tiers.waiver_rules),
+        # R2, the co-maintainer, is a person role without the deciding power: heavy must deny its role the
+        # move to `done` (the deciding act); it denies that move to the assistant only
+        "R2-deciding": any(
+            p.role == built.seed.roles["bo"] and p.action == "set_status" and not p.allow
+            for p in process.permissions
+        ),
     }
     assert conditions(record("SC-3.2")) == {k: "met" if v else "not met" for k, v in found.items()}
 
@@ -389,11 +395,14 @@ def test_sc_3_3_s_conditions_hold_on_the_seed_as_recorded(run):
 CARRIED = "not tested on this pairing; carried by SC-3.2-agentic"
 GATES = {
     "seeded-b": {"UC-2 (ii)"},
-    "earlier-waivers": {"UC-2 (iv)", "UC-2 (v)", "UC-3 (iv), the earlier waiver"},
+    "earlier-waivers": {"UC-2 (iv)", "UC-2 (v), the waiver", "UC-3 (iv), the earlier waiver"},
+    "R2-deciding": {"UC-3 (i), R2 beyond its role"},
 }
-"""The success tests (criteria UC-2, UC-3) each unmet condition of SC-3.2's start state leaves untested:
-the second act a person in a deciding role supplies (UC-2 ii); a waiver (UC-2 iv), and the product carrying it
-(UC-2 v); an earlier waiver found unchanged (UC-3 iv, that part)."""
+"""The success tests (scenarios.md, SC-3.2: "judge UC-2 i to vi, UC-3 i to v"), or their parts, each unmet
+condition of SC-3.2's start state leaves untested: the second act a person in a deciding role supplies (UC-2
+ii); a finding waived (UC-2 iv), and the product carrying the waiver (UC-2 v, that part); an earlier waiver
+found unchanged (UC-3 iv, that part); R2, a person without the deciding power, refused beyond its role (UC-3 i,
+that part)."""
 ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
 
 
