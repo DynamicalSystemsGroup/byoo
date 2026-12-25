@@ -1,7 +1,8 @@
 """No module of the tests changes process-wide state when it is imported (the test guide, rule 5).
 
-The whole tree runs in one process. A module that edits `sys.path`, `sys.modules` or `os.environ` at import
-leaves the edit for every file imported after it, so the first file imported decides which copy of a kit a later
+The whole tree runs in one process. A module that edits `sys.path`, `sys.modules`, `os.environ` or the working
+directory at import (under any name it imported them by: an alias, `from sys import path`, `setattr(sys, ...)`,
+`site.addsitedir`) leaves the edit for every file imported after it, so the first file imported decides which copy of a kit a later
 file gets; the folders the tests share are put on the path once, by pytest's `pythonpath` setting. A cache on a
 helper that more than one test file imports carries one file's results into another's tests; such a result is
 held by a fixture, which gives it back.
@@ -10,6 +11,9 @@ What is import time: the statements of a module's body and of its class bodies, 
 values, but not the body of a function or a lambda (that runs when called) and not the body of an
 `if __name__ == "__main__":` block (that runs only when the file is a program). The text of a child's script is
 a string, so it is not code here. The scan reads the syntax tree; nothing is imported.
+
+Four registrations at import are designed exemptions (`EXEMPTIONS`): each fills an append-only registry once, by
+decorator or by a call beside what it registers, and the scan does not look for registrations.
 """
 
 from __future__ import annotations
@@ -20,7 +24,22 @@ from pathlib import Path
 import pytest
 
 TESTS = Path(__file__).resolve().parent
-SHARED = ("sys.path", "sys.modules", "os.environ")
+SHARED = ("sys.path", "sys.modules", "os.environ", "os.environb")
+MODULES = (
+    "sys",
+    "os",
+)  # an attribute of these set, deleted or rebound (`setattr(sys, ...)`) is shared state
+STATE_CALLS = frozenset({"os.putenv", "os.unsetenv", "os.chdir", "os.fchdir", "site.addsitedir"})
+EXEMPTIONS = {
+    "register_hostile": "tests/shown/shown_hostile.py: surface_layer and surface_producers add hostile values "
+    "(HOSTILE, NAMES, NAME_LIKE) once, at import, beside the drivers that use them",
+    "driver": "tests/shown/shown_drivers.py: @driver adds each driver to DRIVERS where it is defined, once",
+    "REGISTRY": "src/byoo/shown_registry.py: shown_producers and surface_producers add the producers' rows once, "
+    "an append-only table the repo-wide net reads",
+    "_measured": "tests/support/budgets.py: the session's time factor, measured once by design and read by every "
+    "budget after",
+}
+"""The registrations at import that rule 5 allows, by name, each with its reason (the ACE's ruling of 24 Dec)."""
 MUTATORS = frozenset(
     {
         "append",
@@ -38,7 +57,6 @@ MUTATORS = frozenset(
         "__delitem__",
     }
 )
-ENVIRONMENT_CALLS = frozenset({"os.putenv", "os.unsetenv"})
 CACHES = frozenset({"cache", "lru_cache", "functools.cache", "functools.lru_cache"})
 
 
@@ -67,21 +85,55 @@ def import_time_nodes(tree: ast.Module):
         todo += list(ast.iter_child_nodes(node))
 
 
-def _shared(node: ast.AST) -> str | None:
+def bindings(nodes: list[ast.AST]) -> dict[str, str]:
+    """The names a module binds to `sys`, `os`, `site` or one of their attributes, by what they stand for:
+    `import sys as s` gives s -> sys, `from os import environ as e` gives e -> os.environ."""
+    names = {module: module for module in (*MODULES, "site")}
+    for node in nodes:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                if alias.name.split(".")[0] in names:
+                    names[alias.asname or alias.name.split(".")[0]] = alias.name.split(".")[0]
+        elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module in names:
+            for alias in node.names:
+                names[alias.asname or alias.name] = f"{node.module}.{alias.name}"
+    return names
+
+
+def _canon(node: ast.AST, names: dict[str, str]) -> str | None:
+    """What a name or a dotted attribute stands for (`s.path` -> `sys.path`), or None."""
+    if isinstance(node, ast.Name):
+        return names.get(node.id, node.id)
+    if isinstance(node, ast.Attribute):
+        base = _canon(node.value, names)
+        return None if base is None else f"{base}.{node.attr}"
+    return None
+
+
+def _shared(node: ast.AST, names: dict[str, str]) -> str | None:
     """The shared object a target or receiver names (`sys.path`, `sys.path[0]` ...), or None."""
     while isinstance(node, ast.Subscript):
         node = node.value
-    text = ast.unparse(node)
+    text = _canon(node, names)
     return text if text in SHARED else None
 
 
 def state_edits(source: str) -> list[tuple[int, str]]:
-    """(line, what) of every edit of `sys.path`, `sys.modules` or `os.environ` that runs at import."""
+    """(line, what) of every edit of `sys.path`, `sys.modules`, `os.environ` or the working directory that runs
+    at import."""
     found = []
-    for node in import_time_nodes(ast.parse(source)):
-        if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
-            mutates = node.func.attr in MUTATORS and _shared(node.func.value)
-            if mutates or ast.unparse(node.func) in ENVIRONMENT_CALLS:
+    nodes = list(import_time_nodes(ast.parse(source)))
+    names = bindings(nodes)
+    for node in nodes:
+        if isinstance(node, ast.Call):
+            called = _canon(node.func, names)
+            mutates = isinstance(node.func, ast.Attribute) and node.func.attr in MUTATORS
+            on_module = called in ("setattr", "delattr") and node.args
+            if (
+                (mutates and _shared(node.func.value, names))
+                or called in STATE_CALLS
+                or (on_module and _canon(node.args[0], names) in MODULES)
+            ):
                 found.append((node.lineno, ast.unparse(node.func)))
         targets: list[ast.AST] = []
         if isinstance(node, ast.Assign):
@@ -92,7 +144,8 @@ def state_edits(source: str) -> list[tuple[int, str]]:
             targets = list(node.targets)
         for target in targets:
             for part in target.elts if isinstance(target, ast.Tuple | ast.List) else [target]:
-                if _shared(part):
+                rebinds = isinstance(part, ast.Attribute) and _canon(part.value, names) in MODULES
+                if _shared(part, names) or rebinds:
                     found.append(
                         (node.lineno, f"{type(node).__name__.lower()} {ast.unparse(part)}")
                     )
@@ -221,6 +274,12 @@ def test_the_guard_names_each_form_planted_in_a_module(tmp_path, form):
     tests.mkdir()
     (tests / "planted.py").write_text(PLANTED[form], encoding="utf-8")
     assert [edit.split(": ")[0] for edit in edits_at_import(tests)] == ["tests/planted.py:2"]
+
+
+def test_each_exemption_names_a_registration_that_exists():
+    for name, reason in EXEMPTIONS.items():
+        where = TESTS.parent / reason.split(":")[0]
+        assert where.is_file() and name in where.read_text(encoding="utf-8"), (name, reason)
 
 
 # ---- the tests

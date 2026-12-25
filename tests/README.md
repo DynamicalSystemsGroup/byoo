@@ -9,8 +9,8 @@ test follows the rule with the nearest helper that exists.
 
 1. **Processes.** Start a process only through the shared child runner or `pool_support`. A test writes no
    watcher loop, worker cap or reader of a child's JSON line of its own. A test starts no thread of its own
-   before a pool map or a fork; any fork with live threads shows in the warnings summary (pytest's
-   `filterwarnings` in `pyproject.toml`), and the gate counts it.
+   before a pool map or a fork; any fork with live threads shows in pytest's warnings summary (`filterwarnings`
+   in `pyproject.toml`), and the gate verdicts record the count.
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
@@ -20,7 +20,12 @@ test follows the rule with the nearest helper that exists.
    say a process was killed, not by which signal number, unless the contract names the signal (then by its name,
    `signal.SIGKILL`, never read from the code under test).
 5. **No state at import.** Change no `sys.path`, `sys.modules`, environment variable, working directory or
-   module global when a test file is imported; use a fixture, which gives it back.
+   module global when a test file is imported, under any name (`tests/test_no_state_at_import.py`); use a
+   fixture, which gives it back. Four registrations at import are designed exemptions, each an append-only
+   registry filled once: `register_hostile` into `shown_hostile` (hostile values added beside the drivers that
+   use them), `@driver` into `shown_drivers.DRIVERS` (a driver registered where it is defined), rows into
+   `byoo.shown_registry.REGISTRY` (the producers' table the repo-wide net reads) and `budgets._measured` (the
+   session's time factor, measured once by design).
 6. **Hostile values.** Take hostile values and impostor kinds from the shared hostile module; a new one is added
    there, not in the test that needs it.
 7. **Time and memory.** No wall-clock or memory number is a pass condition except through the shared budgets
