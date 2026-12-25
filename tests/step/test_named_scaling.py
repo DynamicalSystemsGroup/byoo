@@ -17,6 +17,7 @@ from collections import OrderedDict
 import pytest
 from child import run_child
 from support import budgets
+from support.sizes import SHARED_PARTS_SEEDS
 
 from byoo.process import (
     Action,
@@ -236,7 +237,7 @@ def _both(params):
     return _named(fresh()), _reference_named(fresh())
 
 
-@pytest.mark.parametrize("seed", range(300))
+@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
 def test_small_random_requests_give_what_a_list_walk_of_the_rule_gives(seed):
     params = _random_params(random.Random(seed))
     got, want = _both(params)
@@ -384,7 +385,7 @@ def _random_state(rng, pool=None):
     return TrialCopy("", held), list(held)
 
 
-@pytest.mark.parametrize("seed", range(300))
+@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
 def test_small_random_states_give_the_statuses_a_list_walk_gives(seed):
     rng = random.Random(seed)
     state, held = _random_state(rng)
@@ -397,7 +398,7 @@ def test_small_random_states_give_the_statuses_a_list_walk_gives(seed):
     assert _same(got, want), (params, got, want)
 
 
-@pytest.mark.parametrize("seed", range(300))
+@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
 def test_small_random_states_refuse_the_first_named_status_that_is_not_text(seed):
     rng = random.Random(seed)
     state, held = _random_state(rng, _status_pool() + _not_text_pool())
