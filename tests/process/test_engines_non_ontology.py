@@ -16,7 +16,16 @@ import importlib
 
 import engine_kit_a14e as kit
 import pytest
-from engine_kit_a14e import NOT_ONTOLOGIES, ONTOLOGY, one_line, outcome, port, routed, verdict
+from engine_kit_a14e import (
+    NOT_NAMES,
+    NOT_ONTOLOGIES,
+    ONTOLOGY,
+    one_line,
+    outcome,
+    port,
+    routed,
+    verdict,
+)
 from support import hostile
 
 from byoo.assembly import ConcreteTool
@@ -30,7 +39,8 @@ from byoo.process import (
     check_writes,
     pending_attachments,
 )
-from byoo.process.stage import Reads, kind_refusal, not_of_kind, view
+from byoo.process.attachments import MAPPING
+from byoo.process.stage import NotReadable, Reads, kind_refusal, not_of_kind, read_attr, view
 from byoo.step import InMemoryTrialPort, Request, Step
 
 
@@ -159,6 +169,34 @@ def test_every_impostor_is_read_by_the_shared_reading_and_named_in_one_bounded_l
     got = kind_refusal(value, "the request", "a request")
     assert verdict(got, None) is None, verdict(got, None)
     assert not hostile.CALLS, hostile.CALLS
+
+
+# what the attachments supplied (read for `items`) and a name map (read for `get`) carried at their sites, read once
+# at the shared reading (`read_attr`): the name map skips none and an empty list (no map is read where it is falsy)
+SUPPLIED = {k: v for k, v in WRONG.items() if k != "a dict"}
+NAME_MAPS = {
+    **{
+        k: v
+        for k, v in NOT_NAMES.items()
+        if k not in ("none", "an empty list", "a dict", "a probe")
+    },
+    "a bare probe": kit.Bare(),
+}
+READ_ATTR = [("items", k, v) for k, v in SUPPLIED.items()] + [
+    ("get", k, v) for k, v in NAME_MAPS.items()
+]
+
+
+@pytest.mark.parametrize(
+    ("attr", "value"), [(a, v) for a, _, v in READ_ATTR], ids=[f"{a}-{k}" for a, k, _ in READ_ATTR]
+)
+def test_every_value_that_is_no_mapping_is_named_in_one_bounded_line_by_the_shared_reading(
+    attr, value
+):
+    with pytest.raises(NotReadable) as raised:
+        read_attr(value, attr, "the attachments supplied", MAPPING)
+    assert one_line(str(raised.value)), str(raised.value)[:100]
+    assert not kit.CALLS and not hostile.CALLS, (kit.CALLS, hostile.CALLS)
 
 
 def module(name):
