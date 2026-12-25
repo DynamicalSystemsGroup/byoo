@@ -94,6 +94,7 @@ def _named(ident: str, text: str) -> bool:
 
 def test_trace_the_list_is_read_from_the_scope():
     ids = elements()
+    # WP5c is approved and landed, so its element list is frozen: the literals below are its R-25 row (no ledger line).
     assert {f"CC-{n}" for n in range(1, 11)} <= ids
     assert {"PC-19", "PC-28", "PC-29", "DC-11"} <= ids
     assert {f"AX-{n}" for n in range(7, 21)} <= ids

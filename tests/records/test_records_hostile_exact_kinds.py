@@ -32,6 +32,7 @@ import unicodedata
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
+from support import sizes
 
 from byoo.records import (
     KINDS,
@@ -56,7 +57,7 @@ AT = "2026-01-01T00:00:00+00:00"
 ID_A = "a" * 32
 ID_B = "b" * 32
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
-SUBCLASS_STR = 50_000
+SUBCLASS_STR = sizes.LONG_TEXT // 2
 
 
 class Tripwire:

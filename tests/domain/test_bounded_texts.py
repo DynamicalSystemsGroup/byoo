@@ -25,7 +25,7 @@ from typing import ClassVar
 import pytest
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
-from support import budgets
+from support import budgets, sizes
 
 from byoo.domain import (
     DeclarationError,
@@ -580,8 +580,14 @@ def _itself():
 
 VALUES = {
     "an object": (Hostile(), "`Hostile`"),
-    "an int of 5001 digits": (10**5000, "`an int of 5001 digits`"),
-    "a negative int of 5001 digits": (-(10**5000), "`an int of 5001 digits`"),
+    "an int of 5001 digits": (
+        sizes.PAST_INT_DIGITS,
+        f"`an int of {sizes.PAST_INT_DIGITS_COUNT} digits`",
+    ),
+    "a negative int of 5001 digits": (
+        -sizes.PAST_INT_DIGITS,
+        f"`an int of {sizes.PAST_INT_DIGITS_COUNT} digits`",
+    ),
     "a list nested 100000 deep": (_deep(100_000), "`list`"),
     "a list holding itself": (_itself(), "`list`"),
     "a dict": ({"a": 1}, "`{'a': 1}`"),
