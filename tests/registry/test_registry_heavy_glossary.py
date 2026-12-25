@@ -20,11 +20,12 @@ pairing under test; the refusal kinds are the base's names for them, written her
 from __future__ import annotations
 
 import json
+from importlib.metadata import entry_points
 
 import pytest
 from byoo_registry import catalogue
 from byoo_surface.export.build import Exporter
-from byoo_surface.layer import operations, product
+from byoo_surface.layer import discover, operations, product
 from byoo_surface.layer.identity import Binding, Bindings, Claim
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
@@ -95,6 +96,13 @@ def test_the_pairing_is_listed_for_the_two_entries_and_assembles_with_the_done_c
         TOP,
     )
     assert names.record_types[coupling.status_type] == FACE
+
+
+def test_the_pairing_installs_by_the_name_the_registry_lists():
+    name = _listed().installs
+    assert name in {p.name for p in entry_points(group=discover.GROUP)}, "no entry point"
+    (entry,) = Registry.load([name]).entries()
+    assert (entry.name, entry.accepted) == (name, True), (entry.outcome, entry.problems)
 
 
 def _binding(claim: Claim, role: str) -> Binding:
