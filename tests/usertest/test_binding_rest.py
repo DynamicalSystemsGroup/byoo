@@ -18,6 +18,7 @@ import importlib.metadata
 import importlib.util
 import json
 import re
+import subprocess
 import sys
 from datetime import timedelta
 from pathlib import Path
@@ -108,7 +109,7 @@ IDENTITIES = {  # run -> subject -> (role, class) as E-1 binds it; None: the for
                "bot": ("ace", "machine"), "a2": None},
     "SC-5.1": {"ana": None},
 }  # fmt: skip
-INSTANCE = {"SC-2.1": "ant-1", "SC-4.1": "agentic-glossary-1"}
+INSTANCE = {"SC-2.1": "ant-1", "SC-4.1": "agentic-glossary-1", "SC-5.1": "maker-1"}
 
 
 def blob(path: Path) -> str:
@@ -468,3 +469,29 @@ def test_sc_5_1_states_exactly_what_the_entry_folder_form_refuses_and_what_it_do
     assert "the name being the bundle's own" in (ROOT / "deploy" / "README.md").read_text()
     assert re.search(r"bundle's own name.*not checked by `up.sh`", binding, re.DOTALL)
     assert "refuses any other form" not in binding
+
+
+def test_sc_5_1_s_form_and_instance_are_the_ones_up_sh_itself_names():
+    """E-1's Form names the switch and the instance up.sh's maker's form takes and serves, read from up.sh."""
+    up = UP.read_text()
+    (switch,) = set(re.findall(r"^\s*(--entry-[a-z]+)\)", up, re.MULTILINE))
+    (instance,) = set(re.findall(r'BYOO_SURFACE_INSTANCE="([^"$]+)"', up))
+    (form,) = [line for line in record("SC-5.1").splitlines() if line.startswith("- Form:")]
+    assert f"`up.sh {switch} DIR`" in form, form
+    assert f"instance `{instance}`" in form, form
+
+
+def test_sc_5_1_s_identity_is_still_to_be_bound_on_maker_1_and_no_committed_binding_file_names_it():
+    """ana's row on maker-1 is added by a later unit, to a flagged run-identities file: until then the record
+    says so, and no binding file committed under deploy/ names the instance."""
+    assert INSTANCE["SC-5.1"] == "maker-1"
+    said = " ".join(record("SC-5.1").split())
+    assert "`ana`'s row on `maker-1` is still to be added" in said
+    assert "a later unit adds it to a flagged run-identities file" in said
+    committed = subprocess.run(
+        ["git", "ls-files", "--", "deploy"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
+    files = [ROOT / f for f in committed if f.endswith(".json") and "binding" in f]
+    assert BINDINGS in files, files
+    for f in files:
+        assert "maker-1" not in f.read_text(), f
