@@ -2,7 +2,7 @@
 
 The harness is `scripts/usertest/harness.py --out DIR [--brief FILE] [--client SOURCE] [--document FILE]...
 [--env NAME=VALUE]... [--pass NAME]... [--timeout SECONDS] -- COMMAND...`. What it must do, from the rulings
-every run unit carries (WP6e's run-group briefs) and the sandbox's own form (`scripts/usertest/sandbox.sh`):
+every run carries (the rulings on how runs are made) and the sandbox's own form (`scripts/usertest/sandbox.sh`):
 
 - each agent user starts in a fresh working folder with a fresh home, made by the sandbox; the home holds only
   what the run gives (the brief, the documents and the client, as one folder, `$SANDBOX_CLIENT`);
@@ -103,7 +103,7 @@ def test_each_agent_user_starts_with_a_fresh_home_and_working_folder(tmp_path):
         'echo "work $PWD"\n'
         'echo "home-holds $(ls -A "$HOME" | tr "\\n" " ")"\n'
         'echo "work-holds $(ls -A . | wc -l | tr -d " ")"\n'
-        'echo "given $(cd "$SANDBOX_CLIENT" && ls -A | sort | tr "\\n" " ")"\n'
+        'echo "given $(ls -A "$SANDBOX_CLIENT" | sort | tr "\\n" " ")"\n'
         'cat "$SANDBOX_CLIENT/documents/onboarding.md"\n',
     )
     document = tmp_path / "onboarding.md"
@@ -201,6 +201,8 @@ def test_a_run_past_its_time_is_stopped_with_term(tmp_path):
     assert got["stopped"]["signal"] == "TERM", got
     assert (out / "agent.out").read_text() == "started\n"
     assert (out / "work" / "signal").read_text() == "TERM\n"
+    made = Path(got["working_folder"]).parent
+    assert made.parent == SHARED and not made.exists(), got
 
 
 def processes_named(marker: str) -> list[int]:
@@ -221,7 +223,7 @@ def test_processes_left_behind_are_recorded_and_stopped_by_pid(tmp_path):
     client = stand_in(
         tmp_path,
         f"{detach} 3017 &\n"  # left in the working folder
-        f"(cd / && {detach} 3029) &\n"  # left elsewhere
+        f"(cd / && exec {detach} 3029) &\n"  # left elsewhere
         "sleep 1\n"
         "echo leaving\n",
     )
@@ -238,6 +240,8 @@ def test_processes_left_behind_are_recorded_and_stopped_by_pid(tmp_path):
         findings = " ".join(got["harness_findings"])
         for pid in left:
             assert str(pid) in findings, got
+        made = Path(got["working_folder"]).parent  # named, and removed once they were stopped
+        assert made.parent == SHARED and not made.exists(), got
     finally:
         for marker in ("/bin/sleep 3017", "/bin/sleep 3029"):
             for pid in processes_named(marker):
