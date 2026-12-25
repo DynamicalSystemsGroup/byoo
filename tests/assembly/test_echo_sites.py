@@ -21,7 +21,13 @@ from dataclasses import replace
 from types import MappingProxyType, SimpleNamespace
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
+from support.hostile import (
+    HOSTILE_TEXTS,
+    TAG,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 from test_attributes_check import answered
 from test_attributes_check import proc as attributed
 from test_check2 import base as domain2
@@ -40,6 +46,7 @@ from byoo.assembly.domain import (
     check_domain,
 )
 from byoo.assembly.names import check_names
+from byoo.assembly.pair import WHERE as PAIR_WHERE
 from byoo.assembly.pair import Ask, GuardDecl, NameMap, _reason_of, check_pair
 from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers
 from byoo.process import (
@@ -57,7 +64,7 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
-from byoo.shown import TEXT_BOUND, shown_name
+from byoo.shown import NAME_SHOWN, TEXT_BOUND, shown_name
 from byoo.tiers import WaiverRule
 
 NAMES = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
@@ -721,7 +728,10 @@ def outcome_lines(n: str) -> list[str]:
 
 # ---- the assertions
 
-LONG_RUN = "n" * 1001  # more of the 10^6-character name than a name shows
+# more of the long name than a name shows: its first NAME_SHOWN characters as written, the hostile head of the
+# combined name (each character `str.isprintable` rejects written as `ascii` writes it) and then its run of "n"
+_WRITTEN_HEAD = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in combined("long"))
+LONG_RUN = "n" * (NAME_SHOWN - len(_WRITTEN_HEAD) + 1)
 PAIR_CASES = MappingProxyType(
     PAIR_CASES
 )  # filled once, by the registrations above: a later one raises
@@ -759,20 +769,45 @@ def test_the_reason_at_a_site_is_bounded_one_line_and_shows_the_name(label, host
         assert all(LONG_RUN not in part for part in (r.found, r.where, r.required)), (label, r.id)
 
 
+def coupling_reason(name):
+    """A reason of `byoo.coupling` whose three texts hold `name`, as the pair check is handed it."""
+    return SimpleNamespace(id="RR-56", found=f"a {name}", where=f"coupling {name}", required=name)
+
+
+def _sited(rr, make):
+    """The sited reasons' parts (the spy marks a reason's id too: the formatter shows it)."""
+
+    def places(n):
+        sited = [r for r in make(n) if str.replace(r.id, TAG, "") == rr]
+        assert sited, rr
+        return [("\n".join(p for r in sited for p in (r.found, r.where, r.required)), n)]
+
+    return places
+
+
+def _coupled(n):
+    fake = coupling_reason(n)
+    r = _reason_of(fake)
+    return [(r.found, fake.found), (r.where, PAIR_WHERE + fake.where), (r.required, fake.required)]
+
+
 ROUTES = {
-    **{label: make for label, (_rr, make) in ALL.items()},
-    "the printed outcome": outcome_lines,
+    **{label: _sited(rr, make) for label, (rr, make) in ALL.items()},
+    "the printed outcome": lambda n: [("\n".join(outcome_lines(n)), n)],
+    "a reason of the coupling check": _coupled,
 }
+"""Each site, as the places it shows a caller's text in (the sited reason's three parts, the printed lines, each
+part of a coupling reason) with the text each must show."""
 
 
 @pytest.mark.parametrize("label", list(ROUTES))
 def test_the_name_at_a_site_is_shown_through_the_formatter(label, monkeypatch):
-    """The site hands the name to `byoo.shown`: one that wrote it by code of its own fails here, whatever it wrote
-    (the full set of hostile texts runs only at the formatter)."""
-    name = NAMES["combined"]
-    seen = formatter_spy(monkeypatch)
-    ROUTES[label](name)
-    assert shown_through_formatter(seen, name), label
+    """Each place the site shows the name in shows what `byoo.shown` returned (the spy marks it): a site that wrote
+    the name by code of its own, or put it raw into a text the formatter then showed whole, fails here, whatever
+    else it showed through the formatter (the full set of hostile texts runs only at the formatter)."""
+    formatter_spy(monkeypatch)
+    for place, text in ROUTES[label](NAMES["combined"]):
+        assert shown_through_formatter(place, text), (label, ascii(place[:300]))
 
 
 @HOSTILE
@@ -801,8 +836,7 @@ def test_a_reason_of_the_coupling_check_is_held_to_the_same_form(hostile):
     """The pair check turns a reason of `byoo.coupling` into its own: whatever that text holds, the reason is
     bounded and one printable line."""
     name = NAMES[hostile]
-    fake = SimpleNamespace(id="RR-56", found=f"a {name}", where=f"coupling {name}", required=name)
-    reason = _reason_of(fake)
+    reason = _reason_of(coupling_reason(name))
     hold_the_form([reason])
 
 
