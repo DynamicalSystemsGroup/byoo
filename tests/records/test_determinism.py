@@ -5,12 +5,11 @@ from __future__ import annotations
 import hashlib
 import os
 import random
-import subprocess
-import sys
 import textwrap
 from datetime import UTC, datetime
 
 import rdflib
+from child import run_child
 
 from byoo.records import RecordStore, from_turtle, record_id, to_turtle
 
@@ -46,16 +45,8 @@ SCRIPT = textwrap.dedent(
 
 
 def run(tmp_path, name: str, seed: int, shuffle: int) -> str:
-    script = tmp_path / "make.py"
-    script.write_text(SCRIPT)
     env = {**os.environ, "PYTHONHASHSEED": str(seed)}
-    done = subprocess.run(
-        [sys.executable, str(script), str(tmp_path / name), str(shuffle)],
-        check=False,
-        capture_output=True,
-        text=True,
-        env=env,
-    )
+    done = run_child(SCRIPT, args=[str(tmp_path / name), str(shuffle)], env=env)
     assert done.returncode == 0, done.stderr
     return done.stdout.strip()
 

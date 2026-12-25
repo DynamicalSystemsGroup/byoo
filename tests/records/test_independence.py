@@ -8,6 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from child import run_child
+
 ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "src" / "byoo" / "records"
 SCRIPT = ROOT / "scripts" / "check_vocabulary.py"
@@ -41,7 +43,7 @@ def test_records_and_the_command_import_and_run_with_the_pairing_and_the_domain_
         f"assert c.main(['init', '--vault', {str(tmp_path / 'v')!r}], stdout=out) == 0\n"
         "assert not any(m.split('.')[0] == 'scat_tools' for m in sys.modules if sys.modules[m])\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+    done = run_child(code)
     assert done.returncode == 0, done.stderr
 
 
