@@ -56,22 +56,23 @@ TAG = "\u2983"
 
 def tagging_spy(monkeypatch, text):
     """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
-    `TAG`. The result is what an echo place holds where the formatter showed `text`: the tag, then those characters
-    as escaped (a short id the site built from the text may stand between them, as in `th-<text>`)."""
+    `TAG`. The result checks a site's texts, each on its own: one holds the name, and every trace of it in each
+    (its first characters raw, as the formatter escapes them, or as `ascii` writes them) is the formatter's tagged
+    return (a short id the site built from the name may stand between, as in `th-<text>`)."""
     real, head = formatter._escape, text[:8]
     monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
-    return TAG + real(head)
-
-
-def echoed(mark, texts) -> bool:
-    """The name is in the texts, and each time as the formatter returned it (the tag before it): no text writes it
-    by code of its own beside a place that shows it."""
-    texts = list(texts)
-    bare = mark[len(TAG) :]
+    bare = real(head)
     shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
-    return any(shown.search(t) for t in texts) and all(
-        t.count(bare) == len(shown.findall(t)) for t in texts
-    )
+    traces = {head, ascii(head)[1:-1]} - {bare}
+
+    def echoed(texts) -> bool:
+        texts = list(texts)
+        return any(shown.search(t) for t in texts) and all(
+            t.count(bare) == len(shown.findall(t)) and not any(x in t for x in traces)
+            for t in texts
+        )
+
+    return echoed
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -292,8 +293,8 @@ ROUTED = KEPT["combined"]
 def test_a_reason_hands_the_name_to_the_formatter(label, monkeypatch):
     """A part of the reason holds the name as the formatter returned it: a site that writes it by code of its own
     fails here."""
-    mark = tagging_spy(monkeypatch, ROUTED)
-    assert echoed(mark, CASES[label](ROUTED)), label
+    echoed = tagging_spy(monkeypatch, ROUTED)
+    assert echoed(CASES[label](ROUTED)), label
 
 
 # ---- the evaluator, derive_status and the hypothetical refusal
@@ -458,8 +459,8 @@ def test_a_message_shows_a_name_as_the_formatter_does(label, name):
 
 @pytest.mark.parametrize("label", sorted(MESSAGES))
 def test_a_message_hands_the_name_to_the_formatter(label, monkeypatch):
-    mark = tagging_spy(monkeypatch, ROUTED)
-    assert echoed(mark, MESSAGES[label](ROUTED)), label
+    echoed = tagging_spy(monkeypatch, ROUTED)
+    assert echoed(MESSAGES[label](ROUTED)), label
 
 
 # ---- several long names in one text, and the shape of the whole

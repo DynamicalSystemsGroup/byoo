@@ -82,22 +82,23 @@ TAG = "\u2983"
 
 def tagging_spy(monkeypatch, text):
     """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
-    `TAG`. The result is what an echo place holds where the formatter showed `text`: the tag, then those characters
-    as escaped (a short id the site built from the text may stand between them, as in `th-<text>`)."""
+    `TAG`. The result checks a site's texts, each on its own: one holds the name, and every trace of it in each
+    (its first characters raw, as the formatter escapes them, or as `ascii` writes them) is the formatter's tagged
+    return (a short id the site built from the name may stand between, as in `th-<text>`)."""
     real, head = formatter._escape, text[:8]
     monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
-    return TAG + real(head)
-
-
-def echoed(mark, texts) -> bool:
-    """The name is in the texts, and each time as the formatter returned it (the tag before it): no text writes it
-    by code of its own beside a place that shows it."""
-    texts = list(texts)
-    bare = mark[len(TAG) :]
+    bare = real(head)
     shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
-    return any(shown.search(t) for t in texts) and all(
-        t.count(bare) == len(shown.findall(t)) for t in texts
-    )
+    traces = {head, ascii(head)[1:-1]} - {bare}
+
+    def echoed(texts) -> bool:
+        texts = list(texts)
+        return any(shown.search(t) for t in texts) and all(
+            t.count(bare) == len(shown.findall(t)) and not any(x in t for x in traces)
+            for t in texts
+        )
+
+    return echoed
 
 
 def printable_line(text: str) -> bool:
@@ -480,9 +481,9 @@ def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
     holds the name as the formatter returned it, so a site that writes it by code of its own fails here."""
     held = []
     monkeypatch.setattr(_HERE, "hold", lambda texts, name, **k: held.append(list(texts)))
-    mark = tagging_spy(monkeypatch, ROUTED)
+    echoed = tagging_spy(monkeypatch, ROUTED)
     ROUTES[label](name=ROUTED)
-    assert held and echoed(mark, held[-1]), label
+    assert held and echoed(held[-1]), label
 
 
 # ---- an exception message that lists names is cut at the bound of a text -----------------------------------
