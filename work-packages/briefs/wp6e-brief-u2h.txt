@@ -1,0 +1,19 @@
+WP6e-U2h: ONE REAL PERSON ON THE DISPOSABLE FORM, FOR THE CHIEF ENGINEER'S WALK (ACE, Fri 25 Dec 04:27: "(a), cut U2h. The marking is a safety feature, so add guardrails, each with a red test first") (PM6).
+WHY: finish line item 2 (WP6e-scope-of-work.md, lines 104 to 116) has him walk "on a hosted instance in the disposable environment, under his own identity, with the acts of a person made by him". The disposable form's token hook (deploy/disposable/operator/byoo_disposable.py) marks every claim as a test identity, so his acts would land as `synthetic:`, which protocol section 3 forbids for a real participant.
+BASIS, read first:
+- AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (IMPORTERS IN G3 included);
+- deploy/README.md; deploy/disposable/ (up.sh, operator/byoo_disposable.py, operator/bindings*.json, the runtime folder that git ignores, where up.sh writes the throwaway bearers);
+- how the entry point takes claims and BYOO_SURFACE_TEST_IDENTITIES (packages/byoo-surface: the token hook and the binding check);
+- protocol.md sections 3 and 7.9; work-packages/WP6e-runs/walk/ on branch WP6e-U2w (read only).
+DO, each guardrail with its own red test first, failing on an assertion:
+(G-a) The disposable form takes at most ONE binding row marked test: false: a real person. With two or more it refuses to start, naming the rows.
+(G-b) That row comes from the recorder at walk time, never from a file committed to the repository: a runtime file in the git-ignored runtime folder, written by a small operator step (for example deploy/disposable/walker.sh NAME ROLE INSTANCE, your design), with its own throwaway bearer written beside the others. The committed bindings files stay all-test: a test reads every committed bindings*.json and asserts every row has test: true.
+(G-c) At startup the form logs one line naming which actor is unmarked (and none when there is none).
+(G-d) Every other row stays marked, and BYOO_SURFACE_TEST_IDENTITIES behaves as before for them: the existing usertest and deploy tests pass unchanged. The unmarked claim lands under the person's own actor, not `synthetic:`.
+Tests run without a container where they can: the hook and the startup check are Python, called directly. A hosted check that needs the image is marked to run only where it exists. Never build or start the image while a gate runs.
+NOT YOURS: up.sh and deploy/README.md (WP6e-U2d is changing them). Document in walker.sh's header and byoo_disposable.py's docstring. Once U2d's branch has passed review, the PM has you merge it and add one README paragraph as a last commit. operator/bindings-entries.json belongs to WP6e-U2r; don't edit it, only read it in the test.
+GUARDS: R-2 empty; the existing deploy, usertest and guide-operator tests pass; G3 (callers of byoo_disposable and of the bindings files); ruff, vocabulary and --imports; no attribution; no unit ids.
+FILES: deploy/disposable/operator/byoo_disposable.py, deploy/disposable/walker.sh (new, if you choose it), tests/usertest/test_walker_identity.py (new); later, deploy/README.md (one paragraph).
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2h, branch WP6e-U2h, cut from dev. Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U2h/.
+SIZE: about 150 lines.
+REPLY in <= 8 lines: the design (where the row lives, how the recorder writes it), the guardrails' tests, the files.
