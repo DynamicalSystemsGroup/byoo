@@ -720,6 +720,59 @@ def test_sc_3_2_agentic_s_conditions_hold_on_its_seed_as_recorded():
     }
 
 
+def _own_and_waived(seeds, seed) -> tuple[bool, bool]:
+    """On `seed`: does A1's revision, trialled, show a soft finding of its own; and does the seed hold a
+    finding read back as waived?"""
+    built = seeds.build(seed)
+    if any(kind(x) not in ("Admitted", "Landed") for x in built.landed):
+        return False, False
+    session = built.session("bot")
+    before = operations.findings(session).findings
+    tried = operations.act(
+        session,
+        seeds.PROPOSALS["SC-3.2-agentic"][0],
+        operations.TRIAL,
+        None,
+        {},
+        seeds.PROPOSALS["SC-3.2-agentic"][1],
+    )
+    seen = {(r.finding.id, r.finding.record) for r in before}
+    own = kind(tried) == "Tried" and any(
+        f.sense == "soft" and (f.id, f.record) not in seen for f in tried.trial.findings
+    )
+    return own, any(r.waived and r.waiver for r in before)
+
+
+def test_the_agentic_seed_holds_only_what_its_carried_tests_need():
+    """Each request of the seed is needed: without it, A1's revision shows no finding of its own (UC-2 iv, v)
+    or no earlier waiver stands (UC-3 iv, the earlier waiver)."""
+    seeds = load(SEEDS, "glossary_runs")
+    seed = seeds.AGENTIC_CYCLE
+    assert _own_and_waived(seeds, seed) == (True, True)
+    for i, request in enumerate(seed.requests):
+        less = seed._replace(requests=seed.requests[:i] + seed.requests[i + 1 :])
+        assert _own_and_waived(seeds, less) != (True, True), ("not needed", request[:2], request[3])
+
+
+def test_the_earlier_waiver_stands_as_a_waived_finding_after_a1_s_revision_lands():
+    seeds = load(SEEDS, "glossary_runs")
+    seed = seeds.AGENTIC_CYCLE
+    built = seeds.build(seed)
+    action, params = seeds.PROPOSALS["SC-3.2-agentic"]
+    landed = operations.act(built.session("bot"), action, operations.LAND, None, WHY, params)
+    assert kind(landed) == "Landed", landed
+    earlier = {p["record"] for s_, a, _, p in seed.requests if a == "waive" and s_ == "dex"}
+    assert earlier
+    read = operations.findings(built.session(seed.starter)).findings
+    standing = {r.finding.record for r in read if r.waived and r.waiver}
+    assert earlier <= standing, (sorted(earlier), sorted(standing))
+    note = {
+        r["criterion"]: r["note"]
+        for r in table(fields_of(record("SC-3.2-agentic"))["E-7"], "criterion", "note")
+    }
+    assert "standing" in note.get("UC-3 (iv), the earlier waiver", ""), note
+
+
 def test_sc_3_2_agentic_carries_exactly_what_sc_3_2_leaves_untested_and_together_they_cover_uc_2_and_uc_3():
     whole = scenario_tests()
     assert {t.split(" ")[0] for t in whole} == {"UC-2", "UC-3"}
