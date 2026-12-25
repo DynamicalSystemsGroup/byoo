@@ -94,13 +94,11 @@ Read 25 Dec 2026. Mission 2 terms in their `MISSION-2.md` sense (class, instance
 - **Statelessness.** The specification's HTTP transport is stateless; byoo's `call_tool` already runs one call at a
   time and keeps no per-connection state, so the move is small on the wire, but I did not read v1's session-manager
   code to confirm what it does under `stateless_http`.
-- **Image size and build time** were not measured; no containers were built (read only). The first mission's image
-  size is unknown to this record.
+- **Image size and build time** were not measured; no containers were built (read only).
 - **Multiple classes in one process** (several `Server` objects behind one Starlette app) is mentioned in the SDK README
   only as "mount in an ASGI app"; no code was read. No source says how a client discriminates among them beyond the
   URL path.
-- The `server.md` page of the SDK's v2 docs was not found (404), so lifespan and structured-output behaviour of `MCPServer`
-  is taken from the migration guide only.
+- The v2 `server.md` page returned 404; `MCPServer` lifespan and structured output rest on the migration guide only.
 
 ## What byoo takes, what it leaves
 
