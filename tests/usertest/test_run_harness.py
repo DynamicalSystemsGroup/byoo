@@ -6,6 +6,9 @@ every run carries (the rulings on how runs are made) and the sandbox's own form 
 
 - each agent user starts in a fresh working folder with a fresh home, made by the sandbox; the home holds only
   what the run gives (the brief, the documents and the client, as one folder, `$SANDBOX_CLIENT`);
+- the documents keep their places relative to one another (each at its path from the folder all of them share,
+  under `$SANDBOX_CLIENT/documents`), so a relative link between two given documents resolves; a document not
+  given is not copied in, and a link to it stays unresolved;
 - the brief also reaches the agent on its standard input;
 - pipes only: the agent's standard output and error are pipes, copied by the harness into `agent.out` and
   `agent.err` in DIR; the files the agent leaves in its working folder are copied into `DIR/work` after the run;
@@ -254,3 +257,32 @@ def test_a_client_the_sandbox_refuses_is_refused_before_anything_runs(tmp_path):
     assert done.returncode == 2, done.returncode
     assert "the client source" in done.stderr, len(done.stderr)
     assert not (out / "work").exists() and not (out / "agent.out").exists()
+
+
+def test_links_between_given_documents_resolve_and_a_link_to_one_not_given_does_not(tmp_path):
+    docs = tmp_path / "docs"
+    for folder in ("guide", "reference", "other"):
+        (docs / folder).mkdir(parents=True)
+    onboarding, reference = docs / "guide" / "start.md", docs / "reference" / "ops.md"
+    onboarding.write_text(
+        "See [the reference](../reference/ops.md) and [more](../other/not-given.md).\n"
+    )
+    reference.write_text("Back to [the start](../guide/start.md).\n")
+    (docs / "other" / "not-given.md").write_text("not given\n")
+    client = stand_in(
+        tmp_path,
+        'given="$SANDBOX_CLIENT/documents"\n'
+        '/usr/bin/find "$given" -type f | sed "s|^$given/||" | sort > listed\n'
+        'cat "$given/guide/../reference/ops.md" > followed-from-start\n'
+        'cat "$given/reference/../guide/start.md" > followed-from-reference\n'
+        '[ -e "$given/guide/../other/not-given.md" ] || echo unresolved > not-given\n',
+    )
+    out = tmp_path / "run"
+    given = ["--client", str(client), "--document", str(onboarding), "--document", str(reference)]
+    done = harness(out, *given, command=AGENT)
+    assert done.returncode == 0, done.stderr[-800:]
+    work = out / "work"
+    assert (work / "listed").read_text().split() == ["guide/start.md", "reference/ops.md"]
+    assert (work / "followed-from-start").read_bytes() == reference.read_bytes()
+    assert (work / "followed-from-reference").read_bytes() == onboarding.read_bytes()
+    assert (work / "not-given").read_text() == "unresolved\n"
