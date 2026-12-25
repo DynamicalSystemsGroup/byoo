@@ -6,18 +6,18 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 15); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); `tradespace` 0.3.0 (its conditioning of attributes into metrics); the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 16); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); `tradespace` 0.3.0 (its conditioning of attributes into metrics); the first mission and its records |
 
 ## Purpose
 
 **What byoo is.** byoo implements **protocols** in the sense of *Protocols and Institutions*. An organisation is a generalised dynamical system x⁺ = f(x, u). A protocol restricts each actor to a state-dependent set of admissible actions Uₓ, with guidance for their use, so that the properties the organisation cares about endure while the actors keep their freedom to choose; byoo asserts no control law. Put plainly, a concrete byoo model is a **machine-mediated standard operating procedure**: not text that describes the procedure, but the procedure in a form that helps people and agents enact it. It shows each actor what they may do next, checks the action, carries it out through the systems involved, and keeps the record.
 
-**How it works.**
+**How it works.** A concrete byoo model has three primary parts: a domain ontology, a process ontology and a metric vector.
 
 - The **domain ontology** characterises the state space and its properties. The facts live in systems byoo does not own (git repositories, Flexo MMS, databases, files), each with its own read, write and execute affordances, and each kind of fact has exactly one authoritative source. byoo's own state is an **observer**: an imperfect estimate of the world, plus the derived and process facts for which byoo is itself the authority, and which are only as good as their sources.
 - The **process ontology** is the protocol, built from two blocks. A **lifecycle** is a state machine whose stage sets the rules and the tools in force. **AICC** (ask, ingest, conform, confirm) aligns the actor who owns the substance of a record with the actor who owns its form. Both may loop, and neither aims at a final state: a data product is maintained, not finished.
 - An action is **admissible** when the actor's role, the lifecycle stage and AICC step, and the affordances of the systems it touches all allow it. What each stage and step may write is narrowed in the domain's own language.
-- The properties are **loss metrics**, the Lyapunov-like value functions of *Protocols and Institutions*. Each maps something measured on the observed state to a loss that is zero at the desired value and grows with distance from it, so the desired state is a vector of zeros. Nothing assumes that state is reachable or stays reached: the losses guide the system toward it, an action may lower one loss and raise another, and those trade-offs are shown, not resolved by byoo. A conformance finding is the simplest such loss.
+- The **metric vector** V = (V₁, …, Vₙ) is a vector of functions from the state space the domain ontology defines to the non-negative reals: the Lyapunov-like value functions of *Protocols and Institutions*. It may be empty. Each Vⱼ is a loss, zero at the desired value, so the desired state is the zero vector; nothing assumes that state is reachable or stays reached, and trade-offs between losses are expected. V is computed or updated when the process ontology calls for it; actors read it to inform their decisions; and, most importantly, byoo estimates how a proposed action would change it. A process ontology may then require improvement: elementwise (no Vⱼ rises), or directional (the change has a non-positive inner product with a declared direction). This is how control-theoretic stability and convergence results carry over to rich, non-numerical state spaces. A conformance finding is the simplest such loss.
 
 **What byoo is not.**
 
@@ -35,7 +35,7 @@ byoo stays as thin as possible, so that one mechanism coordinates activities in 
 - **G4. The existing examples on the blocks.** The agentic, heavy and light processes are rebuilt from the blocks; the SCAT, ANT and glossary domains run on the new base; RDF, SysML v2 text, SQLite and MongoDB are each usable (OD-2).
 - **G5. Simpler.** byoo is smaller, clearer and leaner in dependencies than at M3 (OD-3).
 - **G6. Known patterns on the thin base.** Two patterns the chief engineer's work uses again and again are written as ontologies, with nothing added to the core: OB-CAIE's evaluation process (a fixed process over a varying domain, sign-offs held by role, the chain from requirement to attestation, coverage computed from the record), and DEER with CA/CP (declaration, execution, evidence and realization held in separate systems; each design change re-runs the analyses, and an engineer's judgement, with its rationale, is recorded and republished).
-- **G7. Properties as loss metrics.** A domain ontology declares its metrics, each with the map from what it measures to a loss, under stated conditions (as tradespace states conditions for its metrics). byoo computes the loss vector on the observed state, shows how each proposed action would change it, keeps it in the trajectory, and lets the process ontology use a metric as a constraint or only as guidance.
+- **G7. The metric vector.** A concrete byoo model carries a metric vector, possibly empty, as its third primary part beside the two ontologies, each function meeting stated conditions (as tradespace states conditions for its metrics). byoo computes it when the process calls for it, lets actors read it, and estimates each proposed action's effect on it; a process may require elementwise or directional improvement.
 
 ## Non-goals
 
@@ -63,7 +63,7 @@ byoo stays as thin as possible, so that one mechanism coordinates activities in 
 | D-9 | **WP6e and the rest of WP7**, moved from the first mission (OD-1) and run on the rebuilt examples | G4 |
 | D-10 | **Decisions log and work breakdown** | process |
 | D-11 | **Pattern examples**: an OB-CAIE evaluation and a DEER and CA/CP engineering loop, each small and synthetic | G6 |
-| D-12 | **The metric contract**: the conditions a loss metric must meet, how its map is declared, and how losses enter trials, admissibility and the trajectory; part of the domain contract of D-3 | G7 |
+| D-12 | **The metric contract**: the conditions on each function of V, how V is declared beside the two ontologies, when the process computes it, how a proposed action's effect on it is estimated, and the elementwise and directional improvement rules | G7 |
 
 ## Requirements
 
@@ -71,7 +71,7 @@ byoo stays as thin as possible, so that one mechanism coordinates activities in 
 |---|---|---|
 | R-1 | The core imports no library of any one representation (no RDF or SHACL library) and none of any one surface; the command line and MCP are adapters over one interface | An import-graph test |
 | R-2 | Each example process is declared by instantiating the blocks; a lifecycle may re-enter its stages, an AICC loop may run again, and nothing requires a final state | Inspection, and a test that cycles each block |
-| R-3 | The admissible actions depend on the stage, the AICC step, the observed state, the actor's role and the affordances involved, and on nothing else, and each comes with its guidance | Tests that vary each input alone |
+| R-3 | The admissible actions depend on the stage, the AICC step, the observed state, the actor's role, the affordances involved and, where the process requires improvement, the estimated change in V, and on nothing else; each comes with its guidance | Tests that vary each input alone |
 | R-4 | A write outside what the current stage and step allow is refused, naming both | A contract test per representation |
 | R-5 | Refusals and errors are typed: a conformance finding, not permitted, not afforded, a stale observation, and a failure of the code are distinct | A contract test per representation that plants each |
 | R-6 | Each kind of fact has exactly one declared authority; an observation records its source and time; a derived fact records its inputs | Assembly refuses none or two; a test reads them back |
@@ -82,8 +82,8 @@ byoo stays as thin as possible, so that one mechanism coordinates activities in 
 | R-11 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no runtime dependency beyond the MCP SDK, which byoo may rely on for compatibility with other agentic systems (at M3: pyshacl and rdflib in the core, MCP in the surface); each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and the dependency lists, at M3 and at the end |
 | R-12 | Hard-to-undo choices come from recorded trade studies; work is test first, in small units, through the gates | D-2; review of the merges |
 | R-13 | Each pattern example runs end to end through the command line and MCP. OB-CAIE: its six steps, each sign-off held by its role, coverage recomputed from the record and its gap kept as a loss. CA/CP: the loop run at least twice, once with concurring and once with contradictory evidence, across at least two persistence points, with each analysis called as a tool of the application and the requirement's margin kept as a loss. Neither adds code to the core | End-to-end tests; the checks of R-1 and R-11 |
-| R-14 | Assembly refuses a metric that fails the conditions of D-12, naming the condition | A contract test that plants each failure |
-| R-15 | A trial reports each loss before and after the proposed action; a metric declared as a constraint refuses an action that breaks it, one declared as guidance never does; the trajectory keeps the loss vector at each step; losses are never summed unless the ontology declares the sum | Tests per representation, including an action that lowers one loss and raises another |
+| R-14 | A concrete byoo model is assembled from a domain ontology, a process ontology and a metric vector, which may be empty; assembly refuses a function of V that fails the conditions of D-12, naming the condition | Contract tests, including an empty V and one planted failure per condition |
+| R-15 | V is computed only when the process calls for it, and each computation is recorded with the state it was computed on; a trial estimates V before and after the proposed action; a process requiring elementwise improvement refuses an action that raises any Vⱼ, and one requiring directional improvement refuses an action whose estimated change has a positive inner product with the declared direction; V is never summed unless the process declares the direction that sums it | Tests per representation, including an action that lowers one loss and raises another, under each rule |
 
 ## Definition of good
 
@@ -106,8 +106,8 @@ Good enough is met, no open item remains unresolved, and the supervisor has acce
 - SQLite and MongoDB are tested against real local stores, not mocks *(default)*.
 - `gds-core` and the tools of D-2 are chosen by study, not assumed *(default)*.
 - Changing the ontologies and granting authority stay outside byoo's governed actions (the non-goal above) *(default)*.
-- The conditions on a loss metric start from these, which D-0 and D-2 may refine: it is computed from byoo's observed state alone and recorded as a derived fact with its inputs; it is non-negative, with zero the desired value; it never decreases as the measured value moves away from the desired value or band; its map (one-sided or two-sided, target, tolerance, scale) is declared by the organisation, not derived, as tradespace leaves orientation, shift and scale to the analyst; it is scaled to be dimensionless so the vector reads uniformly; and where it cannot be computed it says so with a typed result, never a guessed number *(default)*.
-- A loss vector can be exported in tradespace's larger-is-better form (for example 1/(s + loss)) so tradespace can analyse its trade-offs; tradespace is not a dependency *(default)*.
+- The conditions on each function of V start from these, which D-0 and D-2 may refine: it is a function of the state space the domain defines, evaluated on byoo's observed state alone and recorded as a derived fact with its inputs; it is non-negative, with zero the desired value; it never decreases as the measured value moves away from the desired value or band; its map (one-sided or two-sided, target, tolerance, scale) is declared by the organisation, not derived, as tradespace leaves orientation, shift and scale to the analyst; it is scaled to be dimensionless so the vector reads uniformly; and where it cannot be computed it says so with a typed result, never a guessed number *(default)*.
+- V can be exported in tradespace's larger-is-better form (for example 1/(s + loss)) so tradespace can analyse its trade-offs; tradespace is not a dependency *(default)*.
 - The pattern examples are synthetic and borrow structure only: their own small domain and design, not the paper's measles case or the ADCS demo's files *(default)*.
 - WP6e's harness and security fixes, already built, land before this mission starts *(default)*.
 - The command is `byoo` (WP7-decisions, 25 Dec) *(default)*.

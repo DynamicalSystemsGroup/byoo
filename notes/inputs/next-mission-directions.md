@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:45 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:51 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -104,3 +104,9 @@ Said at about 10:37.
 Said at about 10:45.
 
 > i think we're missing metrics that can fill the role of the lyapunov-like value function. we can use tradespaces approach to metrics but unlike tradespace where we need metrics to be normatively coded as bigger is better byoo needs to be able to map metrics to loss functions. these are not assume to be driven to zero permanently and we do expect tradeoffs to emerge. the metrics help us drive the system toward a desired state encoded as a vector of zeros without assuming that is acheivable. this will (like tradespace) require some conditions.
+
+## 16. The metric vector as the third primary attribute
+
+Said at about 10:51.
+
+> i think the metrics vector function of the domain model needs to be a 3rd primary attribute of the concrete class byoo instantiates. it is allowed to be empty. but the key is that its a vector of functions from the statespace (defined by the domain model) to the positive reals. computing or updating that vector happens when the process ontology calls for it. it can also be read from to inform decisions, and probably most importantly a proposed actions consequence on that vectors value can be estimated. some process ontologies may require elementwise improvements or event directional improvement based on inner products. this is precisely how we get back to controls based stability and convergence results even though we support rich statespaces
