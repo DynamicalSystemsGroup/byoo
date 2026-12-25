@@ -125,6 +125,9 @@ a dataclass whose __getattribute__ raises: DcGetattr
 an object of the author's class: Loud
 a time with a zone of the author's kind: datetime < date
 an object of a kind with a metaclass of the author's: OfMeta
+a text whose every method raises, isprintable and encode too: LineText < LoudText
+a subclass of str whose hash alone raises: HashText < str
+a dict subclass whose every method raises, holding the place's entries: OddDict < dict
 """
 
 
@@ -210,6 +213,37 @@ def test_a_text_subclass_whose_hash_is_not_named_keeps_the_hash_of_str():
     with pytest.raises(RuntimeError):
         hash(impostor("a subclass of str whose hash raises"))
     assert CALLS == ["__hash__"]
+
+
+LINE = "a text whose every method raises, isprintable and encode too"
+
+
+@pytest.mark.parametrize(
+    ("name", "method"),
+    [
+        (LINE, "isprintable"),
+        (LINE, "encode"),
+        ("a subclass of str whose hash alone raises", "__hash__"),
+    ],
+    ids=["isprintable", "encode", "hash"],
+)
+def test_the_line_and_hash_impostors_raise_where_they_say(name, method):
+    value = impostor(name)
+    quiet()
+    with pytest.raises(RuntimeError):
+        hash(value) if method == "__hash__" else getattr(value, method)()
+    assert CALLS == [method]
+
+
+def test_a_dict_whose_methods_raise_holds_the_entries_it_is_built_from():
+    value = impostor(
+        "a dict subclass whose every method raises, holding the place's entries", {"case": "c1"}
+    )
+    quiet()
+    assert dict(dict.items(value)) == {"case": "c1"} and CALLS == []
+    with pytest.raises(RuntimeError):
+        value.items()
+    assert CALLS == ["items"]
 
 
 def test_an_attribute_of_a_trap_raises_when_read():

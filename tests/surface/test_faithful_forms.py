@@ -22,6 +22,7 @@ from byoo_surface.layer.bundle import installed_of
 from byoo_surface.stores.git import GitStore
 from forms_kit import ANT_BUNDLE, ANT_FORM, SCAT_BUNDLE, SCAT_FORM
 from rdflib import Graph, Literal, URIRef
+from support.hostile import impostor
 from surface_kit import ANA, BOT, SEED, bindings_for, surface
 
 XSD = "http://www.w3.org/2001/XMLSchema#"
@@ -545,8 +546,8 @@ HOSTILE = [
     {"case": 10**5000},
     {"case": "x" * 10**6},
     {"case": "c", "perspective": ["x" * 10**6]},
-    {"case": object()},
-    {"case": float("nan")},
+    {"case": impostor("an object")},
+    {"case": impostor("nan")},
     {"case": {"a": [10**5000]}},
 ]
 
