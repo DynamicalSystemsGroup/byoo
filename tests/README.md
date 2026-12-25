@@ -19,7 +19,8 @@ test follows the rule with the nearest helper that exists.
      `scripts/check_vocabulary.py` by path (a program's command line).
    - `scat_records/test_entry.py`: `-m scat_tools.records` (a program's command line), once under
      `-W error::RuntimeWarning` (an interpreter flag).
-   - `test_check_vocabulary.py`: `scripts/check_vocabulary.py` by path (a program's command line);
+   - `test_check_vocabulary.py`: `scripts/check_vocabulary.py` by path; `test_ci_shards.py`: `scripts/shards.py` by
+     path; `test_parent_differential_recorder.py`: the recorder's own start of a side (a program's command line);
      `test_module_state_given_back.py`: pytest itself.
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
