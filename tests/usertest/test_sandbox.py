@@ -217,13 +217,16 @@ def mechanism() -> str:
     check = outside("bash", str(SANDBOX), "--check")
     first = check.out.read_text().splitlines()[:1]
     assert check.returncode == 0 and first and first[0].startswith("mechanism: "), sizes(check)
-    return first[0][len("mechanism: ") :]
+    name = first[0][len("mechanism: ") :]
+    assert name in MECHANISMS, name
+    return name
 
 
 # With bwrap, /tmp is a fresh tmpfs of bwrap's own, and pytest's tmp_path sits under /tmp on Linux. Binding a
 # shared folder at its path makes the folders above it in that tmpfs, empty but for the mount point, so inside
 # the sandbox tmp_path is bwrap's own folder, never the caller's, and gone with the run: it may be listed and
-# written there, and nothing of the caller's is read or written. sandbox-exec's profile refuses both.
+# written there, and nothing of the caller's is read or written. Where tmp_path is not under /tmp, the folders
+# above the share are made in bwrap's root tmpfs instead, as much its own. sandbox-exec's profile refuses both.
 
 
 def refused_inside_and_read_outside(folder: Path, file: Path, env=None) -> None:
@@ -648,12 +651,16 @@ def test_a_shared_folder_is_read_and_written_and_opens_nothing_else(tmp_path):
     read = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(neighbour), shares=(shared,))
     assert read.returncode != 0 and holds(read.out, "ran\n"), sizes(read)
     listed = sandboxed(SH, "-c", 'echo ran; ls "$0"', str(tmp_path), shares=(shared,))
-    if mechanism() == "sandbox-exec":
+    kind = mechanism()
+    if kind == "sandbox-exec":
         assert listed.returncode != 0 and holds(listed.out, "ran\n"), sizes(listed)
-    else:  # bwrap's own folder may be listed (above): it names nothing of the caller's
+    elif kind == "bwrap":
+        # bwrap's own folder may be listed (above): it names nothing of the caller's
         lines = listed.out.read_text().splitlines()
         alone = lines[:1] == ["ran"] and set(lines[1:]) <= {shared.name}
         assert alone and not lists(listed.out, neighbour.name), sizes(listed)
+    else:
+        pytest.fail(f"no expectation for the mechanism {kind!r}")
 
 
 def a_home_of_the_tests_own(tmp_path: Path) -> Path:
@@ -705,20 +712,27 @@ def test_a_write_outside_the_shared_folder_is_refused(tmp_path):
         shared / ".." / "sibling" / "escaped",  # a sibling, through the shared folder
         tmp_path / "shared2" / "escaped",
     ]
-    refused = mechanism() == "sandbox-exec"
+    kind = mechanism()
     for target in targets:
         done = sandboxed(
             SH, "-c", 'echo ran; echo escaped > "$1"', str(shared), str(target), shares=(shared,)
         )
-        if refused:
+        if kind == "sandbox-exec":
             assert done.returncode != 0 and holds(done.out, "ran\n"), (target, sizes(done))
-        else:  # bwrap: a write above the shared folder may be made, into bwrap's own /tmp (above)
+        elif kind == "bwrap":
+            # a write above the shared folder may be made, into bwrap's own /tmp (above)
             assert holds(done.out, "ran\n"), (target, sizes(done))
+        else:
+            pytest.fail(f"no expectation for the mechanism {kind!r}")
         assert not target.exists(), target
     assert listing(shared) == [], listing(shared)
-    if not refused and tmp_path.resolve().is_relative_to(SHARED):
-        # the write is made, and lands where the command sees it and the caller never does
+    assert not any(p.name.startswith("escaped") for p in tmp_path.rglob("*"))
+    if kind == "bwrap" and tmp_path.resolve().is_relative_to(SHARED):
+        # the write is made, and lands where the command sees it and the caller never does; the folder it
+        # lands in is bwrap's own: none of the caller's entries beside the share is listed there
         script = 'echo escaped > "$1" && ls "$0/.."'
         done = sandboxed(SH, "-c", script, str(shared), str(targets[0]), shares=(shared,))
         assert done.returncode == 0 and lists(done.out, targets[0].name), sizes(done)
+        assert not lists(done.out, "sibling") and not lists(done.out, "shared2"), sizes(done)
+        assert set(done.out.read_text().splitlines()) == {shared.name, "escaped"}, sizes(done)
         assert not targets[0].exists(), targets[0]
