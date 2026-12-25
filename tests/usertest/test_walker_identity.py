@@ -275,6 +275,37 @@ def test_the_service_side_holds_only_digests_and_the_harness_copy_is_private(
     )  # a digest is no bearer
 
 
+def bind_sources() -> list[Path]:
+    """Every bind-mount source of the form's compose files, resolved against each file's folder. A source set
+    at run time (the maker's own folder, `${...}`) is the maker's, never the form's runtime folder."""
+    found = []
+    for path in (ROOT / "deploy" / "compose.yaml", *sorted(DISPOSABLE.glob("compose*.yaml"))):
+        for service in (yaml.safe_load(path.read_text()).get("services") or {}).values():
+            for volume in service.get("volumes", []):
+                if isinstance(volume, dict):
+                    source = volume.get("source", "") if volume.get("type") == "bind" else ""
+                else:
+                    source = volume.split(":")[0] if volume.startswith((".", "/", "~")) else ""
+                if source and "${" not in source:
+                    found.append((path.parent / Path(source).expanduser()).resolve())
+    return found
+
+
+def test_the_harness_copy_is_outside_every_folder_the_containers_mount(tmp_path):
+    done, _, run = upped(tmp_path, "--entries", "ant")
+    assert done.returncode == 0, done.stderr
+    (ana,) = re.findall(r"^ana: (\S+)$", done.stdout, re.MULTILINE)
+    here = run.parent
+    (copy,) = [p for p in here.rglob("*") if p.is_file() and ana in p.read_text()]
+    assert mode(copy) == 0o600 and mode(copy.parent) == 0o700, copy
+    real = (DISPOSABLE / copy.relative_to(here)).resolve()  # where up.sh writes it in the checkout
+    sources = bind_sources()
+    assert DISPOSABLE.resolve() / "run" in sources, sources  # the runtime folder the service reads
+    assert not [s for s in sources if real.is_relative_to(s)], (real, sources)
+    ignored = subprocess.run(["git", "check-ignore", "-q", str(real)], cwd=ROOT, check=False)
+    assert ignored.returncode == 0, f"{real} is not ignored by git"
+
+
 # ---- (G-a, G-c) the start check -----------------------------------------------------------------------
 
 
