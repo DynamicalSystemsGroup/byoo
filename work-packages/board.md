@@ -453,3 +453,20 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP12-C1 to C5 | WP12-Cn | writers running (wp12-outline-brief-common.txt) | review each; then C6 summary |
 | CLI-NAME | 3672a726 | written (red 87b67323); review running | gate63 after gate62 |
 | WP9a harness stack | 4e4709f9 | delta review running | stack-tip commit, gate62 |
+
+## State at 25 Dec 14:12 (PM7)
+
+- **WP10:** RS1 to RS7 on dev (RS6 at 3276416e). Ready for the ACE's acceptance. The ACE is reviewing the RS6 incident. New rule (ACE 14:05, now in both research briefs): a record drawn from private sources is pushed only after its confidentiality review passes.
+- **WP9a:** the harness delta review PASSED (MAKER-DIR and CLIENT fix rounds). DEF-HARNESS-TIP (brief def-harness-tip-brief.txt) is being written at the stack's tip. CLI-NAME's fresh review PASSED; it waits for gate63. Then gate62 runs with the six.
+- **WP11:** U2 review PASS with 2 fixes, fix round running. U1 written (4e7779e0, 279 lines), fresh review running (rv-wp11-u1-brief.txt). U3 merged.
+- **WP12:** fresh reviews of C1 to C5 are in. No leaks and no missing headings. Fix rounds are running for all five, committed locally and not pushed until checked. C6 comes after.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a | be52912e, 114c88a2, d9b1abd2 | PASS | gate62 |
+| DEF-HARNESS-CHANNEL, MAKER-DIR, CLIENT | dda4fcff, 14dd2ae0, 4e4709f9 | PASS (delta) | TIP commit, then gate62 |
+| CLI-NAME | 3672a726 | PASS | gate63 (with WP11-U2) |
+| WP11-U1 | 4e7779e0 | written | review |
+| WP11-U2 | c32b1091 | PASS, 2 fixes | fix round, then gate63 |
+| WP12-C1 to C5 | 057e480d, 6c6d1b24, 7f9f7dd4, cbffd11a, aa56fd8a | reviewed | fix rounds, then PM delta check |
+| WP12-C6 | | queued | after C1 to C5 |
