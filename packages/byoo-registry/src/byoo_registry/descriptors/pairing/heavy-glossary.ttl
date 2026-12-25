@@ -1,0 +1,14 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/pairing/heavy-glossary/0.1.0> a dcat:Dataset, reg:Pairing ;
+    dct:identifier "heavy-glossary" ;
+    dcat:version "0.1.0" ;
+    dct:title "heavy-glossary" ;
+    dct:description "The heavy process on the glossary: records are stubbed and revised, a person moves each status with a signature past the done check, and a canonical definition is signed off only by that move to done (the sign-off coupling)." ;
+    reg:distribution "byoo-registry" ;
+    reg:declaration "byoo_registry.heavy_glossary:PAIRING" ;
+    reg:process <https://w3id.org/byoo/registry/process/heavy/0.2.0> ;
+    reg:domain <https://w3id.org/byoo/registry/domain/glossary/1+5216ac9b.1> ;
+    reg:installs "heavy-glossary" .

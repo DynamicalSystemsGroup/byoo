@@ -10,6 +10,7 @@ dependencies = ["byoo>=0.1.0,<0.2", "byoo-agentic>=0.1.0,<0.2", "byoo-glossary>=
 
 [project.entry-points."byoo_surface.entries"]
 agentic-glossary = "byoo_registry.pairing:BUNDLE"
+heavy-glossary = "byoo_registry.heavy_glossary:BUNDLE"
 
 [tool.uv.sources]
 byoo = { workspace = true }
