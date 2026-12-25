@@ -13,7 +13,14 @@ test follows the rule with the nearest helper that exists.
    start stays outside it only when it needs what script text cannot give: a program's own command line, an
    interpreter flag, pytest itself, a long-lived or concurrent process, or binary stdin. A test starts no thread
    of its own before a pool map or a fork; any fork with live threads shows in pytest's warnings summary
-   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count.
+   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count. The starts that stay, by
+   folder, each with its reason:
+   - `records/test_command.py`: `-m byoo.records`; `records/test_independence.py` (`vocabulary`):
+     `scripts/check_vocabulary.py` by path (a program's command line).
+   - `scat_records/test_entry.py`: `-m scat_tools.records` (a program's command line), once under
+     `-W error::RuntimeWarning` (an interpreter flag).
+   - `test_check_vocabulary.py`: `scripts/check_vocabulary.py` by path (a program's command line);
+     `test_module_state_given_back.py`: pytest itself.
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
