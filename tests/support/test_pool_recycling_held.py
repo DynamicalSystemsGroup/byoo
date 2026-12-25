@@ -22,6 +22,7 @@ import math
 from collections import defaultdict
 
 import pytest
+from support import budgets
 from test_pool_support import child
 
 SIZE = 1 << 20  # one MiB per item: small, so that tracemalloc stays cheap
@@ -69,7 +70,7 @@ def test_a_recycled_worker_never_holds_more_than_its_tasks(tmp_path, recycle, ch
         for pid, held, size, traced in calls:
             assert held <= bound, f"pid {pid} holds {held} items after {n} items: more than {bound}"
             assert size == held * SIZE, f"pid {pid}: {size} bytes held for {held} items"
-            assert traced <= bound * SIZE + SLACK, (
+            assert traced <= budgets.held_under(bound * SIZE + SLACK), (
                 f"pid {pid}: tracemalloc sees {traced} bytes, bound {bound * SIZE + SLACK}"
             )
     most = {n: max(held for _, held, _, _ in calls) for n, calls in got.items()}

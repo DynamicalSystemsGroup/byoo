@@ -2562,7 +2562,8 @@ def test_D7_up_names_the_address_and_exits_non_zero_when_it_never_answers(tmp_pa
         check=False,
     )
     assert done.returncode != 0, done.stdout
-    assert time.monotonic() - started <= budgets.seconds(10)
+    # 29 is not a budget: under the 30 s default wait `up` falls back to if it ignored BYOO_UP_WAIT_SECONDS
+    assert time.monotonic() - started <= min(budgets.seconds(10), 29)
     assert not any(line.startswith("up:") for line in done.stdout.splitlines()), done.stdout
     assert done.stderr.count("\n") == 1 and f"127.0.0.1:{port}" in done.stderr, done.stderr
     assert "port forward" in done.stderr, done.stderr

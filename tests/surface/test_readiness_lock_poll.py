@@ -15,7 +15,6 @@ from pathlib import Path
 
 from byoo_surface.mcp.server import Service
 from byoo_surface.stores import git as gitstore
-from support import budgets
 from test_readiness import INSTANCE
 from test_readiness_busy import _started
 
@@ -98,5 +97,4 @@ def test_a_lock_that_goes_and_is_not_replaced_ends_the_wait_at_once(tmp_path):
         assert service.ready() is True
     finally:
         timer.join()
-    # 5.0 is not a budget: under the 5 s lock_wait at any factor, the wait ended when the lock went
-    assert time.monotonic() - began < min(budgets.seconds(2.0), 5.0)
+    assert time.monotonic() - began < 2.0

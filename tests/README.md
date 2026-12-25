@@ -67,6 +67,8 @@ How a new test is written here. The rules come from the TQ1 audit of the test su
    number, and a memory bound sits under the one ceiling a watcher stops at (`held_under`, `CHILD_CEILING`).
    The factor measures machine speed; load is held down by the gate rules. A test that must hold under load compares
    against a reference timed in the same run, like the ratio case, rather than against a fixed number.
+   A scaled limit is capped below the delay or stall the test exists to detect; a test whose cap falls below the
+   calibrated base on a slow runner is a test to redesign, not to pad.
 8. **Pins.** Pin every alternative and escape of a product pattern at its edge: an escaped quote, a trailing
    backslash, a leading zero, the length at the bound and one past it.
 9. **Large parametrisations.** A parametrised function of more than 100 cases says in its docstring what varies
