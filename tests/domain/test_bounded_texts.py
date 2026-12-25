@@ -480,7 +480,11 @@ FINDING = types.MappingProxyType(
 )  # filled once, by the registrations above: a later one raises
 
 
-@pytest.mark.parametrize(("label", "name"), kept(FINDING))
+# a long name's message is plain ASCII: of the texts, only it reaches the byte count's own path (byoo/bounded.py:94)
+ASCII_MESSAGE = {k: {**KEPT, "long": NAMES["long"]} for k in FINDING if "runner" not in k}
+
+
+@pytest.mark.parametrize(("label", "name"), kept(FINDING, ASCII_MESSAGE))
 def test_a_finding_shows_a_name_as_the_formatter_does(label, name):
     """DC-9 to DC-11: the message of a finding is at most the bound, one printable line, and holds the name as
     shown."""
