@@ -29,7 +29,7 @@ from __future__ import annotations
 
 from collections import OrderedDict
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, fields
 from typing import Any
 
 from byoo.assembly import Rejection
@@ -46,6 +46,7 @@ from byoo.step import (
     Trial,
     TrialCopy,
 )
+from byoo.step.state import carriers
 from byoo.tiers import WaiverLedger
 from byoo_surface import forms
 from byoo_surface.layer import catalogue, trials
@@ -162,7 +163,19 @@ class Outstanding:
 
 
 @dataclass(frozen=True)
+class CarriedRecord(ProcessRecord):
+    """A process record as the trajectory answer shows it: the record as held, and `entry`, the index into
+    the answer's `entries` of the landing or admission that carries it (`byoo.step.state.carriers`; None
+    only for a record past the last entry's share, which X_P in step with the trajectory never holds)."""
+
+    entry: int | None = None
+
+
+@dataclass(frozen=True)
 class TrajectoryRead:
+    """The trajectory answer: `entries` in order, and `process_records` in landing order, each naming in
+    `entry` the entry that carries it."""
+
     version: str
     entries: tuple[TrajectoryEntry, ...]
     process_records: tuple[ProcessRecord, ...]
@@ -364,7 +377,12 @@ def outstanding(session: Session) -> Outstanding:
 def trajectory(session: Session) -> TrajectoryRead:
     session.entry()
     view = session.view()
-    return TrajectoryRead(view.version(), view.trajectory(), view.process_records())
+    entries, records = view.trajectory(), view.process_records()
+    carried = tuple(
+        CarriedRecord(**{f.name: getattr(r, f.name) for f in fields(ProcessRecord)}, entry=i)
+        for r, i in zip(records, carriers(entries, len(records)), strict=True)
+    )
+    return TrajectoryRead(view.version(), entries, carried)
 
 
 @answers
@@ -776,6 +794,7 @@ def call(
 
 __all__ = [
     "Answer",
+    "CarriedRecord",
     "Described",
     "FindingsRead",
     "Landed",
