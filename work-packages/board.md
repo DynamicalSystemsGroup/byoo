@@ -414,3 +414,18 @@ Merged into dev: gate61 (TQ1-U5b5a; 4b4ef828). All TQ1 units are on dev. Nothing
 | DEF-MAKER-DIR | 14dd2ae0 | fix round done | PM delta check, then gate62 |
 | DEF-HARNESS-CLIENT | 4e4709f9 | fix round done | PM delta check plus the mid-run arrival test, then gate62 |
 | CLI-NAME (the command is `byoo`; brief work-packages/briefs/cli-name-byoo.md, a3afff82) | | queued: the first unit after the parked six | write and review; about 95 files including tests and deploy, so gated on its own or with the parked units, never stacked under a running gate |
+
+## State at 25 Dec 13:51 (PM7; Mission 2 approved, freeze lifted; supersedes the sections above where they differ)
+
+Guards running from PM7's scratchpad (/private/tmp/claude-501/s/224327342969/scratchpad): watchdog pid 71346, gate guard pid 71347; the gate lock stays at scripts/gate-lock-path's path.
+
+| Unit | Branch head | State | Next |
+|---|---|---|---|
+| DEF-WALKER-BEARER | be52912e | reviewed PASS | gate62 |
+| DEF-FORM-GUARD | 114c88a2 | reviewed PASS | gate62 |
+| WP6e-U6a | d9b1abd2 | reviewed PASS | gate62 |
+| DEF-HARNESS-CHANNEL | dda4fcff | reviewed PASS | follow-ups at the stack tip, then gate62 |
+| DEF-MAKER-DIR | 14dd2ae0 | fix round F1 to F4: fresh delta review running (rv-harness-delta-brief.txt) | gate62 |
+| DEF-HARNESS-CLIENT | 4e4709f9 | fix round C1 to C3: same delta review running | stack-tip commit (CHANNEL follow-ups; the mid-run arrival test), then gate62 |
+| CLI-NAME | (cut from acd7b9a3) | writer running in byoo-wt/CLI-NAME | review; gate63 on its own after gate62 |
+| WP9b, WP10, WP11, WP12 scopes | | scope agents drafting (scope-agent-m2-brief.txt) | PM check, then the ACE's approval |
