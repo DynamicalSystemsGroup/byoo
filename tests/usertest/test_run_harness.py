@@ -24,6 +24,11 @@ every run carries (the rulings on how runs are made) and the sandbox's own form 
 - with `--shared NAME=PATH` the agent is given PATH (made new, or empty) as a shared folder, named by its
   variable NAME: it writes there, and the caller reads what it wrote while the run goes on (a container's
   mount, say); the folder is left in place after the run; the sandbox still refuses a repository read;
+- with `--claude` the agent is the Claude Code CLI found on the caller's PATH, run in print mode with streaming
+  JSON in and out and one pinned model, which `DIR/run.json` records; the brief and each of the evaluator's
+  lines reach it as stream-json user messages, and its tool calls are taken from its output into
+  `DIR/actions.jsonl`; the client's credential reaches it by the environment only, and is in no file the run
+  leaves (the outputs, the transcript, the record, `DIR/work` and the shared folders);
 - `DIR/run.json` records the command, the exit status, the stop, the leftovers and the harness findings.
 
 On Linux the sandbox (bwrap) ends its pid namespace when TERM stops it: the client's own TERM trap never runs,
@@ -36,6 +41,7 @@ data, never a file of the repository.
 
 from __future__ import annotations
 
+import hashlib
 import http.server
 import json
 import os
@@ -505,4 +511,92 @@ def test_a_shared_folder_that_is_not_empty_is_refused_before_anything_runs(tmp_p
         done.returncode,
         done.stderr,
     )
+    assert not (out / "agent.out").exists()
+
+
+CREDENTIALS = ("ANTHROPIC_API_KEY", "CLAUDE_CODE_OAUTH_TOKEN")
+CLI = r"""#!/bin/sh
+printf '%s\n' "$@" > args
+echo '{"type":"system","subtype":"init"}'
+env >&2
+env > env-dump
+env > "$ENTRY_DIR/env-dump"
+key=$(printf %s "$ANTHROPIC_API_KEY" | /usr/bin/shasum -a 256 | cut -d" " -f1)
+while IFS= read -r line; do
+  printf '%s\n' "$line" >> heard.jsonl
+  echo '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Read","input":{"file_path":"documents/guide.md"}}]}}'
+done
+echo "{\"type\":\"result\",\"key_sha256\":\"$key\"}"
+"""
+"""A stand-in for the Claude Code CLI: it speaks stream-json enough for the test, and leaks its environment to
+its error output, its working folder and the shared folder, as a careless client might."""
+
+
+def a_cli_on_the_path(tmp_path: Path, credential: str | None) -> dict[str, str]:
+    """The caller's environment: the stand-in CLI first on its PATH, and the fake credential, if any, as the
+    only credential (a real one of the caller's never reaches a stand-in)."""
+    folder = tmp_path / "bin"
+    folder.mkdir()
+    (folder / "claude").write_text(CLI)
+    (folder / "claude").chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in CREDENTIALS}
+    env["PATH"] = f"{folder}:{env.get('PATH', '/usr/bin:/bin')}"
+    if credential is not None:
+        env["ANTHROPIC_API_KEY"] = credential
+    return env
+
+
+def test_the_claude_cli_is_fed_stream_json_and_its_credential_is_in_no_file_the_run_leaves(
+    tmp_path,
+):
+    credential = f"sk-ant-fake-{os.urandom(12).hex()}"  # made fresh: no line of the source holds it
+    env = a_cli_on_the_path(tmp_path, credential)
+    brief = tmp_path / "brief.md"
+    brief.write_text("Where you are.\n")
+    shared, out = tmp_path / "maker", tmp_path / "run"
+    argv = [sys.executable, str(HARNESS), "--out", str(out), "--brief", str(brief), "--channel"]
+    argv += ["--shared", f"ENTRY_DIR={shared}", "--claude"]
+    running = subprocess.Popen(
+        argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, text=True
+    )
+    try:
+        until(lambda: (out / "channel").exists(), running)
+        with (out / "channel").open("a") as channel:
+            channel.write("What is outstanding?\n")
+        (out / "channel.closed").touch()
+    finally:
+        status = ended(running)
+    stderr = running.stderr.read()
+    assert status == 0, stderr[-800:].replace(credential, "[the credential]")
+    got = record(out)
+    assert got["model"] == "claude-sonnet-5-5", got
+    args = (out / "work" / "args").read_text().splitlines()
+    for flags in (["-p"], ["--input-format", "stream-json"], ["--output-format", "stream-json"]):
+        assert any(args[i : i + len(flags)] == flags for i in range(len(args))), args
+    assert args[args.index("--model") + 1] == "claude-sonnet-5-5", args
+    heard = [json.loads(line) for line in (out / "work" / "heard.jsonl").read_text().splitlines()]
+    texts = [m["message"]["content"][0]["text"] for m in heard]
+    assert [m["type"] for m in heard] == ["user", "user"], heard
+    assert texts == ["Where you are.\n", "What is outstanding?"], heard
+    result = json.loads((out / "agent.out").read_text().splitlines()[-1])
+    assert (
+        result["key_sha256"] == hashlib.sha256(credential.encode()).hexdigest()
+    )  # it reached the CLI
+    actions = [json.loads(line) for line in (out / "actions.jsonl").read_text().splitlines()]
+    assert [a["tool"] for a in actions] == ["Read", "Read"], actions
+    assert actions[0]["input"] == {"file_path": "documents/guide.md"}, actions
+    left = [p for root in (out, shared) for p in root.rglob("*") if p.is_file()]
+    assert {out / "work" / "env-dump", out / "agent.err", shared / "env-dump"} <= set(left), left
+    holding = [str(p) for p in left if credential.encode() in p.read_bytes()]
+    assert holding == [], holding
+    assert credential not in stderr and credential not in running.stdout.read()
+    assert any("credential" in finding for finding in got["harness_findings"]), got
+
+
+def test_a_claude_run_with_no_credential_in_the_callers_environment_is_refused(tmp_path):
+    out = tmp_path / "run"
+    argv = [sys.executable, str(HARNESS), "--out", str(out), "--claude"]
+    env = a_cli_on_the_path(tmp_path, None)
+    done = subprocess.run(argv, check=False, capture_output=True, text=True, env=env, timeout=60)
+    assert done.returncode == 2 and "credential" in done.stderr, (done.returncode, done.stderr)
     assert not (out / "agent.out").exists()
