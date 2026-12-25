@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 12:18 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:20 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -258,3 +258,9 @@ Said at about 12:10, after the review and breakdown were committed.
 Said at about 12:18, on the abstraction-levels figure.
 
 > i am not sure the CA/CP and glossary term stuff belongs in this diagram. glossaries insofar as they exist would live in the domain ontology since they serve the same purpose as a data dictionary, they provided a stable view of what the data in the model "means", reducing confusion by saying what these words, concepts, etc mean in this case of this service rather than asserting universal definitions. that is a useful "view" of the system but its not strictly in scope to build views to extract and surface the glossary view; its worth acknowledging and likely future quality of life feature. the reason we cannot do it now is that what kind of model the concrete domain model is. the ca/cp concept is similarly a future quality of life component. its essentially an automated reporting stream that feeds another data product; we should assume we need this system to have to write to another or to be queriable by another. this like the glossary view is out of scope for now but should stay as future scope focused on how other systems get information about the state of the byoo service. in a sense the glossary concepts are "upstream" since the byoo service conditions on them, and the CA/CP process is downstream, its how other systems get briefed info about the byoo service
+
+## 38. The abstraction figure, simplified
+
+Said at about 12:20, with a crop of the figure that leaves out the sibling classes and the second instance.
+
+> i think we just keep this part. the other stuff introduces more complexity to the diagram and i dont think it earns its place.
