@@ -50,7 +50,7 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
     within one instance and that writers that bypass the service, or other instances, are not covered [10]. How it maps projects, commits and
     branches onto Layer 1 is not described there.
 11. Python clients on PyPI, read 25 Dec 2026 [11]:
-    `flexo-sysml` 0.2.0 (5 May 2026, Apache-2.0, pydantic>=2.11, urllib3, python-dateutil; only release; the generated client of the Flexo service);
+    `flexo-sysml` 0.2.0 (5 May 2026, Apache-2.0, pydantic>=2.11, urllib3, python-dateutil; only release; project URL is the Flexo SysML service repository);
     `sysml2kit` 0.5.0 (18 Dec 2026, Apache-2.0, Alpha, Python>=3.11; httpx, pint, pydantic, typer; optional MCP and graph extras; one author);
     `mbse4u-sysmlv2-helpers` 0.1.5 (Apr 2026, Apache-2.0 by README only, `requests`; query helpers).
     `sysml_v2_api_client` (the SST's OpenAPI-generated client, API 1.0.0 draft) is not on PyPI, is LGPL/GPL, and its last commit is Oct 2021 [12].
@@ -82,7 +82,7 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
 - Specification text unread (403); REST shapes come from the Cookbook, which tracks the pilot services of 2020 to 2021 and may lag the 1.0 text.
 - Whether the Flexo SysML service maps one OMG commit to one Layer 1 commit, and whether the OMG `head` equals the Layer 1 branch etag, is not documented.
 - The hosted Layer 1 OpenAPI gave no content; route-level precondition support is read from source (Nov 2025) and not exercised: no run was made.
-- Maintenance: `flexo-sysml` has one release; `sysml2kit` (nine days old at 0.5.0, burst of uploads on one day) is a single-author Alpha.
+- Maintenance: `flexo-sysml` has one release; `sysml2kit` (seven releases, six on one day in Aug 2026) is a single-author Alpha.
   Neither is a strong dependency; both are small enough to replace by a short client.
 - The Cookbook says nothing on merging branches, diff, or on whether a stale `previousCommit` is refused.
 
