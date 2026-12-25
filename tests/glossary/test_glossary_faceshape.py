@@ -12,7 +12,9 @@
   non-triangle), and on the synthetic graph of `worked.MEASURED_RECORDS` with the same faults planted. The oracle
   takes about 100 s on that graph, so that comparison runs under `BYOO_FULL=1`, once (a module fixture).
 - **The time.** A whole judgement of the synthetic graph completes under the clause's bound, measured in a
-  worker in the same run; the worker is stopped at `LIMIT`, so a slow route fails instead of hanging.
+  worker in the same run; the worker is stopped at `LIMIT`, so a slow route fails instead of hanging. Both are
+  asked for through the shared budgets (`tests/support/budgets.py`, `tests/README.md` rule 7): each base, set on
+  the machine the bounds were set on, times this run's calibration.
 """
 
 from __future__ import annotations
@@ -27,6 +29,7 @@ import test_glossary_oracle as oracle
 from glossary_entry import domain as entry
 from rdflib import Graph, URIRef
 from rdflib.namespace import RDF, SH
+from support import budgets
 from test_glossary_alignment import rows
 from test_glossary_guides import part
 
@@ -36,10 +39,10 @@ FULL = os.environ.get("BYOO_FULL") == "1"
 KC = oracle.gg.KC
 FACE = "GLO-FACE"
 BOUND = 10
-"""Seconds: default 9's clause, a whole judgement of the 1,000-record graph (WP6b-2-decisions.md, Thu 24 Dec 2026,
-16:24)."""
+"""Base seconds: default 9's clause, a whole judgement of the 1,000-record graph (WP6b-2-decisions.md, Thu 24 Dec
+2026, 16:24)."""
 LIMIT = 3 * BOUND
-"""Seconds the worker is given before it is stopped (the route before B3c took about 100 s)."""
+"""Base seconds the worker is given before it is stopped (the route before B3c took about 100 s)."""
 FAULTS = ("a missing edge", "an extra edge", "a wrong-type edge", "a face on a non-triangle")
 TRIANGLE_FAULTS = ("an extra edge", "a face on a non-triangle")
 """The faults that open the triangle (the others leave a closed pair of edges and break only the count or type)."""
@@ -208,5 +211,6 @@ def test_a_whole_judgement_of_the_synthetic_graph_completes_under_the_bound(pool
     w = part("worked")
     graph = w.synthetic()
     assert len(entry.records(graph)) == w.MEASURED_RECORDS
-    (seconds,) = pool.map_in_workers(judged_whole, [graph], workers=1, limit=LIMIT)
-    assert seconds < BOUND, f"a whole judgement took {seconds:.2f} s"
+    limit = budgets.seconds(LIMIT)
+    (seconds,) = pool.map_in_workers(judged_whole, [graph], workers=1, limit=limit)
+    assert seconds < budgets.seconds(BOUND), f"a whole judgement took {seconds:.2f} s"
