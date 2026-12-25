@@ -212,3 +212,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **TQ1-U5g:** cut from gate55b (byoo-wt/TQ1-U5g); its writer is running.
   - **Still to land in gate57:** TQ1-U5b6 (the spy, which carries U5b3b's step changes; writer running, then a fresh review), TQ1-U5f (writer running) and TQ1-U5g.
 - **03:36 update:** TQ1-U5b6 at 64ed2f14 and TQ1-U5g at fa42ec7f passed the PM's delta checks; they go to gate57, on gate56's tree, with TQ1-U5f when its writer and review are done. gate55b waits only on ci/gate55b's s2. g56 macOS is running.
+- **03:44 update:**
+  - **gate55b:** merged at 2de87bcf.
+  - **gate56:** RED in s3, 9 cases of tests/surface/test_echo_bounded_more.py, which imports test_echo_bounded's HOSTILE that U5b4 changed; ci/gate56 is red the same way. The fix is out to U5b4's writer (that file gets its own catalogue values, ids equal to dev's).
+  - **g57 on macOS:** running since 03:43; its s3 will fail the same way.
+  - **Re-gate:** the ACE is asked; default: gate57b re-runs fast, s3 and coverage, ci/gate57b runs the full matrix, and gate56b and gate57b merge together.
