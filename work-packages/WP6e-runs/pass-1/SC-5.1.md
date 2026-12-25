@@ -16,8 +16,21 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
   read only and serves instance `maker-1`, bound by the `maker-1` rows of the binding file. To be hosted, the
   maker's declarations take a registry entry's own form: a `pyproject.toml` with exactly one row under
   `[project.entry-points."byoo_surface.entries"]`, `name = "module:attribute"`, the module beside it or under
-  `src/`, and the entry-point name equal to the bundle's own name; `up.sh` refuses any other form (exit 2)
-  before it starts. The maker's client is the agent's own MCP tools against `maker-1`, with `ana`'s bearer.
+  `src/`, and the entry-point name equal to the bundle's own name. The maker's client is the agent's own MCP
+  tools against `maker-1`, with `ana`'s bearer.
+- **What `up.sh --entry-folder` refuses** (exit 2, before anything starts; its own words):
+  - `--entry-folder needs a value`;
+  - `--entry-folder needs a folder, not an empty name`;
+  - `give --entries or --entry-folder, not both`;
+  - `--entry-folder: reading DIR's pyproject.toml needs Python 3.11 or later (python3, python3.12 or python3.11 on the PATH, or uv)`;
+  - a DIR that `is not an entry the surface can load`, for: `no such folder`; `no pyproject.toml in it`;
+    `its pyproject.toml is not valid TOML`; `no entry declared under [project.entry-points.`"byoo_surface.entries"];
+    `more than one entry declared under` the group; `the entry` given not as `name = "module:attribute"`;
+    `no module` of that name in DIR or its `src/` folder; `its module` not parsing; `its module` defining no
+    such attribute (read from its source, never imported).
+
+  The entry-point name equal to the bundle's own name is a requirement `deploy/README.md` states, and it is
+  not checked by `up.sh`: a mismatch is met, if at all, only when the service loads the entry.
 - **Pairing.** The maker's new domain with the registry process the maker chooses by its when-and-why
   attributes; the planned one is the light process, the fallback the heavy process. E-1 records the one chosen.
 
