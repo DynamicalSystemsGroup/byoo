@@ -373,3 +373,20 @@ def test_sc_4_1_runs_on_its_fallback_and_its_conditions_hold_as_recorded():
         "(c)": "not met",
         "(d)": "met",
     }
+
+
+def test_sc_4_1_was_checked_on_heavy_on_glossary_first_which_does_not_meet_its_start_state():
+    """The ACE (25 Dec 04:21): SC-4.1 binds on heavy-on-glossary if it meets the other conditions, so that (c)
+    is tested. It does not: no action is plan-mode by default (`record_statement` supports a trial, not by
+    default), and it declares no waiver, so the start trajectory cannot hold one, nor any justification (d)."""
+    from byoo_surface.layer.registry import Registry
+
+    entry = Registry.load(["heavy-glossary"]).lookup("heavy-glossary")
+    actions = entry.installed.pairing.process.actions
+    assert [a.name for a in actions if a.supports_trial] == ["record_statement"]
+    assert not any(a.trial_default for a in actions)
+    assert entry.tool.waiver_route() is None
+    named = {x.name for a in actions for x in a.attachments}
+    assert named == {"signature"}, named
+    checked = record("SC-4.1").split("## E-1", 1)[0]
+    assert re.search(r"heavy-glossary.*checked first", checked), "the record states the check"
