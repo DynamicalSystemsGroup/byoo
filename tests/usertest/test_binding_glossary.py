@@ -431,3 +431,41 @@ def test_sc_3_2_marks_each_test_its_unmet_conditions_gate_as_carried_by_the_agen
     rows = verdicts(text)
     assert {c for c, v in rows.items() if v == CARRIED} == gated
     assert {base(c) for c in rows} == scenario_tests()
+
+
+# ---- what a start hash holds, and the seeded waivers ----------------------------------------------------
+
+
+def _with_request(seed, i: int, attachments: dict):
+    subject, action, _, params = seed.requests[i]
+    requests = (*seed.requests[:i], (subject, action, attachments, params), *seed.requests[i + 1 :])
+    return seed._replace(requests=requests)
+
+
+def test_a_start_hash_holds_every_attachment_word_and_leaves_out_only_times_and_a_waiver_s_expiry():
+    seeds = load(SEEDS, "glossary_runs")
+    seed = seeds.AGENTIC
+    last = len(seed.requests) - 1
+    assert seed.requests[last][1] == "waive"
+    words = dict(seed.requests[last][2])
+    first = seeds.start_hashes(seeds.build(seed))[1]
+    changed = {**words, "justification": words["justification"].replace("need", "must")}
+    assert changed != words
+    assert seeds.start_hashes(seeds.build(_with_request(seed, last, changed)))[1] != first
+    days = ("2027-06-01T00:00:00+00:00", "2027-07-01T00:00:00+00:00")
+    built = [seeds.build(_with_request(seed, last, {**words, "expiry": day})) for day in days]
+    assert [type(b.landed[-1]).__name__ for b in built] == ["Landed", "Landed"]
+    one, two = (seeds.start_hashes(b)[1] for b in built)
+    assert one == two
+
+
+@pytest.mark.parametrize("name", ["AGENTIC"])
+def test_each_seeded_waiver_waives_its_finding_as_the_instance_reads_it_back(name):
+    seeds = load(SEEDS, "glossary_runs")
+    seed = getattr(seeds, name)
+    built = seeds.build(seed)
+    waived = {p["record"] for _, action, _, p in seed.requests if action == "waive"}
+    assert waived
+    read = operations.findings(built.session(seed.starter)).findings
+    marked = {r.finding.record for r in read if r.waived and r.waiver}
+    assert waived <= marked, (sorted(waived), sorted(marked))
