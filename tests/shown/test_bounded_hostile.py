@@ -20,6 +20,7 @@ from shown_api import REFUSAL_BYTES, Raised, attempt, bound, bounded_module
 from shown_api import bounded_text as shown_text
 from shown_hostile import ARMED, TRIPWIRE
 from shown_oracle import text_size
+from support import sizes
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "byoo"
 
@@ -414,14 +415,14 @@ def test_a_a_marker_like_entry_is_one_only_in_its_place_and_only_as_a_text():
 
 
 class Big(enum.IntEnum):
-    HUGE = 10**5000
+    HUGE = sizes.PAST_INT_DIGITS
     NEARLY = 10**3900
     ONE = 1
 
 
 def test_c_a_huge_int_enum_member_is_shown_by_its_bits_and_its_detail_is_json_writable():
     got = bound(Big.HUGE)
-    assert got == f"an int of {(10**5000).bit_length()} bits", got
+    assert got == f"an int of {sizes.PAST_INT_DIGITS.bit_length()} bits", got
     detail = bound([Big.HUGE, Big.NEARLY, Big.ONE])
     assert json.dumps(detail) and detail[0] == got
     refused = bound_refusal("f", "w", "r", None, {"k": [Big.HUGE, Big.NEARLY]})
@@ -435,7 +436,7 @@ def test_c_a_member_within_the_bits_is_kept_and_charged_its_digits():
 
 def test_c_a_huge_int_enum_member_as_a_key_is_its_bits_text():
     got = bound({Big.HUGE: 1, Big.ONE: 2})
-    assert got == {f"an int of {(10**5000).bit_length()} bits": 1, Big.ONE: 2}, got
+    assert got == {f"an int of {sizes.PAST_INT_DIGITS.bit_length()} bits": 1, Big.ONE: 2}, got
 
 
 # ---- (d) every noqa in the two modules gives its reason on its line ---------------------------------------

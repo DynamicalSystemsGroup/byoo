@@ -22,8 +22,10 @@ import time
 
 import pytest
 from shown_hostile import TRIPWIRE, HostileStr
+from support import sizes
 
 from byoo import shown
+from byoo.shown import SORT_CAP
 
 TEXT_BOUND, TEXT_SHOWN, NAME_SHOWN = 4000, 3900, 1000
 CASES = 20_000 if os.environ.get("BYOO_FULL") == "1" else 4_000
@@ -224,7 +226,7 @@ LENGTHS = sorted(
         TEXT_BOUND + 5,
         TEXT_BOUND + 6,
         4 * TEXT_BOUND,
-        10**5,
+        SORT_CAP,
     }
 )
 
@@ -333,7 +335,7 @@ def test_an_all_control_an_all_printable_and_the_empty_and_one_character_texts()
 
 
 def test_a_name_that_is_already_shown_is_shown_unchanged_as_before():
-    for n in (1001, 1002, 5000, 10**5):
+    for n in (1001, 1002, 5000, SORT_CAP):
         for ch in ("a", "\x01", "é"):
             once = shown.shown_name(ch * n)
             assert once == old_shown_name(ch * n)
@@ -401,7 +403,7 @@ def test_the_members_of_enumerations_are_shown_as_before(n):
 )
 def test_an_ordinary_short_text_takes_the_same_fast_path_and_costs_no_more(new, old):
     ordinary = "an ordinary echo text"
-    calls = 10**6
+    calls = sizes.FAR_OVER_TEXT
 
     def run(fn):
         start = time.perf_counter()

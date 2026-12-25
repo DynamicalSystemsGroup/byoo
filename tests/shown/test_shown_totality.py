@@ -17,7 +17,7 @@ import time
 import pytest
 from shown_api import Raised, attempt, helper, shown
 from shown_hostile import TRIPWIRE, HostileFloat, HostileInt, HostileList, HostileStr
-from support import budgets
+from support import budgets, sizes
 
 # ---- the collection functions are total ---------------------------------------------------------------
 
@@ -140,14 +140,14 @@ def test_a_str_subclass_among_the_names_is_shown_by_its_types_name_and_runs_noth
 
 
 class LongStr(str, enum.Enum):
-    BIG = "v" * 10**6
+    BIG = "v" * sizes.FAR_OVER_TEXT
 
 
 class LongInt(enum.IntEnum):
     ONE = 1
 
 
-LongType = type("T" * 10**6, (), {})
+LongType = type("T" * sizes.FAR_OVER_TEXT, (), {})
 
 
 class _Boom:
@@ -166,7 +166,7 @@ class BoomValue(enum.Enum):
 
 def test_an_enum_member_with_a_million_character_value_is_a_bounded_text_in_every_form():
     class Str(enum.StrEnum):
-        BIG = "v" * 10**6
+        BIG = "v" * sizes.FAR_OVER_TEXT
 
     for member in (Str.BIG, LongStr.BIG):
         for fn in (
@@ -192,7 +192,7 @@ def test_a_type_with_a_million_character_name_is_shown_as_a_name():
         shown.bounded_text,
     ):
         got = fn(value)
-        assert got == "T" * 1000 + "... (1000000 characters)", fn.__name__
+        assert got == "T" * 1000 + f"... ({sizes.FAR_OVER_TEXT} characters)", fn.__name__
     assert len(shown.shown_list([value] * 3)) <= 3 * 1100
     assert len(shown.joined([value] * 3)) <= 3 * 1100 + 10
     assert shown.shown_name(shown.type_name(value)) == shown.type_name(
@@ -533,7 +533,10 @@ def test_the_escaping_is_for_display_and_is_not_one_to_one_but_it_is_idempotent(
 def test_the_bound_counts_the_escaped_text_for_a_name():
     assert shown.shown_name("\n" * 500) == "\\n" * 500  # 1000 characters once escaped
     assert shown.shown_name("\n" * 501) == "\\n" * 500 + "... (1002 characters)"
-    assert shown.shown_name("\n" * 10**5) == "\\n" * 500 + "... (200000 characters)"
+    assert (
+        shown.shown_name("\n" * sizes.LONG_TEXT)
+        == "\\n" * 500 + f"... ({2 * sizes.LONG_TEXT} characters)"
+    )
 
 
 def test_the_bound_counts_the_escaped_text_for_a_text():
@@ -699,7 +702,7 @@ def test_an_endless_generator_is_read_to_a_cap_and_the_rest_is_named_without_a_c
     assert _within(5, shown.joined, _endless(), limit=2) == "0, 1 and more"
     assert _within(5, shown.shown_list, _endless(), limit=2) == "[0, 1, and more]"
     got = _within(10, shown.sorted_names, _endless())
-    assert not isinstance(got, Raised) and 1000 <= len(got) <= 2_000_000
+    assert not isinstance(got, Raised) and 1000 <= len(got) <= 2 * sizes.FAR_OVER_TEXT
 
 
 def test_a_generator_within_the_cap_is_counted_as_before():
@@ -739,12 +742,12 @@ def test_sorted_names_of_an_endless_generator_is_cut_and_the_rest_is_uncounted()
 @pytest.mark.parametrize(
     "make",
     [
-        lambda: {i: 0 for i in range(150_000)}.keys(),
-        lambda: {i: 0 for i in range(150_000)},
-        lambda: list(range(150_000)),
-        lambda: tuple(range(150_000)),
-        lambda: {f"s{i:06}" for i in range(150_000)},
-        lambda: frozenset(f"s{i:06}" for i in range(150_000)),
+        lambda: {i: 0 for i in range(SORT_CAP + SORT_CAP // 2)}.keys(),
+        lambda: {i: 0 for i in range(SORT_CAP + SORT_CAP // 2)},
+        lambda: list(range(SORT_CAP + SORT_CAP // 2)),
+        lambda: tuple(range(SORT_CAP + SORT_CAP // 2)),
+        lambda: {f"s{i:06}" for i in range(SORT_CAP + SORT_CAP // 2)},
+        lambda: frozenset(f"s{i:06}" for i in range(SORT_CAP + SORT_CAP // 2)),
     ],
     ids=["dict view", "dict", "list", "tuple", "set", "frozenset"],
 )
@@ -756,7 +759,7 @@ def test_sorted_names_of_a_sized_collection_over_the_cap_is_cut_and_counted(make
 
 
 def test_sorted_names_of_a_set_over_the_cap_keeps_its_least_names():
-    got = shown.sorted_names({f"s{i:06}" for i in range(150_000)})
+    got = shown.sorted_names({f"s{i:06}" for i in range(SORT_CAP + SORT_CAP // 2)})
     assert got[:-1] == [f"s{i:06}" for i in range(SORT_CAP)]
 
 
@@ -772,7 +775,7 @@ def test_sorted_names_of_what_is_within_the_cap_has_no_marker_entry():
 
 def test_a_million_names_in_a_set_are_read_in_about_a_second():
     start = time.perf_counter()
-    got = shown.shown_names(frozenset(f"t{i}" for i in range(300_000)), limit=1000)
+    got = shown.shown_names(frozenset(f"t{i}" for i in range(3 * SORT_CAP)), limit=1000)
     assert time.perf_counter() - start < 3
     assert got.endswith("and 299000 more")
 
