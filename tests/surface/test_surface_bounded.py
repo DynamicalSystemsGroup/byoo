@@ -7,11 +7,7 @@ values runs by default; `scripts/check.sh --full` (`BYOO_FULL=1`) runs every val
 
 from __future__ import annotations
 
-import json
 import os
-import subprocess
-import sys
-from pathlib import Path
 
 import pytest
 import surface_layer
@@ -26,7 +22,7 @@ from probes_kit import CASE
 from shown_drivers import DRIVERS, called_codes, code_of
 from shown_hostile import HOSTILE, TRIPWIRE
 from surface_checks import problems, texts
-from surface_child import KILLED, run_case
+from surface_child import in_a_child, run_case
 from surface_forms import ACTANT, LABEL, _actant
 from surface_kit import ANA
 from surface_producers import (
@@ -38,7 +34,6 @@ from surface_producers import (
 
 from byoo.shown_registry import REGISTRY
 
-CHILD = Path(__file__).with_name("surface_child.py")
 FULL = os.environ.get("BYOO_FULL") == "1"
 NAMES_OF_DRIVERS = sorted({driver for *_, driver in rows()})
 QUICK = (
@@ -106,19 +101,12 @@ def _case(name: str, label: str) -> tuple[dict, list]:
     if label in QUICK:
         return run_case(name, label)
     limit = _limit(name, label)
-    try:
-        done = subprocess.run(
-            [sys.executable, str(CHILD), name, label],
-            capture_output=True,
-            text=True,
-            timeout=limit,
-            check=False,
-        )
-    except subprocess.TimeoutExpired:
-        raise AssertionError(f"{name} | {label}: still running after {limit} s") from None
-    assert done.returncode != KILLED, f"{name} | {label}: grew past a gigabyte"
-    assert done.returncode == 0, done.stderr[-300:]
-    return json.loads(done.stdout.splitlines()[-1]), []
+    done = in_a_child(name, label, limit)
+    if done.outcome == "timed out":
+        raise AssertionError(f"{name} | {label}: still running after {limit} s")
+    assert done.outcome != "over the ceiling", f"{name} | {label}: grew past a gigabyte"
+    assert done.outcome == "ok", done.stderr[-300:]
+    return done.data, []
 
 
 CASES = [

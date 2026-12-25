@@ -17,14 +17,13 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
-import sys
 import types
 import unicodedata
 from dataclasses import replace
 from typing import ClassVar
 
 import pytest
+from child import run_child
 from support.hostile import (
     HOSTILE_TEXTS,
     TAG,
@@ -621,13 +620,7 @@ def test_the_required_statuses_of_a_hypothetical_refusal_are_in_the_same_order_w
     the order of a set, which changes with the hash seed."""
     seen = set()
     for seed in ("0", "1", "2", "3", "4", "5", "6", "7"):
-        out = subprocess.run(
-            [sys.executable, "-c", ORDER],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            env={**os.environ, "PYTHONHASHSEED": seed},
-            check=True,
-        )
+        out = run_child(ORDER, timeout=10, env={**os.environ, "PYTHONHASHSEED": seed})
+        assert out.returncode == 0, out.stderr[-3000:]
         seen.add(out.stdout.strip())
     assert seen == {"a member of ['a', 'c', 'b', 'd']"}, seen

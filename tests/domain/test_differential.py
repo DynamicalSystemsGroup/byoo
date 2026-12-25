@@ -128,7 +128,7 @@ def replay(
     )
     done = subprocess.run(
         [uv, "run", "--frozen", "--package", "scat-tools", "python", str(DIFFERENTIAL)]
-        + [str(corpus), str(shapes), str(out), *extra],
+        + [str(corpus), str(shapes), str(out), *extra, "--scratch", str(tmp_path / "vaults")],
         check=False,
         cwd=ROOT,
         capture_output=True,
@@ -244,7 +244,7 @@ def test_the_statement_shape_returns_what_the_check_returns_on_the_probes(probe_
     equal_with_multiplicity(probe_statement_result["rules"]["SCAT-STATEMENT"], "SCAT-STATEMENT")
 
 
-def test_the_probe_corpus_is_current():
+def test_the_probe_corpus_is_current(tmp_path):
     """The recorded probe corpus is what its generator makes (SCAT's environment)."""
     uv = shutil.which("uv")
     assert uv
@@ -258,6 +258,8 @@ def test_the_probe_corpus_is_current():
             "python",
             str(PROBE_GENERATOR),
             "--check",
+            "--scratch",
+            str(tmp_path),
         ],
         check=False,
         cwd=ROOT,
