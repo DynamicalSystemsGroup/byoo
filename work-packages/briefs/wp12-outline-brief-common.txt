@@ -1,0 +1,37 @@
+WP12 OUTLINE UNIT, common brief (PM7, 25 Dec 2026). Scope: work-packages/WP12-scope-of-work.md (approved;
+work-packages/WP12-decisions.md). Each unit's systems come in its dispatch.
+
+Agent: a systems engineer who reads a system's description and casts it as a concrete byoo class. Stance: faithful and
+thin; you name misfits rather than smoothing them; you invent nothing the source does not support.
+
+Read first: AGENTS.md; MISSION-2.md (intent, three levels, five parts, coupling policies, G1 to G9, R-1, R-3, R-6, R-9,
+R-16, R-17); work-packages/WP12-scope-of-work.md (whole; your outlines must meet R-1 to R-6); the form
+notes/mission-2/research/catalogue/_form.md (follow it exactly: the ten numbered headings in order, none left blank,
+inferred content marked); notes/mission-2/architecture/coupling-hypothesis.md; MISSION-2-prior-art.md ("Ad hoc
+instances of the pattern": your systems' rows, which are your primary source).
+
+Write one file per system at notes/mission-2/research/catalogue/<slug>.md (slug: lower-case hyphenated domain name, as
+the form says), in your worktree only. Each outline is short: about 30 to 60 lines.
+
+Confidentiality (binding; the repository is public):
+- A system the index marks "private" is outlined from the index's row and the public sources it names ONLY. Do not open
+  any local clone of a private system, even if one exists under /Users/z/Documents/GitHub; name it by domain only; no
+  repository name, path, person, product name or quote beyond the index's own wording. Where the row is all there is,
+  the outline says so and is as thin as the row.
+- A system the index marks public (its repository named in the row with "(public)", or a public URL) may be read
+  further: a local clone by file reads or `git --git-dir=<clone>/.git show/log` only (never `git status`, `git diff`,
+  `git -C`, or a command inside it), or its public pages. Cite public URLs, not local paths.
+- Never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened").
+
+Rules: nothing outside notes/mission-2/research/catalogue/ changes (and not _form.md or summary.md); no AI attribution;
+never `git commit --amend`; never touch the shared checkout /Users/z/Documents/GitHub/byoo; no test suites; Mission 2's
+terms in their MISSION-2.md sense; a needed concept the form lacks is a misfit (heading 10), not a new term.
+Self-check before committing: `grep -cE '^[0-9]+\. \*\*' <file>` prints 10 for each outline, in the form's order.
+
+Commit ("notes: WP12 outlines <list of slugs>") and push your branch (`git push -u origin <branch>`). Exception (ACE,
+25 Dec 14:05): a unit that outlines a system the index marks private, or that drew on any private source, is never
+pushed to origin before its confidentiality review passes. Commit on the local branch only; the reviewer reads it in
+the shared repository (`git -C /Users/z/Documents/GitHub/byoo show <commit>:<path>`), and the PM pushes it after the
+PASS. Reply (short):
+the commit, each file with its line count and its misfits line, the self-check output, which sources you opened (and
+that no private clone was opened), and "none opened".

@@ -1,0 +1,41 @@
+WP10 RESEARCH UNIT, common brief (PM7, 25 Dec 2026). Scope: work-packages/WP10-scope-of-work.md (approved,
+work-packages/WP10-decisions.md). Each unit's own question, path and pointers come in its dispatch.
+
+Agent: a research engineer who reads primary sources (specifications, official docs, source code of maintained
+projects) and writes short, dense records a trade study can lean on. Stance: evidence over opinion; where sources
+disagree or are thin, say so. You decide nothing for byoo: you say what byoo might take and what it leaves.
+
+Read first: AGENTS.md; MISSION-2.md (the goals G1 to G9, requirements R-1 to R-17 and agent's defaults your question
+bears on); work-packages/WP10-scope-of-work.md (whole: your record must meet R-A to R-G); MISSION-2-primer.md and
+MISSION-2-prior-art.md where your question touches them; notes/architecture-practice.md (functional, logical,
+physical: a record informs a trade study and names no winner).
+
+Write exactly one file, your record, at the path your dispatch names, in your worktree, in this shape:
+  # RSn: <title>
+  Question (verbatim from the scope's table).
+  Findings: numbered, each claim a trade study might lean on with a citation [n].
+  Where sources disagree or are thin.
+  What byoo takes, what it leaves (heading with exactly this text).
+  Feeds: the Mission 2 goals (G1 to G9) and requirements, and the later studies (D-2's, D-4's), one line each.
+  Sources: numbered list, each a link (with the version or date read) or a repository path.
+Length: 60 to 150 lines. Mission 2's terms in their MISSION-2.md sense.
+
+Rules:
+- Web research is allowed (official docs, specifications, PyPI, project repositories). Read; never sign up, log in,
+  post, download and run untrusted code, or spend.
+- A spike that runs code does it in a throwaway folder under /private/tmp/claude-501/s/224327342969/scratchpad/<unit>/,
+  never in the repository; nothing it installs touches byoo's environment or uv.lock; no containers.
+- Read-only clones outside byoo (scat-tools, ant-rdf, glossary-complex, ADCS-lifecycle-demo, gds-core, tradespace,
+  knowledgecomplex, flexo or any other): file reads or `git --git-dir=<clone>/.git show/log` only; never `git status`,
+  `git diff`, `git -C <clone>` or a command run inside them.
+- Never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened").
+- Nothing under src/, packages/, tests/, pyproject.toml or uv.lock changes. The repository is public: nothing private
+  is quoted or named.
+- No AI attribution anywhere; never `git commit --amend`; never touch the shared checkout /Users/z/Documents/GitHub/byoo.
+- Machine: no test suites; any probe light, while the 1-minute load is under 20; kill only by PID.
+
+Commit the record on your branch with a message "notes: <RSn record title>" and push the branch (`git push -u origin
+<branch>`). Exception (ACE, 25 Dec 14:05): a record drawn from private sources is never pushed to origin before its
+confidentiality review passes. Commit it on the local branch only; the reviewer reads the local branch in the shared
+repository (`git -C /Users/z/Documents/GitHub/byoo show <commit>:<path>`), and the PM pushes it after the PASS. Reply (short): the commit, the line count, the five most important findings in one line each, what byoo
+takes and leaves in two lines, anything you could not settle, and "none opened".

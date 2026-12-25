@@ -1,0 +1,12 @@
+# Games and education
+
+1. **System.** Games and education: a control-theoretic strategy game on an actor-network state space; an interactive systems-engineering primer. Private. Source: the index's description only (its row); no private source read, nothing named beyond the row.
+2. **Domain ontology.** The actor network (the game's state space): its actors and relations. Authority, writer and whether byoo may write are not given by the row; inferred: the game holds its own state as the one authority, and byoo reads it and writes only through declared moves.
+3. **Process ontology.** The game's admissible moves (the row): each move admissible by the state it is made in. Stages, loops and AICC are not given. Inferred: turns loop, and the player alone acts (a single actor; no substance and form split known). The primer is an interactive document with no procedure the row names.
+4. **Metric vector.** Mission progress (the row); inferred: a single metric, its oracle not given. Inferred: it informs the player and does not gate moves. Whether it requires improvement is unknown.
+5. **Logging policy.** Base events only: the row names no events of its own. Inferred: each move and refusal, for replay.
+6. **Role policy.** One role, the player (inferred; the row names none).
+7. **Couplings.** Role–process: none, one role. Process–domain: each move reads and writes the actor network through declared moves (inferred). Domain–metric: mission progress from the network state (inferred). Process–metric: none known; inform only. Process–logging: moves, from the base's events. Domain–logging: changes to the network made outside byoo (expected, noticed, never overwritten: G3, R-6) and the base's events (inferred).
+8. **Persistence points.** Game state in the game's own store, its owner; events in the logging policy's store; a refused confirm leaves the move deferred (inferred). Inferred: no attestations.
+9. **Surface.** The player's view of the actor network and the admissible moves; MCP action `make_move` and a command line mirror (inferred). The row gives nothing more.
+10. **Misfits.** Outside change to the network (other actors moving) is expected and must be noticed, never overwritten: carried by domain–logging and R-6, a fit not a misfit. Command is mapped to the mission's author who sets the game's goals, and the player is the operator, so the SOP reading holds (inferred). Residual: the primer has no process the row names (strains process ontology, possibly empty).
