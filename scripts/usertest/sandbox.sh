@@ -20,8 +20,8 @@
 #
 # The command, and every process it starts, reads only those two folders and the system's libraries and
 # tools (the lists below), and on macOS it sees the metadata, never a listing, of each folder on the way to
-# its two, so that a shell can enter them (cd, mkdir -p). Every other folder is denied: the repository's checkouts, ~/.claude and every
-# scratch folder among them. It writes only in those two folders and to the null device, the terminal and its
+# its two, so that a shell can enter them (cd, mkdir -p). Every other folder is denied: the repository's
+# checkouts, ~/.claude and every scratch folder among them. It writes only in those two folders and to the null device, the terminal and its
 # own open files (/dev/fd); every other write is denied as reads are. Every file the caller left open, past
 # standard input, output and error, is closed first. The network is not limited.
 #
