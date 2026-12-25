@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Approval: verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission. Acceptance: the chief engineer's merge of the phase-6 milestone PR, quoted there |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after phase 0's milestone (M4) |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 39); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 40); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
 
 ## Intent
 
@@ -26,7 +26,7 @@ DSG has built this pattern many times, each time bespoke, inside one application
 |---|---|---|
 | **Operators** (people and agents; the primary beneficiaries) | Produce the real-world outcomes the instance only represents, coordinating through its MCP server as one control loop | To see what is theirs to do across every running case, act where they already work, deviate with a recorded reason, and spend less effort than without byoo |
 | **Command** (abstract, backgrounded) | Higher-level goal setting and policy making: sets the objectives, as measures, provides the SOPs and grants the authorities, informed by outcomes in the real world (an outer loop outside byoo); the measures are surrogates for its goals, and it has the authority to rescope them | Objectives and authorities written as declarations byoo carries out; a record it can trust |
-| **Custodians** (abstract, backgrounded) | Provide and secure the software and its production deployment, including the MCP servers and the log stores | byoo to run on the systems they provide, through declared affordances, administering nothing; logs whose size, partitioning and retention they can plan for |
+| **Custodians** (abstract, backgrounded) | Provide and secure the software and its production deployment, including the MCP servers and the log stores; how DSG thinks about this level is its governed-compute work (prior-art index), expressly out of scope | byoo to run on the systems they provide, through declared affordances, administering nothing; logs whose size, partitioning and retention they can plan for |
 | **Model authors** | Write an organisation's procedure as a concrete byoo class | To write a concrete class from a written procedure with no byoo code beyond their oracles, and to read it back as the procedure |
 | **DSG** | Owns the catalogued systems and the applications to come | One thin tool to build them on, instead of another bespoke one |
 | **The chief engineer** | Product owner and accountable supervisor | A package he can use, not an overbuilt one; problem-level questions only |
@@ -68,7 +68,7 @@ An operator, working where they already work, sees what is theirs to do across e
 - Persisting the full state, or rebuilding it from logs: the state lives in its authoritative systems.
 - A data platform or query engine for the logs: analysis over them is a tool an application calls *(default)*.
 - Being a mission twin: byoo could be one piece of a twin, its procedures, and is not the twin.
-- Rebuilding the catalogued systems (they are outlined, not refactored); domains beyond G7. Surfaces beyond the command line and MCP *(default)*.
+- Specific SOPs and the catalogued systems: out of scope for the byoo repository, but they provide its test cases and examples (outlined, or rebuilt as synthetic examples, never refactored here); domains beyond G7. Surfaces beyond the command line and MCP *(default)*.
 - Views and reporting: a glossary view of the domain ontology (upstream) and reporting streams such as CA/CP (downstream) are future scope (`notes/directions/views-and-reporting.md`); the contracts keep both open (R-1).
 - The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
 

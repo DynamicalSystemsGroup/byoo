@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 39 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 40 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -110,7 +110,7 @@ A written SOP maps onto a concrete byoo class one to one.
 
 ## 6. What byoo leaves out
 
-- The three parties' own acts (§4).
+- The three parties' own acts (§4); for the custodian's, DSG's governed-compute work is the reference (prior-art index), and it is out of scope.
 - Asserting a control law g.
 - Proofs of stability, reachability analysis and simulation: these are tools a concrete application may call, through declared affordances.
 - Contingent derivatives, differential inclusions and the metric-space assumptions they need.

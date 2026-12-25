@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 12:32 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:36 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -270,3 +270,11 @@ Said at about 12:20, with a crop of the figure that leaves out the sibling class
 Said at about 12:32, after the second review was applied.
 
 > let's make sure we understand that the metrics are surrogates for goals in the real world and command has the authority to rescope them
+
+## 40. The custodian level as governed compute; specific SOPs as test cases
+
+Said at about 12:36.
+
+> how we think about the custodian level is described in the governed compute work. there is plenty of material on that spread across writings and git repos. they are expressly out of scope but its still good to be aware of how we think about it. similarly specific SOPs are out of scope for the byoo repo but still provides us test cases and examples.
+>
+> see this in browser: https://docs.dynamicalsystemsgroup.com/governed-compute/
