@@ -182,9 +182,19 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
     for row in rows:
         block, persona = row["brief block"].strip("`"), row["persona"]
         documents = tuple(sets[row["documents"]]) if row["documents"] in sets else ()
-        if block.startswith("none"):
-            with pytest.raises(ValueError):
-                composer.compose(scenario, row["actor"], kind=row["kind"])
+        assert not block.startswith("none"), (run, row["actor"], "an actor is left with no brief")
+        if block == "routed":
+            # an assistant the scenario gives no Brief block: a fresh agent, tasked only by its user's
+            # relayed messages; its brief is the standing part (protocol 4.2) and the documents routed to it
+            assert row["kind"] == "machine" and documents, row
+            got = composer.compose(
+                scenario, row["actor"], kind="machine", routed=True, documents=documents
+            )
+            assert got == src.joined(src.standing(), src.documents_part(documents)), row
+            e3 = fields_of(text)["E-3"].lower()
+            assert "relay" in e3 and row["actor"].lower() in e3, (
+                "E-3 does not say each relay is logged"
+            )
             continue
         args = {"kind": row["kind"], "documents": documents}
         if row["kind"] == "person":
