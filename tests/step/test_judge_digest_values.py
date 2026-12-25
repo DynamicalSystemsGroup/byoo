@@ -60,7 +60,7 @@ VALUES = {
     "a repr of a million characters": Million,
     "a tuple key": lambda: {("a", "b"): 1},
     "keys of a text and a number": lambda: {1: "one", "a": "two"},
-    "a whole number of 5000 digits": lambda: sizes.PAST_INT_DIGITS,
+    "a whole number of 5000 digits": lambda: 10**5000,
     "a list that holds itself": cycle,
 }
 EDIT = Request(

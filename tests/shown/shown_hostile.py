@@ -29,7 +29,7 @@ from typing import Any
 
 from support import sizes
 
-N_LONG = sizes.FAR_OVER_TEXT
+N_LONG = 1_000_000
 
 
 class _Tripwire:
@@ -275,11 +275,11 @@ NAMES: dict[str, Callable[[], str]] = {
 
 HOSTILE: dict[str, Callable[[], Any]] = {
     **NAMES,
-    "an int of 100000 digits": lambda: 10**sizes.LONG_TEXT,
+    "an int of 100000 digits": lambda: 10**100_000,
     "an int of 5000 digits": lambda: sizes.PAST_INT_DIGITS,
     "a negative int of 5000 digits": lambda: -(sizes.PAST_INT_DIGITS),
     "an int of 13000 bits": lambda: (1 << 13000) - 1,
-    "an int of 100000 bits": lambda: 1 << sizes.LONG_TEXT,
+    "an int of 100000 bits": lambda: 1 << 100_000,
     "an int subclass": lambda: HostileInt(7),
     "a huge int subclass": lambda: HostileInt(sizes.PAST_INT_DIGITS),
     "nan": lambda: float("nan"),
@@ -291,8 +291,8 @@ HOSTILE: dict[str, Callable[[], Any]] = {
     "bytes of 10 MB": lambda: b"\xff" * sizes.HUGE_TEXT,
     "bytearray of 10 MB": lambda: bytearray(sizes.HUGE_TEXT),
     "memoryview": lambda: memoryview(b"abc" * 1000),
-    "nested list 100000 deep": lambda: _nest("list", sizes.LONG_TEXT),
-    "nested dict 100000 deep": lambda: _nest("dict", sizes.LONG_TEXT),
+    "nested list 100000 deep": lambda: _nest("list", 100_000),
+    "nested dict 100000 deep": lambda: _nest("dict", 100_000),
     "nested list 101 deep": lambda: _nest("list", 101),
     "a million-entry list": lambda: ["e"] * N_LONG,
     "a million-entry dict": lambda: {f"k{i}": i for i in range(N_LONG)},

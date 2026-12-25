@@ -20,8 +20,7 @@ from shown_api import (
 from shown_hostile import HOSTILE, NAMES, TRIPWIRE, HostileFloat, HostileInt, HostileStr
 from support import sizes
 
-from byoo.bounded import NODES
-from byoo.shown import ENTRIES, INT_DIGITS, SORT_CAP
+from byoo.shown import ENTRIES, INT_DIGITS
 
 
 def test_the_numbers_are_the_aces():
@@ -127,9 +126,9 @@ def test_names_are_sorted_as_texts_with_the_rest_after_by_their_text_and_nothing
 
 def test_a_hundred_thousand_names_are_listed_in_well_under_a_second():
     start = time.perf_counter()
-    text = shown_names(frozenset(f"t{i}" for i in range(SORT_CAP)))
+    text = shown_names(frozenset(f"t{i}" for i in range(100_000)))
     assert time.perf_counter() - start < 1
-    assert text.endswith(f"and {SORT_CAP - ENTRIES} more") and len(text) < 2 * NODES
+    assert text.endswith(f"and {100_000 - ENTRIES} more") and len(text) < 20_000
 
 
 def test_each_name_of_a_list_is_shown_as_a_name():
@@ -205,7 +204,7 @@ def test_an_int_is_decided_by_this_limit_and_not_the_interpreters(monkeypatch):
 
 def test_a_list_nested_100000_deep_is_named_and_raises_nothing():
     x: list = []
-    for _ in range(SORT_CAP):
+    for _ in range(100_000):
         x = [x]
     assert plain_text(x) == "list" and shown_name(x) == "list" and bounded_text(x) == "list"
 
