@@ -22,7 +22,7 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
-from support.records import declared_ids
+from support.ledgers import declared_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs" / "recommended-future-work.md"

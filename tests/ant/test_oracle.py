@@ -39,7 +39,7 @@ import pytest
 from ant_entry import domain as entry
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import RDF, SH
-from support.records import declared_ids
+from support.ledgers import declared_ids
 
 from byoo.domain import CONFORM, Registry
 

@@ -18,7 +18,7 @@ import pytest
 from ant_entry import domain as entry
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import DCTERMS, OWL, RDF, RDFS, SH
-from support.records import declared_ids, table_ids
+from support.ledgers import declared_ids, table_ids
 
 ANT = Namespace("https://w3id.org/ant#")
 ROOT = Path(__file__).resolve().parents[2]

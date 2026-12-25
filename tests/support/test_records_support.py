@@ -1,4 +1,4 @@
-"""The record readers (`tests/support/records.py`): `declared_ids` reads the one ledger line of a record, and
+"""The record readers (`tests/support/ledgers.py`): `declared_ids` reads the one ledger line of a record, and
 `table_ids` the ids in the first column of its tables, each with a regex of its own (never the parser a test checks).
 
 A ledger line starts `Issued:` and lists the ids issued as ranges (`FW-1 to FW-9`) or single ids, separated by commas,
@@ -9,7 +9,7 @@ read from it, so that a record that issues several kinds of id states them in it
 from __future__ import annotations
 
 import pytest
-from support import records
+from support import ledgers
 
 LEDGER = """# A register
 
@@ -31,19 +31,19 @@ def write(tmp_path, text):
 
 def test_the_issued_range_and_single_ids_less_the_withdrawn_ones(tmp_path):
     path = write(tmp_path, LEDGER)
-    assert records.declared_ids(path, "FW") == {"FW-1", "FW-3", "FW-4", "FW-6", "FW-9"}
+    assert ledgers.declared_ids(path, "FW") == {"FW-1", "FW-3", "FW-4", "FW-6", "FW-9"}
 
 
 def test_each_prefix_reads_its_own_ids_from_the_one_line(tmp_path):
     path = write(tmp_path, LEDGER)
-    assert records.declared_ids(path, "AX") == {"AX-7", "AX-9"}
-    assert records.declared_ids(path, "SCAT") == {"SCAT-NAME"}
-    assert records.declared_ids(path, "RR") == frozenset()
+    assert ledgers.declared_ids(path, "AX") == {"AX-7", "AX-9"}
+    assert ledgers.declared_ids(path, "SCAT") == {"SCAT-NAME"}
+    assert ledgers.declared_ids(path, "RR") == frozenset()
 
 
 def test_a_ledger_that_withdraws_none(tmp_path):
     path = write(tmp_path, "Issued: R6F-obs-1 to R6F-obs-3. Withdrawn: none.\n")
-    assert records.declared_ids(path, "R6F-obs") == {"R6F-obs-1", "R6F-obs-2", "R6F-obs-3"}
+    assert ledgers.declared_ids(path, "R6F-obs") == {"R6F-obs-1", "R6F-obs-2", "R6F-obs-3"}
 
 
 @pytest.mark.parametrize(
@@ -53,7 +53,7 @@ def test_a_ledger_that_withdraws_none(tmp_path):
 )
 def test_a_record_with_no_ledger_line_or_two_is_refused(tmp_path, text):
     with pytest.raises(AssertionError, match="ledger"):
-        records.declared_ids(write(tmp_path, text), "FW")
+        ledgers.declared_ids(write(tmp_path, text), "FW")
 
 
 TABLE = """| Id | What |
@@ -68,9 +68,9 @@ FW-5 outside any table
 
 
 def test_the_ids_of_the_first_column_linked_or_plain():
-    assert records.table_ids(TABLE, "FW") == {"FW-1", "FW-2"}
-    assert records.table_ids(TABLE, "SCAT") == {"SCAT-NAME"}
-    assert records.table_ids(TABLE, "AD") == {"AD-3"}
+    assert ledgers.table_ids(TABLE, "FW") == {"FW-1", "FW-2"}
+    assert ledgers.table_ids(TABLE, "SCAT") == {"SCAT-NAME"}
+    assert ledgers.table_ids(TABLE, "AD") == {"AD-3"}
 
 
 @pytest.mark.parametrize(
@@ -96,4 +96,4 @@ def test_the_ids_of_the_first_column_linked_or_plain():
 )
 def test_a_ledger_item_that_is_no_id_or_range_is_refused_not_dropped(tmp_path, line):
     with pytest.raises(AssertionError, match="ledger"):
-        records.declared_ids(write(tmp_path, line + "\n"), "FW")
+        ledgers.declared_ids(write(tmp_path, line + "\n"), "FW")

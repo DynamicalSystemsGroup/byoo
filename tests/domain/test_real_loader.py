@@ -58,7 +58,7 @@ from rdflib.namespace import RDF, SKOS
 from scat_tools.checks import run as checks_run
 from scat_tools.checks.ctx import NODE_TYPES, Ctx
 from scat_tools.vault import read_vault
-from support.records import declared_ids
+from support.ledgers import declared_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 DOMAIN = ROOT / "tests" / "domain"

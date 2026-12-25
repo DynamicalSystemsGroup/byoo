@@ -14,7 +14,7 @@ malformed declaration (R-10). One broken fixture per reason.
 from pathlib import Path
 
 import pytest
-from support.records import declared_ids
+from support.ledgers import declared_ids
 
 from byoo.domain import DeclarationError, load_domain, load_registry, parse_declarations
 

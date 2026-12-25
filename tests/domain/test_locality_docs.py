@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
-from support.records import declared_ids
+from support.ledgers import declared_ids
 
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "docs" / "domain-rules.py"
