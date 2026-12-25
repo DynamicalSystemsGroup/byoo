@@ -220,10 +220,63 @@ AGENTIC = Seed(
 """SC-3.3 and its local twin: the entries the reviewer has already reviewed, each accepted (each face signed
 off), and one finding waived."""
 
-PROPOSALS = {"SC-3.2": ("record_statement", REVISION)}
+NOTED = {
+    "justification": "added from the notes of an earlier extraction",
+    "log-entry": "added one entry from the earlier extraction",
+}
+
+
+EARLIER_WAIVER = {
+    "justification": "the buyers read wick by the market notes; its canonical definition waits for review",
+    "log-entry": "waived the gap of the buyers' use of wick until review",
+}
+
+
+def _added(record: tuple[str, dict[str, Any]]) -> tuple[str, str, dict[str, str], dict[str, Any]]:
+    return ("dex", "add_entry", NOTED, _stub(record))
+
+
+AGENTIC_CYCLE = Seed(
+    "agentic-glossary",
+    "agentic-glossary-1",
+    {"ana": "chief-engineer", "bot": "ace", "cy": "chief-engineer", "dex": "ace"},
+    "cy",
+    (
+        _added(WICK_AT_MARKET),
+        _added(MANTLE_DEFINITION),
+        _added(MANTLE_FACE),
+        (
+            "cy",
+            "accept",
+            ACCEPTANCE,
+            {"record": MANTLE_FACE[0], "to": "accepted", "by": "Cy", "at": "2026-12-18"},
+        ),
+        (
+            "cy",
+            "accept",
+            ACCEPTANCE,
+            {
+                "record": G + "aud-makers__t-flue__src-handbook",
+                "to": "accepted",
+                "by": "Cy",
+                "at": "2026-12-18",
+            },
+        ),
+        ("dex", "waive", EARLIER_WAIVER, {"rule": "GLO-GAP", "record": WAIVED}),
+    ),
+)
+"""SC-3.2-agentic: SC-3.2's start state on agentic-on-glossary, for the tests the heavy binding leaves
+untested: landings, signatures and a waiver by earlier identities (cy, dex)."""
+
+PROPOSALS = {"SC-3.2": ("record_statement", REVISION), "SC-3.2-agentic": ("revise_entry", REVISION)}
 """Each run's seeded revision that its agent proposes: (action, params)."""
 
-SEEDS = {"SC-3.2": HEAVY, "SC-3.3": AGENTIC, "SC-3.3/local": AGENTIC}
+SEEDS = {
+    "SC-3.2": HEAVY,
+    "SC-3.3": AGENTIC,
+    "SC-3.3/local": AGENTIC,
+    "SC-3.2-agentic": AGENTIC_CYCLE,
+}
 
 
 class Built(NamedTuple):

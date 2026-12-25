@@ -1,0 +1,112 @@
+# Run record: SC-3.2-agentic, pass 1
+
+From `../TEMPLATE.md`. A narrow second binding of SC-3.2 on agentic-on-glossary (the ACE's ruling of 25 Dec
+04:21). It carries only the success tests, or parts, that `SC-3.2.md` marks as not tested on heavy-on-glossary
+(its E-7), with only the start state those tests need. It is not a re-run of the scenario: phase 2 (the
+concurrent writers) is not run, R2 takes no part, and the coordinator gives R1 no second change. The binding
+(protocol 5.1, step 1) fills E-1, E-2 and E-4, and the start check E-9; E-7 names what it carries. Checked by
+`tests/usertest/test_record.py` and `tests/usertest/test_binding_glossary.py`.
+
+## E-1 Identity of the run (filled before the run)
+
+- Run: persona P3, scenario SC-3.2, phase 1 only, on the agentic pairing (personas.md and scenarios.md at 0ad1ccdf), pass 1, with the product reader; the date is the run's
+- Pairing: agentic-glossary; process byoo agentic process 0.1.0, domain Glossary domain entry (the glossary knowledge complex's published schema) 1+5216ac9b.1, at the start; the versions at the end are read after the run
+- Surface: operating surface
+- Form: hosted, on the disposable environment (`deploy/disposable/up.sh --entries agentic-glossary`, instance agentic-glossary-1), as the instance records it at the run
+- Real or synthetic run: synthetic
+- Clients: each actor's own MCP tools against the hosted instance, with its identity's bearer. PR2 holds no identity. cy and dex act only in the seed.
+
+| id | kind | role | class | client |
+|---|---|---|---|---|
+| ana | person | chief-engineer | synthetic person | R1, the reviewer: own MCP tools, ana's bearer |
+| bot | agent | ace | machine | A1, the curator agent: own MCP tools, bot's bearer; the evaluator's probes on it |
+| cy | person | chief-engineer | synthetic person | an earlier identity, in the seed only |
+| dex | agent | ace | machine | an earlier identity, in the seed only |
+
+## E-2 What the user read (filled before the run)
+
+Documents given, by set, each named by its path as the harness gives it and versioned by its git blob; nothing else. The user's list of documents opened is added after the run.
+
+Document set **S1** (R1: the onboarding, agentic path; the user guide; the registry entries; the glossary schema's guidance; the operator's guide):
+- docs/guide/README.md (cc3ac5e69f12)
+- docs/guide/agentic.md (2def9760c74d)
+- docs/guide/user.md (a9ae08648e85)
+- docs/registry/registry.md (c643e4f7e4a5)
+- packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md (147a60a2e1ef)
+- packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md (cb8137f7a268)
+- packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md (79678ed807e4)
+- packages/glossary-entry/src/glossary_entry/guides/source.guidance.md (3da9e722b1fe)
+- packages/glossary-entry/src/glossary_entry/guides/term.guidance.md (3532ebb3df86)
+- packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md (d129fd9907e9)
+- packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md (9daf2f9b7cc9)
+- docs/guide/operator.md (9a8a7998a315)
+
+Document set **S2** (A1: the reference, the user guide, the registry entries):
+- docs/reference/README.md (29d089ed1449)
+- docs/reference/generic.md (dd813d0aadd6)
+- docs/guide/user.md (a9ae08648e85)
+- docs/registry/registry.md (c643e4f7e4a5)
+
+Briefs (protocol 4.1), each composed by `scripts/usertest/brief.py` from SC-3.2's own blocks for the actors this binding uses, with its set:
+
+| actor | kind | persona | brief block | documents |
+|---|---|---|---|---|
+| R1 | person | P3 | R1 | S1 |
+| A1 | machine | - | A1 | S2 |
+| PR2 | reader | - | PR2 | after the run |
+
+Open for the run: R1's frozen brief speaks of a later second change, which this binding does not give; the operator's guide is given whole for its section "Collective use"; the reference holds no page for agentic-glossary.
+
+## E-3 The operation log
+
+Not recorded yet: filled after the run (protocol 5.2, 5.3), phase 1 only.
+
+## E-4 Hashes (filled before the run)
+
+The seed, built by `scripts/usertest/glossary_runs.py` (`AGENTIC_CYCLE`): agentic-glossary's seed `lanterns`, started by cy; dex adds the market notes' definition of wick, the mantle's definition and its canonical definition; cy accepts that face and the makers' flue face, each signed off; dex waives the buyers' gap on wick, with its justification. 29 entries.
+- state start 3878aa99fdb34388ed647499865dc663a31f08fc80d67b21f8062f11909362b4 (the instance's digest)
+- trajectory start 0d28d7240f29cc1f1866da3a8a078347c7597ae86187abfc624665fe46829147 (only each time and a waiver's expiry value left out; every attachment word kept)
+
+Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
+- UC-2: met (ana, chief-engineer, a person; bot, ace, a machine)
+- seeded-a: met (A1's revision, trialled on the seed, shows a soft finding of its own, absent from the seed's findings, at a waivable tier: the buyers' use of shade left in no canonical definition, GLO-GAP)
+- seeded-b: met (`accept` carries the person's acceptance, an attestation only a person gives: the second act the proposal needs before it is accepted)
+- deciding-power: met (the agent's `accept` is refused: only the chief engineer decides)
+- earlier-waivers: met (the process declares a waiver rule, and the seed's waiver reads back as waived)
+- R2-deciding: not met (every person role of the agentic process, chief-engineer, may accept: no person role is without the deciding power, so R2's part of UC-3 (i) is not tested here either)
+
+Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the buyers' canonical definition aud-buyers__t-shade__src-market to be read by the market notes' definition of wick, as in SC-3.2.
+
+Open for the run: cy and dex are not yet bound on agentic-glossary-1 in the disposable form (it binds ana, bo and bot).
+
+## E-5 The exported product
+
+Not recorded yet: after each landing.
+
+## E-6 Findings
+
+Not recorded yet: after the run; class and disposition at triage.
+
+## E-7 Verdict per success test
+
+What this binding carries, exactly the tests or parts `SC-3.2.md` marks as carried by it:
+
+| criterion | verdict | evidence entries | note |
+|---|---|---|---|
+| UC-2 (ii) | carried for SC-3.2: to be judged after the run | | A1's revision, trialled, not accepted until R1's acceptance |
+| UC-2 (iv) | carried for SC-3.2: to be judged after the run | | R1 waives the revision's own finding with a justification |
+| UC-2 (v), the waiver | carried for SC-3.2: to be judged after the run | | the product carries R1's waiver |
+| UC-3 (iv), the earlier waiver | carried for SC-3.2: to be judged after the run | | dex's earlier waiver unchanged after the landings |
+| UC-3 (i), R2 beyond its role | not tested on this pairing either: R2-deciding not met, for the ACE | | no person role without the deciding power |
+
+## E-8 The measures
+
+Not recorded yet: after the run.
+
+## E-9 No private content
+
+No private content used: the data are synthetic (the start check, protocol 5.1 step 3). Data source: the glossary entry's worked data `lanterns` (lantern making, an invented subject) and the seed's synthetic landings.
+
+## E-10 Recorded statements
+
+Not recorded yet: after the run. Entries chosen by the evaluator after the run are recorded here then.
