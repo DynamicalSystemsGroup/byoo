@@ -14,13 +14,13 @@ What it holds (the slices' own tests say what each site shows; this one is the n
   containers of 10^6, cycles, dataclasses and namedtuples whose methods raise, str and int subclasses, colliding
   long keys, objects whose repr sleeps or allocates). Nothing raises out of the driver; no method of a hostile
   object ran; every text is at most `TEXT_BOUND` characters on printable lines; a refusal is within 64 KiB as JSON writes it (UTF-8, no ASCII escapes) and every other text
-  within the bound of its kind (`BOUND_BYTES`); a driver run takes under `TIME_BOUND` seconds; and what is built is
+  within the bound of its kind (`BOUND_BYTES`); a driver run takes under `TIME_BOUND` seconds on the machine the bounds were set on (`time_limit`); and what is built is
   built again as it is: a dataclass rebuilt from its own fields is equal to it.
 - **Real texts are unchanged.** The worked cases' findings of the second entry and the first pairing's refusals
   are pinned by count and digest.
 
 The cases that take over about 20 seconds (a container of 10^6 entries is read whole by a step) run only with
-`BYOO_FULL=1` (`scripts/check.sh --full`), each in a child process that is stopped on a time limit and on 1 GB.
+`BYOO_FULL=1` (`scripts/check.sh --full`), each in a child process that is stopped on a time limit and on a gigabyte (`budgets.CHILD_CEILING`).
 """
 
 from __future__ import annotations
@@ -37,6 +37,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import budgets
 
 sys.path.insert(0, str(Path(__file__).resolve().parent / "shown"))
 
@@ -65,10 +66,18 @@ Measured: the slowest case that runs by default is layer-call-data with a value 
 macOS (the dict; the list about 11 s) after WP8-CI1-N (it was about 20 s before), about 31 to 35 s expected on the
 Linux runner (measured there at 2.5 to 2.8 times the macOS time). The first derivation (5 times a slowest case of
 8.2 s, tiers-sites with a million control characters) no longer holds: 45 is now about 1.3 times the expected
-Linux time of the slowest case. TQ1 class 6 (`tests/support/budgets.py`: every wall-clock bound calibrated in the
-same run) replaces it."""
+Linux time of the slowest case. It is the base: a run is held to `time_limit`, this scaled by the calibration of
+the same run (`tests/support/budgets.py`, TQ1 class 6), never to a raised number."""
 HEAVY_TIME_BOUND = 400.0
 """The same for a case that runs only with `BYOO_FULL=1`: measured at most 80 s (assembly-sites), 5 times is 400."""
+
+
+def time_limit(heavy: bool) -> float:
+    """The seconds a driver run may take on this machine: `HEAVY_TIME_BOUND` (a case run only with `BYOO_FULL=1`) or
+    `TIME_BOUND`, times the calibration factor of the run (`budgets.seconds`)."""
+    return budgets.seconds(HEAVY_TIME_BOUND if heavy else TIME_BOUND)
+
+
 SLOW_DRIVERS = frozenset(
     {
         "assembly-sites",
@@ -314,27 +323,29 @@ def verdict(result: dict[str, Any], limit: float) -> None:
 @pytest.mark.parametrize(("name", "label"), CASES)
 def test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it(name, label):
     if slow(name, label):
+        limit = time_limit(heavy=True)
         child = subprocess.run(
             [sys.executable, "-c", CHILD, name, label],
             capture_output=True,
             text=True,
-            timeout=int(HEAVY_TIME_BOUND),
+            timeout=int(limit),
             check=False,
         )
         assert child.returncode == 0, child.stderr[-400:]
-        verdict(json.loads(child.stdout.splitlines()[-1]), HEAVY_TIME_BOUND)
+        verdict(json.loads(child.stdout.splitlines()[-1]), limit)
     else:
-        verdict(run_case(name, label), TIME_BOUND)
+        verdict(run_case(name, label), time_limit(heavy=False))
 
 
 CHILD = f"""
 import json, os, sys, threading, time
 sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})
 sys.path.insert(0, {str(Path(__file__).resolve().parent / "support")!r})
+from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def watch():
     while True:
-        if own_peak_bytes() > 1 << 30:
+        if own_peak_bytes() > CHILD_CEILING:
             os._exit(137)
         time.sleep(0.2)
 threading.Thread(target=watch, daemon=True).start()
@@ -415,6 +426,10 @@ def test_a_case_over_the_time_bound_or_with_a_problem_fails_and_the_bounds_are_t
         with pytest.raises(AssertionError):
             verdict(result, TIME_BOUND)
     assert 8.2 * 5 <= TIME_BOUND <= 60 and 80 * 5 <= HEAVY_TIME_BOUND <= 400
+    # the limit a run is held to is the base scaled by the run's own calibration, not a raised number
+    assert time_limit(heavy=False) == budgets.seconds(TIME_BOUND)
+    assert time_limit(heavy=True) == budgets.seconds(HEAVY_TIME_BOUND)
+    assert TIME_BOUND <= time_limit(heavy=False) <= TIME_BOUND * budgets.FACTOR_LIMIT
 
 
 def test_a_method_of_a_hostile_object_that_the_base_runs_is_found_and_one_the_test_runs_is_not(
@@ -463,7 +478,7 @@ def test_a_case_run_in_a_child_reports_the_way_the_parent_reads_it():
     )
     assert child.returncode == 0, child.stderr[-400:]
     result = json.loads(child.stdout.splitlines()[-1])
-    assert result["problems"] == [] and 0 <= result["seconds"] < TIME_BOUND
+    assert result["problems"] == [] and 0 <= result["seconds"] < time_limit(heavy=False)
     assert run_case("tiers-sites", "empty")["problems"] == []
 
 

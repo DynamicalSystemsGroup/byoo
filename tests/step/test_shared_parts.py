@@ -35,6 +35,7 @@ from typing import Any
 
 import pytest
 from step_kit import SEED, book, make, put
+from support import budgets
 
 from byoo.process import RefusalKind
 from byoo.records import Declaration, RecordStore
@@ -196,7 +197,8 @@ def _rss_mb(pid: int) -> int:
     return rss_bytes(pid) // (1024 * 1024)
 
 
-RSS_LIMIT_MB = 900
+RSS_LIMIT_MB = budgets.held_under(900 * 1024 * 1024) // (1024 * 1024)
+"""Megabytes (of 2**20 bytes) a child may hold before the parent stops it and fails the case."""
 
 
 def run_child(script: str, spec: dict[str, Any], seconds: float = 0) -> dict[str, Any]:

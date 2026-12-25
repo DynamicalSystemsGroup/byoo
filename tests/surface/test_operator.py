@@ -30,6 +30,7 @@ from byoo_surface.mcp import operator, sdk, settings
 from byoo_surface.mcp.identity import Verified
 from byoo_surface.mcp.server import Service, hosted_app
 from byoo_surface.mcp.settings import SettingsError
+from support import budgets
 from surface_kit import ANA, BOT_MARKED, ISSUER, ROOT, bindings_for, kind_installed, surface
 
 TOKENS = {"t-ana": ANA, "t-marked": BOT_MARKED}
@@ -543,7 +544,7 @@ def test_F14_a_slow_token_hook_does_not_stall_another_request():
         assert h.post("t-ana") == 200
         took = time.monotonic() - started
         slow.join(10)
-    assert took < 1.0, took
+    assert took < budgets.seconds(1.0), took
 
 
 def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait_on_a_hung_refresh():
@@ -596,7 +597,7 @@ def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait
             assert answers == {401}, answers
     finally:
         release.set()
-    assert took < 1.0, took
+    assert took < budgets.seconds(1.0), took
 
 
 # ---- a placeholder issuer or resource never starts a hosted service ---------------------------------

@@ -16,6 +16,7 @@ from collections import OrderedDict, defaultdict
 
 import pytest
 from step_kit import SEED, make, req
+from support import budgets
 
 from byoo.step import InMemoryTrialPort
 from byoo.step.state import plain_copy, state_version, version_text
@@ -180,12 +181,15 @@ def records(n, tail):
     }
 
 
-def best(fn, runs=3):
-    out = float("inf")
+def best_of_both(first, second, runs=5):
+    """The fastest of `runs` timings of each of `first` and `second`, timed in turn (one of each, then again), so
+    that a load that comes and goes during the run slows both sides alike and the fastest of each is kept."""
+    out = [float("inf"), float("inf")]
     for _ in range(runs):
-        start = time.perf_counter()
-        fn()
-        out = min(out, time.perf_counter() - start)
+        for i, fn in enumerate((first, second)):
+            start = time.perf_counter()
+            fn()
+            out[i] = min(out[i], time.perf_counter() - start)
     return out
 
 
@@ -194,9 +198,11 @@ def test_the_version_of_20000_records_each_holding_a_text_with_such_a_tail_costs
     tail,
 ):
     state = records(20000, tail)
-    version = best(lambda: state_version("", state))
-    as_json = best(lambda: json.dumps(["", state], sort_keys=True, default=repr))
-    assert version < 6 * as_json + 0.02, (version, as_json)
+    version, as_json = best_of_both(
+        lambda: state_version("", state),
+        lambda: json.dumps(["", state], sort_keys=True, default=repr),
+    )
+    assert version < 6 * as_json + budgets.seconds(0.02), (version, as_json)
 
 
 def test_a_default_mapping_of_a_stdlib_factory_is_written_by_the_name_of_the_factory():

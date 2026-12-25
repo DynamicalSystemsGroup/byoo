@@ -4,6 +4,70 @@ Orders the ACE sends the PM by message are also written here, because messages c
 (24 Dec: two messages queued and never arrived). The newest order is at the top. The decisions rows
 hold the basis.
 
+## 24 Dec 17:25: WP8-CI1-S, Linux CI in parallel shards (step-back)
+
+No unit merged for two hours while seven passed review: the gate cycle is the bottleneck (about 1 h on
+macOS plus 1 h 50 min single-job Linux). After gate48 merges, start **WP8-CI1-S** beside class 6:
+- `ci.yml` runs the gate's shards as a job matrix, taking its selections from the same source as
+  `gate-shards.sh` (one list, not two);
+- one job for `check.sh`'s non-test checks;
+- a coverage job: the union of the shards' collected ids equals the whole collection, and it fails on a
+  planted missing shard.
+
+Green means every job is green. Target about 30 min. No runner, secret or settings change. One fresh
+reviewer. See WP8-decisions.
+
+## 24 Dec 17:35: fork with live threads goes into TQ1 class 1; gate-shards.sh takes a shard list
+
+- `pool_support.map_in_workers` forks replacement workers while its threads run (Python 3.12 warns
+  "fork() in a multi-threaded process"; 228 such warnings in the locality shard alone). A child can
+  deadlock, so it is a random hang. Not a future-work row: it is the first class-1 unit, right after
+  class 6. Use a forkserver or spawn context, or fork before any thread starts, with a test run under
+  `-W error::DeprecationWarning` that sees no such warning.
+- gate48's hand-run partial missed `BYOO_FULL=1` and `BYOO_TEST_WORKERS=2`, so it ran in quick mode and
+  doesn't count. After gate48 merges, `gate-shards.sh` takes a shard list
+  (`<tree> <label> [workers] [shard...]`) so partial re-runs go through the script's own environment.
+- The PM pushes each briefs commit right away; a local commit in the shared checkout blocks the ACE.
+
+## 24 Dec 17:15: gate48; superseded CI runs
+
+- **gate48** is gate47 plus U7 round 3 (a docstring of 2 lines in `bounded.py`). On macOS, only the rest
+  shard runs again; ci/gate48 runs in full.
+- **The load-sensitive timing case** (`test_step_version_legitimate_inputs`, the say "hi" case) is re-run
+  alone. If it passes, the verdict records it and it goes into TQ1 class 6, the first unit after the
+  merge. If it fails alone, it comes to the ACE.
+- **Standing rule:** the PM may cancel a superseded ci/ or dev run (`gh run cancel`) when it holds a
+  newer gate's run in the queue. Otherwise it finishes.
+
+## 24 Dec 17:00: the impure-red remedy is standing
+
+When a red's only fault is a minority of non-assertion failures and the tests are unchanged between red
+and green, the PM applies the e824e4f1 remedy and records the true split in the merge row: the red
+stands, with no history rewrite and no ACE ruling. Reds that are mostly non-assertion, or whose tests
+changed between red and green, come to the ACE. Applied first to B3a (32 on assertions, 2 on
+StopIteration).
+
+## 24 Dec 16:50: B3 split; B3c makes FaceShape fast; hub and reach to future work
+
+- **B3a and B3b** accepted as the split: one fresh reviewer each, in parallel; the surface shard after
+  gate47; then one gate.
+- **B3c (new, after B3b):** FaceShape's check as a code rule in the glossary entry, with findings equal
+  to the published shape's on B2's 15 synthetic graphs and on the 1,000-record graph. The published
+  shape stays as the oracle in the test. The new clause of default 9: a whole judgement on the
+  1,000-record graph takes under 10 s. Red first, timed in the same run. No locality lever.
+- **Future-work rows with issues:** (a) the `kc:hasElement` hub; (b) GLO-FACE's reach 2 where 1 suffices.
+
+## 24 Dec 16:30: CI runs queue per branch; superseded runs cancelled
+
+- ci/gate47 sat **queued** behind about ten dev runs, all on records pushes and each about two hours
+  long. The ACE cancelled the superseded runs: eight dev runs (not the newest) and ci/gate45, which was
+  known red and superseded. ci/gate47 then started.
+- **ci.yml:** add a concurrency group per branch, without cancelling the running one:
+  `concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: false}`. GitHub then keeps one running
+  and one pending run per branch, and a newer push replaces the pending one. A merged head's run always
+  finishes, and records pushes no longer pile up. Commit it to dev as a one-line deploy change, with
+  the pre-push checks.
+
 ## 24 Dec 16:05: gate47; D7's pin derived; the surface shard before review
 
 - **gate47:** U3, N round 4, B1 round 4, U7, and B2 after it merges B1 round 4.

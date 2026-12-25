@@ -24,11 +24,13 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from support import budgets
 
 from byoo.step.state import plain_copy, state_version
 
 LIMIT_SECONDS = 10
-RSS_LIMIT_MB = 250
+RSS_LIMIT_MB = budgets.held_under(250 * 10**6) / 10**6
+"""Megabytes a case may hold at its peak (a budget under the one ceiling, `budgets.held_under`)."""
 SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
 
@@ -40,6 +42,7 @@ HEAD = textwrap.dedent(
     f"""
     import json, os, sys, threading, time
     sys.path.insert(0, {SUPPORT!r})
+    from budgets import held_under
     from own_peak import own_peak_bytes
     from byoo.step.state import state_version
 
@@ -48,7 +51,7 @@ HEAD = textwrap.dedent(
 
     def watch():
         while True:  # the child stops itself above a gigabyte (a thread runs only while Python code does)
-            if rss_mb() > 1000:
+            if own_peak_bytes() > held_under(1000 * 10**6):
                 os._exit(3)
             time.sleep(0.05)
 
