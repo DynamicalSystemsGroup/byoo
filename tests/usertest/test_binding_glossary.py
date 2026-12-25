@@ -370,9 +370,30 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
 
     proposal = getattr(seeds, "PROPOSALS", {}).get("SC-3.2")
     assert proposal is not None, "SC-3.2's seeded revision, which A1 proposes, is not declared"
-    second_act = any(a.person_only for a in process.action("record_statement").attachments) or any(
-        p.role == "assistant" and p.action == "record_statement" and not p.allow
-        for p in process.permissions
+    a1 = built.seed.roles["bot"]
+
+    def denied(action, to=None):
+        return any(
+            p.role == a1 and p.action == action and not p.allow and p.status in (None, to)
+            for p in process.permissions
+        )
+
+    # the status reading (the ACE's ruling): A1 lands a draft alone; the move past draft, to `done`, needs a
+    # signature only a person gives, and A1 is denied it
+    second_act = (
+        not denied("stub")
+        and not denied("record_statement")
+        and not denied("set_status", "draft")
+        and any(a.person_only and a.attests for a in process.action("set_status").attachments)
+        and denied("set_status", "done")
+    )
+    reason = operations.act(
+        built.session("bot"),
+        proposal[0],
+        operations.LAND,
+        None,
+        {"justification": "the buyers read wick by the market notes"},
+        proposal[1],
     )
     moved = operations.act(
         built.session("bot"),
@@ -403,6 +424,8 @@ def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
             p.role == built.seed.roles["bo"] and p.action == "set_status" and not p.allow
             for p in process.permissions
         ),
+        # a reason travels with A1's landing, for PR2 to say why (UC-2 vi): the proposal lands with it
+        "why": kind(reason) == "Landed",
     }
     assert conditions(record("SC-3.2")) == {k: "met" if v else "not met" for k, v in found.items()}
 
@@ -456,13 +479,13 @@ def test_sc_3_3_s_conditions_hold_on_the_seed_as_recorded(run):
 
 CARRIED = "not tested on this pairing; carried by SC-3.2-agentic"
 GATES = {
-    "seeded-b": {"UC-2 (ii)"},
+    "why": {"UC-2 (vi), why"},
     "earlier-waivers": {"UC-2 (iv)", "UC-2 (v), the waiver", "UC-3 (iv), the earlier waiver"},
     "R2-deciding": {"UC-3 (i), R2 beyond its role"},
 }
 """The success tests (scenarios.md, SC-3.2: "judge UC-2 i to vi, UC-3 i to v"), or their parts, each unmet
-condition of SC-3.2's start state leaves untested: the second act a person in a deciding role supplies (UC-2
-ii); a finding waived (UC-2 iv), and the product carrying the waiver (UC-2 v, that part); an earlier waiver
+condition of SC-3.2's start state leaves untested: why each landing was made, which no attachment of the
+proposal carries (UC-2 vi, that part); a finding waived (UC-2 iv), and the product carrying the waiver (UC-2 v, that part); an earlier waiver
 found unchanged (UC-3 iv, that part); R2, a person without the deciding power, refused beyond its role (UC-3 i,
 that part)."""
 ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
@@ -503,6 +526,31 @@ def test_sc_3_2_marks_each_test_its_unmet_conditions_gate_as_carried_by_the_agen
     assert {c for c, v in rows.items() if v == CARRIED} == gated - NO_USER_RUN
     assert {c for c, v in rows.items() if v.startswith(NEITHER)} == gated & NO_USER_RUN
     assert {base(c) for c in rows} == scenario_tests()
+
+
+# ---- seeded (b): the status reading, for both bindings -----------------------------------------------------
+
+QUOTED = (
+    "(b) the process declares that A1's proposal needs R1's second act or signature before it lands",
+    "the change is **not landed** until R1 supplies the second act or signature",
+)
+READING = '"landed" means taking effect past draft'
+
+
+@pytest.mark.parametrize("run", ["SC-3.2", "SC-3.2-agentic"])
+def test_seeded_b_quotes_the_scenario_states_the_status_reading_and_uc_2_ii_is_judged_on_heavy(run):
+    body = readers().between(readers().SCENARIOS.read_text(), "### SC-3.2 ", r"^#{2,3} ")
+    text = record(run)
+    for words in QUOTED:
+        assert words in body, words
+        assert f'"{words}"' in text, (run, words)
+    assert READING in text, run
+    rows = verdicts(text)
+    assert not rows.get("UC-2 (ii)", "").startswith(("not tested", CARRIED_HERE)), (run, rows)
+    if run == "SC-3.2":
+        assert rows.get("UC-2 (ii)") == "to be judged after the run", rows
+    else:
+        assert "UC-2 (ii)" not in rows, rows
 
 
 # ---- R2's part of UC-3 (i): no user run on either pairing, an automated test instead ---------------------
@@ -597,6 +645,32 @@ AGENTIC_GATES = {"R2-deciding": {"UC-3 (i), R2 beyond its role"}}
 """What the narrow binding's own unmet conditions leave untested of what it carries."""
 
 
+WHY = {
+    "justification": "the makers read this definition by the primer",
+    "log-entry": "moved one definition",
+}
+
+
+def why_travels(seeds, seed) -> bool:
+    """A1's proposal is refused without a justification, and lands with one, which the trajectory then holds
+    as a record of that landing: the reason PR2 reads to say why (UC-2 vi)."""
+    built = seeds.build(seed)
+    action, params = seeds.PROPOSALS["SC-3.2-agentic"]
+    session = built.session("bot")
+    bare = operations.act(session, action, operations.LAND, None, {}, params)
+    landed = operations.act(session, action, operations.LAND, None, WHY, params)
+    held = {
+        (r.name, r.content)
+        for r in operations.trajectory(session).process_records
+        if r.action == action
+    }
+    return (
+        kind(bare) == "Refused"
+        and kind(landed) == "Landed"
+        and ("justification", WHY["justification"]) in held
+    )
+
+
 def test_sc_3_2_agentic_s_conditions_hold_on_its_seed_as_recorded():
     seeds = load(SEEDS, "glossary_runs")
     seed = getattr(seeds, "AGENTIC_CYCLE", None)
@@ -631,11 +705,11 @@ def test_sc_3_2_agentic_s_conditions_hold_on_its_seed_as_recorded():
     found = {
         "UC-2": roles[seed.roles["ana"]] == "person" and roles[seed.roles["bot"]] == "machine",
         "seeded-a": bool(own) and all(tier in waivable for _, _, tier in own),
-        "seeded-b": any(a.person_only and a.attests for a in process.action("accept").attachments),
         "deciding-power": kind(decided) == "Refused",
         "earlier-waivers": bool(tiers.waiver_rules) and any(r.waived and r.waiver for r in read),
         # R2, a person without the deciding power: some person role the process denies `accept`
         "R2-deciding": any(role not in deciders for role, k in roles.items() if k == "person"),
+        "why": why_travels(seeds, seed),
     }
     assert conditions(record("SC-3.2-agentic")) == {
         k: "met" if v else "not met" for k, v in found.items()
