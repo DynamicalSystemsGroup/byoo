@@ -23,7 +23,6 @@ import subprocess
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -42,12 +41,9 @@ GOOD = {"@id": "http://example.test/a"}
 
 CHILD = """
 import os, pickle, sys
-sys.path.insert(0, sys.argv[1])
-sys.path.append(os.path.dirname(sys.argv[1]))  # tests/, for `support`
 import test_shared_structure as m
 sys.stdout.buffer.write(pickle.dumps(m.resolved(*pickle.loads(sys.stdin.buffer.read()))))
 """
-HERE = str(Path(__file__).resolve().parent)
 
 
 @dataclass(frozen=True)
@@ -115,7 +111,7 @@ def guarded(call, *args: Any, **kwargs: Any) -> Any:
     and the value it answers can be pickled."""
     try:
         done = subprocess.run(
-            [sys.executable, "-c", CHILD, HERE],
+            [sys.executable, "-c", CHILD],
             input=pickle.dumps((call, args, kwargs)),
             capture_output=True,
             check=False,

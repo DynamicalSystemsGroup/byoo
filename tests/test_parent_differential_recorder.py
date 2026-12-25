@@ -3,9 +3,9 @@
 `work-packages/briefs/parent-differential/differential.py` records what the parent and the head do with each case
 of a cases file (`tests/process/engine_matrix_a14e.py`, `tests/domain/domain_matrix_cases.py`), each side in a
 `-c` child whose PYTHONPATH is only the sources. A cases file imports a kit beside it by its plain name, and the
-test folders are on pytest's `pythonpath`, which reaches no child; a cases file that reads files of its own makes
-no folder at import and says so with `write_scratch(folder)` and `SCRATCH`. The case runs the recorder's child on
-a small cases file of both kinds, with the head's sources.
+test folders are on pytest's `pythonpath`, which that child, given its own environment, does not inherit; a cases
+file that reads files of its own makes no folder at import and says so with `write_scratch(folder)` and `SCRATCH`.
+The case runs the recorder's child on a small cases file of both kinds, with the head's sources.
 """
 
 from __future__ import annotations

@@ -43,9 +43,6 @@ FORMS = {"markdown": SCAT_FORM, "turtle": ANT_FORM}
 PLACES = ("direct", "nested")
 CHILD = """
 import os, pickle, sys, threading, time
-sys.path.insert(0, sys.argv[1])
-sys.path.insert(0, os.path.join(sys.argv[1], os.pardir, "support"))
-sys.path.append(os.path.join(sys.argv[1], os.pardir))  # tests/, for `support`
 from own_peak import own_peak_bytes
 ceiling = int(sys.argv[2])
 

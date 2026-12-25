@@ -27,7 +27,8 @@ members = ["packages/*"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # The folders the tests share, put on the path once for the whole run (tests/ is not a package): no test module
-# edits sys.path when it is imported. A child process does not inherit this; it sets its own path.
+# edits sys.path when it is imported. A child process inherits it: the session hook in tests/conftest.py puts
+# the same folders first on PYTHONPATH.
 pythonpath = ["tests/support", "tests/surface", "tests/shown", "tests/step", "tests/tiers", "tests"]
 # A fork while another thread runs is shown in the warnings summary, whatever PYTHONWARNINGS says: the warning's
 # frame is the standard library's, and a run that ignores DeprecationWarning would hide it.
