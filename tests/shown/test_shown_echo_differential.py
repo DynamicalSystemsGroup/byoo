@@ -22,6 +22,7 @@ import time
 
 import pytest
 from shown_hostile import TRIPWIRE, HostileStr
+from support.hostile import HOSTILE_TEXTS, combined
 
 from byoo import shown
 
@@ -241,6 +242,21 @@ def test_the_boundary_grid_of_every_alphabet_and_length_is_the_old_text(case):
     alpha, n = case
     value = _text_of(random.Random(f"{alpha}-{n}"), alpha, n)
     same(value, ENTRIES)
+
+
+HOSTILE = {**HOSTILE_TEXTS, "combined": combined()}
+
+
+@pytest.mark.parametrize("label", HOSTILE)
+def test_every_hostile_text_is_the_old_text_on_one_printable_bounded_line(label):
+    """The full set of hostile texts, run once here: a site that shows a caller's text runs one combined text and
+    checks that it went through this formatter (the routing checks beside each site)."""
+    value = HOSTILE[label]
+    same(value, ENTRIES)
+    for name, new, _old in ENTRIES:
+        got = new(value)
+        assert got.isprintable(), (name, ascii(got[:200]))
+        assert name == "plain_text" or len(got) <= TEXT_BOUND, (name, len(got))
 
 
 def _text_of(rng, alpha, n):
