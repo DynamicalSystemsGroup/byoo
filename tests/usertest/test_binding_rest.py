@@ -79,7 +79,7 @@ entries the hosted surface serves for that installed pairing."""
 ACTORS = {  # run -> actor -> (kind, persona, the Brief block's heading words, documents)
     "SC-2.1": {
         "E1": ("person", "P2", "session 1", GIVEN["SC-2.1"]),
-        "E1, session 2": ("person", "P2", "session 2", GIVEN["SC-2.1"]),
+        "E1 (session 2)": ("person", "P2", "session 2", GIVEN["SC-2.1"]),
         "PR": ("reader", None, None, ()),
     },
     "SC-4.1": {
@@ -288,7 +288,9 @@ def test_sc_2_1_runs_on_its_first_pairing_and_its_conditions_hold_as_recorded():
     # (a) the batch: one finding that cannot be waived (refused whole), one that can
     from byoo_surface.layer import operations
 
-    s, inst = m.build("SC-2.1", clock=lambda: m.SEEDING + timedelta(days=1))
+    now = [m.SEEDING]
+    s, inst = m.build("SC-2.1", clock=lambda: now[0])
+    now[0] += timedelta(days=1)  # the run comes after the seed
     batch = m.koi_material()
     ingest = {"source": "notes", "candidates": batch, "records": list(batch)}
     refused = operations.call(

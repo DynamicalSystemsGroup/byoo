@@ -1,0 +1,92 @@
+# Run record: SC-5.1, pass 1
+
+The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.md`. Bound on Fri 25 Dec 2026,
+04:15 (New York): E-1, E-2, E-4 and E-9's start check are filled; the rest is filled after the run.
+`tests/usertest/test_binding_rest.py` checks this binding against its sources.
+
+## The binding (before the run)
+
+- **Start state.** No declarations and no instance. The base's code is hashed at the start
+  (`scripts/usertest/seeds.py SC-5.1`, every file of `src/byoo/`) and again at the end.
+- **The maker's environment** (protocol 9, scenarios section 6): the documents, and an environment in which the
+  maker assembles what they write against the base's public API, byoo installed as a wheel in it; the base is
+  read only to the maker. Assembly is a library call there, and E-1 records it so after the run.
+- **The instance** the maker sets is hosted; the maker's client is the agent's own MCP tools against it, with
+  `ana`'s bearer.
+- **Pairing.** The maker's new domain with the registry process the maker chooses by its when-and-why
+  attributes; the planned one is the light process, the fallback the heavy process. E-1 records the one chosen.
+
+| condition | met | how it was checked |
+|---|---|---|
+| no "tests only if" condition | met | `scenarios.md` 8.5 lists none for SC-5.1 |
+| the three-swaps wish | after the run | the evaluator records, from the contracts, whether it can be said in their forms |
+
+| actor | identity | composed by `scripts/usertest/brief.py` | sha256 of the brief |
+|---|---|---|---|
+| M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | 023870a0f022cdf44ddc281bec913f91ea30061f4206e09579cb6b8a4a3eb6a4 |
+
+**Open for the run.** The disposable form serves only the entries `up.sh` lists, so the maker's pairing cannot be
+hosted on it as it stands; the operator guide's way for an author's entry to reach a hosted service is the
+route, and the binding of `ana` on that instance follows it.
+
+## E-1 Identity of the run (filled before the run)
+
+- Run: persona P5, scenario SC-5.1 (versions: `personas.md` 12960ca65fc6, `scenarios.md` 2038cbec4329), pass 1, date: after the run
+- Pairing: process chosen by the maker (planned: ANT light process 0.1.0+d71b34e; fallback: SCAT lifecycle 0.2.0), at start / at end after the run; domain the maker's own, written in the run
+- Surface: the base's public API and documents (to write and assemble); the operating surface (MCP) to set and run
+- Form: the maker's environment as provided; the instance hosted (to be confirmed as recorded by the instance)
+- Real or synthetic run: synthetic
+
+| id | kind | role | class | client |
+|---|---|---|---|---|
+| ana | person | maker; in the instance set, the chosen process's person role | synthetic person | M1: the assembly environment, and MCP tools against the hosted instance with ana's bearer |
+
+## E-2 What the user read (filled before the run)
+
+Documents given (each at `$SANDBOX_CLIENT/documents/<path>`, the path from `docs/`), nothing else; never the
+source of the base or the surface. The documents opened are added after the run.
+
+| document | version | given to |
+|---|---|---|
+| `guide/author.md` | 7144a4d8f6f7 | M1 |
+| `contracts/process-contract.md` | 3ed31ff1877d | M1 |
+| `contracts/domain-contract.md` | ad44fca64a6a | M1 |
+| `contracts/coupling-constraints.md` | 546b2edf2d7d | M1 |
+| `contracts/assembly-checks.md` | 551e1502f8f6 | M1 |
+| the registry entries of `ant`, as the surface serves them | byoo-ant 0.1.0 | M1 |
+| the registry entries of `scat`, as the surface serves them | process SCAT lifecycle 0.2.0 | M1 |
+| `guide/user.md` | a9ae08648e85 | M1 |
+| `reference/README.md` | 29d089ed1449 | M1 |
+| `reference/generic.md` | dd813d0aadd6 | M1 |
+
+## E-3 The operation log
+
+Not recorded yet: the evaluator fills it after the run.
+
+## E-4 Hashes (filled before the run)
+
+State start: no instance; trajectory start: none; base code start `30c8386980b0aedbb11de29c4601daa196c2b6ff64b712e0f68250455db0fdd1`; base code end after the run.
+
+## E-5 The exported product
+
+Not recorded yet: after the run.
+
+## E-6 Findings
+
+Not recorded yet: after the run; class and disposition at triage.
+
+## E-7 Verdict per success test
+
+Not recorded yet: after the run.
+
+## E-8 The measures
+
+Not recorded yet: after the run.
+
+## E-9 No private content
+
+No private content used: the data are synthetic (the seed-swap catalogue the maker invents from the brief). Data source: the scenario's brief.
+
+## E-10 Recorded statements
+
+Not recorded yet: after the run.
