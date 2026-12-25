@@ -22,11 +22,14 @@ from datetime import UTC, datetime
 
 import pytest
 from support import sizes
+from support.hostile import formatter_spy
 
 from byoo.records import Declaration, KindRegistry, KindSpec
 from byoo.records import command as cmd
 from byoo.records.kinds import TEXT
 from byoo.shown import TEXT_BOUND, shown_name
+
+from .test_bounded_texts import routed
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
@@ -77,6 +80,12 @@ HOSTILE = {
 }
 
 
+@pytest.fixture
+def seen(monkeypatch) -> list[str]:
+    """The texts the formatter escapes while the test runs."""
+    return formatter_spy(monkeypatch)
+
+
 def messages(vault: str, name: str) -> dict[str, list[str]]:
     return {
         "unknown record type": [name, "--vault", vault],
@@ -96,13 +105,14 @@ SHAPES = list(messages("v", "n"))
 @pytest.mark.parametrize("shape", SHAPES)
 @pytest.mark.parametrize("key", HOSTILE)
 def test_sn_22_the_commands_own_usage_errors_show_a_hostile_name_as_one_bounded_printable_line(
-    tmp_path, key, shape
+    tmp_path, key, shape, seen
 ):
     """SN-22 (the record-name half, through `main`): an unknown record type, option, argument or choice that holds
     a newline, an escape, a NUL, bidirectional controls, a lone surrogate, an astral character, 10^6 characters or
     10^6 newlines is printed as one escaped line within the bound; the exit status is the usage status."""
     name = HOSTILE[key]
-    code, out, err = go(*messages(str(tmp_path), name)[shape])
+    with routed(seen, name):
+        code, out, err = go(*messages(str(tmp_path), name)[shape])
     assert code == cmd.EXIT_USAGE
     assert out == ""
     assert len(err) < 3 * TEXT_BOUND, len(err)

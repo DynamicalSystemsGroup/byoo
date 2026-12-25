@@ -19,12 +19,14 @@ NUL; a lone surrogate; bidirectional controls; a line separator.
 
 from __future__ import annotations
 
+import contextlib
 import dataclasses
 import unicodedata
 
 import pytest
 from step_kit import make, put
 from support import sizes
+from support.hostile import HOSTILE_TEXTS, formatter_spy
 
 from byoo.process import (
     Action,
@@ -38,7 +40,7 @@ from byoo.process import (
     Role,
     RoleKind,
 )
-from byoo.shown import TEXT_BOUND, shown_name, shown_repr
+from byoo.shown import NAME_SHOWN, TEXT_BOUND, shown_name, shown_repr
 from byoo.step import (
     Finding,
     InMemoryTrialPort,
@@ -54,21 +56,44 @@ from byoo.step.judge import refuse_outside
 from byoo.step.records_port import _untag
 
 NAMES = {
-    "long": "n" * sizes.FAR_OVER_TEXT,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
+    k: HOSTILE_TEXTS[k]
+    for k in (
+        "long",
+        "newline",
+        "esc",
+        "astral",
+        "rtl",
+        "c1",
+        "nul",
+        "surrogate",
+        "bidi",
+        "line-separator",
+    )
 }
 # the names a class can carry (`type` refuses a NUL and a lone surrogate)
 CLASS_NAMES = {k: v for k, v in NAMES.items() if k not in ("nul", "surrogate")}
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
+
+
+SITE = NAMES
+CLASS_SITE = CLASS_NAMES
+
+
+@pytest.fixture
+def seen(monkeypatch) -> list[str]:
+    """The texts the formatter escapes while the test runs."""
+    return formatter_spy(monkeypatch)
+
+
+@contextlib.contextmanager
+def routed(seen: list[str], text: str):
+    """The site run in the block shows `text` through the formatter (`byoo.shown`), not by code of its own: the
+    formatter read the text, or a text that holds it (its first `NAME_SHOWN` characters, at least)."""
+    seen.clear()
+    yield
+    head = text[:NAME_SHOWN]
+    assert any(type(a) is str and head in a for a in seen), [ascii(a[:80]) for a in seen[:8]]
 
 
 def printable_line(text: str) -> bool:
@@ -150,54 +175,61 @@ def both(step):
 # ---- the unknown action: SN-22's action-name half, through the real entry points ----------------------------
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_sn22_an_unknown_action_is_refused_as_one_printable_escaped_line_within_the_bound(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_sn22_an_unknown_action_is_refused_as_one_printable_escaped_line_within_the_bound(
+    name, seen
+):
     """SN-22: an unknown action name holding a newline, an escape, a NUL, bidirectional controls, a lone surrogate,
     an astral character or a million characters appears in the refusal as one printable escaped line."""
     step, _ = make()
     for entry, act in both(step):
-        got = act(ask(name))
+        with routed(seen, name):
+            got = act(ask(name))
         assert isinstance(got, Refusal), (entry, repr(got)[:200])
         hold(parts(got), name, shown=False)
         head = shown_name(name)[:100]
         assert any(head in t for t in parts(got)), (entry, [t[:200] for t in parts(got)])
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_sn22_an_always_admissible_action_that_is_not_declared_raises_one_printable_escaped_line(
-    name,
+    name, seen
 ):
     """SN-22: the same name where the action is admissible in every state yet declared nowhere."""
     step = step_of(ontology("look", Effect.READ, always=(name,)))
     for entry, act in both(step):
-        err = caught(act, ask(name))
+        with routed(seen, name):
+            err = caught(act, ask(name))
         assert isinstance(err, LookupError), (entry, repr(err)[:200])
         hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_an_action_with_no_operation_raises_one_printable_escaped_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_an_action_with_no_operation_raises_one_printable_escaped_line(name, seen):
     step = step_of(ontology(name, Effect.RECORD))
     for entry, act in both(step):
-        err = caught(act, ask(name))
+        with routed(seen, name):
+            err = caught(act, ask(name))
         assert isinstance(err, LookupError), (entry, repr(err)[:200])
         hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_status_change_with_no_record_or_no_to_raises_one_printable_escaped_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_status_change_with_no_record_or_no_to_raises_one_printable_escaped_line(name, seen):
     step = step_of(ontology(name, Effect.STATUS), {name: noop})
     for entry, act in both(step):
-        err = caught(act, ask(name))
+        with routed(seen, name):
+            err = caught(act, ask(name))
         assert isinstance(err, ValueError), (entry, repr(err)[:200])
         hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_stage_move_with_no_to_raises_one_printable_escaped_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_stage_move_with_no_to_raises_one_printable_escaped_line(name, seen):
     step = step_of(ontology(name, Effect.STAGE), {name: noop})
     for entry, act in both(step):
-        err = caught(act, ask(name))
+        with routed(seen, name):
+            err = caught(act, ask(name))
         assert isinstance(err, ValueError), (entry, repr(err)[:200])
         hold(parts(err), name)
 
@@ -217,16 +249,20 @@ def moved(name, **params):
     return step.land(request, trial)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_the_action_of_a_landing_whose_state_moved_is_shown_as_one_bounded_printable_line(name):
-    got = moved(name)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_the_action_of_a_landing_whose_state_moved_is_shown_as_one_bounded_printable_line(
+    name, seen
+):
+    with routed(seen, name):
+        got = moved(name)
     assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_record_a_landing_names_is_shown_as_one_bounded_printable_line(name):
-    got = moved("put", record=name)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_record_a_landing_names_is_shown_as_one_bounded_printable_line(name, seen):
+    with routed(seen, name):
+        got = moved("put", record=name)
     assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
     hold(parts(got), name)
 
@@ -246,20 +282,22 @@ def a_trial_of(step, request):
     return trial
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_trial_of_another_action_is_shown_as_one_bounded_printable_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_trial_of_another_action_is_shown_as_one_bounded_printable_line(name, seen):
     step, _ = make()
     request = put({})
     trial = dataclasses.replace(a_trial_of(step, request), action=name)
-    got = step.land(request, trial)
+    with routed(seen, name):
+        got = step.land(request, trial)
     assert isinstance(got, Refusal) and got.cause == "not-a-trial-of-this-request", got
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_landing_with_no_trial_shows_the_action_as_one_bounded_printable_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_landing_with_no_trial_shows_the_action_as_one_bounded_printable_line(name, seen):
     step = step_of(ontology(name, Effect.RECORD, trial_default=True), {name: write_book})
-    got = step.land(ask(name))
+    with routed(seen, name):
+        got = step.land(ask(name))
     assert isinstance(got, Refusal) and got.cause == "no-trial", got
     hold(parts(got), name)
 
@@ -280,11 +318,14 @@ def test_the_role_of_a_second_act_that_is_no_person_is_shown_as_one_bounded_prin
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_an_attestation_with_no_acting_identity_shows_its_name_as_one_bounded_printable_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_an_attestation_with_no_acting_identity_shows_its_name_as_one_bounded_printable_line(
+    name, seen
+):
     stamp = Attachment(name, Attribution.OPTIONAL, lands=True, person_only=True, attests=True)
     step = step_of(ontology("sign", Effect.RECORD, attachments=(stamp,)), {"sign": write_book})
-    got = step.land(Request("sign", None, "keeper", {name: "x"}, {}))
+    with routed(seen, name):
+        got = step.land(Request("sign", None, "keeper", {name: "x"}, {}))
     assert isinstance(got, Refusal) and got.kind is RefusalKind.ACTOR_MISSING, got
     hold(parts(got), name)
 
@@ -349,20 +390,24 @@ def hard(**over):
 
 
 @pytest.mark.parametrize("field", ["kind", "id", "record", "message"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_the_findings_of_a_refusal_outside_the_state_space_show_a_name_as_one_bounded_line(
-    field, name
+    field, name, seen
 ):
-    got = refuse_outside("act", Judgement((), (hard(**{field: name}),)))
+    with routed(seen, name):
+        got = refuse_outside("act", Judgement((), (hard(**{field: name}),)))
     assert isinstance(got, Refusal)
     # a message is a text, shown to the bound of a text; the other fields are names, shown to the bound of a name
-    hold(parts(got), name, shown=not (field == "message" and name == NAMES["long"]))
+    hold(parts(got), name, shown=not (field == "message" and len(name) > TEXT_BOUND))
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_record_of_a_landing_outside_the_state_space_is_shown_as_one_bounded_printable_line(name):
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_record_of_a_landing_outside_the_state_space_is_shown_as_one_bounded_printable_line(
+    name, seen
+):
     step, port = make()
-    got = step.land(put({name: {"type": "book", "colour": "red"}}))
+    with routed(seen, name):
+        got = step.land(put({name: {"type": "book", "colour": "red"}}))
     assert isinstance(got, Refusal) and got.kind.value == "not-in-state-space", got
     hold(parts(got), name)
     assert name not in port.records
@@ -378,17 +423,20 @@ def test_a_refusal_outside_the_state_space_lists_at_most_as_many_findings_as_a_t
 
 
 @pytest.mark.parametrize("field", ["message", "place"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-def test_a_finding_built_by_anyone_holds_its_texts_bounded_and_on_one_printable_line(field, name):
-    finding = hard(**{field: name})
-    hold([getattr(finding, field)], name, shown=name != NAMES["long"])
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
+def test_a_finding_built_by_anyone_holds_its_texts_bounded_and_on_one_printable_line(
+    field, name, seen
+):
+    with routed(seen, name):
+        finding = hard(**{field: name})
+    hold([getattr(finding, field)], name, shown=len(name) <= TEXT_BOUND)
 
 
 # ---- what cannot be copied: the name of a kind -------------------------------------------------------------
 
 
 def named(label, bases=()):
-    return type(CLASS_NAMES[label], bases, {})
+    return type({**CLASS_NAMES, **CLASS_SITE}[label], bases, {})
 
 
 def cut(name):
@@ -396,16 +444,17 @@ def cut(name):
     return name if len(name) <= 80 else name[:80] + "..."
 
 
-@pytest.mark.parametrize("label", CLASS_NAMES)
-def test_the_name_of_a_kind_that_cannot_be_copied_is_one_printable_escaped_line(label):
+@pytest.mark.parametrize("label", CLASS_SITE)
+def test_the_name_of_a_kind_that_cannot_be_copied_is_one_printable_escaped_line(label, seen):
     for value in (named(label)(), named(label, (str,))("x")):
-        err = caught(canonical, value)
+        with routed(seen, cut(CLASS_SITE[label])):
+            err = caught(canonical, value)
         assert isinstance(err, Uncopyable), (label, repr(err)[:200])
-        hold([str(err), err.found], cut(CLASS_NAMES[label]))
+        hold([str(err), err.found], cut(CLASS_SITE[label]))
 
 
-@pytest.mark.parametrize("label", CLASS_NAMES)
-def test_the_name_of_a_kind_the_request_holds_is_one_printable_escaped_line(label):
+@pytest.mark.parametrize("label", CLASS_SITE)
+def test_the_name_of_a_kind_the_request_holds_is_one_printable_escaped_line(label, seen):
     step, _ = make()
     value = named(label)()
     for entry, act in both(step):
@@ -413,9 +462,10 @@ def test_the_name_of_a_kind_the_request_holds_is_one_printable_escaped_line(labe
             Request("put", "Kim", "keeper", {"note": value}, {"books": {}}),
             Request("put", "Kim", "keeper", {}, {"books": {}, "k": value}),
         ):
-            got = act(request)
+            with routed(seen, cut(CLASS_SITE[label])):
+                got = act(request)
             assert isinstance(got, Refusal), (entry, repr(got)[:200])
-            hold(parts(got), cut(CLASS_NAMES[label]))
+            hold(parts(got), cut(CLASS_SITE[label]))
 
 
 # ---- the scope declaration ---------------------------------------------------------------------------------
@@ -504,14 +554,15 @@ def test_the_problems_of_a_record_are_listed_at_most_as_many_as_a_text_lists():
     assert f"and {200 + 1 - LISTED} more" in got.found, got.found[-160:]
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_record_whose_name_is_hostile_is_shown_as_one_bounded_printable_line_by_the_scope_check(
-    name,
+    name, seen
 ):
     def op(copy, params):
         copy.records[name] = {"type": "t"}
 
-    got = scoped_step(["d"], ["d"], op).trial(ask("put"))
+    with routed(seen, name):
+        got = scoped_step(["d"], ["d"], op).trial(ask("put"))
     assert isinstance(got, Refusal) and got.cause == "scope-value", got
     hold(parts(got), name, shown=False)
 

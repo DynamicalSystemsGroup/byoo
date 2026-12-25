@@ -21,6 +21,7 @@ from pathlib import Path
 
 import pytest
 from support import sizes
+from support.hostile import formatter_spy
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -34,6 +35,7 @@ from byoo.process import (
     StatusScheme,
 )
 from byoo.records import Declaration, RecordStore
+from byoo.shown import NAME_SHOWN
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -339,8 +341,14 @@ def test_a_value_of_one_printable_line_of_at_most_1000_characters_lands(label, v
 @pytest.mark.parametrize(
     "name", ["a\nb", "a\x00b", "a\u2028b", "n" * sizes.FAR_OVER_TEXT, "\x1b[31m"]
 )
-def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(label, name, tmp_path):
+def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(
+    label, name, tmp_path, monkeypatch
+):
+    seen = formatter_spy(monkeypatch)
     r = refused(label, tmp_path, {name: {"type": "doc"}})
+    assert any(type(a) is str and name[:NAME_SHOWN] in a for a in seen), (
+        "not shown through byoo.shown"
+    )
     for text in (r.found, r.where):
         assert text.isprintable() and len(text) < 3000, text[:80]
 
