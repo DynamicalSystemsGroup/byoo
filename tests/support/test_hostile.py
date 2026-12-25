@@ -191,7 +191,7 @@ def test_a_bare_probe_answers_its_own_names_and_runs_nothing_else():
     quiet()
     assert (value == 1, str(value), hash(value), len(value)) == ("__eq__", "__str__", 1, 1)
     assert CALLS == ["__eq__", "__str__", "__hash__", "__len__"]
-    assert not hasattr(type(value), "__iter__") and not hasattr(type(value), "__ne__")
+    assert not hasattr(type(value), "__iter__") and "__ne__" not in vars(type(value))
 
 
 @pytest.mark.parametrize(

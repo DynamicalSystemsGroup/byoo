@@ -3,9 +3,34 @@
 `IMPOSTORS` maps an id, as the test files name it, to a builder: `IMPOSTORS[id](right)` gives a fresh value, built
 from `right`, the value the place holds when it is right (a name's text, an ontology, a list of ids); a builder that
 needs no such value ignores it. A method of an impostor that is hostile writes its name in `CALLS` (and most raise),
-so a test asks `CALLS` whether a method of the value ran; `quiet()` empties it.
+so a test asks `CALLS` whether a method of the value ran; `quiet()` empties it. Import it as `support.hostile` only:
+a second copy under another name would keep a `CALLS` of its own, so it refuses to load under any other.
 
 `grid(sites, values)` is the cases of each value at each site, with the ids `<site><sep><value>`.
+
+An id is here only where one value serves every file that names it (a value more hostile than a file's is taken,
+since it can only make that file's test stricter). These ids stay in their files, each for the reason given:
+
+- "a probe": the files' probes answer equality differently (false; a truthy name; true).
+- "a text": its characters differ by file ("ab", "plant", "ontology", "abc"); in step_state_*, records_port_content
+  and engines_call_values it is a valid or content value, not an impostor.
+- "a list", "a tuple", "a set", "a dict": their members differ by file (the place's text, 1, "open", "write", none);
+  in step_state_*, records_port_content and engines_call_values they are content values.
+- "a frozenset": a value in step, a container class in coupling.
+- "bytes": b"x", b"open", b"T" by file; records pins the number it shows.
+- "bytearray", "range", "range of two digits": records pins the number shown for each, and takes empty ones too.
+- "an enum member": its value is "red" in assembly and a status's text ("open") in the gate and status files.
+- "one": the number 1 in tiers, a reach of one dimension in assembly.
+- "a str": "R1" and "ab" in the two assembly catalogues.
+- "str subclass", "int subclass", "float subclass", "bytes subclass": records_port_content pins each class's name.
+- ids that name a type ("int", "str", "set", "list", "dict", "float", "tuple", "long", "Counter", ...): the same id
+  is a plain value in one file and a hostile subclass in another.
+- "a pairing", "a declaration of another kind", "an instance of another declaration class", "URIRef", "Literal":
+  they are byoo's or rdflib's objects.
+
+These ids are here, and one file keeps its own value: "an int subclass" (records_hostile_exact_kinds: an int
+subclass whose methods raise), "a type" (engines_call_values: `str`), "a dataclass whose __getattribute__ raises"
+and "a dict subclass whose items raise" (surface_bounded: shown_hostile's).
 """
 
 from __future__ import annotations
@@ -24,6 +49,11 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 import pytest
+
+if __name__ != "support.hostile":
+    raise ImportError(
+        f"the impostor catalogue loads only as support.hostile, not as {__name__}: a second copy keeps its own CALLS"
+    )
 
 CALLS: list[str] = []
 
@@ -61,7 +91,11 @@ _TEXT = ("__eq__", "__ne__", "__repr__", "__str__")
 _ORDER = ("__lt__", "__le__", "__gt__", "__ge__")
 _SEQ = ("__iter__", "__len__", "__getitem__", "__contains__")
 _MAP = ("items", "keys", "values", "get")
-_PROBED = {
+_PROBED = {  # a probe answers as the assembly catalogue's did; it is no "a probe" (see the docstring)
+    "__repr__": "probe",
+    "__str__": "probe",
+    "__format__": "probe",
+    "__lt__": False,
     "__bool__": True,
     "__len__": 1,
     "__hash__": 1,
@@ -110,9 +144,13 @@ TickSet = hostile(set, *_SEQ[:2], "__contains__", title="TickSet")
 TickFrozenset = hostile(frozenset, *_SEQ[:2], "__contains__", title="TickFrozenset")
 TickDict = hostile(dict, *_MAP, *_SEQ[:3], title="TickDict")
 Probe = hostile(object, *_SHOWN, *_SEQ, "__lt__", "__getattr__", answers=_PROBED, title="Probe")
+_BARE = ("__repr__", "__str__", "__format__", "__hash__", "__eq__", "__bool__", "__len__")
 Bare = hostile(
-    object, *_SHOWN, answers=_PROBED, title="Bare"
-)  # no protocol a collection is read by
+    object,
+    *_BARE,
+    answers={**{n: n for n in _BARE}, "__bool__": True, "__len__": 1, "__hash__": 1},
+    title="Bare",
+)  # no protocol a collection is read by; each method answers its own name (a truthy one) or as said
 Raising = hostile(object, *_TEXT, "__hash__", title="Raising")  # its equality, hash and text raise
 RaisingBool = hostile(
     object, *_TEXT, "__bool__", "__int__", "__index__", "__hash__", title="RaisingBool"
@@ -167,7 +205,6 @@ Meta = hostile(type, "__eq__", "__hash__", answers={"__eq__": False, "__hash__":
 OfMeta = Meta(
     "OfMeta", (), {}
 )  # an object of a kind whose metaclass compares and hashes it by code of its own
-Colour = enum.Enum("Colour", {"RED": "red"})
 Level = enum.IntEnum("Level", {"ONE": 1})
 
 
@@ -300,7 +337,6 @@ IMPOSTORS: dict[str, Build] = {
     "none": lambda r: None,
     "an int": lambda r: 5,
     "zero": lambda r: 0,
-    "one": lambda r: 1,
     "int 0": lambda r: 0,
     "int 1": lambda r: 1,
     "a float": lambda r: 1.5,
@@ -308,13 +344,7 @@ IMPOSTORS: dict[str, Build] = {
     "nan": lambda r: float("nan"),
     "float-nan": lambda r: float("nan"),
     "a bool": lambda r: True,
-    "bytes": lambda r: b"x",
     "long bytes": lambda r: b"y" * 1_000_000,
-    "bytearray": lambda r: bytearray(b"T"),
-    "range": lambda r: range(3),
-    "range of two digits": lambda r: range(5, 15),
-    "a text": lambda r: "ab",
-    "a str": lambda r: "R1",
     "a long str": lambda r: "x" * 10**6,
     "a long text": lambda r: "x" * 10**6,
     "a text of a million characters": lambda r: "x" * 10**6,
@@ -323,17 +353,12 @@ IMPOSTORS: dict[str, Build] = {
     "the text true": lambda r: "true",
     "the empty text": lambda r: "",
     "an empty list": lambda r: [],
-    "a list": lambda r: [r],
     "a list of a name": lambda r: [r],
     "a list holding an ontology": lambda r: [r],
     "a list of ints": lambda r: [5, 6],
     "a long list": lambda r: [0] * 100_000,
     "a deep list": lambda r: _deep(),
-    "a tuple": lambda r: (r, r),
     "an empty tuple": lambda r: (),
-    "a dict": lambda r: {r: 1},
-    "a set": lambda r: {r},
-    "a frozenset": lambda r: frozenset({r}),
     "a deque": lambda r: collections.deque(r),
     "a deque with a maxlen": lambda r: collections.deque(r, maxlen=10),
     "the keys of a dict": lambda r: dict.fromkeys(r, 1).keys(),
@@ -344,32 +369,27 @@ IMPOSTORS: dict[str, Build] = {
     "an object": lambda r: object(),
     "an unrelated object": lambda r: object(),
     "a plain object": lambda r: object(),
-    "an enum member": lambda r: Colour.RED,
     "a member of a str enum": _named,
     "a member of a str enumeration": _named,
     "a member of an enumeration of numbers": lambda r: Level.ONE,
     # subclasses of a plain kind
     "a subclass of str": lambda r: Text(r),
     "a plain subclass of str": lambda r: Text(r),
-    "str subclass": lambda r: Text(r),
     "a str subclass": lambda r: LoudText(r),
     "a long str subclass": lambda r: LoudText("s" * 50_000),
     "a subclass of str whose equality and repr raise": lambda r: HostileText(r),
     "a subclass of str whose methods raise": lambda r: HostileText(r),
     "a hostile text": lambda r: HostileText(r),
-    "hostile-text": lambda r: HostileText(r),
+    "hostile-text": lambda r: LoudText(r),
     "a subclass of str whose hash raises": lambda r: HostileHashText(r),
-    "a subclass of str that raises": lambda r: HostileText(r),
+    "a subclass of str that raises": lambda r: LoudText(r),
     "a text subclass whose methods raise": lambda r: LoudText(r),
     "a text whose every method raises": lambda r: LoudText(r),
     "a subclass of str with its own equality": lambda r: EqText(r),
     "a text subclass whose size raises": lambda r: LenText(r),
     "an int subclass": lambda r: IntSub(1),
-    "int subclass": lambda r: IntSub(3),
     "a huge int subclass": lambda r: LoudInt(10**5000),
     "a float subclass": lambda r: LoudFloat(1.5),
-    "float subclass": lambda r: type("FloatSub", (float,), {})(2.5),
-    "bytes subclass": lambda r: type("BytesSub", (bytes,), {})(b"b"),
     "a list subclass": lambda r: TickList([r]),
     "a tuple subclass": lambda r: TickTuple((r,)),
     "a set subclass": lambda r: TickSet({r}),
@@ -380,7 +400,6 @@ IMPOSTORS: dict[str, Build] = {
     **_ODD,
     **_EXOTIC,
     # objects of the author's own class
-    "a probe": lambda r: Probe(),
     "an unrelated instance": lambda r: Probe(),
     "a bare probe": lambda r: Bare(),
     "a value whose equality raises": lambda r: Raising(),
