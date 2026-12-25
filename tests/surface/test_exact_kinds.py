@@ -25,7 +25,7 @@ from typing import Any
 
 import pytest
 from byoo_surface import forms
-from byoo_surface.layer import bulk, flags, promote
+from byoo_surface.layer import bulk, flags, promote, session
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
 from forms_kit import ANT_FORM, SCAT_FORM
@@ -470,6 +470,52 @@ def test_a_subclass_that_never_ends_in_an_entry_s_value_is_answered_in_time(rout
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
     assert ran == [], ran
+
+
+# ---- each entry hands a caller's value to the one walk that refuses a kind -----------------------------------
+
+ROUTED = {  # each route that reaches the walk through the layer, and the function that hands the walk its value
+    "act_trial": "operations.act",
+    "act_land": "operations.act",
+    "bulk_params": "session._request",
+    "bulk_attach": "session._request",
+    "bulk_land": "bulk.land",
+    "promote_attach": "session._request",
+    "promote_land": "operations.act",
+    "signoff_attach": "operations.act",
+    "call_bulk": "operations.call",
+    "call_act": "operations.call",
+    "bulk_candidates": "bulk.trial",
+    "bulk_handles": "bulk.land",
+    "bulk_attachments": "bulk.land",
+    "promote_records": "promote.trial",
+    "signoff_batch": "flags.signoff",
+}
+
+
+def refusals(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Make `forms.terms_problem` note, for each problem it finds, the function of the layer that handed it the
+    value (`module.function`, past `refuse_kinds`); the notes are the list returned."""
+    walk, found = forms.terms_problem, []
+
+    def spy(*a: Any, **k: Any) -> str | None:
+        problem = walk(*a, **k)
+        if problem is not None:
+            up = sys._getframe(1)
+            while up.f_code is session.refuse_kinds.__code__:
+                up = up.f_back
+            found.append(f"{Path(up.f_code.co_filename).stem}.{up.f_code.co_name}")
+        return problem
+
+    monkeypatch.setattr(forms, "terms_problem", spy)
+    return found
+
+
+@pytest.mark.parametrize("route", ROUTED)
+def test_each_entry_hands_its_value_to_the_walk_that_refuses_a_kind(monkeypatch, route):
+    found = refusals(monkeypatch)
+    status, text, _ran = outcome(route, "list-raising", "direct")
+    assert ROUTED[route] in found, (route, found, status, text[:120])
 
 
 # ---- the dispatcher refuses a kind before it looks for the operation ---------------------------------------

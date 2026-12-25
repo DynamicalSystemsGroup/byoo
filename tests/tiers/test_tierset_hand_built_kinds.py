@@ -118,6 +118,19 @@ def test_a_flag_of_a_tier_that_is_not_exactly_a_bool_is_a_reason_at_its_place(fl
     one_reason(lambda: Tier("a", **kw), f"tier 'a', {flag}", "exactly a bool")
 
 
+def test_the_three_flags_of_a_tier_are_refused_by_its_one_check_of_a_flag():
+    def raised_at(flag):
+        kw = {"blocks": False, "waivable": False, "advisory": False, flag: HOSTILE["one"]}
+        _got, exc = refusal_of(lambda: Tier("a", **kw))
+        assert isinstance(exc, ValueError), f"{flag}: {type(exc).__name__}"
+        tb = exc.__traceback__
+        while tb.tb_next is not None:
+            tb = tb.tb_next
+        return tb.tb_frame.f_code, tb.tb_lineno
+
+    assert len({raised_at(flag) for flag in FLAGS}) == 1, "a flag is judged by a check of its own"
+
+
 @pytest.mark.parametrize(
     "kw",
     [

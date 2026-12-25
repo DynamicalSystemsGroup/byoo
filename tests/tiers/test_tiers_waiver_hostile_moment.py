@@ -25,6 +25,8 @@ import pytest
 from byoo.process import Refusal
 from byoo.shown import TEXT_BOUND
 from byoo.tiers import Tier, TierSet, Waiver, WaiverRoute, WaiverRule
+from byoo.tiers import route as route_module
+from byoo.tiers import waiver as waiver_module
 
 AT = "2026-12-21T12:00:00+00:00"
 LATER = "2026-12-22T12:00:00+00:00"
@@ -138,6 +140,31 @@ def test_a_str_subclass_that_is_no_time_is_refused_as_any_text_is_and_its_repr_n
     assert isinstance(refused, Refusal), type(refused).__name__
     assert refused.cause == "waiver-expiry-malformed", refused.cause
     bounded("expiry", refused)
+
+
+SITES = {  # each place a time of a waiver is read, and a call that hands it the value
+    "at": lambda v: Waiver("c", "s", "j", "by", v),
+    "expires": lambda v: Waiver("c", "s", "j", "by", AT, v),
+    "in_force": lambda v: Waiver("c", "s", "j", "by", AT).in_force(v),
+    "landing time": lambda v: route_check("2000-01-01T00:00:00+00:00", v),
+    "expiry": lambda v: route_check(v, AT),
+}
+
+
+def test_each_place_a_time_is_read_hands_it_to_the_one_reading_of_a_time(monkeypatch):
+    moment, handed = waiver_module._moment, []
+
+    def spy(field, value):
+        handed.append(value)
+        return moment(field, value)
+
+    for module in (waiver_module, route_module):
+        monkeypatch.setattr(module, "_moment", spy)
+    for site, call in SITES.items():
+        v = NOT_TIMES["a str subclass"]()
+        handed.clear()
+        run(call, v)
+        assert any(h is v for h in handed), f"{site}: the time is not read by `_moment`"
 
 
 def test_a_str_subclass_that_is_a_time_is_read_as_its_own_characters():

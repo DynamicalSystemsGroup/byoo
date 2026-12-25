@@ -14,6 +14,7 @@ import dataclasses
 import os
 import subprocess
 import sys
+import types
 import unicodedata
 from collections import OrderedDict
 from dataclasses import dataclass, replace
@@ -34,6 +35,7 @@ from byoo.coupling import (
     check,
     verify_couplings,
 )
+from byoo.coupling.facts import facts_kinds
 from byoo.shown import TEXT_BOUND
 
 from .shelf import FACTS, TYPE, ladder, threshold
@@ -303,6 +305,64 @@ def test_a_value_that_is_not_what_the_field_says_is_one_reason_at_its_place(pos,
     assert r.id == pos.rr, str(r)
     assert pos.where in r.where, str(r)
     assert "which is not" in r.found and pos.phrase in r.found + r.required, str(r)
+
+
+# ---- each place hands its value to the check of its kind in `facts_kinds`
+
+CHECKS = {"exactly a str": "name", "a tuple or a list": "names", "a mapping": "entries"}
+"""The check inside `facts_kinds` that judges a place, by what the place says a value is not; a place that holds
+one declaration is judged by `single`, and `derived` by a check of its own."""
+
+
+def check_of(pos: Position) -> str | None:
+    return None if pos.name == "derived" else CHECKS.get(pos.phrase, "single")
+
+
+def kept(pos: Position) -> str:
+    """The one impostor every place of a kind keeps."""
+    return "a subclass of str that raises" if pos.phrase == "exactly a str" else "a probe"
+
+
+def handed(check: str, run) -> list[object]:
+    """The values the check `check` inside `facts_kinds` was handed while `run` ran."""
+    codes = {
+        c
+        for c in facts_kinds.__code__.co_consts
+        if isinstance(c, types.CodeType) and c.co_name == check
+    }
+    got: list[object] = []
+
+    def profile(frame: types.FrameType, event: str, arg: object) -> None:
+        if event == "call" and frame.f_code in codes:
+            got.append(frame.f_locals["value"])
+
+    old = sys.getprofile()
+    sys.setprofile(profile)
+    try:
+        run()
+    finally:
+        sys.setprofile(old)
+    return got
+
+
+ROUTED = [p for p in POSITIONS if check_of(p) is not None]
+
+
+@pytest.mark.parametrize("pos", ROUTED, ids=[p.name for p in ROUTED])
+def test_each_place_hands_its_value_to_the_check_of_its_kind(pos):
+    value = HOSTILE[kept(pos)]
+    got = handed(check_of(pos), lambda: verify_couplings(COUPLINGS, pos.build(value)))
+    assert any(v is value for v in got), f"{pos.name} is not judged by `{check_of(pos)}`"
+
+
+def test_a_member_of_a_set_is_handed_to_the_check_of_a_name():
+    value = HOSTILE["a subclass of str that raises"]
+    for make in SETS.values():
+        facts = replace(FACTS, derived=make({"d1", value}))
+        got = handed("name", lambda f=facts: verify_couplings(COUPLINGS, f))
+        assert any(v is value for v in got), (
+            f"a member of a {make.__name__} is not judged by `name`"
+        )
 
 
 @pytest.mark.parametrize(("pos", "label"), list(cases())[::7])

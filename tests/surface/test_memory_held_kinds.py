@@ -15,11 +15,13 @@ import datetime
 import enum
 
 import pytest
+from byoo_surface.layer import memory
 from byoo_surface.layer import operations as ops
 from entries_kit import CRATES_OPERATIONS, crate
 from surface_kit import ANA, SEED, bindings_for, crates_installed, surface
 
 from byoo.shown import TEXT_BOUND
+from byoo.step.state import Refused
 
 CALLS: list[str] = []
 
@@ -122,6 +124,30 @@ def test_a_landing_whose_operation_writes_such_a_value_is_refused_and_the_instan
     assert (after.version, after.digest) == (before.version, before.digest)
     assert s.store.history("crates-1") == history
     assert CALLS == []
+
+
+def test_the_store_hands_a_landing_s_records_to_the_step_s_plain_copy(monkeypatch):
+    copy, refused = memory.plain_records, []
+
+    def spy(*a, **k):
+        try:
+            return copy(*a, **k)
+        except Refused:
+            refused.append(a[0])
+            raise
+
+    monkeypatch.setattr(memory, "plain_records", spy)
+    for label, value in HOSTILE.items():
+        s = writing(value, PLACES["a field"])
+        refused.clear()
+        caught(
+            ops.act,
+            s.session(ANA, "crates-1"),
+            "pack",
+            "land",
+            params={"name": "c9", "crate": crate()},
+        )
+        assert refused, f"{label}: the landing is not refused by `plain_records`"
 
 
 @pytest.mark.parametrize("value", HOSTILE.values(), ids=HOSTILE)
