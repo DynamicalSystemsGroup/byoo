@@ -17,7 +17,15 @@ from shown_api import (
     shown_names,
     shown_repr,
 )
-from shown_hostile import HOSTILE, NAMES, TRIPWIRE, HostileFloat, HostileInt, HostileStr
+from shown_hostile import (
+    HOSTILE,
+    NAMES,
+    REPR_SLEEP,
+    TRIPWIRE,
+    HostileFloat,
+    HostileInt,
+    HostileStr,
+)
 from support import budgets, sizes
 
 from byoo.shown import ENTRIES, INT_DIGITS
@@ -314,7 +322,8 @@ def test_the_formatter_never_raises_never_runs_a_method_and_is_quick(label):
     for fn in (plain_text, bounded_text, shown_name, quoted, shown_repr):
         out = fn(value)
         assert type(out) is str
-    assert time.perf_counter() - start < 2, label
+    # capped below the `REPR_SLEEP` seconds a call of `SleepyRepr`'s repr takes, so that no factor lets one through
+    assert time.perf_counter() - start < min(budgets.seconds(2), REPR_SLEEP), label
     assert len(bounded_text(value)) <= 4000
     assert len(shown_name(value)) <= 1100
     assert TRIPWIRE.count == 0, (label, TRIPWIRE.names)

@@ -104,12 +104,17 @@ class HostileFloat(float):
 _ticking(HostileFloat, "__repr__", "__str__", "__format__", "__float__", "__eq__", "__hash__")
 
 
+REPR_SLEEP = 9
+"""Seconds the repr of `SleepyRepr` sleeps: above every scaled limit that is to catch a call of it, at every factor
+up to `budgets.FACTOR_LIMIT` (`test_shown_helper.py`'s `seconds(2)` is 8 at 4)."""
+
+
 class SleepyRepr:
     """An object whose repr sleeps (so a text that asked for it would be slow)."""
 
     def __repr__(self) -> str:
         TRIPWIRE.tick("SleepyRepr.__repr__")
-        time.sleep(3)
+        time.sleep(REPR_SLEEP)
         return "z"
 
     __str__ = __repr__

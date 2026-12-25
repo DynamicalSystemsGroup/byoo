@@ -745,8 +745,8 @@ def test_R11_a_fetch_that_drips_is_cut_at_its_overall_deadline(path):
 
         t = threading.Thread(target=go, daemon=True)
         t.start()
-        t.join(4)
-        assert outcome, "the fetch was still running after 4 s with a 1 s deadline"
+        t.join(budgets.seconds(2 * (1.0 + 1.5)))  # a watchdog at twice the bound below
+        assert outcome, "the fetch was still running at twice its bound, with a 1 s deadline"
         assert outcome[0][0] == "TimeoutError" and outcome[0][1] < 1.0 + budgets.seconds(1.5), (
             outcome
         )

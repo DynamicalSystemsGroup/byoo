@@ -17,6 +17,7 @@ import os
 from pathlib import Path
 
 from child import run_child
+from support import budgets
 
 HERE = Path(__file__).resolve().parent
 
@@ -30,7 +31,7 @@ from byoo_surface.mcp.server import Service, hosted_app
 from surface_kit import ANA, ISSUER
 from test_readiness import INSTANCE, _memory_surface
 
-mode = sys.argv[1]
+mode, slow = sys.argv[1], float(sys.argv[2])
 service = Service(_memory_surface(), INSTANCE)
 port = sdk.free_port()
 url = f"http://127.0.0.1:{port}{sdk.PATH}"
@@ -50,7 +51,7 @@ def answer(name, arguments, bearer):
     tag = arguments["tag"]
     with guard:
         log.append(["start", tag, round(time.monotonic() - began, 2)])
-    time.sleep(1.0 if tag.startswith("slow") else 0.0)
+    time.sleep(slow if tag.startswith("slow") else 0.0)
     with guard:
         log.append(["commit", tag, round(time.monotonic() - began, 2)])
     return Done
@@ -109,10 +110,16 @@ os._exit(0)
 """
 
 
-def _run(mode: str) -> dict:
+OVERLAP_SLOW = 2.7
+"""Seconds each slow call takes in the overlap case: a probe held behind both (sent 0.4 s in) would take 5 s, above
+the probe's scaled bound at every factor up to `budgets.FACTOR_LIMIT`."""
+
+
+def _run(mode: str, slow: float = 1.0) -> dict:
+    """The child's outcome in `mode`, each slow call taking `slow` seconds."""
     done = run_child(
         CHILD,
-        args=[mode],
+        args=[mode, str(slow)],
         env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
         input="",
         timeout=10,
@@ -128,11 +135,13 @@ def _at(log: list, what: str, tag: str) -> float | None:
 
 
 def test_two_overlapping_calls_run_one_after_the_other_and_a_probe_is_answered_meanwhile():
-    got = _run("overlap")
+    got = _run("overlap", OVERLAP_SLOW)
     assert "killed" not in got, "the run did not end in 10 seconds"
     log = got["log"]
     assert _at(log, "start", "slow-b") >= _at(log, "commit", "slow-a"), log
-    assert got["probe"][0] == 200 and got["probe"][1] < 1.0, got
+    # capped below the 5 s a probe held behind both slow calls takes (with half a second to spare)
+    held = 2 * OVERLAP_SLOW - 0.4
+    assert got["probe"][0] == 200 and got["probe"][1] < min(budgets.seconds(1.0), held - 0.5), got
 
 
 def test_a_call_waiting_its_turn_whose_client_has_gone_is_not_run():

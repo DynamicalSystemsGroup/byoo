@@ -15,6 +15,7 @@ from pathlib import Path
 
 from byoo_surface.mcp.server import Service
 from byoo_surface.stores import git as gitstore
+from support import budgets
 from test_readiness import INSTANCE
 from test_readiness_busy import _started
 
@@ -85,7 +86,8 @@ def test_a_lock_that_moves_is_found_by_the_scan_made_when_the_first_is_gone(tmp_
 
 
 def test_a_lock_that_goes_and_is_not_replaced_ends_the_wait_at_once(tmp_path):
-    s = _started(tmp_path / "store", lock_wait=5.0)
+    wait = 10.0  # the store's lock_wait: above the scaled bound below at every factor up to FACTOR_LIMIT
+    s = _started(tmp_path / "store", lock_wait=wait)
     git_dir = Path(s.store.repository(INSTANCE).path)
     service = Service(s, INSTANCE)
     lock = git_dir / (gitstore.STATE_REF + ".lock")
@@ -97,4 +99,5 @@ def test_a_lock_that_goes_and_is_not_replaced_ends_the_wait_at_once(tmp_path):
         assert service.ready() is True
     finally:
         timer.join()
-    assert time.monotonic() - began < 2.0
+    # capped below the 10 s lock_wait, the delay of a probe that waited it out instead of ending when the lock went
+    assert time.monotonic() - began < min(budgets.seconds(2.0), wait)
