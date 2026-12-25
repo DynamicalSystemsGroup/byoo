@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:37 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:45 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -98,3 +98,9 @@ Said at about 10:36.
 Said at about 10:37.
 
 > another way to think of a byoo model is as machine mediate standard operating procedure. its not just text it actually facilitates the enactment of that SOP
+
+## 15. Metrics as loss functions (the Lyapunov-like value function)
+
+Said at about 10:45.
+
+> i think we're missing metrics that can fill the role of the lyapunov-like value function. we can use tradespaces approach to metrics but unlike tradespace where we need metrics to be normatively coded as bigger is better byoo needs to be able to map metrics to loss functions. these are not assume to be driven to zero permanently and we do expect tradeoffs to emerge. the metrics help us drive the system toward a desired state encoded as a vector of zeros without assuming that is acheivable. this will (like tradespace) require some conditions.
