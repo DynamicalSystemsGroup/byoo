@@ -21,7 +21,7 @@ Numbering continues from the first mission.
 
 | WP | Goal | Depends on | Notes |
 |---|---|---|---|
-| **WP9a Mission 1 close-out** | Gate the six parked units (DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a, DEF-HARNESS-CHANNEL with its two follow-ups, DEF-MAKER-DIR, DEF-HARNESS-CLIENT) and CLI-NAME; the ACE's acceptance review of WP8 (TQ1); put the scat-tools licence (PC-30) to the chief engineer; open M4 on green CI with a reviewer's guide | The freeze lifted | Existing scopes and briefs (`pm-handover.md`, `cli-name-byoo.md`); no new scope. WP6b-2's acceptance needs the chief engineer's own run of `docs/guide/agentic.md` (`WP6b-2-review.md`, G-3), then his merge of M4 |
+| **WP9a Mission 1 close-out** | Gate the parked units, CLI-NAME and the defect units found on the way (the units and gates are on `board.md`); the ACE's acceptance review of WP8 (TQ1); put the scat-tools licence (PC-30) to the chief engineer; open M4 on green CI with a reviewer's guide | The freeze lifted | Existing scopes and briefs (`pm-handover.md`, `cli-name-byoo.md`); no new scope. WP6b-2 is accepted on tests (`WP6b-2-decisions.md`); his merge of M4 carries it |
 | **WP9b The repository's front doors** (D-11) | `AGENTS.md`, `README.md` and the PM-rotation line of `ORG.md` were drafted with the Mission 2 documents; WP9b checks them against the state at M4 and corrects them | Approval of the three documents | One writer, one fresh reviewer; read by the chief engineer in M4 |
 
 ## Phase 1: research (D-1)

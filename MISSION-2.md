@@ -41,7 +41,7 @@ The primer gives the theory: the SOP is a protocol in the sense of *Protocols an
 
 ![A byoo instance in its action arena: operators coordinate through its MCP server; machine systems on the left; sensors, actuators and the real world on the right; command and the custodian in the background.](docs/images/action-arena.svg)
 
-DSG has built this pattern many times, each time bespoke; the prior-art index catalogues sixteen. Those systems were hard to read, learn and use, above all for operators. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than the idea needs. This mission refactors byoo to the idea and keeps it thin.
+DSG has built this pattern many times, each time bespoke; the prior-art index catalogues sixteen. Those systems were hard to read, learn and use, above all for operators. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than the idea needs. This mission refactors byoo to the idea and keeps it thin, aiming at a minimum viable product; it supersedes the first mission.
 
 ## Stakeholders
 
@@ -87,7 +87,7 @@ An operator sees, across all running cases, what is theirs to do, what they may 
   - the OB-CAIE and DEER patterns.
 
   The catalogue is outlined.
-- **G8. Simpler and documented.** The core `byoo` package is as small and simple as it can be made (direction 57): smaller, clearer and leaner in dependencies than at M3, with everything else in the parts, the examples or the surface. Laid out and documented to scientific Python practice, so that standard tools generate the reference documentation from the code.
+- **G8. Simpler and documented.** The core `byoo` package is as small and simple as it can be made (direction 57): smaller, clearer and leaner in dependencies than at M3, with everything else in the parts' adapters and representation packages, the examples or a separate surface package (named in D-5). Laid out and documented to scientific Python practice, so that standard tools generate the reference documentation from the code.
 - **G9. Who may do what, kept minimal.** Identities and role assignments come from an upstream identity and role authority, consulted like an oracle; byoo owns neither. Through a typed, drop-in interface, byoo checks the actor's credential and binds the verified identity to roles. The role policy is core role-based access control; a richer identity and role policy is future scope.
 
 ## Non-goals
@@ -111,12 +111,12 @@ Research, then architecture and interface contracts, then detailed design, all b
 
 | Phase | Work | Output | Gate |
 |---|---|---|---|
-| 0. Close Mission 1 | Land the parked units and the `byoo` command; accept TQ1; WP6b-2 after his run of the agentic guide; the scat-tools licence (PC-30) to him; check the front doors against M4 (WP9b) | M4; D-11 | His merge of M4 |
+| 0. Close Mission 1 | Land the parked units and the `byoo` command; accept TQ1; WP6b-2 (accepted on tests, carried by M4); the scat-tools licence (PC-30) to him; check the front doors against M4 (WP9b) | M4; D-11 | His merge of M4 |
 | 1. Research | Flexo MMS and SysML v2; SQLite and MongoDB; oracle interfaces; role-based access control and the identity and role authority; large event logs; MCP servers and images; the fit with DSG's mission-twin work; the concept audit; the catalogue outlined as classes | D-1 | ACE |
 | 2. Architecture and interface contracts | Functional and logical architecture; architecture trade studies; the interface contracts | D-2, D-3 | **His architecture review**; M5 |
 | 3. Detailed design | Physical design inside the contracts; component trade studies; throwaway prototypes | D-4 | ACE *(default)* |
-| 4. Core | Contracts as code; base refactored and documented, SCAT's suite green | D-5 | ACE |
-| 5. Representations and examples | Four representations; examples rebuilt; pattern examples | D-6, D-7 | ACE; M6 |
+| 4. Core | Contracts as code; base refactored and documented; the contract suite green on the examples | D-5 | ACE |
+| 5. Representations and examples | Representations; examples (G7); pattern examples | D-6, D-7 | ACE; M6 |
 | 6. Operator surface | Operator's view, rendered procedure, guides | D-8 | ACE |
 | 7. Close | Simplicity record; README to the delivered state; fresh acceptance review | D-10, D-11 | His acceptance; M7 |
 
@@ -130,7 +130,7 @@ Research, then architecture and interface contracts, then detailed design, all b
 | D-4 | **Detailed design record**: each component's physical design inside the contracts; component trade studies (tools for SysML v2, SQLite and MongoDB; log formats and stores); the prototypes' findings | G1 to G9 |
 | D-5 | **The refactored base**, implementing D-3's contracts as code and serving each class as an MCP server with a command line and an image definition | G1 to G6, G8, G9 |
 | D-6 | **Four representations** (RDF, SysML v2, SQLite, MongoDB), each with an example, and one example spanning systems | G3, G7 |
-| D-7 | **Example classes**: the existing processes and domains rebuilt; OB-CAIE and DEER | G7 |
+| D-7 | **Example classes**: drawn from the existing processes and domains where the product needs them, and OB-CAIE and DEER; each a test fixture and a demonstration | G7 |
 | D-8 | **Operator surface and documentation**: the operator's view; the rendered procedure; guides from writing a class to instantiating it (twice) and using it; the documentation source with its generated API reference | G6, G8 |
 | D-9 | *Dropped* (direction 56): WP6e and the rest of WP7, moved here by OD-1, are superseded | — |
 | D-10 | **Simplicity record** (M3 against the end) and the decisions log | G8 |
@@ -152,8 +152,8 @@ Research, then architecture and interface contracts, then detailed design, all b
 | R-8 | Logged events are attributed and distinguish what byoo landed, what it observed, what an operator reported doing in the world (with evidence) and deviations (allowed only where declared, to the named role, with a rationale, always logged) | One of each logged and read back; an undeclared deviation refused |
 | R-9 | Each class's logging policy states its triggers (event kinds its process and domain ontologies define, and the base's own events such as refusals), what is logged when each fires, how and where, naming the process and domain only through its coupling policies; byoo logs exactly that, to those stores; events are append-only, immutable, schema-versioned, attributed by case, time and actor, content-hashed, partitioned by time and case, and written through a store interface; retention is declared; an instance's working state and response time do not grow with the logs | Two policies over one run log different things and nothing more; a long log keeps size and latency flat; a rewrite refused; partitions and retention checked |
 | R-10 | Each class renders, from its declarations alone, a readable procedure: purpose, roles, stages and steps, checks, sign-offs, metrics, guidance | Each example's rendering, read by the chief engineer |
-| R-11 | Each representation passes the shared contract suite and runs its example through MCP and the command line; each pattern example runs end to end with no code added to the core | The suites and end-to-end tests in CI |
-| R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | A count script written in WP11 (`.py` lines under `src/byoo`; the entries' process modules) and the dependency lists, at M3 and at the end |
+| R-11 | Each representation passes the shared contract suite and runs its example through MCP and the command line; each pattern example runs end to end with no code added to the core; the contract suite runs on the examples, and the guides teach with the same examples (G7) | The suites and end-to-end tests in CI; the guides' tests |
+| R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK where D-2 finds the core needs it; each example's process entry shorter than its first-mission counterpart, where one exists (agentic 258, light 255, heavy 358) | A count script written in WP11 (`.py` lines under `src/byoo`; the entries' process modules) and the dependency lists, at M3 and at the end |
 | R-13 | No change to `src/byoo` before the detailed design is accepted, except phase 0's units; after the architecture review, a change to an interface contract goes back to the chief engineer; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` and of the contracts against the review records; D-1 to D-4 |
 | R-14 | Bring your own: a user writes a class outside the repository with no change to byoo; any class runs as two instances side by side with separate state, cases and logs; the guides' path runs as written | A class in a temporary folder outside the repository; two instances of one example; the guides run as tests through the installed command and MCP |
 | R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; a strict documentation build in CI |
@@ -163,7 +163,7 @@ Research, then architecture and interface contracts, then detailed design, all b
 ## Definitions
 
 - **Good:** operators carry out procedures through byoo with less effort than without it; command trusts the record; each catalogued system could be rebuilt on byoo as a short class instead of a bespoke tool; byoo is smaller and clearer than before.
-- **Good enough:** R-1 to R-17 met, D-1 to D-11 complete, the architecture review passed before detailed design, and the detailed design accepted before phase 4.
+- **Good enough:** R-1 to R-17 met, D-1 to D-11 complete (D-9 dropped), the architecture review passed before detailed design, and the detailed design accepted before phase 4.
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
@@ -172,7 +172,7 @@ Research, then architecture and interface contracts, then detailed design, all b
 - Command and the custodian stand outside the process ontology: their acts arrive as versioned declarations and as systems with affordances; a process's actors are operators.
 - Authority is declared per kind of fact; research may refine the grain.
 - Oracles follow the data-science pipeline convention (a batch of states in, a row of losses per state out, with names) and need no pipeline library; one that cannot evaluate a state returns a typed "cannot be determined".
-- R-12 counts the core only; the representation packages are reported beside it. The MCP SDK sits in the surface package unless the architecture (D-2) finds the core needs it. The R-12 count script lives under `scripts/`.
+- R-12 counts the core only; the representation packages are reported beside it. The MCP SDK sits in the surface package (named in D-5) unless the architecture (D-2) finds the core needs it. The R-12 count script lives under `scripts/`.
 - byoo provides each class's image definition and a local build; publishing images and the hardware are the custodian's.
 - The default log store is local append-only files, partitioned by date and case, using only the standard library; other formats and remote stores come from D-4, outside the core.
 - SQLite and MongoDB are tested against real local stores; `gds-core` is surveyed, never a dependency; other tools come from D-4.
@@ -183,7 +183,7 @@ Research, then architecture and interface contracts, then detailed design, all b
 
 ## Decisions
 
-- **OD-1** (25 Dec, 09:51): the first mission closes without WP6e's runs; WP6e and the rest of WP7 moved here, then were dropped by direction 56.
+- **OD-1** (25 Dec, 09:51): the first mission closes without WP6e's runs; WP6e and the rest of WP7 moved here, later dropped (D-9).
 - **OD-2** (25 Dec, 09:58): RDF, SysML v2, MongoDB and SQLite, all usable; stores may be remote; permissions by state and role; identity deferred, later refined by directions 48 and 49 (G9).
 - **OD-3** (25 Dec, 09:58): a measured simplicity bar (R-12).
 - **The command is `byoo`** (25 Dec, 08:54; `WP7-decisions.md`).

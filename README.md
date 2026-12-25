@@ -21,7 +21,7 @@ Operators use an instance together to coordinate the work that regulates the rea
 
 Version 0.1.0 is the first mission's base. It supports RDF domain ontologies and flat process ontologies, ships the SCAT and ANT pairings and an agentic process on a glossary, and serves them over a command line and MCP. It is not yet on PyPI (#31).
 
-Mission 2 refactors byoo to the design above. The documents are:
+Mission 2 refactors byoo to the design above, aiming at a minimum viable product. The documents are:
 
 - [`MISSION-2.md`](MISSION-2.md), the scope;
 - [`MISSION-2-primer.md`](MISSION-2-primer.md), the theory;
