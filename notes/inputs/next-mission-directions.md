@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:05 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:15 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -47,3 +47,9 @@ Said in chat on 25 Dec 2026, between about 09:00 and 10:05 (New York), and quote
 Said at about 10:05 (New York), while reading the draft.
 
 > a domain ontology needs to be able to support more than one persistence point. its possible a lifecycle model will include reading and writing from a git repository, a flexo MMS instance, and one or more databases. that doesn't mean over complicate it. just make sure that domain ontology wrapper encodes what exists. we're thinking in control theoretic terms so any particular surface we're interacting with has its own read, write and execute affordances our system doesn't assume unilateral control of the systems its reading and writing to. its essentially a gds wrapper so we can think of the process ontologies as a means of implementing a control (or coordination system), it allows us to do distributed control according to a specified strategy by exposing a context dependent set of admissible actions and guidance for their use. this means actions are predicated on the users permissions, the cycle stage, and affordances of the systems we're reading from, and writing to. it may be worth looking at more of our gds work on the blockscience blog, especially the content on MAIDs. i am expecting your first step to be a considerable research spike.
+
+## 7. One authority per fact; byoo's state is an observer
+
+Said at about 10:15 (New York), on the draft's "*default: no synchronisation engine between persistence points*".
+
+> we only ever have one authoritive source of truth for any "fact" in our domain ontology. since byoo coordinates across many sites, any synchronization process required needs to become part of the process ontology. where possible we use reference to the authoritive source for any record, as long as we are clear what the authority is for a record then byoo's own state is a cache, or maybe better understood as an observer. since this is a control theoretic system its fine that the concrete byoo model knows that it has an imperfect picture of the world.

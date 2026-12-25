@@ -14,7 +14,7 @@
 
 byoo works, but its code says more than its idea. The idea is a generalised dynamical system (GDS), in control-theoretic terms ("Directions" 6):
 
-- the **domain ontology** holds the **state space** X. The state may live in more than one persistence point (a git repository, a Flexo MMS instance, one or more databases), each with its own read, write and execute affordances. byoo does not assume unilateral control of the systems it reads and writes: others change them too;
+- the **domain ontology** holds the **state space** X. The state may live in more than one persistence point (a git repository, a Flexo MMS instance, one or more databases), each with its own read, write and execute affordances. byoo does not assume unilateral control of the systems it reads and writes: others change them too. Every fact has exactly one authoritative source, and records refer to it where they can; byoo's own state is an **observer** of the world, an imperfect picture it knows to be imperfect ("Directions" 7);
 - the **process ontology** is a control, or coordination, system: in each context it exposes the **admissible actions** and guidance for their use, so that distributed actors act according to a specified strategy. An action is admissible when the actor's permissions, the lifecycle stage and the affordances of the systems it reads and writes all allow it;
 - the base applies an admitted action, checks that the result is in X, and keeps the trajectory. byoo is, in effect, a GDS wrapper.
 
@@ -28,7 +28,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 - **G2. The lifecycle building block.** A lifecycle state machine is instantiated directly with byoo: its stages, its transitions with their deciders and guards, and per stage the rules in effect and the actions allowed.
 - **G3. The AICC building block.** An ask, ingest, conform, confirm loop is instantiated directly with byoo, over a target in the domain. *Conform* produces candidate records that provably meet the stated admissibility criteria; *confirm* produces views of them and asks the actor to accept or revise, until they sign off. An AICC loop can run inside a lifecycle stage.
 - **G4. The drill-down, as the coupling rules.** What may be written or changed is limited as a function of the lifecycle stage and of the AICC step, stated in the domain's own language (for RDF, SHACL and SPARQL). This is the general way of stating coupling rules between the process and the domain.
-- **G5. Contracts that do not assume RDF, over several persistence points.** The domain side is factored behind a clear interface contract whose errors are typed, so that a conformance finding (the content does not meet the domain's rules) is always told apart from a bug in the code ("Directions" 5). A domain ontology encodes the persistence points that exist and the read, write and execute affordances of each, without more machinery than that ("Directions" 6). The contract holds for any representation of the state, for stores local or remote, and for state that other systems also change. Four representations are usable, to force the contracts to be generic (OD-2): RDF, SysML v2 textual notation (`*.sysml` files), a local SQLite database, and a local MongoDB.
+- **G5. Contracts that do not assume RDF, over several persistence points.** The domain side is factored behind a clear interface contract whose errors are typed, so that a conformance finding (the content does not meet the domain's rules) is always told apart from a bug in the code ("Directions" 5). A domain ontology encodes the persistence points that exist, the read, write and execute affordances of each, and which one is the authority for each kind of fact, without more machinery than that ("Directions" 6 and 7). byoo's copy of a fact is an observation of its authority, not a second source of truth. The contract holds for any representation of the state, for stores local or remote, and for state that other systems also change. Four representations are usable, to force the contracts to be generic (OD-2): RDF, SysML v2 textual notation (`*.sysml` files), a local SQLite database, and a local MongoDB.
 - **G6. The examples use the building blocks.** The registry's process entries (agentic, heavy, light) are rebuilt from lifecycle and AICC; the domain entries (SCAT, ANT, glossary) run on the refactored base; and each of the other three representations runs an example pairing end to end.
 - **G7. Simpler.** byoo is easier to read, maintain, use and extend than at M3, with few dependencies, each a trusted library ("Directions" 4).
 
@@ -40,7 +40,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 - **Keeping today's Python interfaces.** Nothing is published, so interfaces may change; SCAT's user-facing behaviour is still preserved (R-8).
 - **A graphical interface, a live hosted service (#34), performance work.**
 - **The corpus catalogue and other new domains**, beyond the representation cases of G5.
-- **Control of the systems byoo reads and writes.** byoo does not lock, administer or replicate between them: it reads each as it is, acts within its affordances, and refuses rather than overwrites when a system changed under it *(default: no synchronisation engine between persistence points)*.
+- **Control of the systems byoo reads and writes, and a synchronisation engine.** byoo does not lock or administer them: it reads each as it is, acts within its affordances, and refuses rather than overwrites when a system changed under it. Any synchronisation a pairing needs between sites is part of its process ontology, as declared actions, never a hidden mechanism of byoo ("Directions" 7).
 - **Identity** (OD-2). For now an actor's identifier is a GitHub handle, and the user brings their own credentials for any other system they need to create, read, update, delete or execute in; byoo stores and manages no such credentials. The identity concept is deferred.
 
 ## Deliverables
@@ -72,6 +72,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 | R-5a | The domain interface's errors are typed: a conformance finding and a failure of the code are distinct types, and no code failure is ever reported as a finding or a finding as a code failure | A contract test, run against each representation, that plants each kind and checks how it is reported |
 | R-5b | No part of the core assumes the store is local: a store is reached through a connection the user supplies, and a store at a non-default location works the same | Inspection of the interface, and a test that runs the contract suite against a store at a supplied location |
 | R-5c | A domain ontology can declare more than one persistence point, each with its read, write and execute affordances. An action that needs an affordance a point lacks is refused, naming the point and the affordance; a change made outside byoo is seen at the next read and is never overwritten | A pairing over two persistence points of different representations; a test of a missing affordance; a test of an outside change |
+| R-5d | Each kind of fact in a domain ontology has exactly one declared authoritative persistence point. byoo's copy of a fact records where and when it was observed, and refers to its authority where the representation allows. Nothing in the core copies state between persistence points except a declared action of the process ontology | Assembly refuses a kind of fact with no authority or with two; a test reads the observation's source and time back; an inspection and a test that the core moves no state between points on its own |
 | R-6 | An AICC loop records each revise round, so that what was asked, conformed, shown and decided can be read back | A test that runs ask, conform, revise, conform, accept, and reads the rounds back |
 | R-7 | Each concept the audit (D-1) removes or moves out of the core is gone from the core, and each one it keeps is used by an example | Inspection against D-1; a test that each kept concept is reached by an example |
 | R-8 | SCAT's behaviour is preserved: SCAT's test suite passes (5,759 passed, 26 skipped at M3), and any changed test is listed with its reason and approved | CI, and the list in D-9 |
@@ -86,7 +87,7 @@ This mission refactors byoo so that its code matches that idea and is generally 
 
 ## Definition of good enough
 
-- R-1 to R-12 (with R-3a, R-5a, R-5b and R-5c) met; D-0 to D-10 complete.
+- R-1 to R-12 (with R-3a, R-5a, R-5b, R-5c and R-5d) met; D-0 to D-10 complete.
 
 ## Definition of done
 
@@ -96,7 +97,7 @@ Good enough is met, **no open item remains unresolved**, and the supervisor has 
 
 - This scope is a new mission document, `MISSION-2.md`, with its decisions in `work-packages/MISSION-2-decisions.md`, approved verbally as the first mission was *(default)*.
 - The first package is D-0, the research spike, then D-1 (the concept audit) and D-2's trade studies, all before any code changes; the work breakdown is planned from them *(default)*.
-- Several persistence points are encoded, not orchestrated: no synchronisation engine between them, and a change made outside byoo is refused rather than merged (the non-goal on control) *(default)*.
+- R-5d declares the authority per kind of fact (a record type, or a part of one where a representation splits it), not per individual record; D-0 and D-2 may refine the grain *(default)*.
 - D-1's dispositions come to the chief engineer for approval as one item, as a decision gate, before the base is changed *(default)*.
 - The tool candidates listed in D-2 are a starting list; each study may add or drop candidates *(default list)*.
 - The SQLite and MongoDB cases are tested against real local servers or files, not mocks, with the CI setup (for example a MongoDB service container) chosen in D-2 *(default)*.
