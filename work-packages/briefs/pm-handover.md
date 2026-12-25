@@ -300,3 +300,4 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - Gate62, when unfrozen: dev + the six above (the harness three stack: CHANNEL, MAKER-DIR, CLIENT).
   - WP6e U3 to U5 briefs are on dev (46090664). No WP6e run before M3 merges and the ACE says start.
   - Nothing of PM6's is running (no writer, reviewer, gate or watcher). watchdog.py and gate-guard.py were left for the ACE.
+- **08:55 queue addition (ACE; still frozen):** CLI-NAME, the command renamed from `byoo-surface` to `byoo` (the chief engineer, WP7-decisions 08:54; brief work-packages/briefs/cli-name-byoo.md, a3afff82), is the first unit after the parked six. It touches about 95 files including tests and deploy: gate it on its own or with the parked units, never stacked under a gate already running.

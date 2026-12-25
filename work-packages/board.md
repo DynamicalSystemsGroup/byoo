@@ -400,3 +400,17 @@ Merged into dev: gate60 (TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b; 2723084d). macOS 
 | TQ1-U5b5a (the last TQ1 unit) | gate61 93b42d53 | reviewed PASS; gate60 merged in, with the U1c conflict resolved and checked | ci/gate61 and macOS g61 full running |
 | DEF-WALKER-BEARER | | writer running (the ACE's ruling: service-side bearers as digests) | review, then a gate; ships in the next milestone PR |
 | WP6e U3 to U6 | | prep: U3/U4/U5 briefs drafting; WP6e-U6a (the review skeleton) writing | no run until M3 merges and the ACE says start |
+
+## State at 25 Dec 08:55 (PM6; FROZEN at the chief engineer's order; supersedes the sections above where they differ)
+
+Merged into dev: gate61 (TQ1-U5b5a; 4b4ef828). All TQ1 units are on dev. Nothing is running.
+
+| Unit | Branch head | State | Next, when unfrozen |
+|---|---|---|---|
+| DEF-WALKER-BEARER | be52912e | reviewed PASS | gate62 |
+| DEF-FORM-GUARD | 114c88a2 | reviewed PASS | gate62 |
+| WP6e-U6a | d9b1abd2 | reviewed PASS | gate62 |
+| DEF-HARNESS-CHANNEL | dda4fcff | reviewed PASS; two follow-ups not started | follow-ups, then gate62 |
+| DEF-MAKER-DIR | 14dd2ae0 | fix round done | PM delta check, then gate62 |
+| DEF-HARNESS-CLIENT | 4e4709f9 | fix round done | PM delta check plus the mid-run arrival test, then gate62 |
+| CLI-NAME (the command is `byoo`; brief work-packages/briefs/cli-name-byoo.md, a3afff82) | | queued: the first unit after the parked six | write and review; about 95 files including tests and deploy, so gated on its own or with the parked units, never stacked under a running gate |
