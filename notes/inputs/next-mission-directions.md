@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 12:20 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:32 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -264,3 +264,9 @@ Said at about 12:18, on the abstraction-levels figure.
 Said at about 12:20, with a crop of the figure that leaves out the sibling classes and the second instance.
 
 > i think we just keep this part. the other stuff introduces more complexity to the diagram and i dont think it earns its place.
+
+## 39. Metrics are surrogates; command rescopes them
+
+Said at about 12:32, after the second review was applied.
+
+> let's make sure we understand that the metrics are surrogates for goals in the real world and command has the authority to rescope them

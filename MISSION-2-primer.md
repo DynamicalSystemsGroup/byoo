@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 38 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 39 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -46,6 +46,7 @@ Four further points matter for byoo.
 
 - **Stability, not arrival.** Stability is persistence of function under disturbance; the equilibrium may be a pattern, not a fixed point. Nothing need be "done".
 - **Second order.** The rules sit inside the state and change too, on a slower horizon (governance acts on the protocols).
+- **Surrogates.** A property V is a measurable surrogate for a goal in the real world, not the goal itself. Holding V in its error ball serves the goal only while the surrogate tracks it; when outcomes show that it no longer does, the party with the authority rescopes V. In byoo that party is command (§4).
 - **Imperfect compliance.** The guarantee holds only for actions within Uₓ; violations are bounded, not assumed away.
 - **Polycentricity.** Each actor has observables and controllables; dynamics split into local action-situations f = [fₖ], with many properties Vⱼ entangled.
 
@@ -60,7 +61,7 @@ Four further points matter for byoo.
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
-| V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty; its functions are drop-in oracles, checked by type |
+| V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty: command's surrogates for its real-world goals, as drop-in oracles checked by type, in a versioned declaration command may rescope (scope R-7) |
 | Rules, norms and shared strategies | **Normative guidance**: MUST and MUST NOT bound Uₓ (violations refused); SHOULD and SHOULD NOT shape g without restricting it (warnings); MAY and MAY NOT state freedoms (scope G2, R-5) |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The conditioned measures held within a small error ball around zero, declared as a tolerance, and visible in the logs; zero need not be attained or held |
@@ -80,7 +81,7 @@ A procedure is enacted in an **action arena**: machine systems that actors read 
 
 | Party | Its act | In byoo |
 |---|---|---|
-| Command | Sets the objectives, as measures, provides the SOPs and grants the authorities, informed by real-world outcomes: the slower, second-order loop of §2, outside byoo | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
+| Command | Sets the objectives, as measures that are surrogates for its real-world goals, provides the SOPs and grants the authorities; informed by real-world outcomes, it rescopes the measures when they drift from the goals: the slower, second-order loop of §2, outside byoo | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
 | Custodian | Hosts and secures the systems | The runtime (a container image on cloud or local hardware), the persistence points, their affordances and the log stores: systems byoo runs on and does not administer |
 | Operator | Produces outcomes in the real world | The actors of the process; byoo represents their world, shows them their next actions, and records what they did |
 
