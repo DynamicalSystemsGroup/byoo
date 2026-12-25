@@ -122,8 +122,6 @@ NOT_TEXT = {
 # each entry is tried with one of them (a str subclass, which a check by `isinstance` would let pass); every one is
 # tried at the shared rules every entry asks (`status_kind_refusal`, `read_status`)
 KEPT = {"a subclass of str": NOT_TEXT["a subclass of str"]}
-# a status left is read, not refused: its entries are tried with a value of no str kind that writes any method run
-KEPT_LEFT = {"a probe": NOT_TEXT["a probe"]}
 TEXTS = {
     "a text": "open",
     "the empty text": "",
@@ -302,7 +300,7 @@ def test_permissions_refuse_a_status_that_is_not_exactly_a_str(make):
     refused_status(got, value, "the status asked")
 
 
-@pytest.mark.parametrize("make", KEPT_LEFT.values(), ids=KEPT_LEFT)
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
 def test_permissions_read_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(Permissions(ontology()).check, "keeper", "edit", from_status=value)
@@ -326,7 +324,7 @@ def test_permissions_judge_a_text_and_none_as_before(text):
 # ---- the status gate
 
 
-@pytest.mark.parametrize("make", KEPT_LEFT.values(), ids=KEPT_LEFT)
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
 def test_the_gate_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(StatusGate(ontology()).decide, "lock", value, "locked", role="keeper")
