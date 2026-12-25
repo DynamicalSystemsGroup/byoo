@@ -36,7 +36,7 @@ Found 791 errors.   (203 fixable)
 
 Missing-docstring rules alone (`--select D100,D101,D102,D103,D104,D105,D106,D107`): D102 103, D107 37 (public `__init__`; numpy convention ignores D107, so it is outside the 791), D105 36, D101 17, D103 7, total 200. D100 and D104 (module and package) are 0. Top-level `def`/`class` definitions without a leading underscore: 291 (`grep -rn "^def [a-z]\|^class [A-Z]" src/byoo \| wc -l`), counted for scale, not a denominator for the 200 (methods are not in it).
 
-Worst files by missing docstrings: `records/kinds.py` 17, `step/state.py` 11, `records/history.py` 11, `records/port.py` 10, `process/port.py` 10, `domain/loader.py` 9, `assembly/__init__.py` 8. The 791 total includes private items (ruff counts items without a leading underscore as public, including those in modules outside `__all__`), so it overstates the public gap until the public set is declared (GAP-2).
+Worst files by missing docstrings: `records/kinds.py` 17, `step/state.py` 11, `records/history.py` 11, `records/port.py` 10, `process/port.py` 10, `domain/loader.py` 9, `assembly/__init__.py` 8. Ruff treats a name as public unless it or its module starts with an underscore, and no module here does, so the 791 includes items in modules outside the `__all__` lists; the public gap may be smaller once the public set is declared (GAP-2).
 
 Style findings (D205, D209, D401) are layout of existing prose docstrings: a multi-line summary with no blank line after the first line, and the closing quotes on the last text line. Both are one house habit, repeated over about 200 docstrings. Mass changes belong in one mechanical unit (203 are autofixable).
 
