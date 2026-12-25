@@ -55,7 +55,7 @@ Written by the PM session so that a fresh PM can take over. The ACE's re-entry f
 - **No units are open and no agents of mine are running.** `git worktree list` shows only the main checkout; no `byoo-surface` containers or volumes.
 
 ### The gate procedure (as run for G38 to G40; repeat it)
-- **Script:** `work-packages/briefs/gate-shards.sh <tree> <label> [workers]` (the repository copy is now the G38 version: the bounded-text file `tests/test_bounded_everywhere.py` is its own shard, `s3b-bounded`, because it peaks at 2.3 GB). Start it from a COPY (`cp work-packages/briefs/gate-shards.sh $S/gate-shards-<label>.sh; bash ...`): bash reads a script as it runs. Verdict `S/<label>-verdict.txt` ends with `DONE`; judge by rc of every shard, the SCAT counts equal to the baseline, and the empty `<label>-coverage.diff`.
+- **Script (since gate51b):** the gated tree's own `scripts/gate-shards.sh <tree> <label> [workers] [shard...]`, its shards from `scripts/shards.py` (see `gate.md`, the lock and guard paragraph). Start it from a COPY (`cp <tree>/scripts/gate-shards.sh $S/gate-shards-<label>.sh; bash ...`): bash reads a script as it runs. Verdict `S/<label>-verdict.txt` ends with `DONE`; judge by rc of every shard, the SCAT counts equal to the baseline, and the empty `<label>-coverage.diff`.
 - **Tree:** `git worktree add ../byoo-wt/gate-trees/gateN -b gateN dev`, `git merge --no-ff <unit>`, `git status --porcelain` empty (the script refuses otherwise: exit 2). It waits for load under 15 (exit 3 after 30 minutes). Nothing else of the PM's runs while a gate runs.
 - **Full gate** (default): fast stages, locality, domain, surface, bounded, rest under `BYOO_FULL=1`, SCAT suite, SCAT lint, coverage check. Takes it for any slice that changes `src/` call sites, `packages/*-entry/`, `packages/scat-tools/`, `baselines/` or `uv.lock`, and for the last slice of a stack.
 - **Quick gate** (`QUICK=1`): the same shards without `BYOO_FULL`, SCAT suite or SCAT lint, plus the coverage check. The ACE accepts it for docs, tests and a check-script step only (G40). A slice that touches nothing under the paths above gates on quick plus `tests/surface` under `BYOO_FULL=1`.
@@ -79,7 +79,7 @@ Written by the PM session so that a fresh PM can take over. The ACE's re-entry f
 
 ## PM5 to PM6 (24 Dec 2026, about 18:45; supersedes PM4's WP8-CI1 section and anything above where they differ)
 
-**Read first, every turn:** `work-packages/briefs/ace-orders.md` (the ACE's orders, newest first), then this section. Report to the ACE session `local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f` with SendMessage; sign "PM6". Shared notes folder: `/Users/z/Library/Application Support/Claude/side-session-notes/local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f`. Scratchpad `S` = `/private/tmp/claude-501/s/028331487638/scratchpad` (PM4's; the watchdog, pid 89394, and `gate-guard.py`, pid 3037, run from there: leave both until CI1-S merges, then restart the guard by PID with the new code).
+**Read first, every turn:** `work-packages/briefs/ace-orders.md` (the ACE's orders, newest first), then this section. Report to the ACE session `local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f` with SendMessage; sign "PM6". Shared notes folder: `/Users/z/Library/Application Support/Claude/side-session-notes/local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f`. Scratchpad `S` = `/private/tmp/claude-501/s/028331487638/scratchpad` (PM4's; the watchdog, pid 89394, runs from there, and `gate-guard.py` runs from the main checkout under `python3`, restarted by PM5 with WP8-GUARD-SCOPE's code: its pid is the last "gate-guard started" line of `$S/gate-guard.log`).
 
 ### Standing rules added on 24 Dec (all binding)
 
@@ -101,33 +101,18 @@ Written by the PM session so that a fresh PM can take over. The ACE's re-entry f
 - **`main`:** only the chief engineer merges to it. Push only `dev` and `ci/gateNN` (the CI1-S writer had `ci/wp8-ci1-s`). Nothing live.
 - **Converge to done:** nothing beyond each scope's R-items.
 
-### Units in flight (worktrees under `/Users/z/Documents/GitHub/byoo-wt/`; every head below has dev 5dc1b1a0 merged in unless said)
+### Closed by PM5 (24 Dec, about 22:00)
 
-| Unit | Head | State | Next |
-|---|---|---|---|
-| WP6b2-B3 (B3a, B3b, B3c) | 99db58cd | reviewed; surface shard green (11,012); B3a's red stands under the red rule: "32 on assertions, 2 on StopIteration (next() on the empty stub before the assertion)" | in gate49 |
-| WP6b2-B4 | 0143289c (rounds 2 and 3 at 0b0a9018) | reviewed; ACE-ruled rounds 2 (option b: hard finding `SIGNOFF-ONLY-BY-ACCEPTANCE` below accepted, CC-3 threshold from accepted) and 3 (route C, the named limit); PM delta check of both PASS | surface shard after gate49, then gate50 |
-| TQ1-U6a | 3ed1de4b (round 2 at 6165fd00) | reviewed PASS; round 2 (100 ms workload, one recalibration, `Bound` shows the factor, rule 7's two sentences) delta PASS | after gate49: `tests/test_bounded_everywhere.py` under `BYOO_FULL=1` (was SIGTERMed when gate49 started), re-measure `REFERENCE_SECONDS` (0.098, measured at load 7 to 9) at low load; then gate50. Afterwards move B3c's BOUND=10 into budgets |
-| WP8-CI1-V | ec053815 | reviewed PASS (security first: signoff refuses exactly as the direct act) | surface shard after gate49, then gate50 |
-| WP8-CI1-W | bf787f62 | `scripts/check-refs.sh` reads clones by `--git-dir` only, status with optional locks off; PM delta PASS (ACE: delta only) | gate50 (scripts and tests only: quick gate allowed) |
-| WP8-CI1-S | 18d45b93 | done, IN REVIEW (fresh reviewer started 18:50): CI as a 5-shard matrix plus checks, scat and coverage jobs (trial run 51683579249 all green, 31 min wall); one shard source `scripts/shards.py`; the gate script moved to `scripts/gate-shards.sh` (the briefs copy is a pointer); the gate writes a PID lock (`scripts/gate-lock-path`), and `gate-guard.py` acts only while it names a live PID | one fresh reviewer, then gate50 or its own gate; after merge restart gate-guard by PID; update `gate.md` and this file to the new path and the coverage log |
+Live units and their next steps are PM6's, in `board.md` and PM6's own notes; the table that stood here is superseded. Merged into dev since this section was written: gate49 (WP6b2-B3; 244e692d), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, Linux proof ci/gate51b under the superset rule), gate51b (PM6: WP6b2-B4b, WP6b2-B5, WP8-CI1-S, G51-fix; d8258828), WP8-GUARD-SCOPE (the guard's scope; this push). The worktrees of every merged unit are removed (branches kept), and merged review trees in `$S` are deleted.
 
-| TQ1-U1a | from 5dc1b1a0 | writing (started 19:05; brief `tq1-brief-u1a.txt`): no fork while threads run in `tests/support/pool_support.py` (ACE 17:35) | review, then a gate |
-| WP6b2-B5 | from 1709ab58 (B4 0143289c + CI1-V) | writing (started 19:05; brief `wp6b2-brief-b5.txt`): the finish line `tests/use_path`, `docs/agentic/use-path.md`, `docs/guide/agentic.md` and its test, the glossary block; NOT `WP6b-2-review.md` (it turns `test_future_work_record_rows`'s pending check red; with the ACE) | review, then a gate after B4 and CI1-V |
+Rules added after 18:45 (binding):
 
-Unmerged branches kept (no worktree): `gate45`, `gate46` (superseded: every non-merge commit is in dev).
-
-### gate49 and gate50
-
-- **gate49** = gate48's head a13f6ae3 + WP6b2-B3, head 6e46d3f9, tree `byoo-wt/gate-trees/gate49`, on `ci/gate49` (run 51684761153). macOS started about 18:18 from `$S/gate-shards-g49.sh` (verdict `$S/g49-verdict.txt`); at 18:40: s1 40, s3b 1128, s4 22,762/9, SCAT 5759/26 done; fast, s2, s3, coverage running. When both are green: merge into dev (it sits on gate48's head, which dev now holds), merge rows, delete `ci/gate49`.
-- **gate50 plan:** dev after gate49 + TQ1-U6a + WP6b2-B4 + WP8-CI1-V + WP8-CI1-W (+ WP8-CI1-S if reviewed in time; it changes the gate script itself, so if it is in, run gate50 with the gated tree's own `scripts/gate-shards.sh`). Before it: the surface shards for B4 and CI1-V and U6a's bounded run, one at a time, with no gate running. Full gate (B4 touches an entry package).
-- **After gate50 (the ACE's order):** the class 1 fork fix (pool_support with a forkserver or spawn context, or forking before threads; a test under `-W error::DeprecationWarning`), then the rest of TQ1 tier 1, then tier 2 (2, 2b, 7) and U5a to U5e. WP6b-2 B5 (the finish line; may split B5a/B5b) after B4 merges. WP6e U1 after WP6b-2 lands the glossary entry and agentic-on-glossary.
-
-### Records batch owed (pending list: `/private/tmp/claude-501/s/028331487638/scratchpad/records-batch-pending.txt`)
-
-- FW rows plus issues: FW-47, no pairing can check a field against the step's own attestation (step.py:407/413/615; ACE; cite B4's named limit in `docs/registry/registry.md`); FW-48, CI1-V's two surviving mutants (signoff's "kinds checked first" claim unpinned; the trial dropped on the trial-plus-batch path). Pushed with this handover (issues #29, #30).
-- `board.md`: a state section for 24 Dec (this section's table). Burn-down chart to the ACE on each acceptance or scope change.
-- Merge rows for gate49 (B3, with B3a's red) and gate50 (B4: "sign-off held by the coupling (hard below accepted, CC-3 from accepted); r2's GLO-SIGNOFF id pin corrected to kind+status+message (ACE: the base's documented naming, not a weakening); the sign-off names are the accepting person's word, not checked against the attestation (named limit, ACE ruling; the base hands neither operation nor judge X_P)").
+- **Reviewer briefs** say: "never run any gate script, old or new, outside a temporary copy whose lock and image tags are your own" (ACE 19:10, after the 18:45 incident), and never run `gate-guard.py` with any argument (it has no dry mode).
+- **A unit that edits a module a child process imports** lists those children in its brief and runs them (ACE 19:45, gate50's red).
+- **A test file that fans out to processes** registers itself in `tests/domain/test_worker_cap.py`, and its brief names that test (gate49's red).
+- **A new test folder or top-level test file** is named in `scripts/shards.py`, or the coverage check fails (gate51's red).
+- **Superset rule** (ACE 20:25): when a later gate's tree contains an earlier gate's head and is green on macOS and on its `ci/` run first, the earlier gate merges on that proof ("Linux proof: ci/gateNN run <id>, a superset tree"), in order; a later red in the older run is that tree's alone and needs no action; cancel the older runs after the merges.
+- **After TQ1-U4 lands**, every gate verdict records "fork-with-threads warnings: <n>" (expected 0; grep the shard logs for "multi-threaded").
 
 ### Lessons of 24 Dec
 
@@ -136,6 +121,11 @@ Unmerged branches kept (no worktree): `gate45`, `gate46` (superseded: every non-
 - A writer's test ran the real gate script under its real name, and the old guard took it for a gate and SIGTERMed a surface shard (17:33): CI1-S replaces the name match with a PID lock.
 - A records push during a long CI run queues behind it: batch.
 - A security question is settled by a probe, not a reading (the person-bound probe on gate48: none lands; it also found the signoff defect, unit CI1-V).
+- 18:45: a reviewer ran the old gate script to try a dry run it did not have; it started a real gate, spiked the load to 48 and rebuilt the D7 image from the wrong tree (gate49b re-ran D7 on a rebuilt image). Hence the reviewer rule above.
+- gate50: a test module that a server child imports as its token hook gained a top-level `from support import ...`; the child has only `tests/surface` on its path, so 7 surface tests failed. Hence the child-process rule.
+- gate51: units that each added a test folder met a new shard list that did not name them; the coverage check caught it.
+- A security review after gate50 found that a sign-off coupling compared a field with `==`, so a one-element list slipped past it while the graph read it as set (unit B4c). A probe settled it in a minute.
+- The guard runs under the machine's python3 (3.9), the tests under 3.12: a 3.10 feature passed the tests and would have crashed the guard. Replaying the guard's own log under its interpreter caught it.
 
 ## Mutant slots (ACE, 22 Dec evening)
 Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` succeeds, release only what you took; the second only while the 1-minute load is under 15), one mutant per hold with a 300 s limit (macOS has no `timeout`: use `perl -e 'alarm 300; exec @ARGV' ...`). The PM has a third slot of its own, `S/mutant.lock.pm`, used only by the PM for the mutants that decide a merge (the delta checks of fix rounds), under the same discipline: one per hold, time-limited, load under 15, released after each. A lock that has existed for a long time is not stale by that fact: find the owner (`ps`, cwd of the process) and ask it; nobody but the holder removes it.
