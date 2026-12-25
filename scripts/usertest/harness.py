@@ -65,13 +65,15 @@ in. It is never written where the run leaves files: the harness takes it, as it 
 (out of every string of a JSON line, whatever escapes it; a partial line waits for the rest or the end); out
 of every text it writes itself (run.json with its findings and leftovers, the transcript, actions.jsonl);
 and, after the run, out of every file, file or folder name and link target of the agent's working folder
-(before it is copied to OUT/work), of OUT and of each shared folder: a file that is JSON, whole or line by
-line, out of every string it decodes to (then written again), any other by the forms above; a name by the
-forms above or as the body of a JSON string (renamed to the redacted string, escaped again). Each such file,
-name or link is a harness finding that names no credential, and so is each file it cannot read ("could not
+(before it is copied to OUT/work), of OUT and of each shared folder: a file by the forms above and, if it
+is JSON whole, out of every string it decodes to, else out of every string of each of its JSON lines (what
+changed is written again, a lone surrogate as an escape); a name, and each part of a link's target, by the
+forms above and then as it reads once each valid JSON escape in it is decoded (a stray quote or a bad escape
+left as it is; the new name escaped again, so that it stays one name). Each such file, name or link is a
+harness finding that names no credential, and so is each file or name it cannot read or change ("could not
 be checked"); the run's records are written whatever it finds. Its limits: a credential in an encoding the
-harness cannot predict (base64, say) on a line or in a file that is not JSON is not found; and a line of
-output that never ends is held until the run ends, then stripped, so it shows late.
+harness cannot predict (base64, say) is not found anywhere, only its forms above and JSON's escapes are; and
+a line of output that never ends is held until the run ends, then stripped, so it shows late.
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -178,7 +180,10 @@ def _cleaned(line: bytes, secrets: Sequence[bytes]) -> bytes:
         changed: list = []
         value = _strings(value, [secret.decode(errors="replace") for secret in secrets], changed)
         if changed:
-            line = json.dumps(value, ensure_ascii=False).encode()
+            try:
+                line = json.dumps(value, ensure_ascii=False).encode()
+            except UnicodeEncodeError:  # a lone surrogate: written as an escape
+                line = json.dumps(value).encode()
     return _withheld(line, secrets)
 
 
@@ -191,30 +196,46 @@ def _parses(data: bytes) -> bool:
 
 
 def _file_cleaned(data: bytes, secrets: Sequence[bytes]) -> bytes:
-    """A file's bytes with each secret taken out: if the whole file is JSON, or each of its lines is (blank
-    lines aside), as `_cleaned` takes it out of a line; else from its bytes in every form."""
+    """A file's bytes with each secret taken out: as `_cleaned` takes it out of a line, from the whole file if
+    it is JSON, else from each of its lines (a file holding none is rejoined as it was)."""
     body, end = (data[:-1], b"\n") if data.endswith(b"\n") else (data, b"")
     if _parses(body):
         return _cleaned(body, secrets) + end
-    lines = body.split(b"\n")
-    if len(lines) > 1 and all(_parses(line) for line in lines if line.strip()):
-        return b"\n".join(_cleaned(line, secrets) for line in lines) + end
-    return _withheld(data, secrets)
+    return b"\n".join(_cleaned(line, secrets) for line in body.split(b"\n")) + end
+
+
+ESCAPE = re.compile(r'\\(?:u([0-9a-fA-F]{4})|(["\\/bfnrt]))')
+SIMPLE = {'"': '"', "\\": "\\", "/": "/", "b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
+
+
+def _unescaped(text: str) -> str:
+    """A text with each valid JSON escape in it decoded, one at a time (anything else left as it is)."""
+    decoded = ESCAPE.sub(lambda m: chr(int(m[1], 16)) if m[1] else SIMPLE[m[2]], text)
+    try:  # a surrogate pair made one character
+        return decoded.encode("utf-16", "surrogatepass").decode("utf-16")
+    except UnicodeDecodeError:
+        return decoded
 
 
 def _renamed(name: str, secrets: Sequence[bytes]) -> str | None:
-    """A name with each secret taken out, or None if it holds none: by its forms, or as the body of a JSON
-    string (every escape decoded; the new name escaped again, `/` too, so that it stays one name)."""
+    """A name (or a part of a link's target) with each secret taken out, or None if it holds none: by its
+    forms, then from what it reads as once its JSON escapes are decoded (the new name then escaped again: a
+    backslash, `/`, NUL and a surrogate, so that it stays one name)."""
     texts = [secret.decode(errors="replace") for secret in secrets]
-    if any(text in name for text in texts):
-        return _redacted(name, secrets)
-    try:
-        decoded = json.loads(f'"{name}"')
-    except (ValueError, RecursionError):
-        return None
-    changed: list = []
-    new = _strings(decoded, texts, changed)
-    return json.dumps(new, ensure_ascii=False)[1:-1].replace("/", "\\/") if changed else None
+    new = _redacted(name, secrets) if any(text in name for text in texts) else name
+    decoded = _unescaped(new)
+    if any(text in decoded for text in texts):
+        for text in sorted(texts, key=len, reverse=True):
+            decoded = decoded.replace(text, WITHHELD.decode())
+        new = "".join(
+            "\\\\"
+            if c == "\\"
+            else f"\\u{ord(c):04x}"
+            if c in "/\0" or 0xD800 <= ord(c) < 0xE000
+            else c
+            for c in decoded
+        )
+    return new if new != name else None
 
 
 def _shown(path, secrets: Sequence[bytes]) -> str:
@@ -422,13 +443,11 @@ def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
     links' targets (links never followed); its findings, which name no secret. It never raises: what it cannot
     read or change is a finding of its own."""
     findings: list[str] = []
-    texts = [secret.decode(errors="replace") for secret in secrets]
 
-    def unchecked(path, error: OSError) -> None:
+    def unchecked(path, error: Exception) -> None:
         name = _shown(path, secrets)
-        findings.append(
-            f"{name} could not be checked for the client's credential: {error.strerror}"
-        )
+        why = getattr(error, "strerror", None) or type(error).__name__
+        findings.append(f"{name} could not be checked for the client's credential: {why}")
 
     walked = os.walk(folder, topdown=False, onerror=lambda error: unchecked(error.filename, error))
     for (
@@ -442,9 +461,10 @@ def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
             try:
                 if path.is_symlink():
                     target = os.readlink(path)
-                    if any(text in target for text in texts):
+                    new_target = _shown(target, secrets)
+                    if new_target != target:
                         path.unlink()
-                        path.symlink_to(_redacted(target, secrets))
+                        path.symlink_to(new_target)
                         findings.append(
                             f"the client's credential was in the link {shown}; withheld"
                         )
@@ -462,7 +482,7 @@ def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
                         renamed = renamed.with_name(renamed.name + "+")
                     path.rename(renamed)
                     findings.append(f"the client's credential was in the name {shown}; renamed")
-            except OSError as error:
+            except (OSError, ValueError) as error:  # ValueError: a name no file name can hold
                 unchecked(path, error)
     return findings
 
