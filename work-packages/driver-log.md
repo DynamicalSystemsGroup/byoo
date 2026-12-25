@@ -91,6 +91,9 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting inside the run
 
+**FROZEN at Fri 25 Dec 2026, 08:05, by the chief engineer's order ("a clean state for testing").** No writer, reviewer, gate or recurring ACE job runs. gate61 merged (4b4ef828), so TQ1's build is complete. Parked, each pushed with no uncommitted work, in its own worktree under `byoo-wt/`: DEF-FORM-GUARD (114c88a2), DEF-HARNESS-CHANNEL (dda4fcff), DEF-HARNESS-CLIENT (4e4709f9), DEF-MAKER-DIR (14dd2ae0), DEF-WALKER-BEARER (be52912e), WP6e-U6a (d9b1abd2); `pm-handover.md`'s hand-off line holds each one's review state. The watchdog and the gate guard are stopped; the ACE's drift check, report and step-back crons are deleted (create them again from "Recurring jobs" when he unfreezes). To resume: the PM restarts the watchdog and the guard, then takes the parked units from the hand-off line.
+
+
 As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
 
 | Thread | State | Next |
