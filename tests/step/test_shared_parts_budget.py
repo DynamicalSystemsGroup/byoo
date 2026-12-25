@@ -27,7 +27,7 @@ LIMIT = 1_000_000
 
 def share(tenths: int) -> int:
     """That many tenths of the bound (the parts of a request that sum to it)."""
-    return LIMIT * tenths // 10
+    return SHARING_EXTRA * tenths // 10
 
 
 CHILD = r"""
@@ -263,7 +263,10 @@ def test_the_trials_parameters_are_counted_on_their_own_against_the_same_bound()
     a trial with other parameters), so they are not added to the request's total; a trial whose parameters
     are over the bound by themselves is refused."""
     over = {
-        "request": {"params": {"a": ["twice", 10]}, "trial_params": {"b": ["twice", LIMIT + 1]}}
+        "request": {
+            "params": {"a": ["twice", 10]},
+            "trial_params": {"b": ["twice", SHARING_EXTRA + 1]},
+        }
     }
     got = request(over | {"act": "land"}, seconds=20)
     assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
@@ -278,7 +281,7 @@ def test_the_trials_parameters_are_counted_on_their_own_against_the_same_bound()
     assert got["type"] != "Refusal" or got["found"] != SHARING_TOO_WIDE
 
 
-@pytest.mark.parametrize("extra", [share(6), LIMIT])
+@pytest.mark.parametrize("extra", [share(6), SHARING_EXTRA])
 def test_the_two_act_flow_lands_at_the_ceiling_a_single_act_has(extra):
     got = request({"request": {"params": {"a": ["twice", extra]}}, "act": "twoact"}, seconds=30)
     assert got["first"] == "Trial", got.get("found")
@@ -286,7 +289,9 @@ def test_the_two_act_flow_lands_at_the_ceiling_a_single_act_has(extra):
 
 
 def test_the_two_act_flow_refuses_one_value_over_the_bound_at_the_trial():
-    got = request({"request": {"params": {"a": ["twice", LIMIT + 1]}}, "act": "twoact"}, seconds=30)
+    got = request(
+        {"request": {"params": {"a": ["twice", SHARING_EXTRA + 1]}}, "act": "twoact"}, seconds=30
+    )
     assert got["first"] == "Refusal" and got["type"] == "Refusal"
     assert got["found"] == SHARING_TOO_WIDE
 
@@ -295,7 +300,7 @@ def test_the_two_act_flow_refuses_one_value_over_the_bound_at_the_trial():
 
 
 def test_a_problem_in_a_later_parameter_comes_before_the_bound():
-    params = {"a": ["twice", 2 * LIMIT], "b": ["object", 0]}
+    params = {"a": ["twice", 2 * SHARING_EXTRA], "b": ["object", 0]}
     got = request({"request": {"params": params}, "act": "trial"}, seconds=20)
     assert got["type"] == "Refusal" and got["found"] == "a value of kind object"
     assert "`b`" in got["where"]
@@ -303,7 +308,10 @@ def test_a_problem_in_a_later_parameter_comes_before_the_bound():
 
 def test_a_problem_in_a_parameter_comes_before_the_bound_of_an_attachment():
     got = request(
-        {"request": {"note": ["twice", 2 * LIMIT], "params": {"b": ["object", 0]}}, "act": "trial"},
+        {
+            "request": {"note": ["twice", 2 * SHARING_EXTRA], "params": {"b": ["object", 0]}},
+            "act": "trial",
+        },
         seconds=20,
     )
     assert got["found"] == "a value of kind object" and "`b`" in got["where"]
@@ -311,7 +319,7 @@ def test_a_problem_in_a_parameter_comes_before_the_bound_of_an_attachment():
 
 def test_a_problem_after_the_bound_in_the_same_value_is_still_the_first_problem():
     assert (
-        refused({"value": ["list", [["twice", 2 * LIMIT], ["object", 0]]]})
+        refused({"value": ["list", [["twice", 2 * SHARING_EXTRA], ["object", 0]]]})
         == "a value of kind object"
     )
 

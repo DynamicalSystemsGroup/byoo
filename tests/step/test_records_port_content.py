@@ -1598,7 +1598,7 @@ def test_a_dict_subclass_whose_methods_raise_lands_as_a_dict(tmp_path):
 # integers: bounded by bits, written and read independent of the interpreter's digit limit
 
 
-@pytest.mark.parametrize("bits", [64, 65, PARAM_INT_BITS, INT_BITS])
+@pytest.mark.parametrize("bits", [64, 65, 2126, INT_BITS])
 @pytest.mark.parametrize(
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
@@ -1656,12 +1656,7 @@ def _hostile_leaf(rng: random.Random) -> Any:
         lambda: rng.choice(list(_hostile_values().values()))[0],
         lambda: HUGE * rng.choice([1, -1]),
         lambda: (
-            (
-                1
-                << rng.choice(
-                    [63, 64, 65, PARAM_INT_BITS, PARAM_INT_BITS + 1, INT_BITS, INT_BITS + 1]
-                )
-            )
+            (1 << rng.choice([63, 64, 65, 2126, 2127, INT_BITS, INT_BITS + 1]))
             * rng.choice([1, -1])
         ),
         lambda: rng.choice([math.nan, math.inf, -math.inf, 1e308, -0.0]),
@@ -1709,7 +1704,7 @@ FIXED = [  # the deterministic cases the integer mutants must fail on, whatever 
     -(1 << INT_BITS),
     {"k": [1 << (INT_BITS + 1)]},
     (1 << INT_BITS) - 1,
-    1 << (PARAM_INT_BITS + 1),
+    1 << 2127,
 ]
 
 
