@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540" height="684" viewBox="0 0 540 684" role="img">
 <title>byoo's three abstraction levels</title>
-<desc>The abstract byoo base class is specialised into concrete classes, each equipped with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy. Each concrete class is instantiated as working MCP servers, each embedded in a concrete action situation, a data product operators use to interpret the situation and coordinate toward the goals.</desc>
+<desc>The abstract byoo base class is specialised into concrete classes, each equipped with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy, joined by coupling policies. Each concrete class is instantiated as working MCP servers, each embedded in a concrete action situation, a data product operators use to interpret the situation and coordinate toward the goals.</desc>
 <defs>
 <style>
 svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }

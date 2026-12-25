@@ -41,7 +41,7 @@ Numbering continues from the first mission.
 | WP | Goal | Depends on |
 |---|---|---|
 | **WP11 Concept audit** | Each concept of today's base kept, made a block, moved out, or removed, with its reason; the package layout and documentation checked against the Scientific Python Development Guide; the R-12 count script | Approval (reads the base only) |
-| **WP12 Catalogue outlines** | Each of the sixteen catalogued systems and the existing examples outlined as a concrete byoo class (domain, process, metric vector, logging policy, role policy), with its persistence points and surface | Approval |
+| **WP12 Catalogue outlines** | Each of the sixteen catalogued systems and the existing examples outlined as a concrete byoo class (five parts and their coupling policies), with its persistence points and surface | Approval |
 
 ## Phase 2: architecture and interface contracts (D-2, D-3)
 

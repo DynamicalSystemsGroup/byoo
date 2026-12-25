@@ -1,30 +1,37 @@
 # Coupling of the five parts: a first hypothesis
 
-A first cut, written before the research, for the chief engineer to react to. WP13 tests it and replaces it with D-2's coupling analysis (`MISSION-2.md`, R-17). It extends the first mission's process-domain coupling work (`coupling.ini`, `docs/coupling-build.md`) to all five parts.
+A first cut, written before the research, for the chief engineer to react to. WP13 tests it and replaces it with D-2's coupling analysis (`MISSION-2.md`, R-17). It generalises the first mission's process-domain coupling declaration (`coupling.ini`, `docs/coupling-build.md`) to every pair of parts that must meet.
 
-**The rule it proposes.** A part refers to another only by name, in its declarations; no part's code calls another's; the base alone composes them; the references form no cycle.
+![Dependency structure of a concrete byoo class](../../../docs/images/dependency-structure.svg)
 
-## Class level: what each part's declarations refer to
+**The rule it proposes.** No part refers to another. Where two parts must meet, a **coupling policy** joins them: a declaration of its own that refers to both by name. Everything is written in the base class's vocabulary, and the base alone composes the parts. Changing a part means revising only the coupling policies that name it.
 
-Read across: the row's part refers to the column's.
+## Class level: the parts
 
-| | Domain | Process | Metric vector | Logging policy | Role policy |
-|---|---|---|---|---|---|
-| **Domain ontology** | | none | none | none | none |
-| **Process ontology** | kinds of fact its guards read and its steps may write | | only where an improvement rule is declared | none | **none** |
-| **Metric vector** | the states its oracles evaluate | none | | none | none |
-| **Logging policy** | none directly: event types from the base's event schema | likewise | likewise | | likewise |
-| **Role policy** | none | action names | none | none | |
+| Part | Says, in its own terms only |
+|---|---|
+| Domain ontology | Kinds of fact, their schemas and their authorities |
+| Process ontology | Stages, steps, actions and guards over the process's own state (stage, step, AICC status) and over named conditions it does not define |
+| Metric vector | Losses with typed inputs, tolerances, and a version |
+| Logging policy | Which of the base's event types to log, when, how and where |
+| Role policy | Role names, and how the authority's claims or groups map onto them |
 
-The references run one way: the domain is the root; the process and the metric vector refer to it; the role policy refers to the process's action names; the logging policy refers only to the base's event schema. There is no cycle.
+## Class level: the coupling policies
 
-## Where coupling would creep in
+| Coupling | Joins | Declares |
+|---|---|---|
+| Role–process | role policy, process ontology | Which roles may take which actions: role-based access control's permission assignment |
+| Process–domain | process ontology, domain ontology | Which domain facts each named condition observes, and which kinds of fact each stage and step may write |
+| Metric–domain | metric vector, domain ontology | Which domain state each loss's oracle evaluates: the conditioning map |
+| Process–metric | process ontology, metric vector | Which actions need an estimated improvement, and under which rule |
 
-1. **Sign-offs held by a role.** The process declares a confirm action; the role policy grants it to a role. The process names no role.
-2. **Separation of duty** (whoever authored may not confirm). This rule needs both the case's history and the actor, so it couples the two checks. Core role-based access control leaves it out, and so does Mission 2: it is future scope.
-3. **Ownership** (only the case's owner may act). This makes a permission depend on domain state. Core permissions attach to actions, not to objects' contents, so ownership is future scope too.
-4. **Improvement rules naming single metrics.** A rescoped metric vector would then break the process. A rule over the vector as a whole (elementwise or directional) is the looser form; a rule that names a metric is checked at assembly.
-5. **A logging policy naming domain kinds.** Filtering on attributes of the event schema keeps the logging policy apart from the domain.
+There is no logging coupling: the logging policy names only the base's event types and filters on their attributes.
+
+## Where coupling would still creep in
+
+1. **Separation of duty** (whoever authored may not confirm). This needs both the case's history and the actor, so it would join the two checks. It is future scope.
+2. **Ownership** (only the case's owner may act). This makes a permission depend on domain state. It is future scope too.
+3. **Improvement rules naming single metrics.** A rule over the whole vector (elementwise or directional) survives a rescoped metric vector. A rule that names a metric breaks when that metric goes, and assembly catches it.
 
 ## Instance level: what each part binds to
 
@@ -36,23 +43,22 @@ The references run one way: the domain is the root; the process and the metric v
 | Logging policy | log stores | the store interface |
 | Role policy | the identity and role authority | the authority interface |
 
-An instance is a class, plus these four bindings, plus its cases' state. Each binding swaps on its own.
+Coupling policies bind nothing outside. An instance is a class, plus these four bindings, plus its cases' state. Each binding swaps on its own.
 
 ## At action time
 
-1. **Identify.** The authority turns the credential into an identity and its roles. If it fails, the result is a refusal: credential not verified, or authority unreachable.
+1. **Identify.** The authority turns the credential into an identity and its roles.
 2. **Check.**
-   - The role check (role policy, given the roles) and the state check (process, given the observed domain state) are evaluated independently.
-   - They commute.
-   - The action proceeds only if both permit, and a refusal reports every check that failed.
-3. **Estimate.** Only where the process requires it, and only after both checks permit, the oracles estimate the change in the metric vector and the improvement rule is applied.
+   - **Role check:** the role policy with its role–process coupling.
+   - **State check:** the process ontology with its process–domain coupling, reading the observed domain state through the adapters.
+   - The base evaluates the two separately. They commute, and the action proceeds only if both permit; a refusal reports every check that failed.
+3. **Estimate.** Only where the process–metric coupling requires it, and only after both checks permit: the metric–domain coupling feeds the oracles and the rule is applied.
 4. **Land** through the domain adapter.
 5. **Log** as the logging policy says.
 
-An operator's view is the intersection of the two checks' results, computed by the base.
-
 ## Open for WP13
 
-- Whether the role policy also limits what a role may read (the primer leaves this open).
+- Whether the role policy also limits what a role may read.
 - Whether improvement rules may name single metrics.
 - Whether the base owns the event schema outright, or each part contributes its event types to it.
+- Whether a coupling policy belongs to the class or can be shared between classes that share parts.

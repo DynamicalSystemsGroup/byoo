@@ -5,7 +5,7 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
 ![The three levels: the abstract byoo base class; a concrete class with its five parts; a deployed instance, a working MCP server in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
 
 - **byoo**, the abstract base class, holds the mechanism and no policy.
-- **A concrete class** equips it with five parts:
+- **A concrete class** equips it with five parts, joined by coupling policies so that no part depends on another:
   - a domain ontology (the state space);
   - a process ontology (lifecycle and AICC state machines that decide which actions are admissible, with guidance);
   - a metric vector (losses that stand in for the organisation's goals);

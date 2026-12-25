@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="650" viewBox="0 0 680 650" role="img">
+<title>Dependency structure of a concrete byoo class</title>
+<desc>Five parts, each referring to no other: role policy, logging policy, process ontology, metric vector and domain ontology. Four coupling policies join them, each referring to the two parts it joins: role–process (permissions on actions), process–metric (improvement rules), process–domain (conditions and write scopes) and metric–domain (oracle inputs from state). The logging policy refers only to the base's event types. All are written in the base class's vocabulary; the base composes the state check and the role check, evaluated separately, and permits an action only when both do.</desc>
+<defs>
+<style>
+svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
+.t, .th { font-size: 14px; fill: #2C2C2C; }
+.th { font-weight: 500; }
+.ts { font-size: 12px; fill: #5E5E5E; }
+.line { stroke: #878787; fill: none; }
+.arr { stroke: #878787; stroke-width: 1.5; fill: none; }
+.arr-teal { stroke: #1D9E75; stroke-width: 1.5; fill: none; }
+.gray rect, rect.gray { fill: #EFEFEF; stroke: #5E5E5E; }
+.gray .t, .gray .th { fill: #444444; }
+.gray .ts { fill: #5E5E5E; }
+.purple rect, rect.purple { fill: #EEEDFE; stroke: #534AB7; }
+.purple .th { fill: #3C3489; }
+.purple .ts { fill: #534AB7; }
+.teal rect, rect.teal { fill: #E1F5EE; stroke: #0F6E56; }
+.teal .th { fill: #085041; }
+.teal .ts { fill: #0F6E56; }
+.frame { stroke: #7F77DD; fill: none; }
+.amber rect, rect.amber { fill: #FAEEDA; stroke: #854F0B; }
+.amber .th { fill: #633806; }
+.amber .ts { fill: #854F0B; }
+@media (prefers-color-scheme: dark) {
+  .t, .th { fill: #E8E8E8; }
+  .ts { fill: #B3B3B3; }
+  .line, .arr { stroke: #B3B3B3; }
+  .gray rect, rect.gray { fill: #444444; stroke: #B3B3B3; }
+  .gray .t, .gray .th { fill: #EFEFEF; }
+  .gray .ts { fill: #D1D1D1; }
+  .purple rect, rect.purple { fill: #3C3489; stroke: #AFA9EC; }
+  .purple .th { fill: #EEEDFE; }
+  .purple .ts { fill: #CECBF6; }
+  .teal rect, rect.teal { fill: #085041; stroke: #5DCAA5; }
+  .teal .th { fill: #E1F5EE; }
+  .teal .ts { fill: #9FE1CB; }
+  .frame { stroke: #AFA9EC; }
+  .amber rect, rect.amber { fill: #633806; stroke: #EF9F27; }
+  .amber .th { fill: #FAEEDA; }
+  .amber .ts { fill: #FAC775; }
+  .arrowhead { stroke: #B3B3B3; }
+}
+.arrowhead { stroke: #878787; fill: none; stroke-width: 1.5; }
+</style>
+<marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="arrowhead" d="M2 1L8 5L2 9"/></marker>
+</defs>
+<text class="th" x="340" y="24" text-anchor="middle">A concrete class: five independent parts, joined by coupling policies</text>
+<g class="purple"><rect x="40" y="44" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130" y="62" text-anchor="middle" dominant-baseline="central">Role policy</text><text class="ts" x="130" y="82" text-anchor="middle" dominant-baseline="central">Roles</text></g>
+<g class="purple"><rect x="460" y="44" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="62" text-anchor="middle" dominant-baseline="central">Logging policy</text><text class="ts" x="550" y="82" text-anchor="middle" dominant-baseline="central">Base event types only</text></g>
+<g class="purple"><rect x="40" y="234" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="130" y="252" text-anchor="middle" dominant-baseline="central">Process ontology</text><text class="ts" x="130" y="272" text-anchor="middle" dominant-baseline="central">Stages, steps, actions, guards</text></g>
+<g class="purple"><rect x="460" y="234" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="550" y="252" text-anchor="middle" dominant-baseline="central">Metric vector</text><text class="ts" x="550" y="272" text-anchor="middle" dominant-baseline="central">Losses, tolerances</text></g>
+<g class="purple"><rect x="250" y="424" width="180" height="56" rx="8" stroke-width="0.5"/><text class="th" x="340" y="442" text-anchor="middle" dominant-baseline="central">Domain ontology</text><text class="ts" x="340" y="462" text-anchor="middle" dominant-baseline="central">Kinds of fact</text></g>
+<g class="amber"><rect x="42" y="138" width="176" height="48" rx="8" stroke-width="0.5" stroke-dasharray="4 2"/><text class="th" x="130" y="154" text-anchor="middle" dominant-baseline="central">Role–process</text><text class="ts" x="130" y="172" text-anchor="middle" dominant-baseline="central">Permissions on actions</text></g>
+<g class="amber"><rect x="252" y="238" width="176" height="48" rx="8" stroke-width="0.5" stroke-dasharray="4 2"/><text class="th" x="340" y="254" text-anchor="middle" dominant-baseline="central">Process–metric</text><text class="ts" x="340" y="272" text-anchor="middle" dominant-baseline="central">Improvement rules</text></g>
+<g class="amber"><rect x="60" y="336" width="176" height="48" rx="8" stroke-width="0.5" stroke-dasharray="4 2"/><text class="th" x="148" y="352" text-anchor="middle" dominant-baseline="central">Process–domain</text><text class="ts" x="148" y="370" text-anchor="middle" dominant-baseline="central">Conditions, write scopes</text></g>
+<g class="amber"><rect x="444" y="336" width="176" height="48" rx="8" stroke-width="0.5" stroke-dasharray="4 2"/><text class="th" x="532" y="352" text-anchor="middle" dominant-baseline="central">Metric–domain</text><text class="ts" x="532" y="370" text-anchor="middle" dominant-baseline="central">Oracle inputs from state</text></g>
+<line x1="130" y1="138" x2="130" y2="103" class="arr" marker-end="url(#arrow)"/>
+<line x1="130" y1="186" x2="130" y2="231" class="arr" marker-end="url(#arrow)"/>
+<line x1="252" y1="262" x2="223" y2="262" class="arr" marker-end="url(#arrow)"/>
+<line x1="428" y1="262" x2="457" y2="262" class="arr" marker-end="url(#arrow)"/>
+<line x1="130" y1="336" x2="130" y2="293" class="arr" marker-end="url(#arrow)"/>
+<line x1="200" y1="384" x2="282" y2="421" class="arr" marker-end="url(#arrow)"/>
+<line x1="550" y1="336" x2="550" y2="293" class="arr" marker-end="url(#arrow)"/>
+<line x1="480" y1="384" x2="398" y2="421" class="arr" marker-end="url(#arrow)"/>
+<rect x="20" y="504" width="640" height="44" rx="10" class="frame" stroke-width="1"/>
+<text class="th" x="340" y="526" text-anchor="middle" dominant-baseline="central">byoo base class: vocabulary, event schema, composition of the checks</text>
+<text class="ts" x="20" y="576">State check: process ontology with its process–domain coupling. Role check: role policy with its role–process coupling.</text>
+<text class="ts" x="20" y="594">The base evaluates the two separately and permits an action only when both do.</text>
+<rect class="purple" x="20" y="614" width="16" height="16" rx="4" stroke-width="0.5"/>
+<text class="ts" x="44" y="626">Part: refers to no other part</text>
+<rect class="amber" x="250" y="614" width="16" height="16" rx="4" stroke-width="0.5" stroke-dasharray="4 2"/>
+<text class="ts" x="274" y="626">Coupling policy: refers to the two parts it joins</text>
+</svg>

@@ -1,6 +1,6 @@
 # byoo: instructions for agents
 
-byoo is an abstract base class for MCP servers that serve the SOP role in an organisation. A concrete class equips it with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy, and each deployed instance helps operators carry out one procedure. The current work is Mission 2, which refactors byoo to that design: [`MISSION-2.md`](MISSION-2.md) (scope), [`MISSION-2-primer.md`](MISSION-2-primer.md) (theory) and [`MISSION-2-prior-art.md`](MISSION-2-prior-art.md) (sources). `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
+byoo is an abstract base class for MCP servers that serve the SOP role in an organisation. A concrete class equips it with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy, joined by coupling policies, and each deployed instance helps operators carry out one procedure. The current work is Mission 2, which refactors byoo to that design: [`MISSION-2.md`](MISSION-2.md) (scope), [`MISSION-2-primer.md`](MISSION-2-primer.md) (theory) and [`MISSION-2-prior-art.md`](MISSION-2-prior-art.md) (sources). `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
 
 ## Read first
 

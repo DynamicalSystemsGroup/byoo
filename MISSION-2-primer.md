@@ -57,7 +57,7 @@ Five further points matter for byoo.
 | X, the state space | Defined by the **domain ontology**; the facts live in systems byoo does not own, each kind with one authoritative source |
 | x, seen in part | byoo's own state is an **observer**: observations with source and time, plus derived and process facts byoo is authoritative for |
 | U, all possible actions | Everything the systems afford: read, write, execute |
-| Uₓ, the protocol | The conjunction of two separately evaluated checks: the **process ontology**'s admissibility by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), and the **role policy**'s permissions for the actor's roles, whose identity and roles an upstream authority supplies like an oracle (R-16) |
+| Uₓ, the protocol | The conjunction of two separately evaluated checks: the **process ontology**'s admissibility (with its process–domain coupling) by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), and the **role policy**'s permissions (its role–process coupling) for the actor's roles, whose identity and roles an upstream authority supplies like an oracle (R-16) |
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
@@ -74,6 +74,10 @@ Five further points matter for byoo.
 The theory applies to each **deployed instance** of a **concrete class** (scope, "Intent"): each has its own trajectory.
 
 ![The three levels of abstraction](docs/images/abstraction-levels.svg)
+
+No part refers to another; coupling policies join the parts that must meet, so each part can change on its own.
+
+![A concrete class's dependency structure](docs/images/dependency-structure.svg)
 
 Every logged event passes through the instance; operators act on the world directly and report to it.
 
@@ -103,7 +107,7 @@ A written SOP maps onto a concrete class:
 
 ## 5. What byoo adds to make the theory usable
 
-- **Declarations, not equations.** X, Uₓ, V, the logging policy and the role policy are written as data (ontologies, oracle bindings, a policy) that an organisation can read, review and change.
+- **Declarations, not equations.** X, Uₓ, V, the logging policy, the role policy and the coupling policies are written as data (ontologies, oracle bindings, a policy) that an organisation can read, review and change.
 - **The two blocks.** Lifecycle and AICC are the recurring shapes of real procedures; both loop, and neither needs a final state.
 - **Estimates, not proofs.** byoo evaluates f\|ₓ on its observed state for one proposed action at a time. It checks the protocol's guarantee per action; it does not prove stability.
 - **Honest limits.** The guarantee covers mediated actions only (§2), and byoo reports what it cannot see with typed results (stale, not afforded, cannot be determined).
