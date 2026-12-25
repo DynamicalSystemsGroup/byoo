@@ -8,11 +8,11 @@ a machine that is not Linux; the test of a real child by exec runs on Linux only
 
 from __future__ import annotations
 
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+from child import run_child, uses_the_watcher
 from own_peak import own_peak_bytes, parse_vmhwm
 from support import budgets
 
@@ -72,8 +72,6 @@ def test_on_another_unix_the_maxrss_is_kilobytes():
 # Read in a fresh child, not in the process that runs the tests: a high-water mark already raised by earlier
 # tests would not rise with 80 MB more.
 RISE = """
-import sys
-sys.path.insert(0, sys.argv[1])
 from own_peak import own_peak_bytes
 before = own_peak_bytes()
 held = b"\\x01" * (80 << 20)  # touched, so that it is resident
@@ -83,13 +81,7 @@ print(type(before).__name__, type(after).__name__, before, after, len(held))
 
 
 def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
-    done = subprocess.run(
-        [sys.executable, "-c", RISE, str(HERE)],
-        capture_output=True,
-        text=True,
-        timeout=10,
-        check=False,
-    )
+    done = run_child(RISE, paths=[HERE], timeout=10)
     assert done.returncode == 0, done.stderr[-400:]
     kind_before, kind_after, before, after, held = done.stdout.split()[-5:]
     assert (kind_before, kind_after) == ("int", "int")
@@ -106,10 +98,6 @@ def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
 # unmapped, so the pages go back) and runs the check there: it must hold in a process whose peak is already high.
 HIGH = """
 import mmap
-import os
-import sys
-sys.path.insert(0, sys.argv[1])
-sys.path.append(os.path.dirname(sys.argv[1]))  # tests/, for `support`
 big = mmap.mmap(-1, 300 << 20)
 for _ in range(300):
     big.write(b"\\x01" * (1 << 20))
@@ -125,20 +113,12 @@ else:
 
 
 def test_the_plausible_peak_check_holds_in_a_process_whose_peak_is_already_high():
-    done = subprocess.run(
-        [sys.executable, "-c", HIGH, str(HERE)],
-        capture_output=True,
-        text=True,
-        timeout=10,
-        check=False,
-    )
+    done = run_child(HIGH, paths=[HERE, TESTS], timeout=10)  # tests/, for `support`
     assert done.returncode == 0, done.stderr[-400:]
     assert done.stdout.split()[-1:] == ["PASSED"], done.stdout[-400:]
 
 
 CHILD = """
-import sys
-sys.path.insert(0, sys.argv[1])
 from own_peak import own_peak_bytes
 print(own_peak_bytes())
 """
@@ -150,13 +130,7 @@ print(own_peak_bytes())
 def test_a_child_started_by_exec_reads_its_own_peak_not_its_parents():
     held = b"\x01" * (300 * MB)  # the parent's peak is now over 300 MB
     assert own_peak_bytes() >= 300 * MB
-    done = subprocess.run(
-        [sys.executable, "-c", CHILD, str(HERE)],
-        capture_output=True,
-        text=True,
-        timeout=10,
-        check=False,
-    )
+    done = run_child(CHILD, paths=[HERE], timeout=10)
     assert done.returncode == 0, done.stderr[-400:]
     child = int(done.stdout.split()[-1])
     assert child < 100 * MB, (
@@ -192,4 +166,5 @@ def test_no_file_of_the_surface_group_reads_ru_maxrss_or_rusage_itself():
 
 @pytest.mark.parametrize("name", WATCHERS)
 def test_each_watcher_of_the_group_reads_the_shared_helper(name):
-    assert "own_peak" in (TESTS / name).read_text(), name
+    text = (TESTS / name).read_text()
+    assert "own_peak" in text or uses_the_watcher(text), name

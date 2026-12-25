@@ -28,8 +28,10 @@ from shown_hostile import (
     canon,
 )
 from shown_oracle import nodes, refusal_size, text_size, value_size
+from support import sizes
 from test_records_port_content import HUGE_DETAILS
 
+from byoo.bounded import INT_BITS, NODES
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
 
@@ -98,7 +100,7 @@ def test_d2_replace_and_a_second_clamp_change_nothing_for_every_container_kind(l
 
 @pytest.mark.parametrize("label", list(HUGE_DETAILS))
 def test_d2_replace_is_equal_for_every_huge_detail_of_the_records_port_tests(label):
-    big = "x" * 10**6
+    big = "x" * sizes.FAR_OVER_TEXT
     r = Refusal(K, big, big, big, cause=big, detail=HUGE_DETAILS[label]())
     again = dataclasses.replace(r)
     assert again == r and canon(again.detail) == canon(r.detail), label
@@ -145,7 +147,11 @@ def test_d2_a_refusal_copied_or_pickled_is_equal_to_itself(how):
 
 @pytest.mark.parametrize(
     "make",
-    [lambda: b"x" * 10_000_000, lambda: bytearray(10_000_000), lambda: memoryview(b"x" * 10**7)],
+    [
+        lambda: b"x" * sizes.HUGE_TEXT,
+        lambda: bytearray(sizes.HUGE_TEXT),
+        lambda: memoryview(b"x" * sizes.HUGE_TEXT),
+    ],
 )
 def test_d4_1_bytes_of_10_mb_in_a_detail_are_shown_as_their_length(make):
     r = refusal(detail=make())
@@ -162,7 +168,7 @@ NON_STR = {
     "int": 5,
     "float": 2.5,
     "bool": True,
-    "a million bytes": b"x" * 10**6,
+    "a million bytes": b"x" * sizes.FAR_OVER_TEXT,
     "object": object(),
     "list": ["a"],
     "dict": {"a": 1},
@@ -283,7 +289,7 @@ def test_d4_a_dict_holding_itself_and_a_class_and_an_enum_member_are_bounded():
 
 
 def test_the_marker_of_a_cut_text_and_the_boundary_of_4000_characters():
-    for n in (3999, 4000, 4001, 4100, 10**6):
+    for n in (3999, 4000, 4001, 4100, sizes.FAR_OVER_TEXT):
         s = "a" * n
         want = s if n <= 4000 else "a" * 3900 + f"... (first 3900 shown, {n} characters)"
         assert refusal(found=s).found == want
@@ -400,7 +406,7 @@ def test_a7_7_the_whole_refusal_is_within_52000_bytes_at_every_shape_where_the_b
             size,
             nodes(r.detail),
         )
-        assert nodes(r.detail) <= 10_000, label
+        assert nodes(r.detail) <= NODES, label
 
 
 def test_a7_7_found_where_required_and_cause_count_against_the_same_budget_in_order():
@@ -444,15 +450,15 @@ def test_a7_8_ints_just_under_13288_bits_have_their_digits_charged_against_the_b
 
 
 def test_a7_8_an_int_over_13288_bits_is_shown_by_its_bits_and_one_at_the_limit_is_whole():
-    assert refusal(detail=1 << 13_288).detail == "an int of 13289 bits"
-    whole = (1 << 13_288) - 1
+    assert refusal(detail=1 << INT_BITS).detail == f"an int of {INT_BITS + 1} bits"
+    whole = (1 << INT_BITS) - 1
     assert refusal(detail=whole).detail == whole
     assert refusal(detail=1 << 100_000).detail == "an int of 100001 bits"
     assert refusal(detail=[1 << 100_000, 5]).detail == ["an int of 100001 bits", 5]
 
 
 def test_a7_9_bytes_in_a_detail_are_not_charged_as_their_json_form_because_they_are_shown_as_their_length():
-    r = refusal(detail=[b"\xff" * 10**6] * 100)
+    r = refusal(detail=[b"\xff" * sizes.FAR_OVER_TEXT] * 100)
     assert r.detail == ["1000000 bytes"] * 100 and refusal_size(r) < 2000
 
 
@@ -525,12 +531,17 @@ def test_probe6_frozenset_and_hostile_keys_and_a_dict_holding_itself_are_bounded
 )
 def test_p_size_a_refusal_is_under_64_kib_as_utf_8_for_every_kind_of_character(char):
     r = Refusal(
-        K, char * 10**6, char * 10**6, char * 10**6, cause=char * 10**6, detail=char * 10**6
+        K,
+        char * sizes.FAR_OVER_TEXT,
+        char * sizes.FAR_OVER_TEXT,
+        char * sizes.FAR_OVER_TEXT,
+        cause=char * sizes.FAR_OVER_TEXT,
+        detail=char * sizes.FAR_OVER_TEXT,
     )
     assert refusal_size(r) <= REFUSAL_BYTES
-    wide = Refusal(K, "f", "w", "r", detail=[char * 10] * 10**5)
+    wide = Refusal(K, "f", "w", "r", detail=[char * 10] * 100_000)
     assert refusal_size(wide) <= REFUSAL_BYTES
-    keys = Refusal(K, "f", "w", "r", detail={char * 3 + str(i): char for i in range(10**5)})
+    keys = Refusal(K, "f", "w", "r", detail={char * 3 + str(i): char for i in range(100_000)})
     assert refusal_size(keys) <= REFUSAL_BYTES
     nested = Refusal(K, "f", "w", "r", detail=[[char * 5000] * 1000] * 1000)
     assert refusal_size(nested) <= REFUSAL_BYTES
@@ -545,13 +556,13 @@ def test_p_size2b_the_whole_refusal_stays_under_64_kib_for_every_scalar_and_shap
 
     big = (1 << 13000) - 1
     cases = {
-        "floats": [1e308 * (1 + i * 1e-10) for i in range(10**5)],
-        "float keys": {float(i) / 7: 1 for i in range(10**5)},
+        "floats": [1e308 * (1 + i * 1e-10) for i in range(100_000)],
+        "float keys": {float(i) / 7: 1 for i in range(100_000)},
         "none": [None] * 10**6,
         "nested empties": [[]] * 10**6,
         "dc many fields": [Holder(big, big)] * 3000,
-        "enum": [E.A] * 10**5,
-        "complex": [complex(1e308, 1e308)] * 10**5,
+        "enum": [E.A] * 100_000,
+        "complex": [complex(1e308, 1e308)] * 100_000,
         "decimal": [decimal.Decimal(f"1e{i}") for i in range(10**4)],
         "bigints": [big] * 5000,
     }
@@ -568,7 +579,7 @@ def test_p_size_no_hostile_text_is_built_by_calling_the_value_and_nodes_are_boun
     detail = [[] for _ in range(1000)]
     detail = [detail] * 1000
     r = refusal(detail=detail)
-    assert nodes(r.detail) <= 10_000
+    assert nodes(r.detail) <= NODES
 
 
 # ---- the choke points of a reason, a finding and a refusal: `bound_texts`, `bound_fields`, `json_bytes`

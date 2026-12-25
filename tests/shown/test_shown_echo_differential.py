@@ -224,7 +224,7 @@ LENGTHS = sorted(
         TEXT_BOUND + 5,
         TEXT_BOUND + 6,
         4 * TEXT_BOUND,
-        10**5,
+        100_000,
     }
 )
 
@@ -333,7 +333,7 @@ def test_an_all_control_an_all_printable_and_the_empty_and_one_character_texts()
 
 
 def test_a_name_that_is_already_shown_is_shown_unchanged_as_before():
-    for n in (1001, 1002, 5000, 10**5):
+    for n in (1001, 1002, 5000, 100_000):
         for ch in ("a", "\x01", "é"):
             once = shown.shown_name(ch * n)
             assert once == old_shown_name(ch * n)
