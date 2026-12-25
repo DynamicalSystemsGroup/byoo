@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 28 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 29 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -61,15 +61,16 @@ Four further points matter for byoo.
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
 | V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty; its functions are drop-in oracles, checked by type |
+| Rules, norms and shared strategies | **Normative guidance**: MUST and MUST NOT bound Uₓ (violations refused); SHOULD and SHOULD NOT shape g without restricting it (warnings); MAY and MAY NOT state freedoms (scope G2, R-5) |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
-| Institution | The declared properties holding over time, visible in the trajectory |
+| Institution | The conditioned measures held within a small error ball around zero, declared as a tolerance, and visible in the logs; zero need not be attained or held |
 | Trajectory | Logged as the model's fourth part, its **logging policy**, directs: what, when, where and how (scope R-8, R-9). The policy is in the model; the logs live in stores outside it, and the state stays in its authoritative systems. The logs are the evidence |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
-## 4. The three parties, and the procedure
+## 4. The action arena, the three parties, and the procedure
 
-An organisation's procedure involves three parties, and byoo serves the operator first.
+A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and a world where the outcomes happen. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Command and the custodian are abstract stakeholders, and byoo serves the operator first.
 
 | Party | Its act | In byoo |
 |---|---|---|

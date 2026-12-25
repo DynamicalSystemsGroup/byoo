@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:35 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:44 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -190,3 +190,17 @@ Said at about 11:34.
 Said at about 11:35.
 
 > an SOP tells you what to log, when to log, where to log and how to log; but it is not itself the log. make sense?
+
+## 29. The picture: the action arena, guards and guidance, MCP servers, scope
+
+Said at about 11:44.
+
+> give me a picture to contextualize this:
+>
+> there is a broader action area or theater; within that action arena there are machine systems which you can read from, write to, call tools, etc. a byoo model helps one or more actors adhere to an SOP within that landscape. we assume the SOP itself is a protocol in the protocols and institutions sense, and its provided in order to drive the system into a small error ball in the vector space defined by the metrics (once they are conditioned). the model of the world is incoded in the domain model (statespace), the process ontology uses statemachines to and subsets the admissible actions based on state, and also provides normative guidance for how one should exercise those affordances. MUST and MUST not are admissibility level guards, should, should not, may and may not also appear within in the normative guidance. should and should not through warnings not errors.
+>
+> byoo models are intended to be concretely instantiated as MCP servers.
+>
+> command and custodian are named as abstract stakeholders which address the higher level goal setting and policymaking, as well as the provision and security of the relevant software and its production deployment.
+>
+> we need to make sure we're very clear about what is and is not in scope
