@@ -32,9 +32,9 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 
 | actor | identity | composed by `scripts/usertest/brief.py` | sha256 of the brief |
 |---|---|---|---|
-| O1 | ana | `SC-4.1 --brief operator --kind person --persona P4`, E-2's documents for O1 | 6476ca8e34ce04567651073d4795537e0a266796b2647616bd46991bdfef009e |
-| A1 | bot | `SC-4.1 --brief A1 --kind machine`, E-2's documents for A1 | afd791f2d3899bb4f6994a1011eb7dff7494ed195a9b8ec94f474900ddc15a47 |
-| A2 | a2 (not bound) | `SC-4.1 --brief A2 --kind machine`, E-2's documents for A2 | afd791f2d3899bb4f6994a1011eb7dff7494ed195a9b8ec94f474900ddc15a47 |
+| O1 | ana | `SC-4.1 --brief operator --kind person --persona P4`, E-2's documents for O1 | 33d0d7b891bf11bc2951be8bd24e5e08668ee0034d420e148f041a8bba80d843 |
+| A1 | bot | `SC-4.1 --brief A1 --kind machine`, E-2's documents for A1 | 984fc1c72860cc8da90b2dcc01dc7cafeb05409361d888e131ebc5969079bd59 |
+| A2 | a2 (not bound) | `SC-4.1 --brief A2 --kind machine`, E-2's documents for A2 | 984fc1c72860cc8da90b2dcc01dc7cafeb05409361d888e131ebc5969079bd59 |
 
 **Open for the run.** The disposable form binds one machine identity on `agentic-glossary-1` (`bot`); A2 needs
 an identity of its own, which it does not bind. The candidate has no reference page for `agentic-glossary`; its
@@ -57,17 +57,19 @@ operations are served by `surface.describe`.
 
 ## E-2 What the user read (filled before the run)
 
-Documents given (each at `$SANDBOX_CLIENT/documents/<path>`, the path from `docs/`), nothing else; the
-documents opened are added after the run.
+Documents given, nothing else: each named at the path the run harness gives it in the actor's `$SANDBOX_CLIENT`
+(under `documents/`, at its path from the folder that actor's given documents share), with its version and its
+path in the repository; a registry entry is served, not given as a file. The documents opened are added after
+the run.
 
-| document | version | given to |
-|---|---|---|
-| `guide/agentic.md` | 2def9760c74d | O1 |
-| `guide/user.md` | a9ae08648e85 | O1, A1, A2 |
-| `reference/README.md` | 29d089ed1449 | O1, A1, A2 |
-| `reference/generic.md` | dd813d0aadd6 | O1, A1, A2 |
-| `guide/operator.md` | 9a8a7998a315 | O1 |
-| the registry entries of `agentic-glossary`, as the surface serves them | byoo-registry 0.1.0 | O1, A1, A2 |
+| document | version | given to | from |
+|---|---|---|---|
+| `documents/guide/agentic.md` | 2def9760c74d | O1 | `docs/guide/agentic.md` |
+| `documents/guide/user.md` | a9ae08648e85 | O1, A1, A2 | `docs/guide/user.md` |
+| `documents/reference/README.md` | 29d089ed1449 | O1, A1, A2 | `docs/reference/README.md` |
+| `documents/reference/generic.md` | dd813d0aadd6 | O1, A1, A2 | `docs/reference/generic.md` |
+| `documents/guide/operator.md` | 9a8a7998a315 | O1 | `docs/guide/operator.md` |
+| the registry entries of `agentic-glossary`, as the surface serves them | byoo-registry 0.1.0 | O1, A1, A2 | the registry |
 
 ## E-3 The operation log
 

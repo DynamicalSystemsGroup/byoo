@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "docs" / "user-testing"
 PASS_1 = ROOT / "work-packages" / "WP6e-runs" / "pass-1"
 BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
-SHARED = ROOT / "docs"  # the folder the given documents share: each is named by its path from it
+SHARED = ROOT / "docs"  # where the given documents are in the repository
 
 
 def _load(name: str, path: Path):
@@ -151,7 +151,10 @@ def served(entry: str) -> tuple[str, str]:
 
 
 def documents(given: tuple[str, ...]) -> list[tuple[str, str]]:
-    return [served(g) if "/" not in g else (g, blob(SHARED / g)) for g in given]
+    """Each document as the actor's brief names it: a file at the path the run harness gives it, an entry as
+    the surface serves it."""
+    at = laid_out(given)
+    return [served(g) if "/" not in g else (at[g], blob(SHARED / g)) for g in given]
 
 
 # ---- the brief, composed by this test from the frozen documents --------------------------------------
@@ -261,11 +264,12 @@ def test_each_brief_equals_its_sources_and_the_record_pins_it(run):
 @pytest.mark.parametrize("run", RUNS)
 def test_each_record_lists_the_documents_given_with_their_versions_and_nothing_else(run):
     e2 = record(run).split("## E-2", 1)[1].split("## E-3", 1)[0]
-    listed = {(r[0], r[1]): set(r[2].split(", ")) for r in rows(e2, "document")}
-    wanted: dict[tuple[str, str], set[str]] = {}
+    listed = {(r[0], r[1], r[3]): set(r[2].split(", ")) for r in rows(e2, "document")}
+    wanted: dict[tuple[str, str, str], set[str]] = {}
     for actor, (_k, _p, _h, given) in ACTORS[run].items():
-        for doc in documents(given):
-            wanted.setdefault(doc, set()).add(actor)
+        for g, (name, version) in zip(given, documents(given), strict=True):
+            source = f"docs/{g}" if "/" in g else "the registry"
+            wanted.setdefault((name, version, source), set()).add(actor)
     assert listed == wanted
 
 

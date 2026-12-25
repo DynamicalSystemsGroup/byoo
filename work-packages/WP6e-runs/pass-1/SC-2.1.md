@@ -30,10 +30,10 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 
 | actor | identity | composed by `scripts/usertest/brief.py` | sha256 of the brief |
 |---|---|---|---|
-| E1 | ana | `SC-2.1 --brief "session 1" --kind person --persona P2`, E-2's documents for E1 | a2a37a6de4870515647a261420b89fb6849dfa095255e71ebdc96545dfe7f085 |
-| E1 (session 2) | ana | `SC-2.1 --brief "session 2" --kind person --persona P2`, E-2's documents for E1 | fdf403666313acef513f1fc3fab2adb58636bc220006b5ceb93a3732a678bc23 |
+| E1 | ana | `SC-2.1 --brief "session 1" --kind person --persona P2`, E-2's documents for E1 | e63a2d45b66c9ce70c99f83af272d51c22e6775cc2a043c7814799d0d6387cd2 |
+| E1 (session 2) | ana | `SC-2.1 --brief "session 2" --kind person --persona P2`, E-2's documents for E1 | 99e92e223e53e8c9944d8c2897fff54a8da7b1adf1e424a75b61861354a6dfd5 |
 | PR | none | `SC-2.1 --kind reader` (protocol 4.5), no document | 1519d3d9372379efcefa98079bf7457bd61d61c457699db62ab48f3d43642453 |
-| A1 | bot | `SC-2.1 --brief A1 --kind machine --routed`, E-2's documents for A1 (the reference E1's brief routes through it) | 3460813594cfccb70709691d75fbe3af1f16c67f9acacaeb29ada3cb7cd836f8 |
+| A1 | bot | `SC-2.1 --brief A1 --kind machine --routed`, E-2's documents for A1 (the reference E1's brief routes through it) | d95eed22bc6bb3df3b20faf25ff6a4a6b5d5ee2a8ba4e845815e1fc40b2ff81e |
 
 **A1** (the ACE, 25 Dec 04:21): the scenario gives A1 no Brief block, so A1 is a fresh agent with its own
 identity and client, briefed with the standing part and the reference that E1's brief routes through it.
@@ -58,17 +58,19 @@ user is given the rest.
 
 ## E-2 What the user read (filled before the run)
 
-Documents given (each at `$SANDBOX_CLIENT/documents/<path>`, the path from `docs/`), nothing else; the
-documents opened are added after the run.
+Documents given, nothing else: each named at the path the run harness gives it in the actor's `$SANDBOX_CLIENT`
+(under `documents/`, at its path from the folder that actor's given documents share), with its version and its
+path in the repository; a registry entry is served, not given as a file. The documents opened are added after
+the run.
 
-| document | version | given to |
-|---|---|---|
-| `guide/light.md` | fea181f40a1a | E1, E1 (session 2) |
-| `guide/user.md` | a9ae08648e85 | E1, E1 (session 2) |
-| the registry entries of `ant`, as the surface serves them | byoo-ant 0.1.0 | E1, E1 (session 2) |
-| `reference/README.md` | 29d089ed1449 | A1 |
-| `reference/generic.md` | dd813d0aadd6 | A1 |
-| `reference/ant.md` | 4489361a6990 | A1 |
+| document | version | given to | from |
+|---|---|---|---|
+| `documents/light.md` | fea181f40a1a | E1, E1 (session 2) | `docs/guide/light.md` |
+| `documents/user.md` | a9ae08648e85 | E1, E1 (session 2) | `docs/guide/user.md` |
+| the registry entries of `ant`, as the surface serves them | byoo-ant 0.1.0 | E1, E1 (session 2) | the registry |
+| `documents/README.md` | 29d089ed1449 | A1 | `docs/reference/README.md` |
+| `documents/generic.md` | dd813d0aadd6 | A1 | `docs/reference/generic.md` |
+| `documents/ant.md` | 4489361a6990 | A1 | `docs/reference/ant.md` |
 
 ## E-3 The operation log
 

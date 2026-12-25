@@ -41,7 +41,7 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 
 | actor | identity | composed by `scripts/usertest/brief.py` | sha256 of the brief |
 |---|---|---|---|
-| M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | b3009086d2e6b609c6f1a09a60144a743f95ec623a55e56f6ec9b7c9157eca23 |
+| M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | 1e06da009625f41e8b79e8930a473e6c05bbf9774815bf81c90f52ca04c4726c |
 
 **Open for the run.** `ana`'s row on `maker-1` is still to be added: a later unit adds it to a flagged
 run-identities file, in the light process's person role (`ethnographer`), the planned pairing. No binding file
@@ -62,25 +62,27 @@ changed to the heavy person role before the form is brought up.
 
 ## E-2 What the user read (filled before the run)
 
-Documents given (each at `$SANDBOX_CLIENT/documents/<path>`, the path from `docs/`), nothing else; never the
-source of the base or the surface. The documents opened are added after the run.
+Documents given, nothing else: each named at the path the run harness gives it in the actor's `$SANDBOX_CLIENT`
+(under `documents/`, at its path from the folder that actor's given documents share), with its version and its
+path in the repository; a registry entry is served, not given as a file. The documents opened are added after
+the run.
 
-| document | version | given to |
-|---|---|---|
-| `guide/author.md` | 7144a4d8f6f7 | M1 |
-| `contracts/process-contract.md` | 3ed31ff1877d | M1 |
-| `contracts/domain-contract.md` | ad44fca64a6a | M1 |
-| `contracts/coupling-constraints.md` | 546b2edf2d7d | M1 |
-| `contracts/assembly-checks.md` | 551e1502f8f6 | M1 |
-| the registry entries of `agentic`, as the surface serves them | byoo-agentic 0.1.0 | M1 |
-| the registry entries of `agentic-glossary`, as the surface serves them | byoo-registry 0.1.0 | M1 |
-| the registry entries of `ant`, as the surface serves them | byoo-ant 0.1.0 | M1 |
-| the registry entries of `glossary`, as the surface serves them | byoo-glossary 0.1.0 | M1 |
-| the registry entries of `heavy-glossary`, as the surface serves them | byoo-registry 0.1.0 | M1 |
-| the registry entries of `scat`, as the surface serves them | scat-tools 0.2.0 | M1 |
-| `guide/user.md` | a9ae08648e85 | M1 |
-| `reference/README.md` | 29d089ed1449 | M1 |
-| `reference/generic.md` | dd813d0aadd6 | M1 |
+| document | version | given to | from |
+|---|---|---|---|
+| `documents/guide/author.md` | 7144a4d8f6f7 | M1 | `docs/guide/author.md` |
+| `documents/contracts/process-contract.md` | 3ed31ff1877d | M1 | `docs/contracts/process-contract.md` |
+| `documents/contracts/domain-contract.md` | ad44fca64a6a | M1 | `docs/contracts/domain-contract.md` |
+| `documents/contracts/coupling-constraints.md` | 546b2edf2d7d | M1 | `docs/contracts/coupling-constraints.md` |
+| `documents/contracts/assembly-checks.md` | 551e1502f8f6 | M1 | `docs/contracts/assembly-checks.md` |
+| the registry entries of `agentic`, as the surface serves them | byoo-agentic 0.1.0 | M1 | the registry |
+| the registry entries of `agentic-glossary`, as the surface serves them | byoo-registry 0.1.0 | M1 | the registry |
+| the registry entries of `ant`, as the surface serves them | byoo-ant 0.1.0 | M1 | the registry |
+| the registry entries of `glossary`, as the surface serves them | byoo-glossary 0.1.0 | M1 | the registry |
+| the registry entries of `heavy-glossary`, as the surface serves them | byoo-registry 0.1.0 | M1 | the registry |
+| the registry entries of `scat`, as the surface serves them | scat-tools 0.2.0 | M1 | the registry |
+| `documents/guide/user.md` | a9ae08648e85 | M1 | `docs/guide/user.md` |
+| `documents/reference/README.md` | 29d089ed1449 | M1 | `docs/reference/README.md` |
+| `documents/reference/generic.md` | dd813d0aadd6 | M1 | `docs/reference/generic.md` |
 
 ## E-3 The operation log
 
