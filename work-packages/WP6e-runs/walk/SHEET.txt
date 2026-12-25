@@ -1,0 +1,59 @@
+THE CHIEF ENGINEER'S WALK (one page)
+
+You run this yourself, on a clean checkout, when you choose. It points; it is
+not a brief. No statement log, no fresh agent and no time are imposed: work as
+you work. A recorder makes the record afterwards, from the instance's own
+records and your words. You never fill it.
+
+1. WHERE TO START
+   docs/guide/README.md. Choose your process kind and follow its guide:
+   docs/guide/heavy.md, docs/guide/light.md or docs/guide/agentic.md, with
+   docs/guide/user.md and docs/reference/README.md when you need them. Take
+   only what the documents give; where they leave you stuck, that is a
+   finding (7).
+
+2. YOUR IDENTITY
+   Before you start, the recorder adds your own identity to the disposable
+   environment: you, a real person, never one of its test identities. Every
+   act of a person is yours, under it; an assistant you direct acts under
+   its own machine identity.
+
+3. SET
+   Read the entries' attributes. Choose a process and a domain, citing an
+   attribute you read. Bring the disposable form up for your choice, naming
+   its entry (docs/guide/operator.md covers the form):
+     deploy/disposable/up.sh --entries scat|ant|agentic-glossary|heavy-glossary
+   Start an instance with a seed. That one instance carries the whole walk.
+
+4. OPERATE
+   Read the state and findings. Trial an action and read its review; land it
+   with its attachments. Try one act the process refuses and read the
+   refusal. Waive one finding with your reason. Read the trajectory.
+
+5. PRODUCE
+   Export the product, and read the state version it states.
+
+6. MAINTAIN (A LATER DAY, A FRESH SESSION)
+   Between sittings, stop the environment and keep its store, as the
+   operator guide says, and bring it up again the same way. On a later day,
+   in a fresh session, on the same instance: find what is outstanding,
+   revise one existing entry, read the product, and say, from the trajectory
+   alone, why a change was made.
+
+7. WHAT YOU MAY TELL THE ACE, AT ANY TIME
+   Where you got stuck, misread, or met a failure or a surprise: in your own
+   words, in chat or in a note, whenever you choose. You are never asked to
+   restate it in a form or at a set time. Whether it blocks is decided by
+   the triager, not by you, and is never a mark against you. Why you chose
+   your process and domain, and why a change was made, are welcome in your
+   words too.
+
+8. HOW IT ENDS
+   When you say so: tell the ACE you are done, or that you stopped (you may
+   stop at any point). Keep the environment's store until the record is
+   made; throwing it away loses the instance's records. The recorder fills
+   the record from them and from your words, and may give the exported
+   product alone to a reader who was not present; nothing is asked of you
+   for it. You read the record, may strike or correct your own words, and
+   say whether it goes into the repository. A blocking finding of yours
+   gets one fix round, and the walk is repeated once.
