@@ -30,7 +30,6 @@ from byoo.bounded import NODES
 from byoo.process import Refusal, RefusalKind
 from byoo.records import Declaration, RecordStore, StoreError
 from byoo.records.kinds import Refused
-from byoo.shown import SORT_CAP
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -40,7 +39,7 @@ from byoo.step import (
     Request,
     TrajectoryEntry,
 )
-from byoo.step.canonical import INT_BITS
+from byoo.step.canonical import INT_BITS, PARAM_INT_BITS
 
 ROOT = Path(__file__).resolve().parents[2]
 AT = T0.isoformat()
@@ -838,7 +837,7 @@ def test_parameters_just_within_the_depth_land_on_both_ports(tmp_path):
 
 def test_the_records_port_refuses_content_nested_too_deeply_given_directly(tmp_path):
     port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
-    record = ProcessRecord("note", _deep("list", NODES), "put", "Kim", "keeper", AT)
+    record = ProcessRecord("note", _deep("list", 10_000), "put", "Kim", "keeper", AT)
     entry = TrajectoryEntry("put", "Kim", "keeper", None, AT, ("note",))
     with pytest.raises(Refused) as caught:
         port.replace(port.copy(), [record], entry)
@@ -1124,7 +1123,7 @@ def test_a_set_of_texts_with_a_quote_is_sorted_by_its_written_form(tmp_path):
 
 import random
 
-HUGE = sizes.PAST_INT_DIGITS  # over the interpreter's digit limit for writing an int as text
+HUGE = 10**5000  # over the interpreter's digit limit for writing an int as text
 
 
 def test_the_documented_depth_is_200():
@@ -1177,7 +1176,7 @@ def test_a_text_whose_strip_raises_is_refused_as_a_str_subclass(tmp_path):
 
 def test_a_depth_of_ten_thousand_is_found_as_depth_through_the_step(tmp_path):
     for kind in DEEP_KINDS:
-        request = put({"b3": book("Three")}, attachments={"note": _deep(kind, NODES)})
+        request = put({"b3": book("Three")}, attachments={"note": _deep(kind, 10_000)})
         assert "nested too deeply" in _found_on_both(tmp_path / kind, request)
 
 
@@ -1411,7 +1410,7 @@ CAUSES = [
         {"attachments": {"note": -(1 << INT_BITS)}},
         "a number too long to write as text",
     ),
-    ("parameter too long", {"odd": 1 << 2126}, "a number too long to write as text"),
+    ("parameter too long", {"odd": 1 << PARAM_INT_BITS}, "a number too long to write as text"),
     ("kind", {"attachments": {"note": _Opaque()}}, "a value of kind _Opaque"),
     ("enum", {"attachments": {"note": _Plain.A}}, "a value of kind _Plain"),
     ("generator", {"attachments": {"note": (i for i in range(2))}}, "a value of kind generator"),
@@ -1599,7 +1598,7 @@ def test_a_dict_subclass_whose_methods_raise_lands_as_a_dict(tmp_path):
 # integers: bounded by bits, written and read independent of the interpreter's digit limit
 
 
-@pytest.mark.parametrize("bits", [64, 65, 2126, 14284])
+@pytest.mark.parametrize("bits", [64, 65, 2126, INT_BITS])
 @pytest.mark.parametrize(
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
@@ -1616,7 +1615,7 @@ def test_an_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, bits,
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
 def test_a_parameter_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, write, read):
-    big = (1 << 2126) - 1
+    big = (1 << PARAM_INT_BITS) - 1
     with digit_limit(write):
         step, _ = stepped(tmp_path / "r")
         assert isinstance(step.land(put({"b3": book("Three")}, odd=[big, -big])), Landing)
@@ -1656,7 +1655,10 @@ def _hostile_leaf(rng: random.Random) -> Any:
     choices = [
         lambda: rng.choice(list(_hostile_values().values()))[0],
         lambda: HUGE * rng.choice([1, -1]),
-        lambda: (1 << rng.choice([63, 64, 65, 2126, 2127, 14284, 14285])) * rng.choice([1, -1]),
+        lambda: (
+            (1 << rng.choice([63, 64, 65, 2126, 2127, INT_BITS, INT_BITS + 1]))
+            * rng.choice([1, -1])
+        ),
         lambda: rng.choice([math.nan, math.inf, -math.inf, 1e308, -0.0]),
         lambda: chr(rng.choice([0xD800, 0xDFFF, 0, 0x2028])) + "x",
         lambda: _BadStr(rng.choice([" ", "a", "b\x00"])),
@@ -2324,11 +2326,11 @@ HOSTILE_PIECES = {
 
 def _hostile_piece(label):
     if label == "deep":
-        return _deep("list", NODES)
+        return _deep("list", 10_000)
     if label == "a million items":
-        return list(range(sizes.FAR_OVER_TEXT))
+        return list(range(1_000_000))
     if label == "a hundred thousand entries":
-        return {str(i): i for i in range(SORT_CAP)}
+        return {str(i): i for i in range(100_000)}
     return HOSTILE_PIECES[label]
 
 
@@ -2406,7 +2408,7 @@ def _waiver_refusals(tmp_path, request):
 EXPIRIES = {
     "ten-million-character str": (
         TEN_MILLION,
-        'a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
+        f'a str of {sizes.HUGE_TEXT} characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
     ),
     "short words": ("next week", 'the str "next week"'),
     "control characters": ("a\x00b\u2028", 'the str "a\\u0000b\\u2028"'),
@@ -2415,8 +2417,8 @@ EXPIRIES = {
     "int over 64 bits": (1 << 1000, "an int of 1001 bits"),
     "float": (2.5, "the float 2.5"),
     "bool": (True, "the bool True"),
-    "list": ([1] * sizes.FAR_OVER_TEXT, f"a list of {sizes.FAR_OVER_TEXT} items"),
-    "dict": ({str(i): i for i in range(SORT_CAP)}, f"a dict of {SORT_CAP} entries"),
+    "list": ([1] * 1_000_000, "a list of 1000000 items"),
+    "dict": ({str(i): i for i in range(100_000)}, "a dict of 100000 entries"),
     "tuple": ((1, 2), "a tuple of 2 items"),
     "frozenset": (frozenset({1}), "a frozenset of 1 items"),
     "bytes": (b"\x00" * sizes.LONG_TEXT, f"bytes of {sizes.LONG_TEXT} bytes"),
@@ -2471,7 +2473,7 @@ def test_the_waiver_records_messages_name_a_time_by_its_kind():
         kit.Waiver("c", "s", "known", "Kim", TEN_MILLION)
     assert len(str(caught.value)) <= TEXT_BOUND
     assert str(caught.value) == (
-        'at a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
+        f'at a str of {sizes.HUGE_TEXT} characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
     )
     with pytest.raises(ValueError) as caught:
         kit.Waiver("c", "s", "known", "Kim", "2027-01-01T00:00:00")
@@ -2483,7 +2485,7 @@ def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, wh
     given = {"attachments": {LONG_NAME: _S("t")}} if where == "attachment" else {LONG_NAME: _S("t")}
     request = put({"b3": book("Three")}, **given)
     assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
-        f"{where} `{'n' * 1000}... (10000000 characters)`", "str", "_S"
+        f"{where} `{'n' * 1000}... ({sizes.HUGE_TEXT} characters)`", "str", "_S"
     )
 
 
@@ -2635,7 +2637,7 @@ def _site_value(label):
     if label == "a million items":
         return [BIG] * 3
     if label == "deep":
-        return _deep("list", NODES)
+        return _deep("list", 10_000)
     return HOSTILE_FOR_SITES[label]
 
 
@@ -2804,20 +2806,20 @@ def _refusal_size(refusal) -> int:
 
 
 HUGE_DETAILS = {
-    "a million short keys": lambda: {f"k{i}": i for i in range(sizes.FAR_OVER_TEXT)},
-    "a million-element list": lambda: [f"s{i}" for i in range(sizes.FAR_OVER_TEXT)],
-    "a hundred-thousand-deep nest": lambda: _deep("list", SORT_CAP),
-    "a set of a million strings": lambda: {f"e{i}" for i in range(sizes.FAR_OVER_TEXT)},
+    "a million short keys": lambda: {f"k{i}": i for i in range(1_000_000)},
+    "a million-element list": lambda: [f"s{i}" for i in range(1_000_000)],
+    "a hundred-thousand-deep nest": lambda: _deep("list", 100_000),
+    "a set of a million strings": lambda: {f"e{i}" for i in range(1_000_000)},
     "a thousand lists of a thousand": lambda: [
         [f"a{i}.{j}" for j in range(1000)] for i in range(1000)
     ],
     "a thousand long strings": lambda: ["z" * 3999] * 1000,
     "a million empty lists": lambda: [[[] for _ in range(1000)] for _ in range(1000)],
     "mixed": lambda: {
-        "keys": {f"k{i}": [f"v{i}"] * 3 for i in range(SORT_CAP)},
-        "rows": tuple(_Evidence(f"r{i}", (f"x{i}",)) for i in range(SORT_CAP)),
+        "keys": {f"k{i}": [f"v{i}"] * 3 for i in range(100_000)},
+        "rows": tuple(_Evidence(f"r{i}", (f"x{i}",)) for i in range(100_000)),
         "long": ["z" * 3999] * 1000,
-        "deep": _deep("mapping", SORT_CAP),
+        "deep": _deep("mapping", 100_000),
     },
 }
 
@@ -2986,8 +2988,8 @@ def test_a_detail_nested_100_deep_is_whole_and_101_deep_is_cut_at_the_bottom():
 
 
 def test_a_huge_integer_in_a_detail_is_named_by_its_bits_and_the_refusal_writes_as_json():
-    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=1 << SORT_CAP)
-    assert got.detail == f"an int of {sizes.over(SORT_CAP)} bits"
+    got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=1 << 100_000)
+    assert got.detail == "an int of 100001 bits"
     assert _utf8_size(got) < REFUSAL_BYTES
 
 
@@ -3050,7 +3052,7 @@ def test_probe5_a_held_but_unusual_actor_lands_alike_on_both_ports(tmp_path, act
 def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_in_utf8(char):
     big = char * sizes.FAR_OVER_TEXT
     wide = char * 2000
-    detail = [big] * 20 + [wide] * sizes.FAR_OVER_TEXT
+    detail = [big] * 20 + [wide] * 1_000_000
     start = time.perf_counter()
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
     assert time.perf_counter() - start < 2

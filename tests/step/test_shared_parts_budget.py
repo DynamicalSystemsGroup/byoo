@@ -24,6 +24,12 @@ from byoo.step.canonical import SHARING_EXTRA, SHARING_TOO_WIDE
 
 LIMIT = 1_000_000
 
+
+def share(tenths: int) -> int:
+    """That many tenths of the bound (the parts of a request that sum to it)."""
+    return SHARING_EXTRA * tenths // 10
+
+
 CHILD = r"""
 import json, os, sys, tempfile, time
 from dataclasses import replace
@@ -209,7 +215,7 @@ def test_many_parameters_that_hold_the_same_shared_part_are_refused_quickly(many
 
 
 def test_the_refusal_names_the_value_at_which_the_running_total_passed_the_bound():
-    params = {"a": ["twice", 600_000], "b": ["twice", 300_000], "c": ["twice", 300_000]}
+    params = {"a": ["twice", share(6)], "b": ["twice", share(3)], "c": ["twice", share(3)]}
     got = request({"request": {"params": params}, "act": "trial"})
     assert got["found"] == SHARING_TOO_WIDE
     assert "`c`" in got["where"]
@@ -217,9 +223,9 @@ def test_the_refusal_names_the_value_at_which_the_running_total_passed_the_bound
 
 def test_the_refusal_names_the_first_value_to_pass_the_bound_not_the_last_after_it():
     params = {
-        "a": ["twice", 600_000],
-        "b": ["twice", 300_000],
-        "c": ["twice", 300_000],
+        "a": ["twice", share(6)],
+        "b": ["twice", share(3)],
+        "c": ["twice", share(3)],
         "d": ["twice", 10],
     }
     got = request({"request": {"params": params}, "act": "trial"})
@@ -236,18 +242,18 @@ def test_an_exponential_dag_is_refused_well_under_a_second():
 
 @pytest.mark.parametrize("act", ["trial", "land"])
 def test_the_total_of_several_parameters_is_exact_at_the_bound(act):
-    parts = {"a": ["twice", 400_000], "b": ["twice", 300_000], "c": ["twice", 300_000]}
+    parts = {"a": ["twice", share(4)], "b": ["twice", share(3)], "c": ["twice", share(3)]}
     got = request({"request": {"params": parts}, "act": act}, seconds=20)
     assert got["type"] in ("Trial", "Landing"), got.get("found")
-    parts["c"] = ["twice", 300_001]
+    parts["c"] = ["twice", share(3) + 1]
     got = request({"request": {"params": parts}, "act": act}, seconds=20)
     assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
 
 
 def test_the_total_counts_the_attachment_and_the_parameters_together():
-    ok = {"note": ["twice", 600_000], "params": {"a": ["twice", 400_000]}}
+    ok = {"note": ["twice", share(6)], "params": {"a": ["twice", share(4)]}}
     assert request({"request": ok, "act": "trial"}, seconds=20)["type"] == "Trial"
-    over = {"note": ["twice", 600_000], "params": {"a": ["twice", 400_001]}}
+    over = {"note": ["twice", share(6)], "params": {"a": ["twice", share(4) + 1]}}
     got = request({"request": over, "act": "trial"}, seconds=20)
     assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
 
@@ -257,19 +263,25 @@ def test_the_trials_parameters_are_counted_on_their_own_against_the_same_bound()
     a trial with other parameters), so they are not added to the request's total; a trial whose parameters
     are over the bound by themselves is refused."""
     over = {
-        "request": {"params": {"a": ["twice", 10]}, "trial_params": {"b": ["twice", LIMIT + 1]}}
+        "request": {
+            "params": {"a": ["twice", 10]},
+            "trial_params": {"b": ["twice", SHARING_EXTRA + 1]},
+        }
     }
     got = request(over | {"act": "land"}, seconds=20)
     assert got["type"] == "Refusal" and got["found"] == SHARING_TOO_WIDE
     assert "`b`" in got["where"]
     both = {
-        "request": {"params": {"a": ["twice", 500_001]}, "trial_params": {"b": ["twice", 500_001]}}
+        "request": {
+            "params": {"a": ["twice", share(5) + 1]},
+            "trial_params": {"b": ["twice", share(5) + 1]},
+        }
     }
     got = request(both | {"act": "land"}, seconds=20)
     assert got["type"] != "Refusal" or got["found"] != SHARING_TOO_WIDE
 
 
-@pytest.mark.parametrize("extra", [600_000, LIMIT])
+@pytest.mark.parametrize("extra", [share(6), SHARING_EXTRA])
 def test_the_two_act_flow_lands_at_the_ceiling_a_single_act_has(extra):
     got = request({"request": {"params": {"a": ["twice", extra]}}, "act": "twoact"}, seconds=30)
     assert got["first"] == "Trial", got.get("found")
@@ -277,7 +289,9 @@ def test_the_two_act_flow_lands_at_the_ceiling_a_single_act_has(extra):
 
 
 def test_the_two_act_flow_refuses_one_value_over_the_bound_at_the_trial():
-    got = request({"request": {"params": {"a": ["twice", LIMIT + 1]}}, "act": "twoact"}, seconds=30)
+    got = request(
+        {"request": {"params": {"a": ["twice", SHARING_EXTRA + 1]}}, "act": "twoact"}, seconds=30
+    )
     assert got["first"] == "Refusal" and got["type"] == "Refusal"
     assert got["found"] == SHARING_TOO_WIDE
 
@@ -286,7 +300,7 @@ def test_the_two_act_flow_refuses_one_value_over_the_bound_at_the_trial():
 
 
 def test_a_problem_in_a_later_parameter_comes_before_the_bound():
-    params = {"a": ["twice", 2 * LIMIT], "b": ["object", 0]}
+    params = {"a": ["twice", 2 * SHARING_EXTRA], "b": ["object", 0]}
     got = request({"request": {"params": params}, "act": "trial"}, seconds=20)
     assert got["type"] == "Refusal" and got["found"] == "a value of kind object"
     assert "`b`" in got["where"]
@@ -294,7 +308,10 @@ def test_a_problem_in_a_later_parameter_comes_before_the_bound():
 
 def test_a_problem_in_a_parameter_comes_before_the_bound_of_an_attachment():
     got = request(
-        {"request": {"note": ["twice", 2 * LIMIT], "params": {"b": ["object", 0]}}, "act": "trial"},
+        {
+            "request": {"note": ["twice", 2 * SHARING_EXTRA], "params": {"b": ["object", 0]}},
+            "act": "trial",
+        },
         seconds=20,
     )
     assert got["found"] == "a value of kind object" and "`b`" in got["where"]
@@ -302,7 +319,7 @@ def test_a_problem_in_a_parameter_comes_before_the_bound_of_an_attachment():
 
 def test_a_problem_after_the_bound_in_the_same_value_is_still_the_first_problem():
     assert (
-        refused({"value": ["list", [["twice", 2 * LIMIT], ["object", 0]]]})
+        refused({"value": ["list", [["twice", 2 * SHARING_EXTRA], ["object", 0]]]})
         == "a value of kind object"
     )
 

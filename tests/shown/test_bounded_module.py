@@ -31,10 +31,9 @@ from shown_hostile import (
 from shown_oracle import nodes, refusal_size, text_size, value_size
 from support import sizes
 
-from byoo.bounded import NODES
+from byoo.bounded import INT_BITS, NODES
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
-from byoo.shown import SORT_CAP
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "step"))
 from test_records_port_content import HUGE_DETAILS
@@ -454,8 +453,8 @@ def test_a7_8_ints_just_under_13288_bits_have_their_digits_charged_against_the_b
 
 
 def test_a7_8_an_int_over_13288_bits_is_shown_by_its_bits_and_one_at_the_limit_is_whole():
-    assert refusal(detail=1 << 13_288).detail == "an int of 13289 bits"
-    whole = (1 << 13_288) - 1
+    assert refusal(detail=1 << INT_BITS).detail == f"an int of {INT_BITS + 1} bits"
+    whole = (1 << INT_BITS) - 1
     assert refusal(detail=whole).detail == whole
     assert refusal(detail=1 << 100_000).detail == "an int of 100001 bits"
     assert refusal(detail=[1 << 100_000, 5]).detail == ["an int of 100001 bits", 5]
@@ -523,7 +522,7 @@ def test_probe6_frozenset_and_hostile_keys_and_a_dict_holding_itself_are_bounded
     hostile_key = {RaisingEq(): 1, "a": 2}  # building it hashes the key: before the count starts
     TRIPWIRE.reset()
     start = time.perf_counter()
-    refusal(detail=frozenset(range(sizes.FAR_OVER_TEXT)))
+    refusal(detail=frozenset(range(10**6)))
     refusal(detail=hostile_key)
     refusal(detail={("x" * 5000, 1): 1})
     assert time.perf_counter() - start < 5 and TRIPWIRE.count == 0, TRIPWIRE.names
@@ -543,9 +542,9 @@ def test_p_size_a_refusal_is_under_64_kib_as_utf_8_for_every_kind_of_character(c
         detail=char * sizes.FAR_OVER_TEXT,
     )
     assert refusal_size(r) <= REFUSAL_BYTES
-    wide = Refusal(K, "f", "w", "r", detail=[char * 10] * SORT_CAP)
+    wide = Refusal(K, "f", "w", "r", detail=[char * 10] * 100_000)
     assert refusal_size(wide) <= REFUSAL_BYTES
-    keys = Refusal(K, "f", "w", "r", detail={char * 3 + str(i): char for i in range(SORT_CAP)})
+    keys = Refusal(K, "f", "w", "r", detail={char * 3 + str(i): char for i in range(100_000)})
     assert refusal_size(keys) <= REFUSAL_BYTES
     nested = Refusal(K, "f", "w", "r", detail=[[char * 5000] * 1000] * 1000)
     assert refusal_size(nested) <= REFUSAL_BYTES
@@ -560,14 +559,14 @@ def test_p_size2b_the_whole_refusal_stays_under_64_kib_for_every_scalar_and_shap
 
     big = (1 << 13000) - 1
     cases = {
-        "floats": [1e308 * (1 + i * 1e-10) for i in range(SORT_CAP)],
-        "float keys": {float(i) / 7: 1 for i in range(SORT_CAP)},
-        "none": [None] * sizes.FAR_OVER_TEXT,
-        "nested empties": [[]] * sizes.FAR_OVER_TEXT,
+        "floats": [1e308 * (1 + i * 1e-10) for i in range(100_000)],
+        "float keys": {float(i) / 7: 1 for i in range(100_000)},
+        "none": [None] * 10**6,
+        "nested empties": [[]] * 10**6,
         "dc many fields": [Holder(big, big)] * 3000,
-        "enum": [E.A] * SORT_CAP,
-        "complex": [complex(1e308, 1e308)] * SORT_CAP,
-        "decimal": [decimal.Decimal(f"1e{i}") for i in range(NODES)],
+        "enum": [E.A] * 100_000,
+        "complex": [complex(1e308, 1e308)] * 100_000,
+        "decimal": [decimal.Decimal(f"1e{i}") for i in range(10**4)],
         "bigints": [big] * 5000,
     }
     for label, detail in cases.items():

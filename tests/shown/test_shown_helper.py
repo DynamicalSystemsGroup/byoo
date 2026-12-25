@@ -20,7 +20,7 @@ from shown_api import (
 from shown_hostile import HOSTILE, NAMES, TRIPWIRE, HostileFloat, HostileInt, HostileStr
 from support import sizes
 
-from byoo.shown import SORT_CAP
+from byoo.shown import ENTRIES, INT_DIGITS
 
 
 def test_the_numbers_are_the_aces():
@@ -126,9 +126,9 @@ def test_names_are_sorted_as_texts_with_the_rest_after_by_their_text_and_nothing
 
 def test_a_hundred_thousand_names_are_listed_in_well_under_a_second():
     start = time.perf_counter()
-    text = shown_names(frozenset(f"t{i}" for i in range(SORT_CAP)))
+    text = shown_names(frozenset(f"t{i}" for i in range(100_000)))
     assert time.perf_counter() - start < 1
-    assert text.endswith("and 99000 more") and len(text) < 20_000
+    assert text.endswith(f"and {100_000 - ENTRIES} more") and len(text) < 20_000
 
 
 def test_each_name_of_a_list_is_shown_as_a_name():
@@ -175,13 +175,15 @@ def test_the_exact_types_text_for_scalars_and_the_types_name_for_anything_else(v
 
 
 def test_an_int_of_4300_digits_is_written_and_one_of_4301_is_named_by_its_digits():
-    assert plain_text(10**4299) == "1" + "0" * 4299
-    assert plain_text(10**4300) == "an int of 4301 digits"
-    assert plain_text(10**4299 - 1) == "9" * 4299
-    assert plain_text(10**4300 - 1) == "9" * 4300  # 4300 digits: the limit itself is written
-    assert plain_text(-(10**4300)) == "an int of 4301 digits"
-    assert plain_text(sizes.PAST_INT_DIGITS) == "an int of 5001 digits"
-    assert plain_text(sizes.PAST_INT_DIGITS - 1) == "an int of 5000 digits"
+    assert plain_text(10 ** (INT_DIGITS - 1)) == "1" + "0" * (INT_DIGITS - 1)
+    assert plain_text(10**INT_DIGITS) == f"an int of {INT_DIGITS + 1} digits"
+    assert plain_text(10 ** (INT_DIGITS - 1) - 1) == "9" * (INT_DIGITS - 1)
+    assert (
+        plain_text(10**INT_DIGITS - 1) == "9" * INT_DIGITS
+    )  # 4300 digits: the limit itself is written
+    assert plain_text(-(10**INT_DIGITS)) == f"an int of {INT_DIGITS + 1} digits"
+    assert plain_text(sizes.PAST_INT_DIGITS) == f"an int of {INT_DIGITS + 701} digits"
+    assert plain_text(sizes.PAST_INT_DIGITS - 1) == f"an int of {INT_DIGITS + 700} digits"
     assert plain_text(10**100_000) == "an int of 100001 digits"
     assert plain_text(1 << 100_000) == "an int of 30103 digits"
 
@@ -193,7 +195,7 @@ def test_an_int_is_decided_by_this_limit_and_not_the_interpreters(monkeypatch):
     old = sys.get_int_max_str_digits()
     try:
         sys.set_int_max_str_digits(0)
-        assert plain_text(sizes.PAST_INT_DIGITS) == "an int of 5001 digits"
+        assert plain_text(sizes.PAST_INT_DIGITS) == f"an int of {INT_DIGITS + 701} digits"
         sys.set_int_max_str_digits(640)
         assert plain_text(10**1000) == "an int of 1001 digits"  # never raises, whatever the limit
     finally:
@@ -202,7 +204,7 @@ def test_an_int_is_decided_by_this_limit_and_not_the_interpreters(monkeypatch):
 
 def test_a_list_nested_100000_deep_is_named_and_raises_nothing():
     x: list = []
-    for _ in range(SORT_CAP):
+    for _ in range(100_000):
         x = [x]
     assert plain_text(x) == "list" and shown_name(x) == "list" and bounded_text(x) == "list"
 

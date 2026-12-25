@@ -4,7 +4,7 @@ A bare number in a test says nothing about what it exceeds, and does not follow 
 that means a limit imports the product constant itself (`byoo.shown.TEXT_BOUND`, `byoo.shown.SORT_CAP`,
 `byoo.bounded.NODES`, `byoo.step.canonical.INT_BITS`). This module holds only the sizes that two or more tests share
 and that are no limit of their own: a text far past every bound, written as a multiple of the bound it is past, and the
-helpers that give a size at, over or under a limit.
+helper that gives a size at, over or under a limit.
 """
 
 from __future__ import annotations
@@ -32,8 +32,3 @@ PAST_INT_DIGITS_COUNT = shown.INT_DIGITS + 701
 def over(limit: int, by: int = 1) -> int:
     """`limit` and `by` more: one past the limit by default, the limit itself at `by=0`, one under at `by=-1`."""
     return limit + by
-
-
-def text_over(limit: int, factor: int = 2, char: str = "x") -> str:
-    """A text of `char` repeated `limit * factor` times: twice the limit by default."""
-    return char * (limit * factor)

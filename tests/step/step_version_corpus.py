@@ -18,8 +18,6 @@ import pathlib
 import random
 import uuid
 
-from support import sizes
-
 
 def _cycle():
     out: list = [1]
@@ -78,8 +76,8 @@ def later():
         "cycle": _cycle(),
         "mixed keys": {1: "a", "b": 2},
         "int keys beside a text key of the record": {"type": "x", 1: "a"},
-        "huge whole number key": {sizes.PAST_INT_DIGITS: 1},
-        "huge whole number": [sizes.PAST_INT_DIGITS, {"n": -(sizes.PAST_INT_DIGITS)}],
+        "huge whole number key": {10**5000: 1},
+        "huge whole number": [10**5000, {"n": -(10**5000)}],
     }
 
 
