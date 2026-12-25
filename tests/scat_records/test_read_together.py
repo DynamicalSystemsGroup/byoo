@@ -18,16 +18,14 @@ are `tests/records/test_read_together.py` and `tests/records/test_port.py`.
 
 from __future__ import annotations
 
-import json
 import random
 import shutil
-import subprocess
-import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
 from adoptkit import ACTOR, SAMPLES, Ticker
+from child import run_child
 from scat_tools import rdf, records
 from scat_tools.vault import read_vault
 
@@ -451,15 +449,14 @@ def test_the_answers_are_the_same_under_different_hash_seeds(tmp_path, ticker):
     assert any(expected["answers"].values())
     graphs = set()
     for seed in ("0", "1", "2"):
-        done = subprocess.run(
-            [sys.executable, "-c", _HASH_SCRIPT, str(real.root)],
+        done = run_child(
+            _HASH_SCRIPT,
+            args=[str(real.root)],
             cwd=tmp_path,
             env={"PYTHONHASHSEED": seed, "PATH": ""},
-            capture_output=True,
-            text=True,
-            check=True,
         )
-        got = json.loads(done.stdout)
+        assert done.outcome == "ok", done.stderr
+        got = done.data
         assert got["answers"] == expected["answers"], seed
         assert got["unjoined"] == expected["unjoined"], seed
         graphs.add(got["graph"])
