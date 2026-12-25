@@ -35,5 +35,7 @@ Rules:
 - Machine: no test suites; any probe light, while the 1-minute load is under 20; kill only by PID.
 
 Commit the record on your branch with a message "notes: <RSn record title>" and push the branch (`git push -u origin
-<branch>`). Reply (short): the commit, the line count, the five most important findings in one line each, what byoo
+<branch>`). Exception (ACE, 25 Dec 14:05): a record drawn from private sources is never pushed to origin before its
+confidentiality review passes. Commit it on the local branch only; the reviewer reads the local branch in the shared
+repository (`git -C /Users/z/Documents/GitHub/byoo show <commit>:<path>`), and the PM pushes it after the PASS. Reply (short): the commit, the line count, the five most important findings in one line each, what byoo
 takes and leaves in two lines, anything you could not settle, and "none opened".
