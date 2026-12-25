@@ -29,6 +29,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
 from glossary_entry import worked
 from support import budgets
 
@@ -262,20 +263,27 @@ def landings_in(md: str) -> list[tuple[str, list[str]]]:
 
 
 def carried_by(entries: list[dict], records: list[dict]) -> list[tuple[dict, list[dict]]]:
-    """Each trajectory entry with the process records that landed with it, as the trajectory read gives them:
-    each entry owns the next records, as many as the attachments it lists, in order (the base's rule,
-    `byoo.tiers.route.WaiverRoute.ledger`). Its action, actor, role and time do not tell two landings apart:
-    the time is recorded to the second. Each record must still name its entry's action, actor, role, time and
+    """Each trajectory entry with the process records that landed with it, paired by each record's own
+    `entry`, its position (counted from 0) in the entries, which must be a valid index. The pairing must equal
+    the base's rule (`byoo.tiers.route.WaiverRoute.ledger`): each entry owns the next records, as many as the
+    attachments it lists, in order. Its action, actor, role and time do not tell two landings apart: the time
+    is recorded to the second. Each record must still name its entry's action, actor, role, time and
     attachment, and every record must belong to an entry."""
-    out, i = [], 0
+    for r in records:
+        k = r.get("entry")
+        assert type(k) is int and 0 <= k < len(entries), (r, len(entries))
+    out = [(e, [r for r in records if r["entry"] == k]) for k, e in enumerate(entries)]
+    positional, i = [], 0
     for e in entries:
         mine = records[i : i + len(e["attachments"])]
         i += len(mine)
+        positional.append((e, mine))
+    assert i == len(records), records[i:]
+    assert out == positional, (out, positional)
+    for e, mine in out:
         assert [(r["action"], r["actor"], r["role"], r["at"], r["name"]) for r in mine] == [
             (e["action"], e["actor"], e["role"], e["at"], name) for name in e["attachments"]
         ], (e, mine)
-        out.append((e, mine))
-    assert i == len(records), records[i:]
     return out
 
 
@@ -544,7 +552,7 @@ def test_each_change_carries_only_its_own_records():
     def entry(action: str, names: list[str]) -> dict:
         return {"action": action, "actor": "Agent", "role": "ace", "at": at, "attachments": names}
 
-    def record(action: str, name: str, content: str) -> dict:
+    def record(action: str, name: str, content: str, carrier: object) -> dict:
         return {
             "action": action,
             "actor": "Agent",
@@ -552,18 +560,25 @@ def test_each_change_carries_only_its_own_records():
             "at": at,
             "name": name,
             "content": content,
+            "entry": carrier,
         }
 
     entries = [entry("add_entry", list(CHANGE_WORDS)), entry("add_entry", list(CHANGE_WORDS))]
     first = [
-        record("add_entry", "justification", "one"),
-        record("add_entry", "log-entry", "added one"),
+        record("add_entry", "justification", "one", 0),
+        record("add_entry", "log-entry", "added one", 0),
     ]
     second = [
-        record("add_entry", "justification", "two"),
-        record("add_entry", "log-entry", "added two"),
+        record("add_entry", "justification", "two", 1),
+        record("add_entry", "log-entry", "added two", 1),
     ]
     assert carried_by(entries, first + second) == [(entries[0], first), (entries[1], second)]
+    # each record is paired by the `entry` it names (its position in the entries, from 0), which must be a
+    # valid index and agree with the positional rule
+    for wrong in (1, 2, -1, None, True, "0"):
+        named = [{**first[0], "entry": wrong}, *first[1:], *second]
+        with pytest.raises(AssertionError):
+            carried_by(entries, named)
 
 
 def test_the_glossary_block_holds_the_terms_of_the_package():

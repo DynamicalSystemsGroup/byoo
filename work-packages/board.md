@@ -336,3 +336,18 @@ Merged into dev: gate54 (TQ1-U5a1 to U5a4, U5c, U5d, WP6e-U2k1, U2k2, DEF-FINISH
 | TQ1 class 1: U1c, U1d, U1e | | todo | after U4b |
 | U5b5 and the busy-file follow-ons (test_named_scaling; test_records_port_content) | | todo | after gate55 |
 | WP6e U2f, U2g, U2r | | todo; briefs carry the rulings in pm-handover's PM6 section | after U2k3 lands |
+
+## State at 25 Dec 03:43 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate55b (WP6e-U2k3a+b, DEF-TYPEEQ, DEF-WHY, TQ1-U5b1; 2de87bcf). macOS g55 plus the partial re-gate g55b (ACE, 25 Dec 02:45) green; ci/gate55 and ci/gate55b green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U4b, U5b4, U5b3a, U5b2 | dbef26ba, 628824c7, a1dc0a0e, 389547c9 | reviewed; fix rounds delta-checked | gate56 (tree 27975e31): macOS running, ci/gate56 running |
+| TQ1-U5b6 (the shared spy; carries U5b3b's step changes) | 64ed2f14 | re-cut; reviewed; fix round delta-checked | gate57 (tree c384e3d6): ci/gate57 running, macOS queued |
+| TQ1-U5g (nine untested bound checks) | fa42ec7f | reviewed; fix round delta-checked | gate57 |
+| TQ1-U5f (148 duplicates) | | writer running | review, then gate58 |
+| DEF-FINISH follow-on (pair by `entry`) | | todo (DEF-WHY landed) | cut from dev |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U4b lands |
+| U5b5 and the busy-file follow-ons | | todo | after gate56 |
+| WP6e U2f, U2g, U2r | | todo; U2k3 landed; the briefs carry the rulings (pm-handover's PM6 section) | cut from dev |

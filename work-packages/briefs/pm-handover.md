@@ -138,7 +138,7 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
 ### What PM6 holds and hands over
 
 - **TQ1** (tests: quality pass): the units still open, by class. Class 1: U4b (writing; first after gate53), then U1c, U1d, U1e. Class 5: U5a1 to U5a4, U5c, U5d (in gate54); U5b1 (fix round 2: routing checks that bite), then U5b2, U5b3, U5b4 (writing, routing checks in the tagged form), then U5b5 (the busy files, after gate54); U5e (the duplicates map; the ACE reads it). Follow-ons after gate54: test_named_scaling (F5), test_records_port_content (U5c's catalogue).
-- **WP6e** (the user test): U2k1, U2k2 (gate54); U2k3a (passed), U2k3b (in review); then U2f, U2g, U2r. Their briefs must carry: leftover agent processes recorded and stopped by pid as a harness finding (ACE 25 Dec); the void rule (a run whose log shows a fetch of byoo's source or records is void, re-run with a fresh agent), a fresh empty home per agent user, harness findings kept apart from byoo's findings (a failure traced to the sandbox; retry the step outside that cause), pipes only for the agent's output, and the client brings its own interpreter or uses the shim, with its tools using `$TMPDIR`.
+- **WP6e** (the user test): U2k1, U2k2 (gate54); U2k3a (passed), U2k3b (in review); then U2f, U2g, U2r. Their briefs must carry: leftover agent processes recorded and stopped by pid as a harness finding (ACE 25 Dec); the void rule (a run whose log shows a fetch of byoo's source or records is void, re-run with a fresh agent), a fresh empty home per agent user, harness findings kept apart from byoo's findings (a failure traced to the sandbox; retry the step outside that cause), pipes only for the agent's output, and the client brings its own interpreter or uses the shim, with its tools using `$TMPDIR`. The harness stops a run with TERM, never INT (ACE, Fri 25 Dec 02:45: an interrupt ignored at entry stays ignored in the sandbox script).
 - **Live at hand-over** (heads in the board's last section and pm6-notes): gate54 running (macOS g54 took the lock at 01:09, `$S/g54-verdict.txt`; ci/gate54 run 51734531516); its merge message is not yet written (form: 735594b7; rows from pm6-notes). gate55 lineup: WP6e-U2k3a+b (c635eed0; its merge row says whether the python3 shim test RAN or skipped on the macOS gate), DEF-TYPEEQ (c030ef11, reviewed PASS; its s3 runs in the gate), DEF-WHY and U4b and U5b4 if their reviews pass. Reviews running: U5b4, U4b, DEF-WHY. Fix round: U5b1 (routing checks; then tell U5b2 to U5b4 the spy's API). Writers: U5b2, U5b3, U5e map.
 - **Defects:** DEF-FINISH (gate54), DEF-WHY (surface shard g902 done, vocabulary fix 70b96f96, in review; at merge a row in `WP6b-2-decisions.md`: "DEF-WHY: process records gain `entry` (additive; ACE ruling 25 Dec 00:20)"), then the follow-on that moves the finish line to pair by `entry`. DEF-TYPEEQ (reviewed PASS at c030ef11; gate55).
 - **WP7:** blocked on WP6e and WP8.
@@ -175,3 +175,50 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
 - **Reviews to staff:** TQ1-U5b2 (bf237243), TQ1-U5b3a (7bc149a9), TQ1-U5b3b (f2329235). Each swaps its local stand-in spy for U5b1's once U5b1 lands, and the routing check is judged per part.
 - **Writers to staff:** TQ1-U5f (worktree cut at 7e8ceba1; brief 09f8189f). After the units they wait on land: the DEF-FINISH follow-on (after DEF-WHY), U5a1's _CHILD lines (after U4b), U1c to U1e (after U4b), U5b5 and the busy-file follow-ons, then WP6e U2f, U2g and U2r.
 - **For the ACE:** mutant.lock2 was overwritten at 01:19 while a writer held it; restate noclobber in the next briefs.
+
+**State at hand-off, updated (25 Dec, 02:08, dev 5b31c6d3; PM6 resumed on the ACE's word until PM7 confirms).** This supersedes the line above. IN FLIGHT (re-read branches and scratch folders to take over):
+- **gate55:** tree `byoo-wt/gate-trees/gate55`, branch gate55 at 0d9ad35c = origin/dev plus WP6e-U2k3b (8454ce95, which carries U2k3a), DEF-TYPEEQ (ad0032fb: PM merge of dev, hostile catalogue entries from both sides kept), DEF-WHY (d86cbfb4), TQ1-U5b (c10ecc9d, U5b1).
+  - macOS: run g55 from PM6's scratchpad; logs at `$S/g55-*.log`, verdict at `$S/g55-verdict.txt` (ends DONE).
+  - Linux: ci/gate55 pushed.
+  - Merge when both are green, in the form of 7e8ceba1. Rows to carry: whether the python3 shim test ran on macOS (g55-s4 or g55-fast log, test_sandbox), DEF-TYPEEQ's kinds.py mutant failing 2, the WP6b-2-decisions row for DEF-WHY.
+- **Fix rounds out to writers:**
+  - TQ1-U4b (branch TQ1-U4b): the D7 probe environment and the clean-up list;
+  - TQ1-U5b4 (branch TQ1-U5b4): the CLI routing check reads json.loads(out) and asserts the tag; switch to U5b1's spy, merging c10ecc9d first.
+  - The PM delta-checks each fix round, then gate56.
+- **Reviews out** (brief work-packages/briefs/reviewers/rv-tq1-u5b-n-brief.txt):
+  - TQ1-U5b2: head f553b26d (bf237243 + dev);
+  - TQ1-U5b3a: head 6fc4b626 (7bc149a9 + dev);
+  - TQ1-U5b3b: head 08f9e18b (f2329235 + U5b3a; PM resolved test_scope_probes' import line as `combined, impostor`).
+  - After they pass, each still swaps its local stand-in spy for U5b1's (a short fix round).
+- **Writer out:** TQ1-U5f, worktree byoo-wt/TQ1-U5f, scratch `$S/TQ1-U5f/`.
+- **02:19 update:** TQ1-U4b round 2 at dbef26ba passed the PM's delta check (the kits probe has its own environment; the reviewer's mutant fails; the clean-up covers U5a1's _CHILD lines too, so that follow-on is closed). It is ready for gate56.
+- **02:21 update:** TQ1-U5b3a's review FAILed on routing. The usage-error check at command.py:437 misses a repr write, and double-escaped traces pass. Fix round 2 is out to its writer, in byoo-wt/TQ1-U5b3a: the swap to U5b1's spy (merging c10ecc9d), per part with `cause` included, and the two plants as red. TQ1-U5b3b's review is still running.
+- **02:41 update:** TQ1-U5b4 round 2 at 628824c7 passed the PM's delta check (the CLI routing check reads decoded JSON; U5b1's spy is in). It is ready for gate56, with TQ1-U4b (dbef26ba).
+- **02:44 update:**
+  - **gate55 macOS:** red in s4, 1 test: test_sandbox signal_stops[interrupt-to-the-group]. The gate's shards inherit SIGINT ignored, and bash cannot trap a signal ignored at entry. The other shards are green, and ci/gate55 is still running. The ACE is asked: fix in the script (default) or in the test, then gate55b re-running fast, s4 and coverage. The evidence is in pm6-notes.
+  - **TQ1-U5b3a:** round 2 at a1dc0a0e passed the delta check; it goes to gate56.
+  - **TQ1-U5b3b:** the review FAILed on a double-escaped trace. Round 2 is out: merge a1dc0a0e, swap to the spy, extend `bypassed` to the double-escaped head.
+  - **TQ1-U5b2:** the review is still running.
+- **02:48 update:** gate55b (`byoo-wt/gate-trees/gate55b`, cb102286) is gate55 plus the sandbox fix of the ACE's ruling (b), delta-checked. A partial re-gate is running on macOS, as g55b: fast, s4-rest and coverage; the other shards are carried from g55, all green. ci/gate55b is pushed and runs the full matrix. Merge row: "partial re-gate (ACE, 25 Dec)", with the ruling's time from pm6-notes.
+- **02:51 update:**
+  - **TQ1-U5g:** brief 2d613e60, with bypasses.json; cut it from dev after gate55 merges.
+  - **TQ1-U5b2:** the review FAILed on the locality sites; round 2 is out (spy swap, the text as given).
+  - **TQ1-U5b3b:** round 2 failed the PM's delta check. The shared spy's bypassed misses raw, repr and ascii heads truncated under 64 characters; this is U5b1's gap, now in gate55. Round 3 (the last) fixes it in hostile.py, checking the head like the tail. gate56 takes it to every unit that uses the spy.
+- **02:59 update:** TQ1-U5b2 round 2 at 389547c9 passed the PM's delta check (short raw and repr heads fail too); it goes to gate56. gate56's lineup so far: U4b (dbef26ba), U5b4 (628824c7), U5b3a (a1dc0a0e), U5b2 (389547c9), and U5b3b once round 3 passes.
+- **03:06 update:** RE-CUT. U5b3b's round 3 left the shared spy with a false positive on U5b4's one-letter-run texts. The spy is now TQ1-U5b6 (branch cut from e7c90fe8, worktree byoo-wt/TQ1-U5b6; hostile.py and test_hostile.py), in a writer's hands; a fresh review follows. U5b3b's step changes passed the delta check and ride in U5b6. gate56 takes U5b6's head in place of U5b3b.
+- **03:08 update:**
+  - **gate56:** tree `byoo-wt/gate-trees/gate56` at 27975e31, built on gate55b plus TQ1-U4b, U5b4, U5b3a and U5b2. ci/gate56 is pushed; under the superset rule its green also proves gate55b. The macOS g56 run is queued behind g55b's lock. If g55b fails, stop g56 and rebuild it on the fixed tree.
+  - **ci/gate55:** green.
+  - **TQ1-U5g:** cut from gate55b (byoo-wt/TQ1-U5g); its writer is running.
+  - **Still to land in gate57:** TQ1-U5b6 (the spy, which carries U5b3b's step changes; writer running, then a fresh review), TQ1-U5f (writer running) and TQ1-U5g.
+- **03:36 update:** TQ1-U5b6 at 64ed2f14 and TQ1-U5g at fa42ec7f passed the PM's delta checks; they go to gate57, on gate56's tree, with TQ1-U5f when its writer and review are done. gate55b waits only on ci/gate55b's s2. g56 macOS is running.
+- **03:44 update:**
+  - **gate55b:** merged at 2de87bcf.
+  - **gate56:** RED in s3, 9 cases of tests/surface/test_echo_bounded_more.py, which imports test_echo_bounded's HOSTILE that U5b4 changed; ci/gate56 is red the same way. The fix is out to U5b4's writer (that file gets its own catalogue values, ids equal to dev's).
+  - **g57 on macOS:** running since 03:43; its s3 will fail the same way.
+  - **Re-gate:** the ACE is asked; default: gate57b re-runs fast, s3 and coverage, ci/gate57b runs the full matrix, and gate56b and gate57b merge together.
+- **03:47 update:**
+  - **WP6e U2f:** brief wp6e-brief-u2-runs.txt (6d32c4b8); worktree byoo-wt/WP6e-U2f; its writer commits the shared tools first (the brief composer, the run harness) and reports the hash. Cut U2g and U2r from that commit; their writers are not started yet.
+  - **DEF-FINISH-2:** worktree byoo-wt/DEF-FINISH-2; its writer is running.
+  - **TQ1-U5b4:** the gate-red fix is out to its writer. When it lands, rebuild gate56b and gate57b and run the approved partial re-gate (fast, s3 and coverage on gate57b; ci/gate57b on the full matrix; one merge).
+- **03:49 update:** U5b4's fix for the gate56 red (9b241ecb) passed the delta check; the importer's ids equal dev's. gate56b is 9067cc8a and gate57b is e4965614. ci/gate57b is pushed; ci/gate57 is cancelled. The macOS partial re-gate on gate57b (fast, s3-surface, coverage) is queued behind g57, whose other shards carry, as do g56's. Merge gate57b as one, with the row 'partial re-gate (ACE, 25 Dec 03:44)'.
