@@ -12,6 +12,7 @@ history of 10^5 heads does not make a text grow.
 from __future__ import annotations
 
 import pytest
+from support import sizes
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records import (
@@ -28,7 +29,7 @@ from byoo.records.history import Fork
 from byoo.records.kinds import TEXT, build
 from byoo.records.reconcile import fork_finding
 from byoo.records.store import RecordStore
-from byoo.shown import ENTRIES, TEXT_BOUND, shown_repr
+from byoo.shown import ENTRIES, SORT_CAP, TEXT_BOUND, shown_repr
 
 from .test_bounded_texts import AT, NAMES, caught, change, hold, parts, printable_line
 
@@ -53,7 +54,14 @@ def same(refused: Refused, refusal: Refusal) -> None:
 ROUND_TRIP = {
     "plain": Refusal(KIND, "f", "w", "r", "c", {"subject": "s"}),
     "hostile": Refusal(KIND, HOSTILE, HOSTILE, HOSTILE, HOSTILE, {HOSTILE: [HOSTILE, 1]}),
-    "long": Refusal(KIND, "n" * 10**6, "n" * 10**6, "n" * 10**6, "n" * 10**6, {"k": "n" * 10**6}),
+    "long": Refusal(
+        KIND,
+        "n" * sizes.FAR_OVER_TEXT,
+        "n" * sizes.FAR_OVER_TEXT,
+        "n" * sizes.FAR_OVER_TEXT,
+        "n" * sizes.FAR_OVER_TEXT,
+        {"k": "n" * sizes.FAR_OVER_TEXT},
+    ),
     "at the bound": Refusal(KIND, AT_BOUND, AT_BOUND, AT_BOUND, AT_BOUND, None),
     "one over": Refusal(KIND, AT_BOUND + "y", "w", "r", None, None),
     "the budget": Refusal(
@@ -83,9 +91,12 @@ def test_a_refused_built_from_the_parts_of_a_refusal_holds_what_the_refusal_hold
 
 @pytest.mark.parametrize("key", ["plain", "hostile", "long", "the budget"])
 def test_a_refused_given_unbounded_texts_holds_them_bounded_and_on_one_line(key):
-    text = {"plain": "f", "hostile": HOSTILE, "long": "n" * 10**6, "the budget": ASTRAL_BOUND * 2}[
-        key
-    ]
+    text = {
+        "plain": "f",
+        "hostile": HOSTILE,
+        "long": "n" * sizes.FAR_OVER_TEXT,
+        "the budget": ASTRAL_BOUND * 2,
+    }[key]
     refused = Refused(text, text, text, KIND, text, {"d": text})
     refusal = Refusal(KIND, text, text, text, text, {"d": text})
     same(refused, refusal)
@@ -98,7 +109,7 @@ def test_a_refused_given_unbounded_texts_holds_them_bounded_and_on_one_line(key)
 
 
 def test_a_refused_without_a_kind_is_bounded_the_same_and_has_no_refusal():
-    refused = Refused(HOSTILE, "n" * 10**6, "r")
+    refused = Refused(HOSTILE, "n" * sizes.FAR_OVER_TEXT, "r")
     hold([refused.found, refused.where, refused.required, str(refused)], "", shown=False)
     assert refused.refusal is None
     assert refused.cause is None and refused.detail is None
@@ -154,7 +165,7 @@ def kinds_of(n: int) -> KindRegistry:
 
 
 def test_the_kinds_a_store_accepts_are_listed_up_to_a_cap_and_the_rest_counted():
-    err = caught(build, kinds_of(10**5), "Nope", {"at": AT})
+    err = caught(build, kinds_of(SORT_CAP), "Nope", {"at": AT})
     assert isinstance(err, Refused)
     assert err.required.startswith("one of K0, K1, K2, ") and "K49 and 99950 more" in err.required
     assert "K50," not in err.required and len(err.required) < 500
@@ -162,7 +173,7 @@ def test_the_kinds_a_store_accepts_are_listed_up_to_a_cap_and_the_rest_counted()
 
 
 def test_a_set_of_a_hundred_thousand_statuses_does_not_make_the_refusal_grow(make_store):
-    allowed = {f"s{i}" for i in range(10**5)}
+    allowed = {f"s{i}" for i in range(SORT_CAP)}
     store = make_store(Declaration(statuses=lambda subject: allowed))
     err = caught(store.status_change, "x", "nope")
     assert isinstance(err, Refused)
@@ -171,10 +182,10 @@ def test_a_set_of_a_hundred_thousand_statuses_does_not_make_the_refusal_grow(mak
 
 
 def test_a_history_of_a_hundred_thousand_heads_does_not_make_the_texts_grow():
-    heads = tuple(change("s", f"to{i}", after=()) for i in range(10**5))
+    heads = tuple(change("s", f"to{i}", after=()) for i in range(SORT_CAP))
     finding = fork_finding("s", heads)
     assert len(finding.found) < 1000, len(finding.found)
-    assert "100000 heads" in finding.found and "and 99950 more" in finding.found
+    assert f"{SORT_CAP} heads" in finding.found and "and 99950 more" in finding.found
     assert len(finding.message) < 2000
     assert len(str(ForkError(Fork("s", heads)))) < 2500
     err = caught(RecordStore._check_from, change("s", "x", **{"from": "y"}), "s", heads)
