@@ -1424,13 +1424,15 @@ def test_D7_probe_the_hosted_example_stops_the_entry_point_with_one_line(tmp_pat
 
 
 def test_D7_probe_the_kits_the_disposable_service_imports_need_no_test_tool():
-    # The image installs no test tools; the mounted kits must import without them.
+    # The image installs no test tools; the mounted kits must import without them, and with only tests/surface
+    # on the path (deploy/compose.yaml mounts that one folder as the kits): an environment of its own.
     code = (
         "import sys, surface_kit; "
         "print(sorted(m for m in sys.modules if m in ('pytest', 'yaml', 'httpx', 'hypothesis')))"
     )
     done = subprocess.run(
         [sys.executable, "-c", code],
+        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT / "tests" / "surface")},
         cwd=ROOT,
         capture_output=True,
         text=True,
