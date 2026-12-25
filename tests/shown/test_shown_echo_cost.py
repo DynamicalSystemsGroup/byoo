@@ -21,17 +21,15 @@ is 16 MiB of text, which the caller asked for): it is held to the cheapest way t
 
 from __future__ import annotations
 
-import json
-import subprocess
-import sys
-
 import pytest
+from child import run_child
+from support import budgets
 
 SMALL = 10_000
 BIG = 4 * 1024 * 1024
 
 CHILD = r"""
-import json, os, sys, threading, time
+import json, sys, time
 from own_peak import own_peak_bytes
 from byoo import shown
 from byoo.process import Refusal, RefusalKind
@@ -40,13 +38,6 @@ import enum
 def rss():
     return own_peak_bytes()
 
-def watchdog():
-    while True:
-        if rss() > 10**9:
-            os._exit(3)
-        time.sleep(0.02)
-
-threading.Thread(target=watchdog, daemon=True).start()
 name, kind, small_n, big_n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 
 def make(n):
@@ -89,15 +80,14 @@ print(json.dumps({"small": t_small, "big": t_big, "mb": (rss() - before) / 1e6})
 
 
 def measure(name: str, kind: str = "ctrl", small: int = SMALL, big: int = BIG) -> dict[str, float]:
-    done = subprocess.run(
-        [sys.executable, "-c", CHILD, name, kind, str(small), str(big)],
-        capture_output=True,
-        text=True,
+    done = run_child(
+        CHILD,
+        args=[name, kind, str(small), str(big)],
         timeout=10,
-        check=False,
+        ceiling=budgets.CHILD_CEILING,
     )
-    assert done.returncode == 0, (done.returncode, done.stderr[-500:])
-    return json.loads(done.stdout)
+    assert done.outcome == "ok", (done.outcome, done.stderr[-500:])
+    return done.data
 
 
 O_BOUND = ["shown_repr", "shown_name", "bounded_text", "shown_list", "quoted", "type_name"]
