@@ -261,6 +261,24 @@ def landings_in(md: str) -> list[tuple[str, list[str]]]:
     return out
 
 
+def carried_by(entries: list[dict], records: list[dict]) -> list[tuple[dict, list[dict]]]:
+    """Each trajectory entry with the process records that landed with it, as the trajectory read gives them:
+    each entry owns the next records, as many as the attachments it lists, in order (the base's rule,
+    `byoo.tiers.route.WaiverRoute.ledger`). Its action, actor, role and time do not tell two landings apart:
+    the time is recorded to the second. Each record must still name its entry's action, actor, role, time and
+    attachment, and every record must belong to an entry."""
+    out, i = [], 0
+    for e in entries:
+        mine = records[i : i + len(e["attachments"])]
+        i += len(mine)
+        assert [(r["action"], r["actor"], r["role"], r["at"], r["name"]) for r in mine] == [
+            (e["action"], e["actor"], e["role"], e["at"], name) for name in e["attachments"]
+        ], (e, mine)
+        out.append((e, mine))
+    assert i == len(records), records[i:]
+    return out
+
+
 def version_of(value: dict) -> str | None:
     for path in (("version",), ("landed", "version"), ("trial", "version")):
         v = value
@@ -498,12 +516,7 @@ def test_the_finish_line(tmp_path):
     for field in ('provenance: "explicit"', 'signedOffBy: "Chief"', 'status: "accepted"'):
         assert field in face, (field, face)
     why = value("Read why each change was made")  # (iv)
-    for e in why["entries"]:
-        carried = [
-            r
-            for r in why["process_records"]
-            if (r["action"], r["actor"], r["at"]) == (e["action"], e["actor"], e["at"])
-        ]
+    for e, carried in carried_by(why["entries"], why["process_records"]):
         assert e["actor"] and e["role"] and e["at"] and carried, e
         assert all(r["content"] for r in carried), carried
         if e["action"] == "accept":
@@ -519,6 +532,38 @@ def test_the_finish_line(tmp_path):
     assert RECORD.read_text() == text, (
         "docs/agentic/use-path.md differs from the run: BYOO_WRITE_USE_PATH=1"
     )
+
+
+def test_each_change_carries_only_its_own_records():
+    """Two landings of one action by one actor within one second share their `at` (the step records it to the
+    second); each still carries only the records that landed with it. The base's rule: a landing's attachments
+    are appended to X_P in the same apply as its entry, so each entry owns the next process records, as many as
+    the attachments it lists, in order (PC-31, PC-32; `byoo.tiers.route.WaiverRoute.ledger`)."""
+    at = "2026-12-24T12:00:00+00:00"
+
+    def entry(action: str, names: list[str]) -> dict:
+        return {"action": action, "actor": "Agent", "role": "ace", "at": at, "attachments": names}
+
+    def record(action: str, name: str, content: str) -> dict:
+        return {
+            "action": action,
+            "actor": "Agent",
+            "role": "ace",
+            "at": at,
+            "name": name,
+            "content": content,
+        }
+
+    entries = [entry("add_entry", list(CHANGE_WORDS)), entry("add_entry", list(CHANGE_WORDS))]
+    first = [
+        record("add_entry", "justification", "one"),
+        record("add_entry", "log-entry", "added one"),
+    ]
+    second = [
+        record("add_entry", "justification", "two"),
+        record("add_entry", "log-entry", "added two"),
+    ]
+    assert carried_by(entries, first + second) == [(entries[0], first), (entries[1], second)]
 
 
 def test_the_glossary_block_holds_the_terms_of_the_package():

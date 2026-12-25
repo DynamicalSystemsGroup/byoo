@@ -17,6 +17,7 @@ from dataclasses import replace
 import pytest
 from rdflib import Graph, Namespace
 from support import budgets
+from support.hostile import impostor
 
 from byoo.assembly.domain import (
     DomainDeclaration,
@@ -156,13 +157,26 @@ def judged(d) -> tuple:
 
 @pytest.mark.parametrize(
     "target",
-    [5, 5.0, {"T1", "T2"}, frozenset({"T2"}), {"a": 1}, b"T2", None],
+    [5, 5.0, {"T1", "T2"}, frozenset({"T2"}), {"a": 1}, b"T2", impostor("none")],
     ids=["int", "float", "set", "frozenset", "dict", "bytes", "none"],
 )
 def test_a_target_that_is_no_name_and_no_ordered_list_is_refused(target):
     (r,) = judged(decl(target))
     assert r.id == "RR-33" and r.where == WHERE + "type T1, reference r"
     assert "`r`" in r.found and "not a type name" in r.found
+
+
+def test_a_target_that_is_a_subclass_of_str_naming_a_declared_type_is_refused():
+    """The target's own checks read its kind exactly (check 2, `check_domain`, for the target and for each member;
+    no reader of names judges it, so every kind above runs here): a subclass of `str` that names a declared type is
+    no name, alone or as a member, and read by `isinstance` it would pass."""
+    for target in (
+        impostor("a subclass of str", "T2"),
+        ("T3", impostor("a subclass of str", "T2")),
+    ):
+        (r,) = judged(decl(target))
+        assert r.id == "RR-33" and r.where == WHERE + "type T1, reference r"
+        assert "`r`" in r.found and "not a type name" in r.found
 
 
 def test_a_nested_list_member_is_refused_as_not_a_type_name():

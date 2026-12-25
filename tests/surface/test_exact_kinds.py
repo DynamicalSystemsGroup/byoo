@@ -15,17 +15,15 @@ the machine.
 
 from __future__ import annotations
 
-import itertools
 import pickle
 import subprocess
 import sys
-from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
 import pytest
 from byoo_surface import forms
-from byoo_surface.layer import bulk, flags, promote
+from byoo_surface.layer import bulk, flags, promote, session
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
 from forms_kit import ANT_FORM, SCAT_FORM
@@ -33,6 +31,7 @@ from probes_kit import one_line
 from sets_kit import held
 from sets_kit import started as sets_started
 from support import budgets
+from support.hostile import CALLS, impostor, quiet
 from surface_kit import ANA, BO
 from test_shared_structure import _pack, _sess, dag
 
@@ -41,31 +40,6 @@ CEILING = budgets.held_under(budgets.CHILD_CEILING // 2)
 HERE = str(Path(__file__).resolve().parent)
 NAMES = {"markdown": "concerns/a.md", "turtle": "https://example.org/a"}
 FORMS = {"markdown": SCAT_FORM, "turtle": ANT_FORM}
-BASES = {
-    "list": (list, [1, 2]),
-    "tuple": (tuple, (1, 2)),
-    "dict": (dict, {"a": 1}),
-    "set": (set, {1, 2}),
-    "frozenset": (frozenset, frozenset({1, 2})),
-    "mapping": (Mapping, {"a": 1}),
-}
-METHODS = (
-    "__iter__",
-    "__len__",
-    "__getitem__",
-    "__contains__",
-    "__eq__",
-    "__ne__",
-    "__hash__",
-    "__repr__",
-    "__str__",
-    "__bool__",
-    "__reversed__",
-    "items",
-    "keys",
-    "values",
-    "get",
-)
 PLACES = ("direct", "nested")
 CHILD = """
 import os, pickle, sys, threading, time
@@ -87,63 +61,18 @@ sys.stdout.buffer.write(pickle.dumps(m.outcome(*sys.argv[3:])))
 """
 
 
-def subclass(base: type, mode: str, ran: list[str]) -> type:
-    """A subclass of `base` whose methods each note in `ran` that they ran, then raise (`raising`) or do what
-    the kind's own method does (`counting`); `endless` never ends iterating."""
-    if (
-        mode == "meta"
-    ):  # the class's own metaclass compares, shows and hashes it by code that notes it ran
-        return _with_meta(base, ran)
-    body: dict[str, Any] = {}
-    for name in METHODS:
-        inherited = getattr(base, name, None)
-        if not hasattr(base, name) or (inherited is None and mode == "counting"):
-            continue
-
-        def method(self, *a: Any, _name: str = name, **k: Any) -> Any:
-            ran.append(_name)
-            if mode == "raising":
-                raise RuntimeError(_name)
-            return getattr(base, _name)(self, *a, **k)
-
-        body[name] = method
-    if mode == "endless":
-        body = {"__iter__": lambda self: itertools.count()} if base is not dict else {}
-        if base is dict:
-            body["items"] = lambda self: ((str(i), i) for i in itertools.count())
-    return type("Odd" + base.__name__.title(), (base,), body)
-
-
-def _with_meta(base: type, ran: list[str]) -> type:
-    def trap(name: str) -> Any:
-        def method(self: Any, *a: Any) -> Any:
-            ran.append(name)
-            raise RuntimeError(name)
-
-        return method
-
-    meta = type(
-        "Meta",
-        (type,),
-        {n: trap(n) for n in ("__eq__", "__ne__", "__repr__", "__str__")}
-        | {"__hash__": type.__hash__},
-    )
-    return meta("Odd" + base.__name__.title(), (base,), {})
-
-
-def kind_of(kind: str, ran: list[str]) -> type:
-    base = kind.split("-")[0]
-    if base == "mapping":
-        return _mapping(kind.split("-")[1], ran)
-    return subclass(BASES[base][0], kind.split("-")[1], ran)
-
-
-def value_of(cls: type, kind: str, place: str, ran: list[str]) -> Any:
-    held = cls(BASES[kind.split("-")[0]][1])
-    ran.clear()
+def value_of(kind: str, place: str) -> Any:
+    """A fresh value of the catalogue's impostor `kind` (`<base>-<mode>`) put `place`; `CALLS` is emptied once it
+    is built, so that it holds the methods of the value that ran after."""
+    held = impostor(kind)
+    quiet()
     if place == "shared":  # the one value held in many places of a value with shared parts
         return dag(4, 3, held)
     return held if place == "direct" else {"x": [held]}
+
+
+def methods_run() -> list[str]:
+    return sorted(set(CALLS))
 
 
 def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
@@ -154,12 +83,10 @@ def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
         return layer_outcome(route, kind, place)
     if route in SET_ROUTES or route in ARGUMENT_ROUTES:
         return set_outcome(route, kind, place)
-    ran: list[str] = []
-    cls = kind_of(kind, ran)
-    value = value_of(cls, kind, place, ran)
+    value = value_of(kind, place)
     try:
         if route == "same":
-            got = forms.same(value, value_of(cls, kind, place, ran))
+            got = forms.same(value, value_of(kind, place))
             status, text = ("returned", repr(got))
         else:
             files = forms.resolve(FORMS[route]).write(
@@ -170,7 +97,7 @@ def outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
         status, text = "refused", str(refused)
     except Exception as exc:  # noqa: BLE001
         status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
-    return status, text, sorted(set(ran))
+    return status, text, methods_run()
 
 
 def in_child(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
@@ -273,36 +200,11 @@ LAYER_KINDS = [
 LAYER_PLACES = ("direct", "shared")
 
 
-def _mapping(mode: str, ran: list[str]) -> type:
-    """A mapping that is no dict (a subclass of the `Mapping` ABC) whose every method notes in `ran` that it
-    ran, then raises (`raising`) or answers as a mapping of its content does (`counting`)."""
-    real: dict[str, Any] = {
-        "__getitem__": lambda self, key: self.held[key],
-        "__iter__": lambda self: iter(self.held),
-        "__len__": lambda self: len(self.held),
-    }
-    body: dict[str, Any] = {"__init__": lambda self, content: setattr(self, "held", dict(content))}
-    for name in ("__contains__", "__eq__", "__repr__", "__str__", "items", "keys", "values", "get"):
-        real[name] = getattr(Mapping, name, None) or getattr(object, name)
-    for name, function in real.items():
-
-        def method(self: Any, *a: Any, _name: str = name, _real: Any = function, **k: Any) -> Any:
-            ran.append(_name)
-            if mode == "raising":
-                raise RuntimeError(_name)
-            return _real(self, *a, **k)
-
-        body[name] = method
-    return type("OddMapping", (Mapping,), body)
-
-
 def layer_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
     """What `route` came to for a value of `kind` put `place`: "refused" with the refusal's line (the
     operations' `bad-arguments` error, or the problem `forms.terms_problem` finds), "returned", or "raised" with
     the kind of what it raised; and which methods of the subclass ran."""
-    ran: list[str] = []
-    cls = kind_of(kind, ran)
-    value = value_of(cls, kind, place, ran)
+    value = value_of(kind, place)
     try:
         if route == "terms":
             found = forms.terms_problem(value)
@@ -318,12 +220,32 @@ def layer_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str
                 status, text = "returned", type(got).__name__
     except Exception as exc:  # noqa: BLE001
         status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
-    return status, text, sorted(set(ran))
+    return status, text, methods_run()
 
 
-@pytest.mark.parametrize("place", LAYER_PLACES)
-@pytest.mark.parametrize("kind", LAYER_KINDS)
-@pytest.mark.parametrize("route", ["act_trial", "act_land", "terms"])
+KEPT, KEPT_ENDLESS = "list-raising", "list-endless"
+"""The one impostor (held directly) that each entry handing a value to the walk keeps: the walk, `forms.terms_problem`,
+is the route `terms`, tried with every kind in every place, and the test of routing below shows that each entry
+hands its value to it."""
+WALKED = ("act_trial", "act_land", "terms")
+ENDLESS_WALKED = (
+    "act_trial",
+    "act_land",
+    "terms",
+    "plain",
+)  # `plain` is judged by a walk of its own
+
+
+@pytest.mark.parametrize(
+    ("route", "kind", "place"),
+    [
+        pytest.param(route, kind, place, id=f"{route}-{kind}-{place}")
+        for route in WALKED
+        for kind in LAYER_KINDS
+        for place in LAYER_PLACES
+        if route == "terms" or (kind, place) == (KEPT, "direct")
+    ],
+)
 def test_a_subclass_of_a_container_in_a_request_is_refused_by_its_kind_and_none_of_its_methods_runs(
     route, kind, place
 ):
@@ -342,8 +264,15 @@ def test_a_subclass_of_a_container_is_made_plain_by_no_method_of_its_own(kind, p
     assert ran == [], ran
 
 
-@pytest.mark.parametrize("route", ["act_trial", "act_land", "terms", "plain"])
-@pytest.mark.parametrize("kind", ["list-endless", "tuple-endless", "dict-endless"])
+@pytest.mark.parametrize(
+    ("route", "kind"),
+    [
+        pytest.param(route, kind, id=f"{kind}-{route}")
+        for route in ENDLESS_WALKED
+        for kind in ENDLESS
+        if route in ("terms", "plain") or kind == KEPT_ENDLESS
+    ],
+)
 def test_a_subclass_that_never_ends_in_a_request_is_answered_in_time(route, kind):
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
@@ -369,26 +298,14 @@ ARGUMENT_ROUTES = (  # the list or mapping the caller hands in is itself the sub
     "promote_records",
     "signoff_batch",
 )
-SET_KINDS = LAYER_KINDS
-NAMED = {"list": ["s1"], "tuple": ("s1",), "dict": {"s1": 1}, "mapping": {"s1": 1}}
-
-
-def _sets_value(route: str, kind: str, place: str, ran: list[str]) -> Any:
-    cls = kind_of(kind, ran)
-    if route in ARGUMENT_ROUTES:
-        held_value = cls(NAMED[kind.split("-")[0]])
-        ran.clear()
-        return held_value
-    return value_of(cls, kind, place, ran)
 
 
 def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]:
     """What `route`, an entry that takes values for the step on the pairing with sets, came to for a value of
     `kind` put `place`: "refused" (the `bad-arguments` error), "changed" when the state moved, "returned", or
     "raised"; its text; and which methods of the subclass ran."""
-    ran: list[str] = []
     s, instance = sets_started()
-    value = _sets_value(route, kind, place, ran)
+    value = value_of(kind, place)
     ana, bo = s.session(ANA, instance), s.session(BO, instance)
     lift = {"records": ["s1"]}
     try:
@@ -436,11 +353,11 @@ def set_outcome(route: str, kind: str, place: str) -> tuple[str, str, list[str]]
             status = "changed"
     except Exception as exc:  # noqa: BLE001
         status, text = "raised", f"{type(exc).__name__}: {str(exc)[:80]}"
-    return status, text, sorted(set(ran))
+    return status, text, methods_run()
 
 
-@pytest.mark.parametrize("place", LAYER_PLACES)
-@pytest.mark.parametrize("kind", SET_KINDS)
+@pytest.mark.parametrize("place", ["direct"])
+@pytest.mark.parametrize("kind", [KEPT])
 @pytest.mark.parametrize("route", SET_ROUTES)
 def test_a_subclass_of_a_container_in_a_value_an_entry_hands_the_step_is_refused_by_its_kind(
     route, kind, place
@@ -452,7 +369,7 @@ def test_a_subclass_of_a_container_in_a_value_an_entry_hands_the_step_is_refused
     assert ran == [], ran
 
 
-@pytest.mark.parametrize("kind", SET_KINDS)
+@pytest.mark.parametrize("kind", [KEPT])
 @pytest.mark.parametrize("route", ARGUMENT_ROUTES)
 def test_a_subclass_of_a_container_that_is_an_entry_s_own_argument_is_refused_by_its_kind(
     route, kind
@@ -465,11 +382,57 @@ def test_a_subclass_of_a_container_that_is_an_entry_s_own_argument_is_refused_by
 
 
 @pytest.mark.parametrize("route", ["bulk_params", "promote_attach", "call_bulk", "bulk_handles"])
-@pytest.mark.parametrize("kind", ["list-endless", "tuple-endless", "dict-endless"])
+@pytest.mark.parametrize("kind", [KEPT_ENDLESS])
 def test_a_subclass_that_never_ends_in_an_entry_s_value_is_answered_in_time(route, kind):
     status, text, ran = in_child(route, kind, "direct")
     assert status in ("refused", "returned"), (status, text)
     assert ran == [], ran
+
+
+# ---- each entry hands a caller's value to the one walk that refuses a kind -----------------------------------
+
+ROUTED = {  # each route that reaches the walk through the layer, and the function that hands the walk its value
+    "act_trial": "operations.act",
+    "act_land": "operations.act",
+    "bulk_params": "session._request",
+    "bulk_attach": "session._request",
+    "bulk_land": "bulk.land",
+    "promote_attach": "session._request",
+    "promote_land": "operations.act",
+    "signoff_attach": "operations.act",
+    "call_bulk": "operations.call",
+    "call_act": "operations.call",
+    "bulk_candidates": "bulk.trial",
+    "bulk_handles": "bulk.land",
+    "bulk_attachments": "bulk.land",
+    "promote_records": "promote.trial",
+    "signoff_batch": "flags.signoff",
+}
+
+
+def refusals(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Make `forms.terms_problem` note, for each problem it finds, the function of the layer that handed it the
+    value (`module.function`, past `refuse_kinds`); the notes are the list returned."""
+    walk, found = forms.terms_problem, []
+
+    def spy(*a: Any, **k: Any) -> str | None:
+        problem = walk(*a, **k)
+        if problem is not None:
+            up = sys._getframe(1)
+            while up.f_code is session.refuse_kinds.__code__:
+                up = up.f_back
+            found.append(f"{Path(up.f_code.co_filename).stem}.{up.f_code.co_name}")
+        return problem
+
+    monkeypatch.setattr(forms, "terms_problem", spy)
+    return found
+
+
+@pytest.mark.parametrize("route", ROUTED)
+def test_each_entry_hands_its_value_to_the_walk_that_refuses_a_kind(monkeypatch, route):
+    found = refusals(monkeypatch)
+    status, text, _ran = outcome(route, KEPT, "direct")
+    assert ROUTED[route] in found, (route, found, status, text[:120])
 
 
 # ---- the dispatcher refuses a kind before it looks for the operation ---------------------------------------
@@ -482,19 +445,16 @@ def call_outcome(name: str, kind: str, place: str) -> tuple[str, str, list[str]]
     """What `ops.call` of the operation `name` came to with `kind` put `place` in an argument: "refused" with the
     `bad-arguments` line, or "returned" with the kind of the answer and its first line, and which methods of
     the subclass ran."""
-    ran: list[str] = []
     s, instance = sets_started()
-    value = value_of(kind_of(kind, ran), kind, place, ran)
+    value = value_of(kind, place)
     got = ops.call(s, ANA, instance, name, {"params": {"x": value}})
     if isinstance(got, SurfaceError):
-        return ("refused" if got.kind == BAD_ARGUMENTS else "error"), got.found, sorted(set(ran))
-    return "returned", type(got).__name__, sorted(set(ran))
+        return ("refused" if got.kind == BAD_ARGUMENTS else "error"), got.found, methods_run()
+    return "returned", type(got).__name__, methods_run()
 
 
-@pytest.mark.parametrize("place", LAYER_PLACES)
-@pytest.mark.parametrize(
-    "kind", ["list-raising", "tuple-raising", "dict-raising", "mapping-raising"]
-)
+@pytest.mark.parametrize("place", ["direct"])
+@pytest.mark.parametrize("kind", [KEPT])
 @pytest.mark.parametrize("name", [*HOSTILE_NAMES, "act.lift"])
 def test_a_subclass_in_an_argument_is_refused_by_its_kind_before_the_operation_is_looked_for(
     name, kind, place
