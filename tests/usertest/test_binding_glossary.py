@@ -39,6 +39,7 @@ BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
 GUIDES = ROOT / "packages" / "glossary-entry" / "src" / "glossary_entry" / "guides"
 RUNS = {"SC-3.1": "agentic-glossary", "SC-3.2": "heavy-glossary", "SC-3.3": "agentic-glossary"}
 RUNS["SC-3.3/local"] = "agentic-glossary"
+RUNS["SC-3.2-agentic"] = "agentic-glossary"
 NOT_YET_RUN = "not recorded yet"
 BINDING = ("E-1", "E-2", "E-4")
 
@@ -174,7 +175,7 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
     src, composer = readers(), load(ROOT / "scripts" / "usertest" / "brief.py", "brief")
     text = record(run)
     sets = document_sets(text)
-    scenario = run.split("/")[0]
+    scenario = re.match(r"SC-[0-9F]+\.\d+", run)[0]
     rows = briefs(text)
     assert rows or run.endswith("/local"), "no brief is bound"
     blocks = [r["brief block"] for r in rows]
@@ -284,9 +285,10 @@ def test_sc_3_1_starts_with_no_instance_from_the_notes_and_its_conditions_hold_a
     assert conditions(text) == {k: "met" if v else "not met" for k, v in found.items()}
 
 
-@pytest.mark.parametrize("run", ["SC-3.2", "SC-3.3", "SC-3.3/local"])
+@pytest.mark.parametrize("run", ["SC-3.2", "SC-3.3", "SC-3.3/local", "SC-3.2-agentic"])
 def test_the_seed_builds_and_its_start_hashes_equal_the_record_s(run):
     seeds = load(SEEDS, "glossary_runs")
+    assert run in seeds.SEEDS, f"no seed is bound for {run}"
     built = seeds.build(seeds.SEEDS[run])
     assert [kind(x) for x in built.landed] == ["Admitted"] + ["Landed"] * len(built.seed.requests)
     actors = {e.actor for e in operations.trajectory(built.session(built.seed.starter)).entries}
@@ -319,7 +321,11 @@ def contradicting(built, who: str, action: str, params: dict) -> set:
     before = {(r.finding.id, r.finding.record) for r in operations.findings(session).findings}
     tried = operations.act(session, action, operations.TRIAL, None, {}, params)
     assert kind(tried) == "Tried", tried
-    return {(f.id, f.record) for f in tried.trial.findings if f.sense == "soft"} - before
+    return {
+        (f.id, f.record, f.tier)
+        for f in tried.trial.findings
+        if f.sense == "soft" and (f.id, f.record) not in before
+    }
 
 
 def test_sc_3_2_s_conditions_hold_on_the_seed_as_recorded():
@@ -497,13 +503,84 @@ def test_a_start_hash_holds_every_attachment_word_and_leaves_out_only_times_and_
     assert one == two
 
 
-@pytest.mark.parametrize("name", ["AGENTIC"])
+@pytest.mark.parametrize("name", ["AGENTIC", "AGENTIC_CYCLE"])
 def test_each_seeded_waiver_waives_its_finding_as_the_instance_reads_it_back(name):
     seeds = load(SEEDS, "glossary_runs")
-    seed = getattr(seeds, name)
+    seed = getattr(seeds, name, None)
+    assert seed is not None, f"no seed {name}"
     built = seeds.build(seed)
     waived = {p["record"] for _, action, _, p in seed.requests if action == "waive"}
     assert waived
     read = operations.findings(built.session(seed.starter)).findings
     marked = {r.finding.record for r in read if r.waived and r.waiver}
     assert waived <= marked, (sorted(waived), sorted(marked))
+
+
+# ---- SC-3.2-agentic: the narrow binding that carries what SC-3.2's pairing leaves untested --------------
+
+CARRIED_HERE = "carried for SC-3.2: to be judged after the run"
+NOT_EITHER = "not tested on this pairing either"
+AGENTIC_GATES = {"R2-deciding": {"UC-3 (i), R2 beyond its role"}}
+"""What the narrow binding's own unmet conditions leave untested of what it carries."""
+
+
+def test_sc_3_2_agentic_s_conditions_hold_on_its_seed_as_recorded():
+    seeds = load(SEEDS, "glossary_runs")
+    seed = getattr(seeds, "AGENTIC_CYCLE", None)
+    assert seed is not None, "no seed for SC-3.2-agentic"
+    built = seeds.build(seed)
+    installed = entry("agentic-glossary")
+    process, tiers = installed.pairing.process, installed.pairing.tiers
+    roles = {r.name: r.kind.value for r in process.roles}
+    waivable = {
+        installed.pairing.pair.names.tiers.get(t.name, t.name)
+        for t in tiers.tiers
+        if t.waivable and t.name in {w.tier for w in tiers.waiver_rules}
+    }
+    own = contradicting(built, "bot", *seeds.PROPOSALS["SC-3.2-agentic"])
+    decided = operations.act(
+        built.session("bot"),
+        "accept",
+        operations.LAND,
+        None,
+        seeds.ACCEPTANCE,
+        {"record": seeds.BUYERS_FACE, "to": "accepted"},
+    )
+    read = operations.findings(built.session(seed.starter)).findings
+    deciders = {
+        role
+        for role, kind_ in roles.items()
+        if kind_ == "person"
+        and not any(
+            p.role == role and p.action == "accept" and not p.allow for p in process.permissions
+        )
+    }
+    found = {
+        "UC-2": roles[seed.roles["ana"]] == "person" and roles[seed.roles["bot"]] == "machine",
+        "seeded-a": bool(own) and all(tier in waivable for _, _, tier in own),
+        "seeded-b": any(a.person_only and a.attests for a in process.action("accept").attachments),
+        "deciding-power": kind(decided) == "Refused",
+        "earlier-waivers": bool(tiers.waiver_rules) and any(r.waived and r.waiver for r in read),
+        # R2, a person without the deciding power: some person role the process denies `accept`
+        "R2-deciding": any(role not in deciders for role, k in roles.items() if k == "person"),
+    }
+    assert conditions(record("SC-3.2-agentic")) == {
+        k: "met" if v else "not met" for k, v in found.items()
+    }
+
+
+def test_sc_3_2_agentic_carries_exactly_what_sc_3_2_leaves_untested_and_together_they_cover_uc_2_and_uc_3():
+    whole = scenario_tests()
+    assert {t.split(" ")[0] for t in whole} == {"UC-2", "UC-3"}
+    heavy, agentic = verdicts(record("SC-3.2")), verdicts(record("SC-3.2-agentic"))
+    carried = {c for c, v in heavy.items() if v == CARRIED}
+    assert set(agentic) == carried, (sorted(agentic), sorted(carried))
+    unmet = {k for k, v in conditions(record("SC-3.2-agentic")).items() if v == "not met"}
+    assert unmet <= set(AGENTIC_GATES), unmet
+    gated = set().union(*(AGENTIC_GATES[k] for k in unmet))
+    for test, verdict in agentic.items():
+        assert base(test) in whole, test
+        wanted = NOT_EITHER if test in gated else CARRIED_HERE
+        assert verdict.startswith(wanted), (test, verdict)
+    judged = {base(c) for c, v in heavy.items() if v != CARRIED}
+    assert judged | {base(c) for c in agentic} == whole
