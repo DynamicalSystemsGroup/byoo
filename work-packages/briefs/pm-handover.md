@@ -206,3 +206,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **TQ1-U5b3b:** round 2 failed the PM's delta check. The shared spy's bypassed misses raw, repr and ascii heads truncated under 64 characters; this is U5b1's gap, now in gate55. Round 3 (the last) fixes it in hostile.py, checking the head like the tail. gate56 takes it to every unit that uses the spy.
 - **02:59 update:** TQ1-U5b2 round 2 at 389547c9 passed the PM's delta check (short raw and repr heads fail too); it goes to gate56. gate56's lineup so far: U4b (dbef26ba), U5b4 (628824c7), U5b3a (a1dc0a0e), U5b2 (389547c9), and U5b3b once round 3 passes.
 - **03:06 update:** RE-CUT. U5b3b's round 3 left the shared spy with a false positive on U5b4's one-letter-run texts. The spy is now TQ1-U5b6 (branch cut from e7c90fe8, worktree byoo-wt/TQ1-U5b6; hostile.py and test_hostile.py), in a writer's hands; a fresh review follows. U5b3b's step changes passed the delta check and ride in U5b6. gate56 takes U5b6's head in place of U5b3b.
+- **03:08 update:**
+  - **gate56:** tree `byoo-wt/gate-trees/gate56` at 27975e31, built on gate55b plus TQ1-U4b, U5b4, U5b3a and U5b2. ci/gate56 is pushed; under the superset rule its green also proves gate55b. The macOS g56 run is queued behind g55b's lock. If g55b fails, stop g56 and rebuild it on the fixed tree.
+  - **ci/gate55:** green.
+  - **TQ1-U5g:** cut from gate55b (byoo-wt/TQ1-U5g); its writer is running.
+  - **Still to land in gate57:** TQ1-U5b6 (the spy, which carries U5b3b's step changes; writer running, then a fresh review), TQ1-U5f (writer running) and TQ1-U5g.
