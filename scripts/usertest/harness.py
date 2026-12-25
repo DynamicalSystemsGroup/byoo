@@ -36,6 +36,8 @@ What it does, in order:
      (one JSON object a line: `at`, `from` (`evaluator`, or `harness` for the brief and the closing) and
      `text`). The input is closed when the evaluator makes OUT/channel.closed (`touch OUT/channel.closed`; the
      lines appended before it are given first), or when the run ends (its time, a stop, or the agent's exit).
+     A line not given (appended after the input was closed, or as the run ended) is a harness finding and a
+     harness entry in OUT/actions.jsonl (`from`: `harness`, `at`, `line`, `why`).
   5. Past SECONDS (default 3600), or on an interrupt or termination of the harness, stops the run with TERM to
      the sandbox, never INT (an interrupt ignored when the sandbox starts stays ignored); the sandbox stops the
      agent's whole process group and exits 143. A sandbox still running 20 seconds after it is killed by pid,
@@ -164,11 +166,15 @@ def _feed(
     channel: dict,
     stream_json: bool,
     secrets: Sequence[bytes] = (),
+    fed: dict | None = None,
 ) -> threading.Thread:
     """Write the brief to the agent's input, then close it. With a channel (`out` given), first relay each line
     the evaluator appends to OUT/channel, logging it with its time, until OUT/channel.closed is made or the run
-    ends (`ended`); `channel` gets the number of messages given and when and why the input was closed. With
-    `stream_json` the brief and each line are given as stream-json user messages."""
+    ends (`ended`); `channel` gets the number of messages given and when and why the input was closed, and
+    `fed` the number of bytes of OUT/channel given (`taken`). With `stream_json` the brief and each line are
+    given as stream-json user messages."""
+    fed = {} if fed is None else fed
+    fed["taken"] = 0
 
     def log(who: str, text: str) -> None:
         with (out / TRANSCRIPT).open("a") as transcript:
@@ -194,6 +200,7 @@ def _feed(
                     give(_said(line) if stream_json else line + b"\n")
                     log("evaluator", line.decode(errors="replace"))
                     channel["messages"] += 1
+                    fed["taken"] += len(line) + 1
                 if last:
                     return "the evaluator closed it"
                 if ended.wait(POLL_SECONDS):
@@ -377,6 +384,26 @@ def _actions(output: Path, target: Path, secrets: Sequence[bytes]) -> None:
                     sink.write(_redacted(json.dumps(call), secrets) + "\n")
 
 
+def _not_given(out: Path, taken: int, why: str, secrets: Sequence[bytes]) -> list[dict]:
+    """The lines of OUT/channel past the `taken` bytes given, each a harness entry saying why it was not."""
+    try:
+        lines = (out / CHANNEL).read_bytes()[taken:].split(b"\n")
+    except OSError:  # the evaluator removed it: nothing left to tell
+        return []
+    if lines[-1] == b"":
+        lines.pop()
+    why = f"the agent's input was closed first: {why}"
+    return [
+        {
+            "from": "harness",
+            "at": _now(),
+            "line": _redacted(line.decode(errors="replace"), secrets),
+            "why": why,
+        }
+        for line in lines
+    ]
+
+
 def _sandbox_folders(err: Path) -> dict[str, str]:
     found = {}
     with err.open(errors="replace") as lines:
@@ -532,6 +559,8 @@ def run(args: argparse.Namespace) -> int:
     if args.channel:
         (out / CHANNEL).touch()
     ended = threading.Event()
+    fed: dict = {}
+    not_given: list[dict] = []
     withheld: list = []
     staging = Path(tempfile.mkdtemp(prefix="usertest.", dir=SHARED))
     findings: list[str] = []
@@ -561,6 +590,7 @@ def run(args: argparse.Namespace) -> int:
                 channel or {},
                 args.claude,
                 secrets,
+                fed,
             ),
             _copy(child.stdout, out / "agent.out", secrets, withheld),
             _copy(child.stderr, out / "agent.err", secrets, withheld),
@@ -607,6 +637,13 @@ def run(args: argparse.Namespace) -> int:
                     " were stopped; the output collected is what came before"
                 )
                 break
+        if channel is not None:  # before the strip, which changes OUT/channel's bytes
+            closed = channel["closed"] or {"why": "the run ended"}
+            not_given = _not_given(out, fed.get("taken", 0), closed["why"], secrets)
+            findings.extend(
+                f"a line of the channel was not given to the agent ({entry['why']}): {entry['line']}"
+                for entry in not_given
+            )
         if secrets and work is not None and work.is_dir():  # before it is copied out
             findings.extend(_scrub(work, secrets))
         if work is not None and work.is_dir():
@@ -624,6 +661,10 @@ def run(args: argparse.Namespace) -> int:
                 findings.extend(_scrub(folder, secrets))
         if args.claude:
             _actions(out / "agent.out", out / "actions.jsonl", secrets)
+        if not_given:
+            with (out / "actions.jsonl").open("a") as sink:
+                for entry in not_given:
+                    sink.write(_redacted(json.dumps(entry), secrets) + "\n")
     finally:
         ended.set()
         shutil.rmtree(staging, ignore_errors=True)
