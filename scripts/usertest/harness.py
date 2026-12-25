@@ -1,7 +1,7 @@
 """Run one agent user of a run in the sandbox, against the hosted instance, and collect what it leaves.
 
     python scripts/usertest/harness.py --out DIR [--brief FILE] [--client SOURCE] [--document FILE]...
-        [--env NAME=VALUE]... [--pass NAME]... [--timeout SECONDS] -- COMMAND [ARG...]
+        [--env NAME=VALUE]... [--pass NAME]... [--timeout SECONDS] [--channel] -- COMMAND [ARG...]
 
 What it does, in order:
   1. Refuses, with exit status 2 and before anything runs, an OUT folder that exists and is not empty, and a
@@ -19,6 +19,13 @@ What it does, in order:
   4. Pipes only: the brief is written to the agent's standard input, which is then closed; its standard output
      and error are pipes, copied as they come into OUT/agent.out and OUT/agent.err (the sandbox's own first
      lines, naming its folders, are in agent.err). No file the harness opens is given to the agent.
+     With --channel the input stays open after the brief, for the evaluator's acts during the run (a hold, a
+     release, a relayed message, the next part of the task): the harness makes OUT/channel, an empty file, and
+     each line the evaluator appends to it (`echo 'Hold until both trials are shown.' >> OUT/channel`) is
+     written to the agent's input as the evaluator wrote it, and logged with its time in OUT/transcript.jsonl
+     (one JSON object a line: `at`, `from` (`evaluator`, or `harness` for the brief and the closing) and
+     `text`). The input is closed when the evaluator makes OUT/channel.closed (`touch OUT/channel.closed`; the
+     lines appended before it are given first), or when the run ends (its time, a stop, or the agent's exit).
   5. Past SECONDS (default 3600), or on an interrupt or termination of the harness, stops the run with TERM to
      the sandbox, never INT (an interrupt ignored when the sandbox starts stays ignored); the sandbox stops the
      agent's whole process group and exits 143. A sandbox still running 20 seconds after it is killed by pid,
@@ -28,8 +35,9 @@ What it does, in order:
      with its pid and command as a harness finding, and stopped by pid (TERM, then KILL).
   7. Copies the agent's working folder into OUT/work (links kept as links, never followed), then removes the
      run's folders and `given`.
-  8. Writes OUT/run.json: the command, the exit status, the stop, the sandbox's folders, the leftovers and the
-     harness findings (a failure traced to the harness or the sandbox, kept apart from the product's).
+  8. Writes OUT/run.json: the command, the exit status, the stop, the sandbox's folders, the channel (null
+     without one; else the number of messages given and when and why the input was closed), the leftovers and
+     the harness findings (a failure traced to the harness or the sandbox, kept apart from the product's).
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -60,6 +68,7 @@ PATH = "/usr/bin:/bin:/usr/sbin:/sbin"
 MADE = re.compile(r"sandbox\.[A-Za-z0-9]{6}")
 POLL_SECONDS = 0.1
 GRACE_SECONDS = 20.0
+CHANNEL, CLOSED, TRANSCRIPT = "channel", "channel.closed", "transcript.jsonl"
 
 
 REQUESTS: list[str] = []
@@ -83,17 +92,58 @@ def _copy(source, target: Path) -> threading.Thread:
     return thread
 
 
-def _feed(sink, data: bytes) -> threading.Thread:
+def _feed(
+    sink, data: bytes, out: Path | None, ended: threading.Event, channel: dict
+) -> threading.Thread:
+    """Write the brief to the agent's input, then close it. With a channel (`out` given), first relay each line
+    the evaluator appends to OUT/channel, logging it with its time, until OUT/channel.closed is made or the run
+    ends (`ended`); `channel` gets the number of messages given and when and why the input was closed."""
+
+    def log(who: str, text: str) -> None:
+        with (out / TRANSCRIPT).open("a") as transcript:
+            transcript.write(json.dumps({"at": _now(), "from": who, "text": text}) + "\n")
+
+    def give(line: bytes) -> None:
+        sink.write(line)
+        sink.flush()
+
+    def relay() -> str:
+        log("harness", f"the brief was written to the agent's input ({len(data)} bytes)")
+        pending = b""
+        with (out / CHANNEL).open("rb") as source:
+            while True:
+                last = (
+                    out / CLOSED
+                ).exists()  # asked first: every line appended before it is given
+                pending += source.read()
+                *lines, pending = pending.split(b"\n")
+                if last and pending:
+                    lines.append(pending)
+                for line in lines:
+                    give(line + b"\n")
+                    log("evaluator", line.decode(errors="replace"))
+                    channel["messages"] += 1
+                if last:
+                    return "the evaluator closed it"
+                if ended.wait(POLL_SECONDS):
+                    return "the run ended"
+
     def run() -> None:
+        why = "the run ended"
         try:
-            sink.write(data)
+            give(data)
+            if out is not None:
+                why = relay()
         except BrokenPipeError:
-            pass
+            why = "the agent no longer read it"
         finally:
             try:
                 sink.close()
             except BrokenPipeError:
                 pass
+            if out is not None:
+                channel["closed"] = {"at": _now(), "why": why}
+                log("harness", f"the agent's input was closed: {why}")
 
     thread = threading.Thread(target=run)
     thread.start()
@@ -268,6 +318,10 @@ def run(args: argparse.Namespace) -> int:
             sys.stderr.write(check.stderr)
             return 2
     out.mkdir(parents=True, exist_ok=True)
+    channel = {"messages": 0, "closed": None} if args.channel else None
+    if args.channel:
+        (out / CHANNEL).touch()
+    ended = threading.Event()
     staging = Path(tempfile.mkdtemp(prefix="usertest.", dir=SHARED))
     findings: list[str] = []
     stopped, status, folders, leftovers = None, None, {}, []
@@ -285,7 +339,7 @@ def run(args: argparse.Namespace) -> int:
             start_new_session=True,
         )
         threads = [
-            _feed(child.stdin, brief),
+            _feed(child.stdin, brief, out if args.channel else None, ended, channel or {}),
             _copy(child.stdout, out / "agent.out"),
             _copy(child.stderr, out / "agent.err"),
         ]
@@ -297,6 +351,7 @@ def run(args: argparse.Namespace) -> int:
             if REQUESTS:
                 break
             time.sleep(POLL_SECONDS)
+        ended.set()
         if child.poll() is None:
             stopped = {"signal": "TERM", "why": REQUESTS[0], "at": _now()}
             child.send_signal(signal.SIGTERM)
@@ -338,6 +393,7 @@ def run(args: argparse.Namespace) -> int:
         if root is not None:
             _remove_made(root)
     finally:
+        ended.set()
         shutil.rmtree(staging, ignore_errors=True)
     result = {
         "command": list(args.command),
@@ -347,6 +403,7 @@ def run(args: argparse.Namespace) -> int:
         "stopped": stopped,
         "working_folder": folders.get("working folder"),
         "home": folders.get("home"),
+        "channel": channel,
         "leftovers": leftovers,
         "harness_findings": findings,
     }
@@ -369,6 +426,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     ap.add_argument("--env", action="append", default=[], metavar="NAME=VALUE")
     ap.add_argument("--pass", dest="pass_", action="append", default=[], metavar="NAME")
     ap.add_argument("--timeout", type=float, default=3600.0, metavar="SECONDS")
+    ap.add_argument(
+        "--channel",
+        action="store_true",
+        help="keep the agent's input open for the evaluator's lines appended to OUT/channel",
+    )
     ap.add_argument("command", nargs="+", help="the agent's command, after --")
     args = ap.parse_args(argv)
     for sig in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):

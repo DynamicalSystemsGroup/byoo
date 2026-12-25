@@ -379,8 +379,12 @@ def test_a_message_the_evaluator_writes_mid_run_reaches_the_agent_and_is_answere
 
 def test_the_transcript_logs_each_message_with_its_time(tmp_path):
     client = stand_in(tmp_path, ANSWERING)
+    brief = tmp_path / "brief.md"
+    brief.write_text("brief\n")
     out = tmp_path / "run"
-    running = started(out, "--client", str(client), "--channel", command=AGENT)
+    running = started(
+        out, "--brief", str(brief), "--client", str(client), "--channel", command=AGENT
+    )
     try:
         until(lambda: (out / "channel").exists(), running)
         with (out / "channel").open("a") as channel:
