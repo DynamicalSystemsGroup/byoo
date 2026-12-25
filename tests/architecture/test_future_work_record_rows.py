@@ -14,7 +14,8 @@ and not to the record is found:
 A row is complete when its Rank is a positive whole number (no two rows share one, and the table is in rank
 order), and its Why, Size (S, M, L, or `none` for an item with nothing left to build) and Depends cells are
 not empty. The rows that wait on `WP6b-2-review.md` and `WP6e-review.md` are not invented: a marked pending
-section names each of those two files while it does not exist, and is refused for a file that exists.
+section names each of those two files while it does not exist or its Status row reads SKELETON, and is
+refused once the file exists with any other status (a file with no Status row counts as filled).
 """
 
 from __future__ import annotations
@@ -141,13 +142,18 @@ def pending_section(text: str) -> str:
     return "\n".join(lines[begin:end])
 
 
+STATUS_ROW = re.compile(r"^\|[ \t]*\**Status\**[ \t]*\|([^|\n]*)\|", re.MULTILINE)
+
+
 def review_status(text: str) -> str | None:
     """The Status cell of a review's head table, or None when it has no Status row."""
-    return None
+    m = STATUS_ROW.search(text)
+    return m.group(1).strip() if m else None
 
 
 def is_skeleton(status: str | None) -> bool:
-    return False
+    """Whether a Status cell reads SKELETON. A missing Status row (None) counts as filled, not skeleton."""
+    return status is not None and re.match(r"\**SKELETON\b", status) is not None
 
 
 def status_on_disk(path: str) -> str | None:
@@ -197,7 +203,7 @@ def problems(text: str, expected: set[str], exists, status=lambda path: None) ->
     for path in named:
         if path not in PENDING_FILES:
             found.append(f"pending names {path}, which is not one of the two review files")
-        elif exists(path):
+        elif exists(path) and not is_skeleton(status(path)):
             found.append(
                 f"{path} exists now: its rows belong in the ranked table, not under pending"
             )
