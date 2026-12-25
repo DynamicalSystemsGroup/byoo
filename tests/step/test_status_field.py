@@ -498,7 +498,7 @@ def _rr90(*names):
         (("x" * sizes.over(STATUS_FIELD_LENGTH), "state"), 1),
         (("type", "state"), 1),  # reserved, and so unusable: one fault
         (
-            ("x" * 129, "y" * 130),
+            ("x" * sizes.over(STATUS_FIELD_LENGTH), "y" * sizes.over(STATUS_FIELD_LENGTH, 2)),
             2,
         ),  # two sets, each malformed: one finding each, none for the difference
         (("", "type"), 2),

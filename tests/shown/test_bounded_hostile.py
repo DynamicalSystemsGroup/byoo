@@ -22,7 +22,7 @@ from shown_hostile import ARMED, TRIPWIRE
 from shown_oracle import text_size
 from support import sizes
 
-from byoo.shown import TEXT_BOUND
+from byoo.shown import TEXT_BOUND, TEXT_SHOWN
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "byoo"
 
@@ -458,10 +458,13 @@ def test_d_every_noqa_gives_its_reason_on_its_line(name):
 
 
 def test_e_a_detail_text_of_4000_characters_stays_whole_and_one_more_is_cut():
-    whole = "a" * 4000
+    whole = "a" * TEXT_BOUND
     assert bound([whole]) == [whole]
-    cut = bound(["a" * 4001])[0]
-    assert cut == "a" * 3900 + "... (first 3900 shown, 4001 characters)"
+    cut = bound(["a" * sizes.over(TEXT_BOUND)])[0]
+    assert (
+        cut
+        == "a" * TEXT_SHOWN + f"... (first {TEXT_SHOWN} shown, {sizes.over(TEXT_BOUND)} characters)"
+    )
     assert bound(whole) is whole
 
 
