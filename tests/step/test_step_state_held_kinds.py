@@ -19,7 +19,6 @@ from __future__ import annotations
 import collections
 import datetime
 import decimal
-import enum
 import fractions
 import ipaddress
 import pathlib
@@ -28,6 +27,7 @@ import uuid
 import pytest
 from step_kit import make, req
 from step_kit import put as put_request
+from support.hostile import CALLS, Loud, impostor
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
@@ -37,114 +37,15 @@ from byoo.step import state as state_module
 from byoo.step import step as step_module
 from byoo.step.step import json_copy
 
-CALLS: list[str] = []
-
-
-def loud(name):
-    def method(self, *a, **k):
-        CALLS.append(name)
-        raise RuntimeError(f"{name} ran")
-
-    return method
-
-
-class Loud:
-    """An object of the author's class whose every method of interest records that it ran."""
-
-    __deepcopy__ = loud("deepcopy")
-    __copy__ = loud("copy")
-    __reduce_ex__ = loud("reduce_ex")
-    __reduce__ = loud("reduce")
-    __eq__ = loud("eq")
-    __repr__ = loud("repr")
-    __str__ = loud("str")
-    __bool__ = loud("bool")
-    __getstate__ = loud("getstate")
-
-    def __hash__(self):
-        CALLS.append("hash")
-        return 7
-
-    @property
-    def __class__(self):
-        CALLS.append("class")
-        return Loud
-
-
-class LoudText(str):
-    __eq__ = loud("eq")
-    __repr__ = loud("repr")
-    __str__ = loud("str")
-    __reduce_ex__ = loud("reduce_ex")
-
-    def __hash__(self):
-        CALLS.append("hash")
-        return 7
-
-
-class LoudInt(int):
-    __repr__ = loud("repr")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudList(list):
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudDict(dict):
-    items = loud("items")
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudSet(set):
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class LoudTuple(tuple):
-    __iter__ = loud("iter")
-    __reduce_ex__ = loud("reduce_ex")
-
-
-class Colour(enum.StrEnum):
-    RED = "red"
-
-
-class Zone(datetime.tzinfo):
-    def utcoffset(self, when):
-        CALLS.append("utcoffset")
-        return datetime.timedelta(0)
-
-
-class Meta(type):
-    def __eq__(cls, other):
-        CALLS.append("metaclass eq")
-        return False
-
-    def __hash__(cls):
-        CALLS.append("metaclass hash")
-        return 1
-
-
-class OfMeta(metaclass=Meta):
-    pass
-
-
-class Money(decimal.Decimal):
-    pass
-
-
-# the values the port refuses: name -> (a function that makes one, whether it can be a key or a set member)
+# the values the port refuses (`support.hostile`): name -> (a function that makes one, whether it can be a key)
 HOSTILE = {
-    "an object of the author's class": (Loud, True),
-    "a plain object": (object, True),
-    "a time with a zone of the author's kind": (
-        lambda: datetime.datetime(2026, 12, 23, tzinfo=Zone()),
-        True,
-    ),
-    "an object of a kind with a metaclass of the author's": (OfMeta, True),
+    name: (lambda name=name: impostor(name), True)
+    for name in (
+        "an object of the author's class",
+        "a plain object",
+        "a time with a zone of the author's kind",
+        "an object of a kind with a metaclass of the author's",
+    )
 }
 PLACES = {
     "a field": (lambda v: {"note": v()}, False),

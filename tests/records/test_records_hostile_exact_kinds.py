@@ -25,13 +25,13 @@ change.
 from __future__ import annotations
 
 import collections
-import dataclasses
 import hashlib
 import random
 import unicodedata
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
+from support.hostile import CALLS, DcGetattr, TickDict, TickList, impostor
 
 from byoo.records import (
     KINDS,
@@ -57,12 +57,13 @@ AT = "2026-01-01T00:00:00+00:00"
 ID_A = "a" * 32
 ID_B = "b" * 32
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
-SUBCLASS_STR = 50_000
 
 
 class Tripwire:
     def __init__(self) -> None:
-        self.ran: list[str] = []
+        self.ran: list[str] = (
+            CALLS  # the one record of calls, `support.hostile`'s values write in it too
+        )
 
     def tick(self, name: str) -> None:
         self.ran.append(name)
@@ -127,72 +128,21 @@ ticking(
 )
 
 
-class TickFloat(float):
-    pass
-
-
-ticking(TickFloat, "__repr__", "__str__", "__format__", "__float__", "__eq__", "__hash__")
-
-
-@dataclasses.dataclass(frozen=True)
-class DcGetattr:
-    a: object = "x" * 5000
-
-    def __getattribute__(self, name):
-        TRIPWIRE.tick("DcGetattr.__getattribute__")
-        raise RuntimeError("getattribute")
-
-
-class TickList(list):
-    pass
-
-
-ticking(TickList, "__iter__", "__len__", "__getitem__", "__contains__", "__eq__")
-
-
-class TickTuple(tuple):
-    pass
-
-
-ticking(TickTuple, "__iter__", "__len__", "__getitem__", "__contains__")
-
-
-class TickSet(set):
-    pass
-
-
-ticking(TickSet, "__iter__", "__len__", "__contains__")
-
-
-class TickFrozenset(frozenset):
-    pass
-
-
-ticking(TickFrozenset, "__iter__", "__len__", "__contains__")
-
-
-class TickDict(dict):
-    pass
-
-
-ticking(TickDict, "items", "keys", "values", "__iter__", "__len__", "__getitem__", "get")
-
-
-def long_str() -> TickStr:
-    return TickStr("s" * SUBCLASS_STR)
-
-
 # the labels of the parked property test of the base, for the values it hands a driver
-HOSTILE = {
-    "a str subclass": lambda: TickStr("sub"),
-    "a long str subclass": long_str,
-    "an int subclass": lambda: TickInt(7),
-    "a huge int subclass": lambda: TickInt(10**5000),
-    "a float subclass": lambda: TickFloat(1.5),
-    "a dataclass whose __getattribute__ raises": DcGetattr,
-    "a list subclass whose iteration raises": lambda: TickList(["x" * 5000]),
-    "a dict subclass whose items raise": lambda: TickDict(a="x" * 5000),
+HOSTILE = {  # `support.hostile`'s, but for the int subclass, this file's own (its methods raise)
+    name: lambda name=name: impostor(name, "sub")
+    for name in (
+        "a str subclass",
+        "a long str subclass",
+        "an int subclass",
+        "a huge int subclass",
+        "a float subclass",
+        "a dataclass whose __getattribute__ raises",
+        "a list subclass whose iteration raises",
+        "a dict subclass whose items raise",
+    )
 }
+HOSTILE["an int subclass"] = lambda: TickInt(7)
 NOT_TEXT = [k for k in HOSTILE if "str subclass" not in k]
 LABELS = list(HOSTILE)
 
@@ -328,12 +278,15 @@ def test_a_record_compared_with_a_value_whose_attributes_raise_runs_none_of_them
 # ---- R4: a list of ids is an exact container, read by its own base type --------------------------------
 
 
-CONTAINERS = {
-    "a list subclass": lambda: TickList([ID_A]),
-    "a tuple subclass": lambda: TickTuple((ID_A,)),
-    "a set subclass": lambda: TickSet({ID_A}),
-    "a frozenset subclass": lambda: TickFrozenset({ID_A}),
-    "a dict subclass": lambda: TickDict({ID_A: 1}),
+CONTAINERS = {  # `support.hostile`'s, each holding one id
+    name: lambda name=name: impostor(name, ID_A)
+    for name in (
+        "a list subclass",
+        "a tuple subclass",
+        "a set subclass",
+        "a frozenset subclass",
+        "a dict subclass",
+    )
 }
 
 
@@ -402,11 +355,9 @@ def after_of(raw):
     return got.get("after")
 
 
-STANDARD = {
-    "a deque": lambda ids: collections.deque(ids),
-    "a deque with a maxlen": lambda ids: collections.deque(ids, maxlen=10),
-    "the keys of a dict": lambda ids: dict.fromkeys(ids, 1).keys(),
-    "the values of a dict": lambda ids: {i: i for i in ids}.values(),
+STANDARD = {  # `support.hostile`'s, built from the ids
+    name: lambda ids, name=name: impostor(name, ids)
+    for name in ("a deque", "a deque with a maxlen", "the keys of a dict", "the values of a dict")
 }
 
 

@@ -27,6 +27,7 @@ import unicodedata
 from pathlib import Path
 
 import pytest
+from support.hostile import impostor
 
 from byoo.process import (
     Action,
@@ -99,16 +100,7 @@ class Colour(enum.Enum):
     RED = "open"
 
 
-class Text(str):
-    """A text of a subclass, with the characters of a status."""
-
-
-Named = enum.StrEnum("Named", {"OPEN": "open"})
-
-NOT_TEXT = {
-    "an int": lambda: 5,
-    "a float": lambda: 1.5,
-    "nan": lambda: float("nan"),
+LOCAL = {  # this file's own values; `support.hostile` builds the others, from the text of a status
     "bytes": lambda: b"open",
     "a list": lambda: ["open"],
     "a tuple": lambda: ("open", "locked"),
@@ -116,12 +108,15 @@ NOT_TEXT = {
     "a set": lambda: {"open"},
     "a frozenset": lambda: frozenset({"open"}),
     "an enum member": lambda: Colour.RED,
-    "a subclass of str": lambda: Text("open"),
-    "a member of a str enum": lambda: Named.OPEN,
     "a probe": lambda: Probe(),
-    "a long list": lambda: [0] * 100_000,
-    "a bool": lambda: True,
-    "long bytes": lambda: b"y" * 1_000_000,
+}
+NOT_TEXT = {
+    name: LOCAL.get(name, lambda name=name: impostor(name, "open"))
+    for name in (
+        *("an int", "a float", "nan", "bytes", "a list", "a tuple", "a dict", "a set"),
+        *("a frozenset", "an enum member", "a subclass of str", "a member of a str enum"),
+        *("a probe", "a long list", "a bool", "long bytes"),
+    )
 }
 TEXTS = {
     "a text": "open",

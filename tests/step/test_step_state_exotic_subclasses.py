@@ -28,6 +28,8 @@ import pytest
 from shelf_rdf import ONTOLOGY, OPERATIONS, REGISTRY, SEED, SHAPES, graph_of, name_of
 from step_kit import make, req
 from step_kit import put as put_request
+from support import hostile
+from support.hostile import CALLS, impostor
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
@@ -46,7 +48,6 @@ from byoo.step import state as state_module
 from byoo.step import step as step_module
 from byoo.step.step import json_copy
 
-CALLS: list[str] = []
 ARMED = [False]
 ENTRY = TrajectoryEntry("put", "Kim", "keeper", None, "2026-12-23T00:00:00Z")
 
@@ -96,16 +97,6 @@ class Pair(collections.namedtuple("Pair", "a b")):
 UTC = datetime.UTC
 
 
-class Net4(ipaddress.IPv4Network):
-    """A block whose own initialiser holds another address before the base's runs."""
-
-    __getattribute__ = trapped
-
-    def __init__(self, address, strict=True):
-        self.network_address = ipaddress.IPv4Address("192.168.0.0")
-        super().__init__(address, strict)
-
-
 # name -> (make a value of a subclass, the plain value it is) for the plain kinds
 PLAIN = {
     "a mapping": (lambda: trap(dict)(a=1, b=[2]), {"a": 1, "b": [2]}),
@@ -141,59 +132,39 @@ HASHABLE = {
 }
 UNHASHABLE = set(HASHABLE) | {"a deque", "a byte array"}
 
-# the other standard kinds: name -> (make a value of exactly the kind, make one of a subclass with the trap)
-EXOTIC = {
-    "a fraction": (lambda: fractions.Fraction(1, 3), lambda: trap(fractions.Fraction)(1, 3)),
-    "a decimal": (lambda: decimal.Decimal("1.50"), lambda: trap(decimal.Decimal)("1.50")),
-    "a complex number": (lambda: complex(1, 2), lambda: trap(complex)(1, 2)),
-    "a time with a zone": (
-        lambda: datetime.datetime(2026, 12, 23, 7, 5, tzinfo=UTC),
-        lambda: trap(datetime.datetime)(2026, 12, 23, 7, 5, tzinfo=UTC),
+# the other standard kinds: name -> (make a value of exactly the kind, make one of a subclass: `support.hostile`'s, a
+# trap every attribute of which raises when read)
+EXACT = {
+    "a fraction": lambda: fractions.Fraction(1, 3),
+    "a decimal": lambda: decimal.Decimal("1.50"),
+    "a complex number": lambda: complex(1, 2),
+    "a time with a zone": lambda: datetime.datetime(2026, 12, 23, 7, 5, tzinfo=UTC),
+    "a time without a zone": lambda: datetime.datetime(2026, 12, 23, 7, 5, fold=1),
+    "a date": lambda: datetime.date(2026, 12, 23),
+    "a time of day": lambda: datetime.time(7, 5, fold=1),
+    "a duration": lambda: datetime.timedelta(1, 2, 3),
+    "an identifier": lambda: uuid.UUID(int=5),
+    "an IPv4 address": lambda: ipaddress.IPv4Address("10.1.0.0"),
+    "an IPv6 address": lambda: ipaddress.IPv6Address("fe80::5"),
+    "a block of addresses": lambda: ipaddress.IPv4Network("10.1.0.0/16"),
+    "a block whose initialiser holds another address first": lambda: ipaddress.IPv4Network(
+        "10.1.0.0/16"
     ),
-    "a time without a zone": (
-        lambda: datetime.datetime(2026, 12, 23, 7, 5, fold=1),
-        lambda: trap(datetime.datetime)(2026, 12, 23, 7, 5, fold=1),
-    ),
-    "a date": (lambda: datetime.date(2026, 12, 23), lambda: trap(datetime.date)(2026, 12, 23)),
-    "a time of day": (
-        lambda: datetime.time(7, 5, fold=1),
-        lambda: trap(datetime.time)(7, 5, fold=1),
-    ),
-    "a duration": (
-        lambda: datetime.timedelta(1, 2, 3),
-        lambda: trap(datetime.timedelta)(1, 2, 3),
-    ),
-    "an identifier": (lambda: uuid.UUID(int=5), lambda: trap(uuid.UUID)(int=5)),
-    "an IPv4 address": (
-        lambda: ipaddress.IPv4Address("10.1.0.0"),
-        lambda: trap(ipaddress.IPv4Address)("10.1.0.0"),
-    ),
-    "an IPv6 address": (
-        lambda: ipaddress.IPv6Address("fe80::5"),
-        lambda: trap(ipaddress.IPv6Address)("fe80::5"),
-    ),
-    "a block of addresses": (
-        lambda: ipaddress.IPv4Network("10.1.0.0/16"),
-        lambda: trap(ipaddress.IPv4Network)("10.1.0.0/16"),
-    ),
-    "a block whose initialiser holds another address first": (
-        lambda: ipaddress.IPv4Network("10.1.0.0/16"),
-        lambda: Net4("10.1.0.0/16"),
-    ),
-    "an interface": (
-        lambda: ipaddress.IPv4Interface("10.1.0.5/16"),
-        lambda: trap(ipaddress.IPv4Interface)("10.1.0.5/16"),
-    ),
-    "an IPv6 interface with a scope": (
-        lambda: ipaddress.IPv6Interface("fe80::5%eth0/64"),
-        lambda: trap(ipaddress.IPv6Interface)("fe80::5%eth0/64"),
-    ),
-    "a path": (lambda: pathlib.PurePosixPath("a/b"), lambda: trap(pathlib.PurePosixPath)("a/b")),
-    "a path of the other flavour": (
-        lambda: pathlib.PureWindowsPath("a/b"),
-        lambda: trap(pathlib.PureWindowsPath)("a/b"),
-    ),
+    "an interface": lambda: ipaddress.IPv4Interface("10.1.0.5/16"),
+    "an IPv6 interface with a scope": lambda: ipaddress.IPv6Interface("fe80::5%eth0/64"),
+    "a path": lambda: pathlib.PurePosixPath("a/b"),
+    "a path of the other flavour": lambda: pathlib.PureWindowsPath("a/b"),
 }
+
+
+def unarmed(name):
+    """The catalogue's value, its trap unarmed until the test arms it (the catalogue arms it once built)."""
+    value = impostor(name)
+    hostile.ARMED[0] = False
+    return value
+
+
+EXOTIC = {name: (exact, lambda name=name: unarmed(name)) for name, exact in EXACT.items()}
 PLACES = {
     "a field": lambda v: v,
     "a list member": lambda v: [1, v],
@@ -208,10 +179,13 @@ NEEDS_HASH = {"a mapping key", "a set member"}
 
 @pytest.fixture(autouse=True)
 def clean():
-    ARMED[0] = False
+    ARMED[0] = hostile.ARMED[0] = (
+        False  # a trap, this file's or the catalogue's, raises only when armed
+    )
     del CALLS[:]
     yield
-    ARMED[0] = False
+    ARMED[0], hostile.ARMED[0] = False, True  # the catalogue's traps are armed between tests
+
     del CALLS[:]
 
 
@@ -248,12 +222,12 @@ def exact_kinds(value):
 
 
 def armed(fn, *args):
-    ARMED[0] = True
+    ARMED[0] = hostile.ARMED[0] = True
     del CALLS[:]
     try:
         return caught(fn, *args)
     finally:
-        ARMED[0] = False
+        ARMED[0] = hostile.ARMED[0] = False
 
 
 def state_of(note):
