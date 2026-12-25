@@ -29,7 +29,8 @@ since it can only make that file's test stricter). These ids stay in their files
   they are byoo's or rdflib's objects.
 
 These ids are here, and one file keeps its own value: "an int subclass" (records_hostile_exact_kinds: an int
-subclass whose methods raise), "a type" (engines_call_values: `str`), "a dataclass whose __getattribute__ raises"
+subclass whose methods raise), "a subclass of str that raises" (admissibility_hand_built_kinds: its hash raises too,
+where facts and tierset need a hash, as a key), "a type" (engines_call_values: `str`), "a dataclass whose __getattribute__ raises"
 and "a dict subclass whose items raise" (surface_bounded: shown_hostile's).
 """
 
@@ -131,6 +132,9 @@ LoudText = hostile(
     "strip",
     title="LoudText",
 )
+KeyText = hostile(
+    str, *_TEXT, *_ORDER, *_SEQ, "__format__", "__add__", "__bool__", "strip", title="KeyText"
+)  # every method of LoudText raises but its hash, which is str's: it can be a key or a member of a set
 EqText = hostile(str, "__eq__", "__ne__", "__hash__", "__repr__", title="EqText")
 LenText = hostile(str, "__len__", "__iter__", "__bool__", title="LenText")
 IntSub = type("IntSub", (int,), {})
@@ -382,7 +386,7 @@ IMPOSTORS: dict[str, Build] = {
     "a hostile text": lambda r: HostileText(r),
     "hostile-text": lambda r: LoudText(r),
     "a subclass of str whose hash raises": lambda r: HostileHashText(r),
-    "a subclass of str that raises": lambda r: LoudText(r),
+    "a subclass of str that raises": lambda r: KeyText(r),
     "a text subclass whose methods raise": lambda r: LoudText(r),
     "a text whose every method raises": lambda r: LoudText(r),
     "a subclass of str with its own equality": lambda r: EqText(r),
