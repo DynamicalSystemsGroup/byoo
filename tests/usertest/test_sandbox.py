@@ -168,13 +168,15 @@ def test_the_user_s_home_is_fresh_and_empty_and_HOME_names_it(tmp_path):
     workdir = prepared(tmp_path)
     sh = shutil.which("sh")
     assert sh
-    done = sandboxed(workdir, sh, "-c", 'printf "%s\\n" "$HOME"; ls -A "$HOME"; echo end')
+    script = 'printf "%s\\n" "$HOME"; test -d "$HOME" && echo folder; ls -A "$HOME"; echo end'
+    done = sandboxed(workdir, sh, "-c", script)
     assert done.returncode == 0, done
     home, *listed = done.stdout.splitlines()
-    assert listed == ["end"], done.stdout  # readable, and empty
-    assert Path(home).is_dir() and Path(home).resolve() != Path.home().resolve(), home
+    assert listed == ["folder", "end"], done.stdout  # a folder it can read, and empty
+    assert Path(home).resolve() != Path.home().resolve(), home
     for checkout in checkouts():
         assert not Path(home).resolve().is_relative_to(checkout.resolve()), (home, checkout)
+    assert not Path(home).exists(), home  # thrown away after the run
 
 
 def test_the_sandbox_reads_the_client_it_is_given_and_no_other(tmp_path):
