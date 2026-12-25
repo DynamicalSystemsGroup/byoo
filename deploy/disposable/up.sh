@@ -1,11 +1,13 @@
 #!/usr/bin/env bash
 # Bring the disposable environment up on this machine: the service and its proxy, published on 127.0.0.1
-# only. Makes throwaway bearer values for the three test identities (in deploy/disposable/run/, which git
-# ignores), prints them, and waits until the service is healthy. Uses the image built beforehand: it never
-# fetches or builds anything (deploy/README.md says how to build the image once). It returns only when the
-# published address accepts a connection (a runtime that runs in a VM opens it a moment after the containers
-# are healthy): BYOO_UP_ADDRESS is that address (default 127.0.0.1:8443), BYOO_UP_WAIT_SECONDS how long to
-# wait for it (default 30).
+# only. Makes throwaway bearer values for the three test identities, prints them, and waits until the service
+# is healthy. In deploy/disposable/run/, which git ignores and the service reads, it writes only their sha256
+# (bearers.json); the values themselves go to the harness's own copy, harness/bearers.json (mode 0600, in a
+# folder of mode 0700, also ignored by git), outside every folder the containers mount. Uses the image built
+# beforehand: it never fetches or builds anything (deploy/README.md says how to build the image once). It
+# returns only when the published address accepts a connection (a runtime that runs in a VM opens it a moment
+# after the containers are healthy): BYOO_UP_ADDRESS is that address (default 127.0.0.1:8443),
+# BYOO_UP_WAIT_SECONDS how long to wait for it (default 30).
 #
 #   up.sh                       the default form: the tests' synthetic `crates` pairing (instance crates-1).
 #   up.sh --entries ant,scat    the entries form: the service serves the named entries, the instance
@@ -18,7 +20,8 @@
 #                               `maker-1`. operator/bindings-entries.json has no row for maker-1, so no one is
 #                               bound there unless BYOO_DISPOSABLE_USERTEST=1 adds operator/bindings-usertest.json's
 #                               (ana) or walker.sh a walker on it. DIR is mounted read-only. A DIR
-#                               that is not such an entry is refused before anything starts, naming what is missing.
+#                               that is not such an entry is refused before anything starts, naming what is missing,
+#                               and so is a DIR that is, holds or lies inside harness/ (never mounted).
 #   up.sh --help                this usage, no docker needed.
 #
 # Two additions read from the runtime folder and the environment, each absent by default:
@@ -116,7 +119,7 @@ if [ -n "${folder}" ]; then
 import ast, re, sys, tomllib
 from pathlib import Path
 
-folder, group = Path(sys.argv[1]), "byoo_surface.entries"
+folder, harness, group = Path(sys.argv[1]), Path(sys.argv[2]), "byoo_surface.entries"
 def refuse(missing):
     sys.exit(f"up.sh: --entry-folder {folder} is not an entry the surface can load: {missing}")
 def bound(body):  # the names a module's top level binds (not inside its functions or classes)
@@ -133,6 +136,9 @@ def bound(body):  # the names a module's top level binds (not inside its functio
                 yield from bound(getattr(node, field, []))
 if not folder.is_dir():
     refuse("no such folder")
+mounted, private = folder.resolve(), harness.resolve()  # symlinks resolved: the folder compose would mount
+if private.is_relative_to(mounted) or mounted.is_relative_to(private):
+    sys.exit(f"up.sh: --entry-folder {folder} is, holds or lies inside {private}, the harness's own folder, which no container may see")
 if not (folder / "pyproject.toml").is_file():
     refuse("no pyproject.toml in it")
 try:
@@ -165,7 +171,7 @@ if not names & {attribute, "*", "__getattr__"}:  # a star import or a module __g
     refuse(f"its module {module} defines no {attribute} (the entry {reference})")
 print(f"{name}|{root}|{reference}")
 PY
-  found="$("${reader[@]}" -c "${check}" "${folder}")" || exit 2
+  found="$("${reader[@]}" -c "${check}" "${folder}" "${here}/harness")" || exit 2
   IFS="|" read -r name root reference <<<"${found}"
   export BYOO_SURFACE_INSTALLED="${reference}" BYOO_SURFACE_ENTRY="${name}" BYOO_SURFACE_INSTANCE="maker-1"
   BYOO_UP_ENTRY_FOLDER="$(cd "${folder}" && pwd)" BYOO_UP_ENTRY_ROOT="/opt/byoo-surface/maker${root}"
@@ -189,19 +195,27 @@ command -v docker >/dev/null 2>&1 || {
 }
 
 mkdir -p "${run_dir}"
-python3 - "${run_dir}/bearers.json" "${resource}" "${usertest}" <<'PY'
-import json, os, secrets, sys
+python3 - "${run_dir}" "${here}/harness" "${resource}" "${usertest}" <<'PY'
+import hashlib, json, os, secrets, sys
 
-path, audience, usertest = sys.argv[1:4]
+run, harness, audience, usertest = sys.argv[1:5]
 who = ["ana", "bo", "bot"]
 if usertest:  # each user-test run identity too, once
     with open(usertest) as f:
         who += sorted({r["subject"] for r in json.load(f)["bindings"]} - set(who))
 made = {secrets.token_urlsafe(24): w for w in who}
-held = {"audience": audience, "bearers": made, **({"usertest": True} if usertest else {})}
+flag = {"usertest": True} if usertest else {}
+digests = {hashlib.sha256(v.encode()).hexdigest(): w for v, w in made.items()}
+path = os.path.join(run, "bearers.json")
 with open(path, "w") as f:
-    json.dump(held, f)
-os.chmod(path, 0o644)  # read by the service's own user inside the container
+    json.dump({"audience": audience, "bearers": digests, **flag}, f)
+os.chmod(path, 0o644)  # read by the service's own user inside the container: digests only
+os.makedirs(harness, mode=0o700, exist_ok=True)
+os.chmod(harness, 0o700)
+path = os.path.join(harness, "bearers.json")
+with open(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as f:
+    os.fchmod(f.fileno(), 0o600)
+    json.dump({"audience": audience, "bearers": made, **flag}, f)
 for value, w in made.items():
     print(f"{w}: {value}")
 PY

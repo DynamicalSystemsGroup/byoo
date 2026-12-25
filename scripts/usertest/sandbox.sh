@@ -2,7 +2,7 @@
 # The agent users' sandbox: run a command with reads denied by default (UC-25: a user reads only the
 # documents they are given, never the source, the tests or anyone's notes).
 #
-#   sandbox.sh [--client SOURCE] [--keep] -- COMMAND [ARG...]
+#   sandbox.sh [--client SOURCE] [--keep] [--share FOLDER]... -- COMMAND [ARG...]
 #   sandbox.sh --check     say which mechanism; exit 3 if no sandbox can be made
 #
 # It takes no folder from its caller. It makes a fresh working folder and a fresh home (mktemp, in the system's
@@ -13,6 +13,7 @@
 #   sandbox.sh: working folder <path>
 #   sandbox.sh: home <path>
 #   sandbox.sh: client <path>          (with --client only)
+#   sandbox.sh: shared <path>          (one for each --share)
 # A run puts the brief in the working folder after reading the first line, before its agent reads it (or
 # gives it on the command's standard input); with --keep both folders stay after the run, for the record,
 # and the caller removes them (their parent folder); without it the sandbox removes the one folder it made
@@ -32,6 +33,14 @@
 # account's, as the system's account records give it (dscl on macOS, getent on Linux), whatever HOME says;
 # where HOME names another folder, that folder and its .claude are refused too.
 #
+# A shared FOLDER (--share) is read and written by the command beside its two folders, in place, so that a
+# process outside the sandbox (a container's mount, say) reads what the command writes there while it runs. It
+# must be an existing empty folder, and it is refused as a source is, except that it may sit inside a home
+# (never be one): a container runtime shares the home's folders. Nothing else is opened by it: its neighbours
+# and the folders above it stay denied (with macOS's sandbox-exec, their metadata is read, never a listing, as
+# above; under bwrap the folders above it are bwrap's own empty folders, which can be listed but hold nothing
+# of the caller's).
+#
 # A signal to the sandbox (an interrupt, a termination or a hang-up, to it or to its process group) stops
 # the command's whole process group (the command runs in a group of its own), waits for it, removes the
 # folder made for the run as above (unless --keep) and exits with 128 and the signal's number. An interrupt
@@ -49,7 +58,8 @@
 # (bubblewrap) on Linux (a new root holding only those paths, the system's read-only).
 set -euo pipefail
 
-usage="usage: sandbox.sh [--client SOURCE] [--keep] -- COMMAND [ARG...] | sandbox.sh --check"
+usage="usage: sandbox.sh [--client SOURCE] [--keep] [--share FOLDER]... -- COMMAND [ARG...]"
+usage+=" | sandbox.sh --check"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 own="$(cd "${here}/../.." && pwd -P)"
 
@@ -200,7 +210,7 @@ denied_places() { # every denied place that exists, resolved, one per line; $1 i
   done
 }
 
-client="" keep=0
+client="" keep=0 shares=()
 while [ "$#" -gt 0 ]; do
   case "$1" in
     --client)
@@ -213,6 +223,13 @@ while [ "$#" -gt 0 ]; do
       keep=1
       shift
       ;;
+    --share)
+      [ "$#" -ge 2 ] || refuse "--share needs a folder"
+      [ -d "$2" ] || refuse "the shared folder $2 is not a folder"
+      [ -z "$(ls -A "$2")" ] || refuse "the shared folder $2 is not empty"
+      shares+=("$(resolved "$2")")
+      shift 2
+      ;;
     --)
       shift
       break
@@ -222,21 +239,36 @@ while [ "$#" -gt 0 ]; do
 done
 [ "$#" -ge 1 ] || refuse "a command is needed after --"
 
-if [ -n "${client}" ]; then
-  [ "${client}" != "/" ] || refuse "the client source / holds every denied place"
+checked() { # refuse $2 (resolved), named $1, where it is, holds or sits inside a denied place; with $3 = 1
+  # it may sit inside a home (never be or hold one)
+  local place home homes=$'\n'
+  [ "$2" != "/" ] || refuse "$1 / holds every denied place"
   account="$(account_home)"
-  [ -n "${account}" ] || refuse "the client source cannot be checked: the account's home is unknown"
+  [ -n "${account}" ] || refuse "$1 cannot be checked: the account's home is unknown"
+  for home in "${account}" "${HOME-}"; do
+    [ "$3" -eq 0 ] || [ ! -d "${home}" ] || homes+="$(resolved "${home}")"$'\n'
+  done
   while IFS= read -r place; do
     [ -n "${place}" ] || continue
-    case "${client}/" in
-      "${place}/"*) refuse "the client source ${client} is or sits inside ${place}" ;;
+    case "$2/" in
+      "${place}/"*)
+        case "${homes}" in
+          *$'\n'"${place}"$'\n'*) [ "$2" != "${place}" ] || refuse "$1 $2 is ${place}" ;;
+          *) refuse "$1 $2 is or sits inside ${place}" ;;
+        esac
+        ;;
     esac
     case "${place}/" in
-      "${client}/"*) refuse "the client source ${client} holds ${place}" ;;
+      "$2/"*) refuse "$1 $2 holds ${place}" ;;
     esac
   done < <(denied_places "${account}")
-fi
-# The refusals say "the client source" first: a reader can tell them from the command's own errors.
+}
+[ -z "${client}" ] || checked "the client source" "${client}" 0
+for share in ${shares[@]+"${shares[@]}"}; do
+  checked "the shared folder" "${share}" 1
+done
+# The refusals say "the client source" or "the shared folder" first: a reader can tell them from the
+# command's own errors.
 [ -n "${mechanism}" ] || {
   echo "${no_sandbox}" >&2
   exit 3
@@ -292,6 +324,9 @@ if [ -n "${client}" ]; then
   cp -R "${client}" "${copy}"
   echo "sandbox.sh: client ${copy}" >&2
 fi
+for share in ${shares[@]+"${shares[@]}"}; do
+  echo "sandbox.sh: shared ${share}" >&2
+done
 
 # Close every descriptor the caller left open past 0, 1 and 2 (bash's own script descriptor, 255, is closed
 # when a program starts).
@@ -313,11 +348,16 @@ status=0
 case "${mechanism}" in
   sandbox-exec)
     HOME="${home}" TMPDIR="${home}" SANDBOX_CLIENT="${copy}" \
-      /usr/bin/perl -e "${NEW_SESSION}" sandbox-exec -p "$(profile "${work}" "${home}")" "$@" <&0 &
+      /usr/bin/perl -e "${NEW_SESSION}" sandbox-exec \
+      -p "$(profile "${work}" "${home}" ${shares[@]+"${shares[@]}"})" "$@" <&0 &
     ;;
   bwrap)
+    binds=()
+    for share in ${shares[@]+"${shares[@]}"}; do
+      binds+=(--bind "${share}" "${share}")
+    done
     set -m
-    bwrap "${system[@]}" --bind "${work}" "${work}" --bind "${home}" "${home}" \
+    bwrap "${system[@]}" --bind "${work}" "${work}" --bind "${home}" "${home}" ${binds[@]+"${binds[@]}"} \
       --setenv HOME "${home}" --setenv TMPDIR "${home}" --setenv SANDBOX_CLIENT "${copy}" \
       --chdir "${work}" -- "$@" &
     set +m

@@ -470,3 +470,21 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP11-U2 | c32b1091 | PASS, 2 fixes | fix round, then gate63 |
 | WP12-C1 to C5 | 057e480d, 6c6d1b24, 7f9f7dd4, cbffd11a, aa56fd8a | reviewed | fix rounds, then PM delta check |
 | WP12-C6 | | queued | after C1 to C5 |
+
+## State at 25 Dec 15:26 (PM7; supersedes the sections above where they differ)
+
+- **WP10, WP12:** all units on dev. Acceptance reviews are with the ACE.
+- **WP11:** U1 and U3 merged. U2 waits for gate63.
+- **WP9a:** gate62 (the parked six, plus the harness tip) was red on both platforms. Two fixes were made: the WP6e pending check is now keyed on the review's Status row (ACE option A), and the sandbox tests were corrected for Linux bwrap's private /tmp, with a fresh review and no writable host path. A partial re-gate was approved by the ACE: macOS green, Linux CI running. gate63 follows at once.
+- **Rule 7 (WP8-O2 family):** O2 accepted. O2b and O2c are off the critical path; each joins gate63 only if its review has passed by then.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| gate62: DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a, DEF-HARNESS-CHANNEL, DEF-MAKER-DIR, DEF-HARNESS-CLIENT | tree 671c5b56 | partial re-gate: macOS green | Linux CI, then merge |
+| CLI-NAME | 0b4e1812 | PASS | gate63 |
+| WP11-U2 | 0d5ac584 | PASS (delta) | gate63 |
+| WP8-O2 | 9d2eb8d6 | PASS | gate63 |
+| DEF-HARNESS-FILES | 43f7af34 | PASS (delta, round 2) | gate63 |
+| WP8-O2b | | being written | review; off the critical path |
+| WP8-O2c | 2dce4ef5 | written | review; off the critical path |
+| WP8-O2d | | todo, off the critical path, staffed by PM8 | test_bounded_everywhere.py: the child is killed at its bound (seconds(400)), and both bases are padded. Measure its 1,020 cases under BYOO_FULL at low load, set the base from the measurements (rule 7), and kill at twice the bound (the WP8-O2c idiom). |
