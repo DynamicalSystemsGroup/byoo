@@ -545,7 +545,12 @@ COLLECTIONS: tuple[Coll, ...] = (
     _c("readers", "pairing", "readers"),
 )
 
-NOT_COLLECTIONS = {"an int": 5, "none": None, "a text": "ab", "a probe": None}
+NOT_COLLECTIONS = {  # "a text" and "a probe" are ids the catalogue leaves to each file (a probe is built per case)
+    "an int": hostile.IMPOSTORS["an int"]("ab"),
+    "none": hostile.IMPOSTORS["none"]("ab"),
+    "a text": "ab",
+    "a probe": None,
+}
 KEPT_COLLECTION = "a probe"
 """The one value each collection a reader of `Names` judges takes (as `KEPT`)."""
 

@@ -364,14 +364,14 @@ SINGLES: tuple[Single, ...] = (
 
 
 # the kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance
-NOT_COLLECTIONS = {
-    "none": None,
-    "an int": 5,
+NOT_COLLECTIONS = {  # "a str", "bytes", "a dict" and "a set" are ids the catalogue leaves to each file
+    "none": support.hostile.IMPOSTORS["none"]("ab"),
+    "an int": support.hostile.IMPOSTORS["an int"]("ab"),
     "a str": "ab",
     "bytes": b"ab",
     "a dict": {"a": 1},
     "a set": {"a"},
-    "a float": 1.5,
+    "a float": support.hostile.IMPOSTORS["a float"]("ab"),
 }
 
 
