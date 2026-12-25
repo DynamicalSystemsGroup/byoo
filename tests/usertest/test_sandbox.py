@@ -22,6 +22,14 @@ ROOT = Path(__file__).resolve().parents[2]
 SANDBOX = ROOT / "scripts" / "usertest" / "sandbox.sh"
 FILE = ROOT / "AGENTS.md"
 
+MECHANISMS = ("sandbox-exec", "bwrap")
+"""The system's own sandboxes the script may use (macOS, Linux). Whether one is on this machine is decided here,
+not by the script: where one is, the script must make a sandbox with it, and saying it cannot fails."""
+pytestmark = pytest.mark.skipif(
+    not any(shutil.which(m) for m in MECHANISMS),
+    reason=f"no sandbox mechanism on this machine (none of {', '.join(MECHANISMS)} on the path)",
+)
+
 
 def sandboxed(workdir: Path, *command: str) -> subprocess.CompletedProcess:
     return subprocess.run(
@@ -50,14 +58,12 @@ def checkouts() -> list[Path]:
 
 
 def prepared(tmp_path: Path) -> Path:
-    """A working folder for the sandbox, outside the repository; skips where no sandbox can be made."""
+    """A working folder for the sandbox, outside the repository, once the script says it can make one."""
     assert SANDBOX.is_file(), f"{SANDBOX.relative_to(ROOT)} is missing"
     check = subprocess.run(
         ["bash", str(SANDBOX), "--check"], capture_output=True, text=True, check=False
     )
-    if check.returncode != 0 and "no sandbox" in check.stderr:
-        pytest.skip(check.stderr.strip())
-    assert check.returncode == 0, check.stderr
+    assert check.returncode == 0, check.stderr  # a mechanism is on this machine (pytestmark)
     here = tmp_path / "user"
     here.mkdir()
     (here / "note.txt").write_text("the user's own note\n")
@@ -81,10 +87,18 @@ def test_every_checkout_of_the_repository_is_unreadable_in_the_sandbox(tmp_path)
     workdir = prepared(tmp_path)
     ls, cat = shutil.which("ls"), shutil.which("cat")
     assert ls and cat
-    for checkout in checkouts():
+    probed = [c for c in checkouts() if (c / "AGENTS.md").is_file()]  # a stale entry proves nothing
+    assert ROOT in probed, probed
+    for checkout in probed:
+        # each path is read outside the sandbox first, so its refusal inside is the sandbox's
+        outside = subprocess.run([ls, str(checkout)], capture_output=True, text=True, check=False)
+        assert outside.returncode == 0 and "AGENTS.md" in outside.stdout, (checkout, outside)
         listed = sandboxed(workdir, ls, str(checkout))
         assert listed.returncode != 0 and "AGENTS.md" not in listed.stdout, (checkout, listed)
-        read = sandboxed(workdir, cat, str(checkout / "AGENTS.md"))
+        file = checkout / "AGENTS.md"
+        outside = subprocess.run([cat, str(file)], capture_output=True, text=True, check=False)
+        assert outside.returncode == 0 and outside.stdout, (checkout, outside.stderr)
+        read = sandboxed(workdir, cat, str(file))
         assert read.returncode != 0 and read.stdout == "", (checkout, read)
 
 

@@ -31,7 +31,7 @@ done < <(git -C "${own}" worktree list --porcelain 2>/dev/null || true)
 mechanism=""
 if command -v sandbox-exec >/dev/null 2>&1 && sandbox-exec -p '(version 1) (allow default)' /usr/bin/true 2>/dev/null; then
   mechanism="sandbox-exec"
-elif command -v bwrap >/dev/null 2>&1 && bwrap --dev-bind / / true 2>/dev/null; then
+elif command -v bwrap >/dev/null 2>&1 && bwrap --dev-bind / / --unshare-pid --proc /proc true 2>/dev/null; then
   mechanism="bwrap"
 fi
 
@@ -84,6 +84,9 @@ case "${mechanism}" in
     for checkout in "${checkouts[@]}"; do
       hidden+=(--tmpfs "${checkout}")
     done
-    exec bwrap --dev-bind / / "${hidden[@]}" --chdir "${workdir}" -- "$@"
+    # Its own process namespace and a fresh /proc, so that /proc/<pid>/cwd or /root of a process outside
+    # the sandbox (one working in the repository, say) does not reach a checkout. Not run on macOS, where
+    # this was written; Linux with bwrap runs it.
+    exec bwrap --dev-bind / / --unshare-pid --proc /proc "${hidden[@]}" --chdir "${workdir}" -- "$@"
     ;;
 esac
