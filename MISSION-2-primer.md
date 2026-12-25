@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 30 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 31 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -70,7 +70,7 @@ Four further points matter for byoo.
 
 ## 4. The action arena, the three parties, and the procedure
 
-A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly; machine systems read and write it only insofar as sensors and actuators are provided. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Command and the custodian are abstract stakeholders, and byoo serves the operator first.
+A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly; machine systems read and write it only insofar as sensors and actuators, the points of integration, are provided. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Command and the custodian are abstract stakeholders, and byoo serves the operator first.
 
 | Party | Its act | In byoo |
 |---|---|---|
