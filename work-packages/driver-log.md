@@ -5,12 +5,11 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
-0. **Mission 2** (drafted 25 Dec, awaiting approval): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 35). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
+0. **Mission 2** (drafted 25 Dec, awaiting approval): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 49). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
    files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
 3. The PM is an app session: PM6 (`local_d0b13fdb-2091-40fe-8dea-80d0432576d4`) is frozen and idle; the next PM is started fresh at the unfreeze, briefed from `work-packages/briefs/pm-handover.md` and `MISSION-2-breakdown.md` (PM7's old card is stale). Its agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
-   `work-packages/briefs/`. Read its latest message with `list_events` (limit 10); never read a transcript whole.
 4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
 5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
    committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.

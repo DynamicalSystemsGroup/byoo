@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="540" height="684" viewBox="0 0 540 684" role="img">
 <title>byoo's three abstraction levels</title>
-<desc>The abstract byoo base class is specialised into concrete classes, each equipped with a domain ontology, a process ontology, a logging policy, a metric vector and a role policy. Each concrete class is instantiated as working MCP servers, each embedded in a concrete action situation, a data product operators use to interpret the situation and coordinate toward the goals.</desc>
+<desc>The abstract byoo base class is specialised into concrete classes, each equipped with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy. Each concrete class is instantiated as working MCP servers, each embedded in a concrete action situation, a data product operators use to interpret the situation and coordinate toward the goals.</desc>
 <defs>
 <style>
 svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
@@ -55,8 +55,8 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 <text class="th" x="214" y="188">Concrete byoo class</text>
 <g class="purple"><rect x="212" y="204" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="226" text-anchor="middle" dominant-baseline="central">Domain ontology</text></g>
 <g class="purple"><rect x="356" y="204" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="424" y="226" text-anchor="middle" dominant-baseline="central">Process ontology</text></g>
-<g class="purple"><rect x="212" y="258" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="280" text-anchor="middle" dominant-baseline="central">Logging policy</text></g>
-<g class="purple"><rect x="356" y="258" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="424" y="280" text-anchor="middle" dominant-baseline="central">Metric vector</text></g>
+<g class="purple"><rect x="212" y="258" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="280" y="280" text-anchor="middle" dominant-baseline="central">Metric vector</text></g>
+<g class="purple"><rect x="356" y="258" width="136" height="44" rx="8" stroke-width="0.5"/><text class="th" x="424" y="280" text-anchor="middle" dominant-baseline="central">Logging policy</text></g>
 <g class="purple"><rect x="212" y="312" width="280" height="44" rx="8" stroke-width="0.5"/><text class="th" x="352" y="334" text-anchor="middle" dominant-baseline="central">Role policy</text></g>
 <rect x="200" y="440" width="300" height="174" rx="12" class="line" stroke-width="0.5" stroke-dasharray="4 3"/>
 <text class="th" x="214" y="462">Action situation</text>

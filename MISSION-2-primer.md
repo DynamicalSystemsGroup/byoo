@@ -66,7 +66,7 @@ Five further points matter for byoo.
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The metrics held within a declared tolerance around zero; zero need not be reached or held |
 | Trajectory | Logged as far as the **logging policy** directs (scope R-8, R-9); the state stays in its authoritative systems |
-| Observables and controllables | What each role may read, and may do (the role policy) |
+| Observables and controllables | What each role may do (the role policy); what it may read stays open for D-2 |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
 ## 4. Levels, arena and parties

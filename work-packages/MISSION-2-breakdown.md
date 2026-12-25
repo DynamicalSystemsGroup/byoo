@@ -26,7 +26,7 @@ Numbering continues from the first mission.
 
 ## Phase 1: research (D-1)
 
-**WP10 Research spikes.** Read-only; each unit a short record under `notes/mission-2/research/`, sources cited, ending in "what byoo takes, what it leaves". Units run in parallel.
+**WP10 Research spikes.** Read-only; each unit a short record under `notes/mission-2/research/`, sources cited, ending in "what byoo takes, what it leaves". Units run in parallel. D-1 is the RS records, WP11's audit and WP12's outlines, with a one-page index under `notes/mission-2/research/` written by the ACE.
 
 | Unit | Question |
 |---|---|
@@ -36,7 +36,7 @@ Numbering continues from the first mission.
 | RS4 | Logging practice for large event logs: structured events, JSON Lines, columnar and table formats, partitioning, compaction, retention |
 | RS5 | MCP servers: the SDK's server patterns, serving one concrete class, packaging as a container image with a local build |
 | RS6 | The fit with DSG's mission-twin work (private sources read, never committed; the record abstracted): byoo as the SOP part of a twin |
-| RS7 | Role-based access control with identity and roles from an upstream authority: the NIST core model; the MCP authorization specification and the subject it provides; standard claims and groups for roles (OpenID Connect, SCIM); maintained Python libraries that implement core RBAC; what the first mission's bindings already do |
+| RS7 | Role-based access control with identity and roles from an upstream authority: the NIST core model; the MCP authorization specification and the subject it provides; standard claims and groups for roles (OpenID Connect, SCIM); maintained Python libraries that implement core RBAC; what the first mission's bindings already do; what stands as the actor's credential over stdio and the command line |
 
 | WP | Goal | Depends on |
 |---|---|---|
@@ -49,8 +49,8 @@ Functional and logical architecture are pinned here; the physical design stays f
 
 | WP | Goal | Depends on |
 |---|---|---|
-| **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with the architecture trade studies: declaring the blocks and the metric vector; the domain interface across RDF, SysML v2, SQLite and MongoDB; the oracle interface; the logging policy's form; the relation to `gds-core`; MCP server and image packaging; the role policy against core RBAC, and the authority interface for identities and roles (D-2) | WP10, WP11, WP12 |
-| **WP14 Interface contracts and the architecture review** | The contracts between the base and each part, and between the base and the role policy, and between an instance and outside systems (domain adapters, oracles, log stores and the event schema, the identity and role authority, the MCP surface), each with invariants and a version; every catalogue outline checked for fit, misfits resolved or declared out (R-13); the review package; M5 (D-3) | WP13 |
+| **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with D-2's architecture trade studies (D-2) | WP10, WP11, WP12 |
+| **WP14 Interface contracts and the architecture review** | The contracts between the base and each part, and between an instance and outside systems (domain adapters, oracles, log stores and the event schema, the identity and role authority, the MCP surface), each with invariants and a version; every catalogue outline checked for fit, misfits resolved or declared out (R-13); the review package; M5 (D-3) | WP13 |
 
 ## Phase 3: detailed design (D-4)
 

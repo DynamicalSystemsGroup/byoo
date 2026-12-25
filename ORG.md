@@ -32,7 +32,7 @@ Acceptance reviews run in a fresh context, never the one that built the work.
   between packages, dependencies (`pyproject.toml` and `uv.lock` are the ACE's), whether a problem is a defect or a
   question about the bar, physical-architecture decisions (`notes/architecture-practice.md`), and spikes where
   evidence is missing. Under the chief engineer's mandate of 2026-12-20 (`MISSION-decisions.md`) the ACE holds every package's scope and
-  acceptance gates, and opens a PR from `dev` to `main` at each milestone (`driver-log.md`).
+  acceptance gates (in Mission 2, except the architecture review at M5, which is the chief engineer's), and opens a PR from `dev` to `main` at each milestone (`driver-log.md`).
 - **The chief engineer** decides the mission and its amendments, and accepts each milestone by merging its PR.
   Before then he hears only problem-level questions, one at a time, with what was tried and plain options.
 
