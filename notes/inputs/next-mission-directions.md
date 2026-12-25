@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:26 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:32 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -71,3 +71,12 @@ Said between about 10:15 and 10:26, pointing to Zargham and Ben-Meir, *Protocols
 Said at about 10:26.
 
 > so you have adequately captured the fact that byoo is designed to create "protocols" in the protocols and institutions sense but it cannot assume the systems being acted on will not be modified by non-byoo mediated systems. we also allow multiple actors to coordinate by "agreeing" (or being forced by organizational policy) to interface with a system via a byoo mediated user interface.
+
+## 11. Pattern test cases; thin byoo, many applications and surfaces
+
+Said at about 10:32, with Hollek, Zargham and Kumar, *Ontology-Based Contextual AI Evaluations (OB-CAIE) Methodology* (arXiv:2610.00529) attached.
+
+> other test cases should include mimicking patterns defined in Ontology based contextual ai evaluation, and my DEER framework and ca/cp paradigm
+> https://dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework
+>
+> as you rightly noted we do this kind of thing a lot. i want to keep byoo as thin as possible but then use it coordinate activities in a wide range of applications on a wide range of surfaces. you will also see how it fits the mission twin work if you look carefully enough
