@@ -15,22 +15,31 @@ checkout, the agent settings, a scratch folder, the home or `/` is refused; the 
 system's account records give it, whatever HOME says. Each refused path is read outside the sandbox first, so
 the refusal is the sandbox's. Writes are refused as reads are: the command writes only in its two folders (and
 the null device), never into a checkout, the agent settings or anywhere else. The folders are made in the
-system's shared temporary folder, never where TMPDIR points. The network is not limited.
+system's shared temporary folder, never where TMPDIR points. The network is not limited. A signal to the
+sandbox (an interrupt to its process group, a termination or a hang-up) stops every process the command
+started and removes the folders it made, and the sandbox exits with 128 and the signal's number.
 
-Every assertion message shows exit statuses and sizes only, never what was read.
+What a run reads never enters the test's output: each run writes its standard output and error to files in
+the test's own folder (tmp_path), and the test holds only a run's exit status and those files' paths. A check
+of what a file holds gives a yes or a no, and every assertion message shows exit statuses and sizes only.
 """
 
 from __future__ import annotations
 
+import itertools
 import os
 import pwd
 import re
 import shutil
+import signal
 import subprocess
 import sys
 import tempfile
-from collections.abc import Iterator
+import threading
+import time
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -51,39 +60,128 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def sizes(done: subprocess.CompletedProcess) -> tuple[int, int, int]:
+OUTPUTS: list[Path] = []
+"""The folder the current test's runs write their outputs to: its tmp_path (set for each test below)."""
+COUNT = itertools.count()
+
+
+@pytest.fixture(autouse=True)
+def outputs_in_the_tests_own_folder(tmp_path):
+    OUTPUTS[:] = [tmp_path]
+    yield
+    OUTPUTS.clear()
+
+
+@dataclass(frozen=True, repr=False)
+class Run:
+    """A finished run: its exit status and the files holding its standard output and error. It shows of
+    itself only its status and the files' sizes, never what they hold."""
+
+    returncode: int
+    out: Path
+    err: Path
+
+    def __repr__(self) -> str:
+        return f"Run{sizes(self)}"
+
+
+def sizes(done: Run) -> tuple[int, int, int]:
     """What an assertion may show of a run: its exit status and the sizes of its outputs."""
-    return done.returncode, len(done.stdout), len(done.stderr)
+    return done.returncode, done.out.stat().st_size, done.err.stat().st_size
+
+
+def outputs() -> tuple[Path, Path]:
+    n = next(COUNT)
+    return OUTPUTS[0] / f"run-{n}.out", OUTPUTS[0] / f"run-{n}.err"
+
+
+def run(command: list[str], env=None, pass_fds=(), timeout=60) -> Run:
+    """Run `command`, its outputs copied from pipes into the files as they come: the test never holds them.
+    (A pipe, not the file itself, is the command's output: inside the sandbox some tools, cat among them,
+    cannot write to a file they were given open.)"""
+    out, err = outputs()
+    with out.open("wb") as o, err.open("wb") as e:
+        process = subprocess.Popen(
+            command, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, pass_fds=pass_fds
+        )
+        copies = [
+            threading.Thread(target=shutil.copyfileobj, args=(process.stdout, o)),
+            threading.Thread(target=shutil.copyfileobj, args=(process.stderr, e)),
+        ]
+        for copy in copies:
+            copy.start()
+        try:
+            returncode = process.wait(timeout=timeout)
+        finally:
+            if process.poll() is None:
+                process.kill()
+                process.wait()
+            for copy in copies:
+                copy.join()
+            process.stdout.close()
+            process.stderr.close()
+    return Run(returncode, out, err)
+
+
+def holds(file: Path, text: str) -> bool:
+    """Whether `file` holds exactly `text`: a yes or a no, never what it holds."""
+    return file.read_bytes() == text.encode()
+
+
+def same(file: Path, other: Path) -> bool:
+    """Whether two files hold the same bytes: a yes or a no, never what they hold."""
+    return file.read_bytes() == other.read_bytes()
+
+
+def lists(file: Path, name: str) -> bool:
+    """Whether `name` is one of the lines in `file`: a yes or a no, never what it holds."""
+    return name in file.read_text().splitlines()
+
+
+def sandbox_lines(err: Path) -> list[str]:
+    """The sandbox's own first lines of error output, before anything of the command's."""
+    lines = []
+    with err.open() as f:
+        for line in f:
+            if not line.startswith("sandbox.sh: ") or len(lines) == 3:
+                break
+            lines.append(line.rstrip("\n"))
+    return lines
+
+
+def refused_with_its_message(done: Run) -> bool:
+    """Whether the run's error output starts with the sandbox's refusal of a client source."""
+    first = sandbox_lines(done.err)[:1]
+    return bool(first) and first[0].startswith("sandbox.sh: the client source")
 
 
 def sandboxed(
     *command: str, client: Path | None = None, keep: bool = False, env=None, pass_fds=()
-) -> subprocess.CompletedProcess:
+) -> Run:
     given = [] if client is None else ["--client", str(client)]
     given += ["--keep"] if keep else []
-    return subprocess.run(
-        ["bash", str(SANDBOX), *given, "--", *command],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-        env=env,
-        pass_fds=pass_fds,
-    )
+    return run(["bash", str(SANDBOX), *given, "--", *command], env=env, pass_fds=pass_fds)
 
 
-def folders(done: subprocess.CompletedProcess) -> tuple[Path, Path]:
+def named(err: Path) -> dict[str, Path]:
+    """The folders the sandbox named before the command started: working folder, home and client."""
+    found = {}
+    for line in sandbox_lines(err):
+        for key in ("working folder", "home", "client"):
+            if line.startswith(f"sandbox.sh: {key} "):
+                found[key] = Path(line[len(f"sandbox.sh: {key} ") :])
+    return found
+
+
+def folders(done: Run) -> tuple[Path, Path]:
     """The working folder and the home the sandbox named before the command started."""
-    work = re.search(r"^sandbox\.sh: working folder (.+)$", done.stderr, re.MULTILINE)
-    home = re.search(r"^sandbox\.sh: home (.+)$", done.stderr, re.MULTILINE)
-    assert work and home, sizes(done)
-    return Path(work.group(1)), Path(home.group(1))
+    found = named(done.err)
+    assert "working folder" in found and "home" in found, sizes(done)
+    return found["working folder"], found["home"]
 
 
-def outside(*command: str, pass_fds=()) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        list(command), capture_output=True, text=True, check=False, pass_fds=pass_fds
-    )
+def outside(*command: str, pass_fds=()) -> Run:
+    return run(list(command), pass_fds=pass_fds)
 
 
 def checkouts() -> list[Path]:
@@ -91,7 +189,7 @@ def checkouts() -> list[Path]:
     done = outside("git", "-C", str(ROOT), "worktree", "list", "--porcelain")
     found = [
         Path(line[len("worktree ") :])
-        for line in done.stdout.splitlines()
+        for line in done.out.read_text().splitlines()
         if line.startswith("worktree ")
     ]
     return found or [ROOT]
@@ -107,22 +205,22 @@ def refused_inside_and_read_outside(folder: Path, file: Path, env=None) -> None:
     """`folder` is listed and `file` (under it) read outside the sandbox, and both are refused inside it."""
     name = file.relative_to(folder).parts[0]
     listed = outside(LS, str(folder))
-    assert listed.returncode == 0 and name in listed.stdout.splitlines(), (folder, sizes(listed))
+    assert listed.returncode == 0 and lists(listed.out, name), (folder, sizes(listed))
     read = outside(CAT, str(file))
-    assert read.returncode == 0 and read.stdout, (file, sizes(read))
+    assert read.returncode == 0 and read.out.stat().st_size, (file, sizes(read))
     # each run says it ran inside the sandbox before it tries, so a run that never started proves nothing
     listed = sandboxed(SH, "-c", 'echo ran; ls "$0"', str(folder), env=env)
-    shown = name in listed.stdout.splitlines()
-    assert listed.returncode != 0 and listed.stdout == "ran\n", (folder, sizes(listed), shown)
+    shown = lists(listed.out, name)
+    assert listed.returncode != 0 and holds(listed.out, "ran\n"), (folder, sizes(listed), shown)
     read = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(file), env=env)
-    assert read.returncode != 0 and read.stdout == "ran\n", (file, sizes(read))
+    assert read.returncode != 0 and holds(read.out, "ran\n"), (file, sizes(read))
 
 
 def test_the_caller_can_no_longer_pass_a_working_folder(tmp_path):
     ready()
     (tmp_path / "note.txt").write_text("the caller's note\n")
     old = outside("bash", str(SANDBOX), str(tmp_path), CAT, "note.txt")
-    assert old.returncode == 2 and old.stdout == "", sizes(old)
+    assert old.returncode == 2 and old.out.stat().st_size == 0, sizes(old)
 
 
 def test_a_read_of_a_repository_file_in_the_sandbox_fails():
@@ -167,10 +265,7 @@ def test_the_agent_settings_under_a_home_are_unreadable_in_the_sandbox(tmp_path)
     refused_inside_and_read_outside(home / ".claude" / "projects", projects / "MEMORY.md", env)
     for source in (home, home / ".claude", projects):
         done = sandboxed(CAT, "/dev/null", client=source, env=env)
-        assert done.returncode == 2 and done.stderr.startswith("sandbox.sh: the client source"), (
-            source,
-            sizes(done),
-        )
+        assert done.returncode == 2 and refused_with_its_message(done), (source, sizes(done))
 
 
 def test_the_working_folder_and_the_home_are_fresh_empty_and_thrown_away():
@@ -179,7 +274,7 @@ def test_the_working_folder_and_the_home_are_fresh_empty_and_thrown_away():
     done = sandboxed(SH, "-c", script)
     assert done.returncode == 0, sizes(done)
     work, home = folders(done)
-    assert done.stdout.splitlines() == [str(work), str(home), "end"], sizes(done)  # both empty
+    assert holds(done.out, f"{work}\n{home}\nend\n"), sizes(done)  # both empty
     for made in (work, home):
         assert made.resolve() != Path.home().resolve(), made
         assert not any(made.resolve().is_relative_to(c.resolve()) for c in checkouts()), made
@@ -192,7 +287,7 @@ def test_the_folders_are_kept_for_the_record_when_asked():
     work, home = folders(done)
     try:
         assert done.returncode == 0, sizes(done)
-        assert (work / "answer.txt").read_text() == "a brief answer\n"
+        assert holds(work / "answer.txt", "a brief answer\n")
         assert home.is_dir()
     finally:
         shutil.rmtree(work.parent)
@@ -202,14 +297,15 @@ def test_the_client_is_copied_into_the_home_and_its_source_is_not_readable(tmp_p
     ready()
     client = tmp_path / "client"
     client.mkdir()
-    (client / "lines.txt").write_text("the client's own data\n")
+    # data of its own, made fresh for each run: no line of the test's source holds it
+    (client / "lines.txt").write_text(f"the client's own data {os.urandom(8).hex()}\n")
     done = sandboxed(SH, "-c", 'cat "$SANDBOX_CLIENT/lines.txt"', client=client)
-    assert done.returncode == 0 and done.stdout == "the client's own data\n", sizes(done)
+    assert done.returncode == 0 and same(done.out, client / "lines.txt"), sizes(done)
     _work, home = folders(done)
-    copied = re.search(r"^sandbox\.sh: client (.+)$", done.stderr, re.MULTILINE)
-    assert copied and Path(copied.group(1)).parent == home, sizes(done)
+    copied = named(done.err).get("client")
+    assert copied and copied.parent == home, sizes(done)
     source = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(client / "lines.txt"), client=client)
-    assert source.returncode != 0 and source.stdout == "ran\n", sizes(source)
+    assert source.returncode != 0 and holds(source.out, "ran\n"), sizes(source)
 
 
 @pytest.mark.parametrize(
@@ -227,8 +323,8 @@ def test_the_client_is_copied_into_the_home_and_its_source_is_not_readable(tmp_p
 def test_a_client_source_that_is_holds_or_sits_inside_a_denied_place_is_refused(source):
     ready()
     done = sandboxed(CAT, str(FILE), client=source)
-    assert done.returncode == 2 and done.stdout == "", sizes(done)
-    assert done.stderr.startswith("sandbox.sh: the client source"), sizes(done)
+    assert done.returncode == 2 and done.out.stat().st_size == 0, sizes(done)
+    assert refused_with_its_message(done), sizes(done)
 
 
 def test_a_file_the_caller_left_open_is_closed_before_the_command_starts():
@@ -236,10 +332,10 @@ def test_a_file_the_caller_left_open_is_closed_before_the_command_starts():
     fd = os.open(FILE, os.O_RDONLY)
     try:
         read = outside(CAT, f"/dev/fd/{fd}", pass_fds=(fd,))
-        assert read.returncode == 0 and read.stdout, sizes(read)
+        assert read.returncode == 0 and read.out.stat().st_size, sizes(read)
         os.lseek(fd, 0, os.SEEK_SET)
         inside = sandboxed(SH, "-c", 'echo ran; cat "$0"', f"/dev/fd/{fd}", pass_fds=(fd,))
-        assert inside.returncode != 0 and inside.stdout == "ran\n", sizes(inside)
+        assert inside.returncode != 0 and holds(inside.out, "ran\n"), sizes(inside)
     finally:
         os.close(fd)
 
@@ -262,8 +358,8 @@ def planted_in_the_account_home() -> Iterator[Path]:
 
 def refused_as_a_client(source: Path, env: dict[str, str]) -> None:
     done = sandboxed("/usr/bin/true", client=source, env=env)
-    assert done.returncode == 2 and done.stdout == "", (source, sizes(done))
-    assert done.stderr.startswith("sandbox.sh: the client source"), (source, sizes(done))
+    assert done.returncode == 2 and done.out.stat().st_size == 0, (source, sizes(done))
+    assert refused_with_its_message(done), (source, sizes(done))
 
 
 def test_the_home_a_client_source_is_checked_against_is_the_accounts_whatever_home_says(tmp_path):
@@ -315,7 +411,7 @@ def test_writes_outside_the_working_folder_and_the_home_are_refused(tmp_path):
             ('echo ran; echo x > "$0/PLANTED"', settings),
         ):
             done = sandboxed(SH, "-c", script, str(target))
-            assert done.returncode != 0 and done.stdout == "ran\n", (target, sizes(done))
+            assert done.returncode != 0 and holds(done.out, "ran\n"), (target, sizes(done))
         assert listing(copy) == before, len(listing(copy))
         assert listing(settings) == [], len(listing(settings))
         assert not planted.exists()
@@ -323,7 +419,7 @@ def test_writes_outside_the_working_folder_and_the_home_are_refused(tmp_path):
         planted.unlink(missing_ok=True)
     # its own two folders and the null device stay writable
     done = sandboxed(SH, "-c", 'echo x > a && echo y > "$HOME/b" && echo z > /dev/null && echo ok')
-    assert done.returncode == 0 and done.stdout == "ok\n", sizes(done)
+    assert done.returncode == 0 and holds(done.out, "ok\n"), sizes(done)
 
 
 def test_the_folders_are_made_in_the_shared_temporary_folder_never_where_tmpdir_points():
@@ -335,3 +431,76 @@ def test_the_folders_are_made_in_the_shared_temporary_folder_never_where_tmpdir_
     assert work.parent == home.parent and work.parent.parent == SHARED, (work, home)
     assert re.fullmatch(r"sandbox\.[A-Za-z0-9]{6}", work.parent.name), work
     assert sorted(p.name for p in ROOT.iterdir()) == before
+
+
+def until(condition: Callable[[], bool], seconds: float = 30) -> bool:
+    end = time.monotonic() + seconds
+    while not condition():
+        if time.monotonic() > end:
+            return False
+        time.sleep(0.05)
+    return True
+
+
+def descendants(pid: int) -> list[int]:
+    """Every process below `pid`, from the system's process table, read outside the sandbox."""
+    table = outside("ps", "-A", "-o", "pid=,ppid=")
+    below: dict[int, list[int]] = {}
+    for line in table.out.read_text().splitlines():
+        child, parent = (int(n) for n in line.split())
+        below.setdefault(parent, []).append(child)
+    found, todo = [], [pid]
+    while todo:
+        for child in below.get(todo.pop(), []):
+            found.append(child)
+            todo.append(child)
+    return found
+
+
+def alive(pid: int) -> bool:
+    try:
+        os.kill(pid, 0)
+    except ProcessLookupError:
+        return False
+    return True
+
+
+@pytest.mark.parametrize(
+    ("sig", "to_the_group"),
+    [(signal.SIGINT, True), (signal.SIGTERM, False), (signal.SIGHUP, False)],
+    ids=["interrupt-to-the-group", "termination-to-the-script", "hang-up-to-the-script"],
+)
+def test_a_signal_stops_every_process_of_the_command_and_removes_the_made_folder(sig, to_the_group):
+    ready()
+    out, err = outputs()
+    seen: list[int] = []
+    made = None
+    with out.open("wb") as o, err.open("wb") as e:
+        script = subprocess.Popen(
+            ["bash", str(SANDBOX), "--", SH, "-c", "sleep 300 & echo ready; wait"],
+            stdout=o,
+            stderr=e,
+            start_new_session=True,  # its own process group, which an interrupt is sent to
+        )
+    try:
+        started = until(lambda: out.stat().st_size == len("ready\n"))
+        assert started, (script.poll(), out.stat().st_size, err.stat().st_size)
+        work, home = named(err)["working folder"], named(err)["home"]
+        made = work.parent
+        assert home.parent == made and made.is_dir(), made
+        seen = descendants(script.pid)
+        assert len(seen) >= 2, len(seen)  # the command and the process it started
+        if to_the_group:
+            os.killpg(script.pid, sig)
+        else:
+            script.send_signal(sig)
+        status = script.wait(timeout=30)
+        left = [pid for pid in seen if not until(lambda pid=pid: not alive(pid), 5)]
+        assert (status, left, made.exists()) == (128 + sig, [], False), made
+    finally:
+        for pid in [*seen, script.pid]:
+            if alive(pid):
+                os.kill(pid, signal.SIGKILL)
+        script.wait(timeout=30)
+        if made is not None and made.exists() and re.fullmatch(r"sandbox\.\w{6}", made.name):
+            shutil.rmtree(made)
