@@ -37,18 +37,26 @@ from byoo_surface.layer.refusals import RAISED, Stop, SurfaceError, encode
 from byoo_surface.layer.store import LIMIT_VARIABLES
 from byoo_surface.stores.git import GitStore
 from probes_kit import index_file, outsider, tree_hash, write_file
+from support.hostile import HOSTILE_TEXTS
 from surface_kit import ANA, SEED, bindings_for, kind_installed, surface
 from test_echo_bounded import (
-    ARGV_KINDS,
-    HOSTILE,
     INSTANCE,
-    KINDS,
     LIMIT,
     Rig,
     one_bounded_line,
     refused,
     strings,
 )
+
+HOSTILE = {
+    **{k: HOSTILE_TEXTS[k] for k in ("million", "newline", "escape", "nul")},
+    "bidi": "a\u202eb\u2066c\u200fd",
+    **{k: HOSTILE_TEXTS[k] for k in ("surrogate", "word")},
+}
+"""The seven hostile texts each site here runs (the catalogue's bidi text is shorter: this one keeps its own)."""
+KINDS = list(HOSTILE)
+ARGV_KINDS = [k for k in KINDS if k != "nul"]
+"""A process argument cannot hold a NUL."""
 
 SERVICE_KINDS = ["million", "newline", "escape", "bidi", "word"]
 TOTAL = 20_000
