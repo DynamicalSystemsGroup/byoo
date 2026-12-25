@@ -32,7 +32,10 @@
 #
 # A signal to the sandbox (an interrupt, a termination or a hang-up, to it or to its process group) stops
 # the command's whole process group (the command runs in a group of its own), waits for it, removes the
-# folder made for the run as above (unless --keep) and exits with 128 and the signal's number.
+# folder made for the run as above (unless --keep) and exits with 128 and the signal's number. An interrupt
+# ignored when the sandbox starts (as a shell gives a command it starts in the background) stays ignored: a
+# shell cannot trap a signal ignored at its start. A termination always stops the run and removes its folder
+# as above; a caller that stops a run sends it TERM.
 #
 # Exit status: the command's; 2 for a usage error or a refused source, before anything runs; 3 where no
 # mechanism works; 128 and the signal's number after a signal. The mechanism is the system's own:
