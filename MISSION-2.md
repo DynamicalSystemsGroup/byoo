@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 20); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); `tradespace` 0.3.0, as a model for metric conditions; the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 21); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); `tradespace` 0.3.0, as a model for metric conditions; the first mission and its records |
 
 ## Purpose
 
@@ -20,7 +20,7 @@ A concrete byoo model has three primary parts.
 
 byoo is deliberately **thin**: one mechanism that coordinates activities in many applications and on many surfaces. It does not make policy: choosing the protocol, its properties and its authorities is the organisation's act, which byoo carries out. It does not own cloud infrastructure, simulations, analysis pipelines or other heavier processes; in a concrete application those are tools to call and systems to read from or write to, through declared affordances. And it does not enforce its own use: actors use it by agreement or by organisational policy, other systems may change the world without it, and byoo notices such changes rather than assuming them away.
 
-The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than this idea needs. This mission refactors byoo to the idea above and makes it simpler. It comes before the documentation site (#32) and the PyPI release (#31).
+DSG has built this pattern many times, each time bespoke, inside one application (the catalogue in `MISSION-2-prior-art.md`); those systems struggled for lack of legibility, familiarity and ease of use. byoo is to make each of them expressible as a concrete byoo model. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than this idea needs. This mission refactors byoo to the idea above and makes it simpler. It comes before the documentation site (#32) and the PyPI release (#31).
 
 ## Goals
 
@@ -39,7 +39,7 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 - Identity: an actor is a GitHub handle, and users bring their own credentials for other systems (OD-2).
 - Changing the ontologies, the metric vector or anyone's authority through byoo as governed actions; the versions an action ran under are recorded *(default)*.
 - A third building block, a general workflow engine, or a tradespace adapter *(default)*.
-- Domains beyond those of G6; surfaces beyond the command line and MCP *(default)*.
+- Refactoring the catalogued systems into byoo models (each is outlined, not rebuilt); domains beyond those of G6; surfaces beyond the command line and MCP *(default)*.
 - The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
 
 ## Deliverables
@@ -79,6 +79,7 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 | R-14 | SCAT's behaviour is preserved; any changed SCAT test is listed and approved | SCAT's suite in CI |
 | R-15 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no runtime dependency beyond the MCP SDK, which byoo may rely on for compatibility with other agentic systems (at M3: pyshacl and rdflib in the core, MCP in the surface); each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and the dependency lists, at M3 and at the end |
 | R-16 | Hard-to-undo choices come from recorded trade studies; work is test first, in small units, through the gates | D-3; review of the merges |
+| R-17 | Before the base changes, every system in the prior-art catalogue is outlined as a concrete byoo model (its domain, process, metric vector, persistence points and surface), and anything that would not fit is recorded and either resolved in the contracts or declared out of scope | The outlines, part of D-1, reviewed by the chief engineer with D-2 |
 
 ## Definition of good
 
@@ -86,7 +87,7 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 
 ## Definition of good enough
 
-- R-1 to R-16 met; D-1 to D-12 complete.
+- R-1 to R-17 met; D-1 to D-12 complete.
 
 ## Definition of done
 

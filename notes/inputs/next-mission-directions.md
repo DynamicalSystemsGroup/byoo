@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:09 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:13 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -134,3 +134,9 @@ Said at about the time of 18.
 Said at about 11:09.
 
 > the prior art index should be a seperate document from the mission. and i think you also get a summary of the protocols and institutions / GDS. so we need 3 docs to be approved before we can start mission 2
+
+## 21. The ad hoc instances
+
+Said at about 11:13.
+
+> you can also look through my github and find a ton of ad hoc attempts to do this across lots of domains from social media surfaces to TRL level documentation, to glossaries. you should see the pattern develop in an ad hoc manner constantly. i want all of these to be potentially refactorable as byoo instances. you don't need to do all that refactoring but the more you see that these systems were build then struggled because they were too bespoke, didn't have the legibility, familiarity, ease of use they need
