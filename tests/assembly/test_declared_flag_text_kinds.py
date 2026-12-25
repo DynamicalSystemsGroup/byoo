@@ -104,8 +104,8 @@ def test_every_place_of_the_table_is_a_place_of_the_full_pairing():
 
 
 @pytest.mark.parametrize(("at", "kind"), FLAGS, ids=[f"{a.path}|{k}" for a, k in FLAGS])
-def test_a_flag_that_is_not_exactly_a_bool_is_one_reason_at_its_place(at, kind):
-    seen = dfs.got("cases", at.group, f"{at.path}|{kind}")
+def test_a_flag_that_is_not_exactly_a_bool_is_one_reason_at_its_place(at, kind, outcomes):
+    seen = dfs.got(outcomes, "cases", at.group, f"{at.path}|{kind}")
     for point in at.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -123,8 +123,8 @@ def test_a_flag_that_is_not_exactly_a_bool_is_one_reason_at_its_place(at, kind):
 
 
 @pytest.mark.parametrize(("at", "kind"), WORDS, ids=[f"{a.path}|{k}" for a, k in WORDS])
-def test_a_label_or_text_that_is_not_exactly_a_str_is_one_reason_at_its_place(at, kind):
-    seen = dfs.got("cases", at.group, f"{at.path}|{kind}")
+def test_a_label_or_text_that_is_not_exactly_a_str_is_one_reason_at_its_place(at, kind, outcomes):
+    seen = dfs.got(outcomes, "cases", at.group, f"{at.path}|{kind}")
     for point in at.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -142,10 +142,10 @@ def test_a_label_or_text_that_is_not_exactly_a_str_is_one_reason_at_its_place(at
 
 
 @pytest.mark.parametrize("group", dfs.GROUPS)
-def test_a_flag_or_text_that_is_right_is_no_reason(group):
+def test_a_flag_or_text_that_is_right_is_no_reason(group, outcomes):
     """True and false, a text of a million characters, an empty text and a label that is none are accepted: the
     kind is all that is judged of a text, and every such value is one the declaration was always given."""
-    seen = dfs.got("right", group)
+    seen = dfs.got(outcomes, "right", group)
     assert seen
     for key, case in seen.items():
         for point, one in case.items():

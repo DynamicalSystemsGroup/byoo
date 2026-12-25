@@ -38,8 +38,10 @@ PAIRINGS = {
     "scat": (scat.PAIRING, "scat-tools", "heavy", "scat"),
     "ant": (ant.PAIRING, "byoo-ant", "light", "ant"),
     "agentic-glossary": (None, "byoo-registry", "agentic", "glossary"),
+    "heavy-glossary": (None, "byoo-registry", "heavy", "glossary"),
 }
-"""The pairings listed: each declared pairing (the new one is B4's own), its distribution and its two entries."""
+"""The pairings listed: each declared pairing (the two glossary pairings are the registry's own), its distribution
+and its two entries."""
 
 ENTRY_PACKAGES = (
     "scat_tools",
@@ -47,6 +49,7 @@ ENTRY_PACKAGES = (
     "agentic_entry",
     "glossary_entry",
     "byoo_registry.pairing",
+    "byoo_registry.heavy_glossary",
 )
 
 

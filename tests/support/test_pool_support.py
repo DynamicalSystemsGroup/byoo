@@ -248,6 +248,60 @@ def test_an_exception_that_cannot_cross_the_process_boundary_is_still_a_failure_
     assert no_children()
 
 
+HANG = 10  # seconds: a child past this hung (the rule for hang tests: a subprocess with timeout=10)
+BAD = 3  # the item whose `fn` raises
+
+BASE_EXCEPTION = """
+def fn(i):
+    with open(os.path.join(D, "pids"), "a") as f:
+        f.write(f"{{os.getpid()}}\\n")
+    if i == {bad}:
+        raise {raised}
+    return i
+running = ps.WorkerMap(fn, list(range({items})), workers=2)
+try:
+    with running:
+        running.get()
+    out = {{"raised": None, "notes": []}}
+except BaseException as e:
+    out = {{"raised": type(e).__name__, "notes": getattr(e, "__notes__", [])}}
+out["alive"] = [p.pid for p in running.started if p.is_alive()]
+out["children_left"] = len(multiprocessing.active_children())
+print(json.dumps(out))
+"""
+
+
+@pytest.mark.parametrize("raised", ["SystemExit(0)", "KeyboardInterrupt()"])
+def test_a_base_exception_of_an_item_propagates_naming_its_item(tmp_path, raised):
+    """A BaseException that is not an Exception, raised by `fn`, fails the map like any exception of an item.
+
+    `SystemExit(0)` used to end its worker with status 0, as if it retired, holding the chunk it took: with no
+    `limit` the map then waited for ever. The map has no `limit` here; the child is killed on `HANG`."""
+    items = 2 * BAD + 2  # items after the bad one, for the other worker to take
+    body = BASE_EXCEPTION.format(bad=BAD, raised=raised, items=items)
+    env = {**os.environ, "BYOO_TEST_WORKERS": "2", "T_DIR": str(tmp_path)}
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", PRE + body],
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=HANG,
+            env=env,
+        )
+        hung = False
+    except subprocess.TimeoutExpired:
+        reap(tmp_path)
+        hung = True
+    assert not hung, f"the map hung for {HANG} s after `fn` raised {raised} on item {BAD}"
+    assert done.returncode == 0, done.stderr[-3000:]
+    out = json.loads(done.stdout.strip().splitlines()[-1])
+    assert out["raised"] == raised.split("(")[0], out
+    assert any(f"item {BAD}:" in note for note in out["notes"]), out
+    assert out["alive"] == [], f"workers left alive: {out}"
+    assert out["children_left"] == 0, out
+
+
 def test_leaving_the_context_early_leaves_no_worker():
     with ps.WorkerMap(square, list(range(50)), workers=2) as running:
         assert running is not None

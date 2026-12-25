@@ -13,7 +13,7 @@ from pathlib import Path, PurePath
 from typing import Any
 
 import pytest
-import surface_layer  # noqa: F401 (puts tests/shown on the path)
+import surface_layer  # noqa: F401 (registers the layer's drivers)
 
 # isort: split
 

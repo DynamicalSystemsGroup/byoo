@@ -16,7 +16,6 @@ that was read one character at a time is a failure of the test and never a hang 
 
 from __future__ import annotations
 
-import functools
 import json
 import re
 import subprocess
@@ -138,8 +137,7 @@ def group(label: str) -> str:
     return f"{kind}|{rest[0]}" + ("|big" if "million" in rest[1] else "")
 
 
-@functools.cache
-def outcomes(which: str) -> dict | str:
+def outcome(which: str) -> dict | str:
     try:
         done = subprocess.run(
             [
@@ -161,8 +159,16 @@ def outcomes(which: str) -> dict | str:
     return json.loads(done.stdout.strip().splitlines()[-1])
 
 
-def got(label: str) -> dict:
-    result = outcomes(group(label))
+@pytest.fixture(scope="module")
+def group_outcomes():
+    """What each group gave (`outcome`), each group run once for this module's tests; given back after them."""
+    held: dict = {}
+    yield lambda group: held[group] if group in held else held.setdefault(group, outcome(group))
+    held.clear()
+
+
+def got(group_outcomes, label: str) -> dict:
+    result = group_outcomes(group(label))
     assert isinstance(result, dict), result
     return result[label]
 
@@ -174,8 +180,10 @@ def bounded_lines(reasons: list[list[str]]) -> None:
 
 @pytest.mark.parametrize("kind", NOT_COLLECTIONS)
 @pytest.mark.parametrize("field", FIELDS)
-def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_characters(field, kind):
-    out = got(f"field|{field}|{kind}")
+def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_characters(
+    field, kind, group_outcomes
+):
+    out = got(group_outcomes, f"field|{field}|{kind}")
     assert out["raised"] is None, out["raised"]
     assert out["calls"] == [], out["calls"]
     assert 1 <= len(out["reasons"]) <= 2, len(out["reasons"])
@@ -187,24 +195,24 @@ def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_char
 
 
 @pytest.mark.parametrize("field", FIELDS)
-def test_a_collection_of_declared_names_is_still_refused_by_what_it_declares(field):
-    out = got(f"declared|{field}")
+def test_a_collection_of_declared_names_is_still_refused_by_what_it_declares(field, group_outcomes):
+    out = got(group_outcomes, f"declared|{field}")
     assert out["raised"] is None and out["calls"] == []
     assert out["reasons"] and all(r[0] == "RR-47" for r in out["reasons"]), out["reasons"]
     assert not any("which is not a" in r[1] for r in out["reasons"]), out["reasons"]
 
 
 @pytest.mark.parametrize("field", [f for f in FIELDS if f != "permissions"])
-def test_an_entry_of_such_a_collection_that_is_not_exactly_a_str_is_a_reason(field):
-    out = got(f"entries|{field}")
+def test_an_entry_of_such_a_collection_that_is_not_exactly_a_str_is_a_reason(field, group_outcomes):
+    out = got(group_outcomes, f"entries|{field}")
     assert out["raised"] is None and out["calls"] == []
     assert any("which is not exactly a str" in r[1] for r in out["reasons"]), out["reasons"]
     bounded_lines(out["reasons"])
 
 
 @pytest.mark.parametrize("shape", REACHES)
-def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape):
-    out = got(f"reach|{shape}")
+def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape, group_outcomes):
+    out = got(group_outcomes, f"reach|{shape}")
     assert out["raised"] is None, out["raised"]
     assert out["calls"] == []
     bounded_lines(out["reasons"])
@@ -212,16 +220,16 @@ def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape):
     assert any("which is not a pair" in r[1] for r in out["reasons"]), out["reasons"]
 
 
-def test_a_reach_with_no_member_is_still_a_reach():
-    out = got("member|none")
+def test_a_reach_with_no_member_is_still_a_reach(group_outcomes):
+    out = got(group_outcomes, "member|none")
     assert out["raised"] is None
     assert not [r for r in out["reasons"] if "reach" in r[2]], out["reasons"]
 
 
 @pytest.mark.parametrize("shape", SHAPES)
 @pytest.mark.parametrize("pair", PAIRS)
-def test_a_pair_of_names_of_a_length_other_than_two_is_a_reason(pair, shape):
-    out = got(f"pair|{pair}|{shape}")
+def test_a_pair_of_names_of_a_length_other_than_two_is_a_reason(pair, shape, group_outcomes):
+    out = got(group_outcomes, f"pair|{pair}|{shape}")
     assert out["raised"] is None, out["raised"]
     assert out["calls"] == []
     bounded_lines(out["reasons"])

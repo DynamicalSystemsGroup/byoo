@@ -325,9 +325,10 @@ def capture_into(src_root: Path, out: Path) -> None:
     """U0's capture (`tests/coupling/capture_findings.py`) over the corpus, run in a fresh interpreter whose
     `scat_tools` is the one under `src_root`; one file per golden, written to `out`."""
     code = (
-        "import importlib.util, sys\n"
+        "import importlib.util, os, sys\n"
         "root, path, out = sys.argv[1:4]\n"
         "sys.path.insert(0, root)\n"
+        "sys.path.append(os.path.join(os.path.dirname(path), os.pardir, 'support'))  # the capture's helper\n"
         "import scat_tools\n"
         "assert scat_tools.__file__.startswith(root), scat_tools.__file__\n"
         "spec = importlib.util.spec_from_file_location('capture_findings', path)\n"

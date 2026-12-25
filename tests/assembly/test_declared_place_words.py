@@ -33,25 +33,25 @@ def repeated(where: str) -> list[str]:
 
 @pytest.mark.parametrize("job", JOBS)
 @pytest.mark.parametrize("group", dfs.GROUPS)
-def test_a_place_says_each_word_once(job, group):
-    wheres = dfs.got(job, group)
+def test_a_place_says_each_word_once(job, group, outcomes):
+    wheres = dfs.got(outcomes, job, group)
     assert wheres, (job, group)
     said_twice = {w: repeated(w) for w in wheres if repeated(w)}
     assert not said_twice, list(said_twice.items())[:5]
 
 
 @pytest.mark.parametrize("group", dfs.GROUPS)
-def test_a_place_still_begins_with_the_check_that_found_it(group):
+def test_a_place_still_begins_with_the_check_that_found_it(group, outcomes):
     """Dropping a repeated word keeps the stem: the check, and the ontology it judges."""
-    wheres = [*dfs.got("places", group), *dfs.got("places_entries", group)]
+    wheres = [*dfs.got(outcomes, "places", group), *dfs.got(outcomes, "places_entries", group)]
     plain = [w for w in wheres if not re.match(r"(check [123], |coupling|entry )", w)]
     assert not plain, plain[:5]
 
 
 @pytest.mark.parametrize("group", dfs.GROUPS)
-def test_a_kind_of_declaration_is_said_in_plain_words(group):
+def test_a_kind_of_declaration_is_said_in_plain_words(group, outcomes):
     """No reason calls a declaration by the spelling of its class: `decl` is not a word of the reader's."""
-    spelled = {t for t in dfs.got("words", group) if re.search(r"\bdecl\b", t)}
+    spelled = {t for t in dfs.got(outcomes, "words", group) if re.search(r"\bdecl\b", t)}
     assert not spelled, sorted(spelled)[:5]
 
 
