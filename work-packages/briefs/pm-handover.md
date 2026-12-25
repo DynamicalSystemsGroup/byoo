@@ -256,3 +256,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **gate58:** byoo-wt/gate-trees/gate58 at 25a346de, holding DEF-FINISH-2, U2k4 and U2f 8f3d41a3. ci/gate58 is pushed; the macOS full run is queued behind g57b. U5f goes to gate59.
   - **Clean-up:** ci/gate56 and ci/gate57 deleted.
   - **U2r:** SEEDS review FAIL (a waiver's IRI; a hash rule too broad), folded into its fix round.
+- **04:32 update:**
+  - **WP6e-U2w:** PASS (f50fcb5b, after its fix delta); goes to gate59.
+  - **WP6e-U2h:** round 2 written into its brief (the run identities in bindings-usertest.json under a flag; WP6f's D7 untouched, per the ACE). It starts after U2d passes review.
+  - **WP6e-U2r:** reverting its held identity commit, then its two-part review.
+  - **Machine:** g57b's s3 is at about 66% on macOS; ci/gate58 is running.
