@@ -443,3 +443,28 @@ def test_sc_5_1_s_maker_is_given_every_registry_entry_the_hosted_form_serves():
     registry = {p.name for p in importlib.metadata.entry_points(group="byoo_surface.entries")}
     given = {g for g in ACTORS["SC-5.1"]["M1"][3] if "/" not in g}
     assert given == registry, (sorted(given), sorted(registry))
+
+
+UP = ROOT / "deploy" / "disposable" / "up.sh"
+
+
+def test_sc_5_1_states_exactly_what_the_entry_folder_form_refuses_and_what_it_does_not_check():
+    """Each refusal `up.sh --entry-folder` makes before it starts is named in the record, read from up.sh's own
+    messages; the entry-point name equal to the bundle's own is a requirement the README states, which up.sh
+    does not check, and the record says so rather than calling every other form refused."""
+    up = UP.read_text()
+    said = [
+        m[1].split("{")[0].strip(' ("') for m in re.findall(r"""refuse\(f?(["'])(.*?)\1\)""", up)
+    ]
+    said += [
+        re.split(r"\$\{|\. ", m)[0].strip(" :")
+        for m in re.findall(r'echo "up\.sh: ([^"]*)"', up)
+        if "entry-folder" in m
+    ]
+    assert len(said) >= 10, said
+    binding = record("SC-5.1").split("## E-1", 1)[0]
+    for words in said:
+        assert words in binding, words
+    assert "the name being the bundle's own" in (ROOT / "deploy" / "README.md").read_text()
+    assert re.search(r"bundle's own name.*not checked by `up.sh`", binding, re.DOTALL)
+    assert "refuses any other form" not in binding
