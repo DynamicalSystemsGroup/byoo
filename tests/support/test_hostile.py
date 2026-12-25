@@ -127,6 +127,9 @@ a dataclass whose __getattribute__ raises: DcGetattr
 an object of the author's class: Loud
 a time with a zone of the author's kind: datetime < date
 an object of a kind with a metaclass of the author's: OfMeta
+a text whose every method raises, isprintable and encode too: LineText < LoudText
+a subclass of str whose hash alone raises: HashText < str
+a dict subclass whose every method raises, holding the place's entries: OddDict < dict
 """
 
 
@@ -212,6 +215,37 @@ def test_a_text_subclass_whose_hash_is_not_named_keeps_the_hash_of_str():
     with pytest.raises(RuntimeError):
         hash(impostor("a subclass of str whose hash raises"))
     assert CALLS == ["__hash__"]
+
+
+LINE = "a text whose every method raises, isprintable and encode too"
+
+
+@pytest.mark.parametrize(
+    ("name", "method"),
+    [
+        (LINE, "isprintable"),
+        (LINE, "encode"),
+        ("a subclass of str whose hash alone raises", "__hash__"),
+    ],
+    ids=["isprintable", "encode", "hash"],
+)
+def test_the_line_and_hash_impostors_raise_where_they_say(name, method):
+    value = impostor(name)
+    quiet()
+    with pytest.raises(RuntimeError):
+        hash(value) if method == "__hash__" else getattr(value, method)()
+    assert CALLS == [method]
+
+
+def test_a_dict_whose_methods_raise_holds_the_entries_it_is_built_from():
+    value = impostor(
+        "a dict subclass whose every method raises, holding the place's entries", {"case": "c1"}
+    )
+    quiet()
+    assert dict(dict.items(value)) == {"case": "c1"} and CALLS == []
+    with pytest.raises(RuntimeError):
+        value.items()
+    assert CALLS == ["items"]
 
 
 def test_an_attribute_of_a_trap_raises_when_read():
@@ -312,19 +346,56 @@ def test_a_combined_text_leaves_out_exactly_the_parts_named():
         hostile.combined("no such part")
 
 
-def test_the_spy_sees_a_text_the_formatter_shows_whole_or_by_its_head(monkeypatch):
+def test_the_spy_marks_each_text_the_formatter_returns_and_records_what_it_escaped(monkeypatch):
     seen = hostile.formatter_spy(monkeypatch)
     short, long = hostile.combined("long"), hostile.combined()
-    shown.shown_name(short)
-    shown.bounded_text(long)
-    assert hostile.shown_through_formatter(seen, short)
-    assert hostile.shown_through_formatter(seen, long)
+    assert shown.shown_name(short).startswith(hostile.TAG)
+    assert shown.bounded_text(long).startswith(hostile.TAG)
+    assert shown.quoted(short).startswith("`" + hostile.TAG)
+    assert seen[0] == short and long.startswith(seen[1])
+    assert hostile.TAG.isprintable() and not any(
+        hostile.TAG in t for t in hostile.HOSTILE_TEXTS.values()
+    )
 
 
-def test_the_spy_does_not_take_a_text_written_by_other_code_or_inside_another_text(monkeypatch):
-    seen = hostile.formatter_spy(monkeypatch)
+def test_a_place_shows_a_text_through_the_formatter_when_each_time_it_holds_it_is_marked(
+    monkeypatch,
+):
+    hostile.formatter_spy(monkeypatch)
+    for text in (hostile.combined(), "a " + hostile.combined()):
+        for place in (
+            f"tier {shown.shown_name(text)}",
+            f"tier {shown.shown_name(text)}, as {shown.shown_repr(text)}",
+            shown.bounded_text(
+                f"tier {shown.shown_name(text)}"
+            ),  # a part the formatter shows whole again
+            shown.bounded_text(text),  # the part is the text, shown whole
+        ):
+            assert hostile.shown_through_formatter(place, text), ascii(place[:200])
+            assert not hostile.bypassed(place, text), ascii(place[:200])
+
+
+def test_a_place_with_no_trace_of_the_text_neither_shows_it_nor_bypasses_the_formatter(monkeypatch):
+    hostile.formatter_spy(monkeypatch)
     text = hostile.combined()
-    ascii(text[: shown.NAME_SHOWN])
-    shown.bounded_text("a reason about " + text)
-    assert seen, "the formatter was not seen at all"
-    assert not hostile.shown_through_formatter(seen, text)
+    for place in ("tier t1", shown.bounded_text("a name nnnn"), ""):
+        assert not hostile.shown_through_formatter(place, text)
+        assert not hostile.bypassed(place, text)
+
+
+def test_a_place_that_holds_the_text_in_any_form_but_the_formatters_bypasses_it(monkeypatch):
+    """Raw, by `ascii`, or by either inside a text the formatter then shows whole (escaped once or twice), beside
+    a form the formatter made or alone."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined()
+    good = shown.shown_name(text)
+    for bad in (text, ascii(text)[1:-1], f"{text!a}", ascii(text[: shown.NAME_SHOWN])[1:-1]):
+        for place in (
+            f"tier {bad}",
+            shown.bounded_text(f"tier {bad}"),
+            shown.bounded_text(shown.bounded_text(f"tier {bad}")),
+            f"tier {good} or {bad}",
+            shown.bounded_text(f"tier {good} or {bad}"),
+        ):
+            assert hostile.bypassed(place, text), ascii(place[:200])
+            assert not hostile.shown_through_formatter(place, text), ascii(place[:200])

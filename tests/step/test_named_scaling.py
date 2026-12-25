@@ -422,9 +422,8 @@ def test_small_random_states_refuse_the_first_named_status_that_is_not_text(seed
     assert got.kind is RefusalKind.DECLARATION_UNMET and len(got.found) <= 4000
 
 
-@pytest.mark.parametrize(
-    "first, second", [({1}, frozenset({1})), (frozenset({1}), {1})], ids=["set", "frozenset"]
-)
+# one case: it tries both orders (the second case was the first with the two swapped)
+@pytest.mark.parametrize("first, second", [({1}, frozenset({1}))], ids=["set"])
 def test_a_set_and_a_frozenset_that_are_equal_are_each_refused_by_kind(first, second):
     for held, other in ((first, second), (second, first)):
         state = TrialCopy("", {"a": {"status": held}, "b": {"status": other}})
