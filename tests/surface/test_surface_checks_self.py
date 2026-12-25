@@ -15,7 +15,6 @@ from surface_checks import problems
 from surface_producers import covered_by_next
 
 from byoo.shown import TEXT_BOUND
-from byoo.shown_registry import BOUND_BYTES
 
 
 def _refusal(**fields):
@@ -32,7 +31,7 @@ BAD = {
     "a lone surrogate": _refusal(required="\ud800"),
     "a text over the bound": _refusal(found="x" * (TEXT_BOUND + 1)),
     "a text that is a str subclass": _refusal(found=HostileStr("x")),
-    "a detail over 64 KiB": _refusal(detail={"k": "x" * (BOUND_BYTES["refusal"] + 1)}),
+    "a detail over 64 KiB": _refusal(detail={"k": "x" * 70_000}),
     "an exception with a raw escape": ValueError("a\x1b[31m"),
     "an exception over 32000 bytes": ValueError("x" * 32_001),
     "an exception message over the text bound": ValueError("x" * (TEXT_BOUND + 1)),
@@ -41,7 +40,7 @@ BAD = {
     ),
     "a bare text with a newline": "a\nb",
     "a result that cannot be UTF-8": _result("\ud800"),
-    "an error reply over 64 KiB": _result("x" * (BOUND_BYTES["reply"] + 1)),
+    "an error reply over 64 KiB": _result("x" * 70_000),
     "a refusal in a result's data": _result(structured={"a": [{"found": "a\x00", "where": "w"}]}),
 }
 GOOD = [

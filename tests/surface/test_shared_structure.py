@@ -593,7 +593,7 @@ def test_R9_a_value_of_shared_parts_that_the_copy_may_hold_lands_and_reads_back_
 def test_R9_a_value_the_sharing_of_which_refuses_it_is_answered_without_walking_it_at_every_depth():
     """`part` is met at the deepest place first and then at each place above it: a walk that meets it again
     at each shallower depth walks its 120000 values 190 times, where the sharing alone refuses the value."""
-    got = guarded(act_fresh, "pack", "trial", "pack", Shape("walls", 190, forms.NODES * 6 // 5))
+    got = guarded(act_fresh, "pack", "trial", "pack", Shape("walls", 190, 120000))
     assert got[:2] == ("error", BAD_ARGUMENTS), got
     assert got[2].startswith("parameter ") and str(forms.NODES) in got[2], got[2]
 
