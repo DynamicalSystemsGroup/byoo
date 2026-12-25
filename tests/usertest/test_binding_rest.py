@@ -432,3 +432,11 @@ def test_each_served_entry_is_versioned_by_its_distribution_as_the_matrix_lists_
     assert set(listed) >= {"ant", "scat", "agentic-glossary", "heavy-glossary"}, listed
     for entry, version in listed.items():
         assert served(entry)[1] == version, (entry, served(entry)[1], version)
+
+
+def test_sc_5_1_s_maker_is_given_every_registry_entry_the_hosted_form_serves():
+    """The registries are readable and the maker chooses a process by when and why each is used, so M1 is given
+    every entry the registry declares (the entry-point group the hosted form serves from), not a choice of them."""
+    registry = {p.name for p in importlib.metadata.entry_points(group="byoo_surface.entries")}
+    given = {g for g in ACTORS["SC-5.1"]["M1"][3] if "/" not in g}
+    assert given == registry, (sorted(given), sorted(registry))
