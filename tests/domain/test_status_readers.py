@@ -284,11 +284,13 @@ PINNED = {
 
 
 @pytest.fixture(scope="module")
-def probe():
+def probe(tmp_path_factory):
     env = dict(os.environ)
     if "SCAT_SRC" in env:
         env["PYTHONPATH"] = env["SCAT_SRC"]
+    scratch = tmp_path_factory.mktemp("status-probe")
     cmd = ["uv", "run", "--frozen", "--package", "scat-tools", "python", str(PROBE)]
+    cmd += ["--scratch", str(scratch)]
     done = subprocess.run(cmd, cwd=ROOT, env=env, capture_output=True, text=True, check=False)
     assert done.returncode == 0, done.stderr
     return json.loads(done.stdout)

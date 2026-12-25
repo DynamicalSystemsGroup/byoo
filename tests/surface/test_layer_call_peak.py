@@ -1,8 +1,8 @@
 """The layer's call drivers hold memory in proportion to the text they are given, not a hundred times it.
 
 Unit WP8-CI1-M measured where about 900 MB went when `layer-call-data` ran on a million NULs and `layer-call-names`
-on a million right-to-left characters (`test_surface_bounded.py`, each case in `surface_child.py`, which stops itself
-past a gigabyte): about 630 MB of it was one regular-expression match. The version text of a landed request tells
+on a million right-to-left characters (`test_surface_bounded.py`, each case in `surface_child.py`, whose child is
+stopped past a gigabyte): about 630 MB of it was one regular-expression match. The version text of a landed request tells
 whether each text has the shape of a `repr` it writes for itself (`byoo.step.state._esc`); the request's parameters
 reach it as their JSON text, about six million characters, which opens like the `repr` of a set of texts (`{"...`).
 The pattern's quoted member (a run of characters, each plain or escaped) kept one backtracking frame per character,
@@ -15,13 +15,11 @@ time limit. The texts are a quarter of a million characters, so that the unbound
 
 from __future__ import annotations
 
-import json
-import subprocess
-import sys
 import textwrap
 from pathlib import Path
 
 import pytest
+from child import run_child
 
 HERE = Path(__file__).resolve().parent
 LIMIT_SECONDS = 10
@@ -69,15 +67,9 @@ CHILD = textwrap.dedent(
 
 
 def _peak(name: str, kind: str) -> dict:
-    done = subprocess.run(
-        [sys.executable, "-c", CHILD, name, kind, str(CHARACTERS)],
-        capture_output=True,
-        text=True,
-        timeout=LIMIT_SECONDS,
-        check=False,
-    )
-    assert done.returncode == 0, done.stderr[-500:]
-    return json.loads(done.stdout.splitlines()[-1])
+    done = run_child(CHILD, args=[name, kind, str(CHARACTERS)], timeout=LIMIT_SECONDS)
+    assert done.outcome == "ok", done.stderr[-500:]
+    return done.data
 
 
 @pytest.mark.parametrize(("name", "kind"), CASES, ids=[f"{n}|{k}" for n, k in CASES])
@@ -119,15 +111,9 @@ SET_CHILD = textwrap.dedent(
 
 @pytest.mark.parametrize("quote", sorted(QUOTES))
 def test_a_text_shaped_as_a_set_of_one_long_quoted_text_is_told_in_proportion_to_its_size(quote):
-    done = subprocess.run(
-        [sys.executable, "-c", SET_CHILD, QUOTES[quote], str(SET_CHARACTERS)],
-        capture_output=True,
-        text=True,
-        timeout=LIMIT_SECONDS,
-        check=False,
-    )
-    assert done.returncode == 0, done.stderr[-500:]
-    got = json.loads(done.stdout.splitlines()[-1])
+    done = run_child(SET_CHILD, args=[QUOTES[quote], str(SET_CHARACTERS)], timeout=LIMIT_SECONDS)
+    assert done.outcome == "ok", done.stderr[-500:]
+    got = done.data
     bound = TEXT_PER_BYTE * got["size"] + TEXT_BASE
     assert got["peak"] <= bound, (
         f"a {quote}-quoted member of {SET_CHARACTERS} characters: a heap peak of {got['peak'] / 1e6:.0f} MB, "

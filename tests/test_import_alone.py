@@ -1,12 +1,11 @@
 """The halves of the base import alone (WP5c-U12 follow-up F3): `import byoo` does not import the process half
 or the records, so `byoo.domain` can be imported without them, and each half is still reached as before."""
 
-import subprocess
-import sys
+from child import run_child
 
 
 def run(code: str) -> None:
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+    done = run_child(code)
     assert done.returncode == 0, done.stderr
 
 

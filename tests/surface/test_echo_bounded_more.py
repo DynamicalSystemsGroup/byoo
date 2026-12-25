@@ -32,7 +32,6 @@ import io
 import json
 import re
 import subprocess
-import sys
 
 import probes_kit
 import pytest
@@ -42,6 +41,7 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import RAISED, Stop, SurfaceError, encode
 from byoo_surface.layer.store import LIMIT_VARIABLES
 from byoo_surface.stores.git import GitStore
+from child import run_child
 from probes_kit import index_file, outsider, tree_hash, write_file
 from support.hostile import HOSTILE_TEXTS, TAG, bypassed, combined
 from surface_kit import ANA, SEED, bindings_for, kind_installed, surface
@@ -1025,16 +1025,11 @@ else:
 
 
 def _refusal(kind, which):
-    got = subprocess.run(
-        [sys.executable, "-c", _DRIVER, kind, which, TAG],
-        input=json.dumps(SHOWN),
-        capture_output=True,
-        text=True,
-        check=False,
-        timeout=10,
-    )
-    assert got.returncode == 0, got.stderr[-500:]
-    return json.loads(got.stdout)
+    got = run_child(_DRIVER, args=[kind, which, TAG], input=json.dumps(SHOWN), timeout=10)
+    assert got.outcome == "ok", got.stderr[-500:]
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in got.stdout.strip(), got.stderr[-500:]
+    return got.data
 
 
 @pytest.mark.parametrize("kind", SHOWN)
@@ -1073,17 +1068,13 @@ def test_the_empty_folder_refusal_shows_a_hostile_module_name_as_one_bounded_lin
     )
     folder = tmp_path / "mounted"
     folder.mkdir()
-    got = subprocess.run(
-        [sys.executable, "-c", code, TAG],
-        input=json.dumps(OPERATOR_TEXTS[kind]),
-        capture_output=True,
-        text=True,
-        timeout=10,
-        check=False,
-        cwd=folder,
+    got = run_child(
+        code, args=[TAG], input=json.dumps(OPERATOR_TEXTS[kind]), timeout=10, cwd=folder
     )
-    assert got.returncode == 0, got.stderr[-500:]
-    said = json.loads(got.stdout)
+    assert got.outcome == "ok", got.stderr[-500:]
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in got.stdout.strip(), got.stderr[-500:]
+    said = got.data
     assert said["type"] == "SettingsError", said
     one_bounded_line(said["text"], "the empty-folder refusal")
     assert "is empty" in said["text"] or "MODULE:ATTRIBUTE" in said["text"], said["text"][:200]

@@ -10,7 +10,6 @@ import collections
 import copy
 import dataclasses
 import pickle
-import sys
 import time
 
 import pytest
@@ -748,17 +747,11 @@ print(canon(bound([small, frozenset(small)])))
 
 
 def _canon_under_every_seed() -> set[str]:
-    import subprocess
+    from child import run_child
 
     outs = set()
     for seed in ("0", "1", "2", "3", "4"):
-        run = subprocess.run(
-            [sys.executable, "-c", _SEED_PROGRAM],
-            capture_output=True,
-            text=True,
-            env={"PYTHONHASHSEED": seed, "PATH": ""},
-            check=False,
-        )
+        run = run_child(_SEED_PROGRAM, env={"PYTHONHASHSEED": seed, "PATH": ""})
         assert run.returncode == 0, run.stderr
         outs.add(run.stdout)
     return outs

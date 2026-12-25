@@ -15,7 +15,9 @@ What it holds (the slices' own tests say what each site shows; this one is the n
   long keys, objects whose repr sleeps or allocates). Nothing raises out of the driver; no method of a hostile
   object ran; every text is at most `TEXT_BOUND` characters on printable lines; a refusal is within 64 KiB as JSON writes it (UTF-8, no ASCII escapes) and every other text
   within the bound of its kind (`BOUND_BYTES`); a driver run takes under `TIME_BOUND` seconds on the machine the bounds were set on (`time_limit`); and what is built is
-  built again as it is: a dataclass rebuilt from its own fields is equal to it.
+  built again as it is: a dataclass rebuilt from its own fields is equal to it. The surface drivers' values that
+  `tests/surface/test_surface_bounded.py` runs by default are left out here (`SURFACE_COVERED`): that file runs
+  the same driver with the same value under checks that imply these; the drivers' other values stay.
 - **Real texts are unchanged.** The worked cases' findings of the second entry and the first pairing's refusals
   are pinned by count and digest.
 
@@ -29,7 +31,6 @@ import dataclasses
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 import unicodedata
@@ -38,8 +39,10 @@ from typing import Any
 
 import pytest
 import shown_producers  # noqa: F401 (registers the base's producers)
-import shown_sites  # noqa: F401 (registers the base's drivers)
+import shown_sites  # registers the base's drivers; its SCRATCH is set below
 import surface_producers  # noqa: F401 (registers the surface's drivers: the cases are then the same in any run)
+import test_surface_bounded as surface_bounded
+from child import ChildResult, run_child
 from shown_drivers import DRIVERS, Driver, called_codes, code_family, code_of, discover
 from shown_hostile import TRIPWIRE, canon
 from shown_oracle import json_utf8, text_size
@@ -119,6 +122,17 @@ def slow(name: str, label: str) -> bool:
     return label in HEAVY or (name in SLOW_DRIVERS and label in SLOW_NAMES)
 
 
+SURFACE_COVERED = frozenset(
+    (name, label)
+    for name in surface_bounded.NAMES_OF_DRIVERS
+    for label in surface_bounded.QUICK
+    if label in DRIVERS[name].hostile() and (name, label) not in surface_bounded.SLOW
+)
+"""The cases `tests/surface/test_surface_bounded.py` runs by default (its `QUICK` values less its `SLOW` ones): it
+checks no error, no method of the value run, the total length, no raw character, the bytes and a tighter time,
+which imply this file's checks for what these drivers return. Left out here in both runs."""
+
+
 CASES = [
     pytest.param(
         name,
@@ -134,6 +148,7 @@ CASES = [
     )
     for name, d in sorted(DRIVERS.items())
     for label in d.hostile()
+    if (name, label) not in SURFACE_COVERED
 ]
 
 
@@ -314,36 +329,39 @@ def verdict(result: dict[str, Any], limit: float) -> None:
     assert result["seconds"] < limit, f"{result['seconds']:.1f} s"
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _scratch(tmp_path_factory):
+    """The folder the drivers make their stores under (`shown_sites.SCRATCH`), for this module and the children it
+    starts; given back after it."""
+    folder = tmp_path_factory.mktemp("shown-sites")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(shown_sites, "SCRATCH", folder)
+        yield folder
+
+
 @pytest.mark.parametrize(("name", "label"), CASES)
 def test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it(name, label):
     if slow(name, label):
-        limit = time_limit(heavy=True)
-        child = subprocess.run(
-            [sys.executable, "-c", CHILD, name, label],
-            capture_output=True,
-            text=True,
-            timeout=int(limit),
-            check=False,
-        )
-        assert child.returncode == 0, child.stderr[-400:]
-        verdict(json.loads(child.stdout.splitlines()[-1]), limit)
+        child = in_child(name, label, HEAVY_TIME_BOUND)
+        assert child.outcome == "ok", child.stderr[-400:]
+        verdict(child.data, time_limit(heavy=True))
     else:
         verdict(run_case(name, label), time_limit(heavy=False))
 
 
 CHILD = """
-import json, os, sys, threading, time
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def watch():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(137)
-        time.sleep(0.2)
-threading.Thread(target=watch, daemon=True).start()
+import json, sys
+from pathlib import Path
 import test_bounded_everywhere as m
+m.shown_sites.SCRATCH = Path(sys.argv[3])
 print(json.dumps(m.run_case(sys.argv[1], sys.argv[2])))
 """
+
+
+def in_child(name: str, label: str, seconds: float) -> ChildResult:
+    """A case run in a child (`run_case`), stopped after `seconds` (a base, through the budgets) and at the ceiling."""
+    args = [name, label, str(shown_sites.SCRATCH)]
+    return run_child(CHILD, args=args, timeout=seconds, ceiling=budgets.CHILD_CEILING)
 
 
 # ---- real texts are unchanged -------------------------------------------------------------------------------
@@ -461,15 +479,9 @@ def test_the_slow_cases_are_the_measured_ones_and_each_names_a_value_its_driver_
 
 
 def test_a_case_run_in_a_child_reports_the_way_the_parent_reads_it():
-    child = subprocess.run(
-        [sys.executable, "-c", CHILD, "tiers-sites", "empty"],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert child.returncode == 0, child.stderr[-400:]
-    result = json.loads(child.stdout.splitlines()[-1])
+    child = in_child("tiers-sites", "empty", 60)
+    assert child.outcome == "ok", child.stderr[-400:]
+    result = child.data
     assert result["problems"] == [] and 0 <= result["seconds"] < time_limit(heavy=False)
     assert run_case("tiers-sites", "empty")["problems"] == []
 
@@ -487,6 +499,9 @@ def test_every_driver_is_given_the_hostile_values_that_matter_and_a_case_is_skip
         )
         assert driver.unfit <= {"empty"}, f"{name}: a value is left out of a driver"
     assert len(CASES) >= 240
+    assert SURFACE_COVERED and SURFACE_COVERED <= set(surface_bounded.CASES), (
+        "a case left out here that the surface's own file does not run"
+    )
     for case in CASES:
         name, label = case.values
         assert [bool(m.args[0]) for m in case.marks] == [slow(name, label) and not FULL], case.id

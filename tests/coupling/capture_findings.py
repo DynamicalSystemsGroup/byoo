@@ -26,7 +26,6 @@ import gzip
 import hashlib
 import io
 import json
-import os
 import re
 import sys
 import tempfile
@@ -38,7 +37,7 @@ from scat_tools.vault import read_vault
 if __name__ == "__main__":  # run as a program: pytest's `pythonpath` does not reach it
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 
-from pool_support import map_in_workers
+from pool_support import map_in_workers, worker_cap
 
 ROOT = Path(__file__).resolve().parents[2]
 CORPUS = ROOT / "tests/domain/data/scat_corpus.json.gz"
@@ -139,19 +138,6 @@ def dump(name: str, header: dict, rows: list) -> bytes:
     with gzip.GzipFile(fileobj=buf, mode="wb", mtime=0, compresslevel=9) as z:
         z.write(raw)
     return buf.getvalue()
-
-
-def worker_cap() -> int:
-    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
-    text = os.environ.get("BYOO_TEST_WORKERS", "")
-    try:
-        n = int(text)
-    except (
-        ValueError
-    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
-        text = text.strip()
-        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
-    return min(n, 64) if n > 0 else 4
 
 
 def capture() -> dict[str, bytes]:

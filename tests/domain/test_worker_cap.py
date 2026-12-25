@@ -16,11 +16,11 @@ killed from outside made `map()` wait for ever. The five sites no longer build a
 `tests/support/pool_support.py` (`map_in_workers`, or `WorkerMap`), which sizes the pool by the same cap, recycles
 its workers and fails (never hangs) when one is lost; section (e) below checks that statically.
 
-Where the rule lives. The four places do not share a directory or an environment: two are test modules in
+Where the rule lives. The sites do not share a directory or an environment: three are test modules in
 `tests/domain` and `tests/ant`, two are scripts that run in SCAT's environment (`scat_differential.py`,
-`capture_findings.py`) and `tests/` is not a package, so a shared module would not import from all four. Each
-file therefore holds the same short function `worker_cap`, and `test_the_four_functions_are_the_same_text`
-proves they are identical. The pinning tests below create no real pool: the helper's `WorkerMap.__enter__`,
+`capture_findings.py`). All of them reach `tests/support` (pytest's `pythonpath`, or the scripts' own path line), so
+each imports the helper's one `worker_cap` and holds no copy: `test_the_four_functions_are_the_same_text` and
+`test_the_helper_reads_the_cap_with_the_same_text` check that. The pinning tests below create no real pool: the helper's `WorkerMap.__enter__`,
 where a map starts its workers, is replaced by a recorder that notes the pool size it was given and stops
 (TQ1-U1a: the helper no longer builds a `multiprocessing` pool, so the recorder sits where the size is used).
 """
@@ -32,7 +32,6 @@ import json
 import os
 import re
 import signal
-import subprocess
 import sys
 from pathlib import Path
 
@@ -50,6 +49,7 @@ SHAPES_FILE = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 VAR = "BYOO_TEST_WORKERS"
 
 import pool_support
+from child import run_child
 from platform_probes import processes_with
 
 
@@ -112,7 +112,12 @@ def ask(key, mod, tmp_path, monkeypatch) -> None:
             mod.pmap(lambda x: x, range(10))
     elif key == "differential":
         with pytest.raises(Stop):
-            mod.main(tiny_corpus(tmp_path), SHAPES_FILE, tmp_path / "out.json")
+            mod.main(
+                tiny_corpus(tmp_path),
+                SHAPES_FILE,
+                tmp_path / "out.json",
+                scratch=tmp_path / "vaults",
+            )
     elif key == "real_loader":
         with pytest.raises(Stop):
             mod.conform_all({}, None)  # no graphs, so no jobs: it still asks for its pool
@@ -239,17 +244,24 @@ def test_no_literal_eight_is_left(key):
 
 
 def test_the_four_functions_are_the_same_text():
-    texts = {}
+    """One text for every site: each imports the helper's `worker_cap` and writes no copy of its own, and the
+    helper's reads the variable from the environment."""
     for key in SITES:
-        text = source(key)
-        node = next(
+        body = ast.parse(source(key)).body
+        copies = [n for n in body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"]
+        assert not copies, key
+        assert [
             n
-            for n in ast.parse(text).body
-            if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-        )
-        texts[key] = ast.get_source_segment(text, node)
-    assert len(set(texts.values())) == 1, texts
-    assert "os.environ" in next(iter(texts.values()))
+            for n in body
+            if isinstance(n, ast.ImportFrom)
+            and n.module == "pool_support"
+            and "worker_cap" in {a.name for a in n.names}
+        ], key
+    text = HELPER.read_text()
+    node = next(
+        n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
+    )
+    assert "os.environ" in ast.get_source_segment(text, node)
 
 
 # (d) the guard against a sixth site (TI-2)
@@ -424,30 +436,16 @@ def test_a_helper_only_file_fans_out_through_the_helper_alone(path):
     }, f"{path} does not import pool_support"
 
 
-def test_the_helper_reads_the_cap_with_the_same_text():
-    text = HELPER.read_text()
-    node = next(
-        n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
+def test_the_helper_reads_the_cap_with_the_same_text(modules):
+    """The cap each site reads is the helper's own function, not a copy of its text."""
+    assert {key: modules[key].worker_cap for key in SITES} == dict.fromkeys(
+        SITES, pool_support.worker_cap
     )
-    mine = ast.get_source_segment(text, node)
-    theirs = {
-        ast.get_source_segment(
-            source(k),
-            next(
-                n
-                for n in ast.parse(source(k)).body
-                if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-            ),
-        )
-        for k in SITES
-    }
-    assert theirs == {mine}
 
 
 LOST_CHILD = """
 # {root}
 import importlib.util, json, os, signal, sys, time
-sys.path.insert(0, {here!r})
 spec = importlib.util.spec_from_file_location("site", {path!r})
 mod = importlib.util.module_from_spec(spec)
 sys.modules["site"] = mod
@@ -483,26 +481,18 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     """A worker killed from outside fails `pmap`, in a child killed on a time limit (the old pool hung for ever)."""
     pids = tmp_path / "pids"
     path = SITES[key]
-    code = LOST_CHILD.format(root=ROOT, here=str(path.parent), path=str(path), pids=str(pids))
+    code = LOST_CHILD.format(root=ROOT, path=str(path), pids=str(pids))
     env = {**os.environ, VAR: "2"}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            env=env,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(code, timeout=120, paths=[path.parent], env=env)
+    if done.outcome == "timed out":
         if pids.exists():
             # only the workers this child recorded, if still ours
             recorded = {int(text) for text in pids.read_text().split()}
             for pid in recorded & set(processes_with(str(ROOT))):
                 os.kill(pid, signal.SIGKILL)
-        pytest.fail("pmap hung after a worker was killed (the child was killed after 90 s)")
-    assert done.returncode == 0, done.stderr[-3000:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+        pytest.fail("pmap hung after a worker was killed (the child was killed on its time limit)")
+    assert done.outcome == "ok", done.stderr[-3000:]
+    out = done.data
     assert out["raised"] == "WorkerLost", out
     assert out["assertion"]
     assert "a worker process was lost" in out["message"], out
