@@ -7,23 +7,26 @@ actor's credential over stdio and the command line.
 
 ## Findings
 
-1. **The standard.** NIST's RBAC model (Ferraiolo and Kuhn 1992, merged with Sandhu et al. in 2000) became ANSI INCITS
+1. **The standard.** (Its December 2000 draft, with the headings Core, Hierarchical, and Constrained with static and dynamic
+   separation of duty, is the primary text read [16].) NIST's RBAC model (Ferraiolo and Kuhn 1992, merged with Sandhu et al. in 2000) became ANSI INCITS
 359-2004 and was revised as INCITS 359-2012, in two parts: a reference model (users, roles, permissions, operations, objects
 and their relations) and a system and administrative functional specification [1]. The 2004 standard has three levels: Core,
 Hierarchical, Constrained [2]. The model's rule: a subject may exercise a permission only if it holds a role, that role is
 active, and the role includes the permission [2]. In the model's formal terms, core RBAC is two many-to-many assignments,
 user-to-role and permission-to-role, plus sessions in which a user activates roles [1][2]. Hierarchies (senior roles
 inherit) and separation-of-duty constraints are the next two levels, so they are the future scope MISSION-2.md names [2][8].
-2. **Core RBAC is a pure function of the actor's roles.** With roles supplied by the caller, the core check is "does one of
+2. **Core RBAC is a pure function of the actor's roles.** The draft's Definition 1 gives USERS, ROLES, OPS and OBS, many-to-many UA and
+   PA, SESSIONS, and functions such as CreateSession, AddActiveRole and CheckAccess [16]. With roles supplied by the caller, the core check is "does one of
 the actor's roles hold (action, object)?" It reads no process state, which is what R-16 and G9 need to keep the role policy
 orthogonal to the process's admissibility [8]. The model's sessions (active role subset) map to byoo's one call under one
 bound identity; byoo needs no persistent session [2][8].
 3. **MCP authorization applies to HTTP only.** It is optional; HTTP transports SHOULD follow it, and stdio implementations
 SHOULD NOT and "instead retrieve credentials from the environment" [3]. The MCP server is an OAuth 2.1 resource server; it
 MUST publish Protected Resource Metadata (RFC 9728), MUST validate that a token was issued for it as audience (RFC 8707),
-MUST answer an invalid or expired token with 401, and a token with insufficient scope with 403 and `insufficient_scope` [3].
-The draft is a moving target (the page read shows protocol version 2026-07-28 in its example) [3].
-4. **What the spec gives byoo is the token, not roles.** The spec defines audience, scope and challenge handling but says
+MUST answer an invalid or expired token with 401; its error table lists 403 ("invalid scopes or insufficient permissions") as a MUST, and
+the `insufficient_scope` challenge on a scope shortfall is a SHOULD [3]. The draft is a moving target; the page shows no date or
+hash, and the version read is the one whose example protocol version is 2026-07-28 [3].
+4. **What the spec gives byoo is the token, not roles.** The spec defines audience, scope and challenge handling (its 403 "insufficient permissions" concerns scopes, not a role claim) but says
 nothing of roles or groups, and says the authorization server's implementation is out of scope [3]. The subject is whatever
 the access token's `sub` is. OIDC Core defines `sub` as locally unique within its issuer, never reassigned, case-sensitive,
 at most 255 ASCII characters; so a user is the pair (`iss`, `sub`), never `sub` alone [4].
@@ -44,7 +47,7 @@ are left to policy rows or the application [7][9]. **oso** 0.27.3, last release 
 is deprecated by its maker (support and critical fixes only), depends on `cffi` [10]. **cerbos** 0.16.1 (Oct 2026) is an SDK
 to a separate service with a heavy gRPC and protobuf tree, so it is a policy server, not a library [11]. `rbac` 1.0 (GPL v3,
 2012), `pyrbac` 0.4 (2015) and `py-abac` 0.4.1 (2020, attribute-based) are unmaintained or a different model [11]. Only
-pycasbin is maintained, permissive and in-process; its hierarchy default is more than core, and its model and policy files
+pycasbin is a recent-enough, permissive, in-process candidate (last release 2025-05-10, about 19 months before this record); its hierarchy default is more than core, and its model and policy files
 add a second policy format.
 8. **The first mission's bindings already do the authority-facing half.** `byoo_surface.layer.identity` holds `Claim(issuer,
 subject, client, marked)` and operator `Binding`s keyed on (instance, issuer, subject) giving actor, role, allowed clients
@@ -56,8 +59,8 @@ PyJWT and returns a verified claim [13]; a token hook is the drop-in seam (`Toke
 9. **The actor's credential over stdio and the command line.** Local form: `--actor`, then `BYOO_SURFACE_ACTOR` (MCP) or
 `BYOO_ACTOR` (command line), claimed under issuer `local`; the command line with no binding file falls back to the
 operating-system user in a default person-role binding; the docs say plainly that a local user can type another's name
-[12][14][15]. This matches the MCP spec's stdio guidance (credentials from the environment) [3]. A token file or
-`BYOO_SURFACE_TOKEN` (already named for remote clients) is the available stronger local credential; the OS user and
+[12][14][15]. This matches the MCP spec's stdio guidance (credentials from the environment) [3]. `BYOO_SURFACE_TOKEN` is the remote client's bearer token (cli/remote.py, mcp/sdk.py), not a local stdio credential, and no token file
+exists in the code; a token file would be a possibility for a stronger local credential. The OS user and
 environment are an assertion, not an authentication [14].
 10. **Refusal types.** The first mission has one refusal for all identity failure (`surface:unbound`, plus the transport's
 401) [12][13]. R-16 asks for three apart: not permitted to the role, credential not verified, authority unreachable. A key
@@ -67,11 +70,11 @@ set that cannot be fetched is already told apart inside the verifier (it keeps h
 ## Where sources disagree or are thin
 
 - NIST's primary core definitions (the 2000 and 2001 papers, INCITS 359 itself) were not read in full: the paper URL tried
-returned 404 and the standard is paywalled; findings 1 and 2 rest on NIST's project page, the prior-art index and a
+returned 404 and the final 2004 standard is paywalled; findings 1 and 2 rest on NIST's December 2000 draft standard [16], the project page, the prior-art index and a
 secondary summary [1][2][8]. A reviewer wanting the formal function names (CreateSession, CheckAccess) must read the
 standard.
 - The MCP authorization page is a draft and is revised often; it is silent on roles, so the role claim name is a deployment
-choice. RFC 9068 recommends names but many providers use their own (not surveyed here) [3][5].
+choice. RFC 9068 recommends names but many providers use their own (not surveyed here; a candidate for D-4) [3][5].
 - pycasbin's release is 19 months old at the date read; the page shows no recent release date beyond PyPI [7][9]. Its Python
 floor differs between PyPI metadata (>=3.3) and README (3.9) [7][9]. Whether it is "maintained" is a judgement the sources
 do not settle.
@@ -117,3 +120,4 @@ part of page only)
 13. packages/byoo-surface/src/byoo_surface/mcp/oidc.py
 14. packages/byoo-surface/src/byoo_surface/mcp/identity.py and mcp/settings.py
 15. packages/byoo-surface/src/byoo_surface/cli/local.py
+16. https://csrc.nist.gov/csrc/media/projects/role-based-access-control/documents/rbac-std-draft.pdf (NIST draft RBAC standard, Dec 2000; as reported by the reviewer, not opened by this unit)
