@@ -48,8 +48,8 @@ A row's items, by source. A name in `__all__` is written `module:name`. Lines ar
 | CN-04 | - | entry version | PC-34, DC-14 | `assembly:Label`, `assembly:PairingVersion` |
 | CN-05 | `process/assembly.py` (571), `assembly/names.py` (42) | - | AX-1, AX-2, AX-3, AX-4, AX-5, AX-6, AX-21 | `process:AssemblyError`, `process:Rejection`, `process:assemble`, `process:check_process` |
 | CN-06 | `assembly/domain.py` (533) | - | AX-8, AX-9, AX-10, AX-11, AX-12, AX-13 | - |
-| CN-07 | `assembly/pair.py` (408) | - | AX-15, AX-17, AX-18, AX-19 | `assembly:PairDeclaration` |
-| CN-07a | `assembly/pair.py` (36 of 444) | - | - | - |
+| CN-07 | `assembly/pair.py` (408) | - | AX-15, AX-17, AX-18, AX-19 | - |
+| CN-07a | `assembly/pair.py` (36 of 444) | - | - | `assembly:PairDeclaration` |
 | CN-08 | `assembly/tiers.py` (230) | - | AX-7 | - |
 | CN-09 | `assembly/attributes.py` (147) | when-and-why attributes, attribute schema | PC-33, AX-22 | `process:REQUIRED_KEYS`, `process:Attribute`, `process:Citation`, `process:CitationKind` |
 | CN-10 | `process/ontology.py` (326), `process/__init__.py` (100) | process ontology | - | `process:ProcessOntology` |
