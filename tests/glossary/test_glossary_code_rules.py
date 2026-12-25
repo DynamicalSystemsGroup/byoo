@@ -139,7 +139,7 @@ def test_a_face_holding_explicit_among_several_provenances_is_read_explicit(sign
     for key in signed:
         _set(gg.FACE, key, "x")(g)
     found = [(f.record, f.place) for f in _found("GLO-SIGNOFF", g)]
-    assert found == ([] if place is None else [(gg.iri(gg.FACE), place)]), found
+    assert found == ([] if place is None else [(str(gg.iri(gg.FACE)), place)]), found
 
 
 def test_a_sign_off_field_holding_only_blank_values_is_not_held():
@@ -148,7 +148,7 @@ def test_a_sign_off_field_holding_only_blank_values_is_not_held():
     _set(gg.FACE, "signedOffBy", "", " ")(g)
     _set(gg.FACE, "signedOffAt", "x")(g)
     found = [(f.record, f.place) for f in _found("GLO-SIGNOFF", g)]
-    assert found == [(gg.iri(gg.FACE), "provenance")], found
+    assert found == [(str(gg.iri(gg.FACE)), "provenance")], found
 
 
 @pytest.mark.parametrize(
