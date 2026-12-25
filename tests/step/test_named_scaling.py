@@ -398,7 +398,13 @@ def test_small_random_states_give_the_statuses_a_list_walk_gives(seed):
     assert _same(got, want), (params, got, want)
 
 
-@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
+BYTES_REFUSED_FIRST = (62,)
+"""The first seed of the sequence whose first named status that is not a text is bytes: no seed under
+`SHARED_PARTS_SEEDS` refuses bytes first (bytes held after an earlier refused status is never judged), so a kind
+check that let bytes through would pass them all; this one is kept by name."""
+
+
+@pytest.mark.parametrize("seed", [*range(SHARED_PARTS_SEEDS), *BYTES_REFUSED_FIRST])
 def test_small_random_states_refuse_the_first_named_status_that_is_not_text(seed):
     rng = random.Random(seed)
     state, held = _random_state(rng, _status_pool() + _not_text_pool())
