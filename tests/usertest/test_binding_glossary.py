@@ -88,18 +88,26 @@ def blob(path: Path) -> str:
     return hashlib.sha1(b"blob %d\0" % len(content) + content).hexdigest()
 
 
-def document_sets(text: str) -> dict[str, list[tuple[str, str]]]:
-    """Each `Document set **S**:` of E-2 and its lines `- <path> (<version>)`."""
-    found: dict[str, list[tuple[str, str]]] = {}
+def given_sets(text: str) -> dict[str, list[tuple[str, str, str]]]:
+    """Each `Document set **S**:` of E-2 and its lines `- <path as the harness gives it> (<version>), from
+    <repository path>`."""
+    found: dict[str, list[tuple[str, str, str]]] = {}
     current = None
     for line in fields_of(text)["E-2"].splitlines():
         if m := re.match(r"^Document set \*\*(\w+)\*\*", line):
             current = found.setdefault(m[1], [])
-        elif current is not None and (m := re.match(r"^- (\S+) \(([0-9a-f]{12})\)$", line)):
-            current.append((m[1], m[2]))
+        elif current is not None and (
+            m := re.match(r"^- (\S+) \(([0-9a-f]{12})\), from (\S+)$", line)
+        ):
+            current.append((m[1], m[2], m[3]))
         elif not line.strip().startswith("-"):
             current = None
     return found
+
+
+def document_sets(text: str) -> dict[str, list[tuple[str, str]]]:
+    """Each set's documents as its briefs list them: the path as the harness gives it, and the version."""
+    return {k: [(name, version) for name, version, _ in v] for k, v in given_sets(text).items()}
 
 
 def briefs(text: str) -> list[dict[str, str]]:
@@ -222,14 +230,31 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
 @pytest.mark.parametrize("run", RUNS)
 def test_each_document_given_is_named_by_its_path_and_versioned_by_its_contents(run):
     text = record(run)
-    sets = document_sets(text)
+    sets = given_sets(text)
     used = {r["documents"] for r in briefs(text)} - {"after the run"}
     assert used <= set(sets), (used, sorted(sets))
     for name in sets:
         assert sets[name], name
-        for path, version in sets[name]:
+        for _, version, path in sets[name]:
             assert (ROOT / path).is_file(), path
             assert blob(ROOT / path).startswith(version), (path, version)
+
+
+@pytest.mark.parametrize("run", RUNS)
+def test_each_document_is_named_by_the_path_the_harness_gives_its_set(run, tmp_path):
+    """The harness's own layout, called on each set as the run gives it: every name of E-2 (and so of each
+    brief's documents part) is where the agent finds that document, holding that version."""
+    harness = load(ROOT / "scripts" / "usertest" / "harness.py", "harness")
+    sets = given_sets(record(run))
+    for name in sorted({r["documents"] for r in briefs(record(run))} & set(sets)):
+        assert sets[name], (run, name, "no document of the set is named by its path and source")
+        given = harness._given(
+            tmp_path / name, None, [ROOT / path for _, _, path in sets[name]], None
+        )
+        laid = {str(f.relative_to(given)) for f in (given / "documents").rglob("*") if f.is_file()}
+        assert {n for n, _, _ in sets[name]} == laid, (run, name, sorted(laid))
+        for n, version, path in sets[name]:
+            assert blob(given / n) == blob(ROOT / path) and blob(given / n).startswith(version), n
 
 
 # ---- the seeds and their conditions -------------------------------------------------------------------
