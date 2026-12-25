@@ -46,6 +46,7 @@ import http.server
 import importlib.util
 import json
 import os
+import re
 import shutil
 import signal
 import subprocess
@@ -1023,23 +1024,31 @@ FILES_WRITTEN = r"""key=$ANTHROPIC_API_KEY
 rest=${key#s}
 for d in . "$ENTRY_DIR"; do
   printf '{"\\u0073%s": ["\\u0073%s"]}\n' "$rest" "$rest" > "$d/escaped.json"
+  printf '{"\\u0073%s": 1}\n' "$rest" > "$d/key.json"
   printf '{"k": "\\u0073%s"}\n\n{"n": 1}\n' "$rest" > "$d/escaped.jsonl"
+  printf 'not json\n{"k": "\\u0073%s"}\n' "$rest" > "$d/mixed.txt"
   printf 'plain %s\n' "$key" > "$d/plain.txt"
   : > "$d/n-\\u0073$rest"
+  : > "$d/q\"\\u0073$rest"
+  : > "$d/b-$key-\\u0073$rest"
+  ln -s "/nowhere/\\u0073$rest" "$d/esclink"
 done
 cat > /dev/null
 """
-"""A stand-in's files, in its working folder and the shared one: a JSON file (the credential a key and a value),
-a JSON-lines file, each holding it with its first character escaped (`\u0073`), a text file holding it as it
-is, and a file whose name holds it escaped."""
+"""A stand-in's files, in its working folder and the shared one, each holding the credential with its first
+character escaped (`\u0073`) unless said: a JSON file (as a key and a value), one (as its only key), a
+JSON-lines file, a text file whose second line is JSON, a text file (as it is), names (alone, after a stray
+quote, and beside the credential as it is) and a link's target."""
 
 
-def as_json_name(name: str) -> str:
-    """A name as it reads as the body of a JSON string (every escape decoded), else as it is."""
-    try:
-        return json.loads(f'"{name}"')
-    except ValueError:
-        return name
+def unescaped(text: str) -> str:
+    """A text with each JSON escape in it decoded, one at a time (a stray quote or a bad escape left as is)."""
+    simple = {"b": "\b", "f": "\f", "n": "\n", "r": "\r", "t": "\t"}
+
+    def one(m) -> str:
+        return chr(int(m[1][1:], 16)) if len(m[1]) == 5 else simple.get(m[1], m[1])
+
+    return re.sub(r"\\(u[0-9a-fA-F]{4}|.)", one, text)
 
 
 def test_a_file_the_agent_writes_holding_the_credential_json_escaped_is_clean_after_the_run(
@@ -1050,16 +1059,52 @@ def test_a_file_the_agent_writes_holding_the_credential_json_escaped_is_clean_af
     status = ended(running)
     assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
     for folder in (tmp_path / "run" / "work", tmp_path / "maker"):
-        whole = json.loads((folder / "escaped.json").read_text())
         text = (folder / "escaped.jsonl").read_text()
         lines = [json.loads(line) for line in text.splitlines() if line]
-        for name, value in (("escaped.json", whole), ("escaped.jsonl", lines)):
+        for name, value in (("escaped.json", None), ("key.json", None), ("escaped.jsonl", lines)):
+            value = json.loads((folder / name).read_text()) if value is None else value
             seen = json.dumps(value, ensure_ascii=False)
             assert credential not in seen and "withheld" in seen, f"{folder.name}/{name} holds it"
         assert lines[1] == {"n": 1} and "\n\n" in text, f"{folder.name}/escaped.jsonl: {len(lines)}"
+        mixed = (folder / "mixed.txt").read_text().splitlines()
+        assert mixed[0] == "not json" and len(mixed) == 2, f"{folder.name}/mixed.txt: {len(mixed)}"
+        seen = json.dumps(json.loads(mixed[1]), ensure_ascii=False)
+        assert credential not in seen and "withheld" in seen, f"{folder.name}/mixed.txt holds it"
         plain = (folder / "plain.txt").read_text()
         assert credential not in plain and "withheld" in plain, f"{folder.name}/plain.txt holds it"
-        names = [as_json_name(p.name) for p in folder.iterdir() if p.name.startswith("n-")]
-        assert len(names) == 1 and credential not in names[0], f"{folder.name}: a name holds it"
+        names = [unescaped(p.name) for p in folder.iterdir()]
+        assert [n for n in names if credential in n] == [], f"{folder.name}: a name holds it"
+        assert len([n for n in names if n.startswith(("n-", 'q"', "b-"))]) == 3, folder.name
+        target = os.readlink(folder / "esclink")
+        assert credential not in unescaped(target), f"{folder.name}/esclink's target holds it"
+        assert target.startswith("/nowhere/"), f"{folder.name}/esclink: {len(target)}"
     findings = record(tmp_path / "run")["harness_findings"]
-    assert [f for f in findings if credential in as_json_name(f)] == [], "a finding holds it"
+    assert [f for f in findings if credential in unescaped(f)] == [], "a finding holds it"
+
+
+LONE = r"""key=$ANTHROPIC_API_KEY
+rest=${key#s}
+for d in . "$ENTRY_DIR"; do
+  printf '{"s": "\\ud800 \\u0073%s"}\n' "$rest" > "$d/lone.json"
+done
+printf '{"s": "\\ud800 \\u0073%s"}\n' "$rest"
+echo after-lone
+cat > /dev/null
+"""
+"""A stand-in writing, to a file and to its output, a JSON string holding a lone surrogate beside the
+credential with its first character escaped, then a line of output after it."""
+
+
+def test_a_lone_surrogate_beside_the_credential_is_no_crash_and_holds_no_credential(tmp_path):
+    credential = a_credential()
+    running = claude_run(tmp_path, credential, LONE)
+    status = ended(running)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+    out = tmp_path / "run"
+    assert (out / "run.json").is_file(), "no run.json"
+    for path in (out / "work" / "lone.json", tmp_path / "maker" / "lone.json"):
+        seen = json.loads(path.read_text())["s"]
+        assert credential not in seen and "withheld" in seen, f"{path.parent.name}/lone.json"
+    lines = said(out)
+    assert "after-lone" in lines, f"agent.out was cut short: {len(lines)} lines"
+    assert not any(credential in unescaped(line) for line in lines), "agent.out holds it"
