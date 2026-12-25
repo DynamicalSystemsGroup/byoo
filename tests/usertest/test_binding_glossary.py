@@ -382,3 +382,52 @@ def test_sc_3_3_s_conditions_hold_on_the_seed_as_recorded(run):
             "state"
         )
     assert conditions(record(run)) == {k: "met" if v else "not met" for k, v in found.items()}
+
+
+# ---- SC-3.2's tests that its pairing leaves untested --------------------------------------------------
+
+CARRIED = "not tested on this pairing; carried by SC-3.2-agentic"
+GATES = {
+    "seeded-b": {"UC-2 (ii)"},
+    "earlier-waivers": {"UC-2 (iv)", "UC-2 (v)", "UC-3 (iv), the earlier waiver"},
+}
+"""The success tests (criteria UC-2, UC-3) each unmet condition of SC-3.2's start state leaves untested:
+the second act a person in a deciding role supplies (UC-2 ii); a waiver (UC-2 iv), and the product carrying it
+(UC-2 v); an earlier waiver found unchanged (UC-3 iv, that part)."""
+ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
+
+
+def scenario_tests(scenario: str = "SC-3.2") -> set[str]:
+    """The success tests the scenario's evaluator judges, as its text lists them ("judge UC-2 i to vi")."""
+    body = readers().between(readers().SCENARIOS.read_text(), f"### {scenario} ", r"^#{2,3} ")
+    listed = re.findall(
+        r"(UC-\d+) ([ivx]+) to ([ivx]+)", body.split("; judge ", 1)[1].split(".")[0]
+    )
+    assert listed, scenario
+    return {
+        f"{uc} ({ROMAN[i]})"
+        for uc, a, b in listed
+        for i in range(ROMAN.index(a), ROMAN.index(b) + 1)
+    }
+
+
+def verdicts(text: str) -> dict[str, str]:
+    return {
+        r["criterion"]: r["verdict"] for r in table(fields_of(text)["E-7"], "criterion", "verdict")
+    }
+
+
+def base(test: str) -> str:
+    found = re.match(r"UC-\d+ \([ivx]+\)", test)
+    assert found, test
+    return found[0]
+
+
+def test_sc_3_2_marks_each_test_its_unmet_conditions_gate_as_carried_by_the_agentic_binding():
+    text = record("SC-3.2")
+    unmet = {k for k, v in conditions(text).items() if v == "not met"}
+    assert unmet <= set(GATES), ("an unmet condition gates no named test", unmet - set(GATES))
+    gated = set().union(*(GATES[k] for k in unmet))
+    rows = verdicts(text)
+    assert {c for c, v in rows.items() if v == CARRIED} == gated
+    assert {base(c) for c in rows} == scenario_tests()
