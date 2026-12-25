@@ -18,7 +18,7 @@ the scope lacks; a need for one is a misfit.
   index's description. Use public sources only, and cite each under heading 1.
   Where the index's description is all there is, say so and keep the outline as
   thin as that description; mark what is inferred rather than known.
-- **Same headings, same order.** All ten, none empty. Where a part or coupling
+- **Same headings, same order.** All ten, none left blank. Where a part or coupling
   is empty or not needed, write `none` or `empty` with a one-line reason.
 - **One line per item** where a line will do. An outline is read in minutes.
 
@@ -30,8 +30,7 @@ the scope lacks; a need for one is a misfit.
    whether byoo reads, writes or only observes it. Never empty: a class with no
    facts has no procedure; if so, record it as a misfit.
 3. **Process ontology.** Stages, steps, actions, guards and re-entry loops; where
-   AICC sits and between whom (substance and form). A single stage needs a line
-   saying why no lifecycle is wanted.
+   AICC sits and between whom (substance and form).
 4. **Metric vector.** Each loss and its oracle, and whether the process requires
    improvement or lets the metric only inform. "Empty" is allowed (R-1) only
    with the reason, for example that the procedure is gated by people alone.
@@ -57,7 +56,8 @@ the scope lacks; a need for one is a misfit.
 
 The seed-lot release desk of an invented co-operative nursery. File: `seed-lot-release.md`.
 
-1. **System.** Seed-lot release, invented for this form; public (none); no sources.
+```text
+1. **System.** Seed-lot release, invented for this form; invented; no sources.
 2. **Domain ontology.** Lots and germination results: the lab's LIMS, byoo reads. Release decisions: the desk's ledger, byoo writes.
 3. **Process ontology.** Stages: received, tested, released, re-tested (re-entry from released on a failed spot check). AICC between lab lead (substance) and clerk (form) at release.
 4. **Metric vector.** Empty: release is a human judgement and no oracle is wanted.
@@ -67,3 +67,4 @@ The seed-lot release desk of an invented co-operative nursery. File: `seed-lot-r
 8. **Persistence points.** Facts in the LIMS; decisions in the ledger; events in an append-only store; a refused confirm leaves the lot staged.
 9. **Surface.** Clerk's list of lots awaiting a decision; MCP actions `propose_release`, `confirm_release`; CLI mirrors them.
 10. **Misfits.** none: checked each part against the lines above; a lot that changes owner mid-process would strain process–domain.
+```
