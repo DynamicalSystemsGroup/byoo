@@ -24,6 +24,12 @@ from pathlib import Path
 
 import declaration_entries_support as des
 import declared_kinds_support as dks
+import support.hostile
+
+from byoo.assembly.kinds import CHECK1
+from byoo.assembly.reason import reason
+from byoo.process import ProcessOntology, Role, RoleKind
+from byoo.process.kinds import Names
 
 HERE = Path(__file__).resolve().parent
 LIMIT_S = 10
@@ -451,62 +457,38 @@ def classified() -> set[str]:
     return out
 
 
-# ---- the values that are not exactly a bool
+# ---- the values that are not exactly a bool: the catalogue's (`support.hostile`), and the ids it leaves to this file
 
 
-class IntSub(int):
-    """A number of a subclass of `int` (a `bool` cannot be subclassed, so this is the nearest a flag gets)."""
-
-
-class RaisingBool:
-    """An object whose truth, number and every other method raise and record that they ran."""
-
-    def __bool__(self):
-        CALLS.append("__bool__")
-        raise RuntimeError("the truth of a flag ran")
-
-    def __int__(self):
-        CALLS.append("__int__")
-        raise RuntimeError("the number of a flag ran")
-
-    def __index__(self):
-        CALLS.append("__index__")
-        raise RuntimeError("the index of a flag ran")
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of a flag ran")
-
-    def __hash__(self):
-        CALLS.append("__hash__")
-        raise RuntimeError("the hash of a flag ran")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of a flag ran")
-
-    def __str__(self):
-        CALLS.append("__str__")
-        raise RuntimeError("the str of a flag ran")
-
-
-FLAG_KINDS = {
-    "the text false": lambda: "false",
-    "the text true": lambda: "true",
-    "the empty text": lambda: "",
-    "int 0": lambda: 0,
-    "int 1": lambda: 1,
-    "float 1.0": lambda: 1.0,
-    "none": lambda: None,
-    "an empty list": list,
-    "a list": lambda: [1],
-    "a dict": lambda: {"a": 1},
-    "bytes": lambda: b"x",
-    "an int subclass": lambda: IntSub(1),
-    "a probe": lambda: Probe(),
-    "an object whose truth raises": lambda: RaisingBool(),
-    "a subclass of str whose methods raise": lambda: dks.HostileText("false"),
+LOCAL = {
+    "a list": lambda r: [1],
+    "a dict": lambda r: {"a": 1},
+    "bytes": lambda r: b"x",
+    "a probe": lambda r: Probe(),
 }
+FLAG_KINDS = {
+    k: LOCAL.get(k) or support.hostile.IMPOSTORS[k]
+    for k in (
+        "the text false",
+        "the text true",
+        "the empty text",
+        "int 0",
+        "int 1",
+        "float 1.0",
+        "none",
+        "an empty list",
+        "a list",
+        "a dict",
+        "bytes",
+        "an int subclass",
+        "a probe",
+        "an object whose truth raises",
+        "a subclass of str whose methods raise",
+    )
+}
+KEPT_FLAG = "an int subclass"
+"""The one kind each flag takes (and `dks.KEPT` each label and text); every kind runs once at the reader of `Names`
+itself (`run_readers`). A place a check of its own reads (`reader` is empty) takes them all."""
 BOOLS = (True, False)
 
 
@@ -515,23 +497,112 @@ def values_for(at: At) -> dict[str, object]:
     if at.is_flag:
         kinds = FLAG_KINDS
         skip = {"none"} if at.role == "flag-unsaid" else set()
-        return {k: make() for k, make in kinds.items() if k not in skip}
+        return {k: make("false") for k, make in kinds.items() if k not in skip}
     skip = {"none"} if at.optional else set()
     return {k: make("x") for k, (make, _) in dks.KINDS.items() if k not in skip}
 
 
-def all_cases() -> list[tuple[At, str]]:
-    return [(at, kind) for at in (*FIELDS, *VALUES) for kind in values_for(at)]
+def reader(at: At) -> str:
+    """The reader of `Names` that judges the kind at `at`; empty for a coupling's text, which `coupling_kinds`
+    judges (src/byoo/coupling/validate.py:24)."""
+    if at.path.startswith("pair.couplings"):
+        return ""
+    return "flag" if at.is_flag else "text"
 
 
-def run_case(at: At, kind: str) -> dict[str, dict]:
-    return des.observe(des.with_value(at.path, values_for(at)[kind]), at.points)
+def all_cases(whole: bool = True) -> list[tuple[At, str]]:
+    """Each place with each value it takes; not `whole`, the one that runs at the place (`KEPT_FLAG`)."""
+    out = []
+    for at in (*FIELDS, *VALUES):
+        kept = KEPT_FLAG if at.is_flag else dks.KEPT
+        out += [(at, k) for k in values_for(at) if whole or k == kept or not reader(at)]
+    return out
 
 
-def run_group(group: str) -> dict[str, dict]:
+def run_case(at: At, kind: str, followed: bool = True) -> dict[str, dict]:
+    value = values_for(at)[kind]
+    return des.observe(des.with_value(at.path, value), at.points, value if followed else dks.UNSEEN)
+
+
+def run_group(group: str, whole: bool = False) -> dict[str, dict]:
     return {
-        f"{at.path}|{kind}": run_case(at, kind) for at, kind in all_cases() if at.group == group
+        f"{at.path}|{kind}": run_case(at, kind, not whole)
+        for at, kind in all_cases(whole)
+        if at.group == group
     }
+
+
+# ---- the readers of `Names`, each given every kind its places took
+
+
+def reader_values(name: str) -> dict[str, object]:
+    """The kinds the places a reader of `Names` judges took, each built fresh: they all run at the reader."""
+    if name in ("name", "text", "closed"):
+        out = {k: make("R1") for k, (make, _) in dks.KINDS.items()}
+        if name == "name":  # a type's initial status took it too
+            out["a subclass of str whose methods raise"] = support.hostile.IMPOSTORS[
+                "a subclass of str whose methods raise"
+            ]("R1")
+        return out
+    if name == "flag":
+        return {k: make("false") for k, make in FLAG_KINDS.items()}
+    if name in ("single", "entries"):
+        full = dks.full()
+        return des.hostile(full.process if name == "single" else full.process.roles[0])
+    held = {k: Probe() if k == "a probe" else v for k, v in dks.NOT_COLLECTIONS.items()}
+    if name == "mapping":
+        return held
+    held |= {k: v for k, v in des.NOT_COLLECTIONS.items() if k not in held}
+    if name == "pair":  # a pair that is no collection
+        return {k: held[k] for k in ("an int", "a text", "none", "a set", "bytes")}
+    return held | {k: make({5, "x"}) for k, make in des.SETS.items()}
+
+
+_READ = {
+    "name": lambda w, v: w.name("RR-1", "role", "name", v),
+    "text": lambda w, v: w.text("RR-80", "attribute who-acts", "reason", v),
+    "closed": lambda w, v: w.closed("RR-1", "role", "kind", v, RoleKind),
+    "flag": lambda w, v: w.flag("RR-23", "action a1", "supports trial", v),
+    "single": lambda w, v: w.single("RR-74", "process ontology", v, ProcessOntology),
+    "entries": lambda w, v: w.entries("RR-1", "process ontology", "roles", (v,), Role),
+    "items": lambda w, v: w.items("RR-1", "process ontology", "roles", v),
+    "mapping": lambda w, v: w.mapping("RR-31", "domain ontology", "value sets", v),
+    "pair": lambda w, v: w.pair("RR-44", "constraint c1", "field 0", v, ("type", "field")),
+}
+READERS = tuple(_READ)
+REFUSAL = {
+    "name": "which is not exactly a str",
+    "text": "which is not exactly a str",
+    "closed": "which is not exactly a str (nor a member of RoleKind)",
+    "flag": "which is not exactly a bool",
+    "single": "which is not a process ontology",
+    "entries": "which is not a role",
+    "items": "which is not a tuple or a list",
+    "mapping": "which is not a mapping",
+    "pair": "which is not a tuple or a list",
+}
+"""What the reason of each reader says of a value that is not of its kind."""
+
+
+def run_readers(name: str) -> dict[str, dict]:
+    """What the reader `name` of `Names` did with each kind: what it raised, whether it refused the value, its
+    reasons, and the methods of the value that ran."""
+    out = {}
+    for kind, value in reader_values(name).items():
+        del CALLS[:]
+        w = Names(CHECK1, reason)
+        raised, gave = None, True
+        try:
+            gave = _READ[name](w, value)
+        except Exception as err:  # noqa: BLE001 (the test says what was raised)
+            raised = f"{type(err).__name__}: {str(err)[:200]}"
+        out[kind] = {
+            "raised": raised,
+            "refused": gave is None or gave is False or (type(gave) is list and not gave),
+            "reasons": [[r.id, r.found, r.where, r.required] for r in w.out],
+            "calls": list(CALLS),
+        }
+    return out
 
 
 def run_accepted(group: str) -> dict[str, dict]:
@@ -561,15 +632,15 @@ def _wheres(matrix: dict, into: set[str]) -> None:
 def run_places(group: str) -> list[str]:
     """The place (`where`) of every reason of the matrices of the declared names and of these flags and texts."""
     wheres: set[str] = set()
-    _wheres(dks.run_group(group), wheres)
-    _wheres(run_group(group), wheres)
+    _wheres(dks.run_group(group, whole=True), wheres)
+    _wheres(run_group(group, whole=True), wheres)
     return sorted(wheres)
 
 
 def run_places_entries(group: str) -> list[str]:
     """The place of every reason of the matrix of the entries that are no declaration."""
     wheres: set[str] = set()
-    _wheres(des.run_group(group), wheres)
+    _wheres(des.run_group(group, whole=True), wheres)
     return sorted(wheres)
 
 
@@ -591,7 +662,11 @@ def run_words(group: str) -> list[str]:
     """Every `found` and `required` of the matrices of the declared names, the entries and these flags and texts
     (for the words a reason uses for a kind of declaration)."""
     texts: set[str] = set()
-    for matrix in (dks.run_group(group), run_group(group), des.run_group(group)):
+    for matrix in (
+        dks.run_group(group, whole=True),
+        run_group(group, whole=True),
+        des.run_group(group, whole=True),
+    ):
         for case in matrix.values():
             for seen in case.values() if "reasons" not in case else [case]:
                 for _, found, _, required in seen["reasons"]:
@@ -604,6 +679,7 @@ def run_words(group: str) -> list[str]:
 _CHILD = """
 import json, os, sys, threading, time
 sys.path.insert(0, {support!r})
+sys.path.insert(0, os.path.dirname({support!r}))
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
@@ -658,6 +734,7 @@ JOBS = {
     "places_entries": run_places_entries,
     "places_content": run_places_content,
     "words": run_words,
+    "readers": run_readers,
 }
 
 if __name__ == "__main__":
