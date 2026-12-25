@@ -183,8 +183,8 @@ def test_an_int_of_4300_digits_is_written_and_one_of_4301_is_named_by_its_digits
         plain_text(10**INT_DIGITS - 1) == "9" * INT_DIGITS
     )  # 4300 digits: the limit itself is written
     assert plain_text(-(10**INT_DIGITS)) == f"an int of {INT_DIGITS + 1} digits"
-    assert plain_text(sizes.PAST_INT_DIGITS) == "an int of 5001 digits"
-    assert plain_text(sizes.PAST_INT_DIGITS - 1) == "an int of 5000 digits"
+    assert plain_text(sizes.PAST_INT_DIGITS) == f"an int of {INT_DIGITS + 701} digits"
+    assert plain_text(sizes.PAST_INT_DIGITS - 1) == f"an int of {INT_DIGITS + 700} digits"
     assert plain_text(10**100_000) == "an int of 100001 digits"
     assert plain_text(1 << 100_000) == "an int of 30103 digits"
 
@@ -196,7 +196,7 @@ def test_an_int_is_decided_by_this_limit_and_not_the_interpreters(monkeypatch):
     old = sys.get_int_max_str_digits()
     try:
         sys.set_int_max_str_digits(0)
-        assert plain_text(sizes.PAST_INT_DIGITS) == "an int of 5001 digits"
+        assert plain_text(sizes.PAST_INT_DIGITS) == f"an int of {INT_DIGITS + 701} digits"
         sys.set_int_max_str_digits(640)
         assert plain_text(10**1000) == "an int of 1001 digits"  # never raises, whatever the limit
     finally:
