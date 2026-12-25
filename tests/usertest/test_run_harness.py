@@ -909,19 +909,74 @@ def test_the_transcript_never_holds_the_credential_while_the_run_goes_on(tmp_pat
 
 
 def test_a_tool_call_holding_the_credential_in_json_escapes_is_written_without_it(tmp_path):
-    """The output's bytes hold the credential only escaped, so only the actions' own redaction takes it out."""
-    credential = a_credential()
+    """The actions' own redaction, given an output whose bytes hold the credential only escaped."""
+    module, credential = loaded(), a_credential()
+    command = "echo \\u0073" + credential[1:]  # its first character escaped, as JSON allows
     call = '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash",'
-    call += '"input":{"command":"echo \\\\u0073%s"}}]}}'
-    body = f"key=$ANTHROPIC_API_KEY\nprintf '{call}\\n' \"${{key#s}}\"\ncat > /dev/null\n"
-    running = claude_run(tmp_path, credential, body)
-    status = ended(running, seconds=60)
-    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
-    out = tmp_path / "run"
-    actions = [json.loads(line) for line in (out / "actions.jsonl").read_text().splitlines()]
+    call += '"input":{"command":"' + command + '"}}]}}\n'
+    (tmp_path / "agent.out").write_text(call)
+    module._actions(tmp_path / "agent.out", tmp_path / "actions.jsonl", [credential.encode()])
+    actions = [json.loads(line) for line in (tmp_path / "actions.jsonl").read_text().splitlines()]
     assert [a["tool"] for a in actions] == ["Bash"], actions
     assert actions[0]["input"]["command"].startswith("echo "), actions
-    assert credential not in (out / "actions.jsonl").read_text(), "actions.jsonl holds it"
+    assert credential not in (tmp_path / "actions.jsonl").read_text(), "actions.jsonl holds it"
+
+
+ESCAPED_CALL = r"""key=$ANTHROPIC_API_KEY
+printf '{"type":"assistant","message":{"content":[{"type":"tool_use","id":"t1","name":"Bash","input":{"command":"echo \\u0073%s"}}]}}\n' "${key#s}"
+"""
+"""A stand-in's tool call holding the credential with its first character as a JSON escape (`\u0073`)."""
+
+
+def decoded(out: Path, name: str) -> list[str]:
+    """Each line of an output as it reads: a JSON line by its strings (every escape decoded), else as it is."""
+    lines = []
+    for line in said(out, name):
+        try:
+            lines.append(json.dumps(json.loads(line), ensure_ascii=False))
+        except ValueError:
+            lines.append(line)
+    return lines
+
+
+def test_a_credential_any_json_escape_hides_is_out_of_the_output_as_it_comes(tmp_path):
+    credential = a_credential()
+    body = ESCAPED_CALL + "echo printed\ncat > /dev/null\n"
+    running = claude_run(tmp_path, credential, body, "--channel")
+    out = tmp_path / "run"
+    try:
+        until(lambda: "printed" in said(out), running, seconds=10)
+        assert not any(credential in line for line in decoded(out, "agent.out")), "during the run"
+    finally:
+        close(out)
+        status = ended(running, seconds=20)
+    assert status == 0, f"the run ended with {status}"
+    assert not any(credential in line for line in decoded(out, "agent.out")), "at the end"
+    actions = [json.loads(line) for line in (out / "actions.jsonl").read_text().splitlines()]
+    assert [a["tool"] for a in actions] == ["Bash"], actions
+    assert "withheld" in actions[0]["input"]["command"], actions
+
+
+def test_a_credential_cut_across_two_reads_or_on_a_line_that_is_not_json_is_taken_out(tmp_path):
+    credential = a_credential()
+    body = r"""key=$ANTHROPIC_API_KEY
+first=$(printf %s "$key" | cut -c1-10)
+rest=$(printf %s "$key" | cut -c11-)
+echo "plain $key"
+printf 'cut %s' "$first"; sleep 1; printf '%s\n' "$rest"
+printf '{"type":"note","text":"\\u0073%s' "$(printf %s "$first" | cut -c2-)"; sleep 1
+printf '%s"}\n' "$rest"
+cat > /dev/null
+"""
+    running = claude_run(tmp_path, credential, body)
+    status = ended(running, seconds=60)
+    assert status == 0, f"the run ended with {status}"
+    lines = decoded(tmp_path / "run", "agent.out")
+    assert not any(credential in line for line in lines), "a line holds it"
+    plain = [line for line in lines if line.startswith(("plain ", "cut "))]
+    note = [json.loads(line) for line in lines if line.startswith("{") and '"note"' in line]
+    assert len(plain) == 2 and all("withheld" in line for line in plain), len(plain)
+    assert len(note) == 1 and "withheld" in note[0]["text"], len(note)
 
 
 def escaped_forms(credential: str) -> list[str]:
