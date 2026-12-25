@@ -104,6 +104,8 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from byoo.kinds_of import kind_among
+
 KEY = "key"
 """The entry of a form part that names its codec."""
 
@@ -637,12 +639,14 @@ def same(a: Any, b: Any) -> bool:
             met.add((id(x), id(y)))
             if len(x) != len(y):
                 return False
-            kinds = {(type(k), k) for k in y}
+            # a key's kind by the identity of its type (both maps hold their keys, so no id is reused here): a
+            # type's own `==` is its metaclass's to define
+            kinds = {(id(type(k)), k) for k in y}
             for k, v in x.items():
-                if (type(k), k) not in kinds:
+                if (id(type(k)), k) not in kinds:
                     return False
                 stack.append((v, y[k]))
-        elif type(x) in (list, tuple):
+        elif kind_among(type(x), (list, tuple)):
             if (id(x), id(y)) in met:
                 continue
             met.add((id(x), id(y)))
