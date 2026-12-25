@@ -3,13 +3,12 @@ source tree that nobody registered, and the registry readable without any test m
 
 from __future__ import annotations
 
-import subprocess
-import sys
 import textwrap
 from pathlib import Path
 
 import pytest
 import shown_hostile
+from child import run_child
 from shown_drivers import DRIVERS, Driver, called_codes, code_of, discover, driver
 
 from byoo import shown_registry as sr
@@ -279,9 +278,7 @@ def test_the_registry_is_readable_without_the_test_machinery_or_the_surface():
         "assert not bad, bad\n"
         "print('ok')\n"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, timeout=10, check=False
-    )
+    done = run_child(code, timeout=10)
     assert done.returncode == 0 and done.stdout.strip() == "ok", done.stderr
 
 

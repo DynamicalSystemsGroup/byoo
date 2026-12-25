@@ -10,11 +10,10 @@ from __future__ import annotations
 import itertools
 import json
 import random
-import subprocess
-import sys
 import threading
 
 import pytest
+from child import run_child
 
 from byoo.records import (
     CARRIES,
@@ -389,7 +388,7 @@ def test_reconciliation_runs_with_the_pairing_and_the_domain_half_blocked(tmp_pa
         "assert f.kind == 'unrecorded-status', f\n"
         "assert not any(m.split('.')[0] == 'scat_tools' for m in sys.modules if sys.modules[m])\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+    done = run_child(code)
     assert done.returncode == 0, done.stderr
 
 

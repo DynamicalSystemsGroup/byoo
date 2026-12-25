@@ -879,5 +879,12 @@ def registry(value: Any) -> list[Any]:
     ]
 
 
+SCRATCH: Path | None = None
+"""The folder the drivers make their stores under (`scratch`): set by each importer that runs the drivers, from
+pytest's `tmp_path_factory` (a child is given its parent's); nothing is made when this module is imported."""
+
+
 def scratch() -> Path:
-    return Path(tempfile.mkdtemp(prefix="byoo-shown-"))
+    """A new empty folder under `SCRATCH`, one for each store a driver makes."""
+    assert SCRATCH is not None, "the drivers make their stores under the importer's SCRATCH"
+    return Path(tempfile.mkdtemp(prefix="byoo-shown-", dir=SCRATCH))
