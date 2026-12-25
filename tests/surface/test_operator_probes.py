@@ -280,18 +280,15 @@ def test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_
 
 @pytest.mark.parametrize(
     "variable, value",
-    [
-        (settings.TOKEN_HOOK_VARIABLE, "nomod:attr"),
+    [  # the token hook's, the installed pairings' and the instance's are cells of the grid above
         (settings.SURFACE_VARIABLE, "nomod:attr"),
-        (settings.TOKEN_HOOK_VARIABLE, "surface_kit:nope"),
         (settings.SURFACE_VARIABLE, ":"),
-        (settings.TOKEN_HOOK_VARIABLE, ":"),
-        (settings.INSTALLED_VARIABLE, "nomod:attr"),
         (settings.BINDINGS_VARIABLE, "/nonexistent/bindings.json"),
         (settings.ENTRY_VARIABLE, "not-installed"),
-        (settings.STORE_VARIABLE, "/" + "s" * 5000),
+        pytest.param(  # too long for pytest to name the case by its text: it keeps the id its place gave it
+            settings.STORE_VARIABLE, "/" + "s" * 5000, id="BYOO_SURFACE_STORE-value8"
+        ),
         (settings.STORE_VARIABLE, "/tmp/a\x00b"),
-        (settings.INSTANCE_VARIABLE, "a\ud800b"),
     ],
 )
 def test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable(
