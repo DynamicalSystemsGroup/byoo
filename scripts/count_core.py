@@ -1,9 +1,10 @@
 """Count the core: its `.py` lines, its runtime dependencies and the process modules.
 
-    python scripts/count_core.py [--ref REF] [--json]
+    uv run python scripts/count_core.py [--ref REF] [--json] [--repo PATH]
 
-Reads the working tree, or the tree of a git ref. A line is a newline (what `wc -l` counts).
-Standard library only; git is run for `--ref`.
+Reads the working tree, or the tree of a git ref, of this repository or of `--repo`. A line is
+a newline (what `wc -l` counts). Python 3.11 or later (tomllib); standard library only; git is
+run for `--ref`.
 """
 
 from __future__ import annotations
@@ -33,20 +34,21 @@ class Missing(Exception):
 class Tree:
     """The files of the working tree, or of a git ref, read as bytes."""
 
-    def __init__(self, ref: str | None):
+    def __init__(self, ref: str | None, root: Path = ROOT):
         self.ref = ref
+        self.root = root
         if ref is not None:
             self._git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", what=f"ref {ref}")
 
     def _git(self, *args: str, what: str) -> bytes:
-        done = subprocess.run(["git", *args], cwd=ROOT, check=False, capture_output=True)
+        done = subprocess.run(["git", *args], cwd=self.root, check=False, capture_output=True)
         if done.returncode != 0:
             raise Missing(f"not found: {what}")
         return done.stdout
 
     def read(self, path: str) -> bytes:
         if self.ref is None:
-            p = ROOT / path
+            p = self.root / path
             if not p.is_file():
                 raise Missing(f"not found: {path}")
             return p.read_bytes()
@@ -55,10 +57,10 @@ class Tree:
     def py_files(self, folder: str) -> list[str]:
         """The `.py` files under folder, as repository paths."""
         if self.ref is None:
-            base = ROOT / folder
+            base = self.root / folder
             if not base.is_dir():
                 raise Missing(f"not found: {folder}")
-            return sorted(p.relative_to(ROOT).as_posix() for p in base.rglob("*.py"))
+            return sorted(p.relative_to(self.root).as_posix() for p in base.rglob("*.py"))
         out = self._git(
             "ls-tree", "-r", "--name-only", self.ref, "--", folder, what=f"{folder} at {self.ref}"
         )
@@ -73,7 +75,7 @@ class Tree:
     def packages(self) -> list[str]:
         """The names under packages/."""
         if self.ref is None:
-            return sorted(p.name for p in (ROOT / "packages").iterdir() if p.is_dir())
+            return sorted(p.name for p in (self.root / "packages").iterdir() if p.is_dir())
         out = self._git(
             "ls-tree", "--name-only", self.ref, "packages/", what=f"packages at {self.ref}"
         )
@@ -86,8 +88,8 @@ def dependencies(tree: Tree) -> list[str]:
     return [re.match(r"[A-Za-z0-9_.-]+", d).group(0) for d in project.get("dependencies", [])]
 
 
-def count(ref: str | None) -> dict:
-    tree = Tree(ref)
+def count(ref: str | None, root: Path = ROOT) -> dict:
+    tree = Tree(ref, root)
     packages = {}
     for name in tree.packages():
         try:
@@ -121,9 +123,10 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--ref", help="a git ref to read instead of the working tree")
     ap.add_argument("--json", action="store_true", help="print JSON")
+    ap.add_argument("--repo", type=Path, default=ROOT, help="the repository (default: this one)")
     ns = ap.parse_args(argv)
     try:
-        data = count(ns.ref)
+        data = count(ns.ref, ns.repo.resolve())
     except Missing as e:
         print(f"count_core: {e}", file=sys.stderr)
         return 1
