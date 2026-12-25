@@ -204,3 +204,4 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **TQ1-U5g:** brief 2d613e60, with bypasses.json; cut it from dev after gate55 merges.
   - **TQ1-U5b2:** the review FAILed on the locality sites; round 2 is out (spy swap, the text as given).
   - **TQ1-U5b3b:** round 2 failed the PM's delta check. The shared spy's bypassed misses raw, repr and ascii heads truncated under 64 characters; this is U5b1's gap, now in gate55. Round 3 (the last) fixes it in hostile.py, checking the head like the tail. gate56 takes it to every unit that uses the spy.
+- **02:59 update:** TQ1-U5b2 round 2 at 389547c9 passed the PM's delta check (short raw and repr heads fail too); it goes to gate56. gate56's lineup so far: U4b (dbef26ba), U5b4 (628824c7), U5b3a (a1dc0a0e), U5b2 (389547c9), and U5b3b once round 3 passes.
