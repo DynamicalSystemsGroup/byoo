@@ -69,14 +69,14 @@ Each gap, for the ACE under the mandate, with the three dispositions as options:
 
 | Gap | Disposition | Reason or follow-up |
 |---|---|---|
-| G-1 | for the ACE | |
-| G-2 | for the ACE | |
-| G-3 | for the ACE | |
-| G-4 | for the ACE | |
-| G-5 | for the ACE | |
-| G-6 | for the ACE | |
-| G-7 | for the ACE | |
-| G-8 | for the ACE | |
+| G-1 | accept as is | the units' reports to the PM state what each opened; `dsg-ant-private`: none opened; no catalogue file cites it |
+| G-2 | met | the ACE read `summary.md` in full on 25 Dec before acceptance |
+| G-3 | fixed before acceptance | `ai-evaluation` and `work-packages` now name the one-store misfit (logging policy, also domain–logging), and the summary's line cites all three; `requirements-traceability` keeps its events in separate append-only and transaction-log stores, so it does not share the pattern |
+| G-4 | accept as is | the dropped candidates were misreadings of `MISSION-2.md`, corrected at the source; the Lessons for WP13 record the patterns, and git history keeps the drafts; a misfit dropped in error would surface in WP14's fit check |
+| G-5 | accept as is | the Lessons section was the ACE's request; "Outside the parts" and "Surface" are defined at the head of the grouped list |
+| G-6 | fixed before acceptance | the heading matches `_form.md`; "All inferred" moves into its body |
+| G-7 | fixed before acceptance | the citation reads R-6 |
+| G-8 | fixed before acceptance | the uninferred "SHACL as the conform check" is removed; the outline stays as thin as its index row |
 
 ## Recommendation
 

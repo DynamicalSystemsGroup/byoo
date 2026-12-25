@@ -32,4 +32,4 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 9b | The front doors (D-11) | scope approved by the ACE 2026-12-25 at 5492bb8e; waits on WP9a | 00129fa0 | — | `WP9b-scope-of-work.md`, `WP9b-decisions.md` |
 | 10 | Research spikes RS1 to RS7 | accepted by the ACE 2026-12-25 at 92347f66 | 00129fa0 | 92347f66 | `WP10-scope-of-work.md`, `WP10-decisions.md`, `WP10-review.md`; records in `notes/mission-2/research/` |
 | 11 | Concept audit and the count script | scope approved by the ACE 2026-12-25 at 161912c4; in execution | db38d3ae | — | `WP11-scope-of-work.md`, `WP11-decisions.md` |
-| 12 | Catalogue outlines | scope approved by the ACE 2026-12-25 at 5492bb8e; in execution | 00129fa0 | — | `WP12-scope-of-work.md`, `WP12-decisions.md` |
+| 12 | Catalogue outlines | accepted by the ACE 2026-12-25 | 00129fa0 | see `WP12-decisions.md` | `WP12-scope-of-work.md`, `WP12-decisions.md`, `WP12-review.md`; outlines in `notes/mission-2/research/catalogue/` |

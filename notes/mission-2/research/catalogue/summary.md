@@ -28,7 +28,7 @@ Every outline casts one system as a concrete byoo class under ten headings, in t
 | [Letters of support](letters-of-support.md) | AICC loop ask, ingest, conform, confirm inside a stage; signer and drafter | One loss: untraced sentences | Recorded-fact stores *(inferred)*; refused: letter staged | none |
 | [Requirements traceability](requirements-traceability.md) | CA/CP: fixed-order stages, re-entry on each design change; AICC engineer and operator | Two losses: untraced requirements, margins; inform *(inferred)* | Flexo MMS, git, append-only stores, image registry; landed attestation compensated by retraction *(inferred)* | 2: process–domain, outside the parts |
 | [Service delivery and portfolio](service-delivery-portfolio.md) | Looping stages with hard gates; AICC absent or a gate only *(inferred)* | One loss: projects without traced objectives | Tracker *(inferred)*; refused gate: project stays in stage (deferred) | none |
-| [AI evaluation](ai-evaluation.md) | Six steps (scope, declare, plan, execute, determine and attest, report) nested in a contracting lifecycle; AICC domain expert and operator | Empty *(inferred)*: coverage is read by a guard | The record, RDF in git; refused attestation: step open (deferred) | 2: process ontology, role policy |
+| [AI evaluation](ai-evaluation.md) | Six steps (scope, declare, plan, execute, determine and attest, report) nested in a contracting lifecycle; AICC domain expert and operator | Empty *(inferred)*: coverage is read by a guard | The record, RDF in git; refused attestation: step open (deferred) | 3: process ontology, role policy, logging policy |
 | [Civic claims](civic-claims.md) | *(inferred)* Per claim: pinned, judged, attested, re-entry to judging; AICC analyst and official | One loss: claims lacking support; inform | Version-controlled graph store; events outside; refused: judgment staged *(inferred)* | none |
 | [Policy and eligibility](policy-and-eligibility.md) | *(inferred)* Amend, review, release, re-entry to amend; AICC author and policy owner | One loss: unexpected result changes; require within tolerance *(inferred)* | Policy graph, case system *(inferred)*; refused release: draft staged | 2: process–metric, role–process |
 | [Contracts and operations](contracts-and-operations.md) | One review per case: running, then stopped or completed; gates raise obligations; AICC at approval | Empty: the consensus metrics are readings | Oracle services; the Track as RDF; outside log store; refused approval: output withheld (staged) | 2: process–metric, logging policy |
@@ -36,7 +36,7 @@ Every outline casts one system as a concrete byoo class under ten headings, in t
 | [Document assurance](document-assurance.md) | Drafted, verified, validated, assured, signed; re-entry to draft; AICC drafter and approver | Empty *(inferred)* | The document repository (git); append-only events; refused: verified, unvalidated (staged) | 2: process–domain, role policy |
 | [Governed work](governed-work.md) | None from the row; one governed procedure per instance *(inferred)* | Empty | The governed-work system; custodian's log stores *(inferred)*; refused: deferred | 2: outside the parts |
 | [Games and education](games-and-education.md) | Admissible moves, turns looping, one actor *(inferred)* | One metric: mission progress; inform *(inferred)* | Game's own store; refused: move deferred *(inferred)* | 1: process ontology |
-| [Work packages](work-packages.md) | Scope, execute (units: build, review, merge), accept; AICC supervisor and agent | Empty | The repository; decisions files and git history; refused: deferred | 3: role–process, role policy |
+| [Work packages](work-packages.md) | Scope, execute (units: build, review, merge), accept; AICC supervisor and agent | Empty | The repository; decisions files and git history; refused: deferred | 4: role–process, role policy, logging policy |
 | [Pairing `scat`](pairing-scat.md) | Seven stages with re-entry, plus status per page (stub, draft, done); no AICC block | Empty: tiered findings | Vault, or the instance's git repository; refused: lands nothing; no compensation | 7: domain ontology, process ontology, role–process, process–domain, process–logging, outside the parts |
 | [Pairing `ant`](pairing-ant.md) | Stageless; one AICC loop, `ingest` (dry run, batch review, confirmation) | Empty | The instance's git repository; refused: batch staged | 5: domain ontology, process ontology, process–domain, outside the parts |
 | [Pairing `agentic-glossary`](pairing-agentic-glossary.md) | Stageless; status draft then accepted; agents act, the chief engineer accepts | Empty | The instance's git repository; refused accept: lands nothing; a trial staged | 6: process ontology, process–domain, process–logging, outside the parts |
@@ -65,7 +65,7 @@ One line per misfit, under its primary strain, its sources after the dash. No mi
 
 **Logging policy**
 
-- One store holding both the domain run record and the event log strains their separation (also domain–logging). — `contracts-and-operations`
+- One store holding both the domain record and the event log strains their separation (also domain–logging). — `contracts-and-operations`, `ai-evaluation`, `work-packages`
 
 **Role policy**
 
@@ -115,7 +115,7 @@ WP14: this line.
 ## Lessons for WP13
 
 - A gate on zero, full coverage or closure over observed state is a MUST guard on a named condition, joined by process–domain (R-4, R-5), not process–metric, since G4 and R-7's improvement rules apply to the estimated change in V; a gate on an estimated loss within tolerance remains the process–metric misfit above (corrected in `ai-evaluation`, `civic-claims`, `contracts-and-operations`, `document-assurance`; the misfit kept in `contracts-and-operations`, `policy-and-eligibility`).
-- Several systems are not several domain ontologies: one ontology spans systems, one authority per kind of fact (G3, R-1); several glossaries are instances of one class or several kinds of fact (corrected in `social-media-and-brand`, `glossaries`).
+- Several systems are not several domain ontologies: one ontology spans systems, one authority per kind of fact (G3, R-6); several glossaries are instances of one class or several kinds of fact (corrected in `social-media-and-brand`, `glossaries`).
 - Outside change is expected, noticed and never overwritten, not a misfit (G3, R-6) (corrected in `games-and-education`).
 - "Staged" and a trial are not missing concepts: a refused confirm leaves deferred, staged or compensated (R-6), and V is estimated per trial (R-7) (corrected in `pairing-ant`, `pairing-scat`).
 - AICC steps are not lifecycle stages: AICC loops sit inside stages (G2) (corrected in `letters-of-support`).
