@@ -93,7 +93,7 @@ def test_every_entry_name_the_sheet_gives_up_sh_is_one_it_accepts():
     given = re.findall(r"--entries[ =](\S+)", sheet())
     assert given, "the sheet does not say how to bring up the hosted instance"
     for value in given:
-        assert set(value.strip("`.,;)").split(",")) <= names, (value, sorted(names))
+        assert set(re.split(r"[,|]", value.strip("`.,;)"))) <= names, (value, sorted(names))
 
 
 def test_the_sheet_holds_nothing_a_brief_never_holds():
@@ -180,3 +180,76 @@ def test_the_criteria_the_walk_record_names_are_the_finish_lines():
     assert expected, "the finish line's item 2 names no criterion"
     verdicts = table(fields_of(record()).get("E-7", ""), "criterion", "verdict")
     assert {row["criterion"] for row in verdicts} == expected
+
+
+# ---- the finish line's walk, on one instance -----------------------------------------------------------
+
+# Words too common to say whether an act is in the sheet.
+COMMON = {"the", "and", "its", "his", "with", "from", "was", "one", "why"}
+
+
+def words(text: str) -> set[str]:
+    return set(re.findall(r"[a-z]+", re.sub(r"'s\b|'", "", text.lower()))) - COMMON
+
+
+def finish_line_steps() -> dict[str, list[str]]:
+    """Each step of the finish line's item 2 (Set, Operate, Produce, Maintain) and the acts listed under it,
+    read from the scope. A step's own condition (Maintain's "a later day, a fresh session") is one of its acts.
+    What an act must show, after a semicolon or in brackets inside an act, is a check on it, which protocol 4.1
+    keeps out of the sheet, so it is not asked of the sheet."""
+    line = section(SCOPE.read_text(), "The finish line")
+    steps = re.findall(r"^\s*- \*\*(\w+)(?: \(([^)]*)\))?:\*\* (.*)$", line, re.MULTILINE)
+    assert [s for s, _, _ in steps] == ["Set", "Operate", "Produce", "Maintain"], steps
+    acts = {}
+    for step, condition, body in steps:
+        body = re.sub(r"\s*\([^)]*\)", "", body.split(";")[0]).rstrip(".")
+        acts[step] = [condition] * bool(condition) + re.split(r", (?:and )?", body)
+    return acts
+
+
+def sheet_steps() -> dict[str, str]:
+    """The sheet's numbered parts by the first word of their heading."""
+    parts = re.split(r"^\d+\. ", sheet(), flags=re.MULTILINE)[1:]
+    return {part.split()[0].strip(":").upper(): part for part in parts}
+
+
+def test_every_step_and_act_of_the_finish_line_walk_is_in_the_sheet():
+    parts = sheet_steps()
+    missing = {}
+    for step, acts in finish_line_steps().items():
+        assert step.upper() in parts, f"the sheet has no part for {step}"
+        have = words(parts[step.upper()])
+        missing |= {
+            f"{step}: {act}": sorted(words(act) - have) for act in acts if words(act) - have
+        }
+    assert missing == {}
+
+
+def test_the_seed_the_attribute_and_the_attachments_are_where_their_steps_are():
+    parts = sheet_steps()
+    assert {"seed", "attribute"} <= words(parts.get("SET", "")), "Set: the seed, the attribute"
+    assert "attachments" in words(parts.get("OPERATE", "")), "Operate: the attachments"
+
+
+def test_the_sheet_fixes_no_pairing_for_a_part_and_keeps_one_instance_throughout():
+    accepted = re.search(r'^names="([^"]+)"$', UP.read_text(), re.MULTILINE)
+    assert accepted, "up.sh no longer lists the names it accepts"
+    names = accepted.group(1).split("|")
+    text = PATH.sub("", sheet())
+    bring_up = [line for line in text.splitlines() if "--entries" in line]
+    assert len(bring_up) == 1, "one bring-up, for the one instance"
+    named = re.compile(rf"(?<![\w-])(?:{'|'.join(map(re.escape, names))})(?![\w-])")
+    fixed = [
+        line.strip() for line in text.splitlines() if "--entries" not in line and named.search(line)
+    ]
+    assert fixed == [], "an entry named outside the bring-up line fixes it for a part"
+    other = r"\binstances\b|\b(?:another|second|new|other|different|each) instance\b"
+    assert not re.findall(other, text, re.IGNORECASE), "the walk keeps one instance"
+    parts = sheet_steps()
+    starts = [
+        p
+        for p, body in parts.items()
+        if re.search(r"\bstart\b[^.]*\binstance\b", body, re.IGNORECASE)
+    ]
+    assert starts == ["SET"], f"the instance is started once, in Set: {starts}"
+    assert "same instance" in parts.get("MAINTAIN", ""), "Maintain is on the same instance"
