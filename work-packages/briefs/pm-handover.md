@@ -273,3 +273,18 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2g:** fix round running (G1 harness paths, G2 UC-2 (vi), A1 seed trim, A2 dex's waiver, the ACE's seeded-(b) status reading).
   - **WP6e-U2h:** round 2 done (60e9027c); review in two parts running.
   - **Machine:** g57b's s3 is past 94% on macOS; g58 is queued behind it; ci/gate58 is running.
+- **05:10 update:**
+  - **gate57b MERGED** (62a5da91).
+  - **gate58 RED on Linux:** U2f's harness tests under bwrap. Fixed by DEF-HARNESS-LINUX, per the ACE's (b): the tests skip on Linux. gate58b (502c07f7) = gate58 + the fix; ci/gate58b is running; macOS g58b (fast, s4) is queued behind g58's full run. Merge row: 'partial re-gate (ACE, 25 Dec <time>)', noting that macOS ran the two tests and they passed.
+  - **Gate59 queue, all reviewed PASS:** U2w f50fcb5b, U2d c4be0df3, U2r ef5fac7c, U2g 6d6d7471, U2h 89203ff9 (merged after U2g and U2r), TQ1-U5f f72afa3c.
+  - **Writing:** TQ1-U1c (kit bfa92cc6), U1d, U1e, U5b5a, U5b5b (from U5f), U5d2.
+- **06:07 update:**
+  - **gate58b MERGED** (7fd3009f); its branches, trees and ci branches are cleaned up.
+  - **gate59 RED on Linux:** a seam between U2r and U2h (SC-5.1's maker identity is now bound in the flagged file). Fixed by DEF-SEAM-SC51 (c974b470), per the ACE: test identities may be committed in the flagged file.
+    - gate59b (8bdc12e8) = gate59 + the fix.
+    - macOS: g59 full is running, then fast and s4 on gate59b (partial re-gate, ACE). Linux: ci/gate59b is running.
+  - **gate60** (8953f8ed) = gate59b + TQ1-U1c 4f010736, U1c2 e735d4cc, U1d 763d98da, U1e ad037d80, U5d2 f17a2e5d, U5b5b a9397c82.
+    - The README rule 1 conflicts were resolved by joining the folder lists; the full collect gives 27,518 with no errors.
+    - ci/gate60 is running; macOS g60 full is queued after g59b.
+  - **Writing:** TQ1-U5b5a (for gate61). **Next:** WP6e U3 to U6 after gate59b lands.
+  - **To take over:** gate trees under byoo-wt/gate-trees (gate59, gate59b, gate60). Verdicts are $S/g59-, g59b- and g60-verdict.txt (S = /private/tmp/claude-501/s/028331487638/scratchpad). Merge messages are drafted in PM6's scratchpad in the 62a5da91 form.
