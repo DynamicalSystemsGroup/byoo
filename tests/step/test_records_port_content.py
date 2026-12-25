@@ -963,15 +963,16 @@ step.land(put({{"b3": book("Three")}}, attachments={{"note": content, "stamp": c
 
 def test_the_same_sets_write_the_same_bytes_under_any_hash_seed(tmp_path):
     import os
-    import subprocess
 
-    script = tmp_path / "seeded.py"
-    script.write_text(_SEEDED.format(kit=str(ROOT / "tests" / "step")), encoding="utf-8")
+    from child import run_child
+
+    script = _SEEDED.format(kit=str(ROOT / "tests" / "step"))
     out = {}
     for seed in ("0", "1", "2"):
         directory = tmp_path / f"seed{seed}"
         env = {**os.environ, "PYTHONHASHSEED": seed}
-        subprocess.run([sys.executable, str(script), str(directory)], check=True, env=env)
+        done = run_child(script, args=[str(directory)], env=env)
+        assert done.returncode == 0, done.stderr
         out[seed] = files_of(directory)
     assert out["0"] == out["1"] == out["2"]
     assert len(out["0"]) == 4
