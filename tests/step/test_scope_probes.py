@@ -248,7 +248,17 @@ def test_none_is_no_restriction_for_the_three_reads(label, tmp_path):
 
 @pytest.mark.parametrize("label", PORTS)
 @pytest.mark.parametrize(
-    "scope", [impostor("mapping-raising"), impostor("dict-raising"), "region", ["region"], 5]
+    "scope",
+    [
+        impostor("mapping-raising"),
+        impostor(
+            "a dict subclass whose every method raises, holding the place's entries",
+            {"region": "r1"},
+        ),
+        "region",
+        ["region"],
+        5,
+    ],
 )
 def test_a_scope_of_another_kind_is_refused_alike_by_the_three_never_by_a_raw_error(
     label, scope, tmp_path

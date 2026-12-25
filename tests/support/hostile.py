@@ -424,6 +424,9 @@ IMPOSTORS: dict[str, Build] = {
     # read by the scopes and the status field of a step, which test a text for one printable line
     "a text whose every method raises, isprintable and encode too": lambda r: LineText(r),
     "a subclass of str whose hash alone raises": lambda r: HashText(r),
+    "a dict subclass whose every method raises, holding the place's entries": lambda r: _odd(
+        dict, "raising"
+    )(r if type(r) is dict else {r: 1}),
 }
 
 

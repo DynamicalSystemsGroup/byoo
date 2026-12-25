@@ -42,6 +42,7 @@ from byoo.process import (
     RoleKind,
 )
 from byoo.records import Declaration, RecordStore
+from byoo.shown import NAME_SHOWN
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -573,7 +574,12 @@ HOSTILE = {
     "a value whose kind has a very long name": _planted(type("N" * 5000, (), {})()),
     "a very long text": _planted("x" * sizes.FAR_OVER_TEXT),
     "a very long member name text": _planted("c" * 5000),
-    "a scopes mapping that raises": _planted(None, impostor("dict-raising")),
+    "a scopes mapping that raises": _planted(
+        None,
+        impostor(
+            "a dict subclass whose every method raises, holding the place's entries", {"case": "c1"}
+        ),
+    ),
     "a scopes key that raises": _planted(
         None, {impostor("a subclass of str whose equality and repr raise", "case"): "c1"}
     ),
@@ -592,7 +598,8 @@ def test_a_hostile_value_is_a_refusal_naming_the_field_and_never_a_raise(kind, l
     refusal = refused_on_both_acts(step, port, plant(bad=HOSTILE[label]))
     text = f"{refusal.found} | {refusal.where} | {refusal.required}"
     assert "`scopes`" in text and "bad" in text, text
-    assert len(json.dumps(refusal.found)) + len(json.dumps(refusal.where)) < 4096
+    # each name is shown whole up to NAME_SHOWN characters, and the prose of one refusal around it is shorter still
+    assert len(json.dumps(refusal.found)) + len(json.dumps(refusal.where)) < 2 * NAME_SHOWN
     assert len(json.dumps(refusal.required)) < 4096
 
 
