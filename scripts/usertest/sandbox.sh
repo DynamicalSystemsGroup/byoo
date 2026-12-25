@@ -223,9 +223,14 @@ fi
 
 made="" child=""
 remove_made() { # only the folder mktemp made below, and only while it has the name mktemp gave it
+  # Read-only folders the command left (a module cache, say) are made writable first. The removal never
+  # changes the exit status: where it fails, it says so and leaves the folder to the caller.
   if [ "${keep}" -eq 0 ]; then
     case "${made##*/}" in
-      sandbox.??????) rm -r -f -- "${made}" ;;
+      sandbox.??????)
+        chmod -R u+w -- "${made}" 2>/dev/null || true
+        rm -r -f -- "${made}" || echo "sandbox.sh: could not remove ${made}; it is left for the caller" >&2
+        ;;
     esac
   fi
 }
