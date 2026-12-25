@@ -2,9 +2,9 @@
 
 Each path is a page of `docs/guide/` whose fenced `sh` blocks hold the commands and whose `text` blocks hold the
 results a user will see. This module reads the page back and plays it, in an empty temporary folder, through the
-installed command (`byoo-surface`, as a subprocess, the environment's own), and checks:
+installed command (`byoo`, as a subprocess, the environment's own), and checks:
 
-- every `byoo-surface` command runs, in order, and exits with the status the page states (`# exits N` after the
+- every `byoo` command runs, in order, and exits with the status the page states (`# exits N` after the
   command; none stated means 0);
 - the `text` block after a command is the result: each of its lines, a line holding `...` taking any text, and a
   line that is only `...` any lines, is found in the command's output, in order;
@@ -45,7 +45,7 @@ from child import run_child
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "guide"
 BIN = Path(sys.executable).parent
-PROGRAM = "byoo-surface"
+PROGRAM = "byoo"
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.DOTALL | re.MULTILINE)
 NOT_RUN = ("uv ", "source ")
 HANDLE = re.compile(r"^handle: (\S+)$", re.MULTILINE)

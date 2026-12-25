@@ -2,8 +2,8 @@
 outside the workspace, offers `byoo` (which answers `--help`) and no `byoo-surface` command.
 
 The distribution stays `byoo-surface` and the import stays `byoo_surface`; only the console script is named
-`byoo`. The build-and-install part is slow and runs with `scripts/check.sh --full` (BYOO_FULL=1), as it needs uv's offline cache; it is
-offline, as the release build test is (see `test_build_install.install_steps`).
+`byoo`. The build-and-install part runs with `scripts/check.sh --full` (BYOO_FULL=1), because it needs uv's
+offline cache, as the release build test does (see `test_build_install.install_steps`).
 """
 
 from __future__ import annotations

@@ -1,6 +1,6 @@
 """WP6b-2 R-11 (G4, D-5): the agentic getting-started path, `docs/guide/agentic.md`, is run as written.
 
-It is played as the heavy and light pages are, by `test_guide_getting_started.play`: each `byoo-surface` command
+It is played as the heavy and light pages are, by `test_guide_getting_started.play`: each `byoo` command
 in order in an empty folder, with the exit status and the result lines the page states. Then the path's own
 claims: the pairing's attribute keys are named in the page; the agent's sign-off is the one refusal, and the
 person's lands; the product the page names exists and says who did what with what words. It is the same walk

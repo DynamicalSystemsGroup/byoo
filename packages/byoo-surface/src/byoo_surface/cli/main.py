@@ -1,9 +1,9 @@
 """The command line: the catalogue's operations rendered as commands, each run through the layer (R-5, R-6).
 
-    byoo-surface [settings] act <action> --mode trial|land [--params JSON] [--<attachment> TEXT] ...
-    byoo-surface [settings] read <reader>
-    byoo-surface [settings] <generic operation> [--<parameter> VALUE] ...
-    byoo-surface [settings] describe --entry <pairing> --json
+    byoo [settings] act <action> --mode trial|land [--params JSON] [--<attachment> TEXT] ...
+    byoo [settings] read <reader>
+    byoo [settings] <generic operation> [--<parameter> VALUE] ...
+    byoo [settings] describe --entry <pairing> --json
 
 The commands are built at each invocation from the operations offered, and from nothing else: in local mode
 the layer's catalogue for the instance's installed pairing (or for `--pairing` when the instance is not
@@ -75,7 +75,7 @@ from byoo_surface.layer.refusals import (
 )
 from byoo_surface.layer.session import Surface
 
-PROG = "byoo-surface"
+PROG = "byoo"
 
 EXIT_RESULT = 0
 EXIT_USAGE = 2

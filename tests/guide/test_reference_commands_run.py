@@ -1,7 +1,7 @@
-"""The `byoo-surface` commands the reference shows run as shown (the installed command, as a subprocess).
+"""The `byoo` commands the reference shows run as shown (the installed command, as a subprocess).
 
 The fenced `bash` blocks of `docs/reference/README.md` (and of any page under `docs/guide/`, as it comes) are
-read back; each line that starts with `byoo-surface` is run in a fresh temporary directory with a store of its
+read back; each line that starts with `byoo` is run in a fresh temporary directory with a store of its
 own in it where a line names none, and must end with status 0: a user who types a documented command is not
 refused. The commands need no instance and no identity, so none is given here.
 """
@@ -21,7 +21,7 @@ ROOT = Path(__file__).resolve().parents[2]
 PAGES = [ROOT / "docs" / "reference" / "README.md", *sorted((ROOT / "docs" / "guide").glob("*.md"))]
 BIN = Path(sys.executable).parent
 FENCE = re.compile(r"^```bash\n(.*?)^```", re.DOTALL | re.MULTILINE)
-PROGRAM = "byoo-surface"
+PROGRAM = "byoo"
 
 
 def commands() -> list[tuple[str, str]]:

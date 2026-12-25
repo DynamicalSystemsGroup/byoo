@@ -1,5 +1,5 @@
 """R-12: the release set builds, installs from its built artefacts alone into a fresh virtual environment
-outside the workspace, imports, runs `byoo-surface describe` on an installed pairing, passes its smoke checks,
+outside the workspace, imports, runs `byoo describe` on an installed pairing, passes its smoke checks,
 and carries every bundled licence file in the installed artefacts (WP8 W-A; H-15). OD4: PEP 440 versions,
 one number across byoo's own distributions.
 
@@ -101,7 +101,7 @@ def test_R12_ants_entry_is_byoo_ant_and_imports_as_ant_entry():
 
 
 def test_R12_byoo_surface_offers_its_command():
-    assert NAMES["byoo-surface"].project["scripts"]["byoo-surface"] == "byoo_surface.cli.main:main"
+    assert NAMES["byoo-surface"].project["scripts"]["byoo"] == "byoo_surface.cli.main:main"
 
 
 # ---- slow: build, install outside the workspace, run ----------------------------------------------
@@ -282,7 +282,7 @@ def test_R12_the_release_set_builds_installs_cleanly_and_runs(tmp_path_factory):
     assert "smoke ok" in _run([str(python), "-c", SMOKE, str(site)], cwd=work, env=env).stdout
 
     described = _run(
-        [str(venv / "bin" / "byoo-surface"), "--installed", "release_bundle:ANT",
+        [str(venv / "bin" / "byoo"), "--installed", "release_bundle:ANT",
          "describe", "--entry", "ant", "--json"],
         cwd=work, env=env,
     )  # fmt: skip
