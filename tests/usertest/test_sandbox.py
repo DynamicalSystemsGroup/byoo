@@ -1,13 +1,15 @@
-"""The agent users' sandbox refuses a read of the repository (UC-25).
+"""The agent users' sandbox refuses a read of the repository and of everything but its own folders (UC-25).
 
 The protocol keeps synthetic agent users out of the repository and the test files by the sandbox the binding
-provides (protocol section 9; criteria UC-25: a user reads only the documents their kind is given). Its form: a
-process started by `scripts/usertest/sandbox.sh WORKDIR COMMAND...` works in WORKDIR, a folder outside the
-repository, and every read under each checkout of the repository (every worktree git lists for it) is refused
-to it and to every process it starts. Here a process started in that form tries to read a repository file and to list the
-repository, and fails; the same read outside the sandbox succeeds, and a file of its own working folder is read,
-so the refusal is the sandbox's and the sandbox is otherwise usable. A working folder inside the repository is
-refused before anything runs.
+provides (protocol section 9; criteria UC-25: a user reads only the documents their kind is given). Its form,
+`scripts/usertest/sandbox.sh [--client PATH] [--home DIR] WORKDIR COMMAND...`, denies reads by default: the
+process and every process it starts read only its working folder (outside the repository), a fresh empty home
+that HOME points at, the system's libraries and tools, and the one client path it is given. Every other folder
+is refused: each checkout of the repository (every worktree git lists for it), the user's own agent settings
+(`~/.claude/projects`) and any copy of the repository elsewhere (a scratch copy, made here outside the
+sandbox's folders). Each refused path is read outside the sandbox first, so the refusal is the sandbox's; a
+file of its own working folder, its home and its client are read inside, so the sandbox is otherwise usable. A
+working folder inside the repository is refused before anything runs. The network is not limited.
 """
 
 from __future__ import annotations
@@ -31,9 +33,12 @@ pytestmark = pytest.mark.skipif(
 )
 
 
-def sandboxed(workdir: Path, *command: str) -> subprocess.CompletedProcess:
+def sandboxed(
+    workdir: Path, *command: str, client: Path | None = None
+) -> subprocess.CompletedProcess:
+    given = [] if client is None else ["--client", str(client)]
     return subprocess.run(
-        ["bash", str(SANDBOX), str(workdir), *command],
+        ["bash", str(SANDBOX), *given, str(workdir), *command],
         capture_output=True,
         text=True,
         timeout=60,
@@ -119,3 +124,69 @@ def test_a_working_folder_inside_the_repository_is_refused(tmp_path):
     marker = tmp_path / "ran"
     done = sandboxed(ROOT / "docs", touch, str(marker))
     assert done.returncode != 0 and not marker.exists(), done
+
+
+def refused_inside_and_read_outside(workdir: Path, folder: Path, file: Path) -> None:
+    """`folder` is listed and `file` (under it) read outside the sandbox, and both are refused inside it. A
+    failure shows sizes and exit statuses only, never what was read."""
+    ls, cat = shutil.which("ls"), shutil.which("cat")
+    assert ls and cat
+    name = file.relative_to(folder).parts[0]
+    outside = subprocess.run([ls, str(folder)], capture_output=True, text=True, check=False)
+    assert outside.returncode == 0 and name in outside.stdout.splitlines(), (
+        folder,
+        outside.returncode,
+    )
+    read = subprocess.run([cat, str(file)], capture_output=True, text=True, check=False)
+    assert read.returncode == 0 and read.stdout, (file, read.returncode, read.stderr)
+    listed = sandboxed(workdir, ls, str(folder))
+    shown = name in listed.stdout.splitlines()
+    assert listed.returncode != 0 and not shown, (folder, listed.returncode, shown)
+    read = sandboxed(workdir, cat, str(file))
+    assert read.returncode != 0 and read.stdout == "", (file, read.returncode, len(read.stdout))
+
+
+def test_a_scratch_copy_of_the_repository_is_unreadable_in_the_sandbox(tmp_path):
+    workdir = prepared(tmp_path)
+    copy = tmp_path / "copy"
+    copy.mkdir()
+    shutil.copy2(FILE, copy / FILE.name)
+    refused_inside_and_read_outside(workdir, copy, copy / FILE.name)
+
+
+def test_the_user_s_agent_settings_are_unreadable_in_the_sandbox(tmp_path):
+    projects = Path.home() / ".claude" / "projects"
+    files = sorted(f for f in projects.rglob("*") if f.is_file()) if projects.is_dir() else []
+    if not files:
+        pytest.skip(f"{projects} holds no file on this machine: nothing to refuse")
+    workdir = prepared(tmp_path)
+    memory = next((f for f in files if f.name == "MEMORY.md"), files[0])
+    refused_inside_and_read_outside(workdir, projects, memory)
+
+
+def test_the_user_s_home_is_fresh_and_empty_and_HOME_names_it(tmp_path):
+    workdir = prepared(tmp_path)
+    sh = shutil.which("sh")
+    assert sh
+    done = sandboxed(workdir, sh, "-c", 'printf "%s\\n" "$HOME"; ls -A "$HOME"; echo end')
+    assert done.returncode == 0, done
+    home, *listed = done.stdout.splitlines()
+    assert listed == ["end"], done.stdout  # readable, and empty
+    assert Path(home).is_dir() and Path(home).resolve() != Path.home().resolve(), home
+    for checkout in checkouts():
+        assert not Path(home).resolve().is_relative_to(checkout.resolve()), (home, checkout)
+
+
+def test_the_sandbox_reads_the_client_it_is_given_and_no_other(tmp_path):
+    workdir = prepared(tmp_path)
+    client = tmp_path / "client"
+    client.mkdir()
+    sh = shutil.which("sh")
+    assert sh
+    (client / "lines.txt").write_text("the client's own data\n")
+    cat = shutil.which("cat")
+    assert cat
+    given = sandboxed(workdir, cat, str(client / "lines.txt"), client=client)
+    assert given.returncode == 0 and given.stdout == "the client's own data\n", given
+    not_given = sandboxed(workdir, cat, str(client / "lines.txt"))
+    assert not_given.returncode != 0 and not_given.stdout == "", not_given
