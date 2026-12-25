@@ -10,7 +10,7 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
   - a process ontology (lifecycle and AICC state machines that decide which actions are admissible, with guidance);
   - a metric vector (losses that stand in for the organisation's goals);
   - a logging policy (what triggers a log, what is logged when it fires, how and where);
-  - a role policy (which roles may take which actions, in standard role-based access control kept minimal; identities and role assignments come from an upstream authority).
+  - a role policy (roles mapped from an upstream identity and role authority; core role-based access control, kept minimal).
 - **A deployed instance** is a running MCP server of one class, in one situation. A class can have any number of instances.
 
 Operators use an instance together to coordinate the work that regulates the real world. byoo's job is to make the right way the easy way: show each operator what is theirs to do and why, given the state and their role, refuse what a MUST forbids, warn on what a SHOULD discourages, and record what was done.

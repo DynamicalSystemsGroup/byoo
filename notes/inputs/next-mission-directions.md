@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 13:38 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 13:43 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -352,3 +352,15 @@ Said at about 13:34.
 Said at about 13:38.
 
 > logging policy needs to depend on the kinds of events process ontology and domain ontology define so we can say what needs to be logged in terms of what triggers a log and what gets logged when the trigger fires
+
+## 53. Domain–metric, not metric–domain
+
+Said at about 13:43, on the dependency figure.
+
+> i think this should be Domain-metric
+
+## 54. Revisit the mission package after iterations
+
+Said at about 13:43.
+
+> you need to do another broad consistency and drift check. we always need to revisit our mission package after iterations to make sure the whole thing is ready.

@@ -27,7 +27,7 @@ byoo is an abstract base class for MCP servers that serve the SOP role in an org
 - Under the chief engineer's mandate, the ACE approves package scopes and accepts packages; the architecture review and every merge to `main` are his.
 - Ask the supervisor only problem-level questions, one at a time, with plain options. Details become *(default)* items, approved together.
 - Approvals and acceptances are verbal. Each is quoted with the time in the package's decisions file (`work-packages/WPn-decisions.md`; the mission's in `work-packages/MISSION-2-decisions.md`).
-- Formal documents (scopes, primers, guides) synthesise the supervisor's intent in their own terms. His words are quoted verbatim only in `notes/inputs/` and in approval records.
+- Formal documents (scopes, primers, guides) synthesise the supervisor's intent in their own terms. His words are quoted verbatim only in `notes/inputs/`, in approval records, and where `ORG.md` cites his recorded decisions.
 - Work is test first, in small units of about 600 lines or fewer, each reviewed fresh before it is merged.
 
 ## Branching

@@ -36,7 +36,7 @@ Most of byoo's ideas have been built before, in DSG's and BlockScience's work, u
 
 **Protocols and Institutions** (Zargham and Ben-Meir; public). Organisation as GDS, protocol as Uₓ, property as loss V, institution as ΔV ≤ 0 under the protocol; stability as enduring pattern, second-order rules, bounded non-compliance, polycentric action-situations. *Takes:* the whole framing (primer §2–3). *Leaves:* proofs.
 
-**An unpublished DSG draft on data** (abstracted). Data as the serialised output of a computation; source data, information, knowledge, understanding and decision as modalities produced by modes of processing; an effective system processing data from an effected system and acting back on it; "intelligence" (efficiency, internal) and "wisdom" (effectiveness, needing the effected system) as KPIs. *Takes:* byoo as an effective system that observes and acts on an effected one; two kinds of loss. *Leaves:* the DIKUD taxonomy as a required structure.
+**An unpublished DSG draft on data** (abstracted). *Takes:* byoo as an effective system that observes and acts on an effected one; two kinds of loss.
 
 **Data Mesh Architecture: Interoperability, Co-Operation, and Co-Regulation** (Sisson, Nabben, Ben-Meir and Zargham, 2024). Domain data product owners own the full stack of their product; quality is judged at each hand-off, when one owner agrees to take another's product; every processing mode shares acquire, conform, enrich, aggregate, publish; governance by co-regulation, subsidiarity and polycentricity, with terms and service levels as protocols. *Takes:* authority per kind of fact; confirm as the hand-off; byoo used by agreement across organisations. *Leaves:* data-market economics.
 

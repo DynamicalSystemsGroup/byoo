@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. One approval covers this scope with its defaults, `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3). Nothing is executed before approval. |
+| **Status** | DRAFT. One approval covers this scope with its defaults, `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3; phase 3 refined after the architecture review). Nothing is executed before approval. |
 | **Supervisor (accountable)** | mzargham |
 | **Records** | Approval: verbal, quoted with the time in `work-packages/MISSION-2-decisions.md`. Acceptance: his merge of the phase-7 milestone PR |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), from `main` after M4 |
@@ -18,8 +18,8 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
   - A **process ontology**: lifecycle and AICC state machines that decide which actions are admissible in each state, with normative guidance.
   - A **metric vector**: losses that stand in for command's goals in the real world; it may be empty.
   - A **logging policy**: what triggers a log, what is logged when the trigger fires, how and where. The logs themselves live outside byoo.
-  - A **role policy**: which roles may take which actions. It is core role-based access control, orthogonal to the process ontology's state-based admissibility, with identities and role assignments from an upstream authority (G9).
-  - **Coupling policies**: where two parts must meet, the link is a declaration of its own, so that no part refers to another: which roles may take which actions; which domain facts a process condition observes and a step may write; which state an oracle evaluates; which actions need which improvement rule; which process and domain events trigger a log, and what is logged when they fire.
+  - A **role policy**: the roles, and how the upstream identity and role authority's claims or groups map onto them: core role-based access control, orthogonal to the process ontology's state-based admissibility (G9). Which role may take which action is its role–process coupling.
+  - **Coupling policies**: six declarations, each joining two parts that must meet, so that no part refers to another (figure below; `notes/mission-2/architecture/coupling-hypothesis.md`).
 - **A deployed instance**: a running MCP server of one class, embedded in one action situation. It is a data product that operators use to read the situation and coordinate. A class can have any number of instances.
 
 The repository defines the base class, carries a few example classes, and shows how to write, instantiate and use one's own: bring your own ontology.
@@ -64,21 +64,21 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 | Mediation through the MCP server: admissible actions and guidance; MUST and MUST NOT refused; SHOULD and SHOULD NOT warned; writes through declared affordances; sensors read and actuators driven; outside change noticed | The real world, the sensors and actuators themselves, and operators' actions in the world (byoo records their reports) |
 | Logging what the policy says, to the stores it names | The log stores, and analysis of the logs |
 | Each concrete class served as an MCP server with a command line; its container image definition and local build | Hardware, registries, production deployment, hosting, security, and identity and role authorities: the custodian's |
-| A minimal role policy (core role-based access control); checking credentials and role assignments with an upstream authority through a drop-in interface | A richer identity and role policy (future scope) |
+| A minimal role policy (core role-based access control); checking credentials and role assignments with an upstream identity and role authority through a drop-in interface | A richer identity and role policy: hierarchies, constraints, attributes, delegation (future scope) |
 | A few example classes, the guides, the rendered procedure | Organisations' own SOPs, which supply test cases; goals, policy and authorities, which are command's; writing oracles |
-| | Future scope: glossary views of a domain (upstream) and reporting to other data products (downstream; `notes/directions/views-and-reporting.md`). Also out: being a mission twin (byoo could be its SOP part); enforcing use |
+| | Future scope: glossary views of a domain (upstream) and reporting to other data products (downstream; `notes/directions/views-and-reporting.md`). Also out: being a mission twin (byoo could be its SOP part) |
 
 ## Goals
 
-- **G1. Five loosely coupled parts behind contracts.** The contracts assume no representation and no surface. No part refers to another; where two must meet, a coupling policy joins them by name; each binds to the outside world through its own drop-in interface; one part changes or swaps without touching another. Errors are typed, so that a conformance finding is never mistaken for a bug.
+- **G1. Five loosely coupled parts behind contracts.** The contracts assume no representation and no surface. No part refers to another; where two must meet, a coupling policy joins them by name; each part that binds outside does so through its own drop-in interface; one part changes or swaps without touching another. Errors are typed, so that a conformance finding is never mistaken for a bug.
 - **G2. Procedures from two loopy blocks.** Lifecycles, with AICC loops inside stages, run many cases at once.
-  - Two checks are evaluated separately, and both must permit: the process's, by stage, step, observed state, affordance and, where required, the estimated change in the metrics; and the role policy's, by the actor's roles (G9). Neither reads the other's inputs; the base enforces their conjunction.
+  - Two checks are evaluated separately, and both must permit: the process's, by stage, step, observed state, affordance and, where required, the estimated change in the metrics; and the role policy's, by the actor's roles (G9).
   - MUST and MUST NOT are guards, and a violation is refused.
   - SHOULD and SHOULD NOT raise warnings.
   - MAY and MAY NOT are guidance.
 - **G3. A domain over systems byoo does not own.** Each kind of fact has one authoritative system. Outside change is noticed and never overwritten. Facts move between systems only by declared actions. Another system can read an instance's state.
 - **G4. The metric vector.** The metrics are surrogates for command's goals, held in a versioned declaration that command may rescope. Oracles are typed and drop in. The process estimates each action's effect and requires elementwise or directional improvement, or lets the metrics only inform. The aim is a declared tolerance around zero.
-- **G5. The logging policy.** Each class states what triggers a log and what is logged when it fires, in terms of the events and facts its process and domain ontologies define, and byoo logs exactly that, outside the instance, by established big-data practice. The full state is never assumed to be persisted.
+- **G5. The logging policy.** Each class states what triggers a log and what is logged when it fires, through its process–logging and domain–logging couplings, over the events those ontologies define and the base's own, and byoo logs exactly that, outside the instance, by established big-data practice. The full state is never assumed to be persisted.
 - **G6. The operator first.** Each class renders as a readable procedure, and each operator gets a view of their own work. Each instance serves MCP and a command line. Guides cover the whole path, from writing a class to using an instance.
 - **G7. Examples that test and teach.** A few instantiable example classes:
   - the existing processes and domains, rebuilt over RDF, SysML v2, SQLite and MongoDB;
@@ -86,7 +86,7 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 
   The catalogue is outlined.
 - **G8. Simpler and documented.** Smaller, clearer and leaner in dependencies than at M3. Laid out and documented to scientific Python practice, so that standard tools generate the reference documentation from the code.
-- **G9. Who may do what, kept minimal.** Identities and role assignments come from an upstream authority, consulted like an oracle; byoo owns neither. Through a typed, drop-in interface, byoo checks the actor's credential and binds the verified identity to roles. The role policy is core role-based access control, reusing existing standards and interface contracts rather than inventing its own; a richer identity and role policy is future scope.
+- **G9. Who may do what, kept minimal.** Identities and role assignments come from an upstream identity and role authority, consulted like an oracle; byoo owns neither. Through a typed, drop-in interface, byoo checks the actor's credential and binds the verified identity to roles. The role policy is core role-based access control; a richer identity and role policy is future scope.
 
 ## Non-goals
 
@@ -94,7 +94,6 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 - A third building block, a workflow engine or a tradespace adapter *(default)*.
 - Persisting or rebuilding the full state; a data platform for the logs *(default)*.
 - Enforcing use, administering the systems byoo touches, or a synchronisation engine.
-- Role policy beyond core role-based access control (hierarchies, constraints, attributes, delegation) *(default)*.
 - Rebuilding the catalogued systems here; surfaces beyond MCP and the command line *(default)*.
 - Publishing the documentation site (#32; the documentation builds locally), the PyPI release (#31), a hosted service (#34), a graphical interface, performance work.
 
@@ -127,7 +126,7 @@ Research, then architecture and interface contracts, then detailed design, all b
 | D-2 | **Architecture record**: the functional architecture (what the base, a class and an instance must do and refuse); the logical architecture (the parts, blocks and their relations across the three levels); the architecture trade studies: declaring the blocks and the metric vector, the domain interface across four representations, oracles, the logging policy's form, `gds-core`, MCP and image packaging; the role policy against role-based access control standards, and the identity and role authority interface; the **coupling analysis** of the five parts: at class level, which parts must meet and the coupling policy that joins each pair; at instance level, what each binds to outside and the order of the checks at action time | G1 to G6, G8, G9 |
 | D-3 | **Interface contracts**: between the base and each part (domain, process, metric vector, logging policy, role policy) and each coupling policy (including what each stage and step may write) and between an instance and what lies outside it (systems through domain adapters, oracles, log stores and the event schema, the identity and role authority, the MCP surface); each with its invariants and version; every catalogue outline checked for fit | G1 to G6, G9 |
 | D-4 | **Detailed design record**: each component's physical design inside the contracts; component trade studies (tools for SysML v2, SQLite and MongoDB; log formats and stores); the prototypes' findings | G1 to G9 |
-| D-5 | **The refactored base**, implementing D-3's contracts as code and serving each class as an MCP server with a command line and an image definition | G1 to G6, G9 |
+| D-5 | **The refactored base**, implementing D-3's contracts as code and serving each class as an MCP server with a command line and an image definition | G1 to G6, G8, G9 |
 | D-6 | **Four representations** (RDF, SysML v2, SQLite, MongoDB), each with an example, and one example spanning systems | G3, G7 |
 | D-7 | **Example classes**: the existing processes and domains rebuilt; OB-CAIE and DEER | G7 |
 | D-8 | **Operator surface and documentation**: the operator's view; the rendered procedure; guides from writing a class to instantiating it (twice) and using it; the documentation source with its generated API reference | G6, G8 |
@@ -156,8 +155,8 @@ Research, then architecture and interface contracts, then detailed design, all b
 | R-13 | No change to `src/byoo` before the detailed design is accepted, except phase 0's units; after the architecture review, a change to an interface contract goes back to the chief engineer; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` and of the contracts against the review records; D-1 to D-4 |
 | R-14 | Bring your own: a user writes a class outside the repository with no change to byoo; any class runs as two instances side by side with separate state, cases and logs; the guides' path runs as written | A class in a temporary folder outside the repository; two instances of one example; the guides run as tests through the installed command and MCP |
 | R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; a strict documentation build in CI |
-| R-16 | The role policy permits an action when the role–process coupling grants it to one of the actor's roles; it and the process's admissibility (R-4) are evaluated independently, neither reading the other's inputs, and the base permits an action only when both do; identities and role assignments come from a declared upstream authority through a typed, drop-in interface: byoo checks the actor's credential with it, binds the verified identity to roles, and keeps no identities or assignments of its own; the role policy uses the core role-based access control model and its terms; refusals are typed apart: not permitted to the role, credential not verified, and authority unreachable (cannot be determined) | Tests varying role alone and state alone, each check run with the other stubbed; an action allowed by state and refused by role, and the reverse; one stub authority swapped for another with no code change; an invalid credential and an unreachable authority each refused with its own type; D-2 traces the terms to the standard |
-| R-17 | No part refers to another; each pair of parts that must meet is joined by a coupling policy naming both, as D-2 declares; the couplings form no cycle and are checked at assembly; no part's code calls another's; a part, its outside binding (domain adapters, oracles, log stores, the authority) or a coupling policy can be swapped, revising only the coupling policies that name what changed | An assembly test refusing a part that names another, an undeclared coupling, or a cycle; one swap test per part, the other parts unchanged; the coupling matrix in D-2 checked against the code by a test |
+| R-16 | The role policy permits an action when the role–process coupling grants it to one of the actor's roles; it and the process's admissibility (R-4) are evaluated independently, neither reading the other's inputs, and the base permits an action only when both do; identities and role assignments come from a declared upstream authority through a typed, drop-in interface: byoo checks the actor's credential with it, binds the verified identity to roles, and keeps no identities or assignments of its own; refusals are typed apart: not permitted to the role, credential not verified, and authority unreachable (cannot be determined) | Tests varying role alone and state alone, each check run with the other stubbed; an action allowed by state and refused by role, and the reverse; one stub authority swapped for another with no code change; an invalid credential and an unreachable authority each refused with its own type; D-2 traces the terms to the standard |
+| R-17 | No part refers to another; each pair of parts that must meet is joined by a coupling policy naming both, as D-2 declares; parts refer to nothing and couplings only to parts, which assembly checks; no part's code calls another's; a part, its outside binding (domain adapters, oracles, log stores, the authority) or a coupling policy can be swapped, revising only the coupling policies that name what changed | An assembly test refusing a part that names another, or an undeclared coupling; one swap test per part, the other parts unchanged; the coupling matrix in D-2 checked against the code by a test |
 
 ## Definitions
 
@@ -171,14 +170,14 @@ Research, then architecture and interface contracts, then detailed design, all b
 - Command and the custodian stand outside the process ontology: their acts arrive as versioned declarations and as systems with affordances; a process's actors are operators.
 - Authority is declared per kind of fact; research may refine the grain.
 - Oracles follow the data-science pipeline convention (a batch of states in, a row of losses per state out, with names) and need no pipeline library; one that cannot evaluate a state returns a typed "cannot be determined".
-- R-12 counts the core only; the representation packages are reported beside it. The MCP SDK sits in the surface package unless the architecture (D-2) finds the core needs it.
+- R-12 counts the core only; the representation packages are reported beside it. The MCP SDK sits in the surface package unless the architecture (D-2) finds the core needs it. The R-12 count script lives under `scripts/`.
 - byoo provides each class's image definition and a local build; publishing images and the hardware are the custodian's.
 - The default log store is local append-only files, partitioned by date and case, using only the standard library; other formats and remote stores come from D-4, outside the core.
 - SQLite and MongoDB are tested against real local stores; `gds-core` is surveyed, never a dependency; other tools come from D-4.
 - Example classes are synthetic and borrow structure only.
-- The role policy is core role-based access control as NIST defines it (prior-art index), implemented directly or by a maintained library outside the core (R-12). The authority interface reuses existing standards, such as the authenticated subject under the MCP authorization specification, with roles from its claims or groups; for tests and local use a file stands in, as the first mission's bindings do. byoo authenticates no one by itself. The R-12 count script lives under `scripts/`.
+- The role policy is core role-based access control as NIST defines it (prior-art index), implemented directly or by a maintained library outside the core (R-12). The authority interface reuses existing standards, such as the authenticated subject under the MCP authorization specification, with roles from its claims or groups; for tests and local use a file stands in, as the first mission's bindings do. byoo authenticates no one by itself.
 - The non-goals marked *(default)*.
-- The documentation follows DSG's house style, as in `tradespace` and `knowledgecomplex`: MkDocs with the Material theme, mkdocstrings' Python handler reading NumPy-style docstrings, and strict builds; it is organised as tutorials, how-to guides, explanation and reference. `docs/` holds the documentation source; the first mission's build records move out of it where nothing reads them, and Mission 2's research and design records go under `notes/mission-2/`. Code stays under `src/byoo/` and `packages/`.
+- The documentation follows DSG's house style, as in `tradespace` and `knowledgecomplex`: MkDocs with the Material theme, mkdocstrings' Python handler reading NumPy-style docstrings, and strict builds; it is organised as tutorials, how-to guides, explanation and reference. `docs/` holds the documentation source; the first mission's build records move out of it where nothing reads them, and Mission 2's research and design records go under `notes/mission-2/`.
 
 ## Decisions
 

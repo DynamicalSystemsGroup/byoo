@@ -57,7 +57,7 @@ Five further points matter for byoo.
 | X, the state space | Defined by the **domain ontology**; the facts live in systems byoo does not own, each kind with one authoritative source |
 | x, seen in part | byoo's own state is an **observer**: observations with source and time, plus derived and process facts byoo is authoritative for |
 | U, all possible actions | Everything the systems afford: read, write, execute |
-| Uₓ, the protocol | The conjunction of two separately evaluated checks: the **process ontology**'s admissibility (with its process–domain coupling) by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), and the **role policy**'s permissions (its role–process coupling) for the actor's roles, whose identity and roles an upstream authority supplies like an oracle (R-16) |
+| Uₓ, the protocol | The conjunction of two separately evaluated checks: the **process ontology**'s admissibility (with its process–domain coupling) by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), and the **role policy**'s permissions (its role–process coupling) for the actor's roles (R-16) |
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
@@ -66,7 +66,7 @@ Five further points matter for byoo.
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The metrics held within a declared tolerance around zero; zero need not be reached or held |
 | Trajectory | Logged as far as the **logging policy** directs (scope R-8, R-9); the state stays in its authoritative systems |
-| Observables and controllables | What each role may do (the role policy); what it may read stays open for D-2 |
+| Observables and controllables | What each role may do (the role–process coupling); what it may read stays open for D-2 |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
 ## 4. Levels, arena and parties
@@ -96,7 +96,7 @@ A written SOP maps onto a concrete class:
 | The procedure | The process ontology |
 | A run of it (a letter, a term, an evaluation) | A case, with its own position in the blocks |
 | A step, a decision point | A lifecycle stage; an AICC step |
-| A role and its responsibilities | A role in the role policy, and the actions it permits |
+| A role and its responsibilities | A role in the role policy; the actions it may take, in the role–process coupling |
 | A record | A fact in its authoritative system |
 | What to log, when, where and how | The logging policy: triggers and payloads drawn from the process's and domain's events, through its couplings |
 | A check | Conform, and the metric vector |
