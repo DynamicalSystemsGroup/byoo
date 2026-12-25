@@ -97,8 +97,8 @@ def _refused_early(got: dict, limit: int, seconds: float = 2.0) -> None:
     stopped_at = got["written"]  # characters of Turtle the serialiser was let write
     assert stopped_at <= limit + 65_536, stopped_at
     assert got["text"] == refused_for(limit)
-    assert got["took"] < seconds, got["took"]
-    assert got["peak"] < 500 * 1024 * 1024, got["peak"]
+    assert got["took"] < budgets.seconds(seconds), got["took"]
+    assert got["peak"] < budgets.held_under(500 * 1024 * 1024), got["peak"]
 
 
 # ---- a record far past the setting is refused where the output passes it --------------------------------------

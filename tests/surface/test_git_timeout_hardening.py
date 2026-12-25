@@ -380,7 +380,8 @@ def test_a_git_that_floods_its_output_is_stopped_past_the_cap_with_memory_held_s
     assert out.get("kind") == RAISED, out
     one_line(out["found"])
     assert "`git for-each-ref`" in out["found"] and "output over the limit" in out["found"], out
-    assert out["took"] < 1.4 and out["grew_mb"] < 80, out
+    assert out["took"] < budgets.seconds(1.4), out
+    assert out["grew_mb"] < budgets.held_under(80 * 10**6) / 10**6, out
     assert _strays(script) == []
 
 

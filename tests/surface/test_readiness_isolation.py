@@ -11,8 +11,8 @@ when the store does not answer:
   cannot be stopped) are held to `sdk.READY_LIMIT`, so a store that stays hung does not grow the process, and a
   store that answers again is answered 200 again.
 
-Each case runs in a process of its own, killed after 10 seconds (a hang is a failed assertion, never a hung
-test run); the children are small (one service over a memory store).
+Each case runs in a process of its own, killed at `KILL` (a hang is a failed assertion, never a hung test run);
+the children are small (one service over a memory store).
 """
 
 from __future__ import annotations
@@ -26,6 +26,14 @@ from support import budgets
 
 HERE = Path(__file__).resolve().parent
 
+PROBE = 1.0
+"""The base in seconds of the time a probe may take (`budgets.seconds`); the child stops waiting for a probe at twice
+it, scaled by the same factor, so that the probe's own limit sits above the bound at every factor."""
+KILL = 2 * 7 * (0.5 + PROBE)
+"""The base of a case's time limit: twice seven probes, each at its bound (`READY_BOUND`, 0.5 in the child, and
+`PROBE`), so that the kill sits above the bounds at every factor; the longest case (it recovers) runs eight
+probes and a 0.5 s sleep, which the doubling still covers."""
+
 CHILD = r"""
 import json, os, sys, threading, time
 
@@ -36,7 +44,7 @@ from byoo_surface.mcp.server import Service, hosted_app
 from surface_kit import ANA, ISSUER
 from test_readiness import INSTANCE, _memory_surface
 
-scenario = sys.argv[1]
+scenario, wait = sys.argv[1], float(sys.argv[2])
 sdk.READY_BOUND = 0.5
 held = threading.Event()  # never set before the end: whatever waits on it is hung
 released = threading.Event()
@@ -85,7 +93,7 @@ def flood():
         pass
 
 
-def probe(timeout=2.0):
+def probe(timeout=wait):
     began = time.monotonic()
     try:
         got = httpx.get(base + sdk.READY_PATH, timeout=timeout)
@@ -106,7 +114,7 @@ else:
     before = threading.active_count()
     answers = []
     for _ in range(7):
-        answers.append(probe(timeout=2.0))
+        answers.append(probe())
         if not isinstance(answers[-1][0], int):
             break
     out["probes"] = answers
@@ -121,13 +129,13 @@ os._exit(0)
 
 
 def _run(scenario: str) -> dict:
-    """One scenario in a process of its own, killed at 10 s; its answers, or `{"killed": True}`."""
+    """One scenario in a process of its own, killed at `KILL`; its answers, or `{"killed": True}`."""
     done = run_child(
         CHILD,
-        args=[scenario],
+        args=[scenario, str(float(budgets.seconds(2 * PROBE)))],
         env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(HERE)},
         input="",
-        timeout=10,
+        timeout=KILL,
     )
     if done.outcome == "timed out":
         return {"killed": True}
@@ -137,35 +145,35 @@ def _run(scenario: str) -> dict:
 
 def test_the_probe_answers_in_under_a_second_while_the_token_hook_is_blocked_by_many_requests():
     got = _run("hook")
-    assert "killed" not in got, "the run did not end in 10 seconds"
+    assert "killed" not in got, f"the run did not end at its limit (a base of {KILL:g} s)"
     for status, length, seconds in got["probes"]:
         assert (status, length) == (200, 0), got
-        assert seconds < budgets.seconds(1.0), got
+        assert seconds < budgets.seconds(PROBE), got
 
 
 def test_the_probe_answers_in_under_a_second_while_many_tool_calls_are_blocked():
     got = _run("calls")
-    assert "killed" not in got, "the run did not end in 10 seconds"
+    assert "killed" not in got, f"the run did not end at its limit (a base of {KILL:g} s)"
     for status, length, seconds in got["probes"]:
         assert (status, length) == (200, 0), got
-        assert seconds < budgets.seconds(1.0), got
+        assert seconds < budgets.seconds(PROBE), got
 
 
 def test_a_store_read_that_hangs_is_answered_503_within_the_bound_and_never_hangs_the_route():
     got = _run("store")
-    assert "killed" not in got, "the run did not end in 10 seconds"
+    assert "killed" not in got, f"the run did not end at its limit (a base of {KILL:g} s)"
     probes = got["probes"]
     assert len(probes) == 7, got
     for status, length, seconds in probes:
         assert (status, length) == (503, 0), got
-        assert seconds < 0.5 + budgets.seconds(1.0), (
+        assert seconds < 0.5 + budgets.seconds(PROBE), (
             got
-        )  # the bound (0.5 in this run) and a second to spare
+        )  # the bound (0.5 in this run) and a probe's own base
 
 
 def test_reads_under_way_are_held_to_the_limit_so_a_store_that_stays_hung_does_not_grow_the_process():
     got = _run("store")
-    assert "killed" not in got, "the run did not end in 10 seconds"
+    assert "killed" not in got, f"the run did not end at its limit (a base of {KILL:g} s)"
     assert 0 <= got["threads_grown"] <= sdk.READY_LIMIT, got
     beyond = got["probes"][sdk.READY_LIMIT :]
     bound = budgets.seconds(0.3)
@@ -174,5 +182,5 @@ def test_reads_under_way_are_held_to_the_limit_so_a_store_that_stays_hung_does_n
 
 def test_a_store_that_answers_again_is_answered_200_again():
     got = _run("recovers")
-    assert "killed" not in got, "the run did not end in 10 seconds"
+    assert "killed" not in got, f"the run did not end at its limit (a base of {KILL:g} s)"
     assert got["after"][:2] == [200, 0], got

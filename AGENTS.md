@@ -1,6 +1,6 @@
 # byoo: instructions for agents
 
-byoo is an abstract base class for MCP servers that serve the SOP role in an organisation. A concrete class equips it with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy, joined by coupling policies, and each deployed instance helps operators carry out one procedure. The current work is Mission 2, which refactors byoo to that design: [`MISSION-2.md`](MISSION-2.md) (scope), [`MISSION-2-primer.md`](MISSION-2-primer.md) (theory) and [`MISSION-2-prior-art.md`](MISSION-2-prior-art.md) (sources). `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
+byoo is an abstract base class for MCP servers that serve the SOP role in an organisation. A concrete class equips it with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy, joined by coupling policies, and each deployed instance helps operators carry out one procedure. The current work is Mission 2, which supersedes the first mission and refactors byoo to that design, aiming at a minimum viable product: [`MISSION-2.md`](MISSION-2.md) (scope), [`MISSION-2-primer.md`](MISSION-2-primer.md) (theory) and [`MISSION-2-prior-art.md`](MISSION-2-prior-art.md) (sources). `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
 
 ## Read first
 
@@ -42,7 +42,7 @@ byoo is an abstract base class for MCP servers that serve the SOP role in an org
 - **Record times** come from `TZ=America/New_York date`, never typed by hand.
 - **The shared checkout**: no `--amend`, no reset, and no killing a process except by its PID.
 - **Outward acts are the supervisor's**: merges to `main`, tags, releases, publishing, and repository settings.
-- **`packages/scat-tools/`** is scat-tools at `ae1ba7d`. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept because its tests read them; they are not instructions for byoo's agents.
+- **`packages/scat-tools/`** is scat-tools at `ae1ba7d`. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept while its tests read them; they are not instructions for byoo's agents.
 
 ## Tooling
 
