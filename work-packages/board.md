@@ -275,20 +275,21 @@ Merged into dev since 08:3x: gate44 (WP8-CI1 H1, H2, G, R, T, P, M; WP6e-TS-E1; 
 
 Details, rulings and the gate50 plan: `work-packages/briefs/pm-handover.md` (PM5 section).
 
-## State at 24 Dec 21:30 (PM6; supersedes the rows and sections above where they differ)
+## State at 24 Dec 23:11 (PM6; supersedes the rows and sections above where they differ)
 
-Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, PM5, Linux proof ci/gate51b) and gate51b (WP6b2-B4b, WP6b2-B5 (B5a, B5b), WP8-CI1-S, G51-fix; d8258828, macOS gate51 plus the gate51b partial green, ci/gate51b run 51704441987 green) and WP8-GUARD-SCOPE (1488b6dc, PM5: the gate guard acts only on runs located in our trees; restarted as pid 54006). WP6b-2's units are all on dev; its acceptance review is the ACE's and waits for WP6b2-B4c (the list-value sign-off bypass, top priority, in gate52).
+Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, PM5, Linux proof ci/gate51b), gate51b (WP6b2-B4b, WP6b2-B5 (B5a, B5b), WP8-CI1-S, G51-fix; d8258828), WP8-GUARD-SCOPE (1488b6dc, PM5: the gate guard acts only on runs located in our trees) and gate52 (WP6b2-B4c, TQ1-U1a, TQ1-U4, WP6e-U1; 0539baed, macOS green and ci/gate52 run 51717558976 green; fork-with-threads warnings 21, against gate51's 1518). WP6b-2's units, B4c included, are all on dev: its acceptance review is the ACE's.
 
 | Unit | Head | State | Next |
 |---|---|---|---|
-| TQ1-U1a (pool fork fix) | 25f24903 | review: no block so far; round 2 delta-checked | timing pairs (running), then gate52 |
-| TQ1-U4 (state across files) | bbd1d978 | review round 2 (ACE ruling (c): four registrations named exempt); round 2 delta-checked | heavy files and the whole-tree collect, then gate52; scat_records module rename after the dev merge |
-| WP6e U1 (heavy-on-glossary, FW-20) | 5256da71 | built (reviewed; round 4 delta-checked); rulings: record_statement trial marking as the pairing's coupling, the entry point | gate52 (its surface shard covers the entry point) |
-| TQ1-U2c (expected sets from ledgers) | 844e3b2d | review (ACE ruling (c): approved scopes untouched; dev merged; strict ledger reading) | gate53 |
-| TQ1-U2a (sizes: step, shown, records) | 592ce58e | review | gate53 |
-| TQ1-U2a-2 (the 66 limit-derived sizes left) | | writing (from U2a's head) | review |
-| TQ1-U2b (sizes: the rest) | | todo (brief carries the 21:20 bound) | after U2a |
-| TQ1 class 1: U1b, then U1c, U1d, U1e | | todo | after U1a and U4 land |
-| TQ1 class 5: U5a, U5b, U5c, seeds prune, duplicates map | | todo | after U4 lands |
+| TQ1-U2c (expected sets from ledgers) | b9f39662 | reviewed (3 rounds), delta-checked; dev merged | gate53 seam fix: tests/support/records.py renamed ledgers.py (U4's folder/module guard) |
+| TQ1-U2a, U2a-2 (sizes: step, shown, records) | in U2b | reviewed, delta-checked (U2a round 3: a child-loaded module imported tests/support) | gate53, inside U2b |
+| TQ1-U2b (sizes: the rest; carries U2a and U2a-2) | c018cdca | reviewed (2 rounds), delta-checked; dev merged | gate53 |
+| TQ1-U1b (the shared child kit; step and process on it) | 39ea6be5 | reviewed PASS; dev merged | gate53 |
+| TQ1-U5a0 (the impostor catalogue, tests/support/hostile.py) | 7c665afa | reviewed (2 rounds), delta-checked; dev merged | gate53 |
+| TQ1-U5a1..U5a4 (F1 prune by folder: assembly; process; step and records; surface, coupling, tiers) | | writing, in parallel, from U5a0's head (re-cut after the map: about 2,400 lines) | review; merge dev after gate53 |
+| TQ1-U4b (children inherit the parent's import roots) | | todo (ACE; brief written) | after U1b merges (shared files) |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U1b lands |
+| TQ1 class 5: U5b (F2), U5c (F3, F7), seeds prune, duplicates map | | todo | after U5a |
+| WP6e U2 onward | | todo | U1 landed in gate52 |
 
 Standing (ACE): dev is merged into each unit before its review and again before its gate. Details: `work-packages/briefs/pm-handover.md` and the shared notes `pm6-notes.md`.
