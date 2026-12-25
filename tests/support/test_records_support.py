@@ -71,3 +71,29 @@ def test_the_ids_of_the_first_column_linked_or_plain():
     assert records.table_ids(TABLE, "FW") == {"FW-1", "FW-2"}
     assert records.table_ids(TABLE, "SCAT") == {"SCAT-NAME"}
     assert records.table_ids(TABLE, "AD") == {"AD-3"}
+
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "Issued: FW-4O, FW-5. Withdrawn: none.",
+        "Issued: FW-1 too FW-46. Withdrawn: none.",
+        "Issued: FW-1 to AX-4. Withdrawn: none.",
+        "Issued: FW-1 to FW-4, , FW-6. Withdrawn: none.",
+        "Issued: FW-1 to FW-4. Withdrawn: FW-2 FW-3.",
+        "Issued: FW-1 to FW-4.",
+        "Issued: . Withdrawn: none.",
+    ],
+    ids=[
+        "digit-letter",
+        "too",
+        "mixed-prefix",
+        "empty-item",
+        "withdrawn-no-comma",
+        "no-withdrawn",
+        "empty-issued",
+    ],
+)
+def test_a_ledger_item_that_is_no_id_or_range_is_refused_not_dropped(tmp_path, line):
+    with pytest.raises(AssertionError, match="ledger"):
+        records.declared_ids(write(tmp_path, line + "\n"), "FW")
