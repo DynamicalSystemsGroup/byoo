@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 12:41 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:47 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -286,3 +286,9 @@ Said at about 12:41.
 > there should be a few example concrete classes in this repo but they are examples. people should be able to instantiate them but this is bring your own ontology precisely because users should be able to make their own. concrete classes are instanceable in duplicate. we want to think of this in ML terms as abstract family, concrete families and instances of data products in production.
 >
 > we're building this software to define the abstract pattern and make it is to define concret classes and then to instantiate and use the services in real life. we need to be able to show how to use it.
+
+## 42. An abstract base class
+
+Said at about 12:47, on the rewritten documents.
+
+> i think we can say its an abstract base class.

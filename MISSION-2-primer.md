@@ -71,7 +71,7 @@ Five further points matter for byoo.
 
 ## 4. Levels, arena and parties
 
-The theory applies at the level of an **instance**: one running MCP server of a **concrete class** (byoo equipped with a domain ontology, a process ontology, a metric vector and a logging policy), with its own trajectory. **byoo** itself is the abstract family and holds no policy; a class can have any number of instances.
+The theory applies at the level of an **instance**: one running MCP server of a **concrete class** (byoo equipped with a domain ontology, a process ontology, a metric vector and a logging policy), with its own trajectory. **byoo** itself is the abstract base class and holds no policy; a class can have any number of instances.
 
 ![The three levels of abstraction](docs/images/abstraction-levels.svg)
 
