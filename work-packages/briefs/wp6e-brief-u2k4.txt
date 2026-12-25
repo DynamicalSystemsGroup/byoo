@@ -1,0 +1,21 @@
+WP6e-U2k4: THE SANDBOX LETS A PROGRAM RESOLVE ITS OWN FOLDERS (a defect U2f's writer found in scripts/usertest/sandbox.sh; fixed under the defects-fixed rule) (PM6, Fri 25 Dec 04:04).
+BASIS, read first:
+- AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (all of it, IMPORTERS IN G3 included);
+- work-packages/briefs/wp6e-brief-u2k.txt (item 5) and work-packages/briefs/wp6e-brief-u2k3-recut.txt (all of it: the sandbox's rulings stand);
+- scripts/usertest/sandbox.sh and tests/usertest/test_sandbox.py as on dev.
+THE DEFECT (macOS): inside the sandbox, /bin/sh's plain `cd DIR` into the working folder or the home fails with "Not a directory", and `mkdir -p "$HOME/x"` fails. The reason: the folders the run's own paths pass through (/private/tmp, and each folder between it and the run's working folder and home) cannot be read, not even their metadata. `cd -P` and bash's own cd work. Real agent users run /bin/sh and mkdir -p, so a run would fail on the harness, not on byoo.
+DO, red first, each failing on an assertion:
+(1) test_sandbox.py (macOS cases, skipped elsewhere as its other macOS cases are): inside the sandbox, `/bin/sh -c 'cd "$WORK" && pwd'`, `/bin/sh -c 'cd "$HOME" && pwd'` and `mkdir -p "$HOME/a/b"` succeed. Each fails at the base.
+(2) sandbox.sh: the macOS profile allows METADATA reads only (file-read-metadata, literal: each entry itself, nothing below it) of every folder from / down to the working folder and down to the home, the run's own temporary folder included. It does not allow reading their contents: a listing of /private/tmp, or of any of those parent folders, stays refused.
+(3) A test that holds this: inside the sandbox, `ls /private/tmp` (and a listing of the working folder's parent) is refused, and a read of a repository file is still refused (the kit's probe, unchanged).
+(4) Linux (bwrap): no change unless the same defect shows there by reading the code. If you change it, say why. It is not run on this machine.
+(5) The header comment names the new allowance and why, in the file's own style.
+GUARDS:
+- G1: no assertion of test_sandbox weakened, its signal cases included (INT at default for the group case, the TERM case with INT ignored at entry);
+- G3: test_sandbox's ids are unchanged except the added ones; importers of test_sandbox and every caller of sandbox.sh (scripts/usertest/, tests/usertest/) are checked and pass;
+- R-2 empty (docs/user-testing src/byoo packages/scat-tools baselines);
+- ruff, vocabulary and --imports; no attribution; no unit ids.
+FILES: scripts/usertest/sandbox.sh and tests/usertest/test_sandbox.py only.
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2k4, branch WP6e-U2k4, cut from dev. Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U2k4/.
+SIZE: under 120 lines.
+REPLY in <= 8 lines.
