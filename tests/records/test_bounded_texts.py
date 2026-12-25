@@ -103,6 +103,14 @@ def echoed(place: str, text: str, *, whole: bool = False) -> bool:
     return MARK + head in place
 
 
+def untagged(place: str, text: str) -> list[str]:
+    """The traces of `text` in `place` that are not the formatter's writing of it (empty when every one is): an
+    escaped head with no mark before it, or the head raw or as `ascii` writes it."""
+    head = _ESCAPE(text[:20])
+    bad = [head] * (place.count(head) - place.count(MARK + head))
+    return bad + [t for t in {text[:20], ascii(text[:20])[1:-1]} - {head} if t in place]
+
+
 def printable_line(text: str) -> bool:
     """No character that would break a line or drive a terminal: a control, a surrogate, a line or paragraph
     separator, a bidirectional control."""
@@ -809,9 +817,15 @@ def test_each_site_echoes_the_formatters_own_writing_of_the_name(
     site, name, make_store, tmp_path, monkeypatch
 ):
     """The site shows the name through `byoo.shown`, in the place it echoes it: the formatter's writing of the name
-    (marked by the spy) is there, not a writing of the site's own beside some other text the formatter wrote."""
+    (marked by the spy) is there, not a writing of the site's own beside some other text the formatter wrote, and each
+    part the site gives holds no trace of the name but the formatter's writing of it."""
     _, shown_of, places = ROUTES[site]
     tagged(monkeypatch)
     for got in places(name, make_store, tmp_path):
+        stray = {k: untagged(v, shown_of(name)) for k, v in got.items()}
+        assert not any(stray.values()), (
+            site,
+            {k: ascii(v[:120]) for k, v in got.items() if stray[k]},
+        )
         held = sorted(k for k, v in got.items() if echoed(v, shown_of(name)))
         assert PLACES[site] in held, (site, held, {k: ascii(v[:120]) for k, v in got.items()})
