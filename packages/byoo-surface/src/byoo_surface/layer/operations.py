@@ -164,9 +164,10 @@ class Outstanding:
 
 @dataclass(frozen=True)
 class CarriedRecord(ProcessRecord):
-    """A process record as the trajectory answer shows it: the record as held, and `entry`, the index into
-    the answer's `entries` of the landing or admission that carries it (`byoo.step.state.carriers`; None
-    only for a record past the last entry's share, which X_P in step with the trajectory never holds)."""
+    """A process record as the trajectory answer shows it: the record as held, and `entry`, the position
+    (counted from 0) in the answer's `entries` of the landing or admission that carries it
+    (`byoo.step.state.carriers`; None only for a record past the last entry's share, which X_P in step with
+    the trajectory never holds)."""
 
     entry: int | None = None
 

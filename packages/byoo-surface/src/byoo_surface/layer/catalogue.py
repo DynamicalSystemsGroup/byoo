@@ -147,7 +147,7 @@ GENERIC_SPECS = (
         "The trajectory in order, landings and admissions alike, with the process records they carried.",
         (),
         "the entries, with actor, role and time; and process_records, in landing order, each with entry, the "
-        "index into the entries of the landing or admission that carried it",
+        "position (counted from 0) in the entries of the landing or admission that carried it",
         False,
         ("generic", "trajectory"),
     ),

@@ -303,7 +303,7 @@ No parameters.
 | Field | Value |
 |---|---|
 | Description | The trajectory in order, landings and admissions alike, with the process records they carried. |
-| Returns | the entries, with actor, role and time; and process\_records, in landing order, each with entry, the index into the entries of the landing or admission that carried it |
+| Returns | the entries, with actor, role and time; and process\_records, in landing order, each with entry, the position (counted from 0) in the entries of the landing or admission that carried it |
 | Changes state | no |
 | Source | generic: trajectory |
 
