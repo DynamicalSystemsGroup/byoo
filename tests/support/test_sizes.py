@@ -33,7 +33,7 @@ def test_the_text_constants_are_far_past_every_shown_bound():
 
 
 def test_the_int_constant_has_more_digits_than_the_limit_allows():
-    assert len(str(sizes.PAST_INT_DIGITS)) > shown.INT_DIGITS
+    assert sizes.PAST_INT_DIGITS > 10**shown.INT_DIGITS
 
 
 @pytest.mark.parametrize(
