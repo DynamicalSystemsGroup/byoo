@@ -1,16 +1,36 @@
-"""Sizes the tests use, each written from the limit it tests or says it tests none."""
+"""Sizes the tests use, each written from the limit it tests, or named for the role of a size that tests no limit.
+
+A bare number in a test says nothing about what it exceeds, and does not follow the limit when the limit moves. A test
+that means a limit imports the product constant itself (`byoo.shown.TEXT_BOUND`, `byoo.shown.SORT_CAP`,
+`byoo.bounded.NODES`, `byoo.step.canonical.INT_BITS`). This module holds only the sizes that two or more tests share
+and that are no limit of their own: a text far past every bound, written as a multiple of the bound it is past, and the
+helpers that give a size at, over or under a limit.
+"""
 
 from __future__ import annotations
 
-FAR_OVER_TEXT = 0
-HUGE_TEXT = 0
-LONG_TEXT = 0
-PAST_INT_DIGITS = 0
+from byoo import shown
+
+FAR_OVER_TEXT = 250 * shown.TEXT_BOUND
+"""A text, or a count, far past every shown bound (a million): the test builds it to see the bound hold, whatever the
+bound is. 10**6."""
+
+HUGE_TEXT = 10 * FAR_OVER_TEXT
+"""A text of ten million: a size a test cannot hold many of, past every bound by far. 10**7."""
+
+LONG_TEXT = 25 * shown.TEXT_BOUND
+"""A long text (a hundred thousand), past every shown bound, small enough that a test can build many. 10**5."""
+
+PAST_INT_DIGITS = 10 ** (shown.INT_DIGITS + 700)
+"""A whole number of 5001 digits: past the digits `byoo.shown.INT_DIGITS` allows, and past the interpreter's own
+limit (4300) for writing an int as text. 10**5000."""
 
 
 def over(limit: int, by: int = 1) -> int:
-    return limit
+    """`limit` and `by` more: one past the limit by default, the limit itself at `by=0`, one under at `by=-1`."""
+    return limit + by
 
 
 def text_over(limit: int, factor: int = 2, char: str = "x") -> str:
-    return ""
+    """A text of `char` repeated `limit * factor` times: twice the limit by default."""
+    return char * (limit * factor)
