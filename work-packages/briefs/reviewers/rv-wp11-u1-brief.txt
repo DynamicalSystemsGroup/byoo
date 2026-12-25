@@ -1,0 +1,36 @@
+REVIEW of WP11-U1, the concept audit (PM7, 25 Dec 2026). Branch WP11-U1-audit, commit 4e7779e0, one file:
+notes/mission-2/research/concept-audit.md (279 lines). Read it with `git -C /Users/z/Documents/GitHub/byoo show
+4e7779e0:<path>`.
+
+Agent: a fresh reviewer, a systems engineer checking an audit against the approved scope and the mission. Sceptical,
+evidence first. You commit nothing, edit nothing, and run no test suites.
+
+Read: AGENTS.md; work-packages/WP11-scope-of-work.md (R-1 to R-4, R-9 and R-10 are your checks; R-5 to R-7 belong to
+the count script's unit); MISSION-2.md (whole: goals G1 to G9, R-1 to R-17, the scope table, non-goals, future scope);
+notes/mission-2/architecture/coupling-hypothesis.md; glossary.yaml; docs/contracts/ (element ids); src/byoo at
+5dc1b1a0 (`git show 5dc1b1a0:<path>`, `git ls-tree -r 5dc1b1a0 src/byoo`).
+
+Frozen list, each PASS or FAIL with evidence:
+(R-1) Complete list. Re-run the audit's own listing commands at 5dc1b1a0 and compare counts (67 modules, 294 __all__
+      names, 123 glossary terms, 84 contract ids: PC 35, DC 16, CC 11, AX 22). Check, by your own script or grep, that
+      every source item maps to a row; list any unmapped item.
+(R-2) Every row complete: one verdict of the four, a level and part, a reason citing a goal, a requirement or a
+      measured fact; no empty cell. Check the summary counts (17 kept, 18 block, 33 moved out, 9 removed; 3,307 /
+      5,585 / 5,327 / 779 lines; total 14,998) add up from the rows.
+(R-3) Verdicts agree with MISSION-2.md. Read every row; list each contradiction with the mission text it contradicts
+      and a reconciliation. Judge in particular the five verdicts the writer marks as contestable: the hardening layer
+      kept as blocks (CN-65 to CN-68); atomic apply moved out (CN-51) against R-11 and SCAT's suite; permissions losing
+      stage and status keys and enforcement mode removed (CN-28, CN-29) against R-16; the status scheme as the AICC
+      status of a step and the exemption removed (CN-14, CN-15, CN-21); snapshot, return, migration, admission and the
+      registry removed (CN-72, CN-73). Say for each whether the mission settles it or it is a fair open call.
+(R-4) No row decides a physical choice that mission R-13 reserves for a trade study (tool names may appear as today's
+      facts, never as a reason or a destination).
+(R-9) The commit writes only the deliverable path(s) of this unit: `git show --stat 4e7779e0`.
+(R-10) No private source read (the writer's report says none); no AI attribution in the file or the message;
+      `uv run --frozen ruff format --check notes/mission-2/research/concept-audit.md` (from the shared checkout, read
+      only) is clean.
+
+Triage: a contradiction of MISSION-2.md, an unmapped source item or a wrong count blocks; otherwise listed fixes.
+Machine: no suites; light commands only while the 1-minute load is under 20. Never open
+/Users/z/Documents/GitHub/dsg-ant-private ("none opened"); no reference clone outside byoo is needed.
+Reply (short): each item PASS/FAIL with evidence; a numbered fix list; a verdict; "none opened".
