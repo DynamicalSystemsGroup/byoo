@@ -207,8 +207,10 @@ def test_the_hosted_form_answers_with_the_bound_versions_seed_identity_and_no_in
     pairing = re.search(r"^- Pairing: (.*)$", field(text, "E-1"), re.MULTILINE).group(1)
     assert listed["name"] == entry and listed["accepted"] is True, listed
     assert f"entry `{entry}`" in pairing, pairing
-    for side in ("process", "domain"):
-        assert f"({listed['versions'][side]} at start / " in pairing, (side, listed, pairing)
+    for side in ("process", "domain"):  # the instance's own report, beside the matrix's version
+        reported = re.escape(listed["versions"][side])
+        clause = rf"{side} \S+ \([^;]+ at start / [^;]+; the instance reports [^;]*{reported}"
+        assert re.search(clause, pairing), (side, pairing)
     seeds = [s for s in listed["seeds"] if f"seed `{s}`" in field(text, "E-9")]
     assert len(seeds) == 1, (listed["seeds"], field(text, "E-9"))
     assert state["outcome"] == "error" and state["kind"] == "surface:unknown-instance", state

@@ -6,7 +6,7 @@ is the run's. The user's brief is `briefs/SC-F.1-light-U.txt` beside this record
 ## E-1 Identity of the run (filled before the run)
 
 - Run: persona P2 (first user, "has not used byoo before"), scenario SC-F.1/light (versions personas.md cd8d32d2, scenarios.md 0ad1ccdf), pass 1, date bound Fri 25 Dec 2026, 04:06 New York; run date <date>
-- Pairing: process light (ant light process at start / <at end>); domain ant (ANT domain entry (ant-rdf core vocabulary, conformed) 0.1.0-draft+d71b34e.1 at start / <at end>); the registry entry `ant`, the pairing the onboarding's path uses and the matrix assembles (docs/registry/matrix.md); no fallback needed
+- Pairing: process light (0.1.0+d71b34e at start / <at end>; the instance reports the name only, ant light process); domain ant (0.1.0-draft+d71b34e.1 at start / <at end>; the instance reports ANT domain entry (ant-rdf core vocabulary, conformed) 0.1.0-draft+d71b34e.1); the registry entry `ant`, the pairing the onboarding's path uses and the matrix assembles (docs/registry/matrix.md); no fallback needed
 - Surface: operating surface
 - Form: hosted (the disposable environment, `deploy/disposable/up.sh --entries ant`: instance `ant-1`, served over HTTP to a client in another process that shares no store with it); as recorded by the instance <at the run>
 - Real or synthetic run: synthetic

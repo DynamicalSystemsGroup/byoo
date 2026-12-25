@@ -6,7 +6,7 @@ is the run's. The user's brief is `briefs/SC-F.1-heavy-U.txt` beside this record
 ## E-1 Identity of the run (filled before the run)
 
 - Run: persona P1 (first user, "has not used byoo before"), scenario SC-F.1/heavy (versions personas.md cd8d32d2, scenarios.md 0ad1ccdf), pass 1, date bound Fri 25 Dec 2026, 04:06 New York; run date <date>
-- Pairing: process heavy (SCAT lifecycle 0.2.0 at start / <at end>); domain scat (SCAT ontology 0.3.0 at start / <at end>); the registry entry `scat`, the pairing the onboarding's path uses and the matrix assembles (docs/registry/matrix.md); no fallback needed
+- Pairing: process heavy (0.2.0 at start / <at end>; the instance reports SCAT lifecycle 0.2.0); domain scat (0.3.0 at start / <at end>; the instance reports SCAT ontology 0.3.0); the registry entry `scat`, the pairing the onboarding's path uses and the matrix assembles (docs/registry/matrix.md); no fallback needed
 - Surface: operating surface
 - Form: hosted (the disposable environment, `deploy/disposable/up.sh --entries scat`: instance `scat-1`, served over HTTP to a client in another process that shares no store with it); as recorded by the instance <at the run>
 - Real or synthetic run: synthetic
