@@ -76,7 +76,9 @@ def record(variant: str) -> str:
 
 
 def field(text: str, name: str) -> str:
-    return re.split(r"^## ", text.split(f"## {name} ", 1)[1], flags=re.MULTILINE)[0]
+    """The field's text under its heading line, up to the next heading."""
+    body = text.split(f"## {name} ", 1)[1].split("\n", 1)[1]
+    return re.split(r"^## ", body, flags=re.MULTILINE)[0]
 
 
 def given(text: str) -> list[tuple[str, str, str, str, str]]:
