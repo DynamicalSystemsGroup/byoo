@@ -27,7 +27,10 @@ import time
 from collections.abc import Callable
 from typing import Any
 
+from byoo.shown import INT_DIGITS
+
 N_LONG = 1_000_000
+PAST_INT = 10 ** (INT_DIGITS + 700)  # more digits than `byoo.shown.INT_DIGITS` allows (5001)
 
 
 class _Tripwire:
@@ -115,7 +118,7 @@ class SleepyRepr:
 class AllocatingRepr:
     def __repr__(self) -> str:
         TRIPWIRE.tick("AllocatingRepr.__repr__")
-        return "x" * 10**8
+        return "x" * (10**8)
 
     __str__ = __repr__
 
@@ -268,18 +271,18 @@ NAMES: dict[str, Callable[[], str]] = {
     "1000 control characters": lambda: "\x01" * 1000,
     "2000 control characters": lambda: "\x01" * 2000,
     "a str subclass": lambda: HostileStr("sub"),
-    "a long str subclass": lambda: HostileStr("s" * 50_000),
+    "a long str subclass": lambda: HostileStr("s" * (50_000)),
 }
 
 HOSTILE: dict[str, Callable[[], Any]] = {
     **NAMES,
     "an int of 100000 digits": lambda: 10**100_000,
-    "an int of 5000 digits": lambda: 10**5000,
-    "a negative int of 5000 digits": lambda: -(10**5000),
+    "an int of 5000 digits": lambda: PAST_INT,
+    "a negative int of 5000 digits": lambda: -(PAST_INT),
     "an int of 13000 bits": lambda: (1 << 13000) - 1,
     "an int of 100000 bits": lambda: 1 << 100_000,
     "an int subclass": lambda: HostileInt(7),
-    "a huge int subclass": lambda: HostileInt(10**5000),
+    "a huge int subclass": lambda: HostileInt(PAST_INT),
     "nan": lambda: float("nan"),
     "inf": lambda: float("inf"),
     "-inf": lambda: float("-inf"),
@@ -330,7 +333,7 @@ HOSTILE: dict[str, Callable[[], Any]] = {
     "a range": lambda: range(10**18),
     "a slice": lambda: slice("x" * 5000, None),
     "a Decimal": lambda: decimal.Decimal("1E+999999"),
-    "a Fraction": lambda: fractions.Fraction(10**5000, 3),
+    "a Fraction": lambda: fractions.Fraction(PAST_INT, 3),
     "a datetime": lambda: datetime.datetime(2020, 1, 1, tzinfo=datetime.UTC),
     "a path": lambda: pathlib.PurePosixPath("p" * 5000),
     "a function": lambda: lambda: "x" * 5000,

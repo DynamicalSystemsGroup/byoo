@@ -34,7 +34,7 @@ from byoo.coupling import (
     check,
     verify_couplings,
 )
-from byoo.shown import TEXT_BOUND
+from byoo.shown import SORT_CAP, TEXT_BOUND
 
 from .shelf import FACTS, TYPE, ladder, threshold
 
@@ -366,7 +366,7 @@ def aggregate_on(name: str):
 
 
 SETS = {"a set": set, "a frozenset": frozenset}
-PAST_THE_CAP = 100_001  # more members than `sorted_names` reads
+PAST_THE_CAP = SORT_CAP + 1  # more members than `sorted_names` reads
 BAD_MEMBERS = {
     "an int": 5,
     "none": None,

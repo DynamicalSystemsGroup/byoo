@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import sizes
 
 from byoo.process import (
     Action,
@@ -37,6 +38,7 @@ from byoo.process import (
     StatusScheme,
     check_process,
 )
+from byoo.process.ontology import STATUS_FIELD_LENGTH
 from byoo.records import Declaration, RecordStore
 from byoo.step import (
     STEP_KINDS,
@@ -377,9 +379,9 @@ MALFORMED: dict[str, Any] = {
     "a line separator": "sta\u2028te",
     "the key `type`": "type",
     "the key `scopes`": "scopes",
-    "a name of 129 characters": "n" * 129,
-    "a very long name": "n" * 1_000_000,
-    "a very long name with a control character": "n" * 100_000 + "\x00",
+    "a name of 129 characters": "n" * sizes.over(STATUS_FIELD_LENGTH),
+    "a very long name": "n" * sizes.FAR_OVER_TEXT,
+    "a very long name with a control character": "n" * sizes.LONG_TEXT + "\x00",
 }
 
 
@@ -406,7 +408,18 @@ def test_a_malformed_status_field_name_is_refused_as_rr_90_naming_the_type(label
 
 @pytest.mark.parametrize(
     "name",
-    ["status", "state", "phase_2", "état", "a b", "x" * 128, "Type", "scope", "scopes_", "_type"],
+    [
+        "status",
+        "state",
+        "phase_2",
+        "état",
+        "a b",
+        "x" * STATUS_FIELD_LENGTH,
+        "Type",
+        "scope",
+        "scopes_",
+        "_type",
+    ],
 )
 def test_a_well_formed_status_field_name_is_accepted(name):
     assert check_process(with_name(name)) == ()
@@ -482,10 +495,10 @@ def _rr90(*names):
             1,
         ),  # one is malformed, the other well formed: the malformed one only
         (("state", ""), 1),
-        (("x" * 129, "state"), 1),
+        (("x" * sizes.over(STATUS_FIELD_LENGTH), "state"), 1),
         (("type", "state"), 1),  # reserved, and so unusable: one fault
         (
-            ("x" * 129, "y" * 130),
+            ("x" * sizes.over(STATUS_FIELD_LENGTH), "y" * sizes.over(STATUS_FIELD_LENGTH, 2)),
             2,
         ),  # two sets, each malformed: one finding each, none for the difference
         (("", "type"), 2),

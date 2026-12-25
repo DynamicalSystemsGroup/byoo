@@ -7,10 +7,13 @@ test follows the rule with the nearest helper that exists.
 
 ## Rules
 
-1. **Processes.** Start a process only through the shared child runner or `pool_support`. A test writes no
-   watcher loop, worker cap or reader of a child's JSON line of its own. A test starts no thread of its own
-   before a pool map or a fork; any fork with live threads shows in pytest's warnings summary (`filterwarnings`
-   in `pyproject.toml`), and the gate verdicts record the count.
+1. **Processes.** Start a child Python process only through `run_child` (`tests/support/child.py`) or
+   `pool_support`. A test writes no watcher loop, worker cap or reader of a child's JSON line of its own: a time
+   limit is `run_child(timeout=base)`, a memory stop `ceiling=` (or `WATCHER` in a script a test writes out). A
+   start stays outside it only when it needs what script text cannot give: a program's own command line, an
+   interpreter flag, pytest itself, a long-lived or concurrent process, or binary stdin. A test starts no thread
+   of its own before a pool map or a fork; any fork with live threads shows in pytest's warnings summary
+   (`filterwarnings` in `pyproject.toml`), and the gate verdicts record the count.
 2. **Files.** Make files only under pytest's `tmp_path` or `tmp_path_factory`. Never call `tempfile` at import.
 3. **Sizes and whole sets.** Write every size from a named limit: a product constant, a size of the tests'
    sizes module, or a platform limit. Read every expected whole set (all the ids of a record, a registry's count)
@@ -56,9 +59,14 @@ its own text puts on its path the folders it imports from, and a file that also 
 - `tests/support/budgets.py`: `seconds(base)`, a wall-clock bound scaled by a calibration measured once in the run
   (never below the base; a factor over `FACTOR_LIMIT` fails the test), `CHILD_CEILING` and `held_under(base_bytes)`
   (rule 7).
-- *Later:* the child runner and its memory watcher (`tests/support/child.py`, rule 1), the role sizes
-  (`tests/support/sizes.py`, rule 3), the record ledgers (`tests/support/records.py`, rule 3), the hostile values
-  (`tests/support/hostile.py`, rule 6) and the pin tables
+- `tests/support/child.py`: the child runner, `run_child(code)` and its `ChildResult` (`ok`, `no JSON line`,
+  `exit <n>`, `timed out`, `over the ceiling`), and the one memory watcher, `WATCHER` (rules 1 and 7).
+- `tests/support/sizes.py`: the sizes several tests share, each derived from a product limit the tested code reads
+  (rule 3).
+- `tests/support/ledgers.py`: the readers of the records' ledgers, `declared_ids` and `table_ids` (rule 3).
+- `tests/support/hostile.py`: the shared impostor catalogue, `IMPOSTORS` and `grid`, imported only as
+  `support.hostile` (rule 6).
+- *Later:* the pin tables
   (`tests/support/pins.py`, rule 8).
 
 A result that more than one test file reads (a child's run, a built registry) is held by a session fixture in
