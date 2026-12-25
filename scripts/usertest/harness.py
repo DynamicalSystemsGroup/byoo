@@ -61,12 +61,13 @@ order, to OUT/actions.jsonl (one JSON object a line: `tool`, `input`, `id`). The
 (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, each the caller has; a run with neither is refused) reaches it
 by the environment only, as `--pass` does: the fresh home holds no login, and no credentials file is copied
 in. It is never written where the run leaves files: the harness takes it, as it is and as JSON escapes it
-(ASCII only or not, `/` as it is or as `\\/`), out of agent.out and agent.err as they come (a form cut
-across two reads is still caught); out of every text it writes itself (run.json with its findings and
-leftovers, the transcript, actions.jsonl); and, after the run, out of every file, file or folder name and
-link target of the agent's working folder (before it is copied to OUT/work), of OUT and of each shared
-folder. Each such file, name or link is a harness finding that names no credential, and so is each file it
-cannot read ("could not be checked"); the run's records are written whatever it finds.
+(ASCII only or not, `/` as it is or as `\\/`), out of agent.out and agent.err as they come, line by line
+(out of every string of a JSON line, whatever escapes it; a partial line waits for the rest or the end); out
+of every text it writes itself (run.json with its findings and leftovers, the transcript, actions.jsonl);
+and, after the run, out of every file, file or folder name and link target of the agent's working folder
+(before it is copied to OUT/work), of OUT and of each shared folder (by the forms above: a file's bytes are
+not read as JSON). Each such file, name or link is a harness finding that names no credential, and so is
+each file it cannot read ("could not be checked"); the run's records are written whatever it finds.
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -146,23 +147,61 @@ def _redacted(text: str, secrets: Sequence[bytes]) -> str:
     return text
 
 
+def _strings(value, texts: Sequence[str], changed: list):
+    """A decoded JSON value with each text taken out of every string in it (keys too); `changed` is told."""
+    if isinstance(value, str):
+        new = value
+        for text in texts:
+            new = new.replace(text, WITHHELD.decode())
+        if new != value:
+            changed.append(True)
+        return new
+    if isinstance(value, list):
+        return [_strings(item, texts, changed) for item in value]
+    if isinstance(value, dict):
+        return {_strings(k, texts, changed): _strings(v, texts, changed) for k, v in value.items()}
+    return value
+
+
+def _cleaned(line: bytes, secrets: Sequence[bytes]) -> bytes:
+    """One line of output with each secret taken out: from every string of it if it is JSON (so that every
+    escape of it is caught; the line is then written again), and from its bytes in every form."""
+    try:
+        value = json.loads(line)
+    except (ValueError, RecursionError):
+        pass
+    else:
+        changed: list = []
+        value = _strings(value, [secret.decode(errors="replace") for secret in secrets], changed)
+        if changed:
+            line = json.dumps(value, ensure_ascii=False).encode()
+    return _withheld(line, secrets)
+
+
 def _copy(source, target: Path, secrets: Sequence[bytes] = (), found: list | None = None):
-    """Copy a pipe into a file as the bytes come (unbuffered both ways: the file holds what has come), each
-    secret taken out first (a line, or the last bytes that could begin one, waits for the rest; `found` gets
-    the file's name where one was)."""
-    keep = max(map(len, secrets), default=1) - 1
+    """Copy a pipe into a file as the bytes come (unbuffered both ways: the file holds what has come). With
+    secrets, each complete line is written with each secret taken out (`_cleaned`), a partial last line
+    waiting for the rest or the end; `found` gets the file's name where one was."""
 
     def run() -> None:
         held = b""
         with source, target.open("wb", buffering=0) as sink:
             while chunk := os.read(source.fileno(), 65536):
-                held = _withheld(held + chunk, secrets)
-                if found is not None and WITHHELD in held and target.name not in found:
-                    found.append(target.name)
-                cut = max(held.rfind(b"\n") + 1, len(held) - keep)
-                sink.write(held[:cut])
-                held = held[cut:]
-            sink.write(held)
+                if not secrets:
+                    sink.write(chunk)
+                    continue
+                held += chunk
+                cut = held.rfind(b"\n") + 1
+                lines, held = held[:cut].split(b"\n")[:-1], held[cut:]
+                if lines:
+                    write(sink, b"".join(_cleaned(line, secrets) + b"\n" for line in lines))
+            if held:
+                write(sink, _cleaned(held, secrets))
+
+    def write(sink, data: bytes) -> None:
+        if found is not None and WITHHELD in data and target.name not in found:
+            found.append(target.name)
+        sink.write(data)
 
     thread = threading.Thread(target=run)
     thread.start()
