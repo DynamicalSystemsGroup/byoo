@@ -1,0 +1,19 @@
+WP6e-U2d: THE DISPOSABLE FORM HOSTS A MAKER'S OWN ENTRY (ACE, Fri 25 Dec 04:21, ruling (2) (a): "A maker who can't host their own domain with the shipped deploy is a gap a real user would hit") (PM6).
+BASIS, read first:
+- AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (IMPORTERS IN G3 included);
+- WP6e-scope-of-work.md (R-5; U2's row: deploy/ is U2's remit for the hosted runs); docs/user-testing/scenarios.md SC-5.1 (Form: "the maker's environment as provided; the instance hosted"), SC-5.2;
+- deploy/README.md and deploy/disposable/ (up.sh, compose.entries.yaml, operator/, down.sh, reset.sh); tests/usertest/test_hosted_listing.py and test_hosted_call.py; tests/guide/test_guide_operator.py; how the surface loads an installed entry (packages/byoo-surface: BYOO_SURFACE_INSTALLED and the registry's entry lookup).
+DO, red first, each failing on an assertion:
+(1) up.sh accepts `--entry-folder DIR`: the service serves the ONE entry whose declarations are in DIR (the maker's, in the registry entry's own form) as instance `maker-1`, bound by operator/bindings-entries.json's rows for instance maker-1. The listed entries and `--entries` behave exactly as before. DIR is mounted read-only. A DIR that is not an entry the surface can load is refused before anything starts, naming what is missing.
+(2) The usage text and deploy/README.md say so, in their own style.
+(3) Tests: up.sh refuses a bad DIR (no container needed: the check runs before compose); with a good DIR, the composed service configuration names the folder, mounted read-only, and the instance maker-1 (check by up.sh's dry configuration output or the compose config, whichever the form offers without starting a container). A hosted call to maker-1, from a client in another process, is answered where the image exists, and marked to run only where it exists (as test_hosted_call does). Never build or start the image while a gate runs.
+(4) NOT YOURS: operator/bindings-entries.json. Its one owner is WP6e-U2r, which adds the maker-1 rows. Your tests use their own fixture copy of the bindings.
+GUARDS:
+- R-2 empty;
+- the existing deploy and usertest tests pass (test_hosted_listing, test_hosted_call, test_guide_operator);
+- G3: importers and callers of up.sh checked;
+- ruff, vocabulary and --imports; shellcheck-clean if the repository runs it; no attribution; no unit ids.
+FILES: deploy/disposable/up.sh, deploy/disposable/compose*.yaml (only if needed), deploy/README.md, tests/usertest/test_hosted_maker.py (new).
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2d, branch WP6e-U2d, cut from dev. Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U2d/.
+SIZE: about 100 lines; past 200, stop and report.
+REPLY in <= 8 lines, with the exact interface (flag, instance name, mount), so that U2r can bind SC-5.1 to it.
