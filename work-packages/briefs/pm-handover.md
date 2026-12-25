@@ -200,3 +200,7 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **TQ1-U5b3b:** the review FAILed on a double-escaped trace. Round 2 is out: merge a1dc0a0e, swap to the spy, extend `bypassed` to the double-escaped head.
   - **TQ1-U5b2:** the review is still running.
 - **02:48 update:** gate55b (`byoo-wt/gate-trees/gate55b`, cb102286) is gate55 plus the sandbox fix of the ACE's ruling (b), delta-checked. A partial re-gate is running on macOS, as g55b: fast, s4-rest and coverage; the other shards are carried from g55, all green. ci/gate55b is pushed and runs the full matrix. Merge row: "partial re-gate (ACE, 25 Dec)", with the ruling's time from pm6-notes.
+- **02:51 update:**
+  - **TQ1-U5g:** brief 2d613e60, with bypasses.json; cut it from dev after gate55 merges.
+  - **TQ1-U5b2:** the review FAILed on the locality sites; round 2 is out (spy swap, the text as given).
+  - **TQ1-U5b3b:** round 2 failed the PM's delta check. The shared spy's bypassed misses raw, repr and ascii heads truncated under 64 characters; this is U5b1's gap, now in gate55. Round 3 (the last) fixes it in hostile.py, checking the head like the tail. gate56 takes it to every unit that uses the spy.
