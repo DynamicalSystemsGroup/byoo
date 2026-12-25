@@ -37,6 +37,7 @@ import re
 from collections.abc import Callable, Collection, Mapping
 from enum import Enum
 
+from byoo.kinds_of import kind_among
 from byoo.process.ontology import (
     Action,
     AdmissibilityEntry,
@@ -170,7 +171,11 @@ class Names:
             if issubclass(type(v), kind) or (text and type(v) is str):
                 out.append((k, v))
             else:
-                label = f"entry {k} of {what}" if type(values) in SEQUENCE else f"member of {what}"
+                label = (
+                    f"entry {k} of {what}"
+                    if kind_among(type(values), SEQUENCE)
+                    else f"member of {what}"
+                )
                 self._add(rr, decl, label, v, f"which is not {phrase}", required)
         return out
 
@@ -179,7 +184,7 @@ class Names:
     ) -> bool:
         """Whether `value` is a text or a member of `kind` (the closed set it is judged against later); where
         `plain`, a value of a plain kind that is no member is left to the reason its check gives for it."""
-        if type(value) is str or type(value) is kind or (plain and type(value) in _PLAIN):
+        if type(value) is str or type(value) is kind or (plain and kind_among(type(value), _PLAIN)):
             return True
         problem = f"which is not exactly a str (nor a member of {kind.__name__})"
         self._add(rr, decl, what, value, problem, f"a text, as the {kind.__name__} set names it")
@@ -188,8 +193,8 @@ class Names:
     def items(self, rr: str, decl: str, what: str, values: object, kinds: tuple = SEQUENCE) -> list:
         """The entries of a collection of the given kinds (a set's in sorted order), or none and a reason."""
         t = type(values)
-        if t in kinds:
-            return sorted_names(values) if t in SETS else list(values)  # type: ignore[arg-type]
+        if kind_among(t, kinds):
+            return sorted_names(values) if kind_among(t, SETS) else list(values)  # type: ignore[arg-type]
         self._add(
             rr,
             decl,
@@ -212,7 +217,11 @@ class Names:
         """The entries of a collection of names, each judged as a name."""
         got = self.items(rr, decl, what, values, kinds)
         for k, v in enumerate(got):
-            label = f"entry {k} of {what}" if type(values) in SEQUENCE else f"member of {what}"
+            label = (
+                f"entry {k} of {what}"
+                if kind_among(type(values), SEQUENCE)
+                else f"member of {what}"
+            )
             self.name(rr, decl, label, v, none_ok)
         return got
 
@@ -235,7 +244,7 @@ class Names:
         """A pair of names: a tuple or a list of two, each judged as a name (the last may be none where
         `last_none_ok`); one of another length, or none at all, is a reason."""
         got = self.items(rr, decl, what, values)
-        if not got and type(values) not in SEQUENCE:
+        if not got and not kind_among(type(values), SEQUENCE):
             return  # `items` has said what it is
         if len(got) != 2:
             self._add(rr, decl, what, values, "which is not a pair", "a pair of names")

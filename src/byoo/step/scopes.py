@@ -34,6 +34,7 @@ from dataclasses import dataclass, field
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Any
 
+from byoo.kinds_of import kind_among
 from byoo.process import Refusal, RefusalKind
 from byoo.shown import LISTED, shown_name, shown_names, shown_repr
 from byoo.step.canonical import kind_name
@@ -274,7 +275,7 @@ def scope_pairs(scope: Any) -> dict[Any, Any]:
         return {}
     kind = type(scope)
     try:
-        if kind in _PLAIN:
+        if kind_among(kind, _PLAIN):
             return dict(dict.items(scope))
         if kind is MappingProxyType:
             return dict(scope)
