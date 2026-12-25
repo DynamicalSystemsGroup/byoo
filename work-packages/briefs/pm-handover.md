@@ -191,3 +191,4 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - TQ1-U5b3b: head 08f9e18b (f2329235 + U5b3a; PM resolved test_scope_probes' import line as `combined, impostor`).
   - After they pass, each still swaps its local stand-in spy for U5b1's (a short fix round).
 - **Writer out:** TQ1-U5f, worktree byoo-wt/TQ1-U5f, scratch `$S/TQ1-U5f/`.
+- **02:19 update:** TQ1-U4b round 2 at dbef26ba passed the PM's delta check (the kits probe has its own environment; the reviewer's mutant fails; the clean-up covers U5a1's _CHILD lines too, so that follow-on is closed). It is ready for gate56.
