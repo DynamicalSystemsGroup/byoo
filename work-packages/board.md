@@ -503,3 +503,10 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | DEF-BINDING-PINS | f7961394 | written | fresh review, then gate64 |
 | WP8-O2b | 235e6943 | round 3 written | one fresh review; superseded if it fails (direction 56) |
 | WP8-O2d | | CANCELLED (chief engineer's direction 56: Mission 2 supersedes Mission 1; the test is Mission 1's, and Mission 2 rebuilds the suite) | none |
+
+## State at 25 Dec 17:17 (PM7; supersedes the sections above where they differ)
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP8-O2b | 235e6943 (origin/WP8-O2b, kept for reference) | SUPERSEDED (chief engineer's direction 56; ACE ruling: no round 4; its last review failed at two sites) | none: Mission 2 rebuilds the suite |
+| DEF-BINDING-PINS | f7961394 | review: rework (5 fixes) | fix round; if its review fails, a re-cut goes to the ACE |
