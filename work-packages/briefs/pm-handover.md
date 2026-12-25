@@ -193,3 +193,4 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
 - **Writer out:** TQ1-U5f, worktree byoo-wt/TQ1-U5f, scratch `$S/TQ1-U5f/`.
 - **02:19 update:** TQ1-U4b round 2 at dbef26ba passed the PM's delta check (the kits probe has its own environment; the reviewer's mutant fails; the clean-up covers U5a1's _CHILD lines too, so that follow-on is closed). It is ready for gate56.
 - **02:21 update:** TQ1-U5b3a's review FAILed on routing. The usage-error check at command.py:437 misses a repr write, and double-escaped traces pass. Fix round 2 is out to its writer, in byoo-wt/TQ1-U5b3a: the swap to U5b1's spy (merging c10ecc9d), per part with `cause` included, and the two plants as red. TQ1-U5b3b's review is still running.
+- **02:41 update:** TQ1-U5b4 round 2 at 628824c7 passed the PM's delta check (the CLI routing check reads decoded JSON; U5b1's spy is in). It is ready for gate56, with TQ1-U4b (dbef26ba).
