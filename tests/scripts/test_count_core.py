@@ -115,3 +115,18 @@ def test_ref_counts_only_py_files(tmp_path):
     done = _run("--repo", str(repo), "--ref", "HEAD", "--json")
     assert done.returncode == 0, done.stderr
     assert json.loads(done.stdout)["core_lines"] == 3
+
+
+def test_repo_without_packages_fails_with_message(tmp_path):
+    repo = tmp_path / "repo"
+    files = {
+        "pyproject.toml": '[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n',
+        "src/byoo/core.py": "a = 1\n",
+    }
+    for path, text in files.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+    done = _run("--repo", str(repo))
+    assert "Traceback" not in done.stderr
+    assert done.stderr == "count_core: not found: packages\n"
+    assert done.returncode == 1
