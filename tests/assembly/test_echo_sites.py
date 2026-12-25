@@ -7,8 +7,12 @@ One case for each echo site of the package: the pair check (RR-48 to RR-55, RR-6
 RR-83 and RR-89, each part of the name map and each place a name stands), the domain check (RR-29 to RR-47, RR-79),
 the tier half (RR-26 to RR-28, RR-72, RR-85), the name check (RR-74), the attribute half (RR-81) and the printed
 outcome. Each case builds the accepted instance with one hostile name at one place and asserts the reason of that
-site; every other reason the case raises is held to the same form. The names: 10^6 characters; a newline; an
-escape; an astral character; a right-to-left override; a C1 control; a NUL; a lone surrogate.
+site; every other reason the case raises is held to the same form. Each site runs two names: the combined text of
+the shared catalogue (a newline, an escape, a NUL, direction controls, a C1 control, a line separator, a lone
+surrogate and an astral character, then 10^6 characters) and an astral character alone (printable, so shown
+unchanged). Each site also shows that the name went through `byoo.shown` (the spy on its escape): a site that writes
+the name by code of its own fails there. Every hostile text runs alone once, at the formatter
+(`tests/shown/test_shown_echo_differential.py`).
 """
 
 from __future__ import annotations
@@ -17,6 +21,14 @@ from dataclasses import replace
 from types import MappingProxyType, SimpleNamespace
 
 import pytest
+from support.hostile import (
+    HOSTILE_TEXTS,
+    TAG,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 from test_attributes_check import answered
 from test_attributes_check import proc as attributed
 from test_check2 import base as domain2
@@ -35,6 +47,7 @@ from byoo.assembly.domain import (
     check_domain,
 )
 from byoo.assembly.names import check_names
+from byoo.assembly.pair import WHERE as PAIR_WHERE
 from byoo.assembly.pair import Ask, GuardDecl, NameMap, _reason_of, check_pair
 from byoo.assembly.tiers import TierDecl, TierDeclaration, check_tiers
 from byoo.process import (
@@ -52,19 +65,11 @@ from byoo.process import (
     StatusScheme,
     Transition,
 )
-from byoo.shown import TEXT_BOUND, shown_name
+from byoo.shown import NAME_SHOWN, TEXT_BOUND, shown_name
 from byoo.tiers import WaiverRule
 
-NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-}
+NAMES = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+"""The names each site runs (see the docstring)."""
 
 
 def pr(**kw):
@@ -724,7 +729,10 @@ def outcome_lines(n: str) -> list[str]:
 
 # ---- the assertions
 
-LONG_RUN = "n" * 1001  # more of the 10^6-character name than a name shows
+# more of the long name than a name shows: its first NAME_SHOWN characters as written, the hostile head of the
+# combined name (each character `str.isprintable` rejects written as `ascii` writes it) and then its run of "n"
+_WRITTEN_HEAD = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in combined("long"))
+LONG_RUN = "n" * (NAME_SHOWN - len(_WRITTEN_HEAD) + 1)
 PAIR_CASES = MappingProxyType(
     PAIR_CASES
 )  # filled once, by the registrations above: a later one raises
@@ -762,6 +770,49 @@ def test_the_reason_at_a_site_is_bounded_one_line_and_shows_the_name(label, host
         assert all(LONG_RUN not in part for part in (r.found, r.where, r.required)), (label, r.id)
 
 
+def coupling_reason(name):
+    """A reason of `byoo.coupling` whose three texts hold `name`, as the pair check is handed it."""
+    return SimpleNamespace(id="RR-56", found=f"a {name}", where=f"coupling {name}", required=name)
+
+
+def _sited(rr, make):
+    """The sited reasons' parts (the spy marks a reason's id too: the formatter shows it)."""
+
+    def places(n):
+        sited = [r for r in make(n) if str.replace(r.id, TAG, "") == rr]
+        assert sited, rr
+        return [(p, n) for r in sited for p in (r.found, r.where, r.required)]
+
+    return places
+
+
+def _coupled(n):
+    fake = coupling_reason(n)
+    r = _reason_of(fake)
+    return [(r.found, fake.found), (r.where, PAIR_WHERE + fake.where), (r.required, fake.required)]
+
+
+ROUTES = {
+    **{label: _sited(rr, make) for label, (rr, make) in ALL.items()},
+    "the printed outcome": lambda n: [(line, n) for line in outcome_lines(n)],
+    "a reason of the coupling check": _coupled,
+}
+"""Each site, as the places it shows a caller's text in (the sited reason's three parts, the printed lines, each
+part of a coupling reason) with the text each must show."""
+
+
+@pytest.mark.parametrize("label", list(ROUTES))
+def test_the_name_at_a_site_is_shown_through_the_formatter(label, monkeypatch):
+    """Each place (each part, each line) holds the name only as `byoo.shown` returned it (the spy marks it), and one
+    place at least shows it: a site that wrote the name by code of its own, or put it raw into a text the formatter
+    then showed whole, fails here, whatever else it showed through the formatter (the full set of hostile texts
+    runs only at the formatter)."""
+    formatter_spy(monkeypatch)
+    places = ROUTES[label](NAMES["combined"])
+    assert [ascii(p[:300]) for p, text in places if bypassed(p, text)] == [], label
+    assert any(shown_through_formatter(p, text) for p, text in places), label
+
+
 @HOSTILE
 def test_the_printed_outcome_is_bounded_and_one_line_per_exception(hostile):
     name = NAMES[hostile]
@@ -788,8 +839,7 @@ def test_a_reason_of_the_coupling_check_is_held_to_the_same_form(hostile):
     """The pair check turns a reason of `byoo.coupling` into its own: whatever that text holds, the reason is
     bounded and one printable line."""
     name = NAMES[hostile]
-    fake = SimpleNamespace(id="RR-56", found=f"a {name}", where=f"coupling {name}", required=name)
-    reason = _reason_of(fake)
+    reason = _reason_of(coupling_reason(name))
     hold_the_form([reason])
 
 
