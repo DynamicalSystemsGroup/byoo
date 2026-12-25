@@ -11,6 +11,7 @@ no history to read, so there every pin fails, naming the cause, and none passes 
 
 from __future__ import annotations
 
+import inspect
 import os
 import re
 import shutil
@@ -25,6 +26,10 @@ ROOT = Path(__file__).resolve().parents[2]
 BINDINGS = ("tests/usertest/test_binding_glossary.py", "tests/usertest/test_binding_rest.py")
 EDITED = "docs/guide/user.md"
 """A page given in every run the two files bind."""
+SOURCES = "docs/user-testing/{}.md"
+"""The sources every brief is composed from: personas.md, scenarios.md and protocol.md."""
+OLDER = "868d261b4f89"
+"""A version user.md truly had, older than the one SC-3.1 pins."""
 RECORD = "work-packages/WP6e-runs/pass-1/SC-3.1.md"
 PINNED = "- documents/docs/guide/user.md (a9ae08648e85), from docs/guide/user.md"
 
@@ -62,17 +67,37 @@ def pytest_in(tree, *args: str) -> subprocess.CompletedProcess:
 
 
 def test_the_bindings_pass_with_a_page_given_in_pass_1_edited_since(tree):
+    """The page given, and the brief's sources (personas.md, scenarios.md, and protocol.md's standing part, 4.2),
+    are each edited in the copy: the records stay true, so the bindings pass."""
     page = tree[0] / EDITED
     page.write_text(page.read_text() + "\nA line added after pass 1.\n")
+    for name in ("personas", "scenarios"):
+        source = tree[0] / SOURCES.format(name)
+        assert " the " in source.read_text()
+        source.write_text(source.read_text().replace(" the ", " thee "))
+    protocol = tree[0] / SOURCES.format("protocol")
+    head, after = protocol.read_text().split("\n### 4.2 ", 1)
+    standing, tail = after.split("\n### ", 1)
+    assert " the " in standing
+    protocol.write_text(f"{head}\n### 4.2 {standing.replace(' the ', ' thee ')}\n### {tail}")
     got = pytest_in(tree, *BINDINGS)
     assert got.returncode == 0, got.stdout[-4000:] + got.stderr[-2000:]
 
 
 def test_a_pin_to_a_blob_that_was_never_its_path_fails_naming_the_pin(tree):
+    _fails_with_pin(tree, _git("rev-parse", "HEAD:docs/guide/light.md")[:12])
+
+
+def test_a_pin_to_an_older_true_version_of_its_path_fails_naming_the_pin(tree):
+    """A version the path truly had, though not when the record pinned it: the pin is tied to its record."""
+    assert _git("cat-file", "-t", OLDER) == "blob"
+    _fails_with_pin(tree, OLDER)
+
+
+def _fails_with_pin(tree, wrong: str) -> None:
     record = tree[0] / RECORD
     text = record.read_text()
     assert PINNED in text
-    wrong = _git("rev-parse", "HEAD:docs/guide/light.md")[:12]
     record.write_text(text.replace(PINNED, PINNED.replace("a9ae08648e85", wrong)))
     try:
         got = pytest_in(tree, BINDINGS[0], "-k", "SC-3.1 and document")
@@ -87,12 +112,12 @@ def test_a_pin_to_a_blob_that_was_never_its_path_fails_naming_the_pin(tree):
     assert wrong in got.stdout, got.stdout[-4000:]
 
 
-def _commit(repo: Path, text: str) -> str:
-    (repo / "a.md").write_text(text)
-    _git("add", "a.md", cwd=repo)
+def _commit(repo: Path, text: str, name: str = "a.md") -> str:
+    (repo / name).write_text(text)
+    _git("add", name, cwd=repo)
     who = ("-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false")
     _git(*who, "commit", "-q", "--no-verify", "-m", text, cwd=repo)
-    return _git("rev-parse", "HEAD:a.md", cwd=repo)
+    return _git("rev-parse", f"HEAD:{name}", cwd=repo)
 
 
 def test_on_a_shallow_clone_every_pin_fails_naming_the_shallow_history(tmp_path):
@@ -107,3 +132,27 @@ def test_on_a_shallow_clone_every_pin_fails_naming_the_shallow_history(tmp_path)
     for blob in (old, new):  # the one the clone holds as well as the one it lacks
         with pytest.raises(pytest.fail.Exception, match=re.escape(given_history.SHALLOW)):
             given_history.pinned(blob[:12], "a.md", shallow)
+
+
+def test_a_pin_holds_only_for_its_exact_path_at_the_commit_that_wrote_it_into_its_record(tmp_path):
+    assert "record" in inspect.signature(given_history.pinned).parameters, (
+        "no pin is tied to its record"
+    )
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    _git("init", "-q", cwd=repo)
+    one, two = _commit(repo, "one\n"), _commit(repo, "two\n")
+    record = repo / "record.md"
+    _commit(repo, f"- a.md ({two[:12]})\n", "record.md")
+    assert given_history.pinned(two[:12], "a.md", record=record, root=repo) == b"two\n"
+    for path in ("*.md", "."):  # a path is literal, never a pattern
+        with pytest.raises(pytest.fail.Exception, match="not the content"):
+            given_history.pinned(two[:12], path, record=record, root=repo)
+    _commit(
+        repo, f"- a.md ({one[:12]})\n", "record.md"
+    )  # a.md truly was one, but not when this was written
+    with pytest.raises(pytest.fail.Exception, match="not the content"):
+        given_history.pinned(one[:12], "a.md", record=record, root=repo)
+    record.write_text(f"- a.md ({two[:12]})\n")  # true, but not committed
+    with pytest.raises(pytest.fail.Exception, match="not committed"):
+        given_history.pinned(two[:12], "a.md", record=record, root=repo)
