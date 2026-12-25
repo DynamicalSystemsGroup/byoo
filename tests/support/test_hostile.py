@@ -312,19 +312,36 @@ def test_a_combined_text_leaves_out_exactly_the_parts_named():
         hostile.combined("no such part")
 
 
-def test_the_spy_sees_a_text_the_formatter_shows_whole_or_by_its_head(monkeypatch):
+def test_the_spy_marks_each_text_the_formatter_returns_and_records_what_it_escaped(monkeypatch):
     seen = hostile.formatter_spy(monkeypatch)
     short, long = hostile.combined("long"), hostile.combined()
-    shown.shown_name(short)
-    shown.bounded_text(long)
-    assert hostile.shown_through_formatter(seen, short)
-    assert hostile.shown_through_formatter(seen, long)
+    assert shown.shown_name(short).startswith(hostile.TAG)
+    assert shown.bounded_text(long).startswith(hostile.TAG)
+    assert shown.quoted(short).startswith("`" + hostile.TAG)
+    assert seen[0] == short and long.startswith(seen[1])
+    assert hostile.TAG.isprintable() and not any(
+        hostile.TAG in t for t in hostile.HOSTILE_TEXTS.values()
+    )
 
 
-def test_the_spy_does_not_take_a_text_written_by_other_code_or_inside_another_text(monkeypatch):
-    seen = hostile.formatter_spy(monkeypatch)
+def test_a_place_shows_a_text_through_the_formatter_when_each_time_it_holds_it_is_marked(
+    monkeypatch,
+):
+    hostile.formatter_spy(monkeypatch)
+    for text in (hostile.combined("long"), hostile.combined()):
+        shown_once = f"tier {shown.shown_name(text)}"
+        assert hostile.shown_through_formatter(shown_once, text)
+        assert hostile.shown_through_formatter(f"{shown_once}, as {shown.shown_repr(text)}", text)
+
+
+def test_a_place_that_holds_the_text_written_by_other_code_or_not_at_all_is_not_shown_through_it(
+    monkeypatch,
+):
+    hostile.formatter_spy(monkeypatch)
     text = hostile.combined()
-    ascii(text[: shown.NAME_SHOWN])
-    shown.bounded_text("a reason about " + text)
-    assert seen, "the formatter was not seen at all"
-    assert not hostile.shown_through_formatter(seen, text)
+    written = ascii(text[: shown.NAME_SHOWN])[1:-1]
+    assert not hostile.shown_through_formatter(f"tier {text}", text)
+    assert not hostile.shown_through_formatter(f"tier {written}", text)
+    assert not hostile.shown_through_formatter(shown.bounded_text(f"tier {text}"), text)
+    assert not hostile.shown_through_formatter(f"tier {shown.shown_name(text)} or {written}", text)
+    assert not hostile.shown_through_formatter("tier t1", text)

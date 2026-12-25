@@ -489,6 +489,10 @@ def combined(*leave_out: str) -> str:
     return text if "long" in leave_out else text + HOSTILE_TEXTS["long"]
 
 
+TAG = "\u27e6"
+"""The mark the spy puts before each text the formatter returns: printable, and in no hostile text."""
+
+
 def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     """The texts the formatter escapes from now on: every entry of `byoo.shown` that shows a text escapes it, or
     its first characters, by `shown._escape` (the code under test imports the entries by name, not this)."""
