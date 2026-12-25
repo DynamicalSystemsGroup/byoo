@@ -14,8 +14,8 @@ Five test files and scripts used to build a `multiprocessing` pool each. Gate g2
 * a worker is replaced after `recycle` tasks (a task is a chunk of `chunksize` items), so its memory stays flat
   however many items there are; `recycle=None` turns this off;
 * results come back in the order of the items; the first exception in item order is raised in the caller, with a
-  note that names the item (an exception, or a result, that cannot cross the process boundary becomes a
-  `RuntimeError`);
+  note that names the item, also a `SystemExit` or `KeyboardInterrupt` that `fn` raises (an exception, or a
+  result, that cannot cross the process boundary becomes a `RuntimeError`);
 * a worker that dies abnormally (a signal, a non-zero exit) makes the call raise `WorkerLost`, naming its pid and
   signal, within a fraction of a second; `limit` (seconds for the whole map, default none) raises
   `WorkerTimeout`. Both are AssertionErrors, so pytest shows them as failures. Whatever happens, the workers
@@ -82,7 +82,8 @@ def _run(fn, items, indices):
     for index in indices:
         try:
             done.append(("ok", fn(items[index])))
-        except Exception as exc:  # noqa: BLE001 - every failure of an item goes back to the caller, naming it
+        except BaseException as exc:  # noqa: BLE001 - every failure of an item goes back to the caller, naming it
+            # (SystemExit and KeyboardInterrupt too: a worker ended by them would hold the chunk it took)
             blob = None
             try:
                 blob = pickle.dumps(exc)
