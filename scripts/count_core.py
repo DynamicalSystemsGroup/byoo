@@ -31,12 +31,18 @@ class Missing(Exception):
     """A ref or a path that is not there."""
 
 
+class Malformed(Exception):
+    """A file that is there but cannot be read as what it should be."""
+
+
 class Tree:
     """The files of the working tree, or of a git ref, read as bytes."""
 
     def __init__(self, ref: str | None, root: Path = ROOT):
         self.ref = ref
         self.root = root
+        if not root.is_dir():
+            raise Missing(f"not found: {root}")
         if ref is not None:
             self._git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", what=f"ref {ref}")
 
@@ -75,7 +81,10 @@ class Tree:
     def packages(self) -> list[str]:
         """The names under packages/."""
         if self.ref is None:
-            return sorted(p.name for p in (self.root / "packages").iterdir() if p.is_dir())
+            base = self.root / "packages"
+            if not base.is_dir():
+                raise Missing("not found: packages")
+            return sorted(p.name for p in base.iterdir() if p.is_dir())
         out = self._git(
             "ls-tree", "--name-only", self.ref, "packages/", what=f"packages at {self.ref}"
         )
@@ -84,7 +93,13 @@ class Tree:
 
 def dependencies(tree: Tree) -> list[str]:
     """Names in [project].dependencies of the root pyproject.toml, without version specifiers."""
-    project = tomllib.loads(tree.read("pyproject.toml").decode())["project"]
+    try:
+        toml = tomllib.loads(tree.read("pyproject.toml").decode())
+    except (UnicodeDecodeError, tomllib.TOMLDecodeError) as e:
+        raise Malformed(f"malformed: pyproject.toml: {e}") from e
+    if "project" not in toml:
+        raise Missing("not found: [project] in pyproject.toml")
+    project = toml["project"]
     return [re.match(r"[A-Za-z0-9_.-]+", d).group(0) for d in project.get("dependencies", [])]
 
 
@@ -127,7 +142,7 @@ def main(argv=None) -> int:
     ns = ap.parse_args(argv)
     try:
         data = count(ns.ref, ns.repo.resolve())
-    except Missing as e:
+    except (Missing, Malformed) as e:
         print(f"count_core: {e}", file=sys.stderr)
         return 1
     print(json.dumps(data, indent=2) if ns.json else render(data))
