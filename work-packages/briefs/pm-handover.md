@@ -247,3 +247,7 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **U2g:** bound (43fd81a0, 1,085 lines); SEEDS review running. After the composer change: a fix round for the A1 briefs, then the new narrow SC-3.2-agentic unit.
   - **U2r:** SEEDS review running. After the composer change and U2d's interface: a fix round for SC-2.1's A1, the SC-4.1 check on heavy-glossary, SC-5.1 hosted through U2d, and the identities (A2; cy and dex for U2g; maker-1 rows) in bindings-entries.json, which U2r alone edits.
   - **U2w:** writer running.
+- **04:23 update:**
+  - **U2f:** now at 8f3d41a3 (the routed machine brief, delta PASS); that is the head for gate58.
+  - **U2r:** fix round running (A1; the SC-4.1 check; identities; SC-5.1 to U2d).
+  - **U2g:** fix round running (A1s; SC-3.2's not-tested marks; SC-3.2-agentic as a third review part, per the ACE).
