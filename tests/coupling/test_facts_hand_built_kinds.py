@@ -12,7 +12,6 @@ from __future__ import annotations
 
 import dataclasses
 import os
-import subprocess
 import sys
 import types
 import unicodedata
@@ -22,6 +21,7 @@ from types import MappingProxyType
 from typing import Any
 
 import pytest
+from child import run_child
 from support.hostile import CALLS, impostor
 
 from byoo.coupling import (
@@ -586,14 +586,7 @@ for make in (set, frozenset):
 def test_the_reasons_of_a_set_are_the_same_under_two_hash_seeds():
     outputs = []
     for seed in ("1", "2"):
-        run = subprocess.run(
-            [sys.executable, "-c", SEED_CHILD],
-            env={**os.environ, "PYTHONHASHSEED": seed},
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        )
+        run = run_child(SEED_CHILD, timeout=30, env={**os.environ, "PYTHONHASHSEED": seed})
         assert run.returncode == 0, run.stderr[-300:]
         outputs.append(run.stdout)
     assert outputs[0] == outputs[1]

@@ -9,11 +9,10 @@ from __future__ import annotations
 
 import os
 import re
-import subprocess
-import sys
 import unicodedata
 
 import pytest
+from child import run_child
 from support.hostile import TAG, bypassed, combined, formatter_spy, shown_through_formatter
 
 from byoo.coupling import overlay
@@ -115,14 +114,7 @@ def test_the_key_of_a_set_is_the_same_in_every_hash_seed():
     )
     outs = set()
     for seed in "0123":
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=10,
-            env={**os.environ, "PYTHONHASHSEED": seed},
-        )
+        done = run_child(code, timeout=10, env={**os.environ, "PYTHONHASHSEED": seed})
         assert done.returncode == 0, done.stderr
         outs.add(done.stdout)
     assert outs == {repr(shown_name({"a"})) + "\n"}
