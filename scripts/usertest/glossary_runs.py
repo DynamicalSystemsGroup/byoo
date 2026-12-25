@@ -294,6 +294,19 @@ def start_hashes(built: Built) -> tuple[str, str]:
     return operations.state(session).digest, hashlib.sha256(text.encode()).hexdigest()
 
 
+def record_hash(built: Built, name: str) -> str:
+    """One record hashed on its own: its content and status as the state holds it, and its signatures (each
+    attesting process record whose landing names it), each time left out."""
+    session = built.session(built.seed.starter)
+    signatures = [
+        _untimed(data(r))
+        for r in operations.trajectory(session).process_records
+        if r.attests and json.loads(r.over.partition(" ")[2] or "{}").get("record") == name
+    ]
+    held = {"record": operations.state(session).records[name], "signatures": signatures}
+    return hashlib.sha256(json.dumps(data(held), sort_keys=True).encode()).hexdigest()
+
+
 def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
@@ -304,6 +317,7 @@ def main() -> int:
         state, trajectory = start_hashes(build(seed))
         print(f"{run} state {state} trajectory {trajectory}")
     print(f"SC-3.3 candidates {sha256(CANDIDATES)}")
+    print(f"SC-3.3 reviewed record t-flue {record_hash(build(AGENTIC), G + 't-flue')}")
     return 0
 
 

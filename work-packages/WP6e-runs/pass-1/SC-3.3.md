@@ -59,12 +59,12 @@ The seed, built by `scripts/usertest/glossary_runs.py` (`AGENTIC`): agentic-glos
 - state start 4fedd720eb49dcf3159364432eadb798108831c1c3ee2e46435a44ade850e632 (the instance's digest)
 - trajectory start c65d35675270626428c4ecac6383a0368afac3ad0ca2250550e5b5d65dd48ba5 (only each time and a waiver's expiry value left out; every attachment word kept)
 - candidates start 07809079820fcbe307461ddab94c00da1114d77126436e11eab920b426b6ad6e (the sha256 of the prepared set the user holds)
+- reviewed record start a137492cc1414f2035db91b20913a750859f839505e224116df4455e7826db9b (t-flue on its own: its content, status and signature, the reviewer's acceptance, each time left out; read and hashed before the run, so that UC-20 (iii) can show it unchanged after the import)
 
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
 - UC-20: met (twelve candidates: one outside the domain's shape, a definition citing src-catalogue, not in the instance; one with the key of the reviewed entry t-flue and other content; ten in shape and new)
 - reviewed: met (every entry is accepted by ana, the four faces signed off, and one finding waived)
 - person-second-act: met (`accept`, with the person's acceptance, is the action that needs a person's act)
-The reviewed entry t-flue is held in the state digest above (content and status) and its acceptance in the trajectory hash.
 
 ## E-5 The exported product
 
