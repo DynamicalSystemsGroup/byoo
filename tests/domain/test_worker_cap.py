@@ -32,7 +32,6 @@ import json
 import os
 import re
 import signal
-import subprocess
 import sys
 from pathlib import Path
 
@@ -50,6 +49,7 @@ SHAPES_FILE = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 VAR = "BYOO_TEST_WORKERS"
 
 import pool_support
+from child import run_child
 from platform_probes import processes_with
 
 
@@ -112,7 +112,12 @@ def ask(key, mod, tmp_path, monkeypatch) -> None:
             mod.pmap(lambda x: x, range(10))
     elif key == "differential":
         with pytest.raises(Stop):
-            mod.main(tiny_corpus(tmp_path), SHAPES_FILE, tmp_path / "out.json")
+            mod.main(
+                tiny_corpus(tmp_path),
+                SHAPES_FILE,
+                tmp_path / "out.json",
+                scratch=tmp_path / "vaults",
+            )
     elif key == "real_loader":
         with pytest.raises(Stop):
             mod.conform_all({}, None)  # no graphs, so no jobs: it still asks for its pool
@@ -441,7 +446,6 @@ def test_the_helper_reads_the_cap_with_the_same_text(modules):
 LOST_CHILD = """
 # {root}
 import importlib.util, json, os, signal, sys, time
-sys.path.insert(0, {here!r})
 spec = importlib.util.spec_from_file_location("site", {path!r})
 mod = importlib.util.module_from_spec(spec)
 sys.modules["site"] = mod
@@ -477,26 +481,18 @@ def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     """A worker killed from outside fails `pmap`, in a child killed on a time limit (the old pool hung for ever)."""
     pids = tmp_path / "pids"
     path = SITES[key]
-    code = LOST_CHILD.format(root=ROOT, here=str(path.parent), path=str(path), pids=str(pids))
+    code = LOST_CHILD.format(root=ROOT, path=str(path), pids=str(pids))
     env = {**os.environ, VAR: "2"}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            env=env,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(code, timeout=120, paths=[path.parent], env=env)
+    if done.outcome == "timed out":
         if pids.exists():
             # only the workers this child recorded, if still ours
             recorded = {int(text) for text in pids.read_text().split()}
             for pid in recorded & set(processes_with(str(ROOT))):
                 os.kill(pid, signal.SIGKILL)
-        pytest.fail("pmap hung after a worker was killed (the child was killed after 90 s)")
-    assert done.returncode == 0, done.stderr[-3000:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+        pytest.fail("pmap hung after a worker was killed (the child was killed on its time limit)")
+    assert done.outcome == "ok", done.stderr[-3000:]
+    out = done.data
     assert out["raised"] == "WorkerLost", out
     assert out["assertion"]
     assert "a worker process was lost" in out["message"], out

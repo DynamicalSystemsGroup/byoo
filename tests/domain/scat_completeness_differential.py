@@ -2,7 +2,7 @@
 
 Runs in SCAT's environment (it imports `scat_tools`), by `tests/domain/test_completeness_differential.py`:
 
-    uv run --frozen --package scat-tools python tests/domain/scat_completeness_differential.py CORPUS OUT.json [COUNT]
+    uv run --frozen --package scat-tools python tests/domain/scat_completeness_differential.py CORPUS OUT.json [COUNT] [--scratch DIR]
 
 For each distinct vault of the corpus it makes a record of every page (id: the path; type: the page type, or
 `untyped`), with the loader facts the two rules need, and runs two completeness rules stated as data:
@@ -16,13 +16,15 @@ and compares the findings with those SCAT's functions return for the whole vault
 (page, link name); for uncoded, one per page. Findings are compared as a SET of distinct keys, as in
 `scat_differential.py`: SCAT merges findings of equal text on one line (two links to the same missing name on a
 line are one problem), where the base reports each value, so multiplicity is hidden and not compared. SCAT-NOEDGES and SCAT-LINK-NOTINTABLE stay on
-their functions (reasons in the test).
+their functions (reasons in the test). The vaults are written under `--scratch DIR` (the test's `tmp_path`), or
+without it in a temporary folder removed when the run ends.
 """
 
+import argparse
+import contextlib
 import gzip
 import hashlib
 import json
-import sys
 import tempfile
 from pathlib import Path
 
@@ -92,13 +94,14 @@ def records(vault) -> list[Record]:
     return out
 
 
-def main(corpus_path, out_path, count="1"):
+def main(corpus_path, out_path, count="1", *, scratch):
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:
         corpus = json.load(f)
     blobs, calls = corpus["blobs"], corpus["calls"]
     dom = domain()
     reg = load_registry(rules(int(count)), dom, tiers={"error", "warning"})
-    tmp = Path(tempfile.mkdtemp(prefix="completeness-"))
+    tmp = Path(scratch)
+    tmp.mkdir(parents=True, exist_ok=True)
     seen, stats = set(), {r: {"oracle": 0, "base": 0, "mismatches": []} for r in reg.rules}
     for call in calls:
         vkey = hashlib.sha1(json.dumps(call["files"], sort_keys=True).encode()).hexdigest()
@@ -141,4 +144,15 @@ def main(corpus_path, out_path, count="1"):
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:4])
+    ap = argparse.ArgumentParser()
+    ap.add_argument("corpus")
+    ap.add_argument("out")
+    ap.add_argument("count", nargs="?", default="1")
+    ap.add_argument("--scratch", help="the folder the vaults are written in (else a temporary one)")
+    a = ap.parse_args()
+    with (
+        contextlib.nullcontext(a.scratch)
+        if a.scratch
+        else tempfile.TemporaryDirectory(prefix="completeness-")
+    ) as scratch:
+        main(a.corpus, a.out, a.count, scratch=scratch)

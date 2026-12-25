@@ -43,7 +43,7 @@ def run_script(tmp_path: Path, corpus: Path = CORPUS, count: int = 1) -> dict:
     out = tmp_path / "completeness.json"
     done = subprocess.run(
         [uv, "run", "--frozen", "--package", "scat-tools", "python", str(SCRIPT)]
-        + [str(corpus), str(out), str(count)],
+        + [str(corpus), str(out), str(count), "--scratch", str(tmp_path / "vaults")],
         check=False,
         cwd=ROOT,
         capture_output=True,

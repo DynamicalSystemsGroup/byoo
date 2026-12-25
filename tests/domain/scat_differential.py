@@ -2,7 +2,7 @@
 
 Runs in SCAT's environment (it imports `scat_tools`), by `tests/domain/test_differential.py`:
 
-    uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json
+    uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json --scratch DIR
 
 For every recorded call of the checks (a vault as its files stood, the pages checked, the page judged as done):
 the problems SCAT's functions return, and the findings the adapter returns for the shapes over the graph of the
@@ -18,11 +18,14 @@ counts differ. Options:
 
     --only R1,R2   compare only those rules, and run only the shapes that state them
     --seed N1,N2   run with seeded defects in a scratch copy of loader facts (`FACT_SEEDS`), to show the comparison fails
+    --scratch DIR  write the corpus's vaults under DIR (the test's `tmp_path`); without it, in a temporary folder
+                   removed when the run ends
 
     uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json [options]
 """
 
 import argparse
+import contextlib
 import gzip
 import hashlib
 import json
@@ -306,7 +309,8 @@ def _conform_chunk(args):
     return [(scat_stand_in.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
-def main(corpus_path, shapes_path, out_path, only=None, seed=None):
+def main(corpus_path, shapes_path, out_path, only=None, seed=None, *, scratch):
+    """Replay the corpus and write the report to `out_path`; the vaults are written under the folder `scratch`."""
     started = time.time()
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:
         corpus = json.load(f)
@@ -315,7 +319,8 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     ruled = {str(o) for o in shapes.objects(None, CONFORM.rule)} | EIGHT
     if only:
         ruled &= only
-    tmp = Path(tempfile.mkdtemp(prefix="differential-"))
+    tmp = Path(scratch)
+    tmp.mkdir(parents=True, exist_ok=True)
     vaults = {}
     stats = defaultdict(
         lambda: {
@@ -456,9 +461,22 @@ if __name__ == "__main__":
     ap.add_argument("out")
     ap.add_argument("--only", default="", help="comma-separated rule ids: compare only these")
     ap.add_argument("--seed", default="", help="comma-separated names of FACT_SEEDS to apply")
+    ap.add_argument("--scratch", help="the folder the vaults are written in (else a temporary one)")
     a = ap.parse_args()
     seeds = [n for n in a.seed.split(",") if n]
     unknown = [n for n in seeds if n not in FACT_SEEDS]
     if unknown:
         ap.error(f"no such fact seed: {unknown}; they are {sorted(FACT_SEEDS)}")
-    main(a.corpus, a.shapes, a.out, {r for r in a.only.split(",") if r} or None, seeds)
+    with (
+        contextlib.nullcontext(a.scratch)
+        if a.scratch
+        else tempfile.TemporaryDirectory(prefix="differential-")
+    ) as scratch:
+        main(
+            a.corpus,
+            a.shapes,
+            a.out,
+            {r for r in a.only.split(",") if r} or None,
+            seeds,
+            scratch=scratch,
+        )

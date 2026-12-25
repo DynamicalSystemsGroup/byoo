@@ -5,6 +5,9 @@ Runs in SCAT's environment (it imports `scat_tools` and SCAT's own test helpers)
     uv run --frozen --package scat-tools python tests/domain/scat_probe_corpus.py          # write the file
     uv run --frozen --package scat-tools python tests/domain/scat_probe_corpus.py --check  # is the file current?
 
+Either takes `--scratch DIR`, the folder the vaults are built in (the test's `tmp_path`); without it they are built
+in a temporary folder removed when the run ends.
+
 The recorded corpus (`data/scat_corpus.json.gz`) is what SCAT's own suite checks. It is a record of what SCAT's
 authors thought of, so it may leave a rule thin: one of the eight might never fire in it, or a chain of statements
 may never be longer than three hops. This file is generated instead of recorded: each vault is SCAT's clean fixture
@@ -15,6 +18,8 @@ differential (`scat_differential.py`) as the recorded corpus, and the seeded-def
 small and every rule fires in it. The probes of `docs/rule-form/scat_side.py` are reused as they stand.
 """
 
+import argparse
+import contextlib
 import gzip
 import hashlib
 import json
@@ -204,10 +209,10 @@ def write_vault(root: Path, name: str) -> dict[str, str]:
     return merged
 
 
-def build() -> dict:
+def build(tmp: Path) -> dict:
+    """The probe corpus, its vaults built under the folder `tmp`."""
     blobs: dict[str, str] = {}
     calls = []
-    tmp = Path(tempfile.mkdtemp(prefix="probe-corpus-"))
     for name in sorted(PROBES):
         root = tmp / name
         merged = write_vault(root, name)
@@ -232,8 +237,17 @@ def build() -> dict:
 
 
 def main(argv: list[str]) -> int:
-    data = json.dumps(build(), separators=(",", ":"), sort_keys=True)
-    if "--check" in argv:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--check", action="store_true", help="is the recorded file what this makes?")
+    ap.add_argument("--scratch", help="the folder the vaults are built in (else a temporary one)")
+    a = ap.parse_args(argv)
+    with (
+        contextlib.nullcontext(a.scratch)
+        if a.scratch
+        else tempfile.TemporaryDirectory(prefix="probe-corpus-")
+    ) as scratch:
+        data = json.dumps(build(Path(scratch)), separators=(",", ":"), sort_keys=True)
+    if a.check:
         have = None
         if OUT.is_file():
             with gzip.open(OUT, "rt", encoding="utf-8") as f:
