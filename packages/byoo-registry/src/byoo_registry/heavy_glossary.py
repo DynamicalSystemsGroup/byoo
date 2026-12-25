@@ -18,7 +18,8 @@ adds beside them, in `agentic-glossary`'s form (`pairing`), whose parts it reuse
 - the sign-off coupling, the same rule as `agentic-glossary`'s: a canonical definition (a face) is explicit, and
   signed off, only by a person's act, here the coder's move to the top status carrying a person's signature (an
   attestation, PC-26). Below the top status a face that is explicit or carries `signedOffBy` or `signedOffAt` is a
-  hard finding of the pairing's judgement (`UNATTESTED`), which the base refuses as outside the state space
+  hard finding of the pairing's judgement (`UNATTESTED`, by `agentic-glossary`'s own `Checkpoint`, read through
+  this pairing's names, with its `SINGLE-VALUED`), which the base refuses as outside the state space
   (DC-16); from it a CC-3 threshold puts `GLO-SIGNOFF` in force, and the operation of `set_status` writes the
   sign-off with the status in the person's one step. A face at the top status is not revised (the heavy
   process's lock on `record_statement`); a face moved back below it gives its sign-off up;
@@ -33,8 +34,6 @@ adds beside them, in `agentic-glossary`'s form (`pairing`), whose parts it reuse
 from __future__ import annotations
 
 import functools
-import hashlib
-import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field, replace
 from importlib.metadata import version
@@ -43,9 +42,9 @@ from typing import Any
 from byoo.assembly import ConcreteTool, Pairing
 from byoo.assembly.pair import Ask, GuardDecl, NameMap, PairDeclaration
 from byoo.process import Effect, GuardRegistry, GuardVerdict, PredicateKind
-from byoo.step import COUPLING_CONSTRAINT, Finding, TrialCopy, WholeJudge
+from byoo.step import Finding, TrialCopy
 from byoo_registry import catalogue, pairing
-from byoo_registry.pairing import EXPLICIT, FACE, SIGNATURE, UNATTESTED
+from byoo_registry.pairing import EXPLICIT, FACE, SIGNATURE
 
 NAME = "heavy-glossary"
 _HEAVY = catalogue.read().find("process", "heavy")
@@ -111,7 +110,7 @@ def _set_status(copy: TrialCopy, params: Mapping[str, Any]) -> None:
         held.update(
             {f: params[k] for f, k in zip(SIGNATURE, ("by", "at"), strict=True) if k in params}
         )
-    elif held.get("provenance") == EXPLICIT:  # below the top status no face is signed off
+    elif pairing.explicit(held):  # below the top status no face is signed off
         held["provenance"] = INFERRED
         for f in SIGNATURE:
             held.pop(f, None)
@@ -180,23 +179,11 @@ PAIRING = Pairing(
 # ---- the judge, the guard and the reader -------------------------------------------------------------------
 
 
-def unattested(copy: TrialCopy) -> tuple[Finding, ...]:
-    """Each face that is explicit or carries a sign-off while its status is below the top: hard, on the field."""
-    out = []
-    for name, rec in copy.records.items():
-        status = copy.status_of(name)
-        held = [k for k in SIGNATURE if rec.get(k)]
-        held = ["provenance", *held] if rec.get("provenance") == EXPLICIT else held
-        if rec.get("type") == FACE and status != TOP and held:
-            said = f"it holds {', '.join(held)} at status {status}"
-            message = f"a face is explicit or signed off only by a person's signed move to `{TOP}`; {said}"
-            law = {"coupling": UNATTESTED, "status": status}
-            out.append(
-                Finding(
-                    COUPLING_CONSTRAINT, UNATTESTED, name, "error", "hard", message, held[0], **law
-                )
-            )
-    return tuple(out)
+CHECKPOINT = pairing.Checkpoint.of(
+    SIGN_OFF, NAMES, _SCHEME.values, f"a person's signed move to `{TOP}`"
+)
+"""`agentic-glossary`'s checks below the threshold (a face explicit or signed off, a single-valued field holding a
+list), read through this pairing's names: the face below the top status, found at the heavy process's `error`."""
 
 
 @functools.cache
@@ -206,24 +193,9 @@ def evaluator():
 
 
 def findings(copy: TrialCopy) -> tuple[Finding, ...]:
-    """The glossary's findings on a whole state, graded by this pairing's evaluator as `agentic-glossary` grades
-    them, with the sign-off read at this process's statuses (`unattested`) in place of that pairing's."""
-    kept = [f for f in pairing.findings(copy, evaluator()) if f.id != UNATTESTED]
-    out = [*kept, *unattested(copy)]
-    return tuple(sorted(out, key=lambda f: (f.id, f.record, f.place or "", f.message)))
-
-
-def judge() -> WholeJudge:
-    """The step's judge: each whole state through `findings`, judged once."""
-    held: dict[str, tuple[Finding, ...]] = {}
-
-    def findings_of(copy: TrialCopy) -> tuple[Finding, ...]:
-        key = hashlib.sha256(json.dumps(copy.records, sort_keys=True).encode()).hexdigest()
-        if key not in held:
-            held[key] = findings(copy)
-        return held[key]
-
-    return WholeJudge(findings_of)
+    """The glossary's findings on a whole state, as `agentic-glossary` finds them, graded by this pairing's
+    evaluator and checked by its checkpoint."""
+    return pairing.findings(copy, evaluator(), CHECKPOINT)
 
 
 def _done_check(subject: Any) -> GuardVerdict:
@@ -260,7 +232,7 @@ def seed() -> TrialCopy:
     every other record at the initial one."""
     records = {}
     for name, rec in pairing.seed().records.items():
-        top = rec["type"] == FACE and rec.get("provenance") == EXPLICIT
+        top = rec["type"] == FACE and pairing.explicit(rec)
         records[name] = {**rec, _SCHEME.status_field: TOP if top else _SCHEME.initial}
     return TrialCopy(STAGE, records)
 
@@ -297,7 +269,7 @@ BUNDLE = Bundle(
     name=NAME,
     pairing=PAIRING,
     operations=OPERATIONS,
-    judge=judge(),
+    judge=pairing.judge(PAIRING, CHECKPOINT),
     versions={
         "byoo-registry": version("byoo-registry"),
         "byoo": version("byoo"),
