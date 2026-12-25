@@ -16,7 +16,6 @@ to hand the name to the formatter.
 from __future__ import annotations
 
 import os
-import re
 import subprocess
 import sys
 import types
@@ -25,9 +24,14 @@ from dataclasses import replace
 from typing import ClassVar
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
-from byoo import shown as formatter
 from byoo.coupling import (
     Coupling,
     CouplingError,
@@ -50,29 +54,18 @@ from .shelf import FACTS, TYPE, ladder, threshold
 # unchanged; the full set of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py).
 KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
 
-# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
-TAG = "\u2983"
 
-
-def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
-    `TAG`. The result checks a site's texts, each on its own: one holds the name, and every trace of it in each
-    (its first characters raw, as the formatter escapes them, or as `ascii` writes them) is the formatter's tagged
-    return (a short id the site built from the name may stand between, as in `th-<text>`)."""
-    real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
-    bare = real(head)
-    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
-    traces = {head, ascii(head)[1:-1]} - {bare}
-
-    def echoed(texts) -> bool:
-        texts = list(texts)
-        return any(shown.search(t) for t in texts) and all(
-            t.count(bare) == len(shown.findall(t)) and not any(x in t for x in traces)
-            for t in texts
-        )
-
-    return echoed
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it, and holds no first characters of the text as the caller gave it (`given`, by default `text`) raw
+    or as `ascii` writes them; one part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    return all(
+        any(not bypassed(p, f) for f in forms) and not any(t in p for t in traces) for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -287,14 +280,15 @@ def test_a_reason_shows_a_name_as_the_formatter_does(label, name):
 
 
 ROUTED = KEPT["combined"]
+IDS = (f"th-{ROUTED}", f"ld-{ROUTED}")  # the ids the shelf builds from a constraint's name
 
 
 @pytest.mark.parametrize("label", sorted(CASES))
 def test_a_reason_hands_the_name_to_the_formatter(label, monkeypatch):
     """A part of the reason holds the name as the formatter returned it: a site that writes it by code of its own
     fails here."""
-    echoed = tagging_spy(monkeypatch, ROUTED)
-    assert echoed(CASES[label](ROUTED)), label
+    formatter_spy(monkeypatch)
+    assert routed(CASES[label](ROUTED), ROUTED, also=IDS), label
 
 
 # ---- the evaluator, derive_status and the hypothetical refusal
@@ -459,8 +453,8 @@ def test_a_message_shows_a_name_as_the_formatter_does(label, name):
 
 @pytest.mark.parametrize("label", sorted(MESSAGES))
 def test_a_message_hands_the_name_to_the_formatter(label, monkeypatch):
-    echoed = tagging_spy(monkeypatch, ROUTED)
-    assert echoed(MESSAGES[label](ROUTED)), label
+    formatter_spy(monkeypatch)
+    assert routed(MESSAGES[label](ROUTED), ROUTED, also=IDS), label
 
 
 # ---- several long names in one text, and the shape of the whole

@@ -7,39 +7,32 @@ unchanged; and this file's own bidirectional controls, kept here."""
 
 from __future__ import annotations
 
-import re
 import unicodedata
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
-from byoo import shown as formatter
 from byoo.domain.guidance import Guidance
 from byoo.shown import TEXT_BOUND, type_name
 
-# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
-TAG = "\u2983"
 
-
-def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
-    `TAG`. The result checks a site's texts, each on its own: one holds the name, and every trace of it in each
-    (its first characters raw, as the formatter escapes them, or as `ascii` writes them) is the formatter's tagged
-    return (a short id the site built from the name may stand between, as in `th-<text>`)."""
-    real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
-    bare = real(head)
-    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
-    traces = {head, ascii(head)[1:-1]} - {bare}
-
-    def echoed(texts) -> bool:
-        texts = list(texts)
-        return any(shown.search(t) for t in texts) and all(
-            t.count(bare) == len(shown.findall(t)) and not any(x in t for x in traces)
-            for t in texts
-        )
-
-    return echoed
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it, and holds no first characters of the text as the caller gave it (`given`, by default `text`) raw
+    or as `ascii` writes them; one part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    return all(
+        any(not bypassed(p, f) for f in forms) and not any(t in p for t in traces) for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -73,10 +66,10 @@ def test_the_type_name_is_handed_to_the_formatter(monkeypatch):
     lone surrogate)."""
     name = NAMES["combined"]
     content = type(name, (), {})()
-    echoed = tagging_spy(monkeypatch, name)
+    formatter_spy(monkeypatch)
     with pytest.raises(TypeError) as e:
         Guidance().put("book", "guidance", content)
-    assert echoed([str(e.value)])
+    assert routed([str(e.value)], name)
 
 
 def test_the_message_for_an_ordinary_type_is_unchanged():

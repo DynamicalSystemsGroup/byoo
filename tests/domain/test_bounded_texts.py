@@ -19,7 +19,6 @@ formatter.
 
 from __future__ import annotations
 
-import re
 import subprocess
 import sys
 import types
@@ -30,9 +29,14 @@ import pytest
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
 from support import budgets, sizes
-from support.hostile import HOSTILE_TEXTS, combined
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
-from byoo import shown as formatter
 from byoo.domain import (
     DeclarationError,
     Domain,
@@ -82,29 +86,17 @@ def kept(sites, own=None):
     ]
 
 
-# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
-TAG = "\u2983"
-
-
-def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
-    `TAG`. The result checks a site's texts, each on its own: one holds the name, and every trace of it in each
-    (its first characters raw, as the formatter escapes them, or as `ascii` writes them) is the formatter's tagged
-    return (a short id the site built from the name may stand between, as in `th-<text>`)."""
-    real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
-    bare = real(head)
-    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
-    traces = {head, ascii(head)[1:-1]} - {bare}
-
-    def echoed(texts) -> bool:
-        texts = list(texts)
-        return any(shown.search(t) for t in texts) and all(
-            t.count(bare) == len(shown.findall(t)) and not any(x in t for x in traces)
-            for t in texts
-        )
-
-    return echoed
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it, and holds no first characters of the text as the caller gave it (`given`, by default `text`) raw
+    or as `ascii` writes them; one part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    return all(
+        any(not bypassed(p, f) for f in forms) and not any(t in p for t in traces) for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
 
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -1103,7 +1095,14 @@ ROUTES = {  # each site: its texts, and the name as it holds it
     },
     **{f"guidance, {k}": (lambda n, f=f: (f(n), n)) for k, f in GUIDANCE.items()},
 }
-ROUTED_AS = {"registry, locality: none of the three": UNBROKEN, "a section written twice": UNBROKEN}
+# a locality statement folds white space: its sites run a text with none, so the text as given is the name it holds
+ROUTED_AS = {
+    "registry, locality: a record rule given a reach": UNBROKEN,
+    "registry, locality: a reach that is no number": UNBROKEN,
+    "registry, locality: none of the three": UNBROKEN,
+    "a section written twice": UNBROKEN,
+}
+_HERE, _PARTS = sys.modules[__name__], parts
 
 
 @pytest.mark.parametrize("label", sorted(ROUTES))
@@ -1111,12 +1110,12 @@ def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
     """A text of the site holds the name (as the site holds it) as the formatter returned it: a site that writes it
     by code of its own fails here."""
     text = ROUTED_AS.get(label, ROUTED)
-    _, expected = ROUTES[label](
-        text
-    )  # the name as the site holds it (a prefix, white space as one space)
-    echoed = tagging_spy(monkeypatch, expected)
+    _, expected = ROUTES[label](text)  # the name as the site holds it (a prefix before it)
+    # every part of every refusal, each read on its own (a tagged key no longer reads as the key a site asks for)
+    monkeypatch.setattr(_HERE, "parts", lambda refusals, key=None: _PARTS(refusals))
+    formatter_spy(monkeypatch)
     texts, _ = ROUTES[label](text)
-    assert echoed(texts), label
+    assert routed(texts, expected, given=text), label
 
 
 def test_a_message_of_the_guidance_store_within_the_bound_is_unchanged():

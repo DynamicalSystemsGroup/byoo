@@ -18,16 +18,18 @@ astral character alone, printable and shown unchanged. Each site is also checked
 
 from __future__ import annotations
 
-import functools
-import re
-import sys
 import unicodedata
 from datetime import UTC, datetime
 
 import pytest
-from support.hostile import HOSTILE_TEXTS, combined
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
-from byoo import shown as formatter
 from byoo.process import (
     Action,
     AdmissibilityEntry,
@@ -76,29 +78,18 @@ BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
 AT = "2026-12-21T12:00:00+00:00"
 
-# A stand-in for the shared spy that tags what the formatter returns, until it is in tests/support/hostile.py.
-TAG = "\u2983"
 
-
-def tagging_spy(monkeypatch, text):
-    """From now on each text the formatter escapes that holds the first characters of `text` comes back behind
-    `TAG`. The result checks a site's texts, each on its own: one holds the name, and every trace of it in each
-    (its first characters raw, as the formatter escapes them, or as `ascii` writes them) is the formatter's tagged
-    return (a short id the site built from the name may stand between, as in `th-<text>`)."""
-    real, head = formatter._escape, text[:8]
-    monkeypatch.setattr(formatter, "_escape", lambda t: TAG + real(t) if head in t else real(t))
-    bare = real(head)
-    shown = re.compile(re.escape(TAG) + r"[\w-]{0,8}" + re.escape(bare))
-    traces = {head, ascii(head)[1:-1]} - {bare}
-
-    def echoed(texts) -> bool:
-        texts = list(texts)
-        return any(shown.search(t) for t in texts) and all(
-            t.count(bare) == len(shown.findall(t)) and not any(x in t for x in traces)
-            for t in texts
-        )
-
-    return echoed
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it, and holds no first characters of the text as the caller gave it (`given`, by default `text`) raw
+    or as `ascii` writes them; one part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    return all(
+        any(not bypassed(p, f) for f in forms) and not any(t in p for t in traces) for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
 
 
 def printable_line(text: str) -> bool:
@@ -431,59 +422,69 @@ def test_the_kind_of_an_expiry_that_is_no_time_is_one_bounded_printable_escaped_
 # ---- each site hands the name to the formatter
 
 ROUTED = KEPT["combined"]
-_HERE = sys.modules[__name__]
+
+
+def _waive(fields, tiers, read=None):
+    finding = Finding(**{"constraint": "c", "subject": "s", **fields})
+    route = None if read is None else route_of(read)
+    return desk(tiers, route=route).waive("keeper", finding, "why", "Kim", AT)
+
+
+def _no_rule(n, field):
+    tier_name = n if field == "tier" else "b"
+    tiers = [tier("a"), tier(tier_name)]
+    rules = [rule_for("waive", "a"), rule_for(n if field == "action" else "other", tier_name)]
+    return desk(tiers, route=route_of(tiers, rules)).waive(
+        "keeper", Finding("c", "s", tier_name), "why", "Kim", AT
+    )
+
+
+# each site's entry point, as its case reaches it (the case's own checks of the result are not run: the spy tags
+# every text the formatter returns, a refusal's cause too)
 ROUTES = {
-    "an advisory tier that blocks": test_an_advisory_tier_that_blocks_is_shown_as_one_bounded_printable_line,
-    "a tier declared twice": test_a_tier_declared_twice_is_shown_as_one_bounded_printable_line,
-    "a tier not declared": test_a_tier_that_is_not_declared_is_shown_as_one_bounded_printable_line,
-    "a declared tier, listed": test_a_declared_tier_with_a_hostile_name_is_listed_as_one_bounded_printable_line,
+    "an advisory tier that blocks": lambda n: Tier(n, blocks=True, waivable=False, advisory=True),
+    "a tier declared twice": lambda n: TierSet((tier(n), tier(n))),
+    "a tier not declared": lambda n: TierSet((tier("a"), tier("b"))).tier(n),
+    "a declared tier, listed": lambda n: TierSet((tier(n), tier("b"))).tier("x"),
     **{
-        f"not waivable, the {f}": functools.partial(
-            test_a_tier_that_is_not_waivable_is_shown_as_one_bounded_printable_line, f
+        f"not waivable, the {f}": (
+            lambda n, f=f: _waive(
+                {"tier": "hard", f: n}, [tier(n if f == "tier" else "hard", waivable=False)]
+            )
         )
         for f in ("tier", "constraint", "subject")
     },
     **{
-        f"a tier the desk does not read, the {f}": functools.partial(
-            test_a_tier_the_desk_does_not_read_is_shown_as_one_bounded_printable_line, f
+        f"a tier the desk does not read, the {f}": (
+            lambda n, f=f: _waive({"tier": "unread", f: n}, [tier("soft")], [tier("soft")])
         )
         for f in ("tier", "constraint", "subject")
     },
-    "the waivable tiers": test_the_waivable_tiers_the_desk_names_are_shown_as_one_bounded_printable_line,
-    **{
-        f"no waiver rule, the {f}": functools.partial(
-            test_a_tier_no_waiver_rule_of_the_action_is_for_is_shown_as_one_bounded_printable_line,
-            f,
-        )
-        for f in ("tier", "action")
-    },
-    "names no finding, the action": (
-        test_the_action_of_a_waiver_that_names_no_finding_is_shown_as_one_bounded_printable_line
+    "the waivable tiers": lambda n: _waive(
+        {"tier": "unread"}, [tier(n), tier("soft")], [tier(n), tier("soft")]
     ),
+    **{f"no waiver rule, the {f}": (lambda n, f=f: _no_rule(n, f)) for f in ("tier", "action")},
+    "names no finding, the action": lambda n: landing(action=n, params={}),
     **{
-        f"names no finding, the {w}": functools.partial(
-            test_the_parameters_of_a_waiver_that_names_no_finding_are_shown_as_one_bounded_line, w
-        )
+        f"names no finding, the {w}": (lambda n, w=w: landing(params={}, **{w: n}))
         for w in ("rule_name", "record_name")
     },
-    "justified by nothing": (
-        test_the_action_of_a_waiver_that_is_justified_by_nothing_is_one_bounded_printable_line
+    "justified by nothing": lambda n: landing(action=n, attachments={}),
+    "a justification missing": lambda n: landing(justification=n, attachments={n: " "}),
+    "an expiry malformed": lambda n: landing(expiry=n, attachments={"j": "because", n: "never"}),
+    "an expiry past": lambda n: landing(
+        expiry=n, attachments={"j": "because", n: "2000-01-01T00:00:00+00:00"}
     ),
-    "a justification missing": test_a_justification_that_is_missing_is_shown_as_one_bounded_printable_line,
-    "an expiry malformed": test_an_expiry_that_is_malformed_is_shown_as_one_bounded_printable_line,
-    "an expiry past": test_an_expiry_that_is_past_is_shown_as_one_bounded_printable_line,
 }
 
 
 @pytest.mark.parametrize("label", ROUTES)
 def test_each_site_hands_the_name_to_the_formatter(label, monkeypatch):
-    """The site's own case, its texts kept in place of their check (`hold`, which shows the name itself): one of them
-    holds the name as the formatter returned it, so a site that writes it by code of its own fails here."""
-    held = []
-    monkeypatch.setattr(_HERE, "hold", lambda texts, name, **k: held.append(list(texts)))
-    echoed = tagging_spy(monkeypatch, ROUTED)
-    ROUTES[label](name=ROUTED)
-    assert held and echoed(held[-1]), label
+    """Each text of the site's refusal holds the name only as the formatter returned it: a site that writes it by
+    code of its own fails here."""
+    formatter_spy(monkeypatch)
+    got = caught(ROUTES[label], ROUTED)
+    assert routed(parts(got), ROUTED), label
 
 
 # ---- an exception message that lists names is cut at the bound of a text -----------------------------------
