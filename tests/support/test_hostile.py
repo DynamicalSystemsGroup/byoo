@@ -125,6 +125,7 @@ a dataclass whose __getattribute__ raises: DcGetattr
 an object of the author's class: Loud
 a time with a zone of the author's kind: datetime < date
 an object of a kind with a metaclass of the author's: OfMeta
+an object of a kind whose metaclass says it equals every kind: OfPosing
 """
 
 

@@ -104,8 +104,6 @@ from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
-from byoo.kinds_of import kind_among
-
 KEY = "key"
 """The entry of a form part that names its codec."""
 
@@ -538,10 +536,17 @@ _CONTAINERS = (list, tuple, dict, set, frozenset)
 """The containers a plain value holds; a subclass of one is judged by its kind, never by its methods."""
 
 
+def _kind_among(t: type, kinds: tuple[type, ...]) -> bool:
+    """Whether `t` is one of `kinds` exactly, compared by identity: membership and `==` ask the type's own `__eq__`,
+    which is its metaclass's to define. The base's `kind_among` answers the same; this module keeps its own, since
+    the codecs import nothing but the standard library."""
+    return any(t is k for k in kinds)
+
+
 def _exact(kind: type) -> bool:
     """Whether `kind` is one of the containers itself (compared by identity, so that no method of a subclass or
     of its metaclass runs)."""
-    return any(kind is c for c in _CONTAINERS)
+    return _kind_among(kind, _CONTAINERS)
 
 
 def _held(item: Any) -> list[Any] | None:
@@ -646,7 +651,7 @@ def same(a: Any, b: Any) -> bool:
                 if (id(type(k)), k) not in kinds:
                     return False
                 stack.append((v, y[k]))
-        elif kind_among(type(x), (list, tuple)):
+        elif _kind_among(type(x), (list, tuple)):
             if (id(x), id(y)) in met:
                 continue
             met.add((id(x), id(y)))
