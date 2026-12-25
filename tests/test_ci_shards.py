@@ -207,6 +207,7 @@ def _gate(tmp_path, *argv, quick=False):
     logs.mkdir(exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
     env.update({"GATE_DRY_RUN": "1", "S": str(logs), "GATE_LOCK": str(tmp_path / "gate.lock")})
+    env["BYOO_FORM_LOCK"] = str(tmp_path / "no-form.lock")
     if quick:
         env["QUICK"] = "1"
     return subprocess.run(

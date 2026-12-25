@@ -12,12 +12,15 @@
 #       line naming it and asks. It never builds it.
 #   (b) One form at a time, through a lock file (BYOO_FORM_LOCK, default /tmp/byoo-surface-disposable.lock) taken
 #       with noclobber (`set -C`), holding the run's label and pid. It is never overwritten, and removed only by
-#       its owner (the run whose label it holds).
+#       its owner (the run whose label it holds). A stale lock (its run died) is cleared by that run's label:
+#       `form.sh --findings PATH down <label>`, which runs down.sh and the leftover check first; removal checks the
+#       label, so no other label clears it.
 #   (c) Never while a gate runs: up is refused while the gate's lock file exists. Its path is read from
-#       BYOO_GATE_LOCK, which the PM sets (scripts/gate-shards.sh takes its lock at GATE_LOCK, by default the path
-#       named in scripts/gate-lock-path); an unset BYOO_GATE_LOCK is refused too.
-#   (d) down.sh on every exit path once up.sh has started (traps on EXIT, INT and TERM; a refusal runs no down.sh,
-#       since the form may be someone else's). Each container of the form's compose project still there after
+#       BYOO_GATE_LOCK, which the PM sets, else from scripts/gate-lock-path (where scripts/gate-shards.sh takes its
+#       lock unless GATE_LOCK says otherwise); with neither, up is refused. The other side: gate-shards.sh refuses
+#       to start while this form lock exists.
+#   (d) down.sh on every exit path once up.sh has started, `up` included until up.sh returns (traps on EXIT, INT
+#       and TERM; a refusal runs no down.sh, since the form may be someone else's). Each container of the form's compose project still there after
 #       down.sh is a harness finding: one line naming it, appended to the findings file PATH; then a non-zero exit.
 #
 # Exit status: 2 for a refusal (usage, the lock held, a gate running, the image missing); 3 when down.sh failed or
@@ -59,8 +62,8 @@ take() { # (b), then (c) and (a)
     set -C
     printf 'label=%s\npid=%s\n' "${label}" "$1" >"${lock}"
   ) 2>/dev/null || refuse "the form is held (lock ${lock}: $(tr '\n' ' ' <"${lock}" 2>/dev/null)); nothing started"
-  local gate="${BYOO_GATE_LOCK:-}" image
-  [ -n "${gate}" ] || drop "BYOO_GATE_LOCK is unset: the gate's lock path is not known; nothing started"
+  local gate="${BYOO_GATE_LOCK:-$(cat "${root}/scripts/gate-lock-path" 2>/dev/null)}" image
+  [ -n "${gate}" ] || drop "no gate lock path: BYOO_GATE_LOCK is unset and scripts/gate-lock-path names none; nothing started"
   [ ! -e "${gate}" ] || drop "a gate is running (its lock ${gate} exists); nothing started"
   image="$(sed -n 's/^ *image: *\(byoo-surface:[^ ]*\).*/\1/p' "${scripts}/../compose.yaml" | head -1)"
   [ -n "${image}" ] && docker image inspect "${image}" >/dev/null 2>&1 \
@@ -84,13 +87,39 @@ teardown() { # (d): down.sh, the leftovers, then the lock; 0 when clean, 3 when 
   return "${status}"
 }
 
+child="" keep=""
+on_exit() { # (d): stop what still runs, then down.sh, unless `up` succeeded and the form stays up
+  local status=$?
+  trap - EXIT INT TERM
+  if [ -n "${child}" ]; then
+    kill -TERM "${child}" 2>/dev/null
+    wait "${child}" 2>/dev/null
+  fi
+  if [ -z "${keep}" ]; then teardown || status=3; fi
+  exit "${status}"
+}
+guard() {
+  trap on_exit EXIT
+  trap 'exit 130' INT
+  trap 'exit 143' TERM
+}
+background() { # in the background, so that a signal to this script runs its trap at once; stdin is passed on
+  local status
+  "$@" <&0 &
+  child=$!
+  wait "${child}"
+  status=$?
+  child=""
+  return "${status}"
+}
+
 case "${action}" in
   up)
     take "${PPID}"
-    "${scripts}/up.sh" "$@" && exit 0
-    status=$?
-    teardown || status=3
-    exit "${status}"
+    guard
+    background "${scripts}/up.sh" "$@" || exit $?
+    keep=1
+    exit 0
     ;;
   down)
     [ "$#" -eq 0 ] || refuse "${usage}"
@@ -108,28 +137,10 @@ case "${action}" in
     [ "$#" -ge 2 ] || refuse "${usage}"
     shift
     take "$$"
-    child=""
-    on_exit() {
-      local status=$?
-      trap - EXIT INT TERM
-      if [ -n "${child}" ]; then
-        kill -TERM "${child}" 2>/dev/null
-        wait "${child}" 2>/dev/null
-      fi
-      teardown || status=3
-      exit "${status}"
-    }
-    trap on_exit EXIT
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    "${scripts}/up.sh" "${args[@]+"${args[@]}"}" || exit $?
-    # in the background, so that a signal to this script runs its trap at once; stdin is passed on
-    "$@" <&0 &
-    child=$!
-    wait "${child}"
-    status=$?
-    child=""
-    exit "${status}"
+    guard
+    background "${scripts}/up.sh" "${args[@]+"${args[@]}"}" || exit $?
+    background "$@"
+    exit $?
     ;;
   *) refuse "${usage}" ;;
 esac
