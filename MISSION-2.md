@@ -40,6 +40,7 @@ An operator, working where they already work, sees what is theirs to do across e
 | Logging what the policy asserts, to the stores it names | The log stores themselves, and any analysis of the logs |
 | The model as an MCP server, with a command line over the same interface, packaged as a container image that runs locally or in the cloud | The runtime's hardware, cloud or local; image registries; production deployment, hosting and security (the custodian's); identity beyond a GitHub handle |
 | Examples, guides and the rendered procedure | Goal setting, policy making and authorities (command's); authoring the oracles |
+| | Views and reporting (future scope): a glossary view of the domain ontology, upstream, and reporting streams such as CA/CP that brief other data products, downstream |
 | | The real world, the sensors and actuators that integrate systems with it, and the actions operators take in it (byoo records their reports); being a mission twin; enforcing its own use |
 
 ## Goals
@@ -50,7 +51,7 @@ An operator, working where they already work, sees what is theirs to do across e
 - **G4. The metric vector.** Command's objectives as drop-in oracles, typed and computed when the process calls for them; each proposed action's effect is estimated; the process may require elementwise or directional improvement, or let the measures only inform; the aim is a small error ball around zero, declared as a tolerance, not zero held for ever.
 - **G5. The logging policy.** Part of the model, it says what to log, when, how and where, and byoo logs exactly that; the logs live in the declared stores, outside the model, kept by established big-data practice, and never bloat its working state (R-8, R-9).
 - **G6. The operator first.** Each model renders as a readable procedure; each operator sees what is theirs to do; each instance is a working MCP server, with a command line over the same interface, so operators work where they already work.
-- **G7. Examples that test the idea.** The existing processes and domains rebuilt; RDF, SysML v2, SQLite and MongoDB usable (OD-2); OB-CAIE and DEER with CA/CP as pattern examples; the catalogue outlined.
+- **G7. Examples that test the idea.** The existing processes and domains rebuilt; RDF, SysML v2, SQLite and MongoDB usable (OD-2); OB-CAIE and DEER as pattern examples; the catalogue outlined.
 - **G8. Simpler.** Smaller, clearer and leaner in dependencies than at M3 (OD-3).
 
 ## Non-goals
@@ -64,6 +65,7 @@ An operator, working where they already work, sees what is theirs to do across e
 - A data platform or query engine for the logs: analysis over them is a tool an application calls *(default)*.
 - Being a mission twin: byoo could be one piece of a twin, its procedures, and is not the twin.
 - Rebuilding the catalogued systems (they are outlined, not refactored); domains beyond G7; surfaces beyond the command line and MCP *(default)*.
+- Views and reporting, kept as future scope (`notes/directions/views-and-reporting.md`): extracting a glossary view from the domain ontology, where the glossary serves as a data dictionary for this service, and reporting streams such as CA/CP that feed other data products. The contracts keep both open (R-1).
 - The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
 
 ## How the work is organised
@@ -103,7 +105,7 @@ Research and design come before any heavy refactoring. The work breakdown for ph
 | D-4 | **The contracts**: domain, process, metric vector, logging policy, and the drill-down by stage and step | G1 to G5 |
 | D-5 | **The refactored base** | G1 to G5 |
 | D-6 | **The four representations**, each with an example, and one example spanning more than one system | G3, G7 |
-| D-7 | **The examples**: the existing processes and domains rebuilt; the OB-CAIE and DEER with CA/CP pattern examples | G7 |
+| D-7 | **The examples**: the existing processes and domains rebuilt; the OB-CAIE and DEER pattern examples | G7 |
 | D-8 | **The operator surface and guides**: each model's MCP server, its command line and its container image definition; the operator's view, the rendered procedure, a guide from written procedure to model | G6 |
 | D-9 | **WP6e and the rest of WP7**, moved from the first mission (OD-1) | G6, G7 |
 | D-10 | **Simplicity record** (M3 against the end), decisions log and work breakdown | G8, process |
@@ -135,7 +137,7 @@ Each is short, current, and points to the source rather than repeating it.
 
 | ID | Requirement | Checked by |
 |---|---|---|
-| R-1 | A model is assembled from a domain ontology, a process ontology, a metric vector, which may be empty, and a logging policy; assembly refuses an inconsistent one, naming the part and the fault | Contract tests, including an empty metric vector |
+| R-1 | A concrete class is assembled from a domain ontology, a process ontology, a metric vector, which may be empty, and a logging policy; assembly refuses an inconsistent one, naming the part and the fault; an instance's state can be read by another system through its MCP server, and nothing in the contracts prevents it writing to another system through a declared action | Contract tests, including an empty metric vector; a test client reads an instance's state |
 | R-2 | The core imports no library of any one representation or surface; each concrete class is instantiated as an MCP server, packaged as a container image, and the command line is an adapter over the same interface | An import-graph test; each example's image built and run locally, serving its model |
 | R-3 | Each example process is built from the blocks; a lifecycle may re-enter its stages, an AICC loop may run again, nothing requires a final state; a procedure runs as many cases at once, each with its own position | A test that cycles each block; a test with three cases at different stages |
 | R-4 | The admissible actions depend only on stage, step, observed state, role, affordances and, where improvement is required, the estimated change in V; each comes with its guidance; an operator's view lists, across all cases, the actions their role holds now | Tests that vary each input alone; a test with two roles |
