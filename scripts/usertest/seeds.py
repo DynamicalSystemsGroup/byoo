@@ -12,9 +12,11 @@ clock. Two marks stand for what only the moment of the call knows: `LAST`, the h
 and `SOON`, an expiry one minute after the call, so that the waiver it carries has expired by the run.
 
 The start hashes (E-4): `state`, the base's own digest of the stage and the records, and `trajectory`, a
-digest of each entry's action, actor, role, decider, attachment names, findings and parameters, in order. The
-trajectory digest leaves out the times and the words of the attachments, so that the seed made on the hosted
-instance, at its own times, gives the same value. `base` (SC-5.1) is a digest of every file of the base.
+digest of every field of each trajectory entry and of each process record (every attachment's words among
+them: a justification, a signature, a confirmation, an acceptance), in order, leaving out only what varies
+with when the seed is made: each entry's and record's time (`at`) and the words of a waiver's expiry. So the
+seed made on the hosted instance, at its own times, gives the same value, and any other changed word changes
+it. `base` (SC-5.1) is a digest of every file of the base.
 """
 
 from __future__ import annotations
@@ -24,7 +26,7 @@ import hashlib
 import json
 import sys
 from collections.abc import Callable, Sequence
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -35,6 +37,7 @@ BASE = ROOT / "src" / "byoo"
 ISSUER = "https://issuer.example.test"  # the disposable form's issuer (deploy/compose.yaml)
 SEEDING = datetime(2026, 12, 21, 12, 0, 0, tzinfo=UTC)
 LAST, SOON = "<last trial>", "<one minute after the call>"
+VARIES = frozenset({"expiry"})  # the attachments whose words are a time: a waiver's expiry
 KOI = "https://w3id.org/ant/cases/koi/"
 FIRST, SECOND = "architectural", "ethnographic"
 SEEDED_READING = KOI + "char/seeded-reading-ethnographic"
@@ -209,13 +212,17 @@ def hashes(s, instance: str) -> dict[str, str]:
     from byoo_surface.layer import operations
 
     state = operations.state(s.session(claim("bo"), instance))
-    entries = operations.trajectory(s.session(claim("bo"), instance)).entries
-    shown = [
-        [e.action, e.actor, e.role, e.decider, list(e.attachments),
-         [[f.id, f.record, f.tier] for f in e.findings], e.params]
-        for e in entries
-    ]  # fmt: skip
-    text = json.dumps(shown, sort_keys=True, separators=(",", ":"))
+    read = operations.trajectory(s.session(claim("bo"), instance))
+    entries = [{k: v for k, v in asdict(e).items() if k != "at"} for e in read.entries]
+    records = [
+        {
+            k: v
+            for k, v in asdict(r).items()
+            if k != "at" and not (k == "content" and r.name in VARIES)
+        }
+        for r in read.process_records
+    ]
+    text = json.dumps([entries, records], sort_keys=True, separators=(",", ":"), default=str)
     return {"state": state.digest, "trajectory": hashlib.sha256(text.encode()).hexdigest()}
 
 

@@ -76,7 +76,7 @@ Not recorded yet: the evaluator fills it after the run.
 
 ## E-4 Hashes (filled before the run)
 
-State start `0ade8c2eb0049bed947062cd9a7c09729a628ec5da07782b458d095b9fd02dd3`; trajectory start `c85c9f9eebb4890b60929f6f99ac74de8087702a3a9eb53127760924a06dc9ee` (times and attachment words left out, `seeds.py`); end, and each landing's, after the run.
+State start `0ade8c2eb0049bed947062cd9a7c09729a628ec5da07782b458d095b9fd02dd3`; trajectory start `da1d99450af8ecda72e0206a2198b92b64ff8e454e329b1d7cacd332533434f7` (every field of the entries and process records, each attachment's words among them; only the times and a waiver's expiry left out, `seeds.py`); end, and each landing's, after the run.
 
 ## E-5 The exported product
 
