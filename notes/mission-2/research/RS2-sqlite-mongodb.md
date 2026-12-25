@@ -18,9 +18,9 @@ Question (verbatim from the scope's table): SQLite and MongoDB: access from Pyth
 
 7. **SQLite is a local store by construction.** WAL (the mode with concurrent readers) needs shared memory on one host and does not work over a network filesystem [7]; without WAL, locking over network files is the file system's problem. A shared SQLite file is "outside" only for processes on the same host. A remote SQLite needs a server in front, which is another store with its own interface.
 
-8. **MongoDB conditional write is a single-document atomic filter.** `findOneAndUpdate({_id, version: n}, {$set..., $inc: {version: 1}})` returns null when the filter no longer matches, so a stale version is a refusal the caller sees [10]. PyMongo's `update_one` reports `matched_count` for the same test (documented in the driver; not read here). Atomicity is per document; across documents it needs multi-document transactions, which need a replica set (not read; to be checked if D-2 wants them).
+8. **MongoDB conditional write is a single-document atomic filter [13].** `findOneAndUpdate({_id, version: n}, {$set..., $inc: {version: 1}})` returns null when the filter no longer matches, so a stale version is a refusal the caller sees [10]; the `null` return is read from the upsert section of that page (no match, nothing inserted), not checked on a server. The atomicity page states write operations are atomic at the single-document level and gives the same expected-value filter [13]. PyMongo's `update_one` reports `matched_count` for the same test (driver docs; not read). Multi-document atomicity is by distributed transactions [13]; that they need a replica set is stated on a Transactions page not read here.
 
-9. **MongoDB change detection is change streams.** Events carry a resume token; resume depends on the oplog still holding the token; only majority-committed changes appear; they exist only on replica sets and sharded clusters, not standalone `mongod` [11]. An event names the operation and document key; the source/time of an observation is by byoo's own fields, as in SQLite.
+9. **MongoDB change detection is change streams.** Events carry a resume token; resume depends on the oplog still holding the token; only majority-committed changes appear; the page lists replica sets and sharded clusters as where they are available; it does not state that standalone `mongod` is excluded (that exclusion is inferred from the list, not stated) [11]. An event names the operation and document key; the source/time of an observation is by byoo's own fields, as in SQLite.
 
 10. **Neither store gives "who" for free.** In both, the writer, the source and the observation time are fields byoo defines in the stored record or log row (R-6: observations carry source and time).
 
@@ -54,15 +54,25 @@ Question (verbatim from the scope's table): SQLite and MongoDB: access from Pyth
 
 ## Sources
 
-1. https://docs.python.org/3/library/sqlite3.html (Python 3.15 docs, read 25 Dec 2026).
+1. https://docs.python.org/3/library/sqlite3.html (Python 3.15 docs read 25 Dec 2026; the 3.12 docs also checked for the behaviours used, and the probe was re-run by the reviewer under Python 3.12.12, SQLite 3.50.4, with identical behaviour).
 2. https://www.sqlite.org/pragma.html#pragma_data_version (read 25 Dec 2026).
 3. https://pypi.org/pypi/pymongo/json and https://pypi.org/project/pymongo/ (4.20.3, released 10 Dec 2026; read 25 Dec 2026).
 4. Same as 1 (hooks list, transaction control).
 5. https://www.sqlite.org/c3ref/update_hook.html (read 25 Dec 2026).
 6. https://www.sqlite.org/sessionintro.html (read 25 Dec 2026).
 7. https://www.sqlite.org/wal.html (read 25 Dec 2026).
-8. Probe, scratchpad only: `/private/tmp/claude-501/s/224327342969/scratchpad/RS2/p.py` (Python 3, SQLite 3.40.1, 25 Dec 2026); output quoted in findings 4 to 6.
-9. Same probe, `sqlite3.sqlite_version` = 3.40.1.
+8. Probe, run in a throwaway folder (Python 3, SQLite 3.40.1, 25 Dec 2026; reviewer re-run on 3.12.12 / SQLite 3.50.4 identical). Two connections `a`,`b` on one file in WAL; `isolation_level=None`:
+   ```
+   a: pragma data_version -> 2 ; b: update t set v='2',ver=ver+1 ; a: pragma data_version -> 3   (other's commit)
+   a: update ...(own commit)                                        ; a: pragma data_version -> 3   (unchanged)
+   a: update t set ... where id='x' and ver=1 -> rowcount 0 (stale) ; ... and ver=3 -> rowcount 1
+   create trigger tr after update on t begin insert into log(id) values(new.id); end
+   b: update t set v='9' ; select * from log -> [(1,'x','2026-12-25 18:55:31')]
+   hasattr(a,'set_update_hook') -> False ; hooks present: set_authorizer, set_trace_callback
+   ```
+9. Same probe: `sqlite3.sqlite_version` = 3.40.1 (the run above).
 10. https://www.mongodb.com/docs/manual/reference/method/db.collection.findOneAndUpdate/ (read 25 Dec 2026).
 11. https://www.mongodb.com/docs/manual/changeStreams/ (read 25 Dec 2026).
 12. `src/byoo/records/store.py` (`_write`, `check_since`) at the branch base `5492bb8e`.
+
+13. https://www.mongodb.com/docs/manual/core/write-operations-atomicity/ (read 25 Dec 2026).
