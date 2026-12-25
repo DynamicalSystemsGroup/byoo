@@ -35,6 +35,7 @@ from byoo.shown import TEXT_BOUND
 from byoo.step import InMemoryTrialPort, TrajectoryEntry, TrialCopy
 from byoo.step import state as state_module
 from byoo.step import step as step_module
+from byoo.step.state import plain_records
 from byoo.step.step import json_copy
 
 # the values the port refuses (`support.hostile`): name -> (a function that makes one, whether it can be a key)
@@ -63,6 +64,8 @@ CASES = [
     for pn, (p, needs_hash) in PLACES.items()
     if hashable or not needs_hash
 ]
+# each entry is tried with one of them; every one is tried at the shared copy (`plain_records`), which they all ask
+KEPT = [c for c in CASES if c.id == "an object of the author's class as a mapping key"]
 
 
 @pytest.fixture(autouse=True)
@@ -111,7 +114,7 @@ ENTRY = TrajectoryEntry("put", "Kim", "keeper", None, "2026-12-23T00:00:00Z")
 # ---- the port refuses every value that is not plain data, and runs no method of it
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_port_refuses_to_copy_a_state_that_holds_such_a_value(value, place):
     port = held_by(value, place)
     held = port.records["b1"]
@@ -120,7 +123,7 @@ def test_the_port_refuses_to_copy_a_state_that_holds_such_a_value(value, place):
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_port_refuses_to_write_a_record_that_holds_such_a_value(value, place):
     port = InMemoryTrialPort(stage="", records={"b1": {"type": "book", "title": "T"}})
     record = {"type": "book", "title": "A title", **place(value)}
@@ -144,7 +147,7 @@ def test_the_port_refuses_a_replacement_whose_copy_holds_such_a_value_and_change
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_records_of_a_scope_of_a_copy_that_holds_such_a_value_are_refused(value, place):
     record = {"type": "book", "title": "A title", **place(value)}
     copy = TrialCopy("", {"b1": record})
@@ -153,7 +156,7 @@ def test_the_records_of_a_scope_of_a_copy_that_holds_such_a_value_are_refused(va
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 def test_the_step_copy_of_records_that_hold_such_a_value_is_refused(value, place):
     records = {"b1": {"type": "book", "title": "A title", **place(value)}}
     del CALLS[:]
@@ -161,10 +164,18 @@ def test_the_step_copy_of_records_that_hold_such_a_value_is_refused(value, place
     assert CALLS == []
 
 
+@pytest.mark.parametrize(("value", "place"), CASES)
+def test_the_shared_copy_refuses_every_value_that_is_no_plain_data(value, place):
+    record = {"type": "book", "title": "A title", **place(value)}
+    del CALLS[:]
+    bounded(caught(plain_records, {"b1": record}, {}, "the records"))
+    assert CALLS == []
+
+
 # ---- the step returns the refusal, over a state that holds one and when its operation writes one
 
 
-@pytest.mark.parametrize(("value", "place"), CASES)
+@pytest.mark.parametrize(("value", "place"), KEPT)
 @pytest.mark.parametrize("entry", ("trial", "land"))
 def test_the_step_refuses_over_a_state_that_holds_such_a_value(entry, value, place):
     port = held_by(value, place)

@@ -49,6 +49,7 @@ from byoo.process import (
     permission,
 )
 from byoo.process import status as status_module
+from byoo.process.refusal import NO_STATUS, read_status, status_kind_refusal
 from byoo.shown import TEXT_BOUND, shown_repr
 from byoo.step import InMemoryTrialPort, Request, Step, Trial
 from byoo.step import state as state_module
@@ -118,6 +119,11 @@ NOT_TEXT = {
         *("a probe", "a long list", "a bool", "long bytes"),
     )
 }
+# each entry is tried with one of them (a str subclass, which a check by `isinstance` would let pass); every one is
+# tried at the shared rules every entry asks (`status_kind_refusal`, `read_status`)
+KEPT = {"a subclass of str": NOT_TEXT["a subclass of str"]}
+# a status left is read, not refused: its entries are tried with a value of no str kind that writes any method run
+KEPT_LEFT = {"a probe": NOT_TEXT["a probe"]}
 TEXTS = {
     "a text": "open",
     "the empty text": "",
@@ -289,14 +295,14 @@ def test_an_always_admissible_action_is_admitted_whatever_the_status():
 # ---- permissions
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", KEPT.values(), ids=KEPT)
 def test_permissions_refuse_a_status_that_is_not_exactly_a_str(make):
     value = make()
     got = caught(Permissions(ontology()).check, "keeper", "edit", status=value)
     refused_status(got, value, "the status asked")
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", KEPT_LEFT.values(), ids=KEPT_LEFT)
 def test_permissions_read_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(Permissions(ontology()).check, "keeper", "edit", from_status=value)
@@ -320,7 +326,7 @@ def test_permissions_judge_a_text_and_none_as_before(text):
 # ---- the status gate
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", KEPT_LEFT.values(), ids=KEPT_LEFT)
 def test_the_gate_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind(make):
     value = make()
     got = caught(StatusGate(ontology()).decide, "lock", value, "locked", role="keeper")
@@ -334,7 +340,7 @@ def test_the_gate_reads_a_status_left_that_is_not_exactly_a_str_by_its_kind(make
     assert CALLS == [], CALLS
 
 
-@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+@pytest.mark.parametrize("make", KEPT.values(), ids=KEPT)
 def test_the_gate_refuses_a_status_to_that_is_not_exactly_a_str(make):
     value = make()
     got = caught(StatusGate(ontology()).decide, "lock", "open", value, role="keeper")
@@ -357,11 +363,7 @@ def test_the_gate_judges_texts_and_a_record_with_no_status_as_before():
 # ---- the step
 
 
-@pytest.mark.parametrize(
-    "make",
-    [m for k, m in NOT_TEXT.items() if k != "a long list"],
-    ids=[k for k in NOT_TEXT if k != "a long list"],
-)
+@pytest.mark.parametrize("make", KEPT.values(), ids=KEPT)
 @pytest.mark.parametrize("entry", ["trial", "land"])
 def test_the_step_refuses_a_record_whose_status_is_not_exactly_a_str_and_names_the_record(
     make, entry
@@ -429,11 +431,8 @@ def test_the_step_refuses_a_record_of_a_type_that_names_its_own_status_field():
     refused_status(got, ["open"], "record `a`")
 
 
-@pytest.mark.parametrize(
-    "make",
-    [NOT_TEXT[k] for k in ("a list", "a dict", "an int", "a probe")],
-    ids=["a list", "a dict", "an int", "a probe"],
-)
+# a str subclass given as a parameter is copied as its text first, so this entry is tried with a list
+@pytest.mark.parametrize("make", [NOT_TEXT["a list"]], ids=["a list"])
 def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(make):
     value = make()
     step = step_over({"a": {"type": "doc", "status": "open"}})
@@ -451,6 +450,17 @@ def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(
         ]
         assert shown_repr(value) in got.found and "not exactly a str" in got.found, got.found[:200]
         lines_ok(got)
+
+
+@pytest.mark.parametrize("make", NOT_TEXT.values(), ids=NOT_TEXT)
+def test_the_shared_rules_refuse_every_status_that_is_not_exactly_a_str_and_read_it_by_its_kind(
+    make,
+):
+    value = make()
+    refused_status(status_kind_refusal(value, "the status asked"), value, "the status asked")
+    left = read_status(value)
+    assert left == str.__str__(value) if is_str_kind(value) else left is NO_STATUS
+    assert CALLS == [], CALLS
 
 
 # ---- each entry asks the shared rule (`status_kind_refusal`, `read_status`), never a check of its own

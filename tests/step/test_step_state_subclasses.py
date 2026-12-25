@@ -25,6 +25,7 @@ from byoo.process import Refusal
 from byoo.records.kinds import Refused
 from byoo.step import InMemoryTrialPort, Landing, TrajectoryEntry, Trial, TrialCopy
 from byoo.step import state as state_module
+from byoo.step.state import plain_records
 from byoo.step.step import json_copy
 
 CALLS: list[str] = []
@@ -356,27 +357,28 @@ class Plain:
     pass
 
 
-@pytest.mark.parametrize(
-    "holder",
-    [
-        lambda v: subclass(dict, False)(a=v),
-        lambda v: subclass(list, False)([v]),
-        lambda v: subclass(tuple)((v,)),
-        lambda v: subclass(set)({v}),
-        lambda v: subclass(frozenset)(frozenset({v})),
-        lambda v: subclass(dict, False)({v: 1}),
-        lambda v: subclass(collections.deque, False)([v]),
-    ],
-    ids=[
-        "a mapping value",
-        "a list",
-        "a tuple",
-        "a set",
-        "a frozen set",
-        "a mapping key",
-        "a deque",
-    ],
-)
+HOLDERS = {
+    "a mapping value": lambda v: subclass(dict, False)(a=v),
+    "a list": lambda v: subclass(list, False)([v]),
+    "a tuple": lambda v: subclass(tuple)((v,)),
+    "a set": lambda v: subclass(set)({v}),
+    "a frozen set": lambda v: subclass(frozenset)(frozenset({v})),
+    "a mapping key": lambda v: subclass(dict, False)({v: 1}),
+    "a deque": lambda v: subclass(collections.deque, False)([v]),
+}
+
+
+@pytest.mark.parametrize("holder", HOLDERS.values(), ids=HOLDERS)
+def test_the_shared_copy_refuses_an_object_of_the_authors_class_in_every_subclass(holder):
+    value = holder(Plain())
+    del CALLS[:]
+    err = caught(plain_records, {"b1": {"type": "book", "note": value}}, {}, "the records")
+    assert isinstance(err, Refused) and "`Plain`" in err.found, shown(err)
+    assert CALLS == []
+
+
+# each entry is tried with one holder; every one is tried at the shared copy (`plain_records`), which they all ask
+@pytest.mark.parametrize("holder", [HOLDERS["a mapping key"]], ids=["a mapping key"])
 def test_a_subclass_that_holds_an_object_of_the_authors_class_is_refused_for_that_member(holder):
     value = holder(Plain())
     port = InMemoryTrialPort(stage="", records={"b1": {"type": "book", "note": value}})
@@ -394,7 +396,7 @@ def test_a_subclass_that_holds_an_object_of_the_authors_class_is_refused_for_tha
 @pytest.mark.parametrize("entry", ["copy", "trial", "land"])
 def test_each_entry_hands_a_member_of_no_plain_kind_to_the_shared_copy(entry, monkeypatch):
     member = Plain()
-    note = subclass(dict, False)({member: 1})
+    note = HOLDERS["a mapping key"](member)
     port = InMemoryTrialPort(stage="", records={"b1": {"type": "book", "note": note}})
     seen = []
     real = state_module.plain_copy

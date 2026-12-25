@@ -217,7 +217,10 @@ def is_exactly_str(value) -> bool:
 # ---- R1: the instant -------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("label", ["a str subclass", "a long str subclass"])
+# each entry is tried with one impostor of each kind; every one is tried at the rule every entry asks (`_is_text`,
+# `_id_items`). The entries that read a name of a history (`heads_of`, `Names`, the status reader) and the Turtle
+# writer's test of a value have exact tests of their own and keep their every impostor.
+@pytest.mark.parametrize("label", ["a str subclass"])
 def test_an_instant_that_is_a_str_subclass_and_no_time_is_refused_and_none_of_its_methods_runs(
     label, store
 ):
@@ -290,7 +293,7 @@ CONTAINERS = {  # `support.hostile`'s, each holding one id
 }
 
 
-@pytest.mark.parametrize("kind", CONTAINERS)
+@pytest.mark.parametrize("kind", ["a dict subclass"])
 def test_a_subclass_of_a_container_is_refused_as_a_list_of_ids_by_its_kind_and_none_of_it_runs(
     kind, store
 ):
@@ -305,9 +308,7 @@ def test_a_subclass_of_a_container_is_refused_as_a_list_of_ids_by_its_kind_and_n
         assert outcome.required == "a list of record ids", outcome.required
 
 
-@pytest.mark.parametrize(
-    "label", ["a list subclass whose iteration raises", "a dict subclass whose items raise"]
-)
+@pytest.mark.parametrize("label", ["a dict subclass whose items raise"])
 def test_a_hostile_list_or_dict_subclass_is_refused_and_none_of_it_runs(label):
     v = HOSTILE[label]()
     got = {"build": run(build, KINDS, "StatusChange", change(after=v))}
@@ -368,7 +369,7 @@ def test_an_exact_deque_or_dict_view_of_ids_is_a_list_of_ids_as_a_list_of_them_i
     assert not TRIPWIRE.ran
 
 
-@pytest.mark.parametrize("kind", STANDARD)
+@pytest.mark.parametrize("kind", ["a deque"])
 def test_an_exact_deque_or_dict_view_with_a_bad_id_is_refused_as_that_bad_id_is_in_a_list(kind):
     ids = [ID_A, "not an id", 5]
     want = run(build, KINDS, "StatusChange", change(after=ids))
@@ -413,10 +414,16 @@ def test_a_huge_deque_of_ids_is_read_once_and_gives_the_ids_sorted():
     assert got == tuple(ids)
 
 
+NOT_IDS = {  # a value whose members are no ids, and the first of them, as the refusal shows it
+    "bytes": (b"abc", "97"),
+    "bytearray": (bytearray(b"ab"), "97"),
+    "range": (range(3), "0"),
+    "range of two digits": (range(5, 15), "10"),
+}
+
+
 @pytest.mark.parametrize(
-    ("raw", "found"),
-    [(b"abc", "97"), (bytearray(b"ab"), "97"), (range(3), "0"), (range(5, 15), "10")],
-    ids=["bytes", "bytearray", "range", "range of two digits"],
+    ("raw", "found"), [NOT_IDS["range of two digits"]], ids=["range of two digits"]
 )
 def test_bytes_and_a_range_are_refused_as_ids_that_are_no_ids_as_they_were(raw, found):
     got = run(build, KINDS, "StatusChange", change(after=raw))
@@ -489,7 +496,7 @@ def test_a_record_made_of_str_subclasses_is_written_read_and_reconciled_with_non
 # ---- R6: a kind that is no text is refused before it is looked up -----------------------------------------
 
 
-@pytest.mark.parametrize("label", NOT_TEXT)
+@pytest.mark.parametrize("label", ["a huge int subclass"])
 def test_a_record_whose_kind_is_no_text_is_refused_as_not_in_the_registry_without_hashing_it(label):
     try:
         record = Record(HOSTILE[label](), {"at": AT})
@@ -653,6 +660,39 @@ def test_a_record_made_by_hand_with_a_value_that_is_no_text_is_not_written_and_n
     got = run(to_turtle, record)
     held(label, {"to_turtle": got})
     assert isinstance(got, StoreError), type(got).__name__
+
+
+# ---- every impostor at the rule every entry asks
+
+IDS_IMPOSTORS = {
+    **CONTAINERS,
+    **{
+        k: HOSTILE[k]
+        for k in ("a list subclass whose iteration raises", "a dict subclass whose items raise")
+    },
+}
+READ = {  # an exact collection is read as its members, in order, by its own type's iterator
+    **{k: lambda k=k: STANDARD[k]([ID_A, "not an id", 5]) for k in STANDARD},
+    **{k: lambda k=k: NOT_IDS[k][0] for k in NOT_IDS},
+}
+
+
+@pytest.mark.parametrize("label", LABELS)
+def test_the_text_rule_judges_every_impostor_by_its_type_alone(label):
+    assert kinds_module._is_text(HOSTILE[label]()) is ("str subclass" in label)
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+
+
+@pytest.mark.parametrize("kind", IDS_IMPOSTORS)
+def test_the_ids_rule_refuses_every_subclass_of_a_container_and_none_of_it_runs(kind):
+    assert kinds_module._id_items(IDS_IMPOSTORS[kind]()) is None
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+
+
+@pytest.mark.parametrize("kind", READ)
+def test_the_ids_rule_reads_an_exact_collection_as_its_members(kind):
+    raw = READ[kind]()
+    assert kinds_module._id_items(raw) == list(raw)
 
 
 # ---- each entry judges the kind at the package's one rule for it, never by a check of its own

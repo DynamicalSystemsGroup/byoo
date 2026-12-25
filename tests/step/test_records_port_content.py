@@ -1543,7 +1543,9 @@ def test_a_hostile_container_subclass_lands_as_its_base_kind_on_both_ports(tmp_p
         assert same(content, expected)
 
 
-@pytest.mark.parametrize("label", list(HOSTILE_SCALARS))
+# each of these three is tried on both ports with one value (a str subclass); every one is tried at the shared copy
+# (`canonical`), which both ports ask (`test_the_shared_copy_refuses_every_scalar_subclass_naming_its_kind`)
+@pytest.mark.parametrize("label", ["str"])
 def test_a_hostile_scalar_subclass_is_refused_naming_the_field_on_both_ports(tmp_path, label):
     value = _hostile_values()[label][0]
     base, kind = HOSTILE_SCALARS[label]
@@ -2196,7 +2198,7 @@ STILL_LAND = {
 }
 
 
-@pytest.mark.parametrize("label", list(SCALAR_SUBCLASSES))
+@pytest.mark.parametrize("label", ["str subclass"])
 def test_a_scalar_subclass_is_refused_on_both_ports(tmp_path, label):
     _, _, kind, base = SCALAR_SUBCLASSES[label]
     request = put({"b3": book("Three")}, attachments={"note": [SCALAR_SUBCLASSES[label][0]]})
@@ -2245,7 +2247,7 @@ LEVELS = {
 }
 
 
-@pytest.mark.parametrize("level", list(LEVELS))
+@pytest.mark.parametrize("level", ["a dict key"])
 def test_a_scalar_subclass_is_refused_at_every_level(tmp_path, level):
     attachments, params = LEVELS[level](_S("t"))
     request = put({"b3": book("Three")}, attachments=attachments, **params)
@@ -2269,6 +2271,42 @@ def test_a_content_and_a_parameter_ask_the_shared_rule_of_a_scalar_subclass(
     attachments, params = LEVELS[level](_S("t"))
     _refusal_text_on_both(tmp_path, put({"b3": book("Three")}, attachments=attachments, **params))
     assert _S in asked, asked
+
+
+def _at_level(level):
+    attachments, params = LEVELS[level](_S("t"))
+    return (
+        (attachments["note"], "str", "_S", False)
+        if attachments
+        else (params["odd"], "str", "_S", True)
+    )
+
+
+SCALAR_CASES = {  # value, base kind, kind, whether a parameter: every value of the three tests above
+    **{
+        f"hostile {k}": lambda k=k: (_hostile_values()[k][0], *HOSTILE_SCALARS[k], False)
+        for k in HOSTILE_SCALARS
+    },
+    **{
+        k: lambda k=k: (
+            [SCALAR_SUBCLASSES[k][0]],
+            SCALAR_SUBCLASSES[k][3],
+            SCALAR_SUBCLASSES[k][2],
+            False,
+        )
+        for k in SCALAR_SUBCLASSES
+    },
+    **{f"at {k}": lambda k=k: _at_level(k) for k in LEVELS},
+}
+
+
+@pytest.mark.parametrize("case", SCALAR_CASES)
+def test_the_shared_copy_refuses_every_scalar_subclass_naming_its_kind(case):
+    value, base, kind, params = SCALAR_CASES[case]()
+    module = _canonical_module()
+    with pytest.raises(module.Uncopyable) as caught:
+        module.canonical(value, params=params)
+    assert caught.value.found_at("field") == subclass_wording("field", base, kind)
 
 
 def test_a_scalar_subclass_in_a_trials_parameters_is_refused(tmp_path):

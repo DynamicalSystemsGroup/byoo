@@ -46,6 +46,7 @@ from byoo.step import (
 )
 from byoo.step import state as state_module
 from byoo.step import step as step_module
+from byoo.step.state import plain_records
 from byoo.step.step import json_copy
 
 ARMED = [False]
@@ -299,6 +300,8 @@ def test_the_step_over_a_plain_kind_is_read_with_no_lookup_of_an_attribute_on_th
 # ---- every other standard kind: held as it is when exact, refused when a subclass
 
 EXOTIC_CASES = [pytest.param(k, p, id=f"{k} as {p}") for k in EXOTIC for p in PLACES]
+# each entry is tried with one of them; every one is tried at the shared copy (`plain_records`), which they all ask
+KEPT = [c for c in EXOTIC_CASES if c.id == "a decimal as five levels down"]
 
 
 @pytest.mark.parametrize("kind", EXOTIC)
@@ -312,7 +315,7 @@ def test_a_value_of_exactly_an_other_standard_kind_is_held_as_it_is(kind):
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("kind", "place"), EXOTIC_CASES)
+@pytest.mark.parametrize(("kind", "place"), KEPT)
 def test_the_port_refuses_a_subclass_of_an_other_standard_kind(kind, place):
     note = PLACES[place](EXOTIC[kind][1]())
     port = InMemoryTrialPort(stage="s", records=state_of(note))
@@ -331,7 +334,7 @@ def test_the_port_refuses_a_subclass_of_an_other_standard_kind(kind, place):
     assert port.records["b1"] == held and CALLS == []
 
 
-@pytest.mark.parametrize(("kind", "place"), EXOTIC_CASES)
+@pytest.mark.parametrize(("kind", "place"), KEPT)
 @pytest.mark.parametrize("entry", ("trial", "land"))
 def test_the_step_refuses_a_state_that_holds_a_subclass_of_an_other_standard_kind(
     entry, kind, place
@@ -343,6 +346,13 @@ def test_the_step_refuses_a_state_that_holds_a_subclass_of_an_other_standard_kin
     assert isinstance(got, Refusal), shown(got)
     assert got.kind is RefusalKind.DECLARATION_UNMET and "not plain data" in got.found
     assert port.records["b1"] == held and port.trajectory() == () and CALLS == []
+
+
+@pytest.mark.parametrize(("kind", "place"), EXOTIC_CASES)
+def test_the_shared_copy_refuses_every_subclass_of_an_other_standard_kind(kind, place):
+    note = PLACES[place](EXOTIC[kind][1]())
+    refused_with_a_bounded_reason(armed(plain_records, state_of(note), {}, "the records"))
+    assert CALLS == []
 
 
 @pytest.mark.parametrize("kind", EXOTIC)
@@ -435,11 +445,21 @@ def test_a_deque_keeps_its_bound_and_a_default_mapping_its_default():
         assert type(note) is collections.defaultdict and note.default_factory is list
 
 
-@pytest.mark.parametrize("name", ["list", "dict", "Counter", "OrderedDict", "set", "int"])
+DEFAULT_NAMES = ["list", "dict", "Counter", "OrderedDict", "set", "int"]
+
+
+@pytest.mark.parametrize("name", DEFAULT_NAMES[:1])  # the port with one; the shared copy with each
 def test_a_default_that_is_a_class_of_the_authors_with_the_name_of_a_standard_one_is_refused(name):
     factory = type(name, (), {})
     port = InMemoryTrialPort(stage="", records=state_of(collections.defaultdict(factory, a=1)))
     refused_with_a_bounded_reason(armed(port.copy))
+    assert CALLS == []
+
+
+@pytest.mark.parametrize("name", DEFAULT_NAMES)
+def test_the_shared_copy_refuses_a_default_of_the_authors_with_the_name_of_a_standard_one(name):
+    records = state_of(collections.defaultdict(type(name, (), {}), a=1))
+    refused_with_a_bounded_reason(armed(plain_records, records, {}, "the records"))
     assert CALLS == []
 
 
