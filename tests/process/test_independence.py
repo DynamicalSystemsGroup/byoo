@@ -1,8 +1,8 @@
 """R-11: the base runs with no pairing and imports nothing from one."""
 
-import subprocess
-import sys
 from pathlib import Path
+
+from child import run_child
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "byoo"
 
@@ -16,8 +16,7 @@ def test_independence_import_with_scat_tools_blocked():
         "import byoo.process\n"
         "assert not any(m.split('.')[0] == 'scat_tools' for m in sys.modules if sys.modules[m])\n"
     )
-    cmd = [sys.executable, "-c", code]
-    done = subprocess.run(cmd, check=False, capture_output=True, text=True)
+    done = run_child(code)
     assert done.returncode == 0, done.stderr
 
 

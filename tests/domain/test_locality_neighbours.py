@@ -17,6 +17,8 @@ A rule whose seeds a lowered reach still passed would be over-declared, and woul
 import collections
 import json
 import os
+import re
+from pathlib import Path
 
 import pytest
 import test_locality_neighbour_seeds as nb
@@ -35,8 +37,19 @@ from byoo.domain.neighbourhood import widen
 from byoo.domain.region import checked_region, reach_of
 
 DOC = nb.recorded()
+RULES_RECORD = Path(__file__).resolve().parents[2] / "docs" / "domain-rules.md"
 BASE = DOC["base"]
 SEEDS = [pytest.param(s, id=f"{s['rule']}-{s['variant']}") for s in DOC["seeds"]]
+
+
+def neighbourhood_rules() -> list[str]:
+    """The rules the record of SCAT's rules classes as neighbourhood rules (the rows of its table whose locality is
+    `neighbourhood n`): the rules that have one seed each."""
+    return re.findall(
+        r"^\| `(SCAT-[A-Z0-9-]+)` .*\| neighbourhood \d+ \|$",
+        RULES_RECORD.read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
 
 
 def files_of(seed: dict) -> tuple[dict, dict]:
@@ -144,7 +157,7 @@ def test_a_report_of_the_reach_of_each_rule(results):
         }
         for s in DOC["seeds"]
     ]
-    assert len(rows) == 18
+    assert len(rows) == len(neighbourhood_rules())
     if path:
         with open(path.replace(".json", "-neighbours.json"), "w") as f:
             json.dump(rows, f, indent=1)
