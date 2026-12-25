@@ -17,7 +17,11 @@ the refusal is the sandbox's. Writes are refused as reads are: the command write
 the null device), never into a checkout, the agent settings or anywhere else. The folders are made in the
 system's shared temporary folder, never where TMPDIR points. The network is not limited. A signal to the
 sandbox (an interrupt to its process group, a termination or a hang-up) stops every process the command
-started and removes the folders it made, and the sandbox exits with 128 and the signal's number.
+started and removes the folders it made, and the sandbox exits with 128 and the signal's number. A shared
+folder the caller names (`--share FOLDER`, an existing empty folder) is read and written by the command beside
+its own two, and opens nothing else: a repository read is still refused, and so is a read of the folder's
+neighbours. A shared folder that is not empty, or that is, holds or sits inside a denied place (a home may
+hold it, but it is never a home itself), is refused.
 
 What a run reads never enters the test's output: each run writes its standard output and error to files in
 the test's own folder (tmp_path), and the test holds only a run's exit status and those files' paths. A check
@@ -156,10 +160,17 @@ def refused_with_its_message(done: Run) -> bool:
 
 
 def sandboxed(
-    *command: str, client: Path | None = None, keep: bool = False, env=None, pass_fds=()
+    *command: str,
+    client: Path | None = None,
+    keep: bool = False,
+    env=None,
+    pass_fds=(),
+    shares: tuple[Path, ...] = (),
 ) -> Run:
     given = [] if client is None else ["--client", str(client)]
     given += ["--keep"] if keep else []
+    for share in shares:
+        given += ["--share", str(share)]
     return run(["bash", str(SANDBOX), *given, "--", *command], env=env, pass_fds=pass_fds)
 
 
@@ -605,3 +616,80 @@ def test_the_folders_on_the_way_to_the_sandboxs_own_are_not_listed():
         listed = sandboxed(SH, "-c", f'echo ran; ls "{target}"')
         assert listed.returncode != 0 and holds(listed.out, "ran\n"), (folder, sizes(listed))
     refused_inside_and_read_outside(FILE.parent, FILE)
+
+
+def test_a_shared_folder_is_read_and_written_and_opens_nothing_else(tmp_path):
+    ready()
+    shared, neighbour = tmp_path / "shared", tmp_path / "neighbour.txt"
+    shared.mkdir()
+    neighbour.write_text("a neighbour of the shared folder\n")
+    done = sandboxed(
+        SH, "-c", 'echo made > "$0/entry"; cat "$0/entry"', str(shared), shares=(shared,)
+    )
+    assert done.returncode == 0 and holds(done.out, "made\n"), sizes(done)
+    assert holds(shared / "entry", "made\n")  # on the caller's side, as the command left it
+    (shared / "entry").unlink()  # a shared folder is given empty
+    read = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(FILE), shares=(shared,))
+    assert read.returncode != 0 and holds(read.out, "ran\n"), sizes(read)
+    read = sandboxed(SH, "-c", 'echo ran; cat "$0"', str(neighbour), shares=(shared,))
+    assert read.returncode != 0 and holds(read.out, "ran\n"), sizes(read)
+    listed = sandboxed(SH, "-c", 'echo ran; ls "$0"', str(tmp_path), shares=(shared,))
+    assert listed.returncode != 0 and holds(listed.out, "ran\n"), sizes(listed)
+
+
+def a_home_of_the_tests_own(tmp_path: Path) -> Path:
+    home = tmp_path / "home"
+    (home / ".claude" / "projects").mkdir(parents=True)
+    (home / "runs" / "maker").mkdir(parents=True)
+    return home
+
+
+@pytest.mark.parametrize(
+    "share",
+    ["home/.claude/projects", "home", "home/runs", "missing", "/"],
+    ids=["inside-the-agent-settings", "a-home", "not-empty", "missing", "root"],
+)
+def test_a_shared_folder_that_is_not_empty_or_is_or_sits_in_a_denied_place_is_refused(
+    tmp_path, share
+):
+    ready()
+    home = a_home_of_the_tests_own(tmp_path)
+    if share == "home":
+        shutil.rmtree(home / ".claude")
+        shutil.rmtree(home / "runs")  # empty: refused as a home, not for what it holds
+    done = sandboxed(
+        CAT, str(FILE), env={**os.environ, "HOME": str(home)}, shares=(tmp_path / share,)
+    )
+    assert done.returncode == 2 and done.out.stat().st_size == 0, sizes(done)
+    first = sandbox_lines(done.err)[:1]
+    assert first and first[0].startswith("sandbox.sh: the shared folder"), sizes(done)
+
+
+def test_an_empty_shared_folder_inside_a_home_is_given(tmp_path):
+    ready()
+    home = a_home_of_the_tests_own(tmp_path)
+    maker = home / "runs" / "maker"
+    env = {**os.environ, "HOME": str(home)}
+    done = sandboxed(SH, "-c", 'echo made > "$0/entry"', str(maker), env=env, shares=(maker,))
+    assert done.returncode == 0 and holds(maker / "entry", "made\n"), sizes(done)
+
+
+def test_a_write_outside_the_shared_folder_is_refused(tmp_path):
+    ready()
+    shared = tmp_path / "shared"
+    shared.mkdir()
+    (tmp_path / "sibling").mkdir()
+    (tmp_path / "shared2").mkdir()  # a neighbour whose name begins with the shared folder's
+    targets = [
+        tmp_path / "escaped",  # the parent, by its own path
+        shared / ".." / "escaped-up",  # the parent, through the shared folder
+        shared / ".." / "sibling" / "escaped",  # a sibling, through the shared folder
+        tmp_path / "shared2" / "escaped",
+    ]
+    for target in targets:
+        done = sandboxed(
+            SH, "-c", 'echo ran; echo escaped > "$1"', str(shared), str(target), shares=(shared,)
+        )
+        assert done.returncode != 0 and holds(done.out, "ran\n"), (target, sizes(done))
+        assert not target.exists(), target
+    assert listing(shared) == [], listing(shared)
