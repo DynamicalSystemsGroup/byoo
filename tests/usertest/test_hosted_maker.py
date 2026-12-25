@@ -46,6 +46,7 @@ ROLES = {"ana": "ethnographer", "bo": "ethnographer", "bot": "scribe"}  # the li
 STAND_IN = (
     '#!/bin/sh\necho "$@" >> "$STAND_IN_LOG"\nenv | grep "^BYOO_" | sort >> "$STAND_IN_LOG"\n'
 )
+BASH = shutil.which("bash") or "bash"  # found on this PATH: a test may give up.sh a narrower one
 GROUP = '[project.entry-points."byoo_surface.entries"]\n'
 
 
@@ -65,8 +66,11 @@ def maker_folder(tmp_path: Path, src: bool = True) -> Path:
     return folder
 
 
-def up(tmp_path: Path, *argv: str) -> tuple[subprocess.CompletedProcess, str, dict[str, str]]:
-    """A copy of up.sh run beside the stand-in `docker`: the result, its compose call and the variables given."""
+def up(
+    tmp_path: Path, *argv: str, path: str | None = None
+) -> tuple[subprocess.CompletedProcess, str, dict[str, str]]:
+    """A copy of up.sh run beside the stand-in `docker` (its folder put before `path`, default this PATH): the
+    result, its compose call and the variables given."""
     script = tmp_path / "deploy" / "disposable" / "up.sh"
     script.parent.mkdir(parents=True, exist_ok=True)
     script.write_text(UP.read_text())
@@ -79,14 +83,14 @@ def up(tmp_path: Path, *argv: str) -> tuple[subprocess.CompletedProcess, str, di
         listener.bind(("127.0.0.1", 0))
         listener.listen()
         env = {
-            "PATH": f"{docker.parent}{os.pathsep}{os.environ['PATH']}",
+            "PATH": f"{docker.parent}{os.pathsep}{path or os.environ['PATH']}",
             "HOME": str(tmp_path),
             "STAND_IN_LOG": str(log),
             "BYOO_UP_ADDRESS": f"127.0.0.1:{listener.getsockname()[1]}",
             "BYOO_UP_WAIT_SECONDS": "10",
         }
         done = subprocess.run(
-            ["bash", str(script), *argv],
+            [BASH, str(script), *argv],
             env=env,
             capture_output=True,
             text=True,
@@ -107,6 +111,9 @@ def up(tmp_path: Path, *argv: str) -> tuple[subprocess.CompletedProcess, str, di
         ("no entry", "byoo_surface.entries"),
         ("two entries", "more than one entry"),
         ("no module", "seed_swap"),
+        ("not toml", "pyproject.toml is not valid TOML"),
+        ("no attribute", "seed_swap:BUNDLE"),
+        ("module does not parse", "seed_swap"),
     ],
 )
 def test_up_refuses_a_folder_that_is_not_an_entry_before_anything_starts(tmp_path, shape, named):
@@ -121,6 +128,12 @@ def test_up_refuses_a_folder_that_is_not_an_entry_before_anything_starts(tmp_pat
         (folder / "pyproject.toml").write_text('[project]\nname = "seed-swap"\n')
     if shape == "no module":
         shutil.rmtree(folder / "src")
+    if shape == "not toml":
+        (folder / "pyproject.toml").write_text('[project\nname = "seed-swap"\n')
+    if shape == "no attribute":
+        (folder / "src" / "seed_swap" / "__init__.py").write_text("OTHER = 1\n")
+    if shape == "module does not parse":
+        (folder / "src" / "seed_swap" / "__init__.py").write_text("BUNDLE = (\n")
     done, calls, _ = up(tmp_path, "--entry-folder", str(folder))
     assert done.returncode == 2 and done.stdout == "", done
     assert done.stderr.startswith("up.sh: ") and named in done.stderr, done.stderr
@@ -130,7 +143,51 @@ def test_up_refuses_a_folder_that_is_not_an_entry_before_anything_starts(tmp_pat
 
 def test_up_refuses_a_folder_together_with_listed_entries(tmp_path):
     done, calls, _ = up(tmp_path, "--entries", "ant", "--entry-folder", str(maker_folder(tmp_path)))
-    assert done.returncode == 2 and "usage: up.sh" in done.stderr and calls == "", done
+    assert done.returncode == 2 and calls == "", done
+    assert "give --entries or --entry-folder, not both" in done.stderr, done.stderr
+
+
+@pytest.mark.parametrize("argv", [("--entry-folder", ""), ("--entry-folder=",)])
+def test_up_refuses_an_empty_folder_name_rather_than_start_the_default_form(tmp_path, argv):
+    done, calls, _ = up(tmp_path, *argv)
+    assert done.returncode == 2 and done.stdout == "" and calls == "", done
+    assert done.stderr.startswith("up.sh: --entry-folder") and done.stderr.count("\n") == 1, done
+
+
+def old_python(tmp_path: Path) -> Path:
+    """A folder holding a stand-in `python3` below 3.11 (no tomllib) and `dirname`."""
+    tools = tmp_path / "old"
+    tools.mkdir()
+    old = tools / "python3"
+    old.write_text(
+        '#!/bin/sh\ncase "$*" in *tomllib*) echo "ModuleNotFoundError: tomllib" >&2; exit 1;; esac\n'
+        f'exec "{sys.executable}" "$@"\n'
+    )
+    old.chmod(0o755)
+    (tools / "dirname").symlink_to(shutil.which("dirname"))
+    return tools
+
+
+def test_an_old_python3_first_on_the_path_never_refuses_valid_toml(tmp_path):
+    folder = maker_folder(tmp_path)
+    project = folder / "pyproject.toml"  # single-quoted values and an inline table, valid TOML
+    project.write_text(
+        f"[project]\nname = 'seed-swap'\nurls = {{ home = 'x' }}\n\n{GROUP}{NAME} = 'seed_swap:BUNDLE'\n"
+    )
+    tools = old_python(tmp_path)
+    (tools / "python3.12").symlink_to(sys.executable)  # a later interpreter, found after python3
+    done, _, given = up(
+        tmp_path, "--entry-folder", str(folder), path=f"{tools}{os.pathsep}{os.environ['PATH']}"
+    )
+    assert done.returncode == 0, done
+    assert given[config.INSTALLED_VARIABLE] == "seed_swap:BUNDLE", given
+
+
+def test_with_no_python_that_reads_toml_the_folder_is_refused_in_one_line(tmp_path):
+    folder = maker_folder(tmp_path)
+    done, calls, _ = up(tmp_path, "--entry-folder", str(folder), path=str(old_python(tmp_path)))
+    assert done.returncode == 2 and calls == "", done
+    assert "needs Python 3.11 or later" in done.stderr and done.stderr.count("\n") == 1, done
 
 
 @pytest.mark.parametrize("src", [True, False], ids=["src", "flat"])
