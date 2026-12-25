@@ -526,8 +526,9 @@ def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return seen
 
 
-_HEAD = 64
-"""The first characters of a text by which a place is searched for it as given or as `ascii` writes it."""
+_SHORT = 8
+"""The first characters of a text by which a place is searched for it: any write of the text, cut to `_SHORT`
+characters or longer, holds them (raw, as `ascii`, `repr` or the formatter writes them, or escaped twice)."""
 _RUN = 16
 """The least run of the text's last character (the combined text ends in a run of plain letters, which survives every
 escaping) taken as a trace of the text in a place."""
@@ -538,29 +539,76 @@ def _written(text: str) -> str:
     return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
 
 
-def _traces(place: str, text: str) -> list[bool]:
-    """For each trace of `text` in `place` (a run of its last character, as long as `_RUN` or longer), whether it
-    stands right after `TAG` and the rest of the text as the formatter writes it: the formatter returned it."""
+def _lead_and_runs(place: str, text: str) -> tuple[str, list[re.Match]]:
     last = text[-1]
     rest = str.rstrip(text, last)
     if len(text) - len(rest) < _RUN or not last.isalpha() or not last.isascii():
         raise ValueError("a text a site is checked with ends in a long run of one plain letter")
-    lead = TAG + _written(rest)
+    return TAG + _written(rest), list(re.finditer(f"(?<!{last}){last}{{{_RUN},}}", place))
+
+
+def _traces(place: str, text: str) -> list[bool]:
+    """For each trace of `text` in `place` (a run of its last character, as long as `_RUN` or longer), whether it
+    stands right after `TAG` and the rest of the text as the formatter writes it: the formatter returned it."""
+    lead, runs = _lead_and_runs(place, text)
+    return [m.start() >= len(lead) and place.startswith(lead, m.start() - len(lead)) for m in runs]
+
+
+def _returned(place: str, text: str) -> list[tuple[int, int]]:
+    """Where `place` holds a trace of `text` the formatter returned: from its `TAG` to the end of its run."""
+    lead, runs = _lead_and_runs(place, text)
     return [
-        m.start() >= len(lead) and place.startswith(lead, m.start() - len(lead))
-        for m in re.finditer(f"(?<!{last}){last}{{{_RUN},}}", place)
+        (m.start() - len(lead), m.end())
+        for m in runs
+        if m.start() >= len(lead) and place.startswith(lead, m.start() - len(lead))
     ]
+
+
+def _escaped_again(head: str) -> set[str]:
+    """`head` escaped twice: as `ascii(ascii(...))` writes it, and as the formatter writes it with each backslash
+    escaped again (the formatter never doubles a backslash: it is printable)."""
+    return {ascii(ascii(head)[1:-1])[1:-1], _written(head).replace("\\", "\\\\")} - {_written(head)}
+
+
+def _heads(place: str, text: str) -> list[bool]:
+    """For each place where `place` holds the first `_SHORT` characters of `text` as the formatter writes them,
+    whether they stand right after `TAG` (`shown_repr` puts its quote before it), or inside a trace the formatter
+    returned: the formatter returned them, and did not show them whole again inside a text of the site's own. First
+    characters that are all the text's last letter are a piece of its run, which `_traces` reads: none is counted."""
+    head = text[:_SHORT]
+    if set(head) == {text[-1]}:
+        return []
+    written = _written(head)
+    lead = re.compile(f"{TAG}$")
+    returned = _returned(place, text)
+    return [
+        bool(lead.search(place, 0, m.start()))
+        or any(a < m.start() and m.start() + len(written) <= b for a, b in returned)
+        for m in re.finditer(f"(?={re.escape(written)})", place)
+    ]
+
+
+def _raw_controls(place: str, text: str) -> bool:
+    """Whether `place` holds, raw, a character of `text` the formatter escapes (a control, a bidirectional mark, a
+    separator, a surrogate), from any slice of it: a newline splits a place, so it is not one of them."""
+    return any(c in place for c in set(text) if c != "\n" and not c.isprintable())
 
 
 def bypassed(place: str, text: str) -> bool:
     """Whether `place` (a text a site made while `formatter_spy` was on) holds `text` in a form the formatter did not
-    return: raw, as `ascii` writes it, or either inside a text the formatter then showed whole, however many times
-    it was escaped; a place with no trace of the text does not."""
-    head = text[:_HEAD]
+    return, cut to any length from `_SHORT` characters up: raw, as `ascii` or `repr` writes it, escaped twice, or
+    inside a text the formatter then showed whole (where its first characters, or its trace, do not stand right
+    after `TAG`); or any slice of it that holds, raw, a character the formatter escapes. A place with no trace of
+    the text does not."""
+    head = text[:_SHORT]
     written = _written(head)
-    if any(other != written and other in place for other in (head, ascii(head)[1:-1])):
+    if any(
+        other != written and other in place for other in (head, ascii(head)[1:-1], repr(head)[1:-1])
+    ):
         return True
-    return not all(_traces(place, text))
+    if any(twice in place for twice in _escaped_again(head)) or _raw_controls(place, text):
+        return True
+    return not all(_heads(place, text)) or not all(_traces(place, text))
 
 
 def shown_through_formatter(place: str, text: str) -> bool:

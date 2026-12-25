@@ -13,7 +13,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import random
 import subprocess
 import sys
@@ -73,13 +72,11 @@ CHILD = textwrap.dedent(
 
 
 def _child(kind: str, size: int, timeout: float = 20.0) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"kind": kind, "size": size})
     try:
         done = subprocess.run(
             [sys.executable, "-c", CHILD, spec],
             check=False,
-            env=env,
             capture_output=True,
             text=True,
             timeout=timeout,
@@ -250,12 +247,10 @@ CYCLE = textwrap.dedent(
 
 
 def test_the_count_never_follows_a_part_into_itself():
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     try:
         done = subprocess.run(
             [sys.executable, "-c", CYCLE],
             check=False,
-            env=env,
             capture_output=True,
             text=True,
             timeout=10,
@@ -315,12 +310,10 @@ HOSTILE = textwrap.dedent(
 
 
 def test_the_count_runs_no_code_of_a_subclass_of_a_list_a_mapping_or_a_scalar():
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     try:
         done = subprocess.run(
             [sys.executable, "-c", HOSTILE],
             check=False,
-            env=env,
             capture_output=True,
             text=True,
             timeout=10,

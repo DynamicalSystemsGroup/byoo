@@ -51,8 +51,6 @@ CASES = [
 CHILD = textwrap.dedent(
     """
     import json, sys, tracemalloc
-    sys.path.insert(0, {here!r})
-    sys.path[:0] = {shared!r}  # what the layer imports: pytest's `pythonpath` does not reach a child
     import surface_child  # registers the drivers
     from shown_drivers import DRIVERS
     from surface_checks import problems
@@ -67,9 +65,7 @@ CHILD = textwrap.dedent(
     tracemalloc.stop()
     print(json.dumps({{"size": len(json.dumps(value)), "peak": peak, "problems": len(problems(items))}}))
     """
-).format(
-    here=str(HERE), shared=[str(HERE.parent / "shown"), str(HERE.parent / "support")], texts=TEXTS
-)
+).format(texts=TEXTS)
 
 
 def _peak(name: str, kind: str) -> dict:

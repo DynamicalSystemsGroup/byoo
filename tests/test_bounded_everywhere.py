@@ -331,12 +331,8 @@ def test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it(na
         verdict(run_case(name, label), time_limit(heavy=False))
 
 
-CHILD = f"""
+CHILD = """
 import json, os, sys, threading, time
-sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})
-sys.path.insert(0, {str(Path(__file__).resolve().parent / "support")!r})
-sys.path.insert(0, {str(Path(__file__).resolve().parent / "shown")!r})
-sys.path.append({str(Path(__file__).resolve().parent / "surface")!r})
 from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def watch():

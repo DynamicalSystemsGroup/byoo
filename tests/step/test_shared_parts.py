@@ -28,7 +28,6 @@ import math
 import os
 import random
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -50,8 +49,6 @@ from byoo.step.canonical import (
     canonical,
 )
 
-HERE = str(Path(__file__).resolve().parent)
-
 SECONDS = 6  # an unfixed copy has grown to about 450 MB by then (about 700 MB at 10 s)
 FULL = os.environ.get("BYOO_FULL") == "1"
 
@@ -59,8 +56,6 @@ FULL = os.environ.get("BYOO_FULL") == "1"
 
 CHILD = r"""
 import json, os, sys
-sys.path.insert(0, sys.argv[2])
-sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
 from byoo.step.canonical import canonical, Uncopyable
 from own_peak import own_peak_bytes
 
@@ -196,11 +191,11 @@ RSS_LIMIT_MB = RSS_LIMIT // (1024 * 1024)
 
 
 def run_child(script: str, spec: dict[str, Any], seconds: float = 0) -> dict[str, Any]:
-    """`script` run in a child process given `spec` (and the directory of the tests) and `seconds` (`SECONDS`
-    when 0), killed when they pass, or stopped by its watcher once its own peak passes `RSS_LIMIT`: an
-    assertion says which. The child's one line of JSON is the answer."""
+    """`script` run in a child process given `spec` and `seconds` (`SECONDS` when 0), killed when they pass, or
+    stopped by its watcher once its own peak passes `RSS_LIMIT`: an assertion says which. The child's one line of
+    JSON is the answer."""
     limit = seconds or SECONDS
-    done = start_child(script, args=[json.dumps(spec), HERE], timeout=limit, ceiling=RSS_LIMIT)
+    done = start_child(script, args=[json.dumps(spec)], timeout=limit, ceiling=RSS_LIMIT)
     if done.outcome == "timed out":
         raise AssertionError(f"the call was still running after {limit} s")
     if done.outcome == "over the ceiling":

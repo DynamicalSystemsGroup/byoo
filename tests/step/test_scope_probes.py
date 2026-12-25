@@ -20,7 +20,7 @@ from pathlib import Path
 
 import pytest
 from support import sizes
-from support.hostile import impostor
+from support.hostile import bypassed, combined, formatter_spy, impostor, shown_through_formatter
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -316,13 +316,26 @@ def test_a_value_of_one_printable_line_of_at_most_1000_characters_lands(label, v
 
 
 @pytest.mark.parametrize("label", PORTS)
-@pytest.mark.parametrize(
-    "name", ["a\nb", "a\x00b", "a\u2028b", "n" * sizes.FAR_OVER_TEXT, "\x1b[31m"]
-)
+# the combined hostile name; every hostile name runs once at the formatter itself
+@pytest.mark.parametrize("name", [combined()], ids=["combined"])
 def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(label, name, tmp_path):
     r = refused(label, tmp_path, {name: {"type": "doc"}})
     for text in (r.found, r.where):
         assert text.isprintable() and len(text) < 3000, text[:80]
+
+
+@pytest.mark.parametrize("label", PORTS)
+def test_a_scope_refusal_echoes_the_formatters_own_writing_of_a_record_name(
+    label, tmp_path, monkeypatch
+):
+    """The routing check: the refusal's found shows the record's name as the formatter returned it (marked by the
+    spy), and no part holds the name in any other form."""
+    name = combined()
+    formatter_spy(monkeypatch)
+    r = mkstep(mkport(label, tmp_path)).trial(plant(**{name: {"type": "doc"}}))
+    assert isinstance(r, Refusal) and shown_through_formatter(r.found, name), ascii(r.found[:200])
+    for part in (r.found, r.where, r.required, str(r.cause or "")):
+        assert not bypassed(part, name), ascii(part[:200])
 
 
 @pytest.mark.parametrize("label", PORTS)

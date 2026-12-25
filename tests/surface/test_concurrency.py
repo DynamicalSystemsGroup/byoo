@@ -381,7 +381,6 @@ WHOLE_ROUNDS = 10 if os.environ.get("BYOO_FULL") == "1" else 4
 
 CHILD = r"""
 import json, sys
-sys.path[:0] = [{here!r}]
 import test_concurrency as t
 t.writer({root!r}, {who!r})
 """
@@ -455,7 +454,7 @@ def writer(root: str, who: str) -> None:
 
 
 def _spawn(root: Path, who: str) -> subprocess.Popen:
-    code = CHILD.format(here=str(HERE), root=str(root), who=who)
+    code = CHILD.format(root=str(root), who=who)
     return subprocess.Popen(
         [sys.executable, "-c", code],
         stdin=subprocess.PIPE,
@@ -682,7 +681,6 @@ HAMMER_ROUNDS = 40 if os.environ.get("BYOO_FULL") == "1" else 8
 
 PINNER = r"""
 import sys
-sys.path[:0] = [{here!r}]
 import test_concurrency as t
 t.pinner({root!r}, {stop!r})
 """
@@ -711,7 +709,7 @@ def test_R10_a_reader_pinning_while_three_writers_race_never_sees_a_torn_pair_of
     ops.start(a.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
     stop = tmp_path / "stop"
     reader = subprocess.Popen(
-        [sys.executable, "-c", PINNER.format(here=str(HERE), root=str(tmp_path), stop=str(stop))],
+        [sys.executable, "-c", PINNER.format(root=str(tmp_path), stop=str(stop))],
         stdout=subprocess.PIPE,
         text=True,
         cwd=str(HERE),

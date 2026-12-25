@@ -36,7 +36,6 @@ from probes_kit import one_line, opened
 from support import budgets
 from test_git_timeout import (
     HANG,
-    HERE,
     INSTANCE,
     LIMIT,
     _back,
@@ -377,10 +376,6 @@ def test_a_git_that_floods_its_output_is_stopped_past_the_cap_with_memory_held_s
             text=True,
             check=False,
             timeout=10,
-            env={
-                **os.environ,
-                "PYTHONPATH": os.pathsep.join([str(HERE), str(Path(HERE).parent / "support")]),
-            },
             cwd=tmp_path,
         )
         stopped = None

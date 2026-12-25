@@ -81,7 +81,7 @@ print(type(before).__name__, type(after).__name__, before, after, len(held))
 
 
 def test_the_reading_here_is_a_plausible_peak_and_rises_with_memory_held():
-    done = run_child(RISE, paths=[HERE], timeout=10)
+    done = run_child(RISE, timeout=10)
     assert done.returncode == 0, done.stderr[-400:]
     kind_before, kind_after, before, after, held = done.stdout.split()[-5:]
     assert (kind_before, kind_after) == ("int", "int")
@@ -113,7 +113,7 @@ else:
 
 
 def test_the_plausible_peak_check_holds_in_a_process_whose_peak_is_already_high():
-    done = run_child(HIGH, paths=[HERE, TESTS], timeout=10)  # tests/, for `support`
+    done = run_child(HIGH, timeout=10)
     assert done.returncode == 0, done.stderr[-400:]
     assert done.stdout.split()[-1:] == ["PASSED"], done.stdout[-400:]
 
@@ -130,7 +130,7 @@ print(own_peak_bytes())
 def test_a_child_started_by_exec_reads_its_own_peak_not_its_parents():
     held = b"\x01" * (300 * MB)  # the parent's peak is now over 300 MB
     assert own_peak_bytes() >= 300 * MB
-    done = run_child(CHILD, paths=[HERE], timeout=10)
+    done = run_child(CHILD, timeout=10)
     assert done.returncode == 0, done.stderr[-400:]
     child = int(done.stdout.split()[-1])
     assert child < 100 * MB, (

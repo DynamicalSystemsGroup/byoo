@@ -964,7 +964,6 @@ def test_a_typed_bytes_that_is_not_strict_base64_is_a_store_error_on_read(tmp_pa
 
 _SEEDED = """
 import json, pathlib, sys
-sys.path.insert(0, {kit!r})
 from step_kit import SEED, book, make, put
 from byoo.records import Declaration, RecordStore
 from byoo.step import STEP_KINDS, RecordsTrialPort
@@ -982,7 +981,7 @@ def test_the_same_sets_write_the_same_bytes_under_any_hash_seed(tmp_path):
 
     from child import run_child
 
-    script = _SEEDED.format(kit=str(ROOT / "tests" / "step"))
+    script = _SEEDED.format()
     out = {}
     for seed in ("0", "1", "2"):
         directory = tmp_path / f"seed{seed}"

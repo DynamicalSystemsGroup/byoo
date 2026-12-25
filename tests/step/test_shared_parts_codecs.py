@@ -17,8 +17,6 @@ from byoo.step.canonical import SHARING_EXTRA, SHARING_TOO_WIDE
 
 CHILD = r"""
 import json, os, sys, time
-sys.path.insert(0, sys.argv[2])
-sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
 from own_peak import own_peak_bytes
 from byoo_surface import forms
 

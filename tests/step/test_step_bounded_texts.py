@@ -14,7 +14,11 @@ a finding built by anyone, the name of a kind in what cannot be copied, the malf
 scope refusal's lists, and a tagged value that is no tag.
 
 The names: 10^6 characters; a newline; an escape; an astral character; a right-to-left override; a C1 control; a
-NUL; a lone surrogate; bidirectional controls; a line separator.
+NUL; a lone surrogate; bidirectional controls; a line separator. Each site runs two of them: one text that holds
+them all (`support.hostile.combined`, less what the site refuses before it shows a name), and the astral one,
+which is printable and shown unchanged. Every hostile text runs once at the formatter itself
+(`tests/shown/test_shown_echo_differential.py`), and a routing check per site (the last test) finds the formatter's
+own writing of the name in the place where the site echoes it.
 """
 
 from __future__ import annotations
@@ -25,6 +29,13 @@ import unicodedata
 import pytest
 from step_kit import make, put
 from support import sizes
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
 from byoo.process import (
     Action,
@@ -54,21 +65,35 @@ from byoo.step.judge import refuse_outside
 from byoo.step.records_port import _untag
 
 NAMES = {
-    "long": "n" * sizes.FAR_OVER_TEXT,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
+    k: HOSTILE_TEXTS[k]
+    for k in (
+        "long",
+        "newline",
+        "esc",
+        "astral",
+        "rtl",
+        "c1",
+        "nul",
+        "surrogate",
+        "bidi",
+        "line-separator",
+    )
 }
 # the names a class can carry (`type` refuses a NUL and a lone surrogate)
 CLASS_NAMES = {k: v for k, v in NAMES.items() if k not in ("nul", "surrogate")}
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
+
+
+def kept(*leave_out: str) -> dict[str, str]:
+    """The names a site runs: the combined text (less the parts named, which the site refuses before it shows a
+    name) and the astral name, shown unchanged."""
+    label = "combined" + "".join(f" less {part}" for part in leave_out)
+    return {label: combined(*leave_out), "astral": NAMES["astral"]}
+
+
+SITE = kept()
+CLASS_SITE = kept("nul", "surrogate")  # what a class's name can hold (CLASS_NAMES)
 
 
 def printable_line(text: str) -> bool:
@@ -150,7 +175,7 @@ def both(step):
 # ---- the unknown action: SN-22's action-name half, through the real entry points ----------------------------
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_sn22_an_unknown_action_is_refused_as_one_printable_escaped_line_within_the_bound(name):
     """SN-22: an unknown action name holding a newline, an escape, a NUL, bidirectional controls, a lone surrogate,
     an astral character or a million characters appears in the refusal as one printable escaped line."""
@@ -163,7 +188,7 @@ def test_sn22_an_unknown_action_is_refused_as_one_printable_escaped_line_within_
         assert any(head in t for t in parts(got)), (entry, [t[:200] for t in parts(got)])
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_sn22_an_always_admissible_action_that_is_not_declared_raises_one_printable_escaped_line(
     name,
 ):
@@ -175,7 +200,7 @@ def test_sn22_an_always_admissible_action_that_is_not_declared_raises_one_printa
         hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_an_action_with_no_operation_raises_one_printable_escaped_line(name):
     step = step_of(ontology(name, Effect.RECORD))
     for entry, act in both(step):
@@ -184,7 +209,7 @@ def test_an_action_with_no_operation_raises_one_printable_escaped_line(name):
         hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_status_change_with_no_record_or_no_to_raises_one_printable_escaped_line(name):
     step = step_of(ontology(name, Effect.STATUS), {name: noop})
     for entry, act in both(step):
@@ -193,7 +218,7 @@ def test_a_status_change_with_no_record_or_no_to_raises_one_printable_escaped_li
         hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_stage_move_with_no_to_raises_one_printable_escaped_line(name):
     step = step_of(ontology(name, Effect.STAGE), {name: noop})
     for entry, act in both(step):
@@ -217,14 +242,14 @@ def moved(name, **params):
     return step.land(request, trial)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_the_action_of_a_landing_whose_state_moved_is_shown_as_one_bounded_printable_line(name):
     got = moved(name)
     assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_record_a_landing_names_is_shown_as_one_bounded_printable_line(name):
     got = moved("put", record=name)
     assert isinstance(got, Refusal) and got.kind == StepRefusalKind.STATE_CHANGED, got
@@ -246,7 +271,7 @@ def a_trial_of(step, request):
     return trial
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_trial_of_another_action_is_shown_as_one_bounded_printable_line(name):
     step, _ = make()
     request = put({})
@@ -256,7 +281,7 @@ def test_a_trial_of_another_action_is_shown_as_one_bounded_printable_line(name):
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_landing_with_no_trial_shows_the_action_as_one_bounded_printable_line(name):
     step = step_of(ontology(name, Effect.RECORD, trial_default=True), {name: write_book})
     got = step.land(ask(name))
@@ -280,7 +305,7 @@ def test_the_role_of_a_second_act_that_is_no_person_is_shown_as_one_bounded_prin
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_an_attestation_with_no_acting_identity_shows_its_name_as_one_bounded_printable_line(name):
     stamp = Attachment(name, Attribution.OPTIONAL, lands=True, person_only=True, attests=True)
     step = step_of(ontology("sign", Effect.RECORD, attachments=(stamp,)), {"sign": write_book})
@@ -349,17 +374,17 @@ def hard(**over):
 
 
 @pytest.mark.parametrize("field", ["kind", "id", "record", "message"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_the_findings_of_a_refusal_outside_the_state_space_show_a_name_as_one_bounded_line(
     field, name
 ):
     got = refuse_outside("act", Judgement((), (hard(**{field: name}),)))
     assert isinstance(got, Refusal)
     # a message is a text, shown to the bound of a text; the other fields are names, shown to the bound of a name
-    hold(parts(got), name, shown=not (field == "message" and name == NAMES["long"]))
+    hold(parts(got), name, shown=not (field == "message" and len(name) > TEXT_BOUND))
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_record_of_a_landing_outside_the_state_space_is_shown_as_one_bounded_printable_line(name):
     step, port = make()
     got = step.land(put({name: {"type": "book", "colour": "red"}}))
@@ -378,17 +403,17 @@ def test_a_refusal_outside_the_state_space_lists_at_most_as_many_findings_as_a_t
 
 
 @pytest.mark.parametrize("field", ["message", "place"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_finding_built_by_anyone_holds_its_texts_bounded_and_on_one_printable_line(field, name):
     finding = hard(**{field: name})
-    hold([getattr(finding, field)], name, shown=name != NAMES["long"])
+    hold([getattr(finding, field)], name, shown=len(name) <= TEXT_BOUND)
 
 
 # ---- what cannot be copied: the name of a kind -------------------------------------------------------------
 
 
 def named(label, bases=()):
-    return type(CLASS_NAMES[label], bases, {})
+    return type({**CLASS_NAMES, **CLASS_SITE}[label], bases, {})
 
 
 def cut(name):
@@ -396,15 +421,15 @@ def cut(name):
     return name if len(name) <= 80 else name[:80] + "..."
 
 
-@pytest.mark.parametrize("label", CLASS_NAMES)
+@pytest.mark.parametrize("label", CLASS_SITE)
 def test_the_name_of_a_kind_that_cannot_be_copied_is_one_printable_escaped_line(label):
     for value in (named(label)(), named(label, (str,))("x")):
         err = caught(canonical, value)
         assert isinstance(err, Uncopyable), (label, repr(err)[:200])
-        hold([str(err), err.found], cut(CLASS_NAMES[label]))
+        hold([str(err), err.found], cut(CLASS_SITE[label]))
 
 
-@pytest.mark.parametrize("label", CLASS_NAMES)
+@pytest.mark.parametrize("label", CLASS_SITE)
 def test_the_name_of_a_kind_the_request_holds_is_one_printable_escaped_line(label):
     step, _ = make()
     value = named(label)()
@@ -415,7 +440,7 @@ def test_the_name_of_a_kind_the_request_holds_is_one_printable_escaped_line(labe
         ):
             got = act(request)
             assert isinstance(got, Refusal), (entry, repr(got)[:200])
-            hold(parts(got), cut(CLASS_NAMES[label]))
+            hold(parts(got), cut(CLASS_SITE[label]))
 
 
 # ---- the scope declaration ---------------------------------------------------------------------------------
@@ -504,7 +529,7 @@ def test_the_problems_of_a_record_are_listed_at_most_as_many_as_a_text_lists():
     assert f"and {200 + 1 - LISTED} more" in got.found, got.found[-160:]
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", SITE.values(), ids=SITE)
 def test_a_record_whose_name_is_hostile_is_shown_as_one_bounded_printable_line_by_the_scope_check(
     name,
 ):
@@ -570,3 +595,147 @@ def test_a_stored_object_that_is_no_tag_is_a_store_error_within_the_bound_of_a_t
     err = caught(RecordsTrialPort(store, stage="").process_records)
     assert isinstance(err, StoreError), repr(err)[:200]
     assert len(str(err)) <= TEXT_BOUND and printable_line(str(err)), len(str(err))
+
+
+# ---- the routing check: each site echoes the formatter's own writing of the name, in the place it echoes it
+
+
+def texts(got) -> dict[str, str]:
+    if isinstance(got, Refusal):
+        return {
+            "found": got.found,
+            "where": got.where,
+            "required": got.required,
+            "cause": str(got.cause or ""),
+        }
+    assert isinstance(got, Exception), repr(got)[:200]
+    return {"message": str(got)}
+
+
+def acts(step, request) -> list[dict[str, str]]:
+    return [texts(caught(act, request)) for _, act in both(step)]
+
+
+def another(n):
+    step, _ = make()
+    request = put({})
+    return step.land(request, dataclasses.replace(a_trial_of(step, request), action=n))
+
+
+def attested(n):
+    stamp = Attachment(n, Attribution.OPTIONAL, lands=True, person_only=True, attests=True)
+    step = step_of(ontology("sign", Effect.RECORD, attachments=(stamp,)), {"sign": write_book})
+    return step.land(Request("sign", None, "keeper", {n: "x"}, {}))
+
+
+def scoped(n):
+    def op(copy, params):
+        copy.records[n] = {"type": "t"}
+
+    return scoped_step(["d"], ["d"], op).trial(ask("put"))
+
+
+def held(n):
+    step, _ = make()
+    value = type(n, (), {})()
+    requests = (
+        Request("put", "Kim", "keeper", {"note": value}, {"books": {}}),
+        Request("put", "Kim", "keeper", {}, {"books": {}, "k": value}),
+    )
+    return [place for request in requests for place in acts(step, request)]
+
+
+ROUTES = {  # site: (the texts it runs, what it echoes of a text, the places it echoes it in)
+    "an unknown action": (SITE, lambda n: n, lambda n: acts(make()[0], ask(n))),
+    "an always admissible action that is not declared": (
+        SITE, lambda n: n, lambda n: acts(step_of(ontology("look", Effect.READ, always=(n,))), ask(n)),
+    ),
+    "an action with no operation": (SITE, lambda n: n, lambda n: acts(step_of(ontology(n, Effect.RECORD)), ask(n))),
+    "a status change with no record or no to": (
+        SITE, lambda n: n, lambda n: acts(step_of(ontology(n, Effect.STATUS), {n: noop}), ask(n)),
+    ),
+    "a stage move with no to": (
+        SITE, lambda n: n, lambda n: acts(step_of(ontology(n, Effect.STAGE), {n: noop}), ask(n)),
+    ),
+    "the action of a landing whose state moved": (SITE, lambda n: n, lambda n: [texts(moved(n))]),
+    "a record a landing names": (SITE, lambda n: n, lambda n: [texts(moved("put", record=n))]),
+    "a trial of another action": (SITE, lambda n: n, lambda n: [texts(another(n))]),
+    "a landing with no trial": (
+        SITE, lambda n: n,
+        lambda n: [texts(step_of(ontology(n, Effect.RECORD, trial_default=True), {n: write_book}).land(ask(n)))],
+    ),
+    "an attestation with no acting identity": (SITE, lambda n: n, lambda n: [texts(attested(n))]),
+    **{
+        f"the {field} of a finding of a refusal outside the state space": (
+            SITE, lambda n: n, lambda n, f=field: [texts(refuse_outside("act", Judgement((), (hard(**{f: n}),))))],
+        )
+        for field in ("kind", "id", "record", "message")
+    },
+    "a record of a landing outside the state space": (
+        SITE, lambda n: n, lambda n: [texts(make()[0].land(put({n: {"type": "book", "colour": "red"}})))],
+    ),
+    **{
+        f"the {field} of a finding built by anyone": (
+            SITE, lambda n: n, lambda n, f=field: [{f: getattr(hard(**{f: n}), f)}],
+        )
+        for field in ("message", "place")
+    },
+    "the name of a kind that cannot be copied": (
+        CLASS_SITE, cut, lambda n: [texts(caught(canonical, v)) for v in (type(n, (), {})(), type(n, (str,), {})("x"))],
+    ),
+    "the name of a kind the request holds": (CLASS_SITE, cut, held),
+    "a record by the scope check": (SITE, lambda n: n, lambda n: [texts(scoped(n))]),
+}  # fmt: skip
+PLACES = {  # the place each site echoes the name in
+    "an unknown action": "found",
+    "an always admissible action that is not declared": "message",
+    "an action with no operation": "message",
+    "a status change with no record or no to": "message",
+    "a stage move with no to": "message",
+    "the action of a landing whose state moved": "where",
+    "a record a landing names": "where",
+    "a trial of another action": "found",
+    "a landing with no trial": "found",
+    "an attestation with no acting identity": "found",
+    "the kind of a finding of a refusal outside the state space": "where",
+    "the id of a finding of a refusal outside the state space": "where",
+    "the record of a finding of a refusal outside the state space": "found",
+    "the message of a finding of a refusal outside the state space": "found",
+    "a record of a landing outside the state space": "found",
+    "the message of a finding built by anyone": "message",
+    "the place of a finding built by anyone": "place",
+    "the name of a kind that cannot be copied": "message",
+    "the name of a kind the request holds": "found",
+    "a record by the scope check": "found",
+}
+
+
+RUN = (
+    "n" * 32
+)  # a text a routing check reads ends in a long run of one plain letter (`support.hostile.bypassed`)
+
+
+def routed(names: dict[str, str]) -> str:
+    """The text a site's routing check runs: the site's combined text, ending in a long run of one plain letter."""
+    text = next(iter(names.values()))
+    return text if text.endswith(RUN) else text + RUN
+
+
+@pytest.mark.parametrize(
+    ("site", "name"), [pytest.param(s, routed(r[0]), id=s) for s, r in ROUTES.items()]
+)
+def test_each_site_echoes_the_formatters_own_writing_of_the_name(site, name, monkeypatch):
+    """The site shows the name through `byoo.shown`, in the place it echoes it, as the formatter returned it (marked
+    by the spy), and no part the site gives (a cause included) holds the name in any other form: raw, by `ascii` or
+    `repr`, escaped twice, or inside a text the formatter then showed whole."""
+    _, _, places = ROUTES[site]
+    formatter_spy(monkeypatch)
+    for got in places(name):
+        assert [k for k, v in got.items() if bypassed(v, name)] == [], (
+            site,
+            {k: ascii(v[:160]) for k, v in got.items()},
+        )
+        assert shown_through_formatter(got[PLACES[site]], name), (
+            site,
+            ascii(got[PLACES[site]][:160]),
+        )

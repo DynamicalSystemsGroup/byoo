@@ -43,7 +43,6 @@ def pack(name):
 
 def environment(extra=None):
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
-    env["PYTHONPATH"] = str(HERE)
     env.update(extra or {})
     return env
 
@@ -359,7 +358,6 @@ def test_the_hosted_form_attaches_the_exporter_by_the_same_function(user, tmp_pa
 def test_the_mcp_tools_list_marks_export_as_writing_files_and_product_as_read_only():
     probe = (
         "import json, sys\n"
-        "sys.path.insert(0, sys.argv[1])\n"
         "from byoo_surface.layer import catalogue\n"
         "from byoo_surface.mcp import tools\n"
         "import surface_kit\n"
@@ -367,7 +365,7 @@ def test_the_mcp_tools_list_marks_export_as_writing_files_and_product_as_read_on
         "print(json.dumps({t['name']: t['annotations'] for t in got}))\n"
     )
     done = subprocess.run(
-        [sys.executable, "-c", probe, str(HERE)], capture_output=True, text=True, check=False
+        [sys.executable, "-c", probe], capture_output=True, text=True, check=False
     )
     assert done.returncode == 0, done.stderr
     marks = json.loads(done.stdout)
