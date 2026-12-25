@@ -26,9 +26,10 @@ PAGES = forms.resolve(SCAT_FORM)
 DEFAULT = 16 * 1024 * 1024
 BIG = 10**18
 
-BOUNDS = {"items5M": 5.5, "none5M": 3.0, "none10M": 3.6, "shared1M": 6.0, "pairs5M": 19.0}
-"""The seconds a child may take for each case before the test fails: a backstop, the larger of 3 times the bound
-it had and 4 times the slowest run measured (see test_codec_front_floor_bounds.py); the visits are counted there."""
+BOUNDS = {"items5M": 1.0, "none5M": 1.0, "none10M": 1.0, "shared1M": 2.0, "pairs5M": 5.0}
+"""The base in seconds of the time each case's refusal may take (`budgets.seconds`, rule 7): the bounds the cases
+were written with (874b3acb), before cf62e397 raised them; the values the floor visits are counted in
+test_codec_front_floor_bounds.py."""
 
 
 def refused_for(limit: int, name: str = "a.md") -> str:
