@@ -87,13 +87,27 @@ def persona_statement(persona: str, root: Path = ROOT) -> str:
     return "\n\n".join(p.strip() for p in paragraphs if p.strip())
 
 
-def scenario_brief(scenario: str, heading: str, root: Path = ROOT) -> str:
-    """The one Brief block of the scenario whose heading holds `heading`."""
+def _scenario(scenario: str, root: Path) -> list[str]:
     text = (root / SOURCES / "scenarios.md").read_text()
     try:
-        section = _lines_after(text, f"### {scenario} ", r"^#{2,3} ")
+        return _lines_after(text, f"### {scenario} ", r"^#{2,3} ")
     except ValueError:
         raise ValueError(f"scenarios.md has no scenario {scenario}") from None
+
+
+def readers_own_blocks(scenario: str, root: Path = ROOT) -> list[str]:
+    """The headings of the scenario's own Brief blocks for a product reader (one that only points to the
+    protocol's reader brief, section 4.5, is not its own)."""
+    return [
+        m[1]
+        for line in _scenario(scenario, root)
+        if (m := HEADING.match(line)) and "product reader" in m[1] and "4.5" not in m[2]
+    ]
+
+
+def scenario_brief(scenario: str, heading: str, root: Path = ROOT) -> str:
+    """The one Brief block of the scenario whose heading holds `heading`."""
+    section = _scenario(scenario, root)
     words = re.compile(rf"(?<![\w-]){re.escape(heading)}(?![\w-])")
     found = [
         (i, m)
@@ -155,6 +169,12 @@ def compose(
     if brief is None:
         if kind != "reader":
             raise ValueError(f"a {kind}'s brief names its Brief block")
+        own = readers_own_blocks(scenario, root)
+        if own:
+            raise ValueError(
+                f"{scenario} gives its product reader a brief of its own, so the protocol's (4.5) is not"
+                f" used: name the block {own}"
+            )
         parts.append(product_readers_brief(root))
         if variant is not None:
             raise ValueError("the product reader's brief offers no choice of kinds")
