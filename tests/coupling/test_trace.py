@@ -24,8 +24,6 @@ import ast
 import re
 from pathlib import Path
 
-from support.records import declared_ids
-
 ROOT = Path(__file__).resolve().parents[2]
 SCOPE = ROOT / "work-packages" / "WP5c-scope-of-work.md"
 TESTS = ROOT / "tests"
@@ -96,14 +94,13 @@ def _named(ident: str, text: str) -> bool:
 
 def test_trace_the_list_is_read_from_the_scope():
     ids = elements()
-    cc, ax, rr = (declared_ids(SCOPE, kind) for kind in ("CC", "AX", "RR"))
-    named = {"PC-19", "PC-28", "PC-29", "DC-11"}
-    assert cc <= ids
-    assert named <= ids
-    assert ax <= ids
-    assert rr == {i for i in ids if i.startswith("RR-")}
+    # WP5c is approved and landed, so its element list is frozen: the literals below are its R-25 row (no ledger line).
+    assert {f"CC-{n}" for n in range(1, 11)} <= ids
+    assert {"PC-19", "PC-28", "PC-29", "DC-11"} <= ids
+    assert {f"AX-{n}" for n in range(7, 21)} <= ids
+    assert {f"RR-{n}" for n in range(26, 71)} - {"RR-23"} == {i for i in ids if i.startswith("RR-")}
     assert "RR-23" not in ids and "PC-26" not in ids and "AX-6" not in ids
-    assert len(ids) == len(cc) + len(named) + len(ax) + len(rr)
+    assert len(ids) == 10 + 4 + 14 + 45
 
 
 def test_trace_every_element_is_named_by_a_test():

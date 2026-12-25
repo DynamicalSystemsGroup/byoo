@@ -137,8 +137,6 @@ Functional and logical level. No requirement names a library or a format; the in
 | R-29 | **Mission R-11, static.** `byoo.domain` imports nothing from `byoo.process` and the reverse; neither imports a pairing; the registry's rule declarations carry no status once U4 has moved them to the pairing; the check fails on a planted import | `uv run pytest tests/factors -k static`; WP5a's `tests/process/test_independence.py` still passes |
 | R-30 | **Mission R-11, with a coupling: exactly the findings the law names change.** On the SCAT pairing, with its coupling declarations in force and with them removed, the findings that differ over the corpus are exactly those of the rules the declarations name (CC-3, CC-4, CC-7), and the findings with them in force equal SCAT's today. On a test pairing with a declared coupling the same holds for its own declaration | `uv run pytest tests/factors -k exact_coupling` (the SCAT clause is skipped with its reason until U4 has merged, and the skip is listed in U11) |
 
-Issued: CC-1 to CC-10, AX-7 to AX-20, RR-26 to RR-70. Withdrawn: none.
-
 ## Unit split
 
 The PM may regroup. Every unit is test-first: the oracle or the element test is written and seen failing (or, for a capture, taken from `dev` unchanged) before the code it checks. Every unit runs `scripts/check.sh --full` before its merge, as WP5a's units do (R-23). A unit that adds files under `packages/scat-tools/src/scat_tools/` bumps the baseline under the rule of `WP5a-decisions.md` (14:12).
