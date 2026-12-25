@@ -175,3 +175,19 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
 - **Reviews to staff:** TQ1-U5b2 (bf237243), TQ1-U5b3a (7bc149a9), TQ1-U5b3b (f2329235). Each swaps its local stand-in spy for U5b1's once U5b1 lands, and the routing check is judged per part.
 - **Writers to staff:** TQ1-U5f (worktree cut at 7e8ceba1; brief 09f8189f). After the units they wait on land: the DEF-FINISH follow-on (after DEF-WHY), U5a1's _CHILD lines (after U4b), U1c to U1e (after U4b), U5b5 and the busy-file follow-ons, then WP6e U2f, U2g and U2r.
 - **For the ACE:** mutant.lock2 was overwritten at 01:19 while a writer held it; restate noclobber in the next briefs.
+
+**State at hand-off, updated (25 Dec, 02:08, dev 5b31c6d3; PM6 resumed on the ACE's word until PM7 confirms).** This supersedes the line above. IN FLIGHT (re-read branches and scratch folders to take over):
+- **gate55:** tree `byoo-wt/gate-trees/gate55`, branch gate55 at 0d9ad35c = origin/dev plus WP6e-U2k3b (8454ce95, which carries U2k3a), DEF-TYPEEQ (ad0032fb: PM merge of dev, hostile catalogue entries from both sides kept), DEF-WHY (d86cbfb4), TQ1-U5b (c10ecc9d, U5b1).
+  - macOS: run g55 from PM6's scratchpad; logs at `$S/g55-*.log`, verdict at `$S/g55-verdict.txt` (ends DONE).
+  - Linux: ci/gate55 pushed.
+  - Merge when both are green, in the form of 7e8ceba1. Rows to carry: whether the python3 shim test ran on macOS (g55-s4 or g55-fast log, test_sandbox), DEF-TYPEEQ's kinds.py mutant failing 2, the WP6b-2-decisions row for DEF-WHY.
+- **Fix rounds out to writers:**
+  - TQ1-U4b (branch TQ1-U4b): the D7 probe environment and the clean-up list;
+  - TQ1-U5b4 (branch TQ1-U5b4): the CLI routing check reads json.loads(out) and asserts the tag; switch to U5b1's spy, merging c10ecc9d first.
+  - The PM delta-checks each fix round, then gate56.
+- **Reviews out** (brief work-packages/briefs/reviewers/rv-tq1-u5b-n-brief.txt):
+  - TQ1-U5b2: head f553b26d (bf237243 + dev);
+  - TQ1-U5b3a: head 6fc4b626 (7bc149a9 + dev);
+  - TQ1-U5b3b: head 08f9e18b (f2329235 + U5b3a; PM resolved test_scope_probes' import line as `combined, impostor`).
+  - After they pass, each still swaps its local stand-in spy for U5b1's (a short fix round).
+- **Writer out:** TQ1-U5f, worktree byoo-wt/TQ1-U5f, scratch `$S/TQ1-U5f/`.
