@@ -17,7 +17,10 @@ What the two entries declare, brought together, and what the pairing adds beside
   so an accepted face carries both sign-off fields; the operation of `accept` writes them, with the status, in
   the person's one step (R-N7). An accepted face is not revised at all (the process's lock);
 - the operations of the writing actions, on records held as plain dicts: `{"type": <the glossary's type key>,
-  "status": <the process's status>, <field key>: <a text, or a list of texts>}`;
+  "status": <the process's status>, <field key>: <a text, or a list of texts>}`, a list only where the glossary
+  allows several values: a single-valued field holding a list is a hard finding (`SINGLE-VALUED`), and every value
+  is read by its members, as the graph reads it (`members`). The two checks below the threshold are a
+  `Checkpoint`, read through the name map, so that a second pairing of the glossary reuses them;
 - the judge: each whole state through the glossary entry's findings, each graded by the base's evaluator under
   the pairing's couplings (`ConcreteTool.evaluator()`, CC-7), judged whole (OD5 (a));
 - the seed `lanterns`, the glossary entry's worked data, each face it shows signed off seeded as accepted;
@@ -308,7 +311,7 @@ def seed() -> TrialCopy:
     records = {}
     for r in domain.records(worked.graph()):
         values = {k: list(v) if isinstance(v, tuple) else v for k, v in r.values.items()}
-        top = r.type == FACE and values.get("provenance") == EXPLICIT
+        top = r.type == FACE and explicit(values)
         status = process.ACCEPTED if top else _SCHEME.initial
         records[r.id] = {**values, "type": r.type, _SCHEME.status_field: status}
     return TrialCopy("", records)
