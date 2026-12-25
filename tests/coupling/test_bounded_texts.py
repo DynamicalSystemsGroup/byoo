@@ -7,8 +7,10 @@ with `!r`: escaped, its first 1000 characters and its length when longer).
 One case for each echo site of the package: the reasons RR-56 to RR-68 of `verify_couplings`, the refusals of the
 evaluator (a second law on a constraint, two status types, a hypothetical status outside the set, a missing
 status source, a recorded status outside the set), `derive_status` and `HypotheticalRefused`. Each case builds the
-declaration with one hostile name at one place and asserts the texts of that site. The names: 10^6 characters; a
-newline; an escape; an astral character; a right-to-left override; a C1 control; a NUL; a lone surrogate.
+declaration with one hostile name at one place and asserts the texts of that site. The names: one text holding a
+newline, an escape, a NUL, a right-to-left override, bidirectional controls, a C1 control, a line separator, a lone
+surrogate and an astral character, then 10^6 characters; and an astral character alone. Each site is also checked
+to hand the name to the formatter.
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ from dataclasses import replace
 from typing import ClassVar
 
 import pytest
-from support.hostile import combined, formatter_spy, shown_through_formatter
+from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
 
 from byoo.coupling import (
     Coupling,
@@ -42,18 +44,9 @@ from byoo.shown import TEXT_BOUND, shown_name, shown_repr
 
 from .shelf import FACTS, TYPE, ladder, threshold
 
-NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
-}
+# Each site runs one text that holds every hostile part (`combined`) and "astral", which is printable and shown
+# unchanged; the full set of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py).
+KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -258,14 +251,14 @@ CASES = types.MappingProxyType(CASES)  # filled once, by the registrations above
 
 
 @pytest.mark.parametrize("label", sorted(CASES))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_reason_shows_a_name_as_the_formatter_does(label, name):
     """RR-56 to RR-68: each part of each reason is at most the bound, one printable line, and holds the name as
     shown (escaped; a long name by its first 1000 characters and its length)."""
     hold(CASES[label](name), name)
 
 
-ROUTED = combined()
+ROUTED = KEPT["combined"]
 
 
 @pytest.mark.parametrize("label", sorted(CASES))
@@ -429,7 +422,7 @@ MESSAGES = types.MappingProxyType(
 
 
 @pytest.mark.parametrize("label", sorted(MESSAGES))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_message_shows_a_name_as_the_formatter_does(label, name):
     """The messages of the evaluator and of `derive_status`: at most the bound, one printable line, holding the
     name as shown."""

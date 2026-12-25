@@ -1,7 +1,9 @@
 """A hypothetical-status source with no recorded source refuses a record other than the substituted one with a
 `KeyError` whose key is the record as the formatter shows it: one bounded printable line, whatever the record
-is, and the same in every process (a set's text must not depend on the hash seed). The twelve hostile records
-below are each shown through `shown_name`; an ordinary id keeps its text."""
+is, and the same in every process (a set's text must not depend on the hash seed). The hostile records below
+are each shown through `shown_name`; an ordinary id keeps its text. The texts: one holding every hostile part
+(`combined`; the full set runs once at the formatter), and two of this file's own, kept here: two C1 controls,
+and three bidirectional controls."""
 
 from __future__ import annotations
 
@@ -36,13 +38,9 @@ def printable_line(text: str) -> bool:
 
 
 CASES = {
-    "long name": lambda: "n" * 10**6,
-    "newline": lambda: "a\nb",
-    "esc": lambda: "a\x1bb",
-    "c0": lambda: "a\x07b\x00c",
+    "combined": combined,
     "c1": lambda: "a\x85b\x9fc",
     "bidi": lambda: "a\u202eb\u2066c\u200fd",
-    "surrogate": lambda: "a\ud800b",
     "list of 10^6": lambda: ["x"] * 10**6,
     "set": lambda: {"alpha", "beta", "gamma", "delta", "epsilon"},
     "instance, class name of 10^6": lambda: type("C" * 10**6, (), {})(),

@@ -11,8 +11,9 @@ declared twice, a tier not declared, the kind of a value that is no time, a tier
 desk does not read, a tier no waiver rule of the action is for, a landing whose parameters name no finding, name no
 rule, whose justification is missing, whose expiry is malformed or past.
 
-The names: 10^6 characters; a newline; an escape; an astral character; a right-to-left override; a C1 control; a
-NUL; a lone surrogate; bidirectional controls; a line separator.
+The names at each site: one text holding a newline, an escape, a NUL, a right-to-left override, bidirectional
+controls, a C1 control, a line separator, a lone surrogate and an astral character, then 10^6 characters; and an
+astral character alone, printable and shown unchanged. Each site is also checked to hand the name to the formatter.
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
-from support.hostile import combined, formatter_spy, shown_through_formatter
+from support.hostile import HOSTILE_TEXTS, combined, formatter_spy, shown_through_formatter
 
 from byoo.process import (
     Action,
@@ -51,17 +52,23 @@ from byoo.tiers import (
 )
 
 NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
+    k: HOSTILE_TEXTS[k]
+    for k in (
+        "long",
+        "newline",
+        "esc",
+        "astral",
+        "rtl",
+        "c1",
+        "nul",
+        "surrogate",
+        "bidi",
+        "line-separator",
+    )
 }
+# Each site runs one text that holds every hostile part (`combined`) and "astral", which is printable and shown
+# unchanged; the full set of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py).
+KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
 CLASS_NAMES = {k: v for k, v in NAMES.items() if k not in ("nul", "surrogate")}
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
@@ -119,21 +126,21 @@ def tier(name, *, waivable=True):
 # ---- the tier set -----------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_an_advisory_tier_that_blocks_is_shown_as_one_bounded_printable_line(name):
     err = caught(Tier, name, blocks=True, waivable=False, advisory=True)
     assert isinstance(err, ValueError), repr(err)[:200]
     hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_tier_declared_twice_is_shown_as_one_bounded_printable_line(name):
     err = caught(TierSet, (tier(name), tier(name)))
     assert isinstance(err, ValueError), repr(err)[:200]
     hold(parts(err), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_tier_that_is_not_declared_is_shown_as_one_bounded_printable_line(name):
     tiers = TierSet((tier("a"), tier("b")))
     err = caught(tiers.tier, name)
@@ -142,7 +149,7 @@ def test_a_tier_that_is_not_declared_is_shown_as_one_bounded_printable_line(name
     assert "'a'" in parts(err)[0] and "'b'" in parts(err)[0]
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_declared_tier_with_a_hostile_name_is_listed_as_one_bounded_printable_line(name):
     err = caught(TierSet((tier(name), tier("b"))).tier, "x")
     assert isinstance(err, KeyError), repr(err)[:200]
@@ -208,7 +215,7 @@ def route_of(tiers, rules=()):
 
 
 @pytest.mark.parametrize("field", ["tier", "constraint", "subject"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_tier_that_is_not_waivable_is_shown_as_one_bounded_printable_line(field, name):
     fields = {"constraint": "c", "subject": "s", "tier": "hard"}
     fields[field] = name
@@ -219,7 +226,7 @@ def test_a_tier_that_is_not_waivable_is_shown_as_one_bounded_printable_line(fiel
 
 
 @pytest.mark.parametrize("field", ["tier", "constraint", "subject"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_tier_the_desk_does_not_read_is_shown_as_one_bounded_printable_line(field, name):
     fields = {"constraint": "c", "subject": "s", "tier": "unread"}
     fields[field] = name
@@ -230,7 +237,7 @@ def test_a_tier_the_desk_does_not_read_is_shown_as_one_bounded_printable_line(fi
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_the_waivable_tiers_the_desk_names_are_shown_as_one_bounded_printable_line(name):
     tiers = [tier(name), tier("soft")]
     got = desk(tiers, route=route_of(tiers)).waive(
@@ -256,7 +263,7 @@ def rule_for(action, tier_name="a", **over):
 
 
 @pytest.mark.parametrize("field", ["tier", "action"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_tier_no_waiver_rule_of_the_action_is_for_is_shown_as_one_bounded_printable_line(
     field, name
 ):
@@ -341,7 +348,7 @@ def test_the_landing_helper_lands_a_well_formed_waiver():
     assert not isinstance(landing(), Refusal)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_the_action_of_a_waiver_that_names_no_finding_is_shown_as_one_bounded_printable_line(name):
     got = landing(action=name, params={})
     assert isinstance(got, Refusal) and got.cause == "waiver-names-no-finding", repr(got)[:200]
@@ -349,7 +356,7 @@ def test_the_action_of_a_waiver_that_names_no_finding_is_shown_as_one_bounded_pr
 
 
 @pytest.mark.parametrize("which", ["rule_name", "record_name"])
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_the_parameters_of_a_waiver_that_names_no_finding_are_shown_as_one_bounded_line(
     which, name
 ):
@@ -358,28 +365,28 @@ def test_the_parameters_of_a_waiver_that_names_no_finding_are_shown_as_one_bound
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_the_action_of_a_waiver_that_is_justified_by_nothing_is_one_bounded_printable_line(name):
     got = landing(action=name, attachments={})
     assert isinstance(got, Refusal), repr(got)[:200]
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_justification_that_is_missing_is_shown_as_one_bounded_printable_line(name):
     got = landing(justification=name, attachments={name: " "})
     assert isinstance(got, Refusal) and got.cause == "waiver-unjustified", repr(got)[:200]
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_an_expiry_that_is_malformed_is_shown_as_one_bounded_printable_line(name):
     got = landing(expiry=name, attachments={"j": "because", name: "never"})
     assert isinstance(got, Refusal) and got.cause == "waiver-expiry-malformed", repr(got)[:200]
     hold(parts(got), name)
 
 
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_an_expiry_that_is_past_is_shown_as_one_bounded_printable_line(name):
     got = landing(expiry=name, attachments={"j": "because", name: "2000-01-01T00:00:00+00:00"})
     assert isinstance(got, Refusal) and got.cause == "waiver-expired", repr(got)[:200]
@@ -397,7 +404,7 @@ def test_the_kind_of_an_expiry_that_is_no_time_is_one_bounded_printable_escaped_
 
 # ---- each site hands the name to the formatter
 
-ROUTED = combined()
+ROUTED = KEPT["combined"]
 _HERE = sys.modules[__name__]
 ROUTES = {
     "an advisory tier that blocks": test_an_advisory_tier_that_blocks_is_shown_as_one_bounded_printable_line,
