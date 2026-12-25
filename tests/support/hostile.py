@@ -508,7 +508,10 @@ def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return seen
 
 
-_HEAD = 8  # the first characters of a text by which a place is searched for it
+_HEAD = 64
+"""The first characters of a text by which a place is searched for it: the whole hostile head of the combined text,
+where its printable characters (a letter of Hebrew, an astral character) tell what the formatter wrote from what
+`ascii` or `repr` writes (they escape those too)."""
 
 
 def _written(text: str) -> str:
@@ -517,16 +520,19 @@ def _written(text: str) -> str:
 
 
 def shown_through_formatter(place: str, text: str) -> bool:
-    """Whether `place` (a text a site made while `formatter_spy` was on) shows `text` through the formatter: it
-    holds the text's first characters, as given or as written, and each time it does `TAG` comes right before
-    them. A site that wrote the text by code of its own, or put it raw in a text the formatter then showed whole,
-    fails, whatever else it showed through the formatter."""
-    held = False
-    for head in {text[:_HEAD], _written(text[:_HEAD])}:
-        at = place.find(head)
-        while at != -1:
-            if not place.startswith(TAG, at - len(TAG)) or at < len(TAG):
-                return False
-            held = True
-            at = place.find(head, at + 1)
-    return held
+    """Whether `place` (a text a site made while `formatter_spy` was on) shows `text` through the formatter: it holds
+    the text's first characters as the formatter writes them, each time right after `TAG`, and never as given nor as
+    `ascii` writes them. A site that wrote the text by code of its own, or put it raw in a text the formatter then
+    showed whole, fails, whatever else it showed through the formatter."""
+    head = text[:_HEAD]
+    written = _written(head)
+    if any(other != written and other in place for other in (head, ascii(head)[1:-1])):
+        return False
+    at = place.find(written)
+    if at == -1:
+        return False
+    while at != -1:
+        if at < len(TAG) or not place.startswith(TAG, at - len(TAG)):
+            return False
+        at = place.find(written, at + 1)
+    return True

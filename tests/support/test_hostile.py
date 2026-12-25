@@ -345,3 +345,4 @@ def test_a_place_that_holds_the_text_written_by_other_code_or_not_at_all_is_not_
     assert not hostile.shown_through_formatter(shown.bounded_text(f"tier {text}"), text)
     assert not hostile.shown_through_formatter(f"tier {shown.shown_name(text)} or {written}", text)
     assert not hostile.shown_through_formatter("tier t1", text)
+    assert not hostile.shown_through_formatter(shown.bounded_text(written), text)
