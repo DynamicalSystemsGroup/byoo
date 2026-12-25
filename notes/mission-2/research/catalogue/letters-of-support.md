@@ -8,7 +8,7 @@
 6. **Role policy.** Two roles from the row: signer, drafter. Identity authority is not in the row.
 7. **Couplings.**
    - Role–process: the signer confirms, the drafter conforms *(from the AICC roles)*.
-   - Process–domain: ingest writes facts, quotes and sources *(inferred)*; conform and confirm write the letter; confirm is guarded by a condition over observed state, every sentence of the letter having a source *(inferred)*, with SHACL as the conform check.
+   - Process–domain: ingest writes facts, quotes and sources *(inferred)*; conform and confirm write the letter; confirm is guarded by a condition over observed state, every sentence of the letter having a source *(inferred)*.
    - Domain–metric: the trace oracle reads the letter's sentences and the sources *(inferred)*.
    - Process–metric: none known; the row names the metric, not a rule on it.
    - Process–logging: the triggers in 5.
