@@ -44,7 +44,9 @@ def test_the_agentic_path_reads_the_attributes_and_names_every_key(agentic):
 
 
 def test_only_the_person_signs_off_and_the_agent_is_refused(agentic):
-    assert paths.kinds(agentic) == ["machine-decides-person"]
+    # the deciders are enforced, so the agent's move is refused as another role's (`docs/registry/registry.md`; the
+    # kind as `docs/guide/user.md`'s table names it)
+    assert paths.kinds(agentic) == ["decider-not-allowed"]
     signers = [s.argv for s in agentic.steps if "signoff" in s.argv]
     # the agent first, then the person with `--actor chief`
     assert [("--actor" in argv) for argv in signers] == [False, True]
