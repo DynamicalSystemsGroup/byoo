@@ -29,6 +29,7 @@ from collections import Counter
 from dataclasses import dataclass
 from pathlib import Path
 
+import pytest
 from glossary_entry import worked
 from support import budgets
 
@@ -544,7 +545,7 @@ def test_each_change_carries_only_its_own_records():
     def entry(action: str, names: list[str]) -> dict:
         return {"action": action, "actor": "Agent", "role": "ace", "at": at, "attachments": names}
 
-    def record(action: str, name: str, content: str) -> dict:
+    def record(action: str, name: str, content: str, carrier: object) -> dict:
         return {
             "action": action,
             "actor": "Agent",
@@ -552,18 +553,25 @@ def test_each_change_carries_only_its_own_records():
             "at": at,
             "name": name,
             "content": content,
+            "entry": carrier,
         }
 
     entries = [entry("add_entry", list(CHANGE_WORDS)), entry("add_entry", list(CHANGE_WORDS))]
     first = [
-        record("add_entry", "justification", "one"),
-        record("add_entry", "log-entry", "added one"),
+        record("add_entry", "justification", "one", 0),
+        record("add_entry", "log-entry", "added one", 0),
     ]
     second = [
-        record("add_entry", "justification", "two"),
-        record("add_entry", "log-entry", "added two"),
+        record("add_entry", "justification", "two", 1),
+        record("add_entry", "log-entry", "added two", 1),
     ]
     assert carried_by(entries, first + second) == [(entries[0], first), (entries[1], second)]
+    # each record is paired by the `entry` it names (its position in the entries, from 0), which must be a
+    # valid index and agree with the positional rule
+    for wrong in (1, 2, -1, None, True, "0"):
+        named = [{**first[0], "entry": wrong}, *first[1:], *second]
+        with pytest.raises(AssertionError):
+            carried_by(entries, named)
 
 
 def test_the_glossary_block_holds_the_terms_of_the_package():
