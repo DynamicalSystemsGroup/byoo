@@ -59,8 +59,11 @@ order, to OUT/actions.jsonl (one JSON object a line: `tool`, `input`, `id`). The
 (ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN, each the caller has; a run with neither is refused) reaches it
 by the environment only, as `--pass` does: the fresh home holds no login, and no credentials file is copied
 in. It is never written where the run leaves files: the harness takes it out of agent.out and agent.err as
-they come, and out of every file of OUT (work/ among them) and of each shared folder after the run, each such
-file being a harness finding.
+they come; out of every text it writes itself (run.json with its findings and leftovers, the transcript,
+actions.jsonl); and, after the run, out of every file, file or folder name and link target of the agent's
+working folder (before it is copied to OUT/work), of OUT and of each shared folder. Each such file, name or
+link is a harness finding that names no credential, and so is each file it cannot read ("could not be
+checked"); the run's records are written whatever it finds.
 On Linux (bwrap) points 5 and 6 hold only in part: TERM to the sandbox ends its pid namespace whole, so the
 agent is killed without its own TERM trap running (the exit is still 143), and every process it left ends with
 the namespace, so none is left to find or record. Runs are made on macOS (sandbox-exec), where both hold.
@@ -114,6 +117,15 @@ def _withheld(data: bytes, secrets: Sequence[bytes]) -> bytes:
     return data
 
 
+def _redacted(text: str, secrets: Sequence[bytes]) -> str:
+    """A text the harness writes, each secret taken out (as it is, and as JSON escapes it)."""
+    for secret in secrets:
+        plain = secret.decode(errors="replace")
+        for form in (plain, json.dumps(plain)[1:-1]):
+            text = text.replace(form, WITHHELD.decode())
+    return text
+
+
 def _copy(source, target: Path, secrets: Sequence[bytes] = (), found: list | None = None):
     """Copy a pipe into a file as the bytes come (unbuffered both ways: the file holds what has come), each
     secret taken out first (a line, or the last bytes that could begin one, waits for the rest; `found` gets
@@ -145,7 +157,13 @@ def _said(text: bytes) -> bytes:
 
 
 def _feed(
-    sink, data: bytes, out: Path | None, ended: threading.Event, channel: dict, stream_json: bool
+    sink,
+    data: bytes,
+    out: Path | None,
+    ended: threading.Event,
+    channel: dict,
+    stream_json: bool,
+    secrets: Sequence[bytes] = (),
 ) -> threading.Thread:
     """Write the brief to the agent's input, then close it. With a channel (`out` given), first relay each line
     the evaluator appends to OUT/channel, logging it with its time, until OUT/channel.closed is made or the run
@@ -154,7 +172,8 @@ def _feed(
 
     def log(who: str, text: str) -> None:
         with (out / TRANSCRIPT).open("a") as transcript:
-            transcript.write(json.dumps({"at": _now(), "from": who, "text": text}) + "\n")
+            entry = json.dumps({"at": _now(), "from": who, "text": text})
+            transcript.write(_redacted(entry, secrets) + "\n")
 
     def give(line: bytes) -> None:
         sink.write(line)
@@ -290,22 +309,55 @@ def _leftovers(seen: dict[int, str], root: Path | None, harness_pid: int) -> lis
     return [{"pid": pid, "command": c, "why": why} for pid, (c, why) in sorted(left.items())]
 
 
-def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[Path]:
-    """Take each secret out of every file under `folder` (links not followed); the files it was in."""
-    found = []
-    for top, _, names in os.walk(folder):
-        for path in (Path(top) / name for name in sorted(names)):
-            if path.is_symlink() or not path.is_file():
-                continue
-            data = path.read_bytes()
-            if any(secret in data for secret in secrets):
-                path.chmod(path.stat().st_mode | 0o200)
-                path.write_bytes(_withheld(data, secrets))
-                found.append(path)
-    return found
+def _scrub(folder: Path, secrets: Sequence[bytes]) -> list[str]:
+    """Take each secret out of every file under `folder`, out of its files' and folders' names and out of its
+    links' targets (links never followed); its findings, which name no secret. It never raises: what it cannot
+    read or change is a finding of its own."""
+    findings: list[str] = []
+    texts = [secret.decode(errors="replace") for secret in secrets]
+
+    def unchecked(path, error: OSError) -> None:
+        name = _redacted(str(path), secrets)
+        findings.append(
+            f"{name} could not be checked for the client's credential: {error.strerror}"
+        )
+
+    walked = os.walk(folder, topdown=False, onerror=lambda error: unchecked(error.filename, error))
+    for (
+        top,
+        folders,
+        files,
+    ) in walked:  # the deepest first, so that a folder is renamed after what it holds
+        for name in sorted(files) + sorted(folders):
+            path = Path(top) / name
+            shown = _redacted(str(path), secrets)
+            try:
+                if path.is_symlink():
+                    target = os.readlink(path)
+                    if any(text in target for text in texts):
+                        path.unlink()
+                        path.symlink_to(_redacted(target, secrets))
+                        findings.append(
+                            f"the client's credential was in the link {shown}; withheld"
+                        )
+                elif name in files and path.is_file():
+                    data = path.read_bytes()
+                    if any(secret in data for secret in secrets):
+                        path.chmod(path.stat().st_mode | 0o200)
+                        path.write_bytes(_withheld(data, secrets))
+                        findings.append(f"the client's credential was found in {shown}; withheld")
+                if any(text in name for text in texts):
+                    renamed = path.with_name(_redacted(name, secrets))
+                    while os.path.lexists(renamed):
+                        renamed = renamed.with_name(renamed.name + "+")
+                    path.rename(renamed)
+                    findings.append(f"the client's credential was in the name {shown}; renamed")
+            except OSError as error:
+                unchecked(path, error)
+    return findings
 
 
-def _actions(output: Path, target: Path) -> None:
+def _actions(output: Path, target: Path, secrets: Sequence[bytes]) -> None:
     """The tool calls of a stream-json output, in order, one JSON object a line."""
     with target.open("w") as sink:
         for line in output.read_text(errors="replace").splitlines():
@@ -322,7 +374,7 @@ def _actions(output: Path, target: Path) -> None:
                         "input": item.get("input"),
                         "id": item.get("id"),
                     }
-                    sink.write(json.dumps(call) + "\n")
+                    sink.write(_redacted(json.dumps(call), secrets) + "\n")
 
 
 def _sandbox_folders(err: Path) -> dict[str, str]:
@@ -502,7 +554,13 @@ def run(args: argparse.Namespace) -> int:
         )
         threads = [
             _feed(
-                child.stdin, brief, out if args.channel else None, ended, channel or {}, args.claude
+                child.stdin,
+                brief,
+                out if args.channel else None,
+                ended,
+                channel or {},
+                args.claude,
+                secrets,
             ),
             _copy(child.stdout, out / "agent.out", secrets, withheld),
             _copy(child.stderr, out / "agent.err", secrets, withheld),
@@ -549,6 +607,8 @@ def run(args: argparse.Namespace) -> int:
                     " were stopped; the output collected is what came before"
                 )
                 break
+        if secrets and work is not None and work.is_dir():  # before it is copied out
+            findings.extend(_scrub(work, secrets))
         if work is not None and work.is_dir():
             try:
                 shutil.copytree(work, out / "work", symlinks=True)
@@ -557,14 +617,13 @@ def run(args: argparse.Namespace) -> int:
         if root is not None:
             _remove_made(root)
         if secrets:
-            for folder in (out, *shared.values()):
-                withheld.extend(str(path) for path in _scrub(folder, secrets))
             findings.extend(
-                f"the client's credential was found in {name} and withheld there"
-                for name in withheld
+                f"the client's credential was taken out of {name} as it came" for name in withheld
             )
+            for folder in (out, *shared.values()):
+                findings.extend(_scrub(folder, secrets))
         if args.claude:
-            _actions(out / "agent.out", out / "actions.jsonl")
+            _actions(out / "agent.out", out / "actions.jsonl", secrets)
     finally:
         ended.set()
         shutil.rmtree(staging, ignore_errors=True)
@@ -582,7 +641,7 @@ def run(args: argparse.Namespace) -> int:
         "leftovers": leftovers,
         "harness_findings": findings,
     }
-    (out / "run.json").write_text(json.dumps(result, indent=2) + "\n")
+    (out / "run.json").write_text(_redacted(json.dumps(result, indent=2), secrets) + "\n")
     return status
 
 
