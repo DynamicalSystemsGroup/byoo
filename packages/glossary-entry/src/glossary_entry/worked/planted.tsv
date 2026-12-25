@@ -1,0 +1,3 @@
+rule	element	tier	why
+GLO-GAP	aud-makers__uses__t-mantle	warning	makers use "mantle" and no source defines it: outstanding, acted on by adding a definition from a source the makers trust, and its canonical definition
+GLO-GAP	aud-buyers__uses__t-wick	warning	buyers use "wick", defined only by a source they do not trust: waivable, with a justification
