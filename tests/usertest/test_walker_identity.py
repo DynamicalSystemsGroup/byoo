@@ -3,7 +3,9 @@
 The disposable form's token hook marks every claim of its three test identities, so their acts land under a
 `synthetic:` actor. A walker (a real person acting under their own identity) is added for one walk by an
 operator step, `deploy/disposable/walker.sh NAME ROLE INSTANCE`, which writes the person's binding row and
-throwaway bearer into the runtime folder that git ignores, never into a committed file. The guardrails:
+throwaway bearer into the runtime folder that git ignores (`walker.json`), never into a committed file; `up.sh`,
+finding it there, writes the run's binding file beside it (the form's committed rows and the person's one row)
+and lays `compose.walker.yaml` over the form, which points the service at that file. The guardrails:
 
 - the form takes at most one binding row that is not a test identity, and refuses to start with two or more,
   naming them; such a row is refused in a committed binding file too;
@@ -12,7 +14,8 @@ throwaway bearer into the runtime folder that git ignores, never into a committe
 - every other claim stays marked, and test identities are refused as before when they are not allowed; the
   walker's claim lands under the person's own actor.
 
-The hook and the start check are Python, called here directly; walker.sh runs on a copy of the form's files.
+The hook and the start check are Python, called here directly; walker.sh and up.sh run on a copy of the form's
+files, up.sh beside a stand-in `docker` that records its arguments, so nothing is started.
 """
 
 from __future__ import annotations
@@ -20,6 +23,9 @@ from __future__ import annotations
 import importlib
 import io
 import json
+import os
+import shutil
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -37,9 +43,11 @@ OPERATOR_DIR = DISPOSABLE / "operator"
 WALKER_SH = DISPOSABLE / "walker.sh"
 WALKER_FORM = DISPOSABLE / "compose.walker.yaml"
 COMMITTED = sorted(OPERATOR_DIR.glob("bindings*.json"))
+ENTRIES = OPERATOR_DIR / "bindings-entries.json"
 TESTS_SUBJECTS = ("ana", "bo", "bot")
-NAME, ROLE, INSTANCE = "Grace Hopper", "ethnographer", "ant-1"
-SUBJECT = "grace-hopper"
+NAME, ROLE, INSTANCE = "Orla Quennby", "ethnographer", "ant-1"  # an invented person
+SUBJECT = "orla-quennby"
+STAND_IN = '#!/bin/sh\necho "$@" >> "$STAND_IN_LOG"\n'
 
 
 @pytest.fixture
@@ -53,19 +61,65 @@ def disposable(monkeypatch):
     sys.modules.pop("byoo_disposable", None)
 
 
-def walked(tmp_path: Path, *argv: str) -> tuple[subprocess.CompletedProcess, Path]:
-    """A copy of walker.sh run beside copies of the committed binding files: its result and runtime folder."""
+def form_copy(tmp_path: Path) -> Path:
+    """A copy of the form's scripts and committed binding files under `tmp_path`: its disposable folder."""
     assert WALKER_SH.is_file(), f"{WALKER_SH}: missing"
     here = tmp_path / "deploy" / "disposable"
-    (here / "operator").mkdir(parents=True)
-    script = here / "walker.sh"
-    script.write_text(WALKER_SH.read_text())
-    for path in COMMITTED:
-        (here / "operator" / path.name).write_text(path.read_text())
+    if not here.is_dir():
+        (here / "operator").mkdir(parents=True)
+        for path in (WALKER_SH, DISPOSABLE / "up.sh", *COMMITTED):
+            shutil.copy(path, here / path.relative_to(DISPOSABLE))
+    return here
+
+
+def walked(tmp_path: Path, *argv: str) -> tuple[subprocess.CompletedProcess, Path]:
+    """walker.sh run on a copy of the form: its result and runtime folder."""
+    here = form_copy(tmp_path)
     done = subprocess.run(
-        ["bash", str(script), *argv], capture_output=True, text=True, timeout=60, check=False
+        ["bash", str(here / "walker.sh"), *argv],
+        capture_output=True,
+        text=True,
+        timeout=60,
+        check=False,
     )
     return done, here / "run"
+
+
+def upped(tmp_path: Path, *argv: str, **env: str) -> tuple[subprocess.CompletedProcess, str, Path]:
+    """up.sh run on a copy of the form beside the stand-in `docker`, with `env` added: its result, its compose
+    call and its runtime folder."""
+    here = form_copy(tmp_path)
+    docker = tmp_path / "bin" / "docker"
+    docker.parent.mkdir(exist_ok=True)
+    docker.write_text(STAND_IN)
+    docker.chmod(0o755)
+    log = tmp_path / "calls.log"
+    log.unlink(missing_ok=True)
+    with socket.socket() as listener:  # the published address, accepting connections
+        listener.bind(("127.0.0.1", 0))
+        listener.listen()
+        given = {
+            "PATH": f"{docker.parent}{os.pathsep}{os.environ['PATH']}",
+            "HOME": str(tmp_path),
+            "STAND_IN_LOG": str(log),
+            "BYOO_UP_ADDRESS": f"127.0.0.1:{listener.getsockname()[1]}",
+            "BYOO_UP_WAIT_SECONDS": "10",
+            **env,
+        }
+        done = subprocess.run(
+            ["bash", str(here / "up.sh"), *argv],
+            env=given,
+            capture_output=True,
+            text=True,
+            timeout=60,
+            check=False,
+        )
+    calls = log.read_text() if log.exists() else ""
+    return done, calls, here / "run"
+
+
+def rows_of(path: Path) -> list[dict]:
+    return json.loads(path.read_text())["bindings"]
 
 
 def row(actor: str, subject: str, test: bool, instance: str = INSTANCE) -> dict:
@@ -92,22 +146,10 @@ def test_walker_writes_the_person_s_row_and_bearer_into_the_ignored_runtime_fold
     done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
     assert done.returncode == 0, done.stderr
     held = json.loads((run / "walker.json").read_text())
-    assert (held["subject"], held["actor"], held["client"]) == (SUBJECT, NAME, f"{SUBJECT}-client")
+    person = (SUBJECT, NAME, f"{SUBJECT}-client", ROLE, INSTANCE)
+    assert tuple(held.get(k) for k in ("subject", "actor", "client", "role", "instance")) == person
     assert len(held["bearer"]) >= 32 and held["bearer"] in done.stdout
-    rows = json.loads((run / "bindings.json").read_text())["bindings"]
-    committed = [r for p in COMMITTED for r in json.loads(p.read_text())["bindings"]]
-    unmarked = [r for r in rows if r.get("test") is not True]
-    assert unmarked == [
-        {
-            "instance": INSTANCE,
-            "subject": SUBJECT,
-            "actor": NAME,
-            "role": ROLE,
-            "clients": [f"{SUBJECT}-client"],
-            "test": False,
-        }
-    ]
-    assert [r for r in rows if r.get("test") is True] == committed  # every other row as committed
+    assert sorted(p.name for p in run.iterdir()) == ["walker.json"]  # up.sh writes the binding file
     for name in ("walker.json", "bindings.json"):  # the real runtime folder is the one git ignores
         ignored = subprocess.run(
             ["git", "check-ignore", "-q", str(DISPOSABLE / "run" / name)], cwd=ROOT, check=False
@@ -123,6 +165,22 @@ def test_walker_refuses_a_test_identity_s_name_and_ill_formed_arguments(tmp_path
         done, run = walked(tmp_path / str(i), *argv)
         assert done.returncode == 2 and "walker.sh:" in done.stderr, (argv, done)
         assert not run.exists(), argv
+
+
+def test_up_lays_the_walker_form_and_writes_the_run_s_binding_file_only_with_a_walker(tmp_path):
+    done, calls, run = upped(tmp_path, "--entries", "ant")
+    assert done.returncode == 0 and "compose.walker.yaml" not in calls, (done.stderr, calls)
+    assert not (run / "bindings.json").exists()  # the shipped form, as before
+    walked(tmp_path, NAME, ROLE, INSTANCE)
+    for argv, form in ((("--entries", "ant"), ENTRIES), ((), OPERATOR_DIR / "bindings.json")):
+        done, calls, run = upped(tmp_path, *argv)
+        assert done.returncode == 0, done.stderr
+        laid = [w for w in calls.split() if w.endswith(".yaml")]
+        assert laid[-1].endswith("/compose.walker.yaml"), calls  # laid over the form's own files
+        person = {"instance": INSTANCE, "subject": SUBJECT, "actor": NAME, "role": ROLE}
+        expected = [*rows_of(form), {**person, "clients": [f"{SUBJECT}-client"], "test": False}]
+        assert rows_of(run / "bindings.json") == expected, argv
+        assert NAME in done.stdout, done.stdout
 
 
 def test_the_walker_form_reads_the_binding_walker_writes():
@@ -210,6 +268,7 @@ def test_the_walker_s_claim_lands_under_the_person_s_own_actor_and_the_rest_stay
 ):
     done, run = walked(tmp_path, NAME, ROLE, INSTANCE)
     assert done.returncode == 0, done.stderr
+    assert upped(tmp_path, "--entries", "ant")[0].returncode == 0
     bearer = json.loads((run / "walker.json").read_text())["bearer"]
     values = run / "bearers.json"
     values.write_text(json.dumps({"audience": "aud", "bearers": {"b-ana": "ana", "b-bot": "bot"}}))
