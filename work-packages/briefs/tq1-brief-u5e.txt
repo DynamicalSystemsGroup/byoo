@@ -8,3 +8,4 @@ GUARDS: read only (no edit outside scratch); the map's counts reconcile with col
 FILES: scratch only. NOT YOURS: every repository file.
 WORKTREE: /Users/z/Documents/GitHub/byoo-wt/TQ1-U5e, branch TQ1-U5e (for collect and mutants on a scratch copy; nothing committed). Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/TQ1-U5e/.
 REPLY in <= 12 lines: totals (cases mapped, exact duplicate pairs, removable ids), the sample's evidence, where the map is.
+LATER CHECKS (ACE, 25 Dec; three prune reviews found a pruned case that was the only test of something): for each pruned site, list every check the removed cases reach AFTER the shared one (an acceptance branch, a value, a later exact check: cite file:line), and plant one bypass per later check on a scratch copy; each must still fail a test at your head (counts at the parent and the head, in scratch later-checks.tsv). A later check no kept case reaches keeps its cases. The reviewer re-plants independently.
