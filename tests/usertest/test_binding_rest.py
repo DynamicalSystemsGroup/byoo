@@ -54,7 +54,8 @@ def record_problems(text: str) -> list[str]:
 
 REF = ("reference/README.md", "reference/generic.md")
 GIVEN = {
-    "SC-2.1": ("guide/light.md", "guide/user.md", "ant", *REF, "reference/ant.md"),
+    "SC-2.1": ("guide/light.md", "guide/user.md", "ant"),
+    "SC-2.1 A1": (*REF, "reference/ant.md"),
     "SC-4.1 O1": (
         "guide/agentic.md",
         "guide/user.md",
@@ -76,11 +77,17 @@ GIVEN = {
 """Each actor's documents, in the order the scenario's brief names their kinds; a bare name is the registry
 entries the hosted surface serves for that installed pairing."""
 
+ROUTED = {("SC-2.1", "A1")}
+"""Assistants the scenario gives no Brief block: a fresh agent, briefed with the standing part and the
+documents its user's brief routes through it ("through your assistant, the reference"), tasked only by its
+user's relayed messages (the ACE, 25 Dec 04:21)."""
+
 ACTORS = {  # run -> actor -> (kind, persona, the Brief block's heading words, documents)
     "SC-2.1": {
         "E1": ("person", "P2", "session 1", GIVEN["SC-2.1"]),
         "E1 (session 2)": ("person", "P2", "session 2", GIVEN["SC-2.1"]),
         "PR": ("reader", None, None, ()),
+        "A1": ("machine", None, "A1", GIVEN["SC-2.1 A1"]),
     },
     "SC-4.1": {
         "O1": ("person", "P4", "operator", GIVEN["SC-4.1 O1"]),
@@ -142,6 +149,8 @@ def expected_brief(run: str, actor: str) -> str:
     _kind, persona, heading, given = ACTORS[run][actor]
     protocol = (SOURCES / "protocol.md").read_text()
     parts = []
+    if (run, actor) in ROUTED:
+        heading = ""  # no Brief block: the standing part and the documents
     if persona:
         body = []
         for line in _after((SOURCES / "personas.md").read_text(), f"### {persona} The statement"):
@@ -151,7 +160,7 @@ def expected_brief(run: str, actor: str) -> str:
         parts.append("\n\n".join(p.strip() for p in "\n".join(body).split("\n\n") if p.strip()))
     if heading is None:
         parts.append(_quote(_after(protocol, "### 4.5 ")))
-    else:
+    elif heading:
         section = _after((SOURCES / "scenarios.md").read_text(), f"### {run} ")
         section = section[: next(i for i, s in enumerate(section) if s.startswith("### "))]
         found = [i for i, s in enumerate(section) if s.startswith("**Brief (")
@@ -167,7 +176,14 @@ def expected_brief(run: str, actor: str) -> str:
 
 def composed(run: str, actor: str) -> str:
     kind, persona, heading, given = ACTORS[run][actor]
-    return composer().compose(run, heading, kind=kind, persona=persona, documents=documents(given))
+    return composer().compose(
+        run,
+        heading,
+        kind=kind,
+        persona=persona,
+        documents=documents(given),
+        routed=(run, actor) in ROUTED,
+    )
 
 
 # ---- the records -----------------------------------------------------------------------------------------
@@ -207,6 +223,11 @@ def test_each_brief_equals_its_sources_and_the_record_pins_it(run):
         text = expected_brief(run, actor)
         assert composed(run, actor) == text, (run, actor)
         assert pinned.get(actor) == hashlib.sha256(text.encode()).hexdigest(), (run, actor)
+    for _run, actor in ROUTED & {(run, a) for a in ACTORS[run]}:
+        relayed = re.search(
+            rf"{actor}'s task comes only from .*relayed messages.*recorded in E-3", record(run)
+        )
+        assert relayed, (run, actor, "the record says how the routed assistant is tasked")
 
 
 @pytest.mark.parametrize("run", RUNS)
