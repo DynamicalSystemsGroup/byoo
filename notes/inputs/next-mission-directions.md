@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:49 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:50 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -216,3 +216,9 @@ Said at about 11:46, on the picture of direction 29.
 Said at about 11:49, on the redrawn picture.
 
 > close but i think sensors and actuators should be explicit boxes. they can be grey but they are the points of integration. i think they go on the right with the operators and then the real world is tall on the right rather than wide on the bottom
+
+## 32. Sensors and actuators are mediated by the MCP server
+
+Said at about 11:50, on the redrawn picture.
+
+> the sensors and actuators don't write directly to the log they are mediated by the MCP server.
