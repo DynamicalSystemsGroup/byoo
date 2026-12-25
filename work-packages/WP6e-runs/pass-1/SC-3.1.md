@@ -53,14 +53,14 @@ Briefs (protocol 4.1), each composed by `scripts/usertest/brief.py` from the fro
 |---|---|---|---|---|
 | R1 | person | P3 | session 1 | S1 |
 | R1, fresh user | person | P3 | session 2 | S1 |
-| A1 | machine | - | none: the scenario gives A1 no Brief block | S2 |
+| A1 | machine | - | routed | S2 |
 | PR | reader | - | protocol 4.5 | after the run |
 
-Open for the run: A1's brief is not settled by the sources (protocol 4.1: a machine actor's scenario brief is its whole brief, and SC-3.1 gives none); the reference holds no page for agentic-glossary. PR is given the exported product, with the state version it states, after the run.
+A1 is a fresh agent with its own machine identity and client (the ACE's ruling of 25 Dec 04:21): the scenario gives it no Brief block, so its brief is the standing part and the documents routed through it (`compose(..., routed=True)`), and its tasks come only from R1's relayed messages. Open for the run: the reference holds no page for agentic-glossary. PR is given the exported product, with the state version it states, after the run.
 
 ## E-3 The operation log
 
-Not recorded yet: filled after the run (protocol 5.2, 5.3).
+Not recorded yet: filled after the run (protocol 5.2, 5.3; each message R1 relays to A1 is logged as a relay, in order, beside A1's operations).
 
 ## E-4 Hashes (filled before the run)
 
