@@ -22,6 +22,8 @@ from shown_hostile import ARMED, TRIPWIRE
 from shown_oracle import text_size
 from support import sizes
 
+from byoo.shown import TEXT_BOUND
+
 SRC = Path(__file__).resolve().parents[2] / "src" / "byoo"
 
 
@@ -344,17 +346,17 @@ def _charged(parts: tuple[str | None, ...]) -> int:
     return sum(4 if p is None else text_size(p) for p in parts)
 
 
-@pytest.mark.parametrize("n", list(range(3990, 4001)))
+@pytest.mark.parametrize("n", list(range(TEXT_BOUND - 10, TEXT_BOUND + 1)))
 def test_b5_a_trailing_none_is_reserved_at_the_four_bytes_it_is_charged(n):
-    got = bound_texts(*["q" * 4000] * 12, "a" * n, None)
+    got = bound_texts(*["q" * TEXT_BOUND] * 12, "a" * n, None)
     assert got[-1] is None
     assert _charged(got) <= REFUSAL_BYTES, _charged(got)
 
 
-@pytest.mark.parametrize("n", [0, 1, 3995, 4000])
+@pytest.mark.parametrize("n", [0, 1, TEXT_BOUND - 5, TEXT_BOUND])
 def test_b5_a_refusal_with_no_cause_and_long_texts_is_within_the_budget(n):
-    texts = ["q" * 4000, "r" * 4000, "s" * n]
-    found, where, required, cause, detail = bound_refusal(*texts, None, ["z" * 4000] * 40)
+    texts = ["q" * TEXT_BOUND, "r" * TEXT_BOUND, "s" * n]
+    found, where, required, cause, detail = bound_refusal(*texts, None, ["z" * TEXT_BOUND] * 40)
     total = (
         text_size(found)
         + text_size(where)
