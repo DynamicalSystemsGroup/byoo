@@ -18,6 +18,7 @@ import json
 
 import pytest
 from shelf_rdf import ONTOLOGY, OPERATIONS, REGISTRY, SEED, SHAPES, graph_of, name_of
+from support import sizes
 from test_step_version_values import EXPECTED_FIXED, EXPECTED_SEEDED, FIXED, seeded_states
 
 from byoo.process import Refusal
@@ -45,7 +46,7 @@ class Raising:
 class Million:
     def __repr__(self):
         CALLS.append("repr")
-        return "x" * 1_000_000
+        return "x" * sizes.FAR_OVER_TEXT
 
 
 def cycle():
@@ -59,7 +60,7 @@ VALUES = {
     "a repr of a million characters": Million,
     "a tuple key": lambda: {("a", "b"): 1},
     "keys of a text and a number": lambda: {1: "one", "a": "two"},
-    "a whole number of 5000 digits": lambda: 10**5000,
+    "a whole number of 5000 digits": lambda: sizes.PAST_INT_DIGITS,
     "a list that holds itself": cycle,
 }
 EDIT = Request(

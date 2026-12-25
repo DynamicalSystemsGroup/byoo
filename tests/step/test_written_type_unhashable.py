@@ -29,7 +29,7 @@ from byoo.process import (
     Role,
     RoleKind,
 )
-from byoo.shown import TEXT_BOUND
+from byoo.shown import SORT_CAP, TEXT_BOUND
 from byoo.step import InMemoryTrialPort, Landing, Request, Step, Trial
 
 ONTOLOGY = ProcessOntology(
@@ -73,7 +73,7 @@ UNHASHABLE = {
     "dict": lambda: {"a": 1},
     "set": lambda: {"book"},
     "bytearray": lambda: bytearray(b"book"),
-    "long-list": lambda: ["x"] * 10**5,
+    "long-list": lambda: ["x"] * SORT_CAP,
     "nested-list": lambda: [["book"], ["book"]],
 }
 OTHER = {

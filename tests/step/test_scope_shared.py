@@ -19,6 +19,7 @@ import pytest
 from ant_entry import cases as ant_cases
 from ant_entry import domain as ant_domain
 from rdflib import URIRef
+from support import sizes
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -32,6 +33,7 @@ from byoo.process import (
     RoleKind,
 )
 from byoo.records import Declaration, RecordStore
+from byoo.shown import SORT_CAP
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -413,7 +415,7 @@ REFUSED = {
     "an entry with a control character": (sheet("c1", ["a\x00b"]), "view", "printable"),
     "an entry with a lone surrogate": (sheet("c1", ["a\ud800b"]), "view", "printable"),
     "an entry of 1001 characters": (sheet("c1", ["x" * 1001]), "view", "1000"),
-    "an entry of a million characters": (sheet("c1", ["x" * 1_000_000]), "view", "1000"),
+    "an entry of a million characters": (sheet("c1", ["x" * sizes.FAR_OVER_TEXT]), "view", "1000"),
     "a tuple": (sheet("c1", ("v1", "v2")), "view", "`tuple`"),
     "a set": (sheet("c1", {"v1", "v2"}), "view", "`set`"),
     "a frozenset": (sheet("c1", frozenset({"v1"})), "view", "`frozenset`"),
@@ -427,9 +429,9 @@ REFUSED = {
     "an entry whose comparison raises": (sheet("c1", ["v1", Boom()]), "view", "Boom"),
     "a deeply nested entry": (sheet("c1", [[[[[[["v1"]]]]]]]), "view", "`list`"),
     "a long entry ahead of a bad one": (sheet("c1", ["y" * 5000, 3]), "view", "1000"),
-    "a very long list of one text twice": (sheet("c1", ["v"] * 200_000), "view", "`v`"),
+    "a very long list of one text twice": (sheet("c1", ["v"] * (2 * SORT_CAP)), "view", "`v`"),
     "a very long list with a bad last entry": (
-        sheet("c1", [f"m{i}" for i in range(200_000)] + [3]),
+        sheet("c1", [f"m{i}" for i in range(2 * SORT_CAP)] + [3]),
         "view",
         "`int`",
     ),
@@ -466,7 +468,7 @@ def test_the_refusal_of_an_entry_names_where_in_the_list_it_is():
 
 def test_what_a_refusal_shows_of_a_list_is_the_same_whatever_its_length():
     short = refusal_of(step_of(port_of("memory", None)), plant(bad=sheet("c1", ["v", "v"])))
-    long = refusal_of(step_of(port_of("memory", None)), plant(bad=sheet("c1", ["v"] * 100_000)))
+    long = refusal_of(step_of(port_of("memory", None)), plant(bad=sheet("c1", ["v"] * SORT_CAP)))
     assert len(long.found) <= len(short.found) + 40
 
 

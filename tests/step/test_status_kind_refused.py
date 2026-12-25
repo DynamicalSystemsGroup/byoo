@@ -27,6 +27,7 @@ import unicodedata
 from pathlib import Path
 
 import pytest
+from support import sizes
 
 from byoo.process import (
     Action,
@@ -46,7 +47,7 @@ from byoo.process import (
     StatusGate,
     StatusScheme,
 )
-from byoo.shown import TEXT_BOUND, shown_repr
+from byoo.shown import SORT_CAP, TEXT_BOUND, shown_repr
 from byoo.step import InMemoryTrialPort, Request, Step, Trial
 
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
@@ -115,9 +116,9 @@ NOT_TEXT = {
     "a subclass of str": lambda: Text("open"),
     "a member of a str enum": lambda: Named.OPEN,
     "a probe": lambda: Probe(),
-    "a long list": lambda: [0] * 100_000,
+    "a long list": lambda: [0] * SORT_CAP,
     "a bool": lambda: True,
-    "long bytes": lambda: b"y" * 1_000_000,
+    "long bytes": lambda: b"y" * sizes.FAR_OVER_TEXT,
 }
 TEXTS = {
     "a text": "open",
@@ -376,7 +377,7 @@ def test_the_step_refuses_a_record_whose_status_is_not_exactly_a_str_and_names_t
 
 
 def test_the_step_refuses_a_list_that_is_long_without_scanning_for_its_equal():
-    value = [0] * 100_000
+    value = [0] * SORT_CAP
     step = step_over({"a": {"type": "doc", "status": value}})
     got = caught(step.trial, edit("a"))
     refused_status(got, value, "record `a`")
@@ -476,7 +477,7 @@ ONT = ProcessOntology(
     actions=(Action("pair", Effect.RECORD, writes=("doc",), supports_trial=True),),
     admissibility=(AdmissibilityEntry("pair"),),
 )
-recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(100000)}
+recs = {f"r{i}": {"type": "doc", "status": [i]} for i in range(SORT_CAP)}
 step = Step(ONT, InMemoryTrialPort(stage="", records=recs), operations={"pair": lambda c, p: None})
 t0 = time.perf_counter()
 got = step.trial(Request("pair", "Ann", "p", {}, {"records": list(recs)}))

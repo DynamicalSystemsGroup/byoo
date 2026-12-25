@@ -17,6 +17,7 @@ import json
 from collections import deque
 
 import pytest
+from support import sizes
 
 from byoo.shown import type_name
 from byoo.step.state import state_version
@@ -91,7 +92,7 @@ def test_a_text_that_is_the_cycle_marker_is_told_from_a_list_that_holds_itself()
 
 
 def test_a_text_that_is_the_text_of_a_whole_number_past_the_limit_is_told_from_it():
-    big = 10**5000
+    big = sizes.PAST_INT_DIGITS
     assert version([big]) != version([f"<int {hex(big)}>"])
     assert version([f"<int {hex(big)}>"]) != version([f"<<int {hex(big)}>"])
 

@@ -30,6 +30,7 @@ from zoneinfo import ZoneInfo
 import pytest
 from step_kit import make, req
 from step_kit import put as put_request
+from support import sizes
 
 from byoo.process import Refusal
 from byoo.step import InMemoryTrialPort, Landing, Trial
@@ -214,9 +215,13 @@ EXACT = {
     "a time of the day": lambda: datetime.time(7, 5),
     "an address": lambda: ipaddress.ip_address("10.0.0.1"),
     "a tuple that holds a time of day": lambda: (1, NOON),
-    "a fraction of whole numbers of 5000 digits": lambda: fractions.Fraction(10**5000, 3),
-    "a range of whole numbers of 5000 digits": lambda: range(10**5000, 10**5000 + 3),
-    "a set with a whole number of 5000 digits": lambda: {1, 10**5000},
+    "a fraction of whole numbers of 5000 digits": lambda: fractions.Fraction(
+        sizes.PAST_INT_DIGITS, 3
+    ),
+    "a range of whole numbers of 5000 digits": lambda: range(
+        sizes.PAST_INT_DIGITS, sizes.PAST_INT_DIGITS + 3
+    ),
+    "a set with a whole number of 5000 digits": lambda: {1, sizes.PAST_INT_DIGITS},
 }
 
 
@@ -402,9 +407,9 @@ def test_the_step_refuses_a_state_that_holds_an_object_of_an_authors_kind_and_ru
 
 
 HUGE = {
-    "a fraction": lambda: fractions.Fraction(10**5000, 3),
-    "a range": lambda: range(10**5000, 10**5000 + 3),
-    "a slice": lambda: slice(10**5000, None, 2),
+    "a fraction": lambda: fractions.Fraction(sizes.PAST_INT_DIGITS, 3),
+    "a range": lambda: range(sizes.PAST_INT_DIGITS, sizes.PAST_INT_DIGITS + 3),
+    "a slice": lambda: slice(sizes.PAST_INT_DIGITS, None, 2),
 }
 
 

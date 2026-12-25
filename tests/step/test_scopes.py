@@ -24,6 +24,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import sizes
 
 import byoo.step as step_module
 from byoo.assembly import ConcreteTool, Pairing
@@ -40,6 +41,7 @@ from byoo.process import (
     RoleKind,
 )
 from byoo.records import Declaration, RecordStore
+from byoo.shown import SORT_CAP
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -587,18 +589,18 @@ HOSTILE = {
     "bytes": _planted(b"c1"),
     "a NaN": _planted(math.nan),
     "an infinity": _planted(math.inf),
-    "a very large integer": _planted(10**5000),
+    "a very large integer": _planted(sizes.PAST_INT_DIGITS),
     "a tuple": _planted(("c1",)),
     "a set": _planted({"c1"}),
     "a frozenset": _planted(frozenset({"c1"})),
     "an object of a kind that raises on a read of its attributes": _planted(Weird()),
     "a value whose kind has a very long name": _planted(type("N" * 5000, (), {})()),
-    "a very long text": _planted("x" * 1_000_000),
+    "a very long text": _planted("x" * sizes.FAR_OVER_TEXT),
     "a very long member name text": _planted("c" * 5000),
     "a scopes mapping that raises": _planted(None, HostileDict(case="c1")),
     "a scopes key that raises": _planted(None, {HostileKey("case"): "c1"}),
     "a scopes key that is not a text": _planted(None, {1: "c1", "case": "c1"}),
-    "a scopes key that is a very long text": _planted(None, {"k" * 100_000: "c1", "case": "c1"}),
+    "a scopes key that is a very long text": _planted(None, {"k" * SORT_CAP: "c1", "case": "c1"}),
     "a scopes key that is a control character text": _planted(None, {"a\x00": "c1", "case": "c1"}),
     "a deeply nested value": _planted([[[[[[["c1"]]]]]]]),
 }

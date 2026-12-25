@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import sizes
 
 from byoo.process import (
     Action,
@@ -378,8 +379,8 @@ MALFORMED: dict[str, Any] = {
     "the key `type`": "type",
     "the key `scopes`": "scopes",
     "a name of 129 characters": "n" * 129,
-    "a very long name": "n" * 1_000_000,
-    "a very long name with a control character": "n" * 100_000 + "\x00",
+    "a very long name": "n" * sizes.FAR_OVER_TEXT,
+    "a very long name with a control character": "n" * sizes.LONG_TEXT + "\x00",
 }
 
 
