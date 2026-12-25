@@ -30,7 +30,6 @@ from byoo_surface.mcp import operator, sdk, settings
 from byoo_surface.mcp.identity import Verified
 from byoo_surface.mcp.server import Service, hosted_app
 from byoo_surface.mcp.settings import SettingsError
-from support import budgets
 from surface_kit import ANA, BOT_MARKED, ISSUER, ROOT, bindings_for, kind_installed, surface
 
 TOKENS = {"t-ana": ANA, "t-marked": BOT_MARKED}
@@ -523,6 +522,7 @@ def test_F14_a_slow_token_hook_does_not_stall_another_request():
     import time
 
     from byoo_surface.layer import operations
+    from support import budgets  # imported here: a server child loads this file as its token hook
 
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
     operations.start(s.session(ANA, "crates-1"), "crates", "the first state", "two")
@@ -554,6 +554,7 @@ def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait
 
     from byoo_surface.layer import operations
     from byoo_surface.mcp import oidc
+    from support import budgets  # imported here: a server child loads this file as its token hook
     from test_oidc import RSA_KEY, Clock, Provider, public_jwk, token
 
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
