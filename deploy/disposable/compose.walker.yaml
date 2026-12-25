@@ -1,0 +1,7 @@
+# The walker form of the disposable environment: laid over the other compose files, the service reads the
+# binding file walker.sh writes in the runtime folder (mounted read-only by compose.yaml): every committed row,
+# each a test identity, and one real person's row. Everything else is the form's own.
+services:
+  surface:
+    environment:
+      BYOO_SURFACE_BINDINGS: /run/byoo-surface/bindings.json
