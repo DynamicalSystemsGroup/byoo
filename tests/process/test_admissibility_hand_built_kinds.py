@@ -10,8 +10,9 @@ from __future__ import annotations
 import importlib
 from dataclasses import replace
 
+import engine_kit_a14e as kit
 import pytest
-from engine_kit_a14e import routed
+from engine_kit_a14e import NOT_NAMES, routed
 from support.hostile import CALLS, IMPOSTORS, impostor
 
 from byoo.process import (
@@ -129,9 +130,9 @@ def test_an_admissibility_of_an_accepted_ontology_answers_as_before():
 
 
 NOT_TEXTS = {
-    "none": None,
-    "an int": 5,
-    "a float": 1.5,
+    "none": impostor("none"),
+    "an int": impostor("an int"),
+    "a float": impostor("a float"),
     "bytes": b"x",
     "a list": [],
     "a list of a name": impostor("a list of a name", "write"),
@@ -207,19 +208,23 @@ EVERY = {
     **{k: (lambda k=k: impostor(k, "write")) for k in IMPOSTORS},
     **{k: (lambda v=v: v) for k, v in NOT_TEXTS.items() if k not in IMPOSTORS},
     **{k: (lambda m=m: m("write")) for k, m in KINDS.items() if k not in IMPOSTORS},
+    # the names the engines hand (`test_engines_call_values.py`) where this file holds another value under the id
+    "a list (as the engines hand it)": lambda: NOT_NAMES["a list"],
+    "a type (as the engines hand it)": lambda: NOT_NAMES["a type"],
 }
 EVERY = {k: v for k, v in EVERY.items() if type(v()) is not str}
 
 
 @pytest.mark.parametrize("make", EVERY.values(), ids=EVERY)
 def test_every_impostor_is_read_by_the_shared_check_as_its_characters_or_as_no_name(make):
+    kit.CALLS.clear()
     value = make()
     got = plain_name(value)
     if issubclass(type(value), str):
         assert type(got) is str and got == str.__str__(value)
     else:
         assert got is None
-    assert not CALLS, CALLS
+    assert not CALLS and not kit.CALLS, (CALLS, kit.CALLS)
 
 
 ADMISSIBILITY = importlib.import_module("byoo.process.admissibility")

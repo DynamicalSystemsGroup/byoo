@@ -14,8 +14,9 @@ from __future__ import annotations
 import enum
 import importlib
 
+import engine_kit_a14e as kit
 import pytest
-from engine_kit_a14e import routed
+from engine_kit_a14e import NOT_NAMES, routed
 from support.hostile import CALLS, IMPOSTORS, impostor
 
 from byoo.process import (
@@ -343,12 +344,17 @@ def test_an_allow_rule_for_a_status_left_permits_one_of_a_str_kind(make):
 EVERY = {
     **{k: (lambda k=k: impostor(k, "open")) for k in IMPOSTORS},
     **{k: v for k, v in ALL.items() if k not in IMPOSTORS},
+    # the names the engines hand as a stage (`test_engines_call_values.py`), where this file has none of the id or
+    # holds another value under it
+    **{k: (lambda v=v: v) for k, v in NOT_NAMES.items() if k in ("a set", "a tuple")},
+    "a type (as the engines hand it)": lambda: NOT_NAMES["a type"],
 }
 EVERY = {k: v for k, v in EVERY.items() if type(v()) is not str and v() is not None}
 
 
 @pytest.mark.parametrize("make", EVERY.values(), ids=EVERY)
 def test_every_impostor_is_refused_as_a_status_and_read_by_its_kind_as_a_status_left(make):
+    kit.CALLS.clear()
     value = make()
     got = status_kind_refusal(value, "the status to", False, ())
     assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, got
@@ -359,7 +365,7 @@ def test_every_impostor_is_refused_as_a_status_and_read_by_its_kind_as_a_status_
         assert type(left) is str and left == str.__str__(value)
     else:
         assert left is NO_STATUS
-    assert CALLS == [], CALLS
+    assert CALLS == [] and kit.CALLS == [], (CALLS, kit.CALLS)
 
 
 STATUS = importlib.import_module("byoo.process.status")
