@@ -213,6 +213,12 @@ Meta = hostile(type, "__eq__", "__hash__", answers={"__eq__": False, "__hash__":
 OfMeta = Meta(
     "OfMeta", (), {}
 )  # an object of a kind whose metaclass compares and hashes it by code of its own
+Posing = hostile(
+    type, "__eq__", "__ne__", answers={"__eq__": True, "__ne__": False}, title="Posing"
+)
+OfPosing = Posing(
+    "OfPosing", (), {}
+)  # a kind whose metaclass says it equals every kind (its hash stays type's)
 Level = enum.IntEnum("Level", {"ONE": 1})
 
 
@@ -421,6 +427,7 @@ IMPOSTORS: dict[str, Build] = {
         2026, 12, 23, tzinfo=Zone()
     ),
     "an object of a kind with a metaclass of the author's": lambda r: OfMeta(),
+    "an object of a kind whose metaclass says it equals every kind": lambda r: OfPosing(),
     # read by the scopes and the status field of a step, which test a text for one printable line
     "a text whose every method raises, isprintable and encode too": lambda r: LineText(r),
     "a subclass of str whose hash alone raises": lambda r: HashText(r),

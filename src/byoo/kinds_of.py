@@ -5,6 +5,9 @@ runs. A name, a status or a record id a call is handed may be a `str`, a subclas
 enumeration (`class Tint(str, Enum)`). Its kind is read by `type` alone and its characters by `str.__str__`, so a
 method the value overrides (`__eq__`, `__hash__`, `__str__`, `__repr__`) is never run.
 
+The rule that asks whether a kind is one of a few (`kind_among`): by identity, never by membership or `==`, which
+ask the type's own `__eq__` (its metaclass's to define, so a class could say it is a tuple or an int).
+
 The rule that reads what is "none given" (`is_empty`): none, or an empty or zero value of a builtin kind.
 
 The rule that joins many reasons into one text (`bounded_lines`): never longer than the text bound, the reasons that
@@ -30,13 +33,18 @@ def str_kind_text(value: object) -> str | None:
     return None
 
 
+def kind_among(t: type, kinds: tuple[type, ...]) -> bool:
+    """Whether `t` is one of `kinds` exactly, compared by identity: no `__eq__` or `__hash__` of a metaclass runs."""
+    return any(t is k for k in kinds)
+
+
 _EMPTY_KINDS = (bool, int, float, str, bytes, bytearray, list, tuple, dict, set, frozenset)
 
 
 def is_empty(value: object) -> bool:
     """Whether `value` is none or an empty or zero value of a builtin kind (0, "", [], (), {}, set()), by its exact
     type: such a value is falsy by no method of a class of the author's, so asking it runs nothing."""
-    return value is None or (type(value) in _EMPTY_KINDS and not value)
+    return value is None or (kind_among(type(value), _EMPTY_KINDS) and not value)
 
 
 def bounded_lines(parts: Sequence[object], what: str, sep: str = "\n") -> str:

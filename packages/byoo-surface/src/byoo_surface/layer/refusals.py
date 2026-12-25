@@ -26,6 +26,7 @@ from typing import Any
 
 from byoo.assembly import Outcome, Rejection
 from byoo.bounded import bound_fields, bound_refusal
+from byoo.kinds_of import kind_among
 from byoo.process import Refusal
 from byoo.shown import plain_text
 from byoo.step import StateSpaceRefusal
@@ -159,7 +160,7 @@ def _key(key: Any) -> str:
         return str.__str__(key)
     return (
         str(key)
-        if type(key) in (int, float, bool, type(None)) or isinstance(key, Enum)
+        if kind_among(type(key), (int, float, bool, type(None))) or isinstance(key, Enum)
         else plain_text(key)
     )
 

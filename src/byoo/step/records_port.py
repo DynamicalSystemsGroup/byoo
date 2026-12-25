@@ -41,6 +41,7 @@ import re
 from collections.abc import Mapping, Sequence
 from typing import Any
 
+from byoo.kinds_of import kind_among
 from byoo.process import RefusalKind
 from byoo.records import (
     KINDS,
@@ -261,7 +262,7 @@ def _tag(value: Any) -> Any:
     kind = type(value)
     if kind is int and value.bit_length() > _SMALL_BITS:
         return {"int": format(value, "x")}
-    if value is None or kind in (bool, int, float, str):
+    if value is None or kind_among(kind, (bool, int, float, str)):
         return value
     if kind is bytes:
         return {"bytes": base64.b64encode(value).decode("ascii")}
@@ -269,7 +270,7 @@ def _tag(value: Any) -> Any:
         return [_tag(v) for v in value]
     if kind is tuple:
         return {"tuple": [_tag(v) for v in value]}
-    if kind in (set, frozenset):
+    if kind_among(kind, (set, frozenset)):
         tag = "frozenset" if kind is frozenset else "set"
         return {tag: sorted([_tag(v) for v in value], key=_dumps)}
     pairs = [[_tag(k), _tag(v)] for k, v in value.items()]  # a dict, the copy's one other kind
