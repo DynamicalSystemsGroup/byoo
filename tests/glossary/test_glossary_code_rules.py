@@ -126,6 +126,32 @@ def test_a_sign_off_goes_with_explicit_and_only_with_it(provenance, signed, refu
 
 
 @pytest.mark.parametrize(
+    "signed, place",
+    [((), "provenance"), (("signedOffBy", "signedOffAt"), None)],
+    ids=["unsigned", "signed"],
+)
+def test_a_face_holding_explicit_among_several_provenances_is_read_explicit(signed, place):
+    """A value read from the graph is read by its members, as the pairing reads a record's graph: a face whose
+    provenance values include `explicit` is explicit, so it needs both sign-off fields and is not refused for
+    holding them."""
+    g = gg.valid()
+    _set(gg.FACE, "provenance", "explicit", "inferred")(g)
+    for key in signed:
+        _set(gg.FACE, key, "x")(g)
+    found = [(f.record, f.place) for f in _found("GLO-SIGNOFF", g)]
+    assert found == ([] if place is None else [(gg.iri(gg.FACE), place)]), found
+
+
+def test_a_sign_off_field_holding_only_blank_values_is_not_held():
+    g = gg.valid()
+    _set(gg.FACE, "provenance", "explicit")(g)
+    _set(gg.FACE, "signedOffBy", "", " ")(g)
+    _set(gg.FACE, "signedOffAt", "x")(g)
+    found = [(f.record, f.place) for f in _found("GLO-SIGNOFF", g)]
+    assert found == [(gg.iri(gg.FACE), "provenance")], found
+
+
+@pytest.mark.parametrize(
     "edge, ends, refused",
     [
         (gg.TRUSTS, ("aud-a", "src-s"), False),
