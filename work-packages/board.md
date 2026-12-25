@@ -390,3 +390,13 @@ Merged into dev: gate59b (WP6e-U2w, U2d, U2r, U2g, U2h, TQ1-U5f, DEF-SEAM-SC51; 
 | TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b | gate60 8953f8ed | ci/gate60 green; macOS g60 full running | merge on g60 DONE |
 | TQ1-U5b5a | 11019b1b | reviewed PASS (fix delta-checked) | gate61 (the last TQ1 unit) |
 | WP6e U3 to U6 | | todo | scope and cut, now that U2 is on dev |
+
+## State at 25 Dec 07:14 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate60 (TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b; 2723084d). macOS g60 full and ci/gate60 green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U5b5a (the last TQ1 unit) | gate61 93b42d53 | reviewed PASS; gate60 merged in, with the U1c conflict resolved and checked | ci/gate61 and macOS g61 full running |
+| DEF-WALKER-BEARER | | writer running (the ACE's ruling: service-side bearers as digests) | review, then a gate; ships in the next milestone PR |
+| WP6e U3 to U6 | | prep: U3/U4/U5 briefs drafting; WP6e-U6a (the review skeleton) writing | no run until M3 merges and the ACE says start |
