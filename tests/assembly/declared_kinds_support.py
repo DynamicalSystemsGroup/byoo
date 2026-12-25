@@ -567,6 +567,21 @@ OWN = (
     "process.status_schemes[1].status_field",  # src/byoo/process/assembly.py:200
 )
 """The places whose kind a check of their own judges, not a reader of `Names`: each takes every kind."""
+CLOSED_PLAIN = (  # `Names.closed(..., plain=True)`, src/byoo/process/kinds.py:264, 272, 273, 294, 300, 324
+    "process.roles[0].kind",
+    "process.transitions[1].trigger",
+    "process.transitions[1].direction",
+    "process.actions[0].attribution",
+    "process.actions[0].attachments[0].requirement",
+    "process.permissions[0].enforcement",
+)
+"""The closed sets whose reader passes a value of a plain kind on to the check of its own (`_is` in
+src/byoo/process/assembly.py), which refuses it: those kinds keep every case there."""
+PLAIN = tuple(
+    k
+    for k, (make, _) in KINDS.items()
+    if type(make("x")) in (type(None), bool, int, float, bytes, tuple, list, dict, set, frozenset)
+)
 TEXTS = (
     "process.attributes[0].reason",
     "domain.types[0].identity",
@@ -666,7 +681,7 @@ def cases(whole: bool = True) -> list[tuple[Pos, str]]:
                 continue
             if kind in pos.skip_kinds:
                 continue
-            if every or kind == KEPT:
+            if every or kind == KEPT or (pos.path in CLOSED_PLAIN and kind in PLAIN):
                 out.append((pos, kind))
     return out
 
