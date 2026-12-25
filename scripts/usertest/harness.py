@@ -20,9 +20,12 @@ What it does, in order:
      leaves the network open. Each `--shared NAME=PATH` gives the agent PATH (made if it is missing) as a
      shared folder (`sandbox.sh --share`), named to it by the variable NAME: the agent reads and writes it in
      place, so a process outside the sandbox reads what it writes while the run goes on (the disposable
-     form's `up.sh --entry-folder` mounting a maker's folder, say). PATH goes where the container runtime
-     shares, such as a folder under the account's home outside every checkout; the system's shared temporary
-     folder, where the sandbox's own folders are, may not be shared with it. Nothing else is opened by it.
+     form's `up.sh --entry-folder` mounting a maker's folder, say). PATH is a fresh folder under $HOME,
+     outside every checkout (`~/byoo-usertest/<run>/entry`, say): colima and Docker Desktop share /Users, not
+     /private/tmp, where the sandbox's own folders are. A maker finishes writing the folder before the
+     evaluator runs `up.sh --entry-folder` on it. Nothing else is opened by it; the sandbox's check of PATH
+     (and of SOURCE) is made against the caller's HOME as well as the account's home. A PATH refused leaves
+     no folder the harness made for it.
   4. Pipes only: the brief is written to the agent's standard input, which is then closed; its standard output
      and error are pipes, copied as they come into OUT/agent.out and OUT/agent.err (the sandbox's own first
      lines, naming its folders, are in agent.err). No file the harness opens is given to the agent.
@@ -276,6 +279,15 @@ def _remove_made(root: Path) -> None:
         shutil.rmtree(root, ignore_errors=True)
 
 
+def _unmake(made: Sequence[Path]) -> None:
+    """Remove the folders the harness made, the deepest first; one that is no longer empty stays."""
+    for folder in made:
+        try:
+            folder.rmdir()
+        except OSError:
+            pass
+
+
 def _given(
     staging: Path, brief: Path | None, documents: Sequence[Path], client: Path | None
 ) -> Path:
@@ -316,6 +328,9 @@ def run(args: argparse.Namespace) -> int:
             print(f"harness.py: --pass {name}: the caller has no such variable", file=sys.stderr)
             return 2
         env[name] = os.environ[name]
+    # The sandbox checks a source or a shared folder against the caller's HOME as well as the account's home;
+    # the agent's own HOME is the sandbox's, whatever the caller's is.
+    checked = {"HOME": os.environ["HOME"]} if os.environ.get("HOME") else {}
     shared: dict[str, Path] = {}
     for pair in args.shared:
         name, sep, value = pair.partition("=")
@@ -326,16 +341,26 @@ def run(args: argparse.Namespace) -> int:
             )
             return 2
         folder = Path(value)
-        if folder.exists() and (not folder.is_dir() or any(folder.iterdir())):
+        if os.path.lexists(folder) and not (folder.is_dir() and not any(folder.iterdir())):
             print(
                 f"harness.py: --shared {name}: {folder} is not a new or empty folder",
                 file=sys.stderr,
             )
             return 2
         shared[name] = folder
-    made = [folder for folder in shared.values() if not folder.exists()]
-    for folder in made:
-        folder.mkdir(parents=True)
+    made: list[
+        Path
+    ] = []  # every folder the harness makes, the deepest first, to remove on a refusal
+    for name, folder in shared.items():
+        made[:0] = [f for f in (folder, *folder.parents) if not os.path.lexists(f)]
+        try:
+            folder.mkdir(parents=True, exist_ok=True)
+        except OSError as failed:
+            print(
+                f"harness.py: --shared {name}: {folder} cannot be made: {failed}", file=sys.stderr
+            )
+            _unmake(made)
+            return 2
     shared = {name: folder.resolve() for name, folder in shared.items()}
     env.update({name: str(folder) for name, folder in shared.items()})
     shares = [part for folder in shared.values() for part in ("--share", str(folder))]
@@ -346,12 +371,11 @@ def run(args: argparse.Namespace) -> int:
             check=False,
             capture_output=True,
             text=True,
-            env={"PATH": PATH},
+            env={"PATH": PATH, **checked},
         )
         if check.returncode == 2:
             sys.stderr.write(check.stderr)
-            for folder in made:
-                folder.rmdir()
+            _unmake(made)
             return 2
     out.mkdir(parents=True, exist_ok=True)
     channel = {"messages": 0, "closed": None} if args.channel else None
@@ -371,7 +395,7 @@ def run(args: argparse.Namespace) -> int:
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            env=env,
+            env={**env, **checked},
             start_new_session=True,
         )
         threads = [
