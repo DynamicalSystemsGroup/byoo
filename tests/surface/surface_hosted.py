@@ -92,7 +92,5 @@ def _watch() -> None:
 
 
 if __name__ == "__main__":
-    for folder in (HERE, HERE.parent / "shown", HERE.parent / "step", HERE.parent / "support"):
-        sys.path.insert(0, str(folder))
     threading.Thread(target=_watch, daemon=True).start()
     print(json.dumps(_serve_and_post(sys.argv[1], sys.stdin.read())))

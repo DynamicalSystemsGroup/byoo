@@ -10,14 +10,12 @@ where the version of 07bfeb32 took none. Each case runs in a child process stopp
 from __future__ import annotations
 
 import textwrap
-from pathlib import Path
 
 import pytest
 from child import run_child
 from support import budgets
 
 LIMIT_SECONDS = 10
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 CEILING = budgets.held_under(1000 * 10**6)
 """Bytes of its own peak at which the watcher stops a case's child (a budget under the one ceiling)."""
 CASE_SECONDS = 2.0
@@ -82,7 +80,7 @@ PLACES = ("a value", "a key", "a set member", "a part of a tuple key", "a text h
 
 def in_child(where):
     code = HEAD.format(size=SIZE, where=where)
-    done = run_child(code, timeout=LIMIT_SECONDS, ceiling=CEILING, paths=[SUPPORT])
+    done = run_child(code, timeout=LIMIT_SECONDS, ceiling=CEILING)
     if done.outcome == "timed out":
         return f"stopped after {LIMIT_SECONDS} s"
     if done.returncode != 0:

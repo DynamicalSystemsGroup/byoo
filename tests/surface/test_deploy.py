@@ -1425,7 +1425,7 @@ def test_D7_probe_the_hosted_example_stops_the_entry_point_with_one_line(tmp_pat
 def test_D7_probe_the_kits_the_disposable_service_imports_need_no_test_tool():
     # The image installs no test tools; the mounted kits must import without them.
     code = (
-        "import sys; sys.path.insert(0, 'tests/surface'); import surface_kit; "
+        "import sys, surface_kit; "
         "print(sorted(m for m in sys.modules if m in ('pytest', 'yaml', 'httpx', 'hypothesis')))"
     )
     done = subprocess.run(

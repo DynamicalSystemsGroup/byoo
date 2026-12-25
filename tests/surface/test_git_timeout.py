@@ -423,7 +423,6 @@ def test_a_loop_of_folders_under_the_refs_ends_a_read_or_a_landing_in_a_bounded_
     repo = Path(s.store.repository(INSTANCE).path)
     _loop(repo)
     before = _kept(root)
-    env = {**os.environ, "PYTHONPATH": str(HERE)}
     try:
         done = subprocess.run(
             [sys.executable, "-c", CHILD, str(root), INSTANCE, what],
@@ -431,7 +430,6 @@ def test_a_loop_of_folders_under_the_refs_ends_a_read_or_a_landing_in_a_bounded_
             text=True,
             check=False,
             timeout=12,
-            env=env,
             cwd=tmp_path,
         )
         stopped = None
