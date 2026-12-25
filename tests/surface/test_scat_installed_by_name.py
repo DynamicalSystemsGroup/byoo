@@ -21,6 +21,7 @@ from importlib import metadata
 import pytest
 from byoo_surface.cli import main as cli_main
 from byoo_surface.layer.memory import MemoryStore
+from child import run_child
 from scat_tools.bundle import BUNDLE
 
 from byoo.step import TrialCopy
@@ -130,9 +131,7 @@ def test_importing_the_bundle_needs_no_extra_and_no_surface():
         "bad = [m for m in ('matplotlib', 'mcp', 'uvicorn', 'byoo_surface') if m in sys.modules]; "
         "assert not bad, bad"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", code], check=False, capture_output=True, text=True, timeout=60
-    )
+    done = run_child(code, timeout=60)
     assert done.returncode == 0, done.stderr
 
 

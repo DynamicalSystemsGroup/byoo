@@ -20,8 +20,6 @@ import math
 import os
 import random
 import re
-import subprocess
-import sys
 import tempfile
 import time
 from pathlib import Path
@@ -31,6 +29,7 @@ from ant_entry import cases, domain
 from byoo_surface import forms
 from byoo_surface.layer.refusals import SurfaceError
 from byoo_surface.stores import outside
+from child import run_child
 from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import (
     CASE,
@@ -579,9 +578,7 @@ def test_R19_a_set_is_written_in_the_same_order_in_every_process():
     outs = set()
     for seed in ("1", "2", "3"):
         env = {**os.environ, "PYTHONHASHSEED": seed}
-        done = subprocess.run(
-            [sys.executable, "-c", program], check=False, env=env, capture_output=True, text=True
-        )
+        done = run_child(program, env=env)
         assert done.returncode == 0, done.stderr[-500:]
         outs.add(done.stdout)
     assert len(outs) == 1, outs

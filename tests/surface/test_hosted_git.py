@@ -24,7 +24,6 @@ from __future__ import annotations
 import itertools
 import json
 import os
-import subprocess
 import sys
 import threading
 from contextlib import contextmanager
@@ -37,6 +36,7 @@ from byoo_surface.mcp.identity import Verified
 from byoo_surface.mcp.server import Service, hosted_app
 from byoo_surface.stores import git
 from byoo_surface.stores.git import GitStore, GitView, Repository
+from child import run_child
 from entries_kit import CRATES_BUNDLE
 from forms_kit import ANT_BUNDLE, SCAT_BUNDLE
 from surface_kit import ANA, BO, BOT, BOT_MARKED, ISSUER, bindings_for, surface
@@ -232,17 +232,11 @@ print(json.dumps(sdk.client(url, token).call(name, args), sort_keys=True))
 
 def client_process(url: str, token: str, name: str, args: dict, cwd: Path) -> dict:
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
-    done = subprocess.run(
-        [sys.executable, "-c", CLIENT, url, token, name, json.dumps(args)],
-        capture_output=True,
-        text=True,
-        cwd=cwd,
-        env=env,
-        timeout=120,
-        check=False,
+    done = run_child(
+        CLIENT, args=[url, token, name, json.dumps(args)], cwd=cwd, env=env, timeout=120
     )
-    assert done.returncode == 0, done.stderr
-    return json.loads(done.stdout)
+    assert done.outcome == "ok", done.stderr
+    return done.data
 
 
 def test_R18_hosted_clients_in_separate_processes_share_no_store(tmp_path):

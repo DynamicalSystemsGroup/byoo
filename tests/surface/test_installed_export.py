@@ -27,6 +27,7 @@ import textwrap
 from pathlib import Path
 
 import pytest
+from child import run_child
 
 HERE = Path(__file__).resolve().parent
 SCRIPT = Path(sys.executable).parent / "byoo-surface"
@@ -333,17 +334,15 @@ HOSTED = textwrap.dedent(
 
 def test_the_hosted_form_attaches_the_exporter_by_the_same_function(user, tmp_path):
     store = tmp_path / "hosted-store"
-    done = subprocess.run(
-        [sys.executable, "-c", HOSTED, str(user.work / "bindings.json"), str(store)],
-        capture_output=True,
-        text=True,
+    done = run_child(
+        HOSTED,
+        args=[str(user.work / "bindings.json"), str(store)],
         cwd=user.work,
         env=environment(),
         timeout=120,
-        check=False,
     )
-    assert done.returncode == 0, (done.stdout, done.stderr)
-    got = json.loads(done.stdout.splitlines()[-1])
+    assert done.outcome == "ok", (done.stdout, done.stderr)
+    got = done.data
     assert got["same_function"] is True and got["before"] is False and got["built"] is True
     assert (
         got["bare"] == "surface:not-installed"
@@ -364,11 +363,9 @@ def test_the_mcp_tools_list_marks_export_as_writing_files_and_product_as_read_on
         "got = tools.tools(catalogue.catalogue(surface_kit.CRATES.pairing))\n"
         "print(json.dumps({t['name']: t['annotations'] for t in got}))\n"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", probe], capture_output=True, text=True, check=False
-    )
-    assert done.returncode == 0, done.stderr
-    marks = json.loads(done.stdout)
+    done = run_child(probe)
+    assert done.outcome == "ok", done.stderr
+    marks = done.data
     assert marks["surface.export"] == {"readOnlyHint": False, "idempotentHint": True}
     assert marks["surface.product"] == {"readOnlyHint": True}
     assert marks["surface.state"] == {"readOnlyHint": True}
