@@ -494,23 +494,39 @@ TAG = "\u27e6"
 
 
 def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    """The texts the formatter escapes from now on: every entry of `byoo.shown` that shows a text escapes it, or
-    its first characters, by `shown._escape` (the code under test imports the entries by name, not this)."""
+    """From now on every text the formatter returns begins with `TAG`; the list it gives is the texts the formatter
+    escaped. Every entry of `byoo.shown` that shows a text escapes it, or its first characters, by `shown._escape`
+    (the code under test imports the entries by name, so the spy is put there)."""
     seen: list[str] = []
     real = shown._escape
 
     def spy(text: str) -> str:
         seen.append(text)
-        return real(text)
+        return TAG + real(text)
 
     monkeypatch.setattr(shown, "_escape", spy)
     return seen
 
 
-def shown_through_formatter(seen: list[str], text: str) -> bool:
-    """Whether the formatter, which escaped `seen`, read `text` as a text of its own: the whole of it, or its
-    first characters, at least as many as a name shows (`shown.NAME_SHOWN`)."""
-    return any(
-        type(a) is str and (a == text or (len(a) >= shown.NAME_SHOWN and text.startswith(a)))
-        for a in seen
-    )
+_HEAD = 8  # the first characters of a text by which a place is searched for it
+
+
+def _written(text: str) -> str:
+    """`text` as the formatter's contract writes it: each character `str.isprintable` rejects as `ascii` does."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
+def shown_through_formatter(place: str, text: str) -> bool:
+    """Whether `place` (a text a site made while `formatter_spy` was on) shows `text` through the formatter: it
+    holds the text's first characters, as given or as written, and each time it does `TAG` comes right before
+    them. A site that wrote the text by code of its own, or put it raw in a text the formatter then showed whole,
+    fails, whatever else it showed through the formatter."""
+    held = False
+    for head in {text[:_HEAD], _written(text[:_HEAD])}:
+        at = place.find(head)
+        while at != -1:
+            if not place.startswith(TAG, at - len(TAG)) or at < len(TAG):
+                return False
+            held = True
+            at = place.find(head, at + 1)
+    return held
