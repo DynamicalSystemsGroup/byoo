@@ -7,7 +7,8 @@ each is checked against, read here from its own source:
 
 - the record is a complete run record by `test_record.py`'s check (the protocol's form);
 - the documents given are the onboarding of the variant's kind (`docs/guide/<variant>.md`) and the documents it
-  points to (its links), each at the recorded commit with the recorded blob, and nothing else (E-2; UC-5 iv);
+  points to (its links), each at the recorded commit with the recorded blob, and nothing else (E-2; UC-5 iv),
+  each given at the path the run harness lays it out at (`documents/<path from the folder they share>`);
 - the brief is the protocol's composition (section 4.1) of the frozen texts: the persona statement of the
   variant's persona, word for word, then the scenario's addition to it (`with "<phrase>" added`), addressed to
   the user as every statement is (personas.md section 2), then SC-F.1's Brief block with the variant's kind, the
@@ -24,9 +25,10 @@ No provider and no network beyond 127.0.0.1; no container image.
 from __future__ import annotations
 
 import json
+import os
 import re
 import subprocess
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 import pytest
 from byoo_surface.mcp import settings as config
@@ -87,6 +89,14 @@ def given(text: str) -> list[tuple[str, str, str, str, str]]:
     return found
 
 
+def laid_out(documents) -> dict[str, str]:
+    """Where the run harness puts each given document: under `documents/`, at its path from the folder all the
+    given documents share (so that links between them resolve)."""
+    paths = [PurePosixPath(d[0]) for d in documents]
+    shared = PurePosixPath(os.path.commonpath([str(p.parent) for p in paths]))
+    return {str(p): f"documents/{p.relative_to(shared)}" for p in paths}
+
+
 def git(*args: str) -> str:
     return subprocess.run(
         ["git", "-C", str(ROOT), *args], check=True, capture_output=True, text=True
@@ -133,7 +143,7 @@ def test_the_documents_given_are_the_onboarding_and_the_documents_it_points_to(v
             ).returncode
             == 0
         ), (path, at)
-        assert name == Path(path).name, (path, name)
+        assert name == laid_out(documents)[path], (path, name)
 
 
 @pytest.mark.parametrize("variant", VARIANTS)
