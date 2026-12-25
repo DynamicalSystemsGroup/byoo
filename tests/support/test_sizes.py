@@ -19,6 +19,9 @@ from byoo import shown
         pytest.param(
             "PAST_INT_DIGITS", 10**5000, 10 ** (shown.INT_DIGITS + 700), id="PAST_INT_DIGITS"
         ),
+        pytest.param(
+            "PAST_INT_DIGITS_COUNT", 5001, shown.INT_DIGITS + 701, id="PAST_INT_DIGITS_COUNT"
+        ),
     ],
 )
 def test_each_constant_is_its_old_literal_and_is_derived_from_its_limit(name, old_literal, derived):
@@ -34,6 +37,11 @@ def test_the_text_constants_are_far_past_every_shown_bound():
 
 def test_the_int_constant_has_more_digits_than_the_limit_allows():
     assert sizes.PAST_INT_DIGITS > 10**shown.INT_DIGITS
+
+
+def test_the_count_of_digits_is_the_digits_of_the_int_constant():
+    assert sizes.PAST_INT_DIGITS == 10 ** (sizes.PAST_INT_DIGITS_COUNT - 1)
+    assert sizes.PAST_INT_DIGITS_COUNT > shown.INT_DIGITS
 
 
 @pytest.mark.parametrize(

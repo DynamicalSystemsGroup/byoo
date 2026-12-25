@@ -25,6 +25,9 @@ PAST_INT_DIGITS = 10 ** (shown.INT_DIGITS + 700)
 """A whole number of 5001 digits: past the digits `byoo.shown.INT_DIGITS` allows, and past the interpreter's own
 limit (4300) for writing an int as text. 10**5000."""
 
+PAST_INT_DIGITS_COUNT = shown.INT_DIGITS + 701
+"""The number of digits of `PAST_INT_DIGITS`, as `byoo.shown` names it in a text (``an int of <N> digits``)."""
+
 
 def over(limit: int, by: int = 1) -> int:
     """`limit` and `by` more: one past the limit by default, the limit itself at `by=0`, one under at `by=-1`."""
