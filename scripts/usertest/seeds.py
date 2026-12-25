@@ -146,7 +146,7 @@ TERM = "https://example.test/queue/term/queue-item"
 
 def _sc41() -> tuple[tuple[str, str, dict[str, Any]], ...]:
     carried = {"justification": "Seeded before the run.", "log-entry": "seed"}
-    gap = "https://example.test/glossary#aud-buyers__uses__t-wick"
+    gap = "https://example.org/glossary#aud-buyers__uses__t-wick"  # a GLO-GAP of `lanterns`
     return (
         ("bo", "surface.start", {"entry": "agentic-glossary", "justification": "the queue's glossary", "seed": "lanterns"}),
         ("bo", "act.add_entry", {"mode": "land", **carried, "params": {"record": TERM, "type": "term", "fields": {"name": "queue item"}}}),
