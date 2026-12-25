@@ -1,9 +1,9 @@
 """The evaluator's refusals are each one text the formatter returned whole: a second law of a kind on one
 constraint, and a recorded status outside the status set, each built with the combined hostile text where the
 caller's name or status stands. The name in the text is shown as a name; the whole text is then shown through
-`byoo.shown.bounded_text`, so the whole is within the bound however its parts add up. The formatter spy marks each text the formatter returns and keeps each text it escaped: the refusal is the mark and
-the last text escaped, the whole refusal (a text that begins with a shown name begins with the mark too, so the
-mark alone does not tell)."""
+`byoo.shown.bounded_text`, so the whole is within the bound however its parts add up. The formatter spy marks each
+text the formatter returns and keeps each text it escaped: the refusal is the mark and the last text escaped, the
+whole refusal (a text that begins with a shown name begins with the mark too, so the mark alone does not tell)."""
 
 from __future__ import annotations
 
