@@ -23,6 +23,7 @@ from typing import Any
 import pytest
 from step_kit import SEED, T0, book, make, put
 from support import sizes
+from support.hostile import formatter_spy, shown_through_formatter
 
 from byoo import bounded
 from byoo import records as records_module
@@ -2390,18 +2391,21 @@ def _hostile_piece(label):
     return HOSTILE_PIECES[label]
 
 
-def _bounded(refusal, context):
+def _bounded(refusal, context, name=None):
     assert isinstance(refusal, Refusal), context
     for part in (refusal.found, refusal.where, refusal.required):
         assert isinstance(part, str) and len(part) <= TEXT_BOUND, (context, len(part), part[:120])
+    if name is not None:  # (`formatter_spy` on) the refusal names `name` as the formatter wrote it
+        assert shown_through_formatter(refusal.where, name), (context, ascii(refusal.where[:200]))
 
 
-def _bounded_on_both(tmp_path, request, step_of=None):
-    """`request` is refused by land and by trial on both ports, every text at most TEXT_BOUND characters."""
+def _bounded_on_both(tmp_path, request, step_of=None, name=None):
+    """`request` is refused by land and by trial on both ports, every text at most TEXT_BOUND characters (and,
+    `name` given, named in the refusal's place only as the formatter wrote it)."""
     for kind, port in _ports(tmp_path).items():
         step = step_of(port) if step_of else make(port=port)[0]
-        _bounded(_never_raises(step.land, request), (kind, "land"))
-        _bounded(_never_raises(step.trial, request), (kind, "trial"))
+        _bounded(_never_raises(step.land, request), (kind, "land"), name)
+        _bounded(_never_raises(step.trial, request), (kind, "trial"), name)
 
 
 LONG_NAME = "n" * sizes.HUGE_TEXT
@@ -2425,10 +2429,16 @@ def test_no_refusal_text_is_longer_than_the_bound_for_any_cause(
 
 
 @pytest.mark.parametrize("label", list(HOSTILE_PIECES))
-def test_a_hostile_value_under_a_long_name_is_refused_with_bounded_text(tmp_path, label):
+def test_a_hostile_value_under_a_long_name_is_refused_with_bounded_text(
+    tmp_path, monkeypatch, label
+):
     value = [_hostile_piece(label), _Opaque()]
-    _bounded_on_both(tmp_path, put({"b3": book("Three")}, attachments={LONG_NAME: value}))
-    _bounded_on_both(tmp_path / "p", put({"b3": book("Three")}, **{LONG_NAME: value}))
+    formatter_spy(monkeypatch)
+    request = put({"b3": book("Three")}, attachments={LONG_NAME: value})
+    _bounded_on_both(tmp_path, request, name=LONG_NAME)
+    _bounded_on_both(
+        tmp_path / "p", put({"b3": book("Three")}, **{LONG_NAME: value}), name=LONG_NAME
+    )
 
 
 def _waiver_world(port):
