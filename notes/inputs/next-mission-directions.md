@@ -376,3 +376,9 @@ Said at about 16:59, after the ACE explained that `byoo-surface` was the agents'
 Said at about 17:01, in answer to whether Mission 2 keeps the first mission's carry-overs (WP6e's runs and the rest of WP7, the four representations, SCAT's behaviour preserved) or cuts them to what the minimum viable product needs.
 
 > mission-2 supercedes mission-1
+
+## 57. A small core; examples that do double duty
+
+Said at about 17:02.
+
+> the core byoo package should be as small and simple as we can make it. the examples serve as double duty: test fixtures and as ways of show how to use byoo

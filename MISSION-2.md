@@ -82,12 +82,12 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 - **G4. The metric vector.** The metrics are surrogates for command's goals, held in a versioned declaration that command may rescope. Oracles are typed and drop in. The process estimates each action's effect and requires elementwise or directional improvement, or lets the metrics only inform. The aim is a declared tolerance around zero.
 - **G5. The logging policy.** Each class states what triggers a log and what is logged when it fires, through its process–logging and domain–logging couplings, over the events those ontologies define and the base's own, and byoo logs exactly that, outside the instance, by established big-data practice. The full state is never assumed to be persisted.
 - **G6. The operator first.** Each class renders as a readable procedure, and each operator gets a view of their own work. Each instance serves MCP and a command line. Guides cover the whole path, from writing a class to using an instance.
-- **G7. Examples that test and teach.** A few instantiable example classes:
+- **G7. Examples that test and teach.** A few instantiable example classes, each doing double duty: a test fixture for the base, and a demonstration of how to use byoo:
   - examples drawn from the existing processes and domains where the product needs them, over RDF, SysML v2, SQLite and MongoDB (OD-2);
   - the OB-CAIE and DEER patterns.
 
   The catalogue is outlined.
-- **G8. Simpler and documented.** Smaller, clearer and leaner in dependencies than at M3. Laid out and documented to scientific Python practice, so that standard tools generate the reference documentation from the code.
+- **G8. Simpler and documented.** The core `byoo` package is as small and simple as it can be made (direction 57): smaller, clearer and leaner in dependencies than at M3, with everything else in the parts, the examples or the surface. Laid out and documented to scientific Python practice, so that standard tools generate the reference documentation from the code.
 - **G9. Who may do what, kept minimal.** Identities and role assignments come from an upstream identity and role authority, consulted like an oracle; byoo owns neither. Through a typed, drop-in interface, byoo checks the actor's credential and binds the verified identity to roles. The role policy is core role-based access control; a richer identity and role policy is future scope.
 
 ## Non-goals
