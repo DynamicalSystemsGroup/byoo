@@ -1,9 +1,7 @@
 # The test guide
 
 How a new test is written here. The rules come from the TQ1 audit of the test suite
-(`work-packages/WP8-TQ1-audit.md`, "Rule for new tests"); each names the shared helper that keeps it. A helper
-marked *later* is not on this branch yet: it arrives with the later TQ1 unit for its class, and until then a new
-test follows the rule with the nearest helper that exists.
+(`work-packages/WP8-TQ1-audit.md`, "Rule for new tests"); each names the shared helper that keeps it.
 
 ## Rules
 
@@ -104,8 +102,7 @@ the child is also run outside pytest. A new shared folder is added to the settin
   `HOSTILE_TEXTS`, and `combined()`, one text holding them all for a site's one case; `formatter_spy` (with
   `shown_through_formatter`), which tells whether a site showed a text through `byoo.shown`. Imported only as
   `support.hostile` (rule 6).
-- *Later:* the pin tables
-  (`tests/support/pins.py`, rule 8).
+- `tests/support/pins.py`: the pin tables (rule 8).
 
 A result that more than one test file reads (a child's run, a built registry) is held by a session fixture in
 the folder's `conftest.py` (`tests/assembly/conftest.py`: `outcomes`), not by a cache on a helper module: the

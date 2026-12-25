@@ -114,11 +114,11 @@ Under this review's brief, the ACE disposes of the gaps; the decision loop was n
 
 | Gap | Disposition (accept as is / fix before acceptance / follow-up work package) | Reason or follow-up |
 |---|---|---|
-| G-1 | for the ACE | |
-| G-2 | for the ACE | |
-| G-3 | for the ACE | |
-| G-4 | for the ACE | |
-| G-5 (O-1 to O-7) | for the ACE | |
+| G-1 | accept as is | OD-1 (25 Dec, 09:51) moved WP6e and the rest of WP7 to Mission 2 (D-9); W-E, R-15 and good-enough items 2 and 3 move with them and are judged there |
+| G-2 | accept as is | gate61's full macOS gate (the sharded form of `check.sh --full`) and CI run 51789256369 on `529cdac4`, all eight jobs green; from now the ACE records the full-gate evidence in each acceptance row |
+| G-3 | fixed before acceptance | `4cdb07b4`: the first mission's close test scoped to the first mission, Mission 2's files checked against its breakdown |
+| G-4 | fixed before acceptance | the three terms added to `glossary.yaml` |
+| G-5 (O-1 to O-7) | O-1 recorded and reported to the chief engineer; O-2 a small fix unit (WP8-O2) for the PM; O-3 fixed (`tests/README.md`); O-4 to O-7 accepted as is | O-4's literals carry their reasons; O-5's home is where the user's set and tests read it; O-6 needs Docker, and the hosted commands are checked in-process; O-7 moved to Mission 2 with WP7's rest |
 
 ## Recommendation
 
