@@ -3,7 +3,8 @@
 `test_own_peak.py` holds this for the surface group; this file holds it for the rest of the tests (the step,
 assembly, process, shown and domain groups). Children that a test writes out put `tests/support` on their path
 (the way `tests/surface` does) and read `own_peak_bytes()`; a reading of `ru_maxrss` or `getrusage` is the old
-one that, on Linux, a child of a large parent read as over a gigabyte at once.
+one that, on Linux, a child of a large parent read as over a gigabyte at once. A file whose children run under the
+shared watcher (`child.py`: `run_child(..., ceiling=...)` or `WATCHER`) reads it there.
 """
 
 from __future__ import annotations
@@ -11,6 +12,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from child import uses_the_watcher
 
 TESTS = Path(__file__).resolve().parent.parent
 
@@ -56,7 +58,8 @@ def test_the_file_does_not_read_ru_maxrss_or_rusage_itself(name):
 
 @pytest.mark.parametrize("name", FILES)
 def test_the_file_reads_the_shared_helper(name):
-    assert "own_peak_bytes" in (TESTS / name).read_text(), name
+    text = (TESTS / name).read_text()
+    assert "own_peak_bytes" in text or uses_the_watcher(text), name
 
 
 def test_the_pool_test_names_the_old_reading_only_in_words():

@@ -14,6 +14,7 @@ import sys
 import pytest
 
 import byoo
+from byoo.shown import NAME_SHOWN
 
 BOUND = 4000
 PREFIX = "module 'byoo' has no attribute "
@@ -270,7 +271,7 @@ def test_a_str_subclass_that_equals_a_half_is_matched_without_running_its_method
     assert name.calls == [], name.calls
 
 
-@pytest.mark.parametrize("length", [1001, 4001, 4100, 100_000])
+@pytest.mark.parametrize("length", [NAME_SHOWN + 1, 4001, 4100, 100_000])
 def test_a_long_plain_name_is_cut(length):
     text = refusal(by_getattr("n" * length))
     assert_bounded_line(text)

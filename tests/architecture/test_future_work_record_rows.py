@@ -22,6 +22,8 @@ from __future__ import annotations
 import re
 from pathlib import Path
 
+from support.ledgers import declared_ids
+
 ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs" / "recommended-future-work.md"
 FUTURE = ROOT / "work-packages" / "future-work.md"
@@ -204,8 +206,8 @@ def test_every_source_row_need_and_observation_has_a_complete_ranked_row():
 
 def test_the_sources_yield_the_whole_expected_set():
     ids = expected_ids()
-    # FW-24, FW-25, FW-26 and FW-28 left the record in WP6e Amendment 1 (now run, or superseded by FW-39 to FW-44).
-    assert {f"FW-{n}" for n in range(1, 34)} - {"FW-24", "FW-25", "FW-26", "FW-28"} <= ids
+    # The whole set of each kind is the record's ledger line (an id that leaves the record leaves the ledger line).
+    assert {i for i in ids if i.startswith("FW-")} == declared_ids(FUTURE, "FW")
     assert {"ANT-N-3", "ANT-N-5", "ANT-N-7", "ANT-N-8"} <= ids
     assert {
         "SN-1",
@@ -217,7 +219,7 @@ def test_the_sources_yield_the_whole_expected_set():
         "R6B1-G-4a",
         "R6B1-G-4f",
     } <= ids
-    assert {f"R6F-obs-{n}" for n in range(1, 6)} <= ids
+    assert {i for i in ids if i.startswith("R6F-obs-")} == declared_ids(REVIEW_6F, "R6F-obs")
 
 
 def test_a_planted_missing_row_fails():

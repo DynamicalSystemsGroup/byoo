@@ -24,6 +24,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import sizes
+from support.hostile import impostor
 
 import byoo.step as step_module
 from byoo.assembly import ConcreteTool, Pairing
@@ -40,6 +42,7 @@ from byoo.process import (
     RoleKind,
 )
 from byoo.records import Declaration, RecordStore
+from byoo.shown import NAME_SHOWN
 from byoo.step import (
     STEP_KINDS,
     InMemoryTrialPort,
@@ -544,32 +547,6 @@ def test_a_written_record_whose_values_are_not_one_per_dimension_is_refused_nami
     assert len(text) < 2000
 
 
-class Hostile(str):
-    """A text whose every method raises: none may be called."""
-
-    def _no(self, *a, **k):
-        raise RuntimeError("a method of the value was called")
-
-    __eq__ = __ne__ = __hash__ = __str__ = __repr__ = __len__ = __iter__ = __bool__ = _no
-    __format__ = __getitem__ = __contains__ = strip = encode = _no  # type: ignore[assignment]
-
-
-class HostileKey(str):
-    """A text key that hashes but whose comparison raises."""
-
-    def __eq__(self, other):
-        raise RuntimeError("a method of the key was called")
-
-    __hash__ = str.__hash__
-
-
-class HostileDict(dict):
-    def _no(self, *a, **k):
-        raise RuntimeError("a method of the mapping was called")
-
-    items = keys = values = get = __getitem__ = __iter__ = __len__ = __contains__ = _no  # type: ignore[assignment]
-
-
 class HostileKind(type):
     def __getattribute__(cls, name):
         raise RuntimeError("an attribute of the kind was read")
@@ -583,9 +560,11 @@ def _planted(case_value, scopes=None):
 
 
 HOSTILE = {
-    "a text subclass that raises": _planted(Hostile("c1")),
+    "a text subclass that raises": _planted(
+        impostor("a text whose every method raises, isprintable and encode too", "c1")
+    ),
     "bytes": _planted(b"c1"),
-    "a NaN": _planted(math.nan),
+    "a NaN": _planted(impostor("nan")),
     "an infinity": _planted(math.inf),
     "a very large integer": _planted(10**5000),
     "a tuple": _planted(("c1",)),
@@ -593,10 +572,17 @@ HOSTILE = {
     "a frozenset": _planted(frozenset({"c1"})),
     "an object of a kind that raises on a read of its attributes": _planted(Weird()),
     "a value whose kind has a very long name": _planted(type("N" * 5000, (), {})()),
-    "a very long text": _planted("x" * 1_000_000),
+    "a very long text": _planted("x" * sizes.FAR_OVER_TEXT),
     "a very long member name text": _planted("c" * 5000),
-    "a scopes mapping that raises": _planted(None, HostileDict(case="c1")),
-    "a scopes key that raises": _planted(None, {HostileKey("case"): "c1"}),
+    "a scopes mapping that raises": _planted(
+        None,
+        impostor(
+            "a dict subclass whose every method raises, holding the place's entries", {"case": "c1"}
+        ),
+    ),
+    "a scopes key that raises": _planted(
+        None, {impostor("a subclass of str whose equality and repr raise", "case"): "c1"}
+    ),
     "a scopes key that is not a text": _planted(None, {1: "c1", "case": "c1"}),
     "a scopes key that is a very long text": _planted(None, {"k" * 100_000: "c1", "case": "c1"}),
     "a scopes key that is a control character text": _planted(None, {"a\x00": "c1", "case": "c1"}),
@@ -612,7 +598,8 @@ def test_a_hostile_value_is_a_refusal_naming_the_field_and_never_a_raise(kind, l
     refusal = refused_on_both_acts(step, port, plant(bad=HOSTILE[label]))
     text = f"{refusal.found} | {refusal.where} | {refusal.required}"
     assert "`scopes`" in text and "bad" in text, text
-    assert len(json.dumps(refusal.found)) + len(json.dumps(refusal.where)) < 4096
+    # each name is shown whole up to NAME_SHOWN characters, and the prose of one refusal around it is shorter still
+    assert len(json.dumps(refusal.found)) + len(json.dumps(refusal.where)) < 2 * NAME_SHOWN
     assert len(json.dumps(refusal.required)) < 4096
 
 

@@ -28,6 +28,8 @@ import pytest
 from shelf_rdf import ONTOLOGY, OPERATIONS, REGISTRY, SEED, SHAPES, graph_of, name_of
 from step_kit import make, req
 from step_kit import put as put_request
+from support import hostile
+from support.hostile import CALLS, impostor
 
 from byoo.process import Refusal, RefusalKind
 from byoo.records.kinds import Refused
@@ -42,9 +44,11 @@ from byoo.step import (
     Trial,
     TrialCopy,
 )
+from byoo.step import state as state_module
+from byoo.step import step as step_module
+from byoo.step.state import plain_records
 from byoo.step.step import json_copy
 
-CALLS: list[str] = []
 ARMED = [False]
 ENTRY = TrajectoryEntry("put", "Kim", "keeper", None, "2026-12-23T00:00:00Z")
 
@@ -94,16 +98,6 @@ class Pair(collections.namedtuple("Pair", "a b")):
 UTC = datetime.UTC
 
 
-class Net4(ipaddress.IPv4Network):
-    """A block whose own initialiser holds another address before the base's runs."""
-
-    __getattribute__ = trapped
-
-    def __init__(self, address, strict=True):
-        self.network_address = ipaddress.IPv4Address("192.168.0.0")
-        super().__init__(address, strict)
-
-
 # name -> (make a value of a subclass, the plain value it is) for the plain kinds
 PLAIN = {
     "a mapping": (lambda: trap(dict)(a=1, b=[2]), {"a": 1, "b": [2]}),
@@ -139,59 +133,39 @@ HASHABLE = {
 }
 UNHASHABLE = set(HASHABLE) | {"a deque", "a byte array"}
 
-# the other standard kinds: name -> (make a value of exactly the kind, make one of a subclass with the trap)
-EXOTIC = {
-    "a fraction": (lambda: fractions.Fraction(1, 3), lambda: trap(fractions.Fraction)(1, 3)),
-    "a decimal": (lambda: decimal.Decimal("1.50"), lambda: trap(decimal.Decimal)("1.50")),
-    "a complex number": (lambda: complex(1, 2), lambda: trap(complex)(1, 2)),
-    "a time with a zone": (
-        lambda: datetime.datetime(2026, 12, 23, 7, 5, tzinfo=UTC),
-        lambda: trap(datetime.datetime)(2026, 12, 23, 7, 5, tzinfo=UTC),
+# the other standard kinds: name -> (make a value of exactly the kind, make one of a subclass: `support.hostile`'s, a
+# trap every attribute of which raises when read)
+EXACT = {
+    "a fraction": lambda: fractions.Fraction(1, 3),
+    "a decimal": lambda: decimal.Decimal("1.50"),
+    "a complex number": lambda: complex(1, 2),
+    "a time with a zone": lambda: datetime.datetime(2026, 12, 23, 7, 5, tzinfo=UTC),
+    "a time without a zone": lambda: datetime.datetime(2026, 12, 23, 7, 5, fold=1),
+    "a date": lambda: datetime.date(2026, 12, 23),
+    "a time of day": lambda: datetime.time(7, 5, fold=1),
+    "a duration": lambda: datetime.timedelta(1, 2, 3),
+    "an identifier": lambda: uuid.UUID(int=5),
+    "an IPv4 address": lambda: ipaddress.IPv4Address("10.1.0.0"),
+    "an IPv6 address": lambda: ipaddress.IPv6Address("fe80::5"),
+    "a block of addresses": lambda: ipaddress.IPv4Network("10.1.0.0/16"),
+    "a block whose initialiser holds another address first": lambda: ipaddress.IPv4Network(
+        "10.1.0.0/16"
     ),
-    "a time without a zone": (
-        lambda: datetime.datetime(2026, 12, 23, 7, 5, fold=1),
-        lambda: trap(datetime.datetime)(2026, 12, 23, 7, 5, fold=1),
-    ),
-    "a date": (lambda: datetime.date(2026, 12, 23), lambda: trap(datetime.date)(2026, 12, 23)),
-    "a time of day": (
-        lambda: datetime.time(7, 5, fold=1),
-        lambda: trap(datetime.time)(7, 5, fold=1),
-    ),
-    "a duration": (
-        lambda: datetime.timedelta(1, 2, 3),
-        lambda: trap(datetime.timedelta)(1, 2, 3),
-    ),
-    "an identifier": (lambda: uuid.UUID(int=5), lambda: trap(uuid.UUID)(int=5)),
-    "an IPv4 address": (
-        lambda: ipaddress.IPv4Address("10.1.0.0"),
-        lambda: trap(ipaddress.IPv4Address)("10.1.0.0"),
-    ),
-    "an IPv6 address": (
-        lambda: ipaddress.IPv6Address("fe80::5"),
-        lambda: trap(ipaddress.IPv6Address)("fe80::5"),
-    ),
-    "a block of addresses": (
-        lambda: ipaddress.IPv4Network("10.1.0.0/16"),
-        lambda: trap(ipaddress.IPv4Network)("10.1.0.0/16"),
-    ),
-    "a block whose initialiser holds another address first": (
-        lambda: ipaddress.IPv4Network("10.1.0.0/16"),
-        lambda: Net4("10.1.0.0/16"),
-    ),
-    "an interface": (
-        lambda: ipaddress.IPv4Interface("10.1.0.5/16"),
-        lambda: trap(ipaddress.IPv4Interface)("10.1.0.5/16"),
-    ),
-    "an IPv6 interface with a scope": (
-        lambda: ipaddress.IPv6Interface("fe80::5%eth0/64"),
-        lambda: trap(ipaddress.IPv6Interface)("fe80::5%eth0/64"),
-    ),
-    "a path": (lambda: pathlib.PurePosixPath("a/b"), lambda: trap(pathlib.PurePosixPath)("a/b")),
-    "a path of the other flavour": (
-        lambda: pathlib.PureWindowsPath("a/b"),
-        lambda: trap(pathlib.PureWindowsPath)("a/b"),
-    ),
+    "an interface": lambda: ipaddress.IPv4Interface("10.1.0.5/16"),
+    "an IPv6 interface with a scope": lambda: ipaddress.IPv6Interface("fe80::5%eth0/64"),
+    "a path": lambda: pathlib.PurePosixPath("a/b"),
+    "a path of the other flavour": lambda: pathlib.PureWindowsPath("a/b"),
 }
+
+
+def unarmed(name):
+    """The catalogue's value, its trap unarmed until the test arms it (the catalogue arms it once built)."""
+    value = impostor(name)
+    hostile.ARMED[0] = False
+    return value
+
+
+EXOTIC = {name: (exact, lambda name=name: unarmed(name)) for name, exact in EXACT.items()}
 PLACES = {
     "a field": lambda v: v,
     "a list member": lambda v: [1, v],
@@ -206,10 +180,13 @@ NEEDS_HASH = {"a mapping key", "a set member"}
 
 @pytest.fixture(autouse=True)
 def clean():
-    ARMED[0] = False
+    ARMED[0] = hostile.ARMED[0] = (
+        False  # a trap, this file's or the catalogue's, raises only when armed
+    )
     del CALLS[:]
     yield
-    ARMED[0] = False
+    ARMED[0], hostile.ARMED[0] = False, True  # the catalogue's traps are armed between tests
+
     del CALLS[:]
 
 
@@ -246,12 +223,12 @@ def exact_kinds(value):
 
 
 def armed(fn, *args):
-    ARMED[0] = True
+    ARMED[0] = hostile.ARMED[0] = True
     del CALLS[:]
     try:
         return caught(fn, *args)
     finally:
-        ARMED[0] = False
+        ARMED[0] = hostile.ARMED[0] = False
 
 
 def state_of(note):
@@ -323,6 +300,8 @@ def test_the_step_over_a_plain_kind_is_read_with_no_lookup_of_an_attribute_on_th
 # ---- every other standard kind: held as it is when exact, refused when a subclass
 
 EXOTIC_CASES = [pytest.param(k, p, id=f"{k} as {p}") for k in EXOTIC for p in PLACES]
+# each entry is tried with one of them; every one is tried at the shared copy (`plain_records`), which they all ask
+KEPT = [c for c in EXOTIC_CASES if c.id == "a decimal as five levels down"]
 
 
 @pytest.mark.parametrize("kind", EXOTIC)
@@ -336,7 +315,7 @@ def test_a_value_of_exactly_an_other_standard_kind_is_held_as_it_is(kind):
     assert CALLS == []
 
 
-@pytest.mark.parametrize(("kind", "place"), EXOTIC_CASES)
+@pytest.mark.parametrize(("kind", "place"), KEPT)
 def test_the_port_refuses_a_subclass_of_an_other_standard_kind(kind, place):
     note = PLACES[place](EXOTIC[kind][1]())
     port = InMemoryTrialPort(stage="s", records=state_of(note))
@@ -355,7 +334,7 @@ def test_the_port_refuses_a_subclass_of_an_other_standard_kind(kind, place):
     assert port.records["b1"] == held and CALLS == []
 
 
-@pytest.mark.parametrize(("kind", "place"), EXOTIC_CASES)
+@pytest.mark.parametrize(("kind", "place"), KEPT)
 @pytest.mark.parametrize("entry", ("trial", "land"))
 def test_the_step_refuses_a_state_that_holds_a_subclass_of_an_other_standard_kind(
     entry, kind, place
@@ -367,6 +346,13 @@ def test_the_step_refuses_a_state_that_holds_a_subclass_of_an_other_standard_kin
     assert isinstance(got, Refusal), shown(got)
     assert got.kind is RefusalKind.DECLARATION_UNMET and "not plain data" in got.found
     assert port.records["b1"] == held and port.trajectory() == () and CALLS == []
+
+
+@pytest.mark.parametrize(("kind", "place"), EXOTIC_CASES)
+def test_the_shared_copy_refuses_every_subclass_of_an_other_standard_kind(kind, place):
+    note = PLACES[place](EXOTIC[kind][1]())
+    refused_with_a_bounded_reason(armed(plain_records, state_of(note), {}, "the records"))
+    assert CALLS == []
 
 
 @pytest.mark.parametrize("kind", EXOTIC)
@@ -392,6 +378,51 @@ def test_the_region_judge_refuses_a_state_that_holds_a_subclass_of_an_other_stan
     assert "e" not in port.records and port.trajectory() == () and CALLS == []
 
 
+# ---- each entry judges the kind at the one shared copy (`plain_copy`), never by a check of its own
+
+SITES = {
+    "copy": lambda note: InMemoryTrialPort(stage="", records=state_of(note)).copy(),
+    "write_record": lambda note: InMemoryTrialPort(stage="", records={}).write_record(
+        "b9", {"type": "book", "note": note}
+    ),
+    "replace": lambda note: InMemoryTrialPort(stage="s", records=state_of("plain")).replace(
+        TrialCopy("t", {"b9": {"type": "book", "note": note}}), (), ENTRY
+    ),
+    "scoped": lambda note: TrialCopy("", state_of(note)).scoped({}),
+    "json_copy": lambda note: json_copy(state_of(note)),
+    "trial": lambda note: make(port=InMemoryTrialPort(stage="", records=state_of(note)))[0].trial(
+        req("look")
+    ),
+    "land": lambda note: make(port=InMemoryTrialPort(stage="", records=state_of(note)))[0].land(
+        req("look")
+    ),
+}
+
+
+def handed_to_the_shared_copy(monkeypatch, value, call):
+    """Whether `call()` hands `value` to `plain_copy` (as the state module and the step look it up)."""
+    seen = []
+    real = state_module.plain_copy
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    for module in (state_module, step_module):
+        monkeypatch.setattr(module, "plain_copy", spy)
+    caught(call)
+    return any(v is value for v in seen)
+
+
+@pytest.mark.parametrize("site", SITES)
+def test_each_entry_hands_a_subclass_of_an_other_standard_kind_to_the_shared_copy(
+    site, monkeypatch
+):
+    value = EXOTIC["a decimal"][1]()
+    note = PLACES["five levels down"](value)
+    assert handed_to_the_shared_copy(monkeypatch, value, lambda: SITES[site](note)), site
+
+
 # ---- what each other pins: the copy of a plain kind keeps what the plain kind holds
 
 
@@ -414,11 +445,21 @@ def test_a_deque_keeps_its_bound_and_a_default_mapping_its_default():
         assert type(note) is collections.defaultdict and note.default_factory is list
 
 
-@pytest.mark.parametrize("name", ["list", "dict", "Counter", "OrderedDict", "set", "int"])
+DEFAULT_NAMES = ["list", "dict", "Counter", "OrderedDict", "set", "int"]
+
+
+@pytest.mark.parametrize("name", DEFAULT_NAMES[:1])  # the port with one; the shared copy with each
 def test_a_default_that_is_a_class_of_the_authors_with_the_name_of_a_standard_one_is_refused(name):
     factory = type(name, (), {})
     port = InMemoryTrialPort(stage="", records=state_of(collections.defaultdict(factory, a=1)))
     refused_with_a_bounded_reason(armed(port.copy))
+    assert CALLS == []
+
+
+@pytest.mark.parametrize("name", DEFAULT_NAMES)
+def test_the_shared_copy_refuses_a_default_of_the_authors_with_the_name_of_a_standard_one(name):
+    records = state_of(collections.defaultdict(type(name, (), {}), a=1))
+    refused_with_a_bounded_reason(armed(plain_records, records, {}, "the records"))
     assert CALLS == []
 
 

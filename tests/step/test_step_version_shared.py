@@ -17,13 +17,11 @@ never in this process (ACE rule of 23 Dec).
 from __future__ import annotations
 
 import copy
-import json
-import subprocess
-import sys
 import textwrap
 from pathlib import Path
 
 import pytest
+from child import run_child
 from support import budgets
 
 from byoo.step.state import plain_copy, state_version
@@ -32,6 +30,8 @@ LIMIT_SECONDS = 10
 RSS_LIMIT_MB = budgets.held_under(250 * 10**6) / 10**6
 """Megabytes a case may hold at its peak (a budget under the one ceiling, `budgets.held_under`)."""
 SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
+CEILING = budgets.held_under(1000 * 10**6)
+"""Bytes of its own peak at which the watcher stops a case's child (a budget under the one ceiling)."""
 
 
 def is_version(text):
@@ -39,23 +39,13 @@ def is_version(text):
 
 
 HEAD = textwrap.dedent(
-    f"""
-    import json, os, sys, threading, time
-    sys.path.insert(0, {SUPPORT!r})
-    from budgets import held_under
+    """
+    import json, time
     from own_peak import own_peak_bytes
     from byoo.step.state import state_version
 
     def rss_mb():
         return own_peak_bytes() / 1e6
-
-    def watch():
-        while True:  # the child stops itself above a gigabyte (a thread runs only while Python code does)
-            if own_peak_bytes() > held_under(1000 * 10**6):
-                os._exit(3)
-            time.sleep(0.05)
-
-    threading.Thread(target=watch, daemon=True).start()
 
     def dag(depth, leaf=1):
         x = [leaf]
@@ -70,19 +60,12 @@ TAIL = 'print(json.dumps({"versions": out, "rss_mb": rss_mb()}))\n'
 def in_child(body):
     """Run `body` (it sets `out`, a list of versions) in a child process: (versions, peak MB), or why it was stopped."""
     code = HEAD + textwrap.dedent(body).strip("\n") + "\n" + TAIL
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_SECONDS,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(code, timeout=LIMIT_SECONDS, ceiling=CEILING, paths=[SUPPORT])
+    if done.outcome == "timed out":
         return f"stopped after {LIMIT_SECONDS} s"
     if done.returncode != 0:
         return f"the child failed ({done.returncode}): {done.stderr[-300:]}"
-    got = json.loads(done.stdout.strip().splitlines()[-1])
+    got = done.data
     return got["versions"], got["rss_mb"]
 
 
