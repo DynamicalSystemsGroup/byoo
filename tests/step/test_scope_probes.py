@@ -20,6 +20,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
+from support import sizes
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -307,7 +308,7 @@ def refused(label, tmp_path, records):
         "a\tb",
         "\n",
         "x" * 1001,
-        "x" * 10**6,
+        "x" * sizes.FAR_OVER_TEXT,
         "\u2028",
         "a\x00b",
         "\x1b[0m",
@@ -335,7 +336,9 @@ def test_a_value_of_one_printable_line_of_at_most_1000_characters_lands(label, v
 
 
 @pytest.mark.parametrize("label", PORTS)
-@pytest.mark.parametrize("name", ["a\nb", "a\x00b", "a\u2028b", "n" * 10**6, "\x1b[31m"])
+@pytest.mark.parametrize(
+    "name", ["a\nb", "a\x00b", "a\u2028b", "n" * sizes.FAR_OVER_TEXT, "\x1b[31m"]
+)
 def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(label, name, tmp_path):
     r = refused(label, tmp_path, {name: {"type": "doc"}})
     for text in (r.found, r.where):
@@ -386,7 +389,7 @@ def test_a_record_whose_scopes_cannot_be_read_is_in_no_scope_and_nothing_is_rais
 
 
 @pytest.mark.parametrize(
-    "bad", ["x" * 10**6, "x\ny" * 5000], ids=["a million characters", "many lines"]
+    "bad", ["x" * sizes.FAR_OVER_TEXT, "x\ny" * 5000], ids=["a million characters", "many lines"]
 )
 def test_an_undeclared_dimension_in_a_read_is_a_value_error_of_bounded_one_line_text(bad):
     with pytest.raises(ValueError) as error:

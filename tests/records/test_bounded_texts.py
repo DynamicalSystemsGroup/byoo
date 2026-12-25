@@ -21,6 +21,7 @@ from datetime import UTC, datetime
 
 import pytest
 from rdflib import Graph
+from support import sizes
 
 from byoo.process import RefusalKind
 from byoo.records import (
@@ -44,7 +45,7 @@ from byoo.records.reconcile import Finding, reconcile_records
 from byoo.shown import TEXT_BOUND, shown_name, shown_repr
 
 NAMES = {
-    "long": "n" * 10**6,
+    "long": "n" * sizes.FAR_OVER_TEXT,
     "newline": "a\nb",
     "esc": "a\x1bb",
     "astral": "a\U0001f600b",
@@ -268,7 +269,7 @@ def test_a_file_that_holds_a_hostile_name_is_refused_as_one_bounded_printable_li
 
 
 def test_a_file_that_is_not_turtle_is_shown_as_one_bounded_printable_line():
-    for text in ("a\nb @@ ??", "x" * 10**6, "<urn:a\x1b> .", "\ud800 ."):
+    for text in ("a\nb @@ ??", "x" * sizes.FAR_OVER_TEXT, "<urn:a\x1b> .", "\ud800 ."):
         err = caught(from_turtle, text)
         assert isinstance(err, StoreError)
         hold(parts(err), "", shown=False)
@@ -348,7 +349,10 @@ def test_a_reference_to_a_record_the_store_does_not_hold_names_a_kind_in_one_bou
     kinds = KindRegistry(
         [
             KindSpec(
-                "Note", required={"ref": Field(FieldType.ID, refers="Other\nkind" + "k" * 10**6)}
+                "Note",
+                required={
+                    "ref": Field(FieldType.ID, refers="Other\nkind" + "k" * sizes.FAR_OVER_TEXT)
+                },
             ),
             KindSpec("Other", required={"x": TEXT}),
         ]
@@ -356,7 +360,7 @@ def test_a_reference_to_a_record_the_store_does_not_hold_names_a_kind_in_one_bou
     store = make_store(Declaration(kinds=kinds))
     err = caught(store.append, "Note", ref="0" * 32)
     assert isinstance(err, Refused)
-    hold(parts(err), "Other\nkind" + "k" * 10**6)
+    hold(parts(err), "Other\nkind" + "k" * sizes.FAR_OVER_TEXT)
 
 
 def test_a_hook_that_returns_a_value_that_is_no_refusal_is_shown_by_its_type(make_store):
@@ -525,7 +529,7 @@ def test_the_line_of_a_refusal_is_bounded_and_one_printable_line(tmp_path, key):
 
 @pytest.mark.parametrize("key", [k for k in READER_NAMES if k != "long"] + ["long"])
 def test_a_since_that_names_no_copy_is_shown_as_one_bounded_printable_line(tmp_path, key):
-    name = NAMES[key][:100_000]
+    name = NAMES[key][: sizes.LONG_TEXT]
     cmd.init_store(tmp_path)
     try:
         code, out, err = run("check", "--vault", str(tmp_path), "--since", name)

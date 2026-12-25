@@ -17,7 +17,7 @@ import os
 import subprocess
 import sys
 
-from test_pool_support import PRE, reap
+from test_pool_support import PRE, SUPPORT, reap
 
 HANG = 10  # seconds: a child past this hung (the rule for hang tests: a subprocess with timeout=10)
 WORKERS = 2
@@ -42,7 +42,15 @@ def text_of(out) -> str:
 
 
 def test_a_map_with_recycling_forks_no_worker_while_threads_run(tmp_path):
-    env = {**os.environ, "BYOO_TEST_WORKERS": str(WORKERS), "T_DIR": str(tmp_path)}
+    # the child imports the helper from its folder: put it on the child's path, over any path it inherits
+    inherited = os.environ.get("PYTHONPATH")
+    path = os.pathsep.join([str(SUPPORT), inherited] if inherited else [str(SUPPORT)])
+    env = {
+        **os.environ,
+        "BYOO_TEST_WORKERS": str(WORKERS),
+        "T_DIR": str(tmp_path),
+        "PYTHONPATH": path,
+    }
     command = [sys.executable, "-W", "error::DeprecationWarning", "-W", SHOWN, "-c", PRE + BODY]
     try:
         done = subprocess.run(

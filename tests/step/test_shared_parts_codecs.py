@@ -13,7 +13,7 @@ from __future__ import annotations
 import pytest
 from test_shared_parts import run_child
 
-from byoo.step.canonical import SHARING_TOO_WIDE
+from byoo.step.canonical import SHARING_EXTRA, SHARING_TOO_WIDE
 
 CHILD = r"""
 import json, os, sys, time
@@ -75,7 +75,7 @@ out = {"written": len(files), "bytes": sum(len(b) for b in files.values()),
 print(json.dumps(out))
 """
 
-ROWS = {"turtle": 200_000, "markdown": 9_000}
+ROWS = {"turtle": SHARING_EXTRA // 5, "markdown": 9_000}
 """Rows of the table each codec is given. The Turtle codec is given the largest table the step admits (200,000
 rows, 5 values beyond those held once for each row after the first: 999,995). The front-matter codec holds a
 read limit of its own, the store's `expanded_values` (100,000 values once its YAML aliases are expanded, the
