@@ -399,3 +399,20 @@ def test_a_place_that_holds_the_text_in_any_form_but_the_formatters_bypasses_it(
         ):
             assert hostile.bypassed(place, text), ascii(place[:200])
             assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
+
+
+def test_a_place_that_holds_the_first_characters_of_the_text_escaped_twice_bypasses_it(monkeypatch):
+    """However few of them: by `ascii` twice, or the formatter's writing with each backslash escaped again, alone or
+    beside a form the formatter made."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined()
+    good = shown.shown_name(text)
+    for n in (10, 30, 45, 100):
+        for bad in (ascii(ascii(text[:n])), shown.shown_name(text[:n]).replace("\\", "\\\\")):
+            for place in (
+                f"tier {bad}",
+                f"tier {good} or {bad}",
+                shown.bounded_text(f"tier {good} or {bad}"),
+            ):
+                assert hostile.bypassed(place, text), (n, ascii(place[:200]))
+                assert not hostile.shown_through_formatter(place, text), (n, ascii(place[:200]))

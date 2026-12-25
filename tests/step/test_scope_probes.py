@@ -20,9 +20,8 @@ from pathlib import Path
 
 import pytest
 from support import sizes
-from support.hostile import combined, impostor
+from support.hostile import bypassed, combined, formatter_spy, impostor, shown_through_formatter
 
-from byoo import shown as formatter
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
     Action,
@@ -329,18 +328,14 @@ def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(label, name, 
 def test_a_scope_refusal_echoes_the_formatters_own_writing_of_a_record_name(
     label, tmp_path, monkeypatch
 ):
-    """The routing check: where the refusal names the record, the formatter's writing of the name is there (every
-    text the formatter writes begins with a mark, a stand-in for the shared tagging spy)."""
-    name, mark, escape = combined(), "\u2983", formatter._escape
-    monkeypatch.setattr(formatter, "_escape", lambda text: mark + escape(text))
+    """The routing check: the refusal's found shows the record's name as the formatter returned it (marked by the
+    spy), and no part holds the name in any other form."""
+    name = combined()
+    formatter_spy(monkeypatch)
     r = mkstep(mkport(label, tmp_path)).trial(plant(**{name: {"type": "doc"}}))
-    assert isinstance(r, Refusal) and mark + escape(name[:20]) in r.found, ascii(r.found[:200])
-    head = escape(name[:20])
-    for part in (r.found, r.where, r.required):
-        # any trace of the name in a part is the formatter's writing of it
-        assert part.count(head) == part.count(mark + head) and ascii(name[:20])[1:-1] not in part, (
-            ascii(part[:200])
-        )
+    assert isinstance(r, Refusal) and shown_through_formatter(r.found, name), ascii(r.found[:200])
+    for part in (r.found, r.where, r.required, str(r.cause or "")):
+        assert not bypassed(part, name), ascii(part[:200])
 
 
 @pytest.mark.parametrize("label", PORTS)

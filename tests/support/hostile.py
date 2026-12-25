@@ -521,6 +521,9 @@ def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
 
 _HEAD = 64
 """The first characters of a text by which a place is searched for it as given or as `ascii` writes it."""
+_SHORT = 8
+"""The first characters of a text by which a place is searched for it escaped twice (a form no formatter writes, so
+a short head is enough)."""
 _RUN = 16
 """The least run of the text's last character (the combined text ends in a run of plain letters, which survives every
 escaping) taken as a trace of the text in a place."""
@@ -545,13 +548,22 @@ def _traces(place: str, text: str) -> list[bool]:
     ]
 
 
+def _escaped_again(head: str) -> set[str]:
+    """`head` escaped twice: as `ascii(ascii(...))` writes it, and as the formatter writes it with each backslash
+    escaped again (the formatter never doubles a backslash: it is printable)."""
+    return {ascii(ascii(head)[1:-1])[1:-1], _written(head).replace("\\", "\\\\")} - {_written(head)}
+
+
 def bypassed(place: str, text: str) -> bool:
     """Whether `place` (a text a site made while `formatter_spy` was on) holds `text` in a form the formatter did not
     return: raw, as `ascii` writes it, or either inside a text the formatter then showed whole, however many times
-    it was escaped; a place with no trace of the text does not."""
+    it was escaped, or its first characters escaped twice, however few of them; a place with no trace of the text
+    does not."""
     head = text[:_HEAD]
     written = _written(head)
     if any(other != written and other in place for other in (head, ascii(head)[1:-1])):
+        return True
+    if any(twice in place for twice in _escaped_again(text[:_SHORT])):
         return True
     return not all(_traces(place, text))
 

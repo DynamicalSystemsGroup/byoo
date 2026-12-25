@@ -29,9 +29,14 @@ import unicodedata
 import pytest
 from step_kit import make, put
 from support import sizes
-from support.hostile import HOSTILE_TEXTS, combined
+from support.hostile import (
+    HOSTILE_TEXTS,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
-from byoo import shown as formatter
 from byoo.process import (
     Action,
     AdmissibilityEntry,
@@ -89,30 +94,6 @@ def kept(*leave_out: str) -> dict[str, str]:
 
 SITE = kept()
 CLASS_SITE = kept("nul", "surrogate")  # what a class's name can hold (CLASS_NAMES)
-
-
-MARK = "\u2983"
-_ESCAPE = formatter._escape
-
-
-def tagged(monkeypatch) -> None:
-    """Every text the formatter writes begins with `MARK` from now on, so that a test finds where a site put the
-    formatter's own writing of a name (a stand-in for the shared tagging spy)."""
-    monkeypatch.setattr(formatter, "_escape", lambda text: MARK + _ESCAPE(text))
-
-
-def echoed(place: str, text: str) -> bool:
-    """Whether `place`, where a site echoes `text`, holds the formatter's writing of it: the mark, then the escaped
-    first characters of `text`."""
-    return MARK + _ESCAPE(text[:20]) in place
-
-
-def untagged(place: str, text: str) -> list[str]:
-    """The traces of `text` in `place` that are not the formatter's writing of it (empty when every one is): an
-    escaped head with no mark before it, or the head raw or as `ascii` writes it."""
-    head = _ESCAPE(text[:20])
-    bad = [head] * (place.count(head) - place.count(MARK + head))
-    return bad + [t for t in {text[:20], ascii(text[:20])[1:-1]} - {head} if t in place]
 
 
 def printable_line(text: str) -> bool:
@@ -621,7 +602,12 @@ def test_a_stored_object_that_is_no_tag_is_a_store_error_within_the_bound_of_a_t
 
 def texts(got) -> dict[str, str]:
     if isinstance(got, Refusal):
-        return {"found": got.found, "where": got.where, "required": got.required}
+        return {
+            "found": got.found,
+            "where": got.where,
+            "required": got.required,
+            "cause": str(got.cause or ""),
+        }
     assert isinstance(got, Exception), repr(got)[:200]
     return {"message": str(got)}
 
@@ -724,25 +710,32 @@ PLACES = {  # the place each site echoes the name in
 }
 
 
+RUN = (
+    "n" * 32
+)  # a text a routing check reads ends in a long run of one plain letter (`support.hostile.bypassed`)
+
+
+def routed(names: dict[str, str]) -> str:
+    """The text a site's routing check runs: the site's combined text, ending in a long run of one plain letter."""
+    text = next(iter(names.values()))
+    return text if text.endswith(RUN) else text + RUN
+
+
 @pytest.mark.parametrize(
-    ("site", "name"),
-    [
-        pytest.param(s, n, id=f"{s}-{k}")
-        for s, (names, _, _) in ROUTES.items()
-        for k, n in names.items()
-    ],
+    ("site", "name"), [pytest.param(s, routed(r[0]), id=s) for s, r in ROUTES.items()]
 )
 def test_each_site_echoes_the_formatters_own_writing_of_the_name(site, name, monkeypatch):
-    """The site shows the name through `byoo.shown`, in the place it echoes it: the formatter's writing of the name
-    (marked by the spy) is there, not a writing of the site's own beside some other text the formatter wrote, and each
-    part the site gives holds no trace of the name but the formatter's writing of it."""
-    _, shown_of, places = ROUTES[site]
-    tagged(monkeypatch)
+    """The site shows the name through `byoo.shown`, in the place it echoes it, as the formatter returned it (marked
+    by the spy), and no part the site gives (a cause included) holds the name in any other form: raw, by `ascii` or
+    `repr`, escaped twice, or inside a text the formatter then showed whole."""
+    _, _, places = ROUTES[site]
+    formatter_spy(monkeypatch)
     for got in places(name):
-        stray = {k: untagged(v, shown_of(name)) for k, v in got.items()}
-        assert not any(stray.values()), (
+        assert [k for k, v in got.items() if bypassed(v, name)] == [], (
             site,
-            {k: ascii(v[:120]) for k, v in got.items() if stray[k]},
+            {k: ascii(v[:160]) for k, v in got.items()},
         )
-        found = sorted(k for k, v in got.items() if echoed(v, shown_of(name)))
-        assert PLACES[site] in found, (site, found, {k: ascii(v[:120]) for k, v in got.items()})
+        assert shown_through_formatter(got[PLACES[site]], name), (
+            site,
+            ascii(got[PLACES[site]][:160]),
+        )
