@@ -89,6 +89,8 @@ The ranked record of what byoo's build found and did not do. It ranks and points
 | 76 | FW-41 | User-test UC-21 and UC-22, batch sign-off and promotion (SC-1.3) | A SCAT coder's batch work through byoo; not possible until coding runs through byoo | L | FW-9 |
 | 77 | FW-45 | The glossary complex's membership is a hub for locality | Region checks of the glossary are no faster than whole ones, so locality buys nothing there until membership leaves the neighbourhood; judgements are correct either way | M | none |
 | 78 | FW-46 | GLO-FACE's declared reach narrowed to 1 | A wider declared reach than needed only slows a region check; correct today | S | FW-45 (it decides what reach means once the hub is gone) |
+| 79 | FW-47 | A pairing checks a field against the step's own attestation | The glossary's sign-off names are the accepting person's word until the base judges after attesting or hands operations the attestation | M | none |
+| 80 | FW-48 | Two tests that tell signoff's surviving mutants apart | Both mutants change nothing a user sees today; the tests keep a later change honest | S | none |
 
 ## Pending: rows that wait on reviews not yet written
 

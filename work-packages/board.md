@@ -257,3 +257,20 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP8-CI1-P | 40aa8434 | a platform's narrower OSError accepted by MRO where the parent recorded OSError (ACE ruling) | PASS | to run | review-passed |
 
 Next: rig `scripts/check.sh --full` in one process on the combined tree (running), then the T and P deltas in the rig, then the macOS full gate, merge, push; the pass is GitHub CI green on dev. Review observations: FW-34 to FW-36 (#16 to #18).
+
+## State at 24 Dec 18:45 (PM5; supersedes the rows and sections above where they differ)
+
+Merged into dev since 08:3x: gate44 (WP8-CI1 H1, H2, G, R, T, P, M; WP6e-TS-E1; 44f396a0) and gate48 (TQ1-U3, WP8-CI1-N, TQ1-U7, WP6b2-B1, WP6b2-B2; 5dc1b1a0, macOS green, ci/gate48 green).
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP6b2-B3 (B3a, B3b, B3c) | 99db58cd | built (reviewed; surface shard green) | in gate49 (6e46d3f9, running) |
+| WP6b2-B4 | 0143289c | built (reviewed; rounds 2 and 3 delta-checked) | surface shard, gate50 |
+| TQ1-U6a | 3ed1de4b | built (reviewed; round 2 delta-checked) | bounded run under BYOO_FULL, gate50 |
+| WP8-CI1-V | ec053815 | built (reviewed) | surface shard, gate50 |
+| WP8-CI1-W | bf787f62 | built (delta-checked) | gate50 |
+| WP8-CI1-S | 18d45b93 | review | one fresh reviewer, then a gate |
+| WP6b2-B5 | | todo | after B4 merges |
+| TQ1 class 1 fork fix, tier 1 rest, tier 2, U5a to U5e | | todo | after gate50 |
+
+Details, rulings and the gate50 plan: `work-packages/briefs/pm-handover.md` (PM5 section).
