@@ -66,9 +66,8 @@ NAMES = {
 KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
 # a section's name and the first word of a locality statement hold no line break
 UNBROKEN = combined("newline", "c1", "line-separator")
-BROKEN = {
-    k: NAMES[k] for k in ("newline", "c1", "line-separator")
-}  # a locality statement shows "a b"
+# a locality statement writes a line break as a space: it shows each of these as "a b", unchanged
+BROKEN = {k: NAMES[k] for k in ("newline", "c1", "line-separator")}
 
 
 def kept(sites, own=None):
