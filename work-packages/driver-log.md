@@ -121,6 +121,23 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - DEF-WALKER-BEARER: service-side bearers stored as digests; M3 untouched, the fix ships in the next milestone PR.
 - A PM keeps a background watcher on each CI run (gate59b sat green 20 minutes unmerged).
 
+**Step-back Fri 25 Dec 2026, 15:23, measured (since 13:44's unfreeze):**
+- Merges into dev: 13 record units (WP10 RS1 to RS7, WP11-U1 and U3, WP12-C0 and C6, with C1 to C5's fix rounds), and no code units. 100 commits on dev in 2 hours.
+- Accepted: WP8 (TQ1), WP10, WP12. All four phase-1 scopes approved.
+- Units (phases 0 and 1): 26 at 14:00, 31 now (5 added: DEF-HARNESS-TIP, DEF-HARNESS-FILES, WP8-O2, O2b, O2c). Left: 17 at 14:00, 15 now. Remaining is going down, slowly, because phase 0 added defects as fast as it closed them.
+- Gates: gate62 started 14:23, was red on macOS and on Linux (U6a's skeleton tripped a future-work check; Linux sandbox tests asserted macOS's refusal), and was fixed with reviewed partial re-gates. Its macOS re-gate is green, and its Linux CI is still running at this step-back: cycle time already over an hour. gate63's four units (CLI-NAME, WP11-U2, WP8-O2, DEF-HARNESS-FILES) are ready.
+- Rounds: DEF-HARNESS-FILES had one failed review, then passed the PM's delta check. The harness tip had three red rounds inside one unit (escaped forms), not failed reviews. No unit is on a third failed review, so none is re-cut.
+- CI: dev was red from 10:14 to 15:0x on the first mission's close test, hidden behind cancelled runs. Fixed at 4cdb07b4; green on 7bb9dfc9. The drift check now reads the last run not cancelled.
+- Load: peaked at 25 (13:58, the ACE's WP8 review suite run), under 10 since. Disk: scratchpad 60 MB.
+
+**Strategy and calls:**
+- Working: records units with fresh review and push-after-review land fast and clean. Phase 1 is one acceptance (WP11, after gate63) short of done.
+- Not yet working: phase 0's critical path. No code has merged since the unfreeze, and each defect unit's review finds more defects. Rule: new finds become their own unit, off the critical path (WP8-O2b, O2c), and never grow a unit in review; known fail-closed defects may ride a gate if the next gate fixes them (gate62's surrogate defect, fixed in gate63).
+- Gate63 starts as soon as gate62 merges; WP8-O2b and O2c join it only if reviewed by then.
+- RS6 confidentiality incident: closed, no purge (the chief engineer). A record drawn from private sources is never pushed before its confidentiality review passes.
+- Stale state cleaned: 30 local branches already merged into dev deleted. RS6's failed branches are gone locally and remotely. Worktrees: 12, every one a live unit or the gate tree. The idle PM sessions (byoo-pm, PM5, PM6) stay as they are: archiving them is the chief engineer's choice, and he has passed over it.
+- PM rotation: PM7's context is large (about 3,400 messages). Rotate to PM8 by draining at the first quiet point after gate63 merges, which is also phase 0's end once WP9b lands. PM8 takes WP9b, then phase 2.
+
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
 new unit. The old PM is stopped when it holds no unit.
