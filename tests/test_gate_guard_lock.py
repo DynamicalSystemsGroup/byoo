@@ -133,6 +133,7 @@ def test_the_script_writes_its_pid_and_removes_the_lock_on_exit(tmp_path):
     (tmp_path / "S").mkdir()
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
     env.update({"GATE_DRY_RUN": "1", "S": str(tmp_path / "S"), "GATE_LOCK": str(lock)})
+    env["BYOO_FORM_LOCK"] = str(tmp_path / "no-form.lock")
     r = subprocess.run(
         ["bash", str(copy), str(ROOT), "lbl", "2", "s4-rest"],
         capture_output=True,
@@ -183,6 +184,7 @@ def _dry(tmp_path, lock):
     (tmp_path / "S").mkdir(exist_ok=True)
     env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
     env.update({"GATE_DRY_RUN": "1", "S": str(tmp_path / "S"), "GATE_LOCK": lock})
+    env["BYOO_FORM_LOCK"] = str(tmp_path / "no-form.lock")
     return subprocess.run(
         ["bash", str(copy), str(ROOT), "lbl", "2", "s4-rest"],
         capture_output=True,
