@@ -275,7 +275,7 @@ Merged into dev since 08:3x: gate44 (WP8-CI1 H1, H2, G, R, T, P, M; WP6e-TS-E1; 
 
 Details, rulings and the gate50 plan: `work-packages/briefs/pm-handover.md` (PM5 section).
 
-## State at 24 Dec 21:40 (PM6; supersedes the rows and sections above where they differ)
+## State at 24 Dec 21:30 (PM6; supersedes the rows and sections above where they differ)
 
 Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, PM5, Linux proof ci/gate51b) and gate51b (WP6b2-B4b, WP6b2-B5 (B5a, B5b), WP8-CI1-S, G51-fix; d8258828, macOS gate51 plus the gate51b partial green, ci/gate51b run 51704441987 green). WP6b-2's units are all on dev: its acceptance review is the ACE's.
 
