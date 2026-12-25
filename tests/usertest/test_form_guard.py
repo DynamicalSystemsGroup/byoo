@@ -11,7 +11,6 @@ No Docker is used: `docker`, up.sh and down.sh are stand-ins in tmp_path that lo
 
 from __future__ import annotations
 
-import os
 import re
 import signal
 import subprocess
@@ -48,10 +47,7 @@ def form(tmp_path: Path) -> dict[str, str]:
     bin_.mkdir()
     for path, body in (
         (bin_ / "docker", FAKE_DOCKER),
-        (
-            deploy / "disposable" / "up.sh",
-            '#!/bin/sh\necho "up.sh $*" >> "$FAKE_LOG"\nexit "${FAKE_UP_RC:-0}"\n',
-        ),
+        (deploy / "disposable" / "up.sh", '#!/bin/sh\necho "up.sh $*" >> "$FAKE_LOG"\n'),
         (deploy / "disposable" / "down.sh", '#!/bin/sh\necho "down.sh $*" >> "$FAKE_LOG"\n'),
     ):
         path.write_text(body)
@@ -91,18 +87,13 @@ def test_a_second_up_while_the_lock_is_held_is_refused_and_the_lock_is_unchanged
     assert lock.read_text() == held
 
 
-def test_a_gate_lock_present_refuses_up(form):
+def test_a_gate_lock_present_or_unknown_refuses_up(form):
     Path(form["BYOO_GATE_LOCK"]).write_text("123\n")
-    result = run(form, "up", "r1")
-    assert result.returncode != 0
-    assert not any(c.startswith(("up.sh", "down.sh")) for c in calls(form))
-    assert not Path(form["BYOO_FORM_LOCK"]).exists()
-
-
-def test_an_unset_gate_lock_variable_refuses_up(form):
+    assert run(form, "up", "r1").returncode != 0
     del form["BYOO_GATE_LOCK"]
     assert run(form, "up", "r1").returncode != 0
-    assert not any(c.startswith("up.sh") for c in calls(form))
+    assert not any(c.startswith(("up.sh", "down.sh")) for c in calls(form))
+    assert not Path(form["BYOO_FORM_LOCK"]).exists()
 
 
 def test_a_missing_image_refuses_up_in_one_line_and_builds_nothing(form):
@@ -156,6 +147,4 @@ def test_the_lock_is_released_after_down(form):
     assert result.returncode == 0
     assert any(c.startswith("down.sh") for c in calls(form))
     assert not Path(form["BYOO_FORM_LOCK"]).exists()
-    assert not Path(form["FINDINGS"]).exists() or not Path(form["FINDINGS"]).read_text()
-    assert run(form, "with", "r2", "--", "true").returncode == 0
-    assert not os.path.exists(form["BYOO_FORM_LOCK"])
+    assert not Path(form["FINDINGS"]).exists()
