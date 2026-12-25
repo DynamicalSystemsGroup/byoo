@@ -60,6 +60,18 @@ def test_the_time_limit_is_a_base_scaled_by_the_budgets_factor(monkeypatch):
     assert (got.outcome, got.data) == ("ok", "done")
 
 
+def test_a_kill_at_twice_the_base_of_the_bound_lets_the_bound_judge_at_a_raised_factor(monkeypatch):
+    """The idiom of a test that kills a child and judges a time it reports: the kill is given as a base, twice the
+    base of the bound, so that both scale by the factor and the kill sits above the bound whatever the factor; a kill
+    at the bound's own base would fire first, as the child's start and setup add to the time it reports."""
+    monkeypatch.setenv(budgets.FACTOR_AT_LEAST, "3")
+    bound = 0.5
+    took = "import json, time\ntime.sleep(0.3)\nt = time.monotonic()\ntime.sleep(1.35)\n"
+    got = run_child(took + "print(json.dumps(time.monotonic() - t))", timeout=2 * bound)
+    assert got.outcome == "ok", got.outcome
+    assert got.data < budgets.seconds(bound), got.data
+
+
 def test_a_child_past_its_ceiling_is_stopped_by_the_watcher():
     ceiling = budgets.held_under(64 * MB)
     got = run_child(
