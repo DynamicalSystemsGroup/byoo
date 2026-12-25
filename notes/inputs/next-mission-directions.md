@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 10:15 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 10:45 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -53,3 +53,21 @@ Said at about 10:05 (New York), while reading the draft.
 Said at about 10:15 (New York), on the draft's "*default: no synchronisation engine between persistence points*".
 
 > we only ever have one authoritive source of truth for any "fact" in our domain ontology. since byoo coordinates across many sites, any synchronization process required needs to become part of the process ontology. where possible we use reference to the authoritive source for any record, as long as we are clear what the authority is for a record then byoo's own state is a cache, or maybe better understood as an observer. since this is a control theoretic system its fine that the concrete byoo model knows that it has an imperfect picture of the world.
+
+## 8. Derived facts
+
+Said at about 10:25, with a private sample case attached (not recorded here); he also asked for the mission to be rewritten fresh once the ACE's understanding is confirmed.
+
+> we allow derived facts in our byoo estimate of the state of the world but in that case the concrete byoo model is the ASOT and its estimate is only as good as its data sources.
+
+## 9. Both blocks loop; no absorbing state
+
+Said at about 10:35, pointing to Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452).
+
+> lifecycle and aicc are the two building blocks. both can be loopy. we are not trying to achieve a final absorbing state so lifecycle type models are not necessarily trying to get to done. you may also want to look at protocols and institutions.
+
+## 10. Protocols over systems byoo does not own; mediation by agreement
+
+Said at about 10:45.
+
+> so you have adequately captured the fact that byoo is designed to create "protocols" in the protocols and institutions sense but it cannot assume the systems being acted on will not be modified by non-byoo mediated systems. we also allow multiple actors to coordinate by "agreeing" (or being forced by organizational policy) to interface with a system via a byoo mediated user interface.
