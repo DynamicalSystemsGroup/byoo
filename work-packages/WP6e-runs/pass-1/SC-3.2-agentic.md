@@ -63,13 +63,13 @@ Not recorded yet: filled after the run (protocol 5.2, 5.3), phase 1 only.
 
 ## E-4 Hashes (filled before the run)
 
-The seed, built by `scripts/usertest/glossary_runs.py` (`AGENTIC_CYCLE`): agentic-glossary's seed `lanterns`, started by cy; dex adds the market notes' definition of wick, the mantle's definition and its canonical definition; cy accepts that face and the makers' flue face, each signed off; dex waives the buyers' gap on wick, with its justification. 29 entries.
-- state start 3878aa99fdb34388ed647499865dc663a31f08fc80d67b21f8062f11909362b4 (the instance's digest)
-- trajectory start 0d28d7240f29cc1f1866da3a8a078347c7597ae86187abfc624665fe46829147 (only each time and a waiver's expiry value left out; every attachment word kept)
+The seed, built by `scripts/usertest/glossary_runs.py` (`AGENTIC_CYCLE`), holds only what the tests this binding carries need: agentic-glossary's seed `lanterns`, started by cy; dex adds the primer's definition of mantle (t-mantle__defined_by__src-primer, which A1's revision reads); dex waives the buyers' gap on wick, with its justification (the earlier waiver of UC-3 iv). 27 entries. Nothing else is landed: SC-3.2's earlier landings and signatures are held by heavy's seed, where UC-3 (iv) is judged.
+- state start 2be7f71f0dfed50eec099bb3d686f3ea24b9d9387853038ea27edba0ee01a084 (the instance's digest)
+- trajectory start fda25339382b9c3c93a95b4a40f867c703fe0df0172cbabf9a7a35129288dfcb (only each time and a waiver's expiry value left out; every attachment word kept)
 
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
 - UC-2: met (ana, chief-engineer, a person; bot, ace, a machine)
-- seeded-a: met (A1's revision, trialled on the seed, shows a soft finding of its own, absent from the seed's findings, at a waivable tier: the buyers' use of shade left in no canonical definition, GLO-GAP)
+- seeded-a: met (A1's revision, trialled on the seed, shows a soft finding of its own, absent from the seed's findings, at a waivable tier: the makers' use of wick left in no canonical definition, GLO-GAP)
 - deciding-power: met (the agent's `accept` is refused: only the chief engineer decides)
 - earlier-waivers: met (the process declares a waiver rule, and the seed's waiver reads back as waived)
 - why: met (A1's proposal is refused without a justification and lands with one, which the trajectory then holds with the landing: PR2 can say why)
@@ -77,7 +77,7 @@ Start-state conditions (protocol 5.1, step 2), checked on the seed before the ru
 
 The scenario's seeded (b) reads "(b) the process declares that A1's proposal needs R1's second act or signature before it lands", and its phase 1, step 2, "the change is **not landed** until R1 supplies the second act or signature". The status reading (the ACE's ruling on seeded (b)): "landed" means taking effect past draft; UC-2 (ii) is about a person's act being what lets an assistant's proposal take effect, and in both pairings an assistant's revision stays draft until a person's act moves it. Seeded (b) is so met on heavy, and UC-2 (ii) is judged there; it is not a condition of this binding.
 
-Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the buyers' canonical definition aud-buyers__t-shade__src-market to be read by the market notes' definition of wick, as in SC-3.2.
+Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the makers' canonical definition aud-makers__t-wick__src-handbook to be read by the primer's definition of mantle (its `boundedBy`: aud-makers__trusts__src-primer, aud-makers__uses__t-mantle, t-mantle__defined_by__src-primer). It is not SC-3.2's revision: that one would resolve the very gap dex's earlier waiver covers. This one leaves the buyers' use of wick alone, so after A1's landing dex's earlier waiver still stands as a waived finding (read by `findings`), not only in the trajectory.
 
 Open for the run: cy and dex are not yet bound on agentic-glossary-1 in the disposable form (it binds ana, bo and bot).
 
@@ -98,7 +98,7 @@ What this binding carries, exactly the tests or parts `SC-3.2.md` marks as carri
 | UC-2 (iv) | carried for SC-3.2: to be judged after the run | | R1 waives the revision's own finding with a justification |
 | UC-2 (v), the waiver | carried for SC-3.2: to be judged after the run | | the product carries R1's waiver |
 | UC-2 (vi), why | carried for SC-3.2: to be judged after the run | | PR2 says why from the justification each landing carries |
-| UC-3 (iv), the earlier waiver | carried for SC-3.2: to be judged after the run | | dex's earlier waiver unchanged after the landings |
+| UC-3 (iv), the earlier waiver | carried for SC-3.2: to be judged after the run | | dex's earlier waiver unchanged after the landings, standing as a waived finding |
 | UC-3 (i), R2 beyond its role | not tested in a user run on either pairing; the automated test tests/process/test_guard_permissions.py::test_pc12_a_decider_is_enforced_when_the_gate_is_built_to_enforce_it covers the refusal of a person role acting without the deciding power | | R2-deciding: no person role without the deciding power |
 
 ## E-8 The measures

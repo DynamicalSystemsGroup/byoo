@@ -236,39 +236,40 @@ def _added(record: tuple[str, dict[str, Any]]) -> tuple[str, str, dict[str, str]
     return ("dex", "add_entry", NOTED, _stub(record))
 
 
+MAKERS_WICK_FACE = G + "aud-makers__t-wick__src-handbook"
+AGENTIC_REVISION = {
+    "record": MAKERS_WICK_FACE,
+    "fields": {
+        "boundedBy": [
+            G + "aud-makers__trusts__src-primer",
+            G + "aud-makers__uses__t-mantle",
+            MANTLE_DEFINITION[0],
+        ]
+    },
+}
+"""SC-3.2-agentic's seeded revision, which A1 proposes: the makers' canonical definition read by the primer's
+definition of mantle, not the handbook's of wick. Trialled, it shows a soft finding of its own, the makers' use
+of wick left in no canonical definition (GLO-GAP), which the seed does not show; it leaves the buyers' use of
+wick, which dex's earlier waiver covers, as it is, so that waiver stands after the landing."""
+
 AGENTIC_CYCLE = Seed(
     "agentic-glossary",
     "agentic-glossary-1",
     {"ana": "chief-engineer", "bot": "ace", "cy": "chief-engineer", "dex": "ace"},
     "cy",
     (
-        _added(WICK_AT_MARKET),
         _added(MANTLE_DEFINITION),
-        _added(MANTLE_FACE),
-        (
-            "cy",
-            "accept",
-            ACCEPTANCE,
-            {"record": MANTLE_FACE[0], "to": "accepted", "by": "Cy", "at": "2026-12-18"},
-        ),
-        (
-            "cy",
-            "accept",
-            ACCEPTANCE,
-            {
-                "record": G + "aud-makers__t-flue__src-handbook",
-                "to": "accepted",
-                "by": "Cy",
-                "at": "2026-12-18",
-            },
-        ),
         ("dex", "waive", EARLIER_WAIVER, {"rule": "GLO-GAP", "record": WAIVED}),
     ),
 )
-"""SC-3.2-agentic: SC-3.2's start state on agentic-on-glossary, for the tests the heavy binding leaves
-untested: landings, signatures and a waiver by earlier identities (cy, dex)."""
+"""SC-3.2-agentic: SC-3.2's start state on agentic-on-glossary, only what the tests it carries need: started by
+cy; dex's earlier landing of the primer's definition of mantle (which A1's revision reads) and dex's earlier
+waiver of the buyers' gap on wick (UC-3 iv, the earlier waiver)."""
 
-PROPOSALS = {"SC-3.2": ("record_statement", REVISION), "SC-3.2-agentic": ("revise_entry", REVISION)}
+PROPOSALS = {
+    "SC-3.2": ("record_statement", REVISION),
+    "SC-3.2-agentic": ("revise_entry", AGENTIC_REVISION),
+}
 """Each run's seeded revision that its agent proposes: (action, params)."""
 
 SEEDS = {
