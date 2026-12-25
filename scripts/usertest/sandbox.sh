@@ -5,7 +5,8 @@
 #   sandbox.sh [--client SOURCE] [--keep] -- COMMAND [ARG...]
 #   sandbox.sh --check     say which mechanism; exit 3 if no sandbox can be made
 #
-# It takes no folder from its caller. It makes a fresh working folder and a fresh home (mktemp), copies the
+# It takes no folder from its caller. It makes a fresh working folder and a fresh home (mktemp, in the system's
+# shared temporary folder: /private/tmp on macOS, /tmp on Linux, never where TMPDIR points), copies the
 # client SOURCE (a file or a folder) into the home, and runs COMMAND in the working folder with HOME and TMPDIR
 # naming the home and SANDBOX_CLIENT naming the copy. Before the command starts, its first lines on standard
 # error name them:
@@ -19,16 +20,20 @@
 #
 # The command, and every process it starts, reads only those two folders and the system's libraries and
 # tools (the lists below). Every other folder is denied: the repository's checkouts, ~/.claude and every
-# scratch folder among them. Every file the caller left open, past standard input, output and error, is
-# closed first. The network is not limited.
+# scratch folder among them. It writes only in those two folders and to the null device, the terminal and its
+# own open files (/dev/fd); every other write is denied as reads are. Every file the caller left open, past
+# standard input, output and error, is closed first. The network is not limited.
 #
 # SOURCE is the one path read outside the sandbox, once, to copy it in. A source that is, holds or sits inside
 # a denied place is refused, as a defence: every checkout of the repository (every worktree git lists for the
-# checkout this script is in), ~/.claude, a scratch folder (/tmp/claude-*), the home ($HOME) or /.
+# checkout this script is in), ~/.claude, a scratch folder (/tmp/claude-*), the home or /. The home is the
+# account's, as the system's account records give it (dscl on macOS, getent on Linux), whatever HOME says;
+# where HOME names another folder, that folder and its .claude are refused too.
 #
 # Exit status: the command's; 2 for a usage error or a refused source, before anything runs; 3 where no
 # mechanism works. The mechanism is the system's own: sandbox-exec on macOS (a profile that denies every
-# read, then allows the paths below), bwrap (bubblewrap) on Linux (a new root holding only those paths).
+# read and every write, then allows the paths below), bwrap (bubblewrap) on Linux (a new root holding only
+# those paths, the system's read-only).
 set -euo pipefail
 
 usage="usage: sandbox.sh [--client SOURCE] [--keep] -- COMMAND [ARG...] | sandbox.sh --check"
@@ -49,8 +54,8 @@ MAC_SYSTEM=(/usr /bin /sbin /System /private/var/select /private/etc /dev)
 MAC_LITERAL=(/ /etc /var /private /private/var)
 # Linux: the same, bound read-only where they exist (/lib and /lib64 hold the libraries, /etc the
 # configuration, /run/systemd/resolve the name resolver's file that /etc/resolv.conf often links to, so the
-# network stays open); /dev, /proc and /tmp are bwrap's own, fresh and empty of the host's processes and
-# files. Its own process namespace (--unshare-pid) and a new session (--new-session: no writing to the
+# network stays open); only the working folder and the home are bound writable; /dev, /proc and /tmp are
+# bwrap's own, fresh and empty of the host's processes and files, and gone when the command ends. Its own process namespace (--unshare-pid) and a new session (--new-session: no writing to the
 # caller's terminal); the network namespace is the host's. Not run on the machine this was written on
 # (macOS); Linux with bwrap runs it.
 LINUX_SYSTEM=(/usr /bin /sbin /lib /lib64 /etc /run/systemd/resolve)
@@ -60,13 +65,25 @@ quoted() {
   printf '"%s"' "${q//\"/\\\"}"
 }
 
-profile() { # the macOS profile allowing reads of the paths given, besides the system's
+# macOS: what any process writes besides its own folders: the null device, the terminal and its own open
+# files (/dev/fd, where a command names its standard output or error by path).
+MAC_WRITE_LITERAL=(/dev/null /dev/tty)
+MAC_WRITE=(/dev/fd)
+
+profile() { # the macOS profile allowing reads and writes of the paths given, besides the system's
   local p="(version 1) (allow default) (deny file-read*) (allow file-read*"
   local path
   for path in "${MAC_LITERAL[@]}"; do
     p+=" (literal $(quoted "${path}"))"
   done
   for path in "${MAC_SYSTEM[@]}" "$@"; do
+    p+=" (subpath $(quoted "${path}"))"
+  done
+  p+=") (deny file-write*) (allow file-write*"
+  for path in "${MAC_WRITE_LITERAL[@]}"; do
+    p+=" (literal $(quoted "${path}"))"
+  done
+  for path in "${MAC_WRITE[@]}" "$@"; do
     p+=" (subpath $(quoted "${path}"))"
   done
   printf '%s)' "${p}"
@@ -112,8 +129,21 @@ resolved() { # the physical path of an existing file or folder
     printf '%s/%s' "$(cd "$(dirname "$1")" && pwd -P)" "$(basename "$1")"
   fi
 }
-denied_places() { # every denied place that exists, resolved, one per line
-  local line path
+account_home() { # the account's home from the system's account records, never from HOME
+  local user
+  user="$(id -un)"
+  case "$(uname -s)" in
+    Darwin) # "NFSHomeDirectory: /Users/a", or the key alone with the value on the next line
+      dscl . -read "/Users/${user}" NFSHomeDirectory 2>/dev/null |
+        awk 'NR == 1 { sub(/^NFSHomeDirectory:/, ""); sub(/^ /, ""); if ($0 != "") { print; exit } }
+             NR == 2 { sub(/^ /, ""); print; exit }'
+      ;;
+    *) getent passwd "${user}" 2>/dev/null | cut -d: -f6 ;;
+  esac
+}
+denied_places() { # every denied place that exists, resolved, one per line; $1 is the account's home
+  local line path homes=("$1" "$1/.claude")
+  [ -z "${HOME-}" ] || homes+=("${HOME}" "${HOME}/.claude")
   while IFS= read -r line; do
     case "${line}" in
       "worktree "*)
@@ -125,8 +155,8 @@ denied_places() { # every denied place that exists, resolved, one per line
   done < <(git -C "${own}" worktree list --porcelain 2>/dev/null || true)
   resolved "${own}"
   echo
-  for path in "${HOME-}" "${HOME-}/.claude" /tmp/claude-* /private/tmp/claude-*; do
-    if [ -n "${path}" ] && [ -e "${path}" ]; then
+  for path in "${homes[@]}" /tmp/claude-* /private/tmp/claude-*; do
+    if [ -e "${path}" ]; then
       resolved "${path}"
       echo
     fi
@@ -157,6 +187,8 @@ done
 
 if [ -n "${client}" ]; then
   [ "${client}" != "/" ] || refuse "the client source / holds every denied place"
+  account="$(account_home)"
+  [ -n "${account}" ] || refuse "the client source cannot be checked: the account's home is unknown"
   while IFS= read -r place; do
     [ -n "${place}" ] || continue
     case "${client}/" in
@@ -165,7 +197,7 @@ if [ -n "${client}" ]; then
     case "${place}/" in
       "${client}/"*) refuse "the client source ${client} holds ${place}" ;;
     esac
-  done < <(denied_places)
+  done < <(denied_places "${account}")
 fi
 # The refusals say "the client source" first: a reader can tell them from the command's own errors.
 [ -n "${mechanism}" ] || {
@@ -173,7 +205,11 @@ fi
   exit 3
 }
 
-made="$(mktemp -d "${TMPDIR:-/tmp}/sandbox.XXXXXX")"
+case "$(uname -s)" in
+  Darwin) shared=/private/tmp ;;
+  *) shared=/tmp ;;
+esac
+made="$(mktemp -d "${shared}/sandbox.XXXXXX")"
 root="$(resolved "${made}")"
 work="${root}/work"
 home="${root}/home"
