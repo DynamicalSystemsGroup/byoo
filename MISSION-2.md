@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 33); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 34); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
 
 ## Intent
 
@@ -38,7 +38,7 @@ An operator, working where they already work, sees what is theirs to do across e
 | The four parts and their contracts: domain ontology (the world model), process ontology (state machines, admissibility, normative guidance), metric vector (typed oracle slots, estimates, improvement rules), logging policy | The machine systems of the arena (git, Flexo MMS, databases, files) and their administration |
 | Mediation, all through the MCP server: showing admissible actions and guidance, refusing MUST and MUST NOT violations, warning on SHOULD and SHOULD NOT, landing writes through declared affordances, reading sensors and driving actuators, noticing outside change | The tools and heavier processes a model calls (analyses, simulations, cloud) |
 | Logging what the policy asserts, to the stores it names | The log stores themselves, and any analysis of the logs |
-| The model as an MCP server, and a command line over the same interface | Production deployment, hosting and security (the custodian's); identity beyond a GitHub handle |
+| The model as an MCP server, with a command line over the same interface, packaged as a container image that runs locally or in the cloud | The runtime's hardware, cloud or local; image registries; production deployment, hosting and security (the custodian's); identity beyond a GitHub handle |
 | Examples, guides and the rendered procedure | Goal setting, policy making and authorities (command's); authoring the oracles |
 | | The real world, the sensors and actuators that integrate systems with it, and the actions operators take in it (byoo records their reports); being a mission twin; enforcing its own use |
 
@@ -136,7 +136,7 @@ Each is short, current, and points to the source rather than repeating it.
 | ID | Requirement | Checked by |
 |---|---|---|
 | R-1 | A model is assembled from a domain ontology, a process ontology, a metric vector, which may be empty, and a logging policy; assembly refuses an inconsistent one, naming the part and the fault | Contract tests, including an empty metric vector |
-| R-2 | The core imports no library of any one representation or surface; each model is instantiated as an MCP server, and the command line is an adapter over the same interface | An import-graph test |
+| R-2 | The core imports no library of any one representation or surface; each model is instantiated as an MCP server, packaged as a container image, and the command line is an adapter over the same interface | An import-graph test; each example's image built and run locally, serving its model |
 | R-3 | Each example process is built from the blocks; a lifecycle may re-enter its stages, an AICC loop may run again, nothing requires a final state; a procedure runs as many cases at once, each with its own position | A test that cycles each block; a test with three cases at different stages |
 | R-4 | The admissible actions depend only on stage, step, observed state, role, affordances and, where improvement is required, the estimated change in V; each comes with its guidance; an operator's view lists, across all cases, the actions their role holds now | Tests that vary each input alone; a test with two roles |
 | R-5 | Refusals and errors are typed and distinct: a conformance finding, not permitted (a MUST or MUST NOT broken, including a write beyond what stage and step allow), not afforded, stale, improvement rule broken, malformed oracle output, and a failure of the code; a SHOULD or SHOULD NOT departure is a typed warning that never blocks; MAY and MAY NOT appear as guidance only | A contract test per representation that plants each, and a SHOULD departure that lands with its warning |
@@ -169,6 +169,7 @@ Good enough is met, no open item remains unresolved, and the supervisor has acce
 - Authority is declared per kind of fact, not per record; D-1 and D-3 may refine the grain *(default)*.
 - The oracle interface follows the data-science pipeline convention (a batch of observed states in, one row of losses per state out, with metric names) and needs no pipeline library; what an oracle should satisfy beyond its type is guidance for authors, not a check; an oracle that cannot evaluate a state returns a typed "cannot be determined" *(default)*.
 - R-12 counts the core without the representation implementations, reported beside it in D-10; the MCP SDK stays in the surface package unless D-3 finds the core needs it *(default)*.
+- byoo provides each model's image definition and a local build; publishing images, and the hardware they run on, are the custodian's *(default)*.
 - The default log store is local, append-only files partitioned by date and case, needing nothing beyond the standard library; columnar formats, table formats and remote stores are stores chosen by D-3's study, outside the core *(default)*.
 - SQLite and MongoDB are tested against real local stores, not mocks; `gds-core` and the tools of D-3 are chosen by study *(default)*.
 - The pattern examples are synthetic and borrow structure only *(default)*.

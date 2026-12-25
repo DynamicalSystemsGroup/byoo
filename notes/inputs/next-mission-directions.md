@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:51 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:53 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -228,3 +228,9 @@ Said at about 11:50, on the redrawn picture.
 Said at about 11:51, on the redrawn picture.
 
 > i want a dashed arrow from the real world back to command
+
+## 34. The runtime
+
+Said at about 11:53, on the redrawn picture.
+
+> getting close, the last thing we're missing is the runtime (could be cloud or local but we need a docker image and the hardware it runs on) probably belongs in the left column
