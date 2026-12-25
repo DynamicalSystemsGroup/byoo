@@ -293,3 +293,25 @@ Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, 
 | WP6e U2 onward | | todo | U1 landed in gate52 |
 
 Standing (ACE): dev is merged into each unit before its review and again before its gate. Details: `work-packages/briefs/pm-handover.md` and the shared notes `pm6-notes.md`.
+
+## State at 25 Dec 00:39 (PM6; supersedes the section above where they differ)
+
+Merged into dev: gate53 (TQ1-U2c, U2a, U2a-2, U2b, U1b, U5a0; 735594b7). macOS green, s4 by a partial re-gate (ACE, 24 Dec 23:40) after the U1b x U1a seam fix. ci/gate53b run 51726059736 green, s2 in 54 min. Dev's Linux CI on 0539baed had one flaky failure in the use path's finish line: DEF-FINISH (test pairing) and DEF-WHY (the "why" answer's records name their entry; ACE ruling (a)).
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U5a1, U5a2, U5a3, U5a4 (F1 prune by folder) | b18968e6, 68b5ddc4, 57e7fc80, 8835182c | reviewed, delta-checked | merge dev; gate54 |
+| TQ1-U5c (F3, F7 on the catalogues) | 8d075569 | reviewed, delta-checked | merge dev; gate54 |
+| TQ1-U5d (F5 seeds to 50; F6 has no random pairs, left whole) | ad1a7528 | reviewed PASS (F5 4,811 to 1,958) | merge dev; gate54 |
+| WP6e-U2k1, U2k2 (binding kit checker; hosted listing) | 8da8f957, dd8d951f | reviewed, delta-checked | merge dev; gate54 |
+| DEF-FINISH (the finish line pairs by the product's positional rule) | ca3a0c4e | reviewed: the test fix is correct; it hid DEF-WHY | gate54 (ACE) |
+| DEF-WHY (process records gain `entry`) | ca332ef7 | written | surface shard (g902), then review; at merge a row in WP6b-2-decisions.md |
+| DEF-TYPEEQ (exact-kind checks by identity, kind_among) | 51101215 | written; surface shard (g901) | review |
+| TQ1-U5b1 (hostile texts, the formatter grid, pilot) | 2b7b9198 | review FAIL (routing checks don't bite); fix round 2 | delta, then U5b2 to U5b4 merge it |
+| TQ1-U5b2, U5b3, U5b4 (F2 prune by group; surface) | | writing, routing checks in the tagged form | review |
+| TQ1-U5e (the duplicates map) | | mapping | ACE reads the map |
+| WP6e-U2k3a, U2k3b (sandbox: confinement; lifecycle, output, the python3 shim) | a935f5ce, 01f65537 | U2k3a PASS; U2k3b in review (frozen list; ACE threat model) | gate54 or 55 |
+| TQ1-U4b (children inherit the parent's import roots) | | todo, first now that gate53 has landed | cut from dev |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U4b |
+| DEF-FINISH follow-on (the finish line pairs by `entry`) | | todo | after DEF-WHY and DEF-FINISH land |
+| WP6e U2f, U2g, U2r | | todo; briefs carry the void rule, a fresh home per agent, harness findings kept apart, pipes only, the client's interpreter and $TMPDIR | after U2k |
