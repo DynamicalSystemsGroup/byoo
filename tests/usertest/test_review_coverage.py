@@ -137,6 +137,7 @@ def test_every_relaxed_part_names_existing_test_nodes_and_existing_supporting_re
         nodes = re.findall(r"([\w/.-]+\.py)::(\w+)", part[4])
         assert nodes, part[:2]
         for file, name in nodes:
+            assert (ROOT / file).is_file(), (part[0], file)
             assert re.search(rf"^def {name}\(", (ROOT / file).read_text(), M), (part[0], file, name)
         assert all((ROOT / p).is_file() for p in paths(part[5])), part[:2]
 
