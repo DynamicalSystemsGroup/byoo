@@ -2,11 +2,11 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
+| **Status** | DRAFT. Approved with `MISSION-2.md` (the scope) and `MISSION-2-prior-art.md` (the prior-art index). |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 41 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452) |
 
-This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
+This states, briefly, the theory byoo implements and where each concept lands in the tool. byoo makes the theory a thin tool for declaring standard operating procedures and carrying them out in place.
 
 ## 1. Generalized dynamical systems
 
@@ -42,11 +42,11 @@ The point byoo takes: **the designer specifies U and f, not g.** Restricting adm
 | Property | A loss V : X → ℝ₊, zero at the desired pattern |
 | Institution | An enduring pattern: ΔV(x) = V(f(x, u)) − V(x) ≤ 0 for all u ∈ Uₓ |
 
-Four further points matter for byoo.
+Five further points matter for byoo.
 
 - **Stability, not arrival.** Stability is persistence of function under disturbance; the equilibrium may be a pattern, not a fixed point. Nothing need be "done".
 - **Second order.** The rules sit inside the state and change too, on a slower horizon (governance acts on the protocols).
-- **Surrogates.** A property V is a measurable surrogate for a goal in the real world, not the goal itself. Holding V in its error ball serves the goal only while the surrogate tracks it; when outcomes show that it no longer does, the party with the authority rescopes V. In byoo that party is command (§4).
+- **Surrogates.** V measures a stand-in for a real-world goal, not the goal itself. Holding V near zero serves the goal only while the stand-in tracks it; when outcomes show it does not, whoever holds the authority rescopes V. In byoo that is command (§4).
 - **Imperfect compliance.** The guarantee holds only for actions within Uₓ; violations are bounded, not assumed away.
 - **Polycentricity.** Each actor has observables and controllables; dynamics split into local action-situations f = [fₖ], with many properties Vⱼ entangled.
 
@@ -61,31 +61,31 @@ Four further points matter for byoo.
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |
-| V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty: command's surrogates for its real-world goals, as drop-in oracles checked by type, in a versioned declaration command may rescope (scope R-7) |
+| V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty: command's surrogates, as typed drop-in oracles in a versioned declaration (scope R-7) |
 | Rules, norms and shared strategies | **Normative guidance**: MUST and MUST NOT bound Uₓ (violations refused); SHOULD and SHOULD NOT shape g without restricting it (warnings); MAY and MAY NOT state freedoms (scope G2, R-5) |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
-| Institution | The conditioned measures held within a small error ball around zero, declared as a tolerance, and visible in the logs; zero need not be attained or held |
-| Trajectory | Logged only as far as the concrete class's fourth part, its **logging policy**, directs (scope R-8, R-9); the state stays in its authoritative systems. The logs are the evidence |
+| Institution | The metrics held within a declared tolerance around zero; zero need not be reached or held |
+| Trajectory | Logged as far as the **logging policy** directs (scope R-8, R-9); the state stays in its authoritative systems |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
-## 4. The three levels, the action arena, the parties and the procedure
+## 4. Levels, arena and parties
 
-Three levels of abstraction: **byoo**, the abstract base for a family of MCP servers that serve the SOP role within an organisation, holds the mechanism and no policy; a **concrete byoo class** is the base equipped with a domain ontology, a process ontology, a logging policy and a metric vector, and is where a procedure is written; an **instance** is a working MCP server of one class, embedded in a concrete action situation, a data product operators use to interpret that situation and coordinate in furtherance of the goals. In machine-learning terms: an abstract family, concrete families, and instances that are data products in production. One class may have any number of instances, one per situation; the theory of §1 to §3 applies to each instance's trajectory.
+The theory applies at the level of an **instance**: one running MCP server of a **concrete class** (byoo equipped with a domain ontology, a process ontology, a metric vector and a logging policy), with its own trajectory. **byoo** itself is the abstract family and holds no policy; a class can have any number of instances.
 
 ![The three levels of abstraction](docs/images/abstraction-levels.svg)
 
-A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly, and report to the instance; machine reach into the world is through sensors and actuators, the points of integration, which the instance reads and drives through its MCP server under declared affordances, like any other system. Nothing reaches a log except through the instance, as its class's logging policy asserts. A byoo instance, a working MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Operators are the primary beneficiaries: together, through the instance's MCP server, they perform the control loop that regulates the real world, and byoo's aim is to make the right way the easy way for them. Command and the custodian are abstract, backgrounded stakeholders.
+An instance works in an **action arena**: the machine systems it reads, writes and calls through declared affordances, and the real world, which it reaches through sensors and actuators or through operators' reports. Every logged event passes through the instance. Operators, the primary beneficiaries, use the instance together to run the control loop that regulates the real world.
 
 ![A byoo instance in its action arena](docs/images/action-arena.svg)
 
 | Party | Its act | In byoo |
 |---|---|---|
-| Command | Sets the objectives, as measures that are surrogates for its real-world goals, provides the SOPs and grants the authorities; informed by real-world outcomes, it rescopes the measures when they drift from the goals: the slower, second-order loop of §2, outside byoo | The metric vector, and the roles and admissibility of the process ontology: declarations byoo carries out |
-| Custodian | Hosts and secures the systems | The runtime (a container image on cloud or local hardware), the persistence points, their affordances and the log stores: systems byoo runs on and does not administer |
-| Operator | Produces outcomes in the real world | The actors of the process; byoo represents their world, shows them their next actions, and records what they did |
+| Command | Sets goals as metrics, provides SOPs, grants authorities; rescopes the metrics from outcomes (the second-order loop of §2) | The metric vector, and the roles and admissibility of the process ontology, as declarations |
+| Custodian | Provides and secures the systems | The runtime, the stores and their affordances: systems byoo runs on and does not administer |
+| Operator | Produces real-world outcomes | The process's actors: byoo shows them their next actions and records what they did |
 
-A written SOP maps onto a concrete byoo class one to one.
+A written SOP maps onto a concrete class:
 
 | SOP | byoo |
 |---|---|
@@ -94,12 +94,12 @@ A written SOP maps onto a concrete byoo class one to one.
 | A step, a decision point | A lifecycle stage; an AICC step |
 | A role and its responsibilities | A role and the actions admissible to it |
 | A record | A fact in its authoritative system |
-| What to log, when, where and how | The logging policy, in the concrete class; the logs live in stores outside it |
+| What to log, when, where and how | The logging policy |
 | A check | Conform, and the metric vector |
 | A sign-off | Confirm, held by a role |
 | A hand-off | The next admissible action passing to another role |
 | A deviation | A declared deviation, with its rationale |
-| The procedure as a document | Rendered from the concrete class's declarations |
+| The procedure as a document | Rendered from the class's declarations |
 
 ## 5. What byoo adds to make the theory usable
 
@@ -110,7 +110,7 @@ A written SOP maps onto a concrete byoo class one to one.
 
 ## 6. What byoo leaves out
 
-- The three parties' own acts (§4); for the custodian's, DSG's governed-compute work is the reference (prior-art index), and it is out of scope.
+- The three parties' own acts (§4). For the custodian's, see governed compute in the prior-art index.
 - Asserting a control law g.
-- Proofs of stability, reachability analysis and simulation: these are tools a concrete application may call, through declared affordances.
+- Proofs of stability, reachability analysis and simulation: tools an instance may call.
 - Contingent derivatives, differential inclusions and the metric-space assumptions they need.
