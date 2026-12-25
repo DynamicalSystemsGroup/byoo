@@ -9,8 +9,10 @@ import importlib
 import sys
 
 import pytest
-from support import hostile
+from support import hostile, sizes
 from support.hostile import CALLS, IMPOSTORS, impostor, quiet
+
+from byoo import shown
 
 # Each id of the catalogue, in order, and the kind its value is ("<its class> < <the class it subclasses>"), built
 # from the text "x". A changed line is a changed catalogue: every test file that takes the id sees it.
@@ -246,3 +248,83 @@ def test_the_catalogue_refuses_to_load_under_another_name():
         sys.modules.pop("hostile", None)
         if held is not None:
             sys.modules["hostile"] = held
+
+
+# ---- the hostile texts
+
+# Each id, in order, and its text: as `ascii` writes it, or for a long text its one character and its length
+PINNED_TEXTS = """
+long: 'n' x 1000000
+newline: 'a\\nb'
+esc: 'a\\x1bb'
+astral: 'a\\U0001f600b'
+rtl: '\\u05d0\\u202e\\u05d1'
+c1: 'a\\x85b'
+nul: 'a\\x00b'
+surrogate: 'a\\ud800b'
+bidi: 'a\\u2066b\\u200fc'
+line-separator: 'a\\u2028b'
+long-newlines: '\\n' x 1000000
+newlines: '\\n' x 1000000
+million: 'x' x 1000000
+escape: 'a\\x1b[31mb\\x1b]0;t\\x07c'
+word: 'w' x 4000
+long name: 'n' x 1000000
+c0: 'a\\x07b\\x00c'
+"""
+SPELLED = {
+    "nul": "\x00",
+    "newline": "\n",
+    "esc": "\x1b",
+    "rtl": "\u202e",
+    "bidi": "\u2066",
+    "c1": "\x85",
+}
+SPELLED |= {"line-separator": "\u2028", "surrogate": "\ud800", "astral": "\U0001f600"}
+
+
+def _pin(text: str) -> str:
+    if len(set(text)) == 1 and len(text) > 1:
+        return f"{text[0]!a} x {len(text)}"
+    return ascii(text)
+
+
+def test_the_hostile_texts_are_pinned():
+    pinned = PINNED_TEXTS.strip().split("\n")
+    assert [f"{k}: {_pin(v)}" for k, v in hostile.HOSTILE_TEXTS.items()] == pinned
+
+
+def test_the_combined_text_holds_each_hostile_character_where_a_shown_name_keeps_it_and_is_long():
+    text = hostile.combined()
+    # a shown name keeps its first characters, escaped (each to at most ten)
+    head = text[: shown.NAME_SHOWN // 10]
+    assert [k for k, c in SPELLED.items() if c not in head] == []
+    assert set(hostile.COMBINED_PARTS) == set(SPELLED) and len(text) > sizes.FAR_OVER_TEXT
+    assert text.endswith(hostile.HOSTILE_TEXTS["long"])
+
+
+def test_a_combined_text_leaves_out_exactly_the_parts_named():
+    text = hostile.combined("nul", "surrogate", "long")
+    assert "\x00" not in text and "\ud800" not in text and len(text) < shown.NAME_SHOWN
+    assert [k for k, c in SPELLED.items() if c not in text] == ["nul", "surrogate"]
+    assert hostile.combined("long") + hostile.HOSTILE_TEXTS["long"] == hostile.combined()
+    with pytest.raises(KeyError):
+        hostile.combined("no such part")
+
+
+def test_the_spy_sees_a_text_the_formatter_shows_whole_or_by_its_head(monkeypatch):
+    seen = hostile.formatter_spy(monkeypatch)
+    short, long = hostile.combined("long"), hostile.combined()
+    shown.shown_name(short)
+    shown.bounded_text(long)
+    assert hostile.shown_through_formatter(seen, short)
+    assert hostile.shown_through_formatter(seen, long)
+
+
+def test_the_spy_does_not_take_a_text_written_by_other_code_or_inside_another_text(monkeypatch):
+    seen = hostile.formatter_spy(monkeypatch)
+    text = hostile.combined()
+    ascii(text[: shown.NAME_SHOWN])
+    shown.bounded_text("a reason about " + text)
+    assert seen, "the formatter was not seen at all"
+    assert not hostile.shown_through_formatter(seen, text)

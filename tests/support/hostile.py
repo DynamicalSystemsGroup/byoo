@@ -432,3 +432,25 @@ def grid(sites: Mapping[str, Any], values: Mapping[str, Any], sep: str = "-") ->
         for sn, s in sites.items()
         for vn, v in values.items()
     ]
+
+
+# ---- hostile texts: what a text that a caller gives may hold, for the checks that a text is shown bounded ----
+
+HOSTILE_TEXTS: dict[str, str] = {}
+COMBINED_PARTS: tuple[str, ...] = ()
+
+
+def combined(*leave_out: str) -> str:
+    """One text that holds every part of `COMBINED_PARTS` but those named, then the long text (unless "long" is
+    named)."""
+    return ""
+
+
+def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """The texts the formatter escapes from now on."""
+    return []
+
+
+def shown_through_formatter(seen: list[str], text: str) -> bool:
+    """Whether the formatter, which escaped `seen`, read `text` as a text of its own."""
+    return False
