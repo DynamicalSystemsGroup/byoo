@@ -300,7 +300,7 @@ def turtle(kind="Waiver", pred="constraint", obj='"x"', datatype=""):
 
 XSD_TIME = "^^<http://www.w3.org/2001/XMLSchema#dateTime>"
 READER_NAMES = [k for k in NAMES if k not in ("long", "nul", "surrogate")]
-TEXT_LINE_SITE = kept("esc", "nul", "surrogate", "long")  # an actor or subject of a command line
+TEXT_LINE_SITE = kept("esc", "nul", "surrogate", "long")  # a subject of a command line
 SINCE_SITE = kept("nul", "surrogate")  # a since (cut to a long text)
 
 
@@ -552,11 +552,12 @@ def test_the_check_lines_show_a_hostile_page_name_in_bounded_printable_lines(tmp
     assert out.count("\n") == 3, out[:300]  # the finding and its two fixes, one line each
 
 
-@pytest.mark.parametrize("key", READER_SITE)
+# a store is made at each of these paths, so each is an accepted text: never pruned
+@pytest.mark.parametrize("key", READER_NAMES)
 def test_the_command_shows_a_hostile_vault_path_and_file_name_in_bounded_printable_lines(
     tmp_path, key, seen
 ):
-    name = READER_SITE[key]
+    name = NAMES[key]
     vault = tmp_path / name
     with routed(seen, str(vault)):
         code, out, err = run("check", "--vault", str(vault))
@@ -577,11 +578,12 @@ def test_the_command_shows_a_hostile_vault_path_and_file_name_in_bounded_printab
     lines_hold(out, name)
 
 
-@pytest.mark.parametrize("key", TEXT_LINE_SITE)
+# each actor is accepted (the append is made): never pruned
+@pytest.mark.parametrize("key", [k for k in TEXT_NAMES if k != "long"])
 def test_the_line_that_reports_an_append_shows_a_hostile_actor_in_one_bounded_printable_line(
     tmp_path, key, seen
 ):
-    name = TEXT_LINE_SITE[key]
+    name = NAMES[key]
     cmd.init_store(tmp_path)
     with routed(seen, name):
         code, out, err = run("sign-off", "--vault", str(tmp_path), "--over", "x", "--actor", name)
