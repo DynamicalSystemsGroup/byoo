@@ -21,6 +21,9 @@ every run carries (the rulings on how runs are made) and the sandbox's own form 
 - a run past its time is stopped with TERM, never INT: the sandbox then exits 143;
 - processes the agent left behind are recorded, with their pids, as harness findings and stopped by pid;
 - a client source the sandbox refuses is refused before anything runs (exit 2);
+- with `--shared NAME=PATH` the agent is given PATH (made new, or empty) as a shared folder, named by its
+  variable NAME: it writes there, and the caller reads what it wrote while the run goes on (a container's
+  mount, say); the folder is left in place after the run; the sandbox still refuses a repository read;
 - `DIR/run.json` records the command, the exit status, the stop, the leftovers and the harness findings.
 
 On Linux the sandbox (bwrap) ends its pid namespace when TERM stops it: the client's own TERM trap never runs,
@@ -458,3 +461,48 @@ def test_an_open_channel_keeps_the_input_open_until_the_runs_time_ends(tmp_path)
     assert transcript(out)[-1]["text"] == "the agent's input was closed: the run ended", transcript(
         out
     )
+
+
+def test_the_agent_writes_a_shared_folder_the_caller_reads_while_the_run_goes_on(tmp_path):
+    client = stand_in(
+        tmp_path,
+        'echo "[project]" > "$ENTRY_DIR/pyproject.toml"\n'
+        'cat "$ENTRY_DIR/../neighbour.txt" >/dev/null 2>&1 && echo neighbour-read\n'
+        '/bin/cat "$0" >/dev/null 2>&1 && echo repository-read\n'
+        'while [ ! -e "$ENTRY_DIR/seen" ]; do sleep 0.2; done\necho done\n',
+    )
+    (tmp_path / "neighbour.txt").write_text("a neighbour of the shared folder\n")
+    shared, out = tmp_path / "maker", tmp_path / "run"
+    command = [
+        "/bin/sh",
+        "-c",
+        'exec "$SANDBOX_CLIENT/client/agent.sh" "$0"',
+        str(ROOT / "AGENTS.md"),
+    ]
+    running = started(
+        out, "--client", str(client), "--shared", f"ENTRY_DIR={shared}", command=command
+    )
+    try:
+        until(lambda: (shared / "pyproject.toml").is_file(), running)
+        assert (shared / "pyproject.toml").read_text() == "[project]\n"  # while the run goes on
+        assert running.poll() is None
+        (shared / "seen").touch()
+    finally:
+        status = ended(running)
+    assert status == 0, running.stderr.read()[-800:]
+    assert said(out) == ["done"], said(out)
+    assert (shared / "pyproject.toml").is_file()  # left in place
+    assert record(out)["shared"] == {"ENTRY_DIR": str(shared.resolve())}, record(out)
+
+
+def test_a_shared_folder_that_is_not_empty_is_refused_before_anything_runs(tmp_path):
+    shared = tmp_path / "maker"
+    shared.mkdir()
+    (shared / "left.txt").write_text("left\n")
+    out = tmp_path / "run"
+    done = harness(out, "--shared", f"ENTRY_DIR={shared}", command=["/usr/bin/true"])
+    assert done.returncode == 2 and "is not a new or empty folder" in done.stderr, (
+        done.returncode,
+        done.stderr,
+    )
+    assert not (out / "agent.out").exists()
