@@ -857,7 +857,10 @@ def test_the_ordinary_texts_of_the_entry_points_are_as_they_were():
 
 # ---- a name that is no text is shown without running a method of it -----------------------------------------
 
-KINDS = {"a raising repr": RaisingRepr(), "an int": 5, "a float": 1.5, "a tuple": ("a", "b")}
+KINDS = {
+    **{k: hostile.impostor(k) for k in ("a raising repr", "an int", "a float")},
+    "a tuple": ("a", "b"),
+}
 
 KIND_SITES = {
     "admissibility, the stage asked": lambda k: adm(make(**entry_for(stage="s1"))).check(
