@@ -380,3 +380,13 @@ Merged into dev: gate58b (DEF-FINISH-2, WP6e-U2k4, WP6e-U2f, DEF-HARNESS-LINUX; 
 | TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b | 4f010736, e735d4cc, 763d98da, ad037d80, f17a2e5d, a9397c82 | reviewed; fix rounds checked | gate60 |
 | TQ1-U5b5a (echo_bounded_more, records_port_content) | | writer running | review, then gate60 |
 | WP6e U3 to U6 | | todo | after U2 lands (gate59b) |
+
+## State at 25 Dec 07:05 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate59b (WP6e-U2w, U2d, U2r, U2g, U2h, TQ1-U5f, DEF-SEAM-SC51; e05ac852). macOS g59 plus the partial re-gate g59b (ACE, 25 Dec 05:45) green; ci/gate59b green. WP6e U2 is all on dev.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b | gate60 8953f8ed | ci/gate60 green; macOS g60 full running | merge on g60 DONE |
+| TQ1-U5b5a | 11019b1b | reviewed PASS (fix delta-checked) | gate61 (the last TQ1 unit) |
+| WP6e U3 to U6 | | todo | scope and cut, now that U2 is on dev |

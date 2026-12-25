@@ -288,3 +288,4 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
     - ci/gate60 is running; macOS g60 full is queued after g59b.
   - **Writing:** TQ1-U5b5a (for gate61). **Next:** WP6e U3 to U6 after gate59b lands.
   - **To take over:** gate trees under byoo-wt/gate-trees (gate59, gate59b, gate60). Verdicts are $S/g59-, g59b- and g60-verdict.txt (S = /private/tmp/claude-501/s/028331487638/scratchpad). Merge messages are drafted in PM6's scratchpad in the 62a5da91 form.
+- **07:05 update:** gate59b MERGED (e05ac852); its units, trees and ci branch are cleaned up. gate60 (8953f8ed): ci/gate60 green, macOS g60 full running; the merge message is drafted in PM6's scratchpad (g60-merge-msg.txt; fill in g60's numbers). TQ1-U5b5a PASS (11019b1b) goes to gate61, the last TQ1 unit. Next: WP6e U3 to U6.
