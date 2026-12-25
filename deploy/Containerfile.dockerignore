@@ -13,6 +13,7 @@
 !packages/agentic-entry/README.md
 !packages/ant-entry/README.md
 !packages/glossary-entry/README.md
+!packages/byoo-registry/README.md
 !packages/byoo-surface/README.md
 !src
 !packages/*/pyproject.toml
