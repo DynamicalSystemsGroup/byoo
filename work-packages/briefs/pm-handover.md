@@ -261,3 +261,9 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2h:** round 2 written into its brief (the run identities in bindings-usertest.json under a flag; WP6f's D7 untouched, per the ACE). It starts after U2d passes review.
   - **WP6e-U2r:** reverting its held identity commit, then its two-part review.
   - **Machine:** g57b's s3 is at about 66% on macOS; ci/gate58 is running.
+- **04:37 update:**
+  - **WP6e-U2d:** PASS (c4be0df3, after its fix delta); goes to gate59 with U2w.
+  - **WP6e-U2h:** round 2 running (merges U2d; the run identities in bindings-usertest.json under a flag; walker layering; README).
+  - **WP6e-U2g:** three reviews running on b4a7a3d4. A small round is adding the ACE's UC-3 (i) wording and naming the automated test.
+  - **WP6e-U2r:** RECORDS review running (596b9799).
+  - **Machine:** g57b's s3 is at 90% on macOS; ci/gate58 is in progress.
