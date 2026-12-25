@@ -519,11 +519,9 @@ def formatter_spy(monkeypatch: pytest.MonkeyPatch) -> list[str]:
     return seen
 
 
-_HEAD = 64
-"""The first characters of a text by which a place is searched for it as given or as `ascii` writes it."""
 _SHORT = 8
-"""The first characters of a text by which a place is searched for it escaped twice (a form no formatter writes, so
-a short head is enough)."""
+"""The first characters of a text by which a place is searched for it: any write of the text, cut to `_SHORT`
+characters or longer, holds them (raw, as `ascii`, `repr` or the formatter writes them, or escaped twice)."""
 _RUN = 16
 """The least run of the text's last character (the combined text ends in a run of plain letters, which survives every
 escaping) taken as a trace of the text in a place."""
@@ -554,18 +552,32 @@ def _escaped_again(head: str) -> set[str]:
     return {ascii(ascii(head)[1:-1])[1:-1], _written(head).replace("\\", "\\\\")} - {_written(head)}
 
 
+def _heads(place: str, text: str) -> list[bool]:
+    """For each place where `place` holds the first `_SHORT` characters of `text` as the formatter writes them,
+    whether they stand right after `TAG` (with at most the formatter's quote between): the formatter returned them,
+    and did not show them whole again inside a text of the site's own (no site needs an id prefix allowed there)."""
+    written = _written(text[:_SHORT])
+    lead = re.compile(f"{TAG}['\"]?$")
+    return [
+        bool(lead.search(place, 0, m.start()))
+        for m in re.finditer(f"(?={re.escape(written)})", place)
+    ]
+
+
 def bypassed(place: str, text: str) -> bool:
     """Whether `place` (a text a site made while `formatter_spy` was on) holds `text` in a form the formatter did not
-    return: raw, as `ascii` writes it, or either inside a text the formatter then showed whole, however many times
-    it was escaped, or its first characters escaped twice, however few of them; a place with no trace of the text
-    does not."""
-    head = text[:_HEAD]
+    return, cut to any length from `_SHORT` characters up: raw, as `ascii` or `repr` writes it, escaped twice, or
+    inside a text the formatter then showed whole (where its first characters, or its trace, do not stand right
+    after `TAG`); a place with no trace of the text does not."""
+    head = text[:_SHORT]
     written = _written(head)
-    if any(other != written and other in place for other in (head, ascii(head)[1:-1])):
+    if any(
+        other != written and other in place for other in (head, ascii(head)[1:-1], repr(head)[1:-1])
+    ):
         return True
-    if any(twice in place for twice in _escaped_again(text[:_SHORT])):
+    if any(twice in place for twice in _escaped_again(head)):
         return True
-    return not all(_traces(place, text))
+    return not all(_heads(place, text)) or not all(_traces(place, text))
 
 
 def shown_through_formatter(place: str, text: str) -> bool:

@@ -416,3 +416,33 @@ def test_a_place_that_holds_the_first_characters_of_the_text_escaped_twice_bypas
             ):
                 assert hostile.bypassed(place, text), (n, ascii(place[:200]))
                 assert not hostile.shown_through_formatter(place, text), (n, ascii(place[:200]))
+
+
+def test_a_place_that_holds_the_head_of_the_text_raw_by_repr_or_by_ascii_bypasses_it_however_short(
+    monkeypatch,
+):
+    """A write cut under the trace's run is still seen by its first characters: raw, by `repr` or by `ascii`, at 8,
+    12, 20 and 63 characters, alone or beside the formatter's output."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    good = shown.shown_name(text)
+    for n in (8, 12, 20, 63):
+        head = text[:n]
+        for bad in (head, repr(head), ascii(head), f"{head!r}"[1:-1], ascii(head)[1:-1]):
+            for place in (f"x {bad}", f"tier {good} or {bad}", f"{bad}, {good}"):
+                assert hostile.bypassed(place, text), (n, ascii(place[:200]))
+                assert not hostile.shown_through_formatter(place, text), (n, ascii(place[:200]))
+
+
+def test_the_formatters_tagged_output_and_a_text_it_shows_whole_do_not_bypass(monkeypatch):
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    for place in (
+        shown.shown_name(text),
+        shown.shown_repr(text),
+        f"tier {shown.shown_name(text)}; as {shown.shown_repr(text)}",
+        shown.bounded_text(text),
+        shown.bounded_text(f"tier {shown.shown_repr(text)}"),
+    ):
+        assert not hostile.bypassed(place, text), ascii(place[:200])
+        assert hostile.shown_through_formatter(place, text), ascii(place[:200])
