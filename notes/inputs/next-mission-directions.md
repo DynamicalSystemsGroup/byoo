@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:28 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:29 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -166,3 +166,9 @@ Said at about 11:28. One word naming private proposals is replaced by a bracket.
 > last thing which draws on the [proposals]; we need a place to persist event logs so they don't bloat the context of the byoo model.
 >
 > i would make this a fourth attribute of the base class but since byoo has well defined process ontology, domain ontology and metrics; and its derived from controls the event logs are the persisted trajectory information we just need to express what gets stored and where it gets stored. the "history" it could get huge so we should treat it with existing best practices for big data.
+
+## 25. The history is a logging policy
+
+Said at about 11:29.
+
+> we should not assume we're persisting the full state. this 4th attribute is where a policy about what needs to get logged, how and where is asserted

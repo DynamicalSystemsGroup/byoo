@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 24 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 25 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -63,7 +63,7 @@ Four further points matter for byoo.
 | V, the properties | The **metric vector** V : X → ℝ₊ⁿ, possibly empty; its functions are drop-in oracles, checked by type |
 | ΔV ≤ 0 | An **improvement rule** the process may require of the estimated change: elementwise (no Vⱼ rises) or directional (⟨w, ΔV⟩ ≤ 0 for a declared w) |
 | Institution | The declared properties holding over time, visible in the trajectory |
-| Trajectory | The **history**, the fourth part of a model: events recorded where the model declares, kept out of its working state, append-only and partitioned; the evidence |
+| Trajectory | Recorded as far as the **history**, the fourth part of a model, asserts: a logging policy saying what is logged, how and where. The state itself stays in its authoritative systems; logs are kept out of the model's working state, append-only and partitioned; they are the evidence |
 | Observables and controllables | What each role may read, and may do |
 | Second-order change | Out of Mission 2's scope as a governed action; the versions each action ran under are recorded |
 
@@ -86,7 +86,7 @@ A written SOP maps onto a concrete byoo model one to one.
 | A step, a decision point | A lifecycle stage; an AICC step |
 | A role and its responsibilities | A role and the actions admissible to it |
 | A record | A fact in its authoritative system |
-| The log of what happened | The history |
+| What must be logged, how and where | The history: the logging policy |
 | A check | Conform, and the metric vector |
 | A sign-off | Confirm, held by a role |
 | A hand-off | The next admissible action passing to another role |

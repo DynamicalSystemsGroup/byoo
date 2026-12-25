@@ -6,13 +6,13 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 24); the primer and the prior-art index; the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 25); the primer and the prior-art index; the first mission and its records |
 
 ## Intent
 
 An organisation runs on standard operating procedures, and its people and agents enact them. byoo is to make a procedure **machine-mediated**: written as a model that helps the people and agents carrying it out, not only a text that describes it. For whoever is acting, byoo shows what is theirs to do now, what they may do and why, and how an action would move the organisation's measures; it checks the action, carries out what can be carried out in the systems involved, records what was done in the world, and keeps the record.
 
-A concrete byoo model has four parts: a **domain ontology** (the state space, whose facts live in systems byoo does not own), a **process ontology** (the protocol, built from two loopy blocks, lifecycle and AICC), a **metric vector** (losses that the organisation wants driven towards zero, possibly none) and a **history** (the persisted trajectory: what is recorded and where). The history can grow very large, so it is kept out of the model's working state and stored by the established practice for large data: append-only, partitioned, snapshotted, read on demand. The primer gives the theory behind them, *Protocols and Institutions* over generalised dynamical systems; this mission makes it a tool, not a theory paper.
+A concrete byoo model has four parts: a **domain ontology** (the state space, whose facts live in systems byoo does not own), a **process ontology** (the protocol, built from two loopy blocks, lifecycle and AICC), a **metric vector** (losses that the organisation wants driven towards zero, possibly none) and a **history**: the policy that asserts what is logged, how and where. byoo does not assume it persists the full state, which lives in its authoritative systems; it logs what the policy asserts and nothing more. Logs can grow very large, so they are kept out of the model's working state and stored by established big-data practice: append-only, partitioned, read on demand.
 
 DSG has built this pattern many times, each time bespoke, inside one application (the prior-art index catalogues sixteen such systems). They struggled for lack of legibility, familiarity and ease of use, above all for the operators who had to work in them. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than the idea needs. This mission refactors byoo to the idea, keeps it thin, and makes each catalogued system expressible as a concrete byoo model. It comes before the documentation site (#32) and the PyPI release (#31).
 
@@ -22,7 +22,7 @@ DSG has built this pattern many times, each time bespoke, inside one application
 |---|---|---|
 | **Operators** (people and agents) | Produce the real-world outcomes the model only represents | To see what is theirs to do across every running case, act where they already work, deviate with a recorded reason, and spend less effort than without byoo |
 | **Command** | Sets the objectives, as measures, and grants the authorities | Objectives and authorities written as declarations byoo carries out; a record it can trust |
-| **Custodians** | Host and secure the systems, including where the history is stored | byoo to run on the systems they provide, through declared affordances, administering nothing; a history whose size, partitioning and retention they can plan for |
+| **Custodians** | Host and secure the systems, including where logs are stored | byoo to run on the systems they provide, through declared affordances, administering nothing; logs whose size, partitioning and retention they can plan for |
 | **Model authors** | Write an organisation's procedure as a byoo model | To write a model from a written procedure with no byoo code beyond their oracles, and to read it back as the procedure |
 | **DSG** | Owns the catalogued systems and the applications to come | One thin tool to build them on, instead of another bespoke one |
 | **The chief engineer** | Product owner and accountable supervisor | A package he can use, not an overbuilt one; problem-level questions only |
@@ -33,11 +33,11 @@ An operator, working where they already work, sees what is theirs to do across e
 
 ## Goals
 
-- **G1. Four parts, behind contracts.** A model is assembled from a domain ontology, a process ontology, a metric vector and a history, behind contracts that assume no representation and no surface, with typed errors so that a conformance finding is never confused with a bug.
+- **G1. Four parts, behind contracts.** A model is assembled from a domain ontology, a process ontology, a metric vector and a history (a logging policy), behind contracts that assume no representation and no surface, with typed errors so that a conformance finding is never confused with a bug.
 - **G2. Procedures from two loopy blocks.** Lifecycles and AICC loops (AICC inside lifecycle stages) express the procedure; it runs as many cases at once; admissibility depends on role, stage, step, observed state, affordances and, where required, the estimated change in the measures.
 - **G3. A domain over systems byoo does not own.** Each kind of fact has one authoritative system; byoo observes them, notices outside change and never overwrites it; moving facts between systems is itself a declared action.
 - **G4. The metric vector.** Command's objectives as drop-in oracles, typed and computed when the process calls for them; each proposed action's effect is estimated; the process may require elementwise or directional improvement.
-- **G5. The history.** The trajectory is persisted where the model declares, as events that keep what byoo landed, what it observed, what operators reported doing in the world and every deviation, each distinguished and attributed; it never bloats the model's working state, and it is stored, partitioned, snapshotted and retained by established big-data practice.
+- **G5. The history.** A logging policy, part of the model, asserts which events are logged, which of their details, in what form and to which store; byoo logs exactly that, never assuming the full state is persisted. What is logged keeps what byoo landed, what it observed, what operators reported doing in the world and each deviation distinct and attributed; logs never bloat the model's working state and are kept by established big-data practice.
 - **G6. The operator first.** Each model renders as a readable procedure; each operator sees what is theirs to do; the command line and MCP serve operators where they already work.
 - **G7. Examples that test the idea.** The existing processes and domains rebuilt; RDF, SysML v2, SQLite and MongoDB usable (OD-2); OB-CAIE and DEER with CA/CP as pattern examples; the catalogue outlined.
 - **G8. Simpler.** Smaller, clearer and leaner in dependencies than at M3 (OD-3).
@@ -49,7 +49,8 @@ An operator, working where they already work, sees what is theirs to do across e
 - Identity: an actor is a GitHub handle; users bring their own credentials for other systems (OD-2).
 - Changing ontologies, measures or authorities through byoo as governed actions; the versions an action ran under are recorded *(default)*.
 - A third building block, a general workflow engine, or a tradespace adapter *(default)*.
-- A data platform or query engine for the history: analysis over it is a tool an application calls *(default)*.
+- Persisting the full state, or rebuilding it from logs: the state lives in its authoritative systems.
+- A data platform or query engine for the logs: analysis over them is a tool an application calls *(default)*.
 - Rebuilding the catalogued systems (they are outlined, not refactored); domains beyond G7; surfaces beyond the command line and MCP *(default)*.
 - The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
 
@@ -64,8 +65,8 @@ Research and design come before any heavy refactoring. The work breakdown for ph
 | Phase | What happens | Output | Gate |
 |---|---|---|---|
 | 0. Close Mission 1 | M3 merged; WP6e's harness and security fixes land | A clean `main` | The chief engineer's merge |
-| 1. Research spikes | Read-only questions the primer and the index leave open: Flexo MMS and SysML v2 tooling, SQLite and MongoDB access, pipeline-style oracle interfaces, event-log practice for large histories (event sourcing, columnar and table formats, partitioning, compaction, snapshots), the fit with DSG's mission-twin work | D-1 | ACE |
-| 2. Design spikes | The concept audit of today's base; the catalogue outlined as byoo models; trade studies for hard-to-undo choices; throwaway prototypes of cases, the operator's view, the rendered procedure, the metric vector and the history on two or three catalogued systems; the contracts drafted | D-2, D-3 | **The chief engineer's design review**; milestone PR |
+| 1. Research spikes | Read-only questions the primer and the index leave open: Flexo MMS and SysML v2 tooling, SQLite and MongoDB access, pipeline-style oracle interfaces, logging practice for large event logs (structured events, columnar and table formats, partitioning, compaction, retention), the fit with DSG's mission-twin work | D-1 | ACE |
+| 2. Design spikes | The concept audit of today's base; the catalogue outlined as byoo models; trade studies for hard-to-undo choices; throwaway prototypes of cases, the operator's view, the rendered procedure, the metric vector and a logging policy on two or three catalogued systems; the contracts drafted | D-2, D-3 | **The chief engineer's design review**; milestone PR |
 | 3. Contracts and core | The contracts written; the base refactored to them, behaviour preserved, SCAT's suite green | D-4, D-5 | ACE |
 | 4. Representations and examples | The four representations; the existing examples rebuilt; the pattern examples, in parallel where files are disjoint | D-6, D-7 | ACE; milestone PR |
 | 5. Operator surface | The operator's view, the rendered procedure, the guides; WP6e's runs and the rest of WP7 on the rebuilt examples | D-8, D-9 | ACE |
@@ -77,8 +78,8 @@ Research and design come before any heavy refactoring. The work breakdown for ph
 |---|---|---|
 | D-1 | **Research record**: what byoo takes from each open question, with sources | G1 to G4, G7 |
 | D-2 | **Design record**: the concept audit (each concept of today's base kept, made a block, moved out or removed, with its reason); the catalogue outlines; the prototypes' findings | G1 to G8 |
-| D-3 | **Trade studies and draft contracts**: how the blocks and the metric vector are declared, the domain interface across the four representations, the oracle interface, the history's event schema and stores, the relation to `gds-core`, the tools for SysML v2, SQLite and MongoDB | G1 to G4, G8 |
-| D-4 | **The contracts**: domain, process, metric vector, history, and the drill-down by stage and step | G1 to G5 |
+| D-3 | **Trade studies and draft contracts**: how the blocks and the metric vector are declared, the domain interface across the four representations, the oracle interface, how a logging policy is declared, the event schema and the stores, the relation to `gds-core`, the tools for SysML v2, SQLite and MongoDB | G1 to G4, G8 |
+| D-4 | **The contracts**: domain, process, metric vector, logging policy, and the drill-down by stage and step | G1 to G5 |
 | D-5 | **The refactored base** | G1 to G5 |
 | D-6 | **The four representations**, each with an example, and one example spanning more than one system | G3, G7 |
 | D-7 | **The examples**: the existing processes and domains rebuilt; the OB-CAIE and CA/CP pattern examples | G7 |
@@ -90,15 +91,15 @@ Research and design come before any heavy refactoring. The work breakdown for ph
 
 | ID | Requirement | Checked by |
 |---|---|---|
-| R-1 | A model is assembled from a domain ontology, a process ontology, a metric vector, which may be empty, and a history; assembly refuses an inconsistent one, naming the part and the fault | Contract tests, including an empty metric vector |
+| R-1 | A model is assembled from a domain ontology, a process ontology, a metric vector, which may be empty, and a logging policy; assembly refuses an inconsistent one, naming the part and the fault | Contract tests, including an empty metric vector |
 | R-2 | The core imports no library of any one representation or surface; the command line and MCP are adapters over one interface | An import-graph test |
 | R-3 | Each example process is built from the blocks; a lifecycle may re-enter its stages, an AICC loop may run again, nothing requires a final state; a procedure runs as many cases at once, each with its own position | A test that cycles each block; a test with three cases at different stages |
 | R-4 | The admissible actions depend only on stage, step, observed state, role, affordances and, where improvement is required, the estimated change in V; each comes with its guidance; an operator's view lists, across all cases, the actions their role holds now | Tests that vary each input alone; a test with two roles |
 | R-5 | Refusals and errors are typed and distinct: a conformance finding, not permitted (including a write beyond what stage and step allow), not afforded, stale, improvement rule broken, malformed oracle output, and a failure of the code | A contract test per representation that plants each |
 | R-6 | Each kind of fact has exactly one declared authority; observations record source and time, derived facts their inputs; an outside change is detected and a landing on it refused, never overwritten; for each write the process declares what a refused confirm leaves (deferred, staged, or undone by a declared compensating action) | Assembly refuses none or two; tests of an outside change and a refused confirm per representation |
 | R-7 | An oracle that does not implement the interface is refused at assembly, and an output that is not a finite, non-negative vector of the declared length at run time; an oracle built in an outside pipeline drops in unchanged; V is computed when the process calls for it, estimated for each trial, and the declared improvement rule applied; V is never summed unless the process declares that direction | Contract tests per malformed case; an action that lowers one loss and raises another, under each rule |
-| R-8 | The history keeps each AICC pass and each computation of V, and distinguishes what byoo landed, what it observed, what an operator reported doing in the world (with evidence) and each deviation (admissible only where declared, to the role named, with a rationale) | A test that records one of each and reads them back |
-| R-9 | The model declares what the history records and where; events are append-only and immutable, each with a schema version, case, time, actor, kind and content hash, partitioned at least by time and case; the history is written through a store interface, so the store is the application's choice; the model's working state and the time to answer an operator do not grow with the length of the history; state is rebuilt from the latest snapshot plus the events after it; retention is declared | Tests with a long synthetic history (size and latency flat), a rebuild from snapshot matching the live picture, and an attempted rewrite refused |
+| R-8 | What is logged is attributed and distinguishes what byoo landed, what it observed, what an operator reported doing in the world (with evidence) and each deviation (admissible only where declared, to the role named, with a rationale, and always logged); AICC passes and computations of V are kinds of event a policy may log | A test that logs one of each and reads them back |
+| R-9 | The model asserts a logging policy: which kinds of event are logged, which of their details, at what granularity, in what form and to which store; byoo logs exactly what it asserts and assumes no persistence of the full state; logged events are append-only and immutable, each with a schema version, case, time, actor, kind and content hash, partitioned at least by time and case, written through a store interface; the model's working state and the time to answer an operator do not grow with the length of the logs; retention is declared | Two policies over the same run log different things and nothing beyond what each asserts; a long synthetic log keeps size and latency flat; an attempted rewrite is refused |
 | R-10 | Each model renders, from its declarations alone, a readable procedure: purpose, roles, stages and steps, checks, sign-offs, measures and guidance | Each example's rendering, read by the chief engineer |
 | R-11 | Each representation passes the shared contract suite and runs its example through the command line and MCP; each pattern example runs end to end adding no code to the core; SCAT's behaviour is preserved, any changed SCAT test listed and approved | The suites, end-to-end tests and SCAT's suite in CI |
 | R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no runtime dependency beyond the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and dependency lists, at M3 and at the end |
@@ -124,7 +125,7 @@ Good enough is met, no open item remains unresolved, and the supervisor has acce
 - Authority is declared per kind of fact, not per record; D-1 and D-3 may refine the grain *(default)*.
 - The oracle interface follows the data-science pipeline convention (a batch of observed states in, one row of losses per state out, with metric names) and needs no pipeline library; what an oracle should satisfy beyond its type is guidance for authors, not a check; an oracle that cannot evaluate a state returns a typed "cannot be determined" *(default)*.
 - R-12 counts the core without the representation implementations, reported beside it in D-10; the MCP SDK stays in the surface package unless D-3 finds the core needs it *(default)*.
-- The default history store is local, append-only files partitioned by date and case, needing nothing beyond the standard library; columnar formats, table formats and remote stores are stores chosen by D-3's study, outside the core *(default)*.
+- The default log store is local, append-only files partitioned by date and case, needing nothing beyond the standard library; columnar formats, table formats and remote stores are stores chosen by D-3's study, outside the core *(default)*.
 - SQLite and MongoDB are tested against real local stores, not mocks; `gds-core` and the tools of D-3 are chosen by study *(default)*.
 - The pattern examples are synthetic and borrow structure only *(default)*.
 - The command is `byoo` *(default)*.
