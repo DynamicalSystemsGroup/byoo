@@ -35,7 +35,7 @@ from byoo_surface.layer.store import Intent, VersionMoved, digest
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
 from entries_kit import waiver_params
-from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
+from surface_kit import ANA, BO, SEED, as_held, bindings_for, crate, kind_installed, surface
 
 from byoo.step import StepRefusalKind, TrialCopy
 
@@ -584,7 +584,7 @@ def test_SN17_a_whole_set_write_is_one_commit_and_one_move_of_the_version_ref(tm
     assert _commits(a.store) == commits + 1 and len(_reflog(a.store)) == moves + 1
     t = ops.trajectory(a.session(ANA, INSTANCE))
     assert t.entries == (*before_t.entries, *entries)
-    assert t.process_records == (*before_t.process_records, *records)
+    assert as_held(t.process_records) == (*as_held(before_t.process_records), *records)
     acts = a.store.history(INSTANCE)
     assert [x.action for x in acts[-3:]] == ["pack", "excuse", "pack"]
     assert (
