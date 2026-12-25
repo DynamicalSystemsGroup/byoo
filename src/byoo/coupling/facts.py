@@ -13,6 +13,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 from byoo.coupling.declaration import Facts, OwnConstraint, Reason, StatusSet, TierSet
+from byoo.kinds_of import kind_among
 from byoo.shown import shown_name, shown_repr
 
 _NAME = "a name that is exactly a str"
@@ -33,13 +34,13 @@ def facts_kinds(facts: object) -> tuple[Reason, ...]:
             add(rr, where, what, value, "which is not exactly a str", _NAME)
 
     def names(rr: str, where: str, what: str, value: object, kinds: tuple, kind: str) -> None:
-        if type(value) not in kinds:
+        if not kind_among(type(value), kinds):
             add(rr, where, what, value, f"which is not a {kind}", f"a {kind} of names")
             return
         members(rr, where, what, value)
 
     def members(rr: str, where: str, what: str, value: object) -> None:
-        if type(value) in (set, frozenset):
+        if kind_among(type(value), (set, frozenset)):
             # every member is judged, however many (a set is read whole: the capped sort of `byoo.shown` is for a
             # text, and would leave the members past its cap unjudged); the reasons come in an order of their own
             # text, which does not depend on the hash seed
@@ -84,7 +85,7 @@ def facts_kinds(facts: object) -> tuple[Reason, ...]:
             name("RR-57", where, f"tier of {label}", c.tier)
             name("RR-57", where, f"sense of {label}", c.sense)
     where = "facts, derived"
-    if type(facts.derived) not in _EITHER:
+    if not kind_among(type(facts.derived), _EITHER):
         add(
             "RR-57",
             where,

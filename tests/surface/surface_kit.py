@@ -25,7 +25,7 @@ from byoo_surface.layer.session import Surface
 from entries_kit import *
 from entries_kit import ant_bundle, crates_bundle, scat_bundle
 
-from byoo.step import InMemoryTrialPort, Step, TrialCopy
+from byoo.step import InMemoryTrialPort, ProcessRecord, Step, TrialCopy
 
 ROOT = Path(__file__).resolve().parents[2]
 PACKAGE = ROOT / "packages" / "byoo-surface"
@@ -141,6 +141,12 @@ def direct_step(installed: Installed, copy: TrialCopy, version: str | None = Non
         judge=installed.judge,
         clock=clock,
     )
+
+
+def as_held(records: Iterable[ProcessRecord]) -> tuple[ProcessRecord, ...]:
+    """Process records as the store holds them: the trajectory answer's, without the `entry` each names."""
+    names = [f.name for f in dataclasses.fields(ProcessRecord)]
+    return tuple(ProcessRecord(**{n: getattr(r, n) for n in names}) for r in records)
 
 
 def package_digest() -> str:
