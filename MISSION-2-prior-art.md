@@ -23,7 +23,7 @@ byoo makes the theory in `MISSION-2-primer.md` into a thin tool for declaring an
 | Outside changes as disturbances | gds-core (disturbance inputs); KOI (events) |
 | Verification (conform) vs validation (confirm) | eBike; ANT; INCOSE document assurance; ADCS demo ("a tool says pass, a person says satisfied") |
 | Metric vector, losses | *Protocols and Institutions* (V); GDS §4.4 (vector of properties); *Why Is There Data* (intelligence and wisdom as KPIs); tradespace (metric conditions) |
-| Trajectory as evidence | eBike (event log, source layers); OB-CAIE (requirement to attestation); DEER (evidence layer) |
+| Trajectory as evidence; the history kept apart | eBike (append-only event log, source layers); OB-CAIE (requirement to attestation); DEER (evidence in its own append-only store); KOI (NEW, UPDATE, FORGET events; manifests as content hashes); DSG's mission-twin work (history kept outside the twin) |
 | Heavy processes as tools | eBike (expert systems as tools); DSG's mission-twin work (the engine outside the twin); gds-core (not a simulation engine) |
 
 ## Sources

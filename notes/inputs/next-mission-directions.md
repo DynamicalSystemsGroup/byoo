@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:23 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:28 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -158,3 +158,11 @@ Said at about 11:23.
 > * the prior art index (redacted as needed)
 >
 > keep in mind that we will be using our own ai coding paradigm which requires the ACE, the rotating PMs and the task specific performer agents. we will also need a high level plan that starts with appropriate research and design spikes before we start doing heavy refactoring.
+
+## 24. The history, a fourth part
+
+Said at about 11:28. One word naming private proposals is replaced by a bracket.
+
+> last thing which draws on the [proposals]; we need a place to persist event logs so they don't bloat the context of the byoo model.
+>
+> i would make this a fourth attribute of the base class but since byoo has well defined process ontology, domain ontology and metrics; and its derived from controls the event logs are the persisted trajectory information we just need to express what gets stored and where it gets stored. the "history" it could get huge so we should treat it with existing best practices for big data.
