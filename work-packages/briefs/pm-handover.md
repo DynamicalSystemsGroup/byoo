@@ -232,3 +232,7 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2k4:** review PASS (91c281f2); gate58 holds DEF-FINISH-2 and U2k4, and U5f once it passes.
   - **U2f's review:** split three ways (rv-wp6e-u2-brief.txt). The composer and bindings reviewers are running; the harness is reviewed after its document-layout fix round, which is out to U2f's writer.
   - **Two defaults are with the ACE:** the install from a checkout as a likely U3 finding; the client as MCP tools with ana's bearer.
+- **04:17 update:**
+  - **WP6e-U2f:** all three review parts PASS (composer, bindings, harness, with the fix deltas); 7f0b7319 has origin/dev merged.
+  - **gate58 queue:** DEF-FINISH-2 (c04a3dc4), WP6e-U2k4 (91c281f2), WP6e-U2f (7f0b7319), and U5f once it passes. Build gate58 on gate57b after gate57b is green and merged.
+  - **Running:** U2g, U2r and U5f writers; g57 on macOS (then g57b's partial run); ci/gate57b.
