@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 26); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 27); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
 
 ## Intent
 
@@ -51,6 +51,7 @@ An operator, working where they already work, sees what is theirs to do across e
 - A third building block, a general workflow engine, or a tradespace adapter *(default)*.
 - Persisting the full state, or rebuilding it from logs: the state lives in its authoritative systems.
 - A data platform or query engine for the logs: analysis over them is a tool an application calls *(default)*.
+- Being a mission twin: byoo could be one piece of a twin, its procedures, and is not the twin.
 - Rebuilding the catalogued systems (they are outlined, not refactored); domains beyond G7; surfaces beyond the command line and MCP *(default)*.
 - The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
 
@@ -74,7 +75,7 @@ Research and design come before any heavy refactoring. The work breakdown for ph
 | Phase | What happens | Output | Gate |
 |---|---|---|---|
 | 0. Close Mission 1; orient the repository | M3 merged; WP6e's harness and security fixes land; the repository's front doors rewritten for this mission | A clean `main`; D-11 | The chief engineer's merge; he reads D-11 |
-| 1. Research spikes | Read-only questions the primer and the index leave open: Flexo MMS and SysML v2 tooling, SQLite and MongoDB access, pipeline-style oracle interfaces, logging practice for large event logs (structured events, columnar and table formats, partitioning, compaction, retention), the fit with DSG's mission-twin work | D-1 | ACE |
+| 1. Research spikes | Read-only questions the primer and the index leave open: Flexo MMS and SysML v2 tooling, SQLite and MongoDB access, pipeline-style oracle interfaces, logging practice for large event logs (structured events, columnar and table formats, partitioning, compaction, retention), the fit with DSG's mission-twin work, where byoo would be the SOP part of a twin, not the twin | D-1 | ACE |
 | 2. Design spikes | The concept audit of today's base; the catalogue outlined as byoo models; trade studies for hard-to-undo choices; throwaway prototypes of cases, the operator's view, the rendered procedure, the metric vector and a logging policy on two or three catalogued systems; the contracts drafted | D-2, D-3 | **The chief engineer's design review**; milestone PR |
 | 3. Contracts and core | The contracts written; the base refactored to them, behaviour preserved, SCAT's suite green | D-4, D-5 | ACE |
 | 4. Representations and examples | The four representations; the existing examples rebuilt; the pattern examples, in parallel where files are disjoint | D-6, D-7 | ACE; milestone PR |

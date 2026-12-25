@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:32 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 11:34 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -178,3 +178,9 @@ Said at about 11:29.
 Said at about 11:32.
 
 > let's doing a consistency, conciseness, correctness pass across the 3 documents. they should cross reference each other. let's also scope a fresh claude.md and readme.md file for the byoo repo to make sure we're on track. and make sure not to lose the coding-agent swarm architecture (though its really more of traditional org with me as product owner, you as product management, the PMs filling a scrumaster like role and the performer agents as specialized hired; everything is built around WP with explicit scopes of work per our skills)
+
+## 27. byoo is the SOP part of a twin
+
+Said at about 11:34.
+
+> byoo is not itself a mission twin it could be a peice of one. its the SOP part
