@@ -749,10 +749,13 @@ SITES = {
     "an attachment not declared, the action": lambda n: Action(n, Effect.READ).attachment("x"),
     "an action not declared": lambda n: make().action(n),
 }
+ECHO_SITES = [site for site in SITES if site != "an action not declared"]
+"""The sites checked here: `make().action(n)` raises the same text that "writes, an action not declared" reaches
+(`check_writes` calls it), so it adds no check; it stays in `SITES` for the net's driver."""
 
 
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-@pytest.mark.parametrize("site", SITES)
+@pytest.mark.parametrize("site", ECHO_SITES)
 def test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line(site, name):
     got = caught(SITES[site], name)
     assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
@@ -771,30 +774,9 @@ def many(count):
     return [f"n{i:03d}" for i in range(count)]
 
 
+# the roles, the attachments and the types an action may write: their exact text over the same 200 names is
+# `test_a_list_in_a_text_shows_exactly_fifty_names_and_counts_the_rest`
 LISTS = {
-    "the roles that allow an action": (
-        lambda: Permissions(
-            make(permissions=tuple(PermissionRule(n, "edit") for n in many(200)))
-        ).check("keeper", "edit"),
-        "required",
-    ),
-    "the attachments an action declares": (
-        lambda: check_attachments(
-            make(**action_named("e2", attachments=tuple(att(n) for n in many(200)))),
-            "e2",
-            {"x": 1},
-            "keeper",
-        ),
-        "required",
-    ),
-    "the types an action may write": (
-        lambda: check_writes(
-            make(actions=(Action("edit", Effect.RECORD, writes=tuple(many(200))),)),
-            "edit",
-            ["other"],
-        ),
-        "required",
-    ),
     "the stages a move may go to": (
         lambda: engine(make(stages=("s1", "s2", *many(200)))).resolve_move("zz"),
         "required",
@@ -1035,8 +1017,14 @@ REGISTRY_SITES = {
 }
 
 
+ENTRY_SITES = [site for site in REGISTRY_SITES if site.startswith(("StageEngine.", "StatusGate."))]
+"""The sites whose hostile names are checked here: `advise` and `guard` reach `DetectRegistry.evaluate` and
+`GuardRegistry.run` with the same empty registry, name and subject, so the direct calls add no check; they stay
+in `REGISTRY_SITES` for the ordinary name below and for the net's driver."""
+
+
 @pytest.mark.parametrize("name", REGISTRY_NAMES.values(), ids=REGISTRY_NAMES)
-@pytest.mark.parametrize("site", REGISTRY_SITES)
+@pytest.mark.parametrize("site", ENTRY_SITES)
 def test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message(site, name):
     err = caught(REGISTRY_SITES[site], name)
     assert isinstance(err, KeyError), repr(err)[:200]
