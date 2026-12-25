@@ -82,15 +82,15 @@ The record keeps to the domain and works mostly in Mission 2's own terms. Its cl
 
 | Gap | Disposition (accept as is / fix before acceptance / follow-up work package) | Reason or follow-up |
 |---|---|---|
-| G-1 R-E name search not checkable here | for the ACE | |
-| G-2 R-F not checkable from the repository | for the ACE | |
-| G-3 RS6's failed first version pushed to the public remote | for the ACE | |
-| G-4 RS1 pyshacl citation path | for the ACE | |
-| G-5 RS7 source 16 provenance wording | for the ACE | |
-| G-6 RS6 finding 7 unsourced clause | for the ACE | |
-| G-7 RS6 claims on an uncheckable private source | for the ACE | |
-| G-8 leanings toward tool choices | for the ACE | |
-| G-9 nits | for the ACE | |
+| G-1 R-E name search not checkable here | checked by the ACE | the ACE searched RS6 for the brief's three names: 0 hits; the PM's phrase search: 0 hits |
+| G-2 R-F not checkable from the repository | accept as is | the units' reports to the PM state what each opened; `dsg-ant-private`: none opened |
+| G-3 RS6's failed first version pushed to the public remote | accept as is; raised with the chief engineer | recorded in `MISSION-2-decisions.md`; no record from private sources is pushed before its confidentiality review passes (7bb9dfc9); a purge request to GitHub is the chief engineer's act |
+| G-4 RS1 pyshacl citation path | fixed before acceptance | source 7 cites the root `pyproject.toml` and `src/byoo/domain/conform.py` |
+| G-5 RS7 source 16 provenance wording | fixed before acceptance | the draft's headings corrected (Constrained is the later standard's name); provenance states the reviews read it |
+| G-6 RS6 finding 7 unsourced clause | fixed before acceptance | reworded to what Mission 2 specifies (G2, R-5) |
+| G-7 RS6 claims on an uncheckable private source | accept as is | the record says so; R-E requires the source to stay unnamed |
+| G-8 leanings toward tool choices | accept as is | worded as candidates for D-2 and D-4 |
+| G-9 nits | fixed before acceptance | RS3 `log_scale_j`; RS1 lists `typing-extensions` |
 
 ## Recommendation
 

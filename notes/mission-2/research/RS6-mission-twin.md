@@ -20,7 +20,7 @@ Written at the domain level and in Mission 2's terms. The source is private, rea
 
 5. **The seams match the prior-art index**, which lists the engine, the runtime and the authorisation regime as what byoo leaves, and logs as kept outside [3]. Evidence is where byoo is a producer, so its output must be consumable by the twin.
 6. **The check is byoo's, the grant is not.** byoo derives roles from an upstream credential check (G9), so no actor can claim roles through byoo [2]. Rules needing the case's history together with the actor, such as separation of duty, are future scope in the coupling hypothesis [4]; a twin that required them would force that scope forward.
-7. **A byoo instance can answer whether an action is admissible without acting**, because byoo already refuses violations of MUST and MUST NOT with every failed check reported, and warns on SHOULD (G2) [2]. This is the closest fit and the least settled (see below).
+7. **A byoo instance can answer whether an action is admissible without acting**, because Mission 2 has byoo refuse violations of MUST and MUST NOT and warn on SHOULD (G2), with each refusal typed (R-5) [2]. This is the closest fit and the least settled (see below).
 8. **A twin's parts are loosely coupled, as G1 and G3 ask of byoo's.** byoo's coupling policies are the by-name joins such a system needs, so a twin consumes byoo's contracts and is no reason to widen them [2][4].
 9. **A twin would read byoo's per-operator view and rendered procedure** (G6), not rebuild them [2].
 10. **Provenance matters to a consumer.** A twin reading byoo's log needs the event envelope (case, time, actor, content hash, schema version) present and stable [3][4], and the versions in force recorded (R-9, R-7, the non-goal that versions in force are recorded, and D-3's "each with its invariants and version") [2].
@@ -70,6 +70,6 @@ Read against the coupling hypothesis [4]; D-3 is where each is confirmed.
 ## Sources
 
 1. DSG's mission-twin work (private; read for understanding, abstracted).
-2. `MISSION-2.md` (Intent; Scope at a glance; G1 to G6, G9; R-7, R-9; D-3), repository path.
+2. `MISSION-2.md` (Intent; Scope at a glance; G1 to G6, G9; R-5, R-7, R-9; D-3), repository path.
 3. `MISSION-2-prior-art.md`, the entry for DSG's mission-twin work and its concept-table rows, repository path.
 4. `notes/mission-2/architecture/coupling-hypothesis.md`, repository path.

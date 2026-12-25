@@ -7,8 +7,8 @@ actor's credential over stdio and the command line.
 
 ## Findings
 
-1. **The standard.** (Its December 2000 draft, with the headings Core, Hierarchical, and Constrained with static and dynamic
-   separation of duty, is the primary text read [16].) NIST's RBAC model (Ferraiolo and Kuhn 1992, merged with Sandhu et al. in 2000) became ANSI INCITS
+1. **The standard.** (Its December 2000 draft, with Core and Hierarchical RBAC and static and dynamic separation of duty, which the later
+   standard names Constrained RBAC, is the text findings 1 and 2 rest on; the acceptance review read it and confirmed Definition 1 [16].) NIST's RBAC model (Ferraiolo and Kuhn 1992, merged with Sandhu et al. in 2000) became ANSI INCITS
 359-2004 and was revised as INCITS 359-2012, in two parts: a reference model (users, roles, permissions, operations, objects
 and their relations) and a system and administrative functional specification [1]. The 2004 standard has three levels: Core,
 Hierarchical, Constrained [2]. The model's rule: a subject may exercise a permission only if it holds a role, that role is
@@ -120,4 +120,4 @@ part of page only)
 13. packages/byoo-surface/src/byoo_surface/mcp/oidc.py
 14. packages/byoo-surface/src/byoo_surface/mcp/identity.py and mcp/settings.py
 15. packages/byoo-surface/src/byoo_surface/cli/local.py
-16. https://csrc.nist.gov/csrc/media/projects/role-based-access-control/documents/rbac-std-draft.pdf (NIST draft RBAC standard, Dec 2000; as reported by the reviewer, not opened by this unit)
+16. https://csrc.nist.gov/csrc/media/projects/role-based-access-control/documents/rbac-std-draft.pdf (NIST draft RBAC standard, Dec 2000; read by the unit's reviewer and by the acceptance review)

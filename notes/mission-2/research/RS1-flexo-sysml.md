@@ -27,7 +27,7 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
    can hold the etag it last read. Which routes accept preconditions is a source-level finding (the Layer 1 sources; the hosted OpenAPI page
    returned no content when read, and its generated clients carry no body schemas, because no body uses JSON) [6].
 5. Python access to Layer 1: no maintained Python client was found. Plain `requests`/`httpx` plus `rdflib` suffices, since the surface is
-   about ten routes with text bodies. byoo's first mission already parses and checks RDF with rdflib and pyshacl in `packages/` [7].
+   about ten routes with text bodies. byoo's first mission already parses and checks RDF with rdflib and pyshacl in its base [7].
 6. Access control is the store's own (permissions per org, repo, branch and lock, from the Auth service); the examples include a second user
    refused on create and read [2][3]. A Layer 1 write therefore carries the caller's credential, not byoo's actor.
 
@@ -50,7 +50,7 @@ Systems Modeling API (REST/JSON), which a separate Flexo microservice serves.
     within one instance and that writers that bypass the service, or other instances, are not covered [10]. How it maps projects, commits and
     branches onto Layer 1 is not described there.
 11. Python clients on PyPI, read 25 Dec 2026 [11]:
-    `flexo-sysml` 0.2.0 (5 May 2026, Apache-2.0, pydantic>=2.11, urllib3, python-dateutil; only release; project URL is the Flexo SysML service repository);
+    `flexo-sysml` 0.2.0 (5 May 2026, Apache-2.0, pydantic>=2.11, urllib3, python-dateutil, typing-extensions; only release; project URL is the Flexo SysML service repository);
     `sysml2kit` 0.5.0 (18 Dec 2026, Apache-2.0, Alpha, Python>=3.11; httpx, pint, pydantic, typer; optional MCP and graph extras; one author);
     `mbse4u-sysmlv2-helpers` 0.1.5 (Apr 2026, Apache-2.0 by README only, `requests`; query helpers).
     `sysml_v2_api_client` (the SST's OpenAPI-generated client, API 1.0.0 draft) is not on PyPI, is LGPL/GPL, and its last commit is Oct 2021 [12].
@@ -112,7 +112,7 @@ any assumption that the OMG and Layer 1 views are one store; merge and diff sema
 4. `.../flexo-mms-deployment/submodules/flexo-mms-layer1-service/src/main/kotlin/org/openmbee/flexo/mms/Conditions.kt` and `EntityTags.kt`, Open-MBEE/flexo-mms-layer1-service submodule (commit dated 2025-11-07)
 5. same submodule: `routes/sparql/ModelCommit.kt`, `routes/sparql/DiffQuery.kt`, `routes/gsp/`
 6. https://github.com/Open-MBEE/flexo-mms-layer1-openapi (README, read 25 Dec 2026; the hosted page https://www.openmbee.org/flexo-mms-layer1-openapi/ returned no content)
-7. `packages/byoo-registry/pyproject.toml`, `packages/ant-entry/pyproject.toml` (rdflib and pyshacl use), this repository
+7. `pyproject.toml` (root; rdflib and pyshacl) and `src/byoo/domain/conform.py`, this repository
 8. https://github.com/Systems-Modeling/SysML-v2-Release (README: API and Services 1.0, adopted 30 Jun 2025; https://www.omg.org/spec/SystemsModelingAPI/1.0 returned 403)
 9. https://github.com/Systems-Modeling/SysML-v2-API-Cookbook, notebooks `Project_Commit_Branch_Tag_Recipe.ipynb` and `Element_Create_Update_Delete.ipynb` (raw, read 25 Dec 2026)
 10. https://github.com/Open-MBEE/flexo-mms-sysmlv2 (README on the `develop` branch; commit date via the GitHub API, 2026-11-11)
