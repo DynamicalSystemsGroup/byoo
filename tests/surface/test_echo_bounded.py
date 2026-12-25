@@ -7,8 +7,9 @@ shows it as `forms.shown` does: one printable line, at most 4000 characters in a
 head it shows by that head and its length. A table of the requests that reach those places runs each with
 seven hostile values (10^6 characters, a newline, an escape, a NUL, bidirectional controls, a lone
 surrogate, a word of 4000 characters) through the library, the MCP tool path and the command line:
-every string in the outcome (keys and values) is one bounded printable line, no exception is raised
-raw, and the repository is byte for byte as it was.
+every string in the outcome (keys and values) is one bounded printable line, a site that echoes the text
+gave it to the surface's formatter, no exception is raised raw, and the repository is byte for byte as it
+was.
 
 A second test enumerates the producers of a refusal in the layer, the MCP adapter, the command line and the
 stores, and fails when one puts a value into its text that is not shown through the helper and is not on the
@@ -214,18 +215,48 @@ def refused(encoded, what):
     one_bounded_line(encoded, what)
 
 
+_WRITE = forms._bounded
+"""The surface formatter's writer, read before any spy takes its place: `shown`, `bounded` and `fitted` each
+write a text by it, and the code under test reaches it through the module, whatever name it imported."""
+HEAD = 6
+"""How many first characters of a caller's text mark that a string echoes it."""
+
+
+def spy(monkeypatch):
+    """The texts the surface's formatter reads from now on."""
+    read = []
+
+    def spied(text, *args, **kwargs):
+        read.append(text)
+        return _WRITE(text, *args, **kwargs)
+
+    monkeypatch.setattr(forms, "_bounded", spied)
+    return read
+
+
+def routed(read, h, outcome):
+    """A string of `outcome` that echoes `h` (its first characters, as given or as the formatter writes them)
+    is there because the formatter read it: no site writes a caller's text by code of its own."""
+    marks = {h[:HEAD], _WRITE(h[:HEAD], False)}
+    echoed = any(m in s for s in strings(outcome) for m in marks)
+    reached = any(type(t) is str and any(m in t for m in marks) for t in read)
+    assert reached or not echoed, ascii(str(outcome))[:300]
+
+
 # ---- the library and the MCP tool path ---------------------------------------------------------------
 
 
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("label, name, arguments, argv, instance", CASES, ids=[c[0] for c in CASES])
 def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_library(
-    rig, label, name, arguments, argv, instance, kind
+    rig, monkeypatch, label, name, arguments, argv, instance, kind
 ):
     h = HOSTILE[kind]
     before = rig.hash()
+    read = spy(monkeypatch)
     got = rig.library(name(h), arguments(h), instance=None if instance is None else instance(h))
     refused(got, label)
+    routed(read, h, got)
     assert got.get("kind") != RAISED, got
     assert rig.hash() == before
 
@@ -237,10 +268,11 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_librar
     ids=[c[0] for c in CASES if c[4] is None or c[4]("x") != "x"],
 )
 def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_path(
-    rig, label, name, arguments, argv, instance, kind
+    rig, monkeypatch, label, name, arguments, argv, instance, kind
 ):
     h = HOSTILE[kind]
     before = rig.hash()
+    read = spy(monkeypatch)
     if refused_on_the_wire(arguments(h)):
         with pytest.raises(BaseExceptionGroup) as raised:
             rig.mcp(name(h), arguments(h), instance=None if instance is None else instance(h))
@@ -249,6 +281,7 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_p
         return
     got = rig.mcp(name(h), arguments(h), instance=None if instance is None else instance(h))
     refused(got, label)
+    routed(read, h, got)
     assert got.get("kind") != RAISED, got
     assert rig.hash() == before
 
@@ -256,15 +289,15 @@ def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_tool_p
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("label, claim", CLAIMS, ids=[c[0] for c in CLAIMS])
 def test_a_refusal_echoes_an_identity_as_one_bounded_line_through_the_library_and_the_tool_path(
-    rig, label, claim, kind
+    rig, monkeypatch, label, claim, kind
 ):
     h = HOSTILE[kind]
     before = rig.hash()
-    for got in (
-        rig.library("surface.state", {}, claim=claim(h)),
-        rig.mcp("surface.state", {}, claim=claim(h)),
-    ):
+    for way in (rig.library, rig.mcp):
+        read = spy(monkeypatch)
+        got = way("surface.state", {}, claim=claim(h))
         refused(got, label)
+        routed(read, h, got)
         assert got["kind"] == "surface:unbound", got
     assert rig.hash() == before
 
@@ -275,11 +308,13 @@ def test_a_refusal_echoes_an_identity_as_one_bounded_line_through_the_library_an
 @pytest.mark.parametrize("kind", ARGV_KINDS)
 @pytest.mark.parametrize("label, name, arguments, argv, instance", CASES, ids=[c[0] for c in CASES])
 def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_command_line(
-    rig, label, name, arguments, argv, instance, kind
+    rig, monkeypatch, label, name, arguments, argv, instance, kind
 ):
     h = HOSTILE[kind]
     before = rig.hash()
+    read = spy(monkeypatch)
     status, out, err = rig.cli(argv(h), instance=None if instance is None else instance(h))
+    routed(read, h, [out, err])
     assert status in (2, 3, 4), (label, status, out[:200], err[:200])
     for text in (out, err):
         assert len(text) <= 2 * LIMIT + 400, (label, len(text))
@@ -306,10 +341,12 @@ CLI_USAGE = [
 
 @pytest.mark.parametrize("kind", ARGV_KINDS)
 @pytest.mark.parametrize("label, argv", CLI_USAGE, ids=[c[0] for c in CLI_USAGE])
-def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, label, argv, kind):
+def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, monkeypatch, label, argv, kind):
     h = HOSTILE[kind]
     before = rig.hash()
+    read = spy(monkeypatch)
     status, out, err = rig.cli(argv(h))
+    routed(read, h, [out, err])
     assert status in (2, 3, 4), (label, status, out[:200], err[:200])
     if status == 2:
         assert len(err) <= 2 * LIMIT + 800, len(err)
@@ -324,7 +361,7 @@ def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, label, argv, kind)
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, kind):
+def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, monkeypatch, kind):
     h = HOSTILE[kind]
 
     def seed():
@@ -334,6 +371,7 @@ def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, kind):
     installed = dataclasses.replace(installed, seeds={**installed.seeds, "boom": seed})
     s = surface(installed, bindings=bindings_for("crates", "boom-1"), store=rig.store)
     before = rig.hash()
+    read = spy(monkeypatch)
     got = encode(
         ops.call(
             s,
@@ -345,6 +383,7 @@ def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, kind):
     )
     assert got["kind"] == RAISED, got
     one_bounded_line(got, "a raised exception")
+    routed(read, h, got)
     assert rig.hash() == before
 
 
@@ -352,9 +391,10 @@ def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, kind):
 @pytest.mark.parametrize(
     "option", ["--store", "--bindings", "--installed", "--instance", "--actor"]
 )
-def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
+def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, monkeypatch, option, kind):
     h = HOSTILE[kind]
     out, err = io.StringIO(), io.StringIO()
+    read = spy(monkeypatch)
     with contextlib.redirect_stderr(err):
         status = cli_main.main(
             [option, h, "surface", "state", "--json"],
@@ -362,6 +402,7 @@ def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
             out=out,
         )
     assert status in (2, 3, 4), (status, out.getvalue()[:200], err.getvalue()[:200])
+    routed(read, h, [out.getvalue(), err.getvalue()])
     if status != 2:
         refused(json.loads(out.getvalue()), option)
     else:
@@ -375,7 +416,9 @@ def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, option, kind):
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_a_finding_the_state_already_held_shows_a_record_name_as_one_bounded_line(rig, kind):
+def test_a_finding_the_state_already_held_shows_a_record_name_as_one_bounded_line(
+    rig, monkeypatch, kind
+):
     from byoo.step.judge import HARD, Finding, Judgement
 
     h = HOSTILE[kind]
@@ -385,11 +428,13 @@ def test_a_finding_the_state_already_held_shows_a_record_name_as_one_bounded_lin
     )
     s = surface(installed, bindings=bindings_for("crates", FRESH), store=rig.store)
     before = rig.hash()
+    read = spy(monkeypatch)
     got = encode(
         ops.call(s, ANA, FRESH, "surface.start", {"entry": "crates", "justification": "j"})
     )
     assert got["kind"] == "surface:not-in-state-space", got
     one_bounded_line(got, "a finding's record name")
+    routed(read, h, got)
     assert rig.hash() == before
 
 
@@ -440,7 +485,7 @@ def test_a_migration_shows_a_record_name_quoted_and_escaped(tmp_path):
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_an_observer_s_failure_is_reported_as_one_bounded_line(tmp_path, kind):
+def test_an_observer_s_failure_is_reported_as_one_bounded_line(tmp_path, monkeypatch, kind):
     from byoo_surface.layer.memory import MemoryStore
 
     h = HOSTILE[kind]
@@ -454,31 +499,39 @@ def test_an_observer_s_failure_is_reported_as_one_bounded_line(tmp_path, kind):
 
     s.observe(failing)
     arguments = {"mode": "land", "params": {"name": "c9", "crate": crate()}}
+    read = spy(monkeypatch)
     got = encode(ops.call(s, ANA, INSTANCE, "act.pack", arguments))
     assert got["outcome"] == "result", got
     assert got["value"]["not_current"], got
     one_bounded_line(got, "an observer's failure")
+    routed(read, h, got)
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_the_operator_s_references_and_names_are_shown_as_one_bounded_line(kind):
+def test_the_operator_s_references_and_names_are_shown_as_one_bounded_line(monkeypatch, kind):
     from byoo_surface.layer.registry import Registry
 
     h = HOSTILE[kind]
+    read = spy(monkeypatch)
     with pytest.raises(ValueError) as raised:
         Registry.load([h])
     one_bounded_line(str(raised.value), "a reference")
+    routed(read, h, str(raised.value))
     twice = dataclasses.replace(kind_installed("crates"), name=h)
+    read = spy(monkeypatch)
     with pytest.raises(ValueError) as raised:
         Registry([twice, twice])
     one_bounded_line(str(raised.value), "two pairings of one name")
+    routed(read, h, str(raised.value))
 
 
 # ---- the store's own write entry -----------------------------------------------------------------------
 
 
 @pytest.mark.parametrize("kind", STORE_KINDS)
-def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line(tmp_path, kind):
+def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line(
+    tmp_path, monkeypatch, kind
+):
     from byoo_surface.layer import snapshot as snap
     from byoo_surface.layer.refusals import Stop
 
@@ -495,11 +548,13 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
     copy = view.copy()
     at = "2026-12-21T12:00:00+00:00"
     record = ProcessRecord("words", "w", "@snapshot", "Ana", "keeper", at)
+    read = spy(monkeypatch)
     with pytest.raises(Stop) as stopped:
         view.replace(
             copy, (record,), TrajectoryEntry("@snapshot", "Ana", "keeper", None, at, ("words",))
         )
     one_bounded_line(encode(stopped.value.error), "the store's snapshot name")
+    routed(read, h, encode(stopped.value.error))
     assert tree_hash(tmp_path / "repos") == before
 
 
@@ -509,7 +564,9 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
 @pytest.mark.parametrize("kind", KINDS)
 @pytest.mark.parametrize("file_kind", ["newline", "escape", "bidi", "word"])
 @pytest.mark.parametrize("folder", ["form", "records"])
-def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, file_kind, folder):
+def test_a_change_made_outside_is_reported_as_one_bounded_line(
+    tmp_path, monkeypatch, kind, file_kind, folder
+):
     from probes_kit import outsider, write_file
 
     h = HOSTILE[kind]
@@ -525,9 +582,12 @@ def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, f
     )
     outsider(s, h, tmp_path / "work", write_file(folder + "/" + name, "{}"))
     before = tree_hash(tmp_path / "repos")
+    read = spy(monkeypatch)
     got = ops.trajectory(s.session(ANA, h))
     assert isinstance(got, SurfaceError) and got.kind == "surface:outside-change", got
     one_bounded_line(encode(got), "an outside change")
+    routed(read, h, encode(got))
+    routed(read, name, encode(got))
     assert tree_hash(tmp_path / "repos") == before
 
 
@@ -535,18 +595,24 @@ def test_a_change_made_outside_is_reported_as_one_bounded_line(tmp_path, kind, f
 
 
 @pytest.mark.parametrize("kind", KINDS)
-def test_the_mcp_entry_point_shows_a_reference_and_an_instance_as_one_bounded_line(rig, kind):
+def test_the_mcp_entry_point_shows_a_reference_and_an_instance_as_one_bounded_line(
+    rig, monkeypatch, kind
+):
     from byoo_surface.mcp import operator
     from byoo_surface.mcp.settings import SettingsError
 
     h = HOSTILE[kind]
+    read = spy(monkeypatch)
     with pytest.raises(SettingsError) as exited:
         operator.named(h)
     one_bounded_line(str(exited.value), "a reference")
+    routed(read, h, str(exited.value))
     for instance, named in ((h, None), (INSTANCE, h)):
+        read = spy(monkeypatch)
         with pytest.raises(ValueError) as raised:
             Service(rig.surface, instance, named)
         one_bounded_line(str(raised.value), "an instance or an entry named to the service")
+        routed(read, h, str(raised.value))
 
 
 # ---- every producer of a refusal shows what it echoes through the helper --------------------------------
