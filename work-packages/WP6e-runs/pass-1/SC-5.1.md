@@ -43,10 +43,10 @@ The run record of `docs/user-testing/protocol.md` section 6, from `../TEMPLATE.m
 |---|---|---|---|
 | M1 | ana | `SC-5.1 --brief user --kind person --persona P5`, E-2's documents for M1 | 1e06da009625f41e8b79e8930a473e6c05bbf9774815bf81c90f52ca04c4726c |
 
-**Open for the run.** `ana`'s row on `maker-1` is still to be added: a later unit adds it to a flagged
-run-identities file, in the light process's person role (`ethnographer`), the planned pairing. No binding file
-committed under `deploy/` names `maker-1` yet. A maker who chooses the heavy fallback needs that row's role
-changed to the heavy person role before the form is brought up.
+**Open for the run.** `ana` is bound on `maker-1` only in `deploy/disposable/operator/bindings-usertest.json`,
+under the harness flag `BYOO_DISPOSABLE_USERTEST=1`, as a test identity, in the light process's person role
+(`ethnographer`), the planned pairing. No other committed binding file names `maker-1`. A maker who chooses the
+heavy fallback needs that row's role changed to the heavy person role before the form is brought up.
 
 ## E-1 Identity of the run (filled before the run)
 
