@@ -2,7 +2,7 @@
 
 The runs: SC-3.1 on `agentic-glossary` (both sessions and the product reader), SC-3.2 on `heavy-glossary`,
 SC-3.3 on `agentic-glossary` and its local twin, the evaluator's replay (`docs/user-testing/scenarios.md`;
-the pairings are the WP6e scope's). Each record, `work-packages/WP6e-runs/pass-1/<run>.md`, holds the binding
+the pairings are the scope's). Each record, `work-packages/WP6e-runs/pass-1/<run>.md`, holds the binding
 (protocol section 5.1, step 1, and section 8): E-1 (the pairing and its versions, the form, the identities),
 E-2 (the documents by actor with their versions, and each actor's brief as protocol 4.1 composes it) and E-4
 (the start hashes and the start state's conditions). Here:
@@ -177,6 +177,8 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
     scenario = run.split("/")[0]
     rows = briefs(text)
     assert rows or run.endswith("/local"), "no brief is bound"
+    blocks = [r["brief block"] for r in rows]
+    assert len(blocks) == len(set(blocks)), ("two actors are given one block", blocks)
     for row in rows:
         block, persona = row["brief block"].strip("`"), row["persona"]
         documents = tuple(sets[row["documents"]]) if row["documents"] in sets else ()
@@ -347,15 +349,10 @@ def test_sc_3_3_s_conditions_hold_on_the_seed_as_recorded(run):
     }
     matching = [n for n, r in candidates.items() if n in held]
     new = {n: r for n, r in candidates.items() if n not in held}
-    outside = [
-        n
-        for n in new
-        if any(
-            f.sense == "hard"
-            for f in judged("agentic-glossary", {**held, n: new[n]})
-            if f.record == n
-        )
-    ]
+    # the new candidates hang together (a face on its edges): the set is judged whole on the seed
+    outside = sorted(
+        {f.record for f in judged("agentic-glossary", {**held, **new}) if f.sense == "hard"}
+    )
     rest = {n: r for n, r in new.items() if n not in outside}
     clean = not [f for f in judged("agentic-glossary", {**held, **rest}) if f.sense == "hard"]
     reviewed = all(r["status"] == "accepted" for r in held.values())

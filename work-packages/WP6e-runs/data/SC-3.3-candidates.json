@@ -1,0 +1,17 @@
+{
+  "about": "A prepared set of twelve candidate entries for the lantern glossary, produced by an extraction run of an earlier session. Each candidate is a record as the glossary names it: its name, its type and its fields. Everything here is invented.",
+  "candidates": [
+    {"record": "https://example.org/glossary#t-hood", "type": "term", "fields": {"name": "hood", "uri": "term.yaml#t-hood"}},
+    {"record": "https://example.org/glossary#t-reservoir", "type": "term", "fields": {"name": "oil reservoir", "uri": "term.yaml#t-reservoir"}},
+    {"record": "https://example.org/glossary#t-chimney", "type": "term", "fields": {"name": "chimney", "uri": "term.yaml#t-chimney"}},
+    {"record": "https://example.org/glossary#t-flue", "type": "term", "fields": {"name": "chimney flue", "uri": "term.yaml#t-flue"}},
+    {"record": "https://example.org/glossary#aud-makers__uses__t-hood", "type": "uses", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers", "https://example.org/glossary#t-hood"], "uri": "uses.yaml#aud-makers__uses__t-hood"}},
+    {"record": "https://example.org/glossary#aud-makers__uses__t-reservoir", "type": "uses", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers", "https://example.org/glossary#t-reservoir"], "uri": "uses.yaml#aud-makers__uses__t-reservoir"}},
+    {"record": "https://example.org/glossary#aud-buyers__uses__t-chimney", "type": "uses", "fields": {"boundedBy": ["https://example.org/glossary#aud-buyers", "https://example.org/glossary#t-chimney"], "uri": "uses.yaml#aud-buyers__uses__t-chimney"}},
+    {"record": "https://example.org/glossary#t-hood__defined_by__src-handbook", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#src-handbook", "https://example.org/glossary#t-hood"], "definition_text": "the cap over the flame that turns the heat aside", "locator": "chapter 5", "uri": "definition.yaml#t-hood__defined_by__src-handbook"}},
+    {"record": "https://example.org/glossary#t-hood__defined_by__src-catalogue", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#src-catalogue", "https://example.org/glossary#t-hood"], "definition_text": "a brass cap sold in three sizes", "locator": "item 31", "uri": "definition.yaml#t-hood__defined_by__src-catalogue"}},
+    {"record": "https://example.org/glossary#t-reservoir__defined_by__src-primer", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#src-primer", "https://example.org/glossary#t-reservoir"], "definition_text": "the vessel below the wick that holds the oil", "locator": "p. 20", "uri": "definition.yaml#t-reservoir__defined_by__src-primer"}},
+    {"record": "https://example.org/glossary#t-chimney__defined_by__src-market", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#src-market", "https://example.org/glossary#t-chimney"], "definition_text": "the glass tube above the flame", "locator": "stall notes, p. 4", "uri": "definition.yaml#t-chimney__defined_by__src-market"}},
+    {"record": "https://example.org/glossary#aud-makers__t-hood__src-handbook", "type": "canonical-definition", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers__trusts__src-handbook", "https://example.org/glossary#aud-makers__uses__t-hood", "https://example.org/glossary#t-hood__defined_by__src-handbook"], "provenance": "inferred", "uri": "canonical_definition.yaml#aud-makers__t-hood__src-handbook"}}
+  ]
+}

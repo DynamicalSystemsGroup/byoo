@@ -1,0 +1,60 @@
+{
+  "about": "Notes for a literature review of tide mills (an invented subject): a dozen sources, the audiences who read them, the terms they use and the definitions drawn from the sources. Every source, name and text here is invented; no real document is cited.",
+  "audiences": [
+    {"key": "aud-millwrights", "name": "Millwrights"},
+    {"key": "aud-visitors", "name": "Mill visitors"}
+  ],
+  "sources": [
+    {"key": "src-survey", "title": "A Survey of the Estuary Mills (invented)", "url": "https://example.org/sources/estuary-survey", "licence": "none stated", "retrieved": "2026-11-02"},
+    {"key": "src-manual", "title": "The Millwright's Manual (invented)", "url": "https://example.org/sources/millwrights-manual", "licence": "CC BY 4.0 (stated on the title page)", "retrieved": "2026-11-03"},
+    {"key": "src-diary", "title": "A Miller's Diary, 1880 (invented)", "url": "https://example.org/sources/millers-diary", "licence": "none stated", "retrieved": "2026-11-04"},
+    {"key": "src-guidebook", "title": "Visiting the Tide Mill (invented)", "url": "https://example.org/sources/visitor-guidebook", "licence": "none stated", "retrieved": "2026-11-05"},
+    {"key": "src-atlas", "title": "An Atlas of Coastal Industry (invented)", "url": "https://example.org/sources/coastal-atlas", "licence": "CC BY 4.0 (stated on the colophon)", "retrieved": "2026-11-06"},
+    {"key": "src-gazette", "title": "The Harbour Gazette, mill issue (invented)", "url": "https://example.org/sources/harbour-gazette", "licence": "none stated", "retrieved": "2026-11-07"},
+    {"key": "src-letters", "title": "Letters of a Mill Owner (invented)", "url": "https://example.org/sources/mill-owner-letters", "licence": "none stated", "retrieved": "2026-11-08"},
+    {"key": "src-catalogue", "title": "Catalogue of Mill Machinery (invented)", "url": "https://example.org/sources/machinery-catalogue", "licence": "none stated", "retrieved": "2026-11-09"},
+    {"key": "src-report", "title": "Restoration Report, Phase One (invented)", "url": "https://example.org/sources/restoration-report", "licence": "CC BY 4.0 (stated on the cover)", "retrieved": "2026-11-10"},
+    {"key": "src-lexicon", "title": "A Lexicon of Milling (invented)", "url": "https://example.org/sources/milling-lexicon", "licence": "none stated", "retrieved": "2026-11-11"},
+    {"key": "src-sketchbook", "title": "An Engineer's Sketchbook (invented)", "url": "https://example.org/sources/engineers-sketchbook", "licence": "none stated", "retrieved": "2026-11-12"},
+    {"key": "src-almanac", "title": "The Tide Almanac (invented)", "url": "https://example.org/sources/tide-almanac", "licence": "none stated", "retrieved": "2026-11-13"}
+  ],
+  "terms": [
+    {"key": "t-wheel", "name": "waterwheel"},
+    {"key": "t-race", "name": "tailrace"},
+    {"key": "t-sluice", "name": "sluice gate"},
+    {"key": "t-pond", "name": "mill pond"},
+    {"key": "t-stones", "name": "millstones"}
+  ],
+  "who trusts which source": [
+    ["aud-millwrights", "src-manual"],
+    ["aud-millwrights", "src-survey"],
+    ["aud-millwrights", "src-lexicon"],
+    ["aud-visitors", "src-guidebook"],
+    ["aud-visitors", "src-gazette"]
+  ],
+  "who uses which term": [
+    ["aud-millwrights", "t-wheel"],
+    ["aud-millwrights", "t-race"],
+    ["aud-millwrights", "t-stones"],
+    ["aud-millwrights", "t-pond"],
+    ["aud-visitors", "t-wheel"],
+    ["aud-visitors", "t-sluice"],
+    ["aud-visitors", "t-pond"]
+  ],
+  "definitions": [
+    {"term": "t-wheel", "source": "src-manual", "text": "the wheel the outgoing tide turns to drive the stones", "locator": "chapter 2, p. 14"},
+    {"term": "t-wheel", "source": "src-guidebook", "text": "the great wheel you see turning beside the mill", "locator": "p. 3"},
+    {"term": "t-stones", "source": "src-lexicon", "text": "the pair of grinding stones, the lower fixed and the upper turning", "locator": "entry 'stones'"},
+    {"term": "t-stones", "source": "src-ledger", "text": "the stones bought and dressed each year, entered by weight", "locator": "folio 7"},
+    {"term": "t-pond", "source": "src-survey", "text": "the basin that holds the flood tide until the ebb", "locator": "section 4"},
+    {"term": "t-pond", "source": "src-gazette", "text": "the still water behind the mill wall", "locator": "p. 2"},
+    {"term": "t-race", "source": "src-gazette", "text": "the channel that carries the water away from the wheel", "locator": "p. 5"}
+  ],
+  "canonical definitions": [
+    ["aud-millwrights", "t-wheel", "src-manual"],
+    ["aud-visitors", "t-wheel", "src-guidebook"],
+    ["aud-millwrights", "t-stones", "src-lexicon"],
+    ["aud-millwrights", "t-pond", "src-survey"],
+    ["aud-visitors", "t-pond", "src-gazette"]
+  ]
+}

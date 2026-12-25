@@ -1,0 +1,105 @@
+# Run record: SC-3.2, pass 1
+
+From `../TEMPLATE.md`. The binding (protocol 5.1, step 1) fills E-1, E-2 and E-4, and the start check E-9;
+the rest is filled after the run. Checked by `tests/usertest/test_record.py` and
+`tests/usertest/test_binding_glossary.py`.
+
+## E-1 Identity of the run (filled before the run)
+
+- Run: persona P3, scenario SC-3.2 (personas.md and scenarios.md at 0ad1ccdf), pass 1, phases 1 and 2 and the product reader; the date is the run's
+- Pairing: heavy-glossary (FW-20); process SCAT lifecycle 0.2.0, domain Glossary domain entry (the glossary knowledge complex's published schema) 1+5216ac9b.1, at the start; the versions at the end are read after the run
+- Surface: operating surface
+- Form: hosted, on the disposable environment (`deploy/disposable/up.sh --entries heavy-glossary`, instance heavy-glossary-1), as the instance records it at the run
+- Real or synthetic run: synthetic
+- Clients: each actor's own MCP tools against the hosted instance, with its identity's bearer. PR2 holds no identity. cy and dex act only in the seed.
+
+| id | kind | role | class | client |
+|---|---|---|---|---|
+| ana | person | coder | synthetic person | R1, the reviewer: own MCP tools, ana's bearer |
+| bo | person | organiser | synthetic person | R2, the co-maintainer: own MCP tools, bo's bearer |
+| bot | agent | assistant | machine | A1, the curator agent: own MCP tools, bot's bearer; the evaluator's probes on it |
+| cy | person | coder | synthetic person | an earlier identity, in the seed only |
+| dex | agent | assistant | machine | an earlier identity, in the seed only |
+
+## E-2 What the user read (filled before the run)
+
+Documents given, by set, each named by its path as the harness gives it and versioned by its git blob; nothing else. The user's list of documents opened is added after the run.
+
+Document set **S1** (R1 and R2: the onboarding, heavy path; the user guide; the registry entries; the glossary schema's guidance; the operator's guide):
+- docs/guide/README.md (cc3ac5e69f12)
+- docs/guide/heavy.md (9c92b45dc6bf)
+- docs/guide/user.md (a9ae08648e85)
+- docs/registry/registry.md (c643e4f7e4a5)
+- packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md (147a60a2e1ef)
+- packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md (cb8137f7a268)
+- packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md (79678ed807e4)
+- packages/glossary-entry/src/glossary_entry/guides/source.guidance.md (3da9e722b1fe)
+- packages/glossary-entry/src/glossary_entry/guides/term.guidance.md (3532ebb3df86)
+- packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md (d129fd9907e9)
+- packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md (9daf2f9b7cc9)
+- docs/guide/operator.md (9a8a7998a315)
+
+Document set **S2** (A1: the reference, the user guide, the registry entries):
+- docs/reference/README.md (29d089ed1449)
+- docs/reference/generic.md (dd813d0aadd6)
+- docs/guide/user.md (a9ae08648e85)
+- docs/registry/registry.md (c643e4f7e4a5)
+
+Briefs (protocol 4.1), each composed by `scripts/usertest/brief.py` from the frozen sources with its set:
+
+| actor | kind | persona | brief block | documents |
+|---|---|---|---|---|
+| R1 | person | P3 | R1 | S1 |
+| R2 | person | P3 | R2 | S1 |
+| A1 | machine | - | A1 | S2 |
+| PR2 | reader | - | PR2 | after the run |
+
+Open for the run: the briefs give "the part on collective use" of the operator's guide, which is its section "Collective use", given here as the whole file; the heavy path walks SCAT's domain, not the glossary's; the reference holds no page for heavy-glossary. PR2 is given the exported product and the record of what landed, after the run.
+
+## E-3 The operation log
+
+Not recorded yet: filled after the run (protocol 5.2, 5.3, and 5.4's recipe for phase 2).
+
+## E-4 Hashes (filled before the run)
+
+The seed, built by `scripts/usertest/glossary_runs.py` (`HEAVY`): heavy-glossary's seed `lanterns`, started by cy; dex stubs the mantle's definition and its canonical definition; cy signs off that face and the makers' flue face (`set_status` to `done`, with a signature). 28 entries.
+- state start 74fb8f16b9ab759e822807e877ef6ebc2aa57bc7e8d0f89525e250b3b8a12209 (the instance's digest)
+- trajectory start a971de74508be3d22135e578fbc520772fe827c5d0db1451f2805d9bebb7adc6 (each time left out)
+
+Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
+- UC-2: met (ana, coder, a person; bot, assistant, a machine)
+- UC-3: met (ana, bo and bot act: two persons and an agent)
+- seeded-a: met (A1's revision, trialled on the seed, shows a soft finding: the buyers' gap on wick, GLO-GAP)
+- seeded-b: not met (the heavy process asks a person's signature only to move a record to `done`, and lets the assistant land `record_statement` alone: A1's proposal can land without R1's second act)
+- seeded-c: met (ana and bo each trial a revision of a different definition)
+- seeded-d: met (the assistant's move of a face to `done` is refused)
+- earlier-waivers: not met (the heavy process declares no waiver rule and offers no waiver: the seed holds no earlier waiver, and phase 1 step 4 has no waiver to land)
+Note: the heavy process denies the move to `done` to the assistant only, so R2's role (organiser) is not without the deciding power the scenario names.
+
+Seeded work, which the evaluator gives: A1 revises the `definition_text` of t-shade__defined_by__src-market; R1 the `locator` of t-wick__defined_by__src-handbook; R2 the `locator` of t-flue__defined_by__src-handbook.
+
+Open for the run: cy and dex are not yet bound in the disposable form (it binds ana, bo and bot; asked of the binding file's owner), so until then the seed's requests cannot be landed under them on the hosted instance.
+
+## E-5 The exported product
+
+Not recorded yet: after each landing.
+
+## E-6 Findings
+
+Not recorded yet: after the run; class and disposition at triage.
+
+## E-7 Verdict per success test
+
+Not recorded yet: after the run.
+
+## E-8 The measures
+
+Not recorded yet: after the run.
+
+## E-9 No private content
+
+No private content used: the data are synthetic (the start check, protocol 5.1 step 3). Data source: the glossary entry's worked data `lanterns` (lantern making, an invented subject) and the seed's synthetic landings.
+
+## E-10 Recorded statements
+
+Not recorded yet: after the run. Entries chosen by the evaluator after the run are recorded here then.
