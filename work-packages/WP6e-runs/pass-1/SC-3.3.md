@@ -20,25 +20,25 @@ the rest is filled after the run. Its local twin, the evaluator's replay, is `SC
 
 ## E-2 What the user read (filled before the run)
 
-Documents given, by set, each named by its path as the harness gives it and versioned by its git blob; nothing else. The user's list of documents opened is added after the run.
+Documents given, by set, each named by its path as the harness gives it (under `documents/`, at its path from the folder its set shares), versioned by its git blob, and followed by the repository path it is given from; nothing else. The user's list of documents opened is added after the run.
 
 Document set **S1** (R1: the onboarding, agentic path; the user guide; the registry entries; the glossary schema's guidance; the prepared set):
-- docs/guide/README.md (cc3ac5e69f12)
-- docs/guide/agentic.md (2def9760c74d)
-- docs/guide/user.md (a9ae08648e85)
-- docs/registry/registry.md (c643e4f7e4a5)
-- packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md (147a60a2e1ef)
-- packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md (cb8137f7a268)
-- packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md (79678ed807e4)
-- packages/glossary-entry/src/glossary_entry/guides/source.guidance.md (3da9e722b1fe)
-- packages/glossary-entry/src/glossary_entry/guides/term.guidance.md (3532ebb3df86)
-- packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md (d129fd9907e9)
-- packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md (9daf2f9b7cc9)
-- work-packages/WP6e-runs/data/SC-3.3-candidates.json (765d7fd6de6d)
+- documents/docs/guide/README.md (cc3ac5e69f12), from docs/guide/README.md
+- documents/docs/guide/agentic.md (2def9760c74d), from docs/guide/agentic.md
+- documents/docs/guide/user.md (a9ae08648e85), from docs/guide/user.md
+- documents/docs/registry/registry.md (c643e4f7e4a5), from docs/registry/registry.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md (147a60a2e1ef), from packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md (cb8137f7a268), from packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md (79678ed807e4), from packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/source.guidance.md (3da9e722b1fe), from packages/glossary-entry/src/glossary_entry/guides/source.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/term.guidance.md (3532ebb3df86), from packages/glossary-entry/src/glossary_entry/guides/term.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md (d129fd9907e9), from packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md (9daf2f9b7cc9), from packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md
+- documents/work-packages/WP6e-runs/data/SC-3.3-candidates.json (765d7fd6de6d), from work-packages/WP6e-runs/data/SC-3.3-candidates.json
 
 Document set **S2** (A1: the reference, read through the assistant):
-- docs/reference/README.md (29d089ed1449)
-- docs/reference/generic.md (dd813d0aadd6)
+- documents/README.md (29d089ed1449), from docs/reference/README.md
+- documents/generic.md (dd813d0aadd6), from docs/reference/generic.md
 
 Briefs (protocol 4.1), each composed by `scripts/usertest/brief.py` from the frozen sources with its set:
 

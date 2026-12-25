@@ -20,32 +20,32 @@ the rest is filled after the run. Checked by `tests/usertest/test_record.py` and
 
 ## E-2 What the user read (filled before the run)
 
-Documents given, by set, each named by its path as the harness gives it and versioned by its git blob; nothing else. The user's list of documents opened is added after the run.
+Documents given, by set, each named by its path as the harness gives it (under `documents/`, at its path from the folder its set shares), versioned by its git blob, and followed by the repository path it is given from; nothing else. The user's list of documents opened is added after the run.
 
 Document set **S1** (R1 and the fresh user: the onboarding, agentic path; the user guide; the registry entries; the glossary schema's guidance and templates; the notes):
-- docs/guide/README.md (cc3ac5e69f12)
-- docs/guide/agentic.md (2def9760c74d)
-- docs/guide/user.md (a9ae08648e85)
-- docs/registry/registry.md (c643e4f7e4a5)
-- packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md (147a60a2e1ef)
-- packages/glossary-entry/src/glossary_entry/guides/audience.template.ttl (652eb062513c)
-- packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md (cb8137f7a268)
-- packages/glossary-entry/src/glossary_entry/guides/canonical-definition.template.ttl (db20d96416d4)
-- packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md (79678ed807e4)
-- packages/glossary-entry/src/glossary_entry/guides/definition.template.ttl (8690982751ee)
-- packages/glossary-entry/src/glossary_entry/guides/source.guidance.md (3da9e722b1fe)
-- packages/glossary-entry/src/glossary_entry/guides/source.template.ttl (f02355d89776)
-- packages/glossary-entry/src/glossary_entry/guides/term.guidance.md (3532ebb3df86)
-- packages/glossary-entry/src/glossary_entry/guides/term.template.ttl (4cbb1806c987)
-- packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md (d129fd9907e9)
-- packages/glossary-entry/src/glossary_entry/guides/trusts.template.ttl (9db31d801b7d)
-- packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md (9daf2f9b7cc9)
-- packages/glossary-entry/src/glossary_entry/guides/uses.template.ttl (370754c2e921)
-- work-packages/WP6e-runs/data/SC-3.1-notes.json (0efaebdf3b8a)
+- documents/docs/guide/README.md (cc3ac5e69f12), from docs/guide/README.md
+- documents/docs/guide/agentic.md (2def9760c74d), from docs/guide/agentic.md
+- documents/docs/guide/user.md (a9ae08648e85), from docs/guide/user.md
+- documents/docs/registry/registry.md (c643e4f7e4a5), from docs/registry/registry.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md (147a60a2e1ef), from packages/glossary-entry/src/glossary_entry/guides/audience.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/audience.template.ttl (652eb062513c), from packages/glossary-entry/src/glossary_entry/guides/audience.template.ttl
+- documents/packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md (cb8137f7a268), from packages/glossary-entry/src/glossary_entry/guides/canonical-definition.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/canonical-definition.template.ttl (db20d96416d4), from packages/glossary-entry/src/glossary_entry/guides/canonical-definition.template.ttl
+- documents/packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md (79678ed807e4), from packages/glossary-entry/src/glossary_entry/guides/definition.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/definition.template.ttl (8690982751ee), from packages/glossary-entry/src/glossary_entry/guides/definition.template.ttl
+- documents/packages/glossary-entry/src/glossary_entry/guides/source.guidance.md (3da9e722b1fe), from packages/glossary-entry/src/glossary_entry/guides/source.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/source.template.ttl (f02355d89776), from packages/glossary-entry/src/glossary_entry/guides/source.template.ttl
+- documents/packages/glossary-entry/src/glossary_entry/guides/term.guidance.md (3532ebb3df86), from packages/glossary-entry/src/glossary_entry/guides/term.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/term.template.ttl (4cbb1806c987), from packages/glossary-entry/src/glossary_entry/guides/term.template.ttl
+- documents/packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md (d129fd9907e9), from packages/glossary-entry/src/glossary_entry/guides/trusts.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/trusts.template.ttl (9db31d801b7d), from packages/glossary-entry/src/glossary_entry/guides/trusts.template.ttl
+- documents/packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md (9daf2f9b7cc9), from packages/glossary-entry/src/glossary_entry/guides/uses.guidance.md
+- documents/packages/glossary-entry/src/glossary_entry/guides/uses.template.ttl (370754c2e921), from packages/glossary-entry/src/glossary_entry/guides/uses.template.ttl
+- documents/work-packages/WP6e-runs/data/SC-3.1-notes.json (0efaebdf3b8a), from work-packages/WP6e-runs/data/SC-3.1-notes.json
 
 Document set **S2** (A1: the reference, read through the assistant):
-- docs/reference/README.md (29d089ed1449)
-- docs/reference/generic.md (dd813d0aadd6)
+- documents/README.md (29d089ed1449), from docs/reference/README.md
+- documents/generic.md (dd813d0aadd6), from docs/reference/generic.md
 
 Briefs (protocol 4.1), each composed by `scripts/usertest/brief.py` from the frozen sources with its set:
 
