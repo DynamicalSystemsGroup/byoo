@@ -188,6 +188,8 @@ def test_the_walker_form_reads_the_binding_walker_writes():
     service = yaml.safe_load(WALKER_FORM.read_text())["services"]["surface"]
     assert set(service["environment"]) == {config.BINDINGS_VARIABLE}
     assert service["environment"][config.BINDINGS_VARIABLE] == "/run/byoo-surface/bindings.json"
+    header = WALKER_FORM.read_text().split("services:")[0]
+    assert "up.sh writes" in header and "walker.sh writes" not in header, header
     compose = yaml.safe_load((ROOT / "deploy" / "compose.yaml").read_text())
     mounts = compose["services"]["surface"]["volumes"]
     assert "./disposable/run:/run/byoo-surface:ro" in mounts  # the runtime folder, read-only

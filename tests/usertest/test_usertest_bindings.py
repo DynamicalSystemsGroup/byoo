@@ -189,3 +189,66 @@ def test_the_hook_names_the_run_identities_marked_and_only_in_a_user_test_run(di
     shipped = disposable.hook_from(values(False))
     assert [w for w in subjects if shipped(f"b-{w}") is not None] == []
     assert shipped("b-ana").claim.marked
+
+
+# ---- what the texts say binds the maker's instance ------------------------------------------------------
+
+MAKER = "maker-1"
+README = ROOT / "deploy" / "README.md"
+COMMITTED_FILES = sorted(OPERATOR_DIR.glob("bindings*.json"))
+
+
+def binding_maker(path: Path) -> bool:
+    return any(r["instance"] == MAKER for r in rows_of(path))
+
+
+def maker_entry(tmp_path: Path) -> Path:
+    """A folder in a registry entry's own form, as up.sh reads it (statically: nothing is imported)."""
+    folder = tmp_path / "entry"
+    (folder / "own").mkdir(parents=True)
+    (folder / "own" / "__init__.py").write_text("BUNDLE = None\n")
+    group = '[project.entry-points."byoo_surface.entries"]\n'
+    (folder / "pyproject.toml").write_text(
+        f'[project]\nname = "own"\n\n{group}own = "own:BUNDLE"\n'
+    )
+    return folder
+
+
+def test_up_names_what_binds_the_maker_s_instance_with_and_without_the_flag(tmp_path):
+    assert USERTEST.is_file(), f"{USERTEST}: missing"
+    binders = [p.name for p in COMMITTED_FILES if binding_maker(p)]
+    assert binders, "no committed file binds maker-1"
+    for flag in ({}, FLAG):
+        done, _, _ = upped(
+            tmp_path / str(bool(flag)), "--entry-folder", str(maker_entry(tmp_path)), **flag
+        )
+        assert done.returncode == 0, done.stderr
+        (line,) = [w for w in done.stdout.splitlines() if f"instance {MAKER}" in w]
+        if flag:  # the run's binding file, its maker-1 row from the file that holds one
+            assert "run/bindings.json" in line and all(f"operator/{b}" in line for b in binders), (
+                line
+            )
+            assert "ana" in line, line
+        else:  # the entries form's file, which has no row for maker-1: no one is bound
+            assert not binding_maker(ENTRIES) and "no one bound" in line, line
+        for p in COMMITTED_FILES:  # a file with no row for maker-1 is never said to bind it
+            if not binding_maker(p):
+                assert f"bound by operator/{p.name}" not in line, line
+
+
+def test_the_readme_and_up_s_usage_name_what_binds_the_maker_s_instance():
+    paragraph = next(
+        p for p in README.read_text().split("\n\n") if "--entry-folder DIR`, where" in p
+    )
+    header = (ROOT / "deploy" / "disposable" / "up.sh").read_text().split("set -euo pipefail")[0]
+    usage = header.split("up.sh --entry-folder DIR", 1)[1].split("#   up.sh --help", 1)[0]
+    for text in (paragraph, usage):
+        assert "BYOO_DISPOSABLE_USERTEST" in text, text
+        for p in COMMITTED_FILES:
+            if binding_maker(p):
+                assert p.name in text, (p.name, text)
+            else:
+                assert not re.search(rf"bound by `?operator/{re.escape(p.name)}", text), (
+                    p.name,
+                    text,
+                )
