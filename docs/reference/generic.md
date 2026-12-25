@@ -127,7 +127,7 @@ No parameters.
 
 | Field | Value |
 |---|---|
-| Description | Land a declared action once over a batch of records (\`params.records\`), through the base's step: one landing, its attestation naming the batch. |
+| Description | Land a declared action once over a batch of records (\`params.records\`, or \`params.record\` for a status change over one record), through the base's step: one landing, its attestation naming the batch. Given a trial's handle, it lands that trial with the parameters it was made with. |
 | Returns | the batch and the landing, or the base's refusal |
 | Changes state | yes |
 | Source | generic: signoff |
@@ -137,6 +137,8 @@ No parameters.
 | action | text | required | the declared action that signs over the batch |
 | attachments | object | optional | the declared action's attachments, as given |
 | batch | list | optional | the records of the batch; every flag when not given |
+| params | object | optional | the declared action's other parameters, as given (\`to\`) |
+| trial | handle | optional | the handle of a trial of the action, to land it |
 
 ### surface.promote-trial
 
