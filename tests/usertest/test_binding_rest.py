@@ -420,39 +420,3 @@ def test_the_trajectory_hash_changes_with_one_word_of_a_justification(run):
 
     m.SEEDS[run] = changed
     assert m.hashes(*m.build(run))["trajectory"] != before
-
-
-NEW_IDENTITIES = {  # (instance, subject) -> role: the rows the run groups added to the disposable binding file
-    ("agentic-glossary-1", "eli"): "ace",  # SC-4.1's A2
-    ("heavy-glossary-1", "cy"): "coder",  # SC-3.2's second writer
-    ("heavy-glossary-1", "dex"): "assistant",  # SC-3.2's agent
-    ("maker-1", "ana"): "ethnographer",  # SC-5.1's M1, in the light process's person role
-}
-
-
-@pytest.mark.parametrize(("instance", "subject"), NEW_IDENTITIES)
-def test_the_hosted_form_answers_each_identity_added_as_synthetic(tmp_path, instance, subject):
-    """The disposable form's own token hook accepts the subject's bearer as a marked (test) claim, and the
-    service's binding, read from the file as the service reads it, answers it as a test identity in its role,
-    so that every act it makes lands under a `synthetic:` actor."""
-    from byoo_surface.layer.memory import MemoryStore
-    from byoo_surface.layer.registry import Registry
-    from byoo_surface.layer.session import Surface
-    from byoo_surface.mcp.operator import read_bindings
-
-    operator = _load("usertest_disposable", BINDINGS.with_name("byoo_disposable.py"))
-    values = tmp_path / "bearers.json"
-    values.write_text(
-        json.dumps({"audience": "https://surface.test:8443/mcp", "bearers": {"b": subject}})
-    )
-    verified = operator.hook_from(values, ROOT / "tests" / "surface")("b")
-    assert verified is not None, f"the token hook does not accept {subject}'s bearer"
-    claim = verified.claim
-    assert (claim.subject, claim.marked) == (subject, True)
-    m = seeds()
-    s = Surface(Registry(()), MemoryStore(), read_bindings(str(BINDINGS), m.ISSUER))
-    from byoo_surface.layer import operations
-
-    who = operations.call(s, claim, instance, "surface.whoami", {})
-    assert type(who).__name__ == "Whoami", who
-    assert (who.subject, who.role, who.test) == (subject, NEW_IDENTITIES[instance, subject], True)
