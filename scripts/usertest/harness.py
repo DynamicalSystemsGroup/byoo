@@ -6,8 +6,10 @@
 What it does, in order:
   1. Refuses, with exit status 2 and before anything runs, an OUT folder that exists and is not empty, and a
      client SOURCE the sandbox refuses (the sandbox's own check is asked first).
-  2. Gathers what the run gives into one folder, `given`: `brief.md` (FILE), `documents/` (each FILE, by its
-     name) and `client/` (SOURCE, a file or a folder), made in the system's shared temporary folder.
+  2. Gathers what the run gives into one folder, `given`: `brief.md` (FILE), `documents/` (each FILE at its
+     path from the folder all the FILEs share, so that a relative link between two given documents resolves;
+     a document not given is not copied, and a link to it stays unresolved) and `client/` (SOURCE, a file or
+     a folder), made in the system's shared temporary folder.
   3. Starts COMMAND in `scripts/usertest/sandbox.sh --client given --keep`: a fresh working folder and a fresh
      home holding only `given` (`$SANDBOX_CLIENT`). The agent's environment is the run's own, never the
      caller's: PATH=/usr/bin:/bin:/usr/sbin:/sbin, the sandbox's HOME, TMPDIR (the home) and SANDBOX_CLIENT,
@@ -218,8 +220,13 @@ def _given(
     (given / "documents").mkdir(parents=True)
     if brief is not None:
         shutil.copyfile(brief, given / "brief.md")
-    for document in documents:
-        shutil.copyfile(document, given / "documents" / document.name)
+    if documents:  # each at its path from the folder they all share, so links between them resolve
+        sources = [document.resolve() for document in documents]
+        shared = Path(os.path.commonpath([source.parent for source in sources]))
+        for source in sources:
+            target = given / "documents" / source.relative_to(shared)
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(source, target)
     if client is not None:
         if client.is_dir():
             shutil.copytree(client, given / "client", symlinks=True)

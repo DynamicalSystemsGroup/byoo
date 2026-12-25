@@ -18,6 +18,7 @@ versions:` and one line `- <document> (<version>)` each.
 from __future__ import annotations
 
 import importlib.util
+import inspect
 import re
 import subprocess
 import sys
@@ -39,6 +40,13 @@ def composer() -> ModuleType:
     spec = importlib.util.spec_from_file_location("usertest_brief", COMPOSER)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
+    return module
+
+
+def routing_composer() -> ModuleType:
+    """The composer, offering the routed brief of an assistant with no Brief block (`routed=True`)."""
+    module = composer()
+    assert "routed" in inspect.signature(module.compose).parameters, "compose takes no `routed`"
     return module
 
 
@@ -169,6 +177,46 @@ def test_no_brief_carries_the_evaluators_side(scenario, heading, kind, persona):
     assert standing() in got
 
 
+@pytest.mark.parametrize("scenario", ["SC-2.1", "SC-3.1", "SC-3.3"])
+def test_an_assistant_with_no_brief_block_gets_the_standing_part_and_its_routed_documents(scenario):
+    routed = (("the reference", "abc1234"),)
+    got = routing_composer().compose(scenario, "A1", kind="machine", routed=True, documents=routed)
+    assert got == joined(standing(), documents_part(routed))
+
+
+@pytest.mark.parametrize(
+    ("scenario", "heading", "kind", "why"),
+    [
+        ("SC-3.1", "A1", "machine", "a machine actor with no block, not asked for as routed"),
+    ],
+)
+def test_an_assistant_with_no_block_is_refused_unless_asked_for_as_routed(
+    scenario, heading, kind, why
+):
+    with pytest.raises(ValueError):
+        composer().compose(scenario, heading, kind=kind)
+
+
+@pytest.mark.parametrize(
+    ("scenario", "heading", "kind", "why"),
+    [
+        ("SC-3.2", "A1", "machine", "a machine actor that has a Brief block"),
+        ("SC-4.1", "A1", "machine", "a machine actor named in a block's heading"),
+        ("SC-3.1", "A9", "machine", "an actor the scenario does not list"),
+        ("SC-3.1", None, "machine", "no actor named"),
+        ("SC-3.1", "R1", "person", "a person asked for as routed"),
+        ("SC-3.1", "PR", "reader", "a reader asked for as routed"),
+    ],
+)
+def test_a_routed_brief_is_refused_where_the_actor_has_a_block_or_is_no_assistant(
+    scenario, heading, kind, why
+):
+    persona = "P3" if kind == "person" else None
+    module = routing_composer()
+    with pytest.raises(ValueError):
+        module.compose(scenario, heading, kind=kind, persona=persona, routed=True)
+
+
 # ---- what the composer refuses ----------------------------------------------------------------------------
 
 
@@ -187,6 +235,15 @@ def test_no_brief_carries_the_evaluators_side(scenario, heading, kind, persona):
         ("SC-3.2", "R2", "person", "P9", None, "an unknown persona"),
         ("SC-4.2", "agent A1", "machine", None, None, "a brief given by reference"),
         ("SC-3.1", None, "person", "P3", None, "no Brief block named for a person"),
+        (
+            "SC-3.2",
+            None,
+            "reader",
+            None,
+            None,
+            "the protocol's reader brief where the scenario gives one",
+        ),
+        ("SC-9.9", None, "reader", None, None, "a reader of no such scenario"),
     ],
 )
 def test_the_composer_refuses_what_the_sources_do_not_settle(

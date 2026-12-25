@@ -217,3 +217,18 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **gate56:** RED in s3, 9 cases of tests/surface/test_echo_bounded_more.py, which imports test_echo_bounded's HOSTILE that U5b4 changed; ci/gate56 is red the same way. The fix is out to U5b4's writer (that file gets its own catalogue values, ids equal to dev's).
   - **g57 on macOS:** running since 03:43; its s3 will fail the same way.
   - **Re-gate:** the ACE is asked; default: gate57b re-runs fast, s3 and coverage, ci/gate57b runs the full matrix, and gate56b and gate57b merge together.
+- **03:47 update:**
+  - **WP6e U2f:** brief wp6e-brief-u2-runs.txt (6d32c4b8); worktree byoo-wt/WP6e-U2f; its writer commits the shared tools first (the brief composer, the run harness) and reports the hash. Cut U2g and U2r from that commit; their writers are not started yet.
+  - **DEF-FINISH-2:** worktree byoo-wt/DEF-FINISH-2; its writer is running.
+  - **TQ1-U5b4:** the gate-red fix is out to its writer. When it lands, rebuild gate56b and gate57b and run the approved partial re-gate (fast, s3 and coverage on gate57b; ci/gate57b on the full matrix; one merge).
+- **03:49 update:** U5b4's fix for the gate56 red (9b241ecb) passed the delta check; the importer's ids equal dev's. gate56b is 9067cc8a and gate57b is e4965614. ci/gate57b is pushed; ci/gate57 is cancelled. The macOS partial re-gate on gate57b (fast, s3-surface, coverage) is queued behind g57, whose other shards carry, as do g56's. Merge gate57b as one, with the row 'partial re-gate (ACE, 25 Dec 03:44)'.
+- **04:02 update:** DEF-FINISH-2 review PASS (byoo-wt/DEF-FINISH-2, c04a3dc4); it goes to gate58 with U5f. g57 is still running on macOS; ci/gate57b is in progress.
+- **04:05 update:**
+  - **WP6e U2f's shared tools:** 196a67fe (brief.py, harness.py). U2f is binding SC-F.1.
+  - **U2g and U2r:** cut from 196a67fe (byoo-wt/WP6e-U2g and byoo-wt/WP6e-U2r); writers running.
+  - **New defect unit WP6e-U2k4** (brief wp6e-brief-u2k4.txt): inside the sandbox /bin/sh's plain cd fails, because the parent folders can't be read. The fix allows metadata reads only; byoo-wt/WP6e-U2k4; writer running.
+  - **DEF-FINISH-2:** review PASS; it goes to gate58.
+- **04:10 update:**
+  - **WP6e-U2k4:** review PASS (91c281f2); gate58 holds DEF-FINISH-2 and U2k4, and U5f once it passes.
+  - **U2f's review:** split three ways (rv-wp6e-u2-brief.txt). The composer and bindings reviewers are running; the harness is reviewed after its document-layout fix round, which is out to U2f's writer.
+  - **Two defaults are with the ACE:** the install from a checkout as a likely U3 finding; the client as MCP tools with ana's bearer.
