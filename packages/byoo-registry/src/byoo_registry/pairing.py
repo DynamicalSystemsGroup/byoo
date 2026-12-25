@@ -135,6 +135,16 @@ def _accept(copy: TrialCopy, params: Mapping[str, Any]) -> None:
         )
 
 
+def members(value: Any) -> list[Any]:
+    """The values a field holds, as `graph_of` reads them: a list's members, else the one value."""
+    return value if isinstance(value, list) else [value]
+
+
+def explicit(rec: Mapping[str, Any]) -> bool:
+    """Whether a record's graph states it explicit: `explicit` among its provenance's values (`members`)."""
+    return EXPLICIT in members(rec.get("provenance"))
+
+
 def _scalar(value: Any) -> bool:
     return value is None or isinstance(value, str | int | float | bool)
 
@@ -159,7 +169,7 @@ def unattested(copy: TrialCopy) -> tuple[Finding, ...]:
         status = copy.status_of(name)
         below = status not in _SCHEME.values[_SCHEME.values.index(process.ACCEPTED) :]
         held = [k for k in SIGNATURE if rec.get(k)]
-        held = ["provenance", *held] if rec.get("provenance") == EXPLICIT else held
+        held = ["provenance", *held] if explicit(rec) else held
         if rec.get("type") == FACE and below and held:
             said = f"it holds {', '.join(held)} at status {status}"
             message = f"a face is explicit or signed off only by a person's acceptance; {said}"
@@ -209,7 +219,7 @@ def graph_of(records: Mapping[str, Mapping[str, Any]]) -> Graph:
             predicate = domain.FIELD_PREDICATES.get(key)
             if predicate is None:
                 continue  # the type and the status: no statement of the complex
-            for v in value if isinstance(value, list) else [value]:
+            for v in members(value):
                 if key in _REFERENCES:
                     g.add((s, predicate, URIRef(v)))
                 else:
