@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 13:18 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 13:29 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -334,3 +334,9 @@ Said at about 13:18.
 Said at about 13:18.
 
 > this is also oracle based. we dont expect to build first class support for identity and roles, that also needs to come from an upstream authority. however our system needs to be able to check that system for a credential and bind the identity to a role
+
+## 50. Separate checks, loose coupling, a coupling analysis
+
+Said at about 13:29.
+
+> are we clear that state based and role based access control can be evaluated separately and we can enforce that both must permit. we want to avoid strong coupling. i am interested in a coupling analysis across the 5 attributes of the abstract base class that give us a concrete class, and then eventually an instance.

@@ -57,7 +57,7 @@ Five further points matter for byoo.
 | X, the state space | Defined by the **domain ontology**; the facts live in systems byoo does not own, each kind with one authoritative source |
 | x, seen in part | byoo's own state is an **observer**: observations with source and time, plus derived and process facts byoo is authoritative for |
 | U, all possible actions | Everything the systems afford: read, write, execute |
-| Uₓ, the protocol | The **process ontology**: lifecycle and AICC blocks, with admissibility by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), intersected with the **role policy**'s permissions for the actor's role, whose identity and roles an upstream authority supplies like an oracle (R-16) |
+| Uₓ, the protocol | The conjunction of two separately evaluated checks: the **process ontology**'s admissibility by stage, step, observed state, affordance and, where required, the estimated ΔV (scope R-4), and the **role policy**'s permissions for the actor's roles, whose identity and roles an upstream authority supplies like an oracle (R-16) |
 | g, the choice | Left to people and agents; byoo shows the admissible actions with guidance and asserts no control law |
 | f and f\|ₓ | Landing an action through the authoritative system's affordance; a **trial** estimates f(x̂, u) before landing |
 | Disturbances | Changes made outside byoo, detected at the next observation and never overwritten |

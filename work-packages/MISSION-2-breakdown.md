@@ -49,7 +49,7 @@ Functional and logical architecture are pinned here; the physical design stays f
 
 | WP | Goal | Depends on |
 |---|---|---|
-| **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with D-2's architecture trade studies (D-2) | WP10, WP11, WP12 |
+| **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with D-2's architecture trade studies and the coupling analysis of the five parts, starting from `notes/mission-2/architecture/coupling-hypothesis.md` and the first mission's process-domain coupling work (`coupling.ini`, `docs/coupling-build.md`) (D-2) | WP10, WP11, WP12 |
 | **WP14 Interface contracts and the architecture review** | The contracts between the base and each part, and between an instance and outside systems (domain adapters, oracles, log stores and the event schema, the identity and role authority, the MCP surface), each with invariants and a version; every catalogue outline checked for fit, misfits resolved or declared out (R-13); the review package; M5 (D-3) | WP13 |
 
 ## Phase 3: detailed design (D-4)
