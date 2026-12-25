@@ -279,6 +279,12 @@ CAPPED = {
     "tests/coupling/capture_findings.py",
     "tests/domain/test_real_loader.py",
 }
+# A fan-out only through the helper, with no `worker_cap` of its own: `WorkerMap` sizes the pool by the helper's
+# `worker_cap()` and clamps any `workers=` asked for to it, so the cap holds (checked in section (e)).
+HELPER_ONLY = {
+    "tests/glossary/test_glossary_locality.py",
+    "tests/glossary/test_glossary_faceshape.py",
+}
 # Not a process fan-out, and why it is fine.
 # The one file that builds the process pool the five sites use (TI-3).
 POOL_SITE = {"tests/support/pool_support.py"}
@@ -330,16 +336,17 @@ def test_the_scan_finds_each_way_to_fan_out(tmp_path):
 
 def test_every_fan_out_in_the_repository_is_registered():
     found = scan(ROOT)
-    registered = CAPPED | POOL_SITE | set(NOT_A_FAN_OUT)
+    registered = CAPPED | HELPER_ONLY | POOL_SITE | set(NOT_A_FAN_OUT)
     assert sorted(set(found) - registered) == [], (
         "a file fans out to processes (or reads the CPU count) and is not registered in test_worker_cap.py: "
-        "read the cap through `worker_cap()` and add it to SITES and CAPPED, or say in NOT_A_FAN_OUT why it is fine"
+        "read the cap through `worker_cap()` and add it to SITES and CAPPED, or fan out only through the helper "
+        "and add it to HELPER_ONLY, or say in NOT_A_FAN_OUT why it is fine"
     )
 
 
 def test_no_registration_is_stale():
     found = scan(ROOT)
-    assert sorted((CAPPED | POOL_SITE | set(NOT_A_FAN_OUT)) - set(found)) == []
+    assert sorted((CAPPED | HELPER_ONLY | POOL_SITE | set(NOT_A_FAN_OUT)) - set(found)) == []
 
 
 def test_the_registered_sites_agree_with_the_site_table():
@@ -398,6 +405,24 @@ def test_a_site_runs_its_work_through_the_helper(key):
         for a in n.names
     } | {n.module for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom)}
     assert "pool_support" in imports, f"{key} does not import pool_support"
+
+
+@pytest.mark.parametrize("path", sorted(HELPER_ONLY))
+def test_a_helper_only_file_fans_out_through_the_helper_alone(path):
+    """It imports the helper and calls it, builds no pool, and never reads the CPU count itself."""
+    text = (ROOT / path).read_text()
+    assert not BUILDS_A_POOL.search(text), f"{path} builds a pool itself"
+    assert "cpu_count" not in text, f"{path} reads the CPU count itself"
+    assert calls_of(ROOT / path) & {"map_in_workers", "WorkerMap"}, f"{path} never calls the helper"
+    imported = {
+        a.name
+        for n in ast.walk(ast.parse(text))
+        if isinstance(n, ast.Import | ast.ImportFrom)
+        for a in n.names
+    }
+    assert "pool_support" in imported | {
+        n.module for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom)
+    }, f"{path} does not import pool_support"
 
 
 def test_the_helper_reads_the_cap_with_the_same_text():

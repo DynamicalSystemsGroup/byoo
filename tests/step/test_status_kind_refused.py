@@ -460,10 +460,11 @@ def test_the_step_refuses_a_status_change_to_a_status_that_is_not_exactly_a_str(
 def test_a_trial_naming_100000_records_of_list_statuses_is_refused_in_time():
     body = """
 import json, os, sys, threading, time
+from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 def _guard():
     while True:
-        if own_peak_bytes() > 1 << 30:
+        if own_peak_bytes() > CHILD_CEILING:
             os._exit(97)
         time.sleep(0.05)
 threading.Thread(target=_guard, daemon=True).start()

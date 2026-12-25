@@ -38,6 +38,7 @@ from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
 from entries_kit import waiver_params
+from support import budgets
 from surface_kit import ANA, ROOT, SEED, T0, crate
 from test_after_write import PATHS, _version
 from test_operate import LANDINGS
@@ -386,6 +387,7 @@ SCRIPT = """
 import hashlib, json, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[2])
+sys.path.append(str(Path(sys.argv[2]).parent))  # tests/, for `support`
 import test_export as te
 print(json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in te._run(Path(sys.argv[1])).items()}))
 """
@@ -964,6 +966,7 @@ RACE = """
 import fcntl, hashlib, json, sys
 from pathlib import Path
 sys.path.insert(0, sys.argv[2])
+sys.path.append(str(Path(sys.argv[2]).parent))  # tests/, for `support`
 import test_export as te
 from surface_kit import ANA, crate
 root, rounds = Path(sys.argv[1]), int(sys.argv[3])
@@ -1116,7 +1119,7 @@ def test_R16_a_stuck_builder_makes_the_wait_end_busy_and_the_landing_stands(tmp_
     out = ex.outcome(instance)
     assert isinstance(out, build.Busy) and isinstance(out, NotCurrent)
     assert out.version == landed.version and "0.2" in out.reason
-    assert took < 5
+    assert took < budgets.seconds(5)
     assert folder(ex, instance) == before
     assert isinstance(ex.build(instance), Built)
 

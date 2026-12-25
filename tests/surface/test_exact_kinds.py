@@ -32,11 +32,12 @@ from forms_kit import ANT_FORM, SCAT_FORM
 from probes_kit import one_line
 from sets_kit import held
 from sets_kit import started as sets_started
+from support import budgets
 from surface_kit import ANA, BO
 from test_shared_structure import _pack, _sess, dag
 
 SECONDS = 10
-CEILING = 512 * 1024 * 1024
+CEILING = budgets.held_under(budgets.CHILD_CEILING // 2)
 HERE = str(Path(__file__).resolve().parent)
 NAMES = {"markdown": "concerns/a.md", "turtle": "https://example.org/a"}
 FORMS = {"markdown": SCAT_FORM, "turtle": ANT_FORM}
@@ -70,6 +71,7 @@ CHILD = """
 import os, pickle, sys, threading, time
 sys.path.insert(0, sys.argv[1])
 sys.path.insert(0, os.path.join(sys.argv[1], os.pardir, "support"))
+sys.path.append(os.path.join(sys.argv[1], os.pardir))  # tests/, for `support`
 from own_peak import own_peak_bytes
 ceiling = int(sys.argv[2])
 
