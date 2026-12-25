@@ -487,3 +487,18 @@ def test_a_place_that_holds_raw_a_character_of_the_text_the_formatter_escapes_by
             assert hostile.bypassed(place, text), ascii(place[:200])
             assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
     assert not hostile.bypassed(f"{good}\nnext line", text)
+
+
+def test_a_sites_own_repr_of_a_cut_first_in_a_text_the_formatter_shows_whole_bypasses_it(
+    monkeypatch,
+):
+    """The formatter writes no quote between its mark and a text: `shown_repr` puts its quote before the mark."""
+    hostile.formatter_spy(monkeypatch)
+    text = hostile.combined() + "n" * 32
+    for place in (
+        shown.bounded_text(f"{text[:20]!r} is refused"),
+        shown.bounded_text(f"{text[:44]!r} is refused"),
+        shown.shown_name("") + repr(text[:20]),
+    ):
+        assert hostile.bypassed(place, text), ascii(place[:200])
+        assert not hostile.shown_through_formatter(place, text), ascii(place[:200])
