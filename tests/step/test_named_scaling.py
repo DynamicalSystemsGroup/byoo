@@ -10,15 +10,13 @@ too slow is a failure of the test, never a hang. The small cases are compared wi
 reference of the same rule.
 """
 
-import json
 import math
 import random
-import subprocess
-import sys
 from collections import OrderedDict
-from pathlib import Path
 
 import pytest
+from child import run_child
+from support import budgets
 
 from byoo.process import (
     Action,
@@ -37,39 +35,20 @@ from byoo.step.step import _named, _named_statuses, _status_refusal
 LIMIT_S = 10
 BIG = 100_000
 SECOND = 1.0
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
-_PRELUDE = f"""
-import json, os, sys, threading, time
-sys.path.insert(0, {SUPPORT!r})
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-"""
+_PRELUDE = "import json, time\n"
 
 
 def _child(body: str) -> dict:
     """Run `body` in a child process (a limit of 10 s, a self-kill above 1 GB); its last printed line is
     JSON. A timeout is a failure of the test."""
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", _PRELUDE + body],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(_PRELUDE + body, timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING)
+    if done.outcome == "timed out":
         pytest.fail(f"the case did not finish in {LIMIT_S} s (the child was killed)")
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         pytest.fail("the case grew past 1 GB (the child stopped itself)")
     assert done.returncode == 0, done.stderr[-2000:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 def _named_case(names: str, params: str, expected: str) -> dict:

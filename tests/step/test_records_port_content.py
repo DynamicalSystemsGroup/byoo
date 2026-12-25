@@ -22,8 +22,11 @@ from typing import Any
 
 import pytest
 from step_kit import SEED, T0, book, make, put
+from support import sizes
 
+from byoo import bounded
 from byoo import records as records_module
+from byoo.bounded import NODES
 from byoo.process import Refusal, RefusalKind
 from byoo.records import Declaration, RecordStore, StoreError
 from byoo.records.kinds import Refused
@@ -36,6 +39,7 @@ from byoo.step import (
     Request,
     TrajectoryEntry,
 )
+from byoo.step.canonical import INT_BITS, PARAM_INT_BITS
 
 ROOT = Path(__file__).resolve().parents[2]
 AT = T0.isoformat()
@@ -61,8 +65,10 @@ CONTENTS: dict[str, Any] = {
     "integer": -12345678901234567890,
     "float": 1.5,
     "none inside": [None],
-    "long text": "x" * 100_000,
-    "long text with a control character": "y" * 50_000 + "\x00" + "z" * 50_000,
+    "long text": "x" * sizes.LONG_TEXT,
+    "long text with a control character": "y" * (sizes.LONG_TEXT // 2)
+    + "\x00"
+    + "z" * (sizes.LONG_TEXT // 2),
     "long mapping": {f"k{i:06d}": i for i in range(5_000)},
     "set": {1, 2, 3},
     "empty set": set(),
@@ -261,7 +267,17 @@ def test_a_content_no_record_can_hold_is_refused_and_nothing_is_written(tmp_path
 
 @pytest.mark.parametrize(
     "params",
-    ["", " ", "\n", "tab\there", "nul\x00here", "esc\x1bhere", "{}", '{"a": 1}', "x" * 100_000],
+    [
+        "",
+        " ",
+        "\n",
+        "tab\there",
+        "nul\x00here",
+        "esc\x1bhere",
+        "{}",
+        '{"a": 1}',
+        "x" * sizes.LONG_TEXT,
+    ],
 )
 def test_a_landings_parameters_read_back_equal(tmp_path, params):
     port = RecordsTrialPort(store_at(tmp_path / "r"), stage="")
@@ -963,15 +979,16 @@ step.land(put({{"b3": book("Three")}}, attachments={{"note": content, "stamp": c
 
 def test_the_same_sets_write_the_same_bytes_under_any_hash_seed(tmp_path):
     import os
-    import subprocess
 
-    script = tmp_path / "seeded.py"
-    script.write_text(_SEEDED.format(kit=str(ROOT / "tests" / "step")), encoding="utf-8")
+    from child import run_child
+
+    script = _SEEDED.format(kit=str(ROOT / "tests" / "step"))
     out = {}
     for seed in ("0", "1", "2"):
         directory = tmp_path / f"seed{seed}"
         env = {**os.environ, "PYTHONHASHSEED": seed}
-        subprocess.run([sys.executable, str(script), str(directory)], check=True, env=env)
+        done = run_child(script, args=[str(directory)], env=env)
+        assert done.returncode == 0, done.stderr
         out[seed] = files_of(directory)
     assert out["0"] == out["1"] == out["2"]
     assert len(out["0"]) == 4
@@ -1388,13 +1405,13 @@ CAUSES = [
         {"attachments": {"note": None}, "deep": True},
         "a value nested too deeply (more than 200 levels)",
     ),
-    ("too long", {"attachments": {"note": 1 << 14284}}, "a number too long to write as text"),
+    ("too long", {"attachments": {"note": 1 << INT_BITS}}, "a number too long to write as text"),
     (
         "too long negative",
-        {"attachments": {"note": -(1 << 14284)}},
+        {"attachments": {"note": -(1 << INT_BITS)}},
         "a number too long to write as text",
     ),
-    ("parameter too long", {"odd": 1 << 2126}, "a number too long to write as text"),
+    ("parameter too long", {"odd": 1 << PARAM_INT_BITS}, "a number too long to write as text"),
     ("kind", {"attachments": {"note": _Opaque()}}, "a value of kind _Opaque"),
     ("enum", {"attachments": {"note": _Plain.A}}, "a value of kind _Plain"),
     ("generator", {"attachments": {"note": (i for i in range(2))}}, "a value of kind generator"),
@@ -1584,7 +1601,7 @@ def test_a_dict_subclass_whose_methods_raise_lands_as_a_dict(tmp_path):
 # integers: bounded by bits, written and read independent of the interpreter's digit limit
 
 
-@pytest.mark.parametrize("bits", [64, 65, 2126, 14284])
+@pytest.mark.parametrize("bits", [64, 65, 2126, INT_BITS])
 @pytest.mark.parametrize(
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
@@ -1601,7 +1618,7 @@ def test_an_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, bits,
     ("write", "read"), [(0, DEFAULT_LIMIT), (DEFAULT_LIMIT, 0), (640, 0), (0, 640)]
 )
 def test_a_parameter_integer_is_written_and_read_whatever_the_digit_limit(tmp_path, write, read):
-    big = (1 << 2126) - 1
+    big = (1 << PARAM_INT_BITS) - 1
     with digit_limit(write):
         step, _ = stepped(tmp_path / "r")
         assert isinstance(step.land(put({"b3": book("Three")}, odd=[big, -big])), Landing)
@@ -1641,7 +1658,10 @@ def _hostile_leaf(rng: random.Random) -> Any:
     choices = [
         lambda: rng.choice(list(_hostile_values().values()))[0],
         lambda: HUGE * rng.choice([1, -1]),
-        lambda: (1 << rng.choice([63, 64, 65, 2126, 2127, 14284, 14285])) * rng.choice([1, -1]),
+        lambda: (
+            (1 << rng.choice([63, 64, 65, 2126, 2127, INT_BITS, INT_BITS + 1]))
+            * rng.choice([1, -1])
+        ),
         lambda: rng.choice([math.nan, math.inf, -math.inf, 1e308, -0.0]),
         lambda: chr(rng.choice([0xD800, 0xDFFF, 0, 0x2028])) + "x",
         lambda: _BadStr(rng.choice([" ", "a", "b\x00"])),
@@ -1683,10 +1703,10 @@ def _hostile_value(rng: random.Random, depth: int = 0) -> Any:
 
 SEEDS = range(200)
 FIXED = [  # the deterministic cases the integer mutants must fail on, whatever the seed count
-    1 << 14284,
-    -(1 << 14284),
-    {"k": [1 << 14285]},
-    (1 << 14284) - 1,
+    1 << INT_BITS,
+    -(1 << INT_BITS),
+    {"k": [1 << (INT_BITS + 1)]},
+    (1 << INT_BITS) - 1,
     1 << 2127,
 ]
 
@@ -2351,7 +2371,7 @@ def test_enum_members_bool_and_exact_builtins_still_land_at_every_level(tmp_path
 # ---- no refusal text is unbounded: the expiry named by kind, never repr (the ACE's expiry round) ---------
 
 TEXT_BOUND = 4000  # round 9: the clamp at Refusal construction (evidence in docs/records-store.md)
-TEN_MILLION = "x" * 10_000_000
+TEN_MILLION = "x" * sizes.HUGE_TEXT
 HOSTILE_PIECES = {
     "huge int": 1 << 20000,
     "ten-million-character str": TEN_MILLION,
@@ -2385,7 +2405,7 @@ def _bounded_on_both(tmp_path, request, step_of=None):
         _bounded(_never_raises(step.trial, request), (kind, "trial"))
 
 
-LONG_NAME = "n" * 10_000_000
+LONG_NAME = "n" * sizes.HUGE_TEXT
 
 
 @pytest.mark.parametrize(("label", "given", "text"), CAUSES, ids=[c[0] for c in CAUSES])
@@ -2445,7 +2465,7 @@ def _waiver_refusals(tmp_path, request):
 EXPIRIES = {
     "ten-million-character str": (
         TEN_MILLION,
-        'a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
+        f'a str of {sizes.HUGE_TEXT} characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx")',
     ),
     "short words": ("next week", 'the str "next week"'),
     "control characters": ("a\x00b\u2028", 'the str "a\\u0000b\\u2028"'),
@@ -2458,7 +2478,7 @@ EXPIRIES = {
     "dict": ({str(i): i for i in range(100_000)}, "a dict of 100000 entries"),
     "tuple": ((1, 2), "a tuple of 2 items"),
     "frozenset": (frozenset({1}), "a frozenset of 1 items"),
-    "bytes": (b"\x00" * 100_000, "bytes of 100000 bytes"),
+    "bytes": (b"\x00" * sizes.LONG_TEXT, f"bytes of {sizes.LONG_TEXT} bytes"),
     "deep": (_deep("list", 150), "a list of 1 items"),
 }
 
@@ -2510,7 +2530,7 @@ def test_the_waiver_records_messages_name_a_time_by_its_kind():
         kit.Waiver("c", "s", "known", "Kim", TEN_MILLION)
     assert len(str(caught.value)) <= TEXT_BOUND
     assert str(caught.value) == (
-        'at a str of 10000000 characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
+        f'at a str of {sizes.HUGE_TEXT} characters (first 40 shown: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx") is not an ISO 8601 time'
     )
     with pytest.raises(ValueError) as caught:
         kit.Waiver("c", "s", "known", "Kim", "2027-01-01T00:00:00")
@@ -2522,7 +2542,7 @@ def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, wh
     given = {"attachments": {LONG_NAME: _S("t")}} if where == "attachment" else {LONG_NAME: _S("t")}
     request = put({"b3": book("Three")}, **given)
     assert _refusal_text_on_both(tmp_path, request) == subclass_wording(
-        f"{where} `{'n' * 1000}... (10000000 characters)`", "str", "_S"
+        f"{where} `{'n' * 1000}... ({sizes.HUGE_TEXT} characters)`", "str", "_S"
     )
 
 
@@ -2530,7 +2550,7 @@ def test_a_scalar_subclass_under_a_long_name_shows_the_name_bounded(tmp_path, wh
 
 import ant_entry.pairing as _ant_pairing
 
-BIG = "y" * 10_000_000
+BIG = "y" * sizes.HUGE_TEXT
 NAME_SHOWN = 1000
 
 
@@ -2716,7 +2736,7 @@ def test_no_string_anywhere_in_a_waiver_refusal_exceeds_the_bound(tmp_path, site
 
 
 def test_a_long_action_is_shown_bounded_where_the_boundary_names_it(tmp_path):
-    action = "a" * 10_000_000
+    action = "a" * sizes.HUGE_TEXT
     request = Request(action, "Kim", "keeper", {"note": _Opaque()}, {})
     for port in _ports(tmp_path).values():
         step, _ = make(port=port)
@@ -2730,8 +2750,8 @@ def test_a_long_action_is_shown_bounded_where_the_boundary_names_it(tmp_path):
 
 def test_a_waiver_names_a_long_rule_and_record_bounded(tmp_path):
     kit = _waiver_kit()
-    rule = "r" * 10_000_000
-    record = "d" * 10_000_000
+    rule = "r" * sizes.HUGE_TEXT
+    record = "d" * sizes.HUGE_TEXT
     got = _waiver_refusals(tmp_path / "rule", kit.waive(rule, "b1"))
     (one,) = {(r.found, r.where, r.cause) for r in got.values()}
     assert one == (
@@ -2750,7 +2770,7 @@ def test_a_waiver_names_a_long_rule_and_record_bounded(tmp_path):
 
 
 def test_an_undeclared_long_attachment_name_is_shown_bounded(tmp_path):
-    name = "u" * 10_000_000
+    name = "u" * sizes.HUGE_TEXT
     for port in _ports(tmp_path).values():
         step, _ = make(port=port)
         got = step.land(put({"b3": book("Three")}, attachments={name: "fine"}))
@@ -2886,7 +2906,9 @@ def test_a_long_container_keeps_its_first_entries_and_counts_the_rest():
 
 def test_the_strings_of_a_detail_are_bounded_together_not_only_each():
     got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=["z" * 3999] * 500)
-    assert sum(len(s) for s in _strings(got.detail)) < 52_000  # round 11: one budget of 52000 bytes
+    assert (
+        sum(len(s) for s in _strings(got.detail)) < bounded.REFUSAL_BYTES
+    )  # round 11: one budget of 52000 bytes
     assert got.detail[0] == "z" * 3999
     assert got.detail[-1].startswith("and ") and got.detail[-1].endswith(" more")
 
@@ -2915,7 +2937,7 @@ def _nodes(x) -> int:
 def test_a_detail_of_many_small_values_is_bounded_by_its_count_of_nodes():
     detail = [[[] for _ in range(1000)] for _ in range(1000)]
     got = Refusal(RefusalKind.NOT_PERMITTED, "f", "w", "r", detail=detail)
-    assert _nodes(got.detail) <= 10_000 + 100
+    assert _nodes(got.detail) <= NODES + 100
 
 
 # ---- round 11: the records port never raises a store refusal; the whole refusal in UTF-8 bytes ---------
@@ -2924,7 +2946,7 @@ HOSTILE_TEXTS = {
     "nul": "Kim\x00",
     "U+FFFE": "Kim\ufffe",
     "lone surrogate": "Kim\ud800",
-    "a million control characters": "\x01" * 1_000_000,
+    "a million control characters": "\x01" * sizes.FAR_OVER_TEXT,
 }
 
 
@@ -2955,7 +2977,7 @@ def test_every_store_refusal_raised_at_landing_becomes_a_bounded_refusal(
 ):
     def raising(*args, **kwargs):
         kind = RefusalKind.DECLARATION_UNMET if with_kind else None
-        raise Refused("x" * 1_000_000, "Landed field `by`", "a text", kind)
+        raise Refused("x" * sizes.FAR_OVER_TEXT, "Landed field `by`", "a text", kind)
 
     got = set()
     for name, port in _ports(tmp_path).items():
@@ -2996,7 +3018,7 @@ WIDE = {
 
 @pytest.mark.parametrize("label", list(WIDE))
 def test_a_refusal_written_as_json_in_utf8_stays_under_64_kib(label):
-    big = WIDE[label] * 1_000_000
+    big = WIDE[label] * sizes.FAR_OVER_TEXT
     detail = [big] * 20 + [{big: big}, (big,), _Evidence(big, (big,))]
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)
     assert _utf8_size(got) < REFUSAL_BYTES, (label, _utf8_size(got))
@@ -3066,7 +3088,7 @@ def test_probe5_an_escape_in_the_actor_or_role_is_a_refusal_on_both_ports(tmp_pa
 
 @pytest.mark.parametrize(
     "actor",
-    ["Kim\n", "\u202eKim", "K" * 1_000_000],
+    ["Kim\n", "\u202eKim", "K" * sizes.FAR_OVER_TEXT],
     ids=["newline", "bidi", "a million characters"],
 )
 def test_probe5_a_held_but_unusual_actor_lands_alike_on_both_ports(tmp_path, actor):
@@ -3085,7 +3107,7 @@ def test_probe5_a_held_but_unusual_actor_lands_alike_on_both_ports(tmp_path, act
     ids=["ascii", "NUL", "astral", "CJK", "quote"],
 )
 def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_in_utf8(char):
-    big = char * 1_000_000
+    big = char * sizes.FAR_OVER_TEXT
     wide = char * 2000
     detail = [big] * 20 + [wide] * 1_000_000
     start = time.perf_counter()
@@ -3100,7 +3122,7 @@ def test_probe3d_a_refusal_with_a_million_entries_of_wide_text_is_under_64_kib_i
     ids=["ascii", "NUL", "astral", "CJK", "quote"],
 )
 def test_probe3d_a_refusal_with_a_thousand_distinct_wide_texts_is_under_64_kib_in_utf8(char):
-    big = char * 1_000_000
+    big = char * sizes.FAR_OVER_TEXT
     detail = [big] * 20 + [char * 2000 + str(i) for i in range(1000)]
     start = time.perf_counter()
     got = Refusal(RefusalKind.DECLARATION_UNMET, big, big, big, cause=big, detail=detail)

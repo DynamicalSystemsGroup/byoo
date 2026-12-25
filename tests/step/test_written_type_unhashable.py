@@ -74,7 +74,7 @@ UNHASHABLE = {
     "dict": lambda: {"a": 1},
     "set": lambda: {"book"},
     "bytearray": lambda: bytearray(b"book"),
-    "long-list": lambda: ["x"] * 10**5,
+    "long-list": lambda: ["x"] * 100_000,
     "nested-list": lambda: [["book"], ["book"]],
 }
 OTHER = {
