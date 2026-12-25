@@ -267,3 +267,9 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2g:** three reviews running on b4a7a3d4. A small round is adding the ACE's UC-3 (i) wording and naming the automated test.
   - **WP6e-U2r:** RECORDS review running (596b9799).
   - **Machine:** g57b's s3 is at 90% on macOS; ci/gate58 is in progress.
+- **04:45 update:**
+  - **WP6e-U2r:** PASS (ef5fac7c, R1 to R6 delta checked).
+  - **Gate59 queue:** U2w (f50fcb5b), U2d (c4be0df3), U2r (ef5fac7c); U5f, U2g and U2h when they pass. U2h's identity test reads U2g's and U2r's records, so it gates with them or after.
+  - **WP6e-U2g:** fix round running (G1 harness paths, G2 UC-2 (vi), A1 seed trim, A2 dex's waiver, the ACE's seeded-(b) status reading).
+  - **WP6e-U2h:** round 2 done (60e9027c); review in two parts running.
+  - **Machine:** g57b's s3 is past 94% on macOS; g58 is queued behind it; ci/gate58 is running.
