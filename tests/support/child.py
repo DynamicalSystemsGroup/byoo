@@ -13,7 +13,8 @@ The keywords, each used by a starter of the tests: `args`, the child's `sys.argv
 base in seconds, asked for through the budgets module (`budgets.seconds`), so that at calibration factor 1 it is the
 base; `ceiling`, bytes of its own peak past which the watcher stops the child (`budgets.CHILD_CEILING`, or a budget
 under it); `paths`, folders put first on the child's path, in order; `env`, the child's environment, passed as given
-and never merged with this process's (None inherits it).
+and never merged with this process's (None inherits it); `cwd`, the child's working directory (None inherits it);
+`input`, text given to the child as its stdin.
 
 `WATCHER` is the watcher's text at `CHILD_CEILING`, for a script that a test writes out and runs itself: it puts this
 folder on the script's path, and a daemon thread stops the process with status `STOPPED` once `own_peak_bytes()`
@@ -92,6 +93,8 @@ def run_child(
     ceiling: int | None = None,
     paths: Sequence[str | Path] = (),
     env: Mapping[str, str] | None = None,
+    cwd: str | Path | None = None,
+    input: str | None = None,
 ) -> ChildResult:
     """Run `code` in a child interpreter and say how it ended (the module says what each keyword does)."""
     prelude = ""
@@ -108,6 +111,8 @@ def run_child(
             text=True,
             timeout=limit,
             env=None if env is None else dict(env),
+            cwd=cwd,
+            input=input,
         )
     except subprocess.TimeoutExpired as expired:
         return ChildResult("timed out", None, _text(expired.stdout), _text(expired.stderr), None)

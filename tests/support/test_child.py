@@ -3,7 +3,8 @@
 A child is judged by the JSON of its last line (`ok`), by its exit status or its plain output (`no JSON line`, `exit
 <n>`), by the time limit (`timed out`) or by the watcher (`over the ceiling`). The time limit is a base in seconds,
 asked for through the budgets module; the ceiling starts the one watcher, `WATCHER` at `CHILD_CEILING`. The
-environment is passed as given, never merged with this process's own.
+environment is passed as given, never merged with this process's own; the working directory and the stdin text are
+the child's own when given.
 """
 
 from __future__ import annotations
@@ -109,6 +110,23 @@ def test_the_environment_is_passed_as_given_and_not_merged(monkeypatch):
     assert (stripped.outcome, stripped.data) == ("ok", [None, "yes"])
     inherited = run_child(code)
     assert (inherited.outcome, inherited.data) == ("ok", ["parent", None])
+
+
+def test_the_child_runs_in_the_working_directory_given(tmp_path):
+    folder = tmp_path / "the child's own folder"
+    folder.mkdir()
+    code = "import json, os\nprint(json.dumps(os.getcwd()))"
+    got = run_child(code, cwd=folder)
+    assert (got.outcome, got.data) == ("ok", os.path.realpath(folder))
+    inherited = run_child(code)
+    assert (inherited.outcome, inherited.data) == ("ok", os.getcwd())
+
+
+def test_the_input_text_is_the_childs_stdin():
+    given = 'line one\n{"two": "\u202e"}\n'
+    code = "import json, sys\nprint(json.dumps(sys.stdin.read()))"
+    got = run_child(code, input=given, timeout=10)
+    assert (got.outcome, got.data) == ("ok", given)
 
 
 @pytest.mark.parametrize(
