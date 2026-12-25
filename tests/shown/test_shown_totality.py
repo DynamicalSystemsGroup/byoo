@@ -17,6 +17,7 @@ import time
 import pytest
 from shown_api import Raised, attempt, helper, shown
 from shown_hostile import TRIPWIRE, HostileFloat, HostileInt, HostileList, HostileStr
+from support import budgets
 
 # ---- the collection functions are total ---------------------------------------------------------------
 
@@ -721,18 +722,18 @@ def test_sorted_names_of_a_huge_range_is_cut_at_the_cap_and_says_so_quickly():
     got, seconds = _timed(shown.sorted_names, range(10**12))
     assert not isinstance(got, Raised), got
     assert len(got) == SORT_CAP + 1 and got[-1] == f"and {10**12 - SORT_CAP} more", got[-1]
-    assert seconds < 1, seconds
+    assert seconds < budgets.seconds(1), seconds
     got, seconds = _timed(shown.sorted_names, range(10**12, 0, -1))
     assert not isinstance(got, Raised), got
     assert len(got) == SORT_CAP + 1 and got[-1] == f"and {10**12 - SORT_CAP} more", got[-1]
-    assert seconds < 1, seconds
+    assert seconds < budgets.seconds(1), seconds
 
 
 def test_sorted_names_of_an_endless_generator_is_cut_and_the_rest_is_uncounted():
     got, seconds = _timed(shown.sorted_names, _endless())
     assert not isinstance(got, Raised), got
     assert len(got) == SORT_CAP + 1 and got[-1] == "and more", got[-1]
-    assert seconds < 1.5, seconds
+    assert seconds < budgets.seconds(1.5), seconds
 
 
 @pytest.mark.parametrize(
@@ -751,7 +752,7 @@ def test_sorted_names_of_a_sized_collection_over_the_cap_is_cut_and_counted(make
     got, seconds = _timed(shown.sorted_names, make())
     assert not isinstance(got, Raised), got
     assert len(got) == SORT_CAP + 1 and got[-1] == "and 50000 more", got[-1]
-    assert seconds < 2, seconds
+    assert seconds < budgets.seconds(2), seconds
 
 
 def test_sorted_names_of_a_set_over_the_cap_keeps_its_least_names():

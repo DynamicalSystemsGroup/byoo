@@ -8,9 +8,10 @@ record (WP6b-2 B5), and its test checks that the two give the same commands in t
 To follow it by hand: in an empty folder, in the environment of a checkout (`uv sync --frozen --all-packages`,
 then `source .venv/bin/activate`), give the settings and the binding file below, then run each command in
 order. The test runs each as shown, in a fresh process, with `--json` added after `byoo-surface` to read its
-result; `HANDLE` is the handle the last trial printed. `chief` is the chief engineer, a person; `agent` is
-the ACE, a machine role. The records are the glossary entry's worked data, `lanterns`, all invented. Each
-command finished in under 10 s (WP6b-2 default 9).
+result; `HANDLE` is the handle that session's `outstanding` lists for the trial left. `chief` is the chief
+engineer, a person; `agent` is the ACE, a machine role. The records are the glossary entry's worked data,
+`lanterns`, all invented. Each command finished in under 10 s (WP6b-2 default 9) on the
+machine the bounds were set on; on another, the bound is that times the run's calibration (`tests/support/budgets.py`).
 
 ```sh
 export BYOO_SURFACE_INSTALLED=scat,ant,agentic-glossary
@@ -122,7 +123,7 @@ UC-1b (v). Exit 0. It shows: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`, 
 byoo-surface signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Agent", "at": "2026-12-24"}' --attachments '{"acceptance": "accepted"}' # exits 3
 ```
 
-UC-1b (iv). Exit 3. It shows: refused, kind `machine-decides-person`: "attestation `acceptance` supplied by machine role `ace`"; nothing was written.
+UC-1b (iv). Exit 3. It shows: refused, kind `decider-not-allowed`: "role 'ace' tried the change"; nothing was written.
 
 ### 13. The person signs it off
 
@@ -138,7 +139,7 @@ UC-1b (iii). Exit 0. It shows: landed `accept` by Chief, role chief-engineer, on
 byoo-surface act revise_entry --mode trial --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "fields": {"locator": "chapter 4, p. 52"}}'
 ```
 
-UC-1b (ii). Exit 0. It shows: a trial of `revise_entry` on `t-mantle__defined_by__src-handbook`: locator "chapter 4" to "chapter 4, p. 52"; attachments still required: justification, log-entry; the version is the one of step 13.
+UC-1b (ii). Exit 0. It shows: a trial of `revise_entry` on `t-mantle__defined_by__src-handbook`: locator "chapter 4" to "chapter 4, p. 52"; findings: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`; attachments still required: justification, log-entry; the version is the one of step 13.
 
 ### 15. Export the product
 

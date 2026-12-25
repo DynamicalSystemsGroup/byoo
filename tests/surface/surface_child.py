@@ -17,12 +17,12 @@ import surface_layer  # noqa: F401 (puts tests/shown on the path)
 import surface_producers  # noqa: F401 (registers the drivers and the extra hostile value)
 
 # isort: split
+from budgets import CHILD_CEILING
 from own_peak import own_peak_bytes
 from shown_drivers import DRIVERS
 from shown_hostile import TRIPWIRE
 from surface_checks import problems
 
-GIGABYTE = 1 << 30
 KILLED = 97
 """The exit status of a child that stopped itself for its memory."""
 
@@ -49,7 +49,7 @@ def run_case(name: str, label: str) -> tuple[dict[str, Any], list[Any]]:
 
 
 def _watch() -> None:
-    while own_peak_bytes() < GIGABYTE:
+    while own_peak_bytes() < CHILD_CEILING:
         time.sleep(0.05)
     os._exit(KILLED)
 
