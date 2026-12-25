@@ -122,7 +122,7 @@ UC-1b (v). Exit 0. It shows: `GLO-GAP` (warning) on `aud-buyers__uses__t-wick`, 
 byoo-surface signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Agent", "at": "2026-12-24"}' --attachments '{"acceptance": "accepted"}' # exits 3
 ```
 
-UC-1b (iv). Exit 3. It shows: refused, kind `machine-decides-person`: "attestation `acceptance` supplied by machine role `ace`"; nothing was written.
+UC-1b (iv). Exit 3. It shows: refused, kind `decider-not-allowed`: "role 'ace' tried the change"; nothing was written.
 
 ### 13. The person signs it off
 

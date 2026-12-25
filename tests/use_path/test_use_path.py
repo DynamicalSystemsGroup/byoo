@@ -440,7 +440,9 @@ def test_the_finish_line(tmp_path):
         assert landed["entry"]["attachments"] == list(CHANGE_WORDS), landed
         assert [r["name"] for r in landed["process_records"]] == list(CHANGE_WORDS)
     refused = by["The agent tries to sign off the canonical definition itself"][2]
-    assert refused["outcome"] == "refused" and refused["kind"] == "machine-decides-person"  # (iv)
+    # (iv): the deciders are enforced, so the base refuses the agent's move as another role's before it reads the
+    # attachments (`docs/registry/registry.md`; the kind as `docs/guide/user.md`'s table names it)
+    assert refused["outcome"] == "refused" and refused["kind"] == "decider-not-allowed"
     again = value("Read the findings again")["findings"]
     assert [(f["finding"]["record"], f["waived"]) for f in again] == [(WICK, True)]  # (v)
     acceptance = signed["landing"]["process_records"]
