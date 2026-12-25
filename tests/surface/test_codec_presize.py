@@ -74,8 +74,8 @@ def _child(kind: str, size: int, timeout: float = 20.0) -> dict:
 def _refused_at_once(got: dict) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == REFUSED
-    assert got["took"] < 2.0, got["took"]
-    assert got["peak"] < 300 * 1024 * 1024, got["peak"]
+    assert got["took"] < budgets.seconds(2.0), got["took"]
+    assert got["peak"] < budgets.held_under(300 * 1024 * 1024), got["peak"]
 
 
 # ---- a record past the default limit is refused at once ------------------------------------------------------

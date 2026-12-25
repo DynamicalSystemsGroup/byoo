@@ -43,6 +43,7 @@ from byoo_surface.stores.git import GitStore
 from child import run_child
 from platform_probes import processes_with, was_killed
 from probes_kit import one_line, opened, started
+from support import budgets
 from surface_kit import ANA, ROOT
 
 INSTANCE = "hung"
@@ -436,7 +437,8 @@ def test_a_loop_of_folders_under_the_refs_ends_a_read_or_a_landing_in_a_bounded_
     assert out["type"] == "SurfaceError" and out["kind"] == RAISED, out
     one_line(out["found"])
     assert "`git for-each-ref`" in out["found"] and "`git_timeout`" in out["found"], out
-    assert 0.9 < out["took"] < 6, out
+    # 0.9 is a floor, not a budget: the refusal must have waited out the 1 s `git_timeout`
+    assert 0.9 < out["took"] < budgets.seconds(6), out
     assert _strays(repo) == [], "a git process is left running"
     assert _kept(root) == before
 

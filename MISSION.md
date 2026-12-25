@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | Approved by the supervisor, Sun 20 Dec 2026, 07:12 New York (verbal, `work-packages/MISSION-decisions.md`). |
+| **Status** | Approved by the supervisor, Sun 20 Dec 2026, 07:12 New York (verbal, `work-packages/MISSION-decisions.md`). **Superseded** by [`MISSION-2.md`](MISSION-2.md) on 25 Dec 2026 (direction 56); it closes at M4 as delivered. |
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, in chat, quoted verbatim with the time in `work-packages/MISSION-decisions.md` (OD-7) |
 | **Home** | `DynamicalSystemsGroup/byoo` (public) |

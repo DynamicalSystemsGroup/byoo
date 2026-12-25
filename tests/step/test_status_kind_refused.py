@@ -554,4 +554,4 @@ print(json.dumps({"dt": dt, "kind": str(getattr(got, "kind", type(got).__name__)
     assert done.returncode == 0, done.stderr[-1500:]
     got = done.data
     assert got["kind"] == "declaration-unmet" and "not exactly a str" in got["found"], got
-    assert got["dt"] < 5.0, got
+    assert got["dt"] < budgets.seconds(5.0), got

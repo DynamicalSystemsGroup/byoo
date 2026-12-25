@@ -7,6 +7,7 @@ it, and the message of an ordinary group is as it was."""
 from __future__ import annotations
 
 from child import run_child
+from support import budgets
 
 from byoo.domain import Domain, FieldDecl, Record, RecordTypeDecl, load_registry, run
 from byoo.shown import TEXT_BOUND, bounded_text, joined
@@ -42,8 +43,8 @@ def test_8000_records_sharing_an_identity_with_900_character_ids_are_checked_in_
     assert int(count) == 8000
     assert int(longest) <= TEXT_BOUND
     assert int(distinct) == 1  # one text for the group
-    assert float(took) < 2, took
-    assert int(rss) < 10**9, rss
+    assert float(took) < budgets.seconds(2), took
+    assert int(rss) < budgets.held_under(10**9), rss
 
 
 def group(ids):

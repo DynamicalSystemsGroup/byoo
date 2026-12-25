@@ -1,0 +1,138 @@
+"""Count the core: its `.py` lines, its runtime dependencies and the process modules.
+
+    uv run python scripts/count_core.py [--ref REF] [--json] [--repo PATH]
+
+Reads the working tree, or the tree of a git ref, of this repository or of `--repo`. A line is
+a newline (what `wc -l` counts). Python 3.11 or later (tomllib); standard library only; git is
+run for `--ref`.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import subprocess
+import sys
+import tomllib
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+CORE = "src/byoo"
+# The one table of process modules: kind -> path. Change it here and nowhere else.
+PROCESS_MODULES = {
+    "heavy": "packages/scat-tools/src/scat_tools/process/instance.py",
+    "agentic": "packages/agentic-entry/src/agentic_entry/process.py",
+    "light": "packages/ant-entry/src/ant_entry/process.py",
+}
+
+
+class Missing(Exception):
+    """A ref or a path that is not there."""
+
+
+class Tree:
+    """The files of the working tree, or of a git ref, read as bytes."""
+
+    def __init__(self, ref: str | None, root: Path = ROOT):
+        self.ref = ref
+        self.root = root
+        if ref is not None:
+            self._git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", what=f"ref {ref}")
+
+    def _git(self, *args: str, what: str) -> bytes:
+        done = subprocess.run(["git", *args], cwd=self.root, check=False, capture_output=True)
+        if done.returncode != 0:
+            raise Missing(f"not found: {what}")
+        return done.stdout
+
+    def read(self, path: str) -> bytes:
+        if self.ref is None:
+            p = self.root / path
+            if not p.is_file():
+                raise Missing(f"not found: {path}")
+            return p.read_bytes()
+        return self._git("show", f"{self.ref}:{path}", what=f"{path} at {self.ref}")
+
+    def py_files(self, folder: str) -> list[str]:
+        """The `.py` files under folder, as repository paths."""
+        if self.ref is None:
+            base = self.root / folder
+            if not base.is_dir():
+                raise Missing(f"not found: {folder}")
+            return sorted(p.relative_to(self.root).as_posix() for p in base.rglob("*.py"))
+        out = self._git(
+            "ls-tree", "-r", "--name-only", self.ref, "--", folder, what=f"{folder} at {self.ref}"
+        )
+        files = [f for f in out.decode().splitlines() if f.endswith(".py")]
+        if not files:
+            raise Missing(f"not found: {folder} at {self.ref}")
+        return files
+
+    def lines(self, folder: str) -> int:
+        return sum(self.read(f).count(b"\n") for f in self.py_files(folder))
+
+    def packages(self) -> list[str]:
+        """The names under packages/."""
+        if self.ref is None:
+            return sorted(p.name for p in (self.root / "packages").iterdir() if p.is_dir())
+        out = self._git(
+            "ls-tree", "--name-only", self.ref, "packages/", what=f"packages at {self.ref}"
+        )
+        return sorted(Path(p).name for p in out.decode().splitlines())
+
+
+def dependencies(tree: Tree) -> list[str]:
+    """Names in [project].dependencies of the root pyproject.toml, without version specifiers."""
+    project = tomllib.loads(tree.read("pyproject.toml").decode())["project"]
+    return [re.match(r"[A-Za-z0-9_.-]+", d).group(0) for d in project.get("dependencies", [])]
+
+
+def count(ref: str | None, root: Path = ROOT) -> dict:
+    tree = Tree(ref, root)
+    packages = {}
+    for name in tree.packages():
+        try:
+            packages[name] = tree.lines(f"packages/{name}/src")
+        except Missing:
+            continue
+    return {
+        "ref": ref,
+        "core_lines": tree.lines(CORE),
+        "dependencies": dependencies(tree),
+        "process_modules": {
+            kind: {"path": path, "lines": tree.read(path).count(b"\n")}
+            for kind, path in PROCESS_MODULES.items()
+        },
+        "packages": packages,
+    }
+
+
+def render(data: dict) -> str:
+    out = [
+        f"ref {data['ref'] or 'working tree'}",
+        f"core_lines {data['core_lines']}",
+        "dependencies " + " ".join(data["dependencies"]),
+    ]
+    out += [f"process {k} {v['lines']} {v['path']}" for k, v in data["process_modules"].items()]
+    out += [f"package {name} {n}" for name, n in data["packages"].items()]
+    return "\n".join(out)
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--ref", help="a git ref to read instead of the working tree")
+    ap.add_argument("--json", action="store_true", help="print JSON")
+    ap.add_argument("--repo", type=Path, default=ROOT, help="the repository (default: this one)")
+    ns = ap.parse_args(argv)
+    try:
+        data = count(ns.ref, ns.repo.resolve())
+    except Missing as e:
+        print(f"count_core: {e}", file=sys.stderr)
+        return 1
+    print(json.dumps(data, indent=2) if ns.json else render(data))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

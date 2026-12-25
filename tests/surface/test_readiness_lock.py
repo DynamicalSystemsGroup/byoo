@@ -24,6 +24,7 @@ from pathlib import Path
 import pytest
 from byoo_surface.stores import git as gitstore
 from child import run_child
+from support import budgets
 from test_readiness import INSTANCE, Served
 from test_readiness_busy import LOGGER, _started, _warnings
 
@@ -213,4 +214,4 @@ def test_held_lock_scans_a_hundred_thousand_refs_in_about_a_second_and_never_wal
     assert done.outcome == "ok", done.stderr[-600:]
     got = done.data
     assert got["found"] == str(last), got
-    assert got["took"] < 1.0, got
+    assert got["took"] < budgets.seconds(1.0), got
