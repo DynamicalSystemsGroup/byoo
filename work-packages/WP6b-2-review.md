@@ -143,3 +143,12 @@ Dev's own CI: run 51722116890 on `0539baed` was in progress at review time; the 
 **The acceptance act:** he runs `docs/guide/agentic.md` in an empty folder, says it works for him (quoted in `WP6b-2-decisions.md`), and merges the milestone PR that carries WP6b-2. That PR follows M3 (PR #15), which does not carry WP6b-2's later units.
 
 Acceptance is the supervisor's act, recorded as named above. This report does not accept the work.
+
+## Addendum (Fri 25 Dec 2026, 03:44, ACE)
+
+After this review, two defect units changed WP6b-2's delivered state; both are on `dev` in gate55b (2de87bcf):
+
+- **DEF-FINISH:** the finish line (`tests/use_path/test_use_path.py::test_the_finish_line`) failed once on Linux CI. Times are recorded to the second, and two same-kind changes within one second each picked up both sets of records. The test now pairs records by the product's own positional rule; the expected words are unchanged.
+- **DEF-WHY:** the cause above showed that a reader of the "why" answer had no key to pair process records with entries. Each process record now carries `entry`, its position in the entries, and the tool description and `docs/reference/generic.md` name it. The change is additive: no stored, ledger or export file changes (`WP6b-2-decisions.md`, 03:43).
+
+Neither changes the checklist's verdicts or the recommendation. G-3, his run of the finish line, still decides it.
