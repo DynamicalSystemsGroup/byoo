@@ -273,3 +273,8 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **WP6e-U2g:** fix round running (G1 harness paths, G2 UC-2 (vi), A1 seed trim, A2 dex's waiver, the ACE's seeded-(b) status reading).
   - **WP6e-U2h:** round 2 done (60e9027c); review in two parts running.
   - **Machine:** g57b's s3 is past 94% on macOS; g58 is queued behind it; ci/gate58 is running.
+- **05:10 update:**
+  - **gate57b MERGED** (62a5da91).
+  - **gate58 RED on Linux:** U2f's harness tests under bwrap. Fixed by DEF-HARNESS-LINUX, per the ACE's (b): the tests skip on Linux. gate58b (502c07f7) = gate58 + the fix; ci/gate58b is running; macOS g58b (fast, s4) is queued behind g58's full run. Merge row: 'partial re-gate (ACE, 25 Dec <time>)', noting that macOS ran the two tests and they passed.
+  - **Gate59 queue, all reviewed PASS:** U2w f50fcb5b, U2d c4be0df3, U2r ef5fac7c, U2g 6d6d7471, U2h 89203ff9 (merged after U2g and U2r), TQ1-U5f f72afa3c.
+  - **Writing:** TQ1-U1c (kit bfa92cc6), U1d, U1e, U5b5a, U5b5b (from U5f), U5d2.
