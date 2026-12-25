@@ -187,6 +187,15 @@ def test_no_brief_carries_the_evaluators_side(scenario, heading, kind, persona):
         ("SC-3.2", "R2", "person", "P9", None, "an unknown persona"),
         ("SC-4.2", "agent A1", "machine", None, None, "a brief given by reference"),
         ("SC-3.1", None, "person", "P3", None, "no Brief block named for a person"),
+        (
+            "SC-3.2",
+            None,
+            "reader",
+            None,
+            None,
+            "the protocol's reader brief where the scenario gives one",
+        ),
+        ("SC-9.9", None, "reader", None, None, "a reader of no such scenario"),
     ],
 )
 def test_the_composer_refuses_what_the_sources_do_not_settle(
