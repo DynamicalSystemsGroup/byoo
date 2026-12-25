@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT. Approved together with `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 2). Nothing is executed before approval. |
+| **Status** | DRAFT. Approved together with `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3). Nothing is executed before approval. |
 | **Supervisor (accountable)** | mzargham |
-| **Records** | Approval: verbal, quoted with the time in `work-packages/MISSION-2-decisions.md`. Acceptance: his merge of the phase-6 milestone PR |
+| **Records** | Approval: verbal, quoted with the time in `work-packages/MISSION-2-decisions.md`. Acceptance: his merge of the phase-7 milestone PR |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), from `main` after M4 |
 | **Inputs** | The chief engineer's directions (`notes/inputs/next-mission-directions.md`); the first mission and its records |
 
@@ -99,27 +99,28 @@ Every package has an explicit scope, approved before work and reviewed against a
 
 ## High-level plan
 
-Research and design come before refactoring. Phases 0 to 2 are broken down in the breakdown; phases 3 to 6 are broken down after the design review.
+Research, then architecture and interface contracts, then detailed design, all before refactoring. The architecture phase pins down the functional and logical architecture and the interfaces between parts, in the sense of `notes/architecture-practice.md`; detailed design then works inside those contracts, choosing the physical design. Phases 0 to 3 are in the breakdown (phase 3 refined after the architecture review); phases 4 to 7 are broken down after the detailed design.
 
 | Phase | Work | Output | Gate |
 |---|---|---|---|
 | 0. Close Mission 1 | Land the parked units and the `byoo` command; accept TQ1; WP6b-2 after his run of the agentic guide; the scat-tools licence (PC-30) to him; rewrite the front doors | M4; D-11 | His merge of M4 |
-| 1. Research | Flexo MMS and SysML v2; SQLite and MongoDB; oracle interfaces; large event logs; MCP servers and images; the fit with DSG's mission-twin work | D-1 | ACE |
-| 2. Design | Concept audit; catalogue outlines; trade studies; throwaway prototypes; draft contracts | D-2, D-3 | **His design review**; M5 |
-| 3. Core | Contracts written; base refactored and documented, SCAT's suite green | D-4, D-5 | ACE |
-| 4. Representations and examples | Four representations; examples rebuilt; pattern examples | D-6, D-7 | ACE; M6 |
-| 5. Operator surface | Operator's view, rendered procedure, guides; WP6e's runs and the rest of WP7 | D-8, D-9 | ACE |
-| 6. Close | Simplicity record; README to the delivered state; fresh acceptance review | D-10, D-11 | His acceptance; M7 |
+| 1. Research | Flexo MMS and SysML v2; SQLite and MongoDB; oracle interfaces; large event logs; MCP servers and images; the fit with DSG's mission-twin work; the concept audit; the catalogue outlined as classes | D-1 | ACE |
+| 2. Architecture and interface contracts | Functional and logical architecture; architecture trade studies; the interface contracts | D-2, D-3 | **His architecture review**; M5 |
+| 3. Detailed design | Physical design inside the contracts; component trade studies; throwaway prototypes; the catalogue checked against the contracts | D-4 | ACE *(default)* |
+| 4. Core | Contracts as code; base refactored and documented, SCAT's suite green | D-5 | ACE |
+| 5. Representations and examples | Four representations; examples rebuilt; pattern examples | D-6, D-7 | ACE; M6 |
+| 6. Operator surface | Operator's view, rendered procedure, guides; WP6e's runs and the rest of WP7 | D-8, D-9 | ACE |
+| 7. Close | Simplicity record; README to the delivered state; fresh acceptance review | D-10, D-11 | His acceptance; M7 |
 
 ## Deliverables
 
 | ID | Deliverable | Serves |
 |---|---|---|
-| D-1 | **Research record**: what byoo takes from each question, with sources | G1 to G5, G7 |
-| D-2 | **Design record**: the concept audit (each concept kept, made a block, moved out or removed, with its reason), the catalogue outlines, the prototypes' findings | G1 to G8 |
-| D-3 | **Trade studies and draft contracts**: declaring blocks and metrics; the domain interface across four representations; oracles; logging policy, event schema and stores; `gds-core`; MCP and image packaging; tools for SysML v2, SQLite and MongoDB | G1 to G5, G8 |
-| D-4 | **The contracts**: domain, process, metric vector, logging policy, and what each stage and step may write | G1 to G5 |
-| D-5 | **The refactored base**, serving each class as an MCP server with a command line and an image definition | G1 to G6 |
+| D-1 | **Research record**: what byoo takes from each question, with sources; the concept audit (each concept of today's base kept, made a block, moved out or removed, with its reason); the catalogue outlined as classes | G1 to G5, G7, G8 |
+| D-2 | **Architecture record**: the functional architecture (what the base, a class and an instance must do and refuse); the logical architecture (the parts, blocks and their relations across the three levels); the architecture trade studies: declaring the blocks and the metric vector, the domain interface across four representations, oracles, the logging policy's form, `gds-core`, MCP and image packaging | G1 to G6, G8 |
+| D-3 | **Interface contracts**: between the base and each part (domain, process, metric vector, logging policy, and what each stage and step may write) and between an instance and what lies outside it (systems through domain adapters, oracles, log stores and the event schema, the MCP surface); each with its invariants and version | G1 to G6 |
+| D-4 | **Detailed design record**: each component's physical design inside the contracts; component trade studies (tools for SysML v2, SQLite and MongoDB; log formats and stores); the prototypes' findings; the catalogue checked against the contracts | G1 to G8 |
+| D-5 | **The refactored base**, implementing D-3's contracts as code and serving each class as an MCP server with a command line and an image definition | G1 to G6 |
 | D-6 | **Four representations** (RDF, SysML v2, SQLite, MongoDB), each with an example, and one example spanning systems | G3, G7 |
 | D-7 | **Example classes**: the existing processes and domains rebuilt; OB-CAIE and DEER | G7 |
 | D-8 | **Operator surface and documentation**: the operator's view; the rendered procedure; guides from writing a class to instantiating it (twice) and using it; the documentation source with its generated API reference | G6, G8 |
@@ -145,26 +146,26 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | R-10 | Each class renders, from its declarations alone, a readable procedure: purpose, roles, stages and steps, checks, sign-offs, metrics, guidance | Each example's rendering, read by the chief engineer |
 | R-11 | Each representation passes the shared contract suite and runs its example through MCP and the command line; each pattern example runs end to end with no code added to the core; SCAT's behaviour is preserved, any changed SCAT test listed and approved | The suites, end-to-end tests and SCAT's suite in CI |
 | R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | A count script written in WP11 (`.py` lines under `src/byoo`; the entries' process modules) and the dependency lists, at M3 and at the end |
-| R-13 | No change to `src/byoo` before the design review except phase 0's units; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` to the review's record; D-2, D-3 |
+| R-13 | No change to `src/byoo` before the detailed design is accepted, except phase 0's units; after the architecture review, a change to an interface contract goes back to the chief engineer; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` and of the contracts against the review records; D-1 to D-4 |
 | R-14 | Bring your own: a user writes a class outside the repository with no change to byoo; any class runs as two instances side by side with separate state, cases and logs; the guides' path runs as written | A class in a temporary folder outside the repository; two instances of one example; the guides run as tests through the installed command and MCP |
 | R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; a strict documentation build in CI |
 
 ## Definitions
 
 - **Good:** operators carry out procedures through byoo with less effort than without it; command trusts the record; each catalogued system could be rebuilt on byoo as a short class instead of a bespoke tool; byoo is smaller and clearer than before.
-- **Good enough:** R-1 to R-15 met, D-1 to D-11 complete, and the design review passed before phase 3.
+- **Good enough:** R-1 to R-15 met, D-1 to D-11 complete, the architecture review passed before detailed design, and the detailed design accepted before phase 4.
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
 
-- His mandate of 20 Dec carries over: the ACE holds package scopes and acceptance, except the design review, which is his; milestone PRs after phases 0, 2, 4 and 6 (M4 to M7).
+- His mandate of 20 Dec carries over: the ACE holds package scopes and acceptance, except the architecture review, which is his; the ACE accepts the detailed design; milestone PRs after phases 0, 2, 5 and 7 (M4 to M7).
 - Command and the custodian stand outside the process ontology: their acts arrive as versioned declarations and as systems with affordances; a process's actors are operators.
 - Authority is declared per kind of fact; research may refine the grain.
 - Oracles follow the data-science pipeline convention (a batch of states in, a row of losses per state out, with names) and need no pipeline library; one that cannot evaluate a state returns a typed "cannot be determined".
-- R-12 counts the core only; the representation packages are reported beside it. The MCP SDK sits in the surface package unless D-3 finds the core needs it.
+- R-12 counts the core only; the representation packages are reported beside it. The MCP SDK sits in the surface package unless the architecture (D-2) finds the core needs it.
 - byoo provides each class's image definition and a local build; publishing images and the hardware are the custodian's.
-- The default log store is local append-only files, partitioned by date and case, using only the standard library; other formats and remote stores come from D-3, outside the core.
-- SQLite and MongoDB are tested against real local stores; `gds-core` is surveyed, never a dependency; other tools come from D-3.
+- The default log store is local append-only files, partitioned by date and case, using only the standard library; other formats and remote stores come from D-4, outside the core.
+- SQLite and MongoDB are tested against real local stores; `gds-core` is surveyed, never a dependency; other tools come from D-4.
 - Example classes are synthetic and borrow structure only.
 - The non-goals marked *(default)*.
 - The documentation follows DSG's house style, as in `tradespace` and `knowledgecomplex`: MkDocs with the Material theme, mkdocstrings' Python handler reading NumPy-style docstrings, and strict builds; it is organised as tutorials, how-to guides, explanation and reference. `docs/` holds the documentation source; the first mission's build records move out of it where nothing reads them, and Mission 2's research and design records go under `notes/mission-2/`. Code stays under `src/byoo/` and `packages/`.

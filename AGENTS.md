@@ -24,7 +24,7 @@ byoo is an abstract base class for MCP servers that serve the SOP role in an org
 
 - Work is done in supervisor-gated work packages, using the supervisor's skills (`~/.claude/skills/{work-breakdown,scope-of-work,work-execution,work-acceptance}`, with the decision loop in `~/.claude/skills/CLAUDE.md`). Read them before working here. Small requests from the supervisor in chat need no package.
 - Every package has an explicit scope before work starts. Scopes come before specs, and engineering judgement works inside an approved scope.
-- Under the chief engineer's mandate, the ACE approves package scopes and accepts packages; the design review and every merge to `main` are his.
+- Under the chief engineer's mandate, the ACE approves package scopes and accepts packages; the architecture review and every merge to `main` are his.
 - Ask the supervisor only problem-level questions, one at a time, with plain options. Details become *(default)* items, approved together.
 - Approvals and acceptances are verbal. Each is quoted with the time in the package's decisions file (`work-packages/WPn-decisions.md`; the mission's in `work-packages/MISSION-2-decisions.md`).
 - Formal documents (scopes, primers, guides) synthesise the supervisor's intent in their own terms. His words are quoted verbatim only in `notes/inputs/` and in approval records.
