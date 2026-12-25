@@ -22,6 +22,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 - **Read-only repositories are read only by file reads, or by `git --git-dir=<repo>/.git show <rev>:<path>` run from outside** (24 Dec). No `git -C <repo>`: `git status` there writes the index's stat cache. PM5 did this once in glossary-complex at 14:51, with no contents changed, and reported it.
 
+- **Read the last completed CI run, not only the latest** (25 Dec 14:01): record pushes cancel running CI on dev, so a red can hide behind cancelled runs (dev was red from 10:14 to 14:01 on a Mission 1 close test). Each drift check reads `gh run list --branch dev --json conclusion` for the last run with a conclusion other than cancelled, and its failed jobs.
+
 - **CI is part of the gate** (23-24 Dec, WP8-decisions): a gate passes only when GitHub CI is green on dev's merged head. The ACE checks `gh run list --branch dev` on every drift check. A milestone PR is opened only on green CI. Linux failures are reproduced in `work-packages/briefs/ci-rig/ci-linux.sh`.
 
 | Rule | Where it is recorded |
