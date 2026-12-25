@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | DRAFT. One of three documents (with `MISSION-2.md`, the scope, and `MISSION-2-prior-art.md`, the prior-art index) approved before Mission 2 starts; approval is recorded verbatim in `work-packages/MISSION-2-decisions.md`. |
 | **Supervisor (accountable)** | mzargham |
-| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 40 (`notes/inputs/next-mission-directions.md`) |
+| **Sources** | Zargham and Shorish, *Generalized Dynamical Systems Part I: Foundations* (WU Vienna, 2022, doi:10.57938/e8d456ea-d975-4111-ac41-052ce73cb0cc); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); the chief engineer's directions 1 to 41 (`notes/inputs/next-mission-directions.md`) |
 
 This is not a theory paper. It states, briefly, the theory byoo implements, and where each concept lands in the tool. The scope that builds on it is `MISSION-2.md`; the sources it draws on, and DSG's earlier attempts at the pattern, are in `MISSION-2-prior-art.md`. byoo exists to make this theory a thin, actionable tool for declaring and enacting standard operating procedures, so that coordination mechanisms and policies are delivered in situ.
 
@@ -71,7 +71,7 @@ Four further points matter for byoo.
 
 ## 4. The three levels, the action arena, the parties and the procedure
 
-Three levels of abstraction: **byoo**, the abstract base for a family of MCP servers that serve the SOP role within an organisation, holds the mechanism and no policy; a **concrete byoo class** is the base equipped with a domain ontology, a process ontology, a logging policy and a metric vector, and is where a procedure is written; an **instance** is a working MCP server of one class, embedded in a concrete action situation, a data product operators use to interpret that situation and coordinate in furtherance of the goals. One class has many instances, one per situation; the theory of §1 to §3 applies to each instance's trajectory.
+Three levels of abstraction: **byoo**, the abstract base for a family of MCP servers that serve the SOP role within an organisation, holds the mechanism and no policy; a **concrete byoo class** is the base equipped with a domain ontology, a process ontology, a logging policy and a metric vector, and is where a procedure is written; an **instance** is a working MCP server of one class, embedded in a concrete action situation, a data product operators use to interpret that situation and coordinate in furtherance of the goals. In machine-learning terms: an abstract family, concrete families, and instances that are data products in production. One class may have any number of instances, one per situation; the theory of §1 to §3 applies to each instance's trajectory.
 
 ![The three levels of abstraction](docs/images/abstraction-levels.svg)
 

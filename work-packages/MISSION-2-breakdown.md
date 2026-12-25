@@ -44,11 +44,11 @@ Numbering continues from the first mission.
 | **WP11 Concept audit** | Each concept of today's base kept, made a block, moved out, or removed, with its reason (D-2) | Approval (reads the base only) |
 | **WP12 Catalogue outlines** | Each of the sixteen catalogued systems and the existing examples outlined as a concrete byoo class (domain, process, metric vector, logging policy), with its persistence points and surface; misfits recorded (R-13) | Approval |
 | **WP13 Trade studies** | Declaring the blocks and the metric vector; the domain interface across RDF, SysML v2, SQLite and MongoDB; the oracle interface; the logging policy's form, event schema and stores; the relation to `gds-core`; the MCP server and image packaging (D-3) | WP10, WP11 |
-| **WP14 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, and a logging policy, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle) | WP12; WP13 in part |
+| **WP14 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, and a logging policy, with two instances of one class side by side, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle) | WP12; WP13 in part |
 | **WP15 Draft contracts and the design review** | The contracts drafted from WP11 to WP14; the design review package; M5 | WP11 to WP14 |
 
 WP10, WP11 and WP12 start together; no code of the base changes before the design review (R-13).
 
 ## Phases 3 to 6
 
-Broken down after the design review, from WP15's contracts: contracts and core (D-4, D-5), representations and examples (D-6, D-7), the operator surface with WP6e's runs and the rest of WP7 (D-8, D-9), and the close (D-10, D-11's README refresh).
+Broken down after the design review, from WP15's contracts: contracts and core (D-4, D-5), representations and examples (D-6, D-7), the operator surface and the guides' whole path from defining a concrete class to using its running instance, with WP6e's runs and the rest of WP7 (D-8, D-9), and the close (D-10, D-11's README refresh).

@@ -42,13 +42,14 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 </defs>
 <rect x="20" y="20" width="500" height="100" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="50">Abstract base</text>
-<text class="ts" x="36" y="68">Built by this mission</text>
+<text class="ts" x="36" y="68">Abstract family</text>
 <rect x="20" y="150" width="500" height="190" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="180">Concrete classes</text>
-<text class="ts" x="36" y="198">By model authors</text>
+<text class="ts" x="36" y="198">Concrete families</text>
 <rect x="20" y="370" width="500" height="206" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="400">Instances</text>
-<text class="ts" x="36" y="418">Deployed, then used</text>
+<text class="ts" x="36" y="418">Data products</text>
+<text class="ts" x="36" y="434">in production</text>
 <line x1="370" y1="164" x2="370" y2="104" class="arr" marker-end="url(#arrow)"/>
 <text class="ts" x="380" y="139">Specialises</text>
 <line x1="350" y1="328" x2="350" y2="416" class="arr" marker-end="url(#arrow)"/>

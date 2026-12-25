@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Approval: verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission. Acceptance: the chief engineer's merge of the phase-6 milestone PR, quoted there |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after phase 0's milestone (M4) |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 40); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 41); the first mission and its records. The theory is in the primer; sources and DSG's earlier attempts are in the prior-art index |
 
 ## Intent
 
@@ -14,7 +14,7 @@ An organisation runs on standard operating procedures, and its people and agents
 
 ![A byoo instance in its action arena: operators, the primary beneficiaries, use its MCP server to coordinate the control loop that regulates the real world; machine systems on the left, sensors, actuators and the real world on the right; command and the custodian in the background.](docs/images/action-arena.svg)
 
-byoo has three levels of abstraction (primer §4): **byoo** itself, the abstract base for a family of MCP servers that serve the SOP role within an organisation; a **concrete byoo class**, the base equipped with four parts; and an **instance**, a working MCP server embedded in a concrete action situation, a data product that operators use to interpret the situation and coordinate in furtherance of the goals. A concrete class's four parts are a **domain ontology** (the state space, whose facts live in systems byoo does not own), a **process ontology** (the protocol, built from two loopy blocks, lifecycle and AICC), a **metric vector** (losses to drive towards zero, possibly none: surrogates for command's goals in the real world, which command has the authority to rescope) and a **logging policy** (what to log, when, where and how). The policy is part of the class; the logs are not: they live in stores outside it. The primer gives the theory behind them, *Protocols and Institutions* over generalised dynamical systems (primer §1–3), the three parties and how a written procedure maps onto a concrete class (§4); this mission makes it a tool, not a theory paper.
+byoo has three levels of abstraction (primer §4): **byoo** itself, the abstract base for a family of MCP servers that serve the SOP role within an organisation; a **concrete byoo class**, the base equipped with four parts; and an **instance**, a working MCP server embedded in a concrete action situation, a data product that operators use to interpret the situation and coordinate in furtherance of the goals. In machine-learning terms, byoo is an abstract family, each concrete class a concrete family, and each instance a data product in production; a concrete class may be instantiated any number of times. byoo is bring your own ontology: it defines the abstract pattern, makes it easy to define concrete classes, and makes it easy to instantiate them and use the services in real life. The repository carries a few example classes, which anyone can instantiate, but they are examples: users are expected to write their own. A concrete class's four parts are a **domain ontology** (the state space, whose facts live in systems byoo does not own), a **process ontology** (the protocol, built from two loopy blocks, lifecycle and AICC), a **metric vector** (losses to drive towards zero, possibly none: surrogates for command's goals in the real world, which command has the authority to rescope) and a **logging policy** (what to log, when, where and how). The policy is part of the class; the logs are not: they live in stores outside it. The primer gives the theory behind them, *Protocols and Institutions* over generalised dynamical systems (primer §1–3), the three parties and how a written procedure maps onto a concrete class (§4); this mission makes it a tool, not a theory paper.
 
 ![The three levels: the abstract byoo base; a concrete byoo class, the base equipped with a domain ontology, a process ontology, a logging policy and a metric vector; and an instance, a working MCP server embedded in an action situation with operators and systems.](docs/images/abstraction-levels.svg)
 
@@ -54,8 +54,8 @@ An operator, working where they already work, sees what is theirs to do across e
 - **G3. A domain over systems byoo does not own.** Each kind of fact has one authoritative system; byoo observes them, notices outside change and never overwrites it; moving facts between systems is itself a declared action.
 - **G4. The metric vector.** Surrogates for command's goals in the real world, which command may rescope at any time: drop-in oracles, typed and computed when the process calls for them; each proposed action's effect is estimated; the process may require elementwise or directional improvement, or let the measures only inform; the aim is a small error ball around zero, declared as a tolerance, not zero held for ever.
 - **G5. The logging policy.** Part of each concrete class, it says what to log, when, how and where, and byoo logs exactly that; the logs live in the declared stores, outside the instance, kept by established big-data practice (R-8, R-9).
-- **G6. The operator first.** Each concrete class renders as a readable procedure; each operator sees what is theirs to do; each instance is a working MCP server, with a command line over the same interface, so operators work where they already work.
-- **G7. Examples that test the idea.** The existing processes and domains rebuilt; RDF, SysML v2, SQLite and MongoDB usable (OD-2); OB-CAIE and DEER as pattern examples; the catalogue outlined.
+- **G6. The operator first.** Each concrete class renders as a readable procedure; each operator sees what is theirs to do; each instance is a working MCP server, with a command line over the same interface, so operators work where they already work; guides show the whole path, from defining a concrete class to instantiating it and using the running service.
+- **G7. Examples that test and teach.** A few example concrete classes, examples only, each instantiable by anyone: the existing processes and domains rebuilt; RDF, SysML v2, SQLite and MongoDB usable (OD-2); OB-CAIE and DEER as pattern examples; the catalogue outlined.
 - **G8. Simpler.** Smaller, clearer and leaner in dependencies than at M3 (OD-3).
 
 ## Non-goals
@@ -110,7 +110,7 @@ Research and design come before any heavy refactoring. Phases 0 to 2 are broken 
 | D-5 | **The refactored base**, serving each concrete class as an MCP server with a command line and a container image definition | G1 to G6 |
 | D-6 | **The four representations**, each with an example, and one example spanning more than one system | G3, G7 |
 | D-7 | **The examples**: the existing processes and domains rebuilt; the OB-CAIE and DEER pattern examples | G7 |
-| D-8 | **The operator surface and guides**: the operator's view, the rendered procedure, a guide from written procedure to model | G6 |
+| D-8 | **The operator surface and guides**: the operator's view, the rendered procedure, guides that show the whole path: writing a concrete class of one's own from a written procedure, instantiating it (more than once), and using the running service as an operator | G6 |
 | D-9 | **WP6e and the rest of WP7**, moved from the first mission (OD-1) | G6, G7 |
 | D-10 | **Simplicity record** (M3 against the end), decisions log and work breakdown | G8, process |
 | D-11 | **The repository's front doors**, as scoped below: `AGENTS.md` (which `CLAUDE.md` reads) and `README.md`; `ORG.md` changed only where this mission changes it | G6, process |
@@ -132,7 +132,7 @@ Each is short, current, and points to the source rather than repeating it.
 - **`README.md`**, for users:
   - what byoo is: a machine-mediated standard operating procedure; the three levels and the four parts; the operator first; what it does not do; the two figures, `docs/images/action-arena.svg` and `docs/images/abstraction-levels.svg`;
   - its status: Mission 2 under way, and what the current release does;
-  - how to install and where to start (the guide);
+  - how to install, and the guides' whole path: define a concrete class, instantiate it, use the service;
   - the packages and where each lives;
   - links to the three Mission 2 documents, and one line on how the project is run, pointing to `ORG.md`;
   - the licence.
@@ -154,6 +154,7 @@ Each is short, current, and points to the source rather than repeating it.
 | R-11 | Each representation passes the shared contract suite and runs its example through the command line and MCP; each pattern example runs end to end adding no code to the core; SCAT's behaviour is preserved, any changed SCAT test listed and approved | The suites, end-to-end tests and SCAT's suite in CI |
 | R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); the core's runtime dependencies no more than at M3, and no new one beyond the MCP SDK, with the representation packages' dependencies listed in D-10; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and dependency lists, at M3 and at the end |
 | R-13 | No code of the base (`src/byoo`) changes before the design gate, except phase 0's Mission 1 units; hard-to-undo choices come from recorded trade studies; every catalogued system is outlined as a concrete class, and anything that would not fit is resolved in the contracts or declared out of scope | `git log` of `src/byoo` between approval and the design review's record shows only phase 0's units; D-2, D-3 |
+| R-14 | Bring your own: a user defines a concrete class of their own, outside the byoo repository, with no change to byoo; any concrete class, example or not, can be instantiated more than once side by side, each instance with its own state, cases and logs; the guides' whole path, from defining a class to an operator using the running instance, runs as written | A class defined in a temporary folder outside the repository; two instances of one example class run together without sharing state or logs; the guides run as tests through the installed command and MCP |
 
 ## Definition of good
 
@@ -161,7 +162,7 @@ Each is short, current, and points to the source rather than repeating it.
 
 ## Definition of good enough
 
-- R-1 to R-13 met; D-1 to D-11 complete; the design review passed before phase 3.
+- R-1 to R-14 met; D-1 to D-11 complete; the design review passed before phase 3.
 
 ## Definition of done
 
