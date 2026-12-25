@@ -1,21 +1,411 @@
-"""The shared catalogue of impostors (to be filled)."""
+"""The shared catalogue of impostors: values that are not exactly the kind a place declares.
+
+`IMPOSTORS` maps an id, as the test files name it, to a builder: `IMPOSTORS[id](right)` gives a fresh value, built
+from `right`, the value the place holds when it is right (a name's text, an ontology, a list of ids); a builder that
+needs no such value ignores it. A method of an impostor that is hostile writes its name in `CALLS` (and most raise),
+so a test asks `CALLS` whether a method of the value ran; `quiet()` empties it.
+
+`grid(sites, values)` is the cases of each value at each site, with the ids `<site><sep><value>`.
+"""
 
 from __future__ import annotations
 
+import collections
+import dataclasses
+import datetime
+import decimal
+import enum
+import fractions
+import ipaddress
+import itertools
+import pathlib
+import uuid
 from collections.abc import Callable, Mapping
 from typing import Any
 
+import pytest
+
 CALLS: list[str] = []
-IMPOSTORS: dict[str, Callable[[object], object]] = {}
 
 
 def quiet() -> None:
+    """Forget every method that ran."""
     CALLS.clear()
 
 
+def _ran(name: str, base: type, answers: Mapping[str, Any] | None) -> Callable[..., Any]:
+    def method(self: Any, *a: Any, **k: Any) -> Any:
+        CALLS.append(name)
+        if answers is None:
+            raise RuntimeError(f"the {name} of an impostor ran")
+        if name in answers:
+            return answers[name]
+        return getattr(base, name)(self, *a, **k)
+
+    return method
+
+
+def hostile(
+    base: type, *names: str, answers: Mapping[str, Any] | None = None, title: str = "", **body: Any
+) -> type:
+    """A subclass of `base` each of whose methods `names` writes its name in `CALLS`, then raises (no `answers`) or
+    gives `answers[name]`, or what the base's method gives (`answers` given, the name not in it). Its hash stays the
+    base's unless it is named."""
+    ns = {n: _ran(n, base, answers) for n in names}
+    if "__eq__" in names and "__hash__" not in names:
+        ns["__hash__"] = base.__hash__
+    return type(title or f"Hostile{base.__name__.title()}", (base,), {**ns, **body})
+
+
+_TEXT = ("__eq__", "__ne__", "__repr__", "__str__")
+_ORDER = ("__lt__", "__le__", "__gt__", "__ge__")
+_SEQ = ("__iter__", "__len__", "__getitem__", "__contains__")
+_MAP = ("items", "keys", "values", "get")
+_PROBED = {
+    "__bool__": True,
+    "__len__": 1,
+    "__hash__": 1,
+    "__eq__": False,
+    "__ne__": True,
+    "__iter__": iter(()),
+}
+_SHOWN = (
+    "__repr__",
+    "__str__",
+    "__format__",
+    "__hash__",
+    "__eq__",
+    "__ne__",
+    "__bool__",
+    "__len__",
+)
+
+Text = type("Text", (str,), {})  # a subclass of str and nothing more
+HostileText = hostile(
+    str, *_TEXT, title="HostileText"
+)  # its equality and text raise; its hash is str's
+HostileHashText = hostile(HostileText, "__hash__", title="HostileHashText")
+LoudText = hostile(
+    str,
+    *_TEXT,
+    *_ORDER,
+    *_SEQ,
+    "__hash__",
+    "__format__",
+    "__add__",
+    "__bool__",
+    "strip",
+    title="LoudText",
+)
+EqText = hostile(str, "__eq__", "__ne__", "__hash__", "__repr__", title="EqText")
+LenText = hostile(str, "__len__", "__iter__", "__bool__", title="LenText")
+IntSub = type("IntSub", (int,), {})
+LoudInt = hostile(
+    int, *_TEXT, "__format__", "__index__", "__int__", "__add__", "__hash__", title="LoudInt"
+)
+LoudFloat = hostile(float, *_TEXT, "__format__", "__float__", "__hash__", title="LoudFloat")
+TickList = hostile(list, *_SEQ, "__eq__", title="TickList")
+TickTuple = hostile(tuple, *_SEQ, title="TickTuple")
+TickSet = hostile(set, *_SEQ[:2], "__contains__", title="TickSet")
+TickFrozenset = hostile(frozenset, *_SEQ[:2], "__contains__", title="TickFrozenset")
+TickDict = hostile(dict, *_MAP, *_SEQ[:3], title="TickDict")
+Probe = hostile(object, *_SHOWN, *_SEQ, "__lt__", "__getattr__", answers=_PROBED, title="Probe")
+Bare = hostile(
+    object, *_SHOWN, answers=_PROBED, title="Bare"
+)  # no protocol a collection is read by
+Raising = hostile(object, *_TEXT, "__hash__", title="Raising")  # its equality, hash and text raise
+RaisingBool = hostile(
+    object, *_TEXT, "__bool__", "__int__", "__index__", "__hash__", title="RaisingBool"
+)
+RaisingRepr = hostile(object, "__repr__", "__str__", "__format__", title="RaisingRepr")
+
+
+Raises = hostile(
+    object, *_SHOWN, "__iter__", "__getattribute__", title="Raises"
+)  # every method, any attribute
+
+
+@dataclasses.dataclass(frozen=True)
+class DcGetattr:
+    """A dataclass whose every attribute raises when read."""
+
+    a: object = "x" * 5000
+
+    def __getattribute__(self, name: str) -> Any:
+        CALLS.append("DcGetattr.__getattribute__")
+        raise RuntimeError("getattribute")
+
+
+Loud = hostile(
+    object,
+    *(
+        "__deepcopy__",
+        "__copy__",
+        "__reduce_ex__",
+        "__reduce__",
+        "__getstate__",
+        "__eq__",
+        "__repr__",
+        "__str__",
+    ),
+    "__bool__",
+    title="Loud",
+    __hash__=lambda self: (CALLS.append("__hash__"), 7)[1],
+    __class__=property(lambda self: (CALLS.append("__class__"), Loud)[1]),
+)  # an object of the author's class: its copy, pickling, equality, text and truth raise
+
+
+class Zone(datetime.tzinfo):
+    """A zone of the author's kind: its offset writes that it ran."""
+
+    def utcoffset(self, when: object) -> datetime.timedelta:
+        CALLS.append("utcoffset")
+        return datetime.timedelta(0)
+
+
+Meta = hostile(type, "__eq__", "__hash__", answers={"__eq__": False, "__hash__": 1}, title="Meta")
+OfMeta = Meta(
+    "OfMeta", (), {}
+)  # an object of a kind whose metaclass compares and hashes it by code of its own
+Colour = enum.Enum("Colour", {"RED": "red"})
+Level = enum.IntEnum("Level", {"ONE": 1})
+
+
+def _named(right: object) -> enum.StrEnum:
+    return enum.StrEnum("Named", {"X": right if type(right) is str else "x"}).X
+
+
+def _deep(n: int = 3000) -> list:
+    out: list = []
+    for _ in range(n):
+        out = [out]
+    return out
+
+
+def _odd(base: type, mode: str) -> type:
+    """A container subclass whose methods write that they ran and then raise (`raising`) or answer as the base does
+    (`counting`); whose metaclass compares and shows it by code that raises (`meta`); or that never ends (`endless`)."""
+    if mode == "meta":
+        meta = hostile(type, *_TEXT, title="OddMeta")
+        return meta(f"Odd{base.__name__.title()}", (base,), {})
+    if mode == "endless":
+        body = (
+            {"items": lambda self: ((str(i), i) for i in itertools.count())} if base is dict else {}
+        )
+        return type(
+            f"Odd{base.__name__.title()}",
+            (base,),
+            body or {"__iter__": lambda self: itertools.count()},
+        )
+    names = [
+        n
+        for n in (*_SEQ, *_TEXT, *_MAP, "__bool__", "__reversed__")
+        if getattr(base, n, None) is not None
+    ]
+    return hostile(
+        base, *names, answers=None if mode == "raising" else {}, title=f"Odd{base.__name__.title()}"
+    )
+
+
+class _OddMapping(collections.abc.Mapping):
+    def __init__(self, content: Mapping) -> None:
+        self.held = dict(content)
+
+    def __getitem__(self, key: object) -> object:
+        return self.held[key]
+
+    def __iter__(self):
+        return iter(self.held)
+
+    def __len__(self) -> int:
+        return len(self.held)
+
+
+_HELD = {list: [1], tuple: (1,), set: {1}, frozenset: frozenset({1}), dict: {"a": 1}}
+_ODD = {
+    f"{b.__name__}-{m}": (lambda r, b=b, m=m: _odd(b, m)(_HELD[b]))
+    for b in (list, tuple, dict, set, frozenset)
+    for m in ("raising", "counting", "meta", "endless")
+    if m != "endless" or b in (list, tuple, dict)
+}
+for _m, _a in (("raising", None), ("counting", {})):
+    _ODD[f"mapping-{_m}"] = lambda r, a=_a: hostile(
+        _OddMapping, *_SEQ, *_TEXT, *_MAP, answers=a, title="OddMapping"
+    )({"a": 1})
+
+ARMED = [True]  # a trap's attributes raise when read, except while it is built
+
+
+def _trapped(self: object, name: str) -> Any:
+    if ARMED[0]:
+        CALLS.append(name)
+        raise RuntimeError(f"attribute {name} read")
+    return object.__getattribute__(self, name)
+
+
+def trap(base: type, *args: Any, **kwargs: Any) -> object:
+    """An instance of a subclass of `base` (built from `args`) every attribute of which raises when read."""
+    ARMED[0] = False
+    try:
+        return type(f"Trap{base.__name__}", (base,), {"__getattribute__": _trapped})(
+            *args, **kwargs
+        )
+    finally:
+        ARMED[0] = True
+
+
+class Net4(ipaddress.IPv4Network):
+    """A block whose own initialiser holds another address before the base's runs."""
+
+    __getattribute__ = _trapped
+
+    def __init__(self, address: str, strict: bool = True) -> None:
+        self.network_address = ipaddress.IPv4Address("192.168.0.0")
+        super().__init__(address, strict)
+
+
+def _net4(right: object) -> object:
+    ARMED[0] = False
+    try:
+        return Net4("10.1.0.0/16")
+    finally:
+        ARMED[0] = True
+
+
+_UTC = datetime.UTC
+_EXOTIC: dict[str, Callable[[object], object]] = {
+    "a fraction": lambda r: trap(fractions.Fraction, 1, 3),
+    "a decimal": lambda r: trap(decimal.Decimal, "1.50"),
+    "a complex number": lambda r: trap(complex, 1, 2),
+    "a time with a zone": lambda r: trap(datetime.datetime, 2026, 12, 23, 7, 5, tzinfo=_UTC),
+    "a time without a zone": lambda r: trap(datetime.datetime, 2026, 12, 23, 7, 5, fold=1),
+    "a date": lambda r: trap(datetime.date, 2026, 12, 23),
+    "a time of day": lambda r: trap(datetime.time, 7, 5, fold=1),
+    "a duration": lambda r: trap(datetime.timedelta, 1, 2, 3),
+    "an identifier": lambda r: trap(uuid.UUID, int=5),
+    "an IPv4 address": lambda r: trap(ipaddress.IPv4Address, "10.1.0.0"),
+    "an IPv6 address": lambda r: trap(ipaddress.IPv6Address, "fe80::5"),
+    "a block of addresses": lambda r: trap(ipaddress.IPv4Network, "10.1.0.0/16"),
+    "a block whose initialiser holds another address first": _net4,
+    "an interface": lambda r: trap(ipaddress.IPv4Interface, "10.1.0.5/16"),
+    "an IPv6 interface with a scope": lambda r: trap(ipaddress.IPv6Interface, "fe80::5%eth0/64"),
+    "a path": lambda r: trap(pathlib.PurePosixPath, "a/b"),
+    "a path of the other flavour": lambda r: trap(pathlib.PureWindowsPath, "a/b"),
+}
+
+Build = Callable[[object], object]
+
+IMPOSTORS: dict[str, Build] = {
+    # plain values of a kind other than the place's
+    "none": lambda r: None,
+    "an int": lambda r: 5,
+    "zero": lambda r: 0,
+    "one": lambda r: 1,
+    "int 0": lambda r: 0,
+    "int 1": lambda r: 1,
+    "a float": lambda r: 1.5,
+    "float 1.0": lambda r: 1.0,
+    "nan": lambda r: float("nan"),
+    "float-nan": lambda r: float("nan"),
+    "a bool": lambda r: True,
+    "bytes": lambda r: b"x",
+    "long bytes": lambda r: b"y" * 1_000_000,
+    "bytearray": lambda r: bytearray(b"T"),
+    "range": lambda r: range(3),
+    "range of two digits": lambda r: range(5, 15),
+    "a text": lambda r: "ab",
+    "a str": lambda r: "R1",
+    "a long str": lambda r: "x" * 10**6,
+    "a long text": lambda r: "x" * 10**6,
+    "a text of a million characters": lambda r: "x" * 10**6,
+    "a lone-surrogate str": lambda r: "\ud800",
+    "the text false": lambda r: "false",
+    "the text true": lambda r: "true",
+    "the empty text": lambda r: "",
+    "an empty list": lambda r: [],
+    "a list": lambda r: [r],
+    "a list of a name": lambda r: [r],
+    "a list holding an ontology": lambda r: [r],
+    "a list of ints": lambda r: [5, 6],
+    "a long list": lambda r: [0] * 100_000,
+    "a deep list": lambda r: _deep(),
+    "a tuple": lambda r: (r, r),
+    "an empty tuple": lambda r: (),
+    "a dict": lambda r: {r: 1},
+    "a set": lambda r: {r},
+    "a frozenset": lambda r: frozenset({r}),
+    "a deque": lambda r: collections.deque(r),
+    "a deque with a maxlen": lambda r: collections.deque(r, maxlen=10),
+    "the keys of a dict": lambda r: dict.fromkeys(r, 1).keys(),
+    "the values of a dict": lambda r: {i: i for i in r}.values(),  # type: ignore[union-attr]
+    "a type": lambda r: int,
+    "the class of the kind": lambda r: type(r),
+    "the ontology class itself": lambda r: type(r),
+    "an object": lambda r: object(),
+    "an unrelated object": lambda r: object(),
+    "a plain object": lambda r: object(),
+    "an enum member": lambda r: Colour.RED,
+    "a member of a str enum": _named,
+    "a member of a str enumeration": _named,
+    "a member of an enumeration of numbers": lambda r: Level.ONE,
+    # subclasses of a plain kind
+    "a subclass of str": lambda r: Text(r),
+    "a plain subclass of str": lambda r: Text(r),
+    "str subclass": lambda r: Text(r),
+    "a str subclass": lambda r: LoudText(r),
+    "a long str subclass": lambda r: LoudText("s" * 50_000),
+    "a subclass of str whose equality and repr raise": lambda r: HostileText(r),
+    "a subclass of str whose methods raise": lambda r: HostileText(r),
+    "a hostile text": lambda r: HostileText(r),
+    "hostile-text": lambda r: HostileText(r),
+    "a subclass of str whose hash raises": lambda r: HostileHashText(r),
+    "a subclass of str that raises": lambda r: HostileText(r),
+    "a text subclass whose methods raise": lambda r: LoudText(r),
+    "a text whose every method raises": lambda r: LoudText(r),
+    "a subclass of str with its own equality": lambda r: EqText(r),
+    "a text subclass whose size raises": lambda r: LenText(r),
+    "an int subclass": lambda r: IntSub(1),
+    "int subclass": lambda r: IntSub(3),
+    "a huge int subclass": lambda r: LoudInt(10**5000),
+    "a float subclass": lambda r: LoudFloat(1.5),
+    "float subclass": lambda r: type("FloatSub", (float,), {})(2.5),
+    "bytes subclass": lambda r: type("BytesSub", (bytes,), {})(b"b"),
+    "a list subclass": lambda r: TickList([r]),
+    "a tuple subclass": lambda r: TickTuple((r,)),
+    "a set subclass": lambda r: TickSet({r}),
+    "a frozenset subclass": lambda r: TickFrozenset({r}),
+    "a dict subclass": lambda r: TickDict({r: 1}),
+    "a list subclass whose iteration raises": lambda r: TickList(["x" * 5000]),
+    "a dict subclass whose items raise": lambda r: TickDict(a="x" * 5000),
+    **_ODD,
+    **_EXOTIC,
+    # objects of the author's own class
+    "a probe": lambda r: Probe(),
+    "an unrelated instance": lambda r: Probe(),
+    "a bare probe": lambda r: Bare(),
+    "a value whose equality raises": lambda r: Raising(),
+    "an instance whose methods all raise": lambda r: Raises(),
+    "an object whose every method raises": lambda r: Raises(),
+    "an object whose truth raises": lambda r: RaisingBool(),
+    "a raising repr": lambda r: RaisingRepr(),
+    "a dataclass whose __getattribute__ raises": lambda r: DcGetattr(),
+    "an object of the author's class": lambda r: Loud(),
+    "a time with a zone of the author's kind": lambda r: datetime.datetime(
+        2026, 12, 23, tzinfo=Zone()
+    ),
+    "an object of a kind with a metaclass of the author's": lambda r: OfMeta(),
+}
+
+
 def impostor(name: str, right: object = "x") -> object:
-    return right
+    """A fresh value of the impostor `name`, built from `right`."""
+    return IMPOSTORS[name](right)
 
 
 def grid(sites: Mapping[str, Any], values: Mapping[str, Any], sep: str = "-") -> list:
-    return []
+    """Each value at each site, as parameters `(site, value)` with the id `<site><sep><value>`."""
+    return [
+        pytest.param(s, v, id=f"{sn}{sep}{vn}")
+        for sn, s in sites.items()
+        for vn, v in values.items()
+    ]
