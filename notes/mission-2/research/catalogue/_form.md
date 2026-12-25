@@ -56,15 +56,14 @@ the scope lacks; a need for one is a misfit.
 
 The seed-lot release desk of an invented co-operative nursery. File: `seed-lot-release.md`.
 
-```text
-1. **System.** Seed-lot release, invented for this form; invented; no sources.
-2. **Domain ontology.** Lots and germination results: the lab's LIMS, byoo reads. Release decisions: the desk's ledger, byoo writes.
-3. **Process ontology.** Stages: received, tested, released, re-tested (re-entry from released on a failed spot check). AICC between lab lead (substance) and clerk (form) at release.
-4. **Metric vector.** Empty: release is a human judgement and no oracle is wanted.
-5. **Logging policy.** Triggers: release, re-test, any refusal. Logged: lot, actor, result hash.
-6. **Role policy.** Clerk, lab lead; authority is the co-operative's directory.
-7. **Couplings.** Role–process: only the lab lead confirms release. Process–domain: release writes the ledger entry only. Domain–metric: none (empty vector). Process–metric: none. Process–logging: the triggers above. Domain–logging: none beyond the base's.
-8. **Persistence points.** Facts in the LIMS; decisions in the ledger; events in an append-only store; a refused confirm leaves the lot staged.
-9. **Surface.** Clerk's list of lots awaiting a decision; MCP actions `propose_release`, `confirm_release`; CLI mirrors them.
-10. **Misfits.** none: checked each part against the lines above; a lot that changes owner mid-process would strain process–domain.
-```
+> 1. **System.** Seed-lot release, invented for this form; invented; no sources.
+> 2. **Domain ontology.** Lots and germination results: the lab's LIMS, byoo reads. Release decisions: the desk's ledger, byoo writes.
+> 3. **Process ontology.** Stages: received, tested, released, re-tested (re-entry from released on a failed spot check). AICC between lab lead (substance) and clerk (form) at release.
+> 4. **Metric vector.** Empty: release is a human judgement and no oracle is wanted.
+> 5. **Logging policy.** Triggers: release, re-test, any refusal. Logged: lot, actor, result hash.
+> 6. **Role policy.** Clerk, lab lead; authority is the co-operative's directory.
+> 7. **Couplings.** Role–process: only the lab lead confirms release. Process–domain: release writes the ledger entry only. Domain–metric: none (empty vector). Process–metric: none. Process–logging: the triggers above. Domain–logging: none beyond the base's.
+> 8. **Persistence points.** Facts in the LIMS; decisions in the ledger; events in an append-only store; a refused confirm leaves the lot staged.
+> 9. **Surface.** Clerk's list of lots awaiting a decision; MCP actions `propose_release`, `confirm_release`; CLI mirrors them.
+> 10. **Misfits.** none: checked each part against the lines above; a lot that changes owner mid-process would strain process–domain.
+>
