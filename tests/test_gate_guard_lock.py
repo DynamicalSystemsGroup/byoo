@@ -234,6 +234,8 @@ RUN = f"{WT}/.venv/bin/python -m pytest --collect-only -q -p no:cacheprovider"
         (RUN, WT, True),  # the same run in a worktree: a whole-tree run, stopped
         (f"{RUN} {WT}/tests/domain/test_locality.py", TMP_TREE, True),  # a target in a worktree
         (RUN, "", True),  # the working directory unread: judged by the command line, as before
+        (f"{RUN} --rootdir {WT}", "/Users/z", True),  # a tree named through an option's value
+        (f"uv run --directory {WT} pytest -q", "/Users/z", True),  # uv run in a worktree
     ],
 )
 def test_the_guard_acts_only_on_runs_located_in_our_trees(tmp_path, command, cwd, stopped):
