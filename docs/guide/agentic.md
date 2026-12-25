@@ -241,10 +241,10 @@ byoo-surface signoff --action accept --batch '["https://example.org/glossary#aud
 ```text
 {
   "outcome": "refused",
-  "kind": "machine-decides-person",
-  "found": "attestation `acceptance` supplied by machine role `ace`",
-  "where": "action `accept`",
-  "required": "a person role to supply the attestation",
+  "kind": "decider-not-allowed",
+  "found": "role 'ace' tried the change",
+  "where": "change draft to accepted (accept)",
+  "required": "the decider, role 'chief-engineer'",
 ...
 ```
 
