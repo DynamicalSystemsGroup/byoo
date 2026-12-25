@@ -19,7 +19,6 @@ from pathlib import Path
 from typing import Any
 
 HERE = Path(__file__).resolve().parent
-GIGABYTE = 1 << 30
 KILLED = 97
 
 
@@ -85,7 +84,9 @@ def _serve_and_post(tool: str, arguments: str) -> dict[str, Any]:
 
 
 def _watch() -> None:
-    while _megabytes() * 1e6 < GIGABYTE:
+    from budgets import CHILD_CEILING  # tests/support is on the path of the child (below)
+
+    while _megabytes() * 1e6 < CHILD_CEILING:
         time.sleep(0.05)
     os._exit(KILLED)
 

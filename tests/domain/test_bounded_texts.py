@@ -24,6 +24,7 @@ from typing import ClassVar
 import pytest
 from rdflib import RDF, BNode, Graph, Literal, Namespace, URIRef
 from rdflib.namespace import SH
+from support import budgets
 
 from byoo.domain import (
     DeclarationError,
@@ -643,12 +644,12 @@ def in_a_child(code: str) -> tuple[int, int, float]:
 
 def test_a_finding_on_a_100000_name_target_list_is_bounded_and_its_words_are_built_once():
     count, longest, took = in_a_child(RUN_LONG_LIST)
-    assert count == 300 and longest <= TEXT_BOUND and took < 5
+    assert count == 300 and longest <= TEXT_BOUND and took < budgets.seconds(5)
 
 
 def test_the_findings_of_a_group_of_5000_records_sharing_an_identity_are_bounded():
     count, longest, took = in_a_child(RUN_SHARED_IDENTITY)
-    assert count == 5000 and longest <= TEXT_BOUND and took < 5
+    assert count == 5000 and longest <= TEXT_BOUND and took < budgets.seconds(5)
 
 
 def counting(monkeypatch, name):

@@ -51,12 +51,13 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.p
 CHILD = textwrap.dedent(
     """
     import json, os, sys, threading, time
+    from budgets import CHILD_CEILING
     from own_peak import own_peak_bytes as peak
 
     def watch():
         while True:
             time.sleep(0.02)
-            if peak() > 1 << 30:
+            if peak() > CHILD_CEILING:
                 sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
                 sys.stdout.flush()
                 os._exit(3)

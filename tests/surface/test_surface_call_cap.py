@@ -11,6 +11,7 @@ import tracemalloc
 import pytest
 import surface_layer
 import surface_producers  # noqa: F401 (puts tests/shown on the path)
+from support import budgets
 
 # isort: split
 
@@ -104,7 +105,9 @@ def test_the_count_of_a_wide_argument_holds_memory_to_the_values_it_counts_not_t
     finally:
         tracemalloc.stop()
     assert over
-    assert peak <= 20 * 10**6, f"the count held {peak / 1e6:.0f} MB for a limit of {CAP} values"
+    assert peak <= budgets.held_under(20 * 10**6), (
+        f"the count held {peak / 1e6:.0f} MB for a limit of {CAP} values"
+    )
 
 
 # ---- the store setting --------------------------------------------------------------------------------------

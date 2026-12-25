@@ -1,0 +1,14 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/pairing/agentic-glossary/0.1.0> a dcat:Dataset, reg:Pairing ;
+    dct:identifier "agentic-glossary" ;
+    dcat:version "0.1.0" ;
+    dct:title "agentic-glossary" ;
+    dct:description "The agentic process on the glossary: agents propose and land changes to the complex, a person signs off a canonical definition by accepting it (the sign-off coupling)." ;
+    reg:distribution "byoo-registry" ;
+    reg:declaration "byoo_registry.pairing:PAIRING" ;
+    reg:process <https://w3id.org/byoo/registry/process/agentic/0.1.0> ;
+    reg:domain <https://w3id.org/byoo/registry/domain/glossary/1+5216ac9b.1> ;
+    reg:installs "agentic-glossary" .
