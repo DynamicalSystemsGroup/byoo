@@ -3,7 +3,9 @@ raises.
 
 - The parser's own messages (an unknown record type or subcommand, a value outside a field's choices, an extra
   positional argument, an unknown option) are at most the bound of a text and print a name as one escaped line
-  (SN-22, the record-name half, through `main`); the list of names an invalid choice offers is capped.
+  (SN-22, the record-name half, through `main`), shown through `byoo.shown` (each message runs the combined
+  hostile text; every hostile text runs once at the formatter itself); the list of names an invalid choice offers
+  is capped.
 - `--since` and `--vault` may hold what the file system or the process cannot (a name too long, a NUL, a lone
   surrogate, a name git lists that is not UTF-8): a refusal, one bounded line, the exit status the command already
   uses for that, and no exception.
@@ -21,8 +23,7 @@ import unicodedata
 from datetime import UTC, datetime
 
 import pytest
-from support import sizes
-from support.hostile import formatter_spy
+from support.hostile import combined, formatter_spy
 
 from byoo.records import Declaration, KindRegistry, KindSpec
 from byoo.records import command as cmd
@@ -68,16 +69,8 @@ def one_line(text: str, lines: int = 1) -> None:
 
 # ---- the parser's messages
 
-HOSTILE = {
-    "newline": "a\nb",
-    "esc": "a\x1b[31mb",
-    "nul": "a\x00b",
-    "bidi": "a\u2066b\u202ec",
-    "surrogate": "a\ud800b",
-    "astral": "\U0001f600" * 5000,
-    "long": "x" * sizes.FAR_OVER_TEXT,
-    "newlines": "\n" * sizes.FAR_OVER_TEXT,
-}
+# no part of the combined text is shown unchanged in a usage error (the astral one is cut, five thousand of it)
+HOSTILE = {"combined": combined()}
 
 
 @pytest.fixture
@@ -108,8 +101,8 @@ def test_sn_22_the_commands_own_usage_errors_show_a_hostile_name_as_one_bounded_
     tmp_path, key, shape, seen
 ):
     """SN-22 (the record-name half, through `main`): an unknown record type, option, argument or choice that holds
-    a newline, an escape, a NUL, bidirectional controls, a lone surrogate, an astral character, 10^6 characters or
-    10^6 newlines is printed as one escaped line within the bound; the exit status is the usage status."""
+    a newline, an escape, a NUL, bidirectional controls, a lone surrogate, an astral character and 10^6 characters
+    is printed through the formatter as one escaped line within the bound; the exit status is the usage status."""
     name = HOSTILE[key]
     with routed(seen, name):
         code, out, err = go(*messages(str(tmp_path), name)[shape])

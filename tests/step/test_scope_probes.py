@@ -21,7 +21,7 @@ from pathlib import Path
 
 import pytest
 from support import sizes
-from support.hostile import formatter_spy
+from support.hostile import combined, formatter_spy
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -338,9 +338,8 @@ def test_a_value_of_one_printable_line_of_at_most_1000_characters_lands(label, v
 
 
 @pytest.mark.parametrize("label", PORTS)
-@pytest.mark.parametrize(
-    "name", ["a\nb", "a\x00b", "a\u2028b", "n" * sizes.FAR_OVER_TEXT, "\x1b[31m"]
-)
+# the combined hostile name; every hostile name runs once at the formatter itself
+@pytest.mark.parametrize("name", [combined()], ids=["combined"])
 def test_what_a_refusal_shows_of_a_record_name_is_one_bounded_line(
     label, name, tmp_path, monkeypatch
 ):

@@ -158,7 +158,8 @@ def seen(monkeypatch) -> list[str]:
 def test_sn_22_an_unknown_record_name_through_the_stores_append_is_bounded_and_printable(
     make_store, name, seen
 ):
-    """SN-22, through the store's own write, for every hostile name."""
+    """SN-22, through the store's own write: the combined hostile name (every hostile name runs once at the
+    formatter itself) and the astral one, shown through the formatter."""
     store = make_store()
     with routed(seen, name):
         err = caught(store.append, name, note="x")

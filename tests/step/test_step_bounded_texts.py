@@ -14,7 +14,10 @@ a finding built by anyone, the name of a kind in what cannot be copied, the malf
 scope refusal's lists, and a tagged value that is no tag.
 
 The names: 10^6 characters; a newline; an escape; an astral character; a right-to-left override; a C1 control; a
-NUL; a lone surrogate; bidirectional controls; a line separator.
+NUL; a lone surrogate; bidirectional controls; a line separator. Each site runs two of them: one text that holds
+them all (`support.hostile.combined`, less what the site refuses before it shows a name), and the astral one,
+which is printable and shown unchanged; every hostile text runs once at the formatter itself
+(`tests/shown/test_shown_echo_differential.py`), and each site checks that it showed the name through it.
 """
 
 from __future__ import annotations
@@ -26,7 +29,7 @@ import unicodedata
 import pytest
 from step_kit import make, put
 from support import sizes
-from support.hostile import HOSTILE_TEXTS, formatter_spy
+from support.hostile import HOSTILE_TEXTS, combined, formatter_spy
 
 from byoo.process import (
     Action,
@@ -76,8 +79,15 @@ BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
 
 
-SITE = NAMES
-CLASS_SITE = CLASS_NAMES
+def kept(*leave_out: str) -> dict[str, str]:
+    """The names a site runs: the combined text (less the parts named, which the site refuses before it shows a
+    name) and the astral name, shown unchanged."""
+    label = "combined" + "".join(f" less {part}" for part in leave_out)
+    return {label: combined(*leave_out), "astral": NAMES["astral"]}
+
+
+SITE = kept()
+CLASS_SITE = kept("nul", "surrogate")  # what a class's name can hold (CLASS_NAMES)
 
 
 @pytest.fixture

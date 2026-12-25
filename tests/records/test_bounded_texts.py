@@ -10,7 +10,10 @@ Turtle reader and writer, the store's checks of a status change (a status outsid
 renaming carried away, a change with no `from`, a `from` that is no head), the store's integrity message, the
 reconciliation findings (fork, orphan, unrecorded status), the fork error, the ledger and the command's lines.
 The names: 10^6 characters; a newline; an escape; an astral character; a right-to-left override; a C1 control; a
-NUL; a lone surrogate; bidirectional controls; a line separator.
+NUL; a lone surrogate; bidirectional controls; a line separator. Each site runs two of them: one text that holds
+them all (`support.hostile.combined`, less what the site refuses before it shows a name; both, where the whole text
+takes another branch), and the astral one, which is printable and shown unchanged; every hostile text runs once at the formatter itself
+(`tests/shown/test_shown_echo_differential.py`), and each site checks that it showed the name through it.
 """
 
 from __future__ import annotations
@@ -23,7 +26,7 @@ from datetime import UTC, datetime
 import pytest
 from rdflib import Graph
 from support import sizes
-from support.hostile import HOSTILE_TEXTS, formatter_spy
+from support.hostile import HOSTILE_TEXTS, combined, formatter_spy
 
 from byoo.process import RefusalKind
 from byoo.records import (
@@ -68,9 +71,16 @@ BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 AT = "2026-01-01T00:00:00+00:00"
 
 
-SITE = NAMES
-TEXT_SITE = {k: NAMES[k] for k in TEXT_NAMES}
-READER_SITE = {k: v for k, v in NAMES.items() if k not in ("long", "nul", "surrogate")}
+def kept(*leave_out: str) -> dict[str, str]:
+    """The names a site runs: the combined text (less the parts named, which the site refuses before it shows a
+    name) and the astral name, shown unchanged."""
+    label = "combined" + "".join(f" less {part}" for part in leave_out)
+    return {label: combined(*leave_out), "astral": NAMES["astral"]}
+
+
+SITE = kept()
+TEXT_SITE = kept("esc", "nul", "surrogate")  # what a text field takes (TEXT_NAMES)
+READER_SITE = kept("long", "nul", "surrogate")  # what a Turtle file can hold (READER_NAMES)
 
 
 @pytest.fixture
@@ -160,6 +170,7 @@ def test_a_field_the_kind_does_not_have_is_shown_as_one_bounded_printable_line(n
     assert isinstance(err, Refused)
 
 
+# the whole combined text is refused as a text with a control character; the one less those reaches the choices
 @pytest.mark.parametrize("name", (SITE | TEXT_SITE).values(), ids=SITE | TEXT_SITE)
 def test_a_value_outside_the_choices_is_shown_as_one_bounded_printable_line(name, seen):
     with routed(seen, name):
@@ -289,8 +300,8 @@ def turtle(kind="Waiver", pred="constraint", obj='"x"', datatype=""):
 
 XSD_TIME = "^^<http://www.w3.org/2001/XMLSchema#dateTime>"
 READER_NAMES = [k for k in NAMES if k not in ("long", "nul", "surrogate")]
-TEXT_LINE_SITE = {k: NAMES[k] for k in TEXT_NAMES if k != "long"}
-SINCE_SITE = {**READER_SITE, "long": NAMES["long"]}
+TEXT_LINE_SITE = kept("esc", "nul", "surrogate", "long")  # an actor or subject of a command line
+SINCE_SITE = kept("nul", "surrogate")  # a since (cut to a long text)
 
 
 @pytest.mark.parametrize("key", READER_SITE)
