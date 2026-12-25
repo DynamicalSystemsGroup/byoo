@@ -10,6 +10,7 @@ The two formatters bound and cut a text by rules of their own; the characters ea
 from __future__ import annotations
 
 import re
+import sys
 
 import pytest
 from byoo_surface import forms
@@ -27,7 +28,7 @@ GRID = {
 ROOMS = {"text": forms.SHOWN, "name": forms.NAME_SHOWN}
 _ESCAPE = re.compile(r"\\(x[0-9a-f]{2}|u[0-9a-f]{4}|U[0-9a-f]{8}|[nrt`\\])")
 _SHORT = {"n": "\n", "r": "\r", "t": "\t", "`": "`", "\\": "\\"}
-_LONGEST = len(f"\\U{0x10FFFF:08x}")
+_LONGEST = len(f"\\U{sys.maxunicode:08x}")
 """The longest escape: a head stops short of its room by less than one."""
 
 
