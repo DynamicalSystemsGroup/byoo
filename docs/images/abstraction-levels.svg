@@ -42,10 +42,10 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 </defs>
 <rect x="20" y="20" width="500" height="100" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="50">Abstract base class</text>
-<text class="ts" x="36" y="68">Abstract family</text>
+<text class="ts" x="36" y="68">Abstract pattern</text>
 <rect x="20" y="150" width="500" height="190" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="180">Concrete classes</text>
-<text class="ts" x="36" y="198">Concrete families</text>
+<text class="ts" x="36" y="198">Concrete patterns</text>
 <rect x="20" y="370" width="500" height="206" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="400">Instances</text>
 <text class="ts" x="36" y="418">Data products</text>
