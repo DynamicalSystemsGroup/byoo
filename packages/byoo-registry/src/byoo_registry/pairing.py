@@ -80,6 +80,15 @@ SIGN_OFF = Coupling(
 UNATTESTED = "SIGNOFF-ONLY-BY-ACCEPTANCE"
 """The coupling's other half: no face is explicit or signed off below `accepted` (`unattested`)."""
 SIGNATURE = ("signedOffBy", "signedOffAt")
+SINGLE_VALUED = "SINGLE-VALUED"
+"""The finding of a field the glossary declares single-valued (`sh:maxCount 1`) holding anything but one value."""
+SINGLE = frozenset(
+    key
+    for key, predicate in domain.FIELD_PREDICATES.items()
+    for prop in domain.SHAPES.subjects(SH.path, predicate)
+    if (most := domain.SHAPES.value(prop, SH.maxCount)) is not None and int(most) == 1
+)
+"""The field keys whose predicate the published shapes declare `sh:maxCount 1`."""
 
 
 def _new(copy: TrialCopy, params: Mapping[str, Any]) -> None:
@@ -124,6 +133,23 @@ def _accept(copy: TrialCopy, params: Mapping[str, Any]) -> None:
         held.update(
             {f: params[k] for f, k in zip(SIGNATURE, ("by", "at"), strict=True) if k in params}
         )
+
+
+def _scalar(value: Any) -> bool:
+    return value is None or isinstance(value, str | int | float | bool)
+
+
+def plural(
+    copy: TrialCopy, tier: str = "block", single: frozenset[str] = SINGLE
+) -> tuple[Finding, ...]:
+    """Each single-valued field a record holds as a list (or any value of several parts): hard, on the field. Its
+    graph may be the same as one value's, but the state space holds one value there, so a list is outside it."""
+    out = []
+    for name, rec in copy.records.items():
+        for key in sorted(k for k in single.intersection(rec) if not _scalar(rec[k])):
+            message = f"`{key}` holds one value, as the glossary declares it (sh:maxCount 1), not a list or other collection"
+            out.append(Finding(CONSTRAINT, SINGLE_VALUED, name, tier, "hard", message, key))
+    return tuple(out)
 
 
 def unattested(copy: TrialCopy) -> tuple[Finding, ...]:
@@ -215,7 +241,7 @@ def findings(copy: TrialCopy, graded_by=None) -> tuple[Finding, ...]:
             law = {"id": g.law, "tier": g.tier, "coupling": g.law, "status": g.status}
             found = replace(found, kind=COUPLING_CONSTRAINT, **law)
         out.append(found)
-    out += unattested(copy)
+    out += unattested(copy) + plural(copy)
     return tuple(sorted(out, key=lambda f: (f.id, f.record, f.place or "", f.message)))
 
 
