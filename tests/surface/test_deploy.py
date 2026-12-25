@@ -2647,7 +2647,7 @@ def test_D7_the_image_syncs_every_entry_s_package_by_name_with_no_extra_and_no_m
     assert "matplotlib" not in CONTAINERFILE.read_text()
 
 
-def test_D7_the_entries_binding_file_binds_the_people_of_the_ant_and_scat_roles():
+def test_D7_the_entries_binding_file_binds_the_test_identities_on_every_listed_pairing_in_its_roles():
     from ant_entry.bundle import BUNDLE as ANT
     from scat_tools.bundle import BUNDLE as SCAT
 
