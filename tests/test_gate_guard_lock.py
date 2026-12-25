@@ -17,10 +17,10 @@ import importlib.util
 import os
 import re
 import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from child import run_child
 
 ROOT = Path(__file__).resolve().parent.parent
 GUARD_PY = ROOT / "work-packages" / "briefs" / "gate-guard.py"
@@ -67,9 +67,7 @@ def test_no_lock_means_no_gate_even_when_a_process_names_the_script(tmp_path):
 def test_a_lock_naming_a_dead_pid_means_no_gate(tmp_path):
     lock = _lock(tmp_path, "4242\n")
     assert guard.would_stop(PROCS, lock, alive=lambda pid: False) == []
-    child = subprocess.run(
-        [sys.executable, "-c", "import os; print(os.getpid())"], capture_output=True, check=False
-    )
+    child = run_child("import os; print(os.getpid())")
     dead = int(child.stdout)  # exited and reaped: no live process holds it now
     assert guard.gate_pid(_lock(tmp_path, f"{dead}\n"), alive=guard._alive) is None
     assert guard.would_stop(PROCS, _lock(tmp_path, f"{dead}\n")) == []
@@ -164,7 +162,7 @@ def test_the_script_writes_its_pid_and_removes_the_lock_on_exit(tmp_path):
 def test_the_start_time_of_a_live_process_is_read():
     start = guard._started(os.getpid())
     assert start and re.search(r"\d\d:\d\d:\d\d", start), start
-    child = subprocess.run([sys.executable, "-c", "print(1)"], capture_output=True, check=False)
+    child = run_child("print(1)")
     assert child.returncode == 0
     assert guard._started(999999999) is None
 
@@ -210,11 +208,7 @@ def test_a_stale_lock_is_overwritten(tmp_path, stale):
     if stale == "reused":
         lock = _live(tmp_path, start="Mon Jan  1 00:00:00 2001")
     else:
-        child = subprocess.run(
-            [sys.executable, "-c", "import os; print(os.getpid())"],
-            capture_output=True,
-            check=False,
-        )
+        child = run_child("import os; print(os.getpid())")
         lock = _lock(tmp_path, f"{int(child.stdout)}\nMon Jan  1 00:00:00 2001\n")
     r = _dry(tmp_path, lock)
     assert r.returncode == 0, r.stderr
