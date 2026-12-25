@@ -43,6 +43,7 @@ from __future__ import annotations
 
 import hashlib
 import http.server
+import importlib.util
 import json
 import os
 import shutil
@@ -349,8 +350,8 @@ def ended(running: subprocess.Popen, seconds: float = 60.0) -> int:
             running.wait()
 
 
-def said(out: Path) -> list[str]:
-    return (out / "agent.out").read_text().splitlines() if (out / "agent.out").exists() else []
+def said(out: Path, name: str = "agent.out") -> list[str]:
+    return (out / name).read_text().splitlines() if (out / name).exists() else []
 
 
 def transcript(out: Path) -> list[dict]:
@@ -532,12 +533,12 @@ echo "{\"type\":\"result\",\"key_sha256\":\"$key\"}"
 its error output, its working folder and the shared folder, as a careless client might."""
 
 
-def a_cli_on_the_path(tmp_path: Path, credential: str | None) -> dict[str, str]:
+def a_cli_on_the_path(tmp_path: Path, credential: str | None, body: str = CLI) -> dict[str, str]:
     """The caller's environment: the stand-in CLI first on its PATH, and the fake credential, if any, as the
     only credential (a real one of the caller's never reaches a stand-in)."""
     folder = tmp_path / "bin"
     folder.mkdir()
-    (folder / "claude").write_text(CLI)
+    (folder / "claude").write_text(body)
     (folder / "claude").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k not in CREDENTIALS}
     env["PATH"] = f"{folder}:{env.get('PATH', '/usr/bin:/bin')}"
@@ -643,3 +644,151 @@ def test_the_callers_home_is_checked_by_the_sandbox_as_well_as_the_accounts(tmp_
     assert not (out / "agent.out").exists()
     if given == "--shared":
         assert not place.exists(), place
+
+
+def a_credential() -> str:
+    return f"sk-ant-fake-{os.urandom(12).hex()}"  # made fresh: no line of the source holds it
+
+
+def claude_run(tmp_path: Path, credential: str, body: str, *more: str) -> subprocess.Popen:
+    env = a_cli_on_the_path(tmp_path, credential, "#!/bin/sh\n" + body)
+    (tmp_path / "brief.md").write_text("Where you are.\n")
+    argv = [sys.executable, str(HARNESS), "--out", str(tmp_path / "run")]
+    argv += ["--brief", str(tmp_path / "brief.md"), "--shared", f"ENTRY_DIR={tmp_path / 'maker'}"]
+    argv += [*more, "--claude"]
+    return subprocess.Popen(
+        argv, stdout=subprocess.PIPE, stderr=subprocess.PIPE, env=env, text=True
+    )
+
+
+def holding(credential: str, *roots: Path) -> list[str]:
+    """Every path under the roots whose name, link target or bytes hold the credential (never the value)."""
+    found = []
+    for root in roots:
+        for top, folders, files in os.walk(root):
+            for name in folders + files:
+                path = Path(top) / name
+                if credential in name:
+                    found.append(f"the name of {path.parent}/...")
+                elif path.is_symlink():
+                    if credential in os.readlink(path):
+                        found.append(f"the link {path}")
+                elif path.is_file() and os.access(path, os.R_OK):
+                    found += [str(path)] if credential.encode() in path.read_bytes() else []
+    return found
+
+
+def test_a_name_holding_the_credential_is_renamed_and_no_record_holds_it(tmp_path):
+    credential = a_credential()
+    body = (
+        ': > "f-$ANTHROPIC_API_KEY"\nmkdir "d-$ANTHROPIC_API_KEY"\necho x > "d-$ANTHROPIC_API_KEY/inner"\n'
+        ': > "$ENTRY_DIR/f-$ANTHROPIC_API_KEY"\nln -s "/nowhere/$ANTHROPIC_API_KEY" link\ncat > /dev/null\n'
+    )
+    running = claude_run(tmp_path, credential, body)
+    status = ended(running)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+    out = tmp_path / "run"
+    assert holding(credential, out, tmp_path / "maker") == [], holding(
+        credential, out, tmp_path / "maker"
+    )
+    assert (out / "work" / "link").is_symlink()
+    assert sum(1 for p in (out / "work").iterdir() if p.name.startswith(("f-", "d-"))) == 2
+    findings = record(out)["harness_findings"]
+    assert any("renamed" in finding for finding in findings), findings
+
+
+@skip_on_linux
+def test_a_leftover_with_the_credential_on_its_command_line_is_recorded_without_it(tmp_path):
+    credential = a_credential()
+    body = (
+        "/usr/bin/perl -e 'use POSIX (); POSIX::setsid(); sleep 3041' \"$ANTHROPIC_API_KEY\" &\n"
+        "sleep 1\ncat > /dev/null\n"
+    )
+    try:
+        running = claude_run(tmp_path, credential, body)
+        status = ended(running)
+        assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+        got = record(tmp_path / "run")
+        assert any("sleep 3041" in entry["command"] for entry in got["leftovers"]), got
+        assert holding(credential, tmp_path / "run") == [], holding(credential, tmp_path / "run")
+    finally:
+        for pid in processes_named("sleep 3041"):
+            os.kill(pid, signal.SIGKILL)
+
+
+def test_a_file_that_cannot_be_read_is_a_finding_and_the_records_are_still_written(tmp_path):
+    credential = a_credential()
+    body = "".join(
+        f'env > "{folder}a-env"\n: > "{folder}m-locked"\nchmod 000 "{folder}m-locked"\n'
+        f'env > "{folder}z-env"\n'
+        for folder in ("$ENTRY_DIR/", "")
+    )
+    running = claude_run(tmp_path, credential, body + "cat > /dev/null\n")
+    try:
+        status = ended(running)
+        assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+        out = tmp_path / "run"
+        findings = record(out)["harness_findings"]
+        assert any("could not be checked" in finding for finding in findings), findings
+        for path in (
+            tmp_path / "maker" / "a-env",
+            tmp_path / "maker" / "z-env",
+            out / "work" / "z-env",
+        ):
+            assert path.is_file(), path
+        assert holding(credential, out, tmp_path / "maker") == [], holding(credential, out)
+    finally:
+        for locked in (tmp_path / "maker" / "m-locked", tmp_path / "run" / "work" / "m-locked"):
+            if locked.exists():
+                locked.chmod(0o600)
+
+
+def test_the_credential_is_taken_out_of_the_agents_output_as_it_comes(tmp_path):
+    credential = a_credential()
+    body = "env\necho env-dumped\nenv >&2\necho env-dumped >&2\ncat > /dev/null\n"
+    running = claude_run(tmp_path, credential, body, "--channel")
+    out = tmp_path / "run"
+    try:
+        for name in ("agent.out", "agent.err"):
+            until(lambda name=name: "env-dumped" in said(out, name), running)
+            assert credential.encode() not in (out / name).read_bytes(), (
+                name
+            )  # while the run goes on
+        (out / "channel.closed").touch()
+    finally:
+        status = ended(running)
+    assert status == 0, running.stderr.read()[-800:].replace(credential, "[the credential]")
+
+
+def test_the_working_folder_is_stripped_before_it_is_copied_out(tmp_path, monkeypatch):
+    """A failure right after the working folder is copied out leaves no credential in OUT/work."""
+    spec = importlib.util.spec_from_file_location("usertest_harness_in_process", HARNESS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    credential = a_credential()
+    env = a_cli_on_the_path(tmp_path, credential, "#!/bin/sh\nenv > env-dump\ncat > /dev/null\n")
+    for name in CREDENTIALS:
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setenv("PATH", env["PATH"])
+    monkeypatch.setenv("ANTHROPIC_API_KEY", credential)
+    copy = module.shutil.copytree
+
+    def copied_then_failed(*args, **kwargs):
+        copy(*args, **kwargs)
+        raise RuntimeError("a failure after the copy")
+
+    monkeypatch.setattr(module.shutil, "copytree", copied_then_failed)
+    out = tmp_path / "run"
+    given = {"brief": None, "client": None, "document": [], "env": [], "pass_": [], "shared": []}
+    args = module.argparse.Namespace(
+        out=out, **given, timeout=60.0, channel=False, claude=True, command=[]
+    )
+    try:
+        with pytest.raises(RuntimeError):
+            module.run(args)
+        assert (out / "work" / "env-dump").is_file()
+        assert holding(credential, out) == [], holding(credential, out)
+    finally:
+        folders = module._sandbox_folders(out / "agent.err") if (out / "agent.err").exists() else {}
+        if "working folder" in folders:
+            module._remove_made(Path(folders["working folder"]).parent)
