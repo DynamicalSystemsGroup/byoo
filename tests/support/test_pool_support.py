@@ -21,18 +21,16 @@ The cases that hang or fork run in a subprocess killed on a time limit (the rule
 fails here as a timeout of the child, never as a hung test run.
 """
 
-import json
 import multiprocessing
 import os
 import signal
-import subprocess
-import sys
 import textwrap
 import time
 from pathlib import Path
 
 import pool_support as ps
 import pytest
+from child import run_child
 from platform_probes import processes_with
 
 SUPPORT = Path(__file__).resolve().parent
@@ -40,9 +38,8 @@ CHILD_TIMEOUT = (
     60  # a child past this is a hang: it is killed, with its workers, and the test fails
 )
 
-PRE = f"""
+PRE = """
 import json, multiprocessing, os, resource, signal, sys, threading, time
-sys.path.insert(0, {str(SUPPORT)!r})
 import pool_support as ps
 D = os.environ["T_DIR"]
 """
@@ -61,23 +58,14 @@ def reap(directory: Path) -> None:
 def child(body: str, tmp_path: Path, workers: str = "2", timeout: int = CHILD_TIMEOUT) -> dict:
     """Run `body` in a fresh interpreter (after `PRE`), killed on `timeout`; the last stdout line is its JSON."""
     env = {**os.environ, "BYOO_TEST_WORKERS": workers, "T_DIR": str(tmp_path)}
-    code = PRE + textwrap.dedent(body)
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            env=env,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(PRE + textwrap.dedent(body), timeout=timeout, paths=[SUPPORT], env=env)
+    if done.outcome == "timed out":
         reap(tmp_path)
         pytest.fail(
             f"the child hung for {timeout} s and was killed: a lost worker must fail the map, never hang it"
         )
     assert done.returncode == 0, done.stderr[-3000:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 def no_children(wait: float = 5.0) -> bool:
@@ -280,22 +268,13 @@ def test_a_base_exception_of_an_item_propagates_naming_its_item(tmp_path, raised
     items = 2 * BAD + 2  # items after the bad one, for the other worker to take
     body = BASE_EXCEPTION.format(bad=BAD, raised=raised, items=items)
     env = {**os.environ, "BYOO_TEST_WORKERS": "2", "T_DIR": str(tmp_path)}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", PRE + body],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=HANG,
-            env=env,
-        )
-        hung = False
-    except subprocess.TimeoutExpired:
+    done = run_child(PRE + body, timeout=HANG, paths=[SUPPORT], env=env)
+    hung = done.outcome == "timed out"
+    if hung:
         reap(tmp_path)
-        hung = True
     assert not hung, f"the map hung for {HANG} s after `fn` raised {raised} on item {BAD}"
     assert done.returncode == 0, done.stderr[-3000:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+    out = done.data
     assert out["raised"] == raised.split("(")[0], out
     assert any(f"item {BAD}:" in note for note in out["notes"]), out
     assert out["alive"] == [], f"workers left alive: {out}"

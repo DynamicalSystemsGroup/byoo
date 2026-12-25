@@ -11,16 +11,14 @@ declarations: repeated ids, the walk over transitions, the grouping of field nam
 readers, the tier and attribute resolution, and the statuses a guard asks at.
 """
 
-import json
-import subprocess
-import sys
 from pathlib import Path
 
 import pytest
+from child import run_child
+from support import budgets
 
 LIMIT_S = 10
 CASES_DIR = Path(__file__).resolve().parent
-SUPPORT = str(CASES_DIR.parent / "support")
 BIG = 100_000
 
 # family: (declarations, bound in seconds, reasons found). The bounds are wall-clock times with a margin of 5 and
@@ -55,21 +53,8 @@ CASES = {
     "whole": (20_000, 3.3, 0),
 }
 
-_PRELUDE = f"""
-import json, os, sys, threading, time
-sys.path.insert(0, {SUPPORT!r})
-from budgets import CHILD_CEILING
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > CHILD_CEILING:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-"""
-
 _BODY = """
-sys.path.insert(0, {dir!r})
+import json, time
 from process_scaling_cases import SCALING
 run = SCALING[{family!r}]({n})
 t0 = time.perf_counter()
@@ -82,21 +67,14 @@ print(json.dumps({{"seconds": seconds, "count": len(found)}}))
 def _child(family: str, n: int) -> dict:
     """Run the case in a child process (a limit of 10 s, a self-kill above 1 GB); its last printed line is
     JSON. A timeout is a failure of the test."""
-    body = _BODY.format(dir=str(CASES_DIR), family=family, n=n)
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", _PRELUDE + body],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    body = _BODY.format(family=family, n=n)
+    done = run_child(body, timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING, paths=[CASES_DIR])
+    if done.outcome == "timed out":
         pytest.fail(f"{family} at {n} entries did not finish in {LIMIT_S} s (the child was killed)")
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         pytest.fail(f"{family} at {n} entries grew past 1 GB (the child stopped itself)")
     assert done.returncode == 0, done.stderr[-2000:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 @pytest.mark.parametrize("family", CASES)

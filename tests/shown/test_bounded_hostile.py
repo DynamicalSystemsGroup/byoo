@@ -20,6 +20,9 @@ from shown_api import REFUSAL_BYTES, Raised, attempt, bound, bounded_module
 from shown_api import bounded_text as shown_text
 from shown_hostile import ARMED, TRIPWIRE
 from shown_oracle import text_size
+from support import sizes
+
+from byoo.shown import TEXT_BOUND, TEXT_SHOWN
 
 SRC = Path(__file__).resolve().parents[2] / "src" / "byoo"
 
@@ -343,17 +346,17 @@ def _charged(parts: tuple[str | None, ...]) -> int:
     return sum(4 if p is None else text_size(p) for p in parts)
 
 
-@pytest.mark.parametrize("n", list(range(3990, 4001)))
+@pytest.mark.parametrize("n", list(range(TEXT_BOUND - 10, TEXT_BOUND + 1)))
 def test_b5_a_trailing_none_is_reserved_at_the_four_bytes_it_is_charged(n):
-    got = bound_texts(*["q" * 4000] * 12, "a" * n, None)
+    got = bound_texts(*["q" * TEXT_BOUND] * 12, "a" * n, None)
     assert got[-1] is None
     assert _charged(got) <= REFUSAL_BYTES, _charged(got)
 
 
-@pytest.mark.parametrize("n", [0, 1, 3995, 4000])
+@pytest.mark.parametrize("n", [0, 1, TEXT_BOUND - 5, TEXT_BOUND])
 def test_b5_a_refusal_with_no_cause_and_long_texts_is_within_the_budget(n):
-    texts = ["q" * 4000, "r" * 4000, "s" * n]
-    found, where, required, cause, detail = bound_refusal(*texts, None, ["z" * 4000] * 40)
+    texts = ["q" * TEXT_BOUND, "r" * TEXT_BOUND, "s" * n]
+    found, where, required, cause, detail = bound_refusal(*texts, None, ["z" * TEXT_BOUND] * 40)
     total = (
         text_size(found)
         + text_size(where)
@@ -455,10 +458,13 @@ def test_d_every_noqa_gives_its_reason_on_its_line(name):
 
 
 def test_e_a_detail_text_of_4000_characters_stays_whole_and_one_more_is_cut():
-    whole = "a" * 4000
+    whole = "a" * TEXT_BOUND
     assert bound([whole]) == [whole]
-    cut = bound(["a" * 4001])[0]
-    assert cut == "a" * 3900 + "... (first 3900 shown, 4001 characters)"
+    cut = bound(["a" * sizes.over(TEXT_BOUND)])[0]
+    assert (
+        cut
+        == "a" * TEXT_SHOWN + f"... (first {TEXT_SHOWN} shown, {sizes.over(TEXT_BOUND)} characters)"
+    )
     assert bound(whole) is whole
 
 
