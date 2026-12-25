@@ -5,11 +5,12 @@ text (an operation name, an argument key, an entry, an instance, a snapshot name
 record, a candidate, a revision, an identity's issuer, subject and client, the text an exception carries)
 shows it as `forms.shown` does: one printable line, at most 4000 characters in all, a text longer than the
 head it shows by that head and its length. A table of the requests that reach those places runs each with
-seven hostile values (10^6 characters, a newline, an escape, a NUL, bidirectional controls, a lone
-surrogate, a word of 4000 characters) through the library, the MCP tool path and the command line:
-every string in the outcome (keys and values) is one bounded printable line, a site that echoes the text
-gave it to the surface's formatter, no exception is raised raw, and the repository is byte for byte as it
-was.
+one combined hostile text (10^6 characters after a newline, an escape, a NUL, bidirectional controls, a lone
+surrogate and more) and one printable astral text through the library, the MCP tool path and the command
+line: every string in the outcome (keys and values) is one bounded printable line, a site that echoes the
+text gave it to the surface's formatter, no exception is raised raw, and the repository is byte for byte as
+it was. The full set of hostile texts runs once at the formatter (`test_forms_shown_hostile_grid`); a case
+where a site accepts its text keeps every one of the seven texts it had.
 
 A second test enumerates the producers of a refusal in the layer, the MCP adapter, the command line and the
 stores, and fails when one puts a value into its text that is not shown through the helper and is not on the
@@ -36,6 +37,7 @@ from byoo_surface.mcp.server import Service
 from byoo_surface.stores.git import GitStore
 from entries_kit import crate
 from probes_kit import tree_hash
+from support.hostile import HOSTILE_TEXTS, combined
 from surface_kit import ANA, ISSUER, ROLES, SEED, bindings_for, kind_installed, surface
 
 LIMIT = 4000
@@ -43,20 +45,29 @@ INSTANCE = "echo-1"
 FRESH = "fresh-1"
 """An instance bound and never started: the starts are refused before anything is written."""
 
-HOSTILE = {
-    "million": "x" * 10**6,
-    "newline": "a\nb",
-    "escape": "a\x1b[31mb\x1b]0;t\x07c",
-    "nul": "a\x00b",
+NAMED = {
+    **{k: HOSTILE_TEXTS[k] for k in ("million", "newline", "escape", "nul")},
     "bidi": "a\u202eb\u2066c\u200fd",
-    "surrogate": "a\ud800b",
-    "word": "w" * 4000,
+    **{k: HOSTILE_TEXTS[k] for k in ("surrogate", "word")},
 }
+"""The seven hostile texts by the ids this file gives them ("bidi" is its own: other direction controls than the
+shared one). A case where a site accepts its text (an instance a start admits, an option the command line takes
+and refuses for another reason) runs all seven: such a case is never pruned."""
+HOSTILE = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+"""What a site that shows a caller's text runs: one text holding every hostile part, and a printable one shown
+unchanged."""
 KINDS = list(HOSTILE)
-ARGV_KINDS = [k for k in KINDS if k != "nul"]
+ARGV = {**HOSTILE, "combined": combined("nul")}
 """A process argument cannot hold a NUL."""
-STORE_KINDS = [k for k in KINDS if k != "bidi"]
-"""A name git holds as a ref name is not refused by the store (the layer's name rule refuses it first)."""
+ARGV_KINDS = list(ARGV)
+FILE_NAMES = {**HOSTILE, "combined": combined("nul", "surrogate")}
+"""A file name holds neither a NUL nor a lone surrogate."""
+STORE_KINDS = [k for k in NAMED if k != "bidi"]
+"""A name git holds as a ref name is not refused by the store (the layer's name rule refuses it first). The store
+keeps the six: each reaches a check of its own (a NUL, a part too long, a name `git check-ref-format` refuses)
+that the combined text, refused at its lone surrogate first, does not."""
+TEXTS = list(dict.fromkeys([*HOSTILE.values(), *ARGV.values()]))
+"""The texts a request names an instance by: each is bound, and never started."""
 SRC = Path(__file__).resolve().parents[2] / "packages" / "byoo-surface" / "src" / "byoo_surface"
 
 
@@ -120,7 +131,7 @@ class Rig:
     def __init__(self, root: Path):
         self.root = root
         self.store = GitStore(root / "store")
-        hostile = [b for h in HOSTILE.values() for b in bindings_for("crates", h)]
+        hostile = [b for h in TEXTS for b in bindings_for("crates", h)]
         self.surface = surface(
             kind_installed("crates"),
             bindings=[*bindings_for("crates", INSTANCE), *bindings_for("crates", FRESH), *hostile],
@@ -130,7 +141,7 @@ class Rig:
             self.surface.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"]
         )
         assert type(got).__name__ == "Admitted", got
-        names = [INSTANCE, FRESH, *HOSTILE.values()]
+        names = [INSTANCE, FRESH, *TEXTS]
         self.local = surface(
             kind_installed("crates"),
             bindings=[
@@ -310,7 +321,7 @@ def test_a_refusal_echoes_an_identity_as_one_bounded_line_through_the_library_an
 def test_a_refusal_echoes_a_request_value_as_one_bounded_line_through_the_command_line(
     rig, monkeypatch, label, name, arguments, argv, instance, kind
 ):
-    h = HOSTILE[kind]
+    h = ARGV[kind]
     before = rig.hash()
     read = spy(monkeypatch)
     status, out, err = rig.cli(argv(h), instance=None if instance is None else instance(h))
@@ -342,7 +353,7 @@ CLI_USAGE = [
 @pytest.mark.parametrize("kind", ARGV_KINDS)
 @pytest.mark.parametrize("label, argv", CLI_USAGE, ids=[c[0] for c in CLI_USAGE])
 def test_a_usage_error_echoes_a_word_as_one_bounded_line(rig, monkeypatch, label, argv, kind):
-    h = HOSTILE[kind]
+    h = ARGV[kind]
     before = rig.hash()
     read = spy(monkeypatch)
     status, out, err = rig.cli(argv(h))
@@ -387,12 +398,22 @@ def test_a_pairing_s_exception_is_reported_as_one_bounded_line(rig, monkeypatch,
     assert rig.hash() == before
 
 
-@pytest.mark.parametrize("kind", ARGV_KINDS)
-@pytest.mark.parametrize(
-    "option", ["--store", "--bindings", "--installed", "--instance", "--actor"]
-)
+OPTIONS = ("--store", "--bindings", "--installed", "--instance", "--actor")
+TAKEN = {
+    "--store": ("million", "newline", "escape", "bidi", "word"),
+    "--actor": tuple(k for k in NAMED if k != "nul"),
+}
+"""The texts that keep their case: those the command line takes as an option's value before it refuses for
+another reason (the instance was never started), and a store root too long for the file system, which the
+store's opener refuses where the combined text (refused at its lone surrogate first) does not reach."""
+OPTION_CASES = [(o, k) for o in OPTIONS for k in ARGV_KINDS] + [
+    (o, k) for o, taken in TAKEN.items() for k in taken
+]
+
+
+@pytest.mark.parametrize("option, kind", OPTION_CASES, ids=[f"{o}-{k}" for o, k in OPTION_CASES])
 def test_an_option_value_is_echoed_as_one_bounded_line(tmp_path, monkeypatch, option, kind):
-    h = HOSTILE[kind]
+    h = {**NAMED, **ARGV}[kind]
     out, err = io.StringIO(), io.StringIO()
     read = spy(monkeypatch)
     with contextlib.redirect_stderr(err):
@@ -537,7 +558,7 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
 
     from byoo.step import ProcessRecord, TrajectoryEntry
 
-    h = HOSTILE[kind]
+    h = NAMED[kind]
     store = GitStore(tmp_path / "repos")
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", INSTANCE), store=store)
     ops.start(s.session(ANA, INSTANCE), "crates", "the first state", SEED["crates"])
@@ -561,16 +582,18 @@ def test_the_git_store_shows_a_snapshot_name_and_an_instance_as_one_bounded_line
 # ---- a change made outside the surface, with names of its own ------------------------------------------
 
 
-@pytest.mark.parametrize("kind", KINDS)
-@pytest.mark.parametrize("file_kind", ["newline", "escape", "bidi", "word"])
+@pytest.mark.parametrize("kind", NAMED)
+@pytest.mark.parametrize("file_kind", FILE_NAMES)
 @pytest.mark.parametrize("folder", ["form", "records"])
 def test_a_change_made_outside_is_reported_as_one_bounded_line(
     tmp_path, monkeypatch, kind, file_kind, folder
 ):
+    """The start admits an instance of each of the seven names (so all seven stay); the file is named by the
+    combined text or the astral one."""
     from probes_kit import outsider, write_file
 
-    h = HOSTILE[kind]
-    name = HOSTILE[file_kind][:200] + ".json"
+    h = NAMED[kind]
+    name = FILE_NAMES[file_kind][:200] + ".json"
     s = surface(
         kind_installed("crates"),
         bindings=bindings_for("crates", h),
