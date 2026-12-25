@@ -1,4 +1,4 @@
-# Mission 2: byoo as a protocol tool
+# Mission 2: byoo as a thin protocol layer
 
 | | |
 |---|---|
@@ -6,41 +6,44 @@
 | **Supervisor (accountable)** | mzargham |
 | **Approval / acceptance record** | Verbal, quoted verbatim with the time in `work-packages/MISSION-2-decisions.md`, as for the first mission |
 | **Home** | `DynamicalSystemsGroup/byoo` (public); starts from `main` after M3 |
-| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 14); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP in the ADCS lifecycle demo (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
+| **Inputs** | `notes/inputs/next-mission-directions.md` (the chief engineer's words, 1 to 14); Zargham and Ben-Meir, *Protocols and Institutions* (doi:10.5281/zenodo.15116452); Hollek, Zargham and Kumar, *OB-CAIE Methodology* (arXiv:2610.00529); the DEER framework and CA/CP (dynamicalsystemsgroup.github.io/ADCS-lifecycle-demo/#framework); the first mission and its records |
 
 ## Purpose
 
-byoo is for instituting **protocols**, in the sense of *Protocols and Institutions*: an organisation is a generalised dynamical system x⁺ = f(x, u); a protocol restricts each actor to a state-dependent set of admissible actions Uₓ, with guidance for their use, so that the properties the organisation cares about endure (the institution) while the actors keep their freedom to choose. byoo asserts no control law.
+**What byoo is.** byoo implements **protocols** in the sense of *Protocols and Institutions*. An organisation is a generalised dynamical system x⁺ = f(x, u). A protocol restricts each actor to a state-dependent set of admissible actions Uₓ, with guidance for their use, so that the properties the organisation cares about endure while the actors keep their freedom to choose; byoo asserts no control law. Put plainly, a concrete byoo model is a **machine-mediated standard operating procedure**: not text that describes the procedure, but the procedure in a form that helps people and agents enact it. It shows each actor what they may do next, checks the action, carries it out through the systems involved, and keeps the record.
 
-Put plainly, a concrete byoo model is a **machine-mediated standard operating procedure**: not text that describes the procedure, but the procedure in a form that helps people and agents enact it, showing each actor what they may do next, checking it, carrying it out through the systems involved, and keeping the record.
+**How it works.**
 
-- The **domain ontology** characterises the state space and its properties. The facts live in systems byoo does not own (git repositories, Flexo MMS, databases, files), each with its own read, write and execute affordances, and each fact has exactly one authoritative source. byoo's own state is an **observer**: an imperfect estimate of the world, plus the derived and process facts for which byoo itself is the authority.
-- The **process ontology** is the protocol. It is built from two building blocks, **lifecycle** and **AICC** (ask, ingest, conform, confirm). Both may loop: neither aims at a final state, because a data product is maintained, not finished.
-- An action is admissible when the actor's role, the lifecycle stage and AICC step, and the affordances of the systems it touches all allow it. byoo mediates only the actions that go through it; actors use it by agreement or by organisational policy, and other systems may change the world without it.
-- byoo stays as thin as possible: one mechanism, used to coordinate activities in many applications and on many surfaces (the command line, MCP and agents today). What an application needs is written in its ontologies, not added to byoo.
-- byoo implements a policy; it does not make one. Deciding the protocol (which properties matter, who holds which authority, what each stage allows) is the organisation's act, done outside byoo; byoo carries out what was decided. Nor does byoo own cloud infrastructure, simulations or any other heavier process: those vary widely by application, and in a concrete byoo-based application they appear as tools that can be called and systems that can be read from or written to, each through its declared affordances.
+- The **domain ontology** characterises the state space and its properties. The facts live in systems byoo does not own (git repositories, Flexo MMS, databases, files), each with its own read, write and execute affordances, and each kind of fact has exactly one authoritative source. byoo's own state is an **observer**: an imperfect estimate of the world, plus the derived and process facts for which byoo is itself the authority, and which are only as good as their sources.
+- The **process ontology** is the protocol, built from two blocks. A **lifecycle** is a state machine whose stage sets the rules and the tools in force. **AICC** (ask, ingest, conform, confirm) aligns the actor who owns the substance of a record with the actor who owns its form. Both may loop, and neither aims at a final state: a data product is maintained, not finished.
+- An action is **admissible** when the actor's role, the lifecycle stage and AICC step, and the affordances of the systems it touches all allow it. What each stage and step may write is narrowed in the domain's own language.
 
-The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than this idea needs. This mission refactors byoo to the idea above, makes it simpler, and comes before the documentation site (#32) and the PyPI release (#31).
+**What byoo is not.**
+
+- It does not make policy. Choosing the protocol (which properties matter, who holds which authority, what each stage allows) is the organisation's act; byoo carries out what was decided.
+- It does not own cloud infrastructure, simulations, analysis pipelines or any other heavier process. These vary widely by application; in a concrete byoo-based application they are tools to call and systems to read from or write to, each through its declared affordances.
+- It does not enforce its own use. Actors use it by agreement or by organisational policy, and other systems may change the world without it, so byoo notices such changes rather than assuming them away.
+
+byoo stays as thin as possible, so that one mechanism coordinates activities in many applications and on many surfaces; what an application needs is written in its ontologies, not added to byoo. The first mission built a working base, but on RDF only, with a flat stage machine and more concepts than this idea needs. This mission refactors byoo to the idea above and makes it simpler. It comes before the documentation site (#32) and the PyPI release (#31).
 
 ## Goals
 
-- **G1. Protocols from two blocks.** A process ontology is written by instantiating lifecycle state machines and AICC loops, with AICC loops inside lifecycle stages. Asked in a context, byoo answers with the admissible actions and their guidance.
-- **G2. A domain over systems byoo does not own.** A domain ontology declares its kinds of facts, their properties, the persistence points that exist with their affordances, and the authority for each kind of fact. What each lifecycle stage and AICC step may write is narrowed in the domain's own language (for RDF, SHACL and SPARQL). The contracts assume no representation, and their errors are typed so that a conformance finding is never confused with a bug.
-- **G3. Mediated actions preserve the properties.** An action is tried, conformed, shown and then landed through the authoritative system's affordance, or refused with a typed reason. Changes made outside byoo are detected and never overwritten; any synchronisation between systems is itself a declared action.
-- **G4. Examples on the blocks.** The agentic, heavy and light processes are rebuilt from the blocks; the SCAT, ANT and glossary domains run on the new base; RDF, SysML v2 text, SQLite and MongoDB are each usable (OD-2).
-- **G6. The thin base carries known patterns.** Patterns the chief engineer's work uses again and again are written as ontologies on the base, with no addition to the core: OB-CAIE's evaluation process (a fixed process ontology over a varying domain ontology, role sign-offs, the chain from requirement to attestation, coverage computed from the record), and DEER with CA/CP (declaration, execution, evidence and realization held in separate systems; each design change re-runs the analyses, and an engineer's judgement, with its rationale, is recorded and republished).
+- **G1. Protocols from two blocks.** A process ontology is written by instantiating lifecycles and AICC loops, with AICC loops inside lifecycle stages. Asked in a context, byoo answers with the admissible actions and their guidance.
+- **G2. A domain over systems byoo does not own.** A domain ontology declares its kinds of facts, their properties, the persistence points with their affordances, and the authority for each kind of fact. The contracts assume no representation, and their errors are typed so that a conformance finding is never confused with a bug.
+- **G3. Mediated actions preserve the properties.** An action is tried, conformed, shown, and then landed through the authoritative system's affordance, or refused with a typed reason. Changes made outside byoo are detected and never overwritten; any synchronisation between systems is itself a declared action.
+- **G4. The existing examples on the blocks.** The agentic, heavy and light processes are rebuilt from the blocks; the SCAT, ANT and glossary domains run on the new base; RDF, SysML v2 text, SQLite and MongoDB are each usable (OD-2).
 - **G5. Simpler.** byoo is smaller, clearer and leaner in dependencies than at M3 (OD-3).
+- **G6. Known patterns on the thin base.** Two patterns the chief engineer's work uses again and again are written as ontologies, with nothing added to the core: OB-CAIE's evaluation process (a fixed process over a varying domain, sign-offs held by role, the chain from requirement to attestation, coverage computed from the record), and DEER with CA/CP (declaration, execution, evidence and realization held in separate systems; each design change re-runs the analyses, and an engineer's judgement, with its rationale, is recorded and republished).
 
 ## Non-goals
 
-- The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
-- Policy making: choosing the protocol, its properties and its authorities.
-- Owning or operating cloud infrastructure, simulations, analysis pipelines, model-checking or any other heavier process; byoo calls them, and reads and writes them, only as declared systems of a concrete application.
-- A third building block or a general workflow engine.
+- Policy making, and owning or operating any heavier process (see Purpose).
 - Enforcing that actors use byoo, administering the systems it touches, or a synchronisation engine.
 - Identity: an actor is a GitHub handle, and users bring their own credentials for other systems (OD-2).
-- Changing the ontologies themselves through byoo as governed actions; the versions an action ran under are recorded, as now *(default)*.
-- New domains beyond the examples of G4.
+- Changing the ontologies themselves, or granting authority, through byoo as governed actions; the ontology versions an action ran under are recorded, as now *(default)*.
+- A third building block or a general workflow engine.
+- Domains beyond those of G4 and G6; surfaces beyond the command line and MCP *(default)*.
+- The documentation site (#32), the PyPI release (#31), a live hosted service (#34), a graphical interface, performance work.
 
 ## Deliverables
 
@@ -52,8 +55,8 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 | D-3 | **The contracts, rewritten** (process, domain, drill-down) | G1 to G3 |
 | D-4 | **The refactored base**, with the two blocks | G1, G3 |
 | D-5 | **The four representations, usable**, each with an example, and one example that spans more than one persistence point | G2, G4 |
-| D-6 | **The examples, rebuilt** | G4 |
-| D-7 | **The surface and guides, adapted** | G4 |
+| D-6 | **The existing examples, rebuilt** | G4 |
+| D-7 | **The surface and guides, adapted** | G4, G6 |
 | D-8 | **The simplicity record**, M3 against the end | G5 |
 | D-9 | **WP6e and the rest of WP7**, moved from the first mission (OD-1) and run on the rebuilt examples | G4 |
 | D-10 | **Decisions log and work breakdown** | process |
@@ -63,8 +66,8 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 
 | ID | Requirement | Checked by |
 |---|---|---|
-| R-1 | The core imports no library of any one representation (no RDF or SHACL library) | An import-graph test |
-| R-2 | Each example process is declared by instantiating the blocks; a lifecycle may re-enter its stages and an AICC loop may run again, and nothing requires a final state | Inspection, and a test that cycles each block |
+| R-1 | The core imports no library of any one representation (no RDF or SHACL library) and none of any one surface; the command line and MCP are adapters over one interface | An import-graph test |
+| R-2 | Each example process is declared by instantiating the blocks; a lifecycle may re-enter its stages, an AICC loop may run again, and nothing requires a final state | Inspection, and a test that cycles each block |
 | R-3 | The admissible actions depend on the stage, the AICC step, the observed state, the actor's role and the affordances involved, and on nothing else, and each comes with its guidance | Tests that vary each input alone |
 | R-4 | A write outside what the current stage and step allow is refused, naming both | A contract test per representation |
 | R-5 | Refusals and errors are typed: a conformance finding, not permitted, not afforded, a stale observation, and a failure of the code are distinct | A contract test per representation that plants each |
@@ -73,13 +76,13 @@ The first mission built a working base, but on RDF only, with a flat stage machi
 | R-8 | The trajectory keeps each AICC pass, attributes only the actions byoo mediated, and records outside changes as observations | A test that runs ask, conform, revise, conform, accept with an outside change between |
 | R-9 | Each of the four representations passes the shared contract suite, runs its example through the command line and MCP, works at a store location the user supplies, and has a guide | The suite and end-to-end tests per representation |
 | R-10 | SCAT's behaviour is preserved; any changed SCAT test is listed and approved | SCAT's suite in CI |
-| R-11 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no runtime dependency beyond the MCP SDK, which byoo may rely on for compatibility with other agentic systems (at M3 the core had two, pyshacl and rdflib, and the surface had MCP); and each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and the dependency lists at M3 and at the end |
-| R-13 | Each pattern example of D-11 runs end to end through the command line and MCP: OB-CAIE's six steps with each sign-off held by its role and coverage recomputed from the record; the CA/CP loop run at least twice, once with concurring and once with contradictory evidence, across at least two persistence points; neither adds code to the core | End-to-end tests; the import-graph and count checks of R-1 and R-11 |
+| R-11 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no runtime dependency beyond the MCP SDK, which byoo may rely on for compatibility with other agentic systems (at M3: pyshacl and rdflib in the core, MCP in the surface); each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and the dependency lists, at M3 and at the end |
 | R-12 | Hard-to-undo choices come from recorded trade studies; work is test first, in small units, through the gates | D-2; review of the merges |
+| R-13 | Each pattern example runs end to end through the command line and MCP. OB-CAIE: its six steps, each sign-off held by its role, coverage recomputed from the record. CA/CP: the loop run at least twice, once with concurring and once with contradictory evidence, across at least two persistence points, with each analysis called as a tool of the application. Neither adds code to the core | End-to-end tests; the checks of R-1 and R-11 |
 
 ## Definition of good
 
-- An organisation writes its protocols as lifecycles with AICC loops over its own domain, wherever that domain lives; each actor sees what is admissible and why; the properties hold under every mediated action, and outside changes are noticed rather than overwritten. byoo is smaller and clearer than before.
+- An organisation writes its standard operating procedures as lifecycles with AICC loops over its own domain, wherever that domain lives, and byoo helps its people and agents enact them: each actor sees what is admissible and why, the properties hold under every mediated action, and outside changes are noticed rather than overwritten. byoo is smaller and clearer than before.
 
 ## Definition of good enough
 
@@ -94,12 +97,12 @@ Good enough is met, no open item remains unresolved, and the supervisor has acce
 - D-0, D-1 and D-2 come before any change to the code; the work breakdown is planned from them *(default)*.
 - Authority is declared per kind of fact (a record type, or part of one), not per record; D-0 and D-2 may refine the grain *(default)*.
 - R-11 counts the core without the four representation implementations, whose lines and dependencies D-8 reports beside it *(default)*.
+- The MCP SDK stays in the surface package unless D-2 finds the core needs it *(default)*.
 - SQLite and MongoDB are tested against real local stores, not mocks *(default)*.
 - `gds-core` and the tools of D-2 are chosen by study, not assumed *(default)*.
-- The rules themselves stay out of scope as governed actions (the non-goal on changing the ontologies) *(default)*.
+- Changing the ontologies and granting authority stay outside byoo's governed actions (the non-goal above) *(default)*.
+- The pattern examples are synthetic and borrow structure only: their own small domain and design, not the paper's measles case or the ADCS demo's files *(default)*.
 - WP6e's harness and security fixes, already built, land before this mission starts *(default)*.
-- The pattern examples are synthetic and borrow structure only: the OB-CAIE example uses its own small domain, not the paper's measles case verbatim; the DEER and CA/CP example uses its own small design, not the ADCS demo's files *(default)*.
-- The MCP SDK stays in the surface package, as now, unless D-2 finds the core needs it; either way it is the only runtime dependency the core and surface may add *(default)*.
 - The command is `byoo` (WP7-decisions, 25 Dec) *(default)*.
 
 ## Open decisions (for the supervisor)
