@@ -228,3 +228,7 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - **U2g and U2r:** cut from 196a67fe (byoo-wt/WP6e-U2g and byoo-wt/WP6e-U2r); writers running.
   - **New defect unit WP6e-U2k4** (brief wp6e-brief-u2k4.txt): inside the sandbox /bin/sh's plain cd fails, because the parent folders can't be read. The fix allows metadata reads only; byoo-wt/WP6e-U2k4; writer running.
   - **DEF-FINISH-2:** review PASS; it goes to gate58.
+- **04:10 update:**
+  - **WP6e-U2k4:** review PASS (91c281f2); gate58 holds DEF-FINISH-2 and U2k4, and U5f once it passes.
+  - **U2f's review:** split three ways (rv-wp6e-u2-brief.txt). The composer and bindings reviewers are running; the harness is reviewed after its document-layout fix round, which is out to U2f's writer.
+  - **Two defaults are with the ACE:** the install from a checkout as a likely U3 finding; the client as MCP tools with ana's bearer.
