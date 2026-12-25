@@ -70,6 +70,8 @@ Four further points matter for byoo.
 
 ## 4. The action arena, the three parties, and the procedure
 
+Three levels of abstraction: **byoo**, the abstract base for a family of MCP servers that serve the SOP role within an organisation, holds the mechanism and no policy; a **concrete byoo class** is the base equipped with a domain ontology, a process ontology, a logging policy and a metric vector, and is where a procedure is written; an **instance** is a working MCP server of one class, embedded in a concrete action situation, a data product operators use to interpret that situation and coordinate in furtherance of the goals. One class has many instances, one per situation; the theory of §1 to §3 applies to each instance's trajectory.
+
 A procedure is enacted in an **action arena**: machine systems that actors read from, write to and call tools on, and the real world where the outcomes happen. Operators act on and observe the world directly, and report to the model; machine reach into the world is through sensors and actuators, the points of integration, which the model reads and drives through its MCP server under declared affordances, like any other system. Nothing reaches a log except through the model, as its logging policy asserts. A byoo model, served as an MCP server, helps one or more actors adhere to the procedure there; everything else in the arena is outside byoo. Operators are the primary beneficiaries: together, through the model's MCP server, they perform the control loop that regulates the real world, and byoo's aim is to make the right way the easy way for them. Command and the custodian are abstract, backgrounded stakeholders.
 
 | Party | Its act | In byoo |
@@ -78,7 +80,7 @@ A procedure is enacted in an **action arena**: machine systems that actors read 
 | Custodian | Hosts and secures the systems | The runtime (a container image on cloud or local hardware), the persistence points, their affordances and the log stores: systems byoo runs on and does not administer |
 | Operator | Produces outcomes in the real world | The actors of the process; byoo represents their world, shows them their next actions, and records what they did |
 
-A written SOP maps onto a concrete byoo model one to one.
+A written SOP maps onto a concrete byoo class one to one.
 
 | SOP | byoo |
 |---|---|

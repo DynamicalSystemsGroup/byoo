@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 11:56 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:10 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -240,3 +240,15 @@ Said at about 11:53, on the redrawn picture.
 Said at about 11:56, on the redrawn picture.
 
 > great now let's give the operators box its own color to ensure it reads as the primary beneficiary. yes the custodian needs to provide and secure the system and command needs to provide the objectives and SOPs but those are backgrounded. here our focus is on making the right way the easy way for an operator, they use the byoo MCP server (collectively) to coordinate on performing "control loop" that regulates the real world
+
+## 36. Abstraction levels
+
+Said at about 12:10, after the review and breakdown were committed.
+
+> abstraction levels:
+> byoo (abstract base class for a family of MCP servers that serve the SOP role within an organization)
+> a concrete byoo class which is equipped with process ontology, domain ontology, logging rules, and metrics
+>
+> a concrete instance of a byoo model is a working mcp server which is embedded in a concrete action situation its a data product that can be used to interpret the situation and coordinate operators in furtherance of the goals.
+>
+> i think we may want another diagram to capture this
