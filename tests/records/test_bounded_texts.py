@@ -641,6 +641,12 @@ def unreadable(make_store, name):
     return store
 
 
+def lines_naming(text: str, name: str) -> list[dict[str, str]]:
+    """Each line of `text` that echoes `name` (escaped, marked or not), so that every one of them is checked."""
+    head = _ESCAPE(name[:20])
+    return [{"out": line} for line in text.split("\n") if head in line] or [{}]
+
+
 def command(tmp_path, *argv, **more) -> dict[str, str]:
     cmd.init_store(tmp_path)
     _code, out, err = run(*argv, **more)
@@ -745,7 +751,8 @@ ROUTES = {  # site: (the text it runs, what it echoes of it, the places it echoe
         ],
     ),
     "the check lines": (
-        SITE, lambda n: n, lambda n, s, t: [command(t, "check", "--vault", str(t), pages={n: n + "x"}, initial=n)],
+        SITE, lambda n: n,
+        lambda n, s, t: lines_naming(command(t, "check", "--vault", str(t), pages={n: n + "x"}, initial=n)["out"], n),
     ),
     "the line of a refusal": (
         TEXT_LINE_SITE, lambda n: n,
