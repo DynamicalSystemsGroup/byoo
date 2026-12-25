@@ -14,8 +14,9 @@ container once, by identity, and answers as the walk of every place answers:
   a key's hash) reads a value as a tree, and cannot be made linear. A value with no part held twice is never
   refused for its size.
 
-Every call that may not return runs in a child process (`subprocess.run(..., timeout=10)`, killed on expiry),
-and the value is built there and never shown: its text would be as large as the walk of every place. The oracle
+Every call that may not return runs in a child process (`run_child` of `child.py`, killed past its time limit,
+`SECONDS` by default, and stopped by the shared watcher once its own peak passes `RSS_LIMIT`, 900 MiB), and the
+value is built there and never shown: its text would be as large as the walk of every place. The oracle
 below is the walk of every place as it was before this unit, kept verbatim.
 """
 
