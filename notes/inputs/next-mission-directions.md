@@ -1,6 +1,6 @@
 # The chief engineer's directions for the next mission (25 Dec 2026)
 
-Said in chat on 25 Dec 2026, between about 09:00 and 12:57 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
+Said in chat on 25 Dec 2026, between about 09:00 and 12:59 (New York), and quoted verbatim, in order. They are the input to the next mission's scope: the refactor that brings the codebase into line with the core concepts and makes it generally applicable. The scope is drafted from them and stays a draft until he approves it.
 
 ## 1. AICC
 
@@ -310,3 +310,9 @@ Said at about 12:50.
 Said at about 12:57.
 
 > i want this to be built in such away that autodocs or make docs type tools would work. that means doc strings and factoring codebase. i prefer to organize my code structure and documentation based on the best practices from the scientific python ecosystem
+
+## 46. MkDocs, as a DSG house style
+
+Said at about 12:59.
+
+> i think i used MkDocs for knowledgecomplex and tradespace. i need to start to establish a house style across DSG repos. if they both use MkDocs use MkDocs

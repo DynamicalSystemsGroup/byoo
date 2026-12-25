@@ -169,7 +169,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 | R-12 | Simpler, measured (OD-3): fewer core lines than at M3 (14,998 in `src/byoo` at `5dc1b1a0`); no more core runtime dependencies than at M3, and no new one but the MCP SDK; each process entry shorter than at M3 (agentic 258, light 255, heavy 358) | The count script and dependency lists at M3 and at the end |
 | R-13 | No change to `src/byoo` before the design review except phase 0's units; hard-to-undo choices come from trade studies; every catalogued system is outlined as a class, and misfits are resolved in the contracts or declared out of scope | `git log` of `src/byoo` to the review's record; D-2, D-3 |
 | R-14 | Bring your own: a user writes a class outside the repository with no change to byoo; any class runs as two instances side by side with separate state, cases and logs; the guides' path runs as written | A class in a temporary folder outside the repository; two instances of one example; the guides run as tests through the installed command and MCP |
-| R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; the documentation build in CI, warnings as errors |
+| R-15 | The package follows the Scientific Python Development Guide: a src layout, metadata in `pyproject.toml`, and a public API kept apart from private modules; every public module, class, function and method has a NumPy-style docstring; the documentation, including an API reference generated from the docstrings, builds locally with a standard tool | A docstring lint (ruff's pydocstyle rules, NumPy convention) over the public API; a strict documentation build in CI |
 
 ## Definitions
 
@@ -189,7 +189,7 @@ Research and design come before refactoring. Phases 0 to 2 are broken down in th
 - SQLite and MongoDB are tested against real local stores; `gds-core` is surveyed, never a dependency; other tools come from D-3.
 - Example classes are synthetic and borrow structure only.
 - The non-goals marked *(default)*.
-- The documentation uses Sphinx with numpydoc and autodoc, organised as tutorials, how-to guides, explanation and reference. `docs/` holds the documentation source; the first mission's build records move out of it where nothing reads them, and Mission 2's research and design records go under `notes/mission-2/`. Code stays under `src/byoo/` and `packages/`.
+- The documentation follows DSG's house style, as in `tradespace` and `knowledgecomplex`: MkDocs with the Material theme, mkdocstrings' Python handler reading NumPy-style docstrings, and strict builds; it is organised as tutorials, how-to guides, explanation and reference. `docs/` holds the documentation source; the first mission's build records move out of it where nothing reads them, and Mission 2's research and design records go under `notes/mission-2/`. Code stays under `src/byoo/` and `packages/`.
 
 ## Decisions
 
