@@ -4,8 +4,7 @@ Not a test module. `run_child(code)` runs the script text `code` in a fresh inte
 says how it ended, as a `ChildResult` whose `outcome` is one of:
 
 - `ok`: the child exited 0 and its last line of output is JSON, which is `data`;
-- `no JSON line`: the child exited 0 and its last line is not JSON (or it printed nothing); a child judged by its exit
-  status or its plain output reads `returncode` and `stdout`;
+- `no JSON line`: the child exited 0 and its last line is not JSON, or it printed nothing (`returncode`, `stdout`);
 - `exit <n>`: the child exited with status n (a raised error is `exit 1`, its traceback the end of `stderr`);
 - `timed out`: the child ran past its time limit and was killed (`returncode` is None);
 - `over the ceiling`: the watcher stopped the child, whose own peak memory passed its ceiling.
@@ -18,10 +17,8 @@ and never merged with this process's (None inherits it).
 
 `WATCHER` is the watcher's text at `CHILD_CEILING`, for a script that a test writes out and runs itself: it puts this
 folder on the script's path, and a daemon thread stops the process with status `STOPPED` once `own_peak_bytes()`
-passes the ceiling. A thread runs only while Python code does, so the time limit is the stop of last resort.
-
-`uses_the_watcher(text)` tells whether the text of a test file starts its children under this watcher; the guards
-that every watcher reads `own_peak_bytes` (`test_own_peak.py`, `test_own_peak_everywhere.py`) accept it.
+passes the ceiling. A thread runs only while Python code does, so the time limit is the stop of last resort. The
+guards that every watcher reads `own_peak_bytes` accept a file that `uses_the_watcher`.
 """
 
 from __future__ import annotations
@@ -45,15 +42,11 @@ _WATCH = """
 import os as _os, sys as _sys, threading as _threading, time as _time
 _sys.path.insert(0, {support!r})
 from own_peak import own_peak_bytes as _own_peak_bytes
-
-
 def _watch():
     while True:
         if _own_peak_bytes() > {ceiling}:
             _os._exit({stopped})
         _time.sleep(0.05)
-
-
 _threading.Thread(target=_watch, daemon=True).start()
 """
 

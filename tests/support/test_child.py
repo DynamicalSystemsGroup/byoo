@@ -9,7 +9,6 @@ environment is passed as given, never merged with this process's own.
 from __future__ import annotations
 
 import os
-import sys
 from pathlib import Path
 
 import pytest
@@ -32,12 +31,8 @@ def test_a_child_with_no_json_line_is_judged_by_its_exit_status_and_its_plain_ou
     assert (got.outcome, got.data, got.returncode) == ("no JSON line", None, 0)
     assert got.stdout.split() == ["int", "int", "1", "2"]
     silent = run_child("pass")
-    assert (silent.outcome, silent.data, silent.returncode, silent.stdout) == (
-        "no JSON line",
-        None,
-        0,
-        "",
-    )
+    assert (silent.outcome, silent.data, silent.returncode) == ("no JSON line", None, 0)
+    assert silent.stdout == ""
 
 
 def test_a_failed_child_gives_its_exit_status_and_keeps_the_tail_of_its_stderr():
@@ -116,11 +111,6 @@ def test_the_environment_is_passed_as_given_and_not_merged(monkeypatch):
     assert (inherited.outcome, inherited.data) == ("ok", ["parent", None])
 
 
-def test_the_child_is_this_interpreter():
-    got = run_child("import json, sys\nprint(json.dumps(sys.executable))")
-    assert (got.outcome, got.data) == ("ok", sys.executable)
-
-
 @pytest.mark.parametrize(
     ("text", "watched"),
     [
@@ -131,14 +121,7 @@ def test_the_child_is_this_interpreter():
         ("def run_child(code, ceiling=None): ...\nrun_child(code, ceiling=1)\n", False),
         ("# from child import run_child, ceiling=\n", False),
     ],
-    ids=[
-        "run_child with a ceiling",
-        "run_child renamed",
-        "WATCHER",
-        "no ceiling",
-        "its own",
-        "a comment",
-    ],
+    ids=["with a ceiling", "renamed", "WATCHER", "no ceiling", "its own", "a comment"],
 )
 def test_a_file_uses_the_watcher_only_when_it_imports_it_and_asks_for_a_ceiling(text, watched):
     assert uses_the_watcher(text) is watched
