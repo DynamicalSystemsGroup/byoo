@@ -14,6 +14,9 @@ from shown_hostile import HostileStr
 from surface_checks import problems
 from surface_producers import covered_by_next
 
+from byoo.shown import TEXT_BOUND
+from byoo.shown_registry import BOUND_BYTES
+
 
 def _refusal(**fields):
     return types.SimpleNamespace(**{"found": "f", "where": "w", "required": "r", **fields})
@@ -27,23 +30,25 @@ BAD = {
     "a raw NUL in a field": _refusal(found="a\x00"),
     "a line separator": _refusal(where="a\u2028b"),
     "a lone surrogate": _refusal(required="\ud800"),
-    "a text over the bound": _refusal(found="x" * 4001),
+    "a text over the bound": _refusal(found="x" * (TEXT_BOUND + 1)),
     "a text that is a str subclass": _refusal(found=HostileStr("x")),
-    "a detail over 64 KiB": _refusal(detail={"k": "x" * 70_000}),
+    "a detail over 64 KiB": _refusal(detail={"k": "x" * (BOUND_BYTES["refusal"] + 1)}),
     "an exception with a raw escape": ValueError("a\x1b[31m"),
     "an exception over 32000 bytes": ValueError("x" * 32_001),
-    "an exception message over the text bound": ValueError("x" * 4001),
-    "an exception message of wide characters over the text bound": ValueError("\u00e9" * 4001),
+    "an exception message over the text bound": ValueError("x" * (TEXT_BOUND + 1)),
+    "an exception message of wide characters over the text bound": ValueError(
+        "\u00e9" * (TEXT_BOUND + 1)
+    ),
     "a bare text with a newline": "a\nb",
     "a result that cannot be UTF-8": _result("\ud800"),
-    "an error reply over 64 KiB": _result("x" * 70_000),
+    "an error reply over 64 KiB": _result("x" * (BOUND_BYTES["reply"] + 1)),
     "a refusal in a result's data": _result(structured={"a": [{"found": "a\x00", "where": "w"}]}),
 }
 GOOD = [
     _refusal(),
     ValueError("a plain message"),
-    ValueError("x" * 4000),
-    ValueError("\u00e9" * 4000),
+    ValueError("x" * TEXT_BOUND),
+    ValueError("\u00e9" * TEXT_BOUND),
     "a text",
     _result(),
     _result(is_error=False),

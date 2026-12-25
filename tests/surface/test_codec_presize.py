@@ -24,10 +24,10 @@ from byoo_surface import forms
 from forms_kit import SCAT_FORM
 
 PAGES = forms.resolve(SCAT_FORM)
-LIMIT = 100_000
+LIMIT = forms.NODES
 REFUSED = (
-    "record `a.md`: the files written do not read back: file `a.md`: more than 100000 values once its "
-    "YAML aliases are expanded, past the limit of 100000 (the store setting `expanded_values` raises it)"
+    f"record `a.md`: the files written do not read back: file `a.md`: more than {LIMIT} values once its "
+    f"YAML aliases are expanded, past the limit of {LIMIT} (the store setting `expanded_values` raises it)"
 )
 
 # tests/ is not a package: the children reach the shared peak reading by this path
@@ -104,12 +104,12 @@ def _refused_at_once(got: dict) -> None:
 
 
 def test_a_record_of_200000_rows_is_refused_at_once_with_the_read_back_words():
-    _refused_at_once(_child("rows", 200_000))
+    _refused_at_once(_child("rows", 2 * LIMIT))
 
 
 def test_a_record_of_25000_rows_that_share_a_part_is_refused_at_once():
     # each row holds the row, its id, the shared list and its 3 items: 6 values, shared or not
-    _refused_at_once(_child("shared", 25_000))
+    _refused_at_once(_child("shared", LIMIT // 4))
 
 
 def test_a_record_of_ten_million_values_is_refused_after_the_limit_not_after_a_full_walk():
@@ -136,7 +136,7 @@ def test_a_lowered_limit_is_exact_at_the_bound_and_refused_one_value_past_it(bou
     assert PAGES.write({"a.md": _flat(bound - 3)}, limits=limits)
     with pytest.raises(ValueError) as refused:
         PAGES.write({"a.md": _flat(bound - 2)}, limits=limits)
-    assert str(refused.value) == REFUSED.replace("100000", str(bound))
+    assert str(refused.value) == REFUSED.replace(str(LIMIT), str(bound))
 
 
 def test_a_raised_limit_writes_a_record_the_default_refuses():
@@ -176,7 +176,7 @@ def test_shared_parts_and_aliases_are_counted_at_every_place_as_a_read_back_coun
     assert PAGES.write({"a.md": record}, limits=forms.Limits(expanded_values=count))
     with pytest.raises(ValueError) as refused:
         PAGES.write({"a.md": record}, limits=forms.Limits(expanded_values=count - 1))
-    assert str(refused.value) == REFUSED.replace("100000", str(count - 1))
+    assert str(refused.value) == REFUSED.replace(str(LIMIT), str(count - 1))
 
 
 def test_the_refusal_has_the_words_of_the_refusal_to_read_the_page():
