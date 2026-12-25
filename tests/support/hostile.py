@@ -565,14 +565,14 @@ def _escaped_again(head: str) -> set[str]:
 
 def _heads(place: str, text: str) -> list[bool]:
     """For each place where `place` holds the first `_SHORT` characters of `text` as the formatter writes them,
-    whether they stand right after `TAG` (with at most the formatter's quote between), or inside a trace the formatter
+    whether they stand right after `TAG` (`shown_repr` puts its quote before it), or inside a trace the formatter
     returned: the formatter returned them, and did not show them whole again inside a text of the site's own. First
     characters that are all the text's last letter are a piece of its run, which `_traces` reads: none is counted."""
     head = text[:_SHORT]
     if set(head) == {text[-1]}:
         return []
     written = _written(head)
-    lead = re.compile(f"{TAG}['\"]?$")
+    lead = re.compile(f"{TAG}$")
     returned = _returned(place, text)
     return [
         bool(lead.search(place, 0, m.start()))
