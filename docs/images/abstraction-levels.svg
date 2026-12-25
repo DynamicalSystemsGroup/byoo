@@ -45,7 +45,7 @@ svg { font-family: -apple-system, "Segoe UI", Helvetica, Arial, sans-serif; }
 <rect x="20" y="150" width="500" height="190" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
 <text class="th" x="36" y="188">Concrete classes</text>
 <rect x="20" y="370" width="500" height="206" rx="16" class="line" stroke-width="0.5" stroke-dasharray="6 4"/>
-<text class="th" x="36" y="408">Instances</text>
+<text class="th" x="36" y="408">Deployed instances</text>
 <line x1="370" y1="164" x2="370" y2="104" class="arr" marker-end="url(#arrow)"/>
 <text class="ts" x="380" y="139">Specialises</text>
 <line x1="350" y1="328" x2="350" y2="416" class="arr" marker-end="url(#arrow)"/>
