@@ -240,12 +240,12 @@ def test_the_service_side_holds_only_digests_and_the_harness_copy_is_private(
     held = json.loads((run / "bearers.json").read_text())
     assert held["bearers"] == {sha256(v): who for who, v in printed.items()}
     # The harness's copy of the test bearers: a 0600 file in a 0700 folder; never the walker's bearer.
-    harness = run / "harness"
+    harness = run.parent / "harness"
     copy = harness / "bearers.json"
     assert harness.is_dir() and mode(harness) == 0o700, "no private harness folder"
     assert mode(copy) == 0o600
     assert json.loads(copy.read_text())["bearers"] == {v: who for who, v in printed.items()}
-    for path in (p for p in run.rglob("*") if p.is_file()):
+    for path in (p for p in (*run.rglob("*"), copy) if p.is_file()):
         assert walker not in path.read_text(), f"{path.name} holds the walker's bearer"
     # The hook accepts exactly those bearers, comparing hex digests in constant time over every one.
     compared: list[tuple] = []

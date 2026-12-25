@@ -2,12 +2,12 @@
 # Bring the disposable environment up on this machine: the service and its proxy, published on 127.0.0.1
 # only. Makes throwaway bearer values for the three test identities, prints them, and waits until the service
 # is healthy. In deploy/disposable/run/, which git ignores and the service reads, it writes only their sha256
-# (bearers.json); the values themselves go to the harness's own copy, run/harness/bearers.json (mode 0600, in
-# a folder of mode 0700). Uses the image built beforehand: it never
-# fetches or builds anything (deploy/README.md says how to build the image once). It returns only when the
-# published address accepts a connection (a runtime that runs in a VM opens it a moment after the containers
-# are healthy): BYOO_UP_ADDRESS is that address (default 127.0.0.1:8443), BYOO_UP_WAIT_SECONDS how long to
-# wait for it (default 30).
+# (bearers.json); the values themselves go to the harness's own copy, harness/bearers.json (mode 0600, in a
+# folder of mode 0700, also ignored by git), outside every folder the containers mount. Uses the image built
+# beforehand: it never fetches or builds anything (deploy/README.md says how to build the image once). It
+# returns only when the published address accepts a connection (a runtime that runs in a VM opens it a moment
+# after the containers are healthy): BYOO_UP_ADDRESS is that address (default 127.0.0.1:8443),
+# BYOO_UP_WAIT_SECONDS how long to wait for it (default 30).
 #
 #   up.sh                       the default form: the tests' synthetic `crates` pairing (instance crates-1).
 #   up.sh --entries ant,scat    the entries form: the service serves the named entries, the instance
@@ -191,10 +191,10 @@ command -v docker >/dev/null 2>&1 || {
 }
 
 mkdir -p "${run_dir}"
-python3 - "${run_dir}" "${resource}" "${usertest}" <<'PY'
+python3 - "${run_dir}" "${here}/harness" "${resource}" "${usertest}" <<'PY'
 import hashlib, json, os, secrets, sys
 
-run, audience, usertest = sys.argv[1:4]
+run, harness, audience, usertest = sys.argv[1:5]
 who = ["ana", "bo", "bot"]
 if usertest:  # each user-test run identity too, once
     with open(usertest) as f:
@@ -206,7 +206,6 @@ path = os.path.join(run, "bearers.json")
 with open(path, "w") as f:
     json.dump({"audience": audience, "bearers": digests, **flag}, f)
 os.chmod(path, 0o644)  # read by the service's own user inside the container: digests only
-harness = os.path.join(run, "harness")
 os.makedirs(harness, mode=0o700, exist_ok=True)
 os.chmod(harness, 0o700)
 path = os.path.join(harness, "bearers.json")

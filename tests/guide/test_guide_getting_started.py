@@ -392,9 +392,7 @@ def test_the_remote_form_takes_the_commands_the_pages_use(tmp_path):
 )
 def test_the_running_disposable_form_takes_the_remote_commands_of_the_pages():
     """The disposable service (a synthetic pairing, `crates`) with the bearer values `up.sh` made for this run."""
-    held = json.loads(
-        (ROOT / "deploy" / "disposable" / "run" / "harness" / "bearers.json").read_text()
-    )
+    held = json.loads((ROOT / "deploy" / "disposable" / "harness" / "bearers.json").read_text())
     token = next(t for t, who in held["bearers"].items() if who == "ana")
     port = ADDRESS.rpartition(":")[2]
     url = f"https://surface.test:{port}/mcp"
