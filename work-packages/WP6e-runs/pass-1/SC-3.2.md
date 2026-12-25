@@ -62,21 +62,21 @@ Not recorded yet: filled after the run (protocol 5.2, 5.3, and 5.4's recipe for 
 
 ## E-4 Hashes (filled before the run)
 
-The seed, built by `scripts/usertest/glossary_runs.py` (`HEAVY`): heavy-glossary's seed `lanterns`, started by cy; dex stubs the mantle's definition and its canonical definition; cy signs off that face and the makers' flue face (`set_status` to `done`, with a signature). 28 entries.
-- state start 74fb8f16b9ab759e822807e877ef6ebc2aa57bc7e8d0f89525e250b3b8a12209 (the instance's digest)
-- trajectory start a971de74508be3d22135e578fbc520772fe827c5d0db1451f2805d9bebb7adc6 (only each time and a waiver's expiry value left out; every attachment word kept)
+The seed, built by `scripts/usertest/glossary_runs.py` (`HEAVY`): heavy-glossary's seed `lanterns`, started by cy; dex stubs the market notes' definition of wick, then the mantle's definition and its canonical definition; cy signs off that face and the makers' flue face (`set_status` to `done`, with a signature). 29 entries.
+- state start b27dde82b051b9c8fac674c76ffcb59ebfc4b263795df7a63c3329751b352f29 (the instance's digest)
+- trajectory start 8e79672edc9b4bfba5eff36d3aa44418011a729a1ee011ac9f7ba7e57e4ff053 (only each time and a waiver's expiry value left out; every attachment word kept)
 
 Start-state conditions (protocol 5.1, step 2), checked on the seed before the run:
 - UC-2: met (ana, coder, a person; bot, assistant, a machine)
 - UC-3: met (ana, bo and bot act: two persons and an agent)
-- seeded-a: met (A1's revision, trialled on the seed, shows a soft finding: the buyers' gap on wick, GLO-GAP)
+- seeded-a: met (A1's revision, trialled on the seed, shows a soft finding of its own, absent from the seed's findings: the buyers' use of shade left in no canonical definition, GLO-GAP)
 - seeded-b: not met (the heavy process asks a person's signature only to move a record to `done`, and lets the assistant land `record_statement` alone: A1's proposal can land without R1's second act: gates UC-2 (ii))
 - seeded-c: met (ana and bo each trial a revision of a different definition)
 - seeded-d: met (the assistant's move of a face to `done` is refused)
 - earlier-waivers: not met (the heavy process declares no waiver rule and offers no waiver: the seed holds no earlier waiver, and no finding can be waived: gates UC-2 (iv), UC-2 (v) for the waiver, and UC-3 (iv) for the earlier waiver)
 - R2-deciding: not met (heavy denies the move to `done`, the deciding act, to the assistant only, so R2's role, organiser, holds the deciding power the scenario withholds from it: gates UC-3 (i) for R2 refused beyond its role)
 
-Seeded work, which the evaluator gives: A1 revises the `definition_text` of t-shade__defined_by__src-market; R1 the `locator` of t-wick__defined_by__src-handbook; R2 the `locator` of t-flue__defined_by__src-handbook.
+Seeded work, which the evaluator gives (`PROPOSALS` in the seed script): A1 revises the buyers' canonical definition aud-buyers__t-shade__src-market to be read by the market notes' definition of wick (its `boundedBy`: aud-buyers__trusts__src-market, aud-buyers__uses__t-wick, t-wick__defined_by__src-market); R1 the `locator` of t-wick__defined_by__src-handbook; R2 the `locator` of t-flue__defined_by__src-handbook.
 
 Open for the run: cy and dex are not yet bound in the disposable form (it binds ana, bo and bot; asked of the binding file's owner), so until then the seed's requests cannot be landed under them on the hosted instance.
 

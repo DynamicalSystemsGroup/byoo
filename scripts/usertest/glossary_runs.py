@@ -124,6 +124,28 @@ MANTLE_DEFINITION = definition(
     }
 )
 MANTLE_FACE = face("aud-makers", "t-mantle", "src-primer")
+WICK_AT_MARKET = definition(
+    {
+        "term": "t-wick",
+        "source": "src-market",
+        "text": "the cord the buyers ask for at the stall",
+        "locator": "stall notes, p. 2",
+    }
+)
+BUYERS_FACE = G + "aud-buyers__t-shade__src-market"
+REVISION = {
+    "record": BUYERS_FACE,
+    "fields": {
+        "boundedBy": [
+            G + "aud-buyers__trusts__src-market",
+            G + "aud-buyers__uses__t-wick",
+            WICK_AT_MARKET[0],
+        ]
+    },
+}
+"""SC-3.2's seeded revision, which A1 proposes (withheld; the evaluator gives it): the buyers' canonical
+definition read by the market notes' definition of wick, not of shade. Trialled, it shows a soft finding of its
+own, the buyers' use of shade left in no canonical definition (GLO-GAP), which the seed does not show."""
 SIGNATURE = {"signature": "I have read this canonical definition and sign it off"}
 
 
@@ -139,6 +161,7 @@ HEAVY = Seed(
     {"ana": "coder", "bo": "organiser", "bot": "assistant", "cy": "coder", "dex": "assistant"},
     "cy",
     (
+        ("dex", "stub", {}, _stub(WICK_AT_MARKET)),
         ("dex", "stub", {}, _stub(MANTLE_DEFINITION)),
         ("dex", "stub", {}, _stub(MANTLE_FACE)),
         (
@@ -196,6 +219,9 @@ AGENTIC = Seed(
 )
 """SC-3.3 and its local twin: the entries the reviewer has already reviewed, each accepted (each face signed
 off), and one finding waived."""
+
+PROPOSALS = {"SC-3.2": ("record_statement", REVISION)}
+"""Each run's seeded revision that its agent proposes: (action, params)."""
 
 SEEDS = {"SC-3.2": HEAVY, "SC-3.3": AGENTIC, "SC-3.3/local": AGENTIC}
 
