@@ -154,6 +154,21 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - Stale state: 9 worktrees, each a live unit, the gate tree or PM7's reviewer checkout. The only merged local branches are the milestone tags' branches, which stay. PM7's scratchpad is 205 MB, and it is cleaned at the drain. The idle PM sessions stay (his choice, not re-asked).
 - His open question: the minimum-viable-product cut (WP13 proposes it, I cut now, or full scope). Not re-asked.
 
+**Step-back Fri 25 Dec 2026, 19:23, measured (since 17:23):**
+- Merges into dev: gate63 (083c0535, 17:26: WP11-U2, WP8-O2, WP8-O2c, DEF-HARNESS-FILES) and gate64 (3fa0e677, 19:04: CLI-NAME, DEF-BINDING-PINS, COUNT-REPO). 27 commits.
+- Accepted: WP11 (98eec43f); D-1 indexed (8583a79b). Phase 1 is done.
+- Units (phase 0): 7 left at 17:23; 3 added (COUNT-REPO, COUNT-BACKSTOP, COUNT-UNREADABLE, all from WP11's review); 7 merged; 3 left (WP9b on the critical path; COUNT-BACKSTOP reviewed; COUNT-UNREADABLE not started). Remaining is going down.
+- Gates: gate63 about 80 min from its first run to merge, through one re-cut (CLI-NAME out); gate64 about 80 min, through one macOS red (a shared cache in a test support file) and an approved partial re-gate.
+- Rounds: DEF-BINDING-PINS two failed reviews then a pass with a known limit, about 456 lines; COUNT-REPO two rounds, then landed as it stood with the rest as COUNT-BACKSTOP (the re-cut rule held); COUNT-BACKSTOP passed on its property, its other-kind find a new unit. No unit is on a third failed round.
+- CI: the concurrency trap (an old run holds dev's group; every push replaces the pending run) cancelled about 15 dev runs. The last completed run not cancelled, on eea1b890 (gate63's content), is green; the run on dc1b0e98 (gate64's) is in progress. Load under 3.
+
+**Strategy and calls:**
+- Working: small units with fresh reviews and bounded rounds converge, and directions 55 to 57 cut Mission 1 work rather than adding it.
+- Not working: the critical path has stalled since 19:04. PM7 drained, and PM8 cannot be started from an automated turn; its card waits on the chief engineer. Call: so that WP9b does not wait, the ACE staffs WP9b's writer now in its own worktree, and then its fresh reviewer, under the approved scope. If PM8 starts, it takes the reviewer and the rest of its brief, and is told WP9b's writer is the ACE's.
+- Rule: records are pushed to dev only when no needed run is pending; the PM's handover push waits for the merge's run (PM7's lesson).
+- Stale state: 2 worktrees (main, COUNT-BACKSTOP). Eleven old local branches from the first mission hold unmerged commits (TQ1-U5b3, WP6b-A14f*, WP6b-A6c-2*, WP6e-U2k, gate37, 43, 45, 46). They are kept: deleting unmerged work is not needed, and they cost nothing. PM7's guards (71346, 71347) run until PM8 replaces them. The idle PM sessions stay (his choice, not re-asked); PM7 joins them.
+
+
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every
