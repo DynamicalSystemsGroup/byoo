@@ -96,7 +96,10 @@ class Tree:
         return self._git("show", f"{self.ref}:{path}", what=f"{path} at {self.ref}")
 
     def py_files(self, folder: str) -> list[str]:
-        """The `.py` files under folder, as repository paths; a symbolic link there is refused."""
+        """The `.py` files under folder, as repository paths; a symbolic link there is refused.
+
+        A folder with no `.py` under it is not found, in the working tree and at a ref alike.
+        """
         self.reading = folder
         if self.ref is None:
             base = self.root / folder
@@ -117,6 +120,8 @@ class Tree:
                     if stat.S_ISLNK(os.lstat(self.root / self.reading).st_mode):
                         raise Malformed(f"symbolic link: {self.reading}")
                 files += [(rel / n).as_posix() for n in names if n.endswith(".py")]
+            if not files:  # no .py under it: absent, as at a ref (git keeps no empty folder)
+                raise Missing(f"not found: {folder}")
             return sorted(files)
         out = self._git(
             "ls-tree", "-r", "-z", self.ref, "--", folder, what=f"{folder} at {self.ref}"
