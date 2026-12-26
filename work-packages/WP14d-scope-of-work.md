@@ -7,7 +7,7 @@
 | **Repository** | `DynamicalSystemsGroup/byoo`, on `dev` |
 | **Approval record** | His verbal approval, quoted with its time in `work-packages/WP14d-decisions.md`; it approves FA-1 too |
 | **Acceptance record** | His verbal acceptance, quoted with its time in the same file; it closes the logical part of M5. A pull request to `main` only when he asks |
-| **Inputs** | `MISSION-2.md`; `notes/architecture-practice.md`; WP14c, with spec 7.3 as the hand-off; his directions of 26 Dec: 17:27 to 17:36 and 18:40 in `MISSION-2-decisions.md`, 17:46 to 18:38 in `WP14c-decisions.md` and `WP14d-decisions.md` |
+| **Inputs** | `MISSION-2.md`; `notes/architecture-practice.md`; WP14c, with spec 7.3 as the hand-off; his directions of 26 Dec: 17:27 to 17:36, 18:40 and 18:44 in `MISSION-2-decisions.md`, 17:46 to 18:38 in `WP14c-decisions.md` and `WP14d-decisions.md` |
 | **Precondition** | Not yet met: WP14c's acceptance. Its cleanup runs alongside this scoping (18:28) |
 
 G, D, R and I ids are local.
@@ -19,10 +19,10 @@ This package fixes the logical structure serving WP14c, leaving the physical des
 ## Goals
 
 - **G1. Out of the box: a pre-soldered board.** A class wires nothing: every block but the slots is a base component driven by declarations (spec 6.5), replacing hand-written block bodies (18:08). The slots are **policies** (declarations, named conditions, losses, declared writes) and three bound kinds: **sensors** (observe, the disturbance input), **actuators** (land) and **processors** (any oracle: a query, an analysis, a trade study, a simulation battery) (18:14, 18:25). The identity and storage adapters are the custodian's fittings, and the custodian hosts the processors (17:36; ACE, 18:31).
-- **G2. Four stakeholder boundaries.** Operators, world, command and custodian, each a clean cut with explicit conditions and no new features. Command, at arm's length, takes versioned declarations in (goals, budgets, authorities, limits) and gives a read-only view out; acting, it holds an operator role. The custodian provides facilities, verbose-mode logs and deployment tooling. Both are present in every live instance (17:27 to 17:36).
+- **G2. Four stakeholder boundaries.** Operators, world, command and custodian, each a clean cut with explicit conditions and no new features. Command, at arm's length, takes versioned declarations (goals, budgets, authorities, limits) and gives a read-only view; acting, it holds an operator role. The custodian provides facilities, verbose-mode logs and deployment tooling. Both are present in every live instance (17:27 to 17:36).
 - **G3. Crew stations.** Each seat is a role, with knobs (grants by role and stage), instruments (reads carrying the view its decisions need), procedures by state, and executes calling processors, considering alternatives among them; what-if is the worked example; the loop closes through the crew (18:13 to 18:38).
 - **G4. Simulator and flight.** One class, bound to an emulated world in testing and to real sensors and actuators in operation; all testing runs in simulator mode (17:46, 18:13).
-- **G5. The middle-altitude view.** A generated stage view with slots as sockets, cross-checked by a figure gds-core's renderer draws from the specification it verifies (18:27).
+- **G5. The middle-altitude view.** A generated stage view with slots as sockets, under a top view of the unit as one block under its mandate (18:44), cross-checked by a gds-core-drawn figure of the specification it verifies (18:27).
 - **G6. Requirements and vocabulary,** derived from the functional level.
 - **G7. The case:** his directions mapped to where they live.
 
@@ -64,18 +64,18 @@ Records in `notes/mission-2/logical/`, code in `spec/logical/` *(default)*; each
 | ID | Deliverable | Serves |
 |---|---|---|
 | D-1 | `board.md`: each block as a base component, with the declarations driving it, or a slot of a named kind | G1 |
-| D-2 | `boundaries.md`: per boundary, what crosses each way, with type, version and owner, and what it may never do; command's view as its outer-loop feedback (rolled-up metrics, convergence, stability; 17:27), acted on by versioned redeclaration (17:30). It settles or lists the metric version's source, the log's partition, *(default)* the custodian's and world's overlapping stores, and each row of spec 7.3 | G2 |
+| D-2 | `boundaries.md`: per boundary, what crosses each way, with type, version and owner, and what it may never do; to command the unit is one actor: the mandate (goals, authorities, losses) goes in as versioned declarations, outcomes and rolled-up feedback (metrics, convergence, stability; 17:27) come out, for redeclaration (17:30); within, SOPs, facilities, sensors and actuators distribute authority and information across the crew (18:44). It settles or lists the metric version's source, the log's partition, *(default)* the custodian's and world's overlapping stores, and each row of spec 7.3 | G2 |
 | D-3 | `crew-stations.md`: per seat, knobs, instruments, procedures and executes | G3 |
 | D-4 | The board's generic components | G1 |
 | D-5 | The worked examples reduced to their slots, about two per unit | G1 |
 | D-6 | FA-1 encoded; then, a unit each, the expected-loss execute, the simulation battery, and the crew in the loop | G3, G4 |
-| D-7 | The binding seam with emulated-world adapters, serving the tests and the simulation battery alike | G4 |
+| D-7 | The binding seam with emulated-world adapters, serving tests and battery alike | G4 |
 | D-8 | The seat and stage view generators | G3, G5 |
 | D-9 | The battery, `tests/logical/` | G1 to G6 |
-| D-10 | `figures/`, generated: the stage view, the gds-viz figure, a seat view per role-bearing example | G3, G5 |
+| D-10 | `figures/`, generated from one model: the unit under its mandate, the stage view, the gds-viz figure, a seat view per role-bearing example | G3, G5 |
 | D-11 | `requirements.yaml` and `glossary.yaml`, with the `.md` generated from each | G6 |
 | D-12 | `README.md`: the case | G7 |
-| D-13 | `work-packages/WP14d-review.md`: fresh review, proposed record revisions, the ACE's recommendation | all |
+| D-13 | `work-packages/WP14d-review.md`: review, proposed record revisions, recommendation | all |
 | D-14 | `notes/mission-2/functional/amendments/FA-1.md`: FA-1 against each spec section and FR it amends, with its glossary entries | G3 |
 
 ## Requirements
@@ -84,7 +84,7 @@ Records in `notes/mission-2/logical/`, code in `spec/logical/` *(default)*; each
 |---|---|---|
 | R-1 | D-1 classifies each block once: abstract to the base, concrete to components, bound to a slot kind, a fitting or the operator port | Test against `byoo.BLOCKS` |
 | R-2 | Each example, reduced to its slots, gives on the board the same decisions, writes, events and entries as its `spec/functional/` filling | Test |
-| R-3 | Each reduced example fills only slots and supplies no block body, wire or type; the sensing example still handles its anomaly by its declarations | Test inspecting each example |
+| R-3 | Each reduced example fills only slots, supplying no block body, wire or type; the sensing example still handles its anomaly by declarations | Test inspecting each example |
 | R-4 | No invention: the board's step and closed loop are `spec/functional/`'s plus exactly FA-1's list; each D-1 to D-3 item derives from the spec, FA-1 or a recorded direction | Test; fresh reviewer |
 | R-5 | Every bound port and store belongs to one boundary; command's interface takes only versioned declarations, gives only read-only views, and reaches no request, land or advance | Test; fresh reviewer |
 | R-6 | Each D-2 item and spec 7.3 row is settled, or listed for the physical level, with its reason | Fresh reviewer |
@@ -92,16 +92,16 @@ Records in `notes/mission-2/logical/`, code in `spec/logical/` *(default)*; each
 | R-8 | I-1 to I-5 hold; a granted read returns its rows with $\mathrm{Rel}_a$'s values; a read or execute is refused like any action when not afforded or granted, and recorded exactly when its kind is named or the verbose mode is on | Tests |
 | R-9 | The expected-loss execute returns the step's $\hat L$ and $\Delta$ for an action under a rule, and 2.3's formula's otherwise, for one candidate or several; a battery of *(default)* at least two simulator-bound runs returns analysis data, directly and through a later execute | Tests |
 | R-10 | One binding seam: an example's sensors and actuators rebind to a second source, its class unchanged; every battery binding is marked simulator | Tests |
-| R-11 | The stage view is generated from `byoo.STEP`: each block in one of spec 4.1's stages *(default)*, the rule check in the estimate stage it reads, so the stages form an acyclic chain; verdict-only wires fold into gates, record flows into the record stage; slots are sockets | Test; regenerates unchanged |
-| R-12 | The gds-viz figure, drawn from the GDSSpec that `gds_bridge.py` builds and verifies, regenerates unchanged; the translation keeps every block and wire | Tests |
+| R-11 | The top and stage views are generated from `byoo.STEP`; in the stage view each block in one of spec 4.1's stages *(default)*, the rule check in the estimate stage it reads, so the stages form an acyclic chain; verdict-only wires fold into gates, record flows into the record stage; slots are sockets | Test; regenerates unchanged |
+| R-12 | The gds-viz figure, drawn from `gds_bridge.py`'s verified GDSSpec, regenerates unchanged; the translation keeps every block and wire | Tests |
 | R-13 | Every logical requirement traces to an FR-n, FA-1 or a direction, and to a component, slot or boundary; every new term is in D-11 or D-14, clashing with none | Test |
-| R-14 | D-12 maps each of his directions of 17:27 to 18:40 to where it lives | Fresh reviewer |
+| R-14 | D-12 maps each of his directions of 17:27 to 18:44 to where it lives | Fresh reviewer |
 | R-15 | `scripts/check.sh --full` passes and Linux CI is green on `dev` | Both outputs, cited in D-13 |
 | R-16 | Crew in the loop: over a simulator-bound run, a scripted operator strategy reads, considers alternatives, chooses by the result and lands, and the measured loss follows, exercising CL-3 to CL-5 | Test |
 
 ## Definition of good
 
-He recognises the crewed simulator in the board: what is soldered, what fills each socket, what each seat sees and turns, where the stakeholders attach, and that a new SOP only fills slots.
+He recognises the crewed simulator in the board: what is soldered, what fills each socket, what each seat sees and turns, and that a new SOP only fills slots.
 
 ## Definition of good enough
 
@@ -120,7 +120,7 @@ Good enough is met, no open item remains unresolved, and he has accepted the wor
 - *(default)* FA-1's derived $\mathrm{Rel}_a$, W-55 and the new names; the board's oracle-calls component, not the user's processor, attaches the scoped context to the output.
 - *(default)* Request is the operator port, not a slot; the disturbance input is a sensor, which the emulated world supplies in simulator mode.
 - *(default)* The examples share emulated custodian fittings; R-10's "flight" binding is a second emulated source.
-- *(default)* Open items are settled where the functional level fixes them, else listed for WP15 to WP17; the breakdown gains a WP14d row.
+- *(default)* Open items not fixed by the functional level are listed for WP15 to WP17; the breakdown gains a WP14d row.
 
 ## Open decisions (for the supervisor)
 
