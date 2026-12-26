@@ -6,7 +6,7 @@ with the whole signature of each block, not with the wire's own ports. So each G
 its type and the type's supertypes (``"Relaxation + Proposal"``) and each wire is labelled by its
 target's port: a conforming wire then always passes G-005, and a mismatch fails it unless the source
 block has another output of the target's type. Cross-step wires become a temporal loop, which G-005
-and G-006 leave out.
+and G-006 leave out. A disturbance block carries gds-core's disturbance tag, so DST-001 applies to it.
 """
 
 from __future__ import annotations
@@ -32,6 +32,10 @@ SPEC_CHECKS = (
 )
 """Every gds-core spec check that needs only the spec. SC-003 (reachability) is excluded: it needs
 two named blocks and asks a question, not a well-formedness check."""
+
+
+DISTURBANCE = {"role": "disturbance"}
+"""gds-core's disturbance tag, set on a disturbance block so that DST-001 checks its wires."""
 
 
 def port_name(t: type[DataType]) -> str:
@@ -111,7 +115,9 @@ def build(step: Step) -> tuple[gds.GDSSpec, gds.SystemIR]:
                 forward_in=[port_name(p.type) for p in b.inputs],
                 forward_out=[port_name(p.type) for p in b.outputs],
             ),
-        ).with_tags(tier=b.tier.value, trace=" ".join(b.trace))
+        ).with_tags(
+            tier=b.tier.value, trace=" ".join(b.trace), **(DISTURBANCE if b.disturbance else {})
+        )
         spec.register_block(atom)
         atoms[b.name] = atom
     for name, wires in ((step.name, step.wires), (f"{step.name} across steps", step.cross)):
