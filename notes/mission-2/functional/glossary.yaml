@@ -369,11 +369,11 @@ terms:
     term: 'measurement index'
     symbol: '\mathrm{idx}'
     type: '$Y_\varnothing \to \mathbb N \cup \{\varnothing\}$'
-    meaning: 'The index at which the last measurement landed, or none. The only part of y a guard may read.'
+    meaning: 'The index at which the last measurement landed, or none. A guard may read it; the values in y only under a declared C-K4 condition read.'
     tier: 'abstract'
     section: '1.2'
-    aka: [{name: 'MeasureIndex', in: 'executable specification (spec/functional)'}]
-    sources: ['10:26', 'C-K2.4', 'C-K4.8']
+    aka: [{name: 'Measured, with the values where read', in: 'executable specification (spec/functional)'}]
+    sources: ['10:26', '12:29', 'C-K2.4', 'C-K4.8']
   - id: 'belief-space'
     term: 'belief space'
     symbol: '\hat X'
@@ -643,11 +643,11 @@ terms:
     term: 'named conditions'
     symbol: '\mathcal C'
     type: 'finite set'
-    meaning: 'The conditions guards name. Each reads the observation on its variables, the positions, and the measurement index; never the loss values (Departure DEP-6).'
+    meaning: 'The conditions guards name. Each reads the observation on its variables, the positions and the measurement index, and the measured loss values only under a declared C-K4 condition read (Departure DEP-6; ruling of 12:29).'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'named conditions', in: 'byoo records (terms.md)'}, {name: 'constraint defs', in: 'SysML v2'}]
-    sources: ['C-P2.5', 'C-K2.3']
+    sources: ['C-P2.5', 'C-K2.3', '12:29']
   - id: 'condition'
     term: 'constraint predicate'
     symbol: '\varphi'

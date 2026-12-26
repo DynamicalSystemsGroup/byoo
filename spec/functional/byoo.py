@@ -62,8 +62,8 @@ class Observation(DataType):
     """The observation xi-hat, each value with its token, source and time."""
 
 
-class MeasureIndex(DataType):
-    """idx(y): when the last measurement landed, or none."""
+class Measured(DataType):
+    """idx(y), when the last measurement landed or none; and y's values where a C-K4 condition reads them."""
 
 
 class Affordance(DataType):
@@ -127,7 +127,7 @@ class Entries(DataType):
 
 
 TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
-TYPES += (MeasureIndex, Affordance, OracleInputs, RawLosses, Estimate, Losses, Decision)
+TYPES += (Measured, Affordance, OracleInputs, RawLosses, Estimate, Losses, Decision)
 TYPES += (Disturbance, World, Held, Answer, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
@@ -137,7 +137,7 @@ TYPES += (Disturbance, World, Held, Answer, Result, Events, Payloads, Entries)
 
 _PORT_TYPES = {
     "credential": Credential, "draft": Draft, "proposal": Proposal, "actor": Actor,
-    "roles": RoleSet, "positions": Positions, "observation": Observation, "last": MeasureIndex,
+    "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
     "afforded": Affordance, "queries": OracleInputs, "raw": RawLosses, "estimate": Estimate,
     "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
     "held": Held, "held_after": Held, "answer": Answer, "result": Result, "events": Events,

@@ -180,7 +180,7 @@ A coupling is a declared relation between two parts' symbols, and the only way o
 | C-K1 role–process | grants $\Gamma$ | $U_R$ reads action and place names and stages | $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$ (DEP-4) |
 | C-K2 process–domain | $K_\varphi$ for each condition; scopes $\mathrm{Sc}$; each action's writes $\mathrm{Wr}$ (gap G-1) | conditions read $\hat\xi$ on $K_\varphi$; writes lie within $\mathrm{Sc}$ | conditions read no domain variable; $\mathrm{Wr}$ and every scope are empty, so no action writes |
 | C-K3 domain–metric | bindings $\beta_i$ of input names to variables | $L$ reads $\hat\xi$ | $L$ reads no domain variable |
-| C-K4 process–metric | the rule map $\mathrm{rule}$; bindings $\beta_i$ of input names to $\sigma$; conditions that read $\mathrm{idx}(y)$ | $U_P$ reads $\Delta$; $L$ reads positions (DEP-5); guards read when the losses were last measured (DEP-6) | no action needs an estimate; $L$ reads no position; no guard reads $y$ |
+| C-K4 process–metric | the rule map $\mathrm{rule}$; bindings $\beta_i$ of input names to $\sigma$; conditions that read $\mathrm{idx}(y)$ or the values in $y$ | $U_P$ reads $\Delta$; $L$ reads positions (DEP-5); guards read when the losses were last measured and, where declared, their values (DEP-6) | no action needs an estimate; $L$ reads no position; no guard reads $y$ |
 | C-K5 process–logging | process kinds named, $N_P$, with $\mathrm{Log}$ | $T$ reads process kinds; $\mathrm{Log}$ reads $\sigma$ | no process event is named |
 | C-K6 domain–logging | domain kinds named, $N_D$, with $\mathrm{Log}$ | $T$ reads domain kinds; $\mathrm{Log}$ reads $\hat\xi$ | no domain event is named |
 
@@ -227,15 +227,15 @@ Two computations are held apart (CON-16; 10:27).
   \hat L(\hat x, u) = L(\tilde x(\hat x, u)) \in \mathbb R_{\ge 0}^{m}, \qquad \Delta(\hat x, u) = \hat L(\hat x, u) - L(\hat x) \in \mathbb R^{m}.
   $$
   It is computed inside the check of an action in $\operatorname{dom}(\mathrm{rule})$ and nowhere else. It writes nothing to $X$. The logging policy may record it, with the action, as the justification for taking it (section 2.4; CON-20). The rule $\mathrm{rule}(a)$ holds when $\Delta_i \le 0$ for every $i$ (elementwise), when $\nu^{\top} \Delta \le 0$ for declared weights $\nu$ (directional), or always, with the estimate shown (inform only) (C-P3.5). To log an action's estimate without gating the action, a class declares an inform-only rule for it: a choice made here under the direction of 10:28.
-- **The measurement** is the loss of the current state. It is the action $a_y$, proposed on demand and checked like any other: identity, the role check, and the stale test on the oracle inputs it read. Its landing writes $y^{+} = (L(\hat x), n)$ and nothing else (section 1.4). The process may require it through guards that read whether and when a measurement landed, $\mathrm{idx}(y)$, never the loss values: for example, a MUST that some measurement has landed before a case may be closed.
+- **The measurement** is the loss of the current state. It is the action $a_y$, proposed on demand and checked like any other: identity, the role check, and the stale test on the oracle inputs it read. Its landing writes $y^{+} = (L(\hat x), n)$ and nothing else (section 1.4). The process may require it through guards that read whether and when a measurement landed, $\mathrm{idx}(y)$: for example, a MUST that some measurement has landed before a case may be closed. Where the class declares a C-K4 condition read, a guard may also read the measured values in $y$: for example, close a case only when a loss was last measured below a threshold. That is feedback on measured output.
 
-The example is deliberately one the state can evaluate. A rule such as "measured since the case entered its stage" would need each case's stage-entry index, which the state does not hold and no ruling adds. A gate on a loss value is a different matter, held for the chief engineer (C-K2.4, C-K4.8).
+The example is deliberately one the state can evaluate. A rule such as "measured since the case entered its stage" would need each case's stage-entry index, which the state does not hold and no ruling adds. A gate on a loss value is allowed as a coupling, by the chief engineer's ruling of 12:29 (MISSION-2-decisions): it needs a declared C-K4 condition read, and is null by default. The stale test needs nothing new for it, since only a measurement writes $y$, and each sets a new $\mathrm{idx}(y)$.
 
 In control terms the estimate is a one-step prediction conditioned on an action, and the measurement is an output sampled from the current state and held. Neither feeds the other: $\hat L$ and $\Delta$ never enter $X$, and $y$ enters $X$ only through a landing. A game is analysed by both (CON-17; section 6.6).
 
 Departure DEP-8. The records compute losses only where an action needs an estimate, never as an action, and never write them to state (C-P3.6, C-K4.5, F-B18; mission R-7). By the rulings on OD4 (10:26, 10:27, Δ-12), the measurement is an action whose landing writes to the shared state.
 
-Departure DEP-6. Under C-K2.3 every named condition reads domain kinds. Here a condition reads $\hat\xi$ on $K_\varphi$, the positions $\sigma$, and $\mathrm{idx}(y)$, so that the process can state when the measurement must be made (10:26). It never reads the loss values in $y$ (C-K2.4, C-K4.8).
+Departure DEP-6. Under C-K2.3 every named condition reads domain kinds. Here a condition reads $\hat\xi$ on $K_\varphi$, the positions $\sigma$, and $\mathrm{idx}(y)$, so that the process can state when the measurement must be made (10:26). Under a declared C-K4 condition read it may also read the loss values in $y$. C-K2.4 and C-K4.8 reserve that choice to the chief engineer, and his ruling of 12:29 allows it as a coupling.
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -316,7 +316,7 @@ Section 2.2 gives each coupling's declarations and its null. Read as a dependenc
 | C-K1 role–process | $U_R$ reads names in $A \cup \mathrm{Pl} \cup \{a_y\}$ and the stage $\mathrm{stg}(\sigma_c)$ | role check | W-17 | $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$ (DEP-4) |
 | C-K2 process–domain | $U_P^{1}$ reads $\hat\xi$ on $K_\varphi$; writes are named by $\mathrm{Wr}$ and bounded by $\mathrm{Sc}$ | state check; observe | W-19 | the state check reads no domain variable, and no action writes |
 | C-K3 domain–metric | $L$ reads $\hat\xi$ through $\beta_i$ | loss inputs; observe | W-26 | $L$ reads no domain variable |
-| C-K4 process–metric | $U_P$ reads $\Delta$ through $\mathrm{rule}$; $L$ reads $\sigma$ through $\beta_i$ (DEP-5); conditions read $\mathrm{idx}(y)$ (DEP-6) | rule check; loss inputs; state check | W-29; W-25; W-20 | no estimate is gated; $L$ reads no position; no condition reads $y$ |
+| C-K4 process–metric | $U_P$ reads $\Delta$ through $\mathrm{rule}$; $L$ reads $\sigma$ through $\beta_i$ (DEP-5); conditions read $\mathrm{idx}(y)$ and, where declared, the values in $y$ (DEP-6) | rule check; loss inputs; state check | W-29; W-25; W-20 | no estimate is gated; $L$ reads no position; no condition reads $y$ |
 | C-K5 process–logging | $T$ reads the kinds in $N_P$; $\mathrm{Log}$ reads $\sigma$ | logging rules | W-44 | no process event is named, and $\mathrm{Log}$ reads no position |
 | C-K6 domain–logging | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | logging rules; observe | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
 
@@ -356,7 +356,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 |---|---|---|---|---|
 | 1. Intake | intake | the draft; whether its case is held | yes | C-B5.6 |
 | 2. Identify | identify, role assignment | the credential, then the claims | yes | C-B5.2; C-B4 |
-| 3. Observe | observe | $\sigma$ and $\mathrm{idx}(y)$, exactly; $\hat\xi$ and $\mathrm{Aff}_S$ through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
+| 3. Observe | observe | $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under a C-K4 condition read, exactly; $\hat\xi$ and $\mathrm{Aff}_S$ through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
 | 4. Two checks, in either order | role check; state check, the first stage | section 4.2 | no | C-B5.7, C-B5.8 |
 | 5. Estimate, the second stage | loss inputs, oracle calls, loss evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
 | 6. Decide | decide | every verdict; the measurement's losses | not a check | C-B5.11 |
@@ -386,9 +386,9 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | intake | Policy | concrete | `draft: Draft`; `held: Held` | `proposal: Proposal`; `verdict: Verdict` | the process's $A$ and $P_a$ | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the instance's authority | never null: verification applies whatever the role policy | CON-12, CON-14; C-B4; C-B5.2 |
 | role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the role policy's $\mu$ | null filling: every claim gives $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
-| observe | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: MeasureIndex`; `afforded: Affordance` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
+| observe | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: $\Gamma = R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$, so $U_R(\alpha, \sigma) = \mathcal U$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
-| state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: MeasureIndex`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $\mathrm{idx}(y)$ | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
+| state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$ | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
 | loss inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `queries: OracleInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no query | CON-15, CON-16; C-K3; C-K4 |
 | oracle calls | Policy | bound | `queries: OracleInputs` | `raw: RawLosses` | the instance's oracles $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
 | loss evaluation | Policy | concrete | `raw: RawLosses` | `estimate: Estimate`; `losses: Losses` | the metric's $\mathrm{cond}_i$ and $\varepsilon$; `losses` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
@@ -420,7 +420,7 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 | RoleSet | abstract | $\rho(\alpha) \subseteq R$ | 2.5 |
 | Positions | abstract | $\sigma \in \Sigma_\varnothing^{\,C}$ | 1.4 |
 | Observation | abstract | $\hat\xi \in \hat X_D$, each value with its token, source and time | 1.1 |
-| MeasureIndex | abstract | $\mathrm{idx}(y) \in \mathbb N \cup \{\varnothing\}$ | 1.2 |
+| Measured | abstract | $\mathrm{idx}(y) \in \mathbb N \cup \{\varnothing\}$, and the values in $y$ where a C-K4 condition reads them | 1.2 |
 | Affordance | abstract | $\mathrm{Aff}_S(a, p) \in \mathbb B$ | 1.5 |
 | OracleInputs | abstract | each loss's input values on $\hat x$, and on $\tilde x$ for an estimate, with their tokens | 2.3 |
 | RawLosses | concrete | each oracle's raw output, in the domain of $\mathrm{cond}_i$ | 2.3 |
@@ -443,7 +443,7 @@ The wiring rules:
 2. A wire marked with a coupling exists exactly when that coupling's declaration is non-empty (section 3; DEP-7). Every other wire exists in every class, but leaves with a dropped block.
 3. The credential travels on W-1 alone, into identify: identity enters at one point (CON-12). The actor travels to role assignment and, for attribution only, to raise events. No check reads it (CON-11).
 4. The role check's inputs are W-6, W-15 and W-17 only. No observation and no measured loss reaches it (CON-13).
-5. No measured loss value reaches a check (C-K2.4, C-K4.8). Of the blocks that read Held, intake uses only which cases are held, observe passes on only $\sigma$ and $\mathrm{idx}(y)$, land uses only $\sigma$, raise events reads it only to form payloads, and advance carries $y$ forward.
+5. No measured loss value reaches a check except through a declared C-K4 condition read, on W-20 into the state check (12:29; C-K2.4, C-K4.8). Of the blocks that read Held, intake uses only which cases are held, observe passes on only $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under that read, land uses only $\sigma$, raise events reads it only to form payloads, and advance carries $y$ forward.
 6. The estimate reaches only the rule check and raise events. $L(\hat x)$ reaches decide, and through the permit advance, only for the measurement, so no check sees it (section 2.3).
 7. The disturbance enters land alone (section 1.4; DST-001, by the disturbance tag). World is read only by observe and land, both bound: no block the base or a class fills sees $\xi$ (CON-5).
 8. A ControlAction feeds only ControlActions: no check and no update reads the record (C-P4.6; F-B28).
@@ -470,7 +470,7 @@ The wiring rules:
 | W-17 | `observe.positions` | `role check.positions` | Positions | C-K1 |
 | W-18 | `observe.positions` | `state check.positions` | Positions | always |
 | W-19 | `observe.observation` | `state check.observation` | Observation | C-K2 |
-| W-20 | `observe.last` | `state check.last` | MeasureIndex | C-K4, a condition on $\mathrm{idx}(y)$ |
+| W-20 | `observe.last` | `state check.last` | Measured | C-K4, a condition on $y$ |
 | W-21 | `observe.afforded` | `state check.afforded` | Affordance | always |
 | W-22 | `role check.verdict` | `decide.role` | Verdict | always |
 | W-23 | `state check.verdict` | `decide.state` | Verdict | always |
@@ -519,7 +519,7 @@ Nothing else crosses a step. The raw event log is not carried: the base keeps no
 
 Raise events runs on every path, and raises $\mathcal E_n$ whatever the class declares (section 2.4). Two chains may persist it, one for each switch.
 - Verbose persistence, bound, persists every event whole to $\mathcal S_\chi$. The instance's $\chi$ decides whether it is in the step at all. It is on unless turned off, and it may run in production (CON-21).
-- Logging rules, concrete, apply $T$ and $\mathrm{Log}$, and pass each triggered event with its payload to the logging pipeline. The pipeline, bound, forms $z_e$ with the envelope and hash and appends it to the instance's stores (C-B3). Logging rules read $\sigma$ only on W-44 (C-K5) and $\hat\xi$ only on W-45 (C-K6). No wire brings them Held or MeasureIndex, so they never read $y$.
+- Logging rules, concrete, apply $T$ and $\mathrm{Log}$, and pass each triggered event with its payload to the logging pipeline. The pipeline, bound, forms $z_e$ with the envelope and hash and appends it to the instance's stores (C-B3). Logging rules read $\sigma$ only on W-44 (C-K5) and $\hat\xi$ only on W-45 (C-K6). No wire brings them Held or Measured, so they never read $y$.
 
 The two chains are separate because a dropped block may feed only dropped blocks, and $\chi$ and the logging policy are independent (section 2.4). With neither switch on, both chains are dropped.
 
@@ -579,7 +579,7 @@ No measurement exists, since $m = 0$. Folding the null-filled blocks into their 
 
 A trajectory is $(x_n)$ for given proposals and disturbances: the step unrolled along the cross-step wires. byoo neither holds nor rebuilds it (F-B28). It holds $\sigma$ and $y$, and its record when one is kept.
 
-Cases are coordinates of $\sigma$. They share only $\xi$, and the conditions and losses that read positions (section 1.2). Conditions that read $\mathrm{idx}(y)$ join every case to the last measurement as well.
+Cases are coordinates of $\sigma$. They share only $\xi$, and the conditions and losses that read positions (section 1.2). Conditions that read $y$ join every case to the last measurement as well.
 
 The step is atomic at index $n$. In a running instance, two proposals' checks may run before either lands. The stale test makes that harmless for single writes.
 
@@ -780,7 +780,7 @@ Proof. The costs are common, so the displayed change is the potential's change b
 
 The proposition is an identity, as for any identical-interest game (Monderer and Shapley, *Games and Economic Behavior* 14, 1996). Its content is the form. There is a state; laws of motion in which one player moves at a time; a protocol that restricts each move; and a potential shared by all. That is a state-based potential game (Marden, *Automatica* 48, 2012). In its terms the potential is $\Phi(x, u) = J(\mathrm{ex}(x^{u}))$, where $x^{u}$ is the next state under $u$ and the step's disturbances; the null action $\varnothing$, whose next state is the refused row's, is the one-step game's point of comparison. Beside the identity above, Marden's form asks a condition of the dynamics, here in the minimising convention: for every state $x'$ the step can reach from $x$ under $u$, $\Phi(x', u) \le \Phi(x, u)$. It can fail through outside change or through an action whose repetition raises a loss; any such excess enters the residual (section 6.6). Li and Marden (CDC–ECC 2011) give a variant with a state-freezing null action and an equality; byoo's $\varnothing$ does not freeze the state, since the step's disturbances still act. The rule check is an optional filter on moves. Under an action's directional rule with $\nu = \lambda$, or the elementwise rule, an action of $\operatorname{dom}(\mathrm{rule})$ lands only as an estimated weak improvement on none. Under inform only, nothing is filtered. In the influence diagram every decision node's owner shares the same utility nodes: $\mathcal G$ is a team diagram.
 
-The measurement changes no potential. What it changes is what is known, and, through guards that read $\mathrm{idx}(y)$, which moves are admissible next (section 2.3).
+The measurement changes no potential. What it changes is what is known, and, through guards that read $y$, which moves are admissible next (section 2.3).
 
 ### 6.5 Analysis data
 
