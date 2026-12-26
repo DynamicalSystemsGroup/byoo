@@ -27,6 +27,18 @@ sections:
   '4.8': '4.8 The minimal class'
   '4.9': '4.9 The trajectory and interleaving'
   '4.10': '4.10 The information set'
+  '5': '5. The influence diagram and the step DAG'
+  '5.1': '5.1 Chance nodes, decision nodes, deterministic nodes and utility nodes'
+  '5.2': '5.2 Information arcs and the closed loop'
+  '5.3': '5.3 The node map'
+  '6': '6. The game reading'
+  '6.1': '6.1 Players and player types'
+  '6.2': '6.2 Strategy and arrival order'
+  '6.3': '6.3 The potential function'
+  '6.4': '6.4 The canonical form'
+  '6.5': '6.5 Analysis data'
+  '6.6': '6.6 Expected reduction, measured change and residual'
+  '6.7': '6.7 Analysis conditions'
   'pending': 'Terms of sections still to be written'
 
 aka_sources:
@@ -65,6 +77,7 @@ scripts:
   - '\zeta'
   - '\sigma'
   - '\gamma'
+  - 'j'
 
 terms:
 
@@ -1209,7 +1222,7 @@ terms:
     term: 'weighting'
     symbol: '\nu'
     type: '$\mathbb R_{\ge 0}^{m}$'
-    meaning: 'The directional rule''s weights; also any potential''s weighting.'
+    meaning: 'The weights of a directional rule, declared with each action''s rule.'
     tier: 'concrete'
     section: '2.3'
     aka: []
@@ -1796,6 +1809,15 @@ terms:
     section: '4.3'
     aka: [{name: 'Payloads', in: 'executable specification (spec/functional)'}]
     sources: ['C-P4.2', 'C-K5.4']
+  - id: 'listing-type'
+    term: 'listing'
+    symbol: ''
+    type: 'data type'
+    meaning: 'Carries one actor''s listing, its information set, from listing evaluation to request. Used only by the closed loop.'
+    tier: 'n/a'
+    section: '4.3'
+    aka: [{name: 'listing operation''s rows', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.3', 'CON-8']
   - id: 'cross-step-wire'
     term: 'cross-step wire'
     symbol: ''
@@ -1842,49 +1864,312 @@ terms:
     aka: [{name: 'concurrent execution', in: 'discrete event systems'}]
     sources: ['C-B5.14', 'C-B5.15']
 
-  # Terms of sections still to be written
+  # 5. The influence diagram and the step DAG
+  - id: 'influence-diagram'
+    term: 'influence diagram'
+    symbol: '\mathcal G'
+    type: 'directed acyclic graph of chance, decision, deterministic and utility nodes'
+    meaning: 'One step drawn as a decision problem of several agents, its nodes the step''s variables, one slice per index, unrolled over indices.'
+    tier: 'n/a'
+    section: '5'
+    aka: [{name: 'multi-agent influence diagram; MAID', in: 'influence diagrams'}, {name: 'MAID', in: 'chief engineer''s rulings'}]
+    sources: ['CON-27', '09:05', '09:40']
+  - id: 'step-dag'
+    term: 'step DAG'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The step of section 4 read as a directed acyclic graph: its blocks as nodes, its wires as arcs.'
+    tier: 'abstract'
+    section: '5'
+    aka: [{name: 'computation DAG', in: 'chief engineer''s rulings'}, {name: 'computation DAG of one step', in: 'WP14b (math-spec.md)'}]
+    sources: ['CON-25', 'CON-27', '09:05']
+
+  # 5.1 Chance nodes, decision nodes, deterministic nodes and utility nodes
+  - id: 'chance-node'
+    term: 'chance node'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A node that neither an agent nor a block of byoo chooses: the initial state, the disturbances, the arrival order.'
+    tier: 'n/a'
+    section: '5.1'
+    aka: [{name: 'chance node', in: 'influence diagrams'}, {name: 'move of nature', in: 'game theory'}]
+    sources: ['CON-5', 'CON-7', '09:40']
+  - id: 'decision-node'
+    term: 'decision node'
+    symbol: ''
+    type: 'concept'
+    meaning: 'One actor''s proposal at an index, or none, owned by that actor. Its parents are the actor''s history: listings of the same or earlier indices, and the results of its own earlier proposals.'
+    tier: 'n/a'
+    section: '5.1'
+    aka: [{name: 'decision node', in: 'influence diagrams'}, {name: 'move', in: 'game theory'}]
+    sources: ['CON-8', '09:40']
+  - id: 'deterministic-node'
+    term: 'deterministic node'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A node computed by one block from its parents: a check, the update, a loss or a log.'
+    tier: 'n/a'
+    section: '5.1'
+    aka: [{name: 'deterministic node', in: 'influence diagrams'}]
+    sources: ['CON-25']
+  - id: 'utility-node'
+    term: 'utility node'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A loss component of the state after a step, read through the exact belief map; shared by every player, with no children.'
+    tier: 'n/a'
+    section: '5.1'
+    aka: [{name: 'utility node', in: 'influence diagrams'}]
+    sources: ['CON-15', 'CON-17']
+  - id: 'arrival-order'
+    term: 'arrival order'
+    symbol: '\psi'
+    type: '$\mathbb N \to \mathcal A$'
+    meaning: 'Which actor''s proposal the base processes at each index. With the staleness of each listing, the interleaving.'
+    tier: 'bound'
+    section: '5.1'
+    aka: [{name: 'scheduler; event ordering', in: 'discrete event systems'}, {name: 'move order', in: 'game theory'}]
+    sources: ['CON-8', 'CON-24']
+  - id: 'exact-belief'
+    term: 'exact belief map'
+    symbol: '\mathrm{ex}'
+    type: '$X \to \hat X$'
+    meaning: 'The belief that observes every variable of ξ at its current value and token, with σ and y as held. byoo never computes it, since it needs ξ; an analysis does.'
+    tier: 'n/a'
+    section: '5.1'
+    aka: [{name: 'full-state observation', in: 'control theory'}]
+    sources: ['CON-5', 'CON-6']
+
+  # 5.2 Information arcs and the closed loop
+  - id: 'information-arc'
+    term: 'information arc'
+    symbol: ''
+    type: 'concept'
+    meaning: 'An arc into a decision node: what its owner knows when it chooses. Here from the actor''s listings, of the same or earlier indices, and from the results of its own earlier proposals.'
+    tier: 'n/a'
+    section: '5.2'
+    aka: [{name: 'information arc', in: 'influence diagrams'}, {name: 'information structure', in: 'game theory'}]
+    sources: ['CON-8', '09:40']
+  - id: 'closed-loop'
+    term: 'closed loop'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The analysis reading in which request is filled by the strategies and reads listings and results, so that information arcs have wires. Section 4''s step is unchanged.'
+    tier: 'n/a'
+    section: '5.2'
+    aka: [{name: 'agents as Policy blocks', in: 'WP14b (math-spec.md)'}, {name: 'closed loop', in: 'control theory'}]
+    sources: ['CON-2', '09:05']
+  - id: 'listing-evaluation'
+    term: 'listing evaluation'
+    symbol: ''
+    type: 'Policy block, on the actor plate'
+    meaning: 'The act''s blocks intake to rule check, run for every candidate row on the state carried in and stopping before decide. Outputs a Listing carrying the actor''s information set.'
+    tier: 'bound'
+    section: '5.2'
+    aka: [{name: 'listing operation', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.3', 'C-B5.4']
+  - id: 'initial-condition'
+    term: 'initial condition'
+    symbol: ''
+    type: 'source of the closed-loop DAG'
+    meaning: 'Carries the initial state into step 0 on the world and held carries.'
+    tier: 'n/a'
+    section: '5.2'
+    aka: [{name: 'initial state', in: 'control theory'}]
+    sources: ['CON-24']
+  - id: 'closed-loop-dag'
+    term: 'closed-loop DAG'
+    symbol: '\mathcal H'
+    type: 'directed acyclic graph of blocks and wires'
+    meaning: 'Section 4''s step unrolled along the cross-step wires, with the initial condition, listing evaluation and the closed-loop wires CL-1 to CL-4.'
+    tier: 'n/a'
+    section: '5.2'
+    aka: []
+    sources: ['CON-25', '09:05']
+
+  # 5.3 The node map
+  - id: 'node-map'
+    term: 'node map'
+    symbol: '\mathrm{blk}'
+    type: 'nodes of $\mathcal G$ to blocks of $\mathcal H$'
+    meaning: 'Sends each influence-diagram node to the block that computes it. Every arc goes to a non-empty path: a graph homomorphism into the reachability of the closed-loop DAG.'
+    tier: 'n/a'
+    section: '5.3'
+    aka: []
+    sources: ['CON-27', '09:05']
+
+  # 6. The game reading
+  - id: 'game-reading'
+    term: 'game reading'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The architecture read as a canonical-form cooperative potential game: players, admissible actions, dynamics, a shared potential, and what an instance must supply for analysis.'
+    tier: 'n/a'
+    section: '6'
+    aka: []
+    sources: ['CON-2', 'CON-17', '10:17']
+
+  # 6.2 Strategy and arrival order
+  - id: 'strategy'
+    term: 'strategy'
+    symbol: '\pi'
+    type: 'histories of listings and results to $\mathcal U \cup \{\varnothing\}$'
+    meaning: 'An actor''s policy, from its history of listings and results to a proposal or none. byoo never holds one; an analysis assumes it.'
+    tier: 'n/a'
+    section: '6.2'
+    aka: [{name: 'strategy', in: 'game theory'}, {name: 'decision rule', in: 'influence diagrams'}, {name: 'agent policy', in: 'control theory'}]
+    sources: ['CON-2', 'CON-8', '09:40']
+
+  # 6.3 The potential function
   - id: 'potential'
     term: 'potential function'
     symbol: 'J'
-    type: '$\hat X \to \mathbb R$'
-    meaning: 'A declared weighting of the losses; constant when there are none.'
+    type: '$\hat X \to \mathbb R_{\ge 0}$'
+    meaning: 'The weighted sum of the loss components, read on a belief; on the state, through the exact belief map. Constant, zero, when there are no losses.'
     tier: 'n/a'
-    section: 'pending'
-    aka: [{name: 'potential', in: 'game theory'}]
+    section: '6.3'
+    aka: [{name: 'potential', in: 'game theory'}, {name: 'Lyapunov candidate', in: 'control theory'}]
+    sources: ['CON-2', 'CON-17', '10:17']
+  - id: 'potential-weights'
+    term: 'potential weights'
+    symbol: '\lambda'
+    type: '$\mathbb R_{\ge 0}^{m}$'
+    meaning: 'The weights of the loss components in the potential. The analysis''s; under a directional rule, its weights ν are the natural choice.'
+    tier: 'n/a'
+    section: '6.3'
+    aka: [{name: 'team objective weights', in: 'control theory'}]
     sources: ['CON-2', 'CON-17']
-  - id: 'expected-reduction'
-    term: 'expected reduction'
-    symbol: '\mathrm{Exp}'
-    type: '$\mathbb R^{m}$'
-    meaning: 'The loss reduction the landed actions'' logged estimates add up to over a run.'
+
+  # 6.4 The canonical form
+  - id: 'canonical-form'
+    term: 'canonical form'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A cooperative potential game whose players share the potential as their cost, so that each player''s utility change under a unilateral deviation equals the potential''s change, within the protocol-admissible actions.'
     tier: 'n/a'
-    section: 'pending'
-    aka: [{name: 'sum of logged estimates', in: 'WP14b (math-spec.md)'}]
-    sources: ['CON-17', 'CON-20']
-  - id: 'residual'
-    term: 'residual'
-    symbol: '\mathrm{Res}'
-    type: '$\mathbb R^{m}$'
-    meaning: 'Measured change less predicted change, from outside change, actions with no estimate, declared outcomes and model error.'
+    section: '6.4'
+    aka: [{name: 'state-based potential game with identical interests', in: 'game theory'}]
+    sources: ['CON-2', 'CON-3', '10:17']
+  - id: 'one-step-game'
+    term: 'one-step game'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The game at one index, state and disturbance: the processed actor chooses a proposal, and every player''s cost is the potential of the next state.'
     tier: 'n/a'
-    section: 'pending'
-    aka: [{name: 'realised outcome less prediction', in: 'control theory'}]
-    sources: ['CON-8', 'CON-17']
-  - id: 'horizon'
-    term: 'horizon'
-    symbol: '\bar n'
-    type: '$\mathbb N$'
-    meaning: 'The length of a run under analysis.'
+    section: '6.4'
+    aka: [{name: 'stage game', in: 'game theory'}]
+    sources: ['CON-24', 'CON-17']
+  - id: 'state-action-potential'
+    term: 'state-action potential'
+    symbol: '\Phi'
+    type: 'map from $X$ and $\mathcal U \cup \{\varnothing\}$ to $\mathbb R_{\ge 0}$'
+    meaning: 'The potential of the next state under a proposal and the step''s disturbances, read through the exact belief map: the potential in Marden''s state-based form.'
     tier: 'n/a'
-    section: 'pending'
-    aka: []
-    sources: ['CON-17']
+    section: '6.4'
+    aka: [{name: 'potential of a state-based potential game', in: 'game theory'}]
+    sources: ['CON-2', 'CON-17']
+  - id: 'null-action'
+    term: 'null action'
+    symbol: ''
+    type: 'concept'
+    meaning: 'No proposal. Never processed, since the index counts processed actions; the one-step game''s point of comparison, whose next state is the refused row''s.'
+    tier: 'n/a'
+    section: '6.4'
+    aka: [{name: 'null action', in: 'game theory'}]
+    sources: ['CON-24', 'CON-17']
   - id: 'utility'
     term: 'utility'
     symbol: ''
     type: 'concept'
-    meaning: 'A player''s payoff. A class declares none; an analysis may add them.'
+    meaning: 'A player''s payoff: minus the potential of the next state, common to every player. A class declares none; the analysis adds it.'
     tier: 'n/a'
-    section: 'pending'
-    aka: [{name: 'utility node', in: 'influence diagrams'}]
+    section: '6.4'
+    aka: [{name: 'payoff', in: 'game theory'}]
+    sources: ['CON-17', '09:40']
+
+  # 6.5 Analysis data
+  - id: 'analysis-data'
+    term: 'analysis data'
+    symbol: ''
+    type: 'concept'
+    meaning: 'What an instance must supply before a stability or convergence analysis: strategies, plant dynamics with outside change, weights, oracle behaviour, interleaving, initial state and observer fidelity.'
+    tier: 'n/a'
+    section: '6.5'
+    aka: [{name: 'closed-loop model data', in: 'control theory'}]
+    sources: ['CON-17', '10:17']
+
+  # 6.6 Expected reduction, measured change and residual
+  - id: 'measurement-number'
+    term: 'measurement number'
+    symbol: 'j'
+    type: '$\mathbb N$'
+    meaning: 'Counts the measurements that land; the j-th lands at index n_j.'
+    tier: 'n/a'
+    section: '6.6'
+    aka: []
+    sources: ['CON-16', '10:26']
+  - id: 'measured-change'
+    term: 'measured change'
+    symbol: ''
+    type: '$\mathbb R^{m}$'
+    meaning: 'The difference of two successive measurements'' values, read from the held state.'
+    tier: 'n/a'
+    section: '6.6'
+    aka: [{name: 'realised change', in: 'control theory'}]
+    sources: ['CON-17', '09:43']
+  - id: 'expected-reduction'
+    term: 'expected reduction'
+    symbol: '\mathrm{Exp}'
+    type: '$\mathbb R^{m}$'
+    meaning: 'Minus the sum of the estimates of the actions that landed with one between two measurements: what the players predicted. Read from the record.'
+    tier: 'n/a'
+    section: '6.6'
+    aka: [{name: 'sum of logged estimates', in: 'WP14b (math-spec.md)'}]
+    sources: ['CON-17', 'CON-20', '09:43']
+  - id: 'residual'
+    term: 'residual'
+    symbol: '\mathrm{Res}'
+    type: '$\mathbb R^{m}$'
+    meaning: 'Measured change plus expected reduction: the error term of an analysis made with the estimates. From outside change, actions with no estimate, the as-if belief, declared outcomes, the oracle and the observer.'
+    tier: 'n/a'
+    section: '6.6'
+    aka: [{name: 'realised outcome less prediction', in: 'control theory'}]
+    sources: ['CON-8', 'CON-17']
+
+  # 6.7 Analysis conditions
+  - id: 'analysis-condition'
+    term: 'analysis condition'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A condition on the analysis data under which a standard stability or convergence result applies. A diagnostic for analysis, never an admission rule or a guarantee: a class that fails it builds, verifies and runs.'
+    tier: 'n/a'
+    section: '6.7'
+    aka: []
+    sources: ['CON-17', 'CON-31', '12:09']
+  - id: 'admissible-equilibrium'
+    term: 'admissible equilibrium'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A state x at which no actor has a proposal in its protocol-admissible set on ex(x) that lowers the potential: a minimiser over admissible unilateral moves, not necessarily a global one.'
+    tier: 'n/a'
+    section: '6.7'
+    aka: [{name: 'pure Nash equilibrium', in: 'game theory'}]
+    sources: ['CON-10', 'CON-17']
+  - id: 'better-reply'
+    term: 'better reply'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A proposal that lowers the potential.'
+    tier: 'n/a'
+    section: '6.7'
+    aka: [{name: 'better response; improvement step', in: 'game theory'}]
+    sources: ['CON-17']
+  - id: 'finite-improvement'
+    term: 'finite improvement property'
+    symbol: ''
+    type: 'concept'
+    meaning: 'Every path of strict improvements is finite. Every finite potential game has it.'
+    tier: 'n/a'
+    section: '6.7'
+    aka: [{name: 'FIP', in: 'game theory'}]
     sources: ['CON-17']

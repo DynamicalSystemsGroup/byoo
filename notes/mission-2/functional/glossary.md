@@ -171,7 +171,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | prediction | $\hat L$ | $\hat X \times \mathcal U \to \mathbb R_{\ge 0}^{m}$ | abstract | The estimate: the loss the state would have after a proposed action. Writes nothing to the state; may be logged, with the change in loss, as the action's justification. | estimate (10:27) (chief engineer's rulings); estimate (byoo records (terms.md)); deterministic node (influence diagrams); Estimate (executable specification (spec/functional)) | CON-16, CON-20, 10:27, 10:28 |
 | descent conditions | $\mathcal R$ | finite set | abstract | The rule forms, elementwise, directional with weights, and inform only. | improvement rules (byoo records (terms.md)) | C-P3.5 |
 | descent condition | $\mathrm{rule}$ | partial map $A \to \mathcal R$ | concrete | Which actions need an estimate, and the rule their estimate must pass. | improvement rule; process–metric coupling (byoo records (contracts)) | C-K4.3 |
-| weighting | $\nu$ | $\mathbb R_{\ge 0}^{m}$ | concrete | The directional rule's weights; also any potential's weighting. |  | C-P3.5 |
+| weighting | $\nu$ | $\mathbb R_{\ge 0}^{m}$ | concrete | The weights of a directional rule, declared with each action's rule. |  | C-P3.5 |
 
 ## 2.4 The raw event log, the verbose mode and the logging rules
 
@@ -270,6 +270,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | held state |  | $\Sigma_\varnothing^{\,C} \times Y_\varnothing$ | abstract | The part of the state the instance holds: the case positions and the measured losses. | Held (executable specification (spec/functional)) | C-B5.16, 10:26 |
 | result |  | a typed result or a typed refusal | abstract | The typed result or refusal reply forms. The step's outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12). | Result (executable specification (spec/functional)) | C-B5.11, C-B5.18 |
 | log payload |  | triggered events with their payloads | concrete | Each triggered event with the payload the log map gives it and the stores it goes to. Its form is the class's. | Payloads (executable specification (spec/functional)) | C-P4.2, C-K5.4 |
+| listing |  | data type | n/a | Carries one actor's listing, its information set, from listing evaluation to request. Used only by the closed loop. | listing operation's rows (byoo records (contracts)) | C-B5.3, CON-8 |
 
 ## 4.4 The cross-step wires
 
@@ -303,12 +304,89 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 |---|---|---|---|---|---|---|
 | information set | $\Lambda$ | finite set of rows | abstract | What an actor sees before acting, the actions its roles hold in each case, with check results and estimates. | admissible set; listing (byoo records (terms.md)); parents of a decision node (influence diagrams) | CON-8, C-B5.3 |
 
-## Terms of sections still to be written
+## 5. The influence diagram and the step DAG
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
-| potential function | $J$ | $\hat X \to \mathbb R$ | n/a | A declared weighting of the losses; constant when there are none. | potential (game theory) | CON-2, CON-17 |
-| expected reduction | $\mathrm{Exp}$ | $\mathbb R^{m}$ | n/a | The loss reduction the landed actions' logged estimates add up to over a run. | sum of logged estimates (WP14b (math-spec.md)) | CON-17, CON-20 |
-| residual | $\mathrm{Res}$ | $\mathbb R^{m}$ | n/a | Measured change less predicted change, from outside change, actions with no estimate, declared outcomes and model error. | realised outcome less prediction (control theory) | CON-8, CON-17 |
-| horizon | $\bar n$ | $\mathbb N$ | n/a | The length of a run under analysis. |  | CON-17 |
-| utility |  | concept | n/a | A player's payoff. A class declares none; an analysis may add them. | utility node (influence diagrams) | CON-17 |
+| influence diagram | $\mathcal G$ | directed acyclic graph of chance, decision, deterministic and utility nodes | n/a | One step drawn as a decision problem of several agents, its nodes the step's variables, one slice per index, unrolled over indices. | multi-agent influence diagram; MAID (influence diagrams); MAID (chief engineer's rulings) | CON-27, 09:05, 09:40 |
+| step DAG |  | concept | abstract | The step of section 4 read as a directed acyclic graph: its blocks as nodes, its wires as arcs. | computation DAG (chief engineer's rulings); computation DAG of one step (WP14b (math-spec.md)) | CON-25, CON-27, 09:05 |
+
+## 5.1 Chance nodes, decision nodes, deterministic nodes and utility nodes
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| chance node |  | concept | n/a | A node that neither an agent nor a block of byoo chooses: the initial state, the disturbances, the arrival order. | chance node (influence diagrams); move of nature (game theory) | CON-5, CON-7, 09:40 |
+| decision node |  | concept | n/a | One actor's proposal at an index, or none, owned by that actor. Its parents are the actor's history: listings of the same or earlier indices, and the results of its own earlier proposals. | decision node (influence diagrams); move (game theory) | CON-8, 09:40 |
+| deterministic node |  | concept | n/a | A node computed by one block from its parents: a check, the update, a loss or a log. | deterministic node (influence diagrams) | CON-25 |
+| utility node |  | concept | n/a | A loss component of the state after a step, read through the exact belief map; shared by every player, with no children. | utility node (influence diagrams) | CON-15, CON-17 |
+| arrival order | $\psi$ | $\mathbb N \to \mathcal A$ | bound | Which actor's proposal the base processes at each index. With the staleness of each listing, the interleaving. | scheduler; event ordering (discrete event systems); move order (game theory) | CON-8, CON-24 |
+| exact belief map | $\mathrm{ex}$ | $X \to \hat X$ | n/a | The belief that observes every variable of ξ at its current value and token, with σ and y as held. byoo never computes it, since it needs ξ; an analysis does. | full-state observation (control theory) | CON-5, CON-6 |
+
+## 5.2 Information arcs and the closed loop
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| information arc |  | concept | n/a | An arc into a decision node: what its owner knows when it chooses. Here from the actor's listings, of the same or earlier indices, and from the results of its own earlier proposals. | information arc (influence diagrams); information structure (game theory) | CON-8, 09:40 |
+| closed loop |  | concept | n/a | The analysis reading in which request is filled by the strategies and reads listings and results, so that information arcs have wires. Section 4's step is unchanged. | agents as Policy blocks (WP14b (math-spec.md)); closed loop (control theory) | CON-2, 09:05 |
+| listing evaluation |  | Policy block, on the actor plate | bound | The act's blocks intake to rule check, run for every candidate row on the state carried in and stopping before decide. Outputs a Listing carrying the actor's information set. | listing operation (byoo records (contracts)) | C-B5.3, C-B5.4 |
+| initial condition |  | source of the closed-loop DAG | n/a | Carries the initial state into step 0 on the world and held carries. | initial state (control theory) | CON-24 |
+| closed-loop DAG | $\mathcal H$ | directed acyclic graph of blocks and wires | n/a | Section 4's step unrolled along the cross-step wires, with the initial condition, listing evaluation and the closed-loop wires CL-1 to CL-4. |  | CON-25, 09:05 |
+
+## 5.3 The node map
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| node map | $\mathrm{blk}$ | nodes of $\mathcal G$ to blocks of $\mathcal H$ | n/a | Sends each influence-diagram node to the block that computes it. Every arc goes to a non-empty path: a graph homomorphism into the reachability of the closed-loop DAG. |  | CON-27, 09:05 |
+
+## 6. The game reading
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| game reading |  | concept | n/a | The architecture read as a canonical-form cooperative potential game: players, admissible actions, dynamics, a shared potential, and what an instance must supply for analysis. |  | CON-2, CON-17, 10:17 |
+
+## 6.2 Strategy and arrival order
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| strategy | $\pi$ | histories of listings and results to $\mathcal U \cup \{\varnothing\}$ | n/a | An actor's policy, from its history of listings and results to a proposal or none. byoo never holds one; an analysis assumes it. | strategy (game theory); decision rule (influence diagrams); agent policy (control theory) | CON-2, CON-8, 09:40 |
+
+## 6.3 The potential function
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| potential function | $J$ | $\hat X \to \mathbb R_{\ge 0}$ | n/a | The weighted sum of the loss components, read on a belief; on the state, through the exact belief map. Constant, zero, when there are no losses. | potential (game theory); Lyapunov candidate (control theory) | CON-2, CON-17, 10:17 |
+| potential weights | $\lambda$ | $\mathbb R_{\ge 0}^{m}$ | n/a | The weights of the loss components in the potential. The analysis's; under a directional rule, its weights ν are the natural choice. | team objective weights (control theory) | CON-2, CON-17 |
+
+## 6.4 The canonical form
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| canonical form |  | concept | n/a | A cooperative potential game whose players share the potential as their cost, so that each player's utility change under a unilateral deviation equals the potential's change, within the protocol-admissible actions. | state-based potential game with identical interests (game theory) | CON-2, CON-3, 10:17 |
+| one-step game |  | concept | n/a | The game at one index, state and disturbance: the processed actor chooses a proposal, and every player's cost is the potential of the next state. | stage game (game theory) | CON-24, CON-17 |
+| state-action potential | $\Phi$ | map from $X$ and $\mathcal U \cup \{\varnothing\}$ to $\mathbb R_{\ge 0}$ | n/a | The potential of the next state under a proposal and the step's disturbances, read through the exact belief map: the potential in Marden's state-based form. | potential of a state-based potential game (game theory) | CON-2, CON-17 |
+| null action |  | concept | n/a | No proposal. Never processed, since the index counts processed actions; the one-step game's point of comparison, whose next state is the refused row's. | null action (game theory) | CON-24, CON-17 |
+| utility |  | concept | n/a | A player's payoff: minus the potential of the next state, common to every player. A class declares none; the analysis adds it. | payoff (game theory) | CON-17, 09:40 |
+
+## 6.5 Analysis data
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| analysis data |  | concept | n/a | What an instance must supply before a stability or convergence analysis: strategies, plant dynamics with outside change, weights, oracle behaviour, interleaving, initial state and observer fidelity. | closed-loop model data (control theory) | CON-17, 10:17 |
+
+## 6.6 Expected reduction, measured change and residual
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| measurement number | $j$ | $\mathbb N$ | n/a | Counts the measurements that land; the j-th lands at index n_j. |  | CON-16, 10:26 |
+| measured change |  | $\mathbb R^{m}$ | n/a | The difference of two successive measurements' values, read from the held state. | realised change (control theory) | CON-17, 09:43 |
+| expected reduction | $\mathrm{Exp}$ | $\mathbb R^{m}$ | n/a | Minus the sum of the estimates of the actions that landed with one between two measurements: what the players predicted. Read from the record. | sum of logged estimates (WP14b (math-spec.md)) | CON-17, CON-20, 09:43 |
+| residual | $\mathrm{Res}$ | $\mathbb R^{m}$ | n/a | Measured change plus expected reduction: the error term of an analysis made with the estimates. From outside change, actions with no estimate, the as-if belief, declared outcomes, the oracle and the observer. | realised outcome less prediction (control theory) | CON-8, CON-17 |
+
+## 6.7 Analysis conditions
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| analysis condition |  | concept | n/a | A condition on the analysis data under which a standard stability or convergence result applies. A diagnostic for analysis, never an admission rule or a guarantee: a class that fails it builds, verifies and runs. |  | CON-17, CON-31, 12:09 |
+| admissible equilibrium |  | concept | n/a | A state x at which no actor has a proposal in its protocol-admissible set on ex(x) that lowers the potential: a minimiser over admissible unilateral moves, not necessarily a global one. | pure Nash equilibrium (game theory) | CON-10, CON-17 |
+| better reply |  | concept | n/a | A proposal that lowers the potential. | better response; improvement step (game theory) | CON-17 |
+| finite improvement property |  | concept | n/a | Every path of strict improvements is finite. Every finite potential game has it. | FIP (game theory) | CON-17 |

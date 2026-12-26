@@ -63,6 +63,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | CON-23 | Only the domain and process ontologies are required. Every other part may be null and the reference architecture still works. Roles, metrics and logs are layered in as a real system needs them, never forced. | 10:43 |
 | CON-24 | The system is a discrete event system: it moves at events, the actions it processes, not at clock ticks. | 10:01 |
 | CON-25 | One state update is a data pipeline whose terminal state is the new state, on which later updates condition. Its blocks are slots for computation, and its wires are slots for data flows. | 09:40; 09:43 |
+| CON-31 | The reference architecture is more expressive than the set of useful models. It refuses only what is ill-formed. Whether a class is a good game, stable, convergent or live, is for analysis, never a refusal. | 12:09 |
 
 ## Levels of architecture
 

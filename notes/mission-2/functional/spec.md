@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Draft: sections 1 to 4. The influence diagram, the game reading and the list of departures follow. On acceptance it supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
+| **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Draft: sections 1 to 6. The list of departures follows. On acceptance it supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
 | **What it is** | byoo's functional architecture as mathematics: what a class must do and refuse, with no module, interface or code |
 | **Symbols** | Defined in `glossary.md`, generated from `glossary.yaml`. A test checks that every symbol here is a glossary symbol or built from them by the glossary's rules (R-2) |
 | **Traces to** | `conceptual.md` (`CON-n`); the architecture records (`F-`, `C-`, `CA-` ids); `MISSION-2.md` (mission R-n); the chief engineer's rulings of 26 Dec, cited by time |
@@ -167,7 +167,7 @@ The parts are independent policies (CON-22). Only the domain and the process are
 | Logging policy | stores $\mathcal S$; base kinds named, $N_B$; the log map $\mathrm{Log}$ | the logging rules (2.4) | no store and no rule: $T(e) = \bot$ for every event |
 | Role policy | roles $R$; the mapping $\mu$ from claims to roles | populations and permission (2.5) | one role: $R = \{\mathrm{none}\}$, held by every verified actor |
 
-The minimal class declares only the domain and the process. Any verified actor may take any afforded action, no loss exists, and byoo persists its record only in the verbose mode (section 2.4).
+The minimal class declares only the domain, the process and their coupling C-K2 (section 4.8). Any verified actor may take any afforded action, no loss exists, and byoo persists its record only in the verbose mode (section 2.4). Its positions-only variant leaves C-K2 null too.
 
 Departure DEP-3. Mission R-1 lists five parts, and allows only an empty metric vector and a one-role role policy; mission R-9 gives every class a logging policy. By the ruling of 10:43, every part but the domain and the process may be null.
 
@@ -231,7 +231,7 @@ Two computations are held apart (CON-16; 10:27).
 
 The example is deliberately one the state can evaluate. A rule such as "measured since the case entered its stage" would need each case's stage-entry index, which the state does not hold and no ruling adds. A gate on a loss value is a different matter, held for the chief engineer (C-K2.4, C-K4.8).
 
-In control terms the estimate is a one-step prediction conditioned on an action, and the measurement is an output sampled from the current state and held. Neither feeds the other: $\hat L$ and $\Delta$ never enter $X$, and $y$ enters $X$ only through a landing. A game is analysed by both (CON-17; a later section).
+In control terms the estimate is a one-step prediction conditioned on an action, and the measurement is an output sampled from the current state and held. Neither feeds the other: $\hat L$ and $\Delta$ never enter $X$, and $y$ enters $X$ only through a landing. A game is analysed by both (CON-17; section 6.6).
 
 Departure DEP-8. The records compute losses only where an action needs an estimate, never as an action, and never write them to state (C-P3.6, C-K4.5, F-B18; mission R-7). By the rulings on OD4 (10:26, 10:27, Δ-12), the measurement is an action whose landing writes to the shared state.
 
@@ -402,11 +402,11 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 
 Loss inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound effect is known only at landing. A malformed oracle output, or one that cannot be determined, comes out on the port loss evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `losses`, decide does.
 
-Of the twenty blocks, two are abstract, ten concrete and eight bound. Only decide and reply are the base's alone. Every other slot needs a class's declaration or an instance's system: the base fixes the form of what fills it, not the fill.
+Of the twenty blocks, two are abstract, ten concrete and eight bound. By GDS role, two are BoundaryActions, eleven Policies, two Mechanisms and five ControlActions. Only decide and reply are the base's alone. Every other slot needs a class's declaration or an instance's system: the base fixes the form of what fills it, not the fill.
 
 ### 4.3 The data types and the wires
 
-A type is abstract when the base fixes its form, concrete when a class declares it, and bound when an instance's system does. Three types are not abstract. Credential is bound: its form is the authority's, so only bound blocks pass it. RawLosses and Payloads are concrete: their forms are fixed by the class's $\mathrm{cond}_i$ and $\mathrm{Log}$, so only concrete or bound blocks use them.
+A type is abstract when the base fixes its form, concrete when a class declares it, and bound when an instance's system does. Three types of the step are not abstract. Credential is bound: its form is the authority's, so only bound blocks pass it. RawLosses and Payloads are concrete: their forms are fixed by the class's $\mathrm{cond}_i$ and $\mathrm{Log}$, so only concrete or bound blocks use them.
 
 | Type | Tier | Carries | Section |
 |---|---|---|---|
@@ -433,6 +433,8 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 | Events | abstract | $\mathcal E_n$ | 2.4 |
 | Payloads | concrete | each triggered event with its payload $\mathrm{Log}(e, \sigma, \hat\xi)$ and its stores | 2.4 |
 | Entries | abstract | the persisted entries $z_e$, with the append's outcome | 2.4 |
+
+The table holds the step's types. One more type, Listing, is n/a: it carries one actor's listing $\Lambda_{n'}^\alpha$, and only the closed loop of section 5.2 uses it.
 
 The wiring rules:
 1. A wire runs from an output port to an input port, and its source type is the target type or a subtype of it. At most one wire feeds an input port; an output port may feed several.
@@ -494,7 +496,7 @@ The wiring rules:
 | W-45 | `observe.observation` | `logging rules.observation` | Observation | C-K6 |
 | W-46 | `logging rules.payloads` | `logging pipeline.payloads` | Payloads | with its target |
 
-The step has 46 wires inside it: 35 in every class, eight with a coupling and three with a droppable target. Every input port is fed, except where a coupling is null, and the block's map is then constant in that input.
+The step has 46 wires inside it: 35 in every class, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and three with a droppable target (W-42, W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. Every input port is fed, except where a coupling is null, and the block's map is then constant in that input.
 
 ### 4.4 The cross-step wires
 
@@ -560,6 +562,8 @@ Two facts are structural. Loss values enter $y$ on this path alone: W-30 into de
 
 Each check returns a Verdict. Decide permits only if every check that ran permits. Otherwise $d$ is the set of refusals in the fixed order identify, role check, state check (first stage, then estimate), with each stage that did not run named as not evaluated, with the reason (C-B5.11). Warnings travel with a permit. A refusal names the check, the kinds and the declared names, never a value or the credential (C-B5.6; C-B4.4). A refusal at land leaves $\sigma$ and $y$ as they were, and $\xi^{+} = w(\xi)$ (section 1.4). A declared outcome, deferred, staged or compensated, is not a refusal (C-B5.15). The result reply returns is $d$ with the answer.
 
+These are refusals of proposals, at run time. A class itself is refused only when it is ill-formed: a type, wire or tier that does not match, a cycle inside a step, or a filling that disagrees with the definition of null (section 4.2). The reference architecture is more expressive than the set of useful models (CON-31; 12:09). An unsatisfiable guard, a grant to a role no one holds, an unreachable stage, a loss unrelated to any goal, a rising potential or a deadlock all build, verify and run. Whether a class is a good game is for analysis (section 6), never a refusal.
+
 ### 4.8 The minimal class
 
 The minimal class declares only the domain, the process and C-K2 (section 2.1). Its step is the step of section 4.2 with:
@@ -593,4 +597,277 @@ No agent sees the state. Before acting it may read its listing $\Lambda_n^\alpha
 
 The listing an agent acts on may be stale: a proposal processed at index $n$ rests on $\Lambda_{n'}^\alpha$ for some $n' \le n$ (CON-8). In between, other landings and outside change may move the state. The stale test refuses an act whose checks read a state that no longer holds, but it compares only what that act's own checks read (section 4.9).
 
-An estimate is an expectation, not an outcome. The change it predicts may differ from the change later measured, through outside change, other agents' landings in between, a declared outcome in place of a write, or error in the as-if belief or the oracle. The difference is seen only when a measurement lands (section 4.6), and nothing in the step reconciles the two. The game is analysed by both in a later section.
+An estimate is an expectation, not an outcome. The change it predicts may differ from the change later measured, through outside change, other agents' landings in between, a declared outcome in place of a write, or error in the as-if belief or the oracle. The difference is seen only when a measurement lands (section 4.6), and nothing in the step reconciles the two. The game is analysed by both in section 6.6.
+
+## 5. The influence diagram and the step DAG
+
+The step of section 4 is a computation DAG: its blocks are nodes and its wires arcs. The influence diagram $\mathcal G$ draws the same step as a decision problem of several agents (Koller and Milch, *Games and Economic Behavior* 45, 2003). Its nodes are the step's variables. This section lists them, closes the loop through the agents, and maps each node to a block, so that each arc of $\mathcal G$ is a path of wires (R-9; 09:05, 09:40).
+
+The diagram is drawn at the grain of the step's ports, one slice per index $n$, unrolled over indices. Arcs are structural: an arc exists when the class's declarations let the target read the source for some action and parameters, not only for the action taken. An arc that rests on a coupling exists exactly when that coupling's declaration is non-empty, as its wire does (section 4.3, rule 2). A node whose block is dropped leaves with its arcs. Two plates repeat nodes: the actor plate, over $\mathcal A$, and the loss plate, over $i = 1, \ldots, m$, which is empty when $m = 0$.
+
+A finer diagram, with one node per state variable as WP14b drew it, refines N-10, N-20 and N-21 below and maps into the same wires. Derivations stay inside the systems behind land (C-P1.8).
+
+### 5.1 Chance nodes, decision nodes, deterministic nodes and utility nodes
+
+- **Chance nodes** are what neither an agent nor a block of byoo chooses: the initial state $x_0$, the disturbances $w_n$ and $\omega_n$, and the arrival order $\psi_n$, which actor's proposal the base processes at index $n$ (section 4.9).
+- A **decision node** is one actor's proposal, $u_n^\alpha \in \mathcal U \cup \{\varnothing\}$, owned by that actor, where $\varnothing$ is no proposal. Its parents are the actor's history of listings and results (section 5.2). A $\varnothing$ decision is never processed: $n$ counts the actions the base processes (CON-24), so the arrival order selects only actors who propose.
+- **Deterministic nodes** are the checks, the update, the losses and the logs. Each is a function of its parents, computed by one block.
+- **Utility nodes** are the loss components of the state after the step, $L_i(\mathrm{ex}(x_{n+1}))$. The exact belief map $\mathrm{ex} : X \to \hat X$ observes every variable of $\xi$ at its current value and token, with $\sigma$ and $y$ as held. byoo never computes $\mathrm{ex}(x)$, which needs $\xi$ (CON-5); an analysis uses it. Every player shares every utility node (section 6.4).
+
+In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\sigma_n, y_n)$, node N-21 of slice $n-1$. In slice 0 both are N-1. Below, N-20⁻ and N-21⁻ name those nodes of the slice before.
+
+| Node | Variable | Kind | Plate | Block ($\mathrm{blk}$) | Port |
+|---|---|---|---|---|---|
+| N-1 | $x_0$, the initial state | chance, slice 0 only | | initial condition (5.2) | world; held |
+| N-2 | $w_n$, outside change | chance | | disturbance input | `disturbance` |
+| N-3 | $\omega_n$, the systems' disposition | chance | | disturbance input | `disturbance` |
+| N-4 | $\psi_n$, the arrival order | chance | | request | `credential`; `draft` |
+| N-5 | $\Lambda_n^\alpha$, the listing | deterministic | actor | listing evaluation (5.2) | `listing` |
+| N-6 | $u_n^\alpha$, the actor's proposal | decision, owned by $\alpha$ | actor | request | `draft` |
+| N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic | | intake | `proposal`; `verdict` |
+| N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic; chance if the authority is not a function of its inputs | | identify | `actor`; `verdict` |
+| N-9 | $\rho(\alpha_n)$ | deterministic | | role assignment | `roles` |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$ | deterministic; chance if the adapters are not a function of their inputs | | observe | `positions`; `observation`; `last`; `afforded` |
+| N-11 | the role verdict | deterministic | | role check | `verdict` |
+| N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
+| N-13 | the oracle queries | deterministic | | loss inputs | `queries` |
+| N-14 | the raw oracle outputs | deterministic; chance if an oracle is not a function of its inputs | | oracle calls | `raw` |
+| N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic | | loss evaluation | `estimate` |
+| N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic | | loss evaluation | `losses` |
+| N-17 | the rule verdict | deterministic | | rule check | `verdict` |
+| N-18 | $d_n$ | deterministic | | decide | `decision` |
+| N-19 | $o_n$ | deterministic | | land | `answer` |
+| N-20 | $\xi_{n+1}$ | deterministic | | land | `world` |
+| N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic | | advance | `held` |
+| N-22 | $\mathcal E_n$ | deterministic | | raise events | `events` |
+| N-23 | the verbose entries | deterministic | | verbose persistence | `entries` |
+| N-24 | the log payloads | deterministic | | logging rules | `payloads` |
+| N-25 | the log entries $z_e$ | deterministic | | logging pipeline | `entries` |
+| N-26 | the result | deterministic | | reply | `result` |
+| N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility, shared by every player | loss | loss evaluation of slice $n+1$ | `losses` |
+
+A slice has $23 + 2|\mathcal A| + m$ nodes: 3 chance, $|\mathcal A|$ decision, $20 + |\mathcal A|$ deterministic and $m$ utility nodes; slice 0 adds N-1. Without plates, that is 26 node templates per slice and N-1.
+
+The utility node of slice $n$ maps to the loss evaluation of slice $n+1$. That is the block a measurement of $x_{n+1}$ passes through (section 4.6). The map is structural: the block computes the value only when the next proposal is the measurement. It then computes $L(\hat x_{n+1})$, which equals the utility $L(\mathrm{ex}(x_{n+1}))$ when the observer is faithful on the losses' inputs (section 6.5).
+
+### 5.2 Information arcs and the closed loop
+
+An information arc runs into a decision node. The parents of $u_n^\alpha$ are the actor's history: listings $\Lambda_{n'}^\alpha$ with $n' \le n$ (section 4.10), and the results of its own earlier proposals (CON-8). A strategy without memory reads one listing. No decision node has as parent the state, another actor's decision or a node of a later slice. So agents choose without seeing one another's simultaneous choices, on information that may be stale (09:40).
+
+In section 4's step, request is a BoundaryAction with no inputs. The agents are outside the step, and an information arc has no wire. The game reading closes the loop. The closed loop changes nothing in section 4's step, which the executable specification implements (D-5). For the analysis it adds:
+
+- **listing evaluation**, a Policy on the actor plate, one per index. It composes the act's blocks intake to rule check, runs them for every candidate row on the state carried in, and stops before decide (section 4.10; C-B5.3, C-B5.4). It holds the actor's credential and outputs `listing: Listing`, carrying $\Lambda_{n'}^\alpha$. Its tier is bound, the highest of the blocks it composes.
+- **request, refilled**, a Policy with an input `listing_α: Listing` and an input `result_α: Result` per actor and per index read, so that one wire feeds each port. The strategies $\pi_\alpha$ and the arrival order $\psi$ fill it (section 6.2). Its outputs are section 4's. Its tier is n/a: byoo never holds a strategy.
+- **the initial condition**, a source carrying $x_0$ into step 0 on the world and held carries.
+
+| Id | Source port | Target port | Type |
+|---|---|---|---|
+| CL-1 | `advance.held`, index $n'-1$ | `listing evaluation.held`, index $n'$ | Held |
+| CL-2 | `land.world`, index $n'-1$ | `listing evaluation.world`, index $n'$ | World |
+| CL-3 | `listing evaluation.listing`, index $n'$, actor $\alpha$ | `request.listing_α`, index $n \ge n'$ | Listing |
+| CL-4 | `reply.result`, index $n''$ with $\psi_{n''} = \alpha$ | `request.result_α`, index $n > n''$ | Result |
+
+At index 0 the initial condition feeds CL-1, CL-2 and W-47 to W-52. The closed-loop DAG $\mathcal H$ is section 4's step unrolled along W-47 to W-52, with the initial condition, listing evaluation and CL-1 to CL-4. A stale listing, $n' < n$, makes CL-3 cross steps, and CL-4 always does. Both run forward in time, like the two loops of section 4.4. The battery's R-6 check is of section 4's step; the closed loop is the analysis's.
+
+Section 4.3's rule 8 governs section 4's step: no check and no update reads the record. The refilled request is neither, so CL-4 may bring it the results of the actor's own proposals. It reads no store: what an agent remembers is its own, not byoo's record (CON-18).
+
+### 5.3 The node map
+
+The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\mathcal H$ in the table of section 5.1. The table below gives every arc, grouped by its target, with the path of wires its image follows. A path through a coupled wire exists only under that coupling, and the arc only then.
+
+| Target | Parents, each with its path |
+|---|---|
+| N-5 | N-21⁻ (CL-1); N-20⁻ (CL-2) |
+| N-6 | N-5 of indices $n' \le n$ (CL-3); N-26 of indices $n'' < n$ with $\psi_{n''} = \alpha$ (CL-4): the information arcs |
+| N-7 | N-4 and N-6, every actor (W-2); N-21⁻ (W-49) |
+| N-8 | N-4 (W-1); N-7 (W-3) |
+| N-9 | N-8 (W-11) |
+| N-10 | N-7 (W-5); N-8 (W-13); N-20⁻ (W-47); N-21⁻ (W-50) |
+| N-11 | N-7 (W-6); N-9 (W-15); N-10 (W-17, under C-K1) |
+| N-12 | N-7 (W-7); N-10 (W-18, W-21; W-19 under C-K2; W-20 under C-K4) |
+| N-13 | N-7 (W-8); N-12 (W-24); N-10 (W-25 under C-K4; W-26 under C-K3) |
+| N-14 | N-13 (W-27) |
+| N-15, N-16 | N-14 (W-28) |
+| N-17 | N-7 (W-9); N-15 (W-29, under C-K4) |
+| N-18 | N-7 (W-4, W-10); N-8 (W-14); N-11 (W-22); N-12 (W-23); N-16 (W-30); N-17 (W-32) |
+| N-19, N-20 | N-18 (W-33); N-2 and N-3 (W-37); N-20⁻ (W-48); N-21⁻ (W-51) |
+| N-21 | N-18 (W-34); N-19 (W-38); N-21⁻ (W-52) |
+| N-22 | N-8 (W-12); N-9 (W-16); N-15 (W-31); N-18 (W-35); N-19 (W-39); N-21 (W-41) |
+| N-23 | N-22 (W-42), while $\chi = \top$ |
+| N-24 | N-22 (W-43); N-10 (W-44 under C-K5; W-45 under C-K6); with the logging policy |
+| N-25 | N-24 (W-46) |
+| N-26 | N-18 (W-36); N-19 (W-40) |
+| N-27 | N-20 (W-47, then W-26 under C-K3, W-27, W-28); N-21 (W-50, then W-25 under C-K4, W-27, W-28) |
+
+There are 60 arc templates. No arc joins two nodes of one block at one index.
+
+Proposition 4. (a) Every arc of $\mathcal G$ maps under $\mathrm{blk}$ to a non-empty path of $\mathcal H$. So $\mathrm{blk}$ is a graph homomorphism from $\mathcal G$ into the reachability relation of $\mathcal H$, its transitive closure. (b) An arc maps to one or more paths. On each, the coupled wires carry the coupling noted, and every other wire is present in every class or leaves with the arc's target. So an arc exists exactly when any of its paths does: N-13's arc from N-10, for instance, rests on C-K3 or C-K4. (c) Every block of section 4.2 is the image of a node, and every wire of sections 4.3 and 4.4 lies on the image of an arc. (d) Every arc but those into N-5 and N-6 maps into section 4's step unrolled. (e) $\mathcal G$ is acyclic.
+
+Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the coupling noted. (c): the node table names all twenty blocks, and the arc table names W-1 to W-52. (e): $\mathcal H$ is acyclic. Each step is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
+
+So each block is a slot for one to three of the diagram's variables, and each wire a slot for its arcs (CON-25). The step DAG has no block or wire the diagram does not account for, and the diagram has no arc the wiring does not carry.
+
+## 6. The game reading
+
+The architecture reads as a canonical-form cooperative potential game (CON-2, CON-17; 10:01, 10:17). The reading maps the step to players, admissible actions, dynamics and a shared potential. It states what an instance must supply before stability or convergence can be analysed, and it defines the expected and measured change by which a game is analysed (09:43). It derives no new result and claims no guarantee (G4).
+
+### 6.1 Players and player types
+
+| Game element | Here | Section |
+|---|---|---|
+| players | the actors $\alpha \in \mathcal A$, the instance's; a class declares none (F-B36) | 2.5 |
+| player types | role sets $\rho(\alpha) \subseteq R$ | 2.5 |
+| state; information | $x \in X$; the listing $\Lambda_{n'}^\alpha$, on a belief that may be stale | 1.2; 4.10 |
+| admissible actions | $U_\alpha(\hat x) \cup \{\varnothing\}$, within $U^{\circ}(\xi) \cup \{\varnothing\}$ | 1.5 |
+| strategies; move order | $\pi_\alpha$; the arrival order $\psi$ | 6.2 |
+| dynamics | $h$, with the disturbances $(w, \omega)$ | 4 |
+| potential; utilities | $J = \lambda^{\top} L$; minus $J \circ \mathrm{ex}$ on the next state, common to all | 6.3; 6.4 |
+| the diagram | decision nodes N-6; utility nodes N-27 | 5 |
+
+With the role policy null, every verified actor holds $\{\mathrm{none}\}$, and there is one player type (CON-14; 10:23). With roles, a type is a role set. It is a single role when each actor holds one, but an actor may hold several (C-B4).
+
+Proposition 5. $U_\alpha(\hat x)$ depends on $\alpha$ only through $\rho(\alpha)$. So actors of one type have the same admissible actions on the same belief, and the game is symmetric within each type.
+
+Proof. $U_R$ reads $\rho(\alpha)$, the name $\iota(u)$ and the stage, never the actor (section 2.5). $U_P$ reads no actor (section 1.5). $\square$
+
+The symmetry is of the game, not of play: actors of one type may follow different strategies.
+
+Departure DEP-13. terms.md maps GDS's admissible input space, `U_x`, to the process's admissibility alone, the role check being a second check (Δ-10). Here the game's admissible set is $U_\alpha$, the role factor included, as section 1.5 defines it. Δ-10 is settled in the glossary (D-3) by the scope's default.
+
+### 6.2 Strategy and arrival order
+
+A strategy $\pi_\alpha$ of actor $\alpha$ maps the actor's history up to index $n$, its listings $\Lambda_{n'}^\alpha$ and the results of its own earlier proposals, to a proposal in $\mathcal U \cup \{\varnothing\}$. It fills the decision node N-6. A strategy profile is $(\pi_\alpha)_{\alpha \in \mathcal A}$. A strategy that picks a row its listing permits proposes inside $U_\alpha$ on the listing's belief. A proposal outside $U_\alpha$ is refused, and moves the state as none would (section 1.4, the refused row). So letting strategies range over all of $\mathcal U$ changes nothing.
+
+Strategies are the agents', outside byoo: people, programs or models. The architecture fixes their type, not their form.
+
+The arrival order $\psi : \mathbb N \to \mathcal A$ says which actor is processed at each index. It selects only actors who propose, since $\varnothing$ is never processed (section 5.1). With the staleness $n - n'$ of each processed listing, it is the interleaving of section 4.9. One actor moves at each index: the game is played by sequential unilateral moves, as a discrete event system (CON-24).
+
+Departure DEP-14. terms.md gives GDS's Policy and Decision no counterpart, since decisions are the operators' and byoo mediates (Δ-9). Here the base's checks are Policy blocks and $d_n$ the step's decision (sections 1.4 and 4); the actors' proposals are the influence diagram's decision nodes, owned by the actors; and the closed loop fills request with their strategies, as a Policy. byoo still makes no actor's choice. The reading follows the direction of 09:05 to draw a multi-agent influence diagram and map it to a computation DAG; Δ-9 is settled in the glossary (D-3) by the scope's default.
+
+### 6.3 The potential function
+
+The potential is a weighted sum of the loss components:
+
+$$
+J(\hat x) = \lambda^{\top} L(\hat x) = \sum_{i=1}^{m} \lambda_i L_i(\hat x) \in \mathbb R_{\ge 0}, \qquad \lambda \in \mathbb R_{\ge 0}^{m}.
+$$
+
+- The weights $\lambda$ are the analysis's: a class declares no potential. An action's directional rule declares its own weights $\nu$. Where they equal $\lambda$, that action's rule is a test of estimated descent of $J$; if every directional rule declares the same weights, taking $\lambda$ equal to them serves them all. Under the elementwise rule, any $\lambda$ will do.
+- $J \ge 0$, since every loss is non-negative.
+- With no metric part, $m = 0$ and $J = 0$. $J$ is also constant when the losses read nothing, with C-K3's and C-K4's bindings null. A constant potential makes every admissible play an equilibrium, and the reading says nothing beyond the laws of motion.
+- $J$ reads $\hat\xi$ and $\sigma$, never $y$ (section 2.3). On the state itself it is $J \circ \mathrm{ex}$.
+
+That the losses are shared, with no per-player payoff, is the records' (Δ-8) and his framing (09:40). It is not a departure: no declaration changes, and the analysis adds the weights.
+
+### 6.4 The canonical form
+
+Fix an index $n$, the actor processed, $\alpha = \psi_n$, the state $x_n$ and the disturbances $(w_n, \omega_n)$. For $u \in \mathcal U$, let $x^{u}_{n+1} = h(x_n, \eta, (w_n, \omega_n))$, where the request $\eta$ carries $\alpha$'s credential and $u$. Let $x^{\varnothing}_{n+1} = (w_n(\xi_n), \sigma_n, y_n)$, the next state when nothing lands. This is the one-step game at $(n, x_n, w_n, \omega_n)$. Every player's cost of $u$ is $J(\mathrm{ex}(x^{u}_{n+1}))$, and its utility is the negative. The utilities are common, so the game is cooperative in the sense of cooperative control.
+
+Proposition 6 (the canonical form). For every player and every $u, u' \in \mathcal U \cup \{\varnothing\}$, the change in that player's cost when $\alpha$ deviates from $u$ to $u'$ is
+
+$$
+J(\mathrm{ex}(x^{u'}_{n+1})) - J(\mathrm{ex}(x^{u}_{n+1})).
+$$
+
+So $J \circ \mathrm{ex}$ is an exact potential of every one-step game. Further:
+- (a) a proposal outside $U_\alpha(\hat x_n)$, or one refused at landing, gives $x^{u}_{n+1} = x^{\varnothing}_{n+1}$. In effect deviations range over $U_\alpha(\hat x_n) \cup \{\varnothing\}$, the protocol's restriction, which lies within what the world admits;
+- (b) the measurement is neutral: for $u = a_y$, $J(\mathrm{ex}(x^{u}_{n+1})) = J(\mathrm{ex}(x^{\varnothing}_{n+1}))$;
+- (c) if $\hat x_n$ is exact on the losses' inputs, $w_n$ leaves them unchanged, the as-if belief is exact for $u$, and $u$ lands, then $\lambda^{\top} \Delta(\hat x_n, u) = J(\mathrm{ex}(x^{u}_{n+1})) - J(\mathrm{ex}(x^{\varnothing}_{n+1}))$. The estimate is then the actor's prediction of its deviation from none.
+
+Proof. The costs are common, so the displayed change is the potential's change by definition. (a) is section 1.4's refused row with section 1.5. (b): the measurement's landing changes only $y$, and $L$ reads no $y$ (section 2.3). (c): under its premises $L(\hat x_n) = L(\mathrm{ex}(x^{\varnothing}_{n+1}))$ and $L(\tilde x(\hat x_n, u)) = L(\mathrm{ex}(x^{u}_{n+1}))$. $\square$
+
+The proposition is an identity, as for any identical-interest game (Monderer and Shapley, *Games and Economic Behavior* 14, 1996). Its content is the form. There is a state; laws of motion in which one player moves at a time; a protocol that restricts each move; and a potential shared by all. That is a state-based potential game (Marden, *Automatica* 48, 2012). In its terms the potential is $\Phi(x, u) = J(\mathrm{ex}(x^{u}))$, where $x^{u}$ is the next state under $u$ and the step's disturbances, and the null action is $\varnothing$, whose next state is the refused row's. Beside the identity above, Marden's form asks a condition of the dynamics: moving on under the null action does not raise the potential, $\Phi(x^{u}, \varnothing) \le \Phi(x, u)$. Here that holds exactly when outside change does not raise $J \circ \mathrm{ex}$, with equality when it does not move it. Otherwise outside change enters the residual (section 6.6). The rule check is an optional filter on moves. Under an action's directional rule with $\nu = \lambda$, or the elementwise rule, an action of $\operatorname{dom}(\mathrm{rule})$ lands only as an estimated weak improvement on none. Under inform only, nothing is filtered. In the influence diagram every decision node's owner shares the same utility nodes: $\mathcal G$ is a team diagram.
+
+The measurement changes no potential. What it changes is what is known, and, through guards that read $\mathrm{idx}(y)$, which moves are admissible next (section 2.3).
+
+### 6.5 Analysis data
+
+The form admits analysis once an instance is given; it guarantees nothing without the specific policies and plant dynamics (10:17). Before a stability or convergence analysis, the instance must supply the following. These are data for analysis, never admission rules: a class whose instance lacks them, or supplies poor ones, still builds, verifies and runs (12:09; CON-31).
+
+| Datum | What it fixes | Who supplies it | Where it enters |
+|---|---|---|---|
+| the players $\mathcal A$ with their claims $\gamma$, and so $\rho$ and the player types | the actor plate; N-8, N-9 | the instance's authority | identify; role assignment |
+| the strategies $\pi_\alpha$, or a class of them such as better replies | the decision nodes N-6 | the agents, as the analysis assumes them | request, in the closed loop |
+| the plant dynamics: the law of outside change on $\mathcal W$, within $K^{\mathrm{ext}}$ and $\Upsilon_D$; the systems' effects $\delta_{a,p}$ and answers $\mathrm{ans}$; the law of the dispositions on $\Omega$ | N-2, N-3, N-19, N-20 | the world and the instance's systems; the class bounds them by declaring $K^{\mathrm{ext}}$ and $\Upsilon_D$ | disturbance input; land |
+| the weights $\lambda$ | $J$ and the utility nodes | the analysis, or the class's $\nu$ | 6.3 |
+| the oracle behaviour: whether each $\ell_i$ is a function of its inputs, and its error against what it scores | N-14 and so $L$ | the instance | oracle calls |
+| the interleaving: the law of $\psi$, bounds on $n - n'$, and when measurements are proposed | N-4; CL-3; the windows of 6.6 | the running instance | request |
+| the initial state $x_0$ | N-1 | the instance | the initial condition |
+| the observer's fidelity: $\hat\xi$ against $\xi$ on the variables read | N-10 | the instance's adapters | observe |
+| the systems' affordance $\mathrm{Aff}_S$ | $U^{\circ}$ and $U_P^{1}$ | the instance's systems | observe |
+| the persistence settings: $\chi$, or $N_B$ naming the decision kind | whether the expected reduction can be read (6.6) | the instance; the class's logging policy | verbose persistence; logging rules |
+
+The class supplies everything else. Its declarations fix the laws of motion and the losses, and, with $\mathrm{Aff}_S$ and $\rho$ from the instance, the admissible sets $U_\alpha$. R-10 asks that the synthetic instance of the executable specification state one set of these data and run both analyses of section 6.6 on it.
+
+### 6.6 Expected reduction, measured change and residual
+
+The two computations of section 2.3 give two analyses, kept apart (CON-16, CON-17; 09:43, 10:27). Count the measurements that land by $j = 1, 2, \ldots$. The $j$-th lands at index $n_j$ and writes $y_{n_j+1} = (L(\hat x_{n_j}), n_j)$. Take one version of the metric vector throughout (C-P3.1).
+
+**The measured change** between measurements $j-1$ and $j$ is
+
+$$
+L(\hat x_{n_j}) - L(\hat x_{n_{j-1}}) \in \mathbb R^{m}.
+$$
+
+The state holds only the latest $y$, so an analysis collects the successive values: from the measurement events, where they are persisted, or from the replies to the measurements, whose decision carries $L(\hat x_{n_j})$.
+
+**The expected reduction** over the same window is minus the sum of the estimates of the actions that landed with one:
+
+$$
+\mathrm{Exp}_j = -\sum_{n_{j-1} < n < n_j,\; u_n \text{ landed, of an action in } \operatorname{dom}(\mathrm{rule})} \Delta(\hat x_n, u_n) \in \mathbb R^{m}.
+$$
+
+Each term is the estimate computed in the act's own check at index $n$, on the belief that step read. It is read from the record, where the decision events carry it (section 2.4). So it needs $\chi = \top$, or a logging rule that names the decision kind in $N_B$.
+
+**The residual** is their gap:
+
+$$
+\mathrm{Res}_j = L(\hat x_{n_j}) - L(\hat x_{n_{j-1}}) + \mathrm{Exp}_j, \qquad\text{so}\qquad L(\hat x_{n_j}) - L(\hat x_{n_{j-1}}) = -\mathrm{Exp}_j + \mathrm{Res}_j .
+$$
+
+| Source of residual | How it enters | Absent when |
+|---|---|---|
+| outside change | $\xi^{+} = \delta_{a,p}(w(\xi))$ moves the losses' inputs | no variable the losses read is in $K^{\mathrm{ext}}$ |
+| landed actions with no estimate | their whole effect on the losses | every action whose writes or moves the losses read has a rule; an inform-only rule suffices |
+| the as-if belief | $\tilde x$ takes the declared write values, not $\delta_{a,p}$, and leaves derived variables as they were (gap G-3) | the declared values are what lands, and no loss reads a variable derived from a written one |
+| declared outcomes | deferred, staged or compensated in place of the write (C-B5.15) | none occurs in the window |
+| the oracle | different answers to the same inputs | each $\ell_i$ is a function of its inputs |
+| the observer | a belief that differs from $\mathrm{ex}(x)$ on a variable read | the adapters read exactly |
+
+Proposition 7. (a) Suppose that, in window $j$, every landed action whose writes or moves the losses read lies in $\operatorname{dom}(\mathrm{rule})$; each of their estimates is exact, $L(\hat x_n) = L(\mathrm{ex}(x_n))$ and $L(\tilde x(\hat x_n, u_n)) = L(\mathrm{ex}(x_{n+1}))$; no outside change and no declared outcome touches the losses' inputs; and both measurements read exact beliefs. Then $\mathrm{Res}_j = 0$. (b) Suppose instead only that every landed action of $\operatorname{dom}(\mathrm{rule})$ in window $j$ has a directional rule whose $\nu$ equals $\lambda$, or the elementwise rule. Then $\lambda^{\top} \mathrm{Exp}_j \ge 0$, and
+
+$$
+\lambda^{\top} \big( L(\hat x_{n_j}) - L(\hat x_{n_{j-1}}) \big) \le \lambda^{\top} \mathrm{Res}_j .
+$$
+
+Proof. (a) Take an index $n$ with $n_{j-1} \le n < n_j$. If an action with an estimate landed, $L(\mathrm{ex}(x_{n+1})) - L(\mathrm{ex}(x_n)) = \Delta(\hat x_n, u_n)$ by exactness. Otherwise the losses' inputs do not move: a refusal changes $\xi$ only by outside change, which leaves them; a landed action outside $\operatorname{dom}(\mathrm{rule})$ writes none of them, by premise; the measurement changes only $y$. Summing over the window gives $L(\mathrm{ex}(x_{n_j})) - L(\mathrm{ex}(x_{n_{j-1}})) = -\mathrm{Exp}_j$, and the measurements' beliefs are exact. (b) Each such action passed its rule, so $\lambda^{\top} \Delta \le 0$ for it: directly under $\nu = \lambda$, and since $\lambda \ge 0$ under the elementwise rule. Sum, and apply the identity that defines $\mathrm{Res}_j$. $\square$
+
+So the expected reduction says what the players predicted, the measured change what happened, and the residual is the error term of any analysis made with the estimates. Descent shown for the estimates, as the rule enforces it, carries to the measured potential up to $\lambda^{\top} \mathrm{Res}_j$. The residual's pattern shows its source. Drift in a window with no landing is outside change; error concentrated on one action is that action's estimate. The same oracles compute both sides, so the analysis sees an oracle's inconsistency, not its bias: judging what an oracle scores lies outside the game.
+
+### 6.7 Analysis conditions
+
+Standard results apply when the analysis data meet their conditions. Each row is a condition, not a guarantee. The conditions are diagnostics for analysis, never admission rules: a class that fails every one builds, verifies and runs (12:09; CON-31). An admissible equilibrium is a state $x$ at which no actor has a proposal in $U_\alpha(\mathrm{ex}(x))$ that lowers $J \circ \mathrm{ex}$, the disturbances aside. It minimises the potential over admissible unilateral moves, and need not minimise it globally. A better reply is a proposal that lowers the potential.
+
+| Result | Conditions | Conclusion |
+|---|---|---|
+| finite improvement (Monderer and Shapley, 1996) | $J \circ \mathrm{ex}$ takes finitely many values on the reachable states; every landed action that changes it lowers it strictly; no outside change or declared outcome raises it | finitely many landings change $J \circ \mathrm{ex}$, and it is then constant |
+| sufficient decrease | as above, without finiteness, but every landed action that changes $J \circ \mathrm{ex}$ lowers it by at least a fixed positive amount | since $J \ge 0$, there are at most $J(\mathrm{ex}(x_0))$ divided by that amount such landings |
+| better-reply dynamics reach an admissible equilibrium | one of the two rows above; strategies propose a better reply when one exists; a better reply proposed on a current listing lands; the arrival order processes again every actor with a better reply; listings of bounded staleness, a refused proposal retried on a fresher one | the trajectory reaches an admissible equilibrium after finitely many improving landings |
+| selection of global minimisers, by log-linear learning (Blume, 1993; Marden and Shamma, 2012) | finitely many reachable states; at each index an actor selected at random, each with positive probability; strategies of the binary log-linear form, comparing one trial proposal with none and taking it with a probability that rises smoothly as it lowers $J \circ \mathrm{ex}$, the payoff; every admissible move reversible, so the admissible moves connect the reachable states; no disturbance | the stochastically stable states minimise $J \circ \mathrm{ex}$ on the reachable set |
+| stochastic descent (Robbins and Siegmund, 1971) | the laws of 6.5 given; the conditional expectation of the next potential exceeds the current one by at most a summable sequence | $J(\mathrm{ex}(x_n))$ converges almost surely |
+| a Lyapunov reading of the measured potential | $\lambda^{\top} \mathrm{Res}_j \le 0$ in every window, with the rules of Proposition 7 (b) | the measured potential is non-increasing across measurements |
+
+Three remarks bound the table. The conditions on landed actions are met by the strategies, by the rules and by exact estimates (Proposition 7), together; the rule alone gives only estimated descent. Lifecycles without return deny the reversibility that log-linear learning needs, so for most classes only the local results can apply. And a constant potential makes every row trivial: whether cases reach given stages is then a question for the laws of motion and the strategies, outside the game reading.
+
+**Where the reading weakens.**
+
+| Cause | What weakens | What remains |
+|---|---|---|
+| stale listings, $n' < n$ | a choice best on $\Lambda_{n'}^\alpha$ may not be best at $n$; a refused proposal wastes a move | the act's own checks run on the current belief, so a landed action with a rule is still an estimated improvement; convergence needs bounded staleness |
+| the residual's sources (6.6): outside change, dispositions and declared outcomes, an oracle that is not a function of its inputs | the potential's monotone fall along play, equilibria that stay put, and, for such an oracle, $J$ as a function and Proposition 3 | Proposition 7, with each source in the residual; results conditional on the laws of 6.5 |
+| no metric part, or losses that read nothing | the game, which becomes degenerate | the laws of motion |
+| missing analysis data (6.5): no measurement in a window, a change of metric version, or estimates not persisted | one of the two analyses of 6.6 | the other |
+| no single weighting: elementwise rules only, or directional rules with different weights | a single scalar potential, until the analysis chooses $\lambda$ | estimated descent for every $\lambda \ge 0$ under the elementwise rule |
+| several writes per action (gap G-9) | Proposition 3, and one landing per move | the reading for single writes |
+
+Null roles weaken nothing: they leave one player type. Null logging leaves the measured change, collected from the replies to the measurements. The minimal class, with no metric part, is the degenerate case of the third row.
