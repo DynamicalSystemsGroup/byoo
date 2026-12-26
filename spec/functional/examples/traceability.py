@@ -1,0 +1,461 @@
+"""A requirements-traceability class, worked on the evaluator: the first catalogue example (R-11).
+
+The class, :class:`Trace`, declares:
+
+- the domain: per case a set of requirements (each with a floor and a revision), evidence records
+  (each with its measured value and the revision it covers) and an attestation; the requirements
+  change outside byoo (K_ext), and the step must notice when they do;
+- the process: stages analyse (the entry), review, attest and closed; re-entry to analyse once a
+  requirement has changed since its evidence; a MUST guard on attest that every requirement has
+  evidence, and a MUST NOT that none is outdated;
+- the roles operator, reviewer and engineer, with grants by stage (C-K1): only the engineer attests;
+  the operator, which an assistant may hold, proposes and operates and holds no attestation grant;
+- two losses read from the domain alone (C-K3): untraced requirements and the margin shortfall; the
+  measurement ``a_y``; inform-only rules on record and attest (C-K4's rule only: its bindings to σ
+  and its condition reads are null, since the process never gates on a loss);
+- logging with the verbose mode off: attestations (N_P, reading σ, C-K5), refusals (N_B), and a
+  re-run record (N_D, reading the observation, C-K6) for each ``changed outside`` event.
+
+The instance, :class:`Office`, binds a toy authority, adapters and systems over an in-memory record
+of ``(value, token)``, two oracles and the stores. Its adapters report each outside change to a
+requirements record the first time they see it, as a ``changed outside`` report (W-53), from which
+raise events raises the domain's event. Everything is synthetic.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from typing import NamedTuple
+
+from functional import base as ex
+from functional import byoo as b
+from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
+from functional.model import Binding, Filling, Tier
+
+A_Y = "a_y"
+"""The measurement, which the base supplies with the metric part."""
+VERSION = {"traceability": "1"}
+"""The class's version, in force in every entry it persists."""
+K = ("requirements", "evidence", "attestation")
+"""The domain's variables, held per case."""
+K_EXT = {"requirements"}
+"""The variables the world changes outside byoo."""
+
+
+class Req(NamedTuple):
+    """A requirement: the least acceptable measured value, and a revision its system raises."""
+
+    floor: float
+    rev: int
+
+
+class Ev(NamedTuple):
+    """An evidence record: its id, the measured behaviour, and the requirement revision it covers."""
+
+    record: str
+    value: float
+    rev: int
+
+
+PARAMS = {"open": set(), "record": {"evidence"}, "submit": set(), "pass": set()}
+PARAMS |= {"redirect": set(), "attest": {"attestation"}, "reopen": set()}
+"""The actions A, each with its parameters P_a."""
+AFFORDED = {None: {"open"}, "analyse": {"record", "submit"}, "review": {"pass", "redirect"}}
+AFFORDED |= {"attest": {"attest", "reopen"}, "closed": {"reopen"}}
+"""Aff_P by stage, None for no case yet; closed may be re-entered."""
+MOVES = {"open": "analyse", "record": "analyse", "submit": "review", "pass": "attest"}
+MOVES |= {"redirect": "analyse", "reopen": "analyse"}
+SCOPE = {"analyse": {"evidence"}, "review": set(), "attest": {"attestation"}, "closed": set()}
+"""The write scope of each stage; no stage has an AICC step."""
+
+
+def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
+    """τ_a: each action leads to one stage; attest closes the case."""
+    return Pos("closed", status="closed") if action == "attest" else Pos(MOVES[action])
+
+
+def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
+    """The values a proposal declares for its writes: Wr(a, p) is the parameter of that name."""
+    return {k: p[k] for k in ("evidence", "attestation") if k in p}
+
+
+@dataclass(frozen=True)
+class Belief:
+    """What a condition reads: the case and the observation."""
+
+    case: str | None
+    observation: Mapping[tuple[str, str], Read]
+
+
+def _both(x: Belief) -> tuple[Mapping | None, Mapping] | None:
+    req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
+    return None if req is None or ev is None else (req.value, ev.value or {})
+
+
+def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
+    """The requirements revised after the evidence for them was recorded."""
+    reqs = reqs or {}
+    return tuple(sorted(r for r, q in reqs.items() if r in evidence and evidence[r].rev < q.rev))
+
+
+def all_evidenced(x: Belief) -> bool | None:
+    """The case has a requirements record and every requirement in it an evidence record; cannot
+    be determined unobserved. An absent requirements record is not evidenced."""
+    if (rv := _both(x)) is None:
+        return None
+    return rv[0] is not None and all(r in rv[1] for r in rv[0])
+
+
+def outdated(x: Belief) -> bool | None:
+    """Some requirement of the case changed, outside byoo, after its evidence was recorded."""
+    return None if (rv := _both(x)) is None else bool(changed(*rv))
+
+
+Guards = Mapping[str, tuple[tuple[str, Callable[[Belief], bool | None]], ...]]
+GUARDS: Guards = {
+    "attest": (("MUST", all_evidenced), ("MUST NOT", outdated)),
+    "submit": (("SHOULD", all_evidenced),),
+    "reopen": (("MUST", outdated),),
+}
+"""guard(a): attest needs every requirement evidenced and none outdated; re-entry needs a change."""
+K_PHI = {"all_evidenced": {"requirements", "evidence"}, "outdated": {"requirements", "evidence"}}
+"""The variables each condition reads (C-K2)."""
+MU = {"operators": {"operator"}, "reviewers": {"reviewer"}, "engineers": {"engineer"}}
+"""μ: the authority's claims to roles."""
+GRANTS = frozenset(
+    {("operator", "open", None), ("operator", "reopen", "*")}
+    | {(r, a, "analyse") for r in ("operator", "engineer") for a in ("record", "submit")}
+    | {("reviewer", "pass", "review"), ("reviewer", "redirect", "review")}
+    | {("engineer", "attest", "attest"), ("engineer", "reopen", "*")}
+    | {("reviewer", A_Y, None), ("engineer", A_Y, None)}
+)
+"""Γ (C-K1): role, name and stage, None for no case and ``"*"`` for every stage."""
+LOSSES = ("untraced", "shortfall")
+BETA = {"untraced": ("requirements", "evidence"), "shortfall": ("requirements", "evidence")}
+"""β_i: each loss's input names, each bound to the variable of its name (C-K3 only)."""
+EPS = (0.0, 0.5)
+"""The tolerances ε."""
+RULES = {"record": "inform only", "attest": "inform only"}
+"""rule (C-K4): both estimates are shown, and neither gates."""
+LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "rerun records"}
+"""The named kinds, N_P, N_B and N_D, each with its store."""
+
+
+class Pair(NamedTuple):
+    """OracleInputs, then RawLosses: each loss's on x̂ and, for an estimate, on x̃; the reads."""
+
+    now: tuple
+    as_if: tuple | None
+    reads: Mapping
+
+
+class Estimated(NamedTuple):
+    """An estimate: L̂ and Δ, with the reads."""
+
+    l_hat: tuple
+    delta: tuple
+    reads: Mapping
+
+
+class Measurement(NamedTuple):
+    """L(x̂), each loss against its tolerance, with the reads."""
+
+    values: tuple
+    within: tuple
+    reads: Mapping
+
+
+def _cond(raw: tuple) -> tuple | ex.Ruling:
+    """cond_i: a non-negative number read as a real; anything else is malformed (F-B29)."""
+    ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
+    bad = [("malformed oracle output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
+    return ex.refused(bad) if bad else tuple(float(v) for v in raw)
+
+
+def _inputs(values: Mapping) -> tuple:
+    """Each loss's input values, by case, for every case observed (no position is read)."""
+    cases = sorted({c for c, _ in values})
+    return tuple({c: {k: values.get((c, k)) for k in BETA[n]} for c in cases} for n in LOSSES)
+
+
+@dataclass(frozen=True)
+class Trace:
+    """The class; its grants, guards and rules may be varied."""
+
+    grants: frozenset = GRANTS
+    guards: Guards = field(default_factory=lambda: GUARDS)
+    rules: Mapping[str, str] = field(default_factory=lambda: RULES)
+
+    def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
+        """What observe reads for a proposal: the variables K_φ and β_i name. Log's reads (C-K6)
+        are added by the adapters for each case they report a change to."""
+        guards = self.guards.get(u.action, ())
+        keys = {(u.case, k) for _, phi in guards for k in K_PHI[phi.__name__]}
+        if u.action == A_Y or u.action in self.rules:  # the losses read every held case
+            keys |= {(c, k) for c in cases for k in ("requirements", "evidence")}
+        return sorted(keys)
+
+    def intake(self, i: Mapping) -> dict:
+        d, found = i["draft"], []
+        if d.action == A_Y:
+            found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
+        elif d.action not in PARAMS:
+            found = [("undeclared action", d.action)]
+        elif not set(d.params) <= PARAMS[d.action]:
+            found = [("malformed draft", d.action)]
+        elif d.case not in i["held"].sigma:
+            found = [("case not held", d.action)]
+        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+
+    def role_assignment(self, i: Mapping) -> dict:
+        a = i["actor"]  # ρ(α): the union of μ over the claims
+        roles = None if a is None else frozenset(r for c in a.claims for r in MU.get(c, ()))
+        return {"roles": roles}
+
+    def role_check(self, i: Mapping) -> dict:
+        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        if u is None or roles is None or positions is None:
+            return {"verdict": ex.SKIPPED}
+        at = None if u.action == A_Y else positions[u.case]
+        if any((r, u.action, s) in self.grants for r in roles for s in (at and at.stage, "*")):
+            return {"verdict": ex.Ruling("permit", reads={"positions": {u.case: at}} if at else {})}
+        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+
+    def state_check(self, i: Mapping) -> dict:
+        u = i["proposal"]
+        if u is None or i["positions"] is None:
+            return {"verdict": ex.SKIPPED}
+        if u.action == A_Y:
+            return {"verdict": PERMIT}
+        at, found, warn = i["positions"].get(u.case), [], []
+        if u.action not in AFFORDED[at and at.stage] or not i["afforded"]:
+            found.append(("not afforded", u.action))
+        scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
+        found += [("not permitted", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
+        x, guards = Belief(u.case, i["observation"]), self.guards.get(u.action, ())
+        for strength, phi in guards:
+            v, soft = phi(x), strength.startswith("SHOULD")
+            if v is None or v == strength.endswith("NOT"):
+                kind = (
+                    "cannot be determined" if v is None else "not met" if soft else "not permitted"
+                )
+                (warn if soft else found).append((kind, phi.__name__))
+        keys = [(u.case, k) for _, phi in guards for k in sorted(K_PHI[phi.__name__])]
+        tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
+        reads = {"positions": {u.case: at}, "tokens": tokens}  # no condition reads a position
+        kw = {"warnings": tuple(warn), "reads": reads}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+
+    def loss_inputs(self, i: Mapping) -> dict:
+        u, after = i["proposal"], i["after"]
+        if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
+            return {"queries": None}
+        obs = i["observation"]
+        now = {key: r.value for key, r in obs.items()}
+        declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
+        as_if = None if u.action == A_Y else _inputs(now | declared)  # x̃; σ is not read
+        reads = {"tokens": {key: r.token for key, r in obs.items()}}
+        return {"queries": Pair(_inputs(now), as_if, reads)}
+
+    def loss_evaluation(self, i: Mapping) -> dict:
+        raw = i["raw"]
+        if raw is None:
+            return {"estimate": None, "losses": None}
+        now = _cond(raw.now)
+        if raw.as_if is None:
+            if isinstance(now, ex.Ruling):
+                return {"estimate": None, "losses": now}
+            within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
+            return {"estimate": None, "losses": Measurement(now, within, raw.reads)}
+        l_hat = _cond(raw.as_if)
+        if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
+            return {"estimate": failed, "losses": None}
+        delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
+        return {"estimate": Estimated(l_hat, delta, raw.reads), "losses": None}
+
+    def rule_check(self, i: Mapping) -> dict:
+        u, est = i["proposal"], i["estimate"]
+        if u is None:
+            return {"verdict": ex.SKIPPED}
+        if (form := self.rules.get(u.action)) is None:
+            return {"verdict": PERMIT}
+        if isinstance(est, ex.Ruling):
+            return {"verdict": est}
+        if est is None:
+            return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
+        if form == "inform only" or (form == "elementwise" and all(d <= 0 for d in est.delta)):
+            return {"verdict": ex.Ruling("permit", reads=est.reads)}
+        return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
+
+    def advance(self, i: Mapping) -> dict:
+        d, o, held = i["decision"], i["answer"], i["held"]
+        sigma, y = dict(held.sigma), held.y
+        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+            u = d.proposal
+            if u.action == A_Y:
+                y = (d.losses.values, held.n)
+            else:
+                sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
+        return {"held": HeldState(sigma, y, held.n + 1)}
+
+    def raise_events(self, i: Mapping) -> dict:
+        d, o, after = i["decision"], i["answer"], i["held_after"]
+        who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
+        u = d.proposal
+        case = u.case if u else None
+        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        if o is not None and o.kind in ("landed", "no write"):
+            if u.action == A_Y:
+                events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+            else:
+                at = after.sigma[case]
+                events.append(Event("landing", case, *who, {"answer": o, "position": at}))
+            if u.action == "attest":  # E_P, with the estimate as its justification
+                payload = {"attestation": u.params["attestation"], "estimate": i["estimate"]}
+                events.append(Event("attested", case, *who, payload))
+        elif isinstance(d, ex.Refusal) or o is not None:
+            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+        events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
+        return {"events": tuple(events)}
+
+    def logging_rules(self, i: Mapping) -> dict:
+        positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
+        for e in (e for e in i["events"] if e.kind in LOG):  # T(e)
+            if e.kind == "attested":  # Log reads σ before the step (C-K5)
+                payload = {**e.payload, "from": positions.get(e.case)}
+            elif e.kind == "changed outside":  # Log reads ξ̂ (C-K6): what to re-run
+                rv = _both(Belief(e.case, obs))
+                payload = {"rerun": changed(*rv) if rv else ()}
+            else:
+                payload = dict(e.payload)
+            out.append((e, payload, (LOG[e.kind],)))
+        return {"payloads": tuple(out)}
+
+    def filling(self) -> Filling:
+        """The class's filling: a method per concrete block; C-K4 only through its rule."""
+        slots = [s.name for s in b.STEP.of_tier(Tier.CONCRETE)]
+        fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
+        return Filling(b.STEP, "traceability", fills, (), ("C-K4:binding", "C-K4:condition"))
+
+
+def untraced(cases: Mapping) -> int:
+    """ℓ_1: the requirements, over every case, with no evidence for their current revision."""
+    return sum(
+        r not in (ev := v["evidence"] or {}) or ev[r].rev < q.rev
+        for v in cases.values()
+        for r, q in (v["requirements"] or {}).items()
+    )
+
+
+def shortfall(cases: Mapping) -> float:
+    """ℓ_2, the margin loss: how far current evidence falls below each floor, summed."""
+    return sum(
+        max(0.0, q.floor - ev[r].value)
+        for v in cases.values()
+        for r, q in (v["requirements"] or {}).items()
+        if r in (ev := v["evidence"] or {}) and ev[r].rev == q.rev
+    )
+
+
+def _token(world: Mapping, key: tuple[str, str]) -> int:
+    return world.get(key, (None, 0))[1]
+
+
+def _put(world: dict, key: tuple[str, str], value: object) -> None:
+    world[key] = (value, _token(world, key) + 1)  # any change to a record changes its token
+
+
+TOKENS = {
+    "tok-ash": ex.Who("assistant-1", ("operators",)),
+    "tok-ivy": ex.Who("ivy", ("reviewers",)),
+    "tok-eli": ex.Who("eli", ("engineers",)),
+}
+"""The toy authority's fixed token table: an assistant operator, a reviewer and an engineer."""
+
+
+@dataclass
+class Office:
+    """The instance: an authority, adapters, systems, oracles and stores in memory; χ off."""
+
+    trace: Trace = field(default_factory=Trace)
+    verbose: bool = False
+    tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
+    oracles: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
+    store: list[ex.Entry] = field(default_factory=list)
+    """The verbose store S_χ."""
+    stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
+    """The logging policy's stores."""
+    seen: dict[tuple[str, str], int] = field(default_factory=dict)
+    """The adapters' memory: the token each K_ext record had when they last looked."""
+
+    def identify(self, i: Mapping) -> dict:
+        if stop := ex.ended(i["after"]):
+            return {"actor": None, "verdict": stop}
+        who = self.tokens.get(i["credential"])
+        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        return {"actor": who, "verdict": verdict}
+
+    def observe(self, i: Mapping) -> dict:
+        u, held, world = i["proposal"], i["held"], i["world"]
+        if u is None or ex.ended(i["after"]):  # no system is read (W-13): report it next time
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+        ext = {key: t for key, (_, t) in world.items() if key[1] in K_EXT}
+        news = sorted(key for key, t in ext.items() if self.seen.get(key, t) != t)
+        self.seen |= ext  # a record first seen now is not a change
+        reports = tuple(ex.Report("changed outside", c, {k: world[c, k][0]}) for c, k in news)
+        keys = {*self.trace.reads(u, held.sigma)}  # with Log's reads for each reported case
+        keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
+        # The adapters report an absent record as observed absent: no value, token 0.
+        obs = {key: Read(*world.get(key, (None, 0))) for key in sorted(keys)}
+        afforded = u.action != "attest" or bool(u.params.get("attestation"))  # no empty rationale
+        out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
+        return out | {"last": None if held.y is None else held.y[1], "reports": reports}
+
+    def oracle_calls(self, i: Mapping) -> dict:
+        q = i["queries"]
+        if q is None:
+            return {"raw": None}
+
+        def ell(inputs: tuple) -> tuple:
+            return tuple(f(v) for f, v in zip(self.oracles, inputs, strict=True))
+
+        return {"raw": Pair(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
+
+    def land(self, i: Mapping) -> dict:
+        d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
+        for key, value in shock.change.items():  # w: outside change, never overwritten
+            _put(world, key, value)
+        if not isinstance(d, Permit):
+            return {"answer": None, "world": world}
+        if shock.disposition != "answer":
+            return {"answer": Outcome("cannot be determined"), "world": world}
+        moved = any(held.sigma.get(c) != at for c, at in d.reads.get("positions", {}).items())
+        if moved or any(_token(world, k) != t for k, t in d.reads.get("tokens", {}).items()):
+            return {"answer": Outcome("stale"), "world": world}
+        u = d.proposal
+        for k, value in (writes := effect(u.action, u.params)).items():
+            _put(world, (u.case, k), value)
+        kind = "landed" if writes or u.action == A_Y else "no write"
+        return {"answer": Outcome(kind, tuple(sorted(writes))), "world": world}
+
+    def persist(self, i: Mapping) -> dict:
+        z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])
+        self.store.extend(z)
+        return {"entries": z}
+
+    def logging_pipeline(self, i: Mapping) -> dict:
+        entries = []
+        for e, payload, stores in i["payloads"]:
+            entries.append(z := ex.entry(e, payload, versions=VERSION))
+            for s in stores:
+                self.stores.setdefault(s, []).append(z)
+        return {"entries": tuple(entries)}
+
+    def binding(self) -> Binding:
+        """The instance's binding of the class's filling."""
+        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
+        binds["verbose persistence"] = self.persist if self.verbose else None
+        return Binding(self.trace.filling(), "office", binds)

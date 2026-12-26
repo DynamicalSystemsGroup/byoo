@@ -1,0 +1,271 @@
+"""The requirements-traceability catalogue class runs on the evaluator (R-11).
+
+Each test is named for what it shows, so that the functional requirements can cite it (D-4).
+"""
+
+from dataclasses import replace
+
+import pytest
+from functional import byoo
+from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
+from functional.evaluate import Evaluator, ValueTypeError, run
+from functional.examples.traceability import (
+    GUARDS,
+    VERSION,
+    Ev,
+    Office,
+    Req,
+    Trace,
+    all_evidenced,
+)
+from functional.gds_bridge import build, verify
+from functional.model import Binding, Filling, NullPartError, Tier, WrongTierError
+
+REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
+REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}  # R1 tightened outside byoo
+X0 = {"world": {("c1", "requirements"): (REQS, 1)}, "held": HeldState({"c1": None, "c2": None})}
+EVIDENCE = {"R1": Ev("ev-1", 0.97, 1), "R2": Ev("ev-2", 4.0, 1)}  # R2 falls 1.0 short
+TO_ATTEST = [
+    ("ash", "open", "c1"),
+    ("ash", "record", "c1", {"evidence": EVIDENCE}),
+    ("ash", "submit", "c1"),
+    ("ivy", "pass", "c1"),
+]
+ATTEST = ("eli", "attest", "c1", {"attestation": "Meets intent; R2 accepted at 4.0"})
+MEASURE = ("eli", "a_y", None)
+REOPEN = ("eli", "reopen", "c1")
+NO_ROLE = ("role check", ("not permitted to the role",), ("attest",))
+
+
+def ask(who, action, case, params=None, shock=None):
+    return {
+        "request": {"credential": f"tok-{who}", "draft": Act(action, case, params or {})},
+        "disturbance input": {"disturbance": shock or Shock()},
+    }
+
+
+def play(office, moves, x0=X0):
+    return run(office.binding(), x0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
+
+
+def decision(out):
+    return out["reply.result"].decision
+
+
+def refusals(out):
+    d = decision(out)
+    return d.refusals if isinstance(d, Refusal) else ()
+
+
+def answers(r):
+    return [o["reply.result"].answer and o["reply.result"].answer.kind for o in r.outputs]
+
+
+def stale_attest():
+    """Up to the attest stage, then an attestation whose requirement changes before it lands."""
+    return [*TO_ATTEST, ask(*ATTEST, shock=Shock({("c1", "requirements"): REVISED}))]
+
+
+@pytest.mark.parametrize("verbose", [False, True])
+def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block(verbose):
+    binding = Office(verbose=verbose).binding()
+    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
+    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert all(callable(f) for f in binding.filling.fills.values()) and not binding.folded
+    assert binding.filling.off == {"C-K4:binding", "C-K4:condition"}  # only the rule of C-K4
+    step, dropped = binding.reduce(), set() if verbose else {"verbose persistence"}
+    assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
+    gone = {byoo.WIRES["W-20"], byoo.WIRES["W-25"]} | ({byoo.WIRES["W-42"]} if dropped else set())
+    assert set(step.wires) == set(byoo.STEP.wires) - gone
+    verdict = verify(*build(step))
+    assert verdict.ok and tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS
+
+
+def test_a_requirement_set_moves_from_analysis_to_closed():
+    r = play(Office(), [*TO_ATTEST, ATTEST, MEASURE])
+    assert [x["held"].sigma["c1"] for x in r.trajectory] == [
+        None, Pos("analyse"), Pos("analyse"), Pos("review"), Pos("attest"),
+        Pos("closed", status="closed"), Pos("closed", status="closed"),
+    ]  # fmt: skip
+    assert answers(r) == ["no write", "landed", "no write", "no write", "landed", "landed"]
+    world = {k: v for k, (v, _) in r.trajectory[-1]["world"].items()}
+    assert world == {
+        ("c1", "requirements"): REQS,
+        ("c1", "evidence"): EVIDENCE,
+        ("c1", "attestation"): ATTEST[3]["attestation"],
+    }
+    assert r.trajectory[-1]["held"].sigma["c2"] is None  # no other case moves
+
+
+def test_only_the_engineer_attests_and_only_at_the_attest_stage():
+    for who in ("ash", "ivy"):  # the assistant operator and the reviewer
+        r = play(Office(), [*TO_ATTEST, (who, *ATTEST[1:])])
+        assert refusals(r.outputs[-1]) == (NO_ROLE,)  # afforded and evidenced: the role refuses
+        assert r.trajectory[-1]["held"].sigma["c1"] == Pos("attest")
+    early = play(Office(), [*TO_ATTEST[:2], ATTEST])
+    assert NO_ROLE in refusals(early.outputs[-1])  # the engineer's grant names the attest stage
+    assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permit)
+    assert refusals(play(Office(), [("ash", "a_y", None)]).outputs[0])[0][0] == "role check"
+    assert answers(play(Office(), [("ivy", "a_y", None)])) == ["landed"]  # the reviewer measures
+    engineer = [TO_ATTEST[0], ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")]
+    assert answers(play(Office(), engineer)) == ["no write", "landed", "no write"]
+    operator = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
+    assert operator.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
+    unheld = play(Office(), [("ash", "open", "c9")])
+    assert refusals(unheld.outputs[0]) == (("intake", ("case not held",), ("open",)),)
+
+
+def test_the_attest_guard_refuses_a_requirement_without_evidence():
+    partial = ("ash", "record", "c1", {"evidence": {"R1": EVIDENCE["R1"]}})
+    r = play(Office(), [TO_ATTEST[0], partial, *TO_ATTEST[2:], ATTEST])
+    assert refusals(r.outputs[-1]) == (("state check", ("not permitted",), ("all_evidenced",)),)
+    assert ("c1", "attestation") not in r.trajectory[-1]["world"]
+    warned = decision(r.outputs[2]).warnings  # submit's SHOULD on the same condition only warns
+    assert warned == (("not met", "all_evidenced"),)
+    none = play(Office(), [TO_ATTEST[0], *TO_ATTEST[2:], ATTEST])  # no evidence record at all
+    assert refusals(none.outputs[-1]) == refusals(r.outputs[-1])  # observed absent, not unknown
+    bare = [(w, a, "c2", *p) for w, a, _, *p in [*TO_ATTEST[:1], *TO_ATTEST[2:], ATTEST]]
+    no_reqs = play(Office(), bare)  # c2 has no requirements record: nothing is evidenced
+    assert refusals(no_reqs.outputs[-1]) == refusals(r.outputs[-1])
+    blank = play(Office(), [*TO_ATTEST, ("eli", "attest", "c1", {"attestation": ""})])
+    assert refusals(blank.outputs[-1]) == (
+        ("state check", ("not afforded",), ("attest",)),
+    )  # Aff_S
+
+
+def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
+    r = play(Office(), stale_attest())
+    out = r.outputs[-1]["reply.result"]
+    assert isinstance(out.decision, Permit) and out.answer.kind == "stale"  # checked on the old
+    after = r.trajectory[-1]
+    assert after["world"][("c1", "requirements")] == (REVISED, 2)  # the outside value is kept
+    assert ("c1", "attestation") not in after["world"]
+    assert after["held"].sigma["c1"] == Pos("attest") and after["held"].n == 5
+    again = play(Office(), [ATTEST], x0=after)  # re-checked on the new: the evidence is outdated
+    outdated = (("state check", ("not permitted",), ("outdated",)),)
+    assert refusals(again.outputs[0]) == outdated
+    ruleless = play(Office(Trace(rules={})), stale_attest())  # the state check's reads alone
+    assert answers(ruleless)[-1] == "stale"
+    unchanged = play(Office(), [*TO_ATTEST, ATTEST, REOPEN])  # re-entry needs a change
+    assert refusals(unchanged.outputs[-1]) == outdated
+    ev, x = Evaluator(Office().binding(), **BASE), play(Office(), TO_ATTEST[:3]).trajectory[-1]
+    later, _ = ev.step(x, ask(*TO_ATTEST[3]))  # the case moves between the checks and landing
+    _, values = ev.step(x, ask("ivy", "redirect", "c1"), late=later)
+    assert values["land.answer"].kind == "stale"  # the positions read are stale-tested
+    other, _ = ev.step(x, ask("ash", "open", "c2"))  # another case moves: c1's action is not stale
+    _, values = ev.step(x, ask("ivy", "redirect", "c1"), late=other)
+    assert values["land.answer"].kind == "no write"
+
+
+def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record():
+    office = Office()
+    fresh = {"evidence": {**EVIDENCE, "R1": Ev("ev-3", 0.995, 2)}}
+    moves = [*stale_attest(), REOPEN, ("ash", "record", "c1", fresh), *TO_ATTEST[2:], ATTEST]
+    r = play(office, moves)
+    assert [x["held"].sigma["c1"].stage for x in r.trajectory[5:]] == [
+        "attest", "analyse", "analyse", "review", "attest", "closed",
+    ]  # fmt: skip
+    [z] = office.stores["rerun records"]
+    env = z.env  # an E_D event from the adapters' report: no actor made the change
+    assert (env.kind, env.case, env.n, env.provenance) == ("changed outside", "c1", 5, "reported")
+    assert env.actor is env.roles is None and env.versions == VERSION
+    assert z.payload == {"rerun": ("R1",)}  # Log reads ξ̂ through C-K6: what to re-run
+    quiet = Office()
+    play(quiet, [*TO_ATTEST, ATTEST, MEASURE])  # no outside change, nothing to re-run
+    assert quiet.stores["rerun records"] == []
+    twice = Office()  # one change, observed by two later steps, is reported once
+    play(twice, [*stale_attest(), ATTEST, REOPEN])
+    assert [z.env.n for z in twice.stores["rerun records"]] == [5]
+    ended = Office()  # an unverified request ends the action: no system is read, nothing reported
+    play(ended, [*stale_attest(), ("zed", "open", "c2"), REOPEN])
+    assert [z.env.n for z in ended.stores["rerun records"]] == [6]
+    aside = Office()  # reported on a step about another case: Log's reads are the adapters' own
+    play(aside, [*stale_attest(), ("ash", "open", "c2")])
+    assert [z.payload for z in aside.stores["rerun records"]] == [{"rerun": ("R1",)}]
+    stale_only = Office()
+    play(stale_only, stale_attest())  # the stale step read the state before the change
+    assert stale_only.stores["rerun records"] == []
+
+
+def test_inform_only_rules_never_refuse_a_rising_estimate():
+    for trace, permitted in ((Trace(), True), (Trace(rules={"record": "elementwise"}), False)):
+        ev = Evaluator(Office(trace).binding(), **BASE)
+        x, _ = ev.step(X0, ask(*TO_ATTEST[0]))
+        _, values = ev.step(x, ask(*TO_ATTEST[1]))
+        assert values["loss evaluation.estimate"].delta == (-2.0, 1.0)  # both traced, R2 short
+        assert isinstance(values["decide.decision"], Permit) is permitted
+    office = Office()
+    play(office, [*TO_ATTEST, ATTEST])
+    [z] = office.stores["attestations"]
+    assert z.payload["estimate"].delta == (0.0, 0.0)  # the justification, logged and not gated
+    assert z.payload["from"] == Pos("attest")  # σ before the step, read through C-K5
+
+
+def test_the_measurement_lands_y_over_every_case():
+    office = Office(verbose=True)
+    r = play(office, [MEASURE, *TO_ATTEST, MEASURE, *stale_attest()[4:], MEASURE])
+    assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
+    assert r.trajectory[6]["held"].y == ((0.0, 1.0), 5)
+    assert decision(r.outputs[5]).losses.within == (True, False)  # against ε = (0, 0.5)
+    assert r.trajectory[-1]["held"].y == ((1.0, 1.0), 7)  # R1's evidence outdated, and not counted
+    assert r.trajectory[-1]["world"] == r.trajectory[-2]["world"]
+    kinds = [(z.env.kind, z.env.provenance) for z in office.store if z.env.kind == "measurement"]
+    assert kinds == [("measurement", "landed")] * 3 and "tok-" not in repr(office.store)
+    assert all(z.env.versions == VERSION for z in office.store)
+    moved = Shock({("c1", "requirements"): REVISED})  # a read record changes before landing
+    stale = play(Office(), [ask(*MEASURE, shock=moved)], x0=r.trajectory[6])
+    assert answers(stale) == ["stale"] and stale.trajectory[-1]["held"].y == ((0.0, 1.0), 5)
+    new = Shock({("c2", "requirements"): REQS})  # a record absent when read, created before landing
+    assert answers(play(Office(), [ask(*MEASURE, shock=new)], x0=r.trajectory[6])) == ["stale"]
+
+
+def test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off():
+    office = Office()
+    moves = [*stale_attest(), REOPEN, ("ivy", "submit", "c1"), ("zed", "open", "c2")]
+    play(office, moves)
+    assert office.store == []  # the verbose mode is off
+    logged = {s: [z.env.kind for z in zs] for s, zs in office.stores.items()}
+    assert logged == {
+        "attestations": [],
+        "case log": ["refusal"] * 3,  # stale, the reviewer's submit, the unverified open
+        "rerun records": ["changed outside"],
+    }
+    entries = [z for zs in office.stores.values() for z in zs]
+    assert all(intact(z) for z in entries)
+    assert not intact(replace(entries[0], payload={"answer": None}))
+    assert office.stores["case log"][0].payload["answer"].kind == "stale"
+    unverified = office.stores["case log"][-1].env
+    assert unverified.actor is unverified.roles is None
+    assert "tok-" not in repr(office.stores)
+
+
+def test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs():
+    never = (("MUST", all_evidenced), ("MUST NOT", all_evidenced))  # unsatisfiable
+    game = Trace(guards={**GUARDS, "attest": never})
+    r = play(Office(game), [*TO_ATTEST, ATTEST, ATTEST])
+    guard = ("state check", ("not permitted",), ("all_evidenced",))
+    assert refusals(r.outputs[-1]) == refusals(r.outputs[-2]) == (guard,)
+    assert r.trajectory[-1]["held"].sigma["c1"] == Pos("attest")  # nothing can close
+
+
+def test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused():
+    f, binds = Trace().filling(), Office().binding().binds
+    with pytest.raises(WrongTierError, match="'observe' is bound, not concrete"):
+        Filling(f.base, f.by, {**f.fills, "observe": Office().observe})
+    with pytest.raises(WrongTierError, match="'rule check' is concrete, not bound"):
+        Binding(f, "office", {**binds, "rule check": Trace().rule_check})
+    with pytest.raises(NullPartError, match="'rule check' is filled"):
+        Filling(f.base, f.by, f.fills, (), ("C-K4:rule", "C-K4:binding"))
+
+
+@pytest.mark.parametrize(
+    ("block", "out"),
+    [("state check", {"verdict": "permit"}), ("loss inputs", {"queries": [0]})],
+)
+def test_a_fill_giving_a_value_of_the_wrong_type_is_refused_at_its_port(block, out):
+    f = Trace().filling()
+    bad = Filling(f.base, f.by, {**f.fills, block: lambda i: out}, (), f.null_couplings)
+    binding = Binding(bad, "office", Office().binding().binds)
+    with pytest.raises(ValueTypeError, match=f"{block}.{next(iter(out))}"):
+        run(binding, X0, [ask(*TO_ATTEST[0])], **BASE)
