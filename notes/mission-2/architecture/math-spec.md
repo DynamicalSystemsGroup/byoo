@@ -5,11 +5,11 @@ WP14b, deliverable D-1. This file states the functional architecture (`functiona
 - each part of a class and each coupling, in mathematical form (sections 2 and 3);
 - one step, and the sequence of states it generates (section 4);
 - how a class is drawn as a multi-agent influence diagram and mapped to a computation DAG (section 5);
-- why a class that type-checks is a cooperative game, with the base as its reference architecture (section 5.5).
+- why a well-typed class, once the record gaps are closed, is a cooperative game, with the base as its reference architecture (section 5.5).
 
 It adds no requirement. Every object traces to a record id (section 6). Where the chief engineer's frame (`MISSION-2-decisions.md`, 26 Dec 09:05 onward) and the records differ, the spec follows the records unless he has ruled, and lists the difference, as a decision for him where his choice would change them. Where the formalisation finds a gap in the records, it names it. Both lists are in section 7. Figures 8 and 9 (`figures/f8-maid.svg`, `figures/f9-step-dag.svg`) draw sections 5.2 and 5.3. The text uses the records' words; their canonical equivalents in control theory, cooperative control and potential games, and each source's name for the same concept, are in `glossary.md`.
 
-**What byoo is.** To a layman, byoo makes a machine-mediated standard operating procedure: a procedure that agents, people or programs, carry out through an MCP server that checks each step, and, once reporting pipelines are attached, a common operating picture of where every case stands. To a control engineer, a class encodes a cooperative control problem, modeled as a potential game whose agent types are heterogeneous and defined by roles: the domain ontology gives the state space, the process ontology the laws of motion, and the loss vector the shared objective. The system is a discrete event system: its steps are indexed by the proposals it processes, not by clock time. The state held and observed through the MCP server is a model, never taken for the world: the authoritative systems hold the world, and the base reads them, writes to them through declared writes, and notices when they move without it (F-B23, F-B28).
+**What byoo is.** To a layman, byoo makes a machine-mediated standard operating procedure: a procedure that agents, people or programs, carry out through an MCP server that checks each step, and, once reporting pipelines are attached, a common operating picture of where every case stands. To a control engineer, a class encodes a cooperative control problem, modeled as a potential game whose agent types are heterogeneous and defined by roles: the domain ontology gives the domain part of the state space, the process ontology the laws of motion, and the loss vector the shared objective. The system is a discrete event system: its steps are indexed by the proposals it processes, not by clock time. The state held and observed through the MCP server is a model, never taken for the world: the authoritative systems hold the world, and the base reads them, writes to them through declared writes, and notices when they move without it (F-B23, F-B28).
 
 **Where this file sits.** Of the three levels of architecture (`notes/architecture-practice.md`), this is the functional one, stated as mathematics, as block diagrams and as influence diagrams with their computation DAGs. The logical architecture (`logical.md`, the contracts) modularises the policies, so that any policy works as long as it conforms to its data standard and the types on every wire match. The physical architecture is the package: abstract base classes, with worked examples showing that byoo truly lets one bring one's own ontology.
 
@@ -36,10 +36,11 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $\hat X_D$ | set | the observations; conditions and losses are maps on it | C-B1.5 |
 | $\check\xi$ | $\hat X_D$ | an analysis's full observation, of every kind, at one time (section 5.5) | |
 | $K^{\mathrm{der}} \subseteq K$; $\mathrm{in}(k) \subseteq K$ | | derived kinds and the kinds each derives from; the value is computed by its authority, outside the core, and is never written | C-P1.8 |
-| $\mathcal T_D \subseteq X_D \times X_D$ | relation | the domain's dynamics: the changes the world admits, by byoo's writes or outside it (section 2.1; Δ-18) | C-P1.3, C-P1.5; Δ-18 |
-| $U_W(\xi) \subseteq \mathcal U$ | set | world-admissible proposals: those whose writes the world admits from $\xi$ (section 2.6) | C-B5.12; Δ-18 |
+| $\Upsilon_D \subseteq X_D \times X_D$ | relation | the domain's dynamics: the changes the world admits, by byoo's writes or outside it (section 2.1; Δ-18) | C-P1.3, C-P1.5; Δ-18 |
+| $U^{\circ}(\xi) \subseteq \mathcal U$ | set | world-admissible proposals: those whose writes the world admits from $\xi$ (section 2.6) | C-B5.12; Δ-18 |
+| $W = \mathcal W \times \Omega$ | set | the disturbances of one step (section 4.2) | `disturbance-formalization.md` |
 | $\mathcal W$ | set of maps $X_D \to X_D$ | outside changes; $w \in \mathcal W$ is one; $\xi \oplus w := w(\xi)$ | F-B23 |
-| $\mathcal D_w$ | finite set | declared writes; each names its kinds, its consistency scope, and the outcome a refused confirm leaves | C-P1.3; C-B1.6 |
+| $\mathrm{DW}$ | finite set | declared writes; each names its kinds, its consistency scope, and the outcome a refused confirm leaves | C-P1.3; C-B1.6 |
 | $O$ | set | an adapter's answer to a write: landed; deferred, staged or compensated (the declared outcome); stale; cannot be determined; and no write, for an action that writes nothing | C-B1.2, C-B1.7, C-B1.10; C-B5.15 |
 | $\Omega$; $\omega$ | set | the answering systems' dispositions, which no part of byoo chooses or sees | section 4.2 |
 | $\mathrm{ans}$ | map to $O$ | the answer a write receives: $o = \mathrm{ans}(d, w, \xi, \omega)$ | C-B1.7 |
@@ -59,7 +60,7 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $P_a$ | set | the parameter space of action $a$ | C-B5.6 |
 | $\mathrm{Pl}$; $\mathrm{Pl}(\sigma_c) \subseteq \mathrm{Pl}$ | finite set | deviation places the process declares; those declared at a position | C-P2.7 |
 | $\mathcal U$ | set | proposals: $(a, p, c)$, or a deviation $(a, p, c, \varpi, \text{why})$ at place $\varpi \in \mathrm{Pl}$ with a rationale | C-B5.6, C-B5.13 |
-| $u_n$; $a_n$ | $\mathcal U$; $A$ | the proposal processed at step $n$, and its action | |
+| $u_n$; $a_n$; $u_n^\alpha$ | $\mathcal U$; $A$; $\mathcal U \cup \{\text{none}\}$ | the proposal processed at step $n$, and its action; actor $\alpha$'s choice at step $n$ (section 5.2) | |
 | $\iota(u)$ | $A \cup \mathrm{Pl}$ | what the role check reads: the action's name, or the place's for a deviation | C-B5.8 |
 | $\mathrm{Aff}_P : \Sigma_\varnothing \to 2^A$ | map | actions the process affords at a position; at $\varnothing$, the start actions of entry stages | C-P2.8, C-P2.10 |
 | $\mathrm{Aff}_S(a,p)$ | $\mathbb B$ | whether each system the action writes or calls declares the affordance, through its adapter | C-B5.12; C-B1.9 |
@@ -70,6 +71,8 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $\mathrm{cov}(\varpi)$ | subset of guards | the guards a deviation at place $\varpi$ departs from (gap G-4) | C-P2.7 |
 | $\tau_a : \Sigma_\varnothing \times P_a \to \Sigma$ | map | the position action $a$ moves a case to | C-P2.10; LB4 |
 | $\mathrm{Wr}(a,p) \subseteq K$ | | the kinds of the declared writes action $a$ makes with parameters $p$ (where this is declared: gap G-1) | C-K2.7 |
+| $\mathrm{Sc}_u$ | subset of $K$ | the write scope at proposal $u$'s case position (section 2.2) | C-K2.5 |
+| $\xi^{+}$; $\sigma^{+}_c$ | | the next domain state and position after one update (section 2.2) | |
 | $\delta_{a,p} : X_D \to X_D$ | map | the effect of those writes when they land; it changes only kinds in $\mathrm{Wr}(a,p)$, and is the identity when $\mathrm{Wr}(a,p) = \emptyset$ | F-B17; C-K2.5 |
 
 ### 1.3 The metric vector
@@ -119,30 +122,31 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $\mathrm{rule} : A \rightharpoonup \mathcal R$ | partial map | which actions need an estimate, under which rule | C-K4.3 |
 | $N_P \subseteq E_P$, $N_D \subseteq E_D$, $N_B \subseteq E_B$ | | triggering kinds: through C-K5, through C-K6, named directly | C-P4.2; C-K5; C-K6 |
 | $\mathrm{Log}_\kappa : \mathfrak E \times X \to$ payloads | map | what is logged for kind $\kappa$: process state for C-K5, declared facts for C-K6 | C-K5.4; C-K6.4 |
-| $M \in \{0,1\}^{5 \times 5}$ | matrix | which pairs of parts a coupling joins (section 3) | `coupling-analysis.md` 2.1 |
+| $M \in \{0,1\}^{5 \times 5}$; $v, v'$ | matrix; part indices 1 to 5 | which pairs of parts a coupling joins (section 3) | `coupling-analysis.md` 2.1 |
 | $\mathrm{Reach}(r)$, $\mathrm{Reach}^{*}(r)$ | subsets of $K$ | the kinds role $r$ can write, and change, through the process (section 3) | `coupling-analysis.md` 2.1 |
 | $U_R(\alpha)$, $U_P^1(\sigma, \hat\xi)$, $U_P(\sigma, \hat\xi)$, $U_\alpha(x)$ | subsets of $\mathcal U$ | role-admissible, first-stage, process-admissible and actor-admissible proposals (section 2) | mission R-16 |
 | $\mathrm{Warn}(\sigma, \hat\xi, u)$ | finite set of guards | the SHOULD and SHOULD NOT guards that fail | C-P2.5 |
 | $K(u) \subseteq K$ | | the kinds the state check reads for $u$ (section 4.4) | C-B5.14 |
 | $g$; $f$; $h = f \circ g$ | maps | the policy, the state update map and the step map in GDS's sense (section 4.2) | `glossary.md` (`gds-core`) |
+| $U_x$; $A_{\mathrm{deps}}$ | `gds-core`'s | the admissible input space; an admissibility constraint's dependencies (cited, section 4.2) | `formal-representability.md`, Definition 1.4 |
 | $\eta_n$ | tuple | the controlled inputs of step $n$ (section 4.2); `gds-core`'s exogenous signal, renamed because $z$ is the log | |
 | $\mathcal D$ | set | decisions: permit, or a finite set of typed refusals | C-B5.11 |
 | $\mathrm{Ev}$ | map to finite subsets of $\mathfrak E$ | a step's raw events from its state, inputs, decision, answer and next state | section 4.2 |
 | $T : \mathfrak E \to \mathbb B$ | predicate | the trigger, on raw events | C-P4.1 |
 | $\Lambda_n^\alpha$ | finite set of rows | actor $\alpha$'s listing at step $n$ (section 4.3) | C-B5.3 |
 | $\psi_n$ | chance variable | which actor's proposal the base processes at $n$ (section 5.2) | |
-| $n'$ | index | a later step, or for the listing an earlier one (sections 4.6, 5.2) | |
+| $n'$; $n^{-}$ | indices | a later step (section 4.6); the step of the listing an agent acts on, $n^{-} \le n$ (section 5.2) | |
 | $\bar n$; $J$; $\mathrm{Exp}_{\bar n}$; $\mathrm{Res}_{\bar n}$ | index; scalar map; vectors | a run's horizon; the potential $\nu^{\top} L$; the expected reduction; the residual (section 5.5) | |
 
 ## 2. The five parts
 
 ### 2.1 The domain ontology: the state space
 
-The domain ontology declares $K$, the values $X_k$, the declared writes $\mathcal D_w$, the derived kinds with their inputs, and its event kinds $E_D$ (C-P1). Its state space is $X_D$.
+The domain ontology declares $K$, the values $X_k$, the declared writes $\mathrm{DW}$, the derived kinds with their inputs, and its event kinds $E_D$ (C-P1). Its state space is $X_D$.
 
 **The world, the model and the observer.** The full state is out in the world. The domain ontology is a model of it: $X_D$ is what the model can represent, and $\xi$ is the world's state as the authoritative systems record it in the model's terms. byoo works as an observer in the control sense: it reads the systems and conditions every check on its observation $\hat\xi$, a belief about the world's state, which may be stale or wrong. Staleness, outside change and the answering systems' dispositions are the places where belief and world part (sections 4.5 and 4.6).
 
-**The domain's dynamics.** The model includes what can change. Its declared writes say what byoo can change and how (C-P1.3); its event kinds name what its facts undergo (C-P1.5). The chief engineer's direction is that the domain ontology be able to include the dynamics that describe what can change: a relation $\mathcal T_D$ of the changes the world admits, whether by byoo's writes or outside it. The records do not yet declare the changes that happen outside byoo; outside change is only noticed (F-B23). That is section 7, Δ-18.
+**The domain's dynamics.** The model includes what can change. Its declared writes say what byoo can change and how (C-P1.3); its event kinds name what its facts undergo (C-P1.5). The chief engineer's direction is that the domain ontology be able to include the dynamics that describe what can change: a relation $\Upsilon_D$ of the changes the world admits, whether by byoo's writes or outside it. The records do not yet declare the changes that happen outside byoo; outside change is only noticed (F-B23). That is section 7, Δ-18.
 
 The base does not hold $\xi$ and never rebuilds it (F-B28). It reads an observation $\hat\xi$ through a domain adapter, each value with its record's token, source and time (C-B1.1, C-B1.5). A derived kind's value is computed by its authority and read with its inputs (C-P1.8).
 
@@ -270,10 +274,10 @@ This is the chief engineer's "which actions $u$ are admissible given which state
 
 Two admissibilities are kept apart, as protocols and institutions keep them apart.
 
-- **World-admissible.** $U_W(\xi)$ is the set of proposals whose writes the world admits from $\xi$: the systems written declare the affordance (C-B5.12; C-B1.9), and each write is a change in $\mathcal T_D$. This is what can be done at all.
+- **World-admissible.** $U^{\circ}(\xi)$ is the set of proposals whose writes the world admits from $\xi$: the systems written declare the affordance (C-B5.12; C-B1.9), and each write is a change in $\Upsilon_D$. This is what can be done at all.
 - **Protocol-admissible.** $U_\alpha(x) = U_R(\alpha) \cap U_P(\sigma, \hat\xi)$ is what the SOP permits: a restriction imposed by policy functions that the base executes and enforces.
 
-The protocol only restricts. The restriction is judged on belief, $\hat\xi$, while the world answers on its state, $\xi$. On a correct belief $U_\alpha(x) \subseteq U_W(\xi)$, because the first stage of the state check requires the system affordance. On a stale or wrong belief the protocol may permit what the world then refuses; the world's answer at landing (the stale test, $o_n$, a declared outcome) is the arbiter, so every action that lands lies in $U_W(\xi)$ (section 4.1). The protocol never enlarges what the world admits.
+The protocol only restricts. The restriction is judged on belief, $\hat\xi$, while the world answers on its state, $\xi$. On a correct belief, $U_\alpha(x) \subseteq U^{\circ}(\xi)$ holds if the class's declared writes are among the changes the world admits: the first stage of the state check requires the system affordance, but nothing yet checks the declared writes against $\Upsilon_D$, which the records do not declare (Δ-18). On a stale or wrong belief the protocol may permit what the world then refuses; the world's answer at landing (the stale test, $o_n$, a declared outcome) is the arbiter, so every action that lands lies in $U^{\circ}(\xi)$ (section 4.1). The protocol never enlarges what the world admits.
 
 ## 3. The couplings as cross terms
 
@@ -343,7 +347,7 @@ At index $n$ the state is $x_n = (\xi_n, \sigma_n)$. A request arrives with a cr
 
 ### 4.2 In GDS form
 
-GDS writes one step as $h = f \circ g$: a policy $g$ maps state and inputs to a decision, and the state update map $f$ maps state and decision to the next state (`docs/framework/guide/glossary.md`; `docs/research/formal-representability.md`, Definition 1.4). With disturbances, $f : X \times D \times W \to X$, and no disturbance may enter $g$ (`disturbance-formalization.md`, DST-001). A disturbance is the output of a boundary action with no inputs. Here:
+GDS writes one step as $h = f \circ g$: a policy $g$ maps state and inputs to a decision, and the state update map $f$ maps state and decision to the next state (`docs/framework/guide/glossary.md`; `docs/research/formal-representability.md`, Definition 1.4). With disturbances, $f : X \times \mathcal D \times W \to X$, and no disturbance may enter $g$ (`disturbance-formalization.md`, DST-001). A disturbance is the output of a boundary action with no inputs. Here:
 
 - the controlled inputs are $\eta_n = (\text{credential}, u_n)$. The actor $\alpha$ is identify's output, not an input;
 - $g(x_n, \eta_n) = d_n$, steps 1 to 5. Inside $g$ two outside systems are read: the authority, whose answer gives $\alpha$ and $\rho(\alpha)$, and the adapters, which give $\hat\xi_n$ or cannot say. Both are exogenous signals that $g$ reads, issued after identify;
@@ -434,7 +438,7 @@ From a class's declarations alone, the diagram of step $n$ is determined as foll
 | $\xi_{n,k} \to \varphi_n$ for $k \in K_\varphi$ | C-K2.3 |
 | $\xi_{n,k} \to L_n$ for $k \in \beta_i(\mathrm{In}_i)$ | C-K3 |
 | $\sigma_n, \varphi_n, \rho, L_n, \xi_n \to \Lambda_n^\alpha$ | the listing: $\Gamma$ (C-K1), affordance and guards (C-P2), scopes (C-K2), estimates per named candidate (C-K4, C-K3.6) |
-| information: $\Lambda_{n'}^\alpha \to u_n^\alpha$, for one $n' \le n$ | what an agent sees before acting, possibly earlier (F-B21, F-I6; C-B5.3) |
+| information: $\Lambda_{n^{-}}^\alpha \to u_n^\alpha$, for one $n^{-} \le n$ | what an agent sees before acting, possibly earlier (F-B21, F-I6; C-B5.3) |
 | $u_n^{\alpha}$ for every $\alpha$, $\psi_n \to$ the act's checks | the processed proposal |
 | $\rho, \sigma_n, \varphi_n, L_n, \xi_n \to$ the act's checks $\to d_n$ | the same checks as the listing (C-B5.4) |
 | $d_n, w_n, \xi_n, \omega_n \to o_n$ | the answering system (C-B1.7) |
@@ -469,6 +473,7 @@ Each node of section 4.1 gets a rank (figure 9):
 | 7 | raw event log: $\mathrm{Ev}$ | output map |
 | 8 | logging policy: $T$, $\mathrm{Log}$ | output map |
 | 9 | logging pipeline: $\mathrm{Env}$, hash, link, append | output map, writing store state outside $X$ |
+| — | the partitions $Z$ | store state outside $X$, written only by rank 9; not a block |
 
 **Blocks are slots for computations; wires are slots for data flows.** In the reference architecture each block is a slot that a computation fills, and each wire a slot for a typed flow of data. Some slots the base fills itself; the rest are filled by the class's policies or the instance's bindings. A coupling does not carry data: it fills parameters of block slots ($\Gamma$, $K_\varphi$, $\mathrm{Sc}$, $\beta$, $\mathrm{rule}$, $N_P$, $N_D$). Figure 9 draws exactly these blocks and wires.
 
@@ -506,7 +511,8 @@ Each node of section 4.1 gets a rank (figure 9):
 | W16 | update | raw event log | $x_n$, $x_{n+1}$; $o_n$ |
 | W17 | raw event log | logging policy | $\mathcal E_n$ |
 | W18 | logging policy | logging pipeline | each triggered event with its payload |
-| W19 | logging pipeline | partitions | $z_e$, with envelope and link; $Z_n \to Z_{n+1}$ |
+| W19 | logging pipeline | partitions | $z_e$, with envelope and link |
+| W20 | partitions at $n$ | partitions at $n+1$ | the partition heads, carried across the step |
 
 **Map from diagram to DAG.**
 - The act's checks of section 5.2 are ranks 3 to 5; $d_n$ is rank 5.
@@ -516,9 +522,9 @@ Each node of section 4.1 gets a rank (figure 9):
 
 **Where the losses sit.** The chief engineer's $y = \mathrm{Loss}(x,u)$ and the log are outputs, which `gds-core` would draw as ControlAction blocks ("Output observable y = C(x, d)", `blocks.md`), and terms.md maps the vector to `StateMetric`. Here $L$ is computed inside the estimate, at rank 4, because it is computed only where an action needs an estimate and feeds the decision (C-P3.6; C-K4). That difference is section 7, Δ-15.
 
-**Proposition 5.** Within a step every arc goes from a lower rank to a higher one, so one step is a DAG. Between steps there are only two kinds of arc: from rank 6 at $n$ into the state at $n+1$ (the temporal loop on $X$), and from rank 9 at $n$ to rank 9 at $n+1$ (the partition heads, store state outside $X$). So the graph unrolled over any number of steps is a DAG.
+**Proposition 5.** Within a step every arc goes from a lower rank to a higher one, so one step is a DAG. Between steps there are only two kinds of arc: from rank 6 at $n$ into the state at $n+1$ (W13, the temporal loop on $X$), and from the partitions at $n$, written by rank 9, to the partitions at $n+1$ (W20, the partition heads, store state outside $X$). So the graph unrolled over any number of steps is a DAG.
 
-*Proof.* The arcs of section 4.1 and the wires W1 to W19 go forward in rank. Three facts rule out a backward arc:
+*Proof.* The arcs of section 4.1 and the wires W1 to W20 go forward in rank, except W13 and W20, the two arcs between steps. Three facts rule out a backward arc:
 - a derived kind is computed by its authority from observed inputs and read at rank 3, never from an estimate (C-P1.8);
 - a guard reads no estimate; only the rule at rank 4 does (C-K2.4; F-B16);
 - no check reads the raw event log or the stores (C-P4.6; C-K6.7; F-B28).
@@ -539,7 +545,7 @@ In the step DAG the agents are exogenous: their proposals are BoundaryActions, a
 
 | Policy | Type | Part or coupling |
 |---|---|---|
-| the domain's kinds and declared writes | $K$, $X_k$, $\mathcal D_w$ | C-P1 |
+| the domain's kinds and declared writes | $K$, $X_k$, $\mathrm{DW}$ | C-P1 |
 | the laws of motion | $\tau_a : \Sigma_\varnothing \times P_a \to \Sigma$; $\mathrm{Aff}_P : \Sigma_\varnothing \to 2^A$ | C-P2 |
 | each guard's condition | $\varphi : \hat X_D \to \mathbb B_?$, reading $K_\varphi$ | C-P2, C-K2 |
 | each loss | $L_i : \hat X_D \to \mathbb R_{\ge 0}$, reading $\beta_i$ | C-P3, C-K3 |
@@ -548,7 +554,7 @@ In the step DAG the agents are exogenous: their proposals are BoundaryActions, a
 | the roles and permissions | $\mu$: a claim to $2^R$; $\Gamma \subseteq R \times (A \cup \mathrm{Pl} \cup \{(s,\text{confirm})\})$ | C-P5, C-K1 |
 | the write scopes | $\mathrm{Sc} : S \cup \bigcup_s \{s\} \times Q(s) \to 2^K$ | C-K2 |
 
-**Assembly is type checking.** Each coupling fills parameters of the block slots of section 5.3. Assembly checks that every name a coupling uses resolves in the parts it joins, that each filled parameter has the type its slot requires, and that no coupling fills a structural zero of $M$ (couplings.md M-1 to M-4; the C-P and C-K refusals). Once gaps G-1, G-5, G-7, G-8, G-10 and G-11 are closed, and assembly also checks that derivations form no cycle (Proposition 4's premise), a class that assembles is well typed: every map of sections 2 to 4 is defined on its arguments, and the step DAG of section 5.3 exists.
+**Assembly is type checking.** Each coupling fills parameters of the block slots of section 5.3. Assembly checks that every name a coupling uses resolves in the parts it joins, that each filled parameter has the type its slot requires, and that no coupling fills a structural zero of $M$ (couplings.md M-1 to M-4; the C-P and C-K refusals). Once gaps G-1, G-3, G-4, G-5, G-7, G-8, G-9, G-10, G-11 and G-12 are closed, and assembly also checks that derivations form no cycle (Proposition 4's premise), a class that assembles is well typed: every map of sections 2 to 4 is defined on its arguments, and the step DAG of section 5.3 exists.
 
 **The game a class instantiates.** A well-typed class, with an instance's actors, defines a game:
 - players: the actors, grouped into populations by role set (section 2.5);
@@ -634,7 +640,7 @@ Each row says what the spec follows and what the records say. Rows marked **deci
 | Δ-15 decision (terms only) | — | terms.md maps the metric vector to `StateMetric`, and gives Mechanism only to a declared write landed through an adapter | $L$ is computed inside the estimate, a Policy, because it feeds the decision; the case position's update $\tau_a$ is a Mechanism too | terms.md's StateMetric and Mechanism rows |
 | Δ-16 **ruled** (26 Dec) | Track which specific actor did what; permission by role | Logged events are attributed to the actor (F-B32, F-B34; R-8); an ordinary landing is logged only if the class's policy names it (F-B31; C-P4.1); deviations always (C-P2.7) | His ruling: every landing is logged as a base event, attributed to the actor, as a deviation is | F-B31, C-P4.1, C-K5.6 and mission R-9, in the contract revision after M5 |
 | Δ-17 decision (terms only) | — | terms.md maps GDS's "Exogenous signal; BoundaryAction" to "an observation, or an outside change", and "Disturbance" to outside change only | The proposal is the BoundaryAction; an observation is an exogenous signal read inside $g$; the disturbances are outside change and the answering systems' disposition | terms.md's two rows |
-| Δ-18 **directed** (26 Dec 10:05) | The domain ontology is a model of the world's state and must be able to include dynamics describing what can change; the world admits actions and the protocol restricts them | The domain ontology declares kinds, declared writes (what byoo can change) and event kinds (C-P1.3, C-P1.5); outside change is noticed but not declared (F-B23); the system affordance is declared through adapters (C-B5.12) | His direction: $\mathcal T_D$, the domain's dynamics; landed actions lie in $U_W$, and the protocol restricts within it (section 2.6) | C-P1 gains a declaration of the changes the world admits outside byoo (which kinds change, and from what to what), and C-B1 how an adapter reports them; terms.md's Domain ontology row; mission R-1's domain clause. In the contract revision after M5 |
+| Δ-18 **directed** (26 Dec 10:05) | The domain ontology is a model of the world's state and must be able to include dynamics describing what can change; the world admits actions and the protocol restricts them | The domain ontology declares kinds, declared writes (what byoo can change) and event kinds (C-P1.3, C-P1.5); outside change is noticed but not declared (F-B23); the system affordance is declared through adapters (C-B5.12) | His direction: $\Upsilon_D$, the domain's dynamics; landed actions lie in $U^{\circ}$, and the protocol restricts within it (section 2.6) | C-P1 gains a declaration of the changes the world admits outside byoo (which kinds change, and from what to what), and C-B1 how an adapter reports them; terms.md's Domain ontology row; mission R-1's domain clause. In the contract revision after M5 |
 
 ### 7.2 Gaps in the records the formalisation exposes
 

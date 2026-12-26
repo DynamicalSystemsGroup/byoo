@@ -40,7 +40,7 @@
 | Model | The domain ontology's representation of the world's state | $X_D$ | domain ontology | state space (in part; Δ-5) | — |
 | Observer; state estimator | What forms a belief about the world's state from measurements, on which control conditions | $\hat\xi$ | the reads through domain adapters (C-B1) | — | — |
 | Belief | The observer's estimate of the state, possibly stale or wrong | $\hat\xi$ | observed state | — | — |
-| Domain dynamics | The changes the world admits, by byoo's writes or outside it | $\mathcal T_D$ | declared writes and domain event kinds (C-P1.3, C-P1.5); outside change undeclared (Δ-18) | — | arcs into $\xi_{n+1}$ |
+| Domain dynamics | The changes the world admits, by byoo's writes or outside it | $\Upsilon_D$ | declared writes and domain event kinds (C-P1.3, C-P1.5); outside change undeclared (Δ-18) | — | arcs into $\xi_{n+1}$ |
 | Plant | What is controlled: the authoritative systems byoo does not own, and the cases moving through the process | | the domain and the cases | the system | — |
 | State | The current value of everything the step map acts on: the domain facts and each case's position | $x = (\xi, \sigma)$ | domain state and case position | state $x$ (`glossary.md`) | the chance nodes of a slice |
 | State space | The set of states | $X = X_D \times \Sigma_\varnothing^{\,C}$ | "the state space" names the kinds of fact only (`terms.md`; `math-spec.md` Δ-5) | state space $X$ | — |
@@ -60,8 +60,8 @@
 | Control input; action | What an agent proposes | $u \in \mathcal U$ | proposal; action | input; decision $d$ (reading 2) | decision node $u_n^\alpha$ |
 | Admissible action set; input constraint | The actions permitted to an actor in a state | $U_\alpha(x) = U_R \cap U_P$ | the role check and the state check together; `terms.md`'s "admissibility" is the process factor $U_P$ alone | $U_x$; `AdmissibleInputConstraint` (`math-spec.md` Δ-10) | — |
 | Affordance | Whether the process, and each system written, offers an action at a position | $\mathrm{Aff}_P$, $\mathrm{Aff}_S$ | affordance (C-P2.8; C-B5.12) | — | — |
-| World-admissible actions | What can be done at all: actions whose writes the world admits | $U_W(\xi)$ | system affordance (C-B5.12); declared writes | — | — |
-| Protocol restriction | What the SOP permits within what the world admits, by enforceable policy functions | $U_\alpha$, within $U_W$ on a correct belief | the role check and the state check | `AdmissibleInputConstraint` | — |
+| World-admissible actions | What can be done at all: actions whose writes the world admits | $U^{\circ}(\xi)$ | system affordance (C-B5.12); declared writes | — | — |
+| Protocol restriction | What the SOP permits within what the world admits, by enforceable policy functions | $U_\alpha$, within $U^{\circ}$ on a correct belief | the role check and the state check | `AdmissibleInputConstraint` | — |
 | Constraint | A condition an action must meet to be admissible | $\mathrm{guard}(a)$, $\varphi$ | guard (MUST and MUST NOT) | admissibility constraint | — |
 | Soft constraint | A condition that warns but never blocks | $\mathrm{Warn}$ | guard (SHOULD and SHOULD NOT) | — | — |
 | Constraint relaxation | An action outside a constraint, permitted at a declared place with a reason | $(a, p, c, \varpi, \text{why})$ | deviation (C-P2.7) | — | — |
@@ -79,7 +79,7 @@
 | Imperfect information | Agents choose on observations that may be out of date, without seeing one another's choices | | `math-spec.md` 4.6 | — | information arcs from a listing, of the same step or earlier |
 | Prediction | The expected effect of an action on the losses | $\Delta(\hat\xi, u)$ | estimate | — | deterministic node $\Delta_n$ |
 | Realised outcome | What happened after the action, observed later | $L(\hat\xi_{n'}) - L(\hat\xi_n)$ | — (seen only through a later computation or the record) | — | — |
-| Output map | What a step emits apart from the state | $\mathrm{Ev}$, $T$, $\mathrm{Log}$ | the logging policy | ControlAction, $y = C(x, d)$ | deterministic node $Z_{n+1}$ |
+| Output map | What a step emits apart from the state | $\mathrm{Ev}$, $T$, $\mathrm{Log}$ | the logging policy | ControlAction (the output observable) | deterministic node $Z_{n+1}$ |
 | Raw event log | Every event a step raises: the system's record of its own behaviour, before any filter | $\mathcal E_n$ | — (gap G-13) | — | — |
 | Event-triggered recording | Passing on only the events a declared trigger names, and every landing | $T$ | trigger; logging policy | — | — |
 | Controller event log; audit trail | The persistent, append-only record of what the system itself did and observed; not a plant historian, which records the plant's own history | $Z$ | log; store; partition; envelope (C-B3) | — (not state) | — |
@@ -122,7 +122,7 @@
 | Cross term | The dependence an interconnection adds to a map | | what a coupling lets a part read | — | — |
 | Interface | Where the controller meets the plant or an outside system | | adapter (domain); oracle (losses); authority (identity); store (record) | BoundaryAction; Mechanism | chance nodes |
 | Block; computation slot | A place in the reference architecture that a computation fills, by the base, the class or the instance | ranks 0 to 9 (`math-spec.md` 5.3) | a check or step of the order of checks. `terms.md`'s "block" means something else: a lifecycle or an AICC loop, or a logical block LB; it does not take `gds-core`'s block | block | a node |
-| Wire; data-flow slot | A typed place for data to flow from one block to another | W1 to W19 (`math-spec.md` 5.3) | — | wiring; port | an arc |
+| Wire; data-flow slot | A typed place for data to flow from one block to another | W1 to W20 (`math-spec.md` 5.3) | — | wiring; port | an arc |
 | Type | The set a policy's output lies in | $\mathbb B_?$, $\mathbb R_{\ge 0}$ | the base's declaration forms | TypeDef | — |
 | Well-formedness; type checking | The check that every coupling's names resolve and every filled parameter has its slot's type | | assembly (couplings.md M-1 to M-4; C-P and C-K refusals) | building and verifying a GDSSpec | — |
 | Computation DAG | One step as an acyclic graph of computations | ranks 0 to 9 | the order of checks (`coupling-analysis.md` 4) | composed blocks; G-006 | one slice |
