@@ -543,3 +543,17 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 - **Phase 0: no unit left.** M4 is PR #35, waiting on the chief engineer's merge.
 - **WP13** scope (branch WP13-scope, 099a1749, local): waits on the chief engineer's answer to OD1 (the minimum-viable-product cut). Pushed and U1 started on the ACE's recorded approval.
 - Running: nothing but PM8's guards (watchdog, gate-guard). Worktrees: main, WP13-scope.
+
+## State at 26 Dec 02:47 (PM9; supersedes the sections above where they differ)
+
+- **PM9** started 02:45 (handover: pm-handover.md, PM8's state and drain). Guards (watchdog, gate-guard) run from PM9's scratchpad; notes: pm9-notes.md in the shared notes folder. WP13-scope's worktree and branch removed (its commits are in dev).
+- **WP13** (the architecture, phase 2, mission D-2) approved by the ACE (02:44). Units, in order: U1 functional; U2 logical and the core boundary (after U1); U3 trade studies on declarations and the domain, U4 trade studies on the outside bindings (both after U1, in parallel); U5 coupling analysis (after U2 to U4); U6 cut proposal, index and terms (after U5). Records only, under notes/mission-2/architecture/. Gate: ruff format --check, tests/architecture and tests/close, check.sh fast tier, Linux CI green.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP13-U1 | systems architect (writer), fresh reviewer | WP13-U1 | active | | functional.md (WP13 D-1) |
+| WP13-U2 | systems architect | | todo | U1 | logical.md (D-2) |
+| WP13-U3 | trade analyst | | todo | U1 | trade studies: blocks-and-metrics, domain-interface, oracles, gds-core (D-3) |
+| WP13-U4 | trade analyst | | todo | U1 | trade studies: logging-form, mcp-image, role-policy-authority (D-3) |
+| WP13-U5 | systems architect | | todo | U2, U3, U4 | coupling-analysis.md (D-4) |
+| WP13-U6 | systems engineer | | todo | U5 | mvp-cut.md (D-5), README.md and terms.md (D-6) |
