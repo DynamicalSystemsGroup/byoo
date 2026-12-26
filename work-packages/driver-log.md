@@ -313,3 +313,17 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - WP14b is written by the ACE, as its scope's default says, and reviewed fresh. The first review's failure came from too little reading of the contracts' detail (C-B5.3 to C-B5.15, C-B1) before writing. The rewrite read them first.
 - Stale state: one worktree (dev). Local branches TQ1-U5b3, WP6b-A14f, WP6b-A14f1, WP6b-A14f2, WP6b-A6c-2-wip, WP6b-A6c-2a, WP6e-U2k and gate37, gate43, gate45, gate46 are local-only and not merged by ancestry (Mission 1 work landed by other merges). They are kept, unchanged since the last step-back: deleting them would lose commits that are not on the remote.
 - Sessions: no PM running. The ACE's context is the one to watch. WP14b is small and near its end, so the ACE finishes it rather than rotate.
+
+## WP14c started, Sat 26 Dec 2026, 10:49 (ACE)
+
+**Re-entry.** WP14c (the functional architecture candidate, a sub-mission) was approved by the chief engineer at 10:48 (`WP14c-decisions.md`). The scope is the anchor: `work-packages/WP14c-scope-of-work.md`. Its acceptance is his, not the ACE's. The ACE drives directly with activity agents (no PM session; one may be offered). Report to him only at the gate, to offer a PM, or when the problem must change.
+
+**Unit plan** (each unit small, reviewed fresh before merge; trade studies under `notes/mission-2/functional/trades/`):
+1. T1: the encoding's form (SysML v2 via `sysml-toolkit` and OpenSysML, `gds-core`, typed Python), spiked in a scratch uv project; then the `spec` dependency group in byoo.
+2. D-1 `conceptual.md` (statement ids) and D-3 `glossary.yaml` with its generator and R-2's test, from WP14b's glossary.
+3. D-2 `spec.md`, rebuilt from `math-spec.md` on the rulings (Δ-1, Δ-2, Δ-3, Δ-6, Δ-12, Δ-16 with OD6's verbose mode, Δ-18, null parts), in sections.
+4. D-5 `spec/functional/`: types, blocks, ports, wires, tiers; tests R-4 to R-6; the GDS translation (R-7).
+5. Worked examples with instances (minimal, letter-of-support, two catalogue classes) for R-11; D-4 requirements with R-8; D-7 figures with R-9; the synthetic game instance with R-10.
+6. D-8 the case; R-13 derivation trials; full fresh review; D-10.
+
+**Tool clones** (fresh, apart from the read-only references): scratchpad `tools/sysml-toolkit` at 15baacf, `tools/OpenSysML` at 94e7718e7d.
