@@ -182,6 +182,18 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - M4: the PR opens from \`milestone/m4\` at 9a676d9e when that run is green. Records landing on dev afterwards are not in M4.
 - Stale state cleaned: the ACE's scratchpad from 283 MB to 39 MB (the reviewers' fresh clones). Worktrees: 4, each live (COUNT-BACKSTOP, COUNT-UNREADABLE, WP13-scope, main). The idle PM sessions stay.
 
+**Step-back Fri 25 Dec 2026, 23:23, measured (since 21:23):**
+- M4 opened: PR #35 from \`milestone/m4\` at 9a676d9e, 8 checks green, mergeable; waiting on the chief engineer's merge.
+- Merged into dev: gate65 (41bf7bba: COUNT-BACKSTOP, COUNT-UNREADABLE). 13 commits.
+- Units (phase 0, none on M4's path): 3 at 21:45; COUNT-CORE-EMPTY added; gate65 merged 2; 2 left, both in gate66 (COUNT-PY314 two rounds; COUNT-CORE-EMPTY one, no fixes). Gate66's Linux run has been going 40 minutes; its macOS fast tier takes about 47.
+- WP13's scope: drafted, fresh-checked (2 blocking and 8 minor findings fixed), sound; not approvable while OD1, the minimum-viable-product cut, is open. Put to the chief engineer with M4's opening, with a recommendation (a).
+- CI: dev's last completed run not cancelled is green (7d4090e4). Load under 3.
+
+**Strategy and calls:**
+- Lesson: the count script took five units and about four hours of review rounds on edge cases that could not change its measure. Rule (now general): when a tool's reviews start finding only cases that cannot change what it measures on a real repository, the ACE freezes its list and later reviews are bounded to that measure. Apply it at the first such find, not the fourth.
+- The work now waits on the chief engineer: M4's merge and OD1. Nothing else is on a critical path. WP13's U1 and U2 would not depend on OD1, but the scope gate does not open with an open item, so phase 2 does not start on a partial approval.
+- Stale state: 5 worktrees, each live (gate66's tree and its two units, WP13-scope, main); cleaned when gate66 merges. Scratchpad 39 MB. PM8 is fresh (started 21:16) and idles after gate66; no rotation. The idle PM sessions stay.
+
 
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
