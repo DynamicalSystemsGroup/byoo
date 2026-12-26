@@ -217,6 +217,8 @@ N13_VIA_W24 = (*N13.paths, inf.Path(("W-18", "W-24")))
 N7_N13 = next(a for a in inf.ARCS if (a.source, a.target) == ("N-7", "N-13"))
 N7_N13_VIA_W24 = (*N7_N13.paths, inf.Path(("W-7", "W-24")))
 N10_N18 = inf.Arc("N-10", "N-18", (inf.Path(("W-18", "W-23")),))
+N5_N4 = inf.Arc("N-5", "N-4", (inf.Path(("CL-3",)),), inf.Lag(0, True))
+N26_N4 = inf.Arc("N-26", "N-4", (inf.Path(("CL-4",)),), inf.Lag(1, True))
 
 
 def _drop(source, target):
@@ -225,7 +227,8 @@ def _drop(source, target):
 
 FAULTS = ("wrong wire", "broken chain", "unknown wire", "wrong block", "lost lag", "coarse note",
           "incomplete", "empty path", "chain on a direct arc", "chain on a direct arc from intake",
-          "chain on a new direct arc", "dropped arc", "dropped chain arc")  # fmt: skip
+          "chain on a new direct arc", "dropped arc", "dropped chain arc",
+          "a parent for the arrival order", "a result for the arrival order")  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -252,6 +255,8 @@ FAULTS = ("wrong wire", "broken chain", "unknown wire", "wrong block", "lost lag
         (inf.NODES, (*inf.ARCS, N10_N18), "N-10 -> N-18: ('W-18', 'W-23') is a chain"),
         (inf.NODES, _drop("N-14", "N-16"), "N-14 -> N-16: no arc"),
         (inf.NODES, _drop("N-20", "N-27"), "N-20 -> N-27: no arc"),
+        (inf.NODES, (*inf.ARCS, N5_N4), "N-5 -> N-4: an arc"),
+        (inf.NODES, (*inf.ARCS, N26_N4), "N-26 -> N-4: an arc"),
     ],
     ids=FAULTS,
 )
@@ -294,6 +299,26 @@ def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, exc
         for paths in ((*arc.paths, inf.Path(r, notes)), (inf.Path(r, notes),)):
             found = inf.problems(arcs=_edit(inf.ARCS, source, "N-27", paths=paths))
             assert any(p.startswith(f"{source} -> N-27: chains") for p in found), r
+
+
+def test_a_direct_wire_into_the_next_slice_s_loss_evaluation_keeps_the_tables_valid():
+    """A correct change to section 4: land.world wired straight to loss evaluation at lag 1."""
+    links = {**inf.WIRING, "W-99": inf.Link("land", "world", inf.LE, "world", "World", inf.BEFORE)}
+    (n27,) = [a for a in inf.ARCS if (a.source, a.target) == ("N-20", "N-27")]
+    arcs = _edit(inf.ARCS, "N-20", "N-27", paths=(*n27.paths, inf.Path(("W-99",))))
+    new = [inf.Arc("N-20", t, (inf.Path(("W-99",)),), inf.BEFORE) for t in ("N-15", "N-16")]
+    assert inf.problems(arcs=(*arcs, *new), links=links) == []
+    assert inf.problems(arcs=arcs, links=links) != []
+
+
+def test_n1_carries_every_port_an_arc_from_the_slice_before_leaves_by():
+    n1 = inf.NODES["N-1"]
+    assert n1.block == inf.LOOP_BLOCKS[1]
+    ports = {inf.WIRING[p.wires[0]].source_port for a in inf.ARCS if a.source in inf.STANDS_FOR
+             and a.lag == inf.BEFORE for p in a.paths}  # fmt: skip
+    assert ports == {"world", "held"} and ports <= set(n1.ports)
+    assert {p.wires[0] for a in inf.ARCS if a.source in inf.STANDS_FOR and a.lag == inf.BEFORE
+            for p in a.paths} <= set(inf.INITIAL)  # fmt: skip
 
 
 def test_an_added_cycle_is_caught():

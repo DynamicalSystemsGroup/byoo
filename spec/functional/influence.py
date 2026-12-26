@@ -352,9 +352,10 @@ def problems(
     enter the target's. The tables must be complete (section 5.3). An arc's single-wire paths must
     be every wire from the source's ports into the target's block at the arc's lag. A path of more
     than one wire is a chain, allowed only where the target's block lies in another slice than the
-    source's; there the chains must be exactly those :func:`chains` admits. Every arc the wiring
-    implies must be listed: each wire from a node's port into a block gives an arc to each node of
-    that block in the source's slice that is not a chance node, and each admitted chain an arc.
+    source's; there the chains must be exactly those :func:`chains` admits. The arcs must be
+    exactly those the wiring implies: each wire from a node's port into a block gives an arc to
+    each node of that block with the source's lead that is not a chance node (so none to N-27 from
+    a node of its own slice), and each admitted chain an arc.
 
     Parameters
     ----------
@@ -382,7 +383,7 @@ def problems(
                   and (x.source, x.target, x.lag) == (s.block, t.block, want)}  # fmt: skip
         if (single := {p.wires[0] for p in a.paths if len(p.wires) == 1}) != direct:
             found.append(f"{name}: single-wire paths {sorted(single)}, wires {sorted(direct)}")
-        if s.lead != t.lead and (listed := {p.wires for p in a.paths}) != (
+        if s.lead != t.lead and (listed := {p.wires for p in a.paths if len(p.wires) > 1}) != (
             admitted := chains(s, t, links)
         ):
             found.append(f"{name}: chains {sorted(listed)}, admitted {sorted(admitted)}")
@@ -408,9 +409,11 @@ def problems(
             for w, x in zip(p.wires, chain, strict=True):
                 if x.droppable and not x.coupling and x.target != t.block:
                     found.append(f"{name}: {w} leaves with {x.target}, not with the target")
-    have = {(a.source, a.target, a.lag) for a in arcs}
-    for source, target, lag in sorted(_expected(nodes, links) - have):
+    have, implied = {(a.source, a.target, a.lag) for a in arcs}, _expected(nodes, links)
+    for source, target, lag in sorted(implied - have):
         found.append(f"{source} -> {target}: no arc, though the wiring implies one at {lag}")
+    for source, target, lag in sorted(have - implied):
+        found.append(f"{source} -> {target}: an arc at {lag} the wiring does not imply")
     return found
 
 

@@ -970,6 +970,7 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_step_translates_and_passes_gds_core_verification
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
+      - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_byoo_step.py::test_a_bad_game_builds_and_verifies
       - tests/functional/test_gds_bridge.py::test_a_well_formed_step_passes_every_gds_check
       - tests/functional/test_gds_bridge.py::test_the_translation_keeps_roles_tiers_traces_and_wires
