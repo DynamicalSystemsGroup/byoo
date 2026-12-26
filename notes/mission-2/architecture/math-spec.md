@@ -203,10 +203,10 @@ A step produces a finite set of events $\mathcal E_n$ (section 4.2). Each kind c
 The trigger is
 
 $$
-T(e) = [\,\mathrm{kind}(e) \in N_P \cup N_D \cup N_B\,] \;\lor\; [\,e \text{ is a landed deviation}\,],
+T(e) = [\,\mathrm{kind}(e) \in N_P \cup N_D \cup N_B\,] \;\lor\; [\,e \text{ is a landing}\,],
 $$
 
-so nothing is logged but what the policy names, except a deviation, which always is (C-P4.1; C-P2.7).
+so nothing is logged but what the policy names, except a landing, which always is: deviations by the records (C-P4.1; C-P2.7), and every other landing by the chief engineer's ruling on Δ-16.
 
 A triggered event is logged as $z_e = (\mathrm{Env}(e), \mathrm{Log}_{\mathrm{kind}(e)}(e, x))$. The envelope holds:
 - an id from content;
@@ -228,7 +228,7 @@ The role policy declares the roles $R$ and the mapping $\mu$ from claims or grou
 
 **Attribution to the actor, permission by role.** The two are kept apart. Permission is decided by roles alone: the role check reads $\rho(\alpha)$ and never the actor (C-B5.8). Attribution is to the specific actor: every logged event carries the actor and the roles bound, with the case and the time (F-B32, F-B34; mission R-8; C-B3). So the record says which actor did what, while the checks and $f$ never read who it was. In the dynamical system identity is a boundary signal: it enters through one map at one step, sets no permission except through roles, and is carried to the record as attribution. This is standard role-based access control with an audit trail.
 
-The records log an ordinary landing only if the class's logging policy names it (F-B31; C-P4.1); a deviation is always logged (C-P2.7). So every act is attributable only in a class whose policy logs every landing (section 7, Δ-16).
+Every landing is logged, attributed to its actor, whatever the class's policy names. The records say this of deviations (C-P2.7); for every other landing it is the chief engineer's ruling on Δ-16. So every act that changes the system is attributable.
 
 Roles overlap, so actors fall into populations by role set: two actors with the same $\rho$ are interchangeable as far as the base is concerned (section 7, Δ-13). Through the role–process coupling, the role factor is
 
@@ -578,7 +578,7 @@ Each row says what the spec follows and what the records say. Rows marked **deci
 | Δ-13 note | Roles lump actors into populations | Roles overlap: an actor may hold several (C-B4) | Populations are classes of actors with the same role set | Nothing |
 | Δ-14 note | The log, appended, forms a trajectory | A GDS trajectory is a sequence of states, which byoo never rebuilds (terms.md: not mapped; F-B28) | The partitions are the output record; the state trajectory is not held | Nothing |
 | Δ-15 decision (terms only) | — | terms.md maps the metric vector to `StateMetric`, and gives Mechanism only to a declared write landed through an adapter | $L$ is computed inside the estimate, a Policy, because it feeds the decision; the case position's update $\tau_a$ is a Mechanism too | terms.md's StateMetric and Mechanism rows |
-| Δ-16 **decision** | Track which specific actor did what; permission by role | Logged events are attributed to the actor (F-B32, F-B34; R-8); an ordinary landing is logged only if the class's policy names it (F-B31; C-P4.1); deviations always (C-P2.7) | As the records: attribution on every logged event; whether a landing is logged is the class's | If every landing must be attributed whatever the class declares: the base logs each landing as a base event, as it does a deviation; F-B31, C-P4.1, C-K5.6 and mission R-9 |
+| Δ-16 **ruled** (26 Dec) | Track which specific actor did what; permission by role | Logged events are attributed to the actor (F-B32, F-B34; R-8); an ordinary landing is logged only if the class's policy names it (F-B31; C-P4.1); deviations always (C-P2.7) | His ruling: every landing is logged as a base event, attributed to the actor, as a deviation is | F-B31, C-P4.1, C-K5.6 and mission R-9, in the contract revision after M5 |
 
 ### 7.2 Gaps in the records the formalisation exposes
 
