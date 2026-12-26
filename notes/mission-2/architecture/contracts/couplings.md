@@ -1,0 +1,217 @@
+# Interface contracts: the six coupling policies and the class-level matrix
+
+| | |
+|---|---|
+| **Status** | WP14 unit U2 (deliverable D-3 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. Version 0.1 of each contract; a proposal for the chief engineer's architecture review at M5. |
+| **Contracts** | C-K1 role–process, C-K2 process–domain with what each stage and step may write, C-K3 domain–metric, C-K4 process–metric, C-K5 process–logging, C-K6 domain–logging; then the class-level matrix and its four checks (WP14 R-5). The form, the version rule, the change rule and the refusal types are in `README.md` of this folder; the five parts are `parts.md`'s (C-P1 to C-P5). |
+| **Not here** | The outside bindings (C-B1 to C-B4, `bindings.md`), the MCP surface and the action contract with the order of checks at action time (C-B5, `surface.md`), and the fit check. Each is cited by id. |
+
+**How to read it.** Each contract has the five fields of `README.md` section 2. In an invariant table the last column is the test form. "Assembly" is the base's check of a class (LB2); every refusal there is a conformance finding naming the coupling and the fault (F-B1). A coupling names the two parts it joins, by name, and nothing else (F-B2, mission R-17); the part-side declaration of each is in `parts.md`, and the base's evaluation is in LB2, LB8 and the block each row of `logical.md` 1.3 names.
+
+## 1. Clauses shared by the six couplings, and open point 5
+
+The six couplings share one evaluator and one validity rule (LB2). Four clauses hold for each of them; each contract's last invariant says so, and its test form is these tests run on that coupling's fixture.
+
+| Id | Clause | Trace | Test form |
+|---|---|---|---|
+| K-S1 | A coupling carries a label of its own, a name and a comparable version, read once at assembly. It records no version of the parts it joins: compatibility is by names, which assembly checks, and the versions in force of the parts and of the coupling are recorded together with what runs under them. | LB1; F-B3, F-B35; CA-9; CA 6 question 4; mission G4, R-7, R-17 | Rescope the metric vector to a new version with every coupling text unchanged: the class assembles and the record states each version in force. A coupling declaration with a field for a part's version is refused. A coupling without a name or with a version that cannot be compared is refused. |
+| K-S2 | Every coupling is checked by one rule: both parts it names exist, every name it uses is declared by the part it belongs to, and a malformed declaration is refused when it is read. | LB2; F-B1, F-B2, F-B8; CA-1 | For each coupling, plant in turn a missing part, a name the part does not declare, and a malformed entry: each is refused as a conformance finding naming the coupling, the check and the declared names, never the offending value (LR-6). |
+| K-S3 | A coupling binds nothing outside and assumes no representation, surface or local store; replacing an outside binding of a part leaves it unchanged. | F-B3, F-B4, F-B27; CA-23; mission R-17 | The swap test: replace a domain adapter, an oracle, a log store or the authority by a stub meeting its interface (C-B1 to C-B4): every coupling text is unchanged and the same checks pass. |
+| K-S4 | A coupling belongs to its class. Two classes that share both parts may reuse a declaration as any data is reused, but the base holds no concept of sharing one. | CA 6 question 4; F-B2; mission R-14; direction 57 | Two classes reusing one coupling declaration assemble separately; a class declaration that refers to another class's coupling, rather than holding its own, is refused. |
+
+**Open point 5, whether a coupling's label records the versions of the parts it was written against: verdict, no (K-S1).** Reason: a rescope of the metric vector is a new version with no code change (C-P3.1, mission G4), and a coupling that recorded the vector's version would be revised on every rescope, which is what CA-9 moved the conditioning map into the vector to avoid. The record F-B35 asks for already holds each version in force, so what ran under which parts is readable without a field in the coupling. Where a part's names change, assembly refuses the coupling that still uses the old name (K-S2). What would reopen it: a need to refuse a coupling written against a part version that no name check can see, none of which the catalogue shows.
+
+## C-K1 Role–process coupling
+
+**Interface.**
+
+- The coupling declares: the grants of actions to roles. Each grant names a role of the role policy and an action of the process ontology. It also names, for each place where the process allows a deviation and for the confirm step of an AICC loop, the roles that may take it (F-C6, LB5, LB6).
+- The base requires: the coupling in every class, naming the role policy and the process ontology only.
+- The base offers: the role check (LB11) as a lookup of (role, action) over these grants, run in LB8; the actor's roles come from the authority (C-B4) and are mapped by C-P5. The role check's independence of the state check is C-P5.4 and C-P2.6; the order of checks is C-B5's.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-K1.1 | The coupling joins the role policy and the process ontology, names both, and names nothing else: no domain kind, loss, logging trigger or state. | F-B2; CA-7; mission R-17 | Plant a domain kind, a loss name and a stage name in a grant in turn: each is refused naming the coupling. |
+| C-K1.2 | Every class holds this coupling. | Matrix row 2-5 ("always"); F-B2, F-C7; CA-13 | Delete it from a fixture class: assembly refuses it, naming the pair role policy and process ontology. |
+| C-K1.3 | A grant joins a declared role to a declared action. A grant naming an undeclared role or action is refused. A grant only permits: the coupling holds no denial, condition or hierarchy. | F-C7, F-B38; CA-7; mission G9 | A grant to an undeclared role and one to an undeclared action: each refused naming it. A denial or a hierarchy field planted: refused. |
+| C-K1.4 | A grant is keyed by the action's name alone. It names no stage, step, status, observed state, parameter, estimate or case history. | F-B14; CA-16; `logical.md` CN-28; mission R-4, R-16 | Plant each in a grant in turn: refused. Run one action at every stage with the actor's roles fixed: the role check's result does not change. |
+| C-K1.5 | The coupling permits an action when it grants the action to at least one of the actor's roles. An actor with no role, or whose roles hold no grant for the action, is refused as not permitted to the role, and with no other type. | F-B14, F-B20; item (a); mission R-16; C-P5.3 | Grant action a to role r1. Actor with {r1, r2}: permitted. {r2}: refused. {}: refused with the same type. |
+| C-K1.6 | Every place the process declares for a deviation, and every confirm step of an AICC loop, has at least one role granted here. A place with none is refused at assembly. The process itself names no role (C-P2.4, C-P2.7). | F-C6, F-B34; LB5, LB6; CA-3; mission R-8 | A deviation place and a confirm step with no grant: each refused naming it. With a grant: assembles, and an actor holding the role deviates (C-P2.7) while an actor without it is refused as not permitted to the role. |
+| C-K1.7 | There is no separate permission to read. A read is limited only by declaring it as an action of the process and granting it here. Whether the operations interface routes every read through an action is open point 3 (C-B5). | CA 6 question 1; F-B14; mission G9 | The declaration form has no read-permission field. Declare a read as an action granted to r1 only: a role r2 is refused it as not permitted to the role. |
+| C-K1.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B2, F-B12, F-B14, F-B20, F-B34, F-B38, F-C6, F-C7; LB5, LB6, LB11; CA-3, CA-7, CA-15, CA-16, CA-25; rec 7 (core role-based access control as a lookup of (role, action) over this coupling); rec 1 (the confirm step of an AICC loop); item (a) (the identity with no role); K-S1 to K-S4.
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a grant naming an undeclared role or action; a name of a domain kind, loss, trigger or state; a denial, condition or hierarchy; a deviation place or confirm step with no grant. At run time: not permitted to the role. Credential not verified and authority unreachable arise before the check (C-B4, C-B5). The gap in F-C6: how a grant names a deviation place is not fixed by WP13; C-K1.6 requires only that a role is granted and leaves the form of the grant to phase 3.
+
+## C-K2 Process–domain coupling, with what each stage and step may write
+
+**Interface.**
+
+- The coupling declares: for each named condition of the process, which kinds of fact of the domain ontology it observes; and for each stage and each step, which kinds of fact an action there may write (mission D-3, F-C8). It names the process's conditions, stages and steps and the domain's kinds, and nothing else. It holds no strictness that varies with process state and no wording for presentation.
+- The base requires: the coupling in every class where the process names a condition or declares a write.
+- The base offers: the state check's first stage reads the observed state through these declarations (LB6, LB8, LB12; CA-26), each observation carrying its source and time (F-B22); a write beyond the declared scope is refused. The adapter side is C-B1; the order of checks and landing, with the stale test, are C-B5's.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-K2.1 | The coupling joins the process ontology and the domain ontology, names both, and names nothing else: no role, loss or logging trigger. | F-B2; CA-8; mission R-17 | Plant a role name, a loss name and a trigger in an entry in turn: each refused naming the coupling. |
+| C-K2.2 | The coupling is present when the process names a condition or declares a write. Without it such a class is refused. | Matrix row 1-2; F-B2, F-C8; CA-13 | A fixture with a named condition and no coupling: refused naming the pair. A fixture whose process names no condition and declares no write assembles without it. |
+| C-K2.3 | Each condition the process names has the kinds it observes declared here, each a declared kind of the domain ontology. A condition with none, or naming an undeclared kind, is refused. The process defines no condition (C-P2.5). | F-C2, F-C8, F-B16; CA-8; mission R-4 | A named condition with no entry: refused naming it. An entry naming a kind the domain ontology lacks: refused naming the kind. |
+| C-K2.4 | A gate on observed state (zero, coverage, closure) is a MUST guard on a named condition declared here, and depends on no estimated loss. | F-B16; L1 (CA 5); mission R-4, R-7, G4 | A MUST guard on a condition whose observed fact breaks it: refused as not permitted. An entry that names a loss or an estimate: refused. The tolerance gate is left to the fit check (point 9, C-K4). |
+| C-K2.5 | Each stage and each step declares the kinds of fact an action there may write. A stage or step with no declaration may write nothing. | Mission D-3; F-B17, F-C8; mission R-5 | In a stage with no declaration, an action that writes any kind is refused as not permitted. With a declared kind, a write of that kind lands (subject to the other checks) and a write of another kind is refused as not permitted. |
+| C-K2.6 | A kind named in a write scope is a kind whose declared write the domain ontology holds (C-P1.3); a scope cannot widen what the domain ontology declares. Both the stage and the step must allow a write: a step's scope naming a kind outside its stage's scope is refused at assembly (a reading of F-B17: both declare). | F-B17, F-B24; CA-8; C-P1.3 | A scope naming a kind the domain ontology declares as read or observe only: refused naming the kind. A step naming a kind its stage does not: refused naming the step. |
+| C-K2.7 | An action's write scope is its stage's and step's, which is its affordance as the process declares it. The write check reads the action's declared writes and the case's position, and never the actor or the roles. | F-B13, F-B17; CA 4 (the inputs under F-B13); mission R-4, R-16 | Vary the actor with the case, the action and its parameters fixed: the write check's result does not change. Vary the stage alone: only the declared scope changes it. |
+| C-K2.8 | A system that cannot say what a condition observes makes the condition cannot be determined. It is never read as met or as broken. | F-I7, F-B20; CA 4 (state check types); mission R-5 | A stub adapter that cannot say, under a MUST guard: the action is refused as cannot be determined, with no other type, and the refusal is not a guard failure. |
+| C-K2.9 | The coupling declares what a condition observes and what a stage or step may write, and nothing more: no ladder of strictness by process state, no wording. | CA preamble (direction 56); F-C8; direction 57 | A field for a threshold from a status, or for presentation text, planted in an entry: refused. Whether a class needs strictness to vary by state is the fit check's (point 10). |
+| C-K2.10 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B2, F-B13, F-B16, F-B17, F-B19, F-B20, F-B22, F-B24, F-C2, F-C8, F-I7; LB6, LB8, LB12; CA-8, CA-26; L1; rec 1 (stages, and steps inside them, as the places a scope is declared); rec 2 (observation with source and time; the adapter interface itself is C-B1's); rec 4 (the read dependency and writable kinds of a transition: vocabulary only, through `terms.md`); K-S1 to K-S4.
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a condition with no entry; an undeclared kind; a scope that widens the domain's declaration or a step's scope outside its stage's; a name of a role, loss or trigger; a strictness or wording field. At run time: not permitted (a MUST or MUST NOT broken, a write beyond scope); cannot be determined (a system that cannot say). Not afforded is the process's (C-P2.8). Stale arises at landing (C-B1, C-B5).
+
+## C-K3 Domain–metric coupling
+
+**Interface.**
+
+- The coupling declares: for each loss's oracle, which domain state each of the oracle's own input names is bound to, as kinds of fact of the domain ontology. It names the vector's oracle input names and the domain's kinds, and nothing else (CA-9).
+- The base requires: the coupling in every class whose vector holds a loss.
+- The base offers: from these bindings the base reads the state (LB12) and gives the oracle a batch of states (LB9); the oracle holds no binding to a system. The conditioning map is not here; it is in the vector's declaration (C-P3.1). The oracle side is C-B2; which actions need an estimate is C-K4.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-K3.1 | The coupling joins the domain ontology and the metric vector, names both, and names nothing else: no role, stage, action or trigger. | F-B2; CA-9; mission R-17 | Plant a stage name and an action name in an entry in turn: each refused naming the coupling. |
+| C-K3.2 | The coupling is present when the vector holds a loss. A class with a loss and no coupling is refused; a vector with no loss needs none. | Matrix row 1-3; F-C9; CA-13; mission R-1 | A fixture with one loss and no coupling: refused naming the pair. An empty vector and no coupling: assembles. |
+| C-K3.3 | Every oracle input name a loss declares is bound to domain kinds here. An input with no binding, a binding to a name the vector does not declare, and a binding to an undeclared kind are each refused. | F-C9; CA-9; C-P3.7; mission R-7 | Remove one binding, then add a binding for a name no loss declares, then a binding to an unknown kind: each refused naming the input or kind. |
+| C-K3.4 | The coupling binds state to inputs and holds no transform, tolerance, rule or loss definition. A rescope of the vector's conditioning map, tolerances or rules revises the vector alone. | CA-9; C-P3.1, C-P3.7; mission G4 | Plant a transform and a tolerance in an entry: refused. Rescope the map alone: the vector's version changes, this coupling's text does not, and the class assembles. |
+| C-K3.5 | The oracle receives its states from the base only, by these bindings. The coupling gives it no handle to a domain system, and no part's code calls another's. | F-B29, F-B3; CA-20; mission R-17 | An oracle stub that records what it is given receives states of the bound shape and nothing else; replacing the adapter (C-B1) changes the states' source and not the oracle or the coupling. |
+| C-K3.6 | One binding serves both the state now and the state as if one proposed action had landed (the estimate, F-B18). The coupling names kinds only and has no second form for a hypothetical state. | F-B18, F-B25; LB12; CA-28; mission R-7 | A stub adapter returns the current state and the state as if the action landed: the oracle receives each in the bound shape from the same entry. |
+| C-K3.7 | The state handed to an oracle carries each fact's source and time, and a derived fact its inputs. | F-B22; mission R-6, G3 | An observed fact without source or time, in a stub adapter's output: refused as a conformance finding at the base's intake of the state, naming the kind. |
+| C-K3.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B2, F-B3, F-B18, F-B22, F-B25, F-B29, F-C9; LB9, LB12; CA-9, CA-20, CA-28; rec 1 (the vector a versioned declaration apart from the oracles, holding the conditioning map); rec 3 (oracle input names, with names, version and tolerance, in the vector's declaration); rec 2 (observation and the state as if an action had landed; the adapter interface is C-B1's); K-S1 to K-S4. A loss that depends on a level is open point 10, the fit check's.
+
+**Refusals.** At assembly, conformance findings: a missing coupling; an input with no binding; a binding to an undeclared name or kind; a transform or tolerance in an entry; a name of another part. At run time through the base's intake: a conformance finding for state that lacks source or time. Malformed oracle output and cannot be determined arise at the oracle (C-B2, C-K4); stale arises at landing (C-B5).
+
+## C-K4 Process–metric coupling
+
+**Interface.**
+
+- The coupling declares: which actions of the process ontology need an estimated improvement, and for each the improvement rule by name, one the vector declares (elementwise, directional or inform only). It names actions and rules, never a loss (CA-17).
+- The base requires: the coupling in every class whose vector holds a loss; it may name no action.
+- The base offers: where an action is named, the estimate of the change in V for the one proposed action before landing, and the rule applied to it (LB8, LB9; F-B18); the estimate is the state check's second stage (CA-28). Where an estimate runs relative to the other checks is C-B5's.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-K4.1 | The coupling joins the process ontology and the metric vector, names both, and names nothing else: no role, domain kind or logging trigger. | F-B2; CA-10; mission R-17 | Plant a role name and a domain kind in an entry in turn: each refused naming the coupling. |
+| C-K4.2 | The coupling is present when the vector holds a loss, and may name no action. A class with a loss and no coupling is refused; one with an empty vector needs none. | Matrix row 2-3; F-C10; CA-13 | A fixture with a loss and no coupling: refused naming the pair. The coupling naming no action: assembles and no estimate is ever computed. |
+| C-K4.3 | Each entry names an action the process declares and a rule the vector declares. An undeclared action or rule is refused. The rule is one of the three settings of mission G4; the coupling adds no fourth. | F-C10, F-B18; CA-10; mission G4, R-7 | An entry naming an undeclared action, then an undeclared rule, then a rule outside the three: each refused naming it. |
+| C-K4.4 | The coupling names a rule and never a loss or a weighting. A weighting lives in the vector (C-P3.5). | CA-17; F-B6; mission R-17 | A loss name planted in an entry: refused. Rescope the vector's losses: this coupling's text is unchanged. |
+| C-K4.5 | An action not named here is estimated by nothing: no oracle is called for it. | F-B18; C-P3.6; mission R-7 | An oracle stub counts calls: running an action not named adds none; running a named action adds the calls the estimate needs. |
+| C-K4.6 | Whether an action needs an estimate, and under which rule, is a fact of the action and not of the actor. | F-B13, F-B14; CA 4 (the inputs of the estimate); mission R-4, R-16 | Run a named action as two actors: the requirement and the rule are the same. |
+| C-K4.7 | A named action is refused as improvement rule broken when its estimate fails the declared elementwise or directional rule; under inform only the estimate is shown and never refuses. | F-B18, F-B20; mission G4, R-5, R-7 | Oracle stubs that raise a loss and lower it: elementwise refuses the first and permits the second; directional refuses when the weighted sum rises; inform only permits both. |
+| C-K4.8 | The coupling declares no gate on an estimated loss within its tolerance. Whether that becomes a fourth setting or is recast as an observed-state gate is the fit check's, and a fourth setting is the chief engineer's at M5. | CA 5; WP14 default 6; open point 9; mission G4 | An entry with a tolerance condition: refused. The recast is tested as a C-K2.4 gate. |
+| C-K4.9 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B2, F-B6, F-B13, F-B14, F-B18, F-B20, F-C10; LB8, LB9; CA-10, CA-17, CA-28; rec 1 (the vector a versioned declaration holding the rules); rec 3 (oracle output as declared); K-S1 to K-S4. Open point 9 (the tolerance gate) and point 14 (the cost of the estimate across a listing) are the fit check's and phase 3's.
+
+**Refusals.** At assembly, conformance findings: a missing coupling; an undeclared action or rule; a rule outside the three; a loss or tolerance in an entry; a name of another part. At run time: improvement rule broken; malformed oracle output, cannot be determined and code failure, which arise from the estimate through C-B2.
+
+## C-K5 Process–logging coupling
+
+**Interface.**
+
+- The coupling declares: which process events trigger a log, each named by the declaring part and its own name, and for each trigger what process state is logged when it fires (F-C11). It names the process's event kinds and the process state, and the logging policy; nothing else.
+- The base requires: the coupling in every class whose logging policy has a trigger on a process event.
+- The base offers: the event and its envelope, built by the base (C-B3); the policy's stores and retention (C-P4.1, C-P4.3). Which store a fired trigger writes to is the logging policy's to name (C-P4.1); how a trigger names it is not fixed by WP13, a gap left to C-B3 and not decided here.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-K5.1 | The coupling joins the process ontology and the logging policy, names both, and names nothing else: no role, loss or domain fact. | F-B2; CA-11; mission R-17 | Plant a role name, a loss name and a domain fact in an entry in turn: each refused naming the coupling. |
+| C-K5.2 | The coupling is present when the logging policy has a trigger on a process event. The policy names a process event only here (C-P4.2). | Matrix row 2-4; F-B7, F-C11; CA-11, CA-13; mission G5 | A trigger on a process event written directly in the policy: refused naming the policy. The same trigger written here: assembles. A class with no process-event trigger holds no such coupling. |
+| C-K5.3 | A trigger names an event kind that the process ontology declares, by the declaring part and the kind's name. An undeclared kind is refused. | CA 6 question 3; F-C2; C-P2.9 | A trigger naming a kind the process does not declare: refused naming it. Two kinds with one name are refused by C-P2.9, not here. |
+| C-K5.4 | What is logged when a trigger fires is process state in the process's own terms: the case, its stage and step with status, and the event's payload. It names no domain fact, loss, role or envelope field. | F-C11; CA-11, CA-14; C-P4.4 | Plant a domain fact and an envelope field in an entry: each refused. Fire a trigger: the logged event carries the declared state and the base's envelope. |
+| C-K5.5 | The base logs exactly what these triggers say: a process event with no trigger is not logged, and a trigger fires on its event only. | F-B31; mission G5, R-9; C-P4.1 | Run one fixture with a trigger on event a and none on b: the log holds a's events only. Remove the trigger: it holds none of them. |
+| C-K5.6 | A deviation's event is a base event, named by the logging policy under C-P4.2, and not by this coupling. The tension of F-B34 (always logged) with F-B31 (exactly what the policy says) is settled by C-P2.7 and C-P4.2. This coupling holds no trigger for it and refuses nothing about it. | F-B34, F-B31; LB6; CN-43; CA-14; mission R-8, G5; C-P2.7, C-P4.2 | A deviation at a declared place, in a fixture with no trigger in this coupling: lands and its event is logged (C-P2.7). Plant a trigger for it here: refused, since the process declares no such kind (C-K5.3). |
+| C-K5.7 | A trigger on a refused action is the policy's to name directly, as a base event; this coupling holds none. | F-B31; CA-14, CA 2.4 | A trigger on a refusal event written here: refused. Written in the policy: accepted (C-P4.2). |
+| C-K5.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B2, F-B7, F-B31, F-B34, F-C2, F-C4, F-C11; LB10; CA-5, CA-11, CA-14; rec 5 (the logging form: the envelope and stores are C-B3's); item (b) (the hash's byte form is not declared here); K-S1 to K-S4. How an ontology's version reaches the record is open point 4 (C-B3).
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a process event named directly in the policy; a domain fact, loss, role or envelope field in an entry. There are none at run time from the coupling itself. A store that fails to append has no type yet (`README.md` section 5; C-B3).
+
+## C-K6 Domain–logging coupling
+
+**Interface.**
+
+- The coupling declares: which domain events trigger a log, each named by the declaring part and its own name, and for each trigger which facts are logged when it fires (F-C12). It names the domain's event kinds and kinds of fact, and the logging policy; nothing else.
+- The base requires: the coupling in every class whose logging policy has a trigger on a domain event.
+- The base offers: the event and its envelope, built by the base (C-B3); the provenance kind that tells landed, observed and reported apart is the base's, not declared here (F-B34). Which store a trigger writes to is as for C-K5.
+
+**Invariants.**
+
+| Id | Invariant | Trace | Test form |
+|---|---|---|---|
+| C-K6.1 | The coupling joins the domain ontology and the logging policy, names both, and names nothing else: no role, stage, action or loss. | F-B2; CA-12; mission R-17 | Plant a role name, a stage name and a loss name in an entry in turn: each refused naming the coupling. |
+| C-K6.2 | The coupling is present when the logging policy has a trigger on a domain event. The policy names a domain event only here (C-P4.2). | Matrix row 1-4; F-B7, F-C12; CA-12, CA-13; mission G5 | A trigger on a domain event written directly in the policy: refused naming the policy. The same trigger written here: assembles. |
+| C-K6.3 | A trigger names an event kind that the domain ontology declares, by the declaring part and the kind's name. An undeclared kind is refused. | CA 6 question 3; F-C1; C-P1.5 | A trigger naming a kind the domain does not declare: refused naming it. |
+| C-K6.4 | What is logged when a trigger fires is facts of kinds the domain ontology declares, in its own terms. An undeclared kind of fact, a process state and an envelope field are refused. | F-C12; CA-12, CA-14; C-P4.4 | Plant an undeclared kind, a stage and an envelope field in an entry in turn: each refused. Fire a trigger: the event carries the declared facts and the base's envelope. |
+| C-K6.5 | The base logs exactly what these triggers say: a domain event with no trigger is not logged, and a trigger fires on its event only. | F-B31; mission G5, R-9; C-P4.1 | As C-K5.5, on domain events. |
+| C-K6.6 | A change noticed in a system byoo does not own is a domain event the ontology may declare and this coupling may name. It is logged as observed, never as landed. | F-B23, F-B34; mission G3, R-6, R-8 | A stub adapter reports an outside change: the triggered event is in the log with the observed provenance kind. A write byoo landed is logged with the landed kind. The field itself is C-B3's. |
+| C-K6.7 | A logged fact is a copy for the record. It is never read back as the fact, and no working state is rebuilt from it. | F-B28, F-B33; C-P4.6; mission G5, R-9 | Delete a fixture's log: reads of its facts through the adapters are unchanged, and the instance's working state and response time do not depend on the log's size. |
+| C-K6.8 | The shared clauses K-S1 to K-S4 hold for this coupling. | Section 1 | The tests of section 1 on a fixture holding this coupling. |
+
+**Version.** 0.1.
+
+**Rests on.** F-B2, F-B7, F-B23, F-B28, F-B31, F-B33, F-B34, F-C1, F-C4, F-C12; LB10, LB12; CA-5, CA-12, CA-14; rec 5 (the logging form: the envelope and stores are C-B3's); item (b); K-S1 to K-S4. How an ontology's version reaches the record is open point 4 (C-B3).
+
+**Refusals.** At assembly, conformance findings: a missing coupling; a trigger on an undeclared kind; a domain event named directly in the policy; an undeclared kind of fact, a process state or an envelope field in an entry. There are none at run time from the coupling itself; the store's append failure has no type yet (`README.md` section 5; C-B3).
+
+## 2. The class-level matrix (WP14 R-5)
+
+The matrix is restated from `coupling-analysis.md` 2.1, with its header and its ten rows in the same order and its data columns unchanged, so that a later test reads it as data (mission R-17). The five parts in the mission's order are 1 domain ontology, 2 process ontology, 3 metric vector, 4 logging policy and 5 role policy; the ten unordered pairs are in the order (1,2), (1,3), (1,4), (1,5), (2,3), (2,4), (2,5), (3,4), (3,5), (4,5). It is versioned with C-K1 to C-K6, at 0.1.
+
+| Pair | Part A | Part B | Meets | Coupling policy | Declares | Present when |
+|---|---|---|---|---|---|---|
+| 1-2 | domain ontology | process ontology | meets | process–domain | which domain facts each named condition observes; which kinds of fact each stage and step may write | the process names a condition or declares a write |
+| 1-3 | domain ontology | metric vector | meets | domain–metric | which domain state each loss's oracle evaluates, bound to the oracle's input names | the vector holds a loss |
+| 1-4 | domain ontology | logging policy | meets | domain–logging | which domain events trigger a log, and which facts are logged when they fire | the logging policy has a trigger on a domain event |
+| 1-5 | domain ontology | role policy | does not meet | none | nothing | never |
+| 2-3 | process ontology | metric vector | meets | process–metric | which actions need an estimated improvement, and under which rule | the vector holds a loss (it may name no action) |
+| 2-4 | process ontology | logging policy | meets | process–logging | which process events trigger a log, and which process state is logged when they fire | the logging policy has a trigger on a process event |
+| 2-5 | process ontology | role policy | meets | role–process | which roles may take which actions | always |
+| 3-4 | metric vector | logging policy | does not meet | none | nothing | never |
+| 3-5 | metric vector | role policy | does not meet | none | nothing | never |
+| 4-5 | logging policy | role policy | does not meet | none | nothing | never |
+
+Six pairs meet, each joined by one of the six couplings (C-K1 to C-K6); four do not, and no coupling joins them. The matrix is closed: the base holds no coupling for a seventh pair, and a later mission that admits a richer role policy or glossary views reopens it by a recorded call (`logical.md` 1.3; F-B38; CA-15, CA-16).
+
+**How a test reads it.** It is the only table whose header row is exactly `| Pair | Part A | Part B | Meets | Coupling policy | Declares | Present when |`. A test parses its ten rows and uses four columns as data: Part A and Part B (one of the five part names, exactly), Meets (`meets` or `does not meet`) and Coupling policy (one of the six names, or `none`). Declares and Present when are prose for a reviewer, except that Present when is the condition for check 2.
+
+### The four checks
+
+| Id | Check | Trace | Test form |
+|---|---|---|---|
+| M-1 | The set of coupling kinds the base knows is the set of non-`none` cells of the matrix, and each kind joins exactly the two parts of its row. | F-B2; CA-1, CA-13; mission R-17; C-K1.1 to C-K6.1 | Parse the matrix and list the base's coupling kinds. They are equal as sets. A seventh kind added to a fixture base, or one removed, fails the comparison. For each kind, the two parts it names are those of its row. |
+| M-2 | For each pair marked `meets` whose Present when holds in a fixture class, deleting the coupling makes assembly refuse the class, naming the pair. For each pair marked `does not meet`, an assembly that declares a coupling joining it is refused. | F-B2; CA-13; mission R-17; C-K1.2, C-K2.2, C-K3.2, C-K4.2, C-K5.2, C-K6.2 | For each of the six `meets` rows, build a class where the row's Present when holds, delete the coupling, assemble: refused, naming the pair. For each of the four `does not meet` rows, add a coupling naming that pair: refused. |
+| M-3 | No part's declaration type has a field that names another part, and no coupling's declaration names anything but its two parts. | F-B2; CA-1; mission R-17; C-P1.4, C-P2.4, C-P3.7, C-P4.5, C-P5.6 | Inspect the declaration types: no part has such a field and no coupling a field beyond its two parts and its entries. Plant a part name in a part and a third part name in a coupling: each refused. |
+| M-4 | One swap test per part and per coupling: replace it, change nothing else, and only the couplings that name it need revising. | F-B3; CA-23; mission R-17; K-S3 | For each of the five parts and six couplings, replace it by a fixture that meets its contract. Every other declaration is unchanged. The couplings that fail assembly are exactly those the matrix shows naming that part, and revising them alone restores assembly. The outside bindings' swaps are C-B1 to C-B4's. |
