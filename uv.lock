@@ -91,6 +91,11 @@ dev = [
     { name = "pytest" },
     { name = "ruff" },
 ]
+spec = [
+    { name = "gds-framework" },
+    { name = "gds-viz" },
+    { name = "pyyaml" },
+]
 
 [package.metadata]
 requires-dist = [
@@ -102,6 +107,11 @@ requires-dist = [
 dev = [
     { name = "pytest" },
     { name = "ruff" },
+]
+spec = [
+    { name = "gds-framework", specifier = "==0.3.0" },
+    { name = "gds-viz", specifier = "==0.1.2" },
+    { name = "pyyaml", specifier = ">=6" },
 ]
 
 [[package]]
@@ -658,6 +668,30 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/5f/19/69ccf8e483762f8d62778d82b090128f052c1804b35054276dc47985a67c/fonttools-4.69.1-cp315-cp315t-win_amd64.whl", hash = "sha256:922bb6d9c8113f8320d111c1e7d138ce80d32d7aeb290e766a9ff8c3bfb966c1", size = 3009060, upload-time = "2026-11-25T17:04:15.379Z" },
     { url = "https://files.pythonhosted.org/packages/4f/07/8c8da7e679df42213c77dad8c41d6f1ba7b605ad0e27ed88a8ab65aad7fb/fonttools-4.69.1-cp315-cp315t-win_arm64.whl", hash = "sha256:4724852d6b2e613782286f247153f0a77bcb06c2a291b129400de582f208cb4d", size = 2957194, upload-time = "2026-11-25T17:04:17.007Z" },
     { url = "https://files.pythonhosted.org/packages/43/ef/3575cacafe63d7d78b639e815bb3637cd0a66c6365efc5aed636a92cdb12/fonttools-4.69.1-py3-none-any.whl", hash = "sha256:20e9dfac71694d9eeae48bb53c877bdf43b914794d69a769940728a1929cc835", size = 1301769, upload-time = "2026-11-25T17:04:19.256Z" },
+]
+
+[[package]]
+name = "gds-framework"
+version = "0.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/50/c1/5d5344d63e7f33f665c8e42b3a9cf3624b8ddff99c174132510298265981/gds_framework-0.3.0.tar.gz", hash = "sha256:6c4f3b83123c9ca77fb5260eb6534d51857648c082eaa0820a23d1e637aed2bb", size = 83540, upload-time = "2026-04-03T16:36:24.359Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/76/dc/6ef3dbbc14b625a5e5e8f481f72591e99088efbd228ed327cf7981df2d06/gds_framework-0.3.0-py3-none-any.whl", hash = "sha256:98c44320c35c3d694daec4f37c0cc67fd150b0796fa2f72f57034764ee1d0ccb", size = 57477, upload-time = "2026-04-03T16:36:25.28Z" },
+]
+
+[[package]]
+name = "gds-viz"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "gds-framework" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fd/bf/e8b7679004137a986e4efdfdc84c93239d277debe95f882937c5fe6b1c5b/gds_viz-0.1.2.tar.gz", hash = "sha256:f639f0101f514377ed8c1973a75a95dc130e483123c6b78bfa2b31a9af704daa", size = 21582, upload-time = "2026-02-21T08:13:35.311Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ac/f9/d820cb1cc0a9883105f4c36605d433b49068d5f8ee3cc536fec180e4268c/gds_viz-0.1.2-py3-none-any.whl", hash = "sha256:727b465f9dc81be68fde8ffe3c988d26e7973c59a40771adc23a4afca6dbd0e9", size = 20459, upload-time = "2026-02-21T08:13:32.728Z" },
 ]
 
 [[package]]
