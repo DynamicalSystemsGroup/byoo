@@ -95,21 +95,21 @@
 **Interface.**
 
 - The part declares: the log stores it names; for each store the retention (partitioning by time and case is fixed by the base, not declared); the triggers over the base's own events (refusals, check results, metric computations, authority results) with what is logged when each fires; its label. The triggers over process and domain events are C-K5 and C-K6's.
-- The base requires: nothing logged but what the policy says; the policy names the process and the domain only through those couplings, and no role.
+- The base requires: nothing logged but what the policy says, except a declared deviation's event (C-P4.1); the policy names the process and the domain only through those couplings, and no role.
 - The base offers: the event and its envelope, built by the base (LB10; C-B3), and the store interface. The part declares no field of the envelope and no byte form (rec 5; item (b)).
 
 **Invariants.**
 
 | Id | Invariant | Trace | Test form |
 |---|---|---|---|
-| C-P4.1 | The base logs exactly what the policy says, to the stores it names: nothing more, nothing less. A policy naming no store logs nothing. | F-B31; mission G5, R-9 | Run one fixture under two policies: each log holds its own events and no others. An empty policy writes nothing. |
+| C-P4.1 | The base logs exactly what the policy says, to the stores it names: nothing more, nothing less, except that a declared deviation is always logged, whether or not the policy names a trigger for it (C-P2.7; F-B34). A policy naming no store logs nothing else. | F-B31, F-B34; C-P2.7; mission G5, R-8, R-9 | Run one fixture under two policies: each log holds its own events and no others. An empty policy writes nothing but the event of a deviation at a declared place, if the fixture makes one; under a policy that names no trigger for it, that deviation is still logged. |
 | C-P4.2 | The policy names a process or domain event only through C-K5 or C-K6; it may name the base's own events directly. | F-B7; CA-5, CA-14; mission R-17 | A policy trigger naming a process event kind directly: refused naming the policy. A trigger on a refusal event: accepted. |
 | C-P4.3 | Each store the policy names declares its retention; partitioning by time and case is a property of every event, fixed by the base, and its check against the store is C-B3's. | F-B32; mission R-9; `logging-form.md` | A store with no retention: refused naming the store. A declaration that sets a partitioning is refused. Partitions are checked against the store (C-B3). |
 | C-P4.4 | The policy cannot alter the envelope: attribution, schema version, content hash and provenance kind are the base's, and the byte form of the hash is not declared here. | F-B32, F-B34; CA-14; rec 5; item (b) | The declaration form has no envelope field; one planted is refused. Each event of a fixture run carries every envelope field whatever the policy says. |
 | C-P4.5 | The policy names no role, no loss and no other part, and conditions no trigger on a role. | F-B2; `coupling-analysis.md` 2.2; mission R-17 | Plant a role condition and a loss name in a trigger: each refused naming the part. |
 | C-P4.6 | The policy only writes: no part of an instance's working state is rebuilt from the log. | F-B28, F-B33; mission R-9 | Run a long log: working-state size and response time stay flat. A policy declaring a read-back is refused. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
 **Rests on.** F-B2, F-B7, F-B28, F-B31 to F-B35, F-C4, F-I8; LB10; CA-5, CA-14; rec 5 (the logging form: as far as the declaration goes; the store and the envelope are C-B3's); item (b).
 

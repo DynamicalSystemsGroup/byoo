@@ -188,7 +188,7 @@ The six couplings share one evaluator and one validity rule (LB2). Four clauses 
 
 ## 2. The class-level matrix (WP14 R-5)
 
-The matrix is restated from `coupling-analysis.md` 2.1, with its header and its ten rows in the same order and its data columns unchanged, so that a later test reads it as data (mission R-17). The five parts in the mission's order are 1 domain ontology, 2 process ontology, 3 metric vector, 4 logging policy and 5 role policy; the ten unordered pairs are in the order (1,2), (1,3), (1,4), (1,5), (2,3), (2,4), (2,5), (3,4), (3,5), (4,5). It is versioned with C-K1 to C-K6, at 0.1.
+The matrix is restated from `coupling-analysis.md` 2.1, with its header and its ten rows in the same order and its data columns unchanged, so that a later test reads it as data (mission R-17). The five parts in the mission's order are 1 domain ontology, 2 process ontology, 3 metric vector, 4 logging policy and 5 role policy; the ten unordered pairs are in the order (1,2), (1,3), (1,4), (1,5), (2,3), (2,4), (2,5), (3,4), (3,5), (4,5). The matrix is unchanged at 0.1, since no row of it has changed; the version of each coupling is its Version line.
 
 | Pair | Part A | Part B | Meets | Coupling policy | Declares | Present when |
 |---|---|---|---|---|---|---|
