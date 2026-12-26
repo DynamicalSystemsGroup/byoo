@@ -1,4 +1,5 @@
 # Coupling of the five parts: a first hypothesis
+> Tested and replaced as the working statement by [`coupling-analysis.md`](coupling-analysis.md); this file stays as the dated first hypothesis.
 
 A first cut, written before the research, for the chief engineer to react to. WP13 tests it and replaces it with D-2's coupling analysis (`MISSION-2.md`, R-17). It generalises the first mission's process-domain coupling declaration (`packages/scat-tools/src/scat_tools/coupling.ini`, `docs/coupling-build.md`) to every pair of parts that must meet.
 
