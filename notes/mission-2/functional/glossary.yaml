@@ -764,7 +764,7 @@ terms:
     term: 'actuation answers'
     symbol: 'O'
     type: 'finite set'
-    meaning: 'An adapter''s answer to a write, landed, a declared outcome, stale, cannot be determined, or no write.'
+    meaning: 'An adapter''s answer to a write, landed, a declared outcome, stale, cannot be determined, or no write. The measurement''s answer is landed, with nothing written.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'adapter outcomes', in: 'byoo records (contracts)'}, {name: 'Answer', in: 'executable specification (spec/functional)'}]
