@@ -340,3 +340,32 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - Rule for the next spec units: about 400 lines of prose each, the glossary grown inside the same unit. S2: couplings as cross terms, and one step as blocks and wiring rules with tiers (the contract E2 implements). S3: the influence diagram and its DAG, the game reading and analysis conditions. S4: departures, correspondence, the case.
 - Remaining: packages flat at 4 (WP14c, then WP15 to WP17 re-planned after it); inside WP14c 3 of about 12 units merged, one in fix round.
 - Stale state cleaned: the scratchpad from 1.5 GB to 93 MB (the spike's environment and binary, and the OpenSysML clone, re-clonable at 94e7718e7d). One worktree. No PM session running; none needed while the ACE drives. The ACE's own context is the one to watch.
+
+## Step-back, Sat 26 Dec 2026, 13:23 (ACE)
+
+**Measured, the last two hours (since 11:23):**
+- On dev: 26 commits. WP14c units merged, each after a fresh review:
+  - spec: S1, S2 and S3 (sections 1 to 6);
+  - code: E2 (byoo's step as code), E3 with E3b (the influence map, completeness both ways), E4a-1 (the evaluator), E4a-2 (the minimal example), E4e (base fills: losses refusal, merged reads, entries with envelope and content hash), E4b (the letter-of-support class), E4d (the synthetic game instance, R-10);
+  - D-4 (the requirements table);
+  - three rounds of spec clarifications found by running the step.
+- The chief engineer's rulings: 12:09 (the base admits bad games) and 12:29 (gates on measured losses, as a coupling). Both are applied.
+- Rounds: E3 failed two rounds; its correct part merged, and the rest was cut forward as E3b, which passed. E4a-1, E4b, E4d and E4e each passed on round 2, after fixes. No unit reached a third failed round, so no re-cut.
+- Gate cycle: a fresh review takes 2 to 4 minutes; a fix round 2 to 5 minutes; a unit from brief to merge about 20 to 40 minutes.
+- Sizes: units of 650 to 730 lines (letters 733, game 731), over the guide. Accepted, because the excess is checks, not padding.
+- Open: E4c-1 (requirements-traceability class) and E4c-2 (policy-amendment class, the empty role policy), both in build.
+- CI: the last green on dev is 94e426ad (finished 18:09Z). A run on 511fe14c has been in progress since 18:09Z; 0e90f466 is pending. A run takes about 40 minutes, and pending runs are superseded. Load is 3.
+
+**Strategy and calls:**
+- Working: running the specification as code finds real gaps. Three base-fill defects and twelve spec clarifications came from running worked examples, none from reading. Fresh reviews found a major finding in four of the five units.
+- Remaining is going down: WP14c went from 9 open items at 11:23 to 7. Those 7 are:
+  - E4c-1 and E4c-2;
+  - citing the new tests in requirements.yaml;
+  - S4 (departures and correspondence);
+  - D-8 (the case);
+  - R-13 (derivation trials);
+  - the full fresh review and D-10.
+- New rules from slips this period:
+  - In zsh, never put a file list in a variable for git add; zsh does not split it, so name each file.
+  - With in-flight untracked tests in the tree, the check chain names their --ignore explicitly, so a collection error cannot hide behind a grep.
+- Stale state: one worktree (dev); the scratchpad is at 94 MB; no scratch worktrees. milestone/m1 and milestone/m2 are kept as milestone records. No PM session is running or needed while the ACE drives. The ACE's context was compacted once; re-entry is from this log and WP14c-decisions.md.
