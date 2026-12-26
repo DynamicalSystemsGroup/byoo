@@ -217,6 +217,12 @@ def _symlink_loop(tmp: Path, locked: list[Path]) -> list[str]:
     return ["--repo", str(tmp / "loop")]
 
 
+def _package_loop(tmp: Path, locked: list[Path]) -> list[str]:
+    _bare_repo(tmp / "repo", _DEPS.format('["rdflib"]'))
+    os.symlink("loopy", tmp / "repo/packages/loopy")
+    return ["--repo", str(tmp / "repo")]
+
+
 def _pyproject(text: str):
     def setup(tmp: Path, locked: list[Path]) -> list[str]:
         _bare_repo(tmp / "repo", text)
@@ -232,6 +238,7 @@ UNREADABLE = [
     ("repo-too-long", lambda t, _: ["--repo", str(t / "/".join(["d" * 200] * 30))], "--repo"),
     ("repo-long-component", lambda t, _: ["--repo", str(t / ("c" * 300))], "--repo"),
     ("repo-symlink-loop", _symlink_loop, "--repo"),
+    ("package-symlink-loop", _package_loop, "packages"),
     ("deps-string", _pyproject(_DEPS.format('"foo bar"')), "pyproject.toml"),
     ("deps-empty-name", _pyproject(_DEPS.format('[""]')), "pyproject.toml"),
     ("deps-no-name", _pyproject(_DEPS.format('[">=1"]')), "pyproject.toml"),
@@ -380,4 +387,128 @@ def test_dangling_py_link_in_a_package_fails_with_one_line(tmp_path):
     assert len(done.stderr.splitlines()) == 1
     assert done.stderr.startswith("count_core: ")
     assert link in done.stderr
+    assert done.returncode == 1
+
+
+SRC_WITHOUT_PY = [
+    ("empty-src-tree", {}, []),
+    ("non-py-src-tree", {"notes.txt": "one\ntwo\n"}, []),
+    ("non-py-src-ref", {"notes.txt": "one\ntwo\n"}, ["--ref", "HEAD"]),
+]
+
+
+@pytest.mark.parametrize(
+    ("files", "ref"), [c[1:] for c in SRC_WITHOUT_PY], ids=[c[0] for c in SRC_WITHOUT_PY]
+)
+def test_package_whose_src_holds_no_py_is_not_reported(tmp_path, files, ref):
+    """A package is reported only when its src holds a `.py` file, in the tree and at a ref alike."""
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    src = repo / "packages/bare/src"
+    src.mkdir(parents=True)
+    for name, text in files.items():
+        (src / name).write_text(text)
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    expected = {"other", "scat-tools", "agentic-entry", "ant-entry"}
+    plain = _run("--repo", str(repo), *ref)
+    assert plain.returncode == 0, plain.stderr
+    named = {l.split()[1] for l in plain.stdout.splitlines() if l.startswith("package ")}
+    assert named == expected
+    done = _run("--repo", str(repo), *ref, "--json")
+    assert done.returncode == 0, done.stderr
+    assert set(json.loads(done.stdout)["packages"]) == expected
+
+
+CORE_WITHOUT_PY = [
+    ("empty-core-tree", {}, []),
+    ("non-py-core-tree", {"shapes.ttl": "one\ntwo\n"}, []),
+    ("empty-core-ref", {}, ["--ref", "HEAD"]),  # git keeps no empty folder: absent at the ref
+    ("non-py-core-ref", {"shapes.ttl": "one\ntwo\n"}, ["--ref", "HEAD"]),
+]
+
+
+@pytest.mark.parametrize("output", [[], ["--json"]], ids=["text", "json"])
+@pytest.mark.parametrize(
+    ("files", "ref"), [c[1:] for c in CORE_WITHOUT_PY], ids=[c[0] for c in CORE_WITHOUT_PY]
+)
+def test_core_that_holds_no_py_is_not_found(tmp_path, files, ref, output):
+    """A core with no `.py` under it cannot be measured: not found, in the tree and at a ref alike."""
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    (repo / "src/byoo/core.py").unlink()
+    (repo / "src/byoo/inner/deep.py").unlink()
+    (repo / "src/byoo/inner").rmdir()
+    for name, text in files.items():
+        (repo / "src/byoo" / name).write_text(text)
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    done = _run("--repo", str(repo), *ref, *output)
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert done.stderr == "count_core: not found: src/byoo" + (" at HEAD" if ref else "") + "\n"
+    assert done.returncode == 1
+
+
+def _link_to_folder(repo: Path) -> str:
+    (repo / "packages/bare/notes").mkdir(parents=True)
+    (repo / "packages/bare/notes/readme.txt").write_text("one\n")
+    (repo / "packages/bare/src").mkdir()
+    os.symlink("../notes", repo / "packages/bare/src/sd.py")
+    return "packages/bare/src/sd.py"
+
+
+def _live_py_link(repo: Path) -> str:
+    os.symlink("mod.py", repo / "packages/other/src/other/alias.py")
+    return "packages/other/src/other/alias.py"
+
+
+def _dangling_py_link(repo: Path) -> str:
+    os.symlink("no-such-target.py", repo / "packages/other/src/other/dangling.py")
+    return "packages/other/src/other/dangling.py"
+
+
+def _src_is_a_link(repo: Path) -> str:
+    (repo / "packages/bare/real").mkdir(parents=True)
+    (repo / "packages/bare/real/mod.py").write_text("d = 4\n")
+    os.symlink("real", repo / "packages/bare/src")
+    return "packages/bare/src"
+
+
+def _core_link(repo: Path) -> str:
+    os.symlink("core.py", repo / "src/byoo/alias.py")
+    return "src/byoo/alias.py"
+
+
+LINKS = [
+    ("link-to-folder-named-py", _link_to_folder),
+    ("live-py-link", _live_py_link),
+    ("dangling-py-link", _dangling_py_link),
+    ("src-is-a-link", _src_is_a_link),
+    ("core-py-link", _core_link),
+]
+
+
+@pytest.mark.parametrize("ref", [[], ["--ref", "HEAD"]], ids=["tree", "ref"])
+@pytest.mark.parametrize("setup", [c[1] for c in LINKS], ids=[c[0] for c in LINKS])
+def test_symlink_in_a_counted_folder_is_refused(tmp_path, setup, ref):
+    """A symbolic link at or under a counted folder is refused, naming it, in the tree and at a ref."""
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    link = setup(repo)
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    done = _run("--repo", str(repo), *ref)
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert done.stderr.startswith("count_core: ")
+    assert len(done.stderr.splitlines()) == 1
+    assert link in done.stderr
+    assert str(repo / link) not in done.stderr
     assert done.returncode == 1

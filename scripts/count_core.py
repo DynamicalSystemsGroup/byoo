@@ -3,8 +3,8 @@
     uv run python scripts/count_core.py [--ref REF] [--json] [--repo PATH]
 
 Reads the working tree, or the tree of a git ref, of this repository or of `--repo`. A line is
-a newline (what `wc -l` counts). Python 3.11 or later (tomllib); standard library only; git is
-run for `--ref`.
+a newline (what `wc -l` counts). Python 3.12 or later; standard library only; git is run for
+`--ref`.
 """
 
 from __future__ import annotations
@@ -35,7 +35,11 @@ class Missing(Exception):
 
 
 class Malformed(Exception):
-    """A file that is there but cannot be read as what it should be."""
+    """A file that cannot be read as what it should be, or a symbolic link where files are counted.
+
+    The counted folders are `src/byoo` and each `packages/<name>/src`; a link at or under one is
+    refused in the working tree and at a ref alike.
+    """
 
 
 class Unrunnable(Exception):
@@ -92,36 +96,57 @@ class Tree:
         return self._git("show", f"{self.ref}:{path}", what=f"{path} at {self.ref}")
 
     def py_files(self, folder: str) -> list[str]:
-        """The `.py` files under folder, as repository paths."""
+        """The `.py` files under folder, as repository paths; a symbolic link there is refused.
+
+        A folder with no `.py` under it is not found, in the working tree and at a ref alike.
+        """
         self.reading = folder
         if self.ref is None:
             base = self.root / folder
-            if not _is(base, stat.S_ISDIR):
+            try:
+                mode = os.lstat(base).st_mode
+            except (FileNotFoundError, NotADirectoryError):
+                raise Missing(f"not found: {folder}") from None
+            if stat.S_ISLNK(mode):
+                raise Malformed(f"symbolic link: {folder}")
+            if not stat.S_ISDIR(mode):
                 raise Missing(f"not found: {folder}")
             files = []
             # os.walk, not rglob: rglob skips a folder it cannot list, which would count it as 0.
-            for here, _, names in os.walk(base, onerror=self._unlistable):
+            for here, dirs, names in os.walk(base, onerror=self._unlistable):
                 rel = Path(here).relative_to(self.root)
+                for n in dirs + names:  # a link to a folder is filed under dirs
+                    self.reading = (rel / n).as_posix()  # a failing lstat names the entry
+                    if stat.S_ISLNK(os.lstat(self.root / self.reading).st_mode):
+                        raise Malformed(f"symbolic link: {self.reading}")
                 files += [(rel / n).as_posix() for n in names if n.endswith(".py")]
+            if not files:  # no .py under it: absent, as at a ref (git keeps no empty folder)
+                raise Missing(f"not found: {folder}")
             return sorted(files)
         out = self._git(
-            "ls-tree", "-r", "--name-only", self.ref, "--", folder, what=f"{folder} at {self.ref}"
+            "ls-tree", "-r", "-z", self.ref, "--", folder, what=f"{folder} at {self.ref}"
         )
-        files = [f for f in out.decode().splitlines() if f.endswith(".py")]
+        files = []
+        for entry in out.decode().split("\0")[:-1]:
+            meta, path = entry.split("\t", 1)
+            if meta.split(" ", 1)[0] == "120000":  # the mode git gives a symbolic link
+                raise Malformed(f"symbolic link: {path}")
+            if path.endswith(".py"):
+                files.append(path)
         if not files:
             raise Missing(f"not found: {folder} at {self.ref}")
         return files
 
     def has(self, folder: str) -> bool:
-        """Whether folder is there: a folder in the working tree, a `.py` file under it at a ref."""
-        self.reading = folder
-        if self.ref is None:
-            return _is(self.root / folder, stat.S_ISDIR)
+        """Whether folder holds a `.py` file, in the working tree and at a ref alike.
+
+        Git keeps no empty folder, so the script treats a folder with no `.py` under it as absent,
+        in both modes; a folder that cannot be listed, or a symbolic link, still raises.
+        """
         try:
-            self.py_files(folder)
+            return bool(self.py_files(folder))
         except Missing:
             return False
-        return True
 
     def _unlistable(self, e: OSError) -> None:
         """Stop the walk at a folder that cannot be listed, naming it."""
@@ -176,7 +201,7 @@ def count(tree: Tree) -> dict:
     packages = {}
     for name in tree.packages():
         src = f"packages/{name}/src"
-        if tree.has(src):  # a package without src/ is skipped; any other failure is reported
+        if tree.has(src):  # a package with no .py in src/ is skipped; any failure is reported
             packages[name] = tree.lines(src)
     return {
         "ref": tree.ref,
