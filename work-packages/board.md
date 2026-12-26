@@ -574,3 +574,15 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP13-U5 | systems architect, fresh reviewer | WP13-U5 | built | gate69 | coupling analysis; review PASS, 1 fix round |
 | WP13-TIDY | technical editor, fresh reviewer | WP13-TIDY | built | gate69 | pointers; review FAIL (brief's citation) then PASS |
 | WP13-U6 | systems engineer | WP13-U6 | active | | mvp-cut, README, terms |
+
+## State at 26 Dec 04:59 (PM9; supersedes the sections above where they differ)
+
+- **WP13's six units and WP13-TIDY merged into dev at 3d7f3b11** (gate68: macOS fast tier and Linux CI green; gate69: ruff, the 38 record tests and Linux CI green, resting on gate68's fast tier by the ACE's approval). Gate trees, ci/ branches and unit worktrees removed.
+- **WP13-TIDY2** (new small unit for the acceptance review's G-2 and G-3: status rows, stale pointers, logical.md §7, full flip-point tables in mcp-image.md and logging-form.md): fresh review PASS, two notes fixed. gate70 (records-only basis, confirmed by the ACE): ruff clean, 38 passed, Linux CI green on ci/gate70. Merged into dev.
+- **Acceptance review** (work-packages/WP13-review.md, fresh acceptance reviewer): recommend acceptance; G-1 to G-3 resolved on re-check; open only Linux CI on dev's head. Merged into dev. With the ACE for acceptance.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP13-U1 to U6, TIDY | writers, fresh reviewers | (removed) | merged | | dev 3d7f3b11 |
+| WP13-TIDY2 | technical editor, fresh reviewer | (removed) | merged | | statuses, pointers, flip points; review PASS |
+| WP13 acceptance | fresh acceptance reviewer | (removed) | merged | ACE acceptance; Linux CI on dev | WP13-review.md |

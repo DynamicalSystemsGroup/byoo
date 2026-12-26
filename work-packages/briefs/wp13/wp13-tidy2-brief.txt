@@ -1,0 +1,37 @@
+UNIT WP13-TIDY2: the acceptance review's G-2 and G-3 (stale statuses and pointers; robustness to the ACE's bound)
+Agent:      a technical editor and trade analyst for architecture records: exact, small edits that bring records in
+            line with each other and with a recorded call; no decision changed, no id changed. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Basis:      the acceptance review, work-packages/WP13-review.md on branch WP13-review (read it with
+            `git -C /Users/z/Documents/GitHub/byoo show b8767027:work-packages/WP13-review.md`), gaps G-2 and G-3; the
+            ACE's robustness call in work-packages/WP13-decisions.md (a robustness check passes when its method is stated
+            so a reader can rerun it, which weights move, by how much, how scores are recomputed, and, for each
+            criterion, it gives the flip point or says none exists in the range tried) and the form
+            /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt.
+Task:       G-2 (all under notes/mission-2/architecture/):
+            1. The Status rows of functional.md, logical.md, coupling-analysis.md, mvp-cut.md and terms.md still say the
+               record awaits its fresh review: each now says it was reviewed fresh and merged into dev at 3d7f3b11, and
+               that D-2 is a proposal for the architecture review at M5 (match README.md's Status wording).
+            2. logical.md §3.2 and LR-5 call the U3 and U4 studies "forthcoming": point to them by file (they exist).
+            3. logical.md §7 lists as open questions the studies (and coupling-analysis.md) have since answered: for
+               each such row, say "answered by <file> <section>" in one clause; leave rows still open as they are.
+            4. trade-studies/gds-core.md says "the four studies": make it right (the narrowest lead among U3's four
+               studies, or among the seven: say which, truthfully).
+            G-3 (trade-studies/mcp-image.md and trade-studies/logging-form.md, the Robustness sections only):
+            5. State the method so a reader can rerun it (for single-weight sweeps: the step, the range, the other
+               weights rescaled in proportion; for any perturbation: as already stated). For EVERY criterion give its
+               flip point (the weight at which the recommendation changes, and to which option) or "none in 0 to 100".
+               Compute them; do not estimate. Change no score, no weight and no recommendation.
+Read:       the common brief's list; the files above; README.md (for Status wording); WP13-review.md (above).
+Blast zone: notes/mission-2/architecture/{functional,logical,coupling-analysis,mvp-cut,terms}.md and
+            trade-studies/{gds-core,mcp-image,logging-form}.md, only the places named; branch WP13-TIDY2; worktree
+            /Users/z/Documents/GitHub/byoo-wt/WP13-TIDY2 (starts at 3d7f3b11).
+Acceptance: `git diff --stat 3d7f3b11..HEAD` only the files named; no F-, LB-, OB-, LR- or CA- id added, removed or
+            renumbered (id lists at 3d7f3b11 and HEAD, diff empty); `grep -rni 'awaits its fresh review\|forthcoming'
+            notes/mission-2/architecture` no hits; in mcp-image.md and logging-form.md every criterion id appears in
+            the Robustness section with a flip point or "none"; totals and recommendations unchanged (paste the
+            Scores and Recommendation diffs: empty); the common brief's self-checks. Keep the throwaway sweep script in
+            /private/tmp/claude-501/s/089623000414/scratchpad/tidy2/ (not committed) and paste its output.
+Non-goals:  any other change; README.md (the ACE's calls are now logged, so its Status line stands); WP13-review.md;
+            any record outside notes/mission-2/architecture/.
+Report:     the commit hash; a one-line change per item 1 to 5; the flip points computed; the pasted checks; "none opened".
