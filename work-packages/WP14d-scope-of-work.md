@@ -36,7 +36,7 @@ FA-1 amends the functional architecture; WP14c stands (18:16 to 18:26).
 
 **Invariants.**
 
-- I-1. In section 4's step, no processor result, an estimate or an execute's, reaches decide, land or advance; advance writes $y$ only for $a_y$. FR-28 and 4.6's structural fact are extended, not weakened. Through CL-4 a result may inform the actor's next proposal.
+- I-1. Forecasts and analysis affect decisions; only their values are held apart from what is measured (10:27). No processor result, whether an estimate or an execute's, is written to the state as a measurement or an observation, and advance writes $y$ only for $a_y$. A result affects a decision through a declared check that reads it, as the rule reads $\Delta$, and through the operators: the listing, an execute's result, and the actor's next proposal (CL-4). It may be recorded as the justification (W-55; CON-20). FR-28's wiring, with no Estimate-typed wire into decide, land or advance, is kept as the way this split is implemented.
 - I-2. A read or an execute lands but writes nothing and moves no case; a rule naming its landing's kind records it.
 - I-3. Reply returns a listing or an execute's result, ruling included, only on a permit, filtered to the permit's proposal.
 - I-4. The listing on CL-5 is actor $\alpha = \psi_n$'s, as on CL-4.

@@ -577,7 +577,7 @@ The measurement $a_y$ is a proposal like any other (section 2.3). It takes the s
 | advance | $y^{+} = (L(\hat x), n)$; no position moves |
 | raise events | a measurement event, of a kind in $E_B$, belonging to no case, carrying $y^{+}$ |
 
-Two facts are structural. Loss values enter $y$ on this path alone: W-30 into decide, and the permit into advance. And no wire carries an Estimate to decide, land or advance. So the estimate and the measurement never feed each other (section 2.3; 10:27). Where the event of no case is partitioned is open in the records (C-B3).
+Two facts are structural. Loss values enter $y$ on this path alone: W-30 into decide, and the permit into advance. And no wire carries an Estimate to decide, land or advance. So the estimate and the measurement never feed each other (section 2.3; 10:27): a prediction is never written as a measured value. This does not keep forecasts from affecting decisions. The rule check's verdict on $\Delta$ reaches decide, and the actor's listing carries the estimate into its next proposal (section 4.10): the operators are part of the loop. Where the event of no case is partitioned is open in the records (C-B3).
 
 Departure DEP-20. Mission R-9, F-B32 and C-B3.7 partition every logged event by case and time. The measurement names no case, so its event belongs to none (10:26); where it is partitioned is left to the logical level (section 7.3).
 
