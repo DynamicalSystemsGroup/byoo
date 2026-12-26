@@ -429,3 +429,29 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
    - Draft it from WP14c's 7.3 (what is left to the logical level) and the breakdown, and check it fresh for drift and accretion.
    - It goes to him for approval if he wants it, or to the ACE under the mandate if he says so.
    - It runs overnight only on an approved scope.
+
+## Step-back, Sat 26 Dec 2026, 17:23 (ACE)
+
+**Measured, the last two hours (since 15:23):**
+- On dev: 4 commits, all records or consolidation:
+  - the archive of superseded branches as 8 `archive/*` tags, which he approved;
+  - the pause point and re-entry;
+  - the derivation trials' records kept in the repository.
+- No new WP14c unit merged. The package has been at his gate since 15:3x.
+- CI is green on the head, d5624fec (run 52005576614), and on a95a807b.
+- The local `check.sh --full` on a95a807b is at 90%, with no failures.
+- **One unit open, E4l:** `tests/functional/test_derivation_trials.py`, untracked and in build.
+  - It turns a checker into a battery test. The checker compared each trial's wire and block tables with the code's reduced steps.
+  - Reason: he asked whether the review record's "every wire recovered" was checked or assumed. It had been inferred from counts. The check now shows round 2 matches exactly and round 1 matches with the known C-K1/W-17 caveat.
+- Rounds: none failed this period.
+
+**Strategy and calls:**
+- Working: the candidate is at his gate.
+- His question exposed a claim resting on inference rather than a check. The fix is a test, plus an honest rewrite of the review record's passage once it lands.
+- Remaining: R-15's local full check, E4l, and the record's rewrite. Then his acceptance.
+- Stale state:
+  - Load spiked to 57 at 16:39, from my own backgrounded test run; it was stopped by its task id.
+  - Scratch copies removed (fr2_repo, d4br_copy, head_e4c2, fresh2), which leaves the scratchpad under 250 MB.
+  - wt-final stays until the full check ends.
+  - PM sessions PM to PM9 are idle; none is in use while the ACE drives.
+- Rule: a review record states only what a named check or test verified. An inference is labelled as one, or replaced by a check before the gate.
