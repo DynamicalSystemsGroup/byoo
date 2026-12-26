@@ -8,7 +8,7 @@
 | **Supervisor (accepts)** | mzargham (the chief engineer) |
 | **Acceptance record** | His verbal acceptance, quoted with its time in `WP14c-decisions.md`. It closes the functional part of M5 |
 
-Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest -q tests/functional`, 321 passed (re-run at 17:24 after E4l added the trials' check: 345 passed); `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `pytest tests/functional/test_functional_glossary.py tests/functional/test_functional_figures.py`, 36 passed; `uv run --frozen ruff format --check .`, 1060 files already formatted. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
+Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest -q tests/functional`, 321 passed (re-run at 17:24 after E4l added the trials' check: 345 passed; at 18:03 after E4m added the sensor-anomaly example: 353 passed); `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `pytest tests/functional/test_functional_glossary.py tests/functional/test_functional_figures.py`, 36 passed; `uv run --frozen ruff format --check .`, 1060 files already formatted. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
 
 ## Deliverables
 
@@ -19,7 +19,7 @@ Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest 
 | D-3 | met | `glossary.yaml` and the generated `glossary.md`; `glossary.py --check` exit 0; `test_functional_glossary.py` |
 | D-4 | met | `requirements.yaml` (64 FRs, 11 retired) and the generated `requirements.md`; `requirements.py --check` exit 0 |
 | D-5 | met | `spec/functional/`: `model.py` (blocks, ports, wires, tiers), `byoo.py` (the step), `base.py`, `evaluate.py`, `influence.py`, `gds_bridge.py`; examples `minimal.py`, `letters.py`, `eligibility.py`, `traceability.py` and the game instance `game.py` |
-| D-6 | met | `tests/functional/`, 16 modules, 345 functional tests passed at 17:24 (348 with the repository's test-name check); the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
+| D-6 | met | `tests/functional/`, 17 modules, 353 functional tests passed at 18:03 (356 with the repository's test-name check); the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
 | D-7 | met | `figures/step.mmd`, `minimal-step.mmd`, `influence.mmd`, `influence-to-step.md`; `figures --check` exit 0; `test_functional_figures.py` |
 | D-8 | met | `README.md`: the case table, the definition-of-done map, the worked examples (D-8 review, 14:10; re-checked by the full review) |
 | D-9 | met | `trades/T1-encoding-form.md` (D-5's form), `trades/T2-measured-losses.md` (where $y$ lives) |
