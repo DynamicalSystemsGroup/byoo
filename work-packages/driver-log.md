@@ -298,3 +298,18 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - ACE calls: U5's rulings (versions minor before 1.0; no identity-filled parameter; no new declaration forms; derived kind as a property only); the role stays in the envelope (TIDY); TIDY2 for three contract lines U6 found (defects fixed, not documented).
 - Stale state cleaned: gate73's worktree, branch and ci/gate73 removed; U5 and U5r worktrees removed (their branches stay until merged). Remaining worktrees: dev, gate74, WP14-TIDY, WP14-TIDY2, WP14-U6. Old local branches gate37, gate43, gate45 and gate46 are not ancestors of dev and are kept. Scratchpad 38 MB.
 - Sessions: no PM running; PM5 to PM9 idle. The ACE's own context is the one to watch; WP14 is near its end (U6's review, one gate, acceptance), so the ACE finishes it rather than rotate mid-package.
+
+## Step-back, 26 Dec 2026, 09:29 (ACE)
+
+**Measured, the last two hours (since 07:23):**
+- Merged into dev: gate75 (WP14 U5, U5r, TIDY, TIDY2, U6; 184161f3, 07:54) and gate76 (TIDY3 and the acceptance review; 6bb5a3d1, 08:01). WP14 accepted at 6bb5a3d1 (53ac58d4). WP14 is done: 12 units, none reached a third round.
+- Added since: seven M5 review figures (b0a39d1b), the chief engineer's indirect-reach direction in the records (7bae95a7), and WP14b, the mathematical specification he asked for at 09:05 (scope 398ecc08). Its D-1 and D-2 failed the first fresh review (53 items, about 30 corrections), were rewritten (ae04da58, 2bfcfa37) and are in their second review. That is round 2 of 3; a third failure re-cuts it.
+- Remaining packages: 3 at WP14's acceptance, 4 now (WP14b added on his direction; WP15 to WP17 wait on M5). Up by scope, not stalled; the chart went to him at 09:15.
+- Gate cycle: gate75 to gate76, about 7 minutes apart on records-only heads; gate76's Linux run green.
+- CI: dev's last completed run is green on 606d63cd. The run on 53ac58d4 has been in progress since 13:35Z, one shard (s2-domain) still running after about 45 minutes, within recent runs' 50 to 85 minutes. The run on b0a39d1b is pending. Load about 3.
+
+**Strategy and calls:**
+- The CI push rule, sharpened. A push replaces only the pending run, never the one in progress. So while a run is in progress, pushing is safe even with a pending one queued: the pending run is replaced by a superset head, and the run in progress completes. The ACE's background job that waited for b0a39d1b's run to start held five records commits unpushed for about 40 minutes, against the rule that a call's record is pushed before the call is sent. It is stopped, and the commits are pushed now. The rule: push records whenever dev has a run in progress; hold only when the newest run is pending with none in progress.
+- WP14b is written by the ACE, as its scope's default says, and reviewed fresh. The first review's failure came from too little reading of the contracts' detail (C-B5.3 to C-B5.15, C-B1) before writing. The rewrite read them first.
+- Stale state: one worktree (dev). Local branches TQ1-U5b3, WP6b-A14f, WP6b-A14f1, WP6b-A14f2, WP6b-A6c-2-wip, WP6b-A6c-2a, WP6e-U2k and gate37, gate43, gate45, gate46 are local-only and not merged by ancestry (Mission 1 work landed by other merges). They are kept, unchanged since the last step-back: deleting them would lose commits that are not on the remote.
+- Sessions: no PM running. The ACE's context is the one to watch. WP14b is small and near its end, so the ACE finishes it rather than rotate.
