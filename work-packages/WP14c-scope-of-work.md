@@ -23,8 +23,8 @@ The architecture is to be rebuilt level by level, from conceptual through functi
   - the state space, the laws of motion and the domain's dynamics (09:05; 10:05);
   - the observer and the belief it conditions on (10:05);
   - world-admissible and protocol-admissible actions (10:05);
-  - the losses (09:05) and their estimates;
-  - identity, attribution and role-based permission (09:43; 09:50);
+  - the losses (09:05), which may read case positions as well as domain facts (OD3), and their estimates; computing losses is an action of its own, on demand, that writes them to the shared state, with process rules on when it must be called (OD4);
+  - identity, attribution and role-based permission (09:43; 09:50), with grants that may name a stage (OD1) and a role policy that may be empty, meaning one role held by every verified actor (OD2);
   - logging as the system's record of its own behaviour (09:53; 09:54);
   - one step and a trajectory, as a discrete event system (10:01).
 
