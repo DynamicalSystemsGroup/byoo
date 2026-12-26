@@ -39,6 +39,7 @@ sections:
   '6.5': '6.5 Analysis data'
   '6.6': '6.6 Expected reduction, measured change and residual'
   '6.7': '6.7 Analysis conditions'
+  '7': '7. Departures and correspondence'
   'pending': 'Terms of sections still to be written'
 
 aka_sources:
@@ -2182,3 +2183,23 @@ terms:
     section: '6.7'
     aka: [{name: 'FIP', in: 'game theory'}]
     sources: ['CON-17']
+
+  # 7. Departures and correspondence
+  - id: 'departure'
+    term: 'departure'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A place where this specification departs from MISSION-2.md or the records, marked DEP-n where it lives and listed in section 7.1 with what it changes and the ruling behind it.'
+    tier: 'n/a'
+    section: '7'
+    aka: [{name: 'difference', in: 'WP14b (math-spec.md)'}]
+    sources: ['10:48']
+  - id: 'correspondence'
+    term: 'correspondence'
+    symbol: ''
+    type: 'concept'
+    meaning: 'Where the content of WP14b''s math-spec.md now lives in this specification, or why it is superseded.'
+    tier: 'n/a'
+    section: '7'
+    aka: [{name: 'correspondence', in: 'WP14b (math-spec.md)'}]
+    sources: ['10:48']

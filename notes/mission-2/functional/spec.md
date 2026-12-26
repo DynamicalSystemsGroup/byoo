@@ -2,14 +2,14 @@
 
 | | |
 |---|---|
-| **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Draft: sections 1 to 6. The list of departures follows. On acceptance it supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
+| **Status** | WP14c, deliverable D-2 (`work-packages/WP14c-scope-of-work.md`). Draft: sections 1 to 7, with the departures in section 7. On acceptance it supersedes `notes/mission-2/architecture/math-spec.md`, which stays as WP14b's record |
 | **What it is** | byoo's functional architecture as mathematics: what a class must do and refuse, with no module, interface or code |
 | **Symbols** | Defined in `glossary.md`, generated from `glossary.yaml`. A test checks that every symbol here is a glossary symbol or built from them by the glossary's rules (R-2) |
 | **Traces to** | `conceptual.md` (`CON-n`); the architecture records (`F-`, `C-`, `CA-` ids); `MISSION-2.md` (mission R-n); the chief engineer's rulings of 26 Dec, cited by time |
 
 **How to read it.**
 - Tiers. A type or map is abstract when the base fixes it, including the base's constructions over a class's declarations (such as $X_D$, $X$ and $\mathcal U$). It is concrete when a class declares it directly, and bound when an instance supplies it. A run-time value (the state and its parts, the belief, the disturbances, the actor, the record) is bound. A variable in a formula has the tier of the set it ranges over. Analysis-only objects are n/a.
-- Δ-n ids are WP14b's (`math-spec.md` section 7). "Departure DEP-n" marks where this file departs from `MISSION-2.md` or the records, with the ruling behind it. The full list comes in a later section.
+- Δ-n ids are WP14b's (`math-spec.md` section 7). "Departure DEP-n" marks where this file departs from `MISSION-2.md` or the records, with the ruling behind it. Section 7.1 lists them all.
 - "Observation" and "belief" are about the state. "Estimate" and "measurement" are kept for losses (section 2.3).
 - $n$ indexes the actions the base processes, not clock ticks: the system is a discrete event system (CON-24).
 
@@ -67,7 +67,7 @@ byoo changes the domain only through declared writes $\mathrm{DW}$ (C-P1.3). An 
 
 When the dynamics are not declared, $K^{\mathrm{ext}} = K$ and $\Upsilon_D = X_D \times X_D$: anything may change, which is the records' present reading (F-B23).
 
-Departure DEP-2. The records declare what byoo can change (C-P1.3) and only notice outside change (F-B23). By the direction of 10:05 (Δ-18), C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$, and C-B1 how an adapter reports a change. The reports reach raise events on W-53, which raises the domain's events from them (sections 2.4 and 4.3).
+Departure DEP-2. The records declare what byoo can change (C-P1.3; mission R-1, an instance writes to another system by a declared action; `terms.md`, the Domain ontology row) and only notice outside change (F-B23). By the direction of 10:05 (Δ-18), C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$, and C-B1 how an adapter reports a change. The reports reach raise events on W-53, which raises the domain's events from them (sections 2.4 and 4.3).
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -90,6 +90,8 @@ A proposal $u \in \mathcal U$ is an ordinary one $(a, p, c)$, a relaxation $(a, 
 
 $C$ is the set of case ids the instance holds. Which ids it holds, and how an id enters $C$, are the instance's (bound). A held case not yet started has $\sigma_c = \varnothing$, and a start action moves it into an entry stage. A draft naming a case not in $C$ is refused at intake as case not held (section 4.7).
 
+Departure DEP-19. The records exempt a start action from the held check: it names a case not yet held, and creates it (C-B5.6; C-P2.10). Here a start action, like every proposal but the measurement, names a held case, and moves it from $\sigma_c = \varnothing$ into its entry stage; which ids are held is the instance's.
+
 An ordinary action writes the variables $\mathrm{Wr}(a, p) \subseteq K$, within the write scope $\mathrm{Sc}_u$ at its position (section 2.2). When the writes land, the authoritative system applies their effect $\delta_{a,p}$, which changes only $\mathrm{Wr}(a,p)$. The effect may read variables outside $\mathrm{Wr}(a,p)$. The stale test covers them only where a check of the action read them; otherwise Proposition 3 does not cover what the effect applies. A class meets this by a guard that reads the variable; a class that does not still runs (12:09).
 
 **The update.** A permit $d \in \mathcal D$ carries what the update needs: the proposal $u$, the positions, tokens and measurement index the checks read, and for the measurement the values $L(\hat x)$ computed in its check. The index $n$ is the instance's, held with $\sigma$ and $y$ (section 1.2), and is fixed when the step reaches land (section 4.9). The stale test compares the reads $d$ carries with $\sigma$, $\mathrm{idx}(y)$ and the tokens of $w(\xi)$, the world after the step's outside change. If $u$ passes it (sections 4.7 and 4.9), its writes receive the answer $o = \mathrm{ans}(d, w, \xi, \omega) \in O$, where $\omega \in \Omega$ is the answering systems' disposition. When $d$ is a refusal, land writes nothing and its answer is none. The measurement writes nothing either; if it passes the stale test, its answer is landed. Other cases' positions never move.
@@ -98,11 +100,13 @@ An ordinary action writes the variables $\mathrm{Wr}(a, p) \subseteq K$, within 
 |---|---|---|---|
 | landed | $\delta_{a,p}(w(\xi))$ | $\tau_a(\sigma_c, p)$ | $y$ |
 | no write (the action writes nothing) | $w(\xi)$ | $\tau_a(\sigma_c, p)$ | $y$ |
-| a declared outcome: deferred, staged or compensated | as the outcome says (C-B5.15) | as the outcome says (gap G-5) | $y$ |
+| a declared outcome: deferred, staged or compensated | as the outcome says (C-B5.15) | $\sigma_c$ | $y$ |
 | the measurement $a_y$: answer landed, nothing written | $w(\xi)$ | no case | $(L(\hat x), n)$, with $L(\hat x)$ from $d$ |
 | refused, stale, or cannot be determined | $w(\xi)$ | $\sigma_c$ | $y$ |
 
-The position moves only at a landing (C-B5.16). So $f : X \times \mathcal D \times W \to X$ is well defined, with the disturbances $W = \mathcal W \times \Omega$ entering $f$ and never the policy $g$ (`gds-core`, `disturbance-formalization.md`, DST-001). The base computes $\sigma^{+}$ and $y^{+}$ itself. It never computes $\xi^{+}$: the systems apply the writes and answer (F-B28; C-B1.7).
+The position moves only at a landing (C-B5.16). A declared outcome is the system declining the write (C-B1.7), so nothing landed, and the outcome's three values say nothing of the position (C-P1.3): $\sigma_c$ stays, which is gap G-5 read literally (DEP-21). A process that wants the case to move once the outcome resolves affords an action for it. With several writes, the case's row is landed only when every write lands; otherwise $\sigma_c$ stays, and the writes that landed stand (C-B5.15; gap G-9, section 4.9). So $f : X \times \mathcal D \times W \to X$ is well defined, with the disturbances $W = \mathcal W \times \Omega$ entering $f$ and never the policy $g$ (`gds-core`, `disturbance-formalization.md`, DST-001). The base computes $\sigma^{+}$ and $y^{+}$ itself. It never computes $\xi^{+}$: the systems apply the writes and answer (F-B28; C-B1.7).
+
+Departure DEP-21. C-B5.15's test has the position follow a declined write "as the outcome says (C-K2)", and no C-K2 declaration says how. Here the position stays under a declared outcome. No expressiveness is lost, since a class affords an action for the move (12:09).
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -143,7 +147,7 @@ u \in U_P^{1}(\hat x) \iff a \in \mathrm{Aff}_P(\sigma_c) \land \mathrm{Aff}_S(a
 $$
 
 - A condition that cannot be determined refuses as such (C-K2.8). SHOULD and SHOULD NOT guards define no membership: they give the warnings $\mathrm{Warn}$, which never block (C-P2.5). A SHOULD or SHOULD NOT whose condition cannot be determined also only warns, with its own warning kind, cannot be determined, distinct from a failed SHOULD: it is read neither as met nor as broken (C-K2.8).
-- A relaxation is in $U_P^{1}(\hat x)$ when $\varpi \in \mathrm{Pl}_{\sigma_c}$, a rationale is given, and every condition holds but the guards in $\mathrm{cov}(\varpi)$ (C-P2.7).
+- A relaxation is in $U_P^{1}(\hat x)$ when $\varpi \in \mathrm{Pl}_{\sigma_c}$, a rationale is given, $a \in \mathrm{Aff}_P(\sigma_c)$, $\mathrm{Aff}_S(a, p)$ and $\mathrm{Wr}(a, p) \subseteq \mathrm{Sc}_u$ hold, and every MUST and MUST NOT guard holds but those in $\mathrm{cov}(\varpi)$ (C-P2.7). It passes the same checks as an ordinary proposal, with its place in the name's position (C-B5.13), and only guards are relaxed: affordance and the write scope are not guards (C-P2.5, C-P2.8, C-K2.5).
 - $a_y \in U_P^{1}(\hat x)$ always.
 
 The second stage keeps the proposals whose estimate passes the rule, where one is declared (section 2.3). An ordinary proposal or relaxation of action $a$ stays if $a \notin \operatorname{dom}(\mathrm{rule})$ or $\mathrm{rule}(a)$ holds on $\Delta(\hat x, u)$; the measurement always stays, since $\operatorname{dom}(\mathrm{rule}) \subseteq A$. This gives $U_P(\hat x) \subseteq U_P^{1}(\hat x)$.
@@ -240,7 +244,7 @@ In control terms the estimate is a one-step prediction conditioned on an action,
 
 Departure DEP-8. The records compute losses only where an action needs an estimate, never as an action, and never write them to state (C-P3.6, C-K4.5, F-B18; mission R-7). By the rulings on OD4 (10:26, 10:27, Δ-12), the measurement is an action whose landing writes to the shared state.
 
-Departure DEP-6. Under C-K2.3 every named condition reads domain kinds. Here a condition reads $\hat\xi$ on $K_\varphi$, the positions $\sigma$, and $\mathrm{idx}(y)$, so that the process can state when the measurement must be made (10:26). Under a declared C-K4 condition read it may also read the loss values in $y$. C-K2.4 and C-K4.8 reserve that choice to the chief engineer, and his ruling of 12:29 allows it as a coupling.
+Departure DEP-6. Under C-K2.3 every named condition reads domain kinds; mission R-4 has the process's admissibility depend only on the case's stage and step, observed state, affordance and the estimated change; and C-K2.4, tracing to R-4 and G4, keeps gates off losses. Here a condition reads $\hat\xi$ on $K_\varphi$, the positions $\sigma$, every case's included, and $\mathrm{idx}(y)$, so that the process can state when the measurement must be made (10:26). The positions are readable state, which the losses read too (OD3, 10:23), and the base restricts only what is ill-formed (12:09). Under a declared C-K4 condition read it may also read the loss values in $y$. C-K2.4 and C-K4.8 reserve that choice to the chief engineer, and his ruling of 12:29 allows it as a coupling.
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -258,11 +262,13 @@ byoo's log records what byoo did and observed: proposals, checks, decisions, wri
 1. **The raw event log.** Step $n$ raises a finite set of events $\mathcal E_n$. Each event $e$ has a kind $\mathrm{kind}(e) \in E = E_P \cup E_D \cup E_B$, a case, the index $n$, the actor $\alpha$ and roles $\rho(\alpha)$, or neither for an unverified request, and a payload. The base raises them always, whatever the class declares. The domain's events, of kinds in $E_D$, are raised from the outside changes observe's adapters report (W-53; DEP-2): one event per report, with its case and the change as its payload, and neither actor nor roles, since no actor made the change. The base's own kinds $E_B$ include refusals, checks, decisions, landings and the measurement. A base event's payload is what its stage read and wrote: a refusal's, the check, the kinds and the declared names; a check's, its verdict with its reads, taken from $d$, since raise events has no verdict input and the permit or refusal carries each check's verdict and reads; a decision's, $d$ with its warnings, and the estimate where one was computed; a landing's, the answer $o$, the variables written and the position $\sigma^{+}_c$; the measurement's landing, $y^{+}$.
 2. **The verbose mode.** $\chi \in \mathbb B$ is set by the instance, on unless turned off. When $\chi = \top$, every event of $\mathcal E_n$ is persisted whole, with its full payload, to the instance's verbose store $\mathcal S_\chi$. It may run in production, and can be turned off because of volume (CON-21; 10:47, 10:48).
 3. **The logging rules.** Independent of $\chi$, the trigger is $T(e) = [\mathrm{kind}(e) \in N_P \cup N_D \cup N_B]$, and the log map gives a triggered event's payload $\mathrm{Log}(e, \sigma, \hat\xi)$. Beyond what the base event carries, it reads $\sigma$ only for kinds named through C-K5 and $\hat\xi$ only for kinds named through C-K6, and it never reads $y$ from the belief; the measurement's $y^{+}$ reaches it only as that event's payload. It reads $\sigma$ as observed before the step, since W-44 comes from observe, while a landing event's payload carries the position after it, $\sigma^{+}_c$. It may include a decision's estimate, which the event carries, as the action's justification (CON-20; 10:28).
-4. **The logging pipeline.** It writes each persisted event as $z_e = (\mathrm{Env}(e), \text{payload})$ and appends it to the partition, by case and time, of each store it goes to. The envelope holds an id from content, the case, the time, the actor and roles, the versions in force, the kind, the content hash $H$ and the provenance (C-B3); a domain event raised from an adapter's report persists with provenance reported (C-B3.2). The link to the predecessor's hash is provisional (C-B3.8).
+4. **The logging pipeline.** It writes each persisted event as $z_e = (\mathrm{Env}(e), \text{payload})$ and appends it to the partition, by case and time, of each store it goes to. The envelope holds an id from content, the case, the time, the actor and roles, the versions in force, the kind, the content hash $H$ and the provenance (C-B3); a domain event raised from an adapter's report persists with provenance observed, since in the records reported is an operator's report of an act in the world, with evidence (C-B3.2; F-B34; mission R-8). The link to the predecessor's hash is provisional (C-B3.8).
 
 So an event goes to $\mathcal S_\chi$ when $\chi = \top$, and to the stores named for it when $T(e) = \top$; an event with neither is not persisted, and the base keeps no raw event beyond its step. Every landing is logged whenever the verbose mode is on or a logging rule names it (Δ-16, as read by OD6). With the verbose mode off and no logging rules, byoo persists nothing, and the writes to the systems are the record (10:43). No check reads $\mathcal E_n$ or a store (C-P4.6; F-B28).
 
-Departure DEP-9. WP14b's trigger logged every landing; the records log an ordinary landing only when the policy names it (F-B31; C-P4.1; C-K5.6), and every deviation always (C-P2.7; mission R-8); mission R-9 has byoo log exactly what the policy states. By the rulings on OD6 (10:47, 10:48), the verbose mode persists the raw event log and can be turned off, and the logging rules are independent of it. A deviation is a landing, and is logged on the same terms.
+Departure DEP-9. WP14b's trigger logged every landing (09:52, Δ-16); the records log an ordinary landing only when the policy names it (F-B31; C-P4.1; C-K5.6), and every deviation always (C-P2.7; C-B5.13; C-B5.18; mission R-8); mission R-9 has byoo log exactly what the policy states. By the rulings on OD6 (10:47, 10:48), the verbose mode persists the raw event log and can be turned off, and the logging rules are independent of it. A deviation is a landing, and is logged on the same terms. With both off, no landing or deviation is logged (10:43).
+
+Departure DEP-18. The records' envelope names the base as the actor of the base's own events, and says that no identity was verified where none was (C-B3.1; the actor field of C-B3's envelope; CA-14). Here every event of a step names the verified actor whose action the step processed, with its roles, the base's own events included; the domain's events raised from adapter reports, and every event of an unverified request, carry neither.
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -289,9 +295,9 @@ $$
 U_R(\alpha, \sigma) = \{\, u \in \mathcal U : \exists\, r \in \rho(\alpha),\; (r, \iota(u), \mathrm{stg}(\sigma_c)) \in \Gamma^{\ast} \,\},
 $$
 
-with $\varnothing$ in place of $\mathrm{stg}(\sigma_c)$ for the measurement. It reads the actor's roles, the name and the stage: never the actor, the domain or the measured losses. So a role reaches the domain only through the process (CON-13). The role and process factors share no side effect, so they may run in either order. How a grant of a confirm step (C-K1.6) enters is gap G-10, for a later section.
+with $\varnothing$ in place of $\mathrm{stg}(\sigma_c)$ for the measurement. It reads the actor's roles, the name and the stage: never the actor, the domain or the measured losses. So a role reaches the domain only through the process (CON-13). The role and process factors share no side effect, so they may run in either order. A confirm step enters only through the actions afforded at it. A grant names no step (C-K1.4) and the role check reads the action's name (C-B5.8), so $U_R$ admits an action at a confirm step exactly when one of $\alpha$'s roles holds a grant of that action, and C-K1.6's role granted the step is a role granted an action afforded there. That is gap G-10 read literally.
 
-Departure DEP-10. The records key a grant by the action's name alone (C-K1.1, C-K1.4; C-P5.4, C-P5.5; C-B5.8), and mission R-4 and R-16 have the role check read only the actor's roles, neither check reading the other's inputs. By the ruling on OD1 (10:21, Δ-1), a grant may name a stage, so both factors read it.
+Departure DEP-10. The records key a grant by the action's name alone (C-K1.1, C-K1.4; C-P5.4, C-P5.5; C-B5.8; F-B14; CA-7, CA-16; `logical.md` CN-28; `terms.md`, the Role check row), and mission R-4 and R-16 have the role check read only the actor's roles, neither check reading the other's inputs (F-B12). By the ruling on OD1 (10:21, Δ-1), a grant may name a stage, so both factors read it.
 
 **Attribution to the actor.** Every raw event of a verified request carries $\alpha$ and $\rho(\alpha)$, and every persisted envelope carries them (F-B32, F-B34; mission R-8). Permission never reads who the actor is; attribution always names them (CON-11; 09:50). When nothing is persisted, attribution remains only in what the systems written record.
 
@@ -299,7 +305,7 @@ Departure DEP-10. The records key a grant by the action's name alone (C-K1.1, C-
 
 **The empty role policy.** It takes two forms with one result (Δ-2): a role part declared with no roles or mapping, filled concretely, and a null role part, folded. In either, $R = \{\mathrm{none}\}$, every verified actor holds $\rho(\alpha) = \{\mathrm{none}\}$ whatever its claims, none included, and $\Gamma = \{\mathrm{none}\} \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$. Then $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$, and the agents are of one type (CON-14). With roles declared and $\Gamma$ null, $U_R$ is the same, and the roles sort actors into populations only.
 
-Departure DEP-4. The records require the role–process coupling and refuse an actor whose roles hold no grant (C-K1.2, C-K1.5, C-K1.6; matrix check M-2; mission R-16). By the ruling on OD2 (10:23, Δ-2), the coupling is optional, and an empty role policy falls back to one role, none.
+Departure DEP-4. The records require the role–process coupling and refuse an actor whose roles hold no grant (C-K1.2, C-K1.5, C-K1.6; matrix row 2-5 and check M-2; mission R-16), and a role policy with no role (C-P5.1). By the ruling on OD2 (10:23, Δ-2), the coupling is optional, and an empty role policy falls back to one role, none.
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -331,11 +337,11 @@ The interconnection matrix $M$ is symmetric over the five parts, with a one wher
 
 Indirect reach. No wire joins the role policy to the domain: the role check's only inputs are W-6, W-15 and W-17, and none carries an observation. What a role can change in the domain is composed through the process, as $\mathrm{Reach}(r)$ in section 2.2.
 
-Proposition 1. The ordinary proposals of actor $\alpha$ write only variables in $\bigcup_{r \in \rho(\alpha)} \mathrm{Reach}(r)$. The values they change, derived variables included, lie in $\bigcup_{r \in \rho(\alpha)} \mathrm{Reach}^{\ast}(r)$.
+Proposition 1. The ordinary proposals and relaxations of actor $\alpha$ write only variables in $\bigcup_{r \in \rho(\alpha)} \mathrm{Reach}(r)$. The values they change, derived variables included, lie in $\bigcup_{r \in \rho(\alpha)} \mathrm{Reach}^{\ast}(r)$.
 
-Proof. An ordinary proposal $u = (a, p, c)$ lands only if decide permits it, so only if $u \in U_R(\alpha, \sigma) \cap U_P^{1}(\hat x)$. The role factor needs $(r, a, \mathrm{stg}(\sigma_c)) \in \Gamma^{\ast}$ for some $r \in \rho(\alpha)$. The first stage needs $a \in \mathrm{Aff}_P(\sigma_c)$ and $\mathrm{Wr}(a, p) \subseteq \mathrm{Sc}_u$. A landing changes only $\mathrm{Wr}(a, p)$, and, through their authorities, the derived variables computed from them (C-P1.8). $\square$
+Proof. An ordinary proposal $u = (a, p, c)$ lands only if decide permits it, so only if $u \in U_R(\alpha, \sigma) \cap U_P^{1}(\hat x)$. The role factor needs $(r, a, \mathrm{stg}(\sigma_c)) \in \Gamma^{\ast}$ for some $r \in \rho(\alpha)$. The first stage needs $a \in \mathrm{Aff}_P(\sigma_c)$ and $\mathrm{Wr}(a, p) \subseteq \mathrm{Sc}_u$. A relaxation $(a, p, c, \varpi, \mathrm{why})$ needs $(r, \varpi, \mathrm{stg}(\sigma_c)) \in \Gamma^{\ast}$ and the same affordance and scope (section 1.5). A landing changes only $\mathrm{Wr}(a, p)$, and, through their authorities, the derived variables computed from them (C-P1.8). $\square$
 
-A relaxation is covered too where its writes lie in the scope, as section 2.2's reach assumes; whether they may leave it is gap G-2. The measurement writes no domain variable. With the role policy null, $\mathrm{Reach}(\mathrm{none})$ is every variable an afforded action can write within its scope: the process's own reach. With roles declared and C-K1 null, $\Gamma = R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$, and every role has that same reach. With C-K2 null, every reach is empty.
+So a relaxation never writes outside its scope: that is gap G-2 read literally. The measurement writes no domain variable. With the role policy null, $\mathrm{Reach}(\mathrm{none})$ is every variable an afforded action can write within its scope: the process's own reach. With roles declared and C-K1 null, $\Gamma = R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$, and every role has that same reach. With C-K2 null, every reach is empty.
 
 ## 4. The state transition map
 
@@ -410,6 +416,10 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 Loss inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound effect is known only at landing. A malformed oracle output, or one that cannot be determined, comes out on the port loss evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `losses`, decide does.
 
 Of the twenty blocks, two are abstract, ten concrete and eight bound. By GDS role, two are BoundaryActions, eleven Policies, two Mechanisms and five ControlActions. Only decide and reply are the base's alone. Every other slot needs a class's declaration or an instance's system: the base fixes the form of what fills it, not the fill.
+
+Departure DEP-15. `terms.md` maps the metric vector to GDS's `StateMetric`, and gives Mechanism only to a declared write landed through an adapter (Δ-15). Here the losses are computed in Policy blocks, loss inputs, oracle calls and loss evaluation, because they feed decide; and advance, which applies $\tau_a$, is a Mechanism beside land. Δ-15 is settled here with Δ-12, by the scope's default.
+
+Departure DEP-16. `terms.md` maps GDS's exogenous signal and BoundaryAction to an observation or an outside change, and its disturbance to outside change only (Δ-17). Here the request is the BoundaryAction; the observation is read inside $g$, by observe, a Policy; and the disturbances are outside change and the answering systems' dispositions, entering through disturbance input (section 1.4). Δ-17 is settled in the glossary (D-3) by the scope's default.
 
 ### 4.3 The data types and the wires
 
@@ -557,11 +567,13 @@ The measurement $a_y$ is a proposal like any other (section 2.3). It takes the s
 
 Two facts are structural. Loss values enter $y$ on this path alone: W-30 into decide, and the permit into advance. And no wire carries an Estimate to decide, land or advance. So the estimate and the measurement never feed each other (section 2.3; 10:27). Where the event of no case is partitioned is open in the records (C-B3).
 
+Departure DEP-20. Mission R-9, F-B32 and C-B3.7 partition every logged event by case and time. The measurement names no case, so its event belongs to none (10:26); where it is partitioned is left to the logical level (section 7.3).
+
 ### 4.7 Refusals
 
 | Refusal | Raised by | Ends the action | Source |
 |---|---|---|---|
-| conformance finding: a malformed draft, an undeclared action, a case not held | intake | yes | C-B5.6 |
+| conformance finding: a malformed draft, an undeclared action, a case not held, a start action's included | intake | yes | C-B5.6; DEP-19 |
 | credential not verified; authority unreachable, as cannot be determined | identify | yes | C-B5.2 |
 | not permitted to the role | role check | no | C-B5.8 |
 | not afforded; not permitted, by a MUST or MUST NOT guard or a write beyond the scope; cannot be determined, including a position the instance cannot establish | state check | no | C-B5.9, C-B5.12, C-B5.16 |
@@ -572,6 +584,8 @@ Two facts are structural. Loss values enter $y$ on this path alone: W-30 into de
 Each check returns a Verdict. Decide permits only if every check that ran permits. Otherwise $d$ is the set of refusals in the fixed order intake, identify, role check, state check, rule check, then the losses' refusal, with each stage that did not run named as not evaluated, with the reason, a folded constant check included, and a rule check whose estimate never arrived because an earlier check refused (C-B5.11). Warnings travel with a permit. A refusal names the check, the kinds and the declared names, never a value or the credential (C-B5.6; C-B4.4). A refusal at land leaves $\sigma$ and $y$ as they were, and $\xi^{+} = w(\xi)$ (section 1.4). A declared outcome, deferred, staged or compensated, is not a refusal (C-B5.15). The result reply returns is $d$ with the answer.
 
 These are refusals of proposals, at run time. A class itself is refused only when it is ill-formed: a type, wire or tier that does not match, a cycle inside a step, or a filling that disagrees with the definition of null (section 4.2). The reference architecture is more expressive than the set of useful models (CON-31; 12:09). An unsatisfiable guard, a grant to a role no one holds, an unreachable stage, a loss unrelated to any goal, a rising potential or a deadlock all build, verify and run. Whether a class is a good game is for analysis (section 6), never a refusal.
+
+Departure DEP-17. The records refuse at assembly some classes that are well formed: a deviation place or confirm step with no grant (C-K1.6), a role policy with no role (C-P5.1; DEP-4), a condition with no kinds (C-K2.3), which the minimal class admits (section 4.8), and a missing coupling (DEP-7). Here only an ill-formed class is refused, and the analysis data of section 6.5 and the conditions of section 6.7 are diagnostics, never admission rules (12:09; CON-31).
 
 ### 4.8 The minimal class
 
@@ -598,7 +612,7 @@ The index $n$ is fixed at landing (section 1.4), so the measured losses follow l
 
 Departure DEP-11. The stale test of C-B5.14 asks that the case's position and each observed token still hold at landing. Here it asks the same of every position and of the measurement index a check or the estimate read, and compares the tokens after the step's outside change, $w(\xi)$, so that an outside change after the reads refuses the action as stale and is never overwritten (F-B23). A condition or loss may read any case's position (DEP-5, DEP-6; 10:23), and a condition may read $\mathrm{idx}(y)$ (10:26). Without the wider test, Proposition 3 fails for such classes.
 
-Several writes. The records add no atomicity across systems (C-B5.15). An action with several writes may have one land and the next be declined or go stale. How the position then moves is gap G-9, so Proposition 3 is stated for single writes.
+Several writes. The records add no atomicity across systems (C-B5.15). An action with several writes may have one land and the next be declined or go stale. Read literally, gap G-9 has one answer: the position moves only at a landing, never at a refusal (C-B5.16), so $\sigma_c$ moves only when every write lands; a stale or undeterminable write refuses the action, a declined one leaves its declared outcome, and the writes already landed stand (C-B5.15). Proposition 3 is still stated for single writes, since what a refused action left written is not the outcome of any serial execution of landed proposals.
 
 ### 4.10 The information set
 
@@ -922,3 +936,78 @@ Three remarks bound the table. The conditions on landed actions are met by the s
 | several writes per action (gap G-9) | Proposition 3, and one landing per move | the reading for single writes |
 
 Null roles weaken nothing: they leave one player type. Null logging leaves the measured change, collected from the replies to the measurements. The minimal class, with no metric part, is the degenerate case of the third row.
+
+## 7. Departures and correspondence
+
+### 7.1 Departures
+
+Each row is a departure from `MISSION-2.md` or the records, marked "Departure DEP-n" where it lives (R-12). A time is the chief engineer's ruling of 26 Dec (`MISSION-2-decisions.md`, `WP14c-decisions.md`); an ACE call is cited by its row's time in `WP14c-decisions.md`; the scope's defaults were approved at 10:48. The records each row names are revised at the logical level, and the mission's amendments are presented in D-10.
+
+| Id | Departs from | What changes | Ruling or call | Where |
+|---|---|---|---|---|
+| DEP-1 | `terms.md`; C-P1 (rec 4): the state space is the kinds of fact | the state also holds the positions $\sigma$ and the measured losses $y$ | 10:26 (OD4) for $y$; $\sigma$ as WP14b had it (Δ-5) | 1.2 |
+| DEP-2 | C-P1.3; F-B23; C-B1; mission R-1 (writes only by a declared action); `terms.md`, the Domain ontology row | C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$; C-B1 gains an adapter's report of outside change, which reaches raise events on W-53 and raises the domain's events | 10:05 (Δ-18); ACE call 13:27 (W-53) | 1.3; 2.4; 4.3 |
+| DEP-3 | mission R-1, R-9 | every part but the domain and the process may be null | 10:43 | 2.1 |
+| DEP-4 | C-K1.2, C-K1.5, C-K1.6, C-P5.1; matrix row 2-5 and check M-2; mission R-16 | C-K1 is optional; an empty or null role policy gives every verified actor the one role none; roles declared without C-K1 restrict nothing | 10:23 (OD2, Δ-2); ACE calls 11:19, 13:25 | 2.1; 2.5 |
+| DEP-5 | C-K3; C-P3.7 | a loss may read the positions | 10:23 (OD3, Δ-3) | 2.3 |
+| DEP-6 | C-K2.3, C-K2.4, C-K4.8; mission R-4, G4 | a condition reads the positions $\sigma$, every case's included, and $\mathrm{idx}(y)$, and the values in $y$ under a declared C-K4 condition read | 10:23 (OD3: positions are readable state); 10:26; 12:09; 12:29; ACE call 13:54 | 2.3; 4.3, rule 5 |
+| DEP-7 | C-K2.2, C-K3.2, C-K4.2, C-K5.2, C-K6.2; matrix check M-2 | every coupling is optional, and its null is section 2.2's column | 09:05; 10:43; ACE call 11:19 | 2.2 |
+| DEP-8 | C-P3.6, C-K4.5, F-B18; mission R-7 | the measurement $a_y$ is an action, proposed on demand, whose landing writes $y$; the estimate writes nothing | 10:26, 10:27 (OD4, Δ-12) | 2.3; 4.6 |
+| DEP-9 | F-B31, C-P4.1, C-K5.6, C-P2.7, C-B5.13, C-B5.18; mission R-8, R-9 | the verbose mode persists the raw event log and can be turned off; the logging rules are independent of it; with both off, no landing or deviation is logged | 09:52 (Δ-16), as read by OD6 (10:47, 10:48); 10:43; ACE call 11:14 | 2.4; 4.5 |
+| DEP-10 | C-K1.1, C-K1.4, C-P5.4, C-P5.5, C-B5.8; F-B12, F-B14; CA-7, CA-16; `logical.md` CN-28; `terms.md`, the Role check row; mission R-4, R-16 | a grant may name a stage, so the role check reads it; the two checks still commute | 10:21 (OD1, Δ-1) | 2.5; 4.1 |
+| DEP-11 | C-B5.14 | the stale test covers every position and $\mathrm{idx}(y)$ a check or the estimate read, and compares the tokens of $w(\xi)$ | DEP-5 and DEP-6 (10:23, 10:26); ACE call 12:52 | 4.9 |
+| DEP-12 | C-B5.18 | reply forms the result beside the persisting blocks, and the log outcome reaches the caller beside it | ACE call 11:50, by the null-feed rule (10:43) | 4.5 |
+| DEP-13 | `terms.md`, the row for `U_x` (Δ-10) | the game's admissible set is $U_\alpha$, the role factor included | the scope's default | 6.1 |
+| DEP-14 | `terms.md`, the Policy and Decision rows (Δ-9) | the checks are Policy blocks and $d_n$ the step's decision; the actors' proposals are decision nodes, and the closed loop fills request | 09:05; the scope's default | 6.2 |
+| DEP-15 | `terms.md`, the StateMetric and Mechanism rows (Δ-15) | the losses are computed in Policy blocks; advance, applying $\tau_a$, is a Mechanism beside land | the scope's default | 4.2 |
+| DEP-16 | `terms.md`, the exogenous signal and disturbance rows (Δ-17) | the request is the BoundaryAction; the observation is read inside $g$; the disturbances are outside change and the dispositions | the scope's default | 4.2 |
+| DEP-17 | C-K1.6, C-P5.1, C-K2.3 (a condition with no kinds, which 4.8 admits) and DEP-7's refusals: well-formed classes refused at assembly | only an ill-formed class is refused; a bad game builds, verifies and runs; section 6's data and conditions are diagnostics | 12:09; ACE call 12:09 | 4.7; 6.5; 6.7 |
+| DEP-18 | C-B3.1 and the actor field of C-B3's envelope (CA-14): the base's own events name the base | every event of a step names the verified actor whose action the step processed; domain events from adapter reports, and an unverified request's events, carry no actor and no roles | ACE calls 12:52 and 13:42; ACE call 13:54 | 2.4 |
+| DEP-19 | C-B5.6, C-P2.10: a start action names a case not yet held, and creates it | a start action names a held case, and moves it from $\sigma_c = \varnothing$ into its entry stage | ACE call 12:52 | 1.4; 4.7 |
+| DEP-20 | mission R-9; F-B32; C-B3.7: every event partitioned by case and time | the measurement's event belongs to no case; its partition is left to the logical level | 10:26 | 4.6; 7.3 |
+| DEP-21 | C-B5.15's test: the position is as a declined write's outcome says (C-K2), with no C-K2 declaration behind it | the position stays under a declared outcome; a class affords an action for the move | ACE call 13:58 (S4 fix round); 12:09 | 1.4 |
+
+### 7.2 Correspondence
+
+This spec supersedes `notes/mission-2/architecture/math-spec.md` (WP14b), which stays as its record.
+
+| `math-spec.md` | Here | Why |
+|---|---|---|
+| opening: what byoo is; where the file sits; how to read it | the header; `conceptual.md` | the framing is conceptual (D-1) |
+| 1. Symbols | `glossary.yaml` (D-3); each section's object table | one binding of term, symbol and meaning (10:31; R-2) |
+| 2.1 The domain ontology | 1.1 to 1.3 | the model, the observer and the domain dynamics (DEP-2) |
+| 2.2 The process ontology | 1.4 | the update by answer, with the disturbances |
+| 2.3 The metric vector | 2.3 | superseded in part: the measurement (DEP-8); losses that read positions (DEP-5) |
+| 2.4 The logging policy | 2.4; 4.5 | the verbose mode (DEP-9) |
+| 2.5 The role policy | 2.5 | stage-named grants (DEP-10); the empty role policy (DEP-4) |
+| 2.6 What the world admits, and what the protocol permits | 1.5 | unchanged in substance |
+| 3. The couplings as cross terms | 2.2; 3 | every coupling optional (DEP-7) |
+| 4.1 The step map; 4.2 In GDS form | 4, opening; 4.1 to 4.3 | the step as typed blocks and wires, which D-5 implements (10:18) |
+| 4.3 The listing | 4.10 | unchanged in substance |
+| 4.4 The two checks commute | 4.1, Proposition 2 | stage-named grants included |
+| 4.5 Interleaving | 4.9, Proposition 3 | the wider stale test (DEP-11) |
+| 4.6 What agents know, and what they expect | 4.10; 6.6 | expectation and measurement held apart (10:27, 10:28) |
+| 4.7 Cases and trajectories | 1.2; 4.9 | unchanged in substance |
+| 5.1 Multi-agent influence diagrams; 5.2 The diagram of a class | 5.1; 5.3 | superseded: the node per state variable is refined into N-10, N-20 and N-21 (section 5) |
+| 5.3 The computation DAG of one step | 4.3; 4.4; 5.2 | the DAG is the step's wiring, with the closed loop added |
+| 5.4 Two readings of the agents in GDS | 5.2; DEP-14 | the closed loop is the second reading |
+| 5.5 A class as a cooperative game | 6 | a canonical form with analysis data and conditions (10:17; 12:09) |
+| 6. Correspondence | the glossary's "also known as" entries; the source columns | each object's names in the records and `gds-core` bind in D-3 |
+| 7.1 Differences | 7.1 | Δ-1, Δ-2, Δ-3, Δ-5, Δ-9, Δ-10, Δ-12, Δ-15, Δ-16, Δ-17 and Δ-18 are departures; Δ-6 is D-10's amendment to Rec 4 (10:18), not a departure, and section 4 uses `gds-core`'s roles by that ruling; Δ-4, Δ-7, Δ-8, Δ-11, Δ-13 and Δ-14 change nothing |
+| 7.2 Gaps | where each shows; the open ones in 7.3 | G-2, G-5, G-9 and G-10 read literally from the records (1.4, 1.5, 2.5, 3, 4.9); G-8 closed by DEP-6, G-13 by section 2.4 |
+| 8. A worked example | `spec/functional/examples/` (R-11); 4.8 | the classes run in the battery, not on paper |
+
+### 7.3 The logical architecture
+
+What this spec leaves to the logical level, by the scope's non-goals.
+
+| Left to the logical level | Noted in |
+|---|---|
+| the revision of the records each departure names; the mission's amendments (D-10) | 7.1 |
+| the revision of the records to state this spec's reading of each gap: G-1, where an action's writes are declared (2.2); G-2, a relaxation stays in its scope (1.5; 3); G-3, the as-if read (2.3); G-4, the guards a place relaxes (1.4); G-5, a declared outcome leaves the position where it was (1.4); G-6, a start action's scope (2.2); G-7, derivation, which $\mathrm{Reach}^{\ast}$ closes either way (2.2); G-9, partial writes (4.9); G-10, a confirm step's grant (2.5); G-12, an event's stores, which Payloads carry (2.4; 4.3) | as listed |
+| G-11: the parameters a listing row is evaluated for, a form of the surface's query (C-B5.3) | 4.10 |
+| the predecessor link of an entry (C-B3.8, provisional) | 2.4; 4.4 |
+| the schema version of C-B3's table, which versions the hash's byte form | `spec/functional/base.py`, `entry` |
+| the refusal type for a store that declines an append | `contracts/bindings.md`, gaps; 4.5 |
+| the partition of the measurement's event, which belongs to no case (DEP-20) | 4.6; `contracts/bindings.md`, gaps |
+| how the surface gathers the result and the entries for the caller | 4.5 |

@@ -391,3 +391,10 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | admissible equilibrium |  | concept | n/a | A state x at which no actor has a proposal in its protocol-admissible set on ex(x) that lowers the potential: a minimiser over admissible unilateral moves, not necessarily a global one. | pure Nash equilibrium (game theory) | CON-10, CON-17 |
 | better reply |  | concept | n/a | A proposal that lowers the potential. | better response; improvement step (game theory) | CON-17 |
 | finite improvement property |  | concept | n/a | Every path of strict improvements is finite. Every finite potential game has it. | FIP (game theory) | CON-17 |
+
+## 7. Departures and correspondence
+
+| Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
+|---|---|---|---|---|---|---|
+| departure |  | concept | n/a | A place where this specification departs from MISSION-2.md or the records, marked DEP-n where it lives and listed in section 7.1 with what it changes and the ruling behind it. | difference (WP14b (math-spec.md)) | 10:48 |
+| correspondence |  | concept | n/a | Where the content of WP14b's math-spec.md now lives in this specification, or why it is superseded. | correspondence (WP14b (math-spec.md)) | 10:48 |
