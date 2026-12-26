@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP13 unit U5 (deliverable D-4 of `work-packages/WP13-scope-of-work.md`; serves WP13 G4), the coupling analysis of mission D-2 (`MISSION-2.md`). It tests `coupling-hypothesis.md` and replaces it as the working statement; the hypothesis stays as a dated record (WP13 default 6). Awaits its fresh review. |
+| **Status** | WP13 unit U5 (deliverable D-4 of `work-packages/WP13-scope-of-work.md`; serves WP13 G4), the coupling analysis of mission D-2 (`MISSION-2.md`). It tests `coupling-hypothesis.md` and replaces it as the working statement; the hypothesis stays as a dated record (WP13 default 6). Reviewed fresh and merged into dev at 3d7f3b11. D-2 is a proposal for the chief engineer's architecture review at M5. |
 | **Level** | Functional and logical: which pairs of parts meet, the policy that joins each, what each part binds outside and through which interface, and the order of the checks at action time. Nothing physical is chosen; the interfaces named are the logical ones the trade studies recommend. |
 | **Frame** | A minimum viable product that the chief engineer can use to instantiate MCP servers as executable SOPs; a core as small as it can be made; Mission 2 supersedes Mission 1 (directions 55 to 57). |
 | **Not here** | Interface contracts, invariants and versions, and the fit check of the catalogue against the contracts (WP14); the cut (U6). |
