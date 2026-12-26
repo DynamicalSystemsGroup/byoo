@@ -93,11 +93,11 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_step_unchanged
     assert sources == {("advance", "held", "Held"), ("land", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
     assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(STEP_WIRES)
-    assert (len(byoo.STEP.blocks), len(byoo.STEP.wires)) == (20, 46)
+    assert (len(byoo.STEP.blocks), len(byoo.STEP.wires)) == (20, 47)
 
 
 def test_the_counts_are_the_spec_s():
-    assert len(inf.NODES) == 27 and len(inf.ARCS) == 60
+    assert len(inf.NODES) == 27 and len(inf.ARCS) == 61
     graph = inf.unroll(inf.ARCS, slices=3, actors=2, losses=4)
     per_slice = Counter(k for _, k, _ in graph)
     assert per_slice == {0: 23 + 2 * 2 + 4 + 1, 1: 23 + 2 * 2 + 4, 2: 23 + 2 * 2 + 4}
@@ -182,7 +182,7 @@ def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
     images = {n.block for n in inf.NODES.values()}
     assert images == {b.name for b in byoo.STEP.blocks} | set(inf.LOOP_BLOCKS)
     on_paths = {w for a in inf.ARCS for p in a.paths for w in p.wires}
-    assert on_paths == {f"W-{i}" for i in range(1, 53)} | set(inf.LOOP)
+    assert on_paths == {f"W-{i}" for i in range(1, 54)} | set(inf.LOOP)
 
 
 def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_step():

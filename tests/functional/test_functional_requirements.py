@@ -275,6 +275,7 @@ def test_reply_runs_beside_the_persisting_blocks():  # FR-39
 def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains():  # FR-33
     fed = _fed_by("raise events")
     assert (fed["actor"], fed["roles"]) == ("identify", "role assignment")
+    assert fed["reports"] == "observe"  # E_D, from the outside changes the adapters report
     assert _feeds("raise events") == {"verbose persistence", "logging rules"}
 
 
@@ -288,7 +289,9 @@ def test_intake_feeds_every_check_and_decide():  # FR-53
 def test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
     observe = next(b for b in byoo.BLOCKS if b.name == "observe")
     assert byoo.Verdict not in {p.type for p in observe.outputs}
-    assert _feeds("observe") == {"role check", "state check", "loss inputs", "logging rules"}
+    assert _feeds("observe") == {"role check", "state check", "loss inputs", "logging rules"} | {
+        "raise events"  # the outside changes the adapters report, on W-53
+    }
 
 
 def test_decide_reads_every_verdict_and_feeds_the_update_and_the_record():  # FR-52b, FR-55

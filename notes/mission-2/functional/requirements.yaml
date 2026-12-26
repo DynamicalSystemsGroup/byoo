@@ -208,7 +208,7 @@ requirements:
     realised_by:
       sections: ["2.1", "4.8"]
       blocks: [request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events, verbose persistence, reply]
-      wires: [W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-42, W-47 to W-52]
+      wires: [W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-42, W-47 to W-53]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
       - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
@@ -451,15 +451,18 @@ requirements:
       Raise events shall raise the step's raw events on every path, whatever the class declares,
       each with its kind, case, index and payload and attributed to the actor and its roles, which
       every persisted envelope carries too; the base's own kinds shall include refusals, checks,
-      decisions, landings and the measurement.
+      decisions, landings and the measurement, and the domain's events shall be raised, in every
+      class, from the outside changes observe reports.
     traces_to: [CON-11, CON-18, mission R-8, mission R-9]
     realised_by:
       sections: ["2.4", "2.5", "4.5"]
       blocks: [identify, role assignment, raise events, logging pipeline]
-      wires: [W-12, W-16, W-35, W-39, W-41]
+      wires: [W-12, W-16, W-35, W-39, W-41, W-53]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
+      - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
+      - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
       - "inspection: spec.md 2.4, item 1, and 2.5, attribution to the actor"
     dep: []
     tier: concrete
@@ -620,13 +623,13 @@ requirements:
     statement: >-
       One step shall be the state transition map h(x, η, (w, ω)) = f(x, g(x, η), (w, ω)), with
       exactly the twenty blocks of section 4.2 (two BoundaryActions; eleven Policies, which form g;
-      two Mechanisms, which form f; five ControlActions, which form the output map), the 46 wires of
+      two Mechanisms, which form f; five ControlActions, which form the output map), the 47 wires of
       section 4.3 and the six cross-step wires of section 4.4.
     traces_to: [CON-24, CON-25]
     realised_by:
       sections: ["4", "4.2", "4.3", "4.4"]
       blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
-      wires: [W-1 to W-52]
+      wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
@@ -661,7 +664,7 @@ requirements:
     realised_by:
       sections: ["4.3"]
       blocks: []
-      wires: [W-1 to W-52]
+      wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_model.py::test_a_wire_whose_types_differ_is_refused_when_built
       - tests/functional/test_model.py::test_a_wire_may_narrow_its_type_but_not_widen_it
@@ -780,13 +783,13 @@ requirements:
     statement: >-
       Observe shall read σ and idx(y) exactly from the held state, and the observation and the
       system affordance through the instance's adapters, for only the variables the conditions, the
-      loss bindings and the log map name; it shall not refuse, and what it cannot read shall reach
-      the state check as cannot be determined.
+      loss bindings and the log map name, with the outside changes the adapters report; it shall not
+      refuse, and what it cannot read shall reach the state check as cannot be determined.
     traces_to: [CON-6, CON-8, mission R-6]
     realised_by:
       sections: ["4.1", "4.2"]
       blocks: [observe]
-      wires: [W-5, W-13, W-18, W-21, W-47, W-50]
+      wires: [W-5, W-13, W-18, W-21, W-47, W-50, W-53]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log
       - "inspection: spec.md 4.1, stage 3, and 4.2, observe's row"
@@ -936,7 +939,7 @@ requirements:
     realised_by:
       sections: ["5", "5.1", "5.3"]
       blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
-      wires: [W-1 to W-52]
+      wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_influence_map.py::test_proposition_4a_blk_is_a_homomorphism_into_the_closed_loop_dag_s_reachability
       - tests/functional/test_influence_map.py::test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_reduction
@@ -969,7 +972,7 @@ requirements:
     realised_by:
       sections: ["4"]
       blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
-      wires: [W-1 to W-52]
+      wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_step_translates_and_passes_gds_core_verification
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step

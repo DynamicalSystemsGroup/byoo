@@ -136,7 +136,10 @@ class Reply:
 
 @dataclass(frozen=True)
 class Event:
-    """A raw event: its kind, case, index, actor and roles, and its payload."""
+    """A raw event: its kind, case, index, actor and roles, and its payload.
+
+    ``reported`` is true only for an event :func:`reported` raised from an adapter's report.
+    """
 
     kind: str
     case: str | None
@@ -144,6 +147,25 @@ class Event:
     actor: Who | None
     roles: frozenset[str] | None
     payload: Mapping[str, object]
+    reported: bool = False
+
+
+@dataclass(frozen=True)
+class Report:
+    """An outside change an adapter reports: its domain event kind, in E_D, its case and the change."""
+
+    kind: str
+    case: str | None
+    change: Mapping[str, object] = field(default_factory=dict)
+
+
+def reported(reports: tuple[Report, ...] | None, n: int) -> tuple[Event, ...]:
+    """The E_D events raise events raises from observe's reports at index n, one per report.
+
+    No actor made an outside change, so its event carries neither actor nor roles (spec 2.4). Each
+    is marked reported, so that :func:`entry` persists it with provenance ``"reported"``.
+    """
+    return tuple(Event(r.kind, r.case, n, None, None, dict(r.change), True) for r in reports or ())
 
 
 @dataclass(frozen=True)
@@ -225,8 +247,9 @@ def entry(
 ) -> Entry:
     """Persist an event: its envelope and payload, the event's own payload by default.
 
-    The provenance is by default the event kind's: landed for a landing or a measurement's
-    landing, deviation for a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
+    The provenance is by default reported for an event raised from an adapter's report (C-B3.2),
+    and otherwise the event kind's: landed for a landing or a measurement's landing, deviation for
+    a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
     JSON serialisation of :func:`canonical` applied to every envelope field but the id and H, and
     to the payload; the id is ``"z-"`` and H's first 16 hex digits. Both come from content alone,
     so equal events give equal entries. The predecessor link (C-B3.8, provisional) is not kept.
@@ -242,7 +265,8 @@ def entry(
         If the content holds a value with no canonical form.
     """
     payload = e.payload if payload is None else payload
-    provenance = _PROVENANCE.get(e.kind, "observed") if provenance is None else provenance
+    if provenance is None:
+        provenance = "reported" if e.reported else _PROVENANCE.get(e.kind, "observed")
     if provenance not in PROVENANCES:
         raise ValueError(f"provenance {provenance!r} is not one of {PROVENANCES}")
     env = Envelope("", e.case, e.n, e.actor, e.roles, dict(versions or {}), e.kind, "", provenance)
@@ -276,6 +300,7 @@ CONFORMS = {
     b.Verdict: _is(Ruling), b.Actor: _is(Who, none=True), b.RoleSet: _is(frozenset, none=True),
     b.Positions: _is(Mapping, none=True), b.Observation: _is(Mapping, none=True),
     b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
+    b.Reports: lambda v: v is None or _all(Report)(v),
     b.OracleInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),
     b.Estimate: _refusal_or(tuple), b.Losses: _refusal_or(tuple),
     b.Decision: _is(Permit, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),

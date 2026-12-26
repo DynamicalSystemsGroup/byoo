@@ -1,8 +1,9 @@
 """byoo's abstract step, transcribed from the functional specification's section 4 (WP14c, D-5).
 
-The data types and their tiers are section 4.3's, the twenty blocks section 4.2's, the 46 wires inside
+The data types and their tiers are section 4.3's, the twenty blocks section 4.2's, the 47 wires inside
 the step section 4.3's and the six cross-step wires, in the loops ``world`` and ``held``, section 4.4's.
-A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`. Two worked fillings close it:
+A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53, inside the step, is numbered after
+the cross-step wires. Two worked fillings close it:
 :func:`full`, every part and coupling present, and :func:`minimal`, section 4.8's minimal class.
 """
 
@@ -70,6 +71,10 @@ class Affordance(DataType):
     """The system affordance Aff_S(a, p)."""
 
 
+class Reports(DataType):
+    """The outside changes the adapters report with this observation, each a domain event kind's."""
+
+
 class OracleInputs(DataType):
     """Each loss's input values, on the belief and the as-if belief, with their tokens."""
 
@@ -127,7 +132,7 @@ class Entries(DataType):
 
 
 TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
-TYPES += (Measured, Affordance, OracleInputs, RawLosses, Estimate, Losses, Decision)
+TYPES += (Measured, Affordance, Reports, OracleInputs, RawLosses, Estimate, Losses, Decision)
 TYPES += (Disturbance, World, Held, Answer, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
@@ -138,7 +143,7 @@ TYPES += (Disturbance, World, Held, Answer, Result, Events, Payloads, Entries)
 _PORT_TYPES = {
     "credential": Credential, "draft": Draft, "proposal": Proposal, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
-    "afforded": Affordance, "queries": OracleInputs, "raw": RawLosses, "estimate": Estimate,
+    "afforded": Affordance, "reports": Reports, "queries": OracleInputs, "raw": RawLosses, "estimate": Estimate,
     "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
     "held": Held, "held_after": Held, "answer": Answer, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,
@@ -152,8 +157,8 @@ disturbance input | BoundaryAction | bound | | disturbance | CON-5 CON-7 F-B23 C
 intake | Policy | concrete | draft held | proposal verdict | CON-4 CON-9 C-B5.6 |
 identify | Policy | bound | credential after | actor verdict | CON-12 CON-14 C-B4 C-B5.2 |
 role assignment | Policy | concrete | actor | roles | CON-11 CON-14 C-P5.2 | fill role
-observe | Policy | bound | proposal after held world | positions observation last afforded
-    | CON-6 CON-8 C-B1 C-B5.16 |
+observe | Policy | bound | proposal after held world
+    | positions observation last afforded reports | CON-6 CON-8 C-B1 C-B5.16 |
 role check | Policy | concrete | proposal roles positions | verdict
     | CON-11 CON-13 CON-14 C-K1 C-B5.8 | fill C-K1
 state check | Policy | concrete | proposal positions observation last afforded | verdict
@@ -168,8 +173,8 @@ decide | Policy | abstract | proposal intake identity role state rule losses | d
 land | Mechanism | bound | decision disturbance held world | answer world
     | CON-5 CON-10 C-B5.14 C-B1.7 |
 advance | Mechanism | concrete | decision answer held | held | CON-9 CON-16 C-B5.16 |
-raise events | ControlAction | concrete | decision actor roles estimate answer held_after | events
-    | CON-18 CON-20 C-B3 |
+raise events | ControlAction | concrete | decision actor roles estimate answer held_after reports
+    | events | CON-18 CON-20 C-B3 |
 verbose persistence | ControlAction | bound | events | entries | CON-21 | drop
 logging rules | ControlAction | concrete | events positions observation | payloads
     | CON-19 CON-20 C-P4 C-K5 C-K6 | drop logging
@@ -244,6 +249,8 @@ _INSIDE = (
     ("observe.observation", "logging rules.observation", "C-K6"),
     ("logging rules.payloads", "logging pipeline.payloads"),
 )
+_LATE = (("observe.reports", "raise events.reports"),)
+"""The wires inside the step added after the cross-step wires were numbered, from W-53."""
 _CROSS = (
     ("world", "land.world", "observe.world"),
     ("world", "land.world", "land.world"),
@@ -275,10 +282,11 @@ COUPLINGS = MappingProxyType(
 WIRES: Mapping[str, Wire] = MappingProxyType(
     {
         f"W-{i}": Wire(*_end(src), *_end(tgt), coupling=(*rest, None)[0])
-        for i, (src, tgt, *rest) in enumerate(_INSIDE, start=1)
+        for start, wires in ((1, _INSIDE), (53, _LATE))
+        for i, (src, tgt, *rest) in enumerate(wires, start=start)
     }
 )
-"""The 46 wires inside the step, by spec id."""
+"""The 47 wires inside the step, by spec id: W-1 to W-46 and W-53."""
 
 CROSS: Mapping[str, CrossWire] = MappingProxyType(
     {

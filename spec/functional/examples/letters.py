@@ -319,6 +319,7 @@ class Letters:
                 events.append(Event("draft written", case, *who, {"sections": sections}))
         elif isinstance(d, ex.Refusal) or o is not None:
             events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+        events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
     def logging_rules(self, i: Mapping) -> dict:
@@ -408,11 +409,12 @@ class Office:
     def observe(self, i: Mapping) -> dict:
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = self.letters.reads(u, held.sigma)
         obs = {key: Read(*world[key]) for key in keys if key in world}
         afforded = u.action != "open" or bool(u.params.get("request"))  # Aff_S: no empty request
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
+        out |= {"reports": ()}  # the adapters report no outside change
         return out | {"last": held.y}  # idx(y) and, under C-K4's condition read, y's values
 
     def oracle_calls(self, i: Mapping) -> dict:

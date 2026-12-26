@@ -173,8 +173,9 @@ NODES: Mapping[str, Node] = MappingProxyType({
                 ("actor", "verdict")),
     "N-9": Node(r"$\rho(\alpha_n)$", D, "role assignment", ("roles",)),
     "N-10": Node(r"$\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the "
-                 "measured values under a C-K4 condition read (12:29)", D, "observe",
-                 ("positions", "observation", "last", "afforded")),
+                 "measured values under a C-K4 condition read (12:29); `reports`, the outside "
+                 "changes the adapters report", D, "observe",
+                 ("positions", "observation", "last", "afforded", "reports")),
     "N-11": Node("the role verdict", D, "role check", ("verdict",)),
     "N-12": Node(r"the first stage's verdict, with $\mathrm{Warn}$", D, "state check", ("verdict",)),
     "N-13": Node("the oracle queries", D, "loss inputs", ("queries",)),
@@ -234,7 +235,8 @@ ARCS = (
     ),
     _arc("N-18", "N-21", "W-34"), _arc("N-19", "N-21", "W-38"),
     _arc("N-21", "N-21", "W-52", lag=BEFORE),
-    _arc("N-8", "N-22", "W-12"), _arc("N-9", "N-22", "W-16"), _arc("N-15", "N-22", "W-31"),
+    _arc("N-8", "N-22", "W-12"), _arc("N-9", "N-22", "W-16"), _arc("N-10", "N-22", "W-53"),
+    _arc("N-15", "N-22", "W-31"),
     _arc("N-18", "N-22", "W-35"), _arc("N-19", "N-22", "W-39"), _arc("N-21", "N-22", "W-41"),
     _arc("N-22", "N-23", "W-42"),
     _arc("N-22", "N-24", "W-43"), _arc("N-10", "N-24", "W-44/C-K5", "W-45/C-K6"),
@@ -243,7 +245,7 @@ ARCS = (
     _arc("N-20", "N-27", "W-47 W-26/C-K3 W-27 W-28"),
     _arc("N-21", "N-27", "W-50 W-25/C-K4:binding W-27 W-28"),
 )  # fmt: skip
-"""The 60 arc templates of section 5.3, in its order: by target, then parent."""
+"""The 61 arc templates of section 5.3, in its order: by target, then parent."""
 
 LOOP_BLOCKS = ("listing evaluation", "initial condition")
 """The closed loop's blocks (section 5.2). Request is refilled there as a Policy, not added."""
@@ -273,7 +275,7 @@ WIRING: Mapping[str, Link] = MappingProxyType(
     | {k: _link(w, BEFORE) for k, w in byoo.CROSS.items()}
     | dict(LOOP)
 )
-"""Every wire of the closed-loop DAG: W-1 to W-52 and CL-1 to CL-4."""
+"""Every wire of the closed-loop DAG: W-1 to W-53 and CL-1 to CL-4."""
 
 
 READS: Mapping[str, str] = MappingProxyType({"world": "observation", "held": "positions"})

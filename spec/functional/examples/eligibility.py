@@ -276,6 +276,7 @@ class Eligibility:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
         elif isinstance(d, ex.Refusal) or o is not None:
             events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+        events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
@@ -356,12 +357,13 @@ class Board:
         """The reads K_φ and β name; an absent record is read as none with token 0."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
         if u.action == A_Y or u.action in self.eligibility.rules:  # the loss reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
         obs = {key: Read(*world.get(key, (None, 0))) for key in sorted(keys)}
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
+        out |= {"reports": ()}  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
 
     def oracle_calls(self, i: Mapping) -> dict:

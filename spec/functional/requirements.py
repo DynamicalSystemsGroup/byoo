@@ -115,7 +115,7 @@ def blocks() -> list[str]:
 
 
 def wires() -> list[str]:
-    """The wires of byoo's step, W-1 to W-52: inside the step, then across steps."""
+    """The wires of byoo's step: inside the step, then across steps."""
     return [*byoo.WIRES, *byoo.CROSS]
 
 

@@ -115,7 +115,7 @@ def test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match():
 
 def test_the_counts_are_the_spec_s():
     step = byoo.STEP
-    assert len(step.blocks) == 20 and len(step.wires) == 46 and len(step.cross) == 6
+    assert len(step.blocks) == 20 and len(step.wires) == 47 and len(step.cross) == 6
     roles = {Role.BOUNDARY: 2, Role.POLICY: 11, Role.MECHANISM: 2, Role.CONTROL: 5}
     assert Counter(b.role for b in step.blocks) == roles
     assert Counter(b.tier for b in step.blocks) == {
@@ -126,7 +126,7 @@ def test_the_counts_are_the_spec_s():
     coupled = {k for k, w in byoo.WIRES.items() if w.coupling}
     droppable = {k for k, w in byoo.WIRES.items() if w.target.nullable and not w.coupling}
     assert coupled == wire_ids("W-17, W-19, W-20, W-25, W-26, W-29, W-44, W-45")
-    assert droppable == wire_ids("W-42, W-43, W-46") and 46 - len(coupled | droppable) == 35
+    assert droppable == wire_ids("W-42, W-43, W-46") and 47 - len(coupled | droppable) == 36
     assert {c.name for c in step.cross} == step.declared == {"world", "held"}
 
 
@@ -154,6 +154,8 @@ def test_the_wiring_rules_hold():
     assert role_check == wire_ids("W-6, W-15, W-17")  # rule 4
     assert {t for t, _ in carrying(byoo.Estimate)} == {"rule check", "raise events"}  # rule 6
     assert {t for t, _ in carrying(byoo.Losses)} == {"decide"}
+    assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every class
+    assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
     assert carrying(byoo.Disturbance) == {("land", "disturbance")}  # rule 7
     world = {(w.target.name, w.target.tier) for w in step.cross if w.source_type is byoo.World}
     assert world == {("observe", Tier.BOUND), ("land", Tier.BOUND)}

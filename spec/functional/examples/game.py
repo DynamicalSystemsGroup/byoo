@@ -168,6 +168,7 @@ class WorkQueue:
                 events.append(Event("measurement", None, *who, {"y": after.y}))
         elif isinstance(d, ex.Refusal) or o is not None:
             events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+        events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
@@ -256,10 +257,11 @@ class Floor:
         """The adapters, exact: each record's value and token as the systems hold it."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
-            return dict.fromkeys(("positions", "observation", "last", "afforded"))
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         obs = {k: Read(*world[k]) for c in held.sigma if (k := (c, "defects")) in world}
         last, ok = None if held.y is None else held.y[1], u.action not in self.down
-        return {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
+        out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
+        return out | {"reports": ()}  # the adapters report no outside change
 
     def oracle_calls(self, i: Mapping) -> dict:
         if (q := i["queries"]) is None:

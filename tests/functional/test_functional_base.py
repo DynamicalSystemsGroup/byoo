@@ -1,12 +1,17 @@
-"""byoo's base at run time: decide on the losses and their reads, and the persisted entry (E4e)."""
+"""byoo's base at run time: decide on the losses and their reads, the persisted entry (E4e), and the
+domain events raised from observe's reports (S5)."""
 
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from typing import ClassVar
 
 import pytest
 from functional import base as ex
 from functional import byoo
-from functional.base import PERMIT, Act, Event, Permit, Refusal, Ruling
+from functional.base import BASE, PERMIT, Act, Event, HeldState, Permit, Refusal, Ruling, Shock
+from functional.evaluate import Evaluator, run
+from functional.examples import eligibility, game, minimal
+from functional.examples.letters import K_EXT, LOG, Office
+from functional.model import Binding
 
 U = Act("write", "c1", {"text": "t"})
 
@@ -118,3 +123,111 @@ def test_the_provenance_follows_the_kind_and_is_one_of_four():
     assert ex.entry(E).env.provenance == "observed"
     with pytest.raises(ValueError, match="provenance"):  # planted: an undeclared provenance
         ex.entry(E, provenance="byoo")
+
+
+@dataclass
+class Reporting(Office):
+    """An instance whose adapters report each outside change to a request since they last looked."""
+
+    seen: dict = field(default_factory=dict)
+    sent: list = field(default_factory=list)
+
+    def observe(self, i):
+        out, world = super().observe(i), i["world"]
+        if out["reports"] is None:  # the action ended: no system is read (W-13); report next time
+            return out
+        changed = [k for k, (_, t) in world.items() if k[1] in K_EXT and self.seen.get(k, t) != t]
+        self.seen |= {k: t for k, (_, t) in world.items()}
+        reports = tuple(ex.Report("request amended", c, {k: world[c, k][0]}) for c, k in changed)
+        self.sent.append(reports)
+        return out | {"reports": reports}
+
+
+AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
+         ("rae", "submit", "c1", None, Shock({("c1", "request"): "An amended request"})),
+         ("dov", "write", "c1", {"draft": {"purpose": "Why"}})]  # fmt: skip
+
+
+def _amend(office):
+    steps = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
+              "disturbance input": {"disturbance": (s or [Shock()])[0]}}
+             for w, a, c, p, *s in AMEND]  # fmt: skip
+    return run(office.binding(), {"world": {}, "held": HeldState({"c1": None})}, steps, **BASE)
+
+
+def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
+    loud = Reporting()
+    _amend(loud)
+    report = ex.Report("request amended", "c1", {"request": "An amended request"})
+    assert loud.sent == [(), (), (report,)]  # observe reports it on W-53 the step after it landed
+    (z,) = [z for z in loud.store if z.env.kind == report.kind]  # the verbose mode keeps it whole
+    assert (z.env.case, z.env.n, z.env.actor, z.env.roles) == ("c1", 2, None, None)
+    assert z.payload == report.change and z.env.provenance == "reported"
+    assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
+    monkeypatch.setitem(LOG, report.kind, "case log")  # a C-K6 rule names the E_D kind
+    quiet = Reporting(verbose=False)
+    _amend(quiet)
+    (z,) = [z for z in quiet.stores["case log"] if z.env.kind == report.kind]
+    assert z.payload == {"request": "An amended request"} and quiet.store == []
+
+
+def test_an_event_raised_from_an_adapter_s_report_is_persisted_as_reported():
+    (e,) = ex.reported((ex.Report("request amended", "c1", {"request": "r"}),), 3)
+    assert ex.entry(e).env.provenance == "reported"  # C-B3.2, by construction
+    assert ex.entry(e, {"request": "r", "seen": 1}).env.provenance == "reported"
+    same = Event(e.kind, e.case, e.n, e.actor, e.roles, e.payload)  # raised otherwise: observed
+    assert ex.entry(same).env.provenance == "observed" and same != e
+    assert ex.entry(e, provenance="observed").env.provenance == "observed"  # an explicit one wins
+    for kind, want in [("landing", "landed"), ("measurement", "landed"), ("decision", "observed")]:
+        assert ex.entry(replace(E, kind=kind)).env.provenance == want
+    assert ex.entry(E) == ex.entry(E, E.payload)  # unchanged for every other event
+
+
+def _ask(who, action, case, params=None):
+    draft = Act(action, case, params or {})
+    return {
+        "request": {"credential": who, "draft": draft},
+        "disturbance input": {"disturbance": Shock()},
+    }
+
+
+CLASSES = {
+    "minimal": (minimal.Desk, {"world": {}, "held": HeldState({"c1": None})},
+                _ask("tok-ana", "write", "c1", {"text": "A first draft"})),
+    "letters": (Office, {"world": {}, "held": HeldState({"c1": None})},
+                _ask("tok-rae", "open", "c1", {"request": "A letter for a grant"})),
+    "game": (game.Floor, game.x0(), _ask("tok-ana", "take", "c1")),
+    "eligibility": (eligibility.Board, eligibility.initial(), _ask("tok-oto", "a_y", None)),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", CLASSES)
+def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended(name):
+    instance, x0, given = CLASSES[name]
+    binding = instance().binding()
+    report = ex.Report("outside change", None, {"note": "planted"})
+
+    def observe(i):
+        out = binding.binds["observe"](i)
+        return out if out["reports"] is None else out | {"reports": (report,)}
+
+    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observe": observe})
+    ev = Evaluator(reporting, **BASE)
+    _, out = ev.step(x0, given)
+    assert out["observe.reports"] == (report,)
+    assert [e for e in out["raise events.events"] if e.reported] == list(ex.reported((report,), 0))
+    unknown = {**given, "request": {**given["request"], "credential": "tok-nobody"}}
+    _, out = ev.step(x0, unknown)  # identify refuses, so observe reads nothing and reports nothing
+    assert out["observe.reports"] is None
+    assert not any(e.reported for e in out["raise events.events"])
+
+
+@pytest.mark.parametrize(
+    ("value", "ok"),
+    [((), True), (None, True), ((ex.Report("k", "c1"),), True),
+     ((E,), False),  # planted: a raw event where a report belongs
+     ([ex.Report("k", "c1")], False),  # planted: a list in place of a tuple
+     (ex.Report("k", "c1"), False)],
+)  # fmt: skip
+def test_the_reports_port_takes_only_a_tuple_of_reports_or_none(value, ok):
+    assert ex.CONFORMS[byoo.Reports](value) is ok

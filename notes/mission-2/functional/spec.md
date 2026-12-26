@@ -65,7 +65,7 @@ byoo changes the domain only through declared writes $\mathrm{DW}$ (C-P1.3). An 
 
 When the dynamics are not declared, $K^{\mathrm{ext}} = K$ and $\Upsilon_D = X_D \times X_D$: anything may change, which is the records' present reading (F-B23).
 
-Departure DEP-2. The records declare what byoo can change (C-P1.3) and only notice outside change (F-B23). By the direction of 10:05 (Δ-18), C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$, and C-B1 how an adapter reports a change.
+Departure DEP-2. The records declare what byoo can change (C-P1.3) and only notice outside change (F-B23). By the direction of 10:05 (Δ-18), C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$, and C-B1 how an adapter reports a change. The reports reach raise events on W-53, which raises the domain's events from them (sections 2.4 and 4.3).
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -253,10 +253,10 @@ Departure DEP-6. Under C-K2.3 every named condition reads domain kinds. Here a c
 
 byoo's log records what byoo did and observed: proposals, checks, decisions, writes and reads. It is not the history of the world, which the systems hold and byoo never rebuilds (CON-18; F-B28). It runs in stages (CON-19; 09:53).
 
-1. **The raw event log.** Step $n$ raises a finite set of events $\mathcal E_n$. Each event $e$ has a kind $\mathrm{kind}(e) \in E = E_P \cup E_D \cup E_B$, a case, the index $n$, the actor $\alpha$ and roles $\rho(\alpha)$, or neither for an unverified request, and a payload. The base raises them always, whatever the class declares. The base's own kinds $E_B$ include refusals, checks, decisions, landings and the measurement. A base event's payload is what its stage read and wrote: a refusal's, the check, the kinds and the declared names; a check's, its verdict with its reads, taken from $d$, since raise events has no verdict input and the permit or refusal carries each check's verdict and reads; a decision's, $d$ with its warnings, and the estimate where one was computed; a landing's, the answer $o$, the variables written and the position $\sigma^{+}_c$; the measurement's landing, $y^{+}$.
+1. **The raw event log.** Step $n$ raises a finite set of events $\mathcal E_n$. Each event $e$ has a kind $\mathrm{kind}(e) \in E = E_P \cup E_D \cup E_B$, a case, the index $n$, the actor $\alpha$ and roles $\rho(\alpha)$, or neither for an unverified request, and a payload. The base raises them always, whatever the class declares. The domain's events, of kinds in $E_D$, are raised from the outside changes observe's adapters report (W-53; DEP-2): one event per report, with its case and the change as its payload, and neither actor nor roles, since no actor made the change. The base's own kinds $E_B$ include refusals, checks, decisions, landings and the measurement. A base event's payload is what its stage read and wrote: a refusal's, the check, the kinds and the declared names; a check's, its verdict with its reads, taken from $d$, since raise events has no verdict input and the permit or refusal carries each check's verdict and reads; a decision's, $d$ with its warnings, and the estimate where one was computed; a landing's, the answer $o$, the variables written and the position $\sigma^{+}_c$; the measurement's landing, $y^{+}$.
 2. **The verbose mode.** $\chi \in \mathbb B$ is set by the instance, on unless turned off. When $\chi = \top$, every event of $\mathcal E_n$ is persisted whole, with its full payload, to the instance's verbose store $\mathcal S_\chi$. It may run in production, and can be turned off because of volume (CON-21; 10:47, 10:48).
 3. **The logging rules.** Independent of $\chi$, the trigger is $T(e) = [\mathrm{kind}(e) \in N_P \cup N_D \cup N_B]$, and the log map gives a triggered event's payload $\mathrm{Log}(e, \sigma, \hat\xi)$. Beyond what the base event carries, it reads $\sigma$ only for kinds named through C-K5 and $\hat\xi$ only for kinds named through C-K6, and it never reads $y$ from the belief; the measurement's $y^{+}$ reaches it only as that event's payload. It reads $\sigma$ as observed before the step, since W-44 comes from observe, while a landing event's payload carries the position after it, $\sigma^{+}_c$. It may include a decision's estimate, which the event carries, as the action's justification (CON-20; 10:28).
-4. **The logging pipeline.** It writes each persisted event as $z_e = (\mathrm{Env}(e), \text{payload})$ and appends it to the partition, by case and time, of each store it goes to. The envelope holds an id from content, the case, the time, the actor and roles, the versions in force, the kind, the content hash $H$ and the provenance (C-B3). The link to the predecessor's hash is provisional (C-B3.8).
+4. **The logging pipeline.** It writes each persisted event as $z_e = (\mathrm{Env}(e), \text{payload})$ and appends it to the partition, by case and time, of each store it goes to. The envelope holds an id from content, the case, the time, the actor and roles, the versions in force, the kind, the content hash $H$ and the provenance (C-B3); a domain event raised from an adapter's report persists with provenance reported (C-B3.2). The link to the predecessor's hash is provisional (C-B3.8).
 
 So an event goes to $\mathcal S_\chi$ when $\chi = \top$, and to the stores named for it when $T(e) = \top$; an event with neither is not persisted, and the base keeps no raw event beyond its step. Every landing is logged whenever the verbose mode is on or a logging rule names it (Δ-16, as read by OD6). With the verbose mode off and no logging rules, byoo persists nothing, and the writes to the systems are the record (10:43). No check reads $\mathcal E_n$ or a store (C-P4.6; F-B28).
 
@@ -323,7 +323,7 @@ Section 2.2 gives each coupling's declarations and its null. Read as a dependenc
 | C-K5 process–logging | $T$ reads the kinds in $N_P$; $\mathrm{Log}$ reads $\sigma$ | logging rules | W-44 | no process event is named, and $\mathrm{Log}$ reads no position |
 | C-K6 domain–logging | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | logging rules; observe | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
 
-C-K4's three reads are declared separately, and each wire exists only where its own declaration is non-empty. With a coupling null, the map that would read through it is constant in that argument. That dependence, and nothing else, is the cross term. Each coupling layered on adds one dependence and its wires (09:05).
+C-K4's three reads are declared separately, and each wire exists only where its own declaration is non-empty. W-53, which carries observe's reports of outside change to raise events, has no coupling: $E_D$ belongs to the domain, a required part, so it is in every class. Whether a domain event is logged stays C-K6's choice, through $N_D$. With a coupling null, the map that would read through it is constant in that argument. That dependence, and nothing else, is the cross term. Each coupling layered on adds one dependence and its wires (09:05).
 
 The interconnection matrix $M$ is symmetric over the five parts, with a one where a coupling joins two present parts. Six entries can be one: domain–process, domain–metric, domain–logging, process–metric, process–logging and process–role. The other four are the structural zeros of section 2.2. The minimal class (section 4.8) has only the domain–process one, and its positions-only variant none.
 
@@ -359,7 +359,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 |---|---|---|---|---|
 | 1. Intake | intake | the draft; whether its case is held | yes | C-B5.6 |
 | 2. Identify | identify, role assignment | the credential, then the claims | yes | C-B5.2; C-B4 |
-| 3. Observe | observe | $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under a C-K4 condition read, exactly; $\hat\xi$ and $\mathrm{Aff}_S$ through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
+| 3. Observe | observe | $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under a C-K4 condition read, exactly; $\hat\xi$, $\mathrm{Aff}_S$ and the outside changes they report, through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
 | 4. Two checks, in either order | role check; state check, the first stage | section 4.2 | no | C-B5.7, C-B5.8 |
 | 5. Estimate, the second stage | loss inputs, oracle calls, loss evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
 | 6. Decide | decide | every verdict; the measurement's losses | not a check | C-B5.11 |
@@ -389,7 +389,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | intake | Policy | concrete | `draft: Draft`; `held: Held` | `proposal: Proposal`; `verdict: Verdict` | the process's $A$ and $P_a$; the instance's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the instance's authority | never null: verification applies whatever the role policy | CON-12, CON-14; C-B4; C-B5.2 |
 | role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the role policy's $\mu$ | null filling: every verified actor holds $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
-| observe | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
+| observe | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: $\Gamma = R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$, so $U_R(\alpha, \sigma) = \mathcal U$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
 | state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$ | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
 | loss inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `queries: OracleInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no query | CON-15, CON-16; C-K3; C-K4 |
@@ -399,7 +399,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `losses: Losses` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
 | land | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
 | advance | Mechanism | concrete | `decision: Decision`; `answer: Answer`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
-| raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `answer: Answer`; `held_after: Held` | `events: Events` | $E_P$ and $E_D$, beside the base's $E_B$ | never null | CON-18, CON-20; C-B3 |
+| raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `answer: Answer`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, beside the base's $E_B$; $E_D$'s events from observe's reports | never null | CON-18, CON-20; C-B3 |
 | verbose persistence | ControlAction | bound | `events: Events` | `entries: Entries` | the instance's $\chi$ and $\mathcal S_\chi$ | dropped while $\chi = \bot$ | CON-21 |
 | logging rules | ControlAction | concrete | `events: Events`; `positions: Positions`; `observation: Observation` | `payloads: Payloads` | $N_B$ and $\mathrm{Log}$; $N_P$ (C-K5); $N_D$ (C-K6) | dropped with the logging policy | CON-19, CON-20; C-P4; C-K5; C-K6 |
 | logging pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the instance's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the logging policy | CON-19; C-B3 |
@@ -425,6 +425,7 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 | Observation | abstract | $\hat\xi \in \hat X_D$, each value with its token, source and time | 1.1 |
 | Measured | abstract | $\mathrm{idx}(y) \in \mathbb N \cup \{\varnothing\}$, and the values in $y$ where a C-K4 condition reads them | 1.2 |
 | Affordance | abstract | $\mathrm{Aff}_S(a, p) \in \mathbb B$ | 1.5 |
+| Reports | abstract | the outside changes the adapters report with this observation, each with its kind in $E_D$, its case and the change | 1.3 |
 | OracleInputs | abstract | each loss's input values on $\hat x$, and on $\tilde x$ for an estimate, with their tokens | 2.3 |
 | RawLosses | concrete | each oracle's raw output, in the domain of $\mathrm{cond}_i$ | 2.3 |
 | Estimate | abstract | $\hat L$ and $\Delta$ with the reads; a refusal; or none | 2.3 |
@@ -500,8 +501,9 @@ The wiring rules:
 | W-44 | `observe.positions` | `logging rules.positions` | Positions | C-K5 |
 | W-45 | `observe.observation` | `logging rules.observation` | Observation | C-K6 |
 | W-46 | `logging rules.payloads` | `logging pipeline.payloads` | Payloads | with its target |
+| W-53 | `observe.reports` | `raise events.reports` | Reports | always |
 
-The step has 46 wires inside it: 35 in every class, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and three with a droppable target (W-42, W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. Every input port is fed, except where a coupling is null, and the block's map is then constant in that input.
+The step has 47 wires inside it: 36 in every class, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and three with a droppable target (W-42, W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. W-53 was added after section 4.4's cross-step wires were numbered, so it is numbered after them, though it lies inside the step. Every input port is fed, except where a coupling is null, and the block's map is then constant in that input.
 
 ### 4.4 The cross-step wires
 
@@ -520,7 +522,7 @@ Nothing else crosses a step. The raw event log is not carried: the base keeps no
 
 ### 4.5 The verbose mode and the logging pipeline
 
-Raise events runs on every path, and raises $\mathcal E_n$ whatever the class declares (section 2.4). Two chains may persist it, one for each switch.
+Raise events runs on every path, and raises $\mathcal E_n$ whatever the class declares (section 2.4), the domain's events among them, from the outside changes observe reports on W-53. When an earlier stage has ended the action, observe reads no system, as W-13 orders, so it reports nothing, and an outside change is reported at the adapters' next look. Two chains may persist it, one for each switch.
 - Verbose persistence, bound, persists every event whole to $\mathcal S_\chi$. The instance's $\chi$ decides whether it is in the step at all. It is on unless turned off, and it may run in production (CON-21).
 - Logging rules, concrete, apply $T$ and $\mathrm{Log}$, and pass each triggered event with its payload to the logging pipeline. The pipeline, bound, forms $z_e$ with the envelope and hash and appends it to the instance's stores (C-B3). Logging rules read $\sigma$ only on W-44 (C-K5) and $\hat\xi$ only on W-45 (C-K6). No wire brings them Held or Measured, so they never read $y$.
 
@@ -576,7 +578,7 @@ The minimal class declares only the domain, the process and C-K2 (section 2.1). 
 - null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (permit, for every verified actor); loss inputs, oracle calls and loss evaluation (none, since $m = 0$); rule check (permit);
 - removed: W-17, W-20, W-25, W-26 and W-29, the wires of the null couplings C-K1, C-K3 and C-K4; W-43 to W-46, with the dropped logging blocks; and W-42 while $\chi = \bot$.
 
-No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events and reply, with verbose persistence while it is on. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-42 while verbose persistence is on, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. With C-K2 null, $K_\varphi = \varnothing$ for every condition. A condition that reads $\hat\xi$ then reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
+No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events and reply, with verbose persistence while it is on. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-42 while verbose persistence is on, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. With C-K2 null, $K_\varphi = \varnothing$ for every condition. A condition that reads $\hat\xi$ then reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
 
 ### 4.9 The trajectory and interleaving
 
@@ -632,7 +634,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic | | intake | `proposal`; `verdict` |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic; chance if the authority is not a function of its inputs | | identify | `actor`; `verdict` |
 | N-9 | $\rho(\alpha_n)$ | deterministic | | role assignment | `roles` |
-| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29) | deterministic; chance if the adapters are not a function of their inputs | | observe | `positions`; `observation`; `last`; `afforded` |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observe | `positions`; `observation`; `last`; `afforded`; `reports` |
 | N-11 | the role verdict | deterministic | | role check | `verdict` |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
 | N-13 | the oracle queries | deterministic | | loss inputs | `queries` |
@@ -730,6 +732,7 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 | N-21 | N-21⁻ | W-52 | |
 | N-22 | N-8 | W-12 | |
 | N-22 | N-9 | W-16 | |
+| N-22 | N-10 | W-53 | |
 | N-22 | N-15 | W-31 | |
 | N-22 | N-18 | W-35 | |
 | N-22 | N-19 | W-39 | |
@@ -745,11 +748,11 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 
 The table is complete, and holds no other arc. Each wire from a node's port into a block gives an arc, at the wire's lag, to each node of that block, other than a chance node or N-27; N-27's arcs follow its chains, below. So the arrival order N-4, on request, has no parent. An arc's single-wire paths are every wire that runs from the source's ports to the target's block at the arc's lag. Only N-27's paths are chains, since only N-27's block lies in another slice than its node, apart from N-1, which has no arc of its own. The losses read $\sigma$ through observe's port `positions` and $\xi$ through its port `observation`. So a chain of N-27 carries its parent's variable into observe, leaves observe by the port the losses read that variable through, runs straight into loss inputs, and reaches loss evaluation by the queries and the raw outputs (W-27, W-28). No other route carries the losses' inputs: not one through the state check's verdict (W-24), through intake (W-49 → W-8) or through the agents (CL-1 → CL-3), nor one with the ports crossed (W-47 → W-25, W-50 → W-26).
 
-There are 60 arc templates. No arc joins two nodes of one block at one index.
+There are 61 arc templates. No arc joins two nodes of one block at one index.
 
 Proposition 4. (a) Every arc of $\mathcal G$ maps under $\mathrm{blk}$ to a non-empty path of $\mathcal H$. So $\mathrm{blk}$ is a graph homomorphism from $\mathcal G$ into the reachability relation of $\mathcal H$, its transitive closure. (b) An arc maps to one or more paths. On each, every marked wire carries the declaration noted, and every other wire is present in every class or leaves with the arc's target. So an arc exists exactly when one of its paths survives, judged by declaration: N-13's arc from N-10, for instance, survives under C-K3 or under C-K4's binding. (c) Every block of section 4.2 is the image of a node, and every wire of sections 4.3 and 4.4 lies on the image of an arc. (d) Every arc but those into N-5 and N-6 maps into section 4's step unrolled. (e) $\mathcal G$ is acyclic.
 
-Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the declaration noted. (c): the node table names all twenty blocks, and the arc table names W-1 to W-52. (e): $\mathcal H$ is acyclic. Each step is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
+Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the declaration noted. (c): the node table names all twenty blocks, and the arc table names W-1 to W-53. (e): $\mathcal H$ is acyclic. Each step is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
 
 So each block is a slot for one to three of the diagram's variables, and each wire a slot for its arcs (CON-25). The step DAG has no block or wire the diagram does not account for, and the diagram has no arc the wiring does not carry.
 

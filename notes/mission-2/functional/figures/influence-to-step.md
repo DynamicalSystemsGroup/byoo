@@ -16,7 +16,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic |  | intake | n | proposal, verdict |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic |  | identify | n | actor, verdict |
 | N-9 | $\rho(\alpha_n)$ | deterministic |  | role assignment | n | roles |
-| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29) | deterministic |  | observe | n | positions, observation, last, afforded |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic |  | observe | n | positions, observation, last, afforded, reports |
 | N-11 | the role verdict | deterministic |  | role check | n | verdict |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic |  | state check | n | verdict |
 | N-13 | the oracle queries | deterministic |  | loss inputs | n | queries |
@@ -87,6 +87,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-21 → N-21 | n−1 | W-52 |
 | N-8 → N-22 | n | W-12 |
 | N-9 → N-22 | n | W-16 |
+| N-10 → N-22 | n | W-53 |
 | N-15 → N-22 | n | W-31 |
 | N-18 → N-22 | n | W-35 |
 | N-19 → N-22 | n | W-39 |

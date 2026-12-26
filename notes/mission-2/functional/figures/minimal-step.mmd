@@ -36,6 +36,7 @@ flowchart LR
     b7 -- "answer → answer: Answer" --> b11
     b8 -- "held → held_after: Held" --> b9
     b9 -- "events → events: Events" --> b10
+    b4 -- "reports → reports: Reports" --> b9
     b7 -. "world: world → world: World" .-> b4
     b7 -. "world: world → world: World" .-> b7
     b8 -. "held: held → held: Held" .-> b2

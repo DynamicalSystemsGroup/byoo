@@ -62,6 +62,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | actuation channels | $\mathrm{DW}$ | finite set | concrete | The domain's declared writes, each with its variables, consistency scope and the outcome a refused confirm leaves. The only way byoo changes the domain. | declared writes (byoo records (contracts)); actuators (control theory) | C-P1.3, C-B1.6 |
 | disturbance maps | $\mathcal W$ | set of maps $X_D \to X_D$ | abstract | The outside changes the domain admits, each changing only exogenously driven variables, within the domain dynamics. | outside change (byoo records (contracts)) | F-B23, 10:05 |
 | disturbance | $w$ | $\mathcal W$ | bound | One outside change. It bypasses the policy and enters the update only; byoo notices it and never overwrites it. | outside change (byoo records (terms.md)); disturbance (gds-core (gds-framework)); chance node (influence diagrams) | F-B23, C-B1.3 |
+| reported outside changes |  | finite set of reports, each a kind in $E_D$, a case and the change | abstract | The outside changes the adapters report with an observation. Raise events raises a domain event from each, in every class. | how an adapter reports a change (byoo records (contracts)); Reports (executable specification (spec/functional)) | C-B1.3, F-B23 |
 
 ## 1.4 The laws of motion
 
@@ -241,7 +242,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | intake |  | block: Policy, concrete | concrete | Checks the draft against the declared actions, parameters and held cases; refusal ends the action. | intake (byoo records (contracts)) | C-B5.6, CON-9 |
 | identify |  | block: Policy, bound | bound | The instance's authority verifies the credential and gives the actor and claims; refusal ends the action. | identification (byoo records (contracts)) | C-B4, C-B5.2, CON-12 |
 | role assignment |  | block: Policy, concrete | concrete | Applies the role mapping to the actor's claims, giving its roles. | user assignment (access control) | C-P5.2, CON-11 |
-| observe |  | block: Policy, bound | bound | Reads the positions and measurement index the instance holds, and through the adapters the observation and system affordance a proposal's checks need. | read through domain adapters (byoo records (contracts)) | C-B1, C-B5.16, CON-6 |
+| observe |  | block: Policy, bound | bound | Reads the positions and measurement index the instance holds, and through the adapters the observation and system affordance a proposal's checks need, with the outside changes the adapters report. | read through domain adapters (byoo records (contracts)) | C-B1, C-B5.16, CON-6 |
 | role check |  | block: Policy, concrete | concrete | Computes the role factor from the roles, the name and the stage. | the role check (byoo records (contracts)) | C-K1, C-B5.8, CON-13 |
 | state check |  | block: Policy, concrete | concrete | Computes the process factor's first stage, with its warnings. | the state check, first stage (byoo records (contracts)) | C-P2, C-K2, C-B5.9 |
 | loss inputs |  | block: Policy, concrete | concrete | Binds each loss's input names to the belief, and to the predicted belief for an estimate, as oracle queries. |  | C-K3, C-K4, CON-16 |
@@ -251,7 +252,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | decide |  | block: Policy, abstract | abstract | Combines the verdicts into a permit or a set of refusals. | decide (byoo records (contracts)) | C-B5.11, CON-25 |
 | land |  | block: Mechanism, bound | bound | On a permit, the stale test and the writes the systems apply; on every path, outside change. Gives the answer and the next domain state. | landing (byoo records (contracts)) | C-B5.14, C-B1.7, CON-5 |
 | advance |  | block: Mechanism, concrete | concrete | Moves the case's position at a landing, and writes the measured losses when the measurement lands. |  | C-B5.16, CON-16 |
-| raise events |  | block: ControlAction, concrete | concrete | Raises the step's raw events on every path, whatever the class declares. | raw event log (WP14b (math-spec.md)) | C-B3, CON-18, CON-20 |
+| raise events |  | block: ControlAction, concrete | concrete | Raises the step's raw events on every path, whatever the class declares, the domain's among them from the outside changes observe reports. | raw event log (WP14b (math-spec.md)) | C-B3, CON-18, CON-20 |
 | verbose persistence |  | block: ControlAction, bound | bound | Persists every raw event whole to the verbose store while the verbose mode is on. |  | CON-21, 10:47, 10:48 |
 | logging rules |  | block: ControlAction, concrete | concrete | Applies the trigger and the log map to the raw events, passing each triggered event with its payload. | logging policy (WP14b (math-spec.md)) | C-P4, C-K5, C-K6, CON-19 |
 | logging pipeline |  | block: ControlAction, bound | bound | Forms each entry with its envelope and hash and appends it to the instance's stores. | logging pipeline (WP14b (math-spec.md)) | C-B3, CON-19 |
