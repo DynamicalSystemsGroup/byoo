@@ -260,3 +260,15 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - Mon 21 Dec 2026, 20:25: WP6c accepted by the ACE at 2db20664 (fast check rc 0; review R-4 and R-6 complete). Leftovers F-8, F-8b to WP6e; F-9 to WP6d. WP6d's scope can start.
 - Mon 21 Dec 2026, 22:02: WP6d accepted by the ACE at f7e980ca (fast check rc 0; 0 problem cells). UC-5 and E-4 leftovers to WP6e.
 - Tue 22 Dec 2026, 02:18: WP6 accepted by the ACE at ebf254db (own `check.sh --full` rc 0: root 2888 passed, 0 skipped with the clone set; SCAT 5757/26/5783 equals the baseline). Needs routed to WP6b and WP7. WP6b's scope can start.
+
+**Step-back Sat 26 Dec 2026, 03:23, measured (since 01:23):**
+- The chief engineer merged M4 (6fcc98f9, about 02:3x); main merged back into dev (e883d48e), behind 0. Phase 0 closed. PM8 drained; OD1 answered (a) on one question; WP13's scope approved (e4688db7); PM9 started from the ACE's card.
+- WP13 in about 45 minutes of PM9's time: 7 units (U1 to U6 and WP13-TIDY, added from U5's review), all written and passed fresh review. Sizes: U1 223 lines, U2 318, U3 336, U4 287, U5 209, U6 366, TIDY 4. Rounds: U1 one note round; U2 failed round 1 on one citation, then passed; U3, U4, U5 and U6 one fix round each; TIDY failed round 1 on a citation PM9's brief introduced, then passed. No unit near a third round.
+- Merged into dev from WP13: none yet. Gate68 (U1 to U4) has its macOS fast tier about 22 minutes in, Linux 5 of 8 green; gate69 (U5, TIDY, U6) Linux running, resting on gate68's fast tier. 15 commits on dev.
+- Load about 5; dev's CI: run on 5d8062a8 in progress.
+
+**Strategy and calls:**
+- The parallel start (U2 to U4 from U1's reviewed commit, U5 from a merge of U1 to U4) worked: writing ran ahead of the gates, and the gates are the critical path now.
+- ACE calls this window: the clone rule spelled out in every brief (U3's writer ran commands inside \`gds-core\`; nothing written); robustness checks bounded to a rerunnable method and flip points; gate67 folded into gate68 (two fast tiers were halving each other); gate69 rests on gate68's fast tier (its diff is under \`notes/\`, which no test reads). One lapse: the robustness call was sent a moment before its record was pushed; the record says so.
+- Rule: one macOS fast tier at a time; a records-only gate under \`notes/\` rests on the previous gate's fast tier.
+- Stale state: 10 worktrees, all live (gate68, gate69, U1 to U6, TIDY, main); cleaned as the gates merge. Scratchpad 38 MB. PM9 is fresh (since about 02:45); no rotation. The idle PM sessions stay.
