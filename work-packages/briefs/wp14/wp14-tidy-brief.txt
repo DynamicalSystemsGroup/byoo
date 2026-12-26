@@ -14,12 +14,13 @@ TASK: make these edits, and nothing else. Every touched contract's version moves
 7. C-B5's reading of mission R-16 on the estimate: match coupling-analysis.md section 4. The estimate need not wait for the role check; whether it may be gated on it is phase 3's. Do not say R-16 rules it out.
 8. C-P2's Refusals: state that a start action refused for the role is "not permitted to the role", the existing type.
 9. notes/mission-2/architecture/fit-check.md, M16's row: the pointer "R8" reads "R7 and R8".
+10. C-P2.10 and C-B5.6 (the U5r reviewer's NOTE 2): say in one clause that an action declared at a lifecycle's entry starts a case only when the case it names is not yet held, and is an ordinary action for a held case (stages may be re-entered, F-B9); and say who supplies the new case's name (the caller, at intake), or name it as phase 3's.
 Aim at well under 150 changed lines.
 
 READ: the common brief's list; the five contract files; fit-check.md section 2 and 5; functional.md (F-B12, F-B20, F-B30, F-B34, F-B35); logical.md LB10; coupling-analysis.md section 4.
 
 BLAST ZONE: notes/mission-2/architecture/contracts/*.md and the one line of fit-check.md. Branch WP14-TIDY; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY (from the reviewed U5r commit named in your dispatch; diff check against it).
 
-ACCEPTANCE (paste each output): one line per item 1 to 9, old and new in brief; `grep -nE '^\*\*Version|Status' notes/mission-2/architecture/contracts/*.md`; the R-3 grep over changed lines; terms not in terms.md; the common brief's checks.
+ACCEPTANCE (paste each output): one line per item 1 to 10, old and new in brief; `grep -nE '^\*\*Version|Status' notes/mission-2/architecture/contracts/*.md`; the R-3 grep over changed lines; terms not in terms.md; the common brief's checks.
 
 NON-GOALS: any clause not named above; the review package (U6); WP13's records; any physical choice.
