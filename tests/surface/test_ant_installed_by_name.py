@@ -1,4 +1,4 @@
-"""ANT's entry is an installable bundle found by name: `byoo-surface --installed ant` (and
+"""ANT's entry is an installable bundle found by name: `byoo --installed ant` (and
 `BYOO_SURFACE_INSTALLED=ant`, and the hosted `python -m byoo_surface.mcp --installed ant`) resolves the name
 through the entry-point group `byoo_surface.entries` that the `byoo-ant` distribution declares.
 
@@ -55,11 +55,11 @@ def home(tmp_path):
 
 
 def surface(home, *args, installed=("ant",), env=None):
-    """The `byoo-surface` console script, as a user runs it in `home`."""
+    """The `byoo` console script, as a user runs it in `home`."""
     flags = [x for name in installed for x in ("--installed", name)]
     done = subprocess.run(
         [
-            str(BIN / "byoo-surface"),
+            str(BIN / "byoo"),
             *flags,
             "--instance",
             INSTANCE,

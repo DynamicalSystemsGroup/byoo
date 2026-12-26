@@ -7,7 +7,7 @@ Run from the repository root:
     ... generate.py --installed MODULE:ATTRIBUTE [...] --out DIR               another set of pairings
 
 What it reads: for each installed pairing, the outcome of `describe` (`byoo_surface.layer.operations.describe`,
-the function behind `byoo-surface --installed <pairing> describe --entry <pairing> --json` and the MCP adapter's `tools/list`), as
+the function behind `byoo --installed <pairing> describe --entry <pairing> --json` and the MCP adapter's `tools/list`), as
 plain data (`refusals.encode`). It renders that and nothing else: each operation's name, description,
 returns, whether it may change state and its source, each parameter's name, kind, required flag and
 description, and the pairing's attributes as stated. It opens no instance, binds no identity and never touches
@@ -15,7 +15,7 @@ a store: the surface it reads through has a store that refuses every access and 
 
 Which pairings: by default the real entries, SCAT's (`scat_tools.pairing.PAIRING`) and ANT's
 (`ant_entry.pairing.PAIRING`, with `ant_entry.attributes.ATTRIBUTES`). Both entries are installed by name
-(`byoo-surface --installed ant`, `--installed scat`; SCAT offers only the actions that run), but each is
+(`byoo --installed ant`, `--installed scat`; SCAT offers only the actions that run), but each is
 installed here for describing only (`describe_only`): its declarations and attributes, with an operation table,
 judge and reader functions that refuse to run. `describe` reads only the declarations and the attributes. With
 `--installed`, the pairings are the bundles or installed pairings the `module:attribute` references name (as
@@ -357,7 +357,7 @@ def render(surface: Surface) -> dict[str, str]:
         (
             "The operations the surface offers for each installed pairing, with their parameters and "
             "returns, and each pairing's attributes. Every page is rendered from the surface's `describe` "
-            "(the list `byoo-surface --installed <pairing> describe --entry <pairing> --json` prints and the MCP adapter's "
+            "(the list `byoo --installed <pairing> describe --entry <pairing> --json` prints and the MCP adapter's "
             "`tools/list` gives), over the installed pairing alone: no instance, no binding. Do not edit "
             "these pages by hand; regenerate them from the repository root with"
         ),
@@ -460,12 +460,12 @@ def _commands(found: Mapping[str, Any]) -> list[str]:
         "Each of these runs as shown, with no instance and no identity:",
         "",
         "```bash",
-        f"byoo-surface {flags} entries",
+        f"byoo {flags} entries",
     ]
     for n in names:
         lines += [
-            f"byoo-surface --installed {n} attributes --entry {n}",
-            f"byoo-surface --installed {n} describe --entry {n} --json",
+            f"byoo --installed {n} attributes --entry {n}",
+            f"byoo --installed {n} describe --entry {n} --json",
         ]
     return [*lines, "```", ""]
 

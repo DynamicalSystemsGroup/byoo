@@ -510,3 +510,12 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 |---|---|---|---|
 | WP8-O2b | 235e6943 (origin/WP8-O2b, kept for reference) | SUPERSEDED (chief engineer's direction 56; ACE ruling: no round 4; its last review failed at two sites) | none: Mission 2 rebuilds the suite |
 | DEF-BINDING-PINS | f7961394 | review: rework (5 fixes) | fix round; if its review fails, a re-cut goes to the ACE |
+
+## State at 25 Dec 19:04 (PM7, draining; supersedes the sections above where they differ)
+
+- **gate64 MERGED** (3fa0e677): CLI-NAME, DEF-BINDING-PINS (with the cache fix cd674c25), COUNT-REPO. macOS: full gate on 42b289a4, then the partial gate64b on df7ce279 (ACE). Linux: run 51863567095, green. Worktrees, branches and ci/gate64 removed.
+- **COUNT-BACKSTOP** (byoo-wt/COUNT-BACKSTOP, c625340f): reviewed, PASSES on its property (ACE, WP11-decisions). Goes in the next gate.
+- **COUNT-UNREADABLE**: new unit for PM8, not started (the silent zero on an unreadable folder; the git nit). Brief notes in pm-handover's PM7 section.
+- **WP9b**: next, on the critical path; PM8 staffs it.
+- **WP8-O2b**: superseded (origin/WP8-O2b kept for reference). **WP8-O2d**: cancelled (direction 56).
+- Nothing of PM7's is running: no writer, reviewer, gate or watcher. Hand-over: pm-handover.md, the PM7 section.

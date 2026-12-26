@@ -101,7 +101,7 @@ An operator sees, across all running cases, what is theirs to do, what they may 
 
 ## How the work is organised
 
-The chief engineer is product owner; the ACE is product management, holding package scopes and acceptance under his mandate and opening milestone PRs *(default)*; a PM session, replaced at each phase boundary or when its context grows, runs delivery; specialised performer agents do the units. `ORG.md` and `AGENTS.md` hold the detail.
+The chief engineer is product owner; the ACE is product management, holding package scopes and acceptance under his mandate and opening milestone PRs *(default)*; a PM session, replaced at each phase boundary or when its context grows, runs delivery; specialised performer agents do the units. `ORG.md` holds the detail.
 
 Every package has an explicit scope, approved before work and reviewed against after, per the supervisor's skills (`work-packages/README.md`). Work is test first and in small units. State lives in files: scopes, decisions, the driver log, the board and `work-packages/INDEX.md`.
 

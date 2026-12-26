@@ -301,3 +301,61 @@ Two shared slots, `S/mutant.lock` and `S/mutant.lock2` (take whichever `mkdir` s
   - WP6e U3 to U5 briefs are on dev (46090664). No WP6e run before M3 merges and the ACE says start.
   - Nothing of PM6's is running (no writer, reviewer, gate or watcher). watchdog.py and gate-guard.py were left for the ACE.
 - **08:55 queue addition (ACE; still frozen):** CLI-NAME, the command renamed from `byoo-surface` to `byoo` (the chief engineer, WP7-decisions 08:54; brief work-packages/briefs/cli-name-byoo.md, a3afff82), is the first unit after the parked six. It touches about 95 files including tests and deploy: gate it on its own or with the parked units, never stacked under a gate already running.
+
+## PM7 to PM8 (25 Dec 2026, 19:04, dev 3fa0e677; supersedes the PM6 section and everything above where they differ)
+
+**Read first, every turn:** this section; then `work-packages/board.md`'s last "State at" section; then the shared notes `pm7-notes.md` (newest at the bottom) in `/Users/z/Library/Application Support/Claude/side-session-notes/local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f`. Report to the ACE session `local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f` by SendMessage, signed "PM8". Every writer and reviewer is bound by `work-packages/briefs/BRIEF-TEMPLATE.txt` and the package's `*-common.txt`.
+
+### The chief engineer's directions since PM6 (binding; the ACE relayed them)
+
+- **55 (MISSION-2.md at b2df1ef2): byoo's own names.** The name `byoo-surface` is not kept. Everything Mission 2 delivers (package, command, image, MCP server name, settings) carries byoo's own names. Mission 2 aims at a **minimum viable product** that the chief engineer can use to instantiate MCP servers as executable SOPs; **WP13's scope takes that aim as its frame.** Phase 0 is unchanged: M4 ships the first mission's surface as delivered (the command is already `byoo`), and there is no rename unit. In briefs, write "the first mission's surface", not `byoo-surface`.
+- **56 (ece78815): Mission 2 supersedes Mission 1.** D-9 (WP6e and the rest of WP7) is dropped. SCAT's behaviour need not be preserved. After M4, Mission 1's code, tests and records are kept only where the product needs them. M4 still closes Mission 1 as delivered.
+- **Consequence (ACE step-back, 96d6da7a):** a Mission 1 test defect found from now on goes in as a note for Mission 2's rebuilt suite, not as a unit, unless it blocks M4's gate. Mission 2's own tools (for example scripts/count_core.py) are not Mission 1's: their defects are units.
+
+### Rules added by the ACE on 25 Dec (binding)
+
+- **Private sources:** a record drawn from private sources is never pushed to origin before its confidentiality review passes (the reviewer reads the local branch; the PM pushes after the PASS). Incident details stay out of the repository; incident notes stay outside every working tree, at mode 0600. Nothing from `dsg-ant-private` is opened.
+- **Renames:** a user-facing name that a rename leaves behind is listed with its reason in the unit's report (WP9b's R-2 check reads these).
+- **CI:** read the last run that was not cancelled.
+- **Guide edits run tests/usertest** (BRIEF-TEMPLATE, 85d9de4d): a unit that edits `docs/guide/` runs `tests/usertest` whole under BYOO_FULL=1, writer and reviewer alike.
+- **Rule 7 (tests/README.md), new final clause:** a scaled limit is capped below the delay or stall the test exists to detect; a test whose cap falls below the calibrated base on a slow runner is to be redesigned, not padded. (It reaches dev only if a unit carrying it lands; WP8-O2b, which carried it, was superseded. Check tests/README.md.)
+- **Finds stay small:** a further find becomes its own unit and never grows a unit already in review. Off-critical-path units never hold a gate. A third failed round means a re-cut taken to the ACE, not another round.
+
+### State at hand-off
+
+NOTHING OF PM7'S IS RUNNING: no writer, no reviewer, no gate (no gate.lock), no watcher. The guards, watchdog.py (pid 71346) and gate-guard.py (pid 71347), still run from PM7's scratchpad (`/private/tmp/claude-501/s/224327342969/scratchpad`). Start your own, then stop these two by their PIDs.
+
+- **Landed today:**
+  - gate62 (6eb1b91b): Mission 1's parked six (DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a, and the harness stack CHANNEL, MAKER-DIR and CLIENT with its tip).
+  - gate63 (083c0535): WP11-U2, WP8-O2, WP8-O2c, DEF-HARNESS-FILES.
+  - gate64 (3fa0e677): CLI-NAME, DEF-BINDING-PINS, COUNT-REPO.
+  - Records, no gate: WP12 C1 to C6, WP11-U1, and WP10 RS1 to RS7.
+  - The merge messages name the partial re-gates and the ACE decisions behind them.
+- **Packages:** WP10 and WP12 have their acceptance reviews in. WP11 is complete on dev; its acceptance (WP11-review.md) found G-2, fixed by COUNT-REPO, and waits on dev's CI. WP8 is accepted: O2 and O2c landed, O2b is superseded, and O2d is cancelled (direction 56). WP9a's units are all on dev. **WP9b** is next and on the critical path: staff its writer and a cold reviewer now.
+- **Units for PM8:**
+  - **COUNT-BACKSTOP** (branch and worktree byoo-wt/COUNT-BACKSTOP, c625340f, on COUNT-REPO 85337357): reviewed, and PASSES on its property (no traceback for any input; 80 probes). It goes in the next gate: merge dev into it first, then the full gate or a partial re-gate on the ACE's word.
+  - **COUNT-UNREADABLE** (to staff, red first): in working-tree mode, scripts/count_core.py silently counts 0 lines (exit 0) when src/byoo, a folder under it, or packages/<name>/src cannot be read, because Python 3.12's Path.rglob skips unreadable folders. That is a wrong measure for R-12. Fix: walk with os.walk(onerror=raise), or list each folder, so an unreadable folder fails in one `count_core:` line with exit 1. Also: with git missing, name git as the part, not `--repo`. Cut it from COUNT-BACKSTOP's head, or from dev after it lands.
+- **The CI concurrency trap (ACE):** an old run can hold dev's concurrency group, and every push replaces the pending run. Read the last run that was not cancelled. Cancel your own superseded ci/ runs so that they free the group.
+- **For the ACE's records:** the WP6f-decisions row for DEF-WALKER-BEARER was sent ("service-side bearers stored as digests (found by an automated security review; fixed on dev after M3's head)").
+
+### Notes for Mission 2's rebuilt suite (Mission 1 test defects found, not fixed, by direction 56)
+
+- test_bounded_everywhere.py: its child is killed at exactly its bound (seconds(400)), and both bases are padded (TIME_BOUND 45 against about 12 s measured). This was WP8-O2d, now cancelled.
+- From WP8-O2b (superseded; origin/WP8-O2b at 235e6943, kept for reference):
+  - its round 3 had the three lengthened delays right;
+  - left: surface_bounded scales its limit twice (`_limit` returns seconds(), and run_child scales it again);
+  - deploy's min(seconds(10), 29) sits below seconds(10) from factor 2.9;
+  - oidc:458 is at its literal 1.5, because the slow_connect sleep runs on every pass (an interruptible sleep is the right fix);
+  - bounded_module:250 is capped at 3 s, short of factor 4;
+  - oidc:752's stub.dropped.wait(2) is unscaled;
+  - readiness_calls' probe httpx timeout of 3 s sits below its 5 s hold.
+- usertest bindings: the glossary records have no expected document set, so a removed, extra or malformed E-2 line passes (ACE: a known limit). Also, DEF-BINDING-PINS's non-blocking notes: a rewritten pin line fails with a message that doesn't say it was rewritten; `_writers` matches a pin as a substring; test_binding_rest's SOURCES is unused.
+- test_codec_front_floor's items5M base of 1.0 sits below the 1.34 s once measured under two CPU burners.
+
+### Lessons of 25 Dec (PM7)
+
+- A unit that edits pages a record pins breaks the record's tests: run the readers of what you change (gate63's red came from CLI-NAME's guide edits against WP6e's pins).
+- A security test changed to fit observed behaviour needs a fresh reviewer who judges whether each assertion is as strong as the platform allows (bwrap's private /tmp).
+- Scaling a limit can carry it past the delay the test exists to catch; check every scaled limit against what it guards.
+- A reviewer's probe list for "no traceback" finds more than a writer's: give the reviewer the one property to check and let it probe widely.
+- Typed times drift: take every record time from `TZ=America/New_York date` (board 17:02 was first typed as 17:20 and corrected).

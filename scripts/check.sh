@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # The one check: tests, lint, format, lock agreement, attribution rule. Stops at the first failure
 # and names the step. Needs only uv and git. Run from anywhere:
-#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check and the architecture trace check (about 75 seconds)
+#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check and the architecture trace check (minutes, not the full suite)
 #   ./scripts/check.sh --full  the fast tier plus SCAT's full suite and its own lint (over six
 #                              minutes); this is what CI and the PM's merge gate run.
 #                              --full sets BYOO_FULL=1; slow tests (over about 20 seconds) skip unless it is set

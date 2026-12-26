@@ -6,8 +6,11 @@ first), the form, the seed built from the scenario's start state with its start 
 the start state checked against the seed and recorded as met or not, the test identities marked synthetic, the
 documents with their versions (E-2) and each actor's brief as protocol 4.1 composes it. Expected values come from
 the frozen documents (`docs/user-testing/`), the matrix (`docs/registry/matrix.md`), the disposable form's
-binding file and the candidate's own entries, never from a record. Nothing here needs the container image or a
-network: each seed is built on an in-memory surface with the entry installed by name.
+binding file and the candidate's own entries, never from a record, except the versions: each document given and
+each source of a brief is read at the blob the record pins, once that blob is found at its path in the
+repository's history (`tests/support/given_history.py`), so a page edited after the run leaves it true. Nothing
+here needs the container image or a network: each seed is built on an in-memory surface with the entry installed
+by name.
 """
 
 from __future__ import annotations
@@ -24,13 +27,22 @@ import tempfile
 from datetime import timedelta
 from pathlib import Path
 
+import given_history
 import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCES = ROOT / "docs" / "user-testing"
 PASS_1 = ROOT / "work-packages" / "WP6e-runs" / "pass-1"
 BINDINGS = ROOT / "deploy" / "disposable" / "operator" / "bindings-entries.json"
-SHARED = ROOT / "docs"  # where the given documents are in the repository
+
+HISTORY: dict = {}
+"""This module's readings of the repository's history (`given_history`'s `memo`), emptied after the module."""
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _history_emptied():
+    yield
+    HISTORY.clear()
 
 
 def _load(name: str, path: Path):
@@ -119,27 +131,42 @@ def harness():
     return _load("usertest_harness", ROOT / "scripts" / "usertest" / "harness.py")
 
 
-def laid_out(given: tuple[str, ...]) -> dict[str, str]:
+def laid_out(given: tuple[str, ...], run: str) -> dict[str, str]:
     """Where the run harness puts each given file, read back from the harness's own layout of the actor's
-    given set (`documents/<path from the folder they share>`); the registry entries are served, not files."""
+    given set (`documents/<path from the folder they share>`), each file as the record pins it, read from the
+    repository's history; the registry entries are served, not files."""
     files = [g for g in given if "/" in g]
     if not files:
         return {}
+    pinned = pins(run)
+    assert all(f"docs/{g}" in pinned for g in files), (run, "a document given is not pinned", files)
     with tempfile.TemporaryDirectory() as tmp:
-        root = harness()._given(Path(tmp), None, [SHARED / g for g in files], None)
+        sources = given_history.laid(
+            {
+                f"docs/{g}": given_history.pinned(
+                    pinned[f"docs/{g}"], f"docs/{g}", PASS_1 / f"{run}.md", memo=HISTORY
+                )
+                for g in files
+            },
+            Path(tmp) / "pinned",
+        )
+        root = harness()._given(Path(tmp), None, sources, None)
         made = [p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()]
         assert len(made) == len(files), made
         out = {}
-        for g in files:
+        for g, source in zip(files, sources, strict=True):
             at = max((m for m in made if f"/{g}".endswith(m.removeprefix("documents"))), key=len)
-            assert (root / at).read_bytes() == (SHARED / g).read_bytes(), (g, at)
+            assert (root / at).read_bytes() == source.read_bytes(), (g, at)
             out[g] = at
     return out
 
 
-def blob(path: Path) -> str:
-    data = path.read_bytes()
-    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()[:12]
+def pins(run: str) -> dict[str, str]:
+    """Each file of E-2 by its repository path, and the git blob (a 12-hex prefix) the record versions it by."""
+    e2 = record(run).split("## E-2", 1)[1].split("## E-3", 1)[0]
+    out = {r[3]: r[1] for r in rows(e2, "document") if r[3].startswith("docs/")}
+    assert all(re.fullmatch(r"[0-9a-f]{12}", v) for v in out.values()), (run, out)
+    return out
 
 
 def served(entry: str) -> tuple[str, str]:
@@ -152,11 +179,32 @@ def served(entry: str) -> tuple[str, str]:
     )
 
 
-def documents(given: tuple[str, ...]) -> list[tuple[str, str]]:
-    """Each document as the actor's brief names it: a file at the path the run harness gives it, an entry as
-    the surface serves it."""
-    at = laid_out(given)
-    return [served(g) if "/" not in g else (at[g], blob(SHARED / g)) for g in given]
+def documents(given: tuple[str, ...], run: str) -> list[tuple[str, str]]:
+    """Each document as the actor's brief names it: a file at the path the run harness gives it, with the blob
+    the record pins it by, once that blob is found at its path in history; an entry as the surface serves it."""
+    at, pinned = laid_out(given, run), pins(run)
+    return [served(g) if "/" not in g else (at[g], pinned[f"docs/{g}"]) for g in given]
+
+
+def frozen(run: str, actor: str) -> dict[str, str]:
+    """The brief's sources by name, read from history: personas.md and scenarios.md at the blobs the record
+    pins (E-1's Run line); protocol.md, which no record pins, at the commit that wrote the actor's brief's
+    sha256 into the record."""
+    found = re.search(r"`personas\.md` ([0-9a-f]{12}), `scenarios\.md` ([0-9a-f]{12})", record(run))
+    assert found, (run, "the record pins no version of personas.md and scenarios.md")
+    names = ("personas", "scenarios")
+    out = {
+        n: given_history.pinned(
+            v, f"docs/user-testing/{n}.md", PASS_1 / f"{run}.md", memo=HISTORY
+        ).decode()
+        for n, v in zip(names, found.groups(), strict=True)
+    }
+    sha = {r[0]: r[-1] for r in rows(record(run), "actor")}[actor]
+    assert re.fullmatch(r"[0-9a-f]{64}", sha), (run, actor, sha)
+    at = given_history.written_at(
+        sha, "docs/user-testing/protocol.md", PASS_1 / f"{run}.md", memo=HISTORY
+    )
+    return out | {"protocol": at.decode()}
 
 
 # ---- the brief, composed by this test from the frozen documents --------------------------------------
@@ -180,13 +228,14 @@ def _quote(lines: list[str]) -> str:
 
 def expected_brief(run: str, actor: str) -> str:
     _kind, persona, heading, given = ACTORS[run][actor]
-    protocol = (SOURCES / "protocol.md").read_text()
+    texts = frozen(run, actor)
+    protocol = texts["protocol"]
     parts = []
     if (run, actor) in ROUTED:
         heading = ""  # no Brief block: the standing part and the documents
     if persona:
         body = []
-        for line in _after((SOURCES / "personas.md").read_text(), f"### {persona} The statement"):
+        for line in _after(texts["personas"], f"### {persona} The statement"):
             if line.startswith("#"):
                 break
             body.append(line)
@@ -194,7 +243,7 @@ def expected_brief(run: str, actor: str) -> str:
     if heading is None:
         parts.append(_quote(_after(protocol, "### 4.5 ")))
     elif heading:
-        section = _after((SOURCES / "scenarios.md").read_text(), f"### {run} ")
+        section = _after(texts["scenarios"], f"### {run} ")
         section = section[: next(i for i, s in enumerate(section) if s.startswith("### "))]
         found = [i for i, s in enumerate(section) if s.startswith("**Brief (")
                  and re.search(rf"(?<![\w-]){re.escape(heading)}(?![\w-])", s.split(".**")[0])]  # fmt: skip
@@ -202,21 +251,25 @@ def expected_brief(run: str, actor: str) -> str:
         parts.append(_quote(section[found[0] + 1 :]))
     parts.append(_quote(_after(protocol, "### 4.2 ")))
     if given:
-        listed = "\n".join(f"- {n} ({v})" for n, v in documents(given))
+        listed = "\n".join(f"- {n} ({v})" for n, v in documents(given, run))
         parts.append(f"Documents given, with their versions:\n{listed}")
     return "\n\n".join(parts) + "\n"
 
 
 def composed(run: str, actor: str) -> str:
     kind, persona, heading, given = ACTORS[run][actor]
-    return composer().compose(
-        run,
-        heading,
-        kind=kind,
-        persona=persona,
-        documents=documents(given),
-        routed=(run, actor) in ROUTED,
-    )
+    with tempfile.TemporaryDirectory() as tmp:
+        sources = {f"docs/user-testing/{n}.md": t.encode() for n, t in frozen(run, actor).items()}
+        given_history.laid(sources, Path(tmp))
+        return composer().compose(
+            run,
+            heading,
+            kind=kind,
+            persona=persona,
+            documents=documents(given, run),
+            routed=(run, actor) in ROUTED,
+            root=Path(tmp),
+        )
 
 
 # ---- the records -----------------------------------------------------------------------------------------
@@ -269,7 +322,7 @@ def test_each_record_lists_the_documents_given_with_their_versions_and_nothing_e
     listed = {(r[0], r[1], r[3]): set(r[2].split(", ")) for r in rows(e2, "document")}
     wanted: dict[tuple[str, str, str], set[str]] = {}
     for actor, (_k, _p, _h, given) in ACTORS[run].items():
-        for g, (name, version) in zip(given, documents(given), strict=True):
+        for g, (name, version) in zip(given, documents(given, run), strict=True):
             source = f"docs/{g}" if "/" in g else "the registry"
             wanted.setdefault((name, version, source), set()).add(actor)
     assert listed == wanted
@@ -544,7 +597,7 @@ def test_each_document_is_named_at_the_path_the_run_harness_gives_it_per_actor(r
     table = rows(e2, "document")
     for actor, (_k, _p, _h, given) in ACTORS[run].items():
         listed = expected_brief(run, actor).split("Documents given, with their versions:\n", 1)[-1]
-        for g, at in laid_out(given).items():
+        for g, at in laid_out(given, run).items():
             assert f"- {at} (" in listed, (run, actor, g, at)
             (row,) = [r for r in table if r[0] == at and actor in r[2].split(", ")]
             assert row[3] == f"docs/{g}", (run, actor, row)
