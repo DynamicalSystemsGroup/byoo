@@ -1,0 +1,25 @@
+UNIT WP14-TIDY: the gaps in WP14's own contracts (staffed by the ACE, 26 Dec 2026)
+
+Agent: an interface architect who tidies contracts. Each item is a small, exact edit traced to its source; nothing new is added. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; it binds you. Then read work-packages/WP14-decisions.md on dev (`git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:work-packages/WP14-decisions.md`), the ACE's rows from 06:4x on.
+
+TASK: make these edits, and nothing else. Every touched contract's version moves by one minor step (ruling 1: before 1.0 every change raises the minor; a contract already at 0.2 from U5r goes to 0.3 only if this unit changes an invariant of it, and stays 0.2 for a pure wording fix of a Status line).
+1. contracts/README.md section 3: state the version rule before 1.0 (every change raises the minor, 0.1 to 0.2, whether it alters an invariant or clarifies one; the revision row says which; the major counts from 1.0, which follows M5).
+2. Each contract file's Status line: make the version it states agree with the contracts' Version lines, or point to them instead of naming a number.
+3. C-B3: a store that definitively declines an append has no refusal type. Give it one from the existing closed set if one fits (F-B20; README section 5), or name the gap for M5 with its reason; do not coin a type.
+4. C-B3's envelope fields beyond LB10 (role, versions in force): keep each only with a trace to an F-id or a mission R that needs it (for example F-B30, F-B35, mission R-7 and R-9 for the versions in force); remove any without one.
+5. C-B5.11: F-B12 says the base reports every failed check; restore the clause to F-B12's own strength, or cite where a MUST comes from.
+6. C-P2.7: an undeclared deviation is refused as "not permitted" (a MUST broken), which is in F-B20's set; say so plainly instead of "provisionally". State that a declared deviation is always logged (F-B34), including when the logging policy names no trigger for it, citing C-P4.2.
+7. C-B5's reading of mission R-16 on the estimate: match coupling-analysis.md section 4. The estimate need not wait for the role check; whether it may be gated on it is phase 3's. Do not say R-16 rules it out.
+8. C-P2's Refusals: state that a start action refused for the role is "not permitted to the role", the existing type.
+9. notes/mission-2/architecture/fit-check.md, M16's row: the pointer "R8" reads "R7 and R8".
+Aim at well under 150 changed lines.
+
+READ: the common brief's list; the five contract files; fit-check.md section 2 and 5; functional.md (F-B12, F-B20, F-B30, F-B34, F-B35); logical.md LB10; coupling-analysis.md section 4.
+
+BLAST ZONE: notes/mission-2/architecture/contracts/*.md and the one line of fit-check.md. Branch WP14-TIDY; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY (from the reviewed U5r commit named in your dispatch; diff check against it).
+
+ACCEPTANCE (paste each output): one line per item 1 to 9, old and new in brief; `grep -nE '^\*\*Version|Status' notes/mission-2/architecture/contracts/*.md`; the R-3 grep over changed lines; terms not in terms.md; the common brief's checks.
+
+NON-GOALS: any clause not named above; the review package (U6); WP13's records; any physical choice.
