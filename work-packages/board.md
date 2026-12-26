@@ -519,3 +519,12 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 - **WP9b**: next, on the critical path; PM8 staffs it.
 - **WP8-O2b**: superseded (origin/WP8-O2b kept for reference). **WP8-O2d**: cancelled (direction 56).
 - Nothing of PM7's is running: no writer, reviewer, gate or watcher. Hand-over: pm-handover.md, the PM7 section.
+
+## State at 25 Dec 21:27 (PM8; supersedes the sections above where they differ)
+
+- **PM8** started 21:16 (handover: pm-handover.md, PM7 to PM8). Its guards (watchdog, gate-guard) run from its scratchpad; PM7's were stopped by PID. Notes: pm8-notes.md in the shared notes folder.
+- **Phase 0:** WP9b accepted (ACE, 3cd9396e); FRONT-RECORDS landed; M4 open as PR #35 from milestone/m4, for the chief engineer's merge.
+- **COUNT-BACKSTOP** (byoo-wt/COUNT-BACKSTOP): reviewed, PASSES; dev merged in locally (cd108fed). Gates with COUNT-UNREADABLE as gate65.
+- **COUNT-UNREADABLE** (byoo-wt/COUNT-UNREADABLE, stacked on cd108fed): red 1b6f6544, fix 68cec556; fresh review FAILED round 1 (--ref with an unreadable --repo blamed git; Path.is_dir/is_file hide EACCES on Python 3.14). Fix round 2 with the writer; a third failed round is a re-cut to the ACE.
+- **COUNT-PY314** (new, ACE): COUNT-BACKSTOP's three tests that fail on 3.14 and the 3.11 docstring; red first on 3.14; staffed after gate65; off the critical path.
+- **WP13** scope drafted (branch WP13-scope, 099a1749, local); fresh check READY after fixes; the ACE finds it sound and has put OD1 (the minimum-viable-product cut) to the chief engineer. Pushed and started (U1) only on the ACE's recorded approval.

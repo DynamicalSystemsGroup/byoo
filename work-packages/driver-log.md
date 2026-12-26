@@ -168,6 +168,20 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - Rule: records are pushed to dev only when no needed run is pending; the PM's handover push waits for the merge's run (PM7's lesson).
 - Stale state: 2 worktrees (main, COUNT-BACKSTOP). Eleven old local branches from the first mission hold unmerged commits (TQ1-U5b3, WP6b-A14f*, WP6b-A6c-2*, WP6e-U2k, gate37, 43, 45, 46). They are kept: deleting unmerged work is not needed, and they cost nothing. PM7's guards (71346, 71347) run until PM8 replaces them. The idle PM sessions stay (his choice, not re-asked); PM7 joins them.
 
+**Step-back Fri 25 Dec 2026, 21:23, measured (since 19:23):**
+- Landed on dev: WP9b (083c6226; writer, cold review, one fix round), FRONT-RECORDS (987937b5, from WP9b's G-7), M4's reviewer's guide and INDEX rows (9a676d9e). 9 commits; no gate.
+- Accepted: WP9b (3cd9396e). Phase 0's critical path is complete; M4 waits only on dev's CI on 9a676d9e (run 51873895660: 7 of 8 jobs green, s2-domain running since 20:29). The last completed green run is on e89f6b67.
+- Units (phase 0): 3 left at 19:23; FRONT-RECORDS added and landed; WP9b landed; 2 left, both off M4's path (COUNT-BACKSTOP reviewed, merged with dev locally; COUNT-UNREADABLE written, 68cec556, in fresh review). Remaining went down.
+- PM8 started at 21:16 (the chief engineer started its card). Its guards replaced PM7's by PID. It staffs gate65 (the two count units) and WP13's scope (draft d1dbea4d, in a fresh check).
+- Rounds: WP9b one round as its scope allows; no unit near a third failed round.
+- Load under 4.
+
+**Strategy and calls:**
+- Working: when no PM was running, the ACE ran WP9b itself with a writer and a cold reviewer in a worktree, and the critical path closed in about 40 minutes. Call: the ACE may staff a critical-path unit directly while no PM is running, under its approved scope, with the same writer, reviewer and record rules.
+- CI: a push does not cancel a run already in progress (\`cancel-in-progress: false\`); it replaces only a pending one. So records may be pushed while the run a gate needs is in progress, but not while it is pending.
+- M4: the PR opens from \`milestone/m4\` at 9a676d9e when that run is green. Records landing on dev afterwards are not in M4.
+- Stale state cleaned: the ACE's scratchpad from 283 MB to 39 MB (the reviewers' fresh clones). Worktrees: 4, each live (COUNT-BACKSTOP, COUNT-UNREADABLE, WP13-scope, main). The idle PM sessions stay.
+
 
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
