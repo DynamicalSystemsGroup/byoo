@@ -23,7 +23,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
   - the state space, the laws of motion and the domain's dynamics (09:05; 10:05);
   - the observer and the belief it conditions on (10:05);
   - world-admissible and protocol-admissible actions (10:05);
-  - the losses (09:05), which may read case positions as well as domain facts (OD3), and their estimates; computing losses is an action of its own, on demand, that writes them to the shared state, with process rules on when it must be called (OD4);
+  - the losses (09:05), which may read case positions as well as domain facts (OD3), and their estimates; two operations held apart (OD4, sharpened at 10:27): the estimate, the loss a proposed action would produce and so its $\Delta$, a pure computation inside the check that writes nothing; and the measurement of the current state's losses, an action of its own, on demand, that writes them to the shared state, with process rules on when it must be called;
   - identity, attribution and role-based permission (09:43; 09:50), with grants that may name a stage (OD1) and a role policy that may be empty, meaning one role held by every verified actor (OD2);
   - logging as the system's record of its own behaviour (09:53; 09:54);
   - one step and a trajectory, as a discrete event system (10:01).
@@ -111,5 +111,5 @@ Good enough is met, **no open item remains unresolved**, and the chief engineer 
 - ~~OD1 (Δ-1).~~ Decided: a grant may name a stage (`WP14c-decisions.md`).
 - ~~OD2 (Δ-2).~~ Decided: optional; an empty role policy means one role, none, and any verified actor may take any afforded action (`WP14c-decisions.md`).
 - ~~OD3 (Δ-3).~~ Decided: a loss may also read case positions (`WP14c-decisions.md`).
-- ~~OD4 (Δ-12).~~ Decided: losses are computed on demand by an action that writes them to the shared state; the process ontology may require when it is called (`WP14c-decisions.md`).
+- ~~OD4 (Δ-12).~~ Decided: measuring the current state's losses is an on-demand action that writes them to the shared state, and the process ontology may require when it is called; the estimate of a proposed action's losses stays a pure computation inside the check (`WP14c-decisions.md`).
 - **OD5.** The Agent's defaults list above, approved or changed as one item.
