@@ -106,7 +106,7 @@ The records predate directions 55 to 57; where a record's "takes" assumes the fi
 | R-7 | The coupling analysis tests each claim of the hypothesis and keeps, changes or drops it; gives the class-level matrix (which pairs meet, and the policy that joins each) in a form a later test can check against code (mission R-17); gives each part's outside binding and the order of checks at action time, keeping the role check and the state check independent (mission R-4, R-16); and answers the hypothesis's four open questions or names WP14 as their home | The reviewer's read against the hypothesis and mission R-4, R-16, R-17 |
 | R-8 | The MCP and image study states whether the core needs the MCP SDK (mission R-12); the role study traces its terms to the NIST core model (mission R-16) | The reviewer's read |
 | R-9 | Sized to the product: the first mission's surface package is named only where it is cited as that package (direction 55); no first-mission behaviour, test or name taken as a constraint; the core boundary justified against direction 57 | A search for the first mission's package name; the reviewer's read |
-| R-10 | Under OD1 (a), the cut proposal gives for each of its three parts the options, what each costs (units, core lines and dependencies, requirements and goals affected) and what each leaves out, and the cut WP13 proposes, with its reasons, set apart from the options | The reviewer's read of D-5 |
+| R-10 | Under OD1's answer, the cut proposal gives for each of its three parts the options, what each costs (units, core lines and dependencies, requirements and goals affected) and what each leaves out, and the cut WP13 proposes, with its reasons, set apart from the options | The reviewer's read of D-5 |
 | R-11 | Records only: the units' commits touch only `notes/mission-2/architecture/`; reference clones are read by file reads; `dsg-ant-private` is not opened | `git diff --stat` over the units' commits; each unit's report |
 
 ## Definition of good
@@ -115,7 +115,7 @@ A reader of D-2 alone knows what the product must do and refuse, where each conc
 
 ## Definition of good enough
 
-R-1 to R-11 met; D-1 to D-6 complete (D-5 as OD1's answer leaves it); each unit reviewed fresh and its findings fixed forward; `scripts/check.sh` green on the merged records, and Linux CI green on `dev`.
+R-1 to R-11 met; D-1 to D-6 complete (D-5 a proposal for the chief engineer's decision at M5); each unit reviewed fresh and its findings fixed forward; `scripts/check.sh` green on the merged records, and Linux CI green on `dev`.
 
 ## Definition of done
 
@@ -139,9 +139,8 @@ Good enough, no open item unresolved, and the ACE's acceptance quoted with its t
 
 ## Open decisions (for the supervisor)
 
-- **OD1. The minimum-viable-product cut** (awaiting the chief engineer's answer; put to him in the 17:04 row of `MISSION-2-decisions.md` and not re-asked by the agents). Its three parts: (i) how many catalogued systems the contracts are checked against in WP14's fit check (mission R-13); (ii) which of OD-2's representations (RDF, SysML v2, SQLite, MongoDB) come first; (iii) how much of mission R-9's log store is in. As drafted, WP13 proposes the cut, for his decision at the architecture review: D-5 is a written proposal with options and their costs, decided by him at M5. Options:
-  - (a) WP13 proposes the cut and he decides at the review (as drafted);
-  - (b) he sets the cut now, before WP13 starts; D-5 is dropped and WP13 sizes D-2 to his cut;
-  - (c) no cut: D-2 covers the full scope as `MISSION-2.md` states it, and D-5 is dropped.
+- **OD1. The minimum-viable-product cut: resolved** (26 Dec 2026, 02:43, recorded in `WP13-decisions.md`). The chief engineer chose (a): WP13 proposes the cut, with options and what each costs for each of its three parts (the catalogued systems in WP14's fit check; which of OD-2's representations come first; how much of mission R-9's log store is in), and he decides at the architecture review (M5). WP13 proceeds as drafted; D-5 stays.
+
+No open decision remains.
 
 The Agent's defaults list is approved or changed as one item with the scope.
