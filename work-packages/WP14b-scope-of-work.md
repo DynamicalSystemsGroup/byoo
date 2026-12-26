@@ -36,7 +36,7 @@ The functional architecture was written in prose and tables. The chief engineer 
 | Id | Deliverable | Goals |
 |---|---|---|
 | D-1 | `notes/mission-2/architecture/math-spec.md`: sections for G1 to G5 | G1 to G5 |
-| D-2 | Two figures under `notes/mission-2/architecture/figures/`: the class as an influence diagram, unrolled over two steps, and the computation DAG of one step with GDS roles | G4 |
+| D-2 | Two figures under `notes/mission-2/architecture/figures/`: the class as an influence diagram over one step with its arcs into the next (amended 26 Dec, `WP14b-decisions.md`), and the computation DAG of one step with GDS roles | G4 |
 | D-3 | `work-packages/WP14b-review.md`: the fresh review and the acceptance basis | all |
 
 ## Requirements
