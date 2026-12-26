@@ -14,36 +14,36 @@ G, D, R and I ids are local.
 
 ## Purpose
 
-WP14c fixed what byoo must do; this package fixes the structure that serves it, leaving the physical design free. His frame: byoo provides the architecture out of the box, a user fills in the slots, and the system is the SOP for a crew performing a mission, like a crewed flight simulator (18:13, 18:14).
+This package fixes the logical structure serving WP14c's functional architecture, leaving the physical design free. His frame: byoo provides the architecture out of the box, a user fills in the slots, and the system is the SOP for a crew performing a mission, like a crewed flight simulator (18:13, 18:14).
 
 ## Goals
 
 - **G1. Out of the box: a pre-soldered board.** A class wires nothing: every block that is not a slot is a base component driven by declarations (spec 6.5), replacing the examples' hand-written block bodies (18:08). The slots are **policies** (declarations, named conditions, losses, declared writes) and three bound kinds: **sensors** (observe, the disturbance input), **actuators** (land) and **processors** (any oracle: a query, an analysis, a trade study, a simulation battery). The identity and storage adapters are the custodian's fittings, and the custodian hosts the processors (18:14, 18:25).
-- **G2. Four stakeholder boundaries.** Operators, world, command and custodian, each a clean cut with explicit conditions and no new features. Command, at arm's length, takes versioned declarations in (goals, budgets, authorities, limits) and gives a read-only view out; acting, it holds an operator role. The custodian provides facilities, the verbose-mode logs and deployment tooling. Both are present in every live instance (17:27 to 17:36).
-- **G3. Crew stations.** Each seat is a role, with its knobs (grants by role and stage), its instruments (reads carrying the view its decisions need), its procedures as a function of state, and executes that call processors. What-if analysis is the worked example (18:13 to 18:26).
+- **G2. Four stakeholder boundaries.** Operators, world, command and custodian, each a clean cut with explicit conditions and no new features. Command, at arm's length, takes versioned declarations in (goals, budgets, authorities, limits) and gives a read-only view out; acting, it holds an operator role. The custodian provides facilities, verbose-mode logs and deployment tooling. Both are present in every live instance (17:27 to 17:36).
+- **G3. Crew stations.** Each seat is a role, with knobs (grants by role and stage), instruments (reads carrying the view its decisions need), procedures by state, and executes calling processors; what-if is the worked example (18:13 to 18:26).
 - **G4. Simulator and flight.** One class, bound to an emulated world in testing and to real sensors and actuators in operation; all testing runs in simulator mode (17:46, 18:13).
 - **G5. The middle-altitude view.** A generated stage view with slots as sockets, cross-checked by a figure gds-core's renderer draws from the specification it verifies (18:27).
 - **G6. Requirements and vocabulary,** derived from the functional level.
-- **G7. The case:** each of his directions mapped to where it lives.
+- **G7. The case:** his directions mapped to where they live.
 
 ## Functional amendment FA-1: read, write and execute
 
 FA-1 amends the functional architecture; WP14c stands (18:16 to 18:26).
 
 1. **Relevant information.** Each action $a$ declares, beside its writes, the variables relevant to taking it, $\mathrm{Rel}_a \subseteq K \cup \{\sigma\}$, a C-K2 cross term; *(default)* undeclared, what its guards read, its writes and the positions. A seat's panel at a stage is the union of $\mathrm{Rel}_a$ over the actions its role is granted there.
-2. **Three kinds of action,** each a tool call, afforded by stage, granted by role and checked like any other, as $a_y$ is. **Write:** today's actions, unchanged. **Read:** the query form of the listing $\Lambda$ (spec 4.10), closing G-11; its rows gain $\mathrm{Rel}_a$'s values, so they carry the seat's panel, and *(default)* may carry the caller's earlier execute results by handle. **Execute:** a triggered computation that may read what a read may and call processors, synchronously or by handle, and may not write the domain, move a case, act on the world, change a declaration or feed a check.
+2. **Three kinds of action,** each a tool call, afforded by stage, granted by role and checked like any other, as $a_y$ is. **Write:** today's actions, unchanged. **Read:** the listing $\Lambda$'s query form (spec 4.10), closing G-11; its rows gain $\mathrm{Rel}_a$'s values, carrying the seat's panel. **Execute:** a triggered computation that may read what a read may and call processors; a long-running one holds its job and answers a later execute; byoo stores no job results. It may not write the domain, move a case, act on the world, change a declaration or feed a check.
 3. **One processor pattern.** The ontologies say when (stage, affordance, grants, guards), how to scope the question and how to interpret the result, from the domain and process state: the metric's triad, loss inputs, oracle calls and loss evaluation, through which an execute runs. The first example is the expected-loss impact ($\hat L$, $\Delta$, spec 2.3), returned for any action, not only one under a rule.
 
 **Invariants.**
 
-- I-1. No processor result, an estimate or an execute's, reaches decide, land or advance; advance writes $y$ only for $a_y$. FR-28 and 4.6's structural fact are extended, not weakened.
+- I-1. In section 4's step, no processor result, an estimate or an execute's, reaches decide, land or advance; advance writes $y$ only for $a_y$. FR-28 and 4.6's structural fact are extended, not weakened. Through CL-4 a result may inform the actor's next proposal.
 - I-2. A read or an execute lands but writes nothing and moves no case; a rule naming its landing's kind records it.
-- I-3. Reply returns a listing or an execute's result only on a permit, filtered to the permit's proposal.
+- I-3. Reply returns a listing or an execute's result, ruling included, only on a permit, filtered to the permit's proposal.
 - I-4. The listing on CL-5 is actor $\alpha = \psi_n$'s, as on CL-4.
 - I-5. Without the closed loop, as in the executable step, `reply.listing` takes its null constant (section 4.2's folding; FR-48).
 - I-6. The board's oracle-calls component, not the user's processor, attaches the scoped context to the processor's output.
 
-**Additions, exhaustively.** Wires, to and from new ports: W-54, `loss evaluation.processed` to `reply.processed`, of a new type Processed (an interpreted result, or none); CL-5, `listing evaluation.listing` at index $n$ to `reply.listing: Listing` at $n$. Widened types, as subtypes in `spec/logical/`: the listing's rows, RawLosses (the context) and Result. Declarations: $\mathrm{Rel}_a$, each action's kind, each execute's three hooks; observe also reads $\mathrm{Rel}_a$. No block. Spec 5.2's "the closed loop changes nothing in section 4's step" becomes: it changes only reply's listing port, which section 4's step null-fills. FA-1 amends 1.4, 2.2 to 2.5, 4.1 (stage 5 runs for executes), 4.2, 4.3, 4.10, 5.2 and 6, and adds a subsection beside 4.6.
+**Additions, exhaustively.** Wires, to and from new ports: W-54 and W-55, `loss evaluation.processed` to `reply.processed` and to `raise events.processed` (so a rule may log it, CON-20), of a new type Processed (an interpreted result, a ruling such as refused or cannot be determined, or none); CL-5, `listing evaluation.listing` at index $n$ to `reply.listing: Listing` at $n$. Widened types, as subtypes in `spec/logical/`: the listing's rows, RawLosses (the context) and Result. FR-48 admits a third case: a closed-loop port null in section 4's step. Declarations: $\mathrm{Rel}_a$, each action's kind, each execute's three hooks; observe also reads $\mathrm{Rel}_a$. No block. Spec 5.2: the closed loop changes only reply's listing port, which section 4's step null-fills. FA-1 amends 1.4, 2.2 to 2.5, 4.1 (stage 5 runs for executes), 4.2, 4.3, 4.10, 5.2 and 6, and adds a subsection beside 4.6.
 
 ## Non-goals
 
@@ -82,12 +82,12 @@ Records in `notes/mission-2/logical/`, code in `spec/logical/` *(default)*; each
 | R-3 | Each reduced example fills only slots and supplies no block body, wire or type; the sensing example still handles its anomaly by its declarations | Test inspecting each example |
 | R-4 | No invention: the board's step and closed loop are `spec/functional/`'s plus exactly FA-1's list; each D-1 to D-3 item derives from the spec, FA-1 or a recorded direction | Test; fresh reviewer |
 | R-5 | Every bound port and store belongs to one boundary; command's interface takes only versioned declarations, gives only read-only views, and reaches no request, land or advance | Test; fresh reviewer |
-| R-6 | Each open item in D-2 and row of spec 7.3 is settled with its reason, or listed for the physical level with why | Fresh reviewer |
-| R-7 | Each role-bearing example's seat view is generated from its declarations: per role and stage, granted actions, procedures and panel, which shows nothing outside its union; an override of $\mathrm{Rel}_a$ replaces the default | Tests; D-10 |
+| R-6 | Each D-2 item and spec 7.3 row is settled, or listed for the physical level, with its reason | Fresh reviewer |
+| R-7 | Each role-bearing example's seat view is generated from its declarations: per role and stage, granted actions, procedures and panel, nothing outside its union; an override of $\mathrm{Rel}_a$ replaces the default | Tests; D-10 |
 | R-8 | I-1 to I-6 hold; a read or execute is refused like any action when not afforded or granted, and is recorded exactly when its kind is named or the verbose mode is on; adding them changes no other outcome | Tests |
-| R-9 | The expected-loss execute returns the step's $\hat L$ and $\Delta$ for an action under a rule, and 2.3's formula's for one with none; a battery of *(default)* at least two simulator-bound runs of one example returns analysis data, synchronously and by handle | Tests |
+| R-9 | The expected-loss execute returns the step's $\hat L$ and $\Delta$ for an action under a rule, and 2.3's formula's for one with none; a battery of *(default)* at least two simulator-bound runs of one example returns analysis data, directly and through a later execute | Tests |
 | R-10 | One binding seam: an example's sensors and actuators rebind to a second source with its class unchanged; every binding in the battery is marked simulator | Tests |
-| R-11 | The stage view is generated from `byoo.STEP`: each block in one of spec 4.1's stages, the rule check (which reads the estimate) in the estimate stage, so the stages form an acyclic chain; verdict-only wires fold into gates, record flows into the record stage; slots are sockets | Test; regenerates unchanged |
+| R-11 | The stage view is generated from `byoo.STEP` *(default)*: each block in one of spec 4.1's stages, not the prototype's, the rule check (which reads the estimate) in the estimate stage, so the stages form an acyclic chain; verdict-only wires fold into gates, record flows into the record stage; slots are sockets | Test; regenerates unchanged |
 | R-12 | The gds-viz figure, drawn from the GDSSpec that `gds_bridge.py` builds and verifies, regenerates unchanged; the translation keeps every block and wire | Tests |
 | R-13 | Every logical requirement traces to an FR-n, FA-1 or a direction, and to a component, slot or boundary; every new term is in D-11 or D-14, clashing with none | Test |
 | R-14 | D-12 maps each of his directions of 17:27 to 18:27 to where it lives | Fresh reviewer |
@@ -111,10 +111,9 @@ Good enough is met, no open item remains unresolved, and he has accepted the wor
 ## Agent's defaults
 
 - *(default)* The paths above; D-14 amends `spec.md` without editing it; gds-viz runs at test time from the pinned `spec` group.
-- *(default)* FA-1: the derived $\mathrm{Rel}_a$, overridable; a read's view carrying execute results by handle; the names W-54, CL-5 and Processed.
+- *(default)* FA-1's derived $\mathrm{Rel}_a$, W-55, and the new names.
 - *(default)* Request is the operator port, not a slot; the disturbance input is a sensor, which the emulated world supplies in simulator mode.
 - *(default)* The examples share emulated custodian fittings; R-10's "flight" binding is a second emulated source.
-- *(default)* The stage view follows spec 4.1, not the prototype's order.
 - *(default)* Open items are settled where the functional level fixes them, else listed for WP15 to WP17; the breakdown gains a WP14d row.
 
 ## Open decisions (for the supervisor)
