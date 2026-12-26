@@ -1,0 +1,204 @@
+"""R-13's derivation trials checked against the code, not by report.
+
+Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the step of one or
+two classes from the documents. Here every `| W-` row of their wire tables, and every row of their block
+tables, is compared with the step the code builds for that class with `Binding.reduce()`.
+"""
+
+from __future__ import annotations
+
+import re
+
+import pytest
+from functional import byoo
+from functional.examples import eligibility, letters, minimal, traceability
+from functional.glossary import ROOT
+from functional.model import Tier
+
+TRIALS = ROOT / "work-packages" / "WP14c-trials"
+ALL = {**byoo.WIRES, **byoo.CROSS}
+NAME = {id(w): k for k, w in ALL.items()}
+CROSS = set(byoo.CROSS)
+BLOCKS = {b.name: b for b in byoo.BLOCKS}
+CASES = {
+    "letters": lambda: letters.Office().binding(),
+    "eligibility": lambda: eligibility.Board().binding(),
+    "minimal": lambda: minimal.Desk().binding(),
+    "minimal, χ off": lambda: minimal.Desk(verbose=False).binding(),
+    "positions-only": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
+    "positions-only, χ off": lambda: minimal.Desk(minimal.Review(coupled=False), verbose=False).binding(),
+    "traceability": lambda: traceability.Office().binding(),  # χ off by default
+    "traceability, χ on": lambda: traceability.Office(verbose=True).binding(),
+}  # fmt: skip
+
+
+def text(trial: str) -> str:
+    return (TRIALS / f"trial-{trial}.md").read_text(encoding="utf-8")
+
+
+def expand(cell: str) -> list[str]:
+    """``"W-5..W-10"``, ``"W-49–W-52"`` or ``"W-47, W-48"`` as the ids it names."""
+    pairs = re.findall(r"W-(\d+)(?:\s*(?:\.\.|–|—)\s*W-(\d+))?", cell)
+    return [f"W-{i}" for a, b in pairs for i in range(int(a), int(b or a) + 1)]
+
+
+def tables(trial: str) -> list[list[tuple[list[str], list[str]]]]:
+    """Each wire table of a trial: its rows, each as (the ids, the cells)."""
+    out, cur = [], []
+    for line in [*text(trial).splitlines(), ""]:
+        if line.startswith("| W-"):
+            cells = [c.strip() for c in line.strip().strip("|").split("|")]
+            cur.append((expand(cells[0]), cells))
+        elif cur:
+            out, cur = [*out, cur], []
+    return out
+
+
+def inside(binding) -> set[str]:
+    return {NAME[id(w)] for w in binding.reduce().wires}
+
+
+def unfolded(binding) -> set[str]:
+    """The step before folding: the wires less those of a null coupling or to a dropped block."""
+    off, gone = binding.filling.off, binding.nulls
+    return {
+        k
+        for k, w in byoo.WIRES.items()
+        if not w.leaves_with & off and not {w.source.name, w.target.name} & gone
+    }
+
+
+def mark(cell: str) -> str | None:
+    """A coupling mark in the code's terms: C-K4's rule, binding (β to σ) or condition read."""
+    s = cell.lower()
+    if "cross" in s:
+        return "cross"
+    if not (m := re.search(r"c-k(\d)", s)):
+        return None
+    if m.group(1) != "4":
+        return f"C-K{m.group(1)}"
+    return next(f"C-K4:{k}" for k, w in (("rule", "rule"), ("binding", "β"), ("binding", "bind"),
+                                          ("condition", "cond")) if w in s)  # fmt: skip
+
+
+def misread(rows) -> list[str]:
+    """Each row's type, coupling mark and, for a one-wire row, source and target, against the code."""
+    issues = []
+    for ids, cells in rows:
+        for i in ids:
+            w = ALL[i]
+            if not (cells[2].startswith("as in") or w.source_type.__name__ in cells[2]):
+                issues.append(f"{i}: type {cells[2]!r}")
+            got = mark(cells[3])
+            if (got not in ("cross", None)) if i in CROSS else got != w.coupling:
+                issues.append(f"{i}: mark {cells[3]!r}")
+        if len(ids) == 1 and "→" in cells[1]:
+            w, ends = ALL[ids[0]], cells[1].replace("(next step)", "").split("→")
+            if [e.strip() for e in ends] != [f"{w.source.name}.{w.source_port}",
+                                             f"{w.target.name}.{w.target_port}"]:  # fmt: skip
+                issues.append(f"{ids[0]}: ends {cells[1]!r}")
+    return issues
+
+
+def column(rows, col: int, chi: bool = True) -> set[str]:
+    """The ids a presence column marks present: ✓, and χ where χ is on. B's f and D's c are the
+    folded convention (present unfolded, or only as the constant on the target port): absent."""
+    yes = ("✓", "χ") if chi else ("✓",)
+    return {i for ids, cells in rows for i in ids if cells[col].startswith(yes)}
+
+
+# Per trial: each wire table's columns of presence, the case each reads, and the step it is compared
+# with (reduced, or unfolded). Trial A's tables have no presence column: see the tests below.
+COLUMNS = {
+    "B": [(0, 4, "minimal", unfolded), (0, 4, "minimal, χ off", unfolded),
+          (0, 5, "minimal", inside), (0, 5, "minimal, χ off", inside),
+          (0, 6, "positions-only", inside), (0, 6, "positions-only, χ off", inside),
+          (0, 7, "traceability", inside)],
+    "C": [(0, 4, "letters", inside), (0, 5, "eligibility", inside)],
+    "D": [(0, 4, "minimal", unfolded), (0, 5, "minimal", inside), (0, 6, "traceability", inside)],
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("trial", "ABCD")
+def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_couplings(trial):
+    found = tables(trial)
+    assert found and all(i in ALL for t in found for ids, _ in t for i in ids)
+    assert [misread(t) for t in found] == [[] for _ in found]
+
+
+@pytest.mark.parametrize(("trial", "spec"), [(t, s) for t, ss in COLUMNS.items() for s in ss])
+def test_each_trial_s_wire_set_is_the_code_s_for_each_class_it_derived(trial, spec):
+    table, col, case, step = spec
+    rows, binding = tables(trial)[table], CASES[case]()
+    chi = "verbose persistence" not in binding.nulls
+    assert column(rows, col, chi) - CROSS == step(binding), case
+    assert column(rows, col, chi) & CROSS == CROSS
+
+
+def test_trial_a_s_letters_table_lists_the_code_s_wires():
+    (rows, _) = tables("A")
+    assert {i for ids, _ in rows for i in ids} - CROSS == inside(CASES["letters"]())
+
+
+def test_trial_a_s_eligibility_wires_are_the_code_s_with_w17_on_its_primary_reading():
+    """Round 1's one caveat (C-K1 under the empty role policy, settled at 14:11): A also gave an
+    alternative without W-17. The primary reading is the code's; the alternative differs by W-17 only."""
+    listed = re.search(r"^Present: (.*?) \(W-17 per E1\)", text("A"), flags=re.MULTILINE)
+    primary, code = set(expand(listed.group(1))), inside(CASES["eligibility"]())
+    assert primary == code and code - (primary - {"W-17"}) == {"W-17"}
+
+
+def test_trial_d_s_c_marks_are_the_wires_out_of_folded_blocks_and_its_totals_count_cross_wires():
+    rows, binding = tables("D")[0], CASES["minimal"]()
+    c = {i for ids, cells in rows for i in ids if cells[5] == "c"}
+    alive = {b.name for b in binding.reduce().blocks}
+    out = {k for k, w in byoo.WIRES.items() if w.source.name in binding.folded}
+    assert c == {k for k in out if byoo.WIRES[k].target.name in alive}
+    totals = [
+        tuple(map(int, t))
+        for t in re.findall(r"(\d+) in-step, plus W-47 to W-52: (\d+)", text("D"))
+    ]
+    assert totals == [(len(unfolded(binding)), len(unfolded(binding)) + 6),
+                      (n := len(inside(CASES["traceability"]())), n + 6)]  # fmt: skip
+    assert f"With χ = ⊤: {len(inside(CASES['traceability, χ on']())) + 6}." in text("D")
+
+
+BLOCK_TABLES = {"A": ("letters", "eligibility"), "B": ("minimal", "traceability"),
+                "C": ("letters", "eligibility"), "D": ("minimal", "traceability")}  # fmt: skip
+
+
+def status(cell: str) -> str:
+    """A block's status in the code's terms. B's "ext" and "inst" are bound, present blocks."""
+    first = re.split(r"[ ,/(]", cell.replace("*", "").strip().lower())[0]
+    return {"drop": "dropped", "dropped": "dropped", "null": "folded", "null-filled": "folded",
+            "base": "base"}.get(first, "present")  # fmt: skip
+
+
+@pytest.mark.parametrize("trial", BLOCK_TABLES)
+def test_each_trial_s_block_tables_give_the_code_s_roles_tiers_order_and_statuses(trial):
+    found, cur = [], []
+    for line in [*text(trial).splitlines(), ""]:
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        cells = cells[1:] if cells[0].isdigit() else cells
+        if line.startswith("|") and cells[0] in BLOCKS and len(cells) > 3:
+            cur.append(cells)
+        elif cur:
+            found, cur = [*found, cur], []
+    assert len(found) == len(BLOCK_TABLES[trial])
+    for rows, case in zip(found, BLOCK_TABLES[trial], strict=True):
+        b = CASES[case]()
+        code = {n: "dropped" if n in b.nulls else "folded" if n in b.folded else
+                "base" if BLOCKS[n].tier is Tier.ABSTRACT else "present" for n in BLOCKS}  # fmt: skip
+        assert [r[0] for r in rows] == list(BLOCKS), case
+        assert [(r[1], r[2]) for r in rows] == [
+            (x.role.value, x.tier.value) for x in BLOCKS.values()
+        ]
+        assert {r[0]: status(r[3]) for r in rows} == code, case
+
+
+def test_a_planted_wrong_row_is_caught():
+    rows = [(["W-19"], ["W-19", "observe.observation → state check.observation", "Positions", "C-K3"]),
+            (["W-25"], ["W-25", "observe.positions → loss inputs.after", "Positions", "C-K4 rule"])]  # fmt: skip
+    assert misread(rows) == ["W-19: type 'Positions'", "W-19: mark 'C-K3'",
+                             "W-25: mark 'C-K4 rule'", "W-25: ends 'observe.positions → loss inputs.after'"]  # fmt: skip
+    assert column([(["W-16"], ["W-16", "", "", "", "c"])], 4) == set()  # D's c is absent

@@ -8,7 +8,7 @@
 | **Supervisor (accepts)** | mzargham (the chief engineer) |
 | **Acceptance record** | His verbal acceptance, quoted with its time in `WP14c-decisions.md`. It closes the functional part of M5 |
 
-Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest -q tests/functional`, 321 passed; `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `pytest tests/functional/test_functional_glossary.py tests/functional/test_functional_figures.py`, 36 passed; `uv run --frozen ruff format --check .`, 1060 files already formatted. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
+Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest -q tests/functional`, 321 passed (re-run at 17:24 after E4l added the trials' check: 345 passed); `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `pytest tests/functional/test_functional_glossary.py tests/functional/test_functional_figures.py`, 36 passed; `uv run --frozen ruff format --check .`, 1060 files already formatted. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
 
 ## Deliverables
 
@@ -19,7 +19,7 @@ Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest 
 | D-3 | met | `glossary.yaml` and the generated `glossary.md`; `glossary.py --check` exit 0; `test_functional_glossary.py` |
 | D-4 | met | `requirements.yaml` (64 FRs, 11 retired) and the generated `requirements.md`; `requirements.py --check` exit 0 |
 | D-5 | met | `spec/functional/`: `model.py` (blocks, ports, wires, tiers), `byoo.py` (the step), `base.py`, `evaluate.py`, `influence.py`, `gds_bridge.py`; examples `minimal.py`, `letters.py`, `eligibility.py`, `traceability.py` and the game instance `game.py` |
-| D-6 | met | `tests/functional/`, 15 modules, 321 passed; the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
+| D-6 | met | `tests/functional/`, 16 modules, 345 functional tests passed at 17:24 (348 with the repository's test-name check); the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
 | D-7 | met | `figures/step.mmd`, `minimal-step.mmd`, `influence.mmd`, `influence-to-step.md`; `figures --check` exit 0; `test_functional_figures.py` |
 | D-8 | met | `README.md`: the case table, the definition-of-done map, the worked examples (D-8 review, 14:10; re-checked by the full review) |
 | D-9 | met | `trades/T1-encoding-form.md` (D-5's form), `trades/T2-measured-losses.md` (where $y$ lives) |
@@ -41,7 +41,7 @@ Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest 
 | R-10 | met | `spec.md` 6.1 to 6.7; `test_game_instance.py` (13 tests: the 6.5 data, expected reduction, residual, Marden's condition, Proposition 6, a bad game's rest point) |
 | R-11 | met | Null roles, metrics and logging: `test_example_minimal.py`; stage-named grant: `test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage`; empty role policy: `test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none`; loss on a position: `test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves`; measurement: `test_the_measurement_lands_writes_y_and_its_event_carries_y_plus`; logged estimate: `test_the_inform_only_estimate_is_logged_as_justification_and_never_written` |
 | R-12 | met | `spec.md` 7.1 (DEP-1 to DEP-21); S4 re-check (14:00): no unlisted departure. The amendments are below |
-| R-13 | met | Section "Derivation trials" below |
+| R-13 | met | Section "Derivation trials" below; `tests/functional/test_derivation_trials.py` checks the trials' tables against the code |
 | R-14 | met | D-8 review (14:10), every pointer re-verified; the full review's scope checklist re-run at e54e2544 (14:51) |
 | R-15 | pending: check.sh --full and Linux CI green on the final head of `dev`, which includes D-10 | *ACE to fill in: the head SHA, the `scripts/check.sh --full` output on it, and the Linux CI run URL* |
 
@@ -76,7 +76,7 @@ The four trials' own records are kept in `work-packages/WP14c-trials/` (`trial-A
 | C | 2 | Letters; Eligibility | the same, with full $\Gamma$, $\tau$, scopes and write-scope checks from the improved docstrings |
 | D | 2 | Minimal; Traceability | the same, with folded constants and the class-level concrete types |
 
-**What they recovered.** Both rounds recovered every block, tier and wire, and agreed with each other and with `spec.md` 4.2 to 4.8. Round 1 needed inference in two places. Trial A could not tell whether Eligibility's empty role policy declares C-K1, and so whether W-17 is present; the two readings give the same $U_R$, and call (6) of 14:11 settled it. And C-K2, which the round-1 docstrings did not name, was inferred for Letters (trial A, L3) and Traceability (trial B, G-b1) from the guards that read the domain and the actions that write. Round 2 derived every block, tier, coupling status, wire presence and wire type with no guess ("Derivation trials, round 2", 14:21). No separate checker compared the trials' tables with the code. The agreement rests on a chain the reviews checked: the trials' counts equal the spec's (4.3 and 4.8), and those equal `byoo.WIRES`, as the math review's wire probe verified ("Full review (math and code): dispositions", 14:33) and `test_byoo_step.py::test_the_counts_are_the_spec_s` pins.
+**What they recovered, as checked against the code.** `tests/functional/test_derivation_trials.py` builds each class's step with the code (each instance's binding, then `Binding.reduce()`) and compares it with every wire row and block table of the four trial records in `work-packages/WP14c-trials/`. Round 2 (C, D) matches exactly: every block's role, tier and status, every wire's presence per class, and each row's endpoints, type and coupling mark. Round 1 (A, B) matches the same way, with the one caveat below; the test encodes it explicitly rather than loosening the check. Differences of convention (D counts the cross-step wires in its totals; B and D mark the wires out of folded blocks differently) are asserted as such. The comparison was added after the chief engineer asked, at the gate, whether the recovery had been checked or inferred: until then only the counts had been compared. Round 1 needed inference in two places. Trial A could not tell whether Eligibility's empty role policy declares C-K1, and so whether W-17 is present; the two readings give the same $U_R$, and call (6) of 14:11 settled it. And C-K2, which the round-1 docstrings did not name, was inferred for Letters (trial A, L3) and Traceability (trial B, G-b1) from the guards that read the domain and the actions that write. Round 2 derived every block, tier, coupling status, wire presence and wire type with no guess ("Derivation trials, round 2", 14:21).
 
 | Class | Blocks in the step | In-step wires | Cross-step | Trials |
 |---|---|---|---|---|
@@ -119,7 +119,7 @@ The four trials' own records are kept in `work-packages/WP14c-trials/` (`trial-A
 
 Several smaller points were already settled in the spec: a partial dynamics declaration, one of $K^{\mathrm{ext}}$ and $\Upsilon_D$ declared without the other (B, G-f10; A, E5), by each one's own default in the 1.3 table; where each loss is reported against its tolerance (D, G-21), in 2.3; the verbose store $\mathcal S_\chi$, bound by the instance with $\chi$ (C, 16; D, G-13), in 2.4; who supplies request and the disturbance input (B, G-f5), the agents and the world with the systems, in the 4.2 block table and 6.5; and who holds the held state (B, G-f7), the instance, in 1.2. Others needed no change, because the trials derived them or they are a class's own choice that runs under 12:09: Letters' system-wide send gate; Release's effect, which reads outside its writes; an outside change that is not reported but is still caught by the stale test; and the name clash between the stage "intake" and the intake block.
 
-**Verdict: R-13 met.** In round 2 neither trial invented a block, wire, type or tier. Every under-determination they named is now either clarified in the spec or listed in 7.3 as the logical level's to settle.
+**Verdict: R-13 met.** In round 2 neither trial invented a block, wire, type or tier, and their tables match the code exactly (`test_derivation_trials.py`). Every under-determination they named is now either clarified in the spec or listed in 7.3 as the logical level's to settle.
 
 ## Reviews and rework
 
