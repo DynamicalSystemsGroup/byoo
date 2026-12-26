@@ -17,6 +17,16 @@ sections:
   '2.3': '2.3 The losses, the estimate and the measurement'
   '2.4': '2.4 The raw event log, the verbose mode and the logging rules'
   '2.5': '2.5 Roles, permission assignment and attribution'
+  '3': '3. Couplings and the interconnection matrix'
+  '4': '4. The state transition map'
+  '4.1': '4.1 The order of checks'
+  '4.2': '4.2 The blocks'
+  '4.3': '4.3 The data types and the wires'
+  '4.4': '4.4 The cross-step wires'
+  '4.7': '4.7 Refusals'
+  '4.8': '4.8 The minimal class'
+  '4.9': '4.9 The trajectory and interleaving'
+  '4.10': '4.10 The information set'
   'pending': 'Terms of sections still to be written'
 
 aka_sources:
@@ -33,6 +43,7 @@ aka_sources:
   - 'game theory'
   - 'access control'
   - 'discrete event systems'
+  - 'executable specification (spec/functional)'
 
 # Symbols that may stand in a subscript or superscript of another symbol (R-2).
 scripts:
@@ -238,7 +249,7 @@ terms:
     meaning: 'The product of the value sets over K: what the model can represent.'
     tier: 'abstract'
     section: '1.1'
-    aka: [{name: 'the state space', in: 'byoo records (terms.md)'}, {name: 'state space X (in part)', in: 'gds-core (glossary.md)'}]
+    aka: [{name: 'the state space', in: 'byoo records (terms.md)'}, {name: 'state space X (in part)', in: 'gds-core (glossary.md)'}, {name: 'World', in: 'executable specification (spec/functional)'}]
     sources: ['C-P1', 'CON-6']
   - id: 'domain-state'
     term: 'domain state'
@@ -256,7 +267,7 @@ terms:
     meaning: 'Partial assignments of values to state variables, each value with its record''s token, source and time.'
     tier: 'abstract'
     section: '1.1'
-    aka: [{name: 'observed state', in: 'byoo records (contracts)'}]
+    aka: [{name: 'observed state', in: 'byoo records (contracts)'}, {name: 'Observation', in: 'executable specification (spec/functional)'}]
     sources: ['C-B1.5']
   - id: 'observation'
     term: 'observation'
@@ -348,7 +359,7 @@ terms:
     meaning: 'The index at which the last measurement landed, or none. The only part of y a guard may read.'
     tier: 'abstract'
     section: '1.2'
-    aka: []
+    aka: [{name: 'MeasureIndex', in: 'executable specification (spec/functional)'}]
     sources: ['10:26', 'C-K2.4', 'C-K4.8']
   - id: 'belief-space'
     term: 'belief space'
@@ -541,7 +552,7 @@ terms:
     meaning: 'Every case''s position; σ_c is case c''s. Held by the instance and moved only by landings.'
     tier: 'bound'
     section: '1.4'
-    aka: [{name: 'case position', in: 'byoo records (terms.md)'}, {name: 'chance node on the case plate', in: 'influence diagrams'}]
+    aka: [{name: 'case position', in: 'byoo records (terms.md)'}, {name: 'chance node on the case plate', in: 'influence diagrams'}, {name: 'Positions', in: 'executable specification (spec/functional)'}]
     sources: ['C-P2.3', 'C-B5.16']
   - id: 'cases'
     term: 'subsystems'
@@ -676,7 +687,7 @@ terms:
     meaning: 'Proposals, an ordinary (a, p, c), a relaxation (a, p, c, ϖ, why), or the measurement.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'proposals; constraint relaxation as deviation', in: 'byoo records (terms.md)'}, {name: 'exogenous signal z', in: 'gds-core (glossary.md)'}]
+    aka: [{name: 'proposals; constraint relaxation as deviation', in: 'byoo records (terms.md)'}, {name: 'exogenous signal z', in: 'gds-core (glossary.md)'}, {name: 'Proposal', in: 'executable specification (spec/functional)'}]
     sources: ['C-B5.6', 'C-B5.13']
   - id: 'proposal'
     term: 'control input'
@@ -743,7 +754,7 @@ terms:
     meaning: 'An adapter''s answer to a write, landed, a declared outcome, stale, cannot be determined, or no write.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'adapter outcomes', in: 'byoo records (contracts)'}]
+    aka: [{name: 'adapter outcomes', in: 'byoo records (contracts)'}, {name: 'Answer', in: 'executable specification (spec/functional)'}]
     sources: ['C-B1.2', 'C-B1.7', 'C-B1.10']
   - id: 'answer'
     term: 'actuation answer'
@@ -788,7 +799,7 @@ terms:
     meaning: 'The disturbances of one step, the disturbance maps times the dispositions.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'disturbance space W', in: 'gds-core (gds-framework)'}]
+    aka: [{name: 'disturbance space W', in: 'gds-core (gds-framework)'}, {name: 'Disturbance', in: 'executable specification (spec/functional)'}]
     sources: ['F-B23']
   - id: 'decisions'
     term: 'decisions'
@@ -797,7 +808,7 @@ terms:
     meaning: 'The base''s verdicts: a permit, carrying what the update needs (the proposal, the index, the position and tokens read, and for the measurement the loss values), or a finite set of typed refusals.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'permit or refusal', in: 'byoo records (terms.md)'}, {name: 'decision space D', in: 'gds-core (gds-framework)'}]
+    aka: [{name: 'permit or refusal', in: 'byoo records (terms.md)'}, {name: 'decision space D', in: 'gds-core (gds-framework)'}, {name: 'Decision', in: 'executable specification (spec/functional)'}]
     sources: ['C-B5.11']
   - id: 'decision'
     term: 'decision'
@@ -812,7 +823,7 @@ terms:
     term: 'state update map'
     symbol: 'f'
     type: '$X \times \mathcal D \times W \to X$'
-    meaning: 'How the state changes when a decision is applied, with the disturbances.'
+    meaning: 'How the state changes when a decision is applied, with the disturbances. Its form is the base''s; filled with an instance''s systems, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'state update map f; Mechanism', in: 'gds-core (glossary.md)'}]
@@ -821,10 +832,10 @@ terms:
     term: 'policy'
     symbol: 'g'
     type: 'map from $X$ and the controlled inputs to $\mathcal D$'
-    meaning: 'The base''s checks, from the state and the controlled inputs to a decision. No disturbance enters it.'
+    meaning: 'The base''s checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base''s; filled with an instance''s authority and adapters, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'input map g; Policy', in: 'gds-core (glossary.md)'}, {name: 'the order of checks', in: 'byoo records (contracts)'}]
+    aka: [{name: 'input map g; Policy', in: 'gds-core (glossary.md)'}]
     sources: ['CON-25']
   - id: 'step-index'
     term: 'step index'
@@ -853,7 +864,7 @@ terms:
     meaning: 'Whether every system an action writes or calls declares the affordance, through its adapter.'
     tier: 'bound'
     section: '1.5'
-    aka: [{name: 'system affordance', in: 'byoo records (contracts)'}]
+    aka: [{name: 'system affordance', in: 'byoo records (contracts)'}, {name: 'Affordance', in: 'executable specification (spec/functional)'}]
     sources: ['C-B5.12', 'C-B1.9']
   - id: 'protocol-admissible'
     term: 'protocol-admissible inputs'
@@ -1034,9 +1045,9 @@ terms:
     term: 'interconnection matrix'
     symbol: 'M'
     type: 'symmetric 0–1 matrix over pairs of parts'
-    meaning: 'Which pairs of parts a coupling may join. Six pairs may; four are structural zeros.'
+    meaning: 'Symmetric over the five parts, with a one where a coupling joins two present parts; four entries are structural zeros.'
     tier: 'abstract'
-    section: '2.2'
+    section: '3'
     aka: [{name: 'coupling matrix', in: 'byoo records (terms.md)'}]
     sources: ['CON-22', 'coupling-analysis.md 2.1']
   - id: 'grants'
@@ -1129,7 +1140,7 @@ terms:
     meaning: 'The loss vector, surrogates for distance from the goal. Reads the observation and the positions, never y.'
     tier: 'abstract'
     section: '2.3'
-    aka: [{name: 'losses; metric vector', in: 'byoo records (terms.md)'}, {name: 'StateMetric', in: 'gds-core (gds-framework)'}, {name: 'deterministic node', in: 'influence diagrams'}]
+    aka: [{name: 'losses; metric vector', in: 'byoo records (terms.md)'}, {name: 'StateMetric', in: 'gds-core (gds-framework)'}, {name: 'deterministic node', in: 'influence diagrams'}, {name: 'Losses', in: 'executable specification (spec/functional)'}]
     sources: ['CON-15', '10:23']
   - id: 'loss-index'
     term: 'loss index'
@@ -1174,7 +1185,7 @@ terms:
     meaning: 'The estimate: the loss the state would have after a proposed action. Writes nothing to the state; may be logged, with the change in loss, as the action''s justification.'
     tier: 'abstract'
     section: '2.3'
-    aka: [{name: 'estimate (10:27)', in: 'chief engineer''s rulings'}, {name: 'estimate', in: 'byoo records (terms.md)'}, {name: 'deterministic node', in: 'influence diagrams'}]
+    aka: [{name: 'estimate (10:27)', in: 'chief engineer''s rulings'}, {name: 'estimate', in: 'byoo records (terms.md)'}, {name: 'deterministic node', in: 'influence diagrams'}, {name: 'Estimate', in: 'executable specification (spec/functional)'}]
     sources: ['CON-16', 'CON-20', '10:27', '10:28']
   - id: 'rule-forms'
     term: 'descent conditions'
@@ -1275,7 +1286,7 @@ terms:
     meaning: 'E_n is every event step n raises, byoo''s record of its own behaviour before any filter. Always raised.'
     tier: 'bound'
     section: '2.4'
-    aka: [{name: 'raw event logs (09:53)', in: 'chief engineer''s rulings'}, {name: 'controller event stream', in: 'control theory'}]
+    aka: [{name: 'raw event logs (09:53)', in: 'chief engineer''s rulings'}, {name: 'controller event stream', in: 'control theory'}, {name: 'Events', in: 'executable specification (spec/functional)'}]
     sources: ['CON-19', '09:53']
   - id: 'verbose-mode'
     term: 'verbose mode'
@@ -1356,7 +1367,7 @@ terms:
     meaning: 'z_e, event e as persisted.'
     tier: 'bound'
     section: '2.4'
-    aka: [{name: 'z_e (09:05)', in: 'chief engineer''s rulings'}]
+    aka: [{name: 'z_e (09:05)', in: 'chief engineer''s rulings'}, {name: 'Entries', in: 'executable specification (spec/functional)'}]
     sources: ['C-B3']
   - id: 'partitions'
     term: 'controller event log'
@@ -1376,7 +1387,7 @@ terms:
     meaning: 'What a request presents, a token sent with the message. Never kept, and never in a refusal, event or log.'
     tier: 'bound'
     section: '2.5'
-    aka: [{name: 'credential', in: 'byoo records (contracts)'}]
+    aka: [{name: 'credential', in: 'byoo records (contracts)'}, {name: 'Credential', in: 'executable specification (spec/functional)'}]
     sources: ['CON-12', 'C-B4.4']
   - id: 'actors'
     term: 'players'
@@ -1394,7 +1405,7 @@ terms:
     meaning: 'One actor, carried to every event as attribution.'
     tier: 'bound'
     section: '2.5'
-    aka: [{name: 'verified identity', in: 'byoo records (contracts)'}, {name: 'owner of a decision node', in: 'influence diagrams'}, {name: 'user', in: 'access control'}]
+    aka: [{name: 'verified identity', in: 'byoo records (contracts)'}, {name: 'owner of a decision node', in: 'influence diagrams'}, {name: 'user', in: 'access control'}, {name: 'Actor', in: 'executable specification (spec/functional)'}]
     sources: ['C-B4.3', 'CON-11']
   - id: 'claim'
     term: 'claim'
@@ -1412,7 +1423,7 @@ terms:
     meaning: 'An actor''s roles, the union of μ over its claims. Actors with equal ρ form one population.'
     tier: 'abstract'
     section: '2.5'
-    aka: [{name: 'role set', in: 'byoo records (contracts)'}, {name: 'population', in: 'game theory'}, {name: 'active roles', in: 'access control'}]
+    aka: [{name: 'role set', in: 'byoo records (contracts)'}, {name: 'population', in: 'game theory'}, {name: 'active roles', in: 'access control'}, {name: 'RoleSet', in: 'executable specification (spec/functional)'}]
     sources: ['C-B4', 'F-B36', 'CON-11']
   - id: 'role-factor'
     term: 'role factor'
@@ -1433,51 +1444,33 @@ terms:
     aka: [{name: 'attributed by case, time and actor', in: 'MISSION-2.md'}]
     sources: ['CON-11', 'F-B32', '09:50']
 
-  # Terms of sections still to be written
+  # One step: the order, the blocks, the wires
   - id: 'step-map'
     term: 'state transition map'
     symbol: 'h'
-    type: '$X \to X$'
-    meaning: 'One full step, the policy then the update.'
+    type: 'map from $X$, the controlled inputs and $W$ to $X$'
+    meaning: 'One full step: the policy, then the update with the disturbances.'
     tier: 'abstract'
-    section: 'pending'
+    section: '4'
     aka: [{name: 'state transition map h', in: 'gds-core (glossary.md)'}, {name: 'one slice', in: 'influence diagrams'}]
     sources: ['CON-25']
   - id: 'controlled-inputs'
     term: 'controlled inputs'
     symbol: '\eta'
-    type: 'a credential and a proposal'
-    meaning: 'The inputs of one step that pass through the policy.'
+    type: 'a credential and a draft'
+    meaning: 'The inputs of one step that pass through the policy, carried by the request block.'
     tier: 'bound'
-    section: 'pending'
+    section: '4'
     aka: [{name: 'controlled input space U_c', in: 'gds-core (gds-framework)'}]
     sources: ['CON-12']
-  - id: 'listing'
-    term: 'information set'
-    symbol: '\Lambda'
-    type: 'finite set of rows'
-    meaning: 'What an actor sees before acting, the actions its roles hold in each case, with check results and estimates.'
-    tier: 'abstract'
-    section: 'pending'
-    aka: [{name: 'admissible set; listing', in: 'byoo records (terms.md)'}, {name: 'parents of a decision node', in: 'influence diagrams'}]
-    sources: ['CON-8', 'C-B5.3']
-  - id: 'trajectory'
-    term: 'trajectory'
-    symbol: ''
-    type: 'sequence in $X$'
-    meaning: 'The states a run passes through. byoo neither holds nor rebuilds it.'
-    tier: 'n/a'
-    section: 'pending'
-    aka: [{name: 'trajectory', in: 'gds-core (glossary.md)'}, {name: 'unrolled slices', in: 'influence diagrams'}]
-    sources: ['CON-25', 'F-B28']
   - id: 'block'
     term: 'computation slot'
     symbol: ''
     type: 'concept'
     meaning: 'A place in the reference architecture a computation fills, by the base, a class or an instance.'
     tier: 'abstract'
-    section: 'pending'
-    aka: [{name: 'block', in: 'gds-core (glossary.md)'}, {name: 'action def', in: 'SysML v2'}, {name: 'node', in: 'influence diagrams'}]
+    section: '4.2'
+    aka: [{name: 'block', in: 'gds-core (glossary.md)'}, {name: 'action def', in: 'SysML v2'}, {name: 'node', in: 'influence diagrams'}, {name: 'Block', in: 'executable specification (spec/functional)'}]
     sources: ['CON-25']
   - id: 'wire'
     term: 'data-flow slot'
@@ -1485,9 +1478,371 @@ terms:
     type: 'concept'
     meaning: 'A typed place for data to flow from one block to another.'
     tier: 'abstract'
-    section: 'pending'
-    aka: [{name: 'wiring; port', in: 'gds-core (glossary.md)'}, {name: 'flow connection between ports', in: 'SysML v2'}, {name: 'arc', in: 'influence diagrams'}]
+    section: '4.3'
+    aka: [{name: 'wiring; port', in: 'gds-core (glossary.md)'}, {name: 'flow connection between ports', in: 'SysML v2'}, {name: 'arc', in: 'influence diagrams'}, {name: 'wire', in: 'gds-core (gds-framework)'}, {name: 'Wire', in: 'executable specification (spec/functional)'}]
     sources: ['CON-25']
+  - id: 'trajectory'
+    term: 'trajectory'
+    symbol: ''
+    type: 'sequence in $X$'
+    meaning: 'The states a run passes through. byoo neither holds nor rebuilds it.'
+    tier: 'n/a'
+    section: '4.9'
+    aka: [{name: 'trajectory', in: 'gds-core (glossary.md)'}, {name: 'unrolled slices', in: 'influence diagrams'}]
+    sources: ['CON-25', 'F-B28']
+  - id: 'listing'
+    term: 'information set'
+    symbol: '\Lambda'
+    type: 'finite set of rows'
+    meaning: 'What an actor sees before acting, the actions its roles hold in each case, with check results and estimates.'
+    tier: 'abstract'
+    section: '4.10'
+    aka: [{name: 'admissible set; listing', in: 'byoo records (terms.md)'}, {name: 'parents of a decision node', in: 'influence diagrams'}]
+    sources: ['CON-8', 'C-B5.3']
+  - id: 'order-of-checks'
+    term: 'order of checks'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The fixed sequence of one step: intake, identify, observe, the role check and the state check in either order, the estimate, decide, land, record. It is the wiring''s topological order.'
+    tier: 'abstract'
+    section: '4.1'
+    aka: [{name: 'the order (C-B5.7)', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.7', 'CON-25']
+  - id: 'stale-test'
+    term: 'stale test'
+    symbol: ''
+    type: 'concept'
+    meaning: 'At landing, the test that every position, token and measurement index the checks and the estimate read still holds; one mismatch refuses as stale.'
+    tier: 'abstract'
+    section: '4.1'
+    aka: [{name: 'stale at landing', in: 'byoo records (contracts)'}, {name: 'conditional write', in: 'byoo records (terms.md)'}]
+    sources: ['C-B5.14', 'C-B1.2', 'F-B19']
+  - id: 'gds-role'
+    term: 'GDS role'
+    symbol: ''
+    type: 'one of BoundaryAction, Policy, Mechanism, ControlAction'
+    meaning: 'A block''s place in the canonical form: an exogenous input, part of the policy, part of the update, or part of the output map. Not a byoo role.'
+    tier: 'abstract'
+    section: '4.2'
+    aka: [{name: 'block role', in: 'gds-core (glossary.md)'}, {name: 'Role', in: 'executable specification (spec/functional)'}]
+    sources: ['CON-25', 'CON-27']
+  - id: 'null-filling'
+    term: 'null filling'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The fill a block takes when its part or coupling is null: the part''s empty declarations, under which the block outputs a constant. Used for blocks whose outputs reach the decision or the update.'
+    tier: 'abstract'
+    section: '4.2'
+    aka: []
+    sources: ['CON-23', '10:43']
+  - id: 'dropped-block'
+    term: 'dropped block'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A block that leaves the step, with its wires, when its part is null or its switch is off. Only a block whose outputs reach droppable blocks and stores alone may be dropped.'
+    tier: 'abstract'
+    section: '4.2'
+    aka: [{name: 'nullable block', in: 'executable specification (spec/functional)'}]
+    sources: ['CON-23', '10:43']
+  - id: 'block-request'
+    term: 'request'
+    symbol: ''
+    type: 'block: BoundaryAction, bound'
+    meaning: 'The agent''s message: a credential and a draft, once per action.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'proposal', in: 'WP14b (math-spec.md)'}]
+    sources: ['CON-12', 'CON-24', 'C-B5.6']
+  - id: 'block-disturbance-input'
+    term: 'disturbance input'
+    symbol: ''
+    type: 'block: BoundaryAction, bound'
+    meaning: 'The outside change and the answering systems'' disposition, which enter land alone.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'disturbances', in: 'WP14b (math-spec.md)'}]
+    sources: ['CON-5', 'CON-7', 'F-B23']
+  - id: 'block-intake'
+    term: 'intake'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Checks the draft against the declared actions, parameters and held cases; refusal ends the action.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'intake', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.6', 'CON-9']
+  - id: 'block-identify'
+    term: 'identify'
+    symbol: ''
+    type: 'block: Policy, bound'
+    meaning: 'The instance''s authority verifies the credential and gives the actor and claims; refusal ends the action.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'identification', in: 'byoo records (contracts)'}]
+    sources: ['C-B4', 'C-B5.2', 'CON-12']
+  - id: 'block-role-assignment'
+    term: 'role assignment'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Applies the role mapping to the actor''s claims, giving its roles.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'user assignment', in: 'access control'}]
+    sources: ['C-P5.2', 'CON-11']
+  - id: 'block-observe'
+    term: 'observe'
+    symbol: ''
+    type: 'block: Policy, bound'
+    meaning: 'Reads the positions and measurement index the instance holds, and through the adapters the observation and system affordance a proposal''s checks need.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'read through domain adapters', in: 'byoo records (contracts)'}]
+    sources: ['C-B1', 'C-B5.16', 'CON-6']
+  - id: 'block-role-check'
+    term: 'role check'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Computes the role factor from the roles, the name and the stage.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'the role check', in: 'byoo records (contracts)'}]
+    sources: ['C-K1', 'C-B5.8', 'CON-13']
+  - id: 'block-state-check'
+    term: 'state check'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Computes the process factor''s first stage, with its warnings.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'the state check, first stage', in: 'byoo records (contracts)'}]
+    sources: ['C-P2', 'C-K2', 'C-B5.9']
+  - id: 'block-loss-inputs'
+    term: 'loss inputs'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Binds each loss''s input names to the belief, and to the predicted belief for an estimate, as oracle queries.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: []
+    sources: ['C-K3', 'C-K4', 'CON-16']
+  - id: 'block-oracle-calls'
+    term: 'oracle calls'
+    symbol: ''
+    type: 'block: Policy, bound'
+    meaning: 'The instance''s oracles, answering each query with a raw output.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'oracle', in: 'byoo records (contracts)'}]
+    sources: ['C-B2', 'CON-15']
+  - id: 'block-loss-evaluation'
+    term: 'loss evaluation'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Conditions the raw outputs into the losses on the belief, and the estimate and predicted change where asked.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'the estimate (in part)', in: 'byoo records (contracts)'}]
+    sources: ['C-P3.3', 'F-B29', 'CON-16']
+  - id: 'block-rule-check'
+    term: 'rule check'
+    symbol: ''
+    type: 'block: Policy, concrete'
+    meaning: 'Applies the descent condition to the predicted change, the process factor''s second stage.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'the estimate, second stage', in: 'byoo records (contracts)'}]
+    sources: ['C-K4.3', 'C-P3.5', 'C-B5.10']
+  - id: 'block-decide'
+    term: 'decide'
+    symbol: ''
+    type: 'block: Policy, abstract'
+    meaning: 'Combines the verdicts into a permit or a set of refusals.'
+    tier: 'abstract'
+    section: '4.2'
+    aka: [{name: 'decide', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.11', 'CON-25']
+  - id: 'block-land'
+    term: 'land'
+    symbol: ''
+    type: 'block: Mechanism, bound'
+    meaning: 'On a permit, the stale test and the writes the systems apply; on every path, outside change. Gives the answer and the next domain state.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'landing', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.14', 'C-B1.7', 'CON-5']
+  - id: 'block-advance'
+    term: 'advance'
+    symbol: ''
+    type: 'block: Mechanism, concrete'
+    meaning: 'Moves the case''s position at a landing, and writes the measured losses when the measurement lands.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: []
+    sources: ['C-B5.16', 'CON-16']
+  - id: 'block-raise-events'
+    term: 'raise events'
+    symbol: ''
+    type: 'block: ControlAction, concrete'
+    meaning: 'Raises the step''s raw events on every path, whatever the class declares.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'raw event log', in: 'WP14b (math-spec.md)'}]
+    sources: ['C-B3', 'CON-18', 'CON-20']
+  - id: 'block-verbose-persistence'
+    term: 'verbose persistence'
+    symbol: ''
+    type: 'block: ControlAction, bound'
+    meaning: 'Persists every raw event whole to the verbose store while the verbose mode is on.'
+    tier: 'bound'
+    section: '4.2'
+    aka: []
+    sources: ['CON-21', '10:47', '10:48']
+  - id: 'block-logging-rules'
+    term: 'logging rules'
+    symbol: ''
+    type: 'block: ControlAction, concrete'
+    meaning: 'Applies the trigger and the log map to the raw events, passing each triggered event with its payload.'
+    tier: 'concrete'
+    section: '4.2'
+    aka: [{name: 'logging policy', in: 'WP14b (math-spec.md)'}]
+    sources: ['C-P4', 'C-K5', 'C-K6', 'CON-19']
+  - id: 'block-logging-pipeline'
+    term: 'logging pipeline'
+    symbol: ''
+    type: 'block: ControlAction, bound'
+    meaning: 'Forms each entry with its envelope and hash and appends it to the instance''s stores.'
+    tier: 'bound'
+    section: '4.2'
+    aka: [{name: 'logging pipeline', in: 'WP14b (math-spec.md)'}]
+    sources: ['C-B3', 'CON-19']
+  - id: 'block-reply'
+    term: 'reply'
+    symbol: ''
+    type: 'block: ControlAction, abstract'
+    meaning: 'Forms the typed result or refusal returned to the caller.'
+    tier: 'abstract'
+    section: '4.2'
+    aka: [{name: 'typed result', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.11', 'C-B5.18', 'CON-8']
+  - id: 'data-type'
+    term: 'data type'
+    symbol: ''
+    type: 'concept'
+    meaning: 'What a wire carries and a port accepts, named and with a tier: abstract when the base fixes its form, concrete when a class declares it, bound when an instance''s system does.'
+    tier: 'abstract'
+    section: '4.3'
+    aka: [{name: 'TypeDef', in: 'gds-core (glossary.md)'}, {name: 'DataType', in: 'executable specification (spec/functional)'}, {name: 'item def', in: 'SysML v2'}]
+    sources: ['CON-25', 'CON-28']
+  - id: 'draft'
+    term: 'draft'
+    symbol: ''
+    type: 'an action''s name, a case and parameter values'
+    meaning: 'A proposal as sent, before intake has checked it.'
+    tier: 'abstract'
+    section: '4.3'
+    aka: [{name: 'Draft', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B5.6']
+  - id: 'verdict'
+    term: 'verdict'
+    symbol: ''
+    type: 'permit, typed refusals, or not evaluated'
+    meaning: 'One check''s outcome, with the warnings and the reads it relied on.'
+    tier: 'abstract'
+    section: '4.3'
+    aka: [{name: 'Verdict', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B5.11', 'C-B5.4']
+  - id: 'oracle-query'
+    term: 'oracle query'
+    symbol: ''
+    type: 'input values with tokens, per loss and belief'
+    meaning: 'What the oracles are asked: each loss''s input values on the belief, and on the predicted belief for an estimate.'
+    tier: 'abstract'
+    section: '4.3'
+    aka: [{name: 'OracleInputs', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B2', 'C-K3.6']
+  - id: 'raw-oracle-output'
+    term: 'raw oracle output'
+    symbol: ''
+    type: 'in the domain of each conditioning map'
+    meaning: 'Each oracle''s raw answer, before conditioning. Its form is the class''s.'
+    tier: 'concrete'
+    section: '4.3'
+    aka: [{name: 'RawLosses', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B2', 'C-P3.3']
+  - id: 'held-state'
+    term: 'held state'
+    symbol: ''
+    type: '$\Sigma_\varnothing^{\,C} \times Y_\varnothing$'
+    meaning: 'The part of the state the instance holds: the case positions and the measured losses.'
+    tier: 'abstract'
+    section: '4.3'
+    aka: [{name: 'Held', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B5.16', '10:26']
+  - id: 'result'
+    term: 'result'
+    symbol: ''
+    type: 'a typed result or a typed refusal'
+    meaning: 'The typed result or refusal reply forms. The step''s outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12).'
+    tier: 'abstract'
+    section: '4.3'
+    aka: [{name: 'Result', in: 'executable specification (spec/functional)'}]
+    sources: ['C-B5.11', 'C-B5.18']
+  - id: 'log-payload'
+    term: 'log payload'
+    symbol: ''
+    type: 'triggered events with their payloads'
+    meaning: 'Each triggered event with the payload the log map gives it and the stores it goes to. Its form is the class''s.'
+    tier: 'concrete'
+    section: '4.3'
+    aka: [{name: 'Payloads', in: 'executable specification (spec/functional)'}]
+    sources: ['C-P4.2', 'C-K5.4']
+  - id: 'cross-step-wire'
+    term: 'cross-step wire'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A named wire from a block''s output in one step to a block''s input in the next. Only two are named: world and held, the temporal loop on the state.'
+    tier: 'abstract'
+    section: '4.4'
+    aka: [{name: 'temporal loop', in: 'gds-core (glossary.md)'}, {name: 'CrossWire', in: 'executable specification (spec/functional)'}]
+    sources: ['CON-25', 'CON-24']
+  - id: 'refusal'
+    term: 'refusal'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A typed reason a check denies a proposal, naming the check and the kinds, never a value or the credential.'
+    tier: 'abstract'
+    section: '4.7'
+    aka: [{name: 'typed refusal', in: 'byoo records (contracts)'}]
+    sources: ['C-B5.11', 'F-B20']
+  - id: 'minimal-class'
+    term: 'minimal class'
+    symbol: ''
+    type: 'concept'
+    meaning: 'A class declaring only the domain, the process and their coupling; every other part null.'
+    tier: 'concrete'
+    section: '4.8'
+    aka: []
+    sources: ['CON-23', '10:43']
+  - id: 'reduced-step'
+    term: 'reduced step'
+    symbol: ''
+    type: 'concept'
+    meaning: 'The minimal class''s step with its null-filled blocks folded into their constants: the plant with the process as its one check.'
+    tier: 'n/a'
+    section: '4.8'
+    aka: []
+    sources: ['CON-23']
+  - id: 'interleaving'
+    term: 'interleaving'
+    symbol: ''
+    type: 'concept'
+    meaning: 'An execution in which the checks and landings of several proposals overlap in time. With single writes and the stale test it equals the serial execution in landing order.'
+    tier: 'n/a'
+    section: '4.9'
+    aka: [{name: 'concurrent execution', in: 'discrete event systems'}]
+    sources: ['C-B5.14', 'C-B5.15']
+
+  # Terms of sections still to be written
   - id: 'potential'
     term: 'potential function'
     symbol: 'J'
