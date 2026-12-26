@@ -4,24 +4,24 @@
 |---|---|
 | **Scope of work** | `work-packages/WP14c-scope-of-work.md` (G, D and R ids are the scope's) |
 | **Scope approval verified** | The chief engineer's verbal approval, "Approve the scope", recorded in `WP14c-decisions.md` at 26 Dec 2026, 10:48 (commit 48e853f8) |
-| **Work reviewed** | `dev`, 48e853f8 to 5e18a692: `notes/mission-2/functional/`, `spec/functional/`, `tests/functional/`, the `spec` dependency group |
+| **Work reviewed** | `dev`, 48e853f8 to 862f3aab: `notes/mission-2/functional/`, `spec/functional/`, `tests/functional/`, the `spec` dependency group. Since 5e18a692 the range adds E4l (`tests/functional/test_derivation_trials.py`), the surrogate-dynamics wording (spec 1.3, 1.5), E4m (`spec/functional/examples/sensing.py` and its tests), the spec 2.3 fix (where the estimate is shown), the clean-up round's spec-side fixes (862f3aab), the records, and one housekeeping edit (below, "Non-goals and scope") |
 | **Supervisor (accepts)** | mzargham (the chief engineer) |
 | **Acceptance record** | His verbal acceptance, quoted with its time in `WP14c-decisions.md`. It closes the functional part of M5 |
 
-Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest -q tests/functional`, 321 passed (re-run at 17:24 after E4l added the trials' check: 345 passed; at 18:03 after E4m added the sensor-anomaly example: 353 passed); `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `pytest tests/functional/test_functional_glossary.py tests/functional/test_functional_figures.py`, 36 passed; `uv run --frozen ruff format --check .`, 1060 files already formatted. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
+Checks run for this report on 862f3aab (26 Dec, 18:37), in a clean checkout: `uv run --frozen pytest -q tests/functional`, 353 passed; `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `uv run --frozen ruff check .`, all checks passed; `uv run --frozen ruff format --check .`, 1070 files already formatted. **To be re-run at the final head**, after the clean-up review's re-check. Earlier runs of the battery: 321 passed on 5e18a692 (14:57), 345 at 17:24 after E4l, 353 at 18:03 after E4m. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
 
 ## Deliverables
 
 | ID | Verdict | Evidence |
 |---|---|---|
-| D-1 | met | `conceptual.md`: CON-1 to CON-31, each with an id; CON-31 carries the 12:09 direction |
+| D-1 | met | `conceptual.md`: CON-1 to CON-32, each with an id; CON-31 carries the 12:09 direction and CON-32 the 17:54 direction (surprise is the ontologies' to handle) |
 | D-2 | met | `spec.md`: sections 1 to 6 (the mathematics, the step, the influence diagram, the game reading), 7.1 (21 departures), 7.2 (correspondence to `math-spec.md`, which stays unchanged as WP14b's record), 7.3 (left to the logical level) |
 | D-3 | met | `glossary.yaml` and the generated `glossary.md`; `glossary.py --check` exit 0; `test_functional_glossary.py` |
 | D-4 | met | `requirements.yaml` (64 FRs, 11 retired) and the generated `requirements.md`; `requirements.py --check` exit 0 |
-| D-5 | met | `spec/functional/`: `model.py` (blocks, ports, wires, tiers), `byoo.py` (the step), `base.py`, `evaluate.py`, `influence.py`, `gds_bridge.py`; examples `minimal.py`, `letters.py`, `eligibility.py`, `traceability.py` and the game instance `game.py` |
-| D-6 | met | `tests/functional/`, 17 modules, 353 functional tests passed at 18:03 (356 with the repository's test-name check); the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
+| D-5 | met | `spec/functional/`: `model.py` (blocks, ports, wires, tiers), `byoo.py` (the step), `base.py`, `evaluate.py`, `influence.py`, `gds_bridge.py`; examples `minimal.py`, `letters.py`, `eligibility.py`, `traceability.py`, `sensing.py` (`Watch`, the sensor anomaly) and the game instance `game.py` |
+| D-6 | met | `tests/functional/`, 17 modules, 353 functional tests passed at 18:03 and at 862f3aab (356 with the repository's test-name check); the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
 | D-7 | met | `figures/step.mmd`, `minimal-step.mmd`, `influence.mmd`, `influence-to-step.md`; `figures --check` exit 0; `test_functional_figures.py` |
-| D-8 | met | `README.md`: the case table, the definition-of-done map, the worked examples (D-8 review, 14:10; re-checked by the full review) |
+| D-8 | met | `README.md`: the case table, the definition-of-done map, the worked examples (D-8 review, 14:10; re-checked by the full review). The case table runs to 18:28 (862f3aab) |
 | D-9 | met | `trades/T1-encoding-form.md` (D-5's form), `trades/T2-measured-losses.md` (where $y$ lives) |
 | D-10 | met, R-15 pending | This file |
 
@@ -43,7 +43,7 @@ Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest 
 | R-12 | met | `spec.md` 7.1 (DEP-1 to DEP-21); S4 re-check (14:00): no unlisted departure. The amendments are below |
 | R-13 | met | Section "Derivation trials" below; `tests/functional/test_derivation_trials.py` checks the trials' tables against the code |
 | R-14 | met | D-8 review (14:10), every pointer re-verified; the full review's scope checklist re-run at e54e2544 (14:51) |
-| R-15 | pending: check.sh --full and Linux CI green on the final head of `dev`, which includes D-10 | *ACE to fill in: the head SHA, the `scripts/check.sh --full` output on it, and the Linux CI run URL* |
+| R-15 | pending: check.sh --full and Linux CI green on the final head of `dev`, which includes D-10 | A first run, on a95a807b (row 17:52): `scripts/check.sh --full` gave 28198 passed, 5 skipped, 2 failed. Both failures are the D7 disposable-environment smoke tests in `tests/surface/test_deploy.py`. The ACE's diagnosis: the run was in a scratch worktree under `/private/tmp`, which Docker Desktop does not share, so the container found its mounted operator folder empty. From the main checkout, with identical code, `test_deploy.py` passes 136 of 136. *ACE to fill in: the head SHA, the `scripts/check.sh --full` output on it, and the Linux CI run URL* |
 
 ## Definition of good enough
 
@@ -51,17 +51,17 @@ Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest 
 |---|---|---|
 | D-1 to D-10 exist | met | Above |
 | R-1 to R-15 hold on a fresh reviewer's report and the battery | met but R-15, pending | Above; the full review's two halves (14:33 to 14:53) |
-| Every finding fixed, or ruled out of scope with a reason | met | Section "Reviews and rework"; nothing ruled out of scope |
+| Every finding fixed, or ruled out of scope with a reason | met but the clean-up review's re-check, pending | Section "Reviews and rework"; nothing ruled out of scope |
 | The ACE recommends acceptance in D-10 | met, conditional on R-15 | Section "Recommendation" |
 
 ## Non-goals and scope
 
-- **Logical and physical architecture**: untouched. `git diff --name-only 48e853f8..5e18a692` names no file under `src/`; what is left is listed in `spec.md` 7.3.
+- **Logical and physical architecture**: untouched. `git diff --name-only 48e853f8..862f3aab` names no file under `src/`; what is left is listed in `spec.md` 7.3.
 - **Dependencies of the shipped package**: none added. `[project].dependencies` is unchanged; `gds-framework`, `gds-viz` and PyYAML are in the `spec` group only (11:07).
 - **Guarantees and new results**: none. `spec.md` 6.5 says the form guarantees nothing without an instance's policies and dynamics; 6.7's conditions are diagnostics, not guarantees.
 - **Mission, WP13's records and contracts**: unchanged (no diff to `MISSION-2.md` or `notes/mission-2/architecture/`); departures listed in 7.1.
 - **The private repository named in the non-goals**: not opened; nothing in the package refers to it.
-- **Out-of-scope changes**: none. The diff touches only `notes/mission-2/functional/`, `spec/functional/`, `tests/functional/`, `pyproject.toml` and `uv.lock` (the `spec` group, a scope default), and the work-package records.
+- **Out-of-scope changes**: none by this package. The diff 48e853f8..862f3aab touches only `notes/mission-2/functional/`, `spec/functional/`, `tests/functional/`, `pyproject.toml` and `uv.lock` (the `spec` group, a scope default), the work-package records, and one housekeeping edit that is not WP14c's: `docs/recommended-future-work.md` (b8367382, 15:33), whose rows now point at the `archive/*` tags that replaced the superseded branches, as he approved (`MISSION-2-decisions.md`, 15:33).
 
 ## Derivation trials
 
@@ -146,6 +146,12 @@ Each review was fresh. The findings are counted as major and minor. Unless a row
 | D-8: the case (14:10) | 1 | R-14 not met: 2 major, 6 minor | Fixed; every pointer re-verified |
 | Full review, math and code (14:33) | 2 | 6 major seams, 7 minor | Fixed (E4i). The re-check (14:38) found one stale sentence and three minors, all fixed (E4j, 14:41) |
 | Full review, scope checklist (14:51) | 2 (at 77aa0659, then e54e2544) | D-1 to D-9 and R-1 to R-14 met; 4 minor; R-15 and D-10 owed | Minors fixed (E4k and spec fixes, 14:53); R-15 and D-10 here |
+| D-10: this record (15:06) | 1 | 2 major (A-2 and A-5 omitted G2 and Intent, as did DEP-6 and DEP-10; the trials' question on class declarations that fill no block unsettled), 8 minor | Fixed (15:08): A-2, A-5, DEP-6 and DEP-10 name G2 and Intent; spec 1.3 says which declarations fill no block |
+| E4l: the trials against the code (17:24) | 1 | At the gate he asked whether the recovery was checked or assumed: it had rested on counts only | A fresh agent compared every trial's wire rows and block tables with the code: round 2 exact, round 1 with trial A's W-17 caveat. E4l makes the comparison a battery test (7 tests, 24 cases, fault-checked) |
+| Surrogate dynamics, spec 1.3 and 1.5 (17:53) | 2 | 1 major ($\Upsilon_D$ given a role in the beliefs it does not have), 5 minor; the re-check: 2 wording seams | Fixed (a9476717); the seams fixed (4e3a6164): $U_\alpha$ lies within $U^{\circ}$ only while the world keeps to the model, and the protocol never enlarges what the systems afford. FR-3 and FR-7, still in the old wording, were caught by the clean-up review (below) |
+| E4m: the sensor-anomaly example (18:03) | 1 | No major; 3 minor; 10 of 12 planted faults caught | Fixed: 2 new tests, and the corroborate test runs from a reported jump; both surviving faults now caught |
+| Spec 2.3, where the estimate is shown (18:27) | 2 | Found by the WP14d draft: 2.3 said "in the reply", which no wire supports; a fresh review of the first fix found the actor's listing (4.10) omitted | Fixed (2cf15d8b): shown in the listing and in the decision event (W-31); no departure |
+| Whole-package clean-up review, at 10cdb3bd (18:34) | 1; re-check pending | 5 major (FR-3 and FR-7 still read $\Upsilon_D$ and $U^{\circ}$ as the world's; the README case table stopped at 17:47; this record lacked the evening's reviews, readings and gaps), about 10 minor | Fixed forward as records-only units, with no model change: the spec side in 862f3aab (FR-3 and FR-7 in the surrogate wording; CON-32, traced by FR-33 with a sensing test; the case table to 18:28; glossary and figures fixes), and this record. A fresh re-check follows |
 
 One process slip was fixed forward: a commit took unreviewed files and was untracked in the next commit, with no amend (12:46). The rule kept is to stage named files only, in the checks' chain.
 
@@ -197,7 +203,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 1. **The T1 SysML finding.** On the spike's evidence, SysML v2 text checks wire types no more easily than typed Python: a mismatched flow passed both tools, and a bind was caught only as a warning. A SysML v2 emitter is named as the later route. See `trades/T1-encoding-form.md` and row 11:07.
 2. **Deviations go unlogged when nothing is logged.** With the verbose mode off and no logging rules, no landing or deviation is logged. This departs from mission R-8 and C-P2.7, and follows OD6 (10:47, 10:48) and 10:43 literally. See DEP-9 in spec 2.4, row 11:14 (3), and `test_example_minimal.py::test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record`.
 3. **DEP-21, the G-5 reading.** Under a declared outcome the position stays where it was ($\sigma_c^+ = \sigma_c$): nothing landed (C-B1.7), and a position moves only at a landing (C-B5.16). This departs from the wording of C-B5.15's test. See spec 1.4 and row 13:58.
-4. **Proposition 1's declared-outcome exception.** A declared outcome changes $\xi$ as it says, and the base does not bound that change to $\mathrm{Wr}(a, p)$. A compensating outcome outside the reach is the systems' exception, and the executable specification models none. See spec 2.5, after Proposition 1, and row 14:37.
+4. **Proposition 1's declared-outcome exception.** A declared outcome changes $\xi$ as it says, and the base does not bound that change to $\mathrm{Wr}(a, p)$. A compensating outcome outside the reach is the systems' exception, and the executable specification models none. See spec section 3, Proposition 1 and the paragraph after it, and row 14:37.
 5. **A change of $\mathrm{Aff}_S$ before landing** lies outside the stale test, and Proposition 3 assumes it away. See spec 4.9 (Proposition 3's premises) and row 14:37.
 6. **The corrected provenance call.** An adapter's report of outside change persists as "observed", not "reported": in the records, "reported" is an operator's report of an act in the world, with evidence (C-B3.2, F-B34, mission R-8). Row 13:54 (M1) corrects the call of 13:34. See also row 13:57 and spec 2.4, item 4.
 7. **His 12:09 and 12:29 rulings, as realised.**
@@ -207,17 +213,27 @@ Readings he may want to revisit. Each is stated in the package and points to its
 8. **Separation of duty has no slot.** The grants read roles, stages and action names, never the actor, so "the author may not review" cannot be declared at the role check; Eligibility's author may review and release their own amendment (`test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment`). This follows 09:50 (attribution to the actor, permission by role). Trial C raised it; the term was dropped from the docstring (E4h).
 9. **Units accepted over the 600-line guide.** S1 at about 2,400 lines, the glossary's YAML data being the bulk (row 11:14); E1 at 867 against an 800 guide, for the docstrings the review asked for (11:23); E2 at 834 against a 700 target, for the transcription tables (12:10). E4d, at 731, was also accepted, the excess being real checks (13:22).
 10. **Round 2's docstrings state the class declarations, written from the code** (E4g, 14:16; E4h, 14:27). R-13 asks for a derivation from the examples' plain-language descriptions alone. Round 2's descriptions are still prose, but they list each class's declarations in the spec's terms, as the code has them. Round 2 therefore shows that the functional level fixes the logical step once a class's declarations are stated, not that a reader can recover those declarations from a looser description. Round 1, on the earlier docstrings, recovered the blocks and wires all the same; most of its gaps were missing class content.
+11. **Section 1.5 after the surrogate wording (17:46, 17:47).** Containment is now unconditional only for the systems' affordance: $U_\alpha$ lies within $\mathrm{Aff}_S$, as observe reads it, for every belief. Containment in $U^{\circ}$, the $\Upsilon_D$ part included, holds only while the world and the instance's writes keep to the model. See spec 1.5, "The protocol only restricts", and row 17:53.
+12. **E4m was not written test first.** The class was written before its tests; the review's planted faults made up for it (10 of 12 caught, then both survivors). Row 18:03.
+13. **The 2.3 defect.** The estimate reaches the actor's listing (4.10) and the decision event (W-31), never the reply; 2.3 had said "in the reply". Fixed with no departure. Rows 18:27 and 18:34.
+14. **FA-1 will amend this architecture.** His directions of 18:16 to 18:26 (instruments as views the process ontology declares; reads as actions; read, write and execute; sensors, actuators and processors; the estimate as one processor) are carried by WP14d as the named amendment FA-1, put to him with that scope's approval. WP14c stands as built.
+15. **Forecasts affect decisions.** At 18:36 he challenged the ACE's statement that predictions never reach decide, land or advance. The ACE had overstated it. His 10:27 ruling keeps a prediction from being written as a measured value. FR-28's wiring implements that split, and forecasts do affect decisions: through the rule check's verdict, and through the actor's listing. Spec 4.6 now says so, and WP14d's I-1 is restated. At 18:38 he added that considering an action, or a set of alternatives, is itself an affordance (WP14d).
 
 ## Gaps and dispositions
 
 | Gap | Disposition | Reason or follow-up |
 |---|---|---|
 | R-15: the full check and Linux CI on the final head | Pending | The ACE cites both outputs in the R-15 row before he is asked to accept |
-| `README.md`, two citations of this file said "(D-10, to be written)" | Fixed, to be committed | A records edit by the ACE, now that D-10 exists |
+| `README.md`, two citations of this file said "(D-10, to be written)" | Fixed (a95a807b) | A records edit by the ACE, now that D-10 exists |
 | CON-26 and CON-29 untraced (R-8's reading, 12:28) | Accept as is | One is the method and the other the physical level; neither is a statement of function |
 | Separation of duty has no slot (trial C) | Accept as is, noted for him | Item 8 of "For his attention" |
 | The items left to the logical level (spec 7.3) | Follow-up work package | The logical part of M5, re-planned after acceptance |
 | The amendments A-1 to A-8 | His decision | Proposed above, not made |
+| Known duplication: each example hand-writes near-identical bodies for the seven concrete blocks (intake, role assignment, role check, state check, advance, raise events, logging rules), with small drift between copies (18:08) | Deferred to WP14d | His decision of 18:13: pre-soldering the concrete blocks, driven by the class's declarations, is the logical level's deliverable |
+| E4m not written test first | Accept as is, noted for him | Planted faults made up for it; item 12 of "For his attention" |
+| Spec 2.3 said the estimate is shown "in the reply" | Fixed (2cf15d8b) | Item 13 of "For his attention" |
+| FA-1: read, write and execute; instruments; processors (18:16 to 18:26) | Follow-up work package | WP14d amends the functional architecture; item 14 of "For his attention" |
+| The clean-up review's re-check | Pending | Its fixes are records-only; a fresh re-check confirms them before he is asked to accept |
 
 ## Recommendation
 
@@ -226,7 +242,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 - D-1 to D-10 exist.
 - R-1 to R-14 are met on fresh reviews and on the battery, which was run for this report.
 - Both derivation rounds recovered the step, and the second did so with no guess.
-- Every finding of every reviewed unit and of the full review is fixed.
+- Every finding listed under "Reviews and rework" is recorded as fixed in `WP14c-decisions.md`. Where a row names a re-check (E4d, S4, the full review), it confirmed the fixes. The surrogate wording's re-check found two seams, fixed and then inside the clean-up review's scope; that review's own re-check is pending.
 - No non-goal was touched.
 
 The condition is R-15: `scripts/check.sh --full` must pass, and Linux CI must be green, on the final head of `dev`, which includes D-10. *ACE to complete: R-15 confirmed at head ____, with ____ (check output) and ____ (CI run).*
