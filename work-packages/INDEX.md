@@ -29,7 +29,7 @@ The status of every package. Scope files carry no live status line. Reading a re
 | 8 | Onboarding, documentation, release readiness, TQ1 | accepted by the ACE 2026-12-25 at 12d3ee79; carried in M4 | — | 12d3ee79 | `WP8-scope-of-work.md`, `WP8-decisions.md`, `WP8-review.md` |
 | Mission 2 | The refactor to an abstract base class for MCP servers in the SOP role | approved 2026-12-25 13:44 (verbal); phases 0 and 1 in execution | 71d4fdca | — | `MISSION-2.md`, `MISSION-2-decisions.md`, `MISSION-2-breakdown.md` |
 | 9a | Mission 1 close-out (parked units, CLI-NAME) | in execution under the breakdown | — | — | `MISSION-2-breakdown.md`, `board.md` |
-| 9b | The front doors (D-11) | scope approved by the ACE 2026-12-25 at 5492bb8e; waits on WP9a | 00129fa0 | — | `WP9b-scope-of-work.md`, `WP9b-decisions.md` |
+| 9b | The front doors (D-11) | accepted by the ACE 2026-12-25; carried by M4 | 00129fa0 | see `WP9b-decisions.md` | `WP9b-scope-of-work.md`, `WP9b-decisions.md`, `WP9b-review.md`, `WP9b-writer-notes.md` |
 | 10 | Research spikes RS1 to RS7 | accepted by the ACE 2026-12-25 at 92347f66 | 00129fa0 | 92347f66 | `WP10-scope-of-work.md`, `WP10-decisions.md`, `WP10-review.md`; records in `notes/mission-2/research/` |
 | 11 | Concept audit and the count script | accepted by the ACE 2026-12-25 | db38d3ae | see `WP11-decisions.md` | `WP11-scope-of-work.md`, `WP11-decisions.md`, `WP11-review.md`; `notes/mission-2/research/concept-audit.md`, `spdg-check.md`, `scripts/count_core.py` |
 | 12 | Catalogue outlines | accepted by the ACE 2026-12-25 | 00129fa0 | see `WP12-decisions.md` | `WP12-scope-of-work.md`, `WP12-decisions.md`, `WP12-review.md`; outlines in `notes/mission-2/research/catalogue/` |
