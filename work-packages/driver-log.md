@@ -283,3 +283,18 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - What cost time: record pushes cancelled the run acceptance needed twice (259ac2a2's by the ACE, 7957c8b0's replaced in turn). Rule: once an acceptance's CI run is pending, no one pushes to dev until it starts; a push while it is in progress is safe. Acceptance reads the run on the latest head whose diff from the accepted work is records only.
 - ACE calls: gate69 on gate68's fast tier; the units' four items; the recommendations logged; acceptance reads the accepted head's run; U5r.
 - Stale state: 1 worktree (main) plus PM9's `WP14-scope` already merged; scratchpad 38 MB. PM9 since about 02:45, carrying WP13 and WP14's scope: rotate it at WP13's acceptance, before WP14's U1, so WP14 runs on a fresh PM.
+
+## Step-back, 26 Dec 2026, 07:23 (ACE)
+
+**Measured, the last two hours (since about 05:3x):**
+- Merged into dev: WP14 U1 to U4 (gate72, e87818d5). PM9 drained at 06:45; PM10's card unstarted, so the ACE staffs WP14's units directly under the mandate (dc2cb47e).
+- Units since: U5 (163 lines, 2 rounds), U5r (+19/-16, 1 round), WP14-TIDY (+32/-33, 2 rounds; its block was the brief's), WP14-TIDY2 (+6/-6, 1 round), U6 (301 lines, in review). No unit reached a third round; no re-cut.
+- WP14: 9 units (seven scoped, TIDY and TIDY2 added for WP14's own defects); 8 written and passed or in review, 4 merged. Remaining is falling.
+- Gates: gate73 (U5) superseded by gate74 (U5, U5r, TIDY: 16b6e7c4, ruff clean, 38 record tests); gate74's Linux run started about 07:16, shards still running at 07:23. Gate73's run cancelled by the ACE at 07:23 to free runners.
+- CI: dev's last completed run is green on 4c636cb3 (06:06); every later dev run, all on records-only heads, was cancelled by a later records push (the ACE's own, six times). Load about 3.
+
+**Strategy and calls:**
+- What cost time: records pushes replacing dev's pending run. Rule (restated, binding on the ACE): records are committed at once but pushed only while dev's run is in progress, never while it is pending, so a run completes.
+- ACE calls: U5's rulings (versions minor before 1.0; no identity-filled parameter; no new declaration forms; derived kind as a property only); the role stays in the envelope (TIDY); TIDY2 for three contract lines U6 found (defects fixed, not documented).
+- Stale state cleaned: gate73's worktree, branch and ci/gate73 removed; U5 and U5r worktrees removed (their branches stay until merged). Remaining worktrees: dev, gate74, WP14-TIDY, WP14-TIDY2, WP14-U6. Old local branches gate37, gate43, gate45 and gate46 are not ancestors of dev and are kept. Scratchpad 38 MB.
+- Sessions: no PM running; PM5 to PM9 idle. The ACE's own context is the one to watch; WP14 is near its end (U6's review, one gate, acceptance), so the ACE finishes it rather than rotate mid-package.
