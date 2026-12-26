@@ -37,6 +37,10 @@ class Malformed(Exception):
     """A file that is there but cannot be read as what it should be."""
 
 
+class Unrunnable(Exception):
+    """A program the script runs that cannot be started."""
+
+
 class Tree:
     """The files of the working tree, or of a git ref, read as bytes.
 
@@ -55,7 +59,10 @@ class Tree:
             self._git("rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", what=f"ref {ref}")
 
     def _git(self, *args: str, what: str) -> bytes:
-        done = subprocess.run(["git", *args], cwd=self.root, check=False, capture_output=True)
+        try:
+            done = subprocess.run(["git", *args], cwd=self.root, check=False, capture_output=True)
+        except OSError as e:
+            raise Unrunnable(f"git: {e.strerror or e}") from e
         if done.returncode != 0:
             raise Missing(f"not found: {what}")
         return done.stdout
@@ -76,7 +83,12 @@ class Tree:
             base = self.root / folder
             if not base.is_dir():
                 raise Missing(f"not found: {folder}")
-            return sorted(p.relative_to(self.root).as_posix() for p in base.rglob("*.py"))
+            files = []
+            # os.walk, not rglob: rglob skips a folder it cannot list, which would count it as 0.
+            for here, _, names in os.walk(base, onerror=self._unlistable):
+                rel = Path(here).relative_to(self.root)
+                files += [(rel / n).as_posix() for n in names if n.endswith(".py")]
+            return sorted(files)
         out = self._git(
             "ls-tree", "-r", "--name-only", self.ref, "--", folder, what=f"{folder} at {self.ref}"
         )
@@ -84,6 +96,11 @@ class Tree:
         if not files:
             raise Missing(f"not found: {folder} at {self.ref}")
         return files
+
+    def _unlistable(self, e: OSError) -> None:
+        """Stop the walk at a folder that cannot be listed, naming it."""
+        self.reading = Path(e.filename).relative_to(self.root).as_posix()
+        raise e
 
     def lines(self, folder: str) -> int:
         return sum(self.read(f).count(b"\n") for f in self.py_files(folder))
@@ -169,7 +186,7 @@ def main(argv=None) -> int:
     try:
         tree = Tree(ns.ref, ns.repo.resolve())
         data = count(tree)
-    except (Missing, Malformed) as e:
+    except (Missing, Malformed, Unrunnable) as e:
         print(f"count_core: {e}", file=sys.stderr)
         return 1
     except (OSError, RuntimeError, ValueError, TypeError, AttributeError) as e:
