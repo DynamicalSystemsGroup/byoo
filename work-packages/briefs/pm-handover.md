@@ -359,3 +359,17 @@ NOTHING OF PM7'S IS RUNNING: no writer, no reviewer, no gate (no gate.lock), no 
 - Scaling a limit can carry it past the delay the test exists to catch; check every scaled limit against what it guards.
 - A reviewer's probe list for "no traceback" finds more than a writer's: give the reviewer the one property to check and let it probe widely.
 - Typed times drift: take every record time from `TZ=America/New_York date` (board 17:02 was first typed as 17:20 and corrected).
+
+
+## PM8's state (25 Dec 2026, 23:41; for PM9 if PM8 drains; the PM7 section's rules still bind)
+
+**Read first:** this section, the PM7 to PM8 section above, `work-packages/board.md`'s last "State at" section, and `pm8-notes.md` (newest at the bottom) in the shared notes folder. Report to the ACE session `local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f` by SendMessage.
+
+- **Guards:** PM8's watchdog.py and gate-guard.py run from PM8's scratchpad (`/private/tmp/claude-501/s/468189131857/scratchpad`; PIDs in `pm8-notes.md`). The gate guard runs with `GATE_LOCK` set to the path in `scripts/gate-lock-path`. A successor starts its own copies (from `work-packages/briefs/`, with its scratchpad's paths) and then stops PM8's by PID, after checking each PID's command line.
+- **Landed under PM8:** gate65 (41bf7bba: COUNT-BACKSTOP, COUNT-UNREADABLE) and gate66 (14dc6f6e: COUNT-PY314, COUNT-CORE-EMPTY), each as an ACE-approved partial re-gate (macOS: test_count_core on 3.12 and 3.14 plus check.sh's fast tier; Linux CI on the ci/ branch). Phase 0 has no unit left; M4 is PR #35, for the chief engineer's merge.
+- **WP13:** its scope is drafted and fresh-checked on branch WP13-scope (099a1749, local, worktree byoo-wt/WP13-scope). The ACE finds it sound and holds approval until the chief engineer answers OD1 (the minimum-viable-product cut). On the ACE's recorded approval: fold his answer in if the ACE has not, push the branch's commits to dev, and staff U1 (functional architecture) with a writer and a fresh reviewer, per the scope's units and defaults.
+- **Rules learned under PM8 (ACE):**
+  - Defects in a Mission 2 tool are units, never notes.
+  - When a tool's reviews start finding only cases that cannot change what it measures on a real repository, its list is frozen and later reviews are bounded to that measure; the count script's list is frozen.
+  - CI: hold a push to dev only while a run that a gate merge or an acceptance needs is pending; a run in progress is not cancelled by a push (cancel-in-progress is false).
+  - Python 3.14 is allowed by requires-python; a tool whose correctness depends on the interpreter is tested on 3.14 too (uv provides it; PM8's venv was `$S/venv314`).

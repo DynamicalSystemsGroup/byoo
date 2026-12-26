@@ -535,3 +535,11 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 - **COUNT-PY314** (byoo-wt/COUNT-PY314, from 41bf7bba): red 397bca07, fix 73a3294e (docstring 3.12; tests/README rule 1 entry; tree and ref agree: a package is reported only when its src holds a .py; the packages/ symlink-loop refusal pinned). In fresh review. Off the critical path.
 - **WP13** scope (WP13-scope, 099a1749, local): with the chief engineer for OD1 (the ACE). Pushed and started on the ACE's recorded approval.
 - **M4**: PR #35 open, for the chief engineer's merge.
+
+## State at 25 Dec 23:41 (PM8; supersedes the sections above where they differ)
+
+- **gate66 MERGED** (14dc6f6e): COUNT-PY314 (e5ead25b) and COUNT-CORE-EMPTY (f5c4784b). Partial re-gate (ACE, WP11-decisions): macOS test_count_core 59 passed on 3.12 and on 3.14, check.sh fast tier passed; Linux run 51891983872 on ci/gate66 green. ci/gate66, the worktrees and the branches removed.
+- **The count script's unit list is FROZEN** (ACE): later reviews of scripts/count_core.py are bounded to R-12's measure on a real repository; an edge case that cannot change it goes in the unit's report.
+- **Phase 0: no unit left.** M4 is PR #35, waiting on the chief engineer's merge.
+- **WP13** scope (branch WP13-scope, 099a1749, local): waits on the chief engineer's answer to OD1 (the minimum-viable-product cut). Pushed and U1 started on the ACE's recorded approval.
+- Running: nothing but PM8's guards (watchdog, gate-guard). Worktrees: main, WP13-scope.
