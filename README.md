@@ -13,7 +13,7 @@ byoo turns a standard operating procedure (SOP) into a service that helps the pe
   - a role policy (roles mapped from an upstream identity and role authority; core role-based access control, kept minimal).
 - **A deployed instance** is a running MCP server of one class, in one situation. A class can have any number of instances.
 
-Operators use an instance together to coordinate the work that regulates the real world. byoo's job is to make the right way the easy way: show each operator what is theirs to do and why, given the state and their role, refuse what a MUST forbids, warn on what a SHOULD discourages, and record what was done.
+Operators use an instance together to coordinate the work that regulates the real world. Mission 2 builds byoo to make the right way the easy way: to show each operator what is theirs to do and why, given the state and their role, refuse what a MUST forbids, warn on what a SHOULD discourages, and record what was done.
 
 ![A byoo instance in its action arena: operators coordinate through its MCP server; machine systems on the left; sensors, actuators and the real world on the right; command and the custodian in the background.](docs/images/action-arena.svg)
 

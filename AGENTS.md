@@ -4,7 +4,7 @@
 
 ## Read first
 
-1. [`ORG.md`](ORG.md): the roles (chief engineer, ACE, PM, performers), who decides what, and how the PM is rotated.
+1. [`ORG.md`](ORG.md): the roles (chief engineer, ACE, PM, activity-specific agents), who decides what, and how the PM is rotated.
 2. [`MISSION-2.md`](MISSION-2.md) and [`work-packages/MISSION-2-breakdown.md`](work-packages/MISSION-2-breakdown.md).
 3. [`work-packages/README.md`](work-packages/README.md) and `work-packages/INDEX.md`.
 4. [`notes/architecture-practice.md`](notes/architecture-practice.md): functional, logical and physical architecture; reuse of stable tools.
