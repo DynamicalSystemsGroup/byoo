@@ -7,14 +7,16 @@ WP14b, deliverable D-1. This file states the functional architecture (`functiona
 - how a class is drawn as a multi-agent influence diagram and mapped to a computation DAG (section 5);
 - why a class that type-checks is a cooperative game, with the base as its reference architecture (section 5.5).
 
-Its words are those of `glossary.md`, the repository's canonical glossary, which also gives each source's name for the same concept.
+It adds no requirement. Every object traces to a record id (section 6). Where the chief engineer's frame (`MISSION-2-decisions.md`, 26 Dec 09:05 onward) and the records differ, the spec follows the records unless he has ruled, and lists the difference, as a decision for him where his choice would change them. Where the formalisation finds a gap in the records, it names it. Both lists are in section 7. Figures 8 and 9 (`figures/f8-maid.svg`, `figures/f9-step-dag.svg`) draw sections 5.2 and 5.3. The text uses the records' words; their canonical equivalents in control theory, cooperative control and potential games, and each source's name for the same concept, are in `glossary.md`.
 
-It adds no requirement. Every object traces to a record id (section 6). Where the chief engineer's frame (`MISSION-2-decisions.md`, 26 Dec 09:05) and the records differ, the spec follows the records and lists the difference, as a decision for him where his choice would change them. Where the formalisation finds a gap in the records, it names it. Both lists are in section 7. Figures 8 and 9 (`figures/f8-maid.svg`, `figures/f9-step-dag.svg`) draw sections 5.2 and 5.3.
+**What byoo is.** To a layman, byoo makes a machine-mediated standard operating procedure: a procedure that agents, people or programs, carry out through an MCP server that checks each step, and, once reporting pipelines are attached, a common operating picture of where every case stands. To a control engineer, a class encodes a cooperative control problem, modeled as a potential game whose agent types are heterogeneous and defined by roles: the domain ontology gives the state space, the process ontology the laws of motion, and the loss vector the shared objective. The system is a discrete event system: its steps are indexed by the proposals it processes, not by clock time. The state held and observed through the MCP server is a model, never taken for the world: the authoritative systems hold the world, and the base reads them, writes to them through declared writes, and notices when they move without it (F-B23, F-B28).
+
+**Where this file sits.** Of the three levels of architecture (`notes/architecture-practice.md`), this is the functional one, stated as mathematics, as block diagrams and as influence diagrams with their computation DAGs. The logical architecture (`logical.md`, the contracts) modularises the policies, so that any policy works as long as it conforms to its data standard and the types on every wire match. The physical architecture is the package: abstract base classes, with worked examples showing that byoo truly lets one bring one's own ontology.
 
 **How to read it.**
 - "F-", "LB", "CA-" and "C-" ids are the architecture records'. "Mission R-n" and "mission Gn" are `MISSION-2.md`'s.
 - `gds-core` is cited by file in the reference clone at `1285009`, read by file reads only.
-- Time is indexed by $n$, one index per proposal the base processes (section 4.5).
+- Time is indexed by $n$, one index per proposal the base processes (section 4.7).
 - Where this file renames a `gds-core` symbol to avoid a clash, it says so.
 
 ## 1. Symbols
@@ -29,13 +31,16 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $X_k$ | set | the values of kind $k$ | C-P1 |
 | $X_D = \prod_{k \in K} X_k$ | set | the domain state space | C-P1 |
 | $\xi \in X_D$ | | a domain state; $\xi_k$ is its value at kind $k$ | |
-| $\mathrm{rec}(k)$; $\mathrm{tok}(r)$ | record; opaque token | the record holding kind $k$ in a case; the token of record $r$, which differs after any change to it, by anyone | C-B1.1 |
-| $\hat\xi$ | | an observation of $\xi$: each $\xi_k$ read with its record's token, its source and its time | C-B1.5; F-B22 |
+| $\mathrm{rec}(k)$; $\mathrm{tok}(\mathrm{rec}(k))$ | record; opaque token | the record holding kind $k$ in a case; that record's token, which differs after any change to it, by anyone | C-B1.1 |
+| $\hat\xi$ | | an observation of $\xi$ on the kinds a check needs: each value read with its record's token, its source and its time | C-B1.5; F-B22 |
 | $\hat X_D$ | set | the observations; conditions and losses are maps on it | C-B1.5 |
+| $\check\xi$ | $\hat X_D$ | an analysis's full observation, of every kind, at one time (section 5.5) | |
 | $K^{\mathrm{der}} \subseteq K$; $\mathrm{in}(k) \subseteq K$ | | derived kinds and the kinds each derives from; the value is computed by its authority, outside the core, and is never written | C-P1.8 |
 | $\mathcal W$ | set of maps $X_D \to X_D$ | outside changes; $w \in \mathcal W$ is one; $\xi \oplus w := w(\xi)$ | F-B23 |
 | $\mathcal D_w$ | finite set | declared writes; each names its kinds, its consistency scope, and the outcome a refused confirm leaves | C-P1.3; C-B1.6 |
 | $O$ | set | an adapter's answer to a write: landed; deferred, staged or compensated (the declared outcome); stale; cannot be determined; and no write, for an action that writes nothing | C-B1.2, C-B1.7, C-B1.10; C-B5.15 |
+| $\Omega$; $\omega$ | set | the answering systems' dispositions, which no part of byoo chooses or sees | section 4.2 |
+| $\mathrm{ans}$ | map to $O$ | the answer a write receives: $o = \mathrm{ans}(d, w, \xi, \omega)$ | C-B1.7 |
 
 ### 1.2 The process
 
@@ -52,12 +57,13 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $P_a$ | set | the parameter space of action $a$ | C-B5.6 |
 | $\mathrm{Pl}$; $\mathrm{Pl}(\sigma_c) \subseteq \mathrm{Pl}$ | finite set | deviation places the process declares; those declared at a position | C-P2.7 |
 | $\mathcal U$ | set | proposals: $(a, p, c)$, or a deviation $(a, p, c, \varpi, \text{why})$ at place $\varpi \in \mathrm{Pl}$ with a rationale | C-B5.6, C-B5.13 |
+| $u_n$; $a_n$ | $\mathcal U$; $A$ | the proposal processed at step $n$, and its action | |
 | $\iota(u)$ | $A \cup \mathrm{Pl}$ | what the role check reads: the action's name, or the place's for a deviation | C-B5.8 |
 | $\mathrm{Aff}_P : \Sigma_\varnothing \to 2^A$ | map | actions the process affords at a position; at $\varnothing$, the start actions of entry stages | C-P2.8, C-P2.10 |
-| $\mathrm{Aff}_S(a,p)$ | $\{\top, \bot\}$ | whether each system the action writes or calls declares the affordance, through its adapter | C-B5.12; C-B1.9 |
-| $\mathbb B_? = \{\top, \bot, ?\}$ | set | holds, fails, cannot be determined | C-K2.8 |
-| $\Phi$ | finite set | named conditions in guards; each reads only observed kinds $K_\varphi$ (a condition on the position alone is gap G-8) | C-P2.5; C-K2.3 |
-| $\varphi(\hat\xi)$ | $\mathbb B_?$ | the value of condition $\varphi$ | C-K2.3, C-K2.8 |
+| $\mathrm{Aff}_S(a,p)$ | $\mathbb B$ | whether each system the action writes or calls declares the affordance, through its adapter | C-B5.12; C-B1.9 |
+| $\mathbb B = \{\top, \bot\}$; $\mathbb B_? = \{\top, \bot, ?\}$ | sets | holds or fails; and cannot be determined | C-K2.8 |
+| $\mathcal C$ | finite set | named conditions in guards; each reads only observed kinds $K_\varphi$ (a condition on the position alone is gap G-8) | C-P2.5; C-K2.3 |
+| $\varphi : \hat X_D \to \mathbb B_?$ | map | the value of condition $\varphi \in \mathcal C$ | C-K2.3, C-K2.8 |
 | $\mathrm{guard}(a)$ | finite list | pairs (strength, $\varphi$), strength one of MUST, MUST NOT, SHOULD, SHOULD NOT, MAY, MAY NOT | C-P2.5; LB6 |
 | $\mathrm{cov}(\varpi)$ | subset of guards | the guards a deviation at place $\varpi$ departs from (gap G-4) | C-P2.7 |
 | $\tau_a : \Sigma_\varnothing \times P_a \to \Sigma$ | map | the position action $a$ moves a case to | C-P2.10; LB4 |
@@ -69,43 +75,44 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | Symbol | Set or type | Meaning | Record |
 |---|---|---|---|
 | $m \ge 0$ | integer | the number of losses, indexed by $i$ | C-P3.2 |
-| $\mathrm{In}_i$; $\ell_i$ | names; map to $\mathbb R_{\ge 0}$ | oracle $i$'s input names, and the oracle on them | C-P3.7; C-B2 |
-| $\mathrm{cond}_i$ | map | the conditioning map for loss $i$, inside the vector's declaration | C-P3.1; CA-9 |
+| $\mathrm{In}_i$; $\ell_i$ | names; map to raw outputs | oracle $i$'s input names, and the oracle on them | C-P3.7; C-B2 |
+| $\mathrm{cond}_i$ | map from raw outputs to $\mathbb R_{\ge 0}$ | the conditioning map for loss $i$, inside the vector's declaration | C-P3.1; CA-9 |
 | $\varepsilon \in \mathbb R_{\ge 0}^m$ | | tolerances | C-P3.3 |
 | $\mathcal R$ | set | improvement rules: elementwise; directional with weights $\nu \in \mathbb R_{\ge 0}^m$; inform only | C-P3.5; mission G4 |
-| $\hat\xi^{+}(\hat\xi, u)$ | | the observed state as if $u$ had landed (gap G-3) | C-K3.6 |
-| $L : \hat\xi \mapsto \mathbb R_{\ge 0}^m$; $\Delta(\hat\xi, u) \in \mathbb R^m$ | maps | loss levels; their estimated change under $u$ (section 2.3) | C-K3; C-K4 |
+| $\hat\xi^{+}(\hat\xi, u)$ | $\hat X_D$ | the observed state as if $u$ had landed (gap G-3) | C-K3.6 |
+| $L : \hat X_D \to \mathbb R_{\ge 0}^m$; $\Delta(\hat\xi, u) \in \mathbb R^m$ | maps | loss levels; their estimated change under $u$ (section 2.3) | C-K3; C-K4 |
 
-### 1.4 The state and the log
+### 1.4 The state and the record
 
 | Symbol | Set or type | Meaning | Record |
 |---|---|---|---|
 | $x = (\xi, \sigma) \in X = X_D \times \Sigma_\varnothing^{\,C}$ | | the state | section 7, Δ-5 |
 | $E = E_P \cup E_D \cup E_B$ | finite set | event kinds of the process, the domain and the base | C-P2.9; C-P1.5; CA 2.4 |
 | $\mathfrak E$ | set | events; an event $e$ has $\mathrm{kind}(e) \in E$, a case, the index $n$, and a payload | C-B3 |
-| $\mathcal E_n \subseteq \mathfrak E$ | finite set | the events of step $n$ | section 4.2 |
+| $\mathcal E_n \subseteq \mathfrak E$ | finite set | the raw event log of step $n$: every event the step raises, byoo's record of its own behaviour | section 2.4 |
 | $\mathrm{Env}(e)$ | | the envelope the base builds | C-B3; LB10 |
 | $H$ | map to byte strings | the content hash | C-B3 |
-| $\mathcal S$ | finite set | the stores the policy names, indexed by $b$; each holds partitions by case and time, fixed by the base, indexed by $\omega$ | C-P4.3; C-B3.7 |
-| $Z^{(b,\omega)}$ | finite sequence | partition $\omega$ of store $b$, append only | C-B3.6 |
+| $z_e$ | | a logged entry: envelope and payload | C-B3 |
+| $\mathcal S$ | finite set | the persistent stores the policy names, indexed by $b$; each holds partitions by case and time, fixed by the base, indexed by $\pi$ | C-P4.3; C-B3.7 |
+| $Z^{(b,\pi)}$ | finite sequence | partition $\pi$ of store $b$, append only | C-B3.6 |
 | $Z_n$ | | every partition's contents and head after step $n-1$; store state held outside $X$ | C-B3.8 |
 
 ### 1.5 Roles
 
 | Symbol | Set or type | Meaning | Record |
 |---|---|---|---|
-| $\mathcal A$ | set | actors, indexed by $\alpha$; the base holds none | F-B36 |
+| $\mathcal A$ | set | actors, indexed by $\alpha$: each a verified identity, issuer and subject; the base holds none | C-B4.3; F-B36 |
 | $R$ | finite set | roles | C-P5 |
-| $\mu$ | map from claims or groups to $2^R$ | the role policy's mapping | C-P5.2 |
-| $\rho(\alpha) \subseteq R$ | | actor $\alpha$'s roles: $\mu$ of the claims the authority verifies | C-B4; F-B36 |
+| $\mu$ | map from a claim or group to $2^R$ | the role policy's mapping | C-P5.2 |
+| $\rho(\alpha) \subseteq R$ | | actor $\alpha$'s roles: $\bigcup_{\gamma} \mu(\gamma)$ over the claims $\gamma$ the authority verifies | C-B4; F-B36 |
 
 ### 1.6 Couplings, steps and outputs
 
 | Symbol | Set or type | Meaning | Record |
 |---|---|---|---|
-| $\Gamma \subseteq R \times (A \cup \mathrm{Pl} \cup \{(s,\text{confirm})\})$ | relation | grants: of actions, of deviation places, and of each looped stage's confirm step | C-K1.3, C-K1.6 |
+| $\Gamma \subseteq R \times (A \cup \mathrm{Pl} \cup \{(s,\text{confirm}) : s \in S\})$ | relation | grants: of actions, of deviation places, and of each looped stage's confirm step | C-K1.3, C-K1.6 |
 | $K_\varphi \subseteq K$ | | the kinds named condition $\varphi$ reads | C-K2.3 |
-| $\mathrm{Sc}(s)$, $\mathrm{Sc}(s,q)$ | subsets of $K$ | what a stage, and a step of that stage, may write; empty when undeclared | C-K2.5 |
+| $\mathrm{Sc} : S \cup \bigcup_{s} \{s\} \times Q(s) \to 2^K$ | map | what a stage, and a step of that stage, may write; empty when undeclared | C-K2.5 |
 | $\beta_i : \mathrm{In}_i \to K$ | map | oracle input bindings | C-K3.3 |
 | $\mathrm{rule} : A \rightharpoonup \mathcal R$ | partial map | which actions need an estimate, under which rule | C-K4.3 |
 | $N_P \subseteq E_P$, $N_D \subseteq E_D$, $N_B \subseteq E_B$ | | triggering kinds: through C-K5, through C-K6, named directly | C-P4.2; C-K5; C-K6 |
@@ -115,12 +122,15 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $U_R(\alpha)$, $U_P^1(\sigma, \hat\xi)$, $U_P(\sigma, \hat\xi)$, $U_\alpha(x)$ | subsets of $\mathcal U$ | role-admissible, first-stage, process-admissible and actor-admissible proposals (section 2) | mission R-16 |
 | $\mathrm{Warn}(\sigma, \hat\xi, u)$ | finite set of guards | the SHOULD and SHOULD NOT guards that fail | C-P2.5 |
 | $K(u) \subseteq K$ | | the kinds the state check reads for $u$ (section 4.4) | C-B5.14 |
-| $\eta_n$ | tuple | the controlled inputs of step $n$ (section 4.2); `gds-core`'s exogenous signal, renamed | |
+| $g$; $f$; $h = f \circ g$ | maps | the policy, the state update map and the step map in GDS's sense (section 4.2) | `glossary.md` (`gds-core`) |
+| $\eta_n$ | tuple | the controlled inputs of step $n$ (section 4.2); `gds-core`'s exogenous signal, renamed because $z$ is the log | |
 | $\mathcal D$ | set | decisions: permit, or a finite set of typed refusals | C-B5.11 |
-| $\mathrm{Ev}$ | map to finite subsets of $\mathfrak E$ | a step's events from its state, inputs, decision, answer and next state | section 4.2 |
-| $T : \mathfrak E \to \{\top, \bot\}$ | predicate | the trigger | C-P4.1 |
+| $\mathrm{Ev}$ | map to finite subsets of $\mathfrak E$ | a step's raw events from its state, inputs, decision, answer and next state | section 4.2 |
+| $T : \mathfrak E \to \mathbb B$ | predicate | the trigger, on raw events | C-P4.1 |
 | $\Lambda_n^\alpha$ | finite set of rows | actor $\alpha$'s listing at step $n$ (section 4.3) | C-B5.3 |
 | $\psi_n$ | chance variable | which actor's proposal the base processes at $n$ (section 5.2) | |
+| $n'$ | index | a later step, or for the listing an earlier one (sections 4.6, 5.2) | |
+| $\bar n$; $J$; $\mathrm{Exp}_{\bar n}$; $\mathrm{Res}_{\bar n}$ | index; scalar map; vectors | a run's horizon; the potential $\nu^{\top} L$; the expected reduction; the residual (section 5.5) | |
 
 ## 2. The five parts
 
@@ -161,20 +171,23 @@ $$
 U_P(\sigma, \hat\xi) = \{\, u \in U_P^1(\sigma, \hat\xi) \;:\; a \notin \operatorname{dom}(\mathrm{rule}) \;\lor\; \mathrm{rule}(a) \text{ holds on } \Delta(\hat\xi, u) \,\}.
 $$
 
-**The laws of motion.** When a permitted proposal lands with adapter answer $o$:
+**The laws of motion.** When a permitted proposal passes the stale test (section 4.1) and its write receives answer $o$:
 
-- the position moves: $\sigma^{+}_c = \tau_a(\sigma_c, p)$;
-- if $o$ is landed, the domain state becomes $\xi^{+} = \delta_{a,p}(\xi \oplus w)$, which changes only kinds in $\mathrm{Wr}(a,p) \subseteq \mathrm{Sc}_u$; if $o$ is no write, $\xi^{+} = \xi \oplus w$;
-- if $o$ is a declared outcome, the system is as that outcome says, and the case's position is as the outcome says (C-B5.15). How the position follows each outcome is gap G-5.
+| Answer $o$ | Next domain state $\xi^{+}$ | Next position $\sigma^{+}_c$ |
+|---|---|---|
+| landed | $\delta_{a,p}(\xi \oplus w)$, changing only kinds in $\mathrm{Wr}(a,p) \subseteq \mathrm{Sc}_u$ | $\tau_a(\sigma_c, p)$ |
+| no write | $\xi \oplus w$ | $\tau_a(\sigma_c, p)$ |
+| a declared outcome | as that outcome says (C-B5.15) | as the outcome says; how is gap G-5 |
+| stale, or cannot be determined | $\xi \oplus w$ | $\sigma_c$ |
 
-The position changes only at a landing, never at a refusal (C-B5.16). The base moves $\sigma$ itself. It never computes $\xi^{+}$: the authoritative system applies the write and answers $o$ (F-B28; C-B1.7). In `gds-core` terms the two updates are Mechanisms, "the only blocks that write to state" (`docs/framework/guide/blocks.md`); that the position's update is one differs from terms.md (section 7, Δ-15).
+The position changes only at a landing, never at a refusal (C-B5.16). An action whose several writes receive different answers is gap G-9. The base moves $\sigma$ itself. It never computes $\xi^{+}$: the authoritative system applies the write and answers $o$ (F-B28; C-B1.7). In `gds-core` terms the two updates are Mechanisms, "the only blocks that write to state" (`docs/framework/guide/blocks.md`); that the position's update is one differs from terms.md (section 7, Δ-15).
 
 ### 2.3 The metric vector: non-negative surrogates
 
-The vector declares $m$ losses, each with a tolerance $\varepsilon_i$, its conditioning map, the rules, and a version (C-P3; C-P3.1). Through the domain–metric coupling, the level of loss $i$ on an observed state is
+The vector declares $m$ losses, each with a tolerance $\varepsilon_i$ and its conditioning map, the rules, and a version (C-P3; C-P3.1). The oracle gives raw outputs, and the conditioning map turns them into a loss (CA-9; C-K3.4). Through the domain–metric coupling, the level of loss $i$ on an observed state is
 
 $$
-L_i(\hat\xi) = \ell_i\big(\mathrm{cond}_i(\hat\xi \circ \beta_i)\big) \in \mathbb R_{\ge 0}.
+L_i(\hat\xi) = \mathrm{cond}_i\big(\ell_i(\hat\xi \circ \beta_i)\big) \in \mathbb R_{\ge 0}.
 $$
 
 It is reported against $\varepsilon_i$ (C-P3.3). The aim is a declared tolerance around zero (mission G4).
@@ -190,43 +203,46 @@ The rule $\mathrm{rule}(a)$ holds when:
 - directional: $\nu^{\top} \Delta \le 0$;
 - inform only: always, with the estimate shown.
 
-Both $L$ and $\Delta$ are computed only where the process–metric coupling names the action. They are never computed at every step, and the vector is never summed unless a weighting is declared (C-P3.6; C-K4.5; F-B18; mission R-7). An oracle output outside $\mathbb R_{\ge 0}^m$ refuses as malformed. An oracle that cannot evaluate refuses as cannot be determined (F-B29; C-B5.10).
+Both $L$ and $\Delta$ are computed only where the process–metric coupling names the action. They are never computed at every step, and the vector is never summed unless a weighting is declared (C-P3.6; C-K4.5; F-B18; mission R-7). A malformed oracle output, or a loss outside $\mathbb R_{\ge 0}$, refuses as malformed. An oracle that cannot evaluate refuses as cannot be determined (F-B29; C-B5.10).
 
-### 2.4 The logging policy: a trigger, a log map and an output record
+### 2.4 The logging policy: the system's record of its own behaviour
 
-A step produces a finite set of events $\mathcal E_n$ (section 4.2). Each kind comes from one of three sources:
+byoo's log is the system's record of its own behaviour: the proposals it received, the checks it ran, its decisions, the writes it made, and what it observed in making them. It is not a record of the modelled system's history, which belongs to the authoritative systems and is never rebuilt from the log (F-B28; C-P4.6). In control terms it is the controller's event log and audit trail, not a plant historian.
 
-- the process, through the process–logging coupling;
-- the domain, through the domain–logging coupling;
-- the base itself: refusals, checks, metric computations and authority results, named directly (CA 2.4).
+It runs in three stages.
 
-The trigger is
+1. **The raw event log.** Each step raises a finite set of events $\mathcal E_n$. Each kind comes from one of three sources:
+   - the process, through the process–logging coupling;
+   - the domain, through the domain–logging coupling, for the declared facts byoo read or wrote;
+   - the base itself: refusals, checks, metric computations, authority results and landings, named directly (CA 2.4).
+2. **The logging policy** acts on the raw events. Its trigger is
 
-$$
-T(e) = [\,\mathrm{kind}(e) \in N_P \cup N_D \cup N_B\,] \;\lor\; [\,e \text{ is a landing}\,],
-$$
+   $$
+   T(e) = [\,\mathrm{kind}(e) \in N_P \cup N_D \cup N_B\,] \;\lor\; [\,e \text{ is a landing}\,],
+   $$
 
-so nothing is logged but what the policy names, except a landing, which always is: deviations by the records (C-P4.1; C-P2.7), and every other landing by the chief engineer's ruling on Δ-16.
+   so nothing goes on to the store but what the policy names, except a landing, which always does: deviations by the records (C-P4.1; C-P2.7), and every other landing by the chief engineer's ruling on Δ-16. For each triggered event the log map gives the payload $\mathrm{Log}_{\mathrm{kind}(e)}(e, x)$.
+3. **The logging pipeline** writes each triggered event to the persistent stores as $z_e = (\mathrm{Env}(e), \mathrm{Log}_{\mathrm{kind}(e)}(e, x))$. The envelope holds:
+   - an id from content;
+   - the case, the time, and the verified identity and roles bound;
+   - the schema version and the versions in force;
+   - the kind and payload;
+   - the content hash $H$, computed over the event without its link;
+   - the provenance kind (C-B3).
 
-A triggered event is logged as $z_e = (\mathrm{Env}(e), \mathrm{Log}_{\mathrm{kind}(e)}(e, x))$. The envelope holds:
-- an id from content;
-- the case, the time, and the actor and roles bound;
-- the schema version and the versions in force;
-- the kind and payload;
-- the content hash $H$, computed over the event without its link;
-- the provenance kind (C-B3).
+   $z_e$ is appended to the partition, holding its case and time, of each store the policy names for it. How a trigger names its store is not fixed (gap G-12). Within a partition, each event is linked to its predecessor's content hash, one writer per partition. This chain is provisional: it is held to M5 with rec 5 (C-B3.8).
 
-$z_e$ is appended to the partition, holding its case and time, of each store the policy names for it. Which store a trigger writes to is not fixed by the couplings (gap G-12). Within a partition, each event is linked to its predecessor's content hash, one writer per partition. This chain is provisional: it is held to M5 with rec 5 (C-B3.8). The partitions are an output record. No check reads them, and no working state is rebuilt from them (C-P4.6; C-K6.7; F-B28).
+No check reads the raw event log or the stores, and no working state is rebuilt from them (C-P4.6; C-K6.7; F-B28). The records do not name the raw event log as such, nor say whether it is kept once the pipeline has run (gap G-13).
 
-The chief engineer's $\mathrm{Trigger}(x,u)$ is $T \circ \mathrm{Ev}$. In the records a trigger is a set of kinds; a predicate on state values is section 7, Δ-4.
+The chief engineer's $\mathrm{Trigger}(x,u)$ is $T \circ \mathrm{Ev}$: the policy acts on raw events, which carry what the step did. His direction of 26 Dec 09:53 places the trigger on the raw events, as the records do (section 7, Δ-4).
 
 ### 2.5 The role policy: populations and admissible actions
 
 The role policy declares the roles $R$ and the mapping $\mu$ from claims or groups to roles, and nothing else (C-P5.2).
 
-**Identity stays at the boundary.** A request carries a credential, a token sent with the message the MCP server receives. At identify, the authority verifies the token and returns its claims, and $\mu$ takes the claims to roles, $\rho(\alpha)$ (C-B4). After that step no check reads who the actor is, only $\rho(\alpha)$; the base holds no actor and no assignment (F-B36).
+**Identity stays at the boundary.** A request carries a credential, a token sent with the message the MCP server receives. At identify, the authority verifies it and returns the verified identity, issuer and subject together, which is the actor $\alpha$, and its claims; $\mu$ takes the claims to roles, $\rho(\alpha)$ (C-B4; C-B4.3). The credential is never kept, nor does it appear in a refusal, an event or the log (C-B4.4). After that step no check reads who the actor is, only $\rho(\alpha)$; the base holds no actor and no assignment (F-B36).
 
-**Attribution to the actor, permission by role.** The two are kept apart. Permission is decided by roles alone: the role check reads $\rho(\alpha)$ and never the actor (C-B5.8). Attribution is to the specific actor: every logged event carries the actor and the roles bound, with the case and the time (F-B32, F-B34; mission R-8; C-B3). So the record says which actor did what, while the checks and $f$ never read who it was. In the dynamical system identity is a boundary signal: it enters through one map at one step, sets no permission except through roles, and is carried to the record as attribution. This is standard role-based access control with an audit trail.
+**Attribution to the actor, permission by role.** The two are kept apart. Permission is decided by roles alone: the role check reads $\rho(\alpha)$ and never the actor (C-B5.8). Attribution is to the specific actor: every logged event carries the verified identity and the roles bound, with the case and the time (F-B32, F-B34; mission R-8; C-B3). So the record says which actor did what, while the checks and $f$ never read who it was. In the dynamical system identity is a boundary signal: it enters through one map at one step, sets no permission except through roles, and is carried to the record as attribution. This is standard role-based access control with an audit trail.
 
 Every landing is logged, attributed to its actor, whatever the class's policy names. The records say this of deviations (C-P2.7); for every other landing it is the chief engineer's ruling on Δ-16. So every act that changes the system is attributable.
 
@@ -254,7 +270,7 @@ Each part's map is defined on its own symbols. A coupling is a declared relation
 | C-K2 process–domain | $K_\varphi$ for each named condition; $\mathrm{Sc}$ for each stage and step | named conditions read $\hat\xi$ on $K_\varphi$; writes are bounded by $\mathrm{Sc}$ | the process reads no domain fact and writes none |
 | C-K3 domain–metric | $\beta_i$ for each loss | $L$ reads $\hat\xi$ | the vector is empty (C-K3.2) |
 | C-K4 process–metric | $\mathrm{rule}$ | $U_P$ reads $\Delta$ for the named actions | no action needs an estimate (C-K4.2) |
-| C-K5 process–logging | $N_P$, with $\mathrm{Log}_\kappa$ for each | $T$ and $\mathrm{Log}$ read process events and state | no process event is logged |
+| C-K5 process–logging | $N_P$, with $\mathrm{Log}_\kappa$ for each | $T$ and $\mathrm{Log}$ read process events and state | no process event is logged, except landings (Δ-16) |
 | C-K6 domain–logging | $N_D$, with $\mathrm{Log}_\kappa$ for each | $T$ and $\mathrm{Log}$ read domain events and facts | no domain event is logged |
 
 **The dependency matrix.** Number the parts 1 domain, 2 process, 3 metric, 4 logging, 5 role. $M$ is symmetric, with $M[v,v'] = 1$ exactly when a coupling joins parts $v$ and $v'$.
@@ -269,7 +285,7 @@ Each part's map is defined on its own symbols. A coupling is a declared relation
 - $\sigma$ moves only by granted actions, whose guards can name no condition (C-K2.2);
 - $\xi$ moves only by outside change, since every scope is empty;
 - $L$ is empty;
-- only the base's own events are logged.
+- only the base's own events are logged, landings among them.
 
 Each further cross term adds one dependence. This is the layering the chief engineer describes.
 
@@ -279,7 +295,7 @@ $$
 \mathrm{Reach}(r) = \bigcup_{a \,:\, (r,a) \in \Gamma} \;\; \bigcup_{\sigma_c \,:\, a \in \mathrm{Aff}_P(\sigma_c)} \;\; \bigcup_{p \in P_a} \big( \mathrm{Wr}(a,p) \cap \mathrm{Sc}(\sigma_c; a, p) \big).
 $$
 
-$\mathrm{Reach}^{*}(r)$ is the least set that contains $\mathrm{Reach}(r)$ and contains every derived kind $k$ with $\mathrm{in}(k) \cap \mathrm{Reach}^{*}(r) \ne \emptyset$. It is the closure under derivation, at any depth.
+$\mathrm{Reach}^{*}(r)$ is the least set that contains $\mathrm{Reach}(r)$ and contains every derived kind $k$ with $\mathrm{in}(k) \cap \mathrm{Reach}^{*}(r) \ne \emptyset$. It is the closure under derivation, at any depth. Both are sets of kinds, not of states; they are not a reachable set in the control sense (`glossary.md`).
 
 **Proposition 1.** By ordinary proposals, an actor writes only kinds in $\bigcup_{r \in \rho(\alpha)} \mathrm{Reach}(r)$. The values it can change, derived kinds included, lie in $\bigcup_{r \in \rho(\alpha)} \mathrm{Reach}^{*}(r)$.
 
@@ -293,33 +309,33 @@ $\mathrm{Reach}$ is the composition of four declared relations: $\Gamma$ (C-K1),
 
 ### 4.1 The step map
 
-At index $n$ the state is $x_n = (\xi_n, \sigma_n)$. An actor $\alpha$ submits a proposal $u$ with a credential. The step runs in this order (C-B5.7; `coupling-analysis.md` 4):
+At index $n$ the state is $x_n = (\xi_n, \sigma_n)$. A request arrives with a credential and a proposal $u_n$. The step runs in this order (C-B5.7; `coupling-analysis.md` 4):
 
-1. **Intake.** A malformed $u$ refuses as a conformance finding and ends the action (C-B5.6).
-2. **Identify.** The authority returns claims, giving $\rho(\alpha)$, or the step refuses as credential not verified or authority unreachable. Either refusal ends the action; only the log step follows (C-B4; C-B5.7). No system is read before this step (C-B5.2, C-B5.7).
+1. **Intake.** A malformed $u_n$ refuses as a conformance finding and ends the action (C-B5.6).
+2. **Identify.** The authority returns the verified identity $\alpha$ and claims, giving $\rho(\alpha)$, or the step refuses as credential not verified or authority unreachable. Either refusal ends the action; only logging follows (C-B4; C-B5.7). No system is read before this step (C-B5.2, C-B5.7).
 3. **Two checks, independent and in either order.** Both run, and neither ends the other.
-   - The role check: $u \in U_R(\alpha)$, or refuse as not permitted to the role.
-   - The state check's first stage. It reads $\sigma_{n,c}$, which the instance holds (C-B5.16), and a fresh observation $\hat\xi_n$ of the kinds it needs, read through the adapters now. It decides $u \in U_P^1(\sigma_n, \hat\xi_n)$, or refuses as not afforded, not permitted, or cannot be determined.
-4. **Estimate,** the state check's second stage. It runs where $\mathrm{rule}(a)$ is defined and the first stage permits. It computes $\Delta(\hat\xi_n, u)$ and applies $\mathrm{rule}(a)$, or refuses as improvement rule broken, malformed oracle output, cannot be determined, or code failure (C-B5.10).
+   - The role check: $u_n \in U_R(\alpha)$, or refuse as not permitted to the role.
+   - The state check's first stage. It reads $\sigma_{n,c}$, which the instance holds (C-B5.16), and a fresh observation $\hat\xi_n$ of the kinds it needs, read through the adapters now. It decides $u_n \in U_P^1(\sigma_n, \hat\xi_n)$, or refuses as not afforded, not permitted, or cannot be determined.
+4. **Estimate,** the state check's second stage. It runs where $\mathrm{rule}(a_n)$ is defined and the first stage permits. It computes $\Delta(\hat\xi_n, u_n)$ and applies $\mathrm{rule}(a_n)$, or refuses as improvement rule broken, malformed oracle output, cannot be determined, or code failure (C-B5.10).
 5. **Decide.** $d_n \in \mathcal D$. The decision is permit when every check the proposal requires ran and permitted. Otherwise it is the set of failed checks, with any stage not run named as not evaluated (C-B5.11). Warnings travel with a permit (C-P2.5).
 6. **Update.** On permit, the stale test asks whether the state the checks read still holds (C-B5.14):
    - $\sigma_{n,c}$ is unchanged;
    - every record whose observation the checks read (condition kinds and oracle inputs) still carries the token read;
    - each write's consistency scope still carries its tokens.
 
-   One mismatch refuses as stale, naming the kinds and never the values. An answer of cannot say, or an unreachable system, is cannot be determined. If the test holds, the writes go to the adapters, which answer $o_n \in O$, and $x_{n+1}$ is as section 2.2 gives it. On a refusal before any write, $x_{n+1} = (\xi_n \oplus w_n, \sigma_n)$: the position does not move (C-B5.16), and only outside change moves $\xi$. An action with several writes is section 4.5's caveat.
-7. **Log,** on every path, landed or refused: each triggered event is appended to its partitions (section 2.4).
+   One mismatch refuses as stale, naming the kinds and never the values. An answer of cannot say, or an unreachable system, is cannot be determined. If the test holds, the writes go to the adapters, which answer $o_n \in O$, and $x_{n+1}$ is as section 2.2's table gives it. On a refusal before any write, $x_{n+1} = (\xi_n \oplus w_n, \sigma_n)$: the position does not move (C-B5.16), and only outside change moves $\xi$.
+7. **Log,** on every path, landed or refused: the step's raw events go through the logging policy, and the pipeline appends each triggered event to its partitions (section 2.4).
 
 ### 4.2 In GDS form
 
-GDS writes one step as $h = f \circ g$: a policy $g$ maps state and inputs to a decision, and $f$ maps state and decision to the next state (`docs/framework/guide/glossary.md`; `docs/research/formal-representability.md`, Definition 1.4). With disturbances, $f : X \times D \times W \to X$, and no disturbance may enter $g$ (`disturbance-formalization.md`, DST-001). Here:
+GDS writes one step as $h = f \circ g$: a policy $g$ maps state and inputs to a decision, and the state update map $f$ maps state and decision to the next state (`docs/framework/guide/glossary.md`; `docs/research/formal-representability.md`, Definition 1.4). With disturbances, $f : X \times D \times W \to X$, and no disturbance may enter $g$ (`disturbance-formalization.md`, DST-001). A disturbance is the output of a boundary action with no inputs. Here:
 
-- the controlled inputs are $\eta_n = (\alpha, \text{credential}, u)$;
-- $g(x_n, \eta_n) = d_n$, steps 1 to 5. The observation $\hat\xi_n$ is a read of $x_n$ inside $g$, issued after identify;
-- $f(x_n, d_n, (w_n, o_n)) = x_{n+1}$, step 6, with disturbances $W = \mathcal W \times O$. The adapter's answer is a disturbance: it comes from the authoritative system, depends on the write, the outside change and that system's state, and enters $f$ only;
-- $\mathrm{Ev}(x_n, \eta_n, d_n, o_n, x_{n+1}) = \mathcal E_n$, with $T$, $\mathrm{Log}$ and the append, are the output map of step 7. Its result goes to the partitions $Z$, store state held outside $X$ and read by no check.
+- the controlled inputs are $\eta_n = (\text{credential}, u_n)$. The actor $\alpha$ is identify's output, not an input;
+- $g(x_n, \eta_n) = d_n$, steps 1 to 5. Inside $g$ two outside systems are read: the authority, whose answer gives $\alpha$ and $\rho(\alpha)$, and the adapters, which give $\hat\xi_n$ or cannot say. Both are exogenous signals that $g$ reads, issued after identify;
+- $f(x_n, d_n, (w_n, \omega_n)) = x_{n+1}$, step 6, with disturbances $W = \mathcal W \times \Omega$: the outside change, and the answering systems' disposition. The adapter's answer $o_n = \mathrm{ans}(d_n, w_n, \xi_n, \omega_n)$ is computed inside the update, from the disturbance and the write;
+- $\mathrm{Ev}(x_n, \eta_n, d_n, o_n, x_{n+1}) = \mathcal E_n$, then $T$, $\mathrm{Log}$ and the pipeline, are the output map of step 7. Its result goes to the partitions $Z$, store state held outside $X$ and read by no check.
 
-The admissible input space $U_x$ of GDS (`glossary.md`) corresponds to $U_\alpha(x)$, one for each actor; terms.md maps it to the process factor alone (section 7, Δ-10). Its structural skeleton, the kinds each guard reads, is $K_\varphi$. `gds-core` holds the same as `AdmissibleInputConstraint` with dependencies $A_{\mathrm{deps}}$ (`formal-representability.md`, Definition 1.4).
+The admissible input space $U_x$ of GDS (`glossary.md`) corresponds to $U_\alpha(x)$, one for each actor; terms.md maps it to the process factor alone (section 7, Δ-10). Its structural skeleton, the kinds each guard reads, is $K_\varphi$. `gds-core` holds the same as `AdmissibleInputConstraint` with dependencies $A_{\mathrm{deps}}$ (`formal-representability.md`, Definition 1.4). terms.md maps GDS's exogenous signal and disturbance differently (section 7, Δ-17).
 
 ### 4.3 The listing
 
@@ -333,7 +349,7 @@ Let $K(u) = \bigcup_{\varphi} K_\varphi \cup \bigcup_i \beta_i(\mathrm{In}_i)$, 
 
 *Proof.* The role check reads the roles and the name, and nothing about the case or the observation (C-B5.8). The state check reads nothing about the actor (C-B5.8; C-P2.6; C-B5.10). Neither writes, raises an event the other reads, or changes the case before landing (C-B5.8). The only argument they share is the proposal itself. A conjunction of predicates that share no state and have no side effects commutes. $\square$
 
-### 4.5 Time, many actors and many cases
+### 4.5 Interleaving
 
 The step of section 4.1 is atomic at index $n$. In practice, two proposals' checks may run before either lands. The stale test makes that harmless for single writes.
 
@@ -341,25 +357,25 @@ The step of section 4.1 is atomic at index $n$. In practice, two proposals' chec
 
 *Proof.* Order the landed proposals by landing. A proposal lands only if, at landing, every token and the position its checks read are unchanged since it read them. So its checks, evaluated at its landing, read the same arguments and give the same result (Proposition 2's arguments). This includes the case position, so two actions on one case cannot both land on the same position. Refused proposals change neither $\xi$ nor $\sigma$. $\square$
 
-**The caveat.** The records make each write conditional on its own consistency scope (C-B1.6) and add no atomicity across systems (C-B5.15). An action with several writes may have one land and the next go stale, and nothing makes the position test atomic with writes in outside systems. Proposition 3 then needs that atomicity as a premise, which the records do not give (gap G-9).
+**Several writes.** The records add no atomicity across systems, by decision (C-B5.15). An action with several writes may have one land and the next be declined or go stale. How the position then moves, and whether the position test is atomic with a write to an outside system, is gap G-9; Proposition 3 is stated for single writes for that reason.
 
 ### 4.6 What agents know, and what they expect
 
-No agent sees the state. Each acts on its listing, which rests on an observation taken when the listing was computed (section 4.3). Between that observation and the act, other agents' actions and outside change may move the state. The stale test refuses an act whose checks read a state that no longer holds, but it compares only what the act's own checks read (C-B5.14).
+No agent sees the state. Each acts on a listing, which rests on an observation taken when the listing was computed, possibly several steps before the act (section 4.3). Between that observation and the act, other agents' actions and outside change may move the state. The stale test refuses an act whose checks read a state that no longer holds, but it compares only what the act's own checks read (C-B5.14).
 
-An estimate is an expectation, not an outcome. $\Delta(\hat\xi_n, u)$ is computed on the state as if $u$ had landed (C-K3.6). The realised change, $L(\hat\xi_{n'}) - L(\hat\xi_n)$ observed at some later step $n' > n$, may differ for four reasons:
+An estimate is an expectation, not an outcome. $\Delta(\hat\xi_n, u_n)$ is computed on the state as if $u_n$ had landed (C-K3.6). The realised change, $L(\hat\xi_{n'}) - L(\hat\xi_n)$ observed at some later step $n' > n$, may differ for four reasons:
 - outside change between $n$ and $n'$ (F-B23);
 - other agents' landings in between, each of which estimated its own effect only;
 - a declared outcome in place of the write (C-B5.15);
-- error in the oracle or in the as-if read.
+- error in the as-if read, or an oracle that answers differently on the same inputs.
 
-The difference is seen only later, and only if a later step computes the loss again: an estimate for another action, or a metric event logged (C-K4; CA 2.4). Nothing reconciles the two in the base; the record lets an analysis do it.
+The difference is seen only later, and only if a later step computes the loss again: an estimate for another action, or a metric event logged (C-K4; CA 2.4). Nothing reconciles the two in the base; the record lets an analysis do it (section 5.5).
 
-In the influence diagram this is the information structure (section 5.2). Each decision node's parents are its listing only, never the true state, others' decisions or the next state. Agents choose in ignorance of one another's simultaneous choices, and on observations that may be out of date. The diagram assumes no subsystem has correct or current information about another.
+In the influence diagram this is the information structure (section 5.2). Each decision node's parents are a listing, of step $n$ or earlier, never the true state, others' decisions or the next state. Agents choose without seeing one another's simultaneous choices, and on observations that may be out of date. The diagram does not assume that any subsystem has correct or current information about another.
 
 ### 4.7 Cases and trajectories
 
-Cases are coordinates of $\sigma$ and interact only through the domain state they share. A trajectory, in GDS's sense of a sequence of states (`glossary.md`), is $(x_n)_{n \ge 0}$ for given proposals and disturbances. The base does not hold it and never rebuilds it (F-B28). What it keeps is the output record, the partitions (section 7, Δ-14).
+Cases are coordinates of $\sigma$ and interact only through the domain state they share. A trajectory, in GDS's sense of a sequence of states (`glossary.md`), is $(x_n)_{n \ge 0}$ for given proposals and disturbances. The base does not hold it and never rebuilds it (F-B28). What it keeps is the record of its own behaviour, the partitions (section 7, Δ-14).
 
 ## 5. The influence diagram and the computation DAG
 
@@ -372,20 +388,19 @@ A multi-agent influence diagram (Koller and Milch, *Games and Economic Behavior*
 - deterministic nodes;
 - utility nodes, each owned by an agent and with no children.
 
-Arcs into a decision node are information arcs: what its owner knows when it chooses. Unrolled over steps, the diagram of a dynamical system is a DAG when the arcs within a step are acyclic and arcs between steps go forward only.
+Arcs into a decision node are information arcs: what its owner knows when it chooses. Unrolled over steps, the diagram of a dynamical system is a DAG when the arcs within a step are acyclic and arcs between steps go forward only. Each slice is one state update drawn as a data pipeline whose terminal nodes are the next state, on which later slices condition.
 
 ### 5.2 The diagram of a class
 
-From a class's declarations alone, the diagram of step $n$ is determined as follows (figure 8). Arcs are structural: each is the union over every afforded action and parameter, not the arc of one chosen action. Two plates repeat nodes: cases, whose nodes share the domain nodes, and actors. A class declares no actors (F-B36), so the actor plate is indexed by role set, the populations of the chief engineer's frame, and its size is the instance's.
+From a class's declarations alone, the diagram of step $n$ is determined as follows (figure 8). Arcs are structural: each is the union over every afforded action and parameter, not the arc of one chosen action. Two plates repeat nodes: cases, whose nodes share the domain nodes, and actors. A class declares no actors (F-B36), so the actor plate repeats per actor, its nodes grouped by role set, the populations of the chief engineer's frame; its size is the instance's.
 
 **Nodes.**
 - Chance nodes:
   - $\xi_{n,k}$ for each kind $k \in K$ that is not derived;
   - $\sigma_{n,c}$, on the case plate;
   - $\rho$, on the actor plate;
-  - $w_n$;
-  - $\psi_n$, which actor's proposal the base processes at $n$;
-  - $o_n$, the adapter's answer, with parents $d_n$, $w_n$ and $\xi_n$: it is chance to the base, as the answering system's.
+  - $w_n$ and $\omega_n$, the disturbances;
+  - $\psi_n$, which actor's proposal the base processes at $n$.
 - Decision nodes: $u_n^\alpha \in \mathcal U \cup \{\text{none}\}$, on the actor plate, where none is no proposal. Actors with the same role set see the same listing and may share a decision rule.
 - Deterministic nodes:
   - $\xi_{n,k}$ for each derived kind, from $\xi_{n,j}$ for $j \in \mathrm{in}(k)$;
@@ -393,8 +408,8 @@ From a class's declarations alone, the diagram of step $n$ is determined as foll
   - $L_n$;
   - the listing $\Lambda_n^\alpha$, on the actor plate;
   - the act's checks: the role check, the first stage and $\Delta_n$;
-  - $d_n$, $\sigma_{n+1}$, $\xi_{n+1}$ and the partitions $Z_{n+1}$.
-- Utility nodes: none is declared by a class. An analysis of the class adds them as leaves, for example a team utility from $L$ under a declared weighting, or one per role set (section 7, Δ-8).
+  - $d_n$; $o_n = \mathrm{ans}(d_n, w_n, \xi_n, \omega_n)$; $\sigma_{n+1}$, $\xi_{n+1}$ and the partitions $Z_{n+1}$.
+- Utility nodes: none is declared by a class. An analysis of the class adds them as leaves, for example a team utility from $L$ under a declared weighting (section 5.5; section 7, Δ-8).
 
 **Arcs, each from one declaration.**
 
@@ -404,18 +419,18 @@ From a class's declarations alone, the diagram of step $n$ is determined as foll
 | $\xi_{n,k} \to \varphi_n$ for $k \in K_\varphi$ | C-K2.3 |
 | $\xi_{n,k} \to L_n$ for $k \in \beta_i(\mathrm{In}_i)$ | C-K3 |
 | $\sigma_n, \varphi_n, \rho, L_n, \xi_n \to \Lambda_n^\alpha$ | the listing: $\Gamma$ (C-K1), affordance and guards (C-P2), scopes (C-K2), estimates per named candidate (C-K4, C-K3.6) |
-| information: $\Lambda_n^\alpha \to u_n^\alpha$ | what an agent sees before acting (F-B21, F-I6; C-B5.3) |
+| information: $\Lambda_{n'}^\alpha \to u_n^\alpha$, for one $n' \le n$ | what an agent sees before acting, possibly earlier (F-B21, F-I6; C-B5.3) |
 | $u_n^{\alpha}$ for every $\alpha$, $\psi_n \to$ the act's checks | the processed proposal |
 | $\rho, \sigma_n, \varphi_n, L_n, \xi_n \to$ the act's checks $\to d_n$ | the same checks as the listing (C-B5.4) |
-| $d_n, w_n, \xi_n \to o_n$ | the answering system (C-B1.7) |
+| $d_n, w_n, \xi_n, \omega_n \to o_n$ | the answering system (C-B1.7) |
 | $\xi_{n,k}, w_n \to \xi_{n+1,k}$ for every kind not derived | persistence and outside change (F-B23) |
 | $d_n, o_n \to \xi_{n+1,k}$ for $k \in \mathrm{Wr}(a,p) \cap \mathrm{Sc}$, over afforded $(a,p)$ | the writes (C-K2.5 to C-K2.7) |
 | $d_n, o_n, \sigma_n \to \sigma_{n+1}$ | $\tau_a$ (C-P2); C-B5.15, C-B5.16 |
-| $d_n, x_n, x_{n+1}, Z_n \to Z_{n+1}$ | $N_P$, $N_D$, $N_B$ and the link to the predecessor (C-K5, C-K6, C-P4; C-B3.8) |
+| $d_n, o_n, x_n, x_{n+1}, Z_n \to Z_{n+1}$ | the raw events, $N_P$, $N_D$, $N_B$, every landing, and the link to the predecessor (C-K5, C-K6, C-P4; C-B3.8; Δ-16) |
 
 **Proposition 4.** If the derivation graph on $K$ (an arc from each $j \in \mathrm{in}(k)$ to $k$) is acyclic, the diagram is acyclic.
 
-*Proof.* Within a slice, the derivation arcs are acyclic by premise and run from kinds to kinds. The listing reads only step $n$'s chance and derived nodes and $L_n$, never a decision. The decisions feed only the act's checks, which feed only $d_n$; $d_n$ feeds $o_n$ and the step $n+1$ nodes. No node of step $n$ reads a node of step $n+1$. No node reads $Z$ except $Z_{n+1}$ (C-P4.6). $\square$
+*Proof.* Within a slice, the derivation arcs are acyclic by premise and run from kinds to kinds. The listing reads only step $n$'s chance and derived nodes and $L_n$, never a decision; an information arc from an earlier listing runs forward in time. The decisions feed only the act's checks, which feed only $d_n$; $d_n$ feeds $o_n$ and the step $n+1$ nodes. No node of step $n$ reads a node of step $n+1$. No node reads $Z$ except $Z_{n+1}$ (C-P4.6). $\square$
 
 C-P1.8 does not forbid a cycle of derivations (gap G-7).
 
@@ -429,15 +444,18 @@ Each node of section 4.1 gets a rank (figure 9):
 |---|---|---|
 | 0 | proposal and credential | BoundaryAction |
 | — | the state $x_n = (\xi_n, \sigma_n)$ | state variables of Entities, read by blocks; not a block |
+| — | disturbances $w_n$, $\omega_n$ | BoundaryAction with no inputs, into the update only |
 | 1 | intake | Policy |
 | 2 | identify | Policy |
 | 3 | role check; state check, first stage, reading $\sigma_{n,c}$ and $\hat\xi_n$ through the adapters | Policy |
 | 4 | estimate, calling the oracles inside it | Policy |
 | 5 | decide | Policy |
-| 6 | update: on permit, the stale test and the writes through the adapters, whose answer $o_n$ returns; on every path, outside change $w_n$ | Mechanism, with disturbances $w_n$ and $o_n$ |
-| 7 | log: $\mathrm{Ev}$, $T$, $\mathrm{Log}$, $\mathrm{Env}$, append | output map, writing store state outside $X$ |
+| 6 | update: on permit, the stale test, the writes through the adapters and their answer $o_n$; on every path, outside change $w_n$ | Mechanism |
+| 7 | raw event log: $\mathrm{Ev}$ | output map |
+| 8 | logging policy: $T$, $\mathrm{Log}$ | output map |
+| 9 | logging pipeline: $\mathrm{Env}$, hash, link, append | output map, writing store state outside $X$ |
 
-**Blocks are slots for computations; wires are slots for data flows.** In the reference architecture each block is a slot that a computation fills, and each wire a slot for a typed flow of data. Some slots the base fills itself; the rest are filled by the class's policies or the instance's bindings. Figure 9 draws exactly these blocks and wires.
+**Blocks are slots for computations; wires are slots for data flows.** In the reference architecture each block is a slot that a computation fills, and each wire a slot for a typed flow of data. Some slots the base fills itself; the rest are filled by the class's policies or the instance's bindings. A coupling does not carry data: it fills parameters of block slots ($\Gamma$, $K_\varphi$, $\mathrm{Sc}$, $\beta$, $\mathrm{rule}$, $N_P$, $N_D$). Figure 9 draws exactly these blocks and wires.
 
 | Block | Rank | Filled by |
 |---|---|---|
@@ -449,48 +467,52 @@ Each node of section 4.1 gets a rank (figure 9):
 | estimate | 4 | the base, with the class's $L$, $\beta$ and $\mathrm{rule}$, and the instance's oracles (C-P3; C-K3; C-K4; C-B2) |
 | decide | 5 | the base (C-B5.11) |
 | update | 6 | the base's stale test and $\tau_a$; the writes by the authoritative systems through the adapters (C-B5.14, C-B5.15) |
-| log | 7 | the base, with the class's $T$ and $\mathrm{Log}$, into the instance's stores (C-P4; C-K5; C-K6; C-B3) |
+| raw event log | 7 | the base, with the class's event kinds (C-P2.9; C-P1.5; CA 2.4) |
+| logging policy | 8 | the class's $T$ and $\mathrm{Log}$ (C-P4; C-K5; C-K6), with every landing (Δ-16) |
+| logging pipeline | 9 | the base, into the instance's stores (C-B3) |
 
 | Wire | From | To | Type |
 |---|---|---|---|
 | W1 | proposal | intake | credential $\times\, \mathcal U$ |
-| W2 | intake | identify | credential; well-formed $u$ |
-| W3 | identify | role check | $\rho(\alpha) \subseteq R$; $\iota(u)$ |
-| W4 | identify | state check | $u$ |
-| W5 | state $x_n$ | state check | $\sigma_{n,c} \in \Sigma_\varnothing$; $\hat\xi_n$ on $K(u)$, in $\hat X_D$ |
-| W6 | state check | estimate | the first stage's result in $\mathbb B_?$; $\hat\xi_n$ |
+| W2 | intake | identify | credential; well-formed $u_n$ |
+| W3 | identify | role check | $\rho(\alpha) \subseteq R$; $\iota(u_n)$ |
+| W4 | identify | state check | $u_n$ |
+| W5 | state $x_n$ | state check | $\sigma_{n,c} \in \Sigma_\varnothing$; $\hat\xi_n$ on $K(u_n)$, with tokens, in $\hat X_D$ |
+| W6 | state check | estimate | the first stage's result in $\mathbb B_?$; $u_n$; $\hat\xi_n$ |
 | W7 | role check | decide | $\mathbb B$, with the reason |
-| W8 | state check | decide | $\mathbb B_?$, with reasons and $\mathrm{Warn}$ |
-| W9 | estimate | decide | $\Delta \in \mathbb R^m$; the rule's result in $\mathbb B_?$ |
-| W10 | decide | update | $d_n \in \mathcal D$ |
-| W11 | state $x_n$ | update | $\sigma_{n,c}$; the tokens read |
-| W12 | disturbances | update | $(w_n, o_n) \in \mathcal W \times O$ |
-| W13 | update | state $x_{n+1}$ | $X$ (the temporal loop) |
-| W14 | decide; state $x_n$, $x_{n+1}$; update | log | $\mathcal D$; $X$; $O$ |
-| W15 | log | partitions | $z_e$; $Z_n \to Z_{n+1}$ |
-
-A refusal at intake or identify goes straight to the log (W14 from decide carries it).
+| W8 | state check | decide | $\mathbb B_?$, with reasons and $\mathrm{Warn}$; $\sigma_{n,c}$ and the tokens read |
+| W9 | estimate | decide | $\Delta \in \mathbb R^m$; the rule's result in $\mathbb B_?$; the oracle inputs' tokens |
+| W10 | decide | update | $d_n \in \mathcal D$; $u_n$; $\sigma_{n,c}$ and the tokens the checks read |
+| W11 | state $x_n$ | update | the current $\sigma_{n,c}$ and tokens, at landing |
+| W12 | disturbances | update | $(w_n, \omega_n) \in \mathcal W \times \Omega$ |
+| W13 | update | state $x_{n+1}$ | $X$: the temporal loop |
+| W14 | intake; identify | raw event log | the refusal that ended the action |
+| W15 | decide | raw event log | $d_n$; $u_n$; $\alpha$ and $\rho(\alpha)$; $\mathrm{Warn}$; $\Delta$ |
+| W16 | update | raw event log | $x_n$, $x_{n+1}$; $o_n$ |
+| W17 | raw event log | logging policy | $\mathcal E_n$ |
+| W18 | logging policy | logging pipeline | each triggered event with its payload |
+| W19 | logging pipeline | partitions | $z_e$, with envelope and link; $Z_n \to Z_{n+1}$ |
 
 **Map from diagram to DAG.**
 - The act's checks of section 5.2 are ranks 3 to 5; $d_n$ is rank 5.
-- $\sigma_{n+1}$, $\xi_{n+1}$ and $o_n$ come from rank 6, and $Z_{n+1}$ from rank 7.
+- $\sigma_{n+1}$, $\xi_{n+1}$ and $o_n$ come from rank 6, and $Z_{n+1}$ from ranks 7 to 9.
 - $\varphi_n$, $L_n$ and the derived kinds the checks need are read or computed inside ranks 3 and 4, and only there.
 - The listing $\Lambda_n^\alpha$ is not part of the act: it is the listing operation (C-B5.3), which runs ranks 2 to 4 for each candidate and stops before rank 5.
 
 **Where the losses sit.** The chief engineer's $y = \mathrm{Loss}(x,u)$ and the log are outputs, which `gds-core` would draw as ControlAction blocks ("Output observable y = C(x, d)", `blocks.md`), and terms.md maps the vector to `StateMetric`. Here $L$ is computed inside the estimate, at rank 4, because it is computed only where an action needs an estimate and feeds the decision (C-P3.6; C-K4). That difference is section 7, Δ-15.
 
-**Proposition 5.** Within a step every arc goes from a lower rank to a higher one, so one step is a DAG. Between steps there are only two kinds of arc: from rank 6 at $n$ into the state at $n+1$ (the temporal loop on $X$), and from rank 7 at $n$ to rank 7 at $n+1$ (the partition heads, store state outside $X$). So the graph unrolled over any number of steps is a DAG.
+**Proposition 5.** Within a step every arc goes from a lower rank to a higher one, so one step is a DAG. Between steps there are only two kinds of arc: from rank 6 at $n$ into the state at $n+1$ (the temporal loop on $X$), and from rank 9 at $n$ to rank 9 at $n+1$ (the partition heads, store state outside $X$). So the graph unrolled over any number of steps is a DAG.
 
-*Proof.* The arcs of section 4.1 go forward in rank. Three facts rule out a backward arc:
+*Proof.* The arcs of section 4.1 and the wires W1 to W19 go forward in rank. Three facts rule out a backward arc:
 - a derived kind is computed by its authority from observed inputs and read at rank 3, never from an estimate (C-P1.8);
 - a guard reads no estimate; only the rule at rank 4 does (C-K2.4; F-B16);
-- no check reads the log (C-P4.6; C-K6.7; F-B28).
+- no check reads the raw event log or the stores (C-P4.6; C-K6.7; F-B28).
 
 Both kinds of arc between steps run forward in time. $\square$
 
 This is `gds-core`'s check G-006, covariant acyclicity within an evaluation, with covariant temporal arcs as the only arcs across a step (`docs/framework/guide/verification.md`, G-006; `blocks.md`, Temporal Loop). The partition heads are a second temporal arc that `gds-core`'s state does not hold.
 
-Proposition 5 is also a design constraint: the three facts must survive every later change. A guard that read the log would join the case's history to admissibility, which F-B38 holds as future scope, and would add an arc from rank 7 into rank 3.
+Proposition 5 is also a design constraint: the three facts must survive every later change. A guard that read the log would join the case's history to admissibility, which F-B38 holds as future scope, and would add an arc from the stores into rank 3.
 
 ### 5.4 Two readings of the agents in GDS
 
@@ -508,29 +530,46 @@ In the step DAG the agents are exogenous: their proposals are BoundaryActions, a
 | each loss | $L_i : \hat X_D \to \mathbb R_{\ge 0}$, reading $\beta_i$ | C-P3, C-K3 |
 | each rule | $\mathrm{rule}(a) : \mathbb R^m \to \mathbb B$ | C-P3, C-K4 |
 | the trigger | $T : \mathfrak E \to \mathbb B$ | C-P4, C-K5, C-K6 |
-| the roles and permissions | $\mu : \text{claims} \to 2^R$; $\Gamma \subseteq R \times (A \cup \mathrm{Pl} \cup \ldots)$ | C-P5, C-K1 |
-| the write scopes | $\mathrm{Sc} : S \cup (S \times Q) \to 2^K$ | C-K2 |
+| the roles and permissions | $\mu$: a claim to $2^R$; $\Gamma \subseteq R \times (A \cup \mathrm{Pl} \cup \{(s,\text{confirm})\})$ | C-P5, C-K1 |
+| the write scopes | $\mathrm{Sc} : S \cup \bigcup_s \{s\} \times Q(s) \to 2^K$ | C-K2 |
 
-**Assembly is type checking.** A coupling is a typed wiring between two parts' symbols. Assembly checks that every name a coupling uses resolves in the parts it joins, that each wiring has the type its slot requires, and that no wiring fills a structural zero of $M$ (couplings.md M-1 to M-4; the C-P and C-K refusals). A class that assembles is well typed: every map of sections 2 to 4 is defined on its arguments, and the step DAG of section 5.3 exists.
+**Assembly is type checking.** Each coupling fills parameters of the block slots of section 5.3. Assembly checks that every name a coupling uses resolves in the parts it joins, that each filled parameter has the type its slot requires, and that no coupling fills a structural zero of $M$ (couplings.md M-1 to M-4; the C-P and C-K refusals). Once gaps G-1, G-5, G-7, G-8, G-10 and G-11 are closed, and assembly also checks that derivations form no cycle (Proposition 4's premise), a class that assembles is well typed: every map of sections 2 to 4 is defined on its arguments, and the step DAG of section 5.3 exists.
 
 **The game a class instantiates.** A well-typed class, with an instance's actors, defines a game:
 - players: the actors, grouped into populations by role set (section 2.5);
 - each player's admissible actions in state $x$: $U_\alpha(x)$;
 - strategies: decision rules from a player's listing to $\mathcal U \cup \{\text{none}\}$ (section 5.4);
-- shared dynamics: $f$, with disturbances $w$ and $o$;
-- information: the listing, an observation that may be stale (section 4.6);
+- shared dynamics: $f$, with disturbances $w$ and $\omega$;
+- information: a listing, an observation that may be stale (section 4.6);
 - a common objective: the loss vector $L$, shared by every player.
 
-The game is cooperative in the sense of cooperative control: there is one shared objective and no per-player payoff (section 7, Δ-8). The improvement rule makes the shared objective a potential for the actions it governs. Under the directional rule with weights $\nu$, take $\Phi = \nu^{\top} L$. Every action that C-K4 names is admitted only if its estimate does not increase $\Phi$. Under the elementwise rule, every such action is admitted only if its estimate increases no loss: an estimated Pareto improvement. This is the descent property of a potential game, with three limits, each from the records:
-- it holds for estimates, not outcomes (section 4.6);
-- it holds only for the actions C-K4 names; other actions and outside change may increase $\Phi$;
-- under inform only, nothing is enforced.
+The game is cooperative in the sense of cooperative control: there is one shared objective and no per-player payoff (section 7, Δ-8). With one shared cost the game is an identical-interest, or team, game. Under a declared weighting $\nu$, $J = \nu^{\top} L$ is a potential for it, with or without a rule. What the improvement rule adds is a constraint on the actions C-K4 names: estimated descent.
+- Under the directional rule with weights $\nu$, such an action is admitted only if its estimate does not increase $J$.
+- Under the elementwise rule, such an action is admitted only if its estimate raises no loss: an estimated weak Pareto improvement, so $\nu^{\top} L$ is estimated non-increasing for every $\nu \ge 0$. A single scalar potential exists only under a declared weighting.
+- Under inform only, nothing is enforced.
 
-**Analysing a game: expected and measured losses.** A game can be analysed two ways, and the difference between them is part of the analysis. Over a run of steps $0, \ldots, N$:
+Three limits hold, each from the records:
+- descent holds for estimates, not outcomes (section 4.6);
+- it holds only for the actions C-K4 names; other actions and outside change may increase $J$;
+- it constrains each admitted action, not the order in which actions arrive.
 
-- **Expected reduction.** The sum of the estimates of the actions that landed with one, $E_N = -\sum_{n \le N,\; a_n \in \operatorname{dom}(\mathrm{rule}),\; \text{landed}} \Delta(\hat\xi_n, u_n)$. It says what the players intended, under the rule, by their predictions. It is read from the record where metric computations are logged ($N_B$; CA 2.4).
-- **Measured change.** $L(\hat\xi_{N}) - L(\hat\xi_0)$, from losses computed on observations at the two times. The base computes losses only where an action needs an estimate (C-P3.6), so a measurement is an analysis's read of the systems, or an estimate that a later step happens to compute; computing it on a schedule is section 7, Δ-12.
-- **The gap.** $L(\hat\xi_{N}) - L(\hat\xi_0) = -E_N + \mathrm{Res}_N$. The residual collects the four causes of section 4.6: outside change, the effects of actions with no estimate, declared outcomes in place of writes, and error in the oracle or the as-if read.
+**Analysing a game: expected and measured losses.** A game can be analysed two ways, and the difference between them is part of the analysis. Take a run of steps $0, \ldots, \bar n - 1$, with one version of the metric vector throughout (C-P3.1; a change of version makes the two ends incomparable).
+
+- **Expected reduction.** The sum of the estimates of the actions that landed with one:
+
+  $$
+  \mathrm{Exp}_{\bar n} = -\sum_{n < \bar n,\; a_n \in \operatorname{dom}(\mathrm{rule}),\; \text{landed}} \Delta(\hat\xi_n, u_n).
+  $$
+
+  It says what the players intended, by their predictions. It is read from the record where metric computations are logged ($N_B$; CA 2.4).
+- **Measured change.** $L(\check\xi_{\bar n}) - L(\check\xi_0)$, from losses computed on an analysis's full observations at the two times. The base computes losses only where an action needs an estimate (C-P3.6), so a measurement is an analysis's read of the systems; computing it on a schedule is section 7, Δ-12.
+- **The residual,** defined as the difference:
+
+  $$
+  \mathrm{Res}_{\bar n} := L(\check\xi_{\bar n}) - L(\check\xi_0) + \mathrm{Exp}_{\bar n}, \qquad\text{so}\qquad L(\check\xi_{\bar n}) - L(\check\xi_0) = -\mathrm{Exp}_{\bar n} + \mathrm{Res}_{\bar n}.
+  $$
+
+  It collects the causes of section 4.6: outside change, the effects of actions with no estimate, declared outcomes in place of writes, and error in the as-if read. The same oracles compute both sides, so an oracle's own bias does not show in the residual; only its inconsistency does.
 
 A game whose expected reduction is large and whose residual is small is achieving what its players predict. A large residual says the predictions or the information are wrong, and its pattern across steps says which: drift with no actions is outside change, and error concentrated on one action kind is that kind's estimate. The base supplies the estimates, the record and the declarations. The analysis is an analyst's, outside the base.
 
@@ -541,16 +580,16 @@ A game whose expected reduction is large and whose residual is small is achievin
 | Object | Records | Logical block | `gds-core` |
 |---|---|---|---|
 | $X_D$, kinds, derived kinds | C-P1; F-B28 | LB12 | state space; Entity variables typed by TypeDef (`glossary.md`; `formal-representability.md`, Definition 1.3) |
-| $\hat\xi$, tokens, adapter reads | C-B1.1 to C-B1.5 | LB12 | a read of the state inside the policy |
-| $w$; $o$ | F-B23; C-B1.3; C-B1.7; C-B5.15 | LB12 (noticed, never overwritten) | disturbances (`disturbance-formalization.md`) |
+| $\hat\xi$, tokens, adapter reads | C-B1.1 to C-B1.5 | LB12 | an exogenous signal read inside the policy (Δ-17) |
+| $w$; $\omega$, with $o = \mathrm{ans}(\ldots)$ | F-B23; C-B1.3; C-B1.7; C-B5.15 | LB12 (noticed, never overwritten) | disturbances (`disturbance-formalization.md`); $o$ computed inside the Mechanism |
 | $\Sigma$, $\sigma$, $\tau_a$ | C-P2.1 to C-P2.3, C-P2.10; C-B5.16 | LB4, LB5, LB7 | state variables of a case entity; a Mechanism (Δ-15) |
 | $U_P^1$, guards, $\mathrm{Warn}$, deviations | C-P2.5 to C-P2.8; C-K2; C-B5.12, C-B5.13 | LB6, LB8 | $U_x$; AdmissibleInputConstraint with $A_{\mathrm{deps}}$ |
 | $\delta_{a,p}$, $\mathrm{Sc}$, $\mathrm{Wr}$ | F-B17, F-B24, F-B25; C-K2.5 to C-K2.7 | LB12, LB6 | a Mechanism and the state it `updates` |
 | $L$, $\Delta$, $\ell_i$, $\mathrm{cond}_i$, $\beta_i$, $\varepsilon$, rules | C-P3; C-K3; C-K4; C-B2 | LB9 | `StateMetric` in terms.md; here computed inside a Policy (Δ-15); versions and tolerances as parameters |
-| $T$, $\mathrm{Log}$, $\mathrm{Env}$, $Z$ | C-P4; C-K5; C-K6; C-B3 | LB10 | output map; store state outside $X$ |
+| $\mathcal E_n$, $T$, $\mathrm{Log}$, $\mathrm{Env}$, $Z$ | C-P4; C-K5; C-K6; C-B3 | LB10 | output map; store state outside $X$ |
 | $\mu$, $\rho$, $\Gamma$, $U_R$ | C-P5; C-K1; C-B4 | LB11 | a constraint on decisions; agents as BoundaryActions or Policies (5.4) |
 | the step map, ranks, the listing | `coupling-analysis.md` 4; C-B5.3 to C-B5.18 | LB8 | $h = f \circ g$; `>>` composition; G-006 |
-| the matrix $M$ and assembly | `coupling-analysis.md` 2.1; couplings.md M-1 to M-4; C-P/C-K refusals | LB1 to LB3 | wiring; building and verifying a GDSSpec |
+| the matrix $M$ and assembly | `coupling-analysis.md` 2.1; couplings.md M-1 to M-4; C-P/C-K refusals | LB1 to LB3 | block parameters; building and verifying a GDSSpec |
 | the five operations | C-B5.1 | LB13 | none: the surface is byoo's |
 
 Every logical block LB1 to LB13 appears in the third column, and every object of sections 2 to 4 has a block. This is the check by which the package architecture can be evaluated against the functional one.
@@ -566,19 +605,20 @@ Each row says what the spec follows and what the records say. Rows marked **deci
 | Δ-1 **decision** | The role policy says which actions are admissible given the lifecycle state | The role factor reads only roles and the action's name; state dependence is the process's | $U_\alpha = U_R \cap U_P$: the role factor reads no state, which is acting through the laws of motion | If a grant may name a stage ($\Gamma \subseteq R \times A \times S$): mission R-4 and R-16; F-B12, F-B14; CA-7, CA-16 and `coupling-analysis.md` 2.3; C-K1.1 (which refuses a stage name in a grant), C-K1.4, C-P5.4, C-P5.5, C-B5.8; logical.md CN-28; terms.md's Role check row; Proposition 2. A stage-specific grant is otherwise written as an action afforded only in that stage |
 | Δ-2 **decision** | Couplings are optional, layered on the primary policies | Five are optional by their Present-when; C-K1 is required in every class, and a class without it is refused (C-K1.2) | As the records | If C-K1 becomes optional, and its absence means roles are unconstrained ($U_R = \mathcal U$): C-K1.2, C-K1.5, C-K1.6, matrix row 2-5's Present when and the M-2 test, and R-16's "permits ... when the coupling grants it" |
 | Δ-3 **decision** | $y_i = \mathrm{Loss}_i(x,u)$ on the whole state | Losses read domain kinds only (C-K3; C-P3.7) | $L$ on $\hat\xi$; $u$ enters through $\hat\xi^{+}$ | If a loss may read case positions (for example the time a case has spent in a stage): a process–metric binding beside C-K3, and C-P3.7 |
-| Δ-4 **decision** | $\mathrm{Trigger}(x,u)$, a predicate on state and action | A trigger is a set of event kinds (C-P4.1, C-P4.2, C-K5, C-K6) | $T$ on events | If a trigger may also test a named condition on observed state, as a guard does: C-K5, C-K6 and C-P4.2 gain a condition form; C-K5.1, which bars domain facts from the process–logging coupling; and matrix row 2-4 |
+| Δ-4 answered (26 Dec 09:53) | $\mathrm{Trigger}(x,u)$, a predicate on state and action | A trigger is a set of event kinds (C-P4.1, C-P4.2, C-K5, C-K6) | His later direction puts the logging policy on the raw event log, as the records do: $T$ on events | Nothing, unless he rules that a trigger may also test a named condition on observed state: then C-K5, C-K6 and C-P4.2 gain a condition form; C-K5.1, which bars domain facts from the process–logging coupling; and matrix row 2-4 |
 | Δ-5 note | The domain ontology is the state space $X$ | The case position is the process's (C-P2.3); terms.md maps "State space (X)" to the kinds of fact, and C-P1 rests on rec 4 (`trade-studies/gds-core.md`) for it | $X = X_D \times \Sigma_\varnothing^{\,C}$ | terms.md's row and C-P1's rec 4 sentence would name $X_D$, not $X$ |
 | Δ-6 **decision** | The code is built on DSG's GDS modeling work | Rec 4: `gds-core` vocabulary only, no structure and no dependency (`MISSION-2.md`, Agent's defaults: "surveyed, never a dependency"; `contracts/README.md` section 2; `trade-studies/gds-core.md`) | GDS is the formal language in which the functional architecture is stated. The code takes no GDS structure and no dependency, so rec 4 holds as written | Building the code on GDS structure is the trade study's G1, which review-package 4.7 says reopens rec 1 and the structure of every part; that is its reach. Also `contracts/README.md` section 2, terms.md's mapping, `trade-studies/gds-core.md`, review-package 4.7, and the wording of C-P1, C-P3 and C-K2. A dependency on `gds-framework` would also change the mission's default |
 | Δ-7 note | — | One writer per partition (C-B3.8) | Event-indexed time; interleaving of single writes is serialisable (Proposition 3) | Nothing |
 | Δ-8 note | Losses are surrogates | One shared vector; agents' utilities are not modeled | A class declares no utility node; an analysis adds them | A per-role objective would be a new declaration, future scope |
 | Δ-9 decision (terms only) | — | terms.md: Policy and Decision have no counterpart, since decisions are the operators' | The base's checks are Policy blocks, and $d_n$ is a decision of the step; agents' choices are decisions in the influence diagram (5.4) | terms.md's two rows |
 | Δ-10 decision (terms only) | — | terms.md maps $U_x$ to the process factor alone | $U_x$ corresponds to $U_\alpha$, the role factor included | terms.md's row |
-| Δ-11 note | $x^{+} = f(x,u)$ | The base owns no domain state: outside change $w$ and the adapter's answer $o$ enter the update, and the base computes no $\delta$ (F-B23, F-B28; C-B1.7) | $f(x, d, (w, o))$ | Nothing; the frame is refined, not changed |
+| Δ-11 note | $x^{+} = f(x,u)$ | The base owns no domain state: outside change and the answering systems enter the update, and the base computes no $\delta$ (F-B23, F-B28; C-B1.7) | $f(x, d, (w, \omega))$ | Nothing; the frame is refined, not changed |
 | Δ-12 **decision** | $y_i$ as an output of every step | Losses are computed only where the process calls for them (C-P3.6; F-B18; mission R-7) | $y_i$ read as the loss after the proposed action, computed only for estimates | If loss levels are to be reported at every step or on a schedule: C-P3.6, C-K4.5, F-B18 and mission R-7 |
 | Δ-13 note | Roles lump actors into populations | Roles overlap: an actor may hold several (C-B4) | Populations are classes of actors with the same role set | Nothing |
-| Δ-14 note | The log, appended, forms a trajectory | A GDS trajectory is a sequence of states, which byoo never rebuilds (terms.md: not mapped; F-B28) | The partitions are the output record; the state trajectory is not held | Nothing |
+| Δ-14 note | The log, appended, forms a trajectory | A GDS trajectory is a sequence of states, which byoo never rebuilds (terms.md: not mapped; F-B28) | The partitions are byoo's record of its own behaviour; the state trajectory is not held | Nothing |
 | Δ-15 decision (terms only) | — | terms.md maps the metric vector to `StateMetric`, and gives Mechanism only to a declared write landed through an adapter | $L$ is computed inside the estimate, a Policy, because it feeds the decision; the case position's update $\tau_a$ is a Mechanism too | terms.md's StateMetric and Mechanism rows |
 | Δ-16 **ruled** (26 Dec) | Track which specific actor did what; permission by role | Logged events are attributed to the actor (F-B32, F-B34; R-8); an ordinary landing is logged only if the class's policy names it (F-B31; C-P4.1); deviations always (C-P2.7) | His ruling: every landing is logged as a base event, attributed to the actor, as a deviation is | F-B31, C-P4.1, C-K5.6 and mission R-9, in the contract revision after M5 |
+| Δ-17 decision (terms only) | — | terms.md maps GDS's "Exogenous signal; BoundaryAction" to "an observation, or an outside change", and "Disturbance" to outside change only | The proposal is the BoundaryAction; an observation is an exogenous signal read inside $g$; the disturbances are outside change and the answering systems' disposition | terms.md's two rows |
 
 ### 7.2 Gaps in the records the formalisation exposes
 
@@ -590,14 +630,15 @@ These are defects in the contracts, not differences of frame. They are fixed in 
 | G-2 | Whether a deviation may write beyond the scope of its stage and step | Proposition 1 | C-P2.7 or C-K2.6 |
 | G-3 | The read of a state as if an action had landed is recorded as a gap in C-B1, while C-K3.6 relies on it | $\hat\xi^{+}$ | C-B1 |
 | G-4 | Which guards a deviation place departs from | $\mathrm{cov}(\varpi)$ | C-P2.7 |
-| G-5 | How a case's position follows each declared outcome of a declined write ("as the outcome says", C-B5.15) | $\tau_a$ under $o$ | C-P2 or C-B5.15 |
+| G-5 | How a case's position follows each declared outcome of a declined write ("as the outcome says", C-B5.15) | section 2.2's table | C-P2 or C-B5.15 |
 | G-6 | Which scope bounds a start action's writes, when no case position exists yet (C-P2.10 against C-K2.5) | $\mathrm{Sc}(\varnothing; a, p)$ | C-K2.5: the scope of the position the start action creates |
 | G-7 | Whether a kind may derive from a derived kind, and that derivations form no cycle (C-P1.8 is silent) | $\mathrm{Reach}^{*}$; Proposition 4 | C-P1.8 |
-| G-8 | A condition on the case position alone: CA section 5, row 1 allows it with no coupling, but under C-P2.5 the process defines no condition and under C-K2.2 and C-K2.3 every named condition reads domain kinds | $\Phi$ | C-P2.5 or C-K2.3 |
-| G-9 | Atomicity of an action's several writes, and of the position test with writes to outside systems (C-B1.6; C-B5.15) | Proposition 3; step 6 | C-B5.14 and C-B5.15 |
+| G-8 | A condition on the case position alone: CA section 5, row 1 allows it with no coupling, but under C-P2.5 the process defines no condition and under C-K2.2 and C-K2.3 every named condition reads domain kinds | $\mathcal C$ | C-P2.5 or C-K2.3 |
+| G-9 | No atomicity across systems is a recorded decision (C-B5.15). What is missing is how the position moves when some of an action's writes land and others are declined or stale, and whether the position test is atomic with a write to an outside system | Proposition 3; section 4.5 | C-B5.14 and C-B5.15, with G-5 |
 | G-10 | How a grant of a confirm step enters the role check: LB5 and C-K1.6 say a role holds the step, while C-K1.4 and C-B5.8 key the check by the action's name alone | $\Gamma$, $U_R$ | C-K1.4 and C-B5.8 |
 | G-11 | For which parameters a listing row is evaluated, where a check depends on them | $\Lambda_n^\alpha$ | C-B5.3 |
-| G-12 | Which store a triggered event is written to (the C-K5 interface and C-K6 leave it open) | section 2.4 | C-K5 and C-K6 |
+| G-12 | How a trigger names the store it writes to; already recorded as open in C-K5's interface ("a gap left to C-B3") | section 2.4 | C-P4.1 or C-B3 |
+| G-13 | The raw event log is not named in the records, nor whether it is kept once the pipeline has run | section 2.4 | C-P4 and C-B3 |
 
 ## 8. A worked example
 
@@ -610,8 +651,8 @@ This is a synthetic letter-of-support class, derived to show section 5.2's const
 
 **Process.**
 - Stages: intake (entry), drafting (with an AICC loop) and signed. Statuses $\Theta = \{\text{open}, \text{done}\}$.
-- Event kinds: draft confirmed, in $E_P$.
-- Actions, each affordable only at the position it starts from, with $\tau$ and writes:
+- Event kinds: draft accepted, in $E_P$, raised when accept\_draft lands.
+- Actions, each afforded only at the position it starts from, with $\tau$ and writes:
 
 | Action | From | To | Writes |
 |---|---|---|---|
@@ -620,15 +661,15 @@ This is a synthetic letter-of-support class, derived to show section 5.2's const
 | ask\_writer | (drafting, ask, open) | (drafting, ingest, open) | none |
 | write\_draft | (drafting, ingest, open) | (drafting, conform, open) | draft |
 | review\_draft | (drafting, conform, open) | (drafting, confirm, open) | none |
-| confirm\_draft, $p = $ accept | (drafting, confirm, open) | (signed, no step, open) | none |
-| confirm\_draft, $p = $ return | (drafting, confirm, open) | (drafting, ask, open) | none |
+| accept\_draft | (drafting, confirm, open) | (signed, no step, open) | none |
+| return\_draft | (drafting, confirm, open) | (drafting, ask, open) | none |
 | sign | (signed, no step, open) | (signed, no step, done) | signature |
 
-- Guards: confirm\_draft MUST have complete $= \top$, a named condition reading complete. No guard rests on gap G-8.
+- Guards: accept\_draft MUST have complete $= \top$, a named condition reading complete. return\_draft has no guard, so a case at confirm can always move. No guard rests on gap G-8.
 
 **Metric vector.** One loss, missing sections, with input name text, the identity conditioning map, tolerance $\varepsilon = 0$, and the elementwise rule declared.
 
-**Logging policy.** One store, the case log, with retention of one year, partitioned by case and time as the base fixes.
+**Logging policy.** One store, the case log, with retention of one year, partitioned by case and time as the base fixes. It names draft accepted ($N_P$) and no base kinds ($N_B = \emptyset$); every landing goes to the case log by the ruling on Δ-16.
 
 **Roles.** Roles requester, writer and signer. The mapping $\mu$ takes the synthetic groups requesters, writers and signers to the roles of the same names.
 
@@ -636,28 +677,28 @@ This is a synthetic letter-of-support class, derived to show section 5.2's const
 - C-K1, $\Gamma$:
   - (requester, open), (requester, submit), (requester, ask\_writer);
   - (writer, write\_draft), (writer, review\_draft);
-  - (signer, confirm\_draft), (signer, sign);
+  - (signer, accept\_draft), (signer, return\_draft), (signer, sign);
   - (signer, (drafting, confirm)), as C-K1.6 requires.
 - C-K2:
-  - complete is read by the confirm guard;
+  - complete is read by the accept guard;
   - $\mathrm{Sc}(\text{intake}) = \{\text{request}\}$, $\mathrm{Sc}(\text{drafting}) = \{\text{draft}\}$, $\mathrm{Sc}(\text{drafting}, \text{ingest}) = \{\text{draft}\}$, $\mathrm{Sc}(\text{signed}) = \{\text{signature}\}$;
   - all other step scopes are empty.
 - C-K3: the loss's input text is bound to draft.
 - C-K4: write\_draft, under the elementwise rule.
-- C-K5: draft confirmed, logged to the case log with the case position.
+- C-K5: draft accepted, logged to the case log with the case position.
 
 **The diagram.**
-- Chance nodes: request, draft and signature; the case position, on the case plate; $\rho$, on the actor plate, one entry per role set; $w$, $\psi$ and $o$.
+- Chance nodes: request, draft and signature; the case position, on the case plate; $\rho$, on the actor plate; $w$, $\omega$ and $\psi$.
 - Deterministic nodes: complete, with an arc from draft in each slice; the condition node, with an arc from complete; $L$, with an arc from draft. The listing carries an estimate for write\_draft only.
 - Write arcs go only into request (from open, whose scope is that of (intake, no step, open)), into draft (from write\_draft at ingest, where $\mathrm{Sc} = \{\text{draft}\} \cap \{\text{draft}\}$), and into signature (from sign).
 - Every kind not derived has its persistence arc.
-- $Z_{n+1}$ has arcs from $d_n$ and the case position, for draft confirmed and the base's own events.
+- $Z_{n+1}$ has arcs from $d_n$, $o_n$ and the case positions, for every landing and for draft accepted.
 
 **Reach (Proposition 1).**
 - $\mathrm{Reach}(\text{requester}) = \{\text{request}\}$.
 - $\mathrm{Reach}(\text{writer}) = \{\text{draft}\}$, and $\mathrm{Reach}^{*}(\text{writer}) = \{\text{draft}, \text{complete}\}$.
 - $\mathrm{Reach}(\text{signer}) = \{\text{signature}\}$.
 
-**What this shows.** The signer decides whether the draft is accepted, but only by moving the case (confirm\_draft), never by writing the draft. This is the indirect reach of section 3.
+**What this shows.** The signer decides whether the draft is accepted, but only by moving the case (accept\_draft or return\_draft), never by writing the draft. This is the indirect reach of section 3.
 
 **The DAG.** It is figure 9 with these nodes. It is acyclic by Proposition 5, and the derivation graph (draft to complete) is acyclic, so Proposition 4 applies. Complete is computed by its authority and read at rank 3, and the loss only inside the estimate at rank 4.

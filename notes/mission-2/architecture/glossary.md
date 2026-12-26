@@ -7,9 +7,32 @@
 | **Sources crosswalked** | byoo's records (`terms.md` and the architecture records), `gds-core` (the reference clone at `1285009`, cited by file), multi-agent influence diagrams (Koller and Milch, 2003), and `math-spec.md`'s symbols |
 | **Relation to other glossaries** | `terms.md` remains the record of Mission 2's terms and of their sources. `glossary.yaml` remains the first mission's. Where this glossary's canonical term differs from `terms.md`, the crosswalk shows both, and new text uses the canonical term |
 
-**How to read the tables.** The canonical term comes first. "Records" is byoo's own name. "GDS" is `gds-core`'s. "MAID" is the influence-diagram name. A dash means the source has no counterpart. Symbols are `math-spec.md`'s.
+**How to read the tables.** The canonical term comes first. "Records" is byoo's own name, from `terms.md` where it has one. "GDS" is `gds-core`'s. "MAID" is the influence-diagram name. A dash means the source has no counterpart. Symbols are `math-spec.md`'s. Where `math-spec.md` section 5.4's two readings of the agents differ (agents outside the base as BoundaryActions, or inside the model as Policies), the row says which.
 
-## 1. The system and its state
+## 1. What byoo is
+
+| Canonical term | Meaning | Records | GDS | MAID |
+|---|---|---|---|---|
+| Machine-mediated standard operating procedure | The layman's view: a procedure carried out by people or programs through an MCP server that checks each step | an executable SOP; a deployed instance | — | — |
+| Common operating picture | A shared view of where every case stands, once reporting pipelines are attached to the record | — (reporting is outside the base) | — | — |
+| Cooperative control problem | The engineer's view: agents with one shared objective acting on shared dynamics under constraints | a concrete class | a GDSSpec with agents as Policies | — |
+| Potential game | A game in which one scalar function tracks every player's gain; with one shared cost, any declared weighting of the losses is one | a class's metric vector under a declared weighting | — | — |
+| Heterogeneous agent types | Players differing in what they may do, here by role | role sets | — | the actor plate, grouped by role set |
+| Discrete event system | A system whose state changes at events, here the proposals processed, not at clock ticks | the step index $n$ | — | the slices |
+| Model, not the world | The state byoo observes is a model of systems it does not own; the authoritative systems hold the world | F-B23, F-B28: read, never rebuilt; outside change noticed, never overwritten | — | — |
+
+## 2. Levels
+
+| Canonical term | Meaning | Records | GDS | MAID |
+|---|---|---|---|---|
+| Functional architecture | What the system must do and refuse, as mathematics, block diagrams and influence diagrams | `functional.md`; `math-spec.md` | a GDSSpec and its canonical form | the diagram of a class |
+| Logical architecture | The modules and the typed wires between them: any policy works if it meets its data standard and every wire's types match | `logical.md`; the contracts | blocks and wiring | — |
+| Physical architecture | The package: abstract base classes, and worked examples showing a user can bring their own ontology | Mission 2's package; the catalogue examples | — | — |
+| Reference architecture | The canonical form: the types, the order of checks, the step map and the wirings that may exist | byoo, the base | the GDS framework | — |
+| Game | Players with admissible actions, shared dynamics and one shared objective | a concrete class, with an instance's actors | a GDSSpec with agents as Policies (reading 2) | a multi-agent influence diagram |
+| Instance of the game | One running game, with actual players and plant | deployed instance | — | — |
+
+## 3. The system and its state
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
@@ -22,80 +45,77 @@
 | Derived variable | A state variable computed from others by its authority, never written | $K^{\mathrm{der}}$ | derived kind (C-P1.8) | — | deterministic node |
 | Trajectory | The sequence of states | $(x_n)_{n \ge 0}$ | not held (F-B28) | trajectory | the unrolled slices |
 
-## 2. Dynamics
+## 4. Dynamics
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
-| Laws of motion; state transition map | How the state changes when an action lands | $f$; $\tau_a$; $\delta_{a,p}$ | the process ontology (with the domain's declared writes) | state update map $f$; Mechanism | arcs into slice $n+1$ |
-| Step | One application of the step map, one proposal processed | index $n$ | one action's pass through the checks | one evaluation of $h = f \circ g$ | one slice |
-| Control input; action | What an agent proposes | $u \in \mathcal U$ | proposal; action | input; decision $d$ | decision node $u_n^\alpha$ |
-| Admissible action set; input constraint | The actions permitted in a state | $U_\alpha(x) = U_R \cap U_P$ | the admissible set; the role and state checks | $U_x$; `AdmissibleInputConstraint` | the listing's rows |
+| State update map | How the state changes when a decision is applied | $f$; $\tau_a$; $\delta_{a,p}$ | the process ontology's moves, with the domain's declared writes | state update map $f$; Mechanism | arcs into slice $n+1$ |
+| Step map | One full step: policy then update | $h = f \circ g$ | one action's pass through the checks | state transition map $h$ | one slice |
+| Laws of motion | The chief engineer's name for the process ontology's role: which moves exist and where they lead | $\tau_a$, $\mathrm{Aff}_P$ | process ontology | — | — |
+| Control input; action | What an agent proposes | $u \in \mathcal U$ | proposal; action | input; decision $d$ (reading 2) | decision node $u_n^\alpha$ |
+| Admissible action set; input constraint | The actions permitted to an actor in a state | $U_\alpha(x) = U_R \cap U_P$ | the role check and the state check together; `terms.md`'s "admissibility" is the process factor $U_P$ alone | $U_x$; `AdmissibleInputConstraint` (`math-spec.md` Δ-10) | — |
+| Affordance | Whether the process, and each system written, offers an action at a position | $\mathrm{Aff}_P$, $\mathrm{Aff}_S$ | affordance (C-P2.8; C-B5.12) | — | — |
 | Constraint | A condition an action must meet to be admissible | $\mathrm{guard}(a)$, $\varphi$ | guard (MUST and MUST NOT) | admissibility constraint | — |
 | Soft constraint | A condition that warns but never blocks | $\mathrm{Warn}$ | guard (SHOULD and SHOULD NOT) | — | — |
 | Constraint relaxation | An action outside a constraint, permitted at a declared place with a reason | $(a, p, c, \varpi, \text{why})$ | deviation (C-P2.7) | — | — |
-| Decision | The base's verdict on one proposal | $d_n \in \mathcal D$ | permit or refusal | decision (`terms.md` maps it to no counterpart: `math-spec.md` Δ-9) | deterministic node $d_n$ |
-| Disturbance | An input the controller does not choose, entering the update only | $w$, $o$ | outside change (F-B23); an adapter's answer | disturbance (`disturbance-formalization.md`) | chance nodes $w_n$, $o_n$ |
-| Reachable set | The state variables a role can change, through the process | $\mathrm{Reach}$, $\mathrm{Reach}^{*}$ | indirect reach (`coupling-analysis.md` 2.1) | — | — |
+| Decision | The base's verdict on one proposal | $d_n \in \mathcal D$ | permit or refusal | decision $d$ (reading 1; `terms.md` maps it to no counterpart: `math-spec.md` Δ-9) | deterministic node $d_n$ |
+| Disturbance | An input the controller does not choose, entering the update only | $w$, $\omega$ | outside change (F-B23); the answering systems' disposition | disturbance (`disturbance-formalization.md`; `terms.md` maps it to outside change only: Δ-17) | chance nodes $w_n$, $\omega_n$ |
+| Write reach | The kinds of fact a role can write, or change, through the process; a set of kinds, not of states, so not a reachable set in the control sense, nor `gds-core`'s reachability | $\mathrm{Reach}$, $\mathrm{Reach}^{*}$ | indirect reach (`coupling-analysis.md` 2.1) | — (its reachability is of states) | — |
 
-## 3. Observation and information
+## 5. Observation and information
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
-| Measurement; observation | A read of the state, each value with its token, source and time | $\hat\xi$ | a read through a domain adapter | exogenous signal | — |
+| Measurement; observation | A read of the state, each value with its token, source and time | $\hat\xi$ | a read through a domain adapter | an exogenous signal read inside $g$ (`terms.md` maps the exogenous signal to "an observation, or an outside change": Δ-17) | — |
 | Staleness | An observation no longer matching the state, because the state moved after the read | $\mathrm{tok}$ | stale (C-B5.14) | — | — |
-| Information set | What an agent knows when it chooses | $\Lambda_n^\alpha$ | the listing (C-B5.3) | — | the parents of a decision node |
-| Imperfect information | Agents choose on observations that may be out of date, without seeing one another's choices | | `math-spec.md` 4.6 | — | information arcs from the listing only |
+| Information set | What an agent knows when it chooses | $\Lambda_n^\alpha$ | the listing; `terms.md`'s "admissible set" (F-B21; LB13) | — | the parents of a decision node |
+| Imperfect information | Agents choose on observations that may be out of date, without seeing one another's choices | | `math-spec.md` 4.6 | — | information arcs from a listing, of the same step or earlier |
 | Prediction | The expected effect of an action on the losses | $\Delta(\hat\xi, u)$ | estimate | — | deterministic node $\Delta_n$ |
-| Realised outcome | What happened after the action, observed later | $L(\hat\xi_{n'}) - L(\hat\xi_n)$ | — (seen only through a later computation or the log) | — | — |
-| Output map | What a step emits apart from the state | $\mathrm{Ev}$, $T$, $\mathrm{Log}$ | logging policy | ControlAction, $y = C(x, d)$ | deterministic node $Z_{n+1}$ |
-| Event-triggered recording | Recording only when a declared event occurs | $T$ | trigger; logging policy | — | — |
-| Record | The append-only output of every step, never read back by a check | $Z$ | log; store; partition | — (not state) | — |
+| Realised outcome | What happened after the action, observed later | $L(\hat\xi_{n'}) - L(\hat\xi_n)$ | — (seen only through a later computation or the record) | — | — |
+| Output map | What a step emits apart from the state | $\mathrm{Ev}$, $T$, $\mathrm{Log}$ | the logging policy | ControlAction, $y = C(x, d)$ | deterministic node $Z_{n+1}$ |
+| Raw event log | Every event a step raises: the system's record of its own behaviour, before any filter | $\mathcal E_n$ | — (gap G-13) | — | — |
+| Event-triggered recording | Passing on only the events a declared trigger names, and every landing | $T$ | trigger; logging policy | — | — |
+| Controller event log; audit trail | The persistent, append-only record of what the system itself did and observed; not a plant historian, which records the plant's own history | $Z$ | log; store; partition; envelope (C-B3) | — (not state) | — |
 
-## 4. Objectives
+## 6. Objectives
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
-| Cost; loss | A non-negative measure of distance from the goal | $L_i \ge 0$ | loss; metric vector | `StateMetric` | deterministic node $L_n$ |
+| Cost; loss | A non-negative measure of distance from the goal | $L_i \ge 0$ | loss; metric vector | `StateMetric` (`terms.md`); here computed inside a Policy (Δ-15) | deterministic node $L_n$ |
+| Cost evaluator | What computes a loss's raw value from observed inputs | $\ell_i$ | oracle (C-B2) | — | — |
 | Performance specification | The band around zero within which a loss is good enough | $\varepsilon$ | tolerance | — | — |
 | Descent condition | The requirement that an action not increase the objective, by its prediction | $\mathrm{rule}(a)$ | improvement rule (elementwise, directional, inform only) | — | — |
-| Potential function | A scalar every admitted action is predicted not to increase | $\Phi = \nu^{\top} L$ | the directional rule's weighting | — | — |
-| Expected reduction | The loss reduction the landed actions' predictions add up to | $E_N$ | the sum of logged estimates | — | — |
-| Measured change | The change in the losses computed on observations at two times | $L(\hat\xi_N) - L(\hat\xi_0)$ | — (an analysis's read; `math-spec.md` Δ-12) | — | — |
-| Residual | Measured change less predicted change: outside change, unpredicted actions, declared outcomes, prediction error | $\mathrm{Res}_N$ | — | — | — |
+| Potential function | A scalar that tracks every player's gain; with one shared cost, any declared weighting of the losses | $J = \nu^{\top} L$ | the directional rule's weighting | — | — |
 | Utility | A player's payoff | — | none declared (`math-spec.md` Δ-8) | — | utility node, added by an analysis |
+| Expected reduction | The loss reduction the landed actions' predictions add up to | $\mathrm{Exp}_{\bar n}$ | the sum of logged estimates | — | — |
+| Measured change | The change in the losses computed on full observations at two times | $L(\check\xi_{\bar n}) - L(\check\xi_0)$ | — (an analysis's read; Δ-12) | — | — |
+| Residual | Measured change less predicted change: outside change, unpredicted actions, declared outcomes, inconsistency in the as-if read or the oracle | $\mathrm{Res}_{\bar n}$ | — | — | — |
 
-## 5. Agents, roles and identity
+## 7. Agents, roles and identity
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
-| Agent; player | Whoever proposes actions: a person or a program | $\alpha \in \mathcal A$ | actor | BoundaryAction, or a Policy (`math-spec.md` 5.4) | owner of a decision node |
-| Population; player type | Agents with the same roles, interchangeable to the base | role set | — | — | the actor plate |
+| Agent; player | Whoever proposes actions: a person or a program | $\alpha \in \mathcal A$ | actor; operator (`terms.md`) | BoundaryAction (reading 1), or a Policy (reading 2) | owner of a decision node |
+| Population; player type | Agents with the same roles, interchangeable to the base | role set | — | — | the actor plate, grouped by role set |
 | Role | A named set of permissions | $r \in R$ | role (C-P5) | — | — |
 | Permission assignment | Which roles may take which actions | $\Gamma$ | grants; role–process coupling (C-K1) | — | — |
 | Role-based access control | Agents hold roles and roles hold permissions; no check reads who the agent is | $U_R(\alpha)$ | the role check | — | — |
-| Identity; credential | A boundary signal: a token with the request, resolved once to roles; it sets no permission except through roles, and is carried to every logged event as attribution | $\rho(\alpha) = \mu(\text{claims})$ | credential; authority (C-B4); attribution (F-B32, F-B34) | — | the chance node $\rho$ |
-| Attribution; audit trail | The record of which specific actor did what, kept apart from permission | | logged events attributed by case, time and actor (F-B32; mission R-8) | — | — |
-| Feedback policy; decision rule | How an agent maps what it knows to an action | | the operator's choice (outside the base) | Policy | a decision rule |
+| Credential | What a request presents: a token sent with the message; never kept, and never in a refusal, event or log | | credential (C-B4.4) | — | — |
+| Verified identity | The issuer and subject the authority returns for a credential: the actor, carried to every logged event as attribution | $\alpha$; $\rho(\alpha) = \bigcup_\gamma \mu(\gamma)$ | verified identity (C-B4.3); authority (C-B4) | — | the chance node $\rho$ |
+| Attribution | The record of which specific actor did what, kept apart from permission | | logged events attributed by case, time and actor (F-B32; mission R-8) | — | — |
+| Feedback policy; decision rule | How an agent maps what it knows to an action | | the operator's choice (outside the base) | Policy (reading 2) | a decision rule |
 
-## 6. Structure
+## 8. Structure
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
-| Component | One of the five declarations a class supplies | | part | a block family | — |
-| Interconnection | A declared relation letting one component's map read another's | | coupling (C-K1 to C-K6) | wiring | arcs between parts' nodes |
+| Component | One of the five declarations a class supplies | | part | — | — |
+| Interconnection | A declared relation letting one component's map read another's; it fills parameters of block slots, and carries no data itself | $\Gamma$, $K_\varphi$, $\mathrm{Sc}$, $\beta$, $\mathrm{rule}$, $N_P$, $N_D$ | coupling (C-K1 to C-K6) | block parameters | arcs between parts' nodes |
 | Interconnection matrix | Which pairs of components may be interconnected | $M$ | the dependency matrix (`coupling-analysis.md` 2.1) | — | — |
 | Cross term | The dependence an interconnection adds to a map | | what a coupling lets a part read | — | — |
-| Interface | Where the controller meets the plant, reading or writing it | | adapter (domain); oracle (losses); authority (identity); store (record) | BoundaryAction; Mechanism | chance nodes |
+| Interface | Where the controller meets the plant or an outside system | | adapter (domain); oracle (losses); authority (identity); store (record) | BoundaryAction; Mechanism | chance nodes |
+| Block; computation slot | A place in the reference architecture that a computation fills, by the base, the class or the instance | ranks 0 to 9 (`math-spec.md` 5.3) | a check or step of the order of checks. `terms.md`'s "block" means something else: a lifecycle or an AICC loop, or a logical block LB; it does not take `gds-core`'s block | block | a node |
+| Wire; data-flow slot | A typed place for data to flow from one block to another | W1 to W19 (`math-spec.md` 5.3) | — | wiring; port | an arc |
 | Type | The set a policy's output lies in | $\mathbb B_?$, $\mathbb R_{\ge 0}$ | the base's declaration forms | TypeDef | — |
-| Well-formedness; type checking | The check that every wiring resolves and has its slot's type | | assembly (couplings.md M-1 to M-4; C-P and C-K refusals) | building and verifying a GDSSpec | — |
-| Block; computation slot | A place in the reference architecture that a computation fills, by the base, the class or the instance | ranks 0 to 7 | a check or step of the order of checks | block | a node |
-| Wire; data-flow slot | A typed place for data to flow from one block to another | W1 to W15 (`math-spec.md` 5.3) | — | wiring; port | an arc |
-| Computation DAG | One step as an acyclic graph of computations | ranks 0 to 7 | the order of checks (`coupling-analysis.md` 4) | composed blocks; G-006 | one slice |
-
-## 7. Levels
-
-| Canonical term | Meaning | Records | GDS | MAID |
-|---|---|---|---|---|
-| Reference architecture | The canonical form: the types, the order of checks, the step map and the wirings that may exist | byoo, the base | the GDS framework | — |
-| Cooperative game | Players with admissible actions, shared dynamics and one shared objective | a concrete class (with an instance's actors) | a GDSSpec with agents as Policies | a multi-agent influence diagram |
-| Instance of the game | One running game, with actual players and plant | deployed instance | — | — |
+| Well-formedness; type checking | The check that every coupling's names resolve and every filled parameter has its slot's type | | assembly (couplings.md M-1 to M-4; C-P and C-K refusals) | building and verifying a GDSSpec | — |
+| Computation DAG | One step as an acyclic graph of computations | ranks 0 to 9 | the order of checks (`coupling-analysis.md` 4) | composed blocks; G-006 | one slice |

@@ -76,6 +76,14 @@ Gathered from every record; each is named and not filled. "Phase 3" is detailed 
 | 20 | No statechart tool was surveyed, if the two blocks' own checks grow | `blocks-and-metrics.md`, "Losing options" | Phase 3 component study |
 | 21 | The granularity of a human's permission to an actor, if finer than core role-based access control | `functional.md` 5; `role-policy-authority.md`, Granularity | Future scope (mission G9) |
 
+## Added for the architecture review (M5)
+
+| File | What it is | Package |
+|---|---|---|
+| `review-figures.md`, `figures/f1` to `f7` | Seven figures matched to the records, for reviewing whether the architecture coheres | records, 26 Dec |
+| `math-spec.md`, `figures/f8-maid.svg`, `figures/f9-step-dag.svg` | The functional architecture as a multi-agent dynamical system in the GDS formalism: the parts and couplings as maps and cross terms, one step, the class as a multi-agent influence diagram and its computation DAG, the class as a cooperative game, the differences from the chief engineer's frame (Δ-1 to Δ-17) and the record gaps (G-1 to G-13) | WP14b |
+| `glossary.md` | The canonical glossary, in control-theory, cooperative-control and potential-game terms, with a crosswalk to the records, `gds-core`, the influence diagram and `terms.md` | WP14b |
+
 ## Status
 
 D-2 is complete as a proposal for the architecture review (M5). Under the scope, each unit was reviewed fresh and its findings fixed forward; the ACE accepts the package on a fresh reviewer's report, and the studies' recommendations are logged as ACE calls and held to M5. The chief engineer reviews D-2 with WP14's D-3 at M5, and decides the cut there.

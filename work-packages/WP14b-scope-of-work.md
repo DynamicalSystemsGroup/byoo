@@ -23,7 +23,7 @@ The functional architecture was written in prose and tables. The chief engineer 
 - **G3. One step and a trajectory.** The step map of one action (identify, the two checks, the estimate, decide, land, log), with refusals, outside change and the stale test, and the trajectory it generates.
 - **G4. The influence diagram and the DAG.** How to draw a class as a multi-agent influence diagram, and how that diagram maps to a computation DAG, within one step and unrolled in time, with the acyclicity argument.
 - **G5. The correspondence and the deltas.** A table from each object to the records' ids and to `gds-core`'s vocabulary, and a list of every place where his frame and the records differ, each as a decision for him.
-- **G6. One vocabulary, and the system as a cooperative game** (amended 26 Dec 09:40). A canonical glossary in control-theory, cooperative-control and potential-game terms, with a crosswalk to each source's names; and, in the spec, agents acting on observations that may be stale with outcomes that may differ from their estimates, identity kept at the boundary, and a class as typed policies that, once they type-check, instantiate a cooperative game.
+- **G6. One vocabulary, and the system as a cooperative game** (amended 26 Dec 09:40; extended by his directions of 09:43, 09:50, 09:53, 09:54 and 10:01, each recorded in `WP14b-decisions.md`). A canonical glossary in control-theory, cooperative-control and potential-game terms, with a crosswalk to each source's names; and, in the spec, agents acting on observations that may be stale with outcomes that may differ from their estimates, identity kept at the boundary, and a class as typed policies that, once they type-check, instantiate a cooperative game.
 
 ## Non-goals
 
@@ -54,7 +54,7 @@ The functional architecture was written in prose and tables. The chief engineer 
 ## Definitions of good and good enough
 
 - **Good:** he can read the spec and the two figures and decide at M5 whether the package architecture realises the functional architecture.
-- **Good enough:** D-1 to D-3 exist; R-1 to R-5 hold on the reviewer's report; no reviewer finding left without a disposition; the ACE's recorded acceptance.
+- **Good enough:** D-1 to D-4 exist (D-4 by the amendment of 26 Dec 09:40); R-1 to R-5 hold on the reviewer's report; no reviewer finding left without a disposition; the ACE's recorded acceptance.
 
 ## Agent's defaults
 
