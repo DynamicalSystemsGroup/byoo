@@ -1,0 +1,15 @@
+UNIT WP14-TIDY2: three stale or inconsistent lines in WP14's contracts, found by U6 (staffed by the ACE, 26 Dec 2026)
+
+Agent: an interface architect who tidies contracts; each edit exact and traced, nothing new. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; it binds you. Read origin/dev:work-packages/WP14-decisions.md (`git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:work-packages/WP14-decisions.md`), rows 07:03 to the newest.
+
+TASK, these edits only:
+1. parts.md C-P4.1 and its test form: the logging policy writes exactly what it names, except that a declared deviation is always logged (F-B34; C-P2.7; the ACE's 07:12 row). Make C-P4.1 agree with C-P2.7; the F-B31 against F-B34 tension itself stays a finding for M5 (review-package.md section 6). C-P4's version goes 0.1 to 0.2 (ruling 1).
+2. couplings.md section 2: the matrix's version line says "at 0.1"; make it say the matrix's own version and that the contracts' versions are their Version lines, or name the matrix as unchanged at 0.1 if no row of it changed (check `git diff dc2cb47e -- notes/mission-2/architecture/contracts/couplings.md` for its rows).
+3. surface.md "For the ACE": remove or mark settled the items that C-P2.10 (the case start), C-P2.7 and C-K5.6 (a deviation logged when the policy is silent) now settle, each with its settling clause; leave the rest.
+No other change.
+
+BLAST ZONE: parts.md, couplings.md, surface.md under notes/mission-2/architecture/contracts/. Branch WP14-TIDY2; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY2 (from 16b6e7c4; diff check against it).
+
+ACCEPTANCE (paste): one line per item, old and new in brief; `grep -nE '^\*\*Version' notes/mission-2/architecture/contracts/*.md`; the common brief's checks.

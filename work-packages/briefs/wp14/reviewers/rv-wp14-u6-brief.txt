@@ -1,0 +1,19 @@
+FRESH REVIEW, WP14-U6: the review package for M5 (staffed by the ACE, 26 Dec 2026)
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
+
+THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-U6, branch WP14-U6, commit b7b06cd5, notes/mission-2/architecture/review-package.md (301 lines), against 16b6e7c4. The writer's brief: origin/dev:work-packages/briefs/wp14/wp14-u6-brief.txt (read with `git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:<path>`).
+
+JUDGE AGAINST: WP14 R-1, R-6, R-7, R-9, R-10, R-11 (WP14-scope-of-work.md requirements table) and nothing else.
+
+CHECK:
+1. R-1: 16 index rows; each version matches the contract's Version line; each heading exists.
+2. R-6: each of rec 1 to 7 and items (a), (b) shown as the "rests on" of the contracts it shapes.
+3. R-7: 21 point rows; follow every pointer and say whether it holds.
+4. R-9: what the full set adds (mvp-cut.md 1.1 and 1.2 figures, rechecked) and how WP14 proceeds if he chooses it (the scope's U5b addendum).
+5. R-10: every decision for M5 listed (the cut's three parts, rec 1 to 7, items (c) and (d), point 15, X1 to X8 and the residuals, the C-B3 gap), each with options, costs, contracts touched, revision on change, and a recommendation set apart; no decision recorded. Recheck every figure against its record (mvp-cut.md, the architecture README, WP13-decisions.md 04:10).
+6. R-11: the change table covers all seven recs and matches `grep -l "rec n\b"` over contracts/; the change rule as mission R-13 and contracts/README.md section 3 state it.
+7. The common brief's checks, with the diff against 16b6e7c4 (one file).
+Known: a small unit, WP14-TIDY2, may raise C-P4 to 0.2 and settle surface.md's stale "For the ACE" items; an index version that changes there is the fix round's, not a finding here.
+
+REPLY: as the common brief's REVIEWER REPLY.
