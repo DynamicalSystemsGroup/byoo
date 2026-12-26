@@ -895,7 +895,7 @@ terms:
     term: 'protocol-admissible inputs'
     symbol: 'U_\alpha'
     type: '$\hat X \to 2^{\mathcal U}$, for each $\alpha$'
-    meaning: 'What the protocol permits an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Always within U° on a correct belief.'
+    meaning: 'What the protocol permits an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Within U° while the world and the instance''s writes keep to the model; always within the systems'' affordance.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'admissible input set', in: 'control theory'}, {name: 'admissible input space U_x; AdmissibleInputConstraint', in: 'gds-core (glossary.md)'}, {name: 'admissibility (process factor only)', in: 'byoo records (terms.md)'}, {name: 'supervisor''s control pattern', in: 'discrete event systems'}]
