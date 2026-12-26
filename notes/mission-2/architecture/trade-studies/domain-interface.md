@@ -65,7 +65,7 @@ The grain of notice is a second, smaller choice inside D1: **G-store** (one sign
 
 ## Robustness
 
-Throwaway script; not kept.
+Throwaway script, not kept. Method: Python `random`; weights, 20,000 draws of independent exponential(1) values normalised to sum 1 (Dirichlet(1)), seed 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights, seed 2 (reseeded before each); single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded. The grain table was scored by hand and its flip points worked out by algebra.
 
 - No single weight moves D1 from first: D3 and D2 are second and third within 0.2 of each other, D4 last. Random weights (20,000 draws): D1 100%; cells varied by one point: D1 100%. The lead is 1.9; one cell would need to move by about 9 points.
 - The cell most open to doubt is D1's criterion 2: MongoDB and RDF notice rest on documentation and the first mission's practice, unrun (RS2 "thin"; no RDF record). Even at 2 there, D1 stays first.

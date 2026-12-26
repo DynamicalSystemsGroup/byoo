@@ -72,11 +72,11 @@ Scale 1 to 5, higher is better. Totals are weights times scores.
 
 ## Robustness
 
-Computed by a throwaway script (weights rescaled proportionally when one is moved; not kept).
+Computed by a throwaway script, not kept. Method: Python `random`; weights, 20,000 draws of independent exponential(1) values normalised to sum 1 (Dirichlet(1)), seed 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights, seed 2 (reseeded before each); single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded.
 
 - **A.** A1 leads A2 by 0.55. One weight flips it: the fit criterion (2) above 0.37 (base 0.20), that is, if nesting mattered to more than about one outline in three; the catalogue shows one of 19. No weight flips it to A3 or A4. Random weights (20,000 draws): A1 83%, A2 17%. Each cell varied by up to one point: A1 87%, A2 13%. No single score change of two points or less flips it.
 - **B.** B1 leads by 1.75. Only the core-size weight above 0.69 flips it to B2; random weights B1 98%; cells varied by one point, B1 100%.
-- **Open point from F section 5, row 2.** An improvement rule may name a single loss: six of the ten outlines with a vector have one loss, and elementwise and directional rules coincide for one. F-B6 refuses only a rule naming a loss the vector lacks.
+- **Open point from F section 5, row 2.** An improvement rule may name a single loss: six of the ten outlines with a vector have one loss (`technology-readiness-documentation`, `letters-of-support`, `service-delivery-portfolio`, `civic-claims`, `policy-and-eligibility`, `games-and-education`; `catalogue/summary.md`, "The outlines", metric-vector column; the other four have two), and elementwise and directional rules coincide for one. F-B6 refuses only a rule naming a loss the vector lacks.
 
 ## Recommendation
 
