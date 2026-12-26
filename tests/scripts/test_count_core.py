@@ -320,3 +320,64 @@ def test_ref_without_runnable_vcs_names_it(tmp_path, unrunnable):
     )
     assert "--repo" not in done.stderr
     assert done.returncode == 1
+
+
+def _denied(path: Path, mode: int, locked: list[Path]) -> None:
+    """Set path to mode; skip when that leaves the folder enterable (as root, or on this platform)."""
+    path.chmod(mode)
+    locked.append(path)
+    if os.access(path, os.X_OK):
+        pytest.skip(f"mode {mode:o} does not deny entering a folder here (root, or this platform)")
+
+
+@pytest.mark.parametrize("mode", [0o000, 0o644], ids=["000", "644"])
+def test_ref_with_unenterable_repo_names_repo(tmp_path, locked, mode):
+    repo = tmp_path / "repo"
+    _bare_repo(repo, _DEPS.format('["rdflib"]'))
+    _denied(repo, mode, locked)
+    done = _run("--repo", str(repo), "--ref", "HEAD")
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert len(done.stderr.splitlines()) == 1
+    assert done.stderr.startswith("count_core: --repo: ")
+    assert "git" not in done.stderr.removeprefix("count_core: --repo: ")
+    assert done.returncode == 1
+
+
+DENIED = [
+    ("packages/other", 0o000),
+    ("packages/other", 0o644),
+    ("src/byoo/inner", 0o644),
+]
+
+
+@pytest.mark.parametrize(
+    ("folder", "mode"), DENIED, ids=[f"{folder}-{mode:03o}" for folder, mode in DENIED]
+)
+def test_unenterable_folder_fails_with_one_line(tmp_path, locked, folder, mode):
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    assert _run("--repo", str(repo)).returncode == 0
+    _denied(repo / folder, mode, locked)
+    done = _run("--repo", str(repo))
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert done.stderr.startswith("count_core: ")
+    assert len(done.stderr.splitlines()) == 1
+    assert folder in done.stderr
+    assert "not found" not in done.stderr
+    assert done.returncode == 1
+
+
+def test_dangling_py_link_in_a_package_fails_with_one_line(tmp_path):
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    link = "packages/other/src/other/dangling.py"
+    os.symlink("no-such-target.py", repo / link)
+    done = _run("--repo", str(repo))
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert len(done.stderr.splitlines()) == 1
+    assert done.stderr.startswith("count_core: ")
+    assert link in done.stderr
+    assert done.returncode == 1
