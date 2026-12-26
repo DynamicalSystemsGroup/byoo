@@ -110,7 +110,7 @@ def mapping() -> str:
     Returns
     -------
     str
-        Four tables: nodes to blocks, arcs to paths, blocks to nodes and wires to arcs.
+        Two tables: nodes to blocks and arcs to paths.
     """
     index = {-1: "before 0", 0: "n", 1: "n+1"}
     lines = ["# The influence diagram on the step DAG", "", SOURCE + " Section 5 of `spec.md`"]
@@ -129,19 +129,6 @@ def mapping() -> str:
     for a in inf.ARCS:
         paths = " \\| ".join(path_text(p) for p in a.paths)
         lines.append(f"| {a.source} → {a.target} | {when(a.lag)} | {paths} |")
-    lines += ["", "## Blocks and the nodes they carry", ""]
-    lines += ["| Block | Nodes |", "|---|---|"]
-    for block in [b.name for b in byoo.STEP.blocks] + list(inf.LOOP_BLOCKS):
-        nodes = [nid for nid, n in inf.NODES.items() if n.block == block]
-        lines.append(f"| {block} | {', '.join(nodes)} |")
-    lines += ["", "## Wires and the arcs they carry", ""]
-    lines += ["| Wire | Source port | Target port | Arcs |", "|---|---|---|---|"]
-    for wid, x in inf.WIRING.items():
-        arcs = [
-            f"{a.source} → {a.target}" for a in inf.ARCS if any(wid in p.wires for p in a.paths)
-        ]
-        ends = f"`{x.source}.{x.source_port}` | `{x.target}.{x.target_port}`"
-        lines.append(f"| {wid} | {ends} | {', '.join(arcs)} |")
     return "\n".join(lines) + "\n"
 
 
@@ -179,7 +166,7 @@ def main(argv: Sequence[str] | None = None, target: Path = TARGET) -> int:
     -------
     int
         0 on success; 1 when, with ``--check``, any figure is missing or differs, or another
-        file is in the folder.
+        file, not hidden, is in the folder.
     """
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--check", action="store_true", help="compare with the files on disk")
@@ -188,7 +175,8 @@ def main(argv: Sequence[str] | None = None, target: Path = TARGET) -> int:
     if args.check:
         stale = [n for n, t in shown.items() if not (target / n).exists()
                  or (target / n).read_text(encoding="utf-8") != t]  # fmt: skip
-        extra = sorted(p.name for p in target.glob("*") if p.name not in shown)
+        extra = sorted(p.name for p in target.glob("*")
+                       if p.name not in shown and not p.name.startswith("."))  # fmt: skip
         for name in stale:
             print(f"{name} is stale: run without --check", file=sys.stderr)
         for name in extra:

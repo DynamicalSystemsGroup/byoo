@@ -16,7 +16,7 @@ from __future__ import annotations
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from enum import StrEnum
-from itertools import pairwise
+from itertools import pairwise, product
 from types import MappingProxyType
 from typing import NamedTuple
 
@@ -276,6 +276,69 @@ WIRING: Mapping[str, Link] = MappingProxyType(
 """Every wire of the closed-loop DAG: W-1 to W-52 and CL-1 to CL-4."""
 
 
+READS: Mapping[str, str] = MappingProxyType({"world": "observation", "held": "positions"})
+"""The losses' reads (section 5.3): ξ, carried on ``world``, through observe's port ``observation``,
+and σ, carried on ``held``, through its port ``positions``."""
+
+
+def _routes(
+    start: str, end: str, links: Mapping[str, Link], seen: frozenset[str] = frozenset()
+) -> list[tuple[str, ...]]:
+    """Every chain of wires within one index from block ``start`` to block ``end``."""
+    if start == end:
+        return [()]
+    return [(w, *rest) for w, x in links.items()
+            if x.source == start and x.lag == SAME and x.target not in seen
+            for rest in _routes(x.target, end, links, seen | {start})]  # fmt: skip
+
+
+def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> set[tuple[str, ...]]:
+    """The chains section 5.3 admits for an arc whose target's block lies in another slice.
+
+    A chain carries the source's variable into observe, leaves observe by the port through which
+    the losses read that variable (:data:`READS`), runs straight into loss inputs and goes on from
+    there to the target's block. Only N-27's arcs from N-20 and N-21 have one.
+
+    Parameters
+    ----------
+    source, target : Node
+        The arc's ends.
+    links : mapping of str to Link
+        The wires of the closed-loop DAG, by id.
+
+    Returns
+    -------
+    set of tuple of str
+        Each admitted chain, its wires' ids in order.
+    """
+    tails = _routes("loss inputs", target.block, links)
+    return {
+        (w, v, *tail)
+        for w, x in links.items()
+        if x.source == source.block and x.source_port in source.ports and x.target == "observe"
+        and x.source_port in READS
+        for v, y in links.items()
+        if (y.source, y.source_port, y.target) == ("observe", READS[x.source_port], "loss inputs")
+        for tail in tails
+    }  # fmt: skip
+
+
+def _expected(nodes: Mapping[str, Node], links: Mapping[str, Link]) -> set[tuple[str, str, Lag]]:
+    """Every arc the wiring implies, as ``(source, target, lag)``."""
+    found = {
+        (sid, tid, x.lag)
+        for x in links.values()
+        for sid, s in nodes.items() if s.block == x.source and x.source_port in s.ports
+        for tid, t in nodes.items()
+        if t.block == x.target and t.kind is not Kind.CHANCE and t.lead == s.lead
+    }  # fmt: skip
+    for (sid, s), (tid, t) in product(nodes.items(), repeat=2):
+        for c in chains(s, t, links) if s.lead != t.lead else ():
+            lag = total(links[w].lag for w in c)
+            found.add((sid, tid, Lag(lag.steps - t.lead + s.lead, lag.at_least)))
+    return found
+
+
 def problems(
     nodes: Mapping[str, Node] = NODES,
     arcs: Iterable[Arc] = ARCS,
@@ -283,13 +346,15 @@ def problems(
 ) -> list[str]:
     """Check Proposition 4 (a) and the first clause of (b) on the tables.
 
-    Each path must be a non-empty chain of known wires that leaves the source's block from one of its
-    ports, enters the target's block and spans the arc's lag. Its notes must name exactly its coupled
-    wires, each with its own declaration, and any other wire into a droppable block must enter the
-    target's. An arc's single-wire paths must be every wire from the source's ports into the target's
-    block at the arc's lag: the paths listed are complete. No longer route is demanded, so N-27's
-    chains are those that carry the losses' inputs, and none through W-24 (section 5.3). In slice 0, an arc from N-20 or N-21 of the
-    slice before must start on a wire the initial condition feeds.
+    Each path must be a non-empty chain of known wires that leaves the source's block from one of
+    its ports, enters the target's block and spans the arc's lag. Its notes must name exactly its
+    coupled wires, each with its own declaration, and any other wire into a droppable block must
+    enter the target's. The tables must be complete (section 5.3). An arc's single-wire paths must
+    be every wire from the source's ports into the target's block at the arc's lag. A path of more
+    than one wire is a chain, allowed only where the target's block lies in another slice than the
+    source's; there the chains must be exactly those :func:`chains` admits. Every arc the wiring
+    implies must be listed: each wire from a node's port into a block gives an arc to each node of
+    that block in the source's slice that is not a chance node, and each admitted chain an arc.
 
     Parameters
     ----------
@@ -305,7 +370,7 @@ def problems(
     list of str
         One line per problem, each naming the arc; empty when the tables agree.
     """
-    found = []
+    found, arcs = [], tuple(arcs)
     for a in arcs:
         name = f"{a.source} -> {a.target}"
         if a.source not in nodes or a.target not in nodes or not a.paths:
@@ -313,14 +378,20 @@ def problems(
             continue
         s, t = nodes[a.source], nodes[a.target]
         want = Lag(a.lag.steps + t.lead - s.lead, a.lag.at_least)
-        direct = {w for w, x in links.items() if (x.source, x.target, x.lag) == (s.block, t.block, want)
-                  and x.source_port in s.ports}  # fmt: skip
+        direct = {w for w, x in links.items() if x.source_port in s.ports
+                  and (x.source, x.target, x.lag) == (s.block, t.block, want)}  # fmt: skip
         if (single := {p.wires[0] for p in a.paths if len(p.wires) == 1}) != direct:
             found.append(f"{name}: single-wire paths {sorted(single)}, wires {sorted(direct)}")
+        if s.lead != t.lead and (listed := {p.wires for p in a.paths}) != (
+            admitted := chains(s, t, links)
+        ):
+            found.append(f"{name}: chains {sorted(listed)}, admitted {sorted(admitted)}")
         for p in a.paths:
             if not p.wires or (unknown := [w for w in p.wires if w not in links]):
                 found.append(f"{name}: an empty path or no wire {unknown if p.wires else ''}")
                 continue
+            if len(p.wires) > 1 and s.lead == t.lead:
+                found.append(f"{name}: {p.wires} is a chain on a direct arc")
             chain = [links[w] for w in p.wires]
             if (chain[0].source, chain[-1].target) != (s.block, t.block):
                 found.append(f"{name}: {p.wires} does not run from {s.block} to {t.block}")
@@ -337,12 +408,9 @@ def problems(
             for w, x in zip(p.wires, chain, strict=True):
                 if x.droppable and not x.coupling and x.target != t.block:
                     found.append(f"{name}: {w} leaves with {x.target}, not with the target")
-            n1 = nodes.get("N-1")
-            if (a.source in STANDS_FOR and a.lag == BEFORE and n1) and (
-                p.wires[0] not in INITIAL or chain[0].source_port not in n1.ports
-                or n1.block != LOOP_BLOCKS[1]
-            ):  # fmt: skip
-                found.append(f"{name}: in slice 0, {p.wires[0]} is not fed by N-1")
+    have = {(a.source, a.target, a.lag) for a in arcs}
+    for source, target, lag in sorted(_expected(nodes, links) - have):
+        found.append(f"{source} -> {target}: no arc, though the wiring implies one at {lag}")
     return found
 
 

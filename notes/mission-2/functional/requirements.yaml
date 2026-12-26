@@ -926,8 +926,9 @@ requirements:
   - id: FR-64
     statement: >-
       The multi-agent influence diagram shall map onto the step: every node to a block, every arc to
-      a non-empty path of wires that exists exactly when the arc's coupling does, every block the
-      image of a node, every wire on the image of an arc, and the diagram acyclic.
+      non-empty paths of wires, the arc existing exactly when one of its paths survives, judged by
+      declaration, every block the image of a node, every wire on the image of an arc, and the
+      diagram acyclic.
     traces_to: [CON-25, CON-27]
     realised_by:
       sections: ["5", "5.1", "5.3"]
@@ -938,6 +939,7 @@ requirements:
       - tests/functional/test_influence_map.py::test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_reduction
       - tests/functional/test_influence_map.py::test_proposition_4c_every_block_and_every_wire_is_accounted_for
       - tests/functional/test_influence_map.py::test_proposition_4e_the_diagram_and_the_closed_loop_dag_are_acyclic
+      - tests/functional/test_influence_map.py::test_the_path_check_names_each_planted_fault
     dep: []
     tier: null
   - id: FR-65
@@ -967,6 +969,8 @@ requirements:
       wires: [W-1 to W-52]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_step_translates_and_passes_gds_core_verification
+      - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
+      - tests/functional/test_byoo_step.py::test_a_bad_game_builds_and_verifies
       - tests/functional/test_gds_bridge.py::test_a_well_formed_step_passes_every_gds_check
       - tests/functional/test_gds_bridge.py::test_the_translation_keeps_roles_tiers_traces_and_wires
       - tests/functional/test_diagram.py::test_a_step_renders_as_mermaid_with_roles_tiers_ports_and_cross_step_wires

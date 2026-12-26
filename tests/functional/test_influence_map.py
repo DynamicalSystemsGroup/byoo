@@ -1,9 +1,10 @@
 """The influence diagram maps onto the step DAG: section 5 of the spec and its Proposition 4 (R-9).
 
 The node, arc and closed-loop tables are read from ``spec.md`` and compared row by row with
-``functional.influence``, so a transcription slip fails. Each clause of Proposition 4 has a test, and
-the checks have planted faults: among them a wrong wire on a path, a node on the wrong block, a path
-left out and an added cycle.
+``functional.influence``, so a transcription slip fails. Each clause of Proposition 4 has a test,
+and the checks have planted faults: among them a wrong wire on a path, a node on the wrong block, a
+path left out, a chain on a direct arc, a dropped arc, every route to N-27 but the one admitted, and
+an added cycle.
 """
 
 from __future__ import annotations
@@ -127,14 +128,14 @@ def test_no_arc_joins_two_nodes_of_one_block_at_one_index():
         assert not (same and s.block == t.block), a
 
 
-def _without(coupling: str) -> Binding:
-    """The full class with one coupling or declaration null, and the blocks it owns null-filled."""
+def _without(*couplings: str) -> Binding:
+    """The full class with couplings or declarations null, and the blocks they own null-filled."""
     full = byoo.full()
     fills = dict(full.filling.fills)
     for b in byoo.STEP.of_tier(Tier.CONCRETE):
-        if b.owner and coupling in (b.owner, b.owner.split(":")[0]):
+        if b.owner and {b.owner, b.owner.split(":")[0]} & set(couplings):
             fills[b.name] = NullFill("constant")
-    filling = Filling(byoo.STEP, f"no {coupling}", fills, (), (coupling,))
+    filling = Filling(byoo.STEP, f"no {', '.join(couplings)}", fills, (), couplings)
     return Binding(filling, "instance", full.binds)
 
 
@@ -145,6 +146,13 @@ CLASSES = {
     "minimal, verbose off": byoo.minimal(verbose=False),
     "positions only": byoo.minimal(null_couplings=("C-K2",)),
 } | {f"without {c}": _without(c) for c in (*byoo.COUPLINGS, *DECLARATIONS)}
+CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
+
+
+def _kept(binding: Binding) -> set[str]:
+    """The ids of the step's wires that survive a class's reduction."""
+    step = binding.reduce()
+    return {k for k, w in STEP_WIRES.items() if w in (*step.wires, *step.cross)}
 
 
 @pytest.mark.parametrize("name", CLASSES)
@@ -152,7 +160,7 @@ def test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_red
     binding = CLASSES[name]
     step, off = binding.reduce(), binding.filling.off
     blocks = {b.name for b in step.blocks} | set(inf.LOOP_BLOCKS)
-    wires = {k for k, w in STEP_WIRES.items() if w in (*step.wires, *step.cross)}
+    wires = _kept(binding)
     wires |= {k for k, w in inf.LOOP.items() if {w.source, w.target} <= blocks}
     for a in inf.ARCS:
         ends = {inf.NODES[a.source].block, inf.NODES[a.target].block} <= blocks
@@ -160,6 +168,14 @@ def test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_red
         exists = ends and any(not any(x.leaves_with & off for x in xs) for xs in noted)
         survives = any(set(p.wires) <= wires for p in a.paths)
         assert exists == survives, (name, a)
+
+
+def test_an_or_arc_vanishes_only_when_both_of_its_alternatives_go():
+    (arc,) = [a for a in inf.ARCS if (a.source, a.target) == ("N-10", "N-13")]
+    both = "without C-K3 and C-K4:binding"
+    for name in ("full", "without C-K3", "without C-K4:binding", both):
+        wires = _kept(CLASSES[name])
+        assert any(set(p.wires) <= wires for p in arc.paths) == (name != both), name
 
 
 def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
@@ -197,8 +213,19 @@ N12 = next(a for a in inf.ARCS if (a.source, a.target) == ("N-10", "N-12"))
 COARSE = tuple(replace(p, notes=(("W-20", "C-K4"),)) if "W-20" in p.wires else p for p in N12.paths)
 N13 = next(a for a in inf.ARCS if (a.source, a.target) == ("N-10", "N-13"))
 
+N13_VIA_W24 = (*N13.paths, inf.Path(("W-18", "W-24")))
+N7_N13 = next(a for a in inf.ARCS if (a.source, a.target) == ("N-7", "N-13"))
+N7_N13_VIA_W24 = (*N7_N13.paths, inf.Path(("W-7", "W-24")))
+N10_N18 = inf.Arc("N-10", "N-18", (inf.Path(("W-18", "W-23")),))
+
+
+def _drop(source, target):
+    return tuple(a for a in inf.ARCS if (a.source, a.target) != (source, target))
+
+
 FAULTS = ("wrong wire", "broken chain", "unknown wire", "wrong block", "lost lag", "coarse note",
-          "incomplete", "empty path")  # fmt: skip
+          "incomplete", "empty path", "chain on a direct arc", "chain on a direct arc from intake",
+          "chain on a new direct arc", "dropped arc", "dropped chain arc")  # fmt: skip
 
 
 @pytest.mark.parametrize(
@@ -212,12 +239,61 @@ FAULTS = ("wrong wire", "broken chain", "unknown wire", "wrong block", "lost lag
         (inf.NODES, _edit(inf.ARCS, "N-10", "N-12", paths=COARSE), "N-10 -> N-12"),
         (inf.NODES, _edit(inf.ARCS, "N-10", "N-13", paths=N13.paths[1:]), "N-10 -> N-13"),
         (inf.NODES, _edit(inf.ARCS, "N-7", "N-8", paths=(inf.Path(()),)), "N-7 -> N-8"),
+        (
+            inf.NODES,
+            _edit(inf.ARCS, "N-10", "N-13", paths=N13_VIA_W24),
+            "N-10 -> N-13: ('W-18', 'W-24') is a chain",
+        ),
+        (
+            inf.NODES,
+            _edit(inf.ARCS, "N-7", "N-13", paths=N7_N13_VIA_W24),
+            "N-7 -> N-13: ('W-7', 'W-24') is a chain",
+        ),
+        (inf.NODES, (*inf.ARCS, N10_N18), "N-10 -> N-18: ('W-18', 'W-23') is a chain"),
+        (inf.NODES, _drop("N-14", "N-16"), "N-14 -> N-16: no arc"),
+        (inf.NODES, _drop("N-20", "N-27"), "N-20 -> N-27: no arc"),
     ],
     ids=FAULTS,
 )
 def test_the_path_check_names_each_planted_fault(nodes, arcs, named):
     found = inf.problems(nodes, arcs)
     assert any(named in p for p in found), found
+
+
+def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
+    """Every chain of up to six wires from a node's ports to loss evaluation one index on."""
+    found = set()
+
+    def go(path: tuple[str, ...], at: str, lag: inf.Lag) -> None:
+        for w, x in inf.WIRING.items():
+            if x.source != at or w in path or (not path and x.source_port not in source.ports):
+                continue
+            if (span := inf.total([lag, x.lag])).steps == 1 and x.target == inf.LE:
+                found.add((*path, w))
+            elif span.steps <= 1 and len(path) < 5:
+                go((*path, w), x.target, span)
+
+    go((), source.block, inf.SAME)
+    return found
+
+
+@pytest.mark.parametrize(
+    ("source", "excluded"),
+    [
+        ("N-20", {("W-47", "W-25", "W-27", "W-28"), ("W-47", "W-18", "W-24", "W-27", "W-28")}),
+        ("N-21", {("W-50", "W-26", "W-27", "W-28"), ("W-49", "W-8", "W-27", "W-28")}),
+    ],
+)
+def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, excluded):
+    (arc,) = [a for a in inf.ARCS if (a.source, a.target) == (source, "N-27")]
+    listed, routes = {p.wires for p in arc.paths}, _routes_to_losses(inf.NODES[source])
+    assert listed == inf.chains(inf.NODES[source], inf.NODES["N-27"]) and len(listed) == 1
+    assert listed | excluded < routes
+    for r in routes - listed:
+        notes = tuple((w, c) for w in r if (c := inf.WIRING[w].coupling))
+        for paths in ((*arc.paths, inf.Path(r, notes)), (inf.Path(r, notes),)):
+            found = inf.problems(arcs=_edit(inf.ARCS, source, "N-27", paths=paths))
+            assert any(p.startswith(f"{source} -> N-27: chains") for p in found), r
 
 
 def test_an_added_cycle_is_caught():

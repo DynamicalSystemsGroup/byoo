@@ -23,6 +23,8 @@ def test_check_mode_exits_non_zero_on_any_difference_or_extra_file(tmp_path):
     step.write_text(step.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     assert figures.main(["--check"], target=tmp_path) == 1
     assert figures.main([], target=tmp_path) == 0
+    (tmp_path / ".DS_Store").write_text("", encoding="utf-8")
+    assert figures.main(["--check"], target=tmp_path) == 0
     (tmp_path / "old.mmd").write_text("", encoding="utf-8")
     assert figures.main(["--check"], target=tmp_path) == 1
 
@@ -49,13 +51,3 @@ def test_the_influence_figure_draws_every_node_by_kind_and_every_arc():
         assert re.search(rf"^ +{figures.node_id(nid)}{re.escape(opened)}", text, re.MULTILINE), nid
     assert text.count(" --> ") + text.count(" .-> ") == len(inf.ARCS)
     assert "loss evaluation of slice n+1" in text
-
-
-def test_the_mapping_table_lists_every_node_arc_block_and_wire():
-    text = figures.render()["influence-to-step.md"]
-    for nid in inf.NODES:
-        assert f"\n| {nid} |" in text, nid
-    for a in inf.ARCS:
-        assert f"\n| {a.source} → {a.target} |" in text, a
-    for wid in inf.WIRING:
-        assert f"\n| {wid} |" in text, wid
