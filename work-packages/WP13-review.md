@@ -69,6 +69,17 @@ Nothing was repaired during the review. The test suite was not re-run by the rev
 - **G-3.** The robustness sections do not all meet the ACE's 02:59 bound in the same form. The bound asks for the method stated so a reader can rerun it and, for each criterion, the flip point or that none exists. `mcp-image.md` and `logging-form.md` state seeds and draw counts but not the single-weight sweep method, and name flip points for some criteria only (mcp-image: M2, M6, M7 and the packaging weights; logging-form: L1, L3, L4, L5, L6; not M1, M3, M4, M5, or L2, L7, by name). The other five studies state the method and cover each criterion or say none flips. No recommendation changes under any check stated, and the two close calls (logging A against D; MCP SDK 1.x against 2.x) are labelled close. Options: accept as is / fix before acceptance / follow-up.
 - **G-4.** Gate evidence on the final head. The macOS fast tier ran at 469f2ac9 only; U5, TIDY and U6 rest on it by the ACE's recorded call, and the dev run on 3d7f3b11 (51926172059) has no conclusion yet. Options: accept as is once 51926172059 completes with success (the ACE reads it before recording acceptance) / fix before acceptance if it fails or is cancelled / follow-up.
 
+## Gaps re-checked (Sat 26 Dec 2026, after WP13-TIDY2)
+
+Re-read in the gate70 tree (`/Users/z/Documents/GitHub/byoo-wt/gate-trees/gate70`, WP13-TIDY2 head 33e46117, merge 166f4e80 on dev 3d7f3b11); G-1 read with `git show 597ebc86`. Records only; nothing repaired by me.
+
+| Gap | State | Evidence |
+|---|---|---|
+| G-1 | resolved | 597ebc86 adds three rows to `WP13-decisions.md` (Sat 26 Dec 2026, 04:10): the units merged into dev at 3d7f3b11 with the gates; the seven trade-study recommendations logged as ACE calls held to M5; the units' problem-level items (identity mapping to no role; canonical byte form for hashing; the MCP SDK allowance). Not yet pushed, read locally |
+| G-2 | resolved | `grep -i "awaits\|forthcoming"` over the architecture folder in gate70: no hits. `logical.md` section 7 now marks nesting, the MCP SDK, the logging form, the order of checks as answered, with the study or section named, and leaves open only the shared runner (stated honestly as untreated), case position, the judge, deviation expiry and the cut. `gds-core.md` now reads "narrowest lead among U3's four studies", naming them. Diff 3d7f3b11..HEAD touches 8 files, all under `notes/mission-2/architecture/` |
+| G-3 | resolved | `mcp-image.md` and `logging-form.md` Robustness now state the method (single-weight sweep, other weights rescaled, totals recomputed) and give a flip-point table covering every criterion (M1 to M7, P-a to P-d; L1 to L7), with "none in 0 to 100" where none exists. I recomputed logging-form's L4 flip point by an exact bisection of D against A: 10.526, matching "below 10.53". The other flip points were not recomputed by me (the fresh reviewer's recomputation is the coordinator's report) |
+| G-4 | still open | Dev run 51926172059 (3d7f3b11): status pending, no conclusion. Gate70 Linux run 51927305822: in_progress. The tidy's macOS tier was not run; the 38 record tests and ruff are reported by the coordinator, not re-run by me |
+
 ## Gap dispositions
 
 Proposed by the reviewer only; the dispositions are the ACE's, recorded in `WP13-decisions.md`.
@@ -82,6 +93,6 @@ Proposed by the reviewer only; the dispositions are the ACE's, recorded in `WP13
 
 ## Recommendation
 
-Recommend acceptance with the listed gaps noted, once the ACE has disposed G-1 and G-2 and read the conclusion of dev run 51926172059 (G-4), because: all eleven requirements pass their stated checks (R-4's 20 block rows recounted; R-6's seven studies recomputed and their citations followed; R-7's matrix has its 10 rows and the order of checks keeps the role and state checks independent); the six deliverables exist at their paths; the units touched only `notes/mission-2/architecture/`, with no non-goal touched; and gate68 and Linux CI on gate68 and gate69 are green. What is open is the dev run's conclusion (pending at 04:12), the unlogged ACE calls, and stale status text.
+Recommend acceptance with the listed gaps noted, once the ACE has read the conclusion of dev run 51926172059 (G-4) and merged WP13-TIDY2 (gate70, run 51927305822 still running) so that the fixes for G-2 and G-3 are on dev. G-1, G-2 and G-3 are resolved on re-check; all eleven requirements pass their stated checks, the six deliverables exist, the units touched only `notes/mission-2/architecture/`, and gate68 and Linux CI on gate68 and gate69 are green. What is open is CI conclusions only.
 
 Acceptance is the ACE's act, recorded in `work-packages/WP13-decisions.md`. This report does not accept the work.
