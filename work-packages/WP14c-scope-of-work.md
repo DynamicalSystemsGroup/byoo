@@ -114,4 +114,4 @@ Good enough is met, no open item remains unresolved, and he has accepted the wor
 
 ## Open decisions (for the supervisor)
 
-- **OD5.** The Agent's defaults above, approved or changed as one item. (OD1 to OD4 and OD6 are decided: see Rulings and directions.)
+None. Every item was resolved through the decision loop: six decided (OD1 to OD6, OD6 raised in the final pass), none deferred.
