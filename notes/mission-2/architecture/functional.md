@@ -26,7 +26,7 @@ The base holds what is the same for every class (mission Intent: "the mechanism,
 | F-B3 | A part, an outside binding (domain adapters, oracles, log stores, the authority) or a coupling policy MUST be replaceable by another meeting the same interface, revising only the coupling policies that name what changed. | mission R-17, G1 |
 | F-B4 | The contracts and the base assume no representation and no surface. The core MUST NOT need a library of any representation (RDF, SysML v2, SQLite, MongoDB) or of the MCP surface to do its work; whether it needs the MCP SDK is U4's question (mission R-12). | mission R-2, G1, G8, direction 57 |
 | F-B5 | Each kind of fact in a class MUST have exactly one declared authority; the base MUST refuse an assembly where a kind has none or two. | mission R-6, G3; L2 (summary.md) |
-| F-B6 | The base MUST refuse at assembly an oracle that breaks the oracle interface, and an improvement rule that names a loss the declared metric vector does not hold (this second refusal is a reading of `coupling-hypothesis.md`, "Where coupling would still creep in", item 3, not of mission R-7 or G4; it stays open for U3 and U5, like the single-metric question in section 5). | mission R-7, G4; `coupling-hypothesis.md` (context) |
+| F-B6 | The base MUST refuse at assembly an oracle that breaks the oracle interface, and an improvement rule that names a loss the declared metric vector does not hold (this second refusal is a reading of `coupling-hypothesis.md`, "Where coupling would still creep in", item 3, not of mission R-7 or G4; answered by `coupling-analysis.md` CA-17: a rule may name losses only as a weighting in the metric vector's declaration). | mission R-7, G4; `coupling-hypothesis.md` (context) |
 | F-B7 | The base MUST refuse a logging policy that names the process or the domain other than through its process–logging and domain–logging couplings. | mission R-9, R-17, G5 |
 | F-B8 | Errors MUST be typed so that a conformance finding is never mistaken for a bug, and a bug never for a finding. | mission G1, R-5 |
 
@@ -169,7 +169,7 @@ An instance is a running MCP server of one class, embedded in one action situati
 | Point | Where it goes |
 |---|---|
 | Whether the role policy limits what a role may read, as well as what it may do (the hypothesis's first open question; the primer says "what it may read stays open for D-2") | U5; then WP14 |
-| Whether an improvement rule may name a single metric (F-B6 refuses one that names an absent loss; the hypothesis's second open question) | U3 (blocks and metrics); U5 |
+| Whether an improvement rule may name a single metric (F-B6 refuses one that names an absent loss; the hypothesis's second open question) | Answered by `coupling-analysis.md` CA-17 |
 | How event kinds are declared in the ontologies and how they version with the envelope | U3, U4; WP14 |
 | Whether a coupling policy belongs to one class or can be shared | U5 |
 | The exact contract form of "stale" in F-B19 (its meaning is firm) | WP14 |
