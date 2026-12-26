@@ -39,9 +39,14 @@ needs_m3 = pytest.mark.skipif(
 )
 
 
-def _run(*args: str) -> subprocess.CompletedProcess:
+def _run(*args: str, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, str(SCRIPT), *args], cwd=ROOT, check=False, capture_output=True, text=True
+        [sys.executable, str(SCRIPT), *args],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+        env=env,
     )
 
 
@@ -255,4 +260,63 @@ def test_unreadable_input_fails_with_one_line(tmp_path, locked, setup, part):
     assert done.stderr.startswith("count_core: ")
     assert len(done.stderr.splitlines()) == 1
     assert part in done.stderr
+    assert done.returncode == 1
+
+
+def _full_repo(repo: Path) -> None:
+    """A folder the script counts with exit 0: a core, the process modules and one more package."""
+    files = {
+        "pyproject.toml": '[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n',
+        "src/byoo/core.py": "a = 1\n",
+        "src/byoo/inner/deep.py": "b = 2\n",
+        "packages/other/src/other/mod.py": "c = 3\n",
+        **{path: "x = 1\n" for path in _process_modules().values()},
+    }
+    for path, text in files.items():
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text(text)
+
+
+UNLISTABLE = ["src/byoo", "src/byoo/inner", "packages/other/src", "packages/other/src/other"]
+
+
+@pytest.mark.parametrize("folder", UNLISTABLE)
+def test_unlistable_folder_fails_with_one_line(tmp_path, locked, folder):
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    assert _run("--repo", str(repo)).returncode == 0
+    _locked(repo / folder, locked)
+    try:
+        os.listdir(repo / folder)
+    except PermissionError:
+        pass
+    else:
+        pytest.skip("chmod 000 does not deny listing a folder on this platform")
+    done = _run("--repo", str(repo))
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert done.stderr.startswith("count_core: ")
+    assert len(done.stderr.splitlines()) == 1
+    assert folder in done.stderr
+    assert str(repo / folder) not in done.stderr
+    assert done.returncode == 1
+
+
+@pytest.mark.parametrize("unrunnable", [False, True], ids=["absent", "not-executable"])
+def test_ref_without_runnable_vcs_names_it(tmp_path, unrunnable):
+    _bare_repo(tmp_path / "repo", _DEPS.format('["rdflib"]'))
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    if unrunnable:
+        (bin_dir / "git").write_text("")
+        (bin_dir / "git").chmod(0o644)
+    env = {**os.environ, "PATH": str(bin_dir)}
+    done = _run("--repo", str(tmp_path / "repo"), "--ref", "HEAD", env=env)
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert len(done.stderr.splitlines()) == 1
+    assert done.stderr.startswith("count_core: git: ") or done.stderr == (
+        "count_core: not found: git\n"
+    )
+    assert "--repo" not in done.stderr
     assert done.returncode == 1
