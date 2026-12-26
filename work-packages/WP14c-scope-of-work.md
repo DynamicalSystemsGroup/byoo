@@ -110,6 +110,6 @@ Good enough is met, **no open item remains unresolved**, and the chief engineer 
 
 - ~~OD1 (Δ-1).~~ Decided: a grant may name a stage (`WP14c-decisions.md`).
 - ~~OD2 (Δ-2).~~ Decided: optional; an empty role policy means one role, none, and any verified actor may take any afforded action (`WP14c-decisions.md`).
-- **OD3 (Δ-3).** May a loss read where cases are in the process (for example, time spent in a stage)? Options: losses read domain facts only (as the records have it) / a loss may also read case positions.
+- ~~OD3 (Δ-3).~~ Decided: a loss may also read case positions (`WP14c-decisions.md`).
 - **OD4 (Δ-12).** When are losses computed? Options: only where the process asks for an estimate (as the records have it) / at every step / on a schedule.
 - **OD5.** The Agent's defaults list above, approved or changed as one item.
