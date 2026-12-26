@@ -5,7 +5,7 @@ Each test is named for what it shows, so that the functional requirements can ci
 
 import pytest
 from functional import byoo
-from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock
+from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
 from functional.evaluate import Evaluator, MissingFillError, run
 from functional.examples.minimal import GUARDS, Desk, Review
 from functional.model import Tier
@@ -179,14 +179,17 @@ def test_with_verbose_on_every_event_and_every_landing_is_persisted():
         x, values = ev.step(x, ask(*move))
         raised += values["raise events.events"]
         outs.append(values)
-    assert desk.store == raised == [e for v in outs for e in v["verbose persistence.entries"]]
+    assert desk.store == [z for v in outs for z in v["verbose persistence.entries"]]
+    assert [z.payload for z in desk.store] == [e.payload for e in raised]  # every event, whole
+    assert all(intact(z) and z.env.versions == {"document review": "1"} for z in desk.store)
+    store = [z.env for z in desk.store]  # each envelope names the kind, index, actor and roles
     landed = sum(v["land.answer"] is not None for v in outs)
-    assert [e.kind for e in desk.store].count("landing") == landed == 2
-    assert [e.n for e in desk.store if e.kind == "decision"] == [0, 1, 2]
-    verified = [e for e in desk.store if e.actor]
+    assert [e.kind for e in store].count("landing") == landed == 2
+    assert [e.n for e in store if e.kind == "decision"] == [0, 1, 2]
+    verified = [e for e in store if e.actor]
     assert {e.actor.subject for e in verified} == {"ana"}
     assert all(e.roles == frozenset({"none"}) for e in verified)
-    assert all(e.roles is None for e in desk.store if not e.actor)  # zed: no actor, no roles
+    assert all(e.roles is None for e in store if not e.actor)  # zed: no actor, no roles
     kept = [v[k] for v in outs for k in v if not k.startswith("request.")]
     assert "tok-" not in repr(kept)  # the credential is never kept past identify
 
@@ -216,7 +219,7 @@ def test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept():
     r = play(desk, [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "accept"})])
     assert all(isinstance(decision(o), Refusal) for o in r.outputs)
     assert all(same(x, X0) for x in r.trajectory)
-    assert [e.kind for e in desk.store] == ["decision", "refusal"] * 3
+    assert [z.env.kind for z in desk.store] == ["decision", "refusal"] * 3
 
 
 def test_the_word_fills_of_byoo_minimal_cannot_run():

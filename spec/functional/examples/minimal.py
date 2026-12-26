@@ -19,6 +19,8 @@ from functional import byoo as b
 from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
 from functional.model import Binding, Filling, NullFill
 
+VERSION = "1"
+"""The class's version, in force in every entry it persists."""
 K = ("text", "note")
 """The domain's variables, held per case."""
 PARAMS = {"write": {"text", "submit"}, "decide": {"verdict", "note", "edit"}}
@@ -185,8 +187,8 @@ class Desk:
     review: Review = field(default_factory=Review)
     verbose: bool = True
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
-    store: list[Event] = field(default_factory=list)
-    """The verbose store S_χ."""
+    store: list[ex.Entry] = field(default_factory=list)
+    """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
 
     def identify(self, i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
@@ -222,8 +224,9 @@ class Desk:
         return {"answer": answer, "world": world}
 
     def persist(self, i: Mapping) -> dict:
-        self.store.extend(i["events"])
-        return {"entries": tuple(i["events"])}
+        entries = tuple(ex.entry(e, versions={"document review": VERSION}) for e in i["events"])
+        self.store.extend(entries)
+        return {"entries": entries}
 
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
