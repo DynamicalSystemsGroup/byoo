@@ -309,7 +309,7 @@ A `src` layout with a public API apart from private modules and NumPy-style docs
 | Point | Where it goes |
 |---|---|
 | Whether one lifecycle may nest inside a step of another (LR-5) | Answered by `trade-studies/blocks-and-metrics.md`, Recommendation (A1: no nesting; nested procedures are two classes) |
-| The MCP SDK's place and line, and per-instance process or multi-class server | Answered by `trade-studies/mcp-image.md`, Recommendation (SDK in the surface, never the core; one process per instance) |
+| The MCP SDK's place and line, and per-instance process or multi-class server | Answered by `trade-studies/mcp-image.md`, Recommendation (SDK in the surface, never the core; one process per instance; the line is D-4's) |
 | The logging form: envelope fields, hash chain or none, what the store interface must cover beyond RS4's list | Answered by `trade-studies/logging-form.md`, Alternatives and Recommendation |
 | The domain interface across four representations, and any runner several share (CN-34) | The interface is answered by `trade-studies/domain-interface.md`, Recommendation (D1); whether representations share a runner stays open (the study does not treat it; CN-34 is outside the core, section 3.1) |
 | The order of checks in LB8 and each part's binding at instance level | Answered by `coupling-analysis.md`, sections 4 and 3 |
