@@ -1,0 +1,26 @@
+WP13 TRADE STUDY FORM (PM9, 26 Dec 2026; WP13 R-6, notes/architecture-practice.md "How a physical choice is made";
+pattern: notes/inputs/trade-study-abstract-vs-fork.md). One record per study, about 60 to 120 lines, deciding at the
+logical level only (WP13 G3): it may name a physical option where that is what is being compared, and says which
+logical interface the choice sits behind.
+
+Each record has exactly these second-level headings, in this order, none empty:
+  ## Question            the choice, the requirements and Lessons it serves, why it is hard to undo
+  ## Sources             the D-1 records the scope's Inputs table ties to this study (notes/mission-2/research/...),
+                         each cited by path and section; outside sources as the D-1 records cite them
+  ## Alternatives        at least two real options, one of them reuse of a stable tool as is (and "build" where
+                         honest); each concrete enough to score
+  ## Criteria and weights  from functional.md's F-ids and the mission's G and R (each criterion traced), weights summing
+                         to 1 or 100, stated before scoring
+  ## Scores              a table, every alternative against every criterion, each score with its reason
+  ## Robustness          (ACE call, 26 Dec, WP13-decisions.md) the method stated so a reader can rerun it (which
+                         weights move, by how much, how scores are recomputed); for each criterion its flip point
+                         (the weight change at which the recommendation changes) or "none in the range tried". A
+                         percentage that does not reproduce is replaced by its flip point or removed; it opens no
+                         further round.
+  ## Recommendation      one option, at the logical level, with the logical interface it sits behind; framed as a
+                         recommendation for the ACE's call (logged in WP13-decisions.md, held to M5)
+  ## Losing options and what would reopen them
+Self-check: grep -c '^## ' <file> prints 8, and
+  grep '^## ' <file>  lists the headings above in order.
+A finding that the mission should change is not decided in the study: name it under Recommendation as a
+problem-level item for the ACE.

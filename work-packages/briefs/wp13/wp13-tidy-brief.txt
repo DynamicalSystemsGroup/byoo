@@ -1,0 +1,27 @@
+UNIT WP13-TIDY: stale pointers in functional.md and logical.md after the coupling analysis
+Agent:      a technical editor for architecture records: small, exact edits that keep records consistent with each
+            other, changing no decision and no id. Model Haiku-level care, Sonnet model.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Task:       The coupling analysis (notes/mission-2/architecture/coupling-analysis.md, in this worktree only at
+            branch WP13-U5; read it with
+            `git -C /Users/z/Documents/GitHub/byoo-wt/WP13-U5 show WP13-U5:notes/mission-2/architecture/coupling-analysis.md`)
+            settled three points that two reviewed records still state as open or ambiguously. Make exactly these
+            edits, changing no id, no decision and nothing else:
+            1. notes/mission-2/architecture/functional.md, F-B6: its note that the single-metric question "stays open
+               for U3 and U5" is now answered by coupling-analysis.md CA-17 (a rule may name losses only as a
+               weighting in the metric vector's declaration; the process ontology and the couplings name a rule,
+               never a loss). Replace the stale pointer with a one-clause pointer to CA-17. Do the same for
+               functional.md §5's row on that question (row 2): mark it answered by CA-17.
+            2. notes/mission-2/architecture/logical.md, LB6: "to the named role" for deviations: add one clause saying
+               the role is granted in the role–process coupling (as LB5 and F-B34 already say for the confirm step),
+               so the process names no role (F-B2).
+            3. notes/mission-2/architecture/logical.md, LB8: add one clause saying the estimate is the state check's
+               second stage, as coupling-analysis.md §4 orders it (CA-28).
+Read:       the common brief's list; functional.md; logical.md; coupling-analysis.md (via the git show above).
+Blast zone: notes/mission-2/architecture/functional.md and logical.md, the three places named only; branch
+            WP13-TIDY; worktree /Users/z/Documents/GitHub/byoo-wt/WP13-TIDY (it starts at e8f524bb).
+Acceptance: `git diff e8f524bb..HEAD` shows only the edits above (paste it whole; expected under 15 changed lines);
+            no F-, LB-, OB- or LR- id added, removed or renumbered (compare `grep -oE '\b(F-[BCI][0-9]+|LB[0-9]+|OB[0-9]+|LR-[0-9]+)\b' <file> | sort -u`
+            at e8f524bb and HEAD, diff empty); the common brief's self-checks with `git diff --stat e8f524bb..HEAD`.
+Non-goals:  any other change to either file; editing coupling-analysis.md or any other record.
+Report:     the commit hash, the pasted diff, the id-list diffs (empty), the self-checks, "none opened".

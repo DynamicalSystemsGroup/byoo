@@ -557,3 +557,20 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP13-U4 | trade analyst | | todo | U1 | trade studies: logging-form, mcp-image, role-policy-authority (D-3) |
 | WP13-U5 | systems architect | | todo | U2, U3, U4 | coupling-analysis.md (D-4) |
 | WP13-U6 | systems engineer | | todo | U5 | mvp-cut.md (D-5), README.md and terms.md (D-6) |
+
+## State at 26 Dec 03:11 (PM9; supersedes the sections above where they differ)
+
+- **Reviewed, fix rounds closed:** U1 (functional.md, 67f15664), U2 (logical.md, 00e0bda5), U3 (four studies, a8e1bc78), U4 (three studies, 94245041), U5 (coupling-analysis.md and the hypothesis pointer, 6150cbb0), and WP13-TIDY (new small unit: four stale-pointer lines in functional.md and logical.md after the coupling analysis, 6ade4a85).
+- **gate68** (byoo-wt/gate-trees/gate68, head 469f2ac9 = dev 99908758 + U1 to U4): fast tier and Linux CI (ci/gate68) running. gate67 was folded into it on the ACE's order: its fast tier stopped by PID, ci/gate67 and its tree removed. One fast tier at a time from now on.
+- **U6** (mvp-cut.md, README.md, terms.md): writer working, from U5's head. gate69 = U5 + TIDY + U6 after gate68.
+- Briefs for every WP13 writer and reviewer: work-packages/briefs/wp13/.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP13-U1 | systems architect, fresh reviewer | WP13-U1 | built | gate68 | functional.md; review PASS, 1 fix round |
+| WP13-U2 | systems architect, fresh reviewer | WP13-U2 | built | gate68 | logical.md; review FAIL then PASS (1 fix round) |
+| WP13-U3 | trade analyst, fresh reviewer | WP13-U3 | built | gate68 | four studies; review PASS, 1 fix round + tie clause |
+| WP13-U4 | trade analyst, fresh reviewer | WP13-U4 | built | gate68 | three studies; review PASS, 1 fix round |
+| WP13-U5 | systems architect, fresh reviewer | WP13-U5 | built | gate69 | coupling analysis; review PASS, 1 fix round |
+| WP13-TIDY | technical editor, fresh reviewer | WP13-TIDY | built | gate69 | pointers; review FAIL (brief's citation) then PASS |
+| WP13-U6 | systems engineer | WP13-U6 | active | | mvp-cut, README, terms |

@@ -1,0 +1,29 @@
+REVIEW WP13-U2: the logical architecture and the core boundary, commit 164276f1 on branch WP13-U2 (base 19c95c6c)
+Agent:      a fresh, sceptical reviewer of logical architectures: you did not write this unit; you check each block's
+            place and each re-decision against the evidence and the directions, and you run every check. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u2-brief.txt.
+Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U2 (read only: write nothing there; commit nothing).
+File:       notes/mission-2/architecture/logical.md (it cites functional.md, at 19c95c6c in this tree; a wording fix
+            round on functional.md, 67f15664 on branch WP13-U1, changed no F-id: read it with
+            `git -C /Users/z/Documents/GitHub/byoo-wt/WP13-U1 show 67f15664:notes/mission-2/architecture/functional.md`
+            if a citation's wording matters).
+Judge against (and only against): WP13 R-2, R-3, R-4 (work-packages/WP13-scope-of-work.md), with R-5 for L2 and L5,
+            and R-9 and R-11 as sanity checks.
+            - R-4: run the unit brief's 20-block-row count yourself and diff it against the core-boundary table; each
+              "Carried into WP13" row (G-4 to G-7, with every audit row the scope names) has a verdict and a reason
+              under directions 55 to 57; every block placed core or outside, with the need stated for each kept in
+              the core. Judge whether each stated need is real ("outside the core unless needed there", direction
+              57): a block kept in the core whose need is weak or circular is BLOCKING. Check the default log store's
+              place (CN-58) is decided with RS4 cited and the citation holds.
+            - R-3: every logical statement traces to F-ids or mission G/R or a direction, and the traces hold
+              (sample at least 15, plus any you doubt); R-1 to R-17 traced or stated not to bear.
+            - R-2: logical only where function needs it; the library grep's hits each justified.
+            - R-5: L2 and L5 held as logical requirements, cited to catalogue/summary.md "Lessons for WP13".
+            - Decisions that belong to U3, U4 (the MCP SDK verdict), U5 (the order of checks, the coupling matrix) or
+              WP14 (contracts) are BLOCKING if decided, fine if deferred by name. Contradictions with MISSION-2.md,
+              functional.md or directions 55 to 57 are BLOCKING.
+Checks to run and paste: the common brief's self-checks with `git diff --stat 19c95c6c..HEAD`; the unit brief's
+            Acceptance commands.
+Reply:      as the common brief says (PASS or FAIL, a requirement table with evidence, numbered findings each BLOCKING
+            or NOTE with the line, pasted outputs, "none opened").

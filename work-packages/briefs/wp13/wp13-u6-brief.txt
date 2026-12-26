@@ -1,0 +1,49 @@
+UNIT WP13-U6: the cut proposal, D-2's index and Mission 2's terms (WP13 D-5, D-6)
+Agent:      a systems engineer who prepares decisions for a chief engineer: options laid out with honest costs, a
+            proposal set apart from them, and an index a reader can navigate from. Stance: the decision is his (OD1);
+            you propose, never decide; every cost is counted from the records, not guessed. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Task:       Write three files under notes/mission-2/architecture/:
+            1. mvp-cut.md (WP13 D-5, G5, R-10; OD1 resolved (a), WP13-decisions.md 02:44): the minimum-viable-product
+               cut proposed for the chief engineer's decision at the architecture review (M5). Its three parts, each
+               with its options (at least two, one of them "all of it as the mission states"), and for each option
+               what it costs (units, core lines and core dependencies, the mission requirements and goals it affects)
+               and what it leaves out:
+               a. which catalogued systems go into WP14's fit check (mission R-13; catalogue/summary.md lists them);
+               b. which of OD-2's four representations (RDF, SysML v2, SQLite, MongoDB) come first, and which later
+                  (mission G7, R-11; domain-interface.md and RS1, RS2 for their costs);
+               c. how much of mission R-9's log store is in (logging-form.md; logical.md's placing of CN-58).
+               Then, set apart under its own heading, the cut WP13 proposes, with its reasons, traced to directions
+               55 to 57. Where a cost cannot be counted from the records, say so and give the basis of any estimate.
+               Counts (lines, dependencies) come from concept-audit.md, logical.md and the studies; say which.
+            2. README.md (WP13 D-6): D-2's one-page index. What D-2 is (mission D-2) and where each of its parts
+               lives; a table with one row per clause of mission D-2's deliverable text (MISSION-2.md, the D-2 row:
+               functional architecture; logical architecture across the three levels; each named trade study, seven
+               of them; the role policy and the authority interface; the coupling analysis at class level, at
+               instance level, and the order of checks), each pointing to a file and section (this is WP13 R-1's
+               table); the trade-study recommendations, one line each, marked as recommendations for the ACE's call
+               held to M5; the open points every record hands to WP14, gathered in one list with their source; and
+               the status: a proposal for the architecture review at M5.
+            3. terms.md (WP13 D-6; AGENTS.md says Mission 2's terms come with D-2; WP13 default 7): Mission 2's terms
+               as a Markdown table (term, meaning in Mission 2's sense, where defined: MISSION-2.md section or the
+               architecture record), drawn from MISSION-2.md's Definitions and the terms the architecture records
+               introduce or sharpen; glossary.yaml stays the first mission's and is not edited. Include, as
+               gds-core.md recommends, a short mapping from gds-core's vocabulary to Mission 2's terms (read the
+               clone only per the CLONES rule; cite its files by path in the clone).
+Read:       the common brief's list; every file under notes/mission-2/architecture/ (functional.md, logical.md,
+            trade-studies/, coupling-analysis.md, coupling-hypothesis.md); catalogue/summary.md; concept-audit.md
+            (summary and the M3 baseline); RS1, RS2, RS4 where costs depend on them; glossary.yaml (to avoid
+            clashing senses, not to edit).
+Blast zone: notes/mission-2/architecture/{mvp-cut,README,terms}.md only; branch WP13-U6; worktree
+            /Users/z/Documents/GitHub/byoo-wt/WP13-U6.
+Acceptance: (WP13 R-10) mvp-cut.md: three parts, each with at least two options, each option with its costs (units;
+            core lines and dependencies; requirements and goals affected) and what it leaves out; the proposal under
+            its own heading. (WP13 R-1) README.md's table has a row for every clause of the D-2 row and each row's
+            file and section exists (check each). (WP13 R-9) grep -rniE 'byoo-surface' <your files>: each hit cites
+            the first mission's package as that package; no first-mission behaviour, test or name taken as a
+            constraint. The common brief's self-checks (diff base: the commit your branch starts at, named in your
+            dispatch); the unit about 600 lines or fewer.
+Non-goals:  deciding the cut (the chief engineer's, at M5); contracts or the fit check (WP14); editing any other
+            record (a finding that one is wrong goes in your reply, named); editing glossary.yaml, AGENTS.md or
+            README.md at the repository root.
+Report:     the common brief's writer reply, plus the proposed cut in three lines.

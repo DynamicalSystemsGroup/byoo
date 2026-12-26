@@ -1,0 +1,48 @@
+UNIT WP13-U5: the coupling analysis (WP13 D-4)
+Agent:      a systems architect who analyses coupling between the parts of a framework: which parts must meet, what
+            joins them, what each binds outside, and the order of checks at run time. Stance: test every claim of the
+            hypothesis against the evidence; keep the role check and the state check independent; write the matrix so
+            a test can check it against code. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Task:       Write notes/mission-2/architecture/coupling-analysis.md (WP13 G4), and add ONE line at the head of
+            notes/mission-2/architecture/coupling-hypothesis.md (directly under its title) pointing to the analysis;
+            change nothing else in the hypothesis (it stays a dated record, WP13 default 6).
+            1. Test each claim of the hypothesis (its rule; the class-level parts table; the six couplings; "Where
+               coupling would still creep in" items 1 to 3; the instance-level bindings; "At action time" steps 1 to
+               5): one row per claim, verdict kept, changed or dropped, with the reason and the evidence (functional.md
+               F-ids, logical.md LB/OB/LR ids, the trade studies, the D-1 records). RS6 (no new coupling) and the
+               first mission's process-domain declarations (packages/scat-tools/src/scat_tools/coupling.ini,
+               docs/coupling-build.md: read as precedent, not as constraint) are evidence.
+            2. The class-level matrix: the five parts by the five parts, each pair marked meets or does not, and the
+               coupling policy joining each pair that meets, with what it declares; plus the base's own events. Write
+               it as a table with one row per pair (10 rows) in a fixed form a later test can parse and check against
+               code (mission R-17): name the columns, use the parts' and policies' exact names from MISSION-2.md, and
+               say how a test would read it.
+            3. The instance level: each part's outside binding (domain adapters, oracles, log stores, the authority)
+               and the interface it binds through, citing the trade studies that chose each interface.
+            4. The order of checks at action time (identify, the role check and the state check, estimate, land,
+               log), keeping the role check and the state check independent (mission R-4, R-16): neither reads the
+               other's inputs; say whether they commute and what a refusal reports (functional.md F-B12 is a SHOULD).
+               logical.md LB8 lists the pipeline's checks and leaves the order to you.
+            5. Lesson L1 (catalogue/summary.md): place each gate kind: a gate on observed state as a MUST guard joined
+               by process–domain; the tolerance gate either as an improvement setting (process–metric) or left as the
+               process–metric misfit for WP14's fit check: say which and why; do not decide the fit check.
+            6. The hypothesis's four open questions answered, or WP14 named as their home. Known inputs:
+               blocks-and-metrics.md answers "whether improvement rules may name single metrics" (functional.md §5
+               row 2 names U5): adopt or reject it with a reason; logging-form.md and functional.md §5 bear on event
+               kinds and versioning; role-policy-authority.md bears on read limits; functional.md §5 lists the rest.
+Read:       the common brief's list; coupling-hypothesis.md; functional.md; logical.md; every file under
+            notes/mission-2/architecture/trade-studies/; catalogue/summary.md; RS6; the two first-mission coupling
+            files named above (in this repository, read-only as precedent).
+Blast zone: notes/mission-2/architecture/coupling-analysis.md, and the one added line in coupling-hypothesis.md;
+            branch WP13-U5; worktree /Users/z/Documents/GitHub/byoo-wt/WP13-U5.
+Acceptance: (WP13 R-7) every hypothesis claim has a row with a verdict; the matrix has 10 pair rows; the instance
+            bindings table has a row per part; the order of checks is numbered and states the two checks'
+            independence; the four open questions each have an answer or "WP14". (WP13 R-5) L1 placed, cited to
+            catalogue/summary.md. `git diff 19c95c6c..HEAD -- notes/mission-2/architecture/coupling-hypothesis.md`
+            shows one added line and nothing removed. The common brief's self-checks (diff base: the commit your
+            branch starts at, named in your dispatch); about 200 to 450 lines.
+Non-goals:  interface contracts, invariants and versions (WP14); the fit check of the catalogue against the contracts
+            (WP14); changing functional.md, logical.md, the studies or the D-1 records (a finding that one of them is
+            wrong goes in your reply, named, for the PM); the cut (U6).
+Report:     the common brief's writer reply, plus every hypothesis claim changed or dropped, one line each.

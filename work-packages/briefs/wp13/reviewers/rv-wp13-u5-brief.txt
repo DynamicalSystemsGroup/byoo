@@ -1,0 +1,35 @@
+REVIEW WP13-U5: the coupling analysis, commit bd0ebfa2 on branch WP13-U5 (base e8f524bb = U1 to U4 merged)
+Agent:      a fresh, sceptical reviewer of coupling analyses: you did not write this unit; you test each verdict on the
+            hypothesis against the evidence and the mission, and you run every check. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you; its CLONES rule too), then the unit's brief
+            /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u5-brief.txt.
+Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U5 (read only: write nothing there; commit nothing).
+Files:      notes/mission-2/architecture/coupling-analysis.md (new) and the one added line in coupling-hypothesis.md.
+            The other architecture records in the tree (functional.md, logical.md, trade-studies/) are reviewed and
+            are evidence, not under review.
+Judge against (and only against): WP13 R-7 (work-packages/WP13-scope-of-work.md), with R-5 for L1, and R-2, R-9 and
+            R-11 as sanity checks.
+            - R-7: every claim of the hypothesis has a row with kept/changed/dropped and a reason whose evidence
+              holds when you open it (check every "changed" row, CA-4, CA-5, CA-9, CA-17, CA-28, and a sample of at
+              least 8 "kept" rows); the class-level matrix: 10 pair rows, in a form a later test can parse and check
+              against code (mission R-17), with exact part and policy names from MISSION-2.md; each part's outside
+              binding and its interface, cited to the trade study that chose it; the order of checks at action time
+              keeps the role check and the state check independent (mission R-4, R-16: neither reads the other's
+              inputs, the base permits only when both do); the four open questions answered or WP14 named.
+            - Look hard at CA-28 (the estimate runs as the state check's second stage, without waiting for the role
+              check): judge it against mission R-4, R-7, R-16 and functional.md; is it consistent, and does it decide
+              anything that is WP14's?
+            - R-5: L1 placed as the scope's Lessons table says (observed-state gate a MUST guard via process–domain;
+              the tolerance gate placed or left as the process–metric misfit for WP14's fit check, not decided),
+              cited to catalogue/summary.md.
+            - The writer reports three findings against other records (functional.md F-B6 closed by CA-17;
+              logical.md LB6 "to the named role"; logical.md LB8's estimate item). Say for each whether you agree it
+              is a real inconsistency that needs a fix in that record, or only a reading the analysis settles.
+            - Contradictions with MISSION-2.md, directions 55 to 57, functional.md or logical.md are BLOCKING unless
+              the analysis names them as findings for the PM; deciding WP14's contracts or fit check is BLOCKING.
+Checks to run and paste: the common brief's self-checks with `git diff --stat e8f524bb..HEAD`;
+            `git diff e8f524bb..HEAD -- notes/mission-2/architecture/coupling-hypothesis.md` (one added line, none
+            removed); the matrix row count; the unit brief's Acceptance items.
+Reply:      as the common brief says (PASS or FAIL, a requirement table with evidence, numbered findings each BLOCKING
+            or NOTE with the line, your verdict on the writer's three findings, pasted outputs, "none opened").

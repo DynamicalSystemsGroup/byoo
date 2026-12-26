@@ -1,0 +1,38 @@
+UNIT WP13-U3: trade studies on declarations and the domain (WP13 D-3, part)
+Agent:      a trade analyst for software architecture: you read research records, frame real alternatives
+            (reuse first), score them against stated requirements with weights, and test whether the answer is
+            robust. Stance: evidence over preference; the losing options kept honest; logical decisions only.
+            Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt and
+            /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt first; they bind you.
+Task:       Write four trade-study records under notes/mission-2/architecture/trade-studies/, each on the form:
+            1. blocks-and-metrics.md: how a class declares its process blocks (lifecycle with AICC loops inside
+               stages, Lesson L5; whether a lifecycle may nest inside a step) and its metric vector (versioned,
+               rescopable without code, mission G4, R-7). Sources: concept-audit.md (block rows), RS3, RS6,
+               catalogue/summary.md.
+            2. domain-interface.md: the domain interface across OD-2's four representations (RDF, SysML v2, SQLite,
+               MongoDB): one domain ontology, many adapters (Lesson L2); one authority per kind of fact; outside
+               change noticed and never overwritten, and the grain of notice (Lesson L3); a refused confirm leaves
+               deferred, staged or compensated (Lesson L4, mission R-6). Sources: RS1, RS2, catalogue/summary.md.
+               RS2 also feeds the core's dependency count (mission R-12): say what each option adds to the core.
+            3. oracles.md: the oracle interface and the declaration of the metric vector it serves (typed,
+               drop-in, refused at assembly or run time as mission R-7 says; outside-pipeline oracles unchanged).
+               Sources: RS3.
+            4. gds-core.md: whether and how gds-core (reference clone /Users/z/Documents/GitHub/gds-core, read by
+               file reads only) informs the blocks or the state model; surveyed, never a dependency (scope Inputs
+               table): alternatives such as adopt its concepts as is, borrow its vocabulary only, or ignore it.
+               Sources: the clone's own docs and README, by file reads; RS6 where it bears.
+            Criteria come from notes/mission-2/architecture/functional.md (on dev: read it from your worktree) and
+            the mission. Weigh records that predate directions 55 to 57 against them, and say so.
+Read:       the common brief's list; functional.md; the sources named above; notes/inputs/trade-study-abstract-vs-fork.md
+            (the pattern).
+Blast zone: notes/mission-2/architecture/trade-studies/{blocks-and-metrics,domain-interface,oracles,gds-core}.md only;
+            branch WP13-U3; worktree /Users/z/Documents/GitHub/byoo-wt/WP13-U3.
+Acceptance: (WP13 R-6) the form's self-check on each file (8 headings, in order); each study cites the D-1 records
+            the scope ties to it; at least two alternatives, one reuse as is; weights stated; a robustness section
+            that names a flip point. (WP13 R-2) a physical name appears only as an option compared or as the
+            mission's own. The common brief's self-checks. Each file about 60 to 120 lines; the unit under 600.
+Non-goals:  the logging, MCP and image, role and authority studies (U4); the logical architecture (U2); the
+            coupling analysis (U5); contracts (WP14); new research (name gaps); any file but yours.
+Report:     the common brief's writer reply, plus each study's recommendation in one line (the PM sends them to
+            the ACE as calls).

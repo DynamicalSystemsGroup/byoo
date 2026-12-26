@@ -1,0 +1,51 @@
+UNIT WP13-U2: the logical architecture and the core boundary (WP13 D-2)
+Agent:      a systems architect who draws logical architectures for small Python frameworks: parts, blocks and
+            their relations, and a hard boundary around a small core. Stance: every block is outside the core unless
+            it is needed there, and the need is stated; structure only where the functional architecture needs it;
+            physical left free. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Task:       Write notes/mission-2/architecture/logical.md (WP13 G2, G5), serving
+            notes/mission-2/architecture/functional.md (on dev; read it from your worktree; cite its F-ids):
+            1. The structure across the three levels (base, class, instance) and the five parts with the six
+               coupling policies as MISSION-2.md names them: the logical blocks and their relations (a table, and
+               a diagram in a fenced text or mermaid block if it helps), each traced to F-ids and mission G/R.
+            2. Lessons held as logical requirements (WP13 scope, Lessons table; cite catalogue/summary.md):
+               L2 one domain ontology, many adapters, one authority per kind of fact, assembly refusing none or two
+               authorities (mission R-6); L5 AICC loops inside lifecycle stages (nesting a lifecycle inside a step
+               is the blocks-declaration study's, U3: point to it).
+            3. The core boundary table: every one of the concept audit's 20 block rows (concept-audit.md, verdict
+               "block"), plus the concepts the audit says belong to WP13 (metric vector and oracles, improvement
+               rule, authority interface, AICC block, case, authority per kind of fact, event envelope, MCP server),
+               each placed core or outside (part adapter, representation package, example, surface), with the need
+               stated for each kept in the core, judged against direction 57 ("outside the core unless needed
+               there"). Where the MCP SDK's place depends on U4's study (mcp-image.md, written in parallel), state
+               the logical need and say the dependency verdict is U4's.
+            4. The re-decisions of "Carried into WP13" (scope table, G-4 to G-7): one row per audit row named there
+               (G-4: CN-21, CN-28, CN-41, CN-51, CN-60; G-5: CN-75, CN-40, CN-41, CN-60, CN-74; G-6: CN-65, CN-67,
+               CN-68 with CN-66, CN-34, CN-58; G-7: the process-entry table's heavy, agentic and light entries),
+               each with its verdict and reason under directions 55 to 57. With CN-58, decide the default log
+               store's place (core or outside) under the block test, citing RS4 (WP13 default 5). G-7 is a
+               recommendation for phase 7's change to scripts/count_core.py (no script change here). Re-decisions
+               are recorded here, not in the audit (WP13 default 4).
+            5. The core package's boundary and layout as far as the logical architecture fixes it, citing
+               spdg-check.md (its fixes stay phase 4's) and RS2 for the dependency count (mission R-12).
+            6. A trace table: every mission requirement R-1 to R-17 traced to the logical blocks that serve it or
+               stated not to bear, with a reason; directions 55 to 57 traced.
+Read:       the common brief's list; functional.md; notes/mission-2/research/concept-audit.md (whole);
+            work-packages/WP11-review.md (G-4 to G-7); notes/mission-2/research/spdg-check.md; RS2, RS4, RS5 where
+            the boundary depends on them; catalogue/summary.md; coupling-hypothesis.md (context: U5 tests it).
+Blast zone: notes/mission-2/architecture/logical.md only; branch WP13-U2; worktree
+            /Users/z/Documents/GitHub/byoo-wt/WP13-U2.
+Acceptance: (WP13 R-4) the 20 block rows counted: the core-boundary table's rows for verdict-"block" CN ids equal the
+            audit's list, from
+              awk -F'|' '$2 ~ /CN-/ && $5 ~ /block/ {gsub(/ /,"",$2); print $2}' notes/mission-2/research/concept-audit.md | sort -u
+            (prints 20 ids)
+            compared with the CN ids in your boundary table (paste both lists and the diff, empty); each
+            "Carried into WP13" audit row present with a verdict and reason (grep for each CN id named above).
+            (WP13 R-3) for i in $(seq 1 17); do printf "R-$i "; grep -cE "mission R-$i\b|\| *R-$i\b" notes/mission-2/architecture/logical.md; done
+            (each at least 1). (WP13 R-2) the library and format grep of the U1 brief run on logical.md, each hit
+            justified. The common brief's self-checks; about 250 to 550 lines.
+Non-goals:  trade studies (U3, U4: cite their files as forthcoming where a block's form depends on one); the
+            coupling matrix and the order of checks (U5); contracts (WP14); the cut (U6); editing the audit,
+            WP11-review.md, functional.md or any file but yours.
+Report:     the common brief's writer reply, plus the core-boundary count (core / outside) and the log store's place.

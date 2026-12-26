@@ -1,0 +1,31 @@
+REVIEW WP13-U4: trade studies on the outside bindings, commit 85fb9b05 on branch WP13-U4 (base 19c95c6c)
+Agent:      a fresh, sceptical reviewer of trade studies: you did not write this unit; you follow every citation and
+            recompute every weighted total. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt and
+            the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u4-brief.txt.
+Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U4 (read only: write nothing there; commit nothing; scratch work,
+            such as recomputing totals, goes in /private/tmp/claude-501/s/089623000414/scratchpad/rv-u4/).
+Files:      notes/mission-2/architecture/trade-studies/{logging-form,mcp-image,role-policy-authority}.md.
+Judge against (and only against): WP13 R-6 and R-8 (work-packages/WP13-scope-of-work.md), with R-2, R-9 and R-11 as
+            sanity checks.
+            - R-6, per study: the form's 8 headings in order; sources cited, and each citation to a D-1 record
+              (RS4, RS5, RS6, RS7) holds when you open it (follow every one the scores or recommendation rest on);
+              at least two real alternatives, one reuse as is; criteria traced to functional.md F-ids or mission
+              G/R, weights stated before scoring; every score has a reason; RECOMPUTE every weighted total and every
+              robustness flip point the study states (paste your arithmetic); a recommendation at the logical level
+              with its interface; the losing options with what would reopen them.
+            - R-8: mcp-image.md states whether the core needs the MCP SDK (mission R-12), with its reason;
+              role-policy-authority.md traces its terms to the NIST core RBAC model as RS7 records it.
+            - R-2: a physical name (a library, a format such as an event envelope standard, an engine) is allowed
+              only as an option compared or the mission's own; a recommendation that makes a physical choice must
+              say which logical interface it sits behind and that the physical choice is a recommendation, not a
+              requirement (WP13 G3: decide at the logical level only). Judge each.
+            - Contradictions with MISSION-2.md, functional.md or directions 55 to 57 are BLOCKING; deciding what the
+              scope gives U2 (the log store's place), U5 or WP14 is BLOCKING; deferring by name is fine.
+            - Confidentiality: the writer reports RS6's granularity source is private and was not opened; check the
+              records name nothing private beyond what RS6 itself says.
+Checks to run and paste: the common brief's self-checks with `git diff --stat 19c95c6c..HEAD`; the form's heading
+            check on each file; the unit brief's Acceptance commands.
+Reply:      as the common brief says (PASS or FAIL, a requirement table with evidence per study, numbered findings
+            each BLOCKING or NOTE with file and line, pasted outputs and arithmetic, "none opened").
