@@ -603,3 +603,17 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP14-U5 | | | pending | PM10 | |
 | WP14-U5r | | | pending | U5 | |
 | WP14-U6 | | | pending | U5r | |
+
+## State at 26 Dec 26 Dec 08:35 (ACE; supersedes the sections above where they differ)
+
+- **WP14 accepted** at 6bb5a3d1. No PM ran after PM9; the ACE staffed U5, U5r, WP14-TIDY, WP14-TIDY2, U6 and WP14-TIDY3 directly under the mandate (`WP14-decisions.md`). Gates 73 and 74 were superseded by 75; gate76 carried TIDY3 and the review.
+- **Next: M5**, the chief engineer's architecture review of `notes/mission-2/architecture/review-package.md`. Phase 3 (WP15 to WP17) starts after M5.
+
+| Unit | Agent | Worktree | State | Waits on | Result |
+|---|---|---|---|---|---|
+| WP14-U5 | systems engineer, fresh reviewer | (removed) | merged | | fit-check.md, gate74 |
+| WP14-U5r | interface architect, fresh reviewer | (removed) | merged | | contracts revised, gate74 |
+| WP14-TIDY | interface architect, fresh reviewer | (removed) | merged | | contracts' gaps, gate74 |
+| WP14-TIDY2 | interface architect, fresh reviewer | (removed) | merged | | four contract lines, gate75 |
+| WP14-U6 | systems engineer, fresh reviewer | (removed) | merged | | review-package.md, gate75 |
+| WP14-TIDY3 | editor, the acceptance reviewer's delta check | (removed) | merged | | three stale lines, gate76 |
