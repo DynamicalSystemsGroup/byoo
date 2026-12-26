@@ -31,13 +31,13 @@ All files are under `contracts/`. The version is the contract's own Version line
 | C-K4 | `couplings.md`, "C-K4 Process–metric coupling" | 0.2 | rec 1, rec 3; points 9, 14 |
 | C-K5 | `couplings.md`, "C-K5 Process–logging coupling" | 0.1 | rec 5; item (b); point 4 |
 | C-K6 | `couplings.md`, "C-K6 Domain–logging coupling" | 0.1 | rec 5; item (b); point 4 |
-| C-B1 | `bindings.md`, "C-B1 Domain adapter" | 0.1 | rec 2; points 12, 18 |
+| C-B1 | `bindings.md`, "C-B1 Domain adapter" | 0.2 | rec 2; points 12, 18 |
 | C-B2 | `bindings.md`, "C-B2 Oracle" | 0.1 | rec 3, rec 1; point 19 |
 | C-B3 | `bindings.md`, "C-B3 Log store, with the event schema" | 0.3 | rec 5; items (b), (c); points 4, 16 |
 | C-B4 | `bindings.md`, "C-B4 Identity and role authority" | 0.1 | rec 7; item (a); points 2, 13, 17 |
 | C-B5 | `surface.md`, "C-B5 The MCP surface: the operations interface and the action contract" | 0.3 | rec 2, 3, 5, 6, 7; item (a); direction 57; points 1, 3, 6, 7, 14, 17 |
 
-Sixteen rows: five part contracts, six couplings and five bindings (mission D-3). The conventions, the version rule, the change rule and the refusal types are `contracts/README.md`. Eight contracts are at 0.2 or above because of the fit check's revisions and the gaps WP14-TIDY and WP14-TIDY2 closed (`WP14-decisions.md`, 07:08 and 07:12; C-P4 is at 0.2 by TIDY2's commit c8bfa207, which the gate merges with this unit); none is at 1.0, which the ACE sets when the review closes.
+Sixteen rows: five part contracts, six couplings and five bindings (mission D-3). The conventions, the version rule, the change rule and the refusal types are `contracts/README.md`. Nine contracts are at 0.2 or above because of the fit check's revisions and the gaps WP14-TIDY and WP14-TIDY2 closed (`WP14-decisions.md`, 07:08 and 07:12; C-P4 and C-B1 are at 0.2 by WP14-TIDY2, which the gate merges with this unit); none is at 1.0, which the ACE sets when the review closes.
 
 ## 3. The 21 open points (WP14 R-7)
 
@@ -296,6 +296,6 @@ The items follow the same rule. Item (a): C-P5, C-K1, C-B4, C-B5. Item (b): C-P4
 
 - C-B5.5: positions and versions in force are readable by any verified identity, with no role check; a class that wants more declares reads as actions. `contracts/surface.md` suggests the ACE consider saying this in the review package; it is said here.
 - Three items this package first listed (C-P4.1 against C-P2.7, the matrix's version line, and `contracts/surface.md`'s stale items on the case start and deviation logging) were fixed by WP14-TIDY2 (c8bfa207) and are not findings now.
-- A write a system declines for a reason other than a token mismatch: `contracts/bindings.md` (C-B1, "Refusals" and "Gaps and terms") still says it has no refusal type. C-B1.7 and C-B5.15 cover it as a declared outcome (deferred, staged or compensated, named on the result), not a type, so the gap is closed unless he wants a type; that is the same choice as 4.13, option 1, and the bindings line is stale.
+- A write a system declines for a reason other than a token mismatch: `contracts/bindings.md` (C-B1, "Refusals" and "Gaps and terms") said it had no refusal type; WP14-TIDY2 has fixed that line (C-B1 at 0.2). C-B1.7 and C-B5.15 cover it as a declared outcome (deferred, staged or compensated, named on the result), not a type, so only the choice in 4.13, option 1 (a type, if he wants one) remains.
 - `WP14-scope-of-work.md`, default 3, says a change that alters an invariant raises the major; `contracts/README.md` section 3 follows the ACE's ruling of 07:03 (the minor before 1.0). The 07:03 ruling supersedes the scope's default 3 (WP14's own record, not a WP13 record).
 - Gaps the contracts name and do not fill: the time slice of a partition; the partition of an event that belongs to no case; what the envelope's actor field holds for a call refused before identification; the source of the oracle's probe batch; whether an adapter can state its affordance on request; how a grant names a deviation place (C-K1.6, F-C6). Each is in `contracts/bindings.md`, `surface.md` or `couplings.md`.
