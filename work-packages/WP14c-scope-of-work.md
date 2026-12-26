@@ -58,7 +58,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
 | D-4 | Diagrams under `notes/mission-2/functional/figures/`, generated from the encoding (D-5) *(default)*: block diagrams of one step and of the abstract, concrete and bound levels; the influence diagram; the computation DAG | G6 |
 | D-5 | The encoding: `src/byoo/functional/` *(default path)*, with byoo's own typed blocks, ports, wires, data types and levels, and worked examples (D-6's classes) expressed in it | G3, G7 |
 | D-6 | The conformance battery: `tests/functional/` *(default path)*, run by `scripts/check.sh` and CI, including the GDS check and the derivation trial's record | G7 |
-| D-7 | `notes/mission-2/functional/glossary.md`: the canonical glossary, carried from WP14b's and kept in step with D-2 *(default)* | G2, G5 |
+| D-7 | The glossary with notation: `notes/mission-2/functional/glossary.md`, generated from `glossary.yaml` beside it *(default form)*. It is the locally authoritative source of truth that binds each term to its symbol and its interpretation, with "also known as x in y" entries for the records, `gds-core`, control theory, games and influence diagrams. It starts from WP14b's glossary and is iterated as the work goes (10:31) | G2, G5 |
 | D-8 | `notes/mission-2/functional/README.md`: the case. Each of his directions, quoted by time from the decision records, with where it lives in D-1 to D-7 | G8 |
 | D-9 | `work-packages/WP14c-review.md`: the fresh review and the ACE's recommendation | all |
 
@@ -78,6 +78,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
 | R-10 | The diagrams match the encoding | D-4 is generated from D-5 by a script under test |
 | R-11 | Every direction of his listed in the governing documents row, and every ruling made in this package's decision loop, appears in D-8 with where it lives | A fresh reviewer, against `MISSION-2-decisions.md` |
 | R-12 | The gate: `scripts/check.sh` (with `--full` before acceptance), `ruff format --check .`, and Linux CI green on `dev` | The gate |
+| R-13 | The glossary binds. Every symbol used in D-2, D-5 and D-4 is in D-7 with one term and one interpretation. No term has two symbols, and no symbol two terms. Every "also known as" names its source (10:31) | A conformance test over `glossary.yaml`, D-2's symbols and D-5's names |
 
 ## Definition of good
 
@@ -86,7 +87,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
 ## Definition of good enough
 
 - D-1 to D-9 exist.
-- R-1 to R-12 hold on a fresh reviewer's report and on the conformance battery.
+- R-1 to R-13 hold on a fresh reviewer's report and on the conformance battery.
 - No finding is left without a disposition.
 - The ACE recommends acceptance in D-9.
 
