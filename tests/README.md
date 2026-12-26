@@ -32,6 +32,8 @@ How a new test is written here. The rules come from the TQ1 audit of the test su
    - `test_check_vocabulary.py`: `scripts/check_vocabulary.py` by path; `test_ci_shards.py`: `scripts/shards.py` by
      path; `test_parent_differential_recorder.py`: the recorder's own start of a side (a program's command line);
      `test_module_state_given_back.py`: pytest itself.
+   - `scripts/test_count_core.py`: `scripts/count_core.py` by path (a program's command line: its exit status
+     and output are the contract).
    - `coupling/test_coupling_build_docs.py`: the docs script by path, and SCAT's environment through `uv run` (a
      program's command line).
    - `domain/test_domain_rules_docs.py`, `domain/test_locality_docs.py`: the `docs/*.py` scripts by path (a

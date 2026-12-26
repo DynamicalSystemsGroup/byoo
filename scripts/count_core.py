@@ -3,8 +3,8 @@
     uv run python scripts/count_core.py [--ref REF] [--json] [--repo PATH]
 
 Reads the working tree, or the tree of a git ref, of this repository or of `--repo`. A line is
-a newline (what `wc -l` counts). Python 3.11 or later (tomllib); standard library only; git is
-run for `--ref`.
+a newline (what `wc -l` counts). Python 3.12 or later; standard library only; git is run for
+`--ref`.
 """
 
 from __future__ import annotations
@@ -113,15 +113,15 @@ class Tree:
         return files
 
     def has(self, folder: str) -> bool:
-        """Whether folder is there: a folder in the working tree, a `.py` file under it at a ref."""
-        self.reading = folder
-        if self.ref is None:
-            return _is(self.root / folder, stat.S_ISDIR)
+        """Whether folder holds a `.py` file, in the working tree and at a ref alike.
+
+        Git keeps no empty folder, so a folder with no `.py` under it is not there at a ref; the
+        working tree answers the same, and a folder that cannot be listed still raises.
+        """
         try:
-            self.py_files(folder)
+            return bool(self.py_files(folder))
         except Missing:
             return False
-        return True
 
     def _unlistable(self, e: OSError) -> None:
         """Stop the walk at a folder that cannot be listed, naming it."""
@@ -176,7 +176,7 @@ def count(tree: Tree) -> dict:
     packages = {}
     for name in tree.packages():
         src = f"packages/{name}/src"
-        if tree.has(src):  # a package without src/ is skipped; any other failure is reported
+        if tree.has(src):  # a package with no .py in src/ is skipped; any failure is reported
             packages[name] = tree.lines(src)
     return {
         "ref": tree.ref,
