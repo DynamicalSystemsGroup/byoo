@@ -66,7 +66,8 @@ requirements:
   - id: FR-3
     statement: >-
       The domain part shall accept optional declarations of the variables the world changes outside
-      byoo, K^ext, and of the transitions the world admits, Υ_D, and shall read their absence as
+      byoo, K^ext, and of the transitions the domain model admits, Υ_D, its surrogate for the
+      world's, and shall read their absence as
       "anything may change"; outside change shall be a disturbance within them, which byoo notices
       and never overwrites.
     traces_to: [CON-7, mission R-6]
@@ -139,9 +140,11 @@ requirements:
     tier: abstract
   - id: FR-7
     statement: >-
-      The architecture shall keep apart what the world admits, U°(ξ), and what the protocol permits,
-      U_α(x̂) = U_R(α, σ) ∩ U_P¹(x̂), which the rule check filters after. Given that every instance's afforded writes lie in Υ_D, U_α(x̂)
-      shall lie within U°(ξ) for every belief: the protocol never enlarges what the world admits.
+      The architecture shall keep apart what the systems afford within the domain model's dynamics,
+      U°(ξ), and what the protocol permits, U_α(x̂) = U_R(α, σ) ∩ U_P¹(x̂), which the rule check
+      filters after. U_α(x̂) shall lie within the systems' affordance for every belief, and within
+      U°(ξ) while the world and the instance's writes keep to the model: the protocol never
+      enlarges what the systems afford.
     traces_to: [CON-10, mission R-4]
     realised_by:
       sections: ["1.5"]
@@ -524,12 +527,13 @@ requirements:
       landings and the measurement, the decision's event carrying what the decision carries (a
       permit's merged reads, a refusal's typed refusals), and the domain's events shall be raised, in every class, from the outside
       changes observe reports.
-    traces_to: [CON-11, CON-18, mission R-8, mission R-9]
+    traces_to: [CON-11, CON-18, CON-32, mission R-8, mission R-9]
     realised_by:
       sections: ["2.4", "2.5", "4.5"]
       blocks: [identify, role assignment, raise events, logging pipeline]
       wires: [W-12, W-16, W-35, W-39, W-41, W-53]
     verified_by:
+      - tests/functional/test_example_sensing.py::test_reports_are_logged_observed_with_each_source_and_never_move_a_position
       - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
       - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists

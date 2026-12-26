@@ -40,7 +40,6 @@ sections:
   '6.6': '6.6 Expected reduction, measured change and residual'
   '6.7': '6.7 Analysis conditions'
   '7': '7. Departures and correspondence'
-  'pending': 'Terms of sections still to be written'
 
 aka_sources:
   - 'chief engineer''s rulings'
@@ -405,7 +404,7 @@ terms:
     tier: 'concrete'
     section: '1.3'
     aka: [{name: 'admissible transition relation', in: 'control theory'}, {name: 'declared writes and domain event kinds (in part)', in: 'byoo records (contracts)'}]
-    sources: ['CON-7', '10:05']
+    sources: ['CON-7', 'CON-15', '10:05', '17:46']
   - id: 'exogenous-variables'
     term: 'exogenously driven variables'
     symbol: 'K^{\mathrm{ext}}'
@@ -2142,7 +2141,7 @@ terms:
     term: 'residual'
     symbol: '\mathrm{Res}'
     type: '$\mathbb R^{m}$'
-    meaning: 'Measured change plus expected reduction: the error term of an analysis made with the estimates. From outside change, actions with no estimate, the as-if belief, declared outcomes, the oracle and the observer.'
+    meaning: 'Measured change plus expected reduction: the error term of an analysis made with the estimates. From outside change, the model''s dynamics, actions with no estimate, the as-if belief, declared outcomes, partial landings, the oracle and the observer.'
     tier: 'n/a'
     section: '6.6'
     aka: [{name: 'realised outcome less prediction', in: 'control theory'}]

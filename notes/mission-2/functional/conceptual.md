@@ -24,8 +24,9 @@ This file says what byoo is, before any mathematics. The functional architecture
 |---|---|---|
 | CON-5 | The full state is out in the world. byoo never holds it. | 10:05 |
 | CON-6 | The domain ontology is a model of the world's state: it gives the state space. byoo observes the world through the systems that hold it and conditions every decision on its belief about the world's state. The model in the MCP server is never mistaken for the world. | 09:05; 10:01; 10:05 |
-| CON-7 | The domain ontology can include dynamics: which facts can change, whether through byoo or outside it. | 10:05 |
+| CON-7 | The domain ontology can include dynamics: which facts can change, whether through byoo or outside it. The declared dynamics are the model's surrogate for the world's, and the world may violate them. | 10:05; 17:46 |
 | CON-8 | Agents need not have correct or current information about the state or about each other. An agent may act expecting one outcome, the consequence may differ, and the difference may be observed later. | 09:40 |
+| CON-32 | Surprise is the ontologies' to handle. A report that seems to violate the world model is expressible, and the class's conditions, guards and affordances say what to do with it, such as seeking corroborating evidence. No special machinery is added for it. | 17:54 |
 
 ## Motion and permission
 

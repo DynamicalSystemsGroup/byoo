@@ -2,7 +2,8 @@
 
 Four files in ``notes/mission-2/functional/figures/``, never edited by hand: the step and the minimal
 class's reduced step as Mermaid block diagrams, the influence diagram as Mermaid with node shapes by
-kind, and a table of the node map and the arcs' wire paths::
+kind, and a table of the node map and the arcs' wire paths. It runs as a module from the repository
+root, the one supported form; run as a plain script it cannot import ``functional``::
 
     PYTHONPATH=spec uv run --frozen python -m functional.figures          # write them
     PYTHONPATH=spec uv run --frozen python -m functional.figures --check  # compare them

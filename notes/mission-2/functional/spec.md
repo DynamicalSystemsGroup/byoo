@@ -795,7 +795,7 @@ The architecture reads as a canonical-form cooperative potential game (CON-2, CO
 | players | the actors $\alpha \in \mathcal A$, the instance's; a class declares none (F-B36) | 2.5 |
 | player types | role sets $\rho(\alpha) \subseteq R$ | 2.5 |
 | state; information | $x \in X$; the listing $\Lambda_{n'}^\alpha$, on a belief that may be stale | 1.2; 4.10 |
-| admissible actions | $U_\alpha(\hat x) \cup \{\varnothing\}$, within $U^{\circ}(\xi) \cup \{\varnothing\}$ | 1.5 |
+| admissible actions | $U_\alpha(\hat x) \cup \{\varnothing\}$, within the systems' affordance always, and within $U^{\circ}(\xi) \cup \{\varnothing\}$ while the world keeps to the model | 1.5 |
 | strategies; move order | $\pi_\alpha$; the arrival order $\psi$ | 6.2 |
 | dynamics | $h$, with the disturbances $(w, \omega)$ | 4 |
 | potential; utilities | $J = \lambda^{\top} L$; minus $J \circ \mathrm{ex}$ on the next state, common to all | 6.3; 6.4 |

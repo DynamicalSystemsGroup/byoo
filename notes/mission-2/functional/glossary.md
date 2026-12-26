@@ -57,7 +57,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
-| domain dynamics | $\Upsilon_D$ | subset of $X_D \times X_D$ | concrete | The transitions the domain model admits, by byoo or outside it: the model's surrogate for the world's dynamics, as the losses are for the objectives. The world may violate it, which shows as outside change beyond K^ext or as residual. All of X_D × X_D when undeclared. | admissible transition relation (control theory); declared writes and domain event kinds (in part) (byoo records (contracts)) | CON-7, 10:05 |
+| domain dynamics | $\Upsilon_D$ | subset of $X_D \times X_D$ | concrete | The transitions the domain model admits, by byoo or outside it: the model's surrogate for the world's dynamics, as the losses are for the objectives. The world may violate it, which shows as outside change beyond K^ext or as residual. All of X_D × X_D when undeclared. | admissible transition relation (control theory); declared writes and domain event kinds (in part) (byoo records (contracts)) | CON-7, CON-15, 10:05, 17:46 |
 | exogenously driven variables | $K^{\mathrm{ext}}$ | subset of $K$ | concrete | The variables the world changes outside byoo. All of K when undeclared. | what can change outside byoo (10:05) (chief engineer's rulings) | CON-7, 10:05 |
 | actuation channels | $\mathrm{DW}$ | finite set | concrete | The domain's declared writes, each with its variables, consistency scope and the outcome a refused confirm leaves. The only way byoo changes the domain. | declared writes (byoo records (contracts)); actuators (control theory) | C-P1.3, C-B1.6 |
 | disturbance maps | $\mathcal W$ | set of maps $X_D \to X_D$ | abstract | The outside changes the domain model admits, each changing only exogenously driven variables, within the domain dynamics. | outside change (byoo records (contracts)) | F-B23, 10:05 |
@@ -381,7 +381,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | measurement number | $j$ | $\mathbb N$ | n/a | Counts the measurements that land; the j-th lands at index n_j. |  | CON-16, 10:26 |
 | measured change |  | $\mathbb R^{m}$ | n/a | The difference of two successive measurements' values, read from the held state. | realised change (control theory) | CON-17, 09:43 |
 | expected reduction | $\mathrm{Exp}$ | $\mathbb R^{m}$ | n/a | Minus the sum of the estimates of the actions that landed with one between two measurements: what the players predicted. Read from the record. | sum of logged estimates (WP14b (math-spec.md)) | CON-17, CON-20, 09:43 |
-| residual | $\mathrm{Res}$ | $\mathbb R^{m}$ | n/a | Measured change plus expected reduction: the error term of an analysis made with the estimates. From outside change, actions with no estimate, the as-if belief, declared outcomes, the oracle and the observer. | realised outcome less prediction (control theory) | CON-8, CON-17 |
+| residual | $\mathrm{Res}$ | $\mathbb R^{m}$ | n/a | Measured change plus expected reduction: the error term of an analysis made with the estimates. From outside change, the model's dynamics, actions with no estimate, the as-if belief, declared outcomes, partial landings, the oracle and the observer. | realised outcome less prediction (control theory) | CON-8, CON-17 |
 
 ## 6.7 Analysis conditions
 
