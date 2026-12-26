@@ -84,7 +84,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Authority unreachable | The authority cannot be reached: cannot be determined | Run time, identification |
 | Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action lands with it (F-B15) | Run time, the state check |
 
-**Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gaps known now, for the unit that meets them: the kind of a malformed intake (`logical.md` CN-68 leaves it to WP14), and a log store that definitively declines or errors on an append (named for M5 in C-B3).
+**Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gap known now, for the unit that meets it: a log store that definitively declines or errors on an append (named for M5 in C-B3). The kind of a malformed intake is settled: a conformance finding (C-B5.6; the table above).
 
 ## 6. Holds for every contract
 

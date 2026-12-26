@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Status** | WP14 unit U6 (deliverable D-7 of `work-packages/WP14-scope-of-work.md`; serves WP14 G3, G5 and G6), under mission D-3. **A package for the chief engineer's architecture review at M5. It records no decision: each is his, and the ACE records it after the review.** |
-| **Written against** | `notes/mission-2/architecture/` as on dev at 16b6e7c4 (gate74): the sixteen contracts at the versions in section 2, `fit-check.md`, `mvp-cut.md`, `README.md` (the recommendations and the 21 open points), and `work-packages/WP13-decisions.md` (26 Dec, 04:10 and 05:00) and `work-packages/WP14-decisions.md` (to 07:12). |
+| **Written against** | `notes/mission-2/architecture/` as on dev at 184161f3 (gate75): the sixteen contracts at the versions in section 2, `fit-check.md`, `mvp-cut.md`, `README.md` (the recommendations and the 21 open points), and `work-packages/WP13-decisions.md` (26 Dec, 04:10 and 05:00) and `work-packages/WP14-decisions.md` (to the acceptance). |
 | **Not here** | Any edit to a contract, to `fit-check.md` or to a WP13 record; any new research; any physical choice (phase 3). A defect found in a WP13 record is a finding in section 6, never an edit (WP14 R-12). |
 
 **How to read it.** "Mission R-n" and "mission Gn" are `MISSION-2.md`'s; "WP14 R-n", "WP14 D-n" and "WP14 default n" are the scope's; "rec n" and "item (a) to (d)" are `WP13-decisions.md`'s, 26 Dec, 04:10; "point n" is a row of `README.md`, "Open points handed to WP14"; "C-xn.m" is an invariant of a contract (`contracts/README.md` section 1). Each decision in section 4 has the same five parts: the options, what each costs, the contracts it touches, the revision that follows a change, and the recommendation, set apart under its own label. Where a figure is an estimate it says so; every figure carries its record. No record sizes a contract revision, so none is estimated here (a gap, named, not filled).
@@ -33,7 +33,7 @@ All files are under `contracts/`. The version is the contract's own Version line
 | C-K6 | `couplings.md`, "C-K6 Domain–logging coupling" | 0.1 | rec 5; item (b); point 4 |
 | C-B1 | `bindings.md`, "C-B1 Domain adapter" | 0.2 | rec 2; points 12, 18 |
 | C-B2 | `bindings.md`, "C-B2 Oracle" | 0.1 | rec 3, rec 1; point 19 |
-| C-B3 | `bindings.md`, "C-B3 Log store, with the event schema" | 0.3 | rec 5; items (b), (c); points 4, 16 |
+| C-B3 | `bindings.md`, "C-B3 Log store, with the event schema" | 0.4 | rec 5; items (b), (c); points 4, 16 |
 | C-B4 | `bindings.md`, "C-B4 Identity and role authority" | 0.1 | rec 7; item (a); points 2, 13, 17 |
 | C-B5 | `surface.md`, "C-B5 The MCP surface: the operations interface and the action contract" | 0.3 | rec 2, 3, 5, 6, 7; item (a); direction 57; points 1, 3, 6, 7, 14, 17 |
 
