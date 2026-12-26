@@ -369,3 +369,36 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
   - In zsh, never put a file list in a variable for git add; zsh does not split it, so name each file.
   - With in-flight untracked tests in the tree, the check chain names their --ignore explicitly, so a collection error cannot hide behind a grep.
 - Stale state: one worktree (dev); the scratchpad is at 94 MB; no scratch worktrees. milestone/m1 and milestone/m2 are kept as milestone records. No PM session is running or needed while the ACE drives. The ACE's context was compacted once; re-entry is from this log and WP14c-decisions.md.
+
+## Step-back, Sat 26 Dec 2026, 15:23 (ACE)
+
+**Measured, the last two hours (since 13:23):**
+- On dev: 31 commits, 18 of them work (the rest are ACE call records).
+- WP14c units merged, each after a fresh review:
+  - E4c-1, E4c-2, E4f, E4g to E4k;
+  - S4 and S5;
+  - D-4b (requirements cite their tests), D-8 (the case) and D-10 (the review record);
+  - two rounds of derivation-trial clarifications;
+  - the full review's two halves and their fixes.
+- Rounds:
+  - D-4b, D-8 and D-10 each passed on their second round;
+  - the math review had one fix round and one re-check;
+  - the scope checklist had one fix round.
+  - No unit reached a third round, so no re-cut.
+- Gate cycle: a fresh review takes 3 to 6 minutes, a fix round 2 to 7 minutes, and a unit from brief to merge 15 to 40 minutes.
+- Sizes: every unit since 13:23 is under 600 lines. The largest are E4h's docstrings (175 added) and E4i (55).
+- CI: green on e54e2544 and 65eb158e. The run on the head, a95a807b, is in progress.
+- `check.sh --full` is running on a95a807b in a clean worktree.
+
+**Strategy and calls:**
+- Working.
+  - The derivation trials turned up 35 under-determinations over two rounds. Each is clarified or listed in 7.3.
+  - Fresh reviews found 6 major seams in the math and 2 in the record; all are fixed.
+  - Code governed wherever spec and code disagreed on a settled ruling (round-2 calls 4 and 5; check events; the positions-only variant).
+- Remaining is going down: from 7 open items at 13:23 to 1, which is R-15 (the full check and CI green on the head). After it comes the gate report.
+- Stale state:
+  - The reviewer's stalled full-check run (PID 46182) was stopped by its PID. My own run on 5e18a692 was stopped and restarted on the head, because D-10 is part of the check.
+  - One worktree is open, wt-final; I remove it when the run ends.
+  - Local branches: m1 and m2 are milestone records, merged, and kept. The 11 others are earlier missions' unmerged work and are not this package's to delete.
+  - No PM session is running, so there is nothing to rotate.
+- Rule from this period: when a call would change a wire or a type that the code and tests pin, the developer stops and reports, and the ACE re-calls with the code governing. That happened twice, both caught.
