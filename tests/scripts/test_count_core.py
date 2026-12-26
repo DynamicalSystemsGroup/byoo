@@ -422,6 +422,38 @@ def test_package_whose_src_holds_no_py_is_not_reported(tmp_path, files, ref):
     assert set(json.loads(done.stdout)["packages"]) == expected
 
 
+CORE_WITHOUT_PY = [
+    ("empty-core-tree", {}, []),
+    ("non-py-core-tree", {"shapes.ttl": "one\ntwo\n"}, []),
+    ("empty-core-ref", {}, ["--ref", "HEAD"]),  # git keeps no empty folder: absent at the ref
+    ("non-py-core-ref", {"shapes.ttl": "one\ntwo\n"}, ["--ref", "HEAD"]),
+]
+
+
+@pytest.mark.parametrize("output", [[], ["--json"]], ids=["text", "json"])
+@pytest.mark.parametrize(
+    ("files", "ref"), [c[1:] for c in CORE_WITHOUT_PY], ids=[c[0] for c in CORE_WITHOUT_PY]
+)
+def test_core_that_holds_no_py_is_not_found(tmp_path, files, ref, output):
+    """A core with no `.py` under it cannot be measured: not found, in the tree and at a ref alike."""
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    (repo / "src/byoo/core.py").unlink()
+    (repo / "src/byoo/inner/deep.py").unlink()
+    (repo / "src/byoo/inner").rmdir()
+    for name, text in files.items():
+        (repo / "src/byoo" / name).write_text(text)
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    done = _run("--repo", str(repo), *ref, *output)
+    assert "Traceback" not in done.stderr
+    assert done.stdout == ""
+    assert done.stderr == "count_core: not found: src/byoo" + (" at HEAD" if ref else "") + "\n"
+    assert done.returncode == 1
+
+
 def _link_to_folder(repo: Path) -> str:
     (repo / "packages/bare/notes").mkdir(parents=True)
     (repo / "packages/bare/notes/readme.txt").write_text("one\n")
