@@ -26,7 +26,7 @@ The base holds what is the same for every class (mission Intent: "the mechanism,
 | F-B3 | A part, an outside binding (domain adapters, oracles, log stores, the authority) or a coupling policy MUST be replaceable by another meeting the same interface, revising only the coupling policies that name what changed. | mission R-17, G1 |
 | F-B4 | The contracts and the base assume no representation and no surface. The core MUST NOT need a library of any representation (RDF, SysML v2, SQLite, MongoDB) or of the MCP surface to do its work; whether it needs the MCP SDK is U4's question (mission R-12). | mission R-2, G1, G8, direction 57 |
 | F-B5 | Each kind of fact in a class MUST have exactly one declared authority; the base MUST refuse an assembly where a kind has none or two. | mission R-6, G3; L2 (summary.md) |
-| F-B6 | The base MUST refuse at assembly an oracle that breaks the oracle interface, and an improvement rule that names a loss the declared metric vector does not hold. | mission R-7, G4 |
+| F-B6 | The base MUST refuse at assembly an oracle that breaks the oracle interface, and an improvement rule that names a loss the declared metric vector does not hold (this second refusal is a reading of `coupling-hypothesis.md`, "Where coupling would still creep in", item 3, not of mission R-7 or G4; it stays open for U3 and U5, like the single-metric question in section 5). | mission R-7, G4; `coupling-hypothesis.md` (context) |
 | F-B7 | The base MUST refuse a logging policy that names the process or the domain other than through its process–logging and domain–logging couplings. | mission R-9, R-17, G5 |
 | F-B8 | Errors MUST be typed so that a conformance finding is never mistaken for a bug, and a bug never for a finding. | mission G1, R-5 |
 
@@ -42,14 +42,14 @@ The base holds what is the same for every class (mission Intent: "the mechanism,
 
 | ID | Requirement | Trace |
 |---|---|---|
-| F-B12 | The base MUST evaluate two checks separately and MUST let an action land only when both permit: the process's admissibility and the role policy's permission. Neither check reads the other's inputs. A refusal MUST report every check that failed. Function requires that both checks happen and stay independent; their order is U5's. | mission G2, G9, R-4, R-16 |
+| F-B12 | The base MUST evaluate two checks separately and MUST let an action land only when both permit: the process's admissibility and the role policy's permission. Neither check reads the other's inputs. A refusal SHOULD report every check that failed (an inference from the independent evaluation of mission R-16 and the reasons of F-B21, not a statement of the mission). Function requires that both checks happen and stay independent; their order is U5's. | mission G2, G9, R-4, R-16 |
 | F-B13 | The process's admissibility MUST depend on stage, step, observed state, affordance and, where the process requires it, the estimated change in the metric vector, and on nothing else. | mission R-4, G2 |
 | F-B14 | The role policy's permission MUST depend only on the actor's roles: it is granted when the role–process coupling grants the action to one of them. | mission R-4, R-16, G9 |
 | F-B15 | MUST and MUST NOT in the process are guards: an action that breaks one is refused. SHOULD and SHOULD NOT raise typed warnings that never block, and the action lands with its warning. MAY and MAY NOT are guidance. Each action carries its guidance. | mission G2, R-4, R-5 |
 | F-B16 | A gate on observed state (zero, coverage, closure) MUST be a MUST guard on a named condition, which the process reads through its process–domain coupling; it MUST NOT depend on an estimated loss. A gate on an estimated loss within tolerance is a different thing (mission G4's improvement rules apply to the estimated change in V, not to a level against tolerance); whether it becomes an improvement setting or stays a misfit is the coupling analysis's (U5), and the fit check is WP14's. This file decides neither. | mission R-4, R-5, R-7, G4; L1 (summary.md) |
 | F-B17 | An action MUST NOT write beyond what its stage and step declare they may write; the base MUST refuse the write as not permitted. | mission R-5; mission D-3 ("what each stage and step may write") |
 | F-B18 | Where the process requires it, the base MUST estimate the change in the metric vector that one proposed action would cause, before landing it, and apply the declared improvement rule: elementwise (no loss rises), directional (a declared weighting does not rise), or inform only (the estimate is shown and nothing is required). The vector MUST be computed only when the process calls for it, and never summed unless the class declares it. The estimate is a computation on the proposed action; it is not a state the process or the domain keeps. | mission R-7, G4, G2; L4 (summary.md) |
-| F-B19 | An action checked against observed state MUST land only if that state still holds when it lands; if it has changed, the base MUST refuse as stale. (The mission names the refusal, mission R-5; this meaning is read from it with mission G3 and is for WP14 to fix.) | mission R-5, G3 |
+| F-B19 | An action checked against observed state MUST land only if that state still holds when it lands; if it has changed, the base MUST refuse as stale. The meaning is firm: the state the check read has changed since (mission R-5, G3; the first mission's staleness, `concept-audit.md` CN-52, is evidence of the need, not a constraint). Only its exact contract form is WP14's. | mission R-5, G3 |
 | F-B20 | The base MUST type its refusals apart: conformance finding; not permitted (a MUST or MUST NOT broken, including a write beyond the stage and step); not afforded; stale; improvement rule broken; malformed oracle output; code failure; and, from the role policy, not permitted to the role, credential not verified, and authority unreachable (cannot be determined). A SHOULD departure is a warning, never a refusal. | mission R-5, R-16, G2, G1 |
 | F-B21 | An operator MUST be able to read, without acting, which actions their roles hold now across every running case, each with its guidance and the reasons for any refusal (admissible set read as a question, not an act). | mission R-4, G6, G2; RS6 finding 7 (`research/RS6-mission-twin.md`) |
 
@@ -88,7 +88,7 @@ The base holds what is the same for every class (mission Intent: "the mechanism,
 |---|---|---|
 | F-B36 | The base MUST check the actor's credential with the declared upstream identity and role authority, through a typed, drop-in interface, and MUST bind the verified identity to roles. It MUST keep no identities and no role assignments of its own, and authenticate no one by itself. | mission R-16, G9 |
 | F-B37 | The authority MUST be replaceable by another with no code change. | mission R-16, G9 |
-| F-B38 | The role policy is core role-based access control; hierarchies, constraints, attributes and delegation (separation of duty, independence between roles) are future scope. The base MUST NOT acquire a concept for them. | mission G9, Scope at a glance |
+| F-B38 | The role policy is core role-based access control; hierarchies, constraints (independence between roles), attributes and delegation are future scope, as are rules that need the case's history with the actor (separation of duty, which the hypothesis files as a history constraint). The base MUST NOT acquire a concept for them. | mission G9, Scope at a glance |
 
 ### 1.8 Serving and size
 
@@ -110,7 +110,7 @@ A class is the base equipped with the five parts and their coupling policies (mi
 | F-C3 | **Metric vector:** the losses, a typed oracle for each, a tolerance for each, and a version; possibly empty. | mission G4, R-7 |
 | F-C4 | **Logging policy:** what triggers a log, what is logged when each trigger fires, how and where, and the retention, naming the process and domain only through its couplings. | mission G5, R-9 |
 | F-C5 | **Role policy:** the roles, and how the authority's claims or groups map onto them; at least one role. | mission G9, R-16 |
-| F-C6 | **Deviations:** where a deviation is allowed, to which role and with what rationale. | mission R-8 |
+| F-C6 | **Deviations** are not a sixth part: the class declares where a deviation is allowed, to which role and with what rationale. Which of the five parts holds the declaration (the process ontology, with the role named through role–process, is the likely home) is U2's to place. | mission R-8 |
 
 ### 2.2 The couplings
 
@@ -172,7 +172,7 @@ An instance is a running MCP server of one class, embedded in one action situati
 | Whether an improvement rule may name a single metric (F-B6 refuses one that names an absent loss; the hypothesis's second open question) | U3 (blocks and metrics); U5 |
 | How event kinds are declared in the ontologies and how they version with the envelope | U3, U4; WP14 |
 | Whether a coupling policy belongs to one class or can be shared | U5 |
-| The meaning of "stale" in F-B19 | WP14 |
+| The exact contract form of "stale" in F-B19 (its meaning is firm) | WP14 |
 | Whether more than one role may be active in a call (core role-based access control's sessions; RS7 finding 2 says one call under one identity suffices) | WP14 |
 | The granularity of a human's permission to an actor, if finer than core role-based access control (RS6, "where sources are thin") | Future scope (mission G9) |
 
