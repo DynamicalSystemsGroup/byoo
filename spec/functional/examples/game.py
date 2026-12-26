@@ -217,10 +217,12 @@ class WorkQueue:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.proposal) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in LANDED:
-            events.append(Event("landing", case, *who, {"answer": o}))
-            if u.action == A_Y:
-                events.append(Event("measurement", None, *who, {"y": after.y}))
+        if o is not None and o.kind in LANDED and u.action == A_Y:  # the measurement's landing
+            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+        elif o is not None and o.kind in LANDED:  # σ⁺_c with the answer (spec 2.4)
+            events.append(
+                Event("landing", case, *who, {"answer": o, "position": after.sigma[case]})
+            )
         elif isinstance(d, ex.Refusal) or o is not None:
             events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53

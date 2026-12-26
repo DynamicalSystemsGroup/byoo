@@ -106,7 +106,8 @@ class World(DataType):
 
 
 class Held(DataType):
-    """The positions and the last measurement (sigma, y), as the instance holds them."""
+    """The positions, the last measurement and the step index (sigma, y, n), as the instance
+    holds them."""
 
 
 class Answer(DataType):

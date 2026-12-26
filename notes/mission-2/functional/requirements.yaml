@@ -140,7 +140,7 @@ requirements:
   - id: FR-7
     statement: >-
       The architecture shall keep apart what the world admits, U°(ξ), and what the protocol permits,
-      U_α(x̂) = U_R(α, σ) ∩ U_P(x̂). Given that every instance's afforded writes lie in Υ_D, U_α(x̂)
+      U_α(x̂) = U_R(α, σ) ∩ U_P¹(x̂), which the rule check filters after. Given that every instance's afforded writes lie in Υ_D, U_α(x̂)
       shall lie within U°(ξ) for every belief: the protocol never enlarges what the world admits.
     traces_to: [CON-10, mission R-4]
     realised_by:
@@ -270,7 +270,7 @@ requirements:
     statement: >-
       When nothing restricts by role, because the role policy is null (every verified actor then
       holds the one role none) or because roles are declared and the role–process coupling is null
-      (every role then holds every grant at every stage), the role check shall permit every verified
+      (the role check then takes its constant permit), the role check shall permit every verified
       actor any action the process affords, and the roles shall at most sort actors into
       populations.
     traces_to: [CON-14, CON-22, mission R-16]
@@ -521,8 +521,8 @@ requirements:
       Raise events shall raise the step's raw events on every path, whatever the class declares,
       each with its kind, case, index and payload and attributed to the actor and its roles, which
       every persisted envelope carries too; the base's own kinds shall be decisions, refusals,
-      landings and the measurement, with each check's verdict and reads recorded within the
-      decision's event, and the domain's events shall be raised, in every class, from the outside
+      landings and the measurement, the decision's event carrying what the decision carries (a
+      permit's merged reads, a refusal's typed refusals), and the domain's events shall be raised, in every class, from the outside
       changes observe reports.
     traces_to: [CON-11, CON-18, mission R-8, mission R-9]
     realised_by:

@@ -159,6 +159,25 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
 
+def test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_landed_proposals():
+    desk = Desk()
+    drafts = [("ana", "write", c, {"text": t}) for c, t in (("c1", "One"), ("c2", "Two"))]
+    x = play(desk, drafts).trajectory[-1]  # both cases at drafting
+    ana = ask("ana", "write", "c1", {"text": "One, revised"})  # one write, position kept
+    refused = ask("ben", "decide", "c1", {"verdict": "accept"})  # not afforded at drafting
+    ben = ask("ben", "write", "c2", {"text": "Two, revised"}, Shock({("c2", "note"): "outside"}))
+    ev = Evaluator(desk.binding(), **BASE)
+    xa, a = ev.step(x, ana)
+    xr, r = ev.step(xa, refused)
+    xb, b = ev.step(x, ben, late=xr)  # ben's checks read x, before ana landed; his landing meets xr
+    assert a["land.answer"].kind == b["land.answer"].kind == "landed"
+    assert isinstance(r["decide.decision"], Refusal)
+    serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the landed, in order
+    assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
+    assert xb["held"].y == serial["held"].y
+    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused step
+
+
 def c2_unstarted(x):
     return x.positions.get("c2") is None
 

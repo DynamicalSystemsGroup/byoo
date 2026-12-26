@@ -9,7 +9,7 @@ from functional import base as ex
 from functional import byoo
 from functional.base import BASE, PERMIT, Act, Event, HeldState, Permit, Refusal, Ruling, Shock
 from functional.evaluate import Evaluator, run
-from functional.examples import eligibility, game, minimal
+from functional.examples import eligibility, game, minimal, traceability
 from functional.examples.letters import K_EXT, LOG, Office
 from functional.model import Binding
 
@@ -222,6 +222,24 @@ def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_en
     _, out = ev.step(x0, unknown)  # identify refuses, so observe reads nothing and reports nothing
     assert out["observe.reports"] is None
     assert not any(e.reported for e in out["raise events.events"])
+
+
+MEASURERS = {
+    "letters": (Office, {"world": {}, "held": HeldState({"c1": None})}, "tok-dov"),
+    "game": (game.Floor, game.x0(), "tok-cy"),
+    "eligibility": (eligibility.Board, eligibility.initial(), "tok-oto"),
+    "traceability": (traceability.Office, {"world": {}, "held": HeldState({"c1": None})}, "tok-eli"),
+}  # fmt: skip
+
+
+@pytest.mark.parametrize("name", MEASURERS)
+def test_every_class_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
+    instance, x0, who = MEASURERS[name]
+    after, out = Evaluator(instance().binding(), **BASE).step(x0, _ask(who, "a_y", None))
+    events, o = out["raise events.events"], out["land.answer"]
+    assert [e.kind for e in events] == ["decision", "measurement"]  # no landing event (spec 2.4)
+    (m,) = events[1:]
+    assert m.case is None and m.payload == {"answer": o, "y": after["held"].y}  # y⁺
 
 
 @pytest.mark.parametrize(

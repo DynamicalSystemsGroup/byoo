@@ -79,6 +79,8 @@ scripts:
   - '\sigma'
   - '\gamma'
   - 'j'
+  - 'w'
+  - '\omega'
 
 terms:
 
@@ -884,7 +886,7 @@ terms:
     term: 'system affordance'
     symbol: '\mathrm{Aff}_S'
     type: 'on $(a, p)$ with $a \in A$ and $p \in P_a$, to $\mathbb B$'
-    meaning: 'Whether every system an action writes or calls declares the affordance, through its adapter.'
+    meaning: 'Whether every system an action writes or calls declares the affordance, through its adapter: the systems'' affordance at the step, read by observe.'
     tier: 'bound'
     section: '1.5'
     aka: [{name: 'system affordance', in: 'byoo records (contracts)'}, {name: 'Affordance', in: 'executable specification (spec/functional)'}]
@@ -893,7 +895,7 @@ terms:
     term: 'protocol-admissible inputs'
     symbol: 'U_\alpha'
     type: '$\hat X \to 2^{\mathcal U}$, for each $\alpha$'
-    meaning: 'What the protocol permits an actor, the role factor intersected with the process factor. Always within what the world admits on a correct belief.'
+    meaning: 'What the protocol permits an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Always within what the world admits on a correct belief.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'admissible input set', in: 'control theory'}, {name: 'admissible input space U_x; AdmissibleInputConstraint', in: 'gds-core (glossary.md)'}, {name: 'admissibility (process factor only)', in: 'byoo records (terms.md)'}, {name: 'supervisor''s control pattern', in: 'discrete event systems'}]
@@ -1252,7 +1254,7 @@ terms:
     term: 'base event kinds'
     symbol: 'E_B'
     type: 'subset of $E$'
-    meaning: 'The base''s own kinds: decisions, refusals, landings and the measurement. No check has an event of its own: each check''s verdict and reads are recorded within the decision''s event, and within the refusal''s event where a check refused.'
+    meaning: 'The base''s own kinds: decisions, refusals, landings and the measurement. No check has an event of its own: the decision''s event carries what the decision carries, a permit''s merged reads or a refusal''s typed refusals, each with the check that raised it.'
     tier: 'abstract'
     section: '2.4'
     aka: []
@@ -2073,7 +2075,7 @@ terms:
     term: 'state-action potential'
     symbol: '\Phi'
     type: 'map from $X$ and $\mathcal U \cup \{\varnothing\}$ to $\mathbb R_{\ge 0}$'
-    meaning: 'The potential of the next state under a proposal and the step''s disturbances, read through the exact belief map: the potential in Marden''s state-based form.'
+    meaning: 'The potential of the next state under a proposal and one realisation of the step''s disturbances, read through the exact belief map: the potential in Marden''s state-based form, whose dynamics condition is quantified over the support of the disturbance law.'
     tier: 'n/a'
     section: '6.4'
     aka: [{name: 'potential of a state-based potential game', in: 'game theory'}]

@@ -157,3 +157,12 @@ def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_land_stale_t
     key = next(iter(x["world"]))  # an outside change to one record it read, before landing
     _, out = ev.step(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
     assert out["land.answer"].kind == "stale"
+
+
+def test_a_landing_event_carries_the_answer_and_the_case_s_new_position():
+    x, out = Evaluator(g.Floor().binding(), **BASE).step(g.x0(), g.ask("ana", Act("take", "c1")))
+    landing = [e for e in out["raise events.events"] if e.kind == "landing"]
+    assert [e.payload for e in landing] == [
+        {"answer": out["land.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
+    ]
+    assert x["held"].sigma["c1"].stage == "doing"
