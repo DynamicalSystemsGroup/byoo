@@ -30,7 +30,7 @@
 
 **Version.** 0.1.
 
-**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority, version token, refused-confirm outcome; the interface itself is C-B1's); rec 4 (the state space is the kinds of fact: vocabulary only).
+**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
 
 **Refusals.** At assembly, conformance findings: a second ontology; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a name of another part. None at run time from the part itself: stale and cannot be determined arise at landing and observation (C-B1, C-B5).
 
@@ -46,13 +46,13 @@
 
 | Id | Invariant | Trace | Test form |
 |---|---|---|---|
-| C-P2.1 | A process is built from two blocks only: a lifecycle, whose stages can be re-entered and which needs no final state, and an AICC loop, whose steps repeat. | F-B9; mission G2, R-3; rec 1 | Run a fixture through a re-entered stage and a repeated loop with no final stage: lands. A third block form in a declaration is refused. Three cases sit at different stages at once. |
+| C-P2.1 | A process is built from two blocks only: a lifecycle, whose stages can be re-entered and which needs no final state, and an AICC loop, whose steps repeat. | F-B9, F-B10; mission G2, R-3; rec 1 | Run a fixture through a re-entered stage and a repeated loop with no final stage: lands. A third block form in a declaration is refused. Three cases sit at different stages at once. |
 | C-P2.2 | An AICC loop sits inside a lifecycle stage; an AICC step is not a stage; no lifecycle sits inside a step (a nested procedure is two classes). | F-B11; LR-5; rec 1 | A loop outside a stage, and a lifecycle inside a step: each refused naming the stage or step. A two-class fixture joined by an observed-state guard assembles. |
 | C-P2.3 | A case's position is a stage and, inside it, a step with its status; the part declares no per-record status. | LR-5; `logical.md` 4.3 (CN-14); F-B10 | The case position has exactly those three fields; a declaration with a per-record status is refused. Cases at different positions report each. |
 | C-P2.4 | The process names no role, no domain kind, no loss and no logging trigger, and no other part; where a deviation is allowed it names no role, the role being granted in C-K1. | F-B2; CA-3, CA-17; mission R-17 | Plant each in a declaration in turn: refused naming the part. A deviation place with a role name is refused. |
 | C-P2.5 | Each action carries guidance with a strength: MUST and MUST NOT are guards and refuse, SHOULD and SHOULD NOT raise typed warnings that never block, MAY and MAY NOT guide. A guard names a condition and the process defines none. | F-B15, F-C2; mission G2, R-5 | One action per strength: a broken MUST is refused not permitted, a broken SHOULD lands with its warning, MAY lands. A condition given a definition in the process is refused. |
 | C-P2.6 | Admissibility reads only stage, step, observed state, affordance and, where required, the estimate; the declaration offers a guard no other input, and none about the actor. | F-B13; mission R-4, R-16 | Vary each input alone with the others fixed: only the declared dependence changes the result. Change the actor alone: unchanged. Run with the role check stubbed to permit and to refuse: same result. |
-| C-P2.7 | A deviation is allowed only where the process declares a place for it, to the role C-K1 names and with a rationale, and is always logged; an undeclared one is refused. | F-C6, F-B34; CA-3; mission R-8 | Deviate at a declared place with a rationale: lands and an event is logged. At an undeclared place, or without a rationale: refused. |
+| C-P2.7 | A deviation is allowed only where the process declares a place for it, to the role C-K1 names and with a rationale, and is always logged; an undeclared one is refused (the type is provisional: not permitted is a reading, for the ACE; `README.md` section 5 lists it as a gap). | F-C6, F-B34; CA-3; mission R-8 | Deviate at a declared place with a rationale: lands and an event is logged. At an undeclared place, or without a rationale: refused. |
 | C-P2.8 | An action whose affordance does not hold is refused as not afforded. | F-B13, F-B20, F-I3; mission R-5 | Withdraw the affordance in a stub: refused with that type and no other. |
 | C-P2.9 | Each event kind the process emits has a name unique in the process ontology and a payload shape in its own terms; the process states no trigger. | CA section 6, question 3; F-C2 | As C-P1.5: a duplicate name and a trigger field are each refused. |
 
@@ -60,7 +60,7 @@
 
 **Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
 
-**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, loss or trigger; a duplicate event kind. At run time, from its declarations: not permitted, not afforded, and the SHOULD warning. The type of an undeclared deviation is a gap (`README.md` section 5); C-P2.7 reads it as not permitted, which F-B34 does not state. Stale, improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5.
+**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, loss or trigger; a duplicate event kind. At run time, from its declarations: not permitted, not afforded, and the SHOULD warning. The type of an undeclared deviation is a gap (`README.md` section 5); C-P2.7 reads it provisionally as not permitted, which F-B34 does not state; the ACE confirms or replaces it. Stale, improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5.
 
 ## C-P3 The base with the metric vector
 
@@ -79,7 +79,7 @@
 | C-P3.3 | Loss names are unique; each loss has a tolerance and is non-negative, smaller being better; each is reported against its tolerance. | F-B30, F-C3; rec 3; mission R-7 | A duplicate name and a missing tolerance: refused naming the loss. A loss inside and one outside tolerance are each reported as such. |
 | C-P3.4 | Names, version and tolerance belong to the declaration. An oracle may report them, and a mismatch is refused; an oracle needs no byoo metadata. | rec 3; F-B6, F-B29; mission R-7 | An oracle stub reporting other names: refused at assembly. A stub reporting none: assembles unchanged. |
 | C-P3.5 | An improvement rule is elementwise, directional (a declared weighting) or inform only. A rule names losses only in this declaration; a rule that names an absent loss is refused. | F-B6, F-B18; CA-17; mission G4 | A weighting naming an absent loss, and a loss removed while a rule names it: each refused naming the rule. A one-loss directional rule assembles. |
-| C-P3.6 | V is never summed unless the declaration says so, and is computed only where the process calls for it. | F-B18; mission R-7 | With no declared weighting, no scalar is derived from V anywhere; with no action requiring an estimate, an oracle stub is never called. |
+| C-P3.6 | V is never summed unless the declaration says so, and is computed only where the process calls for it. | F-B18; mission R-7 | With no declared weighting, no scalar is derived from V anywhere; with no action requiring an estimate, no call to an oracle stub occurs at run time outside assembly's one probe call. |
 | C-P3.7 | The vector names no domain fact, no process element and no other part; an oracle input name is its own, and C-K3 binds it. | F-B2; CA-4, CA-9; mission R-17 | Plant a domain kind in a loss: refused naming the part. Rescope the conditioning map alone: only the vector's version changes and no coupling is revised. |
 
 **Version.** 0.1.
@@ -92,7 +92,7 @@
 
 **Interface.**
 
-- The part declares: the log stores it names; for each store the partitioning by time and case and the retention; the triggers over the base's own events (refusals, check results, metric computations, authority results) with what is logged when each fires; its label. The triggers over process and domain events are C-K5 and C-K6's.
+- The part declares: the log stores it names; for each store the retention (partitioning by time and case is fixed by the base, not declared); the triggers over the base's own events (refusals, check results, metric computations, authority results) with what is logged when each fires; its label. The triggers over process and domain events are C-K5 and C-K6's.
 - The base requires: nothing logged but what the policy says; the policy names the process and the domain only through those couplings, and no role.
 - The base offers: the event and its envelope, built by the base (LB10; C-B3), and the store interface. The part declares no field of the envelope and no byte form (rec 5; item (b)).
 
@@ -102,7 +102,7 @@
 |---|---|---|---|
 | C-P4.1 | The base logs exactly what the policy says, to the stores it names: nothing more, nothing less. A policy naming no store logs nothing. | F-B31; mission G5, R-9 | Run one fixture under two policies: each log holds its own events and no others. An empty policy writes nothing. |
 | C-P4.2 | The policy names a process or domain event only through C-K5 or C-K6; it may name the base's own events directly. | F-B7; CA-5, CA-14; mission R-17 | A policy trigger naming a process event kind directly: refused naming the policy. A trigger on a refusal event: accepted. |
-| C-P4.3 | Each store the policy names declares its partitioning by time and case and its retention. | F-B32; mission R-9 | A store with no retention, or no partitioning: refused naming the store. Partitions and retention are then checked against the store (C-B3). |
+| C-P4.3 | Each store the policy names declares its retention; partitioning by time and case is a property of every event, fixed by the base, and its check against the store is C-B3's. | F-B32; mission R-9; `logging-form.md` | A store with no retention: refused naming the store. A declaration that sets a partitioning is refused. Partitions are checked against the store (C-B3). |
 | C-P4.4 | The policy cannot alter the envelope: attribution, schema version, content hash and provenance kind are the base's, and the byte form of the hash is not declared here. | F-B32, F-B34; CA-14; rec 5; item (b) | The declaration form has no envelope field; one planted is refused. Each event of a fixture run carries every envelope field whatever the policy says. |
 | C-P4.5 | The policy names no role, no loss and no other part, and conditions no trigger on a role. | F-B2; `coupling-analysis.md` 2.2; mission R-17 | Plant a role condition and a loss name in a trigger: each refused naming the part. |
 | C-P4.6 | The policy only writes: no part of an instance's working state is rebuilt from the log. | F-B28, F-B33; mission R-9 | Run a long log: working-state size and response time stay flat. A policy declaring a read-back is refused. |
@@ -111,7 +111,7 @@
 
 **Rests on.** F-B2, F-B7, F-B28, F-B31 to F-B35, F-C4, F-I8; LB10; CA-5, CA-14; rec 5 (the logging form: as far as the declaration goes; the store and the envelope are C-B3's); item (b).
 
-**Refusals.** At assembly, conformance findings: a process or domain event named directly; a store with no partitioning or retention (a reading of mission R-9's "retention is declared"); an envelope field in the declaration; a role, loss or part name. A rewrite of an event is refused at the store interface (C-B3). A failing store has no type yet (`README.md` section 5).
+**Refusals.** At assembly, conformance findings: a process or domain event named directly; a store with no retention (a reading of mission R-9's "retention is declared"); an envelope field in the declaration; a role, loss or part name. A rewrite of an event is refused at the store interface (C-B3). A failing store has no type yet (`README.md` section 5).
 
 ## C-P5 The base with the role policy
 
