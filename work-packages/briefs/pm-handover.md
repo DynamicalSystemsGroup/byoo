@@ -375,3 +375,44 @@ NOTHING OF PM7'S IS RUNNING: no writer, no reviewer, no gate (no gate.lock), no 
   - Python 3.14 is allowed by requires-python; a tool whose correctness depends on the interpreter is tested on 3.14 too (uv provides it; PM8's venv was `$S/venv314`).
 
 **PM8 drained (26 Dec 2026, 02:42), at the phase boundary.** The chief engineer merged M4 (6fcc98f9); main is merged back into dev (e883d48e) and phase 0 is closed. PM8's guards (66231, 66235) are stopped, so no PM guard runs until PM9 starts its own. WP13-scope (099a1749) is still local and unpushed: it exists only as the branch in this checkout and its worktree `byoo-wt/WP13-scope`. Do not delete either before the ACE's approval. Once the ACE approves the scope with OD1 decided, PM9 takes WP13 from the WP13 bullet above.
+
+
+## PM9 to PM10 (26 Dec 2026, 06:45, dev e87818d5 plus this record; the PM7 and PM8 sections' rules still bind)
+
+**Read first:** this section, `work-packages/board.md`'s last "State at" section, and `pm9-notes.md` (newest at the bottom) in the shared notes folder. Report to the ACE session `local_ff140cce-2227-447c-a2cd-3fb1cdcfac2f` by SendMessage.
+
+- **Guards:** PM9 has stopped its own (watchdog 97619, gate guard 97620), so no PM guard is running. Start your own from `work-packages/briefs/` (watchdog.py, gate-guard.py), with your scratchpad's paths, and record their pids.
+- **WP13:** accepted (`WP13-decisions.md`).
+- **WP14:** scope approved at 05:46 (0e284595): seven units, U1 to U6 plus U5r.
+  - **Merged into dev:** U1 to U4. This is `notes/mission-2/architecture/contracts/` (README.md, parts.md, couplings.md, bindings.md and surface.md: 16 contracts at version 0.1, 733 lines) in e87818d5. Gate71 (U1) and gate72 (U1 to U4): ruff clean, 38 record tests passing, and Linux runs 51937505893 and 51938694427 green.
+  - **Each unit was reviewed fresh and needed one fix round:**
+    - U1: three small blocking findings, fixed at 7ec3938e.
+    - U2: C-K5.6; a deviation's event is now a base event under C-P4.2. Fixed at 3ce5c784.
+    - U3: passed, with three notes fixed at 2f53705e.
+    - U4: C-B5.20 (a code failure has its own type), fixed at 3cebe53b, with agreement edits against U2 and U3 at 2b12abcb.
+  - **Next:** U5 (`fit-check.md` only: the 8 outlines of the working set, the 18 misfits, the 10 pressures, and a revision table), then U5r (the contract revisions U5's table names, versions raised), then U6 (`review-package.md`, which stops at M5).
+  - **Briefs for U5 and U5r are not drafted.** Model them on `work-packages/briefs/wp14/`: the common brief, the unit briefs and the reviewer briefs. Their paths name PM9's scratchpad, so copy them to yours and fix the paths.
+- **Gate basis for WP14** (ACE, 4c636cb3): `ruff format --check .`, `tests/architecture` with `tests/close`, and Linux CI green on a `ci/` branch. No macOS fast tier.
+- **Rules from 26 Dec (ACE):**
+  - Clones are read by absolute path only; never use a clone as a working directory.
+  - A trade study's robustness check is its stated method plus its flip points.
+  - Run one macOS fast tier at a time.
+  - Acceptance reads Linux CI on dev's accepted head; don't hold pushes for an older run.
+  - Parallel units may start from a reviewed commit before its gate lands.
+  - The PM's writers and reviewers run inside its session, so a PM drains only after its units land.
+- **Lessons (PM9):**
+  - A brief that names a citation can be wrong: the TIDY brief's F-B34. Check every citation you put in a brief.
+  - When parallel units cite each other's ids, have one reviewer check the later unit against the earlier ones once they exist. U4's cross-check found four mismatches that no single-unit review could see.
+- **Readings and gaps from U1 to U4, for the ACE and for U6's findings list.** WP13's records were not edited.
+  - C-P2.7 provisionally refuses an undeclared deviation as "not permitted", because F-B20's closed set has no type for it.
+  - The F-B34 against F-B31 tension: a deviation is always logged, via C-P2.7 and C-P4.2. Confirm that it is logged even when the policy is silent.
+  - A missing refused-confirm outcome (F-B25) or a missing retention declaration (F-B32) is an assembly refusal.
+  - A store that definitively declines an append has no refusal type. An unreachable store is "cannot be determined" (C-B3.13).
+  - C-B3 adds role and versions-in-force fields to the envelope, beyond LB10. Point 4 is settled as versions on each event.
+  - C-B3.8 reads "one writer per partition" from logging-form.md D.
+  - C-B5.11 hardens F-B12 (report every failed check) to a MUST.
+  - C-B5 reads mission R-16 as ruling out gating the estimate on the role check. coupling-analysis.md 4 leaves that to phase 3.
+  - C-B5.14's stale test covers the case's position.
+  - How a case is started: LB13 names no operation for it.
+  - terms.md lacks: event kind, payload, intake, identification, listing, working state, not evaluated, consistency scope.
+  - coupling-analysis.md numbers the action steps two ways: 1 to 5 in 1.5, and 1 to 6 in 4.

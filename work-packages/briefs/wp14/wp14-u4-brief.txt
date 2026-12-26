@@ -1,0 +1,40 @@
+UNIT WP14-U4: the MCP surface, with the operations interface and the action contract (WP14 D-5)
+
+Agent: an interface architect who writes the contract an operator and an agent meet. It covers what an action is, the checks it passes and in what order, how it lands, and what is logged, with nothing physical in it. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change. parts.md leaves some items to C-B5: the kind of a malformed intake (CN-68); what holds an action's affordance (C-P2.8); and the provisional refusal type for an undeclared deviation (C-P2.7), which is for the ACE. Settle each, or name it as a gap with a reason. Do not overturn C-P2.7's provisional reading: if you disagree with it, say so in your reply for the ACE.
+
+TASK: write notes/mission-2/architecture/contracts/surface.md (WP14 D-5; G2, G6). It holds C-B5, the MCP surface, in README section 1's id and form. C-B5 covers:
+- the operations interface (LB13): what an operator or agent can list and call, at the logical level;
+- the action contract it exposes:
+  - the checks and their order at action time, as coupling-analysis.md section 4 gives them. The authority comes first. The role check and the state check are independent, commute, and report every failed check (mission R-4, R-16, F-B12). The estimate belongs to the state check (CA-28).
+  - landing, with the stale test (F-B19) and the declared refused-confirm outcome;
+  - logging, which is the last step on every path (CA-30).
+- the MCP surface itself, on rec 6 and trade-studies/mcp-image.md: the core does not need the MCP SDK; the SDK is reused as is behind one seam; one image per class, one process per instance. The SDK line is phase 3's (D-4), and you name none.
+State the invariants mission R-16's tests would read (the role check, the authority's refusals), each with its test form.
+You may divide C-B5 into labelled sub-sections (for example C-B5 operations, C-B5 action) within one contract, with invariants numbered C-B5.n. If it cannot fit in about 60 to 150 lines, say so in your reply.
+Settle these open points (architecture README, "Open points handed to WP14"), each with a verdict or a clause, its reason and its trace:
+- point 1: the contract form of "stale", at landing (F-B19's meaning is firm);
+- point 3: whether every read goes through an action;
+- point 6: where a case's position lives, stating its logical need only (the form is phase 3's);
+- point 7: whether the pipeline's judge refuses only findings an action introduced;
+- point 14: the estimate across an operator's listing, and whether it runs for an action the role check refuses; its cost is phase 3's.
+Point 17 (the SDK line, HTTP layer): state only the logical need, and name the home.
+About 600 lines or fewer in all.
+
+READ: the common brief's list, especially coupling-analysis.md 1.5, 4 and 7, functional.md 1.3, 1.8 and 3, logical.md 1.2 (LB5, LB8, LB13) and 7, trade-studies/mcp-image.md and role-policy-authority.md, and terms.md.
+
+BLAST ZONE: notes/mission-2/architecture/contracts/surface.md only. Branch WP14-U4; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U4 (from 7ec3938e; run the diff check as `git diff --stat 7ec3938e...HEAD`).
+
+ACCEPTANCE (paste each output):
+- (WP14 R-2) for f in Interface Invariants Version 'Rests on' Refusals; do printf "$f "; grep -cE "^\*\*$f" notes/mission-2/architecture/contracts/surface.md; done   (each 1 or more)
+  and every invariant row has a trace and a test form.
+- (WP14 R-3) grep -niE 'sqlite|mongo|flexo|sysml|json|yaml|turtle|rdf|owl|shacl|pydantic|fastmcp|sdk|docker|oci|parquet|postgres|cloudevents|\bgit\b|python|markdown|stdio|http|1\.x|2\.x' notes/mission-2/architecture/contracts/surface.md
+  Justify each hit as the mission's name or a WP13 study's choice.
+- (WP14 R-4) every invariant has a trace. List the terms you use that are not in terms.md or MISSION-2.md.
+- The order of checks: quote your invariant for it, and the coupling-analysis.md section 4 text it traces to.
+- The common brief's checks, with the diff against 7ec3938e.
+
+NON-GOALS: the part contracts (U1, done); the couplings and the matrix (U2); the bindings C-B1 to C-B4 (U3; cite them); the fit check (U5); any physical choice; any file but yours; any change to WP13's records.
+
+REPORT: the common brief's writer reply.

@@ -591,3 +591,15 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 
 - **WP13:** units, TIDY2 and the acceptance review on dev; the ACE accepts on Linux CI green on dev's head (records only).
 - **WP14 scope drafted** (work-packages/WP14-scope-of-work.md): six units (U1 conventions and part contracts; U2 couplings; U3 outside bindings; U4 the MCP surface with the operations interface and action contract; U5 the fit check on the working set of 8; U6 the review package, stopping at M5). Fresh check READY, 0 blocking, 6 minor, all fixed (2e9f9914). With the ACE for approval after WP13's acceptance. Briefs: work-packages/briefs/wp14/.
+
+## State at 26 Dec 06:45 (PM9; supersedes the sections above where they differ)
+
+- **WP14 U1 to U4 merged into dev** (e87818d5): `notes/mission-2/architecture/contracts/`, 16 contracts at 0.1. Gate71 (U1) and gate72 (U1 to U4) on the records-only basis; Linux 51937505893 and 51938694427 green. Each unit reviewed fresh, one fix round each.
+- **Next: U5** (the fit check), then **U5r**, then **U6** (the review package; stops at M5). Not staffed: PM9 drains here, and PM10 takes WP14 from U5.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP14-U1 to U4 | interface architects, fresh reviewers | (removed) | merged | | contracts/, e87818d5 |
+| WP14-U5 | | | pending | PM10 | |
+| WP14-U5r | | | pending | U5 | |
+| WP14-U6 | | | pending | U5r | |
