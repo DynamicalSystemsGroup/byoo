@@ -1,24 +1,15 @@
 # byoo: instructions for agents
 
-byoo is an abstract base class for MCP servers that serve the SOP role in an organisation. A concrete class equips it with a domain ontology, a process ontology, a metric vector, a logging policy and a role policy, joined by coupling policies, and each deployed instance helps operators carry out one procedure. The current work is Mission 2, which supersedes the first mission and refactors byoo to that design, aiming at a minimum viable product: [`MISSION-2.md`](MISSION-2.md) (scope), [`MISSION-2-primer.md`](MISSION-2-primer.md) (theory) and [`MISSION-2-prior-art.md`](MISSION-2-prior-art.md) (sources). `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
+[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 2. `glossary.yaml` holds the first mission's terms; Mission 2's terms come with its architecture record (D-2).
 
 ## Read first
 
-1. [`ORG.md`](ORG.md): who decides what.
+1. [`ORG.md`](ORG.md): the roles (chief engineer, ACE, PM, activity-specific agents), who decides what, and how the PM is rotated.
 2. [`MISSION-2.md`](MISSION-2.md) and [`work-packages/MISSION-2-breakdown.md`](work-packages/MISSION-2-breakdown.md).
 3. [`work-packages/README.md`](work-packages/README.md) and `work-packages/INDEX.md`.
 4. [`notes/architecture-practice.md`](notes/architecture-practice.md): functional, logical and physical architecture; reuse of stable tools.
 
-`MISSION-2.md` governs; the breakdown plans; the primer and the prior-art index are informative. Mission 2 was approved, and the freeze lifted, on 25 Dec 2026 at 13:44; work runs from the plan in `work-packages/driver-log.md`, which is also where the ACE re-enters after any restart or compaction.
-
-## Organisation
-
-| Role | Who |
-|---|---|
-| Product owner | The chief engineer, Michael Zargham (`mzargham`), accountable supervisor |
-| Product management | The ACE, the main session |
-| Scrum master | A PM session, replaced at each phase boundary or when its context grows |
-| Performers | Specialised agents, fresh per unit, one brief and one set of files each |
+`MISSION-2.md` governs; the breakdown plans; the primer ([`MISSION-2-primer.md`](MISSION-2-primer.md)) and the prior-art index ([`MISSION-2-prior-art.md`](MISSION-2-prior-art.md)) are informative. Mission 2 was approved, and the freeze lifted, on 25 Dec 2026 at 13:44; work runs from the plan in `work-packages/driver-log.md`, which is also where the ACE re-enters after any restart or compaction.
 
 ## Method
 
@@ -42,11 +33,11 @@ byoo is an abstract base class for MCP servers that serve the SOP role in an org
 - **Record times** come from `TZ=America/New_York date`, never typed by hand.
 - **The shared checkout**: no `--amend`, no reset, and no killing a process except by its PID.
 - **Outward acts are the supervisor's**: merges to `main`, tags, releases, publishing, and repository settings.
-- **`packages/scat-tools/`** is scat-tools at `ae1ba7d`. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept while its tests read them; they are not instructions for byoo's agents.
+- **`packages/scat-tools/`** is the imported scat-tools. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept while its tests read them; they are not instructions for byoo's agents.
 
 ## Tooling
 
-- Python 3.12 with uv (`uv run ...`; `uv.lock` committed), ruff and pytest. Rust only where strict typing or performance requires it.
+- Install as `README.md` says. Tools: uv (`uv run ...`; `uv.lock` committed), ruff and pytest. Rust only where strict typing or performance requires it.
 - The check command is `scripts/check.sh` (`--full` at a merge gate); Linux CI on `dev` must be green.
 - Code follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API. Documentation will use MkDocs with the Material theme and mkdocstrings, built strict (R-15).
 
@@ -59,5 +50,6 @@ byoo is an abstract base class for MCP servers that serve the SOP role in an org
 | The ACE's run log and re-entry | `work-packages/driver-log.md` |
 | Units in flight | `work-packages/board.md`, `work-packages/briefs/` |
 | Package status | `work-packages/INDEX.md` |
+| Mission 2's research and design records | `notes/mission-2/` (research index: `notes/mission-2/research/README.md`) |
 | Future directions | `notes/directions/` |
 | The first mission | `MISSION.md`, `work-packages/MISSION-decisions.md` |
