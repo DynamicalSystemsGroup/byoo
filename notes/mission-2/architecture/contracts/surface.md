@@ -86,7 +86,7 @@
 3. **The undeclared deviation's type (C-P2.7).** C-P2.7 states "not permitted" (F-B20: a MUST broken), and C-B5.13 follows it. The other fit is "not afforded" (the place affords no deviation); not permitted is kept because the call is a departure the process does not allow, and a rationale missing is a broken requirement and not a missing affordance.
 4. **A refused confirm has no type** (C-B5.15). F-B20's set has none and `README.md` section 5 lists none: the authority declined, byoo did not refuse. This contract reads it as an outcome (F-B25). If the ACE wants a type, one row is added to `README.md` section 5.
 5. **The stale test reaches the case's position** (C-B5.14), a reading of F-B19's "the state the check read" that goes past "observed state": two actions on one case between check and landing cannot both land.
-6. **F-B31 and F-B34 meet at deviations.** The policy logs "exactly what it says" (C-P4.1) and a deviation is "always logged". C-B5.18 only says a deviation that lands is logged; how "always" holds against a policy that omits it (an assembly refusal in C-K5, or a base event) is U2's, and is not settled here.
+6. **F-B31 and F-B34 meet at deviations: settled for the contracts.** A declared deviation is a base event, always logged, including under a policy that names no trigger for it (C-P2.7, C-K5.6; C-P4.1 states the exception). The tension of the two findings stays for M5 (`review-package.md` section 6).
 7. **Reads of the base's own state open to every verified identity** (C-B5.5): positions are visible to any identified actor. The class that wants more declares reads of facts as actions. The ACE may want it said in the review package.
 
 **Defects in WP13's records (not edited).**
@@ -97,7 +97,7 @@
 
 **Gaps, named and not filled.**
 
-- How a case is started: LB13's five operations include none, so a start is read as an action the process declares. No record says so.
+- How a case is started: settled by C-P2.10 (an ordinary action the process declares at a lifecycle's entry; the operations interface keeps its five operations).
 - What the envelope's actor field holds for a call that never identified (refused at intake or at identification), and the refusal type for a store that definitively declines or errors on append, which `README.md` section 5's set lacks (an unreachable store or an append of unknown outcome is cannot be determined, C-B3.13): named for M5 (C-B3).
 - Whether the adapter can state its declared affordance on request (C-B5.12): C-B1's.
 - The resolved cost of an estimate across a listing: unmeasured (`coupling-analysis.md` 7).
