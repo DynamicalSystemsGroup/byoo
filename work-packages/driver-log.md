@@ -272,3 +272,14 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - ACE calls this window: the clone rule spelled out in every brief (U3's writer ran commands inside \`gds-core\`; nothing written); robustness checks bounded to a rerunnable method and flip points; gate67 folded into gate68 (two fast tiers were halving each other); gate69 rests on gate68's fast tier (its diff is under \`notes/\`, which no test reads). One lapse: the robustness call was sent a moment before its record was pushed; the record says so.
 - Rule: one macOS fast tier at a time; a records-only gate under \`notes/\` rests on the previous gate's fast tier.
 - Stale state: 10 worktrees, all live (gate68, gate69, U1 to U6, TIDY, main); cleaned as the gates merge. Scratchpad 38 MB. PM9 is fresh (since about 02:45); no rotation. The idle PM sessions stay.
+
+**Step-back Sat 26 Dec 2026, 05:23, measured (since 03:23):**
+- Merged into dev: gate68 (U1 to U4) and gate69 (U5, TIDY, U6) at 3d7f3b11, 14 files, 1,745 lines; gate70 (WP13-TIDY2) with the acceptance review at 259ac2a2. Gate68's macOS fast tier: 27,373 passed, about 48 minutes; Linux runs about 50 to 60 minutes each.
+- WP13: 8 units in all (U1 to U6, TIDY, TIDY2), each one fix round, none near a third. Acceptance review written and re-checked: accept, G-4 (dev's CI) the only gap; run 51931702038 on 41786685 in progress.
+- WP14: scope drafted (138 lines), fresh-checked READY (6 minor fixed); the ACE split U5r out of U5. Approval waits on WP13's acceptance.
+- Remaining is going down: WP13 from 7 open units to 0 open, acceptance pending on CI.
+
+**Strategy and calls:**
+- What cost time: record pushes cancelled the run acceptance needed twice (259ac2a2's by the ACE, 7957c8b0's replaced in turn). Rule: once an acceptance's CI run is pending, no one pushes to dev until it starts; a push while it is in progress is safe. Acceptance reads the run on the latest head whose diff from the accepted work is records only.
+- ACE calls: gate69 on gate68's fast tier; the units' four items; the recommendations logged; acceptance reads the accepted head's run; U5r.
+- Stale state: 1 worktree (main) plus PM9's `WP14-scope` already merged; scratchpad 38 MB. PM9 since about 02:45, carrying WP13 and WP14's scope: rotate it at WP13's acceptance, before WP14's U1, so WP14 runs on a fresh PM.
