@@ -272,6 +272,8 @@ Departure DEP-9. WP14b's trigger logged every landing; the records log an ordina
 | $\mathrm{Env}$; $H$ | the envelope; the content hash | abstract | C-B3 |
 | $z_e$; $Z$ | a persisted entry; every partition's contents | bound | C-B3.6 |
 
+The common operating picture of where every case stands (CON-1) is formed outside the step, by readers of the positions $\sigma$, which the instance holds, and of the stores, whether the verbose store, the logging policy's stores or the systems written. Reporting pipelines are such readers. They read and never write; no check, decision or update reads what they produce (section 4.3, rule 8). So they add no block to the step.
+
 ### 2.5 Roles, permission assignment and attribution
 
 **Identity at the boundary.** A request carries a credential $\kappa$, most likely a token sent with the message (CON-12). The instance's authority verifies it and returns the actor $\alpha \in \mathcal A$, an issuer and subject, with claims $\gamma$. The actor's roles are $\rho(\alpha) = \bigcup_{\gamma} \mu(\gamma) \subseteq R$ (C-B4; C-B4.3). The credential is never kept, and never appears in a refusal, an event or the log (C-B4.4). A credential that fails verification refuses the action, whatever the role policy. Identity enters at this one point and nowhere else.
