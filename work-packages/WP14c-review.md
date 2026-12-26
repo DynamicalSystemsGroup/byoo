@@ -67,6 +67,8 @@ Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest 
 
 R-13 asks that a fresh agent, given D-1 to D-4 and the examples' plain-language descriptions alone, derive a logical block list and wire table for two worked examples, inventing no block, wire, type or tier. Four trials ran in fresh agents, two per round, each given `conceptual.md`, `spec.md`, `glossary.md`, `requirements.md` and two example modules' docstrings, and nothing else.
 
+The four trials' own records are kept in `work-packages/WP14c-trials/` (`trial-A.md` to `trial-D.md`), as each agent wrote them.
+
 | Trial | Round | Examples | Derived |
 |---|---|---|---|
 | A | 1 | Letters (`Office`); Eligibility (`Board`) | each class's declarations mapped to spec symbols; coupling status; the 20 blocks with GDS role, tier and fill; the wire table with presence, type and dependency; types used |
