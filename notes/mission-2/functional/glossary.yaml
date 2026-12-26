@@ -571,8 +571,8 @@ terms:
     term: 'subsystems'
     symbol: 'C'
     type: 'countable set'
-    meaning: 'Case identifiers.'
-    tier: 'abstract'
+    meaning: 'The case ids the instance holds. How an id enters is the instance''s; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held.'
+    tier: 'bound'
     section: '1.4'
     aka: [{name: 'cases', in: 'byoo records (terms.md)'}, {name: 'the case plate', in: 'influence diagrams'}]
     sources: ['LB7']
@@ -773,7 +773,7 @@ terms:
     term: 'actuation answer'
     symbol: 'o'
     type: '$O$'
-    meaning: 'The answer one step''s writes receive.'
+    meaning: 'The answer one step''s writes receive; none when the decision is a refusal.'
     tier: 'bound'
     section: '1.4'
     aka: []
@@ -854,7 +854,7 @@ terms:
     term: 'step index'
     symbol: 'n'
     type: '$\mathbb N$'
-    meaning: 'Indexes the actions the base processes, one per step.'
+    meaning: 'Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'event index', in: 'discrete event systems'}]
@@ -910,7 +910,7 @@ terms:
     term: 'soft-constraint violations'
     symbol: '\mathrm{Warn}'
     type: 'finite set of guards'
-    meaning: 'The SHOULD and SHOULD NOT guards that fail. They never block.'
+    meaning: 'The SHOULD and SHOULD NOT guards that fail, or whose condition cannot be determined, each with its own warning kind. They never block.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'warnings', in: 'byoo records (terms.md)'}]
@@ -1433,7 +1433,7 @@ terms:
     term: 'player type'
     symbol: '\rho'
     type: '$\mathcal A \to 2^R$'
-    meaning: 'An actor''s roles, the union of μ over its claims. Actors with equal ρ form one population.'
+    meaning: 'An actor''s roles, the union of μ over its claims; {none} for every verified actor under the empty role policy. Actors with equal ρ form one population.'
     tier: 'abstract'
     section: '2.5'
     aka: [{name: 'role set', in: 'byoo records (contracts)'}, {name: 'population', in: 'game theory'}, {name: 'active roles', in: 'access control'}, {name: 'RoleSet', in: 'executable specification (spec/functional)'}]
@@ -1785,8 +1785,8 @@ terms:
   - id: 'held-state'
     term: 'held state'
     symbol: ''
-    type: '$\Sigma_\varnothing^{\,C} \times Y_\varnothing$'
-    meaning: 'The part of the state the instance holds: the case positions and the measured losses.'
+    type: '$\Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$'
+    meaning: 'What the instance holds: the case positions, the measured losses and the step index, which advance increments.'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'Held', in: 'executable specification (spec/functional)'}]
@@ -1795,7 +1795,7 @@ terms:
     term: 'result'
     symbol: ''
     type: 'a typed result or a typed refusal'
-    meaning: 'The typed result or refusal reply forms. The step''s outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12).'
+    meaning: 'The decision with its answer, or with none for a refusal, in the typed result or refusal reply forms. The step''s outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12).'
     tier: 'abstract'
     section: '4.3'
     aka: [{name: 'Result', in: 'executable specification (spec/functional)'}]

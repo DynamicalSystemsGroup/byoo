@@ -81,7 +81,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | stages or none | $S_\varnothing$ | $S \cup \{\varnothing\}$ | abstract | The stages with none, read for a start action and for the measurement. |  | 10:21 |
 | stage of a position | $\mathrm{stg}$ | $\Sigma_\varnothing \to S_\varnothing$ | abstract | A position's stage, or none for no case. |  | 10:21 |
 | case positions | $\sigma$ | $C \to \Sigma_\varnothing$ | bound | Every case's position; σ_c is case c's. Held by the instance and moved only by landings. | case position (byoo records (terms.md)); chance node on the case plate (influence diagrams); Positions (executable specification (spec/functional)) | C-P2.3, C-B5.16 |
-| subsystems | $C$ | countable set | abstract | Case identifiers. | cases (byoo records (terms.md)); the case plate (influence diagrams) | LB7 |
+| subsystems | $C$ | countable set | bound | The case ids the instance holds. How an id enters is the instance's; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held. | cases (byoo records (terms.md)); the case plate (influence diagrams) | LB7 |
 | subsystem | $c$ | $C$ | abstract | One case. | case (byoo records (terms.md)) | LB7 |
 | actions | $A$ | finite set | concrete | The action names the process declares. | actions (byoo records (terms.md)); action defs (SysML v2); events (the alphabet) (discrete event systems) | C-P2 |
 | action | $a$ | $A$ | concrete | One action of the process. The measurement is not one. | action (byoo records (terms.md)) | C-P2 |
@@ -102,7 +102,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | rationale | $\mathrm{why}$ | text | abstract | The reason a relaxation gives for departing from its guards. | a deviation's rationale (byoo records (contracts)) | C-P2.7, C-B5.13 |
 | actuation effect | $\delta_{a,p}$ | $X_D \to X_D$ | bound | The effect of action a's writes when they land, applied by the authoritative system; changes only Wr(a, p), and lies in the domain dynamics at every state. | a declared write landed (byoo records (contracts)); Mechanism (gds-core (glossary.md)) | F-B17, C-K2.5 |
 | actuation answers | $O$ | finite set | abstract | An adapter's answer to a write, landed, a declared outcome, stale, cannot be determined, or no write. | adapter outcomes (byoo records (contracts)); Answer (executable specification (spec/functional)) | C-B1.2, C-B1.7, C-B1.10 |
-| actuation answer | $o$ | $O$ | bound | The answer one step's writes receive. |  | C-B1.7 |
+| actuation answer | $o$ | $O$ | bound | The answer one step's writes receive; none when the decision is a refusal. |  | C-B1.7 |
 | answer map | $\mathrm{ans}$ | map to $O$ | bound | The answering systems' response, o = ans(d, w, ξ, ω). |  | C-B1.7 |
 | system dispositions | $\Omega$ | set | bound | The answering systems' dispositions, which no part of byoo chooses or sees. | disturbance (second component) (gds-core (gds-framework)) | C-B1.7 |
 | system disposition | $\omega$ | $\Omega$ | bound | One disposition. | chance node (influence diagrams) | C-B1.7 |
@@ -111,7 +111,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | decision | $d$ | $\mathcal D$ | abstract | The base's verdict on one proposal. | decision d (gds-core (glossary.md)); deterministic node (influence diagrams) | C-B5.11 |
 | state update map | $f$ | $X \times \mathcal D \times W \to X$ | abstract | How the state changes when a decision is applied, with the disturbances. Its form is the base's; filled with an instance's systems, it is a bound map. | state update map f; Mechanism (gds-core (glossary.md)) | CON-25 |
 | policy | $g$ | map from $X$ and the controlled inputs to $\mathcal D$ | abstract | The base's checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base's; filled with an instance's authority and adapters, it is a bound map. | input map g; Policy (gds-core (glossary.md)) | CON-25 |
-| step index | $n$ | $\mathbb N$ | abstract | Indexes the actions the base processes, one per step. | event index (discrete event systems) | CON-24 |
+| step index | $n$ | $\mathbb N$ | abstract | Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it. | event index (discrete event systems) | CON-24 |
 
 ## 1.5 The world-admissible inputs and the protocol-admissible inputs
 
@@ -122,7 +122,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | protocol-admissible inputs | $U_\alpha$ | $\hat X \to 2^{\mathcal U}$, for each $\alpha$ | abstract | What the protocol permits an actor, the role factor intersected with the process factor. Always within what the world admits on a correct belief. | admissible input set (control theory); admissible input space U_x; AdmissibleInputConstraint (gds-core (glossary.md)); admissibility (process factor only) (byoo records (terms.md)); supervisor's control pattern (discrete event systems) | CON-10, mission R-16 |
 | process factor, first stage | $U_P^{1}$ | $\hat X \to 2^{\mathcal U}$ | abstract | Proposals afforded by the process and the systems, within scope, whose hard constraints hold. | the state check's first stage (byoo records (contracts)) | C-P2.5, C-B5.12 |
 | process factor | $U_P$ | $\hat X \to 2^{\mathcal U}$ | abstract | The first stage's proposals whose estimate passes the rule, where one is declared. | admissibility (byoo records (terms.md)) | mission R-4, C-K4 |
-| soft-constraint violations | $\mathrm{Warn}$ | finite set of guards | abstract | The SHOULD and SHOULD NOT guards that fail. They never block. | warnings (byoo records (terms.md)) | C-P2.5 |
+| soft-constraint violations | $\mathrm{Warn}$ | finite set of guards | abstract | The SHOULD and SHOULD NOT guards that fail, or whose condition cannot be determined, each with its own warning kind. They never block. | warnings (byoo records (terms.md)) | C-P2.5 |
 | Booleans | $\mathbb B$ | $\{\top, \bot\}$ | abstract | Holds or fails: {⊤, ⊥}. |  | C-K2.8 |
 | three-valued Booleans | $\mathbb B_?$ | $\mathbb B \cup \{?\}$ | abstract | Holds, fails, or cannot be determined. A condition's type. | cannot be determined (byoo records (contracts)) | C-K2.8, CON-4 |
 
@@ -204,7 +204,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | players | $\mathcal A$ | set | bound | The actors, verified identities (issuer and subject). The base holds none. | actors; operators (byoo records (terms.md)); agents (game theory) | C-B4.3, F-B36 |
 | player | $\alpha$ | $\mathcal A$ | bound | One actor, carried to every event as attribution. | verified identity (byoo records (contracts)); owner of a decision node (influence diagrams); user (access control); Actor (executable specification (spec/functional)) | C-B4.3, CON-11 |
 | claim | $\gamma$ | claim or group | bound | What the authority returns with a verified identity. |  | C-P5.2 |
-| player type | $\rho$ | $\mathcal A \to 2^R$ | abstract | An actor's roles, the union of μ over its claims. Actors with equal ρ form one population. | role set (byoo records (contracts)); population (game theory); active roles (access control); RoleSet (executable specification (spec/functional)) | C-B4, F-B36, CON-11 |
+| player type | $\rho$ | $\mathcal A \to 2^R$ | abstract | An actor's roles, the union of μ over its claims; {none} for every verified actor under the empty role policy. Actors with equal ρ form one population. | role set (byoo records (contracts)); population (game theory); active roles (access control); RoleSet (executable specification (spec/functional)) | C-B4, F-B36, CON-11 |
 | role factor | $U_R$ | $\mathcal A \times \Sigma_\varnothing^{\,C} \to 2^{\mathcal U}$ | abstract | The proposals an actor's roles are granted at the case's stage. All of them when the role policy or the grants are null. | the role check (byoo records (terms.md)); role-based access control (access control) | C-K1, mission R-16, 10:21, 10:23 |
 | attribution |  | concept | abstract | Which specific actor did what, carried on every raw event and envelope, kept apart from permission. | attributed by case, time and actor (MISSION-2.md) | CON-11, F-B32, 09:50 |
 
@@ -267,8 +267,8 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | verdict |  | permit, typed refusals, or not evaluated | abstract | One check's outcome, with the warnings and the reads it relied on. | Verdict (executable specification (spec/functional)) | C-B5.11, C-B5.4 |
 | oracle query |  | input values with tokens, per loss and belief | abstract | What the oracles are asked: each loss's input values on the belief, and on the predicted belief for an estimate. | OracleInputs (executable specification (spec/functional)) | C-B2, C-K3.6 |
 | raw oracle output |  | in the domain of each conditioning map | concrete | Each oracle's raw answer, before conditioning. Its form is the class's. | RawLosses (executable specification (spec/functional)) | C-B2, C-P3.3 |
-| held state |  | $\Sigma_\varnothing^{\,C} \times Y_\varnothing$ | abstract | The part of the state the instance holds: the case positions and the measured losses. | Held (executable specification (spec/functional)) | C-B5.16, 10:26 |
-| result |  | a typed result or a typed refusal | abstract | The typed result or refusal reply forms. The step's outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12). | Result (executable specification (spec/functional)) | C-B5.11, C-B5.18 |
+| held state |  | $\Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$ | abstract | What the instance holds: the case positions, the measured losses and the step index, which advance increments. | Held (executable specification (spec/functional)) | C-B5.16, 10:26 |
+| result |  | a typed result or a typed refusal | abstract | The decision with its answer, or with none for a refusal, in the typed result or refusal reply forms. The step's outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12). | Result (executable specification (spec/functional)) | C-B5.11, C-B5.18 |
 | log payload |  | triggered events with their payloads | concrete | Each triggered event with the payload the log map gives it and the stores it goes to. Its form is the class's. | Payloads (executable specification (spec/functional)) | C-P4.2, C-K5.4 |
 | listing |  | data type | n/a | Carries one actor's listing, its information set, from listing evaluation to request. Used only by the closed loop. | listing operation's rows (byoo records (contracts)) | C-B5.3, CON-8 |
 

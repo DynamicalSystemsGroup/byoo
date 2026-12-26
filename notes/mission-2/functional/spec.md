@@ -41,6 +41,7 @@ $$
 - The domain part $\xi$ is the world's state in the model's terms. byoo observes it, and never holds or rebuilds it (F-B28).
 - The case positions $\sigma : C \to \Sigma_\varnothing$ give each case its position in the lifecycle, or none yet (section 1.4). The instance holds them, and only byoo's landings move them (C-B5.16).
 - The measured losses $y \in Y_\varnothing$ are the last measurement's values and the index at which it landed, or none before the first; $\mathrm{idx}(y)$ is that index, or none. The instance holds them, and only the measurement action writes them (section 2.3).
+- The step index $n \in \mathbb N$ counts the actions processed (CON-24). The instance holds it beside $\sigma$ and $y$; advance increments it once per step, whatever the outcome, and raise events reads it from the held state after the step. It is the discrete event system's clock, not part of $x$: no check reads it.
 
 Cases interact through $\xi$, and through conditions and losses that read every case's position. Every check conditions on the belief $\hat x = (\hat\xi, \sigma, y) \in \hat X$. Only its domain part is observed; the positions and measured losses are byoo's own, and exact. Why $y$ is held by the instance, and not in the domain or the log, is `trades/T2-measured-losses.md`. With no metric part, $Y_\varnothing = \{\varnothing\}$ and the state reduces to $(\xi, \sigma)$.
 
@@ -85,9 +86,11 @@ The process ontology gives the laws of motion: which actions exist, where they a
 
 A proposal $u \in \mathcal U$ is an ordinary one $(a, p, c)$, a relaxation $(a, p, c, \varpi, \mathrm{why})$ with a rationale, or the measurement $a_y \notin A$ (section 2.3), which the base supplies whenever the metric part is not null and which names no case. $\iota(u) \in A \cup \mathrm{Pl} \cup \{a_y\}$ is the name the role check reads: the action's, the place's for a relaxation, or $a_y$.
 
+$C$ is the set of case ids the instance holds. Which ids it holds, and how an id enters $C$, are the instance's (bound). A held case not yet started has $\sigma_c = \varnothing$, and a start action moves it into an entry stage. A draft naming a case not in $C$ is refused at intake as case not held (section 4.7).
+
 An ordinary action writes the variables $\mathrm{Wr}(a, p) \subseteq K$, within the write scope $\mathrm{Sc}_u$ at its position (section 2.2). When the writes land, the authoritative system applies their effect $\delta_{a,p}$, which changes only $\mathrm{Wr}(a,p)$.
 
-**The update.** A permit $d \in \mathcal D$ carries what the update needs: the proposal $u$, the positions, tokens and measurement index the checks read, and for the measurement the values $L(\hat x)$ computed in its check. The index $n$ is fixed at landing (section 4.9). If $u$ passes the stale test (sections 4.7 and 4.9), its writes receive the answer $o = \mathrm{ans}(d, w, \xi, \omega) \in O$, where $\omega \in \Omega$ is the answering systems' disposition. Other cases' positions never move.
+**The update.** A permit $d \in \mathcal D$ carries what the update needs: the proposal $u$, the positions, tokens and measurement index the checks read, and for the measurement the values $L(\hat x)$ computed in its check. The index $n$ is the instance's, held with $\sigma$ and $y$ (section 1.2), and is fixed when the step reaches land (section 4.9). The stale test compares the reads $d$ carries with $\sigma$, $\mathrm{idx}(y)$ and the tokens of $w(\xi)$, the world after the step's outside change. If $u$ passes it (sections 4.7 and 4.9), its writes receive the answer $o = \mathrm{ans}(d, w, \xi, \omega) \in O$, where $\omega \in \Omega$ is the answering systems' disposition. When $d$ is a refusal, land writes nothing and its answer is none. Other cases' positions never move.
 
 | Case | $\xi^{+}$ | $\sigma^{+}_c$ | $y^{+}$ |
 |---|---|---|---|
@@ -105,7 +108,7 @@ The position moves only at a landing (C-B5.16). So $f : X \times \mathcal D \tim
 | $\Sigma$, $\Sigma_\varnothing$; $\zeta$ | positions $(s, q, \vartheta)$, and none; a position | abstract | C-P2.3 |
 | $\sigma$ | $C \to \Sigma_\varnothing$ | bound | C-P2.3; C-B5.16 |
 | $S_\varnothing$; $\mathrm{stg}$ | $S \cup \{\varnothing\}$; $\Sigma_\varnothing \to S_\varnothing$ | abstract | 10:21 |
-| $C$; $c$ | case identifiers; one | abstract | LB7 |
+| $C$; $c$ | the case ids the instance holds; one | bound | LB7 |
 | $A$; $P_a$; $\mathrm{Aff}_P$; $\tau_a$ | actions; parameters; $\Sigma_\varnothing \to 2^A$; $\Sigma_\varnothing \times P_a \to \Sigma$ | concrete | C-P2; C-B5.6 |
 | $\mathcal C$, $\varphi$; $\mathrm{guard}$ | named conditions $\hat X \to \mathbb B_?$; lists of strength and condition | concrete | C-P2.5; C-K2.3 |
 | $\mathrm{Pl}$; $\mathrm{cov}$ | relaxation places; the guards each departs from (gap G-4) | concrete | C-P2.7 |
@@ -137,7 +140,7 @@ $$
 u \in U_P^{1}(\hat x) \iff a \in \mathrm{Aff}_P(\sigma_c) \land \mathrm{Aff}_S(a, p) \land \mathrm{Wr}(a, p) \subseteq \mathrm{Sc}_u \land \forall (\text{MUST}, \varphi) \in \mathrm{guard}(a) : \varphi(\hat x) = \top \land \forall (\text{MUST NOT}, \varphi) \in \mathrm{guard}(a) : \varphi(\hat x) = \bot .
 $$
 
-- A condition that cannot be determined refuses as such (C-K2.8). SHOULD and SHOULD NOT guards define no membership: they give the warnings $\mathrm{Warn}$, which never block (C-P2.5).
+- A condition that cannot be determined refuses as such (C-K2.8). SHOULD and SHOULD NOT guards define no membership: they give the warnings $\mathrm{Warn}$, which never block (C-P2.5). A SHOULD or SHOULD NOT whose condition cannot be determined also only warns, with its own warning kind, cannot be determined, distinct from a failed SHOULD: it is read neither as met nor as broken (C-K2.8).
 - A relaxation is in $U_P^{1}(\hat x)$ when $\varpi \in \mathrm{Pl}_{\sigma_c}$, a rationale is given, and every condition holds but the guards in $\mathrm{cov}(\varpi)$ (C-P2.7).
 - $a_y \in U_P^{1}(\hat x)$ always.
 
@@ -150,7 +153,7 @@ The second stage keeps the proposals whose estimate passes the rule, where one i
 | $U^{\circ}$ | $X_D \to 2^{\mathcal U}$ | abstract | CON-10; 10:05 |
 | $\mathrm{Aff}_S$ | on pairs $(a, p)$ with $a \in A$, $p \in P_a$, to $\mathbb B$ | bound | C-B5.12; C-B1.9 |
 | $U_\alpha$; $U_P^{1}$, $U_P$ | protocol-admissible proposals; the process factor's two stages | abstract | CON-10; mission R-4, R-16 |
-| $\mathrm{Warn}$ | the SHOULD and SHOULD NOT guards that fail | abstract | C-P2.5 |
+| $\mathrm{Warn}$ | the SHOULD and SHOULD NOT guards that fail or cannot be determined, each with its kind | abstract | C-P2.5; C-K2.8 |
 | $\mathbb B$; $\mathbb B_?$ | $\{\top, \bot\}$; with cannot be determined | abstract | C-K2.8; CON-30 |
 
 ## 2. Parts and null parts
@@ -250,7 +253,7 @@ Departure DEP-6. Under C-K2.3 every named condition reads domain kinds. Here a c
 
 byoo's log records what byoo did and observed: proposals, checks, decisions, writes and reads. It is not the history of the world, which the systems hold and byoo never rebuilds (CON-18; F-B28). It runs in stages (CON-19; 09:53).
 
-1. **The raw event log.** Step $n$ raises a finite set of events $\mathcal E_n$. Each event $e$ has a kind $\mathrm{kind}(e) \in E = E_P \cup E_D \cup E_B$, a case, the index $n$, the actor $\alpha$ and roles $\rho(\alpha)$, and a payload. The base raises them always, whatever the class declares. The base's own kinds $E_B$ include refusals, checks, decisions, landings and the measurement. A base event's payload is what its stage read and wrote: a refusal's, the check, the kinds and the declared names; a check's, its verdict with its reads; a decision's, $d$ with its warnings, and the estimate where one was computed; a landing's, the answer $o$, the variables written and the position $\sigma^{+}_c$; the measurement's landing, $y^{+}$.
+1. **The raw event log.** Step $n$ raises a finite set of events $\mathcal E_n$. Each event $e$ has a kind $\mathrm{kind}(e) \in E = E_P \cup E_D \cup E_B$, a case, the index $n$, the actor $\alpha$ and roles $\rho(\alpha)$, or neither for an unverified request, and a payload. The base raises them always, whatever the class declares. The base's own kinds $E_B$ include refusals, checks, decisions, landings and the measurement. A base event's payload is what its stage read and wrote: a refusal's, the check, the kinds and the declared names; a check's, its verdict with its reads, taken from $d$, since raise events has no verdict input and the permit or refusal carries each check's verdict and reads; a decision's, $d$ with its warnings, and the estimate where one was computed; a landing's, the answer $o$, the variables written and the position $\sigma^{+}_c$; the measurement's landing, $y^{+}$.
 2. **The verbose mode.** $\chi \in \mathbb B$ is set by the instance, on unless turned off. When $\chi = \top$, every event of $\mathcal E_n$ is persisted whole, with its full payload, to the instance's verbose store $\mathcal S_\chi$. It may run in production, and can be turned off because of volume (CON-21; 10:47, 10:48).
 3. **The logging rules.** Independent of $\chi$, the trigger is $T(e) = [\mathrm{kind}(e) \in N_P \cup N_D \cup N_B]$, and the log map gives a triggered event's payload $\mathrm{Log}(e, \sigma, \hat\xi)$. Beyond what the base event carries, it reads $\sigma$ only for kinds named through C-K5 and $\hat\xi$ only for kinds named through C-K6, and it never reads $y$ from the belief; the measurement's $y^{+}$ reaches it only as that event's payload. It may include a decision's estimate, which the event carries, as the action's justification (CON-20; 10:28).
 4. **The logging pipeline.** It writes each persisted event as $z_e = (\mathrm{Env}(e), \text{payload})$ and appends it to the partition, by case and time, of each store it goes to. The envelope holds an id from content, the case, the time, the actor and roles, the versions in force, the kind, the content hash $H$ and the provenance (C-B3). The link to the predecessor's hash is provisional (C-B3.8).
@@ -276,7 +279,7 @@ The common operating picture of where every case stands (CON-1) is formed outsid
 
 ### 2.5 Roles, permission assignment and attribution
 
-**Identity at the boundary.** A request carries a credential $\kappa$, most likely a token sent with the message (CON-12). The instance's authority verifies it and returns the actor $\alpha \in \mathcal A$, an issuer and subject, with claims $\gamma$. The actor's roles are $\rho(\alpha) = \bigcup_{\gamma} \mu(\gamma) \subseteq R$ (C-B4; C-B4.3). The credential is never kept, and never appears in a refusal, an event or the log (C-B4.4). A credential that fails verification refuses the action, whatever the role policy. Identity enters at this one point and nowhere else.
+**Identity at the boundary.** A request carries a credential $\kappa$, most likely a token sent with the message (CON-12). The instance's authority verifies it and returns the actor $\alpha \in \mathcal A$, an issuer and subject, with claims $\gamma$. The actor's roles are $\rho(\alpha) = \bigcup_{\gamma} \mu(\gamma) \subseteq R$ (C-B4; C-B4.3), except under the empty role policy below. The credential is never kept, and never appears in a refusal, an event or the log (C-B4.4). A credential that fails verification refuses the action, whatever the role policy, and that request's events carry no actor and no roles. Identity enters at this one point and nowhere else.
 
 **Permission by role, with grants that may name a stage.** A grant $(r, \iota(u), s) \in \Gamma$ with $s \in S_\varnothing$ permits role $r$ to take the action or place named while the case is at stage $s$; at $\varnothing$, for a start action or the measurement. A grant $(r, \iota(u), \ast)$ names no stage and holds at every stage. $\Gamma^{\ast}$ is $\Gamma$ with each such grant expanded to every $s \in S_\varnothing$. The measurement, which names no case, reads $\varnothing$; for any other proposal on case $c$, write $\mathrm{stg}(\sigma_c)$. The role factor is
 
@@ -288,11 +291,11 @@ with $\varnothing$ in place of $\mathrm{stg}(\sigma_c)$ for the measurement. It 
 
 Departure DEP-10. The records key a grant by the action's name alone (C-K1.1, C-K1.4; C-P5.4, C-P5.5; C-B5.8), and mission R-4 and R-16 have the role check read only the actor's roles, neither check reading the other's inputs. By the ruling on OD1 (10:21, Δ-1), a grant may name a stage, so both factors read it.
 
-**Attribution to the actor.** Every raw event carries $\alpha$ and $\rho(\alpha)$, and every persisted envelope carries them (F-B32, F-B34; mission R-8). Permission never reads who the actor is; attribution always names them (CON-11; 09:50). When nothing is persisted, attribution remains only in what the systems written record.
+**Attribution to the actor.** Every raw event of a verified request carries $\alpha$ and $\rho(\alpha)$, and every persisted envelope carries them (F-B32, F-B34; mission R-8). Permission never reads who the actor is; attribution always names them (CON-11; 09:50). When nothing is persisted, attribution remains only in what the systems written record.
 
 **Populations.** Actors with the same $\rho(\alpha)$ are interchangeable to the base: they are one player type (CON-2, CON-11).
 
-**The empty role policy.** With the role policy null, $R = \{\mathrm{none}\}$, $\mu(\gamma) = \{\mathrm{none}\}$ for every claim, and $\Gamma = \{\mathrm{none}\} \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$. Then $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$, and the agents are of one type (CON-14). With roles declared and $\Gamma$ null, $U_R$ is the same, and the roles sort actors into populations only.
+**The empty role policy.** With the role policy null, $R = \{\mathrm{none}\}$, every verified actor holds $\rho(\alpha) = \{\mathrm{none}\}$ whatever its claims, none included, and $\Gamma = \{\mathrm{none}\} \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$. Then $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$, and the agents are of one type (CON-14). With roles declared and $\Gamma$ null, $U_R$ is the same, and the roles sort actors into populations only.
 
 Departure DEP-4. The records require the role–process coupling and refuse an actor whose roles hold no grant (C-K1.2, C-K1.5, C-K1.6; matrix check M-2; mission R-16). By the ruling on OD2 (10:23, Δ-2), the coupling is optional, and an empty role policy falls back to one role, none.
 
@@ -365,7 +368,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 
 The order is the wiring's own: each stage reads an output of the stage before it. Three wires carry only a verdict, to fix the order where no data would. W-3 runs identify after intake. W-13 runs observe after identify, so that no system is read before identity passes. W-24 runs the estimate after the first stage, so that no oracle is called for a proposal the first stage refused. No wire joins the role check to the estimate: the estimate need not wait for it (C-B5.10).
 
-When a stage ends the action, each later block receives none where it would have received that stage's output, and a check that receives none returns not evaluated, with the reason (C-B5.4, C-B5.11). Land then writes nothing. The record runs on every path, after land. Reply runs beside the persisting blocks, not after them, so the step ends in reply's result and the entries of each persisting block (section 4.5; DEP-12). Stage 5 runs for an action in $\operatorname{dom}(\mathrm{rule})$, and for the measurement without the rule (section 4.6). For any other proposal its blocks return none and the rule check permits.
+When a stage ends the action, each later block receives none where it would have received that stage's output, and a check that receives none returns not evaluated, with the reason (C-B5.4, C-B5.11). A null-filled check, folded to its constant, is reported the same way after an earlier stage ended the action: not evaluated, not its constant. Land then writes nothing. The record runs on every path, after land. Reply runs beside the persisting blocks, not after them, so the step ends in reply's result and the entries of each persisting block (section 4.5; DEP-12). Stage 5 runs for an action in $\operatorname{dom}(\mathrm{rule})$, and for the measurement without the rule (section 4.6). For any other proposal its blocks return none and the rule check permits.
 
 Proposition 2. The role check and the state check commute.
 
@@ -383,9 +386,9 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 |---|---|---|---|---|---|---|---|
 | request | BoundaryAction | bound | none | `credential: Credential`; `draft: Draft` | the agent, once per action | never null | CON-12, CON-24; C-B5.6 |
 | disturbance input | BoundaryAction | bound | none | `disturbance: Disturbance` | the world ($\mathcal W$) and the answering systems ($\Omega$) | never null | CON-5, CON-7; F-B23; C-B1.7 |
-| intake | Policy | concrete | `draft: Draft`; `held: Held` | `proposal: Proposal`; `verdict: Verdict` | the process's $A$ and $P_a$ | never null | CON-4, CON-9; C-B5.6 |
+| intake | Policy | concrete | `draft: Draft`; `held: Held` | `proposal: Proposal`; `verdict: Verdict` | the process's $A$ and $P_a$; the instance's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the instance's authority | never null: verification applies whatever the role policy | CON-12, CON-14; C-B4; C-B5.2 |
-| role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the role policy's $\mu$ | null filling: every claim gives $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
+| role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the role policy's $\mu$ | null filling: every verified actor holds $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
 | observe | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: $\Gamma = R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times \{\ast\}$, so $U_R(\alpha, \sigma) = \mathcal U$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
 | state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$ | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
@@ -429,9 +432,9 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 | Decision | abstract | $d \in \mathcal D$ | 1.4 |
 | Disturbance | abstract | $(w, \omega) \in W$ | 1.4 |
 | World | abstract | $\xi \in X_D$, as the systems hold it | 1.1 |
-| Held | abstract | $(\sigma, y) \in \Sigma_\varnothing^{\,C} \times Y_\varnothing$, as the instance holds them | 1.2 |
-| Answer | abstract | $o \in O$ | 1.4 |
-| Result | abstract | the typed result or refusal reply forms; the caller receives it with the entries (DEP-12) | 4.5 |
+| Held | abstract | $(\sigma, y, n) \in \Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$, as the instance holds them; advance increments $n$ | 1.2 |
+| Answer | abstract | $o \in O$, or none when $d$ is a refusal | 1.4 |
+| Result | abstract | $d$ with the answer, $o$ or none, in the typed result or refusal reply forms; the caller receives it with the entries (DEP-12) | 4.5 |
 | Events | abstract | $\mathcal E_n$ | 2.4 |
 | Payloads | concrete | each triggered event with its payload $\mathrm{Log}(e, \sigma, \hat\xi)$ and its stores | 2.4 |
 | Entries | abstract | the persisted entries $z_e$, with the append's outcome | 2.4 |
@@ -443,7 +446,7 @@ The wiring rules:
 2. A wire marked with a coupling exists exactly when that coupling's declaration is non-empty (section 3; DEP-7). Every other wire exists in every class, but leaves with a dropped block.
 3. The credential travels on W-1 alone, into identify: identity enters at one point (CON-12). The actor travels to role assignment and, for attribution only, to raise events. No check reads it (CON-11).
 4. The role check's inputs are W-6, W-15 and W-17 only. No observation and no measured loss reaches it (CON-13).
-5. No measured loss value reaches a check except through a declared C-K4 condition read, on W-20 into the state check (12:29; C-K2.4, C-K4.8). Of the blocks that read Held, intake uses only which cases are held, observe passes on only $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under that read, land uses only $\sigma$, raise events reads it only to form payloads, and advance carries $y$ forward.
+5. No measured loss value reaches a check except through a declared C-K4 condition read, on W-20 into the state check (12:29; C-K2.4, C-K4.8). Of the blocks that read Held, intake uses only which cases are held, observe passes on only $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under that read, land uses only $\sigma$, raise events reads it only to form payloads, and advance carries $y$ forward and increments $n$.
 6. The estimate reaches only the rule check and raise events. $L(\hat x)$ reaches decide, and through the permit advance, only for the measurement, so no check sees it (section 2.3).
 7. The disturbance enters land alone (section 1.4; DST-001, by the disturbance tag). World is read only by observe and land, both bound: no block the base or a class fills sees $\xi$ (CON-5).
 8. A ControlAction feeds only ControlActions: no check and no update reads the record (C-P4.6; F-B28).
@@ -511,7 +514,7 @@ The step has 46 wires inside it: 35 in every class, eight with a coupling (W-17,
 | W-51 | held | `advance.held` | `land.held` | Held |
 | W-52 | held | `advance.held` | `advance.held` | Held |
 
-Together they carry $x_{n+1} = (\xi_{n+1}, \sigma_{n+1}, y_{n+1})$ into the next step: the temporal loop on $X$. The world loop is the systems', and only bound blocks read it; the held loop is the instance's (section 1.2).
+Together they carry $x_{n+1} = (\xi_{n+1}, \sigma_{n+1}, y_{n+1})$, with the held index, into the next step: the temporal loop on $X$. The world loop is the systems', and only bound blocks read it; the held loop is the instance's (section 1.2).
 
 Nothing else crosses a step. The raw event log is not carried: the base keeps no event beyond its step (section 2.4). The store state is not carried either. No check reads a store (C-P4.6), so the stores are outside the system, and the logging pipeline, which the instance's stores fill, reads any predecessor link it needs from its own store (C-B3.8, provisional). With every step acyclic and only these two named loops across steps, the unrolled trajectory is acyclic (R-6; `gds-core` G-006 with a temporal loop).
 
@@ -562,7 +565,7 @@ Two facts are structural. Loss values enter $y$ on this path alone: W-30 into de
 | malformed oracle output; cannot be determined; code failure | loss evaluation, from the oracle calls | no | C-B5.10; F-B29 |
 | stale; cannot be determined | land | after the decision | C-B5.14 |
 
-Each check returns a Verdict. Decide permits only if every check that ran permits. Otherwise $d$ is the set of refusals in the fixed order identify, role check, state check (first stage, then estimate), with each stage that did not run named as not evaluated, with the reason (C-B5.11). Warnings travel with a permit. A refusal names the check, the kinds and the declared names, never a value or the credential (C-B5.6; C-B4.4). A refusal at land leaves $\sigma$ and $y$ as they were, and $\xi^{+} = w(\xi)$ (section 1.4). A declared outcome, deferred, staged or compensated, is not a refusal (C-B5.15). The result reply returns is $d$ with the answer.
+Each check returns a Verdict. Decide permits only if every check that ran permits. Otherwise $d$ is the set of refusals in the fixed order intake, identify, role check, state check, rule check, then the losses' refusal, with each stage that did not run named as not evaluated, with the reason, a folded constant check included (C-B5.11). Warnings travel with a permit. A refusal names the check, the kinds and the declared names, never a value or the credential (C-B5.6; C-B4.4). A refusal at land leaves $\sigma$ and $y$ as they were, and $\xi^{+} = w(\xi)$ (section 1.4). A declared outcome, deferred, staged or compensated, is not a refusal (C-B5.15). The result reply returns is $d$ with the answer.
 
 These are refusals of proposals, at run time. A class itself is refused only when it is ill-formed: a type, wire or tier that does not match, a cycle inside a step, or a filling that disagrees with the definition of null (section 4.2). The reference architecture is more expressive than the set of useful models (CON-31; 12:09). An unsatisfiable guard, a grant to a role no one holds, an unreachable stage, a loss unrelated to any goal, a rising potential or a deadlock all build, verify and run. Whether a class is a good game is for analysis (section 6), never a refusal.
 
@@ -573,7 +576,7 @@ The minimal class declares only the domain, the process and C-K2 (section 2.1). 
 - null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (permit, for every verified actor); loss inputs, oracle calls and loss evaluation (none, since $m = 0$); rule check (permit);
 - removed: W-17, W-20, W-25, W-26 and W-29, the wires of the null couplings C-K1, C-K3 and C-K4; W-43 to W-46, with the dropped logging blocks; and W-42 while $\chi = \bot$.
 
-No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events and reply, with verbose persistence while it is on. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-42 while verbose persistence is on, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes.
+No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events and reply, with verbose persistence while it is on. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-42 while verbose persistence is on, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. With C-K2 null, $K_\varphi = \varnothing$ for every condition. A condition that reads $\hat\xi$ then reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
 
 ### 4.9 The trajectory and interleaving
 
@@ -581,7 +584,7 @@ A trajectory is $(x_n)$ for given proposals and disturbances: the step unrolled 
 
 Cases are coordinates of $\sigma$. They share only $\xi$, and the conditions and losses that read positions (section 1.2). Conditions that read $y$ join every case to the last measurement as well.
 
-The step is atomic at index $n$. In a running instance, two proposals' checks may run before either lands. The stale test makes that harmless for single writes.
+The step is atomic at index $n$. In a running instance, two proposals' checks may run before either lands, so the interleaved step is $x_{n+1} = f\big(x_n,\, g(x_{n'}, \eta_n),\, (w_n, \omega_n)\big)$ with $n' \le n$: the checks read the state at $n'$, as the listing $\Lambda_{n'}^\alpha$ of section 4.10 does, and the update applies at $n$. The stale test makes that harmless for single writes.
 
 Proposition 3. Take an execution in which the checks and landings of several proposals interleave. Suppose each landing makes at most one write, and is conditional on every token, position and measurement index its checks and estimate read. Suppose also that the oracles and the authority give the same answer to the same input, and that $\mathrm{Aff}_S$ does not change between a check and its landing. Then the execution gives the same landed writes, positions and measured losses as the serial execution of its landed proposals, in landing order.
 
@@ -589,7 +592,7 @@ Proof. Order the landed proposals by landing. A proposal lands only if what its 
 
 The index $n$ is fixed at landing (section 1.4), so the measured losses follow landing order.
 
-Departure DEP-11. The stale test of C-B5.14 asks that the case's position and each observed token still hold at landing. Here it asks the same of every position and of the measurement index a check or the estimate read. A condition or loss may read any case's position (DEP-5, DEP-6; 10:23), and a condition may read $\mathrm{idx}(y)$ (10:26). Without the wider test, Proposition 3 fails for such classes.
+Departure DEP-11. The stale test of C-B5.14 asks that the case's position and each observed token still hold at landing. Here it asks the same of every position and of the measurement index a check or the estimate read, and compares the tokens after the step's outside change, $w(\xi)$, so that an outside change after the reads refuses the action as stale and is never overwritten (F-B23). A condition or loss may read any case's position (DEP-5, DEP-6; 10:23), and a condition may read $\mathrm{idx}(y)$ (10:26). Without the wider test, Proposition 3 fails for such classes.
 
 Several writes. The records add no atomicity across systems (C-B5.15). An action with several writes may have one land and the next be declined or go stale. How the position then moves is gap G-9, so Proposition 3 is stated for single writes.
 
@@ -740,7 +743,7 @@ The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\ma
 | N-27 | N-20 | W-47 → W-26 [C-K3] → W-27 → W-28 | the target's block is loss evaluation of slice $n+1$ |
 | N-27 | N-21 | W-50 → W-25 [C-K4:binding] → W-27 → W-28 | the target's block is loss evaluation of slice $n+1$ |
 
-The paths listed for an arc are complete: every wire that runs from the source's ports to the target's block at the arc's lag is listed. For N-27, whose paths are chains, the chains listed are those that carry the losses' inputs; a route through the state check's verdict (W-24) carries none. In slice 0, each row from N-20⁻ or N-21⁻ is an arc from N-1, on the wire listed, which the initial condition feeds.
+The table is complete. Each wire from a node's port into a block gives an arc, at the wire's lag, to each node of that block in the node's slice except a chance node: the arrival order N-4, on request, has no parent. An arc's single-wire paths are every wire that runs from the source's ports to the target's block at the arc's lag. Only N-27's paths are chains, since only N-27's block lies in another slice than its node. The losses read $\sigma$ through observe's port `positions` and $\xi$ through its port `observation`. So a chain of N-27 carries its parent's variable into observe, leaves observe by the port the losses read that variable through, runs straight into loss inputs, and reaches loss evaluation by the queries and the raw outputs (W-27, W-28). No other route carries the losses' inputs: not one through the state check's verdict (W-24), through intake (W-49 → W-8) or through the agents (CL-1 → CL-3), nor one with the ports crossed (W-47 → W-25, W-50 → W-26).
 
 There are 60 arc templates. No arc joins two nodes of one block at one index.
 
