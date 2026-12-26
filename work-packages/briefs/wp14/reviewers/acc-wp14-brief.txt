@@ -1,0 +1,38 @@
+ACCEPTANCE REVIEW WP14 (interface contracts and the M5 review package, mission D-3), on dev
+Agent:      a fresh acceptance reviewer: you did not build any of WP14; you check the delivered records against the
+            approved scope item by item with evidence, and you repair nothing. Model Sonnet.
+Method:     follow ~/.claude/skills/work-acceptance/SKILL.md (read ~/.claude/skills/CLAUDE.md first) for steps 1 to 4
+            and 6, and write the report from ~/.claude/skills/work-acceptance/assets/review-report-template.md. Step 5
+            (bringing the supervisor into accord) is NOT yours: list every gap with a proposed disposition (accept as
+            is with a reason, fix before acceptance, follow-up) and stop; the ACE accepts under the chief engineer's
+            mandate. Model the report on work-packages/WP13-review.md.
+Rules:      AGENTS.md binds you. Read-only everywhere except the one file you write. Never open
+            /Users/z/Documents/GitHub/dsg-ant-private ("none opened"). CLONES: any clone outside byoo is read by
+            absolute path with the Read tool or with `git --git-dir=<clone>/.git show`; never cd into it or run a
+            command with it as the working directory. Record times from `TZ=America/New_York date`. No AI attribution.
+            Never `git commit --amend`.
+Scope:      work-packages/WP14-scope-of-work.md; approval in work-packages/WP14-decisions.md (Sat 26 Dec 2026, 05:46,
+            the ACE under the chief engineer's mandate, on 0e284595); verify the approval and that the scope file is
+            unchanged since it (git log on the file). Later ACE calls in WP14-decisions.md bind as recorded: the
+            records-only gate basis; the ACE staffing units while no PM runs; U5's rulings (versions minor before
+            1.0, which supersedes the scope's default 3; no identity-filled parameter; no new declaration forms;
+            derived kind as a property only); the role stays in the envelope; WP14-TIDY and WP14-TIDY2 for WP14's own
+            defects.
+Work:       notes/mission-2/architecture/ (contracts/, fit-check.md, review-package.md) on dev at <HEAD given in
+            dispatch>, from the scope's approval 0e284595. Unit merges: <listed in dispatch>. Briefs:
+            work-packages/briefs/wp14/ and its reviewers/ folder.
+Check:      every deliverable D-1 to D-7 at its path; every requirement R-1 to R-12 by its stated "checked by" (R-1:
+            your own table, one row per clause of MISSION-2.md's D-3, 16 contracts; R-2: the heading and field check
+            over contracts/, each invariant with a test form; R-3: the library and format search, each hit
+            justified; R-5: the matrix's data columns against coupling-analysis.md 2.1; R-7: 21 point rows; R-8: the
+            18 misfits recounted from the eight outlines and the revision table's versions; R-10 and R-11 against
+            mvp-cut.md, the README's table and WP13-decisions.md 04:10; R-12: `git diff --stat 0e284595..<HEAD>`
+            restricted to the units' merges touches only the paths of D-1 to D-7; separate the ACE's and PMs'
+            record commits (briefs, decisions, INDEX, board, driver-log)); the definition of good enough (cite the
+            gate logs and Linux CI run ids the dispatch gives you, and confirm the last dev run with `gh run list
+            --branch dev`); each non-goal; every Carried-into-WP14 row (the 21 points, items (a) to (d), the fit
+            check's set).
+Write:      work-packages/WP14-review.md only, in the worktree /Users/z/Documents/GitHub/byoo-wt/WP14-review
+            (branch WP14-review, cut from dev at the HEAD under review): commit it ("WP14: acceptance review") and do
+            not push (the ACE merges it). Do not touch any other file, and do not touch the shared checkout.
+Reply:      the commit hash, the recommendation in one line, the gap list with proposed dispositions, "none opened".
