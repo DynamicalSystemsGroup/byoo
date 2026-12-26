@@ -55,7 +55,7 @@ It is hard to undo: WP14's oracle contract, every class author's oracles and the
 
 ## Robustness
 
-Throwaway script, not kept. Method: Python `random`; weights, 20,000 draws of independent exponential(1) values normalised to sum 1 (Dirichlet(1)), seed 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights, seed 2 (reseeded before each); single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded.
+Throwaway script, not kept. Method: Python `random`; weights, 20,000 draws of independent exponential(1) values normalised to sum 1 (Dirichlet(1)), seed 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights, seed 2 (reseeded before each); totals rounded to 9 decimals and a tie goes to the first-listed option; single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded.
 
 - O1 leads O2 by 0.95. Two single weights flip it: the refusal criterion (2) above 0.62 (base 0.25) hands the lead to O2, and the core-size criterion (5) above 0.61 (base 0.15) hands it to O5. Neither is near its base. Random weights (20,000 draws): O1 95%, O2 3%, O5 3% (rounded). Cells varied by one point: O1 98%, O2 2%.
 - O3 and O4 lead in none of the tests above; both score 2 or less on criterion 1, 2 or 5 against O1.
