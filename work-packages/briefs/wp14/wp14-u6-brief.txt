@@ -1,0 +1,33 @@
+UNIT WP14-U6: the review package for M5 (WP14 D-7)
+
+Agent: a systems engineer who prepares a design review for the accountable engineer. You lay out each decision so he can make it: the options, what each costs, which contracts it touches, the revision that follows a change, and the recommendation set apart. You record no decision. Stance: complete over the decisions, tight in each; every figure traced to its record. Model: Sonnet. Staffed by the ACE (WP14-decisions.md, 26 Dec 2026).
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; it binds you. Then read work-packages/WP14-decisions.md on dev (`git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:work-packages/WP14-decisions.md`), whole: the ACE's rulings of 06:46 to 07:12 are what the contracts now say.
+
+TASK: write notes/mission-2/architecture/review-package.md (WP14 D-7; G3, G5, G6), and nothing else. Sections:
+1. What M5 is and what this package asks of the chief engineer, in a few lines; the ask stops at his review (mission D-3, M5).
+2. The contract index: the 16 contracts (C-P1 to C-P5, C-K1 to C-K6, C-B1 to C-B5), one row each, with the file and heading, the current version, and what it rests on (recs and items). R-1.
+3. The 21 open points: one row each, with the verdict or clause and where it lives (points 1 to 14), M5 (15), or the named home and logical need (16 to 21). Points 8 to 12 point to fit-check.md. R-7.
+4. The decisions for M5 (R-10), each with options, what each costs, the contracts it touches, the revision that follows a change, and the recommendation set apart:
+   - the cut's three parts (mvp-cut.md): the fit-check set (eight, against mission D-3's text, item (d)), with what the full set adds and how WP14 proceeds if he chooses it (R-9: the scope's U5b addendum, as WP14-scope-of-work.md "The fit check's set" says); representations first (SysML v2, RDF, SQLite before MongoDB, against OD-2, item (d)); the log store (R-9 with the default store, the hash chain later), with item (c) (no chain can be added to a log's past);
+   - rec 1 to 7 (architecture README's recommendations table; WP13-decisions.md 04:10), rec 5 marked a close call;
+   - point 15;
+   - each misfit fit-check.md declares out of scope (X1 to X8), and its two residuals (the nonzero-tolerance gate; the write-time check against a level's stricter shape); M6 and M17 note what the ACE ruled and why (07:03 row);
+   - the gap named for M5 in C-B3: no refusal type for a store that definitively declines an append.
+5. The change table (R-11): for each of rec 1 to 7, the contracts that rest on it (search contracts/ for "rec n"), and what re-opens if he changes it; and the rule: a contract change after M5 goes back to him (mission R-13); a change by him at M5 re-opens the contracts named, revised and re-reviewed before the review closes; versions count from 1.0 after M5 (contracts/README.md section 3).
+6. Findings for him and the ACE (listed, not fixed; WP14 R-12): terms the contracts use that terms.md lacks (from contracts/ and fit-check.md section 7, and: event kind, payload, intake, identification, listing, working state, not evaluated, consistency scope); coupling-analysis.md numbering the action steps two ways (1 to 5 in 1.5, 1 to 6 in 4); the F-B31 against F-B34 tension (exactly what the policy says, against a declared deviation always logged; C-P2.7); the gap against mission R-8 (fit-check.md section 6, M6); and fit-check.md section 6's other gaps by pointer.
+Aim at about 250 to 450 lines.
+
+READ: the common brief's list; contracts/ (all five files); fit-check.md; mvp-cut.md; the architecture README (recommendations, open points); WP13-decisions.md rows 04:10 and 05:00; WP14-scope-of-work.md (whole).
+
+BLAST ZONE: notes/mission-2/architecture/review-package.md only. Branch WP14-U6; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U6 (from 16b6e7c4, gate74's merge of U5, U5r and TIDY; run the diff check as `git diff --stat 16b6e7c4...HEAD`).
+
+ACCEPTANCE (paste each output):
+- (R-1) 16 index rows; versions as `grep -nE '^\*\*Version' notes/mission-2/architecture/contracts/*.md` shows them.
+- (R-7) 21 point rows, each pointer followed.
+- (R-10) each decision has options, costs, contracts touched, revision on change, and a recommendation set apart; no decision recorded (grep the file for "decided|approved|accepted" and justify each hit).
+- (R-11) for each n in 1..7: grep -l "rec $n\b" notes/mission-2/architecture/contracts/*.md, matching the change table.
+- (R-9) the full-set paragraph present.
+- the common brief's checks, with the diff against 16b6e7c4 (one file).
+
+NON-GOALS: editing any contract or fit-check.md; any decision; WP13's records; new research; any physical choice.
