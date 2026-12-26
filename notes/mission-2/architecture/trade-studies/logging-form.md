@@ -71,15 +71,15 @@ D leads A by 0.10: the envelope choice is robust, the chain is a close call.
 | L1 (20) | above 46.7, B leads |
 | L2 (15) | none in 0 to 100 (at 100, A and D tie at 5) |
 | L3 (20) | above 27.3, A leads |
-| L4 (15) | below 10.5, A leads |
+| L4 (15) | below 10.53, A leads |
 | L5 (10) | above 18.2, A leads |
 | L6 (10) | above 41.9, C leads |
 | L7 (10) | none in 0 to 100 (at 0, A and D tie) |
 
 - **Envelope.** B and C trail D by 0.5 or more; they lead only at the L1 and L6 points above.
-- **Chain (D against A).** A wins outside L4 at least 10.5, L3 at most 27.3 and L5 at most 18.2. One point off D's score on L1, L2, L3 or L4 alone hands A the lead; on L5, L6 or L7 alone it ties.
+- **Chain (D against A).** A wins outside L4 at least 10.53, L3 at most 27.3 and L5 at most 18.2. One point off D's score on L1, L2, L3 or L4 alone hands A the lead; on L5, L6 or L7 alone it ties.
 - **Random weights** (20,000 draws, each weight exponential): D 56%, A 32%, C 9%, B 3%. **Each score shifted by -1, 0 or +1** (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 20261226; a tie shares the draw): D 59%, A 35%, B 4%, C 2%.
-- **Flip point named:** if the core's budget for the chain matters more than tamper evidence (L3 above 27.3, or L4 below 10.5), choose A. The chain sits in the store, so choosing D does not enlarge the core; the evidence for that is RS4's probe, whose source was not committed and whose line count was not recorded (gap).
+- **Flip point named:** if the core's budget for the chain matters more than tamper evidence (L3 above 27.3, or L4 below 10.53), choose A. The chain sits in the store, so choosing D does not enlarge the core; the evidence for that is RS4's probe, whose source was not committed and whose line count was not recorded (gap).
 
 ## Recommendation
 
