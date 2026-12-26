@@ -194,6 +194,16 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - The work now waits on the chief engineer: M4's merge and OD1. Nothing else is on a critical path. WP13's U1 and U2 would not depend on OD1, but the scope gate does not open with an open item, so phase 2 does not start on a partial approval.
 - Stale state: 5 worktrees, each live (gate66's tree and its two units, WP13-scope, main); cleaned when gate66 merges. Scratchpad 39 MB. PM8 is fresh (started 21:16) and idles after gate66; no rotation. The idle PM sessions stay.
 
+**Step-back Sat 26 Dec 2026, 01:23, measured (since 23:23):**
+- Merged into dev: gate66 (14dc6f6e: COUNT-PY314, COUNT-CORE-EMPTY), partial re-gate, macOS fast tier 47 minutes, Linux green. 3 commits.
+- Phase 0 units: 0 (from 2). The count script's list is closed.
+- Open: M4, PR #35, green and mergeable, waiting on the chief engineer's merge; WP13's scope, waiting on OD1 (the minimum-viable-product cut). No other unit, review or gate is open.
+- CI: dev green on 54b0d786. Load about 2.
+
+**Strategy and calls:**
+- Remaining went to zero; phase 0's work is done except his merge. Nothing can be started without him: WP13 needs OD1, and nothing else in phase 2 precedes WP13.
+- Stale state: 2 worktrees (main, WP13-scope, both live); no \`ci/\` branches; scratchpad 38 MB. PM8 is idle with its handover written (54b0d786); its two guards (pids 66231, 66235) run. No rotation now: the phase-boundary drain comes when M4 merges, and a fresh PM for phase 2 is proposed then, so phase 2 starts on a clean context.
+
 
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
