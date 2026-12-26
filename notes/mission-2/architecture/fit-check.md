@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | WP14 unit U5 (deliverable D-6 of `work-packages/WP14-scope-of-work.md`; serves WP14 G4 and G6), under mission D-3. A record for the chief engineer's architecture review at M5. It changes no contract: the revisions it names are U5r's. |
 | **Set** | The eight outlines of `mvp-cut.md` option C, a recommendation held to M5, which departs from the text of mission D-3 and is his decision (item (d)): `ai-evaluation`, `requirements-traceability`, `letters-of-support`, `work-packages`, `policy-and-eligibility`, `technology-readiness-documentation`, `shared-pipelines`, `document-assurance`, each under `notes/mission-2/research/catalogue/`. |
-| **Written against** | The sixteen contracts at 0.1 (`contracts/README.md`, `parts.md`, `couplings.md`, `bindings.md`, `surface.md`), cited by id and not changed. The outlines are read as evidence: a misfit is as the outline records it, and a line the outline marks *(inferred)* is the outline's guess, not the system's. |
+| **Written against** | The sixteen contracts as they stood at 0.1 when this check was made; their current versions are in `contracts/` (`README.md`, `parts.md`, `couplings.md`, `bindings.md`, `surface.md`). They are cited by id and not changed here. The outlines are read as evidence: a misfit is as the outline records it, and a line the outline marks *(inferred)* is the outline's guess, not the system's. |
 | **Not here** | Any edit to a contract (U5r); the review package (U6); outlines outside the eight; any physical choice. |
 
 **How to read it.** "Mission R-n" and "mission Gn" are `MISSION-2.md`'s; "WP14 R-n" and "WP14 default n" are the scope's; "rec n" and "item (a) to (d)" are `WP13-decisions.md`'s, 26 Dec, 04:10; "point n" is a row of `README.md`, "Open points handed to WP14". A disposition is one of three: **held by** a clause that already resolves the misfit; **needs a clause**, named in the revision table (section 5); or **out of scope**, with its reason, becoming a decision listed for M5 (section 3). Each disposition traces to the outline's line and a contract id.
@@ -138,7 +138,7 @@ U5r makes these changes, each in the file of the contract named. Every row **pro
 - no refusal type for a store that definitively declines an append (06:46);
 - C-B3's envelope fields beyond LB10 (06:46);
 - F-B12 read as a MUST (06:46; section 2 cites mission R-16's "both permit" and not C-B5.11 for M8);
-- C-P2.7's provisional "not permitted" and whether a deviation is logged when the policy is silent (06:46; point 8 does not depend on it);
+- C-P2.7's provisional "not permitted" and whether a deviation is logged when the policy is silent (06:46; point 8 does not depend on it): done by WP14-TIDY;
 - C-B5's reading of mission R-16 on the estimate (06:47, already in TIDY's list).
 
 ## 6. Gaps, named and not filled

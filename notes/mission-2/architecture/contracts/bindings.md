@@ -83,7 +83,7 @@
 |---|---|
 | id | Derived from the event's content (LB10) |
 | case; time | The case the event concerns; when the base made the event, and for an observed or reported event the time observed or reported where it differs (`logging-form.md`, two clocks). They fix the partition |
-| actor | The verified identity (issuer and subject); for the base's own events, the base; where no identity was verified, that it was not. Never the credential |
+| actor | The verified identity (issuer and subject) and the roles bound for the call; for the base's own events, the base; where no identity was verified, that it was not. Never the credential. Trace: CA-14; `logging-form.md` D |
 | schema version | The envelope's version, independent of the store; it also versions the canonical byte form of the hash |
 | content hash | Built by the core over the envelope (not the hash, not the link) and the payload |
 | provenance kind | Landed, observed, reported (with evidence) or deviation (F-B34) |
@@ -178,4 +178,4 @@
 - Events that belong to no case (for example a refusal at identification before a case is named): their partition is not stated (C-B3).
 - The refusal type for a log store that definitively declines or errors on append: none in `README.md` section 5's set (F-B20), and none fits. An unreachable store, or an append of unknown outcome, is read as cannot be determined (C-B3.13). Named for M5.
 
-**Terms not in `terms.md` or `MISSION-2.md`**: consistency scope; canonical byte form (item (b)'s own words); partition head; probe batch; seal (a partition); capability (a store's declared one); content digest.
+**Terms not in `terms.md` or `MISSION-2.md`**: consistency scope; canonical byte form (item (b)'s own words); partition head; probe batch; seal (a partition); capability (a store's declared one); content digest; the role among the actor's envelope fields.
