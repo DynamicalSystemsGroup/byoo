@@ -895,13 +895,16 @@ requirements:
   - id: FR-62
     statement: >-
       The game reading shall state what an instance must supply before any stability or convergence
-      analysis: the strategies; the plant dynamics, meaning outside change, the systems' effects and
-      answers, and the dispositions; the weights; the oracle behaviour; the interleaving; the initial
-      state; and the observer's fidelity.
+      analysis: the players with their claims; the strategies; the plant dynamics, meaning outside
+      change, the systems' effects and answers, and the dispositions; the weights; the oracle
+      behaviour; the interleaving; the initial state; the observer's fidelity; the systems'
+      affordance Aff_S; and the persistence settings, χ or N_B.
     traces_to: [CON-17]
     realised_by:
       sections: ["6.5"]
-      blocks: [request, disturbance input, observe, oracle calls, land]
+      blocks:
+        [request, disturbance input, identify, role assignment, observe, oracle calls, land,
+         verbose persistence, logging rules]
       wires: [W-37]
     verified_by:
       - "inspection: spec.md 6.5, the analysis data"
