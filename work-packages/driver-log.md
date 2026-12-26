@@ -327,3 +327,16 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 6. D-8 the case; R-13 derivation trials; full fresh review; D-10.
 
 **Tool clones** (fresh, apart from the read-only references): scratchpad `tools/sysml-toolkit` at 15baacf, `tools/OpenSysML` at 94e7718e7d.
+
+## Step-back, Sat 26 Dec 2026, 11:23 (ACE)
+
+**Measured, the last two hours (since about 09:25):**
+- On dev: 34 commits, nearly all records: WP14b's last fixes and acceptance (10:27); the chief engineer's framing, the sub-mission and its definition of done; the WP14c scope through its decision loop (OD1 to OD6, two fresh reviews of the scope) to his approval at 10:48.
+- WP14c units since 10:48: D-1 conceptual architecture (merged); T1 encoding-form trade study (merged, an ACE call: typed Python, checked by gds-core); E1 the framework (867 lines, one review round, pass with fixes, merged); S1 spec sections 1 and 2 with the binding glossary (about 2,400 lines, 1,426 of them glossary data; one review round, pass with fixes, fixes in progress). No unit near a third round.
+- CI: dev green on 9d82020f (run about 31 minutes). The run on 16f0ed60 in progress since 15:58Z; 0953b62c pending (the first code-path change, the `spec` dependency group). Load 1.3.
+
+**Strategy and calls:**
+- Working: a writer and a developer in parallel on disjoint files, each unit reviewed fresh; both reviews found real defects (the YAML base-60 times; f's domain; G-005's block-level limit; tiers on ports and types).
+- Rule for the next spec units: about 400 lines of prose each, the glossary grown inside the same unit. S2: couplings as cross terms, and one step as blocks and wiring rules with tiers (the contract E2 implements). S3: the influence diagram and its DAG, the game reading and analysis conditions. S4: departures, correspondence, the case.
+- Remaining: packages flat at 4 (WP14c, then WP15 to WP17 re-planned after it); inside WP14c 3 of about 12 units merged, one in fix round.
+- Stale state cleaned: the scratchpad from 1.5 GB to 93 MB (the spike's environment and binary, and the OpenSysML clone, re-clonable at 94e7718e7d). One worktree. No PM session running; none needed while the ACE drives. The ACE's own context is the one to watch.
