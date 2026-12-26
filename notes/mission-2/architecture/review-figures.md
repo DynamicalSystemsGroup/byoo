@@ -25,7 +25,7 @@ The base is the only code in the core. A class is data declared to it (C-P1 to C
 
 ![Figure 2. Six pairs of parts meet, four never do](figures/f2-coupling-graph.svg)
 
-The class-level matrix drawn as a graph. Each solid edge is one coupling contract; each dotted edge is a pair that no coupling may join, which assembly refuses. The process ontology is the hub and binds nothing outside; the base's own events reach the logging policy without a coupling.
+The class-level matrix drawn as a graph. Each solid edge is one coupling contract; each dotted edge is a pair that no coupling may join, which assembly refuses. The process ontology is the hub and binds nothing outside. The role policy reaches the domain only through it: a role's grants (C-K1), and each granted action's declared writes within the write scopes of the stages and steps that afford it (C-K2), bound what the role can change in the domain, with no coupling of their own. The base's own events reach the logging policy without a coupling.
 
 **What to look for.**
 
@@ -34,7 +34,7 @@ The class-level matrix drawn as a graph. Each solid edge is one coupling contrac
 
 **In the text.**
 
-- [`coupling-analysis.md`](coupling-analysis.md): 2.1 the matrix; 2.2 why each non-meeting pair does not meet; 2.3 the two strains; 2.4 base events
+- [`coupling-analysis.md`](coupling-analysis.md): 2.1 the matrix and indirect reach; 2.2 why each non-meeting pair does not meet; 2.3 the two strains; 2.4 base events
 - [`contracts/couplings.md`](contracts/couplings.md): C-K1 to C-K6; 2 the matrix and its four checks
 - [`contracts/parts.md`](contracts/parts.md): C-P1 to C-P5
 

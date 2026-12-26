@@ -91,6 +91,8 @@ The five parts in the mission's order are 1 domain ontology, 2 process ontology,
 
 Six pairs meet, each joined by one of the mission's six couplings; four do not, and no coupling joins them.
 
+**Indirect reach.** A pair that does not meet may still be related through two pairs that do. The one that matters is the domain ontology and the role policy, which the process ontology relates: a role is granted actions of the process (role–process), and each stage and step that affords an action declares the kinds of fact it may write (process–domain). So a role whose granted actions are afforded only in part of the process can change only part of the domain: what it can change is bounded by those actions' declared writes, within the write scopes of the stages and steps that afford them. That reach follows from the two couplings and the process's affordances, is declared by none of them, and needs no coupling of its own; changing it means changing a grant, an action's declared writes, a write scope or an affordance. At run time it is the conjunction at deciding (section 4): the role check permits the action without reading the domain, and the state check permits the write without reading the roles.
+
 **How a test reads it (mission R-17).** The table is the only one whose header row is exactly `| Pair | Part A | Part B | Meets | Coupling policy | Declares | Present when |`. A test parses its ten rows and uses four columns as data: Part A and Part B (one of the five part names above, exactly), Meets (`meets` or `does not meet`) and Coupling policy (one of the six names above, or `none`). Declares and Present when are prose for a reviewer, except that Present when is the condition for check 2 below. The test then asserts, against the code:
 
 1. The set of coupling kinds the base knows is the set of non-`none` cells, and each kind joins exactly the two parts of its row.
@@ -104,14 +106,14 @@ The matrix is a closed set by this analysis: the base holds no coupling for a se
 
 | Pair | Reason and evidence |
 |---|---|
-| Domain ontology and role policy | The role check reads the actor's roles and the action name only (F-B14, mission R-16). A permission that reads domain state is ownership, which is future scope (CA-16, F-B38) |
+| Domain ontology and role policy | The role check reads the actor's roles and the action name only (F-B14, mission R-16). A permission that reads domain state is ownership, which is future scope (CA-16, F-B38). The two are related only indirectly, through the process ontology (indirect reach, 2.1) |
 | Metric vector and role policy | Nothing in a loss or its tolerance depends on who acts; the role check reads no estimate (F-B14) |
 | Metric vector and logging policy | The metric vector emits no event kind of its own. A metric computation, with the version it used, is a base event (F-B30, F-B35) that the logging policy names directly (F-B31). The catalogue records no misfit on this pair (`summary.md`: no misfit strains the metric vector) |
 | Logging policy and role policy | The actor and the roles bound are envelope fields the base fills (F-B32, F-B34; `logging-form` L1), and "not permitted to the role", the authority's results and the other refusals are base events the policy names directly. The policy never needs to read a role: a trigger conditioned on role would be ownership by another name |
 
 ### 2.3 The two strains that ask for a seventh coupling, and why they do not get one
 
-- **An attestation's recorded approver should be the confirmer's verified identity** (`summary.md`, process–domain: `document-assurance`, `pairing-agentic-glossary`). That would join the role policy to the domain. It is met without a coupling: a sign-off is an event kind of the process ontology (`logical.md` CN-19), and the envelope carries the verified actor (LB10). If a class must also hold the approver as a domain fact, that is a fit-check item for WP14, and the pressure it shows is for a role–domain coupling that this analysis does not admit (F-B38).
+- **An attestation's recorded approver should be the confirmer's verified identity** (`summary.md`, process–domain: `document-assurance`, `pairing-agentic-glossary`). That would join the role policy to the domain directly. It is met without a coupling: a sign-off is an event kind of the process ontology (`logical.md` CN-19), and the envelope carries the verified actor (LB10). If a class must also hold the approver as a domain fact, that is a fit-check item for WP14, and the pressure it shows is for a role–domain coupling that this analysis does not admit (F-B38).
 - **A permission that depends on the case** (`pairing-scat`, `work-packages`). Role–process grants by action; a state-dependent grant would read process state into the role check against mission R-16. The case is met by state-dependent admissibility, which is the process's check (CN-28, `logical.md` section 4.1).
 
 ### 2.4 The base's own events
