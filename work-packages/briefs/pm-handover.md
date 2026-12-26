@@ -373,3 +373,5 @@ NOTHING OF PM7'S IS RUNNING: no writer, no reviewer, no gate (no gate.lock), no 
   - When a tool's reviews start finding only cases that cannot change what it measures on a real repository, its list is frozen and later reviews are bounded to that measure; the count script's list is frozen.
   - CI: hold a push to dev only while a run that a gate merge or an acceptance needs is pending; a run in progress is not cancelled by a push (cancel-in-progress is false).
   - Python 3.14 is allowed by requires-python; a tool whose correctness depends on the interpreter is tested on 3.14 too (uv provides it; PM8's venv was `$S/venv314`).
+
+**PM8 drained (26 Dec 2026, 02:42), at the phase boundary.** The chief engineer merged M4 (6fcc98f9); main is merged back into dev (e883d48e) and phase 0 is closed. PM8's guards (66231, 66235) are stopped, so no PM guard runs until PM9 starts its own. WP13-scope (099a1749) is still local and unpushed: it exists only as the branch in this checkout and its worktree `byoo-wt/WP13-scope`. Do not delete either before the ACE's approval. Once the ACE approves the scope with OD1 decided, PM9 takes WP13 from the WP13 bullet above.
