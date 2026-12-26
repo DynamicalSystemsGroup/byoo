@@ -37,7 +37,7 @@ His rulings and directions of 26 Dec (both decisions files) prevail over `MISSIO
 - The domain ontology can declare its dynamics: what can change, by byoo or outside it (Δ-18).
 - A loss may read case positions as well as domain facts (Δ-3).
 - The estimate and the measurement are held apart (Δ-12). The estimate is the loss a proposed action would produce, and with it the change in loss conditioned on that action. It writes nothing to the shared state, and the logging policy may record it as the action's justification. The measurement is the current state's loss: an on-demand action whose landing writes to the shared state, and which the process may require.
-- The base always supports a debug mode that persists the raw event log, every landing included, and that can be turned off because of volume. Logging rules are independent of it. So every landing is logged whenever the debug mode is on or a logging policy names it (Δ-16; OD6).
+- The base always supports a verbose mode that persists the raw event log, every landing included, and that can be turned off because of volume; it may run in production. Logging rules are independent of it. So every landing is logged whenever the verbose mode is on or a logging policy names it (Δ-16; OD6).
 - Roles reach the domain only through the process (08:48).
 - The encoding is byoo's own, checked by GDS (Δ-6). SysML v2 tools may express and test it. Neither these nor `gds-core` become dependencies of the shipped package.
 - When in doubt, an alternatives analysis or trade study settles the choice, against criteria traced to the mission or his directions; `tradespace` may help.
@@ -108,7 +108,7 @@ Good enough is met, no open item remains unresolved, and he has accepted the wor
 - *(default)* Execution follows `ORG.md` and `AGENTS.md`; a full fresh review runs before D-10.
 - *(default)* The first trade study expresses one block and one wire in SysML v2 and in `gds-core`, and settles D-5's form (R-3). Tools are pinned in `uv.lock` in a `spec` dependency group, never installed with bare `pip`, and `sysml-toolkit`'s bindings never come from PyPI's `sysmlv2`, an unrelated placeholder.
 - *(default)* The deltas that are only about terms are settled in D-3: Δ-9 (the decision's influence-diagram reading), Δ-10 (the admissible input constraint) and Δ-17 (exogenous signal against disturbance). Δ-15 (where losses are computed) is settled in D-2 with Δ-12.
-- *(default)* The debug mode is on unless an instance turns it off.
+- *(default)* The verbose mode is on unless an instance turns it off.
 - *(default)* WP15 to WP17, and the logical part of M5, are re-planned after his acceptance.
 - *(default)* The ACE reports to him only at the gate, to offer a PM session, or when the problem itself must change.
 
