@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14 unit U3 (deliverable D-4 of `work-packages/WP14-scope-of-work.md`; serves WP14 G2 and G6), under mission D-3. Version 0.1 of each contract; a proposal for the chief engineer's architecture review at M5. |
+| **Status** | WP14 unit U3 (deliverable D-4 of `work-packages/WP14-scope-of-work.md`; serves WP14 G2 and G6), under mission D-3. The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Contracts** | C-B1 domain adapter, C-B2 oracle, C-B3 log store with the event schema, C-B4 identity and role authority. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder; the parts these bindings serve are C-P1, C-P3, C-P4 and C-P5 in `parts.md`, cited by id. |
 | **Not here** | C-B5, the MCP surface with the operations interface and the action contract (`surface.md`): the order of the checks, what an action does when a binding refuses, and the form of "stale" at landing are cited there by id. The couplings (`couplings.md`). |
 
@@ -38,11 +38,11 @@
 | C-B1.10 | The interface assumes no local store: a remote adapter passes the same tests as a local one, and an unreachable system answers cannot be determined, never stale and never a guess. | F-B27, F-I7; mission R-6 | Run one suite on a local and a remote stub: same results. Take the stub down: read, observe and write each answer cannot be determined. |
 | C-B1.11 | The interface adds nothing to the core: no representation's library is needed to assemble or run a class on a stub adapter. | F-B4, F-B40; OB1; mission R-2, direction 57 | Assemble and run a fixture class on a stub adapter with every representation package absent: passes. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
 **Rests on.** F-B3, F-B4, F-B5, F-B19, F-B22 to F-B25, F-B27, F-B40, F-I3, F-I7; LB12, OB1; LR-1 to LR-4; `coupling-analysis.md` section 3; rec 2 (every invariant; the grain G-key); the catalogue Lessons L2 to L4 as `domain-interface.md` cites them. Points 12 and 18 are named below.
 
-**Refusals.** At assembly, conformance findings: a write whose kind is outside a declared scope; a write with no scope; a kind with no adapter that affords it. At run time: stale (a token mismatch, C-B1.2; the contract form of stale at landing is C-B5's, point 1); not afforded; cannot be determined (unreachable). A fault in the adapter, such as an answer outside the interface or a refused-confirm outcome other than the declared, is a code failure. A write the system declines for another reason has no type in `README.md` section 5's set, a gap for U4 and the ACE.
+**Refusals.** At assembly, conformance findings: a write whose kind is outside a declared scope; a write with no scope; a kind with no adapter that affords it. At run time: stale (a token mismatch, C-B1.2; the contract form of stale at landing is C-B5's, point 1); not afforded; cannot be determined (unreachable). A fault in the adapter, such as an answer outside the interface or a refused-confirm outcome other than the declared, is a code failure. A write the system declines for another reason is not a refusal: it leaves the outcome the write declared (deferred, staged or compensated), named on the result (C-B1.7, C-B5.15).
 
 ## C-B2 Oracle
 
@@ -83,13 +83,14 @@
 |---|---|
 | id | Derived from the event's content (LB10) |
 | case; time | The case the event concerns; when the base made the event, and for an observed or reported event the time observed or reported where it differs (`logging-form.md`, two clocks). They fix the partition |
-| actor | The verified identity (issuer and subject) and the roles bound for the call; for the base's own events, the base; where no identity was verified, that it was not. Never the credential |
+| actor | The verified identity (issuer and subject) and the roles bound for the call; for the base's own events, the base; where no identity was verified, that it was not. Never the credential. Trace: CA-14; `logging-form.md` D |
 | schema version | The envelope's version, independent of the store; it also versions the canonical byte form of the hash |
 | content hash | Built by the core over the envelope (not the hash, not the link) and the payload |
 | provenance kind | Landed, observed, reported (with evidence) or deviation (F-B34) |
-| versions in force | The name and version of each part and of the class, and of the metric vector for a computation (point 4, C-B3.3) |
-| kind and payload | The event kind (a name unique in its declaring ontology, C-P1.5, C-P2.9) and a payload in that ontology's terms, opaque to the store |
+| versions in force | The name and version of each part and of the class, and of the metric vector for a computation (point 4, C-B3.3). Trace: F-B30, F-B35; mission R-7 |
+| kind and payload | The event kind (a name unique in its declaring ontology, C-P1.5, C-P2.9) and a payload in that ontology's terms, opaque to the store. Trace: `coupling-analysis.md` 6 question 3; F-C1, F-C2 |
 
+- **One system, two bindings.** A log store and a domain adapter (C-B1) are two bindings that may name one system. The system's own record stays the domain fact; the base's log stays a copy, never read back as the fact (C-K6.7).
 - **The store interface** (`logging-form.md`, common to all four options): append one event; read by case and time range, bounded to partitions; verify a partition; list partitions; declare and apply retention to whole partitions; seal a closed partition; refuse any rewrite or delete outside retention. A store declares at assembly which of these it supports; the base assumes none that is not declared.
 - **The link** (rec 5, a close call: D leads A by 0.10). The store links each event in a partition to its predecessor by hash. Invariants marked **(chain)** fall away if the chain is dropped at M5; verify then checks content hashes only.
 - **Clause, item (b).** A canonical byte form for hashing exists, is the same for every writer and reader of a store, and is versioned with the envelope's schema version. Its form, and the hash itself, are phase 3's (D-4, point 16); this contract chooses none.
@@ -115,11 +116,11 @@
 | C-B3.14 | The schema version is the envelope's and independent of the store; an envelope change raises it, and events of earlier versions stay readable. | F-B32, F-I8; `logging-form.md` L6; mission R-9 | Write events at two versions to one store and read both. Swap the store: the schema version is unchanged. |
 | C-B3.15 | The store reads no payload; it treats it as opaque, and the same interface serves a local and a remote store. | F-B3, F-B27; mission R-17 | Append events of two kinds: both read back byte for byte. Run one suite on a local and a remote stub: same results. |
 
-**Version.** 0.1.
+**Version.** 0.3.
 
 **Rests on.** F-B3, F-B27, F-B28, F-B30 to F-B35, F-C4, F-I7, F-I8; LB10, OB3; CA-14 and `coupling-analysis.md` 6 question 3 (event kinds; versions); rec 5 (the envelope and the store interface; the chain is a close call held to M5); items (b) and (c). Points 4 and 16 are settled or named here.
 
-**Refusals.** At assembly, conformance findings: a store that does not declare partitions or retention by whole partition. At append: a conformance finding for an event missing an envelope field; not permitted for an update or a delete. At verify: a conformance finding naming the partition and position. At run time: cannot be determined for a store that is unreachable or an append whose outcome is unknown (a reading of F-I7, safe to retry by C-B3.5); a store that definitively declines or errors has no type, a gap for the ACE (`README.md` section 5).
+**Refusals.** At assembly, conformance findings: a store that does not declare partitions or retention by whole partition. At append: a conformance finding for an event missing an envelope field; not permitted for an update or a delete. At verify: a conformance finding naming the partition and position. At run time: cannot be determined for a store that is unreachable or an append whose outcome is unknown (a reading of F-I7, safe to retry by C-B3.5); a store that definitively declines or errors on an append has no type, a gap named for M5: F-B20's set has none that fits (a conformance finding is a rule not met by a declaration or state, F-B8; not permitted is a MUST broken; a code failure is a fault in code), and none is coined here.
 
 ## C-B4 Identity and role authority
 
@@ -171,10 +172,10 @@
 **Gaps, named and not filled.**
 
 - The as-if read and "conform" of LB12 have no adapter side in rec 2 (C-B1).
-- A write the system declines for a reason other than a token mismatch has no refusal type (C-B1; `README.md` section 5's set). For U4 and the ACE.
+- A write the system declines for a reason other than a token mismatch is a declared outcome, not a refusal type: deferred, staged or compensated, named on the result (C-B1.7, C-B5.15).
 - The source of the oracle's probe batch (C-B2): the class author, or states built from the declared input names. Home: point 19.
 - The time slice of a partition, and who sets its length (C-B3): C-P4.3 fixes partitioning and declares retention, and neither states the slice.
 - Events that belong to no case (for example a refusal at identification before a case is named): their partition is not stated (C-B3).
-- The refusal type for a log store that definitively declines or errors on append: none in `README.md` section 5's set. An unreachable store, or an append of unknown outcome, is read as cannot be determined (C-B3.13). For the ACE.
+- The refusal type for a log store that definitively declines or errors on append: none in `README.md` section 5's set (F-B20), and none fits. An unreachable store, or an append of unknown outcome, is read as cannot be determined (C-B3.13). Named for M5.
 
 **Terms not in `terms.md` or `MISSION-2.md`**: consistency scope; canonical byte form (item (b)'s own words); partition head; probe batch; seal (a partition); capability (a store's declared one); content digest; the role among the actor's envelope fields.

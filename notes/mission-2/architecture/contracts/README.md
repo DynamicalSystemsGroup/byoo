@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14 unit U1 (deliverable D-1 of `work-packages/WP14-scope-of-work.md`; serves WP14 G3), under mission D-3 (`MISSION-2.md`). Version 0.1 of every contract, a proposal for the chief engineer's architecture review at M5. |
+| **Status** | WP14 unit U1 (deliverable D-1 of `work-packages/WP14-scope-of-work.md`; serves WP14 G3), under mission D-3 (`MISSION-2.md`). The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Level** | Functional and logical. A contract states what crosses a boundary, what must always hold and what is refused. It chooses no library, format, engine or SDK line and no canonical byte form (WP14 R-3). |
 | **Frame** | A minimum viable product that the chief engineer can use to instantiate MCP servers as executable SOPs; a core as small and simple as it can be made (directions 55 to 57). A contract adds no part, coupling, block or term the architecture lacks (direction 57; WP14 R-4). |
 | **Written against** | `notes/mission-2/architecture/`: `functional.md` (F-ids), `logical.md` (LB, OB, LR), `coupling-analysis.md` (CA-ids), `terms.md`, the seven trade-study recommendations ("rec 1 to 7") and items (a) to (d) of `work-packages/WP13-decisions.md`, 26 Dec, 04:10. |
@@ -54,8 +54,7 @@ Every contract has a heading `## C-xn Name` and these five labelled fields, each
 ## 3. The version rule (WP14 default 3)
 
 - A version is `major.minor` and starts at 0.1.
-- A change that alters an invariant or an interface raises the major. A clarification that alters neither raises the minor.
-- The ACE sets 1.0 when the review closes. Until then no contract is 1.0.
+- Before 1.0 every change raises the minor (0.1 to 0.2), whether it alters an invariant or clarifies one; the revision row says which. The major counts from 1.0, which the ACE sets when the review closes (M5); until then no contract is 1.0.
 - A contract's version is changed only with its text, in the same commit.
 
 ## 4. The change rule (WP14 R-11, G3)
@@ -85,7 +84,7 @@ The shared names a contract uses. They are `functional.md` F-B20's closed set, a
 | Authority unreachable | The authority cannot be reached: cannot be determined | Run time, identification |
 | Warning (not a refusal) | A SHOULD or SHOULD NOT departure; the action lands with it (F-B15) | Run time, the state check |
 
-**Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gaps known now, for the unit that meets them: the type of an undeclared deviation (F-B34 says refuse; F-B20 names no type for it), the kind of a malformed intake (`logical.md` CN-68 leaves it to WP14), and a log store that fails to append.
+**Extension.** U2 to U4 may extend the list only where a clause traces to an F-id, a mission R-n or a recorded call, and they say so in the contract that needs it. Gaps known now, for the unit that meets them: the kind of a malformed intake (`logical.md` CN-68 leaves it to WP14), and a log store that definitively declines or errors on an append (named for M5 in C-B3).
 
 ## 6. Holds for every contract
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14 unit U1 (deliverable D-2 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. Version 0.1 of each contract; a proposal for the chief engineer's architecture review at M5. |
+| **Status** | WP14 unit U1 (deliverable D-2 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Contracts** | C-P1 domain ontology, C-P2 process ontology, C-P3 metric vector, C-P4 logging policy, C-P5 role policy. The form, the version rule, the change rule and the refusal types are in `README.md` of this folder. |
 | **Not here** | The couplings C-K1 to C-K6 (`couplings.md`) and the outside bindings C-B1 to C-B5 (`bindings.md`, `surface.md`); each is cited by id where a part needs it. |
 
@@ -27,12 +27,13 @@
 | C-P1.5 | Each event kind its facts undergo has a name unique in the ontology and a payload shape in its own terms. | CA section 6, question 3; F-C1 | Two kinds with one name: refused naming it. A kind declaration that carries a trigger is refused (triggers are C-K6's). |
 | C-P1.6 | The ontology carries a name and a comparable version; the version in force is recorded with what runs under it. How it reaches an event is C-B3's (point 4). | F-B35; LB1; mission R-7 | Assemble the same ontology at two versions: the assembled class reports each. A missing or non-comparable version is refused. |
 | C-P1.7 | The declaration assumes no local store and no representation: replacing an adapter, or a local store with a remote one, leaves it unchanged. | F-B3, F-B4, F-B27; mission R-6, R-17 | The swap test: replace an adapter stub by another meeting C-B1; the ontology and the other parts are byte-for-byte unchanged and the same checks pass. |
+| C-P1.8 | A kind may be declared derived, naming the kinds it derives from. A derived kind is observed and never written, each value read carries its inputs, and its authority is the system or adapter that computes it (C-P1.2 holds). Its value is computed outside the core: the declaration adds no block and no core function. | F-B22; F-B5; LR-2; mission R-6 | Declare a derived kind with no inputs: refused naming the kind. Declare a write of one: refused. Read one through an adapter stub: the value carries its inputs. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
-**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
+**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
 
-**Refusals.** At assembly, conformance findings: a second ontology; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a name of another part. None at run time from the part itself: stale and cannot be determined arise at landing and observation (C-B1, C-B5).
+**Refusals.** At assembly, conformance findings: a second ontology; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: stale and cannot be determined arise at landing and observation (C-B1, C-B5).
 
 ## C-P2 The base with the process ontology
 
@@ -52,15 +53,16 @@
 | C-P2.4 | The process names no role, no domain kind, no loss and no logging trigger, and no other part; where a deviation is allowed it names no role, the role being granted in C-K1. | F-B2; CA-3, CA-17; mission R-17 | Plant each in a declaration in turn: refused naming the part. A deviation place with a role name is refused. |
 | C-P2.5 | Each action carries guidance with a strength: MUST and MUST NOT are guards and refuse, SHOULD and SHOULD NOT raise typed warnings that never block, MAY and MAY NOT guide. A guard names a condition and the process defines none. | F-B15, F-C2; mission G2, R-5 | One action per strength: a broken MUST is refused not permitted, a broken SHOULD lands with its warning, MAY lands. A condition given a definition in the process is refused. |
 | C-P2.6 | Admissibility reads only stage, step, observed state, affordance and, where required, the estimate; the declaration offers a guard no other input, and none about the actor. | F-B13; mission R-4, R-16 | Vary each input alone with the others fixed: only the declared dependence changes the result. Change the actor alone: unchanged. Run with the role check stubbed to permit and to refuse: same result. |
-| C-P2.7 | A deviation is allowed only where the process declares a place for it, to the role C-K1 names and with a rationale, and is always logged; an undeclared one is refused (the type is provisional: not permitted is a reading, for the ACE; `README.md` section 5 lists it as a gap). | F-C6, F-B34; CA-3; mission R-8 | Deviate at a declared place with a rationale: lands and an event is logged. At an undeclared place, or without a rationale: refused. |
+| C-P2.7 | A deviation is allowed only where the process declares a place for it, to the role C-K1 names and with a rationale, and a declared deviation is always logged (F-B34), including when the logging policy names no trigger for it (C-P4.2: the base's own events). An undeclared one is refused as not permitted, a MUST broken (F-B20). | F-C6, F-B34, F-B20; CA-3; C-P4.2; mission R-8 | Deviate at a declared place with a rationale under a policy that names no trigger for it: lands and an event is logged. At an undeclared place, or without a rationale: refused not permitted. |
 | C-P2.8 | An action whose affordance does not hold is refused as not afforded. | F-B13, F-B20, F-I3; mission R-5 | Withdraw the affordance in a stub: refused with that type and no other. |
 | C-P2.9 | Each event kind the process emits has a name unique in the process ontology and a payload shape in its own terms; the process states no trigger. | CA section 6, question 3; F-C2 | As C-P1.5: a duplicate name and a trigger field are each refused. |
+| C-P2.10 | A start action is an ordinary action: the process ontology declares it at a lifecycle's entry (the stage a case enters first), and it creates the case in the stage and step the declaration names (C-P2.3). The base knows an action starts a case from where it is declared, so there is no declaration form for it. It starts a case only when the case it names is not yet held, and is an ordinary action for a held case (stages may be re-entered, F-B9); the caller names the new case, at intake (C-B5.6). Who may take it is C-K1's, and the operations interface keeps its five operations (the start is an act, LB13). | C-P2.3; LB7, LB13; C-K1; `WP14-decisions.md` 06:46 (the gap) | Declare an action at a lifecycle's entry and act with a granted role: a case exists at the declared stage and step. Act with a role not granted: refused not permitted to the role, and no case exists. Act with the entry action on a case already held: an ordinary action, not a new start. |
 
-**Version.** 0.1.
+**Version.** 0.3.
 
-**Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
+**Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8, LB13; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
 
-**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, loss or trigger; a duplicate event kind. At run time, from its declarations: not permitted, not afforded, and the SHOULD warning. The type of an undeclared deviation is a gap (`README.md` section 5); C-P2.7 reads it provisionally as not permitted, which F-B34 does not state; the ACE confirms or replaces it. Stale, improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5.
+**Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, loss or trigger; a duplicate event kind. At run time, from its declarations: not permitted (including an undeclared deviation, C-P2.7), not afforded, and the SHOULD warning; a start action refused for the role is not permitted to the role (C-K1, C-P2.10). Stale, improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5.
 
 ## C-P3 The base with the metric vector
 
@@ -93,21 +95,21 @@
 **Interface.**
 
 - The part declares: the log stores it names; for each store the retention (partitioning by time and case is fixed by the base, not declared); the triggers over the base's own events (refusals, check results, metric computations, authority results) with what is logged when each fires; its label. The triggers over process and domain events are C-K5 and C-K6's.
-- The base requires: nothing logged but what the policy says; the policy names the process and the domain only through those couplings, and no role.
+- The base requires: nothing logged but what the policy says, except a declared deviation's event (C-P4.1); the policy names the process and the domain only through those couplings, and no role.
 - The base offers: the event and its envelope, built by the base (LB10; C-B3), and the store interface. The part declares no field of the envelope and no byte form (rec 5; item (b)).
 
 **Invariants.**
 
 | Id | Invariant | Trace | Test form |
 |---|---|---|---|
-| C-P4.1 | The base logs exactly what the policy says, to the stores it names: nothing more, nothing less. A policy naming no store logs nothing. | F-B31; mission G5, R-9 | Run one fixture under two policies: each log holds its own events and no others. An empty policy writes nothing. |
+| C-P4.1 | The base logs exactly what the policy says, to the stores it names: nothing more, nothing less, except that a declared deviation is always logged, whether or not the policy names a trigger for it (C-P2.7; F-B34). A policy naming no store logs nothing else. | F-B31, F-B34; C-P2.7; mission G5, R-8, R-9 | Run one fixture under two policies: each log holds its own events and no others. An empty policy writes nothing but the event of a deviation at a declared place, if the fixture makes one; under a policy that names no trigger for it, that deviation is still logged. |
 | C-P4.2 | The policy names a process or domain event only through C-K5 or C-K6; it may name the base's own events directly. | F-B7; CA-5, CA-14; mission R-17 | A policy trigger naming a process event kind directly: refused naming the policy. A trigger on a refusal event: accepted. |
 | C-P4.3 | Each store the policy names declares its retention; partitioning by time and case is a property of every event, fixed by the base, and its check against the store is C-B3's. | F-B32; mission R-9; `logging-form.md` | A store with no retention: refused naming the store. A declaration that sets a partitioning is refused. Partitions are checked against the store (C-B3). |
 | C-P4.4 | The policy cannot alter the envelope: attribution, schema version, content hash and provenance kind are the base's, and the byte form of the hash is not declared here. | F-B32, F-B34; CA-14; rec 5; item (b) | The declaration form has no envelope field; one planted is refused. Each event of a fixture run carries every envelope field whatever the policy says. |
 | C-P4.5 | The policy names no role, no loss and no other part, and conditions no trigger on a role. | F-B2; `coupling-analysis.md` 2.2; mission R-17 | Plant a role condition and a loss name in a trigger: each refused naming the part. |
 | C-P4.6 | The policy only writes: no part of an instance's working state is rebuilt from the log. | F-B28, F-B33; mission R-9 | Run a long log: working-state size and response time stay flat. A policy declaring a read-back is refused. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
 **Rests on.** F-B2, F-B7, F-B28, F-B31 to F-B35, F-C4, F-I8; LB10; CA-5, CA-14; rec 5 (the logging form: as far as the declaration goes; the store and the envelope are C-B3's); item (b).
 
