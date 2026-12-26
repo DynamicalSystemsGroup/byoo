@@ -195,7 +195,7 @@ class Desk:
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = [(u.case, k) for k in sorted(self.review.reads()) if (u.case, k) in world]
         last = None if held.y is None else held.y[1]
-        obs = {key: Read(*world[key]) for key in keys}
+        obs = {key: Read(*world[key], "documents", held.n) for key in keys}
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": True}
         return out | {"reports": ()}  # the adapters report no outside change
 

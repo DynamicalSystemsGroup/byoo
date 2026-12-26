@@ -76,11 +76,13 @@ class Pos:
 
 @dataclass(frozen=True)
 class Read:
-    """An observed value with its record's token and its source."""
+    """An observed value with its record's token, its source and its time (spec 1.1): the system the
+    adapter read it from, and the index n of the step that read it."""
 
     value: object
     token: int
-    source: str = "systems"
+    source: str
+    time: int
 
 
 @dataclass(frozen=True)
@@ -334,10 +336,15 @@ def _all(t: type):
     return lambda v: isinstance(v, tuple) and all(isinstance(e, t) for e in v)
 
 
+def _reads(v: object) -> bool:
+    """None, or a mapping of reads, each with its token, source and time (spec 1.1)."""
+    return v is None or (isinstance(v, Mapping) and all(isinstance(r, Read) for r in v.values()))
+
+
 CONFORMS = {
     b.Credential: _is(str), b.Draft: _is(Act), b.Proposal: _is(Act, none=True),
     b.Verdict: _is(Ruling), b.Actor: _is(Who, none=True), b.RoleSet: _is(frozenset, none=True),
-    b.Positions: _is(Mapping, none=True), b.Observation: _is(Mapping, none=True),
+    b.Positions: _is(Mapping, none=True), b.Observation: _reads,
     b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
     b.Reports: lambda v: v is None or _all(Report)(v),
     b.OracleInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),

@@ -258,11 +258,15 @@ class Floor:
         return {"actor": who, "verdict": PERMIT if who else no}
 
     def observe(self, i: Mapping) -> dict:
-        """The adapters, exact: each record's value and token as the systems hold it."""
+        """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
-        obs = {k: Read(*world[k]) for c in held.sigma if (k := (c, "defects")) in world}
+        obs = {
+            k: Read(*world[k], "work queue", held.n)
+            for c in held.sigma
+            if (k := (c, "defects")) in world
+        }
         last, ok = None if held.y is None else held.y[1], u.action not in self.down
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
         return out | {"reports": ()}  # the adapters report no outside change

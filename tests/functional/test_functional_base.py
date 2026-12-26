@@ -233,3 +233,25 @@ def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_en
 )  # fmt: skip
 def test_the_reports_port_takes_only_a_tuple_of_reports_or_none(value, ok):
     assert ex.CONFORMS[byoo.Reports](value) is ok
+
+
+@pytest.mark.parametrize("name", CLASSES)
+def test_every_class_s_reads_carry_their_token_source_and_time(name):
+    instance, x0, given = CLASSES[name]
+    ev = Evaluator(instance().binding(), **BASE)
+    x1, _ = ev.step(x0, given)
+    again = _ask("tok-dov", "write", "c1", {"draft": {}}) if name == "letters" else given
+    _, out = ev.step(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂
+    reads = out["observe.observation"].values()
+    assert reads and all(r.source and r.time == x1["held"].n == 1 for r in reads)
+    with pytest.raises(TypeError):  # planted: a read with no source or time
+        ex.Read(None, 0)
+
+
+@pytest.mark.parametrize(
+    ("value", "ok"),
+    [({}, True), (None, True), ({("c1", "text"): ex.Read("t", 1, "documents", 0)}, True),
+     ({("c1", "text"): ("t", 1)}, False)],  # planted: a value and token, no read
+)  # fmt: skip
+def test_the_observation_port_takes_only_reads(value, ok):
+    assert ex.CONFORMS[byoo.Observation](value) is ok

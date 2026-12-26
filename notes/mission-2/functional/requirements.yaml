@@ -28,7 +28,8 @@ requirements:
       wires: [W-47 to W-52]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_counts_are_the_spec_s
-      - "inspection: spec.md 1.2, the state space and its object table"
+      - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
+      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
     dep: [DEP-1]
     tier: abstract
   - id: FR-1b
@@ -57,6 +58,9 @@ requirements:
       wires: [W-47, W-48]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_functional_base.py::test_every_class_s_reads_carry_their_token_source_and_time
+      - tests/functional/test_functional_base.py::test_the_observation_port_takes_only_reads
     dep: []
     tier: bound
   - id: FR-3
@@ -73,7 +77,12 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
       - tests/functional/test_byoo_step.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
-      - "inspection: spec.md 1.3, the two declarations, their undeclared default and the set of outside changes"
+      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
+      - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
+      - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
+      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - "inspection: spec.md 1.3, for the undeclared default, 'anything may change', which no test reads"
     dep: [DEP-2]
     tier: concrete
   - id: FR-4
@@ -103,7 +112,9 @@ requirements:
       blocks: [intake, state check, advance]
       wires: [W-2, W-7]
     verified_by:
-      - "inspection: spec.md 1.4, the process's declarations and their tiers in the object table"
+      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_lands_its_writes
+      - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
+      - "inspection: spec.md 1.4, the process's declarations and their tiers in the object table; a list of declarations, which the tests use but do not enumerate"
     dep: []
     tier: concrete
   - id: FR-6
@@ -118,7 +129,12 @@ requirements:
       blocks: [land, advance]
       wires: [W-33, W-34, W-38, W-51, W-52]
     verified_by:
-      - "inspection: spec.md 1.4, the update table, and 4.7, the paragraph after the refusal table"
+      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_lands_its_writes
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_minimal.py::test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
+      - "inspection: spec.md 1.4, the update table, for the declared outcomes (deferred, staged, compensated), which no worked example declares"
     dep: []
     tier: abstract
   - id: FR-7
@@ -132,7 +148,8 @@ requirements:
       blocks: [role check, state check, land]
       wires: [W-21, W-22, W-23]
     verified_by:
-      - "inspection: spec.md 1.5, the two admissible sets and the paragraph 'The protocol only restricts'"
+      - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
+      - "inspection: spec.md 1.5, the paragraph 'The protocol only restricts', for every belief: a run checks one trajectory"
     dep: []
     tier: abstract
   - id: FR-8
@@ -147,7 +164,12 @@ requirements:
       blocks: [state check, observe]
       wires: [W-7, W-18, W-21, W-23]
     verified_by:
-      - "inspection: spec.md 1.5, the first stage U_P^1 and the notes under it"
+      - tests/functional/test_example_minimal.py::test_a_false_guard_refuses_as_not_permitted
+      - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_traceability.py::test_the_attest_guard_refuses_a_requirement_without_evidence
+      - tests/functional/test_example_traceability.py::test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs
     dep: []
     tier: concrete
   - id: FR-9
@@ -161,7 +183,7 @@ requirements:
       blocks: [state check, role check]
       wires: [W-6, W-7]
     verified_by:
-      - "inspection: spec.md 1.5, the relaxation's membership, and 2.5, the name a grant reads"
+      - "inspection: spec.md 1.5, the relaxation's membership, and 2.5, the name a grant reads; no worked example declares a relaxation place"
     dep: []
     tier: concrete
   - id: FR-10a
@@ -176,7 +198,13 @@ requirements:
       wires: [W-33, W-48, W-51]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_land_reads_the_permit_the_disturbance_and_the_state_it_lands_on
-      - "inspection: spec.md 4.9, the stale test, and DEP-11"
+      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent
+      - tests/functional/test_example_minimal.py::test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_eligibility.py::test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_lands
+      - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
+      - tests/functional/test_example_minimal.py::test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
     dep: [DEP-11]
     tier: null
   - id: FR-10b
@@ -193,7 +221,8 @@ requirements:
       blocks: [land, advance]
       wires: [W-47, W-51]
     verified_by:
-      - "inspection: spec.md 4.9, Proposition 3 and its proof"
+      - tests/functional/test_example_minimal.py::test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_the_serial_run
+      - "inspection: spec.md 4.9, Proposition 3 and its proof, for every execution: the test checks one"
     dep: [DEP-11]
     tier: null
 
@@ -212,6 +241,7 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
       - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
+      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step
     dep: [DEP-3]
     tier: concrete
   - id: FR-12
@@ -230,6 +260,10 @@ requirements:
       - tests/functional/test_byoo_step.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
       - tests/functional/test_byoo_step.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
       - tests/functional/test_model.py::test_a_null_part_feeding_a_part_that_is_not_null_is_refused
+      - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
+      - tests/functional/test_example_traceability.py::test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused
+      - tests/functional/test_evaluate_step.py::test_a_null_filling_gives_its_constant_and_a_callable_fill_is_evaluated
     dep: []
     tier: abstract
   - id: FR-14
@@ -247,7 +281,9 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
       - tests/functional/test_byoo_step.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
-      - "inspection: spec.md 2.5, the empty role policy, and 3, the paragraph after Proposition 1"
+      - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
+      - tests/functional/test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment
+      - "inspection: spec.md 2.5 and 3, for roles declared with the role–process coupling null, which no worked example runs"
     dep: [DEP-4]
     tier: concrete
   - id: FR-16
@@ -262,6 +298,9 @@ requirements:
       wires: [W-42 to W-46]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
+      - tests/functional/test_example_minimal.py::test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
+      - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
     dep: [DEP-9]
     tier: concrete
 
@@ -280,6 +319,7 @@ requirements:
       - tests/functional/test_byoo_step.py::test_the_couplings_are_the_spec_s_table
       - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_byoo_step.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
+      - tests/functional/test_evaluate_step.py::test_a_null_coupling_s_input_is_left_out_and_a_constant_may_differ_by_port
     dep: []
     tier: concrete
   - id: FR-18
@@ -294,6 +334,9 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_a_coupling_that_touches_a_null_part_is_null
       - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
+      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
+      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-7]
     tier: concrete
   - id: FR-19
@@ -326,7 +369,10 @@ requirements:
       wires: [W-19]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
-      - "inspection: spec.md 2.2, the write scope and the C-K2 row"
+      - tests/functional/test_example_minimal.py::test_the_positions_only_variant_runs_and_no_action_writes
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - "inspection: spec.md 2.2, the write scope at each kind of position and for a start action"
     dep: []
     tier: concrete
   - id: FR-23
@@ -344,6 +390,11 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
       - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-5, DEP-6]
     tier: concrete
 
@@ -361,7 +412,11 @@ requirements:
       wires: [W-25, W-26, W-27, W-28]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - "inspection: spec.md 2.3, the loss and its object table"
+      - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
+      - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
+      - tests/functional/test_example_eligibility.py::test_the_loss_reads_every_held_case_not_only_the_proposal_s
+      - tests/functional/test_example_traceability.py::test_the_measurement_lands_y_over_every_case
+      - "inspection: spec.md 2.3, the loss and its object table, for a loss with neither binding"
     dep: [DEP-5]
     tier: concrete
   - id: FR-27
@@ -377,7 +432,9 @@ requirements:
       wires: [W-28, W-29, W-30]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_oracle_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses
-      - "inspection: spec.md 4.2, the note after the block table, and 4.7, the refusal table"
+      - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
+      - tests/functional/test_functional_base.py::test_decide_refuses_on_a_losses_refusal_last_in_the_order
+      - "inspection: spec.md 4.2 and 4.7, for cannot be determined and code failure, which no worked example's oracle gives"
     dep: []
     tier: concrete
   - id: FR-28
@@ -394,7 +451,10 @@ requirements:
       wires: [W-8, W-27, W-28, W-29, W-31]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - "inspection: spec.md 2.3, the estimate and the as-if belief"
+      - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss
+      - "inspection: spec.md 2.3, the as-if belief, for its declared values in place of the bound effect"
     dep: []
     tier: abstract
   - id: FR-29
@@ -408,7 +468,12 @@ requirements:
       blocks: [rule check]
       wires: [W-9, W-29, W-32]
     verified_by:
-      - "inspection: spec.md 2.3, the rule forms, and 1.5, the second stage"
+      - tests/functional/test_example_letters.py::test_each_rule_form_gates_a_mixed_sign_estimate_as_declared
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
+      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss
+      - tests/functional/test_example_traceability.py::test_inform_only_rules_never_refuse_a_rising_estimate
     dep: []
     tier: concrete
   - id: FR-30
@@ -426,7 +491,10 @@ requirements:
       wires: [W-30, W-34, W-41]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - "inspection: spec.md 4.6, the measurement's path block by block"
+      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_traceability.py::test_the_measurement_lands_y_over_every_case
+      - tests/functional/test_example_traceability.py::test_only_the_engineer_attests_and_only_at_the_attest_stage
+      - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
     dep: [DEP-8]
     tier: abstract
   - id: FR-31
@@ -442,6 +510,8 @@ requirements:
       wires: [W-20, W-50]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_no_measured_loss_value_reaches_a_check
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
     dep: [DEP-6]
     tier: concrete
 
@@ -463,7 +533,10 @@ requirements:
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
       - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
-      - "inspection: spec.md 2.4, item 1, and 2.5, attribution to the actor"
+      - tests/functional/test_example_minimal.py::test_with_verbose_on_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
+      - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
+      - "inspection: spec.md 2.4, item 1, for the list of the base's kinds"
     dep: []
     tier: concrete
   - id: FR-34
@@ -494,6 +567,9 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
       - tests/functional/test_byoo_step.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
+      - tests/functional/test_example_minimal.py::test_with_verbose_on_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
+      - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
     dep: [DEP-9]
     tier: bound
   - id: FR-36
@@ -511,7 +587,12 @@ requirements:
       wires: [W-43, W-44, W-45, W-46]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - "inspection: spec.md 2.4, items 3 and 4 and the paragraph after them"
+      - tests/functional/test_example_letters.py::test_logging_rules_persist_exactly_the_kinds_they_name_and_verbose_adds_the_rest
+      - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off
+      - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
+      - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
+      - tests/functional/test_functional_base.py::test_an_entry_is_its_envelope_and_payload_with_a_content_hash
+      - "inspection: spec.md 2.4, items 3 and 4, for the partition of each store by case and time"
     dep: [DEP-9]
     tier: concrete
   - id: FR-38
@@ -526,7 +607,8 @@ requirements:
       wires: [W-31, W-43]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - "inspection: spec.md 4.5, the paragraph on W-31, and 2.3, the inform-only rule"
+      - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
+      - tests/functional/test_example_traceability.py::test_inform_only_rules_never_refuse_a_rising_estimate
     dep: []
     tier: concrete
   - id: FR-39
@@ -541,7 +623,8 @@ requirements:
       wires: [W-36, W-40]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_reply_runs_beside_the_persisting_blocks
-      - "inspection: spec.md 4.5, the step's outputs, and DEP-12"
+      - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
+      - "inspection: spec.md 4.5 and DEP-12, for a store that cannot be reached, which no worked example has"
     dep: [DEP-12]
     tier: abstract
 
@@ -569,7 +652,9 @@ requirements:
       wires: [W-12]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - "inspection: spec.md 2.5, identity at the boundary"
+      - tests/functional/test_example_minimal.py::test_with_verbose_on_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
+      - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off
     dep: []
     tier: bound
   - id: FR-41
@@ -584,7 +669,9 @@ requirements:
       wires: [W-11, W-12]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - "inspection: spec.md 2.5, ρ(α) as the union of μ over the claims"
+      - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
+      - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
+      - "inspection: spec.md 2.5, ρ(α) as the union of μ over the claims, for an actor with several claims"
     dep: []
     tier: concrete
   - id: FR-42
@@ -601,7 +688,9 @@ requirements:
       wires: [W-6, W-15, W-17, W-22]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - "inspection: spec.md 2.5, the role factor U_R, and 3, Proposition 1"
+      - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
+      - tests/functional/test_example_traceability.py::test_only_the_engineer_attests_and_only_at_the_attest_stage
+      - "inspection: spec.md 3, Proposition 1, for every actor's reach"
     dep: [DEP-10]
     tier: concrete
   - id: FR-43
@@ -653,6 +742,14 @@ requirements:
       - tests/functional/test_model.py::test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one
       - tests/functional/test_model.py::test_a_concrete_or_bound_slot_left_empty_is_refused
       - tests/functional/test_model.py::test_a_fill_of_the_wrong_tier_is_refused
+      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step
+      - tests/functional/test_example_letters.py::test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_letters.py::test_a_fill_of_the_wrong_tier_is_refused
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
+      - tests/functional/test_example_eligibility.py::test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class
+      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_traceability.py::test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused
+      - tests/functional/test_evaluate_step.py::test_the_base_fills_only_abstract_blocks
     dep: []
     tier: null
   - id: FR-48
@@ -702,6 +799,8 @@ requirements:
       wires: [W-3, W-13, W-24]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_three_verdict_only_wires_fix_the_order_of_the_checks
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []
     tier: abstract
   - id: FR-51
@@ -715,7 +814,10 @@ requirements:
       blocks: [intake, identify, decide]
       wires: [W-4, W-14]
     verified_by:
-      - "inspection: spec.md 4.1, the paragraph after the order table"
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
+      - tests/functional/test_functional_base.py::test_a_losses_refusal_after_an_ended_action_is_not_evaluated
+      - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []
     tier: abstract
   - id: FR-52a
@@ -732,7 +834,13 @@ requirements:
       blocks: [intake, identify, role check, state check, loss evaluation, rule check, land]
       wires: [W-4, W-14, W-22, W-23, W-32]
     verified_by:
-      - "inspection: spec.md 4.7, the refusal table"
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
+      - tests/functional/test_example_minimal.py::test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
+      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the instance cannot establish, and loss evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []
     tier: abstract
   - id: FR-52b
@@ -747,7 +855,10 @@ requirements:
       wires: [W-4, W-14, W-22, W-23, W-32]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_decide_reads_every_verdict_and_feeds_the_update_and_the_record
-      - "inspection: spec.md 4.7, the paragraph after the refusal table"
+      - tests/functional/test_functional_base.py::test_decide_refuses_on_a_losses_refusal_last_in_the_order
+      - tests/functional/test_functional_base.py::test_a_losses_refusal_after_an_ended_action_is_not_evaluated
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - "inspection: spec.md 4.7, the paragraph after the refusal table, for the order of identify, the role check and the state check, which no test refuses together"
     dep: []
     tier: abstract
   - id: FR-52c
@@ -760,7 +871,7 @@ requirements:
       blocks: [decide, reply]
       wires: [W-36]
     verified_by:
-      - "inspection: spec.md 4.7, the paragraph after the refusal table"
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
     dep: []
     tier: abstract
   - id: FR-53
@@ -776,7 +887,10 @@ requirements:
       wires: [W-2 to W-10, W-49]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_intake_feeds_every_check_and_decide
-      - "inspection: spec.md 4.7, the first refusal, and 4.3, wiring rule 5"
+      - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
+      - tests/functional/test_example_eligibility.py::test_intake_refuses_a_draft_value_outside_x_draft_as_malformed
+      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - "inspection: spec.md 4.3, wiring rule 5, for intake reading of the held state only which cases are held"
     dep: []
     tier: concrete
   - id: FR-54
@@ -792,7 +906,11 @@ requirements:
       wires: [W-5, W-13, W-18, W-21, W-47, W-50, W-53]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log
-      - "inspection: spec.md 4.1, stage 3, and 4.2, observe's row"
+      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
+      - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
+      - "inspection: spec.md 4.1, stage 3, for what observe cannot read, which no worked example's adapters fail on"
     dep: []
     tier: bound
   - id: FR-55
@@ -807,7 +925,11 @@ requirements:
       wires: [W-10, W-30, W-33 to W-36, W-40]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_decide_reads_every_verdict_and_feeds_the_update_and_the_record
-      - "inspection: spec.md 1.4, the update, and 4.2, decide's and reply's rows"
+      - tests/functional/test_functional_base.py::test_decide_merges_the_losses_and_the_estimate_s_reads_into_the_permit
+      - tests/functional/test_example_minimal.py::test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale
+      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
+      - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
     dep: []
     tier: abstract
   - id: FR-57
@@ -828,6 +950,11 @@ requirements:
       - tests/functional/test_model.py::test_a_wire_whose_types_differ_is_refused_when_built
       - tests/functional/test_model.py::test_a_cycle_inside_a_step_is_refused
       - tests/functional/test_byoo_step.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
+      - tests/functional/test_example_minimal.py::test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept
+      - tests/functional/test_example_letters.py::test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs
+      - tests/functional/test_example_traceability.py::test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs
+      - tests/functional/test_game_instance.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium
+      - tests/functional/test_game_instance.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
     dep: []
     tier: abstract
 
@@ -846,6 +973,8 @@ requirements:
       wires: [W-15]
     verified_by:
       - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_game_instance.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
       - "inspection: spec.md 6.1, the table of game elements and Proposition 5"
     dep: [DEP-14]
     tier: null
@@ -877,7 +1006,7 @@ requirements:
       blocks: [intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check]
       wires: []
     verified_by:
-      - "inspection: spec.md 4.10, the information set"
+      - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the game instance's listings run the base's blocks on a copy that persists nothing, but go on through decide and land"
     dep: []
     tier: null
   - id: FR-61
@@ -892,7 +1021,9 @@ requirements:
       blocks: [loss evaluation, decide]
       wires: [W-30]
     verified_by:
-      - "inspection: spec.md 6.3, the potential, and 6.4, Proposition 6 and its proof"
+      - tests/functional/test_game_instance.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
+      - tests/functional/test_game_instance.py::test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_under_outside_change
+      - "inspection: spec.md 6.3 and 6.4, for the clause no test reaches: non-negative weights, and J constant when there is no metric part or the losses read nothing; the Proposition 6 test's loop is the identity 6.4 states, checked on one state"
     dep: []
     tier: null
   - id: FR-62
@@ -910,7 +1041,8 @@ requirements:
          verbose persistence, logging rules]
       wires: [W-37]
     verified_by:
-      - "inspection: spec.md 6.5, the analysis data"
+      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - "inspection: spec.md 6.5, the analysis data, that the spec states the list the instance supplies"
     dep: []
     tier: null
   - id: FR-63
@@ -926,7 +1058,10 @@ requirements:
       blocks: [advance, raise events, verbose persistence, logging rules]
       wires: [W-31, W-35, W-41, W-42, W-43]
     verified_by:
-      - "inspection: spec.md 6.6, the three quantities and Proposition 7"
+      - tests/functional/test_game_instance.py::test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_the_potential_falls
+      - tests/functional/test_game_instance.py::test_the_expected_reduction_counts_only_the_estimates_of_landed_actions
+      - tests/functional/test_game_instance.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
+      - "inspection: spec.md 6.6, for the residual's sources and the record the expected reduction needs"
     dep: []
     tier: null
   - id: FR-64
@@ -960,6 +1095,8 @@ requirements:
       wires: [W-1, W-2, W-33]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_one_request_brings_the_only_credential_and_draft
+      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_lands_its_writes
+      - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
       - "inspection: spec.md 4.9, 6.2 and the reading note on n before section 1"
     dep: []
     tier: abstract
@@ -982,6 +1119,7 @@ requirements:
       - tests/functional/test_gds_bridge.py::test_the_translation_keeps_roles_tiers_traces_and_wires
       - tests/functional/test_diagram.py::test_a_step_renders_as_mermaid_with_roles_tiers_ports_and_cross_step_wires
       - tests/functional/test_functional_figures.py::test_the_figures_regenerate_with_no_difference
+      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: []
     tier: null
   - id: FR-67
@@ -996,7 +1134,7 @@ requirements:
       blocks: [state check, loss evaluation, logging rules]
       wires: [W-21]
     verified_by:
-      - "inspection: spec.md 1.4 and 1.5, the Boolean-valued maps, and 2.3, the losses' codomain"
+      - "inspection: spec.md 1.4 and 1.5, the Boolean-valued maps, and 2.3, the losses' codomain; a statement of what the base prespecifies, not of behaviour a test can run"
     dep: []
     tier: abstract
   - id: FR-68
@@ -1025,9 +1163,25 @@ requirements:
       blocks: [land]
       wires: [W-33, W-48]
     verified_by:
-      - "inspection: spec.md 1.1, the derived variables' row, 3, the proof of Proposition 1, and 5, derivations behind land"
+      - tests/functional/test_example_eligibility.py::test_the_calculation_is_a_derived_fact_computed_behind_land_and_never_written
+      - tests/functional/test_example_eligibility.py::test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submit_stale
     dep: []
     tier: concrete
+  - id: FR-70
+    statement: >-
+      The analysis conditions of section 6.7 shall be diagnostics evaluated on an instance, each
+      reporting whether it held and what followed, and never admission rules.
+    traces_to: [CON-17, CON-31]
+    realised_by:
+      sections: ["6.7"]
+      blocks: [advance, verbose persistence, logging rules]
+      wires: []
+    verified_by:
+      - tests/functional/test_game_instance.py::test_finite_improvement_held_and_better_replies_reached_an_admissible_equilibrium
+      - tests/functional/test_game_instance.py::test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears
+      - tests/functional/test_game_instance.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium
+    dep: [DEP-17]
+    tier: null
 
 retired:
   - id: FR-13

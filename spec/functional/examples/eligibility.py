@@ -369,7 +369,7 @@ class Board:
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
         if u.action == A_Y or u.action in self.eligibility.rules:  # the loss reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
-        obs = {key: Read(*world.get(key, (None, 0))) for key in sorted(keys)}
+        obs = {key: Read(*world.get(key, (None, 0)), "policies", held.n) for key in sorted(keys)}
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
         out |= {"reports": ()}  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft

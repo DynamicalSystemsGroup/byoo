@@ -386,7 +386,9 @@ class Office:
         keys = {*self.trace.reads(u, held.sigma)}  # with Log's reads for each reported case
         keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
         # The adapters report an absent record as observed absent: no value, token 0.
-        obs = {key: Read(*world.get(key, (None, 0))) for key in sorted(keys)}
+        obs = {
+            key: Read(*world.get(key, (None, 0)), "requirements", held.n) for key in sorted(keys)
+        }
         afforded = u.action != "attest" or bool(u.params.get("attestation"))  # no empty rationale
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}

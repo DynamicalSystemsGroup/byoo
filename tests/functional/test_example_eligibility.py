@@ -86,6 +86,9 @@ def test_the_calculation_is_a_derived_fact_computed_behind_land_and_never_writte
     r = play(Board(), [AMEND, SUBMIT])
     before, after = (x["world"][("p1", "changed")] for x in r.trajectory[:2])
     assert before == (frozenset(), 1) and after == (frozenset({"a4"}), 2)
+    w0, w1 = (x["world"] for x in r.trajectory[:2])
+    moved = {k for k in w0.keys() | w1.keys() if w0.get(k) != w1.get(k)}
+    assert moved == {("p1", "draft"), ("p1", "changed")}  # its one write, and what derives from it
     assert r.trajectory[2]["world"] == r.trajectory[1]["world"]  # submit writes nothing
     assert decision(r.outputs[1]).warnings == ()
     noop = play(Board(), [("ivy", "amend", "p1", {"draft": SAME}), SUBMIT])

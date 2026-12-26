@@ -134,6 +134,17 @@ def test_land_refuses_as_stale_when_outside_change_creates_a_record_read_as_abse
     assert r.trajectory[-1]["world"] == {("c1", "text"): ("Made outside", 1)}
 
 
+def test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves():
+    x = play(Desk(), TO_REVIEW).trajectory[-1]
+    silent = Shock(disposition="no answer")
+    y = run(
+        Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, silent)], **BASE
+    )
+    out, last = y.outputs[-1]["reply.result"], y.trajectory[-1]
+    assert isinstance(out.decision, Permit) and out.answer.kind == "cannot be determined"
+    assert same(last, x) and last["held"].y == x["held"].y  # σ, y and ξ as they were
+
+
 def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_the_serial_run():
     desk = Desk()
     x2 = play(desk, TO_REVIEW).trajectory[-1]
