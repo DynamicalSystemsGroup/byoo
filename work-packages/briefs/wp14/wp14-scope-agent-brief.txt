@@ -1,0 +1,77 @@
+SCOPE AGENT, WP14 (PM9, 26 Dec 2026): draft the scope of work for WP14, the interface contracts and the architecture review (phase 2, mission D-3, M5)
+
+CLONES: any clone outside byoo is read by absolute path with the Read tool, or with `git --git-dir=<clone>/.git show`; never `cd` into a clone, and never run any command with a clone as its working directory (not even ls, grep, find or git log). Never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened").
+
+Agent: a systems engineer who writes tight scopes of work. Your stance is "simple, not simpler": every line earns its place, and a reviewer can check the scope item by item. Nothing goes in that the mission does not ask for.
+
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP14-scope (branch WP14-scope, from dev 41786685). Work only there. Write exactly one file, work-packages/WP14-scope-of-work.md, and commit it on your branch as "WP14: scope of work drafted". Do not push or merge, and touch no other file.
+
+READ FIRST, in order:
+- AGENTS.md; ORG.md; .claude/agents/pm.md (its "Scopes" section is the checklist your draft must pass).
+- MISSION-2.md, which governs: D-3, R-12, R-13, R-16, R-17, G1 to G9, OD-2.
+- work-packages/MISSION-2-breakdown.md: WP14's row gives the goal; also phase 3's rows, which say what stays physical.
+- notes/architecture-practice.md.
+- ~/.claude/skills/scope-of-work/SKILL.md and its assets/scope-of-work-template.md, for the shape.
+- work-packages/WP13-scope-of-work.md, for the house style and the layout to follow. WP14's scope sits beside it in form.
+- WP13's delivered record, all under notes/mission-2/architecture/. README.md first: it holds the open points table and the seven recommendations. Then functional.md, logical.md, coupling-analysis.md, mvp-cut.md, terms.md, and trade-studies/ as you need them.
+- work-packages/WP13-decisions.md, especially the rows of 04:10 (the seven recommendations and the units' problem-level items) and 05:00.
+- notes/mission-2/research/catalogue/summary.md, and the outlines it indexes as you need them.
+
+WHAT WP14 IS (the ACE's framing; synthesise it, do not quote it):
+1. The interface contracts (mission D-3), each with its invariants and a version:
+   - between the base and each of the five parts;
+   - for each coupling policy, including what each stage and step may write;
+   - between an instance and what lies outside it: domain adapters to systems, oracles, log stores and the event schema, the identity and role authority, and the MCP surface.
+   The contracts are written against WP13's architecture and its recommendations, which are ACE calls held to M5. Say what happens if the chief engineer changes one at M5: the contract it touches is revised before the review closes. Do not leave that implicit.
+2. The fit check (mission D-3's "every catalogue outline checked for fit"; mission R-13: each misfit is resolved in the contracts or declared out of scope).
+   - It runs on the working set that mvp-cut.md proposes (option C, 8 systems).
+   - The full set is the alternative the chief engineer decides at M5. State what the full set would add (outlines, misfits, units) and how WP14 handles his choice. Running on 8 departs from D-3's text; it is his decision, as WP13-decisions.md's item (d) says.
+3. The review package for the chief engineer's architecture review (M5): D-2 and D-3, and the decisions he takes there.
+   - Those decisions are: the cut (mvp-cut.md's three parts); the seven recommendations; the items held to M5 (04:10 (c) and (d)); and any contract misfit declared out of scope.
+   - M5 is his gate. The scope ends at a prepared review and stops there. Running the review, and recording his decisions, are his and the ACE's.
+
+INPUTS TO CARRY, each with a home in the scope:
+- The 21 open points that README.md "Open points handed to WP14" lists.
+  - Points homed in WP14, the WP14 fit check, or "WP14 and phase 3" are WP14's to settle. Each gets a verdict or a contract clause.
+  - Point 15 goes to the chief engineer at M5, in the review package.
+  - Points homed in phase 3 or future scope (16 to 21) are carried as named. A contract states only what the logical level needs from them. Example: 04:10 item (b) says that a canonical byte form exists and is versioned with the envelope, while its form is phase 3's.
+- The fit check on the working set, with the full set as the alternative (above).
+- The ACE's four item calls of 04:10, carried as written:
+  - (a): an identity that maps to no role is refused as not permitted to the role; the contract form is WP14's.
+  - (b): the canonical byte form, as above.
+  - (c): no retroactive chain, accepted; it goes to M5 with the cut.
+  - (d): the cut's two departures (the fit check on 8 of 16 systems; MongoDB later, against OD-2) are the chief engineer's at M5.
+
+SCOPE RULES:
+- Status DRAFT. Supervisor mzargham. Approval record: the ACE's approval under the chief engineer's mandate, quoted with its time in work-packages/WP14-decisions.md, "to be recorded by the ACE". Note that approval follows WP13's acceptance.
+- Acceptance record: the ACE's acceptance, on a fresh reviewer's report. Then the architecture review at M5, which is the chief engineer's.
+- The sections: Purpose, Goals, Non-goals, Inputs (what each feeds), Carried into WP14, Units and deliverables, Requirements (each with a runnable or inspectable check), Definitions of good, good enough and done, Blast radius, Agent's defaults (each marked *(default)*), and Open decisions.
+  - Open decisions hold problem-level questions only. Write "None. ..." if there are none.
+- Units: about 600 lines or fewer each, one concern each, records only. Each is checked by a fresh reviewer against named requirements. Use about 4 to 6 units; you choose the cut, and state the order and what runs in parallel. Do not make the M5 review itself a unit: the review package is the last unit.
+- Deliverables go at paths under notes/mission-2/architecture/ *(default)*. The breakdown puts contracts there; for example, a contracts/ folder, the fit check, and the review package. Trace each deliverable to a goal.
+- Requirements stay at the functional or logical level. A contract states an interface, its invariants and its version. A physical choice (library, format, engine, SDK line) is not made here; it stays phase 3's (D-4) unless WP13 chose it and says why.
+- Mission R-17: the class-level matrix must stay checkable by a later test against code. The contracts keep that form.
+- Mission R-13: after M5 a contract change goes back to the chief engineer. Say so where it bears.
+- Records only: nothing under src/, packages/, tests/, docs/ or scripts/, and no change to pyproject.toml, uv.lock, glossary.yaml, MISSION-2.md or WP13's records. If a WP13 record needs a fix, it is a finding for the ACE, not a write.
+- Blast radius: name the files and folders WP14 writes, and nothing else. Name what it only reads. WP14-decisions.md is the ACE's, and WP14-review.md is the acceptance reviewer's.
+- Mission 2's terms in MISSION-2.md's sense and notes/mission-2/architecture/terms.md. glossary.yaml holds the first mission's terms only.
+- Ids G, D, R, OD and U are local to the document. Write "mission R-n" for MISSION-2.md's.
+- Length: no longer than WP13's scope (146 lines); shorter is better. Synthesise, and quote the chief engineer verbatim nowhere.
+- No AI attribution anywhere: no co-author trailers and no attribution lines. The repository's check scans every tracked file for them.
+- Where a choice is the chief engineer's or the ACE's, state it as a default or an open decision. Ask no questions.
+- A command the permission classifier or safety check refuses is never retried in another form. Stop that line and report the exact denial text.
+
+SELF-CHECKS before committing:
+- `uv run --frozen ruff format --check work-packages/WP14-scope-of-work.md`, needed only if you add a python block.
+- `git diff --stat dev...HEAD` shows the one file.
+- `grep -niE 'byoo-surface|co-authored|generated (by|with)' work-packages/WP14-scope-of-work.md` finds nothing.
+- Every requirement has a check, every deliverable a goal, and every default is marked.
+
+REPLY (short):
+- the commit head, the path and its line count;
+- the units, one line each;
+- the blast radius in one line;
+- the open decisions and the defaults;
+- how each of the 21 open points and the 04:10 items (a) to (d) is placed, as a compact table: point number to its place in the scope;
+- anything in the breakdown's row you could not fit or found unclear;
+- "dsg-ant-private: none opened".

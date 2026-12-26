@@ -586,3 +586,8 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP13-U1 to U6, TIDY | writers, fresh reviewers | (removed) | merged | | dev 3d7f3b11 |
 | WP13-TIDY2 | technical editor, fresh reviewer | (removed) | merged | | statuses, pointers, flip points; review PASS |
 | WP13 acceptance | fresh acceptance reviewer | (removed) | merged | ACE acceptance; Linux CI on dev | WP13-review.md |
+
+## State at 26 Dec 05:07 (PM9; supersedes the sections above where they differ)
+
+- **WP13:** units, TIDY2 and the acceptance review on dev; the ACE accepts on Linux CI green on dev's head (records only).
+- **WP14 scope drafted** (work-packages/WP14-scope-of-work.md): six units (U1 conventions and part contracts; U2 couplings; U3 outside bindings; U4 the MCP surface with the operations interface and action contract; U5 the fit check on the working set of 8; U6 the review package, stopping at M5). Fresh check READY, 0 blocking, 6 minor, all fixed (2e9f9914). With the ACE for approval after WP13's acceptance. Briefs: work-packages/briefs/wp14/.
