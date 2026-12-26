@@ -26,7 +26,7 @@ Mission 2 refactors byoo into a minimum viable product that the chief engineer c
 
 ## Non-goals
 
-- **WP14's work:** the interface contracts (mission D-3) with their invariants and versions; the fit check of the catalogue outlines against the contracts (mission R-13), including the misfits the catalogue summary assigns to WP14 (the name map, strictness by process state, the domain–metric level); the review package and M5.
+- **WP14's work:** the interface contracts (mission D-3) with their invariants and versions; the fit check of the catalogue outlines against the contracts (mission R-13), including the misfits the catalogue summary assigns to WP14 (the name map, strictness by process state, the level-dependent loss (domain–metric)); the review package and M5.
 - **Physical design** (phase 3): tools for SysML v2, SQLite and MongoDB, log formats and stores, base images, libraries; prototypes. WP13 names a physical choice only where a logical interface needs it.
 - **Any code or dependency** (mission R-13): no change under `src/`, `packages/`, `tests/`, `docs/` or `scripts/`, nor to `pyproject.toml`, `uv.lock` or `glossary.yaml`.
 - **Changing `MISSION-2.md` or the D-1 records.** A finding that the mission should change goes to the ACE, and from there to the chief engineer if it changes the problem; the research records stay as dated records.
@@ -54,20 +54,20 @@ The records predate directions 55 to 57; where a record's "takes" assumes the fi
 
 ## Carried into WP13
 
-**WP11's G-4 to G-7** (accepted as WP13's to carry, `WP11-review.md`). WP13 re-decides each under directions 55 to 57, with "outside the core package unless needed there" as the test for every block:
+**WP11's G-4 to G-7** (accepted as WP13's to carry: `WP11-decisions.md`, 18:16, on `WP11-review.md`'s disposition). WP13 re-decides each under directions 55 to 57, with "outside the core package unless needed there" as the test for every block:
 
 | Item | Concept-audit rows | Question WP13 answers |
 |---|---|---|
 | G-4: SCAT preservation dropped | CN-21, CN-28, CN-41, CN-51, CN-60 | Does each verdict stand on its other grounds, and is the planned restatement for SCAT still needed? |
 | G-5: D-9 dropped; examples only where the product needs them | CN-75; CN-40, CN-41, CN-60, CN-74 | Where does content go if no SCAT or vault example class is built? |
-| G-6: the place of blocks | CN-65 to CN-68, CN-34, CN-58 first; every block row (20) | Core or outside, the need stated where a block stays; with CN-58, whether the default log store sits in the core (17:04 row) |
-| G-7: mission R-12's process-entry table | the table (heavy, agentic, light) | Which entries get a counterpart; a recommendation for phase 7's one change to `scripts/count_core.py` |
+| G-6: the place of blocks | CN-65, CN-67, CN-68 (with CN-66, removed), CN-34, CN-58 first; every block row (20) | Core or outside, the need stated where a block stays; with CN-58, whether the default log store sits in the core (17:04 row), decided in U2 *(default)* |
+| G-7: mission R-12's process-entry table | the table (heavy, agentic, light) | Which entries get a counterpart; a recommendation only, for phase 7's one change to `scripts/count_core.py` *(default)* |
 
 **The catalogue's Lessons for WP13** (`catalogue/summary.md`), each held as a requirement or a check:
 
 | Lesson | WP13 holds it as |
 |---|---|
-| L1. A gate on observed state (zero, coverage, closure) is a MUST guard joined by process–domain; a gate on an estimated loss within tolerance is the process–metric misfit | A requirement in the functional architecture; the coupling analysis places each gate kind and says whether the tolerance gate becomes an improvement setting or is declared out |
+| L1. A gate on observed state (zero, coverage, closure) is a MUST guard joined by process–domain; a gate on an estimated loss within tolerance is the process–metric misfit | A requirement in the functional architecture; the coupling analysis places each gate kind and says whether the tolerance gate becomes an improvement setting or stays a misfit for WP14's fit check |
 | L2. Several systems are not several domain ontologies: one ontology spans systems, one authority per kind of fact | A logical-architecture requirement (one domain ontology, many adapters); a check that assembly refuses none or two authorities (mission R-6) |
 | L3. Outside change is expected, noticed and never overwritten | A functional requirement on normal operation, not an error path; the grain of notice goes to the domain-interface study |
 | L4. "Staged" and a trial are not missing concepts | A check that no concept is added for them: a refused confirm leaves deferred, staged or compensated (mission R-6); V is estimated per trial (mission R-7) |
@@ -77,12 +77,12 @@ The records predate directions 55 to 57; where a record's "takes" assumes the fi
 
 | Unit | One concern | Starts after | Checked by |
 |---|---|---|---|
-| U1 | Functional architecture | approval | A fresh reviewer against R-1 to R-5 |
+| U1 | Functional architecture | approval | A fresh reviewer against R-2, R-3, R-5 |
 | U2 | Logical architecture and the core boundary, with the re-decisions above | U1 | A fresh reviewer against R-2, R-3, R-4; the block table counted against the audit's 20 block rows |
-| U3 | Trade studies on declarations and the domain: the blocks and the metric vector, the domain interface across four representations, oracles, `gds-core` | U1 | A fresh reviewer against R-6, each study's sources followed |
+| U3 | Trade studies on declarations and the domain: the blocks and the metric vector, the domain interface across four representations, oracles, `gds-core` | U1 (beside U4) *(default)* | A fresh reviewer against R-6, each study's sources followed |
 | U4 | Trade studies on the outside bindings: the logging policy's form, MCP and image packaging, the role policy against RBAC standards and the authority interface | U1 | A fresh reviewer against R-6 and R-8, each study's sources followed |
 | U5 | The coupling analysis | U2, U3, U4 | A fresh reviewer against R-7 |
-| U6 | The cut proposal, D-2's index and Mission 2's terms | U5 | A fresh reviewer against R-9, R-10 |
+| U6 | The cut proposal, D-2's index and Mission 2's terms | U5 | A fresh reviewer against R-1, R-9, R-10 |
 
 | ID | Deliverable, path *(default)* | Unit | Serves |
 |---|---|---|---|
@@ -106,8 +106,8 @@ The records predate directions 55 to 57; where a record's "takes" assumes the fi
 | R-7 | The coupling analysis tests each claim of the hypothesis and keeps, changes or drops it; gives the class-level matrix (which pairs meet, and the policy that joins each) in a form a later test can check against code (mission R-17); gives each part's outside binding and the order of checks at action time, keeping the role check and the state check independent (mission R-4, R-16); and answers the hypothesis's four open questions or names WP14 as their home | The reviewer's read against the hypothesis and mission R-4, R-16, R-17 |
 | R-8 | The MCP and image study states whether the core needs the MCP SDK (mission R-12); the role study traces its terms to the NIST core model (mission R-16) | The reviewer's read |
 | R-9 | Sized to the product: the first mission's surface package is named only where it is cited as that package (direction 55); no first-mission behaviour, test or name taken as a constraint; the core boundary justified against direction 57 | A search for the first mission's package name; the reviewer's read |
-| R-10 | Under OD1 (a), the cut proposal gives for each of its three parts the options, what each costs (units, core lines and dependencies, requirements and goals affected) and what each leaves out, with no leaning | The reviewer's read of D-5 |
-| R-11 | Records only: the package's commits touch only `notes/mission-2/architecture/`; reference clones are read by file reads; `dsg-ant-private` is not opened | `git diff --stat` over the package; each unit's report |
+| R-10 | Under OD1 (a), the cut proposal gives for each of its three parts the options, what each costs (units, core lines and dependencies, requirements and goals affected) and what each leaves out, and the cut WP13 proposes, with its reasons, set apart from the options | The reviewer's read of D-5 |
+| R-11 | Records only: the units' commits touch only `notes/mission-2/architecture/`; reference clones are read by file reads; `dsg-ant-private` is not opened | `git diff --stat` over the package; each unit's report |
 
 ## Definition of good
 
@@ -115,7 +115,7 @@ A reader of D-2 alone knows what the product must do and refuse, where each conc
 
 ## Definition of good enough
 
-R-1 to R-11 met; D-1 to D-6 complete (D-5 as OD1's answer leaves it); each unit reviewed fresh and its findings fixed forward; `scripts/check.sh` green on the merged records.
+R-1 to R-11 met; D-1 to D-6 complete (D-5 as OD1's answer leaves it); each unit reviewed fresh and its findings fixed forward; `scripts/check.sh` green on the merged records, and Linux CI green on `dev`.
 
 ## Definition of done
 
@@ -135,7 +135,7 @@ Good enough, no open item unresolved, and the ACE's acceptance quoted with its t
 6. **The hypothesis stays** as a dated record with a pointer to the analysis *(default)*.
 7. **Mission 2's terms** go in `terms.md` as a Markdown table; `glossary.yaml` stays the first mission's *(default)*.
 8. **Reviews.** One fresh reviewer per unit; findings fixed forward once, a second round only against the requirements *(default)*.
-9. **Models and clones.** Units run on Sonnet as `ORG.md` sets; `gds-core` and the other clones are read by file reads only *(default)*.
+9. **Models and clones.** Units run on the models `ORG.md` sets (Sonnet; Haiku for mechanical work); `gds-core` and the other clones are read by file reads only *(default)*.
 
 ## Open decisions (for the supervisor)
 
