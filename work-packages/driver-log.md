@@ -402,3 +402,30 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
   - Local branches: m1 and m2 are milestone records, merged, and kept. The 11 others are earlier missions' unmerged work and are not this package's to delete.
   - No PM session is running, so there is nothing to rotate.
 - Rule from this period: when a call would change a wire or a type that the code and tests pin, the developer stops and reports, and the ACE re-calls with the code governing. That happened twice, both caught.
+
+## Pause point, Sat 26 Dec 2026, 15:33 (ACE)
+
+The chief engineer asked for a graceful pause of a few hours, with a candidate functional architecture at his gate if one could be ready.
+
+**State at the pause:**
+- **WP14c, the candidate, is complete at his gate**, except for R-15.
+  - The review record `work-packages/WP14c-review.md` (D-10) recommends acceptance with the readings noted, conditional on R-15.
+  - The case is `notes/mission-2/functional/README.md`.
+  - Every review finding is fixed. Battery: 324 functional tests pass.
+- **R-15 is open:**
+  - `check.sh --full` on a95a807b is running in the scratch worktree `wt-final`. Its log is `scratchpad/full_a95a807b.log`, which ends in a line `exit N` when done.
+  - The Linux CI run on a95a807b is in progress. Commits after a95a807b are records only: the driver log, the decisions files and two future-work documents.
+  - The SCAT suite is slow in its domain tests (real_loader), so a serial full run takes over an hour.
+- **Branches:** the superseded ones are archived as `archive/*` tags (MISSION-2-decisions, 15:3x). The only branches left besides dev and main are milestone/m1 to m4.
+- **Processes:** the orphaned pytest from the reviewer's stalled run (PIDs 46184 and 46188) was stopped by its PIDs. The one process left running is the full check above.
+- **Agents:** all of them are idle, and nothing is in flight.
+
+**On re-entry, in order:**
+1. Read the end of `scratchpad/full_a95a807b.log` and `gh run list --branch dev -L 3`.
+   - If both are green: fill R-15's slot in WP14c-review.md (the head SHA, the check's exit and summary line, the CI run id) in the R-15 row and the Recommendation. Commit, then run `git worktree remove --force` on wt-final.
+   - If either fails: fix forward, rerun, and say so plainly at the gate.
+2. Bring him the gate: the recommendation, the eight proposed amendments (A-1 to A-8, his to approve), and the ten readings for his attention.
+3. **After his acceptance:** the logical level is next (`notes/architecture-practice.md`, level by level). It needs a scope first.
+   - Draft it from WP14c's 7.3 (what is left to the logical level) and the breakdown, and check it fresh for drift and accretion.
+   - It goes to him for approval if he wants it, or to the ACE under the mandate if he says so.
+   - It runs overnight only on an approved scope.
