@@ -1,0 +1,49 @@
+"""A step renders as Mermaid, the same text on every run (R-9)."""
+
+from functional.diagram import mermaid
+from functional.model import Block, CrossWire, DataType, Port, Role, Step, Tier, Wire
+
+
+class Ask(DataType):
+    """A proposal, named "ask"."""
+
+
+class Now(DataType):
+    """The state."""
+
+
+ASK = Block("ask", Role.BOUNDARY, Tier.BOUND, outputs=(Port("q", Ask),))
+RULE = Block(
+    "rule", Role.POLICY, Tier.CONCRETE, (Port("q", Ask), Port("s", Now)), (Port("a", Ask),)
+)
+LOG = Block("log", Role.CONTROL, Tier.CONCRETE, (Port("a", Ask),), (Port("a", Ask),), nullable=True)
+APPLY = Block("apply", Role.MECHANISM, Tier.ABSTRACT, (Port("a", Ask),), (Port("s", Now),))
+STEP = Step(
+    "step",
+    (ASK, RULE, LOG, APPLY),
+    (Wire(ASK, "q", RULE, "q"), Wire(RULE, "a", LOG, "a"), Wire(RULE, "a", APPLY, "a")),
+    (CrossWire(APPLY, "s", RULE, "s", name='the "state"'),),
+    {'the "state"'},
+)
+
+EXPECTED = """\
+flowchart LR
+    b0(["ask<br/>BoundaryAction · bound"])
+    b1["rule<br/>Policy · concrete"]
+    b2{{"log<br/>ControlAction · concrete · nullable"}}
+    b3[["apply<br/>Mechanism · abstract"]]
+    b0 -- "q → q: Ask" --> b1
+    b1 -- "a → a: Ask" --> b2
+    b1 -- "a → a: Ask" --> b3
+    b3 -. "the #quot;state#quot;: s → s: Now" .-> b1
+    classDef abstract fill:#eeeeee,stroke:#555555
+    classDef concrete fill:#dde8f6,stroke:#2b5797
+    classDef bound fill:#f6eedd,stroke:#97652b
+    class b3 abstract
+    class b1,b2 concrete
+    class b0 bound
+"""
+
+
+def test_a_step_renders_as_mermaid_with_roles_tiers_ports_and_cross_step_wires():
+    assert mermaid(STEP) == EXPECTED
