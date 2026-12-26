@@ -51,6 +51,7 @@ Functional and logical architecture are pinned here; the physical design stays f
 |---|---|---|
 | **WP13 Architecture** | The functional architecture (what the base, a class and an instance must do and refuse) and the logical architecture (parts, blocks and relations across the three levels), with D-2's architecture trade studies and the coupling analysis of the five parts, starting from `notes/mission-2/architecture/coupling-hypothesis.md` and the first mission's process-domain coupling work (`packages/scat-tools/src/scat_tools/coupling.ini`, `docs/coupling-build.md`) (D-2) | WP10, WP11, WP12 |
 | **WP14 Interface contracts and the architecture review** | The contracts between the base and each part and each coupling policy, and between an instance and outside systems (domain adapters, oracles, log stores and the event schema, the identity and role authority, the MCP surface), each with invariants and a version; every catalogue outline checked for fit, misfits resolved or declared out (R-13); the review package; M5 (D-3) | WP13 |
+| **WP14b Mathematical specification** | The functional architecture stated as a multi-agent dynamical system in the GDS formalism: the five parts and six couplings as maps and cross terms, one step and its trajectory, the class as a multi-agent influence diagram and its computation DAG, the correspondence to the records and to `gds-core`, and the differences from the chief engineer's frame; added on his direction of 26 Dec 09:05, inside M5 (`WP14b-decisions.md`) | WP14 |
 
 ## Phase 3: detailed design (D-4)
 
