@@ -16,6 +16,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | CON-2 | To a control engineer, a byoo class encodes a cooperative control problem, modelled as a potential game whose agent types are defined by roles. | 10:01 |
 | CON-3 | byoo is an abstract base. A user brings their own ontologies and fills in typed policies to make a concrete class; a deployed instance binds the class to real systems. byoo itself encodes the canonical form: a reference architecture for a cooperative game. | 09:40; 10:01; `MISSION-2.md` |
 | CON-4 | A class assembles only if its policies type-check, so that every wiring holds. | 09:40 |
+| CON-30 | The base prespecifies the typed fields a class fills: Boolean-valued for judgements such as guards, real-valued for losses. With a domain ontology and a process ontology, these suffice to instantiate a cooperative game. | 09:40 |
 
 ## The world, the model and the observer
 
@@ -33,7 +34,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | CON-9 | The process ontology gives the laws of motion: which actions exist, where they are possible, and where they lead. Agents act on the world only through these laws. | 09:05; 10:01 |
 | CON-10 | The world admits some actions. The protocol (the SOP, a set of policy functions that byoo executes and enforces) restricts them further. The protocol never enlarges what the world admits. | 10:05 |
 | CON-11 | Roles lump actors into populations. Permission is by role, and a role's grant may name a stage of the lifecycle. Attribution is to the specific actor. | 09:05; 09:50; 10:21 |
-| CON-12 | Identity is a boundary concept: a token arrives with each message, and the role associated with it determines what may be done (role-based access control). | 09:40 |
+| CON-12 | Identity is a boundary concept, and must not creep into the rest of the system. Most likely a token arrives with each message, and the role associated with it determines what may be done (role-based access control). | 09:40 |
 | CON-13 | A role reaches the domain only through the process: what a role can change in the domain follows from the process rules it is scoped to. | 08:48 |
 | CON-14 | With no roles, every verified actor holds one role, none, and may take any action the process affords; the agents are then of one type. | 10:23; 10:43 |
 
@@ -41,7 +42,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 
 | Id | Statement | Source |
 |---|---|---|
-| CON-15 | The metric vector is a set of non-negative real-valued losses, surrogates for distance from the goal. A loss may read where cases are in the process as well as the domain facts. | 09:05; 10:23 |
+| CON-15 | The metric vector is a vector of non-negative real-valued losses, each a surrogate. A loss may read where cases are in the process as well as the domain facts. | 09:05; 10:23 |
 | CON-16 | Two computations are held apart. The estimate is what the losses would be after a proposed action, and so the change in loss conditioned on that action; it writes nothing to the shared state. The measurement is the loss of the current state; it is an action that writes to the shared state, made on demand, and the process may require when it is made. | 10:26; 10:27 |
 | CON-17 | A game is analysed both by the expected reduction in its losses and by the measured losses. Once instantiated, it admits stability and convergence analysis, but no guarantee holds without the specific policies and plant dynamics. | 09:43; 10:17 |
 
@@ -52,7 +53,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 | CON-18 | Logging is the system's record of its own behaviour. It is not a record of the system the model describes. | 09:54 |
 | CON-19 | The logging policy acts on the raw event log: it reads the raw events and triggers the logging pipeline, which writes to the persistent store. | 09:05; 09:53 |
 | CON-20 | An action's expected consequences, its estimate, may be logged as the justification for taking it. | 10:28 |
-| CON-21 | byoo always supports a verbose mode that persists the raw event log, every landing included. It can be turned off because of volume, and it may run in production. | 09:52; 10:47; 10:48 |
+| CON-21 | byoo always supports a verbose mode that persists the raw event log, every landing included. It can be turned off because of volume, and it may run in production. Logging rules are independent of it. With neither, the writes to the systems suffice as the record. | 09:52; 10:43; 10:47; 10:48 |
 
 ## Structure
 
