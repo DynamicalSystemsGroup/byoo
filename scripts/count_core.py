@@ -13,6 +13,7 @@ import argparse
 import json
 import os
 import re
+import stat
 import subprocess
 import sys
 import tomllib
@@ -41,6 +42,18 @@ class Unrunnable(Exception):
     """A program the script runs that cannot be started."""
 
 
+def _is(path: Path, kind) -> bool:
+    """Whether path is there as kind (`stat.S_ISDIR`, `stat.S_ISREG`).
+
+    False only when it is not there; any other failure (a folder that cannot be entered, say)
+    raises, where `Path.is_dir()` and `is_file()` would answer False from Python 3.14.
+    """
+    try:
+        return kind(os.stat(path).st_mode)
+    except (FileNotFoundError, NotADirectoryError):
+        return False
+
+
 class Tree:
     """The files of the working tree, or of a git ref, read as bytes.
 
@@ -51,7 +64,7 @@ class Tree:
         self.ref = ref
         self.root = root
         self.reading = "--repo"
-        if not root.is_dir():
+        if not _is(root, stat.S_ISDIR):
             raise Missing(f"not found: {root}")
         if ref is None:
             os.listdir(root)  # an unreadable folder fails here, as --repo
@@ -62,6 +75,8 @@ class Tree:
         try:
             done = subprocess.run(["git", *args], cwd=self.root, check=False, capture_output=True)
         except OSError as e:
+            if e.filename != "git":  # not git itself: the folder it runs in (--repo)
+                raise
             raise Unrunnable(f"git: {e.strerror or e}") from e
         if done.returncode != 0:
             raise Missing(f"not found: {what}")
@@ -71,7 +86,7 @@ class Tree:
         self.reading = path
         if self.ref is None:
             p = self.root / path
-            if not p.is_file():
+            if not _is(p, stat.S_ISREG):
                 raise Missing(f"not found: {path}")
             return p.read_bytes()
         return self._git("show", f"{self.ref}:{path}", what=f"{path} at {self.ref}")
@@ -81,7 +96,7 @@ class Tree:
         self.reading = folder
         if self.ref is None:
             base = self.root / folder
-            if not base.is_dir():
+            if not _is(base, stat.S_ISDIR):
                 raise Missing(f"not found: {folder}")
             files = []
             # os.walk, not rglob: rglob skips a folder it cannot list, which would count it as 0.
@@ -97,6 +112,17 @@ class Tree:
             raise Missing(f"not found: {folder} at {self.ref}")
         return files
 
+    def has(self, folder: str) -> bool:
+        """Whether folder is there: a folder in the working tree, a `.py` file under it at a ref."""
+        self.reading = folder
+        if self.ref is None:
+            return _is(self.root / folder, stat.S_ISDIR)
+        try:
+            self.py_files(folder)
+        except Missing:
+            return False
+        return True
+
     def _unlistable(self, e: OSError) -> None:
         """Stop the walk at a folder that cannot be listed, naming it."""
         self.reading = Path(e.filename).relative_to(self.root).as_posix()
@@ -110,9 +136,9 @@ class Tree:
         self.reading = "packages"
         if self.ref is None:
             base = self.root / "packages"
-            if not base.is_dir():
+            if not _is(base, stat.S_ISDIR):
                 raise Missing("not found: packages")
-            return sorted(p.name for p in base.iterdir() if p.is_dir())
+            return sorted(p.name for p in base.iterdir() if _is(p, stat.S_ISDIR))
         out = self._git(
             "ls-tree", "--name-only", self.ref, "packages/", what=f"packages at {self.ref}"
         )
@@ -149,10 +175,9 @@ def dependencies(tree: Tree) -> list[str]:
 def count(tree: Tree) -> dict:
     packages = {}
     for name in tree.packages():
-        try:
-            packages[name] = tree.lines(f"packages/{name}/src")
-        except Missing:
-            continue
+        src = f"packages/{name}/src"
+        if tree.has(src):  # a package without src/ is skipped; any other failure is reported
+            packages[name] = tree.lines(src)
     return {
         "ref": tree.ref,
         "core_lines": tree.lines(CORE),
