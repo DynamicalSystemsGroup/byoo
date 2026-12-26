@@ -36,13 +36,13 @@ The architecture is to be rebuilt level by level, from conceptual through functi
   - block diagrams of the blocks and wires;
   - the class as a multi-agent influence diagram, and its computation DAG (09:05);
   - the abstract–concrete split.
-- **G7. The encoding and the conformance battery** (10:17; 10:18). The functional architecture is encoded in byoo's own typed blocks, wires and types, and checked by GDS (10:18, "Own, checked by GDS"). A battery of conformance tests passes. One test is the derivation trial: a fresh agent derives a logical block list and wire table from the functional architecture alone (10:13, suitability for the logical architecture).
+- **G7. The encoding and the conformance battery** (10:17; 10:18). The functional architecture is encoded in byoo's own typed blocks, wires and types, and checked by GDS (10:18, "Own, checked by GDS"). SysML v2, through OpenMBEE's tools, is available beside `gds-core` to express and test it; both are tooling, not dependencies of the package (10:33). A battery of conformance tests passes. One test is the derivation trial: a fresh agent derives a logical block list and wire table from the functional architecture alone (10:13, suitability for the logical architecture).
 - **G8. The case.** A reading guide that maps each of the chief engineer's directions to where it is stated, drawn, tabled, encoded and tested, so that he can judge whether his architecture was internalised (10:17).
 
 ## Non-goals
 
 - The logical architecture (modules, contracts, interfaces between modules) and the physical architecture (the package's abstract base classes and their implementations). Both wait for his acceptance of this package (10:17).
-- A runtime dependency on `gds-core`. The dependency is for tests only (10:18).
+- A runtime dependency on `gds-core` or on any SysML v2 tool. They are tools for expressing and testing the functional architecture only (10:18; 10:33).
 - Guarantees of stability or convergence for any instance (10:17).
 - Revising WP13's records or the contracts. Where the candidate departs from them, the departure is listed with the records it would change, for the logical level to apply.
 - Changing `MISSION-2.md` beyond what his rulings in this package's decision loop direct. Each such change is recorded as a mission amendment for his approval, not made silently.
@@ -56,7 +56,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
 | D-2 | `notes/mission-2/functional/spec.md`: the functional architecture as mathematics, including the game reading and its analysis conditions. It supersedes `math-spec.md`, which stays as WP14b's record *(default)* | G2, G3, G4 |
 | D-3 | `notes/mission-2/functional/requirements.md`, with a machine-readable twin (`requirements.yaml`): the functional requirements, each traced to the conceptual architecture and to the blocks and wires that meet it *(default form)* | G5 |
 | D-4 | Diagrams under `notes/mission-2/functional/figures/`, generated from the encoding (D-5) *(default)*: block diagrams of one step and of the abstract, concrete and bound levels; the influence diagram; the computation DAG | G6 |
-| D-5 | The encoding: `src/byoo/functional/` *(default path)*, with byoo's own typed blocks, ports, wires, data types and levels, and worked examples (D-6's classes) expressed in it | G3, G7 |
+| D-5 | The encoding: `src/byoo/functional/` *(default path)*, with byoo's own typed blocks, ports, wires, data types and levels, and its expression in SysML v2 where the spike (first unit) finds it carries a part better (10:33), and worked examples (D-6's classes) expressed in it | G3, G7 |
 | D-6 | The conformance battery: `tests/functional/` *(default path)*, run by `scripts/check.sh` and CI, including the GDS check and the derivation trial's record | G7 |
 | D-7 | The glossary with notation: `notes/mission-2/functional/glossary.md`, generated from `glossary.yaml` beside it *(default form)*. It is the locally authoritative source of truth that binds each term to its symbol and its interpretation, with "also known as x in y" entries for the records, `gds-core`, control theory, games and influence diagrams. It starts from WP14b's glossary and is iterated as the work goes (10:31) | G2, G5 |
 | D-8 | `notes/mission-2/functional/README.md`: the case. Each of his directions, quoted by time from the decision records, with where it lives in D-1 to D-7 | G8 |
@@ -70,7 +70,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
 | R-2 | Every block has typed input and output ports. On every wire, the source port's type equals the target port's type | A conformance test over D-5 |
 | R-3 | Every block, port and data type is marked abstract, concrete or bound. Each worked example fills every concrete slot and binds every bound slot, and fills nothing abstract | A conformance test over D-5 and the worked examples |
 | R-4 | One step is acyclic, and the unrolled trajectory is acyclic, with the only cross-step wires those D-2 names | A conformance test over D-5 |
-| R-5 | Checked by GDS: D-5's encoding translates into a `gds-core` GDSSpec that passes `gds-core`'s verification | A conformance test, with `gds-framework` as a test-time dependency (10:18) |
+| R-5 | Checked by external tools: D-5's encoding translates into a `gds-core` GDSSpec that passes `gds-core`'s verification (10:18); and, where the spike puts a part in SysML v2, its model parses, resolves and validates, and its constraints verify, under `sysml-toolkit` (10:33) | Conformance tests, with `gds-framework` and the SysML v2 tooling as test-time tools only |
 | R-6 | Traceability. Every functional requirement traces to at least one conceptual statement and to at least one block or wire. Every conceptual statement traces to at least one functional requirement. Every block and wire traces to at least one requirement | A conformance test over D-3's YAML and D-5 |
 | R-7 | The game reading. D-2 maps the architecture to players, admissible actions, dynamics and a shared potential. It states the conditions on policies and plant dynamics under which stability and convergence analyses apply, and claims no guarantee without them. The expected reduction and the measured losses are both defined for an instance | A fresh reviewer; an executable synthetic instance, with stated policies and dynamics, on which both analyses are carried out *(default)* |
 | R-8 | The worked examples (the synthetic letter-of-support class and two catalogue classes *(default)*) are expressed in D-5 and pass R-2 to R-6 | The conformance battery |
@@ -103,6 +103,7 @@ Good enough is met, **no open item remains unresolved**, and the chief engineer 
 - *(default)* Worked examples: the synthetic letter-of-support class from WP14b, plus two catalogue classes chosen for contrast (one with deviations, one with several roles), all synthetic.
 - *(default)* R-7's synthetic instance is small, with stated policies (for example, descent on the declared weighting) and stated dynamics. It illustrates that the analyses apply, and proves nothing about other instances.
 - *(default)* `gds-framework` is added to the `dev` dependency group, pinned, and used only under `tests/functional/`.
+- *(default)* The first unit is a spike (a day's work at most) that expresses one block and one wire both ways and picks which toolset carries which part: SysML v2 for blocks, ports, types, wiring and constraints (definition and usage giving the abstract–concrete split), `gds-core` for the canonical dynamical-system form, or one of them for both. `sysml-toolkit` is built from its public repository outside the read-only clone (in the scratchpad or CI), never by running commands inside the clone. If CI cannot build it in reasonable time, its checks run in a separate CI job.
 - *(default)* Work runs in small units of about 600 lines or fewer, test first for the encoding, each reviewed fresh before merge, with three failed rounds triggering a re-cut. A full fresh review of the whole runs before D-9.
 - *(default)* Δ-9, Δ-10, Δ-15 and Δ-17 are terms only. They are settled in D-7's crosswalk without a ruling.
 - *(default)* The ACE reports to him only at the gate, or when the problem itself must change.
