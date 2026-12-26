@@ -233,7 +233,7 @@ terms:
     term: 'state variables'
     symbol: 'K'
     type: 'finite set'
-    meaning: 'The variables the domain ontology declares.'
+    meaning: 'The variables the domain ontology declares: the kinds of record each case has. The records are the pairs (c, k), with C bound by the instance.'
     tier: 'concrete'
     section: '1.1'
     aka: [{name: 'kinds of fact', in: 'byoo records (terms.md)'}, {name: 'Entity variables', in: 'gds-core (glossary.md)'}, {name: 'attribute usages', in: 'SysML v2'}]
@@ -259,8 +259,8 @@ terms:
   - id: 'domain-state-space'
     term: 'domain state space'
     symbol: 'X_D'
-    type: '$\prod_{k \in K} X_k$'
-    meaning: 'The product of the value sets over K: what the model can represent.'
+    type: '$\prod_{c \in C,\, k \in K} X_k$'
+    meaning: 'The product of the value sets over the records (c, k): what the model can represent.'
     tier: 'abstract'
     section: '1.1'
     aka: [{name: 'the state space', in: 'byoo records (terms.md)'}, {name: 'state space X (in part)', in: 'gds-core (glossary.md)'}, {name: 'World', in: 'executable specification (spec/functional)'}]
@@ -590,8 +590,8 @@ terms:
     term: 'subsystem'
     symbol: 'c'
     type: '$C$'
-    meaning: 'One case.'
-    tier: 'abstract'
+    meaning: 'One case: a run-time value, so bound, like the case ids it is drawn from.'
+    tier: 'bound'
     section: '1.4'
     aka: [{name: 'case', in: 'byoo records (terms.md)'}]
     sources: ['LB7']
@@ -661,8 +661,8 @@ terms:
   - id: 'condition'
     term: 'constraint predicate'
     symbol: '\varphi'
-    type: '$\hat X \to \mathbb B_?$'
-    meaning: 'One named condition''s value on a belief.'
+    type: '$\hat X \times C \to \mathbb B_?$'
+    meaning: 'One named condition''s value on a belief, read at the proposal''s case: that case''s position and records, and other cases'' where declared (Departure DEP-6).'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'named condition', in: 'byoo records (terms.md)'}, {name: 'admissibility constraint', in: 'gds-core (gds-framework)'}]
@@ -864,8 +864,8 @@ terms:
     term: 'step index'
     symbol: 'n'
     type: '$\mathbb N$'
-    meaning: 'Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it.'
-    tier: 'abstract'
+    meaning: 'Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it. A run-time value, so bound.'
+    tier: 'bound'
     section: '1.4'
     aka: [{name: 'event index', in: 'discrete event systems'}]
     sources: ['CON-24']
@@ -1050,7 +1050,7 @@ terms:
     term: 'interconnection'
     symbol: ''
     type: 'concept'
-    meaning: 'A declared relation letting one part''s map read another''s; a cross term layered on the parts, null by default. It fills parameters of blocks and carries no data.'
+    meaning: 'A declared relation letting one part''s map read another''s; a cross term layered on the parts, null by default. It fills parameters of blocks and adds the wires that carry what one part''s map reads of the other; it adds no block (section 3).'
     tier: 'concrete'
     section: '2.2'
     aka: [{name: 'coupling policy; coupling', in: 'byoo records (terms.md)'}, {name: 'connection', in: 'SysML v2'}]
@@ -1252,7 +1252,7 @@ terms:
     term: 'base event kinds'
     symbol: 'E_B'
     type: 'subset of $E$'
-    meaning: 'The base''s own kinds, including refusals, checks, landings and the measurement.'
+    meaning: 'The base''s own kinds, including refusals, checks, decisions, landings and the measurement.'
     tier: 'abstract'
     section: '2.4'
     aka: []
@@ -1261,7 +1261,7 @@ terms:
     term: 'process event kinds'
     symbol: 'E_P'
     type: 'subset of $E$'
-    meaning: 'The event kinds the process declares.'
+    meaning: 'The event kinds the process declares, raised from the landing: a stage entry when the case''s position changes.'
     tier: 'concrete'
     section: '2.4'
     aka: []
@@ -1270,7 +1270,7 @@ terms:
     term: 'domain event kinds'
     symbol: 'E_D'
     type: 'subset of $E$'
-    meaning: 'The event kinds the domain declares.'
+    meaning: 'The event kinds the domain declares, raised from the landed writes of byoo''s own actions and from observe''s reports of outside change.'
     tier: 'concrete'
     section: '2.4'
     aka: []

@@ -2,30 +2,67 @@
 
 The class, :class:`Eligibility`, declares:
 
-- the domain: per policy case a draft rule version, the released marker (the released rule version)
-  and a fixed case set of applicants; and one derived variable, ``changed``, the applicants whose
-  eligibility differs under the draft and the released version, which the systems compute from those
-  three behind land and no action writes (K^der, in);
-- the process: stages amend (the entry), review and released; actions amend, submit, review and
-  release, a failed review sending the case back to amend; a SHOULD on submit, that the amendment
-  changes some result (read from the derived variable), and a MUST on release, that the last measured
-  loss is within tolerance (C-K4's condition read, the ruling of 12:29);
-- the role part present with an empty role policy (Δ-2): no claim maps to a role, so every verified
-  actor holds the one role none, granted every action and the measurement at every stage. No
-  separation of duty is declared, so an author may review their own amendment: a bad game that runs;
-- one loss, unexpected changes, by replaying the case set through the calculation under the draft
-  and under the released version (C-K3); the measurement ``a_y``; an elementwise rule on amend
-  (C-K4), so an amendment that raises the loss is refused. No loss reads a position, so C-K4's
-  binding declaration is null and W-25 leaves the step (spec 3);
-- no logging part: logging rules and the logging pipeline are dropped (spec 4.8), so with the verbose
-  mode on the raw event log alone is the record.
+- the domain: per policy case, ``draft`` (a rule version, in X_draft: integer ``min_age`` and
+  ``max_income``, and the ``intended`` applicants), ``released`` (the released rule version) and
+  ``cases`` (a fixed set of applicants). ``changed`` is derived (K^der, in). It holds the applicants
+  whose eligibility differs under the draft and the released version; the systems compute it behind
+  land, and no action writes it. K_ext = ∅; Υ_D undeclared;
+- the stages: amend, review and released, with the statuses open, approved and closed;
+  S₀ = {amend}. No stage has an AICC step. ``amend``, the start action, moves a held case from ∅
+  into amend;
+- the actions, with Aff_P by stage and status, then τ, then Wr:
+  - ``amend`` (draft), at ∅ and (amend, open): to amend, writes ``draft``;
+  - ``submit``, at (amend, open): to review;
+  - ``review`` (verdict), at (review, open) and (review, approved): ``pass`` goes to
+    (review, approved); anything else goes back to amend;
+  - ``release``, at (review, approved): to released, closed. It writes ``released``: δ sets it to
+    the draft's value;
+- the write scopes: amend {draft}, review {released}, released ∅;
+- the guards:
+  - ``submit`` SHOULD ``changes_something``, that the observed ``changed`` is not empty (C-K2);
+  - ``release`` MUST ``within_tolerance``, that y's last loss is within ε (C-K4's condition read,
+    the ruling of 12:29). This also reads idx(y);
+- Aff_S: ``amend`` must carry a draft;
+- the role part, present with an empty role policy (Δ-2):
+  - μ maps no claim, so every verified actor holds the one role none;
+  - Γ grants none every action and ``a_y`` at every stage, so anyone verified may measure;
+  - no separation of duty is declared, so an author may review their own amendment: a bad game that
+    runs;
+- one loss, unexpected changes: over held cases with a draft, the changed results that the draft
+  does not list as intended. The case set is replayed through the calculation under the draft and
+  under the released version. β binds draft, released and cases (C-K3); no loss reads σ. cond is a
+  non-negative count read as a real;
+- the tolerance and rules: ε = (0). The rule on ``amend`` is elementwise (C-K4), so an amendment
+  that raises the loss is refused. The forms supported are elementwise and inform only; there is
+  no ν;
+- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: one event per outside
+  change the adapters report (none, since K_ext = ∅). The base raises decision, landing, measurement
+  and refusal;
+- no logging part: logging rules and the logging pipeline are dropped (spec 4.8). χ is on by
+  default, so the raw event log alone is the record, with version 1 in force;
+- couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
+  binding is null, so W-25 leaves the step (spec 3). C-K5 and C-K6 go with the logging part.
 
-The instance, :class:`Board`, binds a toy authority over a fixed token table, adapters and systems over
-an in-memory record of ``(value, token)`` that derive ``changed`` behind land, the oracle, and the
-verbose switch χ. Release's δ reads the draft, outside Wr(release), and no check of release reads it,
-so the stale test does not cover the value δ applies (spec 1.4). The instance assumes it unchanged
-between the checks and landing: K_ext is empty, and amend is not afforded at review. Everything is
-synthetic.
+The instance, :class:`Board`, binds:
+
+- request, to the agent, and the disturbance input, to the world and the systems;
+- identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
+  oto, with none;
+- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+  - the systems recompute ``changed`` behind land;
+  - observe reads what K_φ and β name, every held case for ``a_y`` and ``amend``; an absent record
+    reads as none with token 0;
+  - land stale-tests the positions, tokens and measurement index read;
+- the oracle;
+- χ.
+
+x₀ (:func:`initial`) holds one policy case, not yet started: four synthetic applicants, V1 released
+and no draft.
+
+Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
+stale test does not cover the value δ applies (spec 1.4). The instance assumes the draft is
+unchanged between the checks and landing: K_ext is empty, and amend is not afforded at review.
+Everything is synthetic.
 """
 
 from __future__ import annotations

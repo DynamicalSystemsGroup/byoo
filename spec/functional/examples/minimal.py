@@ -1,12 +1,37 @@
 """Section 4.8's minimal class, worked: a synthetic document review with three stages and two actions.
 
-The class, :class:`Review`, declares the domain (two variables per case, ``text`` and ``note``) and the
-process (stages drafting, review and accepted; actions ``write`` and ``decide``) and couples them
-(C-K2): its conditions read the observed text, and each action's writes lie within its stage's scope.
-Its concrete fills are intake, the state check, advance and raise events. The instance, :class:`Desk`,
-binds identify to a toy authority over a fixed token table, observe and land to an in-memory record of
-``(value, token)`` standing in for the systems, and the verbose switch. Roles, metrics and logging are
-null. ``Review(coupled=False)`` is the positions-only variant, with C-K2 null too.
+The class, :class:`Review`, declares:
+
+- the domain: per case, ``text`` and ``note``; no derived variable; K_ext and Υ_D undeclared;
+- the stages: drafting, review and accepted, S₀ = {drafting}. No stage has an AICC step. A held case
+  starts at ∅, and ``write``, the start action, moves it into drafting;
+- the actions, with Aff_P, τ and Wr:
+  - ``write`` (text, submit), afforded at ∅ and drafting. It goes to review when ``submit`` is set
+    at drafting, and to drafting otherwise. It writes ``text`` when given;
+  - ``decide`` (verdict, note, edit), afforded at review. It goes to accepted, closed, on
+    ``verdict = "accept"``, and to drafting otherwise. It writes ``note``, and ``text`` on an edit;
+- the write scopes: drafting {text}, review {note} (so an edit at review is refused), accepted ∅;
+- the guards, each reading the case's observed ``text`` (C-K2):
+  - ``decide`` MUST ``has_text``, that the text is not empty;
+  - ``write`` SHOULD NOT ``too_long``, that the text runs over 280 characters;
+- Aff_S: none declared; observe affords every action;
+- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: one event per outside
+  change the adapters report (here none). The base raises decision, landing and refusal;
+- null parts: roles (role assignment gives {none}, role check permits), metric (no losses, no
+  measurement ``a_y``, no rules) and logging (logging rules and the pipeline are dropped);
+- couplings: C-K2 alone, with C-K1 and C-K3 to C-K6 null with their parts. ``Review(coupled=False)``
+  is the positions-only variant: it nulls C-K2 too, so there are no guards, writes or scopes.
+
+The instance, :class:`Desk`, binds:
+
+- request, to the agent, and the disturbance input, to the world and the systems;
+- identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
+- observe and land, to an in-memory record of ``(value, token)`` per case and variable, standing in
+  for the systems. The adapters read the variables the guards read and report no outside change, and
+  land stale-tests the positions and tokens read;
+- the verbose switch χ, on by default: every event persisted whole, with version 1 in force.
+
+The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
 
 from __future__ import annotations

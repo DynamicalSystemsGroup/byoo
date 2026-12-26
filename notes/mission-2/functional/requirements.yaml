@@ -756,7 +756,8 @@ requirements:
     statement: >-
       Every block shall have typed ports, and every wire shall run from an output port to an input
       port whose type is the source's type or a supertype of it; at most one wire shall feed an input
-      port, and every input port shall be fed except where a coupling is null.
+      port, and every input port shall be fed, by a wire or by a folded block's constant, except
+      where a coupling is null.
     traces_to: [CON-4, CON-25, CON-28]
     realised_by:
       sections: ["4.3"]
@@ -846,8 +847,9 @@ requirements:
   - id: FR-52b
     statement: >-
       Decide shall permit only if every check that ran permits; otherwise the decision shall be the
-      set of refusals in the fixed order identify, role check, state check (first stage, then
-      estimate), naming each stage that did not run as not evaluated, with the reason.
+      set of refusals in the fixed order of section 4.7: intake, identify, role check, state check,
+      rule check, then the losses' refusal, naming each stage that did not run as not evaluated,
+      with the reason.
     traces_to: [CON-10, mission R-5, mission R-16]
     realised_by:
       sections: ["4.7"]

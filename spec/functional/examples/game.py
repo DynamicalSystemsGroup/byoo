@@ -1,16 +1,55 @@
 """A synthetic game on the evaluator (WP14c, R-10): a shared work queue, read as section 6's game.
 
-The class, :class:`WorkQueue`, declares a domain (one variable per case, ``defects``), a process
-(stages queued, doing, review and done; actions take, fix, submit and approve), roles (worker and
-reviewer, with grants that name a stage, C-K1) and a metric of three losses: the stages remaining and
-the cases waiting at review, which read the positions (C-K4's binding), and the open defects, which
-read the domain (C-K3). Every action has a directional rule with ν = λ (C-K4's rule); the logging part
-and C-K4's condition read are null. The instance, :class:`Floor`, binds three actors, exact oracles and
-adapters, systems in memory, the verbose mode on, and a law of outside change that adds a defect and
-is off by default. :func:`play` closes the loop as section 5.2 does, for the analysis only:
-better-reply strategies on listings and an arrival order ψ. The helpers after it compute section 6.6's
-measured change, expected reduction and residual, Marden's dynamics condition (6.4), and section 6.7's
-conditions as diagnostics of a run: never admission rules, and no guarantee of the class.
+The class, :class:`WorkQueue`, declares:
+
+- the domain: per case, ``defects``, a count; nothing is derived. K_ext is undeclared, so outside
+  change may reach all of K;
+- the stages: queued, doing, review and done, S₀ = {queued}; none has an AICC step. No start action
+  is declared: x₀ holds every case at queued;
+- the actions, each afforded at one stage (Aff_P), with τ and Wr:
+  - ``take``, at queued: to doing;
+  - ``fix`` (defects), at doing: stays, and writes the case's ``defects``;
+  - ``submit``, at doing: to review;
+  - ``approve``, at review: to done, closed;
+- the write scopes: doing {defects}; every other stage ∅;
+- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's observed defects are
+  zero (C-K2);
+- Aff_S: the actions in the instance's ``down``, none by default, are not afforded;
+- the roles worker and reviewer; μ maps the claim of each name to it. The grants name a stage
+  (C-K1):
+  - worker: take, fix and submit, each at its stage;
+  - reviewer: approve at review;
+  - ``a_y``: both roles, at every stage;
+- three losses, each cond_i the identity on the oracles' counts:
+  - remaining: the stages each case has still to pass. β binds σ (C-K4's binding);
+  - waiting: the cases at review. β binds σ (C-K4's binding);
+  - defects: the open defects. β binds defects (C-K3);
+- the tolerances, rules and weights: ε = (0, 0, 0). Every action has a directional rule, with
+  ν = λ = (2, 1, 2) (C-K4's rule);
+- E_P: none. E_D: one event per outside change the adapters report (here none). The base raises
+  decision, landing, measurement and refusal;
+- no logging part, so N_B = N_P = N_D = ∅. χ is on by default;
+- couplings: C-K1, C-K2, C-K3, and C-K4's rule and binding. C-K4's condition read is null, and C-K5
+  and C-K6 go with the logging part.
+
+The instance, :class:`Floor`, binds:
+
+- request, to the agents, and the disturbance input, to the world and the systems;
+- identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
+- observe and land, to exact adapters and systems in memory, a ``(value, token)`` record per case.
+  observe reads every held case's defects, and land stale-tests the positions and tokens read;
+- the exact oracles;
+- χ;
+- a law of outside change that adds a defect with chance ``outside``, off by default. Its
+  dispositions always answer.
+
+:func:`play` closes the loop as section 5.2 does, for the analysis only: better-reply strategies on
+listings, and an arrival order ψ. The helpers after it compute:
+
+- section 6.6's measured change, expected reduction and residual;
+- Marden's dynamics condition (6.4);
+- section 6.7's conditions, as diagnostics of a run: never admission rules, and no guarantee of the
+  class.
 """
 
 from __future__ import annotations

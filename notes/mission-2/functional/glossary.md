@@ -29,10 +29,10 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | plant |  | concept | n/a | What is controlled: the world's systems byoo does not own, and the cases moving through the process. | the domain and the cases (WP14b (math-spec.md)) | CON-5, CON-9 |
 | model |  | concept | concrete | The domain ontology's representation of the world's state. It is never mistaken for the world. | domain ontology (byoo records (terms.md)); plant model (control theory) | CON-6 |
 | observer |  | concept | abstract | What forms the belief on which every decision conditions, by reading the systems that hold the world. | state estimator (control theory); reads through domain adapters (byoo records (contracts)) | CON-6, C-B1 |
-| state variables | $K$ | finite set | concrete | The variables the domain ontology declares. | kinds of fact (byoo records (terms.md)); Entity variables (gds-core (glossary.md)); attribute usages (SysML v2) | C-P1 |
+| state variables | $K$ | finite set | concrete | The variables the domain ontology declares: the kinds of record each case has. The records are the pairs (c, k), with C bound by the instance. | kinds of fact (byoo records (terms.md)); Entity variables (gds-core (glossary.md)); attribute usages (SysML v2) | C-P1 |
 | state variable | $k$ | $K$ | concrete | One state variable. | kind of fact (byoo records (terms.md)); chance node of a slice (influence diagrams) | C-P1 |
 | value set | $X_k$ | set | concrete | The values state variable k may take. | TypeDef (gds-core (glossary.md)); attribute def (SysML v2) | C-P1 |
-| domain state space | $X_D$ | $\prod_{k \in K} X_k$ | abstract | The product of the value sets over K: what the model can represent. | the state space (byoo records (terms.md)); state space X (in part) (gds-core (glossary.md)); World (executable specification (spec/functional)) | C-P1, CON-6 |
+| domain state space | $X_D$ | $\prod_{c \in C,\, k \in K} X_k$ | abstract | The product of the value sets over the records (c, k): what the model can represent. | the state space (byoo records (terms.md)); state space X (in part) (gds-core (glossary.md)); World (executable specification (spec/functional)) | C-P1, CON-6 |
 | domain state | $\xi$ | $X_D$ | bound | The world's state in the model's terms, as the authoritative systems record it. | domain state (byoo records (terms.md)); plant state (control theory); state x (in part) (gds-core (glossary.md)) | CON-5, CON-6 |
 | observation space | $\hat X_D$ | set | abstract | Partial assignments of values to state variables, each value with its record's token, source and time. | observed state (byoo records (contracts)); Observation (executable specification (spec/functional)) | C-B1.5 |
 | observation | $\hat\xi$ | $\hat X_D$ | bound | What byoo reads of the domain state for a check. It may be stale or wrong. Not a loss measurement. | observation; read through a domain adapter (byoo records (contracts)); an exogenous signal read inside g (gds-core (glossary.md)); measurement of the plant (control theory) | C-B1.5, F-B22, CON-6 |
@@ -83,7 +83,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | stage of a position | $\mathrm{stg}$ | $\Sigma_\varnothing \to S_\varnothing$ | abstract | A position's stage, or none for no case. |  | 10:21 |
 | case positions | $\sigma$ | $C \to \Sigma_\varnothing$ | bound | Every case's position; σ_c is case c's. Held by the instance and moved only by landings. | case position (byoo records (terms.md)); chance node on the case plate (influence diagrams); Positions (executable specification (spec/functional)) | C-P2.3, C-B5.16 |
 | subsystems | $C$ | countable set | bound | The case ids the instance holds. How an id enters is the instance's; a held case not yet started has position none, and a draft naming an id outside C is refused as case not held. | cases (byoo records (terms.md)); the case plate (influence diagrams) | LB7 |
-| subsystem | $c$ | $C$ | abstract | One case. | case (byoo records (terms.md)) | LB7 |
+| subsystem | $c$ | $C$ | bound | One case: a run-time value, so bound, like the case ids it is drawn from. | case (byoo records (terms.md)) | LB7 |
 | actions | $A$ | finite set | concrete | The action names the process declares. | actions (byoo records (terms.md)); action defs (SysML v2); events (the alphabet) (discrete event systems) | C-P2 |
 | action | $a$ | $A$ | concrete | One action of the process. The measurement is not one. | action (byoo records (terms.md)) | C-P2 |
 | parameter space of an action | $P_a$ | set | concrete | The parameters action a takes. | an action's parameters (byoo records (contracts)) | C-B5.6 |
@@ -91,7 +91,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | process affordance | $\mathrm{Aff}_P$ | $\Sigma_\varnothing \to 2^A$ | concrete | The actions the process affords at a position; at none, the start actions of the entry stages. | affordance (byoo records (contracts)); enabled events (discrete event systems) | C-P2.8, C-P2.10 |
 | transition map | $\tau_a$ | $\Sigma_\varnothing \times P_a \to \Sigma$ | concrete | Where action a moves a case. | a lifecycle move (byoo records (contracts)); transition usage (SysML v2) | C-P2.10, LB4 |
 | named conditions | $\mathcal C$ | finite set | concrete | The conditions guards name. Each reads the observation on its variables, the positions and the measurement index, and the measured loss values only under a declared C-K4 condition read (Departure DEP-6; ruling of 12:29). | named conditions (byoo records (terms.md)); constraint defs (SysML v2) | C-P2.5, C-K2.3, 12:29 |
-| constraint predicate | $\varphi$ | $\hat X \to \mathbb B_?$ | concrete | One named condition's value on a belief. | named condition (byoo records (terms.md)); admissibility constraint (gds-core (gds-framework)) | C-P2.5, C-K2.3, C-K2.8 |
+| constraint predicate | $\varphi$ | $\hat X \times C \to \mathbb B_?$ | concrete | One named condition's value on a belief, read at the proposal's case: that case's position and records, and other cases' where declared (Departure DEP-6). | named condition (byoo records (terms.md)); admissibility constraint (gds-core (gds-framework)) | C-P2.5, C-K2.3, C-K2.8 |
 | constraint list | $\mathrm{guard}$ | map from $A$ to lists of strength and condition | concrete | An action's guards. MUST and MUST NOT are hard constraints; SHOULD and SHOULD NOT soft; MAY and MAY NOT guidance. | guard (byoo records (terms.md)); transition guard (SysML v2) | C-P2.5, LB6 |
 | relaxation places | $\mathrm{Pl}$ | finite set | concrete | Where a constraint relaxation is declared; Pl_σc is those declared at position σ_c. | deviation places (byoo records (contracts)) | C-P2.7 |
 | relaxation place | $\varpi$ | $\mathrm{Pl}$ | concrete | One place. |  | C-P2.7 |
@@ -112,7 +112,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | decision | $d$ | $\mathcal D$ | abstract | The base's verdict on one proposal. | decision d (gds-core (glossary.md)); deterministic node (influence diagrams) | C-B5.11 |
 | state update map | $f$ | $X \times \mathcal D \times W \to X$ | abstract | How the state changes when a decision is applied, with the disturbances. Its form is the base's; filled with an instance's systems, it is a bound map. | state update map f; Mechanism (gds-core (glossary.md)) | CON-25 |
 | policy | $g$ | map from $X$ and the controlled inputs to $\mathcal D$ | abstract | The base's checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base's; filled with an instance's authority and adapters, it is a bound map. | input map g; Policy (gds-core (glossary.md)) | CON-25 |
-| step index | $n$ | $\mathbb N$ | abstract | Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it. | event index (discrete event systems) | CON-24 |
+| step index | $n$ | $\mathbb N$ | bound | Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it. A run-time value, so bound. | event index (discrete event systems) | CON-24 |
 
 ## 1.5 The world-admissible inputs and the protocol-admissible inputs
 
@@ -148,7 +148,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
 | written variables | $\mathrm{Wr}$ | map from $(a, p)$ to subsets of $K$ | concrete | The variables an action's declared writes change (gap G-1). | the action's declared writes (byoo records (contracts)) | C-K2.7 |
-| interconnection |  | concept | concrete | A declared relation letting one part's map read another's; a cross term layered on the parts, null by default. It fills parameters of blocks and carries no data. | coupling policy; coupling (byoo records (terms.md)); connection (SysML v2) | CON-22 |
+| interconnection |  | concept | concrete | A declared relation letting one part's map read another's; a cross term layered on the parts, null by default. It fills parameters of blocks and adds the wires that carry what one part's map reads of the other; it adds no block (section 3). | coupling policy; coupling (byoo records (terms.md)); connection (SysML v2) | CON-22 |
 | cross term |  | concept | abstract | The dependence a coupling adds to a map. With the coupling null the dependence is absent. | what a coupling lets a part read (byoo records (contracts)) | CON-22 |
 | permission assignment | $\Gamma$ | subset of $R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times (S_\varnothing \cup \{\ast\})$ | concrete | Which roles may take which actions or places at which stage; a grant marked ∗ names no stage. | grants; role–process coupling (byoo records (contracts)); permission assignment (access control) | C-K1, 10:21 |
 | expanded permission assignment | $\Gamma^{\ast}$ | subset of $R \times (A \cup \mathrm{Pl} \cup \{a_y\}) \times S_\varnothing$ | abstract | The grants with each stage-free grant expanded to every stage; what the role check reads. |  | 10:21 |
@@ -179,9 +179,9 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
 | event kinds | $E$ | $E_P \cup E_D \cup E_B$ | abstract | E = E_P ∪ E_D ∪ E_B, the process's, the domain's and the base's own. | event kinds (byoo records (contracts)) | C-P2.9, C-P1.5, CA 2.4 |
-| base event kinds | $E_B$ | subset of $E$ | abstract | The base's own kinds, including refusals, checks, landings and the measurement. |  | CA 2.4 |
-| process event kinds | $E_P$ | subset of $E$ | concrete | The event kinds the process declares. |  | C-P2.9 |
-| domain event kinds | $E_D$ | subset of $E$ | concrete | The event kinds the domain declares. |  | C-P1.5 |
+| base event kinds | $E_B$ | subset of $E$ | abstract | The base's own kinds, including refusals, checks, decisions, landings and the measurement. |  | CA 2.4 |
+| process event kinds | $E_P$ | subset of $E$ | concrete | The event kinds the process declares, raised from the landing: a stage entry when the case's position changes. |  | C-P2.9 |
+| domain event kinds | $E_D$ | subset of $E$ | concrete | The event kinds the domain declares, raised from the landed writes of byoo's own actions and from observe's reports of outside change. |  | C-P1.5 |
 | events | $\mathfrak E$ | set | abstract | Each event has a kind, a case, the index, the actor and roles, and a payload. | events (byoo records (contracts)) | C-B3 |
 | event | $e$ | $\mathfrak E$ | abstract | One event. |  | C-B3 |
 | event kind of | $\mathrm{kind}$ | $\mathfrak E \to E$ | abstract | An event's kind. |  | C-B3 |

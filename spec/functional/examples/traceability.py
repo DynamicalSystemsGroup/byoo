@@ -2,24 +2,72 @@
 
 The class, :class:`Trace`, declares:
 
-- the domain: per case a set of requirements (each with a floor and a revision), evidence records
-  (each with its measured value and the revision it covers) and an attestation; the requirements
-  change outside byoo (K_ext), and the step must notice when they do;
-- the process: stages analyse (the entry), review, attest and closed; re-entry to analyse once a
-  requirement has changed since its evidence; a MUST guard on attest that every requirement has
-  evidence, and a MUST NOT that none is outdated;
-- the roles operator, reviewer and engineer, with grants by stage (C-K1): only the engineer attests;
-  the operator, which an assistant may hold, proposes and operates and holds no attestation grant;
-- two losses read from the domain alone (C-K3): untraced requirements and the margin shortfall; the
-  measurement ``a_y``; inform-only rules on record and attest (C-K4's rule only: its bindings to σ
-  and its condition reads are null, since the process never gates on a loss);
-- logging with the verbose mode off: attestations (N_P, reading σ, C-K5), refusals (N_B), and a
-  re-run record (N_D, reading the observation, C-K6) for each ``changed outside`` event.
+- the domain, per case:
+  - ``requirements``: requirement ids, each with a floor and a revision its system raises;
+  - ``evidence``: keyed by the requirement it evidences, each record with its id, the measured
+    value and the revision it covers;
+  - ``attestation``: the engineer's rationale.
 
-The instance, :class:`Office`, binds a toy authority, adapters and systems over an in-memory record
-of ``(value, token)``, two oracles and the stores. Its adapters report each outside change to a
-requirements record the first time they see it, as a ``changed outside`` report (W-53), from which
-raise events raises the domain's event. Everything is synthetic.
+  No variable is derived. K_ext = {requirements}: only the world writes them, and the step must
+  notice when it does. Υ_D is undeclared;
+- the stages: analyse, review, attest and closed, S₀ = {analyse}; none has an AICC step. ``open``,
+  the start action, moves a held case from ∅ into analyse;
+- the actions, with Aff_P, then τ, then Wr (each from the parameter of its name):
+  - ``open``, at ∅: to analyse;
+  - ``record`` (evidence), at analyse: stays, and writes the whole ``evidence`` mapping it
+    declares;
+  - ``submit``, at analyse: to review;
+  - ``pass``, at review: to attest; ``redirect``, at review: back to analyse;
+  - ``attest`` (attestation), at attest: to closed, closed, and writes ``attestation``;
+  - ``reopen``, at attest and closed: back to analyse, the re-entry;
+- the write scopes: analyse {evidence}, review ∅, attest {attestation}, closed ∅;
+- the guards, each reading the case's requirements and evidence (C-K2):
+  - ``all_evidenced``: every requirement has an evidence record, and an absent requirements record
+    is not evidenced;
+  - ``outdated``: some requirement's revision is above the one its evidence covers;
+  - ``attest`` MUST all_evidenced and MUST NOT outdated; ``submit`` SHOULD all_evidenced;
+    ``reopen`` MUST outdated, so re-entry needs a change;
+- Aff_S: ``attest`` needs a non-empty attestation;
+- the roles operator, reviewer and engineer, with μ mapping the claims operators, reviewers and
+  engineers to them. The grants name a stage, or every stage (C-K1):
+  - operator, which an assistant may hold: open at ∅, record and submit at analyse, reopen at every
+    stage;
+  - reviewer: pass and redirect at review;
+  - engineer: record and submit at analyse, attest at attest, reopen at every stage;
+  - ``a_y``: the reviewer and the engineer. Only the engineer attests, and the operator may neither
+    attest nor measure;
+- two losses read from the domain alone, over every case; β binds requirements and evidence (C-K3).
+  Each cond_i reads a non-negative number as a real:
+  - untraced: the requirements with no evidence for their current revision;
+  - shortfall: how far current evidence falls below each floor, summed;
+- the tolerances and rules: ε = (0, 0.5). Inform-only rules on ``record`` and ``attest``, so their
+  estimates are shown and never gate; there is no ν;
+- E_P: ``attested``, raised on attest's landing with its estimate. E_D: ``changed outside``, from
+  the adapters' reports (W-53). The base raises decision, landing, measurement and refusal;
+- logging, with three named kinds:
+  - attested (N_P; Log reads σ before the step, C-K5), to the attestations store;
+  - refusal (N_B), to the case log;
+  - changed outside (N_D; Log reads ξ̂, C-K6), to the re-run records, as the requirements revised
+    after their evidence;
+- couplings: C-K1, C-K2, C-K3, C-K4's rule only, C-K5 and C-K6. C-K4's binding and condition read
+  are null, since no loss reads σ and the process never gates on a loss.
+
+The instance, :class:`Office`, binds:
+
+- request, to the agent, and the disturbance input, to the world and the systems;
+- identify, to a toy authority over a fixed token table: assistant-1 (operators), ivy (reviewers)
+  and eli (engineers);
+- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+  - the adapters remember each requirements record's token. They report a change as
+    ``changed outside`` the first time they see it, and read that case's requirements and evidence
+    for Log;
+  - an absent record is observed as none with token 0;
+  - land stale-tests the positions and tokens read;
+- the two oracles;
+- the stores;
+- χ, off by default, with version 1 in force.
+
+The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
 
 from __future__ import annotations

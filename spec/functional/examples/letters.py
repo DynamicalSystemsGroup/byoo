@@ -2,23 +2,61 @@
 
 The class, :class:`Letters`, declares:
 
-- the domain: per case a request, a draft letter (section names to text) and a signature; the world
-  changes only the request outside byoo (K_ext), and no transition clears a request (Υ_D);
-- the process: stages intake (the entry), drafting, signing and sent; seven actions; two guards;
-- the roles requester, drafter and signer, whose grants name a stage (C-K1): the signer signs and
-  sends only at the signing stage;
-- two losses, missing parts (sections not drafted and letters not signed, over requested letters;
-  C-K3) and stages to go (from the positions; C-K4), the measurement ``a_y``, and rules on three
-  actions (C-K4): directional on ``write``, elementwise on ``finish``, inform only on ``sign``;
-- a guard on ``send`` that reads the measured missing parts over every requested letter (C-K4's
-  condition read): one case's gate would need a component of its own (spec 2.3);
-- logging: decisions, with their estimates, to the justifications store (N_B); stage entries (N_P,
-  reading the positions, C-K5) and written drafts (N_D, reading the observed request, C-K6) to the
-  case log.
+- the domain: per case a ``request``, a ``draft`` (section names to text; a letter needs purpose,
+  evidence and commitment) and a ``signature``; none is derived. K_ext = {request}; Υ_D: no
+  transition clears a request;
+- the stages: intake, drafting, signing and sent, S₀ = {intake}; none has an AICC step. ``open``,
+  the start action, moves a held case from ∅ into intake;
+- the actions, with Aff_P, then τ, then Wr (each from the parameter of its name):
+  - ``open`` (request), at ∅: to intake, writes ``request``;
+  - ``submit``, at intake: to drafting;
+  - ``write`` (draft) and ``finish``, at drafting: write goes to drafting and writes ``draft``;
+    finish goes to signing;
+  - ``sign`` (signature), ``return`` and ``send``, at signing: sign stays at signing and writes
+    ``signature``; return goes back to drafting; send goes to sent and closes the case;
+- the write scopes: intake {request}, drafting {draft}, signing {signature}, sent ∅;
+- the guards:
+  - ``finish`` MUST ``has_draft``, that the observed draft is not empty (C-K2);
+  - ``send`` MUST ``measured_complete``, that y's last missing parts are zero (C-K4's condition
+    read). This also reads idx(y), which land stale-tests. The component covers every requested
+    letter, so one case's gate would need a component of its own (spec 2.3);
+- Aff_S: ``open`` needs a non-empty request;
+- the roles requester, drafter and signer, with μ mapping the claims requesters, drafters and
+  signers to them. The grants name a stage (C-K1):
+  - requester: open at ∅, submit at intake;
+  - drafter: write and finish at drafting;
+  - signer: sign, return and send at signing;
+  - a_y: the drafter at every stage, and the signer at ∅, which the measurement reads;
+- the losses, each cond_i a non-negative count read as a real (anything else is malformed):
+  - missing parts: sections not drafted and letters not signed, over cases with a request. β binds
+    request, draft and signature (C-K3);
+  - stages to go: 4 at ∅ down to 0 at sent, summed over held cases. β binds σ (C-K4's binding);
+- the tolerances, rules and weights: ε = (0, 0). Rules (C-K4): directional on ``write`` with
+  ν = (1, 1), elementwise on ``finish``, inform only on ``sign``;
+- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: ``draft written``,
+  which raise events raises on a landing that writes the draft, and one event per outside change the
+  adapters report (here none). The base raises decision, landing, measurement and refusal;
+- logging, with three named kinds:
+  - decision (N_B), with its proposal and estimate, to the justifications store;
+  - stage entered (N_P; Log reads σ, C-K5), to the case log;
+  - draft written (N_D; Log reads the observed request, C-K6), to the case log;
+- couplings: all of them, C-K1 to C-K6, with C-K4's rule, binding and condition read.
 
-The instance, :class:`Office`, binds a toy authority over a fixed token table, adapters and systems
-over an in-memory record of ``(value, token)``, two oracles, the stores and the verbose switch χ.
-Everything is synthetic.
+The instance, :class:`Office`, binds:
+
+- request, to the agent, and the disturbance input, to the world and the systems;
+- identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
+  (signers);
+- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+  - observe reads what K_φ, β and Log name. For ``a_y`` and the rules' actions, that is every held
+    case's variables;
+  - the adapters report no outside change;
+  - land stale-tests the positions, tokens and measurement index read;
+- the two oracles, missing parts and stages to go;
+- the stores of the logging pipeline;
+- χ, on by default.
+
+The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
 
 from __future__ import annotations
