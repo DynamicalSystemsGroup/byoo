@@ -2075,7 +2075,7 @@ terms:
     term: 'state-action potential'
     symbol: '\Phi'
     type: 'map from $X$ and $\mathcal U \cup \{\varnothing\}$ to $\mathbb R_{\ge 0}$'
-    meaning: 'The potential of the next state under a proposal and one realisation of the step''s disturbances, read through the exact belief map: the potential in Marden''s state-based form, whose dynamics condition is quantified over the support of the disturbance law.'
+    meaning: 'The potential of the next state under a proposal and one realisation of the step''s disturbances, read through the exact belief map: the potential in Marden''s state-based form, whose dynamics condition is quantified over every pair of realisations in the support of the disturbance law: the next state under one realisation, scored under the other, is no worse than the current state.'
     tier: 'n/a'
     section: '6.4'
     aka: [{name: 'potential of a state-based potential game', in: 'game theory'}]
