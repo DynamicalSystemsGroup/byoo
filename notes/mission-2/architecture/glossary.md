@@ -73,7 +73,8 @@
 | Role | A named set of permissions | $r \in R$ | role (C-P5) | — | — |
 | Permission assignment | Which roles may take which actions | $\Gamma$ | grants; role–process coupling (C-K1) | — | — |
 | Role-based access control | Agents hold roles and roles hold permissions; no check reads who the agent is | $U_R(\alpha)$ | the role check | — | — |
-| Identity; credential | A boundary signal: a token with the request, resolved once to roles and kept only as a label on the record | $\rho(\alpha) = \mu(\text{claims})$ | credential; authority (C-B4) | — | the chance node $\rho$ |
+| Identity; credential | A boundary signal: a token with the request, resolved once to roles; it sets no permission except through roles, and is carried to every logged event as attribution | $\rho(\alpha) = \mu(\text{claims})$ | credential; authority (C-B4); attribution (F-B32, F-B34) | — | the chance node $\rho$ |
+| Attribution; audit trail | The record of which specific actor did what, kept apart from permission | | logged events attributed by case, time and actor (F-B32; mission R-8) | — | — |
 | Feedback policy; decision rule | How an agent maps what it knows to an action | | the operator's choice (outside the base) | Policy | a decision rule |
 
 ## 6. Structure
