@@ -1,0 +1,146 @@
+"""The synthetic game instance (R-10): section 6's reading exercised on a shared work queue.
+
+Each test is named for what it shows, so that the functional requirements can cite it (D-4). Section
+6.7's conditions are asserted as diagnostics of a run (the conditions held, and here is what
+followed), never as a guarantee of the class; a run whose conditions fail still evaluates.
+"""
+
+import random
+from itertools import pairwise
+
+import pytest
+from functional.base import BASE, Act, Permit
+from functional.evaluate import Evaluator
+from functional.examples import game as g
+
+ZERO = (0, 0, 0)
+WORKER, REVIEWER = frozenset({"worker"}), frozenset({"reviewer"})
+
+
+def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
+    floor = g.Floor()
+    data = floor.analysis_data()
+    assert tuple(data) == g.ANALYSIS_DATA  # the ten data, in section 6.5's order
+    roles = {a: r for a, (_, r) in data["players"].items()}  # claims, so ρ and the player types
+    assert roles == {"ana": WORKER, "bo": WORKER, "cy": REVIEWER}
+    assert data["strategies"] is g.better_replies
+    plant = data["plant dynamics"]  # each datum is the object that acts in the run
+    assert plant["outside change"] == floor.law and plant["K_ext"] == g.K == ("defects",)
+    assert plant["effects"] == floor.effect and plant["answers"] == floor.land
+    assert plant["dispositions"] == "answer" and data["affordance"] == frozenset()
+    shock = g.Floor(outside=1).law(g.x0()["world"], random.Random(0))
+    ((key, value),) = shock.change.items()  # one more defect on one record, within K_ext
+    assert value == g.x0()["world"][key][0] + 1 and shock.disposition == "answer"
+    assert data["weights"] == g.LAMBDA and all(nu == g.LAMBDA for nu in g.NU.values())
+    q = {"stages": {"c1": "review"}, "defects": {"c1": 2}}
+    assert [o(q) for o in data["oracle behaviour"]] == [1, 1, 2]  # functions of their inputs
+    assert data["interleaving"] == {"psi": g.uniform, "lag": 0, "every": 4, "seed": 0}
+    assert data["initial state"] == g.x0() and g.potential(g.ex_losses(g.x0())) == 22
+    assert data["persistence"] == {"chi": True, "N_B": ()}
+    _, out = Evaluator(floor.binding(), **BASE).step(g.x0(), g.ask("ana", Act("take", "c1")))
+    seen = {k: (r.value, r.token) for k, r in out["observe.observation"].items()}
+    assert data["observer's fidelity"] == floor.observe and seen == g.x0()["world"]  # exact
+    assert out["observe.afforded"] is True
+
+
+@pytest.mark.parametrize("seed", [0, 1, 2])
+def test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_the_potential_falls(
+    seed,
+):
+    p = g.play(g.Floor(seed=seed))
+    windows = g.windows(p.floor.store)
+    assert len(windows) >= 3 and all(w.residual == ZERO for w in windows)  # Proposition 7 (a)
+    assert any(w.expected != ZERO for w in windows)
+    assert all(g.potential(w.expected) >= 0 for w in windows)  # Proposition 7 (b)
+    measured = [g.potential(L) for L, _ in g.measured(p.floor.store)]
+    assert measured == sorted(measured, reverse=True) and measured[0] == 22 and measured[-1] == 0
+    assert g.measured(p.floor.store) == g.measured_from_replies(p)  # events and replies agree
+
+
+def test_the_expected_reduction_counts_only_the_estimates_of_landed_actions():
+    floor = g.Floor()
+    ev, x = Evaluator(floor.binding(), **BASE), g.x0()
+    moves = [
+        ("cy", Act(g.A_Y)),
+        ("ana", Act("take", "c2")),
+        ("ana", Act("fix", "c2", {"defects": 2})),
+    ]
+    for actor, u in [*moves, ("bo", Act("submit", "c2")), ("cy", Act(g.A_Y))]:
+        x, _ = ev.step(x, g.ask(actor, u))
+    rule_refused = [z for z in floor.store if z.env.kind == "refusal" and z.env.n == 2]
+    assert rule_refused and rule_refused[0].payload["decision"].refusals[0][0] == "rule check"
+    (w,) = g.windows(floor.store)  # the refused fix's estimate (+2 defects) is left out
+    assert w.expected == (2, -1, 0) and w.residual == ZERO
+
+
+def test_finite_improvement_held_and_better_replies_reached_an_admissible_equilibrium():
+    p = g.play(g.Floor())
+    assert len(g.reachable(p.floor)) == 100  # finitely many states, so finitely many values of J
+    d = g.diagnose(p)
+    assert d.failed == ()  # the conditions held, and what followed:
+    assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving proposal
+    assert g.improving(p.floor, p.trajectory[-1]) == []  # an admissible-local minimiser of J
+    assert len(p.floor.store) == sum(
+        len(v["raise events.events"]) for v in p.steps
+    )  # listings: none
+    assert g.potential(g.ex_losses(p.trajectory[-1])) == 0  # here also global; not claimed
+
+
+def test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium():
+    p = g.play(g.Floor(queue=g.WorkQueue(nu=dict.fromkeys(g.TAU, (-1, -1, -1)))))
+    assert p.trajectory[-1]["held"].sigma == g.x0()["held"].sigma  # it runs, and nothing moves
+    d = g.diagnose(p)
+    assert d.failed == ("directional rules with ν = λ",)
+    assert d.followed["rest point under the rule"] and not d.followed["admissible equilibrium"]
+    assert ("ana", Act("take", "c1")) in g.improving(p.floor, p.trajectory[-1])  # in U_α; J falls
+
+
+def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates():
+    p = g.play(g.Floor(outside=0.5))
+    assert any(s.change for s in p.shocks) and len(p.steps) == len(p.trajectory) - 1
+    assert any(w.residual != ZERO for w in g.windows(p.floor.store))
+    measured = [g.potential(L) for L, _ in g.measured(p.floor.store)]
+    assert any(b > a for a, b in pairwise(measured))  # the measured potential rose
+    d = g.diagnose(p)
+    assert {"no outside change raises J∘ex", "λᵀRes_j ≤ 0 in every window"} <= set(d.failed)
+    assert not d.followed["J∘ex non-increasing"]
+
+
+def test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears():
+    p = g.play(g.Floor(lag=2))
+    assert max(p.ages) == 2 and 0 in p.ages[3:]  # stale listings, and fresh ones after a refusal
+    assert any(not isinstance(v["decide.decision"], Permit) for v in p.steps)
+    d = g.diagnose(p)
+    assert d.failed == () and d.weakened["wasted moves"] > 0  # 6.7's weakening, not a failure
+    assert d.followed["admissible equilibrium"]
+    assert all(w.residual == ZERO for w in g.windows(p.floor.store))
+
+
+def test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_under_outside_change():
+    floor = g.Floor()
+    states = g.reachable(floor)
+    assert list(g.marden(floor, states)) == []
+    *_, before, after = next(g.marden(floor, states, g.defect_on("c2")))
+    assert after > before
+
+
+def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
+    ev = Evaluator(g.Floor().binding(), **BASE)
+    x, _ = ev.step(g.x0(), g.ask("ana", Act("take", "c2")))
+    menu = [*g.menu(WORKER, x), Act("approve", "c2"), Act(g.A_Y), None]
+    phi = [g.phi(ev, x, "ana", u) for u in menu]
+    utility = {(b, k): g.utility(ev, x, "ana", u, b) for b in g.ACTORS for k, u in enumerate(menu)}
+    for b in g.ACTORS:  # the identity 6.4 states: common utilities, so J ∘ ex is exact
+        for i in range(len(menu)):
+            assert all(utility[b, k] - utility[b, i] == phi[i] - phi[k] for k in range(len(menu)))
+    none = g.successor(ev, x, "ana", None)
+    assert g.successor(ev, x, "ana", Act("approve", "c2")) == none  # (a) outside U_α
+    assert g.successor(ev, x, "ana", Act("fix", "c2", {"defects": 2})) == none  # (a) rule refused
+    assert phi[-2] == phi[-1]  # (b) the measurement is neutral
+    gains = set()
+    for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
+        _, out = ev.step(x, g.ask("ana", u))
+        if out["land.answer"] and out["land.answer"].kind in g.LANDED:
+            gains.add(g.potential(out["loss evaluation.estimate"][1]))
+            assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
+    assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
