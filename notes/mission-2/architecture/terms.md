@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP13 unit U6 (deliverable D-6 of `work-packages/WP13-scope-of-work.md`, default 7; `AGENTS.md` says Mission 2's terms come with D-2). A proposal with the rest of D-2; awaits its fresh review. |
+| **Status** | WP13 unit U6 (deliverable D-6 of `work-packages/WP13-scope-of-work.md`, default 7; `AGENTS.md` says Mission 2's terms come with D-2). Reviewed fresh and merged into dev at 3d7f3b11. A proposal with the rest of D-2, for the chief engineer's architecture review at M5. |
 | **Scope** | The terms of `MISSION-2.md` (Intent, Goals, Requirements, Definitions) and those the architecture records introduce or sharpen. `glossary.yaml` stays the first mission's and is not edited; where a word means something else there, the second table says so. |
 | **Reading** | "Where defined" is a section of `MISSION-2.md` or a record in `notes/mission-2/architecture/` (`functional.md`, `logical.md`, `coupling-analysis.md`, a study under `trade-studies/`). F-, LB-, OB-, LR- and CA- ids are those records'. Meanings are in Mission 2's sense and restate the records; none is a new decision. |
 

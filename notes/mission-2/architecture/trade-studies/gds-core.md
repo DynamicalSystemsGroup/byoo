@@ -56,7 +56,7 @@ A dependency on the package is outside the table: the mission excludes it.
 
 Throwaway script, not kept. Method: Python `random`; weights, 20,000 draws of independent exponential(1) values normalised to sum 1 (Dirichlet(1)), seed 1; cells, 20,000 draws in which every cell of every option shifts independently by -1, 0 or +1 with equal probability, clipped to 1 to 5, at the base weights, seed 2 (reseeded before each); totals rounded to 9 decimals and a tie goes to the first-listed option; single-weight sweeps in steps of 0.001 with the other weights rescaled in proportion. Shares are rounded.
 
-- G2 leads G3 by 0.40, the narrowest lead in the four studies. Random weights (20,000 draws): G2 100%. Cells varied by one point: G2 84%, G3 16% (3% of draws tie and go to G2 as first-listed; with ties counted apart, G2 81%, G3 16%). No single weight moves G2 from first except an alignment weight above 0.70 (to G1).
+- G2 leads G3 by 0.40, the narrowest lead among U3's four studies (blocks and metrics, domain interface, oracles, and this one); two of U4's studies lead by less (the logging form by 0.10 and the MCP line by 0.15). Random weights (20,000 draws): G2 100%. Cells varied by one point: G2 84%, G3 16% (3% of draws tie and go to G2 as first-listed; with ties counted apart, G2 81%, G3 16%). No single weight moves G2 from first except an alignment weight above 0.70 (to G1).
 - G2 and G3 differ on only three cells (state model, alignment, SOP wording). If criterion 5 is dropped as not traced to a mission G or R (weights rescaled), G2 still leads, 4.17 to 3.94: the answer holds, but only just.
 - A fair reading: the value of G2 over G3 is small, and the cost low. The decisive result is G1 last.
 

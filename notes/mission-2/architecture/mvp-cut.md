@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP13 unit U6 (deliverable D-5 of `work-packages/WP13-scope-of-work.md`; serves WP13 G5, R-10), a record under mission D-2 (`MISSION-2.md`). **A proposal. The decision is the chief engineer's, at the architecture review (M5)** (WP13 OD1, resolved (a) in `work-packages/WP13-decisions.md`). Awaits its fresh review. |
+| **Status** | WP13 unit U6 (deliverable D-5 of `work-packages/WP13-scope-of-work.md`; serves WP13 G5, R-10), a record under mission D-2 (`MISSION-2.md`). **A proposal. The decision is the chief engineer's, at the architecture review (M5)** (WP13 OD1, resolved (a) in `work-packages/WP13-decisions.md`). Reviewed fresh and merged into dev at 3d7f3b11. D-2 is a proposal for the chief engineer's architecture review at M5. |
 | **Why it exists** | Directions 55 to 57 aim Mission 2 at a minimum viable product with the smallest core that serves it, and the package was brought in line with them by putting three cuts to him: the catalogue fit check, the representations and mission R-9's log store (`work-packages/MISSION-2-decisions.md`, 25 Dec, 17:04). This record lays each out. |
 | **Not here** | Contracts and the fit check itself (WP14); physical choices (phase 3); any change to `MISSION-2.md`. A cut that departs from the mission's text becomes a change to it only by his decision. |
 

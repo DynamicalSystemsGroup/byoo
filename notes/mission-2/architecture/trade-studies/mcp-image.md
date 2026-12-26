@@ -87,10 +87,26 @@ Packaging (weights as above): **P1 4.55** (a5, b4, c5, d4), **P2 2.55** (a3 in-p
 
 ## Robustness
 
-- **The verdict is robust.** C scores 2.35 and trails by 1.7 or more; no single weight change lifts it (M1 at 100 still leaves A and B on top). D passes A only if M3 and M7 are both weighted near zero, and even then trails B.
-- **A against B is too close to call.** B leads by 0.15. One point off B on M2, M3 or M5 ties it with A; on M1, A leads. A leads if M6 exceeds about 22 (base 10) or M7 exceeds about 16 (base 10); B's lead holds for M2 at least 8. Random weights (20,000 draws): B 47%, A 45%, D 8%. Each score shifted by -1, 0 or +1 (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 20261226; a tie shares the draw): B 65%, A 34%, D 1%.
+**Method (rerunnable).** Single-weight sweep: for each criterion in turn its weight runs from 0 to 100 and the other criteria of its group (M1 to M7 for the line, P-a to P-d for packaging) keep their base proportions and are rescaled to sum to 100 minus that weight; totals are recomputed from the Scores table (weighted mean of the scores) at every point, and the flip point is the weight at which another option first leads (a crossing of two totals, solved exactly; the sweep is checked on a 0.01 step). A tie at a weight is not a lead. Scores are not changed.
+
+| Criterion (base) | Flip point of the leader (B for the line, P1 for packaging) |
+|---|---|
+| M1 (25) | none in 0 to 100 (B leads throughout; at 100, A, B and D tie at 5) |
+| M2 (15) | below 8.1, A leads; B from there up |
+| M3 (15) | none in 0 to 100 (at 0, A and B tie; B leads above) |
+| M4 (10) | above 50, D leads |
+| M5 (15) | none in 0 to 100 (at 100, A and B tie at 5) |
+| M6 (10) | above 21.7, A leads; above 45.5, D leads |
+| M7 (10) | above 16.3, A leads |
+| P-a (35) | none in 0 to 100 (P1 leads throughout; at 100, P1 and P3 tie) |
+| P-b (25) | none in 0 to 100 (at 100, P1 and P3 tie) |
+| P-c (20) | below 7.7, P3 leads |
+| P-d (20) | above 42.9, P3 leads |
+
+- **C is never first.** It trails by 1.7 or more at base weights and leads under no single weight in 0 to 100.
+- **A against B is too close to call.** B leads by 0.15; the table gives the single weights at which A takes the lead (M2 low, M6, M7). One point off B's score on M2, M3 or M5 ties it with A; on M1, A leads.
+- **Random weights** (20,000 draws, each weight exponential): B 47%, A 45%, D 8%. **Each score shifted by -1, 0 or +1** (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 20261226; a tie shares the draw): B 65%, A 34%, D 1%.
 - **Flip point named:** a spike migrating the seam to 2.x (RS5 read the migration guide to half; no SDK code read) that finds more than a one-point cost on M3 or M7 returns the line to 1.x.
-- **Packaging:** P1 holds on all weights except P-d above 43 (P3 leads) and P-c below 8 (P3 leads).
 
 ## Recommendation
 

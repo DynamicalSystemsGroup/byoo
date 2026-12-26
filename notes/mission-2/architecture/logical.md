@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP13 unit U2 (deliverable D-2 of `work-packages/WP13-scope-of-work.md`; serves WP13 G2, G5), a record under mission D-2 (`MISSION-2.md`). Awaits its fresh review. |
+| **Status** | WP13 unit U2 (deliverable D-2 of `work-packages/WP13-scope-of-work.md`; serves WP13 G2, G5), a record under mission D-2 (`MISSION-2.md`). Reviewed fresh and merged into dev at 3d7f3b11. D-2 is a proposal for the chief engineer's architecture review at M5. |
 | **Level** | Logical: the structure that serves the functional architecture (`functional.md`), firm only where a function needs it; physical left free (`notes/architecture-practice.md`). |
 | **Frame** | A minimum viable product that the chief engineer can use to instantiate MCP servers as executable SOPs; a core as small and simple as it can be made; examples as fixtures and demonstrations; Mission 2 supersedes Mission 1 (directions 55 to 57). |
 | **Test for every block** | Outside the core package unless needed there (direction 57), the need stated for each block kept. |
@@ -116,7 +116,7 @@ Cited to `notes/mission-2/research/catalogue/summary.md`, "Lessons for WP13". L1
 | LR-2 | **One authority per kind of fact (L2).** Every kind in the domain ontology names exactly one authority, a binding to one adapter. A system that merely holds a copy is not an authority: a fact reaches it only by the declared action that moves it. | L2; F-B5, F-B24; mission G3, R-6 |
 | LR-3 | **Assembly refuses none or two authorities (L2).** LB2 counts the authorities declared for each kind and refuses the class where the count is not one, naming the kind and the fault (a typed conformance finding, LB3). This is the check mission R-6 names; it needs no adapter, since it reads declarations only. | L2; F-B1, F-B5; mission R-6, R-1 |
 | LR-4 | **No concept for an adapter's grain.** The grain of outside-change notice (per fact, per kind, per commit) is the adapter's and U3's domain-interface study's. LB12 requires only that an observation carry a version token, a source and a time, so that the pipeline's stale test and the notice of outside change work for any grain. | L3; F-B22, F-B23, F-B19 |
-| LR-5 | **AICC loops inside lifecycle stages (L5).** A stage of a lifecycle (LB4) may contain AICC loops (LB5). An AICC step is not a stage, has its own status, and moves only by a guarded move. A case's position is therefore a stage and, inside it, a loop step with its status; no per-record status exists in the base (decision in section 4, CN-14). Whether one lifecycle may nest inside a step of another (the misfit `ai-evaluation` raises) is the blocks-declaration study's (`notes/mission-2/architecture/trade-studies/blocks-and-metrics.md`, U3, forthcoming): this file keeps the position type open to it and decides nothing. | L5; F-B9, F-B11; mission G2, R-3 |
+| LR-5 | **AICC loops inside lifecycle stages (L5).** A stage of a lifecycle (LB4) may contain AICC loops (LB5). An AICC step is not a stage, has its own status, and moves only by a guarded move. A case's position is therefore a stage and, inside it, a loop step with its status; no per-record status exists in the base (decision in section 4, CN-14). Whether one lifecycle may nest inside a step of another (the misfit `ai-evaluation` raises) is the blocks-declaration study's (`notes/mission-2/architecture/trade-studies/blocks-and-metrics.md`, U3): this file keeps the position type open to it and decides nothing. | L5; F-B9, F-B11; mission G2, R-3 |
 | LR-6 | **Refusals name, never copy.** A refusal or finding names the check, the kind and the declared names; it never carries the offending value. This is a design decision under direction 57, not a requirement of F-B20 or mission R-5: what a refusal shows is bounded by construction and the base needs no text-bounding block (section 3, CN-65). It fits F-B21, whose reasons for a refusal are the checks that failed and the names involved; an operator who needs the value reads it in the system that holds it. | F-B20, F-B21; mission R-5, G6; direction 57 |
 | LR-7 | **The core serves through one interface.** Every surface (MCP, command line, any later one) is an adapter over LB13; no surface reaches inside the core, and the core knows no surface. | F-B4, F-B39, F-I1; mission R-2, G1 |
 
@@ -163,7 +163,7 @@ The test is direction 57's: outside the core unless needed there. "Core" below m
 | Authority per kind of fact | Core: the check (LB2) and the declaration slot (LB12). Content: the class's domain ontology | LR-2, LR-3: only the base can refuse none or two | mission R-6 |
 | Event envelope | Core (LB10) | Section 3.1, CN-57 | mission R-9 |
 | Operations interface | Core (LB13) | Mission R-2 makes the command line an adapter over the same interface as the MCP server, so one protocol-free interface must exist, and only the core can state it for every surface; it is a set of operations, not a server | mission R-2, G6, R-4; F-B21, F-B39 |
-| MCP server | Outside (OB5), over the core's operations interface (LB13) | The core states what an instance does and offers it as LB13; it needs no protocol to do so (LR-7). Whether the core needs the MCP SDK is U4's (`trade-studies/mcp-image.md`, forthcoming; mission R-12). The logical need found here is none: no function of F-B1 to F-B38 needs a protocol library. The dependency verdict is U4's and may differ for a physical reason this file does not see | mission R-2, R-12, G6; F-B4, F-B39 |
+| MCP server | Outside (OB5), over the core's operations interface (LB13) | The core states what an instance does and offers it as LB13; it needs no protocol to do so (LR-7). Whether the core needs the MCP SDK is U4's (`trade-studies/mcp-image.md`, U4; mission R-12). The logical need found here is none: no function of F-B1 to F-B38 needs a protocol library. The dependency verdict is U4's and may differ for a physical reason this file does not see | mission R-2, R-12, G6; F-B4, F-B39 |
 
 ### 3.3 The audit's other rows, by destination
 
@@ -308,11 +308,11 @@ A `src` layout with a public API apart from private modules and NumPy-style docs
 
 | Point | Where it goes |
 |---|---|
-| Whether one lifecycle may nest inside a step of another (LR-5) | U3, `trade-studies/blocks-and-metrics.md` |
-| The MCP SDK's place and line, and per-instance process or multi-class server | U4, `trade-studies/mcp-image.md` |
-| The logging form: envelope fields, hash chain or none, what the store interface must cover beyond RS4's list | U4, `trade-studies/logging-form.md` |
-| The domain interface across four representations, and any runner several share (CN-34) | U3, `trade-studies/domain-interface.md` |
-| The order of checks in LB8 and each part's binding at instance level | U5 |
+| Whether one lifecycle may nest inside a step of another (LR-5) | Answered by `trade-studies/blocks-and-metrics.md`, Recommendation (A1: no nesting; nested procedures are two classes) |
+| The MCP SDK's place and line, and per-instance process or multi-class server | Answered by `trade-studies/mcp-image.md`, Recommendation (SDK in the surface, never the core; one process per instance; the line is D-4's) |
+| The logging form: envelope fields, hash chain or none, what the store interface must cover beyond RS4's list | Answered by `trade-studies/logging-form.md`, Alternatives and Recommendation |
+| The domain interface across four representations, and any runner several share (CN-34) | The interface is answered by `trade-studies/domain-interface.md`, Recommendation (D1); whether representations share a runner stays open (the study does not treat it; CN-34 is outside the core, section 3.1) |
+| The order of checks in LB8 and each part's binding at instance level | Answered by `coupling-analysis.md`, sections 4 and 3 |
 | Where a case's position lives and how it survives a restart: the base must not assume the full state persisted (F-B28), and no record yet says whether positions are rebuilt from the log (RS4's read by case and time range) or held in working state | WP14 and phase 3 |
 | Whether the pipeline's judge refuses only findings introduced by an action (CN-50's closure idea), a behaviour not required by a mission requirement | WP14 |
 | A deviation with an expiry (a time condition beyond mission R-8) | WP14, with the catalogue fit check |

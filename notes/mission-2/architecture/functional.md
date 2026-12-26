@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP13 unit U1 (deliverable D-1 of `work-packages/WP13-scope-of-work.md`; serves WP13 G1, G5), a record under mission D-2 (`MISSION-2.md`). Awaits its fresh review. |
+| **Status** | WP13 unit U1 (deliverable D-1 of `work-packages/WP13-scope-of-work.md`; serves WP13 G1, G5), a record under mission D-2 (`MISSION-2.md`). Reviewed fresh and merged into dev at 3d7f3b11. D-2 is a proposal for the chief engineer's architecture review at M5. |
 | **Level** | Functional: what the system is intended to do and refuse, stated firmly enough that WP14's contracts and the later tests are written against it (`notes/architecture-practice.md`). Logical statements appear only where a function needs them. Nothing physical is required. |
 | **Frame** | Mission 2 aims at a minimum viable product that the chief engineer can use to instantiate MCP servers as executable SOPs; the core is as small and simple as it can be made; examples serve as test fixtures and as demonstrations; Mission 2 supersedes Mission 1 (directions 55 to 57). |
 | **Not here** | Blocks and the core boundary (U2); the domain-interface, oracle, logging-form, packaging and role studies (U3, U4); the coupling matrix and the order of checks (U5); the cut (U6); interface contracts and the catalogue fit check (WP14). |
