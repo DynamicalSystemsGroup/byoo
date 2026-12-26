@@ -446,7 +446,9 @@ requirements:
       as-if belief x̃, which takes the values the proposal declares for its writes, not the bound
       effect known only at landing, and moves the case to τ_a(σ_c, p). It shall be computed only
       inside the check of an action in dom(rule), write nothing to the state, and reach only the rule
-      check and raise events, never decide, land or advance.
+      check and raise events, never decide, land or advance; the rule check's verdict on it does
+      reach decide, so forecasts affect decisions while a prediction is never written as a measured
+      value (4.6; 10:27).
     traces_to: [CON-8, CON-16, mission R-7]
     realised_by:
       sections: ["2.3", "4.2", "4.6"]
