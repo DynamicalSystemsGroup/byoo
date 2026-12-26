@@ -23,7 +23,7 @@ All files are under `contracts/`. The version is the contract's own Version line
 | C-P1 | `parts.md`, "C-P1 The base with the domain ontology" | 0.2 | rec 2, rec 4 |
 | C-P2 | `parts.md`, "C-P2 The base with the process ontology" | 0.3 | rec 1 |
 | C-P3 | `parts.md`, "C-P3 The base with the metric vector" | 0.1 | rec 1, rec 3, rec 4 |
-| C-P4 | `parts.md`, "C-P4 The base with the logging policy" | 0.1 | rec 5; item (b) |
+| C-P4 | `parts.md`, "C-P4 The base with the logging policy" | 0.2 | rec 5; item (b) |
 | C-P5 | `parts.md`, "C-P5 The base with the role policy" | 0.1 | rec 7; item (a) |
 | C-K1 | `couplings.md`, "C-K1 Role–process coupling" | 0.1 | rec 7, rec 1; item (a) |
 | C-K2 | `couplings.md`, "C-K2 Process–domain coupling, with what each stage and step may write" | 0.2 | rec 1, rec 2, rec 4 |
@@ -37,7 +37,7 @@ All files are under `contracts/`. The version is the contract's own Version line
 | C-B4 | `bindings.md`, "C-B4 Identity and role authority" | 0.1 | rec 7; item (a); points 2, 13, 17 |
 | C-B5 | `surface.md`, "C-B5 The MCP surface: the operations interface and the action contract" | 0.3 | rec 2, 3, 5, 6, 7; item (a); direction 57; points 1, 3, 6, 7, 14, 17 |
 
-Sixteen rows: five part contracts, six couplings and five bindings (mission D-3). The conventions, the version rule, the change rule and the refusal types are `contracts/README.md`. Seven contracts are at 0.2 or above because of the fit check's revisions and WP14-TIDY's gaps (`WP14-decisions.md`, 07:08 and 07:12); none is at 1.0, which the ACE sets when the review closes.
+Sixteen rows: five part contracts, six couplings and five bindings (mission D-3). The conventions, the version rule, the change rule and the refusal types are `contracts/README.md`. Eight contracts are at 0.2 or above because of the fit check's revisions and the gaps WP14-TIDY and WP14-TIDY2 closed (`WP14-decisions.md`, 07:08 and 07:12; C-P4 is at 0.2 by TIDY2's commit c8bfa207, which the gate merges with this unit); none is at 1.0, which the ACE sets when the review closes.
 
 ## 3. The 21 open points (WP14 R-7)
 
@@ -237,7 +237,7 @@ Each rests on a boundary the contracts state; confirming it leaves the contracts
 
 **Two residuals of other dispositions** (`fit-check.md` section 3, last bullets).
 
-- *A gate on a nonzero tolerance* (M10, point 9). The recast carries a tolerance of zero. Options: keep the recast (one home for the number, the derived kind); add a fourth improvement setting (one more rule in LB9 and one more name C-K4 may cite; no new coupling; it changes mission G4 and C-K4.3, C-P3.5 and C-K4.8, which say three settings); hold the threshold in the derived kind (two homes for one number, which `fit-check.md` rejects). Revision on the fourth setting: C-K4 and C-P3 raised, C-K2.4's wording and the fit check's point 9.
+- *A gate on a nonzero tolerance* (M10, point 9). The recast carries a tolerance of zero. Options: keep the recast (one home for the number, the derived kind); add a fourth improvement setting (one more rule in LB9 and one more name C-K4 may cite; no new coupling; it changes mission G4, and C-K4.3 and C-P3.5, which say three settings; C-K4.8 already names a fourth setting as his at M5); hold the threshold in the derived kind (two homes for one number, which `fit-check.md` rejects). Revision on the fourth setting: C-K4 and C-P3 raised, C-K2.4's wording and the fit check's point 9.
 - *A write checked against a level's stricter shape* (M12). The recast gates the advance out of a level, as the outline does. Checking every write needs a read of the state as if the action had landed, which has no adapter side (C-B1, "Left out"; rec 2). Options: leave it a phase 3 gap; or ask rec 2's interface for an as-if read (C-B1 gains a call and C-K2, C-K3 and C-B5.14 follow).
 
 > **Recommendation: confirm X1 to X8 as out of scope** (the fit check's and the ACE's 07:03 ruling); **keep the recast with a tolerance of zero**, since one outline needs the gate and its tolerance is inferred; **leave the as-if read a named gap for phase 3.**
@@ -284,9 +284,9 @@ The items follow the same rule. Item (a): C-P5, C-K1, C-B4, C-B5. Item (b): C-P4
 
 **A defect in a WP13 record.** `coupling-analysis.md` numbers the action steps two ways: 1.5 (CA-24 to CA-30) has five steps, "land" as step 4 and "log" as step 5 and the estimate as step 3; section 4 has six, with "decide" as step 4, "land" 5 and "log" 6. Section 2.4 and CA-30 use both. The contracts cite steps by name.
 
-**A tension for him.** F-B31 has the base log exactly what the policy says, nothing more; F-B34 (mission R-8) has a declared deviation always logged. C-P2.7 settles it by logging a deviation that lands even where the policy names no trigger for it, as one of the base's own events (C-P4.2, C-K5.6, C-B5.18). C-P4.1 and its test form ("an empty policy writes nothing") state no such exception, so a deviation under an empty policy is logged by C-P2.7 and not by C-P4.1. Options: keep C-P2.7 and add the exception to C-P4.1 (one exception to "nothing more"); or have assembly refuse a class whose policy omits the deviation event (the policy stays exact and "always" holds by refusal, at the price of a trigger in every class that declares a deviation). Contracts: C-P2.7, C-P4.1, C-P4.2, C-K5.6, C-B5.13, C-B5.18.
+**A tension for him.** F-B31 has the base log exactly what the policy says, nothing more; F-B34 (mission R-8) has a declared deviation always logged. C-P2.7 settles it by logging a deviation that lands even where the policy names no trigger for it, as one of the base's own events (C-P4.2, C-K5.6, C-B5.18). WP14-TIDY2 (c8bfa207) has since stated that exception in C-P4.1 (now 0.2), so the contracts agree with each other; what stays for M5 is the tension between the two F-ids. Options: keep the contracts as they now read (one declared exception to "nothing more"); or have assembly refuse a class whose policy omits the deviation event (the policy stays exact and "always" holds by refusal, at the price of a trigger in every class that declares a deviation). Contracts: C-P2.7, C-P4.1, C-P4.2, C-K5.6, C-B5.13, C-B5.18.
 
-> **Recommendation: keep C-P2.7 and state the exception in C-P4.1**, so that mission R-8's "always" holds with no burden on every policy.
+> **Recommendation: keep C-P2.7 with the exception in C-P4.1 as TIDY2 states it**, so that mission R-8's "always" holds with no burden on every policy.
 
 **A gap against mission R-8.** The contracts name the provenance kind "reported" (C-B3.2) but give no way to cause it without a new declaration form (`fit-check.md` section 6; M6, X7). Options are X7's in 4.12.
 
@@ -295,7 +295,7 @@ The items follow the same rule. Item (a): C-P5, C-K1, C-B4, C-B5. Item (b): C-P4
 **Other items in the contracts, for the ACE.**
 
 - C-B5.5: positions and versions in force are readable by any verified identity, with no role check; a class that wants more declares reads as actions. `contracts/surface.md` suggests the ACE consider saying this in the review package; it is said here.
-- `contracts/couplings.md` section 2 says the matrix is versioned with C-K1 to C-K6 "at 0.1"; C-K2, C-K3 and C-K4 are now 0.2.
-- `contracts/surface.md`, "For the ACE", still names two items the contracts have since settled: how a case starts (C-P2.10) and the F-B31 against F-B34 reading (C-P2.7, C-K5.6; see above).
-- `WP14-scope-of-work.md`, default 3, says a change that alters an invariant raises the major; `contracts/README.md` section 3 follows the ACE's ruling of 07:03 (the minor before 1.0). The ruling governs; the scope's text is stale (WP14's own record, not a WP13 record).
+- Three items this package first listed (C-P4.1 against C-P2.7, the matrix's version line, and `contracts/surface.md`'s stale items on the case start and deviation logging) were fixed by WP14-TIDY2 (c8bfa207) and are not findings now.
+- A write a system declines for a reason other than a token mismatch: `contracts/bindings.md` (C-B1, "Refusals" and "Gaps and terms") still says it has no refusal type. C-B1.7 and C-B5.15 cover it as a declared outcome (deferred, staged or compensated, named on the result), not a type, so the gap is closed unless he wants a type; that is the same choice as 4.13, option 1, and the bindings line is stale.
+- `WP14-scope-of-work.md`, default 3, says a change that alters an invariant raises the major; `contracts/README.md` section 3 follows the ACE's ruling of 07:03 (the minor before 1.0). The 07:03 ruling supersedes the scope's default 3 (WP14's own record, not a WP13 record).
 - Gaps the contracts name and do not fill: the time slice of a partition; the partition of an event that belongs to no case; what the envelope's actor field holds for a call refused before identification; the source of the oracle's probe batch; whether an adapter can state its affordance on request; how a grant names a deviation place (C-K1.6, F-C6). Each is in `contracts/bindings.md`, `surface.md` or `couplings.md`.
