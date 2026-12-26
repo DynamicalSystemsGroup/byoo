@@ -25,7 +25,7 @@ The architecture is to be rebuilt level by level, from conceptual through functi
   - world-admissible and protocol-admissible actions (10:05);
   - the losses (09:05), which may read case positions as well as domain facts (OD3), and their estimates; two operations held apart (OD4, sharpened at 10:27): the estimate, the loss a proposed action would produce and so its $\Delta$, a pure computation inside the check that writes nothing; and the measurement of the current state's losses, an action of its own, on demand, that writes them to the shared state, with process rules on when it must be called;
   - identity, attribution and role-based permission (09:43; 09:50), with grants that may name a stage (OD1) and a role policy that may be empty, meaning one role held by every verified actor (OD2);
-  - logging as the system's record of its own behaviour (09:53; 09:54);
+  - logging as the system's record of its own behaviour (09:53; 09:54), whose policy may record an action's expected consequences, its estimate, as the justification for taking it (10:28);
   - one step and a trajectory, as a discrete event system (10:01).
 
   Every function and data type is stated as abstract (the base's), concrete (a class's) or bound (an instance's) (10:13).
