@@ -15,6 +15,7 @@ from dataclasses import replace
 import pytest
 from functional import byoo
 from functional import model as m
+from functional.examples import eligibility, game, letters
 from functional.gds_bridge import build, verify
 from functional.glossary import ROOT
 from functional.model import Block, NullFill, Port, Role, Tier, Wire
@@ -199,6 +200,21 @@ def test_the_minimal_class_reduces_to_the_spec_s_reduced_step(verbose):
 def test_the_positions_only_variant_also_removes_w19():
     step = byoo.minimal(verbose=False, null_couplings=("C-K2",)).reduce()
     assert ids(step) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
+    verified(step)
+
+
+WORKED = {
+    "letters": lambda v: letters.Office(verbose=v),
+    "eligibility": lambda v: eligibility.Board(verbose=v),
+    "game": lambda v: game.Floor(verbose=v),
+}
+
+
+@pytest.mark.parametrize("verbose", [True, False])
+@pytest.mark.parametrize("name", WORKED)
+def test_the_letters_eligibility_and_game_classes_steps_pass_gds_core_verification(name, verbose):
+    step = WORKED[name](verbose).binding().reduce()
+    assert ("verbose persistence" in {b.name for b in step.blocks}) is verbose
     verified(step)
 
 

@@ -84,7 +84,7 @@ The process ontology gives the laws of motion: which actions exist, where they a
 - $A$ is the actions, $P_a$ the parameters of action $a \in A$, and $\mathrm{Aff}_P(\zeta) \subseteq A$ the actions afforded at position $\zeta$: at $\varnothing$, the start actions of the entry stages $S_0$ (C-P2.8, C-P2.10).
 - $\tau_a(\zeta, p) \in \Sigma$ is where action $a$ moves a case.
 - $\mathrm{guard}(a)$ lists pairs of a strength and a named condition $\varphi \in \mathcal C$ (C-P2.5).
-- $\mathrm{Pl}$ is the places where a relaxation is declared, $\mathrm{Pl}_{\zeta}$ those at position $\zeta$, and $\mathrm{cov}(\varpi)$ the guards a relaxation at place $\varpi$ departs from (C-P2.7).
+- $\mathrm{Pl}$ is the places where a relaxation is declared, $\mathrm{Pl}_{\zeta}$ those at position $\zeta$, and $\mathrm{cov}(\varpi)$ the guards a relaxation at place $\varpi$ departs from (C-P2.7). Both default to empty: a class that declares no place declares no relaxation, and every proposal is then ordinary.
 
 A proposal $u \in \mathcal U$ is an ordinary one $(a, p, c)$, a relaxation $(a, p, c, \varpi, \mathrm{why})$ with a rationale, or the measurement $a_y \notin A$ (section 2.3), which the base supplies whenever the metric part is not null and which names no case. $\iota(u) \in A \cup \mathrm{Pl} \cup \{a_y\}$ is the name the role check reads: the action's, the place's for a relaxation, or $a_y$.
 
@@ -117,7 +117,7 @@ Departure DEP-21. C-B5.15's test has the position follow a declined write "as th
 | $C$; $c$ | the case ids the instance holds; one | bound | LB7 |
 | $A$; $P_a$; $\mathrm{Aff}_P$; $\tau_a$ | actions; parameters; $\Sigma_\varnothing \to 2^A$; $\Sigma_\varnothing \times P_a \to \Sigma$ | concrete | C-P2; C-B5.6 |
 | $\mathcal C$, $\varphi$; $\mathrm{guard}$ | named conditions $\hat X \times C \to \mathbb B_?$, read at the proposal's case on the belief before the step, never on its parameters; lists of strength and condition | concrete | C-P2.5; C-K2.3 |
-| $\mathrm{Pl}$; $\mathrm{cov}$ | relaxation places; the guards each departs from (gap G-4) | concrete | C-P2.7 |
+| $\mathrm{Pl}$; $\mathrm{cov}$ | relaxation places, empty by default; the guards each departs from (gap G-4) | concrete | C-P2.7 |
 | $\mathcal U$; $\iota$; $a_y$; $\mathrm{why}$ | proposals; the name a grant reads; the measurement; a rationale | abstract | C-B5.6, C-B5.13; 10:26 |
 | $\delta_{a,p}$; $\mathrm{ans}$; $\Omega$, $\omega$ | a landed write's effect; the systems' answer; their dispositions | bound | F-B17; C-B1.7 |
 | $O$ | answers: landed (for the measurement, with nothing written), a declared outcome, stale, cannot be determined, no write | abstract | C-B1.2, C-B1.7, C-B1.10 |
@@ -388,7 +388,7 @@ Proof. The role check reads only W-6, W-15 and W-17: the proposal, $\rho(\alpha)
 
 A block's tier is that of what fills its slot. It is abstract when the base alone fills it, concrete when a class's declarations fill it, and bound when an instance's systems or settings do. The map a block computes may be an abstract construction over its fill, as $U_P^{1}$ is over the process; the block is still concrete. A port takes its block's tier. The tiers are ordered from the base outward: abstract, concrete, bound. A block may use only types of its own tier or of a tier nearer the base: an abstract block abstract types only, a concrete block abstract and concrete ones, and a bound block any (`model.Tier` checks it). This is the one tier order; sections 4.3 and 5.2 apply it.
 
-A null part shows in one of two ways. A block whose outputs reach the decision or the update cannot be left empty, because a null block may feed only null blocks (the null-feed rule of the executable specification). When its part is null, it takes the null filling: the part's empty declarations, as the null columns of sections 2.1 and 2.2 give them, under which the block outputs a constant. Folding a null-filled block puts its constant on its outputs, and each consumer takes that constant in place of the wire (the null-feed rule; FR-48). An output with no consumer in a class has no wire: observe's `last`, for example, when W-20 is absent. A block whose part can be null, and whose outputs reach only droppable blocks and the stores, is dropped instead: it leaves the step with its wires.
+A null part shows in one of two ways. A block whose outputs reach the decision or the update cannot be left empty, because a null block may feed only null blocks (the null-feed rule of the executable specification). When its part is null, it takes the null filling: the part's empty declarations, as the null columns of sections 2.1 and 2.2 give them, under which the block outputs a constant. A concrete block's null filling is the class's; a bound block's is the instance's binding, as oracle calls take the empty family when the metric part is null (`model.Binding`). Folding a null-filled block puts its constant on its outputs, and each consumer takes that constant in place of the wire (the null-feed rule; FR-48). An output with no consumer in a class has no wire: observe's `last`, for example, when W-20 is absent. A block whose part can be null, and whose outputs reach only droppable blocks and the stores, is dropped instead: it leaves the step with its wires.
 
 Ports are written `name: Type`; the types and their tiers are in section 4.3.
 
@@ -425,7 +425,7 @@ Departure DEP-16. `terms.md` maps GDS's exogenous signal and BoundaryAction to a
 
 ### 4.3 The data types and the wires
 
-A type is abstract when the base fixes its form, concrete when a class declares it, and bound when an instance's system does. Three types of the step are not abstract. Credential is bound: its form is the authority's, so, by the tier order of section 4.2, only bound blocks pass it. RawLosses and Payloads are concrete: their forms are fixed by the class's $\mathrm{cond}_i$ and $\mathrm{Log}$, so only concrete or bound blocks use them.
+A type is abstract when the base fixes its form, concrete when a class declares it, and bound when an instance's system does. A class does not narrow a port's type: the step's ports and their types are the base's, and a filling changes neither (`model.Filling`). What an abstract type carries is drawn from the class's declared sets, such as $X_k$ and $P_a$; a per-class data standard for each wire is left to the logical level (section 7.3). Three types of the step are not abstract. Credential is bound: its form is the authority's, so, by the tier order of section 4.2, only bound blocks pass it. RawLosses and Payloads are concrete: their forms are fixed by the class's $\mathrm{cond}_i$ and $\mathrm{Log}$, so only concrete or bound blocks use them.
 
 | Type | Tier | Carries | Section |
 |---|---|---|---|
@@ -809,7 +809,7 @@ Strategies are the agents', outside byoo: people, programs or models. The archit
 
 The arrival order $\psi : \mathbb N \to \mathcal A$ says which actor is processed at each index. It selects only actors who propose, since $\varnothing$ is never processed (section 5.1). With the staleness $n - n'$ of each processed listing, it is the interleaving of section 4.9. One actor moves at each index: the game is played by sequential unilateral moves, as a discrete event system (CON-24).
 
-Departure DEP-14. terms.md gives GDS's Policy and Decision no counterpart, since decisions are the operators' and byoo mediates (Δ-9). Here the base's checks are Policy blocks and $d_n$ the step's decision (sections 1.4 and 4); the actors' proposals are the influence diagram's decision nodes, owned by the actors; and the closed loop fills request with their strategies, as a Policy. byoo still makes no actor's choice. The reading follows the direction of 09:05 to draw a multi-agent influence diagram and map it to a computation DAG; Δ-9 is settled in the glossary (D-3) by the scope's default.
+Departure DEP-14. terms.md gives GDS's Policy and Decision no counterpart, since decisions are the operators' and byoo mediates (Δ-9). Here the base's checks are Policy blocks and $d_n$ the step's decision (sections 1.4 and 4); the actors' proposals are the influence diagram's decision nodes, owned by the actors; and the closed loop fills request with their strategies, as a Policy. byoo still makes no actor's choice. The reading answers the 09:05 direction, which asked that the step be drawn as an influence diagram of several agents with the step's computation graph as its image; Δ-9 is settled in the glossary (D-3) by the scope's default.
 
 ### 6.3 The potential function
 
@@ -1012,7 +1012,9 @@ What this spec leaves to the logical level, by the scope's non-goals.
 | the predecessor link of an entry (C-B3.8, provisional) | 2.4; 4.4 |
 | the schema version of C-B3's table, which versions the hash's byte form | `spec/functional/base.py`, `entry` |
 | the refusal type for a store that declines an append | `contracts/bindings.md`, gaps; 4.5 |
-| the partition of the measurement's event, which belongs to no case (DEP-20) | 4.6; `contracts/bindings.md`, gaps |
+| the partition of the measurement's event, and of a refused measurement's refusal event, both of which belong to no case (DEP-20) | 4.6; `contracts/bindings.md`, gaps |
+| the interface by which a class's declarations reach a bound fill, such as $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ for observe; the executable specification hands the class to the instance's objects | 4.2 |
+| the data standard of each wire's type: the fields and encoding of the abstract types, and of the concrete Payloads and RawLosses a class's $\mathrm{Log}$ and $\mathrm{cond}_i$ fix (CON-28; G-12) | 4.3 |
 | the form of World on W-47 and W-48: a value, or a handle to the systems' shared state | 4.4 |
 | observe's read set for each proposal and across cases: which conditions' $K_\varphi$, which held cases for $\beta_i$, and which records for $\mathrm{Log}$ | 4.2 |
 | the source of the metric's version, which the envelope carries among the versions in force | 2.1; 2.4 |

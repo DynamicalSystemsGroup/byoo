@@ -9,7 +9,7 @@ from __future__ import annotations
 import re
 
 import pytest
-from functional import glossary
+from functional import byoo, glossary
 
 FUNCTIONAL = glossary.ROOT / "notes" / "mission-2" / "functional"
 SPEC = FUNCTIONAL / "spec.md"
@@ -106,6 +106,15 @@ def _names(data) -> set[str]:
         for aka in t["aka"]:
             names |= {re.sub(r" \(.*\)$", "", n).lower() for n in aka["name"].split("; ")}
     return names
+
+
+def test_every_block_and_type_name_of_the_executable_specification_is_bound_by_the_glossary(data):
+    """R-2 over D-5: each block of byoo's step, and each data type on its ports, is a glossary term,
+    symbol or aka name."""
+    names = _names(data) | {t["symbol"].lower() for t in data["terms"]}
+    blocks = [b.name for b in byoo.STEP.blocks]
+    types = sorted({p.type.__name__ for b in byoo.STEP.blocks for p in (*b.inputs, *b.outputs)})
+    assert [n for n in [*blocks, *types] if n.lower().strip() not in names] == []
 
 
 def test_the_terms_in_the_spec_headings_are_glossary_terms(data):

@@ -372,10 +372,10 @@ terms:
     term: 'measurement index'
     symbol: '\mathrm{idx}'
     type: '$Y_\varnothing \to \mathbb N \cup \{\varnothing\}$'
-    meaning: 'The index at which the last measurement landed, or none. A guard reads it, and the values in y, only through a declared C-K4 condition read (W-20).'
+    meaning: 'The index at which the last measurement landed, or none. A guard reads it, and the values in y, only through a declared C-K4 condition read (W-20). In the executable specification it is carried as Measured, with the values where that read is declared.'
     tier: 'abstract'
     section: '1.2'
-    aka: [{name: 'Measured, with the values where read', in: 'executable specification (spec/functional)'}]
+    aka: [{name: 'Measured', in: 'executable specification (spec/functional)'}]
     sources: ['10:26', '12:29', 'C-K2.4', 'C-K4.8']
   - id: 'belief-space'
     term: 'belief space'
