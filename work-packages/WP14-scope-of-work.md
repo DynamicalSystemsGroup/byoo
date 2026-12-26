@@ -71,10 +71,11 @@ WP13 fixed what the product must do and refuse and how its parts meet, as a prop
 | U2 | The six coupling contracts, what each stage and step may write, the class-level matrix | U1 | A fresh reviewer against R-2 to R-5 |
 | U3 | The outside-binding contracts: domain adapter, oracle, log store with the event schema, authority | U1 (beside U2, U4) | A fresh reviewer against R-2 to R-4, R-6 |
 | U4 | The instance contract: the action contract (checks, order, landing, logging), the operations interface and the MCP surface | U1 (beside U2, U3) | A fresh reviewer against R-2 to R-4; mission R-16's tests read from it |
-| U5 | The fit check on the working set, with the contract revisions it finds | U2, U3, U4 | A fresh reviewer against R-8, and R-2 to R-4 for the clauses it revises in other units' files |
-| U6 | The review package, with the contract index and the 21-point table | U5 | A fresh reviewer against R-1, R-6, R-7, R-9, R-10 |
+| U5 | The fit check on the working set: each misfit's disposition, and a revision table naming each contract clause a resolution needs | U2, U3, U4 | A fresh reviewer against R-8 |
+| U5r | The contract revisions U5's table names, each with its version raised, in the files of U1 to U4 | U5 | A fresh reviewer against R-2 to R-4 for the revised clauses |
+| U6 | The review package, with the contract index and the 21-point table | U5r | A fresh reviewer against R-1, R-6, R-7, R-9, R-10 |
 
-Units run in the order shown; U2, U3 and U4 run in parallel on disjoint files, each citing the other contracts by the ids U1 fixes. Each unit is about 600 lines or fewer, records only. U5 may revise a contract file only for a resolution it records in its revision table, with the version raised; no other unit writes another's file.
+Units run in the order shown; U2, U3 and U4 run in parallel on disjoint files, each citing the other contracts by the ids U1 fixes. Each unit is about 600 lines or fewer, records only. U5 writes only `fit-check.md`; the revisions its table names are U5r's, which may write a contract file only for a row of that table, with the version raised; no other unit writes another's file.
 
 | ID | Deliverable, path *(default)*, under `notes/mission-2/architecture/` | Unit | Serves |
 |---|---|---|---|
@@ -83,7 +84,7 @@ Units run in the order shown; U2, U3 and U4 run in parallel on disjoint files, e
 | D-3 | `contracts/couplings.md`: the six couplings and the matrix | U2 | G1 |
 | D-4 | `contracts/bindings.md`: domain adapter, oracle, log store and event schema, authority | U3 | G2, G6 |
 | D-5 | `contracts/surface.md`: C-B5, the MCP surface, covering the operations interface (LB13) and the action contract it exposes (checks, order, landing, logging) | U4 | G2, G6 |
-| D-6 | `fit-check.md`: each outline's misfits and their dispositions | U5 | G4, G6 |
+| D-6 | `fit-check.md`: each outline's misfits and their dispositions, and the revision table (U5); the revised contract files carry U5r's changes | U5, U5r | G4, G6 |
 | D-7 | `review-package.md`: the contract index, the points table, the M5 decisions, the change table | U6 | G3, G5, G6 |
 
 ## Requirements
@@ -124,7 +125,7 @@ Good enough, no open item unresolved, and the ACE's acceptance quoted with its t
 1. **Paths and names** as the table gives them, under `notes/mission-2/architecture/`, where the breakdown puts contracts *(default)*.
 2. **Contract ids and form.** U1 fixes the ids (parts C-P1 to C-P5, couplings C-K1 to C-K6, bindings and surface C-B1 to C-B5, C-B5 being the MCP surface with the operations interface and the action contract) and the field list of R-2; the other units cite them *(default)*.
 3. **Version rule.** `major.minor`, starting at 0.1 as proposed; the ACE sets 1.0 on the review's close; a change that alters an invariant or an interface raises the major, a clarification the minor *(default)*.
-4. **Six units, ordered as above**, each about 600 lines or fewer, a contract about 30 to 60 lines *(default)*.
+4. **Seven units, ordered as above**, each about 600 lines or fewer, a contract about 30 to 60 lines *(default)*.
 5. **The fit check runs on the eight**: the working set is `mvp-cut.md`'s proposal (part 1), logged as a recommendation held to M5; the departure from mission D-3 is his at M5 (04:10 (d)); WP14 runs on eight until he decides otherwise *(default)*.
 6. **The tolerance gate (point 9).** The fit check recasts it as an observed-state gate unless the outlines show that cannot hold; a fourth improvement setting changes mission G4 and goes to M5 with its reasons *(default)*.
 7. **A change at M5.** A revision unit per change, scoped to the contracts the change table names, recorded by the ACE as an amendment in `WP14-decisions.md`, and reviewed fresh before the review closes *(default)*.
