@@ -61,9 +61,11 @@ Departure DEP-1. The records give the state space as the kinds of fact (`terms.m
 The domain ontology may declare what can change, by byoo or outside it (CON-7):
 
 - $K^{\mathrm{ext}} \subseteq K$, the variables the world changes outside byoo;
-- $\Upsilon_D \subseteq X_D \times X_D$, the transitions the world admits.
+- $\Upsilon_D \subseteq X_D \times X_D$, the transitions the domain model admits.
 
-byoo changes the domain only through declared writes $\mathrm{DW}$ (C-P1.3). An outside change is a map $w \in \mathcal W$, where $\mathcal W$ holds the maps $X_D \to X_D$ that change only variables in $K^{\mathrm{ext}}$ and keep every $(\xi, w(\xi))$ in $\Upsilon_D$. byoo notices an outside change and never overwrites it (F-B23; C-B1.3). An instance's writes must lie in $\Upsilon_D$ too (section 1.4).
+The domain model is a surrogate for the world, as the losses are surrogates for the objectives (CON-15; section 2.3; direction of 17:46): its writes $\mathrm{Wr}$ and $\mathrm{DW}$, its derived variables $K^{\mathrm{der}}$ and $\mathrm{in}$, $K^{\mathrm{ext}}$ and $\Upsilon_D$. The writes, the derived variables and the scopes inform the as-if belief $\tilde x$ (section 2.3) and $\mathrm{Reach}^{\ast}$ (section 2.2); $\Upsilon_D$ only bounds the analysis. The world may violate the model. An outside change beyond $K^{\mathrm{ext}}$ may be reported through observe (W-53) where an $E_D$ kind is declared for it; otherwise it shows in the observation and in the residual (section 6.6). An adaptive layer, such as system identification or a model-reference adaptive scheme, may take the residual as its error signal. The analysis computes the residual, where the estimates persist ($\chi = \top$ or the decision kind in $N_B$; section 6.6), and byoo records the versions in force in each envelope (section 2.4; C-B3). A redeclaration of the model happens outside byoo, and an adapted model may live in the bound blocks, the oracle calls or observe's adapters. There is no learning in byoo.
+
+byoo changes the domain only through declared writes $\mathrm{DW}$ (C-P1.3). In the model, an outside change is a map $w \in \mathcal W$, where $\mathcal W$ holds the maps $X_D \to X_D$ that change only variables in $K^{\mathrm{ext}}$ and keep every $(\xi, w(\xi))$ in $\Upsilon_D$. byoo notices an outside change and never overwrites it (F-B23; C-B1.3). An instance's writes are to lie in $\Upsilon_D$ too (sections 1.4 and 1.5), relative to the model.
 
 When the dynamics are not declared, $K^{\mathrm{ext}} = K$ and $\Upsilon_D = X_D \times X_D$: anything may change, which is the records' present reading (F-B23).
 
@@ -73,14 +75,14 @@ When the dynamics are not declared, $K^{\mathrm{ext}} = K$ and $\Upsilon_D = X_D
 - $\mathrm{DW}$ defaults to the writes $\mathrm{Wr}$ declares: each write to one case's variable, with no consistency scope beyond it and no refused-confirm outcome. A class that needs either declares $\mathrm{DW}$ beside $\mathrm{Wr}$; land's systems apply it (gap G-1).
 - $K^{\mathrm{der}}$ and $\mathrm{in}$ are read by land, whose systems compute each derived variable behind the writes (C-P1.8), by the as-if belief, which leaves derived variables as observed (section 2.3), and by $\mathrm{Reach}^{\ast}$ (section 2.2).
 - $K^{\mathrm{ext}}$ is read by observe's adapters, which report changes to its variables (W-53), and by the analysis, as the residual's first source (section 6.6).
-- $\Upsilon_D$ is read by no block. It bounds what the world and an instance's writes may do (sections 1.4 and 1.5), and only the analysis and the tests check it.
+- $\Upsilon_D$ is read by no block. It bounds, in the model, what outside change and an instance's writes may do (sections 1.4 and 1.5), and only the analysis and the tests check it.
 
 Departure DEP-2. The records declare what byoo can change (C-P1.3; mission R-1, an instance writes to another system by a declared action; `terms.md`, the Domain ontology row) and only notice outside change (F-B23). By the direction of 10:05 (Δ-18), C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$, and C-B1 how an adapter reports a change. The reports reach raise events on W-53, which raises the domain's events from them (sections 2.4 and 4.3).
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
 | $K^{\mathrm{ext}}$ | subset of $K$; $K$ when undeclared | concrete | CON-7; 10:05 |
-| $\Upsilon_D$ | relation on $X_D$; all of $X_D \times X_D$ when undeclared | concrete | CON-7; 10:05 |
+| $\Upsilon_D$ | relation on $X_D$, the model's surrogate for the world's transitions; all of $X_D \times X_D$ when undeclared | concrete | CON-7; CON-15; 10:05; 17:46 |
 | $\mathrm{DW}$ | finite set of declared writes, each with its variables, consistency scope and refused-confirm outcome | concrete | C-P1.3; C-B1.6 |
 | $\mathcal W$; $w$ | outside changes; one | abstract; bound | F-B23 |
 
@@ -134,13 +136,13 @@ Departure DEP-21. C-B5.15's test has the position follow a declined write "as th
 
 ### 1.5 The world-admissible inputs and the protocol-admissible inputs
 
-Two admissibilities are kept apart (CON-10). What the world admits from $\xi$ is
+Two admissibilities are kept apart (CON-10). What the world admits from $\xi$, read as what the systems afford within the model's dynamics, is
 
 $$
 U^{\circ}(\xi) = \{\, u \in \mathcal U : u = a_y \;\lor\; \big(\mathrm{Aff}_S(a, p) \land (\xi, \delta_{a,p}(\xi)) \in \Upsilon_D\big) \,\},
 $$
 
-the proposals of action $a$ with parameters $p$ whose systems declare the affordance (C-B5.12; C-B1.9) and whose writes the world admits. The measurement writes no system.
+the proposals of action $a$ with parameters $p$ whose systems declare the affordance (C-B5.12; C-B1.9) and whose writes the model's dynamics admit. The conjuncts belong to different layers. $\mathrm{Aff}_S$ and $\delta_{a,p}$ are the systems': bound, and observed through observe and land. Membership in $\Upsilon_D$ is the model's, a surrogate (section 1.3). The protocol, $U_P$, is a third layer, the process's (below). The measurement writes no system.
 
 What the protocol permits to actor $\alpha$ on the belief $\hat x$ is
 
@@ -160,7 +162,7 @@ $$
 
 The second stage keeps the proposals whose estimate passes the rule, where one is declared (section 2.3). An ordinary proposal or relaxation of action $a$ stays if $a \notin \operatorname{dom}(\mathrm{rule})$ or $\mathrm{rule}(a)$ holds on $\Delta(\hat x, u)$; the measurement always stays, since $\operatorname{dom}(\mathrm{rule}) \subseteq A$. This gives $U_P(\hat x) \subseteq U_P^{1}(\hat x)$, and the proposals permitted to $\alpha$ are $U_\alpha(\hat x) \cap U_P(\hat x)$. $U_\alpha$ is the protocol's restriction by role and process; the rule is a filter on estimates, kept out of it (12:09).
 
-**The protocol only restricts.** Each instance must satisfy $(\xi, \delta_{a,p}(\xi)) \in \Upsilon_D$ at every state $\xi$, for every action $a$ and parameters $p$ its systems afford. $U_P^{1}$ requires that affordance, which is the systems' declaration and not a belief, read at the step through observe. So $U_\alpha(\hat x) \subseteq U^{\circ}(\xi)$ for every belief, with $\mathrm{Aff}_S$ and $\xi$ as they stand when observe reads. A change of $\mathrm{Aff}_S$ between that read and the landing is not covered: the stale test compares positions, tokens and $\mathrm{idx}(y)$ only (section 4.9), and Proposition 3 assumes such a change away. A stale belief can only make the protocol permit what it would refuse on the world's state; the stale test refuses that at landing (section 4.9). The protocol never enlarges what the world admits.
+**The protocol only restricts.** Each instance must satisfy $(\xi, \delta_{a,p}(\xi)) \in \Upsilon_D$ at every state $\xi$, for every action $a$ and parameters $p$ its systems afford. That is an obligation on the instance's writes relative to the model: the analysis checks it, and no block enforces it. $U_P^{1}$ requires that affordance, which is the systems' declaration and not a belief, read at the step through observe. So $U_\alpha(\hat x)$ lies within the systems' affordance for every belief, unconditionally, with $\mathrm{Aff}_S$ as it stands when observe reads; and within $U^{\circ}(\xi)$, the $\Upsilon_D$ part included, only while the world and the instance's writes keep to the model. A change of $\mathrm{Aff}_S$ between that read and the landing is not covered: the stale test compares positions, tokens and $\mathrm{idx}(y)$ only (section 4.9), and Proposition 3 assumes such a change away. A stale belief can only make the protocol permit what it would refuse on the world's state; the stale test refuses that at landing (section 4.9). The protocol never enlarges what the world admits.
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -845,7 +847,7 @@ J(\mathrm{ex}(x^{u'}_{n+1})) - J(\mathrm{ex}(x^{u}_{n+1})).
 $$
 
 So $J \circ \mathrm{ex}$ is an exact potential of every one-step game. Further:
-- (a) when each landing makes at most one write (Proposition 3's hypothesis), each of the following gives $x^{u}_{n+1} = x^{\varnothing}_{n+1}$: a proposal outside $U_\alpha(\hat x_n)$; a proposal of $U_\alpha(\hat x_n)$ refused by the rule check; and a proposal refused at landing. In effect deviations range over $(U_\alpha(\hat x_n) \cap U_P(\hat x_n)) \cup \{\varnothing\}$: the protocol's restriction, which lies within what the world admits, filtered by the rule where one is declared;
+- (a) when each landing makes at most one write (Proposition 3's hypothesis), each of the following gives $x^{u}_{n+1} = x^{\varnothing}_{n+1}$: a proposal outside $U_\alpha(\hat x_n)$; a proposal of $U_\alpha(\hat x_n)$ refused by the rule check; and a proposal refused at landing. In effect deviations range over $(U_\alpha(\hat x_n) \cap U_P(\hat x_n)) \cup \{\varnothing\}$: the protocol's restriction, which lies within $U^{\circ}$, what the systems afford within the model's dynamics, filtered by the rule where one is declared;
 - (b) the measurement is neutral: for $u = a_y$, $J(\mathrm{ex}(x^{u}_{n+1})) = J(\mathrm{ex}(x^{\varnothing}_{n+1}))$;
 - (c) if $u$ is of an action in $\operatorname{dom}(\mathrm{rule})$, so that $\Delta(\hat x_n, u)$ is computed, its estimate is exact in the sense of Proposition 7 (a), $w_n$ leaves the losses' inputs unchanged, and $u$ lands, then $\lambda^{\top} \Delta(\hat x_n, u) = J(\mathrm{ex}(x^{u}_{n+1})) - J(\mathrm{ex}(x^{\varnothing}_{n+1}))$. The estimate is then the actor's prediction of its deviation from none.
 
@@ -863,7 +865,7 @@ The form admits analysis once an instance is given; it guarantees nothing withou
 |---|---|---|---|
 | the players $\mathcal A$ with their claims $\gamma$, and so $\rho$ and the player types | the actor plate; N-8, N-9 | the instance's authority | identify; role assignment |
 | the strategies $\pi_\alpha$, or a class of them such as better replies | the decision nodes N-6 | the agents, as the analysis assumes them | request, in the closed loop |
-| the plant dynamics: the law of outside change on $\mathcal W$, within $K^{\mathrm{ext}}$ and $\Upsilon_D$; the systems' effects $\delta_{a,p}$ and answers $\mathrm{ans}$; the law of the dispositions on $\Omega$ | N-2, N-3, N-19, N-20 | the world and the instance's systems; the class bounds them by declaring $K^{\mathrm{ext}}$ and $\Upsilon_D$ | disturbance input; land |
+| the plant dynamics: the law of outside change on $\mathcal W$, within $K^{\mathrm{ext}}$ and $\Upsilon_D$ as the model assumes, a violation entering the residual (6.6); the systems' effects $\delta_{a,p}$ and answers $\mathrm{ans}$; the law of the dispositions on $\Omega$ | N-2, N-3, N-19, N-20 | the world and the instance's systems; the class bounds them by declaring $K^{\mathrm{ext}}$ and $\Upsilon_D$ | disturbance input; land |
 | the weights $\lambda$ | $J$ and the utility nodes | the analysis, or the class's $\nu$ | 6.3 |
 | the oracle behaviour: whether each $\ell_i$ is a function of its inputs, and its error against what it scores | N-14 and so $L$ | the instance | oracle calls |
 | the interleaving: the law of $\psi$, bounds on $n - n'$, and when measurements are proposed | N-4; CL-3; the windows of 6.6 | the running instance | request |
@@ -903,6 +905,7 @@ $$
 | Source of residual | How it enters | Absent when |
 |---|---|---|
 | outside change | $\xi^{+} = \delta_{a,p}(w(\xi))$ moves the losses' inputs | no variable the losses read is in $K^{\mathrm{ext}}$ |
+| the model's dynamics | the world violates the declared dynamics: an outside change beyond $K^{\mathrm{ext}}$, or a transition outside $\Upsilon_D$, moves the losses' inputs (section 1.3) | the world keeps to $K^{\mathrm{ext}}$ and $\Upsilon_D$ where the losses read |
 | landed actions with no estimate | their whole effect on the losses | every action whose writes or moves the losses read has a rule; an inform-only rule suffices |
 | the as-if belief | $\tilde x$ takes the declared write values, not $\delta_{a,p}$, and leaves derived variables as they were (gap G-3) | the declared values are what lands, and no loss reads a variable derived from a written one |
 | declared outcomes | deferred, staged or compensated in place of the write (C-B5.15) | none occurs in the window |
@@ -922,7 +925,7 @@ So the expected reduction says what the players predicted, the measured change w
 
 ### 6.7 Analysis conditions
 
-Standard results apply when the analysis data meet their conditions. Each row is a condition, not a guarantee. The conditions are diagnostics for analysis, never admission rules: a class that fails every one builds, verifies and runs (12:09; CON-31). An admissible equilibrium is a state $x$ at which no actor has a proposal in $U_\alpha(\mathrm{ex}(x))$ that lowers $J \circ \mathrm{ex}$, the disturbances aside. It minimises the potential over admissible unilateral moves, and need not minimise it globally. It ranges over $U_\alpha(\mathrm{ex}(x))$, whatever the rules. A rest point under a rule, where no proposal the rule permits lowers $J \circ \mathrm{ex}$, need not be an admissible equilibrium, since the rule judges estimates by $\nu$. The two coincide when $\nu = \lambda$ with exact estimates. A better reply is a proposal that lowers the potential. Every row below also takes Proposition 3's hypothesis, that each landing makes at most one write.
+Standard results apply when the analysis data meet their conditions. Each row is a condition, not a guarantee. The conditions are diagnostics for analysis, never admission rules: a class that fails every one builds, verifies and runs (12:09; CON-31). An admissible equilibrium is a state $x$ at which no actor has a proposal in $U_\alpha(\mathrm{ex}(x))$ that lowers $J \circ \mathrm{ex}$, the disturbances aside. It minimises the potential over admissible unilateral moves, and need not minimise it globally. It ranges over $U_\alpha(\mathrm{ex}(x))$, whatever the rules. A rest point under a rule, where no proposal the rule permits lowers $J \circ \mathrm{ex}$, need not be an admissible equilibrium, since the rule judges estimates by $\nu$. The two coincide when $\nu = \lambda$ with exact estimates. A better reply is a proposal that lowers the potential. Every row below also takes Proposition 3's hypothesis, that each landing makes at most one write. Where a row's conditions, or the law of outside change it takes from 6.5, rest on the declared dynamics, it assumes them of the model; a world that violates them adds residual (6.6).
 
 | Result | Conditions | Conclusion |
 |---|---|---|
@@ -940,7 +943,7 @@ Three remarks bound the table. The conditions on landed actions are met by the s
 | Cause | What weakens | What remains |
 |---|---|---|
 | stale listings, $n' < n$ | a choice best on $\Lambda_{n'}^\alpha$ may not be best at $n$; a refused proposal wastes a move | the act's own checks run on the current belief, so a landed action with a rule is still an estimated improvement; convergence needs bounded staleness; no residual, since a refused proposal moves nothing the losses read |
-| the residual's sources (6.6): outside change, dispositions and declared outcomes, an oracle that is not a function of its inputs | the potential's monotone fall along play, equilibria that stay put, and, for such an oracle, $J$ as a function and Proposition 3 | Proposition 7, with each source in the residual; results conditional on the laws of 6.5 |
+| the residual's sources (6.6): outside change, a world that violates the model's dynamics, dispositions and declared outcomes, an oracle that is not a function of its inputs | the potential's monotone fall along play, equilibria that stay put, and, for such an oracle, $J$ as a function and Proposition 3 | Proposition 7, with each source in the residual; results conditional on the laws of 6.5 |
 | no metric part, or losses that read nothing | the game, which becomes degenerate | the laws of motion |
 | missing analysis data (6.5): no measurement in a window, a change of metric version, or estimates not persisted | one of the two analyses of 6.6 | the other |
 | no single weighting: elementwise rules only, or directional rules with different weights | a single scalar potential, until the analysis chooses $\lambda$ | estimated descent for every $\lambda \ge 0$ under the elementwise rule |

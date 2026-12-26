@@ -401,7 +401,7 @@ terms:
     term: 'domain dynamics'
     symbol: '\Upsilon_D'
     type: 'subset of $X_D \times X_D$'
-    meaning: 'The transitions the world admits, by byoo or outside it. All of X_D × X_D when undeclared.'
+    meaning: 'The transitions the domain model admits, by byoo or outside it: the model''s surrogate for the world''s dynamics, as the losses are for the objectives. The world may violate it, which shows as outside change beyond K^ext or as residual. All of X_D × X_D when undeclared.'
     tier: 'concrete'
     section: '1.3'
     aka: [{name: 'admissible transition relation', in: 'control theory'}, {name: 'declared writes and domain event kinds (in part)', in: 'byoo records (contracts)'}]
@@ -428,7 +428,7 @@ terms:
     term: 'disturbance maps'
     symbol: '\mathcal W'
     type: 'set of maps $X_D \to X_D$'
-    meaning: 'The outside changes the domain admits, each changing only exogenously driven variables, within the domain dynamics.'
+    meaning: 'The outside changes the domain model admits, each changing only exogenously driven variables, within the domain dynamics.'
     tier: 'abstract'
     section: '1.3'
     aka: [{name: 'outside change', in: 'byoo records (contracts)'}]
@@ -877,7 +877,7 @@ terms:
     term: 'world-admissible inputs'
     symbol: 'U^{\circ}'
     type: '$X_D \to 2^{\mathcal U}$'
-    meaning: 'The proposals whose systems declare the affordance and whose writes the domain dynamics admit, and the measurement.'
+    meaning: 'What the systems afford within the model''s dynamics: the proposals whose systems declare the affordance (observed, bound) and whose writes the domain dynamics admit (the model''s), and the measurement.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'system affordance and declared writes', in: 'byoo records (contracts)'}, {name: 'physically feasible inputs', in: 'control theory'}]
@@ -895,7 +895,7 @@ terms:
     term: 'protocol-admissible inputs'
     symbol: 'U_\alpha'
     type: '$\hat X \to 2^{\mathcal U}$, for each $\alpha$'
-    meaning: 'What the protocol permits an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Always within what the world admits on a correct belief.'
+    meaning: 'What the protocol permits an actor, the role factor intersected with the process factor''s first stage; the rule check filters after it. Always within U° on a correct belief.'
     tier: 'abstract'
     section: '1.5'
     aka: [{name: 'admissible input set', in: 'control theory'}, {name: 'admissible input space U_x; AdmissibleInputConstraint', in: 'gds-core (glossary.md)'}, {name: 'admissibility (process factor only)', in: 'byoo records (terms.md)'}, {name: 'supervisor''s control pattern', in: 'discrete event systems'}]
