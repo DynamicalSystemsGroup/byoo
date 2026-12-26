@@ -46,28 +46,19 @@ def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
     return {"note": p.get("note", ""), **({"text": p["edit"]} if "edit" in p else {})}
 
 
-@dataclass(frozen=True)
-class Belief:
-    """What a condition reads: the proposal's case, every position, and the observation."""
-
-    case: str
-    positions: Mapping[str, Pos | None]
-    observation: Mapping[tuple[str, str], Read]
-
-
-def has_text(x: Belief) -> bool | None:
+def has_text(x: ex.Belief) -> bool | None:
     """The case's text is not empty; cannot be determined if it was not observed."""
     r = x.observation.get((x.case, "text"))
     return None if r is None else bool(r.value)
 
 
-def too_long(x: Belief) -> bool | None:
+def too_long(x: ex.Belief) -> bool | None:
     """The case's text runs over 280 characters."""
     r = x.observation.get((x.case, "text"))
     return None if r is None else len(str(r.value)) > 280
 
 
-Guards = Mapping[str, tuple[tuple[str, Callable[[Belief], bool | None]], ...]]
+Guards = Mapping[str, tuple[tuple[str, Callable[[ex.Belief], bool | None]], ...]]
 GUARDS: Guards = {"decide": (("MUST", has_text),), "write": (("SHOULD NOT", too_long),)}
 """guard(a): pairs of a strength and a condition."""
 K_PHI = {"has_text": {"text"}, "too_long": {"text"}}
@@ -122,7 +113,7 @@ class Review:
             found.append(("not afforded", u.action))
         if beyond := set(self.writes(u.action, u.params)) - self.scope(at, u.action, u.params):
             found += [("not permitted", k) for k in sorted(beyond)]
-        x = Belief(u.case, i["positions"], i.get("observation", {}))
+        x = ex.Belief(u.case, i["positions"], i.get("observation", {}), None)
         for strength, phi in self.guards.get(u.action, ()):
             v, soft = phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):

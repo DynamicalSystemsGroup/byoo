@@ -144,3 +144,16 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
             gains.add(g.potential(out["loss evaluation.estimate"][1]))
             assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
+
+
+def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_land_stale_tests_them():
+    ev, x = Evaluator(g.Floor().binding(), **BASE), g.x0()
+    _, out = ev.step(x, g.ask("cy", Act(g.A_Y)))
+    d, losses = out["decide.decision"], out["loss evaluation.losses"]
+    assert isinstance(d, Permit) and losses.within == (False, True, False)  # none waits: ε = 0
+    assert set(losses.reads["tokens"]) == set(x["world"])  # the measurement read every record
+    for key, value in losses.reads.items():  # DEP-11: the permit carries them, so they persist
+        assert value.items() <= d.reads[key].items()
+    key = next(iter(x["world"]))  # an outside change to one record it read, before landing
+    _, out = ev.step(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
+    assert out["land.answer"].kind == "stale"

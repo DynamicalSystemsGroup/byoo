@@ -71,23 +71,13 @@ def upsilon(before: Mapping, after: Mapping) -> bool:
     return all(after.get(key, ("", 0))[0] for key in made)
 
 
-@dataclass(frozen=True)
-class Belief:
-    """What a condition reads: the case, every position, the observation and y."""
-
-    case: str | None
-    positions: Mapping[str, Pos | None]
-    observation: Mapping[tuple[str, str], Read]
-    measured: tuple | None
-
-
-def has_draft(x: Belief) -> bool | None:
+def has_draft(x: ex.Belief) -> bool | None:
     """The case's draft is not empty; cannot be determined if it was not observed."""
     r = x.observation.get((x.case, "draft"))
     return None if r is None else bool(r.value)
 
 
-def measured_complete(x: Belief) -> bool | None:
+def measured_complete(x: ex.Belief) -> bool | None:
     """The last measured missing parts, over every requested letter, are zero; cannot be
     determined before a measurement."""
     return None if x.measured is None else x.measured[0][0] == 0
@@ -122,35 +112,11 @@ LOG = {"decision": "justifications", "stage entered": "case log", "draft written
 """The named kinds, N_B, N_P and N_D, each with its store."""
 
 
-class Queries(NamedTuple):
-    """OracleInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
-
-    now: tuple
-    as_if: tuple | None
-    reads: Mapping
-
-
 class Raw(NamedTuple):
     """RawLosses: each oracle's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
-    reads: Mapping
-
-
-class Estimated(NamedTuple):
-    """An estimate: L̂ and Δ, with the reads."""
-
-    l_hat: tuple
-    delta: tuple
-    reads: Mapping
-
-
-class Measurement(NamedTuple):
-    """L(x̂), each loss against its tolerance, with the reads."""
-
-    values: tuple
-    within: tuple
     reads: Mapping
 
 
@@ -225,7 +191,7 @@ class Letters:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
         found += [("not permitted", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
-        x = Belief(u.case, i["positions"], i.get("observation", {}), i.get("last"))
+        x = ex.Belief(u.case, i["positions"], i.get("observation", {}), i.get("last"))
         guards = GUARDS.get(u.action, ())
         for strength, phi in guards:
             v, soft = phi(x), strength.startswith("SHOULD")
@@ -254,7 +220,7 @@ class Letters:
             declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
             as_if = _inputs(moved, now | declared)
         reads = {"positions": dict(positions), "tokens": tokens}
-        return {"queries": Queries(_inputs(positions, now), as_if, reads)}
+        return {"queries": ex.Queries(_inputs(positions, now), as_if, reads)}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
@@ -265,12 +231,12 @@ class Letters:
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "losses": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": Measurement(now, within, raw.reads)}
+            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
             return {"estimate": failed, "losses": None}  # the refusal, on estimate
         delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return {"estimate": Estimated(l_hat, delta, raw.reads), "losses": None}
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]

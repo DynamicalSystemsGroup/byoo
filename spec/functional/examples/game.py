@@ -44,6 +44,8 @@ GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer",
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """μ: claims to roles."""
 LOSSES = ("remaining", "waiting", "defects")
+EPS = (0, 0, 0)
+"""The tolerances ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
 """The analysis's weights λ (6.3): each step of the work lowers J = λᵀL."""
 NU = dict.fromkeys(TAU, LAMBDA)
@@ -120,19 +122,21 @@ class WorkQueue:
         here["defects"] = {c: r.value for (c, _), r in obs.items()}
         reads = {"positions": dict(sigma), "tokens": {k: r.token for k, r in obs.items()}}
         if u.action == A_Y:
-            return {"queries": (here, None, reads)}
+            return {"queries": ex.Queries(here, None, reads)}
         w = self.writes(u)  # x̃: τ_a and the declared write values, not δ_{a,p} (G-3)
         asif = {"stages": {**here["stages"], u.case: TAU[u.action][1]}}
         asif["defects"] = {**here["defects"], **({u.case: w["defects"]} if w else {})}
-        return {"queries": (here, asif, reads)}
+        return {"queries": ex.Queries(here, asif, reads)}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         if i["raw"] is None:
             return {"estimate": None, "losses": None}
         now, then, reads = i["raw"]  # cond_i is the identity on the oracles' counts
         if then is None:
-            return {"estimate": None, "losses": (now, reads)}
-        return {"estimate": (then, tuple(a - b for a, b in zip(then, now)), reads), "losses": None}
+            within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
+            return {"estimate": None, "losses": ex.Measurement(now, within, reads)}
+        delta = tuple(a - b for a, b in zip(then, now))
+        return {"estimate": ex.Estimated(then, delta, reads), "losses": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]
@@ -142,8 +146,8 @@ class WorkQueue:
             return {"verdict": PERMIT}
         if est is None:
             return {"verdict": ex.Ruling("not evaluated", ("the first stage refused the action",))}
-        if sum(n * d for n, d in zip(self.nu[u.action], est[1])) <= 0:
-            return {"verdict": ex.Ruling("permit", reads=est[2])}
+        if sum(n * d for n, d in zip(self.nu[u.action], est.delta)) <= 0:
+            return {"verdict": ex.Ruling("permit", reads=est.reads)}
         return {"verdict": ex.refused([("improvement rule broken", u.action)])}
 
     def advance(self, i: Mapping) -> dict:
@@ -151,7 +155,7 @@ class WorkQueue:
         sigma, y = dict(held.sigma), held.y
         if isinstance(d, Permit) and o is not None and o.kind in LANDED:
             if d.proposal.action == A_Y:
-                y = (d.losses[0], held.n)  # y⁺ = (L(x̂), n)
+                y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
                 stage = TAU[d.proposal.action][1]
                 sigma[d.proposal.case] = Pos(stage, status="closed" if stage == "done" else "open")
@@ -278,9 +282,8 @@ class Floor:
             return {"answer": None, "world": world}
         if shock.disposition != "answer":
             return {"answer": Outcome("cannot be determined"), "world": world}
-        reads = [d.reads, d.losses[1] if d.losses else {}]  # the checks' and the measurement's
-        moved = {c: at for r in reads for c, at in r.get("positions", {}).items()}
-        tokens = {k: t for r in reads for k, t in r.get("tokens", {}).items()}
+        moved = d.reads.get("positions", {})  # the checks' and the measurement's (DEP-11)
+        tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
             return {"answer": Outcome("stale"), "world": world}
@@ -354,7 +357,7 @@ def _rows(ev: Evaluator, x: Mapping, actors: tuple, checks: tuple, lowers: Calla
 
 def better_replies(quiet: Evaluator, x: Mapping, actor: str) -> list[Act]:
     """The rows of the actor's listing on ``x`` that every check permits and that lower λᵀL̂."""
-    gain = lambda _, v: potential(v["loss evaluation.estimate"][1]) < 0
+    gain = lambda _, v: potential(v["loss evaluation.estimate"].delta) < 0
     return [u for _, u in _rows(quiet, x, (actor,), (*U_ALPHA, "rule check"), gain)]
 
 
@@ -458,7 +461,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     for x, v in zip(p.trajectory, p.steps):
         d, o = v["reply.result"].decision, v["reply.result"].answer
         if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in LANDED:
-            out.append((d.losses[0], x["held"].n))
+            out.append((d.losses.values, x["held"].n))
     return out
 
 
@@ -477,7 +480,7 @@ def windows(store: list[ex.Entry]) -> list[Window]:
     """Section 6.6's windows, from the persisted record (χ on): estimates of landed actions only."""
     landed = {z.env.n for z in store if z.env.kind == "landing"}
     decisions = [z for z in store if z.env.kind == "decision" and z.payload["estimate"]]
-    est, out = {z.env.n: z.payload["estimate"][1] for z in decisions}, []
+    est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []
     for (l0, n0), (l1, n1) in pairwise(measured(store)):
         deltas = [est[n] for n in est if n0 < n < n1 and n in landed]
         expected = tuple(-sum(d[i] for d in deltas) for i in range(len(LOSSES)))

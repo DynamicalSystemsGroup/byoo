@@ -32,11 +32,11 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
 from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
-from functional.examples.letters import Belief, Estimated, Measurement, Queries, Raw
 from functional.model import Binding, Filling, Tier
 
 VERSION = "1"
@@ -103,13 +103,13 @@ def unexpected_changes(by_case: Mapping) -> int:
     )
 
 
-def changes_something(x: Belief) -> bool | None:
+def changes_something(x: ex.Belief) -> bool | None:
     """The amendment changes some result; cannot be determined if ``changed`` was not observed."""
     r = x.observation.get((x.case, "changed"))
     return None if r is None or r.value is None else bool(r.value)
 
 
-def within_tolerance(x: Belief) -> bool | None:
+def within_tolerance(x: ex.Belief) -> bool | None:
     """The last measured unexpected changes are within ε; cannot be determined before one."""
     return None if x.measured is None else x.measured[0][0] <= EPS[0]
 
@@ -131,6 +131,14 @@ RULES = {"amend": "elementwise"}
 """rule (C-K4): no amendment may raise the loss."""
 FORMS = {"elementwise", "inform only"}
 """The rule forms this class supports."""
+
+
+class Raw(NamedTuple):
+    """RawLosses: the oracle's output on x̂ and, for an estimate, on x̃; the reads."""
+
+    now: tuple
+    as_if: tuple | None
+    reads: Mapping
 
 
 def _cond(raw: tuple) -> tuple | ex.Ruling:
@@ -186,7 +194,7 @@ class Eligibility:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
         found += [("not permitted", k) for k in sorted(WR.get(u.action, set()) - scope)]
-        x = Belief(u.case, i["positions"], i["observation"], i["last"])
+        x = ex.Belief(u.case, i["positions"], i["observation"], i["last"])
         guards = GUARDS.get(u.action, ())
         for strength, phi in guards:
             v, soft = phi(x), strength.startswith("SHOULD")
@@ -218,7 +226,7 @@ class Eligibility:
         if u.action != A_Y:
             as_if = by_case(now | {(u.case, k): v for k, v in declared(u.action, u.params).items()})
         tokens = {key: r.token for key, r in obs.items() if key[1] in BETA}
-        return {"queries": Queries(by_case(now), as_if, {"tokens": tokens})}
+        return {"queries": ex.Queries(by_case(now), as_if, {"tokens": tokens})}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
@@ -229,12 +237,12 @@ class Eligibility:
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "losses": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": Measurement(now, within, raw.reads)}
+            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
             return {"estimate": failed, "losses": None}  # the refusal, on estimate
         delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return {"estimate": Estimated(l_hat, delta, raw.reads), "losses": None}
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]

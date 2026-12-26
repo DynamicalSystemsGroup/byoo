@@ -162,7 +162,7 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
     assert loud.sent == [(), (), (report,)]  # observe reports it on W-53 the step after it landed
     (z,) = [z for z in loud.store if z.env.kind == report.kind]  # the verbose mode keeps it whole
     assert (z.env.case, z.env.n, z.env.actor, z.env.roles) == ("c1", 2, None, None)
-    assert z.payload == report.change and z.env.provenance == "reported"
+    assert z.payload == report.change and z.env.provenance == "observed"
     assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
     monkeypatch.setitem(LOG, report.kind, "case log")  # a C-K6 rule names the E_D kind
     quiet = Reporting(verbose=False)
@@ -171,13 +171,15 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
     assert z.payload == {"request": "An amended request"} and quiet.store == []
 
 
-def test_an_event_raised_from_an_adapter_s_report_is_persisted_as_reported():
+def test_an_event_raised_from_an_adapter_s_report_is_persisted_as_observed():
     (e,) = ex.reported((ex.Report("request amended", "c1", {"request": "r"}),), 3)
-    assert ex.entry(e).env.provenance == "reported"  # C-B3.2, by construction
-    assert ex.entry(e, {"request": "r", "seen": 1}).env.provenance == "reported"
-    same = Event(e.kind, e.case, e.n, e.actor, e.roles, e.payload)  # raised otherwise: observed
-    assert ex.entry(same).env.provenance == "observed" and same != e
-    assert ex.entry(e, provenance="observed").env.provenance == "observed"  # an explicit one wins
+    assert ex.entry(e).env.provenance == "observed"  # C-B3.2: an adapter observed it, not R-8's
+    assert ex.entry(e, {"request": "r", "seen": 1}).env.provenance == "observed"
+    (clash,) = ex.reported((ex.Report("landing", "c1"),), 3)  # an E_D kind named as a base kind
+    assert ex.entry(clash).env.provenance == "observed"
+    same = Event(clash.kind, clash.case, clash.n, None, None, clash.payload)  # the base's landing
+    assert ex.entry(same).env.provenance == "landed" and same != clash
+    assert ex.entry(e, provenance="reported").env.provenance == "reported"  # an explicit one wins
     for kind, want in [("landing", "landed"), ("measurement", "landed"), ("decision", "observed")]:
         assert ex.entry(replace(E, kind=kind)).env.provenance == want
     assert ex.entry(E) == ex.entry(E, E.payload)  # unchanged for every other event

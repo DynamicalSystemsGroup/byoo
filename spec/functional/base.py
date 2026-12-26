@@ -15,6 +15,7 @@ import hashlib
 import json
 from collections.abc import Mapping
 from dataclasses import dataclass, field, fields, is_dataclass, replace
+from typing import NamedTuple
 
 from functional import byoo as b
 
@@ -83,6 +84,41 @@ class Read:
 
 
 @dataclass(frozen=True)
+class Belief:
+    """The belief x̂ a condition reads: the proposal's case, every position σ, the observation ξ̂
+    and y, the last measurement: None before one, or where no C-K4 condition read brings it."""
+
+    case: str | None
+    positions: Mapping[str, Pos | None]
+    observation: Mapping[tuple[str, str], Read]
+    measured: tuple | None
+
+
+class Queries(NamedTuple):
+    """OracleInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
+
+    now: object
+    as_if: object | None
+    reads: Mapping
+
+
+class Estimated(NamedTuple):
+    """Estimate: L̂ and Δ, with the reads."""
+
+    l_hat: tuple
+    delta: tuple
+    reads: Mapping
+
+
+class Measurement(NamedTuple):
+    """Losses: L(x̂), each loss against its tolerance, with the reads."""
+
+    values: tuple
+    within: tuple
+    reads: Mapping
+
+
+@dataclass(frozen=True)
 class Permit:
     """A permit: the proposal, the reads its checks relied on, the warnings, and any losses."""
 
@@ -138,7 +174,9 @@ class Reply:
 class Event:
     """A raw event: its kind, case, index, actor and roles, and its payload.
 
-    ``reported`` is true only for an event :func:`reported` raised from an adapter's report.
+    ``reported`` is true only for an event :func:`reported` raised from an adapter's report, so
+    that :func:`entry` persists it as observed whatever its kind: E_D need not be disjoint from the
+    base's kinds.
     """
 
     kind: str
@@ -163,7 +201,8 @@ def reported(reports: tuple[Report, ...] | None, n: int) -> tuple[Event, ...]:
     """The E_D events raise events raises from observe's reports at index n, one per report.
 
     No actor made an outside change, so its event carries neither actor nor roles (spec 2.4). Each
-    is marked reported, so that :func:`entry` persists it with provenance ``"reported"``.
+    is marked reported, so that :func:`entry` persists it with provenance ``"observed"``: an
+    adapter observed the change, and ``"reported"`` is an operator's report with evidence (R-8).
     """
     return tuple(Event(r.kind, r.case, n, None, None, dict(r.change), True) for r in reports or ())
 
@@ -247,7 +286,7 @@ def entry(
 ) -> Entry:
     """Persist an event: its envelope and payload, the event's own payload by default.
 
-    The provenance is by default reported for an event raised from an adapter's report (C-B3.2),
+    The provenance is by default observed for an event raised from an adapter's report (C-B3.2),
     and otherwise the event kind's: landed for a landing or a measurement's landing, deviation for
     a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
     JSON serialisation of :func:`canonical` applied to every envelope field but the id and H, and
@@ -266,7 +305,7 @@ def entry(
     """
     payload = e.payload if payload is None else payload
     if provenance is None:
-        provenance = "reported" if e.reported else _PROVENANCE.get(e.kind, "observed")
+        provenance = "observed" if e.reported else _PROVENANCE.get(e.kind, "observed")
     if provenance not in PROVENANCES:
         raise ValueError(f"provenance {provenance!r} is not one of {PROVENANCES}")
     env = Envelope("", e.case, e.n, e.actor, e.roles, dict(versions or {}), e.kind, "", provenance)

@@ -168,7 +168,7 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
     ]  # fmt: skip
     [z] = office.stores["rerun records"]
     env = z.env  # an E_D event from the adapters' report: no actor made the change
-    assert (env.kind, env.case, env.n, env.provenance) == ("changed outside", "c1", 5, "reported")
+    assert (env.kind, env.case, env.n, env.provenance) == ("changed outside", "c1", 5, "observed")
     assert env.actor is env.roles is None and env.versions == VERSION
     assert z.payload == {"rerun": ("R1",)}  # Log reads ξ̂ through C-K6: what to re-run
     quiet = Office()

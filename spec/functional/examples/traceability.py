@@ -80,15 +80,7 @@ def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
     return {k: p[k] for k in ("evidence", "attestation") if k in p}
 
 
-@dataclass(frozen=True)
-class Belief:
-    """What a condition reads: the case and the observation."""
-
-    case: str | None
-    observation: Mapping[tuple[str, str], Read]
-
-
-def _both(x: Belief) -> tuple[Mapping | None, Mapping] | None:
+def _both(x: ex.Belief) -> tuple[Mapping | None, Mapping] | None:
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
     return None if req is None or ev is None else (req.value, ev.value or {})
 
@@ -99,7 +91,7 @@ def changed(reqs: Mapping | None, evidence: Mapping) -> tuple[str, ...]:
     return tuple(sorted(r for r, q in reqs.items() if r in evidence and evidence[r].rev < q.rev))
 
 
-def all_evidenced(x: Belief) -> bool | None:
+def all_evidenced(x: ex.Belief) -> bool | None:
     """The case has a requirements record and every requirement in it an evidence record; cannot
     be determined unobserved. An absent requirements record is not evidenced."""
     if (rv := _both(x)) is None:
@@ -107,12 +99,12 @@ def all_evidenced(x: Belief) -> bool | None:
     return rv[0] is not None and all(r in rv[1] for r in rv[0])
 
 
-def outdated(x: Belief) -> bool | None:
+def outdated(x: ex.Belief) -> bool | None:
     """Some requirement of the case changed, outside byoo, after its evidence was recorded."""
     return None if (rv := _both(x)) is None else bool(changed(*rv))
 
 
-Guards = Mapping[str, tuple[tuple[str, Callable[[Belief], bool | None]], ...]]
+Guards = Mapping[str, tuple[tuple[str, Callable[[ex.Belief], bool | None]], ...]]
 GUARDS: Guards = {
     "attest": (("MUST", all_evidenced), ("MUST NOT", outdated)),
     "submit": (("SHOULD", all_evidenced),),
@@ -143,26 +135,10 @@ LOG = {"attested": "attestations", "refusal": "case log", "changed outside": "re
 
 
 class Pair(NamedTuple):
-    """OracleInputs, then RawLosses: each loss's on x̂ and, for an estimate, on x̃; the reads."""
+    """RawLosses: each oracle's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
-    reads: Mapping
-
-
-class Estimated(NamedTuple):
-    """An estimate: L̂ and Δ, with the reads."""
-
-    l_hat: tuple
-    delta: tuple
-    reads: Mapping
-
-
-class Measurement(NamedTuple):
-    """L(x̂), each loss against its tolerance, with the reads."""
-
-    values: tuple
-    within: tuple
     reads: Mapping
 
 
@@ -233,7 +209,10 @@ class Trace:
             found.append(("not afforded", u.action))
         scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
         found += [("not permitted", k) for k in sorted(set(effect(u.action, u.params)) - scope)]
-        x, guards = Belief(u.case, i["observation"]), self.guards.get(u.action, ())
+        x, guards = (
+            ex.Belief(u.case, i["positions"], i["observation"], None),
+            self.guards.get(u.action, ()),
+        )
         for strength, phi in guards:
             v, soft = phi(x), strength.startswith("SHOULD")
             if v is None or v == strength.endswith("NOT"):
@@ -256,7 +235,7 @@ class Trace:
         declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
         as_if = None if u.action == A_Y else _inputs(now | declared)  # x̃; σ is not read
         reads = {"tokens": {key: r.token for key, r in obs.items()}}
-        return {"queries": Pair(_inputs(now), as_if, reads)}
+        return {"queries": ex.Queries(_inputs(now), as_if, reads)}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
@@ -267,12 +246,12 @@ class Trace:
             if isinstance(now, ex.Ruling):
                 return {"estimate": None, "losses": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": Measurement(now, within, raw.reads)}
+            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
             return {"estimate": failed, "losses": None}
         delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return {"estimate": Estimated(l_hat, delta, raw.reads), "losses": None}
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]
@@ -325,7 +304,7 @@ class Trace:
             if e.kind == "attested":  # Log reads σ before the step (C-K5)
                 payload = {**e.payload, "from": positions.get(e.case)}
             elif e.kind == "changed outside":  # Log reads ξ̂ (C-K6): what to re-run
-                rv = _both(Belief(e.case, obs))
+                rv = _both(ex.Belief(e.case, positions, obs, None))
                 payload = {"rerun": changed(*rv) if rv else ()}
             else:
                 payload = dict(e.payload)
