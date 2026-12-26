@@ -23,6 +23,7 @@ The functional architecture was written in prose and tables. The chief engineer 
 - **G3. One step and a trajectory.** The step map of one action (identify, the two checks, the estimate, decide, land, log), with refusals, outside change and the stale test, and the trajectory it generates.
 - **G4. The influence diagram and the DAG.** How to draw a class as a multi-agent influence diagram, and how that diagram maps to a computation DAG, within one step and unrolled in time, with the acyclicity argument.
 - **G5. The correspondence and the deltas.** A table from each object to the records' ids and to `gds-core`'s vocabulary, and a list of every place where his frame and the records differ, each as a decision for him.
+- **G6. One vocabulary, and the system as a cooperative game** (amended 26 Dec 09:40). A canonical glossary in control-theory, cooperative-control and potential-game terms, with a crosswalk to each source's names; and, in the spec, agents acting on observations that may be stale with outcomes that may differ from their estimates, identity kept at the boundary, and a class as typed policies that, once they type-check, instantiate a cooperative game.
 
 ## Non-goals
 
@@ -35,8 +36,9 @@ The functional architecture was written in prose and tables. The chief engineer 
 
 | Id | Deliverable | Goals |
 |---|---|---|
-| D-1 | `notes/mission-2/architecture/math-spec.md`: sections for G1 to G5 | G1 to G5 |
+| D-1 | `notes/mission-2/architecture/math-spec.md`: sections for G1 to G6 | G1 to G6 |
 | D-2 | Two figures under `notes/mission-2/architecture/figures/`: the class as an influence diagram over one step with its arcs into the next (amended 26 Dec, `WP14b-decisions.md`), and the computation DAG of one step with GDS roles | G4 |
+| D-4 | `notes/mission-2/architecture/glossary.md`: the repository's canonical glossary in control-theory, cooperative-control and potential-game terms, with a crosswalk to the records, `gds-core`, the influence diagram and terms.md (amended 26 Dec 09:40) | G6 |
 | D-3 | `work-packages/WP14b-review.md`: the fresh review and the acceptance basis | all |
 
 ## Requirements
@@ -45,7 +47,7 @@ The functional architecture was written in prose and tables. The chief engineer 
 |---|---|---|
 | R-1 | Every symbol is defined once, with its set or type, before it is used | Reviewer reads the definitions table against the text |
 | R-2 | Every object and map traces to the records' ids and, where one exists, to a `gds-core` term with its file | The correspondence table (G5), checked by the reviewer against the records and the clone |
-| R-3 | Where his frame and the records differ, the spec follows his frame and lists the difference with the record it would change; it never silently picks one | The delta list, checked by the reviewer for completeness |
+| R-3 | Where his frame and the records differ, the spec states which it follows, and lists the difference with the records it would change; it follows the records unless he has ruled, and never silently picks one (amended 26 Dec 09:40) | The delta list, checked by the reviewer |
 | R-4 | The DAG mapping is constructive: from a class's declarations alone, the nodes and edges are determined | The reviewer derives the diagram for one catalogue class from its declarations |
 | R-5 | The records-only gate: `ruff format --check .`, `tests/architecture` and `tests/close`, Linux CI green | The gate |
 
