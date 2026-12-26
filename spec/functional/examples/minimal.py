@@ -1,0 +1,218 @@
+"""Section 4.8's minimal class, worked: a synthetic document review with three stages and two actions.
+
+The class, :class:`Review`, declares the domain (two variables per case, ``text`` and ``note``) and the
+process (stages drafting, review and accepted; actions ``write`` and ``decide``) and couples them
+(C-K2): its conditions read the observed text, and each action's writes lie within its stage's scope.
+Its concrete fills are intake, the state check, advance and raise events. The instance, :class:`Desk`,
+binds identify to a toy authority over a fixed token table, observe and land to an in-memory record of
+``(value, token)`` standing in for the systems, and the verbose switch. Roles, metrics and logging are
+null. ``Review(coupled=False)`` is the positions-only variant, with C-K2 null too.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+
+from functional import byoo as b
+from functional.examples import PERMIT, Act, Event, HeldState, Outcome, Permit, Pos, Read, Refusal
+from functional.examples import Ruling, Who, ended, refused
+from functional.model import Binding, Filling, NullFill
+
+K = ("text", "note")
+"""The domain's variables, held per case."""
+PARAMS = {"write": {"text", "submit"}, "decide": {"verdict", "note", "edit"}}
+"""The actions A, each with its parameters P_a."""
+AFFORDED = {None: {"write"}, "drafting": {"write"}, "review": {"decide"}, "accepted": set()}
+"""Aff_P by stage, None for no case yet: write starts a case in drafting, the entry stage."""
+SCOPE = {"drafting": {"text"}, "review": {"note"}, "accepted": set()}
+"""The write scope of each stage, which has no AICC step."""
+
+
+def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
+    """τ_a: write keeps or starts a draft, or submits it; decide accepts it or sends it back."""
+    if action == "write":
+        return Pos("review") if at and at.stage == "drafting" and p.get("submit") else Pos("drafting")
+    return Pos("accepted", status="closed") if p.get("verdict") == "accept" else Pos("drafting")
+
+
+def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
+    """The values a proposal declares for its writes; Wr(a, p) is their variables."""
+    if action == "write":
+        return {"text": p["text"]} if "text" in p else {}
+    return {"note": p.get("note", ""), **({"text": p["edit"]} if "edit" in p else {})}
+
+
+@dataclass(frozen=True)
+class Belief:
+    """What a condition reads: the proposal's case, every position, and the observation."""
+
+    case: str
+    positions: Mapping[str, Pos | None]
+    observation: Mapping[tuple[str, str], Read]
+
+
+def has_text(x: Belief) -> bool | None:
+    """The case's text is not empty; cannot be determined if it was not observed."""
+    r = x.observation.get((x.case, "text"))
+    return None if r is None else bool(r.value)
+
+
+def too_long(x: Belief) -> bool | None:
+    """The case's text runs over 280 characters."""
+    r = x.observation.get((x.case, "text"))
+    return None if r is None else len(str(r.value)) > 280
+
+
+Guards = Mapping[str, tuple[tuple[str, Callable[[Belief], bool | None]], ...]]
+GUARDS: Guards = {"decide": (("MUST", has_text),), "write": (("SHOULD NOT", too_long),)}
+"""guard(a): pairs of a strength and a condition."""
+K_PHI = {"has_text": {"text"}, "too_long": {"text"}}
+"""The variables each condition reads (C-K2)."""
+
+
+@dataclass(frozen=True)
+class Review:
+    """The class: the domain, the process and, unless ``coupled`` is false, C-K2.
+
+    Its guards are :data:`GUARDS` by default, and none in the positions-only variant, whose
+    conditions may read no domain variable.
+    """
+
+    guards: Guards = None  # type: ignore[assignment]
+    coupled: bool = True
+
+    def __post_init__(self) -> None:
+        if self.guards is None:
+            object.__setattr__(self, "guards", GUARDS if self.coupled else {})
+
+    def writes(self, action: str, p: Mapping[str, object]) -> dict[str, object]:
+        """The declared write values; none with C-K2 null."""
+        return effect(action, p) if self.coupled else {}
+
+    def reads(self) -> set[str]:
+        """The variables the conditions read, which observe reads; none with C-K2 null."""
+        named = {phi.__name__ for g in self.guards.values() for _, phi in g}
+        return {k for n in named for k in K_PHI.get(n, ())} if self.coupled else set()
+
+    def scope(self, at: Pos | None, action: str, p: Mapping[str, object]) -> set[str]:
+        """Sc at the position: the stage's, or at no case the scope of τ_a(∅, p) (C-K2.5, C-K2.6)."""
+        return SCOPE[(at or tau(action, None, p)).stage] if self.coupled else set()
+
+    def intake(self, i: Mapping) -> dict:
+        d, found = i["draft"], []
+        if d.action not in PARAMS:
+            found = [("undeclared action", d.action)]
+        elif not set(d.params) <= PARAMS[d.action]:
+            found = [("malformed draft", d.action)]
+        elif d.case not in i["held"].sigma:
+            found = [("case not held", d.action)]
+        return {"proposal": None, "verdict": refused(found)} if found else {"proposal": d, "verdict": PERMIT}
+
+    def state_check(self, i: Mapping) -> dict:
+        u = i["proposal"]
+        if u is None or i["positions"] is None:
+            return {"verdict": Ruling("not evaluated", ("an earlier stage ended the action",))}
+        at, found, warn = i["positions"].get(u.case), [], []
+        if u.action not in AFFORDED[at and at.stage] or not i["afforded"]:
+            found.append(("not afforded", u.action))
+        if beyond := set(self.writes(u.action, u.params)) - self.scope(at, u.action, u.params):
+            found += [("not permitted", k) for k in sorted(beyond)]
+        x = Belief(u.case, i["positions"], i.get("observation", {}))
+        for strength, phi in self.guards.get(u.action, ()):
+            v, soft = phi(x), strength.startswith("SHOULD")
+            if v is None or v == strength.endswith("NOT"):
+                (warn if soft else found).append(
+                    ("cannot be determined" if v is None else "not permitted", phi.__name__)
+                )
+        reads = {"positions": {u.case: at}, "tokens": {k: r.token for k, r in x.observation.items()}}
+        kw = {"warnings": tuple(n for _, n in warn), "reads": reads}
+        return {"verdict": refused(found, **kw) if found else Ruling("permit", **kw)}
+
+    def advance(self, i: Mapping) -> dict:
+        d, o, held = i["decision"], i["answer"], i["held"]
+        if not isinstance(d, Permit) or o is None or o.kind not in ("landed", "no write"):
+            return {"held": held}
+        u = d.proposal
+        return {"held": HeldState({**held.sigma, u.case: tau(u.action, held.sigma[u.case], u.params)}, held.y)}
+
+    def raise_events(self, i: Mapping) -> dict:
+        d, o, who = i["decision"], i["answer"], (i["actor"], i["roles"])
+        case = d.proposal.case if d.proposal else None
+        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        if o is not None and o.kind in ("landed", "no write"):
+            now = i["held_after"].sigma[case]
+            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
+            if (d.reads["positions"][case] or Pos("")).stage != now.stage:
+                events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
+        elif isinstance(d, Refusal) or o is not None:
+            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+        return {"events": tuple(events)}
+
+    def filling(self) -> Filling:
+        """The class's filling of byoo's step."""
+        fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
+        fills |= {"raise events": self.raise_events, "logging rules": None}
+        fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+        fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
+        fills |= {"rule check": NullFill("permit")}
+        null = ("role", "metric", "logging")
+        return Filling(b.STEP, "document review", fills, null, () if self.coupled else ("C-K2",))
+
+
+TOKENS = {"tok-ana": Who("ana", ("author",)), "tok-ben": Who("ben", ("reviewer",))}
+"""The toy authority's fixed token table."""
+
+
+@dataclass
+class Desk:
+    """The instance: an authority, adapters and systems in memory, and the verbose switch χ."""
+
+    review: Review = field(default_factory=Review)
+    verbose: bool = True
+    tokens: Mapping[str, Who] = field(default_factory=lambda: TOKENS)
+    store: list[Event] = field(default_factory=list)
+    """The verbose store S_χ."""
+
+    def identify(self, i: Mapping) -> dict:
+        if stop := ended(i["after"]):
+            return {"actor": None, "verdict": stop}
+        who = self.tokens.get(i["credential"])
+        return {"actor": who, "verdict": PERMIT if who else refused([("credential not verified", "")])}
+
+    def observe(self, i: Mapping) -> dict:
+        u, held, world = i["proposal"], i["held"], i["world"]
+        if u is None or ended(i["after"]):
+            return dict.fromkeys(("positions", "observation", "last", "afforded"))
+        keys = [(u.case, k) for k in sorted(self.review.reads()) if (u.case, k) in world]
+        last = None if held.y is None else held.y[1]
+        obs = {key: Read(*world[key]) for key in keys}
+        return {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": True}
+
+    def land(self, i: Mapping) -> dict:
+        d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
+        for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
+            world[key] = (value, world.get(key, (None, 0))[1] + 1)
+        if not isinstance(d, Permit):
+            return {"answer": None, "world": world}
+        if shock.disposition != "answer":
+            return {"answer": Outcome("cannot be determined"), "world": world}
+        moved = any(held.sigma.get(c) != at for c, at in d.reads["positions"].items())
+        if moved or any(world.get(k, (None, 0))[1] != t for k, t in d.reads["tokens"].items()):
+            return {"answer": Outcome("stale"), "world": world}
+        u = d.proposal
+        for k, value in (writes := self.review.writes(u.action, u.params)).items():
+            world[(u.case, k)] = (value, world.get((u.case, k), (None, 0))[1] + 1)
+        return {"answer": Outcome("landed" if writes else "no write", tuple(sorted(writes))), "world": world}
+
+    def persist(self, i: Mapping) -> dict:
+        self.store.extend(i["events"])
+        return {"entries": tuple(i["events"])}
+
+    def binding(self) -> Binding:
+        """The instance's binding of the class's filling."""
+        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
+        binds["verbose persistence"] = self.persist if self.verbose else None
+        return Binding(self.review.filling(), "desk", binds)

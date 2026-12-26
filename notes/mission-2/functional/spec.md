@@ -605,7 +605,7 @@ An estimate is an expectation, not an outcome. The change it predicts may differ
 
 The step of section 4 is a computation DAG: its blocks are nodes and its wires arcs. The influence diagram $\mathcal G$ draws the same step as a decision problem of several agents (Koller and Milch, *Games and Economic Behavior* 45, 2003). Its nodes are the step's variables. This section lists them, closes the loop through the agents, and maps each node to a block, so that each arc of $\mathcal G$ is a path of wires (R-9; 09:05, 09:40).
 
-The diagram is drawn at the grain of the step's ports, one slice per index $n$, unrolled over indices. Arcs are structural: an arc exists when the class's declarations let the target read the source for some action and parameters, not only for the action taken. An arc that rests on a coupling exists exactly when that coupling's declaration is non-empty, as its wire does (section 4.3, rule 2). A node whose block is dropped leaves with its arcs. Two plates repeat nodes: the actor plate, over $\mathcal A$, and the loss plate, over $i = 1, \ldots, m$, which is empty when $m = 0$.
+The diagram is drawn at the grain of the step's ports, one slice per index $n$, unrolled over indices. Arcs are structural: an arc exists when the class's declarations let the target read the source for some action and parameters, not only for the action taken. An arc exists exactly when one of its paths survives, judged by declaration: a wire marked with a coupling declaration survives when that declaration's content is non-empty, as section 4.3's rule 2 has it. A node whose block is dropped or null-filled leaves with its arcs. Two plates repeat nodes: the actor plate, over $\mathcal A$, and the loss plate, over $i = 1, \ldots, m$, which is empty when $m = 0$.
 
 A finer diagram, with one node per state variable as WP14b drew it, refines N-10, N-20 and N-21 below and maps into the same wires. Derivations stay inside the systems behind land (C-P1.8).
 
@@ -616,7 +616,7 @@ A finer diagram, with one node per state variable as WP14b drew it, refines N-10
 - **Deterministic nodes** are the checks, the update, the losses and the logs. Each is a function of its parents, computed by one block.
 - **Utility nodes** are the loss components of the state after the step, $L_i(\mathrm{ex}(x_{n+1}))$. The exact belief map $\mathrm{ex} : X \to \hat X$ observes every variable of $\xi$ at its current value and token, with $\sigma$ and $y$ as held. byoo never computes $\mathrm{ex}(x)$, which needs $\xi$ (CON-5); an analysis uses it. Every player shares every utility node (section 6.4).
 
-In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\sigma_n, y_n)$, node N-21 of slice $n-1$. In slice 0 both are N-1. Below, N-20⁻ and N-21⁻ name those nodes of the slice before.
+In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\sigma_n, y_n)$, node N-21 of slice $n-1$. Below, N-20⁻ and N-21⁻ name those nodes of the slice before. In slice 0, each arc from N-20⁻ or N-21⁻ is an arc from N-1, on the same wire, which the initial condition feeds.
 
 | Node | Variable | Kind | Plate | Block ($\mathrm{blk}$) | Port |
 |---|---|---|---|---|---|
@@ -629,7 +629,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic | | intake | `proposal`; `verdict` |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic; chance if the authority is not a function of its inputs | | identify | `actor`; `verdict` |
 | N-9 | $\rho(\alpha_n)$ | deterministic | | role assignment | `roles` |
-| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$ | deterministic; chance if the adapters are not a function of their inputs | | observe | `positions`; `observation`; `last`; `afforded` |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29) | deterministic; chance if the adapters are not a function of their inputs | | observe | `positions`; `observation`; `last`; `afforded` |
 | N-11 | the role verdict | deterministic | | role check | `verdict` |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
 | N-13 | the oracle queries | deterministic | | loss inputs | `queries` |
@@ -675,37 +675,78 @@ Section 4.3's rule 8 governs section 4's step: no check and no update reads the 
 
 ### 5.3 The node map
 
-The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\mathcal H$ in the table of section 5.1. The table below gives every arc, grouped by its target, with the path of wires its image follows. A path through a coupled wire exists only under that coupling, and the arc only then.
+The node map $\mathrm{blk}$ sends each node of $\mathcal G$ to the block of $\mathcal H$ in the table of section 5.1. The table below gives every arc, one row each, grouped by its target, with the paths of wires its image follows. In a path, ` → ` chains wires, alternatives are separated by `|` (escaped in the table's source), and a coupling declaration follows its wire in square brackets, named as in the executable specification. A path through a marked wire survives only under that declaration.
 
-| Target | Parents, each with its path |
-|---|---|
-| N-5 | N-21⁻ (CL-1); N-20⁻ (CL-2) |
-| N-6 | N-5 of indices $n' \le n$ (CL-3); N-26 of indices $n'' < n$ with $\psi_{n''} = \alpha$ (CL-4): the information arcs |
-| N-7 | N-4 and N-6, every actor (W-2); N-21⁻ (W-49) |
-| N-8 | N-4 (W-1); N-7 (W-3) |
-| N-9 | N-8 (W-11) |
-| N-10 | N-7 (W-5); N-8 (W-13); N-20⁻ (W-47); N-21⁻ (W-50) |
-| N-11 | N-7 (W-6); N-9 (W-15); N-10 (W-17, under C-K1) |
-| N-12 | N-7 (W-7); N-10 (W-18, W-21; W-19 under C-K2; W-20 under C-K4) |
-| N-13 | N-7 (W-8); N-12 (W-24); N-10 (W-25 under C-K4; W-26 under C-K3) |
-| N-14 | N-13 (W-27) |
-| N-15, N-16 | N-14 (W-28) |
-| N-17 | N-7 (W-9); N-15 (W-29, under C-K4) |
-| N-18 | N-7 (W-4, W-10); N-8 (W-14); N-11 (W-22); N-12 (W-23); N-16 (W-30); N-17 (W-32) |
-| N-19, N-20 | N-18 (W-33); N-2 and N-3 (W-37); N-20⁻ (W-48); N-21⁻ (W-51) |
-| N-21 | N-18 (W-34); N-19 (W-38); N-21⁻ (W-52) |
-| N-22 | N-8 (W-12); N-9 (W-16); N-15 (W-31); N-18 (W-35); N-19 (W-39); N-21 (W-41) |
-| N-23 | N-22 (W-42), while $\chi = \top$ |
-| N-24 | N-22 (W-43); N-10 (W-44 under C-K5; W-45 under C-K6); with the logging policy |
-| N-25 | N-24 (W-46) |
-| N-26 | N-18 (W-36); N-19 (W-40) |
-| N-27 | N-20 (W-47, then W-26 under C-K3, W-27, W-28); N-21 (W-50, then W-25 under C-K4, W-27, W-28) |
+| Target | Parent | Path | Notes |
+|---|---|---|---|
+| N-5 | N-21⁻ | CL-1 | |
+| N-5 | N-20⁻ | CL-2 | |
+| N-6 | N-5 | CL-3 | information arc; from each index $n' \le n$ read; each actor's decision reads only its own listings |
+| N-6 | N-26 | CL-4 | information arc; from each index $n'' < n$ with $\psi_{n''} = \alpha$, so $\psi$ decides which results the actor sees; the template joins every member of the actor plate |
+| N-7 | N-4 | W-2 | |
+| N-7 | N-6 | W-2 | every member of the actor plate |
+| N-7 | N-21⁻ | W-49 | |
+| N-8 | N-4 | W-1 | |
+| N-8 | N-7 | W-3 | |
+| N-9 | N-8 | W-11 | |
+| N-10 | N-7 | W-5 | |
+| N-10 | N-8 | W-13 | |
+| N-10 | N-20⁻ | W-47 | |
+| N-10 | N-21⁻ | W-50 | |
+| N-11 | N-7 | W-6 | |
+| N-11 | N-9 | W-15 | |
+| N-11 | N-10 | W-17 [C-K1] | |
+| N-12 | N-7 | W-7 | |
+| N-12 | N-10 | W-18 \| W-19 [C-K2] \| W-20 [C-K4:condition] \| W-21 | |
+| N-13 | N-7 | W-8 | |
+| N-13 | N-12 | W-24 | |
+| N-13 | N-10 | W-25 [C-K4:binding] \| W-26 [C-K3] | |
+| N-14 | N-13 | W-27 | |
+| N-15 | N-14 | W-28 | |
+| N-16 | N-14 | W-28 | |
+| N-17 | N-7 | W-9 | |
+| N-17 | N-15 | W-29 [C-K4:rule] | |
+| N-18 | N-7 | W-4 \| W-10 | |
+| N-18 | N-8 | W-14 | |
+| N-18 | N-11 | W-22 | |
+| N-18 | N-12 | W-23 | |
+| N-18 | N-16 | W-30 | |
+| N-18 | N-17 | W-32 | |
+| N-19 | N-18 | W-33 | |
+| N-19 | N-2 | W-37 | |
+| N-19 | N-3 | W-37 | |
+| N-19 | N-20⁻ | W-48 | |
+| N-19 | N-21⁻ | W-51 | |
+| N-20 | N-18 | W-33 | |
+| N-20 | N-2 | W-37 | |
+| N-20 | N-3 | W-37 | |
+| N-20 | N-20⁻ | W-48 | |
+| N-20 | N-21⁻ | W-51 | |
+| N-21 | N-18 | W-34 | |
+| N-21 | N-19 | W-38 | |
+| N-21 | N-21⁻ | W-52 | |
+| N-22 | N-8 | W-12 | |
+| N-22 | N-9 | W-16 | |
+| N-22 | N-15 | W-31 | |
+| N-22 | N-18 | W-35 | |
+| N-22 | N-19 | W-39 | |
+| N-22 | N-21 | W-41 | |
+| N-23 | N-22 | W-42 | while $\chi = \top$ |
+| N-24 | N-22 | W-43 | with the logging policy |
+| N-24 | N-10 | W-44 [C-K5] \| W-45 [C-K6] | with the logging policy |
+| N-25 | N-24 | W-46 | with the logging policy |
+| N-26 | N-18 | W-36 | |
+| N-26 | N-19 | W-40 | |
+| N-27 | N-20 | W-47 → W-26 [C-K3] → W-27 → W-28 | the target's block is loss evaluation of slice $n+1$ |
+| N-27 | N-21 | W-50 → W-25 [C-K4:binding] → W-27 → W-28 | the target's block is loss evaluation of slice $n+1$ |
+
+The paths listed for an arc are complete: every wire that runs from the source's ports to the target's block at the arc's lag is listed. For N-27, whose paths are chains, the chains listed are those that carry the losses' inputs; a route through the state check's verdict (W-24) carries none. In slice 0, each row from N-20⁻ or N-21⁻ is an arc from N-1, on the wire listed, which the initial condition feeds.
 
 There are 60 arc templates. No arc joins two nodes of one block at one index.
 
-Proposition 4. (a) Every arc of $\mathcal G$ maps under $\mathrm{blk}$ to a non-empty path of $\mathcal H$. So $\mathrm{blk}$ is a graph homomorphism from $\mathcal G$ into the reachability relation of $\mathcal H$, its transitive closure. (b) An arc maps to one or more paths. On each, the coupled wires carry the coupling noted, and every other wire is present in every class or leaves with the arc's target. So an arc exists exactly when any of its paths does: N-13's arc from N-10, for instance, rests on C-K3 or C-K4. (c) Every block of section 4.2 is the image of a node, and every wire of sections 4.3 and 4.4 lies on the image of an arc. (d) Every arc but those into N-5 and N-6 maps into section 4's step unrolled. (e) $\mathcal G$ is acyclic.
+Proposition 4. (a) Every arc of $\mathcal G$ maps under $\mathrm{blk}$ to a non-empty path of $\mathcal H$. So $\mathrm{blk}$ is a graph homomorphism from $\mathcal G$ into the reachability relation of $\mathcal H$, its transitive closure. (b) An arc maps to one or more paths. On each, every marked wire carries the declaration noted, and every other wire is present in every class or leaves with the arc's target. So an arc exists exactly when one of its paths survives, judged by declaration: N-13's arc from N-10, for instance, survives under C-K3 or under C-K4's binding. (c) Every block of section 4.2 is the image of a node, and every wire of sections 4.3 and 4.4 lies on the image of an arc. (d) Every arc but those into N-5 and N-6 maps into section 4's step unrolled. (e) $\mathcal G$ is acyclic.
 
-Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the coupling noted. (c): the node table names all twenty blocks, and the arc table names W-1 to W-52. (e): $\mathcal H$ is acyclic. Each step is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
+Proof. (a), (b) and (d) are read from the table: each path's first wire leaves the parent's block, its last enters the target's, and each wire is present under the declaration noted. (c): the node table names all twenty blocks, and the arc table names W-1 to W-52. (e): $\mathcal H$ is acyclic. Each step is (section 4.3, rule 9). W-47 to W-52 run from index $n$ to $n+1$, CL-1 and CL-2 from $n'-1$ to $n'$. CL-3 runs from listing evaluation at $n'$ to request at $n \ge n'$, and CL-4 from reply at $n''$ to request at $n > n''$. Listing evaluation reads only carries out of index $n'-1$, and every path out of request at $n$ reaches a listing evaluation or a request only at an index above $n$. A cycle of $\mathcal G$ would map, by (a), to a closed walk of positive length in $\mathcal H$. $\square$
 
 So each block is a slot for one to three of the diagram's variables, and each wire a slot for its arcs (CON-25). The step DAG has no block or wire the diagram does not account for, and the diagram has no arc the wiring does not carry.
 
