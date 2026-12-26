@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | WP14 unit U2 (deliverable D-3 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. Version 0.1 of each contract; a proposal for the chief engineer's architecture review at M5. |
+| **Status** | WP14 unit U2 (deliverable D-3 of `work-packages/WP14-scope-of-work.md`; serves WP14 G1), under mission D-3. The version of each contract is its Version line; a proposal for the chief engineer's architecture review at M5. |
 | **Contracts** | C-K1 role–process, C-K2 process–domain with what each stage and step may write, C-K3 domain–metric, C-K4 process–metric, C-K5 process–logging, C-K6 domain–logging; then the class-level matrix and its four checks (WP14 R-5). The form, the version rule, the change rule and the refusal types are in `README.md` of this folder; the five parts are `parts.md`'s (C-P1 to C-P5). |
 | **Not here** | The outside bindings (C-B1 to C-B4, `bindings.md`), the MCP surface and the action contract with the order of checks at action time (C-B5, `surface.md`), and the fit check. Each is cited by id. |
 
