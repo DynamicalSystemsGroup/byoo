@@ -2072,7 +2072,7 @@ terms:
     term: 'null action'
     symbol: ''
     type: 'concept'
-    meaning: 'No proposal. Never processed, since the index counts processed actions; the one-step game''s point of comparison, whose next state is the refused row''s.'
+    meaning: 'No proposal. Never processed, since the index counts processed actions; the one-step game''s point of comparison, whose next state is the refused row''s. It does not freeze the state: the step''s disturbances still act.'
     tier: 'n/a'
     section: '6.4'
     aka: [{name: 'null action', in: 'game theory'}]

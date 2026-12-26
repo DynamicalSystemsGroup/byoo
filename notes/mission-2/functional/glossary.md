@@ -364,7 +364,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | canonical form |  | concept | n/a | A cooperative potential game whose players share the potential as their cost, so that each player's utility change under a unilateral deviation equals the potential's change, within the protocol-admissible actions. | state-based potential game with identical interests (game theory) | CON-2, CON-3, 10:17 |
 | one-step game |  | concept | n/a | The game at one index, state and disturbance: the processed actor chooses a proposal, and every player's cost is the potential of the next state. | stage game (game theory) | CON-24, CON-17 |
 | state-action potential | $\Phi$ | map from $X$ and $\mathcal U \cup \{\varnothing\}$ to $\mathbb R_{\ge 0}$ | n/a | The potential of the next state under a proposal and the step's disturbances, read through the exact belief map: the potential in Marden's state-based form. | potential of a state-based potential game (game theory) | CON-2, CON-17 |
-| null action |  | concept | n/a | No proposal. Never processed, since the index counts processed actions; the one-step game's point of comparison, whose next state is the refused row's. | null action (game theory) | CON-24, CON-17 |
+| null action |  | concept | n/a | No proposal. Never processed, since the index counts processed actions; the one-step game's point of comparison, whose next state is the refused row's. It does not freeze the state: the step's disturbances still act. | null action (game theory) | CON-24, CON-17 |
 | utility |  | concept | n/a | A player's payoff: minus the potential of the next state, common to every player. A class declares none; the analysis adds it. | payoff (game theory) | CON-17, 09:40 |
 
 ## 6.5 Analysis data
