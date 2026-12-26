@@ -370,7 +370,7 @@ terms:
     term: 'measurement index'
     symbol: '\mathrm{idx}'
     type: '$Y_\varnothing \to \mathbb N \cup \{\varnothing\}$'
-    meaning: 'The index at which the last measurement landed, or none. A guard may read it; the values in y only under a declared C-K4 condition read.'
+    meaning: 'The index at which the last measurement landed, or none. A guard reads it, and the values in y, only through a declared C-K4 condition read (W-20).'
     tier: 'abstract'
     section: '1.2'
     aka: [{name: 'Measured, with the values where read', in: 'executable specification (spec/functional)'}]
@@ -509,7 +509,7 @@ terms:
     term: 'statuses'
     symbol: '\Theta'
     type: 'finite set'
-    meaning: 'The step statuses a class declares. Not gds-core''s parameter space.'
+    meaning: 'The step statuses a class declares, open by default; the base gives none a meaning, so closing a case is moving it to a status the class calls closed. Not gds-core''s parameter space.'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'step status', in: 'byoo records (contracts)'}]
@@ -653,7 +653,7 @@ terms:
     term: 'named conditions'
     symbol: '\mathcal C'
     type: 'finite set'
-    meaning: 'The conditions guards name. Each reads the observation on its variables, the positions and the measurement index, and the measured loss values only under a declared C-K4 condition read (Departure DEP-6; ruling of 12:29).'
+    meaning: 'The conditions guards name. Each reads the observation on its variables and the positions, and the measurement index and the measured loss values only under a declared C-K4 condition read (Departure DEP-6; ruling of 12:29).'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'named conditions', in: 'byoo records (terms.md)'}, {name: 'constraint defs', in: 'SysML v2'}]
@@ -662,7 +662,7 @@ terms:
     term: 'constraint predicate'
     symbol: '\varphi'
     type: '$\hat X \times C \to \mathbb B_?$'
-    meaning: 'One named condition''s value on a belief, read at the proposal''s case: that case''s position and records, and other cases'' where declared (Departure DEP-6).'
+    meaning: 'One named condition''s value on the belief formed before the step, read at the proposal''s case: that case''s position and records, and other cases'' where declared (Departure DEP-6). It never reads the proposal''s parameters.'
     tier: 'concrete'
     section: '1.4'
     aka: [{name: 'named condition', in: 'byoo records (terms.md)'}, {name: 'admissibility constraint', in: 'gds-core (gds-framework)'}]
@@ -994,7 +994,7 @@ terms:
     term: 'performance specification'
     symbol: '\varepsilon'
     type: '$\mathbb R_{\ge 0}^{m}$'
-    meaning: 'The tolerances; loss i is good enough within ε_i of zero.'
+    meaning: 'The tolerances; loss i is good enough within ε_i of zero. Loss evaluation''s fill takes them and reports each measured loss against its tolerance in the decision; a C-K4 condition read compares y''s values with them in the state check.'
     tier: 'concrete'
     section: '2.1'
     aka: [{name: 'tolerance', in: 'byoo records (terms.md)'}]
@@ -1252,7 +1252,7 @@ terms:
     term: 'base event kinds'
     symbol: 'E_B'
     type: 'subset of $E$'
-    meaning: 'The base''s own kinds, including refusals, checks, decisions, landings and the measurement.'
+    meaning: 'The base''s own kinds: decisions, refusals, landings and the measurement. No check has an event of its own: each check''s verdict and reads are recorded within the decision''s event, and within the refusal''s event where a check refused.'
     tier: 'abstract'
     section: '2.4'
     aka: []
@@ -1261,7 +1261,7 @@ terms:
     term: 'process event kinds'
     symbol: 'E_P'
     type: 'subset of $E$'
-    meaning: 'The event kinds the process declares, raised from the landing: a stage entry when the case''s position changes.'
+    meaning: 'The event kinds the process declares, each with what raises it and its payload: raised from a landing, as a stage entry when the case''s stage changes or as a named action''s landing.'
     tier: 'concrete'
     section: '2.4'
     aka: []
@@ -1270,7 +1270,7 @@ terms:
     term: 'domain event kinds'
     symbol: 'E_D'
     type: 'subset of $E$'
-    meaning: 'The event kinds the domain declares, raised from the landed writes of byoo''s own actions and from observe''s reports of outside change.'
+    meaning: 'The event kinds the domain declares, each with what raises it and its payload: raised from the landed writes of byoo''s own actions, the class naming the variables whose write raises each kind, and from observe''s reports of outside change, each report carrying its kind.'
     tier: 'concrete'
     section: '2.4'
     aka: []

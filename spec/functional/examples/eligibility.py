@@ -2,44 +2,52 @@
 
 The class, :class:`Eligibility`, declares:
 
-- the domain: per policy case, ``draft`` (a rule version, in X_draft: integer ``min_age`` and
-  ``max_income``, and the ``intended`` applicants), ``released`` (the released rule version) and
-  ``cases`` (a fixed set of applicants). ``changed`` is derived (K^der, in). It holds the applicants
-  whose eligibility differs under the draft and the released version; the systems compute it behind
-  land, and no action writes it. K_ext = ∅; Υ_D undeclared;
-- the stages: amend, review and released, with the statuses open, approved and closed;
-  S₀ = {amend}. No stage has an AICC step. ``amend``, the start action, moves a held case from ∅
-  into amend;
-- the actions, with Aff_P by stage and status, then τ, then Wr:
-  - ``amend`` (draft), at ∅ and (amend, open): to amend, writes ``draft``;
+- the domain, per policy case, with the value sets X_k:
+  - ``draft``, in X_draft: a mapping with integer ``min_age`` and ``max_income`` and a tuple of
+    ``intended`` applicants;
+  - ``released``: the released rule version, of the same form;
+  - ``cases``: a fixed mapping of applicants to their facts, age and income;
+  - ``changed``, derived (K^der, with in = {draft, released, cases}): the set of applicants whose
+    eligibility differs under the draft and the released version. The systems compute it behind
+    land, and no action writes it.
+
+  K_ext = ∅; Υ_D undeclared. DW is Wr below, each write to one case's variable, with no
+  consistency scope beyond it and no refused-confirm outcome;
+- the stages: amend, review and released, S₀ = {amend}; none has an AICC step. Θ = {open, approved,
+  closed}, and a position's status is open unless the action says otherwise. ``amend``, the start
+  action, moves a held case from ∅ into amend;
+- the actions, with P_a, then Aff_P by stage and status, then τ, then Wr. Intake checks the
+  parameter names, and that a draft is in X_draft:
+  - ``amend`` (draft, in X_draft), at ∅ and (amend, open): to amend, writes ``draft``;
   - ``submit``, at (amend, open): to review;
   - ``review`` (verdict), at (review, open) and (review, approved): ``pass`` goes to
-    (review, approved); anything else goes back to amend;
-  - ``release``, at (review, approved): to released, closed. It writes ``released``: δ sets it to
-    the draft's value;
+    (review, approved), and any other verdict to amend;
+  - ``release``, at (review, approved): to (released, closed). It writes ``released``: δ sets it
+    to the draft's value;
 - the write scopes: amend {draft}, review {released}, released ∅;
 - the guards:
   - ``submit`` SHOULD ``changes_something``, that the observed ``changed`` is not empty (C-K2);
   - ``release`` MUST ``within_tolerance``, that y's last loss is within ε (C-K4's condition read,
-    the ruling of 12:29). This also reads idx(y);
-- Aff_S: ``amend`` must carry a draft;
+    the ruling of 12:29). It also reads idx(y);
 - the role part, present with an empty role policy (Δ-2):
   - μ maps no claim, so every verified actor holds the one role none;
   - Γ grants none every action and ``a_y`` at every stage, so anyone verified may measure;
-  - no separation of duty is declared, so an author may review their own amendment: a bad game that
-    runs;
-- one loss, unexpected changes: over held cases with a draft, the changed results that the draft
-  does not list as intended. The case set is replayed through the calculation under the draft and
-  under the released version. β binds draft, released and cases (C-K3); no loss reads σ. cond is a
-  non-negative count read as a real;
-- the tolerance and rules: ε = (0). The rule on ``amend`` is elementwise (C-K4), so an amendment
-  that raises the loss is refused. The forms supported are elementwise and inform only; there is
-  no ν;
-- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: one event per outside
-  change the adapters report (none, since K_ext = ∅). The base raises decision, landing, measurement
-  and refusal;
-- no logging part: logging rules and the logging pipeline are dropped (spec 4.8). χ is on by
-  default, so the raw event log alone is the record, with version 1 in force;
+  - Γ reads roles, names and stages, never the actor. An author may therefore review their own
+    amendment: a bad game that runs;
+- one loss, unexpected changes: over held cases with a draft, the changed results the draft does not
+  list as intended, found by replaying the case set through the calculation under the draft and
+  under the released version. β binds draft, released and cases (C-K3); no loss reads σ. cond
+  reads a non-negative count as a real;
+- the tolerance and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
+  raises the loss is refused; there is no ν. Constructing the class with a rule of any form but
+  elementwise or inform only raises an error;
+- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: no kind is declared,
+  and no write raises one. An outside change the adapters reported would raise one event, but K_ext
+  is empty and they report none;
+- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
+  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+  reads travel in the decision's payload d, and no separate check event is raised;
+- no logging part: logging rules and the logging pipeline are dropped (spec 4.8);
 - couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
   binding is null, so W-25 leaves the step (spec 3). C-K5 and C-K6 go with the logging part.
 
@@ -50,11 +58,13 @@ The instance, :class:`Board`, binds:
   oto, with none;
 - observe and land, to an in-memory record of ``(value, token)`` per case and variable:
   - the systems recompute ``changed`` behind land;
-  - observe reads what K_φ and β name, every held case for ``a_y`` and ``amend``; an absent record
+  - observe reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
     reads as none with token 0;
+  - Aff_S: the systems do not afford an ``amend`` without a draft, and observe reports that;
   - land stale-tests the positions, tokens and measurement index read;
 - the oracle;
-- χ.
+- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+  (``store``), the only record. Each entry's versions in force map ``policy amendment`` to ``1``.
 
 x₀ (:func:`initial`) holds one policy case, not yet started: four synthetic applicants, V1 released
 and no draft.

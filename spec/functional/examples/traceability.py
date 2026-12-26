@@ -2,24 +2,28 @@
 
 The class, :class:`Trace`, declares:
 
-- the domain, per case:
-  - ``requirements``: requirement ids, each with a floor and a revision its system raises;
-  - ``evidence``: keyed by the requirement it evidences, each record with its id, the measured
-    value and the revision it covers;
-  - ``attestation``: the engineer's rationale.
+- the domain, per case, with the value sets X_k:
+  - ``requirements``: a mapping of requirement ids to :class:`Req`, each a floor (a real) and a
+    revision (an integer) its system raises;
+  - ``evidence``: a mapping keyed by the requirement each record evidences, to :class:`Ev`. Each
+    record holds its id, the measured value (a real) and the revision it covers (an integer);
+  - ``attestation``: the engineer's rationale, as text.
 
-  No variable is derived. K_ext = {requirements}: only the world writes them, and the step must
-  notice when it does. Υ_D is undeclared;
-- the stages: analyse, review, attest and closed, S₀ = {analyse}; none has an AICC step. ``open``,
-  the start action, moves a held case from ∅ into analyse;
-- the actions, with Aff_P, then τ, then Wr (each from the parameter of its name):
+  No variable is derived. K_ext = {requirements}: only the world changes them, and the step must
+  notice when it does. Υ_D is undeclared. DW is Wr below, each write to one case's variable, with no
+  consistency scope beyond it and no refused-confirm outcome;
+- the stages: analyse, review, attest and closed, S₀ = {analyse}; none has an AICC step. Θ = {open,
+  closed}, and a position's status is open unless the action says closed. ``open``, the start
+  action, moves a held case from ∅ into analyse;
+- the actions, with P_a, then Aff_P, then τ, then Wr (each from the parameter of its name). Intake
+  checks the parameter names only:
   - ``open``, at ∅: to analyse;
-  - ``record`` (evidence), at analyse: stays, and writes the whole ``evidence`` mapping it
-    declares;
+  - ``record`` (evidence, a mapping as X_evidence), at analyse: to analyse. It writes the whole
+    ``evidence`` mapping it declares;
   - ``submit``, at analyse: to review;
-  - ``pass``, at review: to attest; ``redirect``, at review: back to analyse;
-  - ``attest`` (attestation), at attest: to closed, closed, and writes ``attestation``;
-  - ``reopen``, at attest and closed: back to analyse, the re-entry;
+  - ``pass``, at review: to attest; ``redirect``, at review: to analyse;
+  - ``attest`` (attestation, text), at attest: to (closed, closed). It writes ``attestation``;
+  - ``reopen``, at attest and closed: to analyse, the re-entry;
 - the write scopes: analyse {evidence}, review ∅, attest {attestation}, closed ∅;
 - the guards, each reading the case's requirements and evidence (C-K2):
   - ``all_evidenced``: every requirement has an evidence record, and an absent requirements record
@@ -27,23 +31,26 @@ The class, :class:`Trace`, declares:
   - ``outdated``: some requirement's revision is above the one its evidence covers;
   - ``attest`` MUST all_evidenced and MUST NOT outdated; ``submit`` SHOULD all_evidenced;
     ``reopen`` MUST outdated, so re-entry needs a change;
-- Aff_S: ``attest`` needs a non-empty attestation;
 - the roles operator, reviewer and engineer, with μ mapping the claims operators, reviewers and
-  engineers to them. The grants name a stage, or every stage (C-K1):
+  engineers to them. The grants name a stage, ∅, or every stage (C-K1):
   - operator, which an assistant may hold: open at ∅, record and submit at analyse, reopen at every
     stage;
   - reviewer: pass and redirect at review;
   - engineer: record and submit at analyse, attest at attest, reopen at every stage;
-  - ``a_y``: the reviewer and the engineer. Only the engineer attests, and the operator may neither
-    attest nor measure;
-- two losses read from the domain alone, over every case; β binds requirements and evidence (C-K3).
-  Each cond_i reads a non-negative number as a real:
+  - ``a_y``: the reviewer and the engineer, at ∅, which the measurement reads. Only the engineer
+    attests, and the operator may neither attest nor measure;
+- two losses read from the domain alone, over every held case. β binds requirements and evidence
+  for each (C-K3), and each cond_i reads a non-negative number as a real:
   - untraced: the requirements with no evidence for their current revision;
   - shortfall: how far current evidence falls below each floor, summed;
 - the tolerances and rules: ε = (0, 0.5). Inform-only rules on ``record`` and ``attest``, so their
   estimates are shown and never gate; there is no ν;
-- E_P: ``attested``, raised on attest's landing with its estimate. E_D: ``changed outside``, from
-  the adapters' reports (W-53). The base raises decision, landing, measurement and refusal;
+- E_P: ``attested``, raised on attest's landing, with the attestation and its estimate;
+- E_D: ``changed outside``, raised by the adapters' report of a change to a requirements record
+  (W-53), one event per report, and logged to the re-run records. No write raises an E_D kind;
+- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
+  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+  reads travel in the decision's payload d, and no separate check event is raised;
 - logging, with three named kinds:
   - attested (N_P; Log reads σ before the step, C-K5), to the attestations store;
   - refusal (N_B), to the case log;
@@ -58,14 +65,17 @@ The instance, :class:`Office`, binds:
 - identify, to a toy authority over a fixed token table: assistant-1 (operators), ivy (reviewers)
   and eli (engineers);
 - observe and land, to an in-memory record of ``(value, token)`` per case and variable:
-  - the adapters remember each requirements record's token. They report a change as
-    ``changed outside`` the first time they see it, and read that case's requirements and evidence
-    for Log;
+  - the adapters remember each requirements record's token, and report a change as
+    ``changed outside`` the first time they see it. For Log they read that case's requirements and
+    evidence;
+  - Aff_S: the systems do not afford an ``attest`` with an empty attestation, and observe reports
+    that;
   - an absent record is observed as none with token 0;
   - land stale-tests the positions and tokens read;
 - the two oracles;
-- the stores;
-- χ, off by default, with version 1 in force.
+- the logging pipeline's stores;
+- verbose persistence, while χ is on; it is off by default. Each entry's versions in force map
+  ``traceability`` to ``1``.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """

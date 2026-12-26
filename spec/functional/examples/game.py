@@ -2,33 +2,41 @@
 
 The class, :class:`WorkQueue`, declares:
 
-- the domain: per case, ``defects``, a count; nothing is derived. K_ext is undeclared, so outside
-  change may reach all of K;
-- the stages: queued, doing, review and done, S₀ = {queued}; none has an AICC step. No start action
-  is declared: x₀ holds every case at queued;
-- the actions, each afforded at one stage (Aff_P), with τ and Wr:
+- the domain: per case, ``defects``, a count (X_defects, the non-negative integers in use; no block
+  checks it). Nothing is derived. K_ext is undeclared, so outside change may reach all of K. DW is
+  Wr below, one write to one case's variable, with no consistency scope beyond it and no
+  refused-confirm outcome;
+- the stages: queued, doing, review and done, S₀ = {queued}; none has an AICC step. Θ = {open,
+  closed}, and a position's status is open unless the action says closed. No start action is
+  declared: x₀ holds every case at queued (DEP-19);
+- the actions, with P_a, then Aff_P (each at one stage), then τ, then Wr. Intake checks the
+  parameter names only:
   - ``take``, at queued: to doing;
-  - ``fix`` (defects), at doing: stays, and writes the case's ``defects``;
+  - ``fix`` (defects, a count), at doing: to doing. It writes the case's ``defects``;
   - ``submit``, at doing: to review;
-  - ``approve``, at review: to done, closed;
+  - ``approve``, at review: to (done, closed);
 - the write scopes: doing {defects}; every other stage ∅;
 - the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's observed defects are
   zero (C-K2);
-- Aff_S: the actions in the instance's ``down``, none by default, are not afforded;
-- the roles worker and reviewer; μ maps the claim of each name to it. The grants name a stage
-  (C-K1):
+- the roles worker and reviewer; μ maps the claim of each name to it. The grants name a stage, or
+  every stage (C-K1):
   - worker: take, fix and submit, each at its stage;
   - reviewer: approve at review;
   - ``a_y``: both roles, at every stage;
 - three losses, each cond_i the identity on the oracles' counts:
-  - remaining: the stages each case has still to pass. β binds σ (C-K4's binding);
+  - remaining: the stages each case has still to pass (3 at queued down to 0 at done). β binds σ
+    (C-K4's binding);
   - waiting: the cases at review. β binds σ (C-K4's binding);
   - defects: the open defects. β binds defects (C-K3);
 - the tolerances, rules and weights: ε = (0, 0, 0). Every action has a directional rule, with
   ν = λ = (2, 1, 2) (C-K4's rule);
-- E_P: none. E_D: one event per outside change the adapters report (here none). The base raises
-  decision, landing, measurement and refusal;
-- no logging part, so N_B = N_P = N_D = ∅. χ is on by default;
+- E_P: none declared, and none raised. E_D: no kind is declared, and no write raises one. An
+  outside change the adapters reported would raise one event, but they report none. Nothing is
+  logged;
+- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
+  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+  reads travel in the decision's payload d, and no separate check event is raised;
+- no logging part: logging rules and the logging pipeline are dropped, so N_B = N_P = N_D = ∅;
 - couplings: C-K1, C-K2, C-K3, and C-K4's rule and binding. C-K4's condition read is null, and C-K5
   and C-K6 go with the logging part.
 
@@ -36,10 +44,14 @@ The instance, :class:`Floor`, binds:
 
 - request, to the agents, and the disturbance input, to the world and the systems;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
-- observe and land, to exact adapters and systems in memory, a ``(value, token)`` record per case.
-  observe reads every held case's defects, and land stale-tests the positions and tokens read;
+- observe and land, to exact adapters and systems in memory, a ``(value, token)`` record per case:
+  - observe reads every held case's defects;
+  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observe reports
+    that;
+  - land stale-tests the positions and tokens read;
 - the exact oracles;
-- χ;
+- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+  (``store``). Entries carry no versions in force;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
   dispositions always answer.
 

@@ -2,40 +2,49 @@
 
 The class, :class:`Letters`, declares:
 
-- the domain: per case a ``request``, a ``draft`` (section names to text; a letter needs purpose,
-  evidence and commitment) and a ``signature``; none is derived. K_ext = {request}; Υ_D: no
-  transition clears a request;
-- the stages: intake, drafting, signing and sent, S₀ = {intake}; none has an AICC step. ``open``,
-  the start action, moves a held case from ∅ into intake;
-- the actions, with Aff_P, then τ, then Wr (each from the parameter of its name):
+- the domain, per case: ``request``, ``draft`` (section names to text; a letter needs purpose,
+  evidence and commitment) and ``signature``. None is derived; X_k is not declared beyond that,
+  and no block checks a value's type. K_ext = {request}; Υ_D: no transition clears a request. DW is
+  Wr below, each write to one case's variable, with no consistency scope beyond it and no
+  refused-confirm outcome;
+- the stages: intake, drafting, signing and sent, S₀ = {intake}; none has an AICC step. Θ = {open,
+  closed}, and a position's status is open unless the action says closed. ``open``, the start
+  action, moves a held case from ∅ into intake;
+- the actions, with P_a, then Aff_P, then τ, then Wr (each from the parameter of its name). Intake
+  checks the parameter names only:
   - ``open`` (request), at ∅: to intake, writes ``request``;
   - ``submit``, at intake: to drafting;
   - ``write`` (draft) and ``finish``, at drafting: write goes to drafting and writes ``draft``;
     finish goes to signing;
-  - ``sign`` (signature), ``return`` and ``send``, at signing: sign stays at signing and writes
-    ``signature``; return goes back to drafting; send goes to sent and closes the case;
+  - ``sign`` (signature), ``return`` and ``send``, at signing:
+    - sign goes to signing and writes ``signature``;
+    - return goes to drafting;
+    - send goes to (sent, closed);
 - the write scopes: intake {request}, drafting {draft}, signing {signature}, sent ∅;
 - the guards:
   - ``finish`` MUST ``has_draft``, that the observed draft is not empty (C-K2);
   - ``send`` MUST ``measured_complete``, that y's last missing parts are zero (C-K4's condition
-    read). This also reads idx(y), which land stale-tests. The component covers every requested
+    read). It also reads idx(y), which land stale-tests. The component covers every requested
     letter, so one case's gate would need a component of its own (spec 2.3);
-- Aff_S: ``open`` needs a non-empty request;
 - the roles requester, drafter and signer, with μ mapping the claims requesters, drafters and
   signers to them. The grants name a stage (C-K1):
   - requester: open at ∅, submit at intake;
   - drafter: write and finish at drafting;
   - signer: sign, return and send at signing;
-  - a_y: the drafter at every stage, and the signer at ∅, which the measurement reads;
-- the losses, each cond_i a non-negative count read as a real (anything else is malformed):
+  - ``a_y``: the drafter at every stage, and the signer at ∅, which the measurement reads;
+- the losses, each cond_i reading a non-negative count as a real (anything else is malformed):
   - missing parts: sections not drafted and letters not signed, over cases with a request. β binds
     request, draft and signature (C-K3);
-  - stages to go: 4 at ∅ down to 0 at sent, summed over held cases. β binds σ (C-K4's binding);
+  - stages to go: 4 at ∅, then 3, 2, 1 and 0 at sent, summed over held cases. β binds σ (C-K4's
+    binding);
 - the tolerances, rules and weights: ε = (0, 0). Rules (C-K4): directional on ``write`` with
   ν = (1, 1), elementwise on ``finish``, inform only on ``sign``;
-- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: ``draft written``,
-  which raise events raises on a landing that writes the draft, and one event per outside change the
-  adapters report (here none). The base raises decision, landing, measurement and refusal;
+- E_P: ``stage entered``, raised when a landing changes the case's stage;
+- E_D: ``draft written``, raised by a landed write of ``draft`` (by ``write``) and logged to the
+  case log. An outside change the adapters reported would raise one event, but they report none;
+- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
+  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+  reads travel in the decision's payload d, and no separate check event is raised;
 - logging, with three named kinds:
   - decision (N_B), with its proposal and estimate, to the justifications store;
   - stage entered (N_P; Log reads σ, C-K5), to the case log;
@@ -48,13 +57,15 @@ The instance, :class:`Office`, binds:
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
   (signers);
 - observe and land, to an in-memory record of ``(value, token)`` per case and variable:
-  - observe reads what K_φ, β and Log name. For ``a_y`` and the rules' actions, that is every held
-    case's variables;
+  - observe reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
+    variables;
+  - Aff_S: the systems do not afford an ``open`` with an empty request, and observe reports that;
   - the adapters report no outside change;
   - land stale-tests the positions, tokens and measurement index read;
-- the two oracles, missing parts and stages to go;
-- the stores of the logging pipeline;
-- χ, on by default.
+- the two oracles;
+- the logging pipeline's stores;
+- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+  (``store``). Entries carry no versions in force.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """

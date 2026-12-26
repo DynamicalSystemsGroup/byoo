@@ -501,7 +501,7 @@ requirements:
     statement: >-
       No measured loss value shall reach a check except through a declared condition read of the
       process–metric coupling, on W-20 into the state check: observe shall pass on from the held
-      state only σ, idx(y) and, under that read, the values in y; and no loss, role check or log map
+      state only σ and, under that read, idx(y) and the values in y; and no loss, role check or log map
       shall read y from the belief.
     traces_to: [CON-13, CON-16, "12:29"]
     realised_by:
@@ -520,9 +520,10 @@ requirements:
     statement: >-
       Raise events shall raise the step's raw events on every path, whatever the class declares,
       each with its kind, case, index and payload and attributed to the actor and its roles, which
-      every persisted envelope carries too; the base's own kinds shall include refusals, checks,
-      decisions, landings and the measurement, and the domain's events shall be raised, in every
-      class, from the outside changes observe reports.
+      every persisted envelope carries too; the base's own kinds shall be decisions, refusals,
+      landings and the measurement, with each check's verdict and reads recorded within the
+      decision's event, and the domain's events shall be raised, in every class, from the outside
+      changes observe reports.
     traces_to: [CON-11, CON-18, mission R-8, mission R-9]
     realised_by:
       sections: ["2.4", "2.5", "4.5"]
@@ -728,8 +729,8 @@ requirements:
     tier: null
   - id: FR-47
     statement: >-
-      Every block, port and data type shall have a tier, abstract, concrete or bound; a block shall
-      use no type of a lower tier than its own; a class shall fill every concrete slot and an
+      Every block, port and data type shall have a tier, abstract, concrete or bound, ordered from
+      the base outward; a block shall use no type of a tier farther from the base than its own; a class shall fill every concrete slot and an
       instance bind every bound one, and neither shall fill an abstract one.
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:

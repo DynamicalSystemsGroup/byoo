@@ -2,34 +2,50 @@
 
 The class, :class:`Review`, declares:
 
-- the domain: per case, ``text`` and ``note``; no derived variable; K_ext and Υ_D undeclared;
-- the stages: drafting, review and accepted, S₀ = {drafting}. No stage has an AICC step. A held case
-  starts at ∅, and ``write``, the start action, moves it into drafting;
-- the actions, with Aff_P, τ and Wr:
-  - ``write`` (text, submit), afforded at ∅ and drafting. It goes to review when ``submit`` is set
-    at drafting, and to drafting otherwise. It writes ``text`` when given;
-  - ``decide`` (verdict, note, edit), afforded at review. It goes to accepted, closed, on
-    ``verdict = "accept"``, and to drafting otherwise. It writes ``note``, and ``text`` on an edit;
-- the write scopes: drafting {text}, review {note} (so an edit at review is refused), accepted ∅;
+- the domain: per case, ``text`` and ``note``; no derived variable; K_ext and Υ_D undeclared. X_k
+  is not declared: no block checks a value's type, and the conditions read ``text`` as a string. DW
+  is Wr below, each write to one case's variables, with no consistency scope beyond them and no
+  refused-confirm outcome;
+- the stages: drafting, review and accepted, S₀ = {drafting}; none has an AICC step. Θ = {open,
+  closed}, and a position's status is open unless the action says closed. A held case starts at ∅,
+  and ``write``, the start action, moves it into drafting;
+- the actions, with P_a, then Aff_P, then τ, then Wr. Intake checks the parameter names only; their
+  value types are not declared:
+  - ``write`` (text, submit), at ∅ and drafting. It goes to review when ``submit`` is set at
+    drafting, and to drafting otherwise. It writes ``text`` when given;
+  - ``decide`` (verdict, note, edit), at review. On ``verdict = "accept"`` it goes to (accepted,
+    closed), and to drafting otherwise. It writes ``note``, and ``text`` to the value of ``edit``;
+- the write scopes: drafting {text}, review {note}, accepted ∅. An edit at review is refused;
 - the guards, each reading the case's observed ``text`` (C-K2):
   - ``decide`` MUST ``has_text``, that the text is not empty;
-  - ``write`` SHOULD NOT ``too_long``, that the text runs over 280 characters;
-- Aff_S: none declared; observe affords every action;
-- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: one event per outside
-  change the adapters report (here none). The base raises decision, landing and refusal;
-- null parts: roles (role assignment gives {none}, role check permits), metric (no losses, no
-  measurement ``a_y``, no rules) and logging (logging rules and the pipeline are dropped);
+  - ``write`` SHOULD NOT ``too_long``, that the text observed before the write is over 280 chars;
+- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: no kind is declared,
+  and no write raises one; an outside change the adapters reported would raise one event, but they
+  report none. No E_D kind is logged;
+- E_B, as spec 2.4 lists them: refusals, decisions and landings, and the measurement where a
+  metric is declared. Raise events here raises decision, landing and refusal events. Each check's
+  verdict and reads travel in the decision's payload d, and no separate check event is raised;
+- null parts:
+  - roles: role assignment gives {none}, and role check permits;
+  - metric: no losses, no measurement ``a_y``, no rules;
+  - logging: logging rules and the pipeline are dropped;
 - couplings: C-K2 alone, with C-K1 and C-K3 to C-K6 null with their parts. ``Review(coupled=False)``
-  is the positions-only variant: it nulls C-K2 too, so there are no guards, writes or scopes.
+  is the positions-only variant, with C-K2 null too: no reads, writes or scopes. By default it also
+  drops the guards. ``Review(guards=GUARDS, coupled=False)`` keeps them, and they then cannot be
+  determined, as spec 4.8 reads it.
 
 The instance, :class:`Desk`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
 - observe and land, to an in-memory record of ``(value, token)`` per case and variable, standing in
-  for the systems. The adapters read the variables the guards read and report no outside change, and
-  land stale-tests the positions and tokens read;
-- the verbose switch χ, on by default: every event persisted whole, with version 1 in force.
+  for the systems:
+  - the adapters read the variables the guards read;
+  - Aff_S: the systems afford every action, and observe reports that;
+  - the adapters report no outside change;
+  - land stale-tests the positions and tokens read;
+- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+  (``store``). Each entry's versions in force map ``document review`` to ``1``.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
 """
