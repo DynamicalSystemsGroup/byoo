@@ -27,12 +27,13 @@
 | C-P1.5 | Each event kind its facts undergo has a name unique in the ontology and a payload shape in its own terms. | CA section 6, question 3; F-C1 | Two kinds with one name: refused naming it. A kind declaration that carries a trigger is refused (triggers are C-K6's). |
 | C-P1.6 | The ontology carries a name and a comparable version; the version in force is recorded with what runs under it. How it reaches an event is C-B3's (point 4). | F-B35; LB1; mission R-7 | Assemble the same ontology at two versions: the assembled class reports each. A missing or non-comparable version is refused. |
 | C-P1.7 | The declaration assumes no local store and no representation: replacing an adapter, or a local store with a remote one, leaves it unchanged. | F-B3, F-B4, F-B27; mission R-6, R-17 | The swap test: replace an adapter stub by another meeting C-B1; the ontology and the other parts are byte-for-byte unchanged and the same checks pass. |
+| C-P1.8 | A kind may be declared derived, naming the kinds it derives from. A derived kind is observed and never written, each value read carries its inputs, and its authority is the system or adapter that computes it (C-P1.2 holds). Its value is computed outside the core: the declaration adds no block and no core function. | F-B22; F-B5; LR-2; mission R-6 | Declare a derived kind with no inputs: refused naming the kind. Declare a write of one: refused. Read one through an adapter stub: the value carries its inputs. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
-**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
+**Rests on.** F-B1, F-B2, F-B3, F-B5, F-B22, F-B25, F-B27, F-B35, F-C1; LB1, LB2, LB12; LR-1 to LR-3; CA-2; rec 2 (the declaration slots the adapter interface consumes: authority and refused-confirm outcome; the version token and the interface are C-B1's; rec 2 and `domain-interface.md` D1 also have each write declare its consistency scope, which this contract leaves to C-B1 by id and does not decide, a gap: the term is not in `terms.md`); rec 4 (the state space is the kinds of fact: vocabulary only).
 
-**Refusals.** At assembly, conformance findings: a second ontology; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a name of another part. None at run time from the part itself: stale and cannot be determined arise at landing and observation (C-B1, C-B5).
+**Refusals.** At assembly, conformance findings: a second ontology; a kind with no authority or with two; a write with no declared refused-confirm outcome (a reading of F-B25's "MUST state"); a duplicate event kind; a derived kind with no inputs or with a write; a name of another part. None at run time from the part itself: stale and cannot be determined arise at landing and observation (C-B1, C-B5).
 
 ## C-P2 The base with the process ontology
 
@@ -55,10 +56,11 @@
 | C-P2.7 | A deviation is allowed only where the process declares a place for it, to the role C-K1 names and with a rationale, and is always logged; an undeclared one is refused (the type is provisional: not permitted is a reading, for the ACE; `README.md` section 5 lists it as a gap). | F-C6, F-B34; CA-3; mission R-8 | Deviate at a declared place with a rationale: lands and an event is logged. At an undeclared place, or without a rationale: refused. |
 | C-P2.8 | An action whose affordance does not hold is refused as not afforded. | F-B13, F-B20, F-I3; mission R-5 | Withdraw the affordance in a stub: refused with that type and no other. |
 | C-P2.9 | Each event kind the process emits has a name unique in the process ontology and a payload shape in its own terms; the process states no trigger. | CA section 6, question 3; F-C2 | As C-P1.5: a duplicate name and a trigger field are each refused. |
+| C-P2.10 | A start action is an ordinary action: the process ontology declares it at a lifecycle's entry (the stage a case enters first), and it creates the case in the stage and step the declaration names (C-P2.3). The base knows an action starts a case from where it is declared, so there is no declaration form for it. Who may take it is C-K1's, and the operations interface keeps its five operations (the start is an act, LB13). | C-P2.3; LB7, LB13; C-K1; `WP14-decisions.md` 06:46 (the gap) | Declare an action at a lifecycle's entry and act with a granted role: a case exists at the declared stage and step. Act with a role not granted: refused not permitted to the role, and no case exists. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
-**Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
+**Rests on.** F-B2, F-B9 to F-B13, F-B15, F-B17, F-B34, F-C2, F-C6, F-I3; LB4 to LB8, LB13; LR-5; CA-3, CA-17; rec 1 (two blocks, AICC loops inside stages, no nesting); `logical.md` 4.3.
 
 **Refusals.** At assembly, conformance findings: a third block form; a loop outside a stage; a lifecycle in a step; a per-record status; a name of a role, kind, loss or trigger; a duplicate event kind. At run time, from its declarations: not permitted, not afforded, and the SHOULD warning. The type of an undeclared deviation is a gap (`README.md` section 5); C-P2.7 reads it provisionally as not permitted, which F-B34 does not state; the ACE confirms or replaces it. Stale, improvement rule broken and cannot be determined arise in C-K2, C-K4 and C-B5.
 

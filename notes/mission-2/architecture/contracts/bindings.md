@@ -90,6 +90,7 @@
 | versions in force | The name and version of each part and of the class, and of the metric vector for a computation (point 4, C-B3.3) |
 | kind and payload | The event kind (a name unique in its declaring ontology, C-P1.5, C-P2.9) and a payload in that ontology's terms, opaque to the store |
 
+- **One system, two bindings.** A log store and a domain adapter (C-B1) are two bindings that may name one system. The system's own record stays the domain fact; the base's log stays a copy, never read back as the fact (C-K6.7).
 - **The store interface** (`logging-form.md`, common to all four options): append one event; read by case and time range, bounded to partitions; verify a partition; list partitions; declare and apply retention to whole partitions; seal a closed partition; refuse any rewrite or delete outside retention. A store declares at assembly which of these it supports; the base assumes none that is not declared.
 - **The link** (rec 5, a close call: D leads A by 0.10). The store links each event in a partition to its predecessor by hash. Invariants marked **(chain)** fall away if the chain is dropped at M5; verify then checks content hashes only.
 - **Clause, item (b).** A canonical byte form for hashing exists, is the same for every writer and reader of a store, and is versioned with the envelope's schema version. Its form, and the hash itself, are phase 3's (D-4, point 16); this contract chooses none.
@@ -115,7 +116,7 @@
 | C-B3.14 | The schema version is the envelope's and independent of the store; an envelope change raises it, and events of earlier versions stay readable. | F-B32, F-I8; `logging-form.md` L6; mission R-9 | Write events at two versions to one store and read both. Swap the store: the schema version is unchanged. |
 | C-B3.15 | The store reads no payload; it treats it as opaque, and the same interface serves a local and a remote store. | F-B3, F-B27; mission R-17 | Append events of two kinds: both read back byte for byte. Run one suite on a local and a remote stub: same results. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
 **Rests on.** F-B3, F-B27, F-B28, F-B30 to F-B35, F-C4, F-I7, F-I8; LB10, OB3; CA-14 and `coupling-analysis.md` 6 question 3 (event kinds; versions); rec 5 (the envelope and the store interface; the chain is a close call held to M5); items (b) and (c). Points 4 and 16 are settled or named here.
 
