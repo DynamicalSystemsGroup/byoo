@@ -528,3 +528,10 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 - **COUNT-UNREADABLE** (byoo-wt/COUNT-UNREADABLE, stacked on cd108fed): red 1b6f6544, fix 68cec556; fresh review FAILED round 1 (--ref with an unreadable --repo blamed git; Path.is_dir/is_file hide EACCES on Python 3.14). Fix round 2 with the writer; a third failed round is a re-cut to the ACE.
 - **COUNT-PY314** (new, ACE): COUNT-BACKSTOP's three tests that fail on 3.14 and the 3.11 docstring; red first on 3.14; staffed after gate65; off the critical path.
 - **WP13** scope drafted (branch WP13-scope, 099a1749, local); fresh check READY after fixes; the ACE finds it sound and has put OD1 (the minimum-viable-product cut) to the chief engineer. Pushed and started (U1) only on the ACE's recorded approval.
+
+## State at 25 Dec 22:23 (PM8; supersedes the sections above where they differ)
+
+- **gate65 MERGED** (41bf7bba): COUNT-BACKSTOP and COUNT-UNREADABLE (round 2, cd23a102). Partial re-gate (ACE, WP11-decisions): macOS test_count_core 37 passed on 3.12 and on 3.14, check.sh fast tier passed; Linux run 51884389560 on ci/gate65 green. ci/gate65, the worktrees and the branches removed.
+- **COUNT-PY314** (byoo-wt/COUNT-PY314, from 41bf7bba): red 397bca07, fix 73a3294e (docstring 3.12; tests/README rule 1 entry; tree and ref agree: a package is reported only when its src holds a .py; the packages/ symlink-loop refusal pinned). In fresh review. Off the critical path.
+- **WP13** scope (WP13-scope, 099a1749, local): with the chief engineer for OD1 (the ACE). Pushed and started on the ACE's recorded approval.
+- **M4**: PR #35 open, for the chief engineer's merge.
