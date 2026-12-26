@@ -120,7 +120,7 @@
 | Seam | The one file where the surface touches the MCP SDK, so a change of SDK touches one place | `trade-studies/mcp-image.md` |
 | Level (functional, logical, physical) | Functional: what the system must do and refuse; logical: the structure that serves it, only where a function needs it; physical: tools, formats and engines, left to phase 3 | `notes/architecture-practice.md` |
 | Trade study | A choice that is hard to undo, made from alternatives with criteria, weights, scores, a robustness check and a recommendation | `notes/architecture-practice.md`; `MISSION-2.md`, R-13 |
-| Good; good enough; done | The mission's three tests: operators with less effort and a record command trusts; R-1 to R-17 met and D-1 to D-11 complete; no open item and his acceptance | `MISSION-2.md`, Definitions |
+| Good; good enough; done | The mission's three tests: operators with less effort and a record command trusts; R-1 to R-17 met, D-1 to D-11 complete (D-9 dropped), the architecture review passed before detailed design and the detailed design accepted before phase 4; no open item and his acceptance | `MISSION-2.md`, Definitions |
 
 ## Words that mean something else in `glossary.yaml`
 
