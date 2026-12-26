@@ -1,6 +1,6 @@
 """The command line's remote client names the token or the cause when it cannot reach the service.
 
-Every check runs the installed `byoo-surface --service URL` as a subprocess with only the environment a user
+Every check runs the installed `byoo --service URL` as a subprocess with only the environment a user
 gives (`BYOO_SURFACE_TOKEN` or none), against a real hosted service (a refused token is the transport's own 401),
 a stub that answers a status or closes the connection, or a port nobody listens on. What the user sees is the
 surface's own four-part error: the missing token, the refused token (with the status), the service not reached
@@ -36,7 +36,7 @@ def _run(
     if token is not None:
         env["BYOO_SURFACE_TOKEN"] = token
     done = subprocess.run(
-        [str(BIN / "byoo-surface"), "--service", url, *argv, "--json"],
+        [str(BIN / "byoo"), "--service", url, *argv, "--json"],
         env=env,
         capture_output=True,
         text=True,

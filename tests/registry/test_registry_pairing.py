@@ -1,7 +1,7 @@
 """WP6b-2 R-8, R-9 (B4): the pairing `agentic-glossary` is installed by name and assembles, and its sign-off
 coupling lives on the pairing and holds the human checkpoint through the base's generic mechanism.
 
-`byoo-surface` resolves the name through its one resolver (`discover.resolve`) from the distribution's own
+`byoo` resolves the name through its one resolver (`discover.resolve`) from the distribution's own
 entry-point declaration, and installs the bundle through its one registry, with no file of the surface naming the
 pairing. The sign-off coupling is the pairing's: a face that is explicit, or carries `signedOffBy` or
 `signedOffAt`, while its status is below `accepted` is a hard finding of the pairing's judgement, which the base

@@ -13,7 +13,9 @@ E-2 (the documents by actor with their versions, and each actor's brief as proto
 - each condition of the start state (protocol 5.1, step 2: the "tests only if" conditions of scenarios 8.5,
   and the scenario's seeded conditions) is recorded as met or not met, as the seed shows it;
 - each identity is a test identity marked synthetic, bound in the role the record gives it;
-- the documents' versions are their contents as given, until the run is made.
+- each document given is read at the git blob the record pins, once that blob is found at its path in the
+  repository's history (`tests/support/given_history.py`), and each brief from the sources at the commit the
+  record names: a page edited after the run leaves the record true.
 No live provider and no network: the seeds are built in memory.
 """
 
@@ -27,6 +29,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+import given_history
 import pytest
 from byoo_surface.layer import operations
 from byoo_surface.layer.registry import Registry
@@ -44,6 +47,15 @@ RUNS["SC-3.3/local"] = "agentic-glossary"
 RUNS["SC-3.2-agentic"] = "agentic-glossary"
 NOT_YET_RUN = "not recorded yet"
 BINDING = ("E-1", "E-2", "E-4")
+
+HISTORY: dict = {}
+"""This module's readings of the repository's history (`given_history`'s `memo`), emptied after the module."""
+
+
+@pytest.fixture(autouse=True, scope="module")
+def _history_emptied():
+    yield
+    HISTORY.clear()
 
 
 def load(path: Path, name: str):
@@ -71,9 +83,51 @@ def problems(text: str) -> list[str]:
     return _checks().problems(text)
 
 
-def readers():
-    """This test's own readers of the frozen sources, kept with the composer's test."""
-    return load(HERE / "test_brief_composer.py", "brief_sources")
+def readers(frozen: Path | None = None):
+    """This test's own readers of the frozen sources, kept with the composer's test; reading the sources laid
+    under `frozen` (`sources`) where it is given."""
+    module = load(HERE / "test_brief_composer.py", "brief_sources")
+    if frozen is not None:
+        module.PROTOCOL, module.PERSONAS, module.SCENARIOS = (
+            frozen / SOURCE.format(n) for n in ("protocol", "personas", "scenarios")
+        )
+    return module
+
+
+SOURCE = "docs/user-testing/{}.md"
+
+
+def frozen_at(run: str) -> str:
+    """The commit E-1 names for the brief's sources ("personas.md and scenarios.md at <commit>")."""
+    found = re.search(r"personas\.md and scenarios\.md at ([0-9a-f]{7,40})\b", record(run))
+    assert found, (run, "the record names no commit of the brief's sources")
+    return found[1]
+
+
+def scenarios(run: str) -> str:
+    """scenarios.md at the commit the record names, read from history."""
+    return given_history.at_commit(frozen_at(run), SOURCE.format("scenarios")).decode()
+
+
+def sources(run: str, into: Path) -> Path:
+    """The brief's sources laid under `into` at their repository paths: personas.md and scenarios.md at the
+    record's commit, read from history, and protocol.md, which no record pins, at that commit too."""
+    names = ("personas", "scenarios", "protocol")
+    commit = frozen_at(run)
+    given_history.laid(
+        {SOURCE.format(n): given_history.at_commit(commit, SOURCE.format(n)) for n in names}, into
+    )
+    return into
+
+
+def given_files(run: str, documents: list[tuple[str, str, str]], into: Path) -> list[Path]:
+    """Each document of a set as the run's record pins it, read from history and laid under `into` at its
+    path."""
+    pinned = {
+        p: given_history.pinned(v, p, PASS / f"{run.replace('/', '-')}.md", memo=HISTORY)
+        for _, v, p in documents
+    }
+    return given_history.laid(pinned, into)
 
 
 def record(run: str) -> str:
@@ -181,8 +235,18 @@ def test_each_identity_is_a_test_identity_marked_synthetic_in_its_bound_role(run
 
 
 @pytest.mark.parametrize("run", RUNS)
-def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
-    src, composer = readers(), load(ROOT / "scripts" / "usertest" / "brief.py", "brief")
+def test_each_brief_equals_the_composition_of_its_frozen_sources(run, tmp_path):
+    frozen = sources(run, tmp_path)
+    for n in (
+        "personas",
+        "scenarios",
+        "protocol",
+    ):  # no record pins a glossary brief's text: its sources
+        at = given_history.at_commit(
+            frozen_at(run), SOURCE.format(n)
+        )  # are those of the record's commit
+        assert (frozen / SOURCE.format(n)).read_bytes() == at, (run, n, "not the record's commit's")
+    src, composer = readers(frozen), load(ROOT / "scripts" / "usertest" / "brief.py", "brief")
     text = record(run)
     sets = document_sets(text)
     scenario = re.match(r"SC-[0-9F]+\.\d+", run)[0]
@@ -199,7 +263,12 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
             # relayed messages; its brief is the standing part (protocol 4.2) and the documents routed to it
             assert row["kind"] == "machine" and documents, row
             got = composer.compose(
-                scenario, row["actor"], kind="machine", routed=True, documents=documents
+                scenario,
+                row["actor"],
+                kind="machine",
+                routed=True,
+                documents=documents,
+                root=frozen,
             )
             assert got == src.joined(src.standing(), src.documents_part(documents)), row
             e3 = fields_of(text)["E-3"].lower()
@@ -207,7 +276,7 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
                 "E-3 does not say each relay is logged"
             )
             continue
-        args = {"kind": row["kind"], "documents": documents}
+        args = {"kind": row["kind"], "documents": documents, "root": frozen}
         if row["kind"] == "person":
             args["persona"] = persona
         got = composer.compose(scenario, None if block == "protocol 4.5" else block, **args)
@@ -228,16 +297,16 @@ def test_each_brief_equals_the_composition_of_its_frozen_sources(run):
 
 
 @pytest.mark.parametrize("run", RUNS)
-def test_each_document_given_is_named_by_its_path_and_versioned_by_its_contents(run):
+def test_each_document_given_is_named_by_its_path_and_versioned_by_its_contents(run, tmp_path):
     text = record(run)
     sets = given_sets(text)
     used = {r["documents"] for r in briefs(text)} - {"after the run"}
     assert used <= set(sets), (used, sorted(sets))
     for name in sets:
         assert sets[name], name
-        for _, version, path in sets[name]:
-            assert (ROOT / path).is_file(), path
-            assert blob(ROOT / path).startswith(version), (path, version)
+        files = given_files(run, sets[name], tmp_path / name)
+        for (_, version, path), file in zip(sets[name], files, strict=True):
+            assert blob(file).startswith(version), (path, version)
 
 
 @pytest.mark.parametrize("run", RUNS)
@@ -248,13 +317,12 @@ def test_each_document_is_named_by_the_path_the_harness_gives_its_set(run, tmp_p
     sets = given_sets(record(run))
     for name in sorted({r["documents"] for r in briefs(record(run))} & set(sets)):
         assert sets[name], (run, name, "no document of the set is named by its path and source")
-        given = harness._given(
-            tmp_path / name, None, [ROOT / path for _, _, path in sets[name]], None
-        )
+        files = given_files(run, sets[name], tmp_path / "pinned" / name)
+        given = harness._given(tmp_path / name, None, files, None)
         laid = {str(f.relative_to(given)) for f in (given / "documents").rglob("*") if f.is_file()}
         assert {n for n, _, _ in sets[name]} == laid, (run, name, sorted(laid))
-        for n, version, path in sets[name]:
-            assert blob(given / n) == blob(ROOT / path) and blob(given / n).startswith(version), n
+        for (n, version, _), file in zip(sets[name], files, strict=True):
+            assert blob(given / n) == blob(file) and blob(file).startswith(version), n
 
 
 # ---- the seeds and their conditions -------------------------------------------------------------------
@@ -497,7 +565,7 @@ ROMAN = ("i", "ii", "iii", "iv", "v", "vi", "vii", "viii", "ix", "x")
 
 def scenario_tests(scenario: str = "SC-3.2") -> set[str]:
     """The success tests the scenario's evaluator judges, as its text lists them ("judge UC-2 i to vi")."""
-    body = readers().between(readers().SCENARIOS.read_text(), f"### {scenario} ", r"^#{2,3} ")
+    body = readers().between(scenarios(scenario), f"### {scenario} ", r"^#{2,3} ")
     listed = re.findall(
         r"(UC-\d+) ([ivx]+) to ([ivx]+)", body.split("; judge ", 1)[1].split(".")[0]
     )
@@ -543,7 +611,7 @@ READING = '"landed" means taking effect past draft'
 
 @pytest.mark.parametrize("run", ["SC-3.2", "SC-3.2-agentic"])
 def test_seeded_b_quotes_the_scenario_states_the_status_reading_and_uc_2_ii_is_judged_on_heavy(run):
-    body = readers().between(readers().SCENARIOS.read_text(), "### SC-3.2 ", r"^#{2,3} ")
+    body = readers().between(scenarios(run), "### SC-3.2 ", r"^#{2,3} ")
     text = record(run)
     for words in QUOTED:
         assert words in body, words

@@ -192,7 +192,7 @@ def service(tmp_path_factory):
 
 
 def bs(monkeypatch, url, token, *argv):
-    """`byoo-surface --service URL <argv> --json` as `token`'s holder: (exit status, printed JSON)."""
+    """`byoo --service URL <argv> --json` as `token`'s holder: (exit status, printed JSON)."""
     import io
 
     monkeypatch.setenv(TOKEN_VARIABLE, token)

@@ -36,7 +36,7 @@ EOF
 `entries` lists what is installed: SCAT (heavy), ANT (light) and agentic on the glossary, each accepted by assembly, with the seed it starts from:
 
 ```sh
-byoo-surface entries
+byoo entries
 ```
 
 ```text
@@ -58,7 +58,7 @@ byoo-surface entries
 Each process states when and why to use it. Read the three, and compare how deep review goes:
 
 ```sh
-byoo-surface attributes --entry scat
+byoo attributes --entry scat
 ```
 
 ```text
@@ -69,7 +69,7 @@ entry: scat
 ```
 
 ```sh
-byoo-surface attributes --entry ant
+byoo attributes --entry ant
 ```
 
 ```text
@@ -80,7 +80,7 @@ entry: ant
 ```
 
 ```sh
-byoo-surface attributes --entry agentic-glossary
+byoo attributes --entry agentic-glossary
 ```
 
 ```text
@@ -107,7 +107,7 @@ There are four keys: *who acts, agents or people*; *what a decision must carry t
 The person starts the instance, with the reason:
 
 ```sh
-byoo-surface --actor chief start --entry agentic-glossary --seed lanterns --justification "agentic on glossary: agents do the work and a person accepts each canonical definition (who acts, agents or people)"
+byoo --actor chief start --entry agentic-glossary --seed lanterns --justification "agentic on glossary: agents do the work and a person accepts each canonical definition (who acts, agents or people)"
 ```
 
 ```text
@@ -125,7 +125,7 @@ entry:
 The first state is admitted only if it is inside the glossary's state space; the `version` identifies it. Every record starts as a `draft`, except the one canonical definition the worked data shows signed off, which is `accepted`.
 
 ```sh
-byoo-surface state
+byoo state
 ```
 
 ```text
@@ -139,7 +139,7 @@ digest: ...
 ```
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 ```text
@@ -163,7 +163,7 @@ Two gaps: the makers use "mantle", and no source defines it; the buyers use "wic
 The agent adds the definition of mantle from the handbook, which the makers trust. `add_entry` takes `record` (the name, an IRI), `type` and `fields`, and carries a `justification` and a `log-entry`:
 
 ```sh
-byoo-surface act add_entry --mode land --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#t-mantle", "https://example.org/glossary#src-handbook"], "definition_text": "the fine mesh that glows white over the flame", "locator": "chapter 4", "uri": "definition.yaml#t-mantle__defined_by__src-handbook"}}' --justification "makers use mantle and no source defines it; the handbook, which they trust, does" --log-entry "added t-mantle__defined_by__src-handbook"
+byoo act add_entry --mode land --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "type": "definition", "fields": {"boundedBy": ["https://example.org/glossary#t-mantle", "https://example.org/glossary#src-handbook"], "definition_text": "the fine mesh that glows white over the flame", "locator": "chapter 4", "uri": "definition.yaml#t-mantle__defined_by__src-handbook"}}' --justification "makers use mantle and no source defines it; the handbook, which they trust, does" --log-entry "added t-mantle__defined_by__src-handbook"
 ```
 
 ```text
@@ -185,7 +185,7 @@ landing:
 Then the makers' canonical definition of mantle, the face that joins what they trust, what they use and the definition. The agent writes it `inferred`: only a person makes it `explicit`.
 
 ```sh
-byoo-surface act add_entry --mode land --params '{"record": "https://example.org/glossary#aud-makers__t-mantle__src-handbook", "type": "canonical-definition", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers__trusts__src-handbook", "https://example.org/glossary#aud-makers__uses__t-mantle", "https://example.org/glossary#t-mantle__defined_by__src-handbook"], "provenance": "inferred", "uri": "canonical_definition.yaml#aud-makers__t-mantle__src-handbook"}}' --justification "the makers trust the handbook, which defines mantle, so its reading is their canonical definition" --log-entry "added aud-makers__t-mantle__src-handbook"
+byoo act add_entry --mode land --params '{"record": "https://example.org/glossary#aud-makers__t-mantle__src-handbook", "type": "canonical-definition", "fields": {"boundedBy": ["https://example.org/glossary#aud-makers__trusts__src-handbook", "https://example.org/glossary#aud-makers__uses__t-mantle", "https://example.org/glossary#t-mantle__defined_by__src-handbook"], "provenance": "inferred", "uri": "canonical_definition.yaml#aud-makers__t-mantle__src-handbook"}}' --justification "the makers trust the handbook, which defines mantle, so its reading is their canonical definition" --log-entry "added aud-makers__t-mantle__src-handbook"
 ```
 
 ```text
@@ -205,7 +205,7 @@ The gap on mantle is gone from the findings the landing reports.
 The agent waives the gap on wick. `waive` takes `rule` and `record`, and carries the reason:
 
 ```sh
-byoo-surface act waive --mode land --params '{"rule": "GLO-GAP", "record": "https://example.org/glossary#aud-buyers__uses__t-wick"}' --justification "buyers learn wick at the stall; no source they trust is in this review yet" --log-entry "waived GLO-GAP on aud-buyers__uses__t-wick"
+byoo act waive --mode land --params '{"rule": "GLO-GAP", "record": "https://example.org/glossary#aud-buyers__uses__t-wick"}' --justification "buyers learn wick at the stall; no source they trust is in this review yet" --log-entry "waived GLO-GAP on aud-buyers__uses__t-wick"
 ```
 
 ```text
@@ -218,7 +218,7 @@ landing:
 The finding stays in view, marked waived:
 
 ```sh
-byoo-surface findings
+byoo findings
 ```
 
 ```text
@@ -235,7 +235,7 @@ version: ...
 A canonical definition is accepted, and signed off, only by the person. The agent's attempt is refused (status 3), with four parts, `kind`, `found`, `where` and `required`, and nothing is written:
 
 ```sh
-byoo-surface signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Agent", "at": "2026-12-24"}' --attachments '{"acceptance": "accepted"}' # exits 3
+byoo signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Agent", "at": "2026-12-24"}' --attachments '{"acceptance": "accepted"}' # exits 3
 ```
 
 ```text
@@ -251,7 +251,7 @@ byoo-surface signoff --action accept --batch '["https://example.org/glossary#aud
 The person signs it off. One landing moves it to `accepted`, makes it `explicit` and writes who signed and when (`by`, `at`), and the acceptance lands as the person's attestation:
 
 ```sh
-byoo-surface --actor chief signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Chief", "at": "2026-12-24"}' --attachments '{"acceptance": "I read the handbook on mantle: this is the makers canonical definition"}'
+byoo --actor chief signoff --action accept --batch '["https://example.org/glossary#aud-makers__t-mantle__src-handbook"]' --params '{"to": "accepted", "by": "Chief", "at": "2026-12-24"}' --attachments '{"acceptance": "I read the handbook on mantle: this is the makers canonical definition"}'
 ```
 
 ```text
@@ -278,7 +278,7 @@ The names written as `by` and `at` are the person's word; the attestation's own 
 A change may be tried before it lands. The agent tries a page number for the locator of the definition, and leaves it for later. A trial writes nothing; it shows the change, the findings after, and the attachments a landing will still need:
 
 ```sh
-byoo-surface act revise_entry --mode trial --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "fields": {"locator": "chapter 4, p. 52"}}'
+byoo act revise_entry --mode trial --params '{"record": "https://example.org/glossary#t-mantle__defined_by__src-handbook", "fields": {"locator": "chapter 4, p. 52"}}'
 ```
 
 ```text
@@ -301,7 +301,7 @@ trial:
 The data product is rebuilt after every landing, in a folder next to the store:
 
 ```sh
-byoo-surface product
+byoo product
 ```
 
 ```text
@@ -325,7 +325,7 @@ files:
 The trajectory gives the same, in order:
 
 ```sh
-byoo-surface trajectory
+byoo trajectory
 ```
 
 ```text
@@ -349,7 +349,7 @@ process_records:
 In a new terminal, give the same settings, then ask what is outstanding: the findings not waived, and the trials not landed. The agent's trial is there:
 
 ```sh
-byoo-surface outstanding
+byoo outstanding
 ```
 
 ```text
@@ -367,7 +367,7 @@ trials:
 Land it by its `handle` (replace `HANDLE` with the one printed; it is written with `=` because a handle may start with `-`), with the words it carries:
 
 ```sh
-byoo-surface act revise_entry --mode land --trial=HANDLE --justification "the handbook gives mantle on p. 52; a page lets a reader check it" --log-entry "revised the locator of t-mantle__defined_by__src-handbook"
+byoo act revise_entry --mode land --trial=HANDLE --justification "the handbook gives mantle on p. 52; a page lets a reader check it" --log-entry "revised the locator of t-mantle__defined_by__src-handbook"
 ```
 
 ```text
@@ -381,7 +381,7 @@ landing:
 The product already carries the revision, rebuilt at the landing:
 
 ```sh
-byoo-surface product
+byoo product
 ```
 
 ```text
@@ -394,7 +394,7 @@ rebuilt: false
 And the trajectory says why each change was made, in the words each carried:
 
 ```sh
-byoo-surface trajectory
+byoo trajectory
 ```
 
 ```text

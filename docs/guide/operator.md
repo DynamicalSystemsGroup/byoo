@@ -41,7 +41,7 @@ and the proxy's local root certificate trusted for the session (`deploy/README.m
 call carries `Authorization: Bearer <value>`. The first call is `surface.start`, by `ana` or `bo`. The command
 line does the same in its remote mode, with the value in `BYOO_SURFACE_TOKEN`:
 
-    byoo-surface --service https://surface.test:8443/mcp whoami
+    byoo --service https://surface.test:8443/mcp whoami
 
 Stop it and keep the store with `deploy/disposable/down.sh`; throw everything away with `deploy/disposable/reset.sh`.
 Test identities exist in this form only.
@@ -166,8 +166,8 @@ on the machine that holds the store, against the same store folder the service u
 idle. `--installed` takes the same `module:attribute` references as `BYOO_SURFACE_INSTALLED`, `--bindings` the same
 binding file, and `--actor` the `subject` of your entry in it:
 
-    byoo-surface --installed MODULE:ATTRIBUTE --store DIR --instance NAME --bindings FILE --actor me admit-outside --justification "the scales were read again"
-    byoo-surface --installed MODULE:ATTRIBUTE --store DIR --instance NAME --bindings FILE --actor me return --outside --justification "back to what was landed"
+    byoo --installed MODULE:ATTRIBUTE --store DIR --instance NAME --bindings FILE --actor me admit-outside --justification "the scales were read again"
+    byoo --installed MODULE:ATTRIBUTE --store DIR --instance NAME --bindings FILE --actor me return --outside --justification "back to what was landed"
 
 Both need a grant. `admit-outside` has no default grant, and `return` is a person's by default, but a
 `capabilities` list in an entry replaces the defaults: so your entry in the binding file must list both, as the

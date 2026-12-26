@@ -2,7 +2,7 @@
 bad argument that names the record in plain text, never as the interpreter's word (`KeyError: ...`) and never
 as the operation's code failing (`surface:raised`).
 
-Every check runs the installed `byoo-surface` console script as a subprocess in a fresh temporary directory, with
+Every check runs the installed `byoo` console script as a subprocess in a fresh temporary directory, with
 only the settings a user gives (`--store DIR`, `--installed ant`, the instance, `BYOO_ACTOR`, a binding file), on
 the entry's own hotel-keys seed, and reads what the user sees. The refusal is a surface error of kind
 `surface:bad-arguments` (exit status 4, the CLI's status for a surface error). No kit of the tests is imported.
@@ -42,7 +42,7 @@ def user(tmp_path):
     def run(*argv):
         done = subprocess.run(
             [
-                str(BIN / "byoo-surface"),
+                str(BIN / "byoo"),
                 "--installed",
                 "ant",
                 "--instance",
