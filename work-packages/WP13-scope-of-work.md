@@ -107,7 +107,7 @@ The records predate directions 55 to 57; where a record's "takes" assumes the fi
 | R-8 | The MCP and image study states whether the core needs the MCP SDK (mission R-12); the role study traces its terms to the NIST core model (mission R-16) | The reviewer's read |
 | R-9 | Sized to the product: the first mission's surface package is named only where it is cited as that package (direction 55); no first-mission behaviour, test or name taken as a constraint; the core boundary justified against direction 57 | A search for the first mission's package name; the reviewer's read |
 | R-10 | Under OD1 (a), the cut proposal gives for each of its three parts the options, what each costs (units, core lines and dependencies, requirements and goals affected) and what each leaves out, and the cut WP13 proposes, with its reasons, set apart from the options | The reviewer's read of D-5 |
-| R-11 | Records only: the units' commits touch only `notes/mission-2/architecture/`; reference clones are read by file reads; `dsg-ant-private` is not opened | `git diff --stat` over the package; each unit's report |
+| R-11 | Records only: the units' commits touch only `notes/mission-2/architecture/`; reference clones are read by file reads; `dsg-ant-private` is not opened | `git diff --stat` over the units' commits; each unit's report |
 
 ## Definition of good
 
