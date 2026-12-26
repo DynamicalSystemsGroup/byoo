@@ -67,6 +67,14 @@ byoo changes the domain only through declared writes $\mathrm{DW}$ (C-P1.3). An 
 
 When the dynamics are not declared, $K^{\mathrm{ext}} = K$ and $\Upsilon_D = X_D \times X_D$: anything may change, which is the records' present reading (F-B23).
 
+**Declarations that fill no block.** Some of the domain's declarations fill no block of section 4.2; they are read through a bound block, or only by the analysis:
+
+- $X_k$ is read by no block: intake checks parameter names against $P_a$, and no block checks a value's type. The value sets bound what the model can represent, and the data standard is the logical level's (section 7.3).
+- $\mathrm{DW}$ defaults to the writes $\mathrm{Wr}$ declares: each write to one case's variable, with no consistency scope beyond it and no refused-confirm outcome. A class that needs either declares $\mathrm{DW}$ beside $\mathrm{Wr}$; land's systems apply it (gap G-1).
+- $K^{\mathrm{der}}$ and $\mathrm{in}$ are read by land, whose systems compute each derived variable behind the writes (C-P1.8), by the as-if belief, which leaves derived variables as observed (section 2.3), and by $\mathrm{Reach}^{\ast}$ (section 2.2).
+- $K^{\mathrm{ext}}$ is read by observe's adapters, which report changes to its variables (W-53), and by the analysis, as the residual's first source (section 6.6).
+- $\Upsilon_D$ is read by no block. It bounds what the world and an instance's writes may do (sections 1.4 and 1.5), and only the analysis and the tests check it.
+
 Departure DEP-2. The records declare what byoo can change (C-P1.3; mission R-1, an instance writes to another system by a declared action; `terms.md`, the Domain ontology row) and only notice outside change (F-B23). By the direction of 10:05 (Δ-18), C-P1 gains $K^{\mathrm{ext}}$ and $\Upsilon_D$, and C-B1 how an adapter reports a change. The reports reach raise events on W-53, which raises the domain's events from them (sections 2.4 and 4.3).
 
 | Object | Type | Tier | Source |
@@ -244,7 +252,7 @@ In control terms the estimate is a one-step prediction conditioned on an action,
 
 Departure DEP-8. The records compute losses only where an action needs an estimate, never as an action, and never write them to state (C-P3.6, C-K4.5, F-B18; mission R-7). By the rulings on OD4 (10:26, 10:27, Δ-12), the measurement is an action whose landing writes to the shared state.
 
-Departure DEP-6. Under C-K2.3 every named condition reads domain kinds; mission R-4 has the process's admissibility depend only on the case's stage and step, observed state, affordance and the estimated change; and C-K2.4, tracing to R-4 and G4, keeps gates off losses. Here a condition reads $\hat\xi$ on $K_\varphi$ and the positions $\sigma$, every case's included. Under a declared C-K4 condition read, on W-20, it also reads $\mathrm{idx}(y)$, so that the process can state when the measurement must be made (10:26). The positions are readable state, which the losses read too (OD3, 10:23), and the base restricts only what is ill-formed (12:09). The same read may bring the loss values in $y$. C-K2.4 and C-K4.8 reserve that choice to the chief engineer, and his ruling of 12:29 allows it as a coupling.
+Departure DEP-6. Under C-K2.3 every named condition reads domain kinds; mission R-4 and G2 have the process's admissibility depend only on the case's stage and step, observed state, affordance and the estimated change, and the mission's Intent keeps the role policy apart from that state-based admissibility; and C-K2.4, tracing to R-4 and G4, keeps gates off losses. Here a condition reads $\hat\xi$ on $K_\varphi$ and the positions $\sigma$, every case's included. Under a declared C-K4 condition read, on W-20, it also reads $\mathrm{idx}(y)$, so that the process can state when the measurement must be made (10:26). The positions are readable state, which the losses read too (OD3, 10:23), and the base restricts only what is ill-formed (12:09). The same read may bring the loss values in $y$. C-K2.4 and C-K4.8 reserve that choice to the chief engineer, and his ruling of 12:29 allows it as a coupling.
 
 | Object | Type | Tier | Source |
 |---|---|---|---|
@@ -297,7 +305,7 @@ $$
 
 with $\varnothing$ in place of $\mathrm{stg}(\sigma_c)$ for the measurement. It reads the actor's roles, the name and the stage: never the actor, the domain or the measured losses. So a role reaches the domain only through the process (CON-13). The role and process factors share no side effect, so they may run in either order. A confirm step enters only through the actions afforded at it. A grant names no step (C-K1.4) and the role check reads the action's name (C-B5.8), so $U_R$ admits an action at a confirm step exactly when one of $\alpha$'s roles holds a grant of that action, and the role that holds the step (C-K1.6; LB5) is a role granted an action afforded there. That is gap G-10 read literally.
 
-Departure DEP-10. The records key a grant by the action's name alone (C-K1.1, C-K1.4; C-P5.4, C-P5.5; C-B5.8; F-B14; CA-7, CA-16; `logical.md` CN-28; `terms.md`, the Role check row), and mission R-4 and R-16 have the role check read only the actor's roles, neither check reading the other's inputs (F-B12). By the ruling on OD1 (10:21, Δ-1), a grant may name a stage, so both factors read it.
+Departure DEP-10. The records key a grant by the action's name alone (C-K1.1, C-K1.4; C-P5.4, C-P5.5; C-B5.8; F-B14; CA-7, CA-16; `logical.md` CN-28; `terms.md`, the Role check row), and mission R-4, R-16 and G2 have the role check read only the actor's roles, neither check reading the other's inputs (F-B12); the mission's Intent calls the role policy orthogonal to the process's state-based admissibility. By the ruling on OD1 (10:21, Δ-1), a grant may name a stage, so both factors read it.
 
 **Attribution to the actor.** Every raw event of a verified request carries $\alpha$ and $\rho(\alpha)$, and every persisted envelope carries them (F-B32, F-B34; mission R-8). Permission never reads who the actor is; attribution always names them (CON-11; 09:50). When nothing is persisted, attribution remains only in what the systems written record.
 
@@ -953,11 +961,11 @@ Each row is a departure from `MISSION-2.md` or the records, marked "Departure DE
 | DEP-3 | mission R-1, R-9 | every part but the domain and the process may be null | 10:43 | 2.1 |
 | DEP-4 | C-K1.2, C-K1.5, C-K1.6, C-P5.1; matrix row 2-5 and check M-2; mission R-16 | C-K1 is optional; an empty or null role policy gives every verified actor the one role none; roles declared without C-K1 restrict nothing | 10:23 (OD2, Δ-2); ACE calls 11:19, 13:25 | 2.1; 2.5 |
 | DEP-5 | C-K3; C-P3.7 | a loss may read the positions | 10:23 (OD3, Δ-3) | 2.3 |
-| DEP-6 | C-K2.3, C-K2.4, C-K4.8; mission R-4, G4 | a condition reads the positions $\sigma$, every case's included, and, under a declared C-K4 condition read, $\mathrm{idx}(y)$ and the values in $y$ | 10:23 (OD3: positions are readable state); 10:26; 12:09; 12:29; ACE call 13:54 | 2.3; 4.3, rule 5 |
+| DEP-6 | C-K2.3, C-K2.4, C-K4.8; mission R-4, G2, G4 and Intent | a condition reads the positions $\sigma$, every case's included, and, under a declared C-K4 condition read, $\mathrm{idx}(y)$ and the values in $y$ | 10:23 (OD3: positions are readable state); 10:26; 12:09; 12:29; ACE call 13:54 | 2.3; 4.3, rule 5 |
 | DEP-7 | C-K2.2, C-K3.2, C-K4.2, C-K5.2, C-K6.2; matrix check M-2 | every coupling is optional, and its null is section 2.2's column | 09:05; 10:43; ACE call 11:19 | 2.2 |
 | DEP-8 | C-P3.6, C-K4.5, F-B18; mission R-7 | the measurement $a_y$ is an action, proposed on demand, whose landing writes $y$; the estimate writes nothing | 10:26, 10:27 (OD4, Δ-12) | 2.3; 4.6 |
 | DEP-9 | F-B31, C-P4.1, C-K5.6, C-P2.7, C-B5.13, C-B5.18; mission R-8, R-9 | the verbose mode persists the raw event log and can be turned off; the logging rules are independent of it; with both off, no landing or deviation is logged | 09:52 (Δ-16), as read by OD6 (10:47, 10:48); 10:43; ACE call 11:14 | 2.4; 4.5 |
-| DEP-10 | C-K1.1, C-K1.4, C-P5.4, C-P5.5, C-B5.8; F-B12, F-B14; CA-7, CA-16; `logical.md` CN-28; `terms.md`, the Role check row; mission R-4, R-16 | a grant may name a stage, so the role check reads it; the two checks still commute | 10:21 (OD1, Δ-1) | 2.5; 4.1 |
+| DEP-10 | C-K1.1, C-K1.4, C-P5.4, C-P5.5, C-B5.8; F-B12, F-B14; CA-7, CA-16; `logical.md` CN-28; `terms.md`, the Role check row; mission R-4, R-16, G2 and Intent | a grant may name a stage, so the role check reads it; the two checks still commute | 10:21 (OD1, Δ-1) | 2.5; 4.1 |
 | DEP-11 | C-B5.14 | the stale test covers every position and $\mathrm{idx}(y)$ a check or the estimate read, and compares the tokens of $w(\xi)$ | DEP-5 and DEP-6 (10:23, 10:26); ACE call 12:52 | 4.9 |
 | DEP-12 | C-B5.18 | reply forms the result beside the persisting blocks, and the log outcome reaches the caller beside it | ACE call 11:50, by the null-feed rule (10:43) | 4.5 |
 | DEP-13 | `terms.md`, the row for `U_x` (Δ-10) | the game's admissible set is $U_\alpha$, the role factor included | the scope's default | 6.1 |

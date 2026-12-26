@@ -1,0 +1,232 @@
+# WP14c review: the functional architecture candidate
+
+| | |
+|---|---|
+| **Scope of work** | `work-packages/WP14c-scope-of-work.md` (G, D and R ids are the scope's) |
+| **Scope approval verified** | The chief engineer's verbal approval, "Approve the scope", recorded in `WP14c-decisions.md` at 26 Dec 2026, 10:48 (commit 48e853f8) |
+| **Work reviewed** | `dev`, 48e853f8 to 5e18a692: `notes/mission-2/functional/`, `spec/functional/`, `tests/functional/`, the `spec` dependency group |
+| **Supervisor (accepts)** | mzargham (the chief engineer) |
+| **Acceptance record** | His verbal acceptance, quoted with its time in `WP14c-decisions.md`. It closes the functional part of M5 |
+
+Checks run for this report on 5e18a692 (26 Dec, 14:57): `uv run --frozen pytest -q tests/functional`, 321 passed; `uv run --frozen python spec/functional/requirements.py --check`, exit 0; `uv run --frozen python spec/functional/glossary.py --check`, exit 0; `PYTHONPATH=spec uv run --frozen python -m functional.figures --check`, exit 0; `pytest tests/functional/test_functional_glossary.py tests/functional/test_functional_figures.py`, 36 passed; `uv run --frozen ruff format --check .`, 1060 files already formatted. Paths below are under `notes/mission-2/functional/` unless they say otherwise.
+
+## Deliverables
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| D-1 | met | `conceptual.md`: CON-1 to CON-31, each with an id; CON-31 carries the 12:09 direction |
+| D-2 | met | `spec.md`: sections 1 to 6 (the mathematics, the step, the influence diagram, the game reading), 7.1 (21 departures), 7.2 (correspondence to `math-spec.md`, which stays unchanged as WP14b's record), 7.3 (left to the logical level) |
+| D-3 | met | `glossary.yaml` and the generated `glossary.md`; `glossary.py --check` exit 0; `test_functional_glossary.py` |
+| D-4 | met | `requirements.yaml` (64 FRs, 11 retired) and the generated `requirements.md`; `requirements.py --check` exit 0 |
+| D-5 | met | `spec/functional/`: `model.py` (blocks, ports, wires, tiers), `byoo.py` (the step), `base.py`, `evaluate.py`, `influence.py`, `gds_bridge.py`; examples `minimal.py`, `letters.py`, `eligibility.py`, `traceability.py` and the game instance `game.py` |
+| D-6 | met | `tests/functional/`, 15 modules, 321 passed; the `spec` group is a default group in `pyproject.toml`, so `scripts/check.sh` and CI run the battery |
+| D-7 | met | `figures/step.mmd`, `minimal-step.mmd`, `influence.mmd`, `influence-to-step.md`; `figures --check` exit 0; `test_functional_figures.py` |
+| D-8 | met | `README.md`: the case table, the definition-of-done map, the worked examples (D-8 review, 14:10; re-checked by the full review) |
+| D-9 | met | `trades/T1-encoding-form.md` (D-5's form), `trades/T2-measured-losses.md` (where $y$ lives) |
+| D-10 | met, R-15 pending | This file |
+
+## Requirements
+
+| ID | Verdict | Evidence |
+|---|---|---|
+| R-1 | met | Full review, math half (14:33): 6 major seams and 7 minors, all fixed; re-check at 34edda59 (14:38): yes on all four claims after the last fixes (cee76e28) |
+| R-2 | met | `test_functional_glossary.py`: `test_every_symbol_in_the_spec_is_bound_by_the_glossary`, `test_no_symbol_is_bound_to_two_terms`, `test_ids_and_terms_are_unique`, `test_every_aka_names_a_declared_source`, `test_every_block_and_type_name_of_the_executable_specification_is_bound_by_the_glossary` (E4k, 14:53) |
+| R-3 | met | `trades/T1-encoding-form.md`: typed Python is the one source, authored in byoo; the GDSSpec is generated from it (11:07) |
+| R-4 | met | `test_model.py::test_a_wire_whose_types_differ_is_refused_when_built`; `test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match` |
+| R-5 | met | `test_model.py::test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one`, `test_a_fill_of_the_wrong_tier_is_refused`; each example's fill and wrong-tier tests |
+| R-6 | met | `test_model.py::test_a_cycle_inside_a_step_is_refused`, `test_only_a_declared_cross_step_wire_may_close_the_loop`; `test_influence_map.py::test_proposition_4e_the_diagram_and_the_closed_loop_dag_are_acyclic` |
+| R-7 | met | `test_gds_bridge.py`; `test_byoo_step.py::test_the_step_translates_and_passes_gds_core_verification` and `test_the_letters_eligibility_and_game_classes_steps_pass_gds_core_verification` (E4k): no errors, the one expected warning SC-007 (no state variables declared). No SysML v2 form exists (T1), so its clause is empty |
+| R-8 | met | `test_functional_requirements.py::test_every_requirement_traces_to_a_con_and_is_realised_by_a_block_or_wire`, `test_every_con_is_traced_or_listed_untraced_with_a_reason`, `test_every_block_and_wire_is_realised_beyond_the_group_requirements`. CON-26 (the method) and CON-29 (the physical level) are untraced by the ACE's call of 12:28 |
+| R-9 | met | `test_functional_figures.py::test_the_figures_regenerate_with_no_difference`; `test_influence_map.py` (Proposition 4 a to e, planted-fault probes) |
+| R-10 | met | `spec.md` 6.1 to 6.7; `test_game_instance.py` (13 tests: the 6.5 data, expected reduction, residual, Marden's condition, Proposition 6, a bad game's rest point) |
+| R-11 | met | Null roles, metrics and logging: `test_example_minimal.py`; stage-named grant: `test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage`; empty role policy: `test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none`; loss on a position: `test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves`; measurement: `test_the_measurement_lands_writes_y_and_its_event_carries_y_plus`; logged estimate: `test_the_inform_only_estimate_is_logged_as_justification_and_never_written` |
+| R-12 | met | `spec.md` 7.1 (DEP-1 to DEP-21); S4 re-check (14:00): no unlisted departure. The amendments are below |
+| R-13 | met | Section "Derivation trials" below |
+| R-14 | met | D-8 review (14:10), every pointer re-verified; the full review's scope checklist re-run at e54e2544 (14:51) |
+| R-15 | pending: check.sh --full and Linux CI green on the final head of `dev`, which includes D-10 | *ACE to fill in: the head SHA, the `scripts/check.sh --full` output on it, and the Linux CI run URL* |
+
+## Definition of good enough
+
+| Item | Verdict | Evidence |
+|---|---|---|
+| D-1 to D-10 exist | met | Above |
+| R-1 to R-15 hold on a fresh reviewer's report and the battery | met but R-15, pending | Above; the full review's two halves (14:33 to 14:53) |
+| Every finding fixed, or ruled out of scope with a reason | met | Section "Reviews and rework"; nothing ruled out of scope |
+| The ACE recommends acceptance in D-10 | met, conditional on R-15 | Section "Recommendation" |
+
+## Non-goals and scope
+
+- **Logical and physical architecture**: untouched. `git diff --name-only 48e853f8..5e18a692` names no file under `src/`; what is left is listed in `spec.md` 7.3.
+- **Dependencies of the shipped package**: none added. `[project].dependencies` is unchanged; `gds-framework`, `gds-viz` and PyYAML are in the `spec` group only (11:07).
+- **Guarantees and new results**: none. `spec.md` 6.5 says the form guarantees nothing without an instance's policies and dynamics; 6.7's conditions are diagnostics, not guarantees.
+- **Mission, WP13's records and contracts**: unchanged (no diff to `MISSION-2.md` or `notes/mission-2/architecture/`); departures listed in 7.1.
+- **The private repository named in the non-goals**: not opened; nothing in the package refers to it.
+- **Out-of-scope changes**: none. The diff touches only `notes/mission-2/functional/`, `spec/functional/`, `tests/functional/`, `pyproject.toml` and `uv.lock` (the `spec` group, a scope default), and the work-package records.
+
+## Derivation trials
+
+R-13 asks that a fresh agent, given D-1 to D-4 and the examples' plain-language descriptions alone, derive a logical block list and wire table for two worked examples, inventing no block, wire, type or tier. Four trials ran in fresh agents, two per round, each given `conceptual.md`, `spec.md`, `glossary.md`, `requirements.md` and two example modules' docstrings, and nothing else.
+
+| Trial | Round | Examples | Derived |
+|---|---|---|---|
+| A | 1 | Letters (`Office`); Eligibility (`Board`) | each class's declarations mapped to spec symbols; coupling status; the 20 blocks with GDS role, tier and fill; the wire table with presence, type and dependency; types used |
+| B | 1 | Minimal (`Review`, `Desk`), with its positions-only variant; Traceability (`Trace`, `Office`) | the same, plus the unfolded, reduced and positions-only steps and the folded wires |
+| C | 2 | Letters; Eligibility | the same, with full $\Gamma$, $\tau$, scopes and write-scope checks from the improved docstrings |
+| D | 2 | Minimal; Traceability | the same, with folded constants and the class-level concrete types |
+
+**What they recovered.** Both rounds recovered every block, tier and wire, and agreed with each other and with `spec.md` 4.2 to 4.8. Round 1 needed inference in two places. Trial A could not tell whether Eligibility's empty role policy declares C-K1, and so whether W-17 is present; the two readings give the same $U_R$, and call (6) of 14:11 settled it. And C-K2, which the round-1 docstrings did not name, was inferred for Letters (trial A, L3) and Traceability (trial B, G-b1) from the guards that read the domain and the actions that write. Round 2 derived every block, tier, coupling status, wire presence and wire type with no guess ("Derivation trials, round 2", 14:21). No separate checker compared the trials' tables with the code. The agreement rests on a chain the reviews checked: the trials' counts equal the spec's (4.3 and 4.8), and those equal `byoo.WIRES`, as the math review's wire probe verified ("Full review (math and code): dispositions", 14:33) and `test_byoo_step.py::test_the_counts_are_the_spec_s` pins.
+
+| Class | Blocks in the step | In-step wires | Cross-step | Trials |
+|---|---|---|---|---|
+| Letters (every part; $\chi$ on) | 20 | 47 | 6 | A, C |
+| Eligibility (logging null; C-K4's binding null) | 18 (logging rules and pipeline dropped) | 42 (A: 41 or 42, open on W-17) | 6 | A, C |
+| Minimal, unfolded ($\chi$ on) | 18 (six null-filled, two dropped) | 38 | 6 | B, D |
+| Minimal, reduced | 12 | 25 | 6 | B, D; spec 4.8 |
+| Minimal, positions-only variant | 12 | 24 | 6 | B, D |
+| Traceability ($\chi$ off) | 19 (verbose persistence dropped) | 44 | 6 | B, D |
+
+**What they named, and where each was settled.** The gaps are grouped below. Round 1's were settled by the calls of 14:11 ("Derivation trials, round 1"), merged at 14:16. Round 2's were settled by the calls of 14:21, as revised at 14:25 so that the code governs, and merged at 14:27 ("round 2"). What remained after that was settled at 14:53 ("Scope-checklist fixes merged").
+
+| Gap (trials) | Settled |
+|---|---|
+| How process and domain events are raised; Letters' "draft written" unreachable (A, B) | 14:11 (1): $E_P$ from the landing, $E_D$ from landed writes and from reports; spec 2.4 |
+| Per-kind declaration of what raises each $E_D$ kind; check events (C, D) | 14:21 (7); 14:25: no check event is raised, and the verdicts travel in the decision's payload; spec 2.4 |
+| Conditions take no case argument (B) | 14:11 (2): the belief is formed for the proposal, $\varphi(\hat x, c)$; spec 1.4 |
+| Per-case variables against a concrete $K$ (A, B) | 14:11 (3): records are $(c, k)$, $K$ the class's kinds, $C$ bound; spec 1.1 |
+| Unfolded or reduced step; unfed inputs and unconsumed outputs (B) | 14:11 (4): the null-feed rule for folded constants; spec 4.2; FR-48 |
+| C-K2's granularity and W-19 (A) | 14:11 (5): W-19 exactly when C-K2 is declared; spec 4.3 |
+| C-K1 under the empty role policy (A) | 14:11 (6): declared, with stage-free grants to none; spec 2.5 |
+| Reading tolerance at a gate; where $\varepsilon$ reaches the state check (A, C, D) | 14:11 (7), 14:21 (3): the C-K4 condition read carries the values and the within-tolerance flag; spec 2.3, 4.2 |
+| Whether reading idx($y$) needs C-K4 (C) | 14:25, reverted to the code: only through the C-K4 condition read on W-20; DEP-6 and the glossary aligned |
+| Guards and parameters (C, D) | 14:25, reverted to the code: a condition reads the belief before the step, never $p$; intake checks $P_a$, and $\mathrm{Aff}_S$ is read through observe; spec 1.4 |
+| Tier order stated both ways (D) | 14:21 (2): stated once, as `model.Tier` checks it; spec 4.2, 4.3, 5.2; FR-47 |
+| $\mathrm{Aff}_S$ listed as a class declaration (C, D) | 14:21 (1): bound, reported by observe; the docstrings say so (E4h) |
+| Positions-only variant: guards kept or dropped (D) | 14:21 (6), 14:25: by default it drops them; if kept, they give cannot be determined; spec 4.8 |
+| Spec, glossary and requirements disagreeing: refusal order, base kinds, "a coupling carries no data", tiers of $c$ and $n$ (A, B) | 14:11, consistency fixes; FR-52b follows spec 4.7 |
+| Class content missing from the docstrings: actions, $\tau$, scopes, $\Gamma$, $\Theta$, DW, value sets, parameter types, undefined terms (all four) | 14:11 (E4g), 14:21 (8) and (10) (E4h) |
+| Pl and cov unstated (C, D) | 14:53: empty by default; spec 1.4 table |
+| Null filling of a bound block; whether a class narrows a port type (C, D) | 14:53: a concrete block's null filling is the class's and a bound block's is the instance's binding; a class narrows no port type; spec 4.2, 4.3 |
+| How the class's declarations reach bound fills (C, D) | 7.3 row (interface to bound fills) |
+| Data standards: fields of the abstract types; Log's payloads and stores; $\mathrm{In}_i$ and $\beta$ per loss (A, B, C, D) | 7.3 row (data standard of each wire; G-12) |
+| The measurement's event partition, and a refused measurement's (A, B, C, D) | DEP-20; 7.3 row |
+| World on W-47 and W-48: a value or a handle (D) | 7.3 row |
+| Observe's read set per proposal and across cases (B, C, D) | 7.3 row |
+| Source of the metric's version (C, D) | 7.3 row |
+| Reduction of the class alone or with the instance's $\chi$ (D) | 7.3 row |
+| Class declarations that fill no block: $X_k$, DW, $K^{\mathrm{der}}$ and in, $K^{\mathrm{ext}}$, $\Upsilon_D$ (C, item 10; D, G-9) | Spec 1.3, the paragraph on declarations that fill no block |
+
+Several smaller points were already settled in the spec: a partial dynamics declaration, one of $K^{\mathrm{ext}}$ and $\Upsilon_D$ declared without the other (B, G-f10; A, E5), by each one's own default in the 1.3 table; where each loss is reported against its tolerance (D, G-21), in 2.3; the verbose store $\mathcal S_\chi$, bound by the instance with $\chi$ (C, 16; D, G-13), in 2.4; who supplies request and the disturbance input (B, G-f5), the agents and the world with the systems, in the 4.2 block table and 6.5; and who holds the held state (B, G-f7), the instance, in 1.2. Others needed no change, because the trials derived them or they are a class's own choice that runs under 12:09: Letters' system-wide send gate; Release's effect, which reads outside its writes; an outside change that is not reported but is still caught by the stale test; and the name clash between the stage "intake" and the intake block.
+
+**Verdict: R-13 met.** In round 2 neither trial invented a block, wire, type or tier. Every under-determination they named is now either clarified in the spec or listed in 7.3 as the logical level's to settle.
+
+## Reviews and rework
+
+Each review was fresh. The findings are counted as major and minor. Unless a row says otherwise, every finding was fixed before the merge.
+
+| Unit (time) | Rounds | Findings | Disposition |
+|---|---|---|---|
+| S1: spec 1 to 2, glossary (11:19) | 1 | 6 major, about 20 minor | Fixed by the writer. Calls: a guard reads only idx($y$), not loss values (later widened at 12:29); departures renamed DEP-n; null couplings made DEP-7 |
+| E1: framework (11:23) | 1 | 2 major, 7 minor | Fixed, plus one defect the review found (two wires into one port) |
+| S2: spec 3 to 4 (11:50) | 1 | 2 major, 10 minor | Fixed. Calls: the payloads of the measurement's event; DEP-12; null C-K1 with roles; an estimate logged under an inform-only rule |
+| E2: the step as code (12:10) | 1 | 1 major (fillings must agree with null), 7 minor | Fixed; a bad-game test added under 12:09 |
+| S3: spec 5 to 6 (12:17) | 1 | 3 major, 13 minor | Fixed; Marden's condition corrected against the source (12:19) |
+| D-4: requirements (12:28) | 1 | 4 major, 8 minor | Fixed. Call (d) raised as one question to him, answered at 12:29 |
+| E3: influence map (12:46) | 2 | Round 2 failed on one finding | Fixed forward as E3b. E3b passed (6 minor), and they were fixed (12:57, 12:59) |
+| E4a-1, E4a-2: evaluator, minimal (12:52 to 12:56) | 2; 1 | Not yet, then one fix; 8 fixes | Fixed. Running the step exposed spec gaps; the eleven spec calls were applied in spec 1, 2 and 4 |
+| E4e, E4b: base fills, Letters (13:15) | 1 each | 1 major, 5 minor; 1 major, 7 minor | Fixed with tests; 23 planted faults caught |
+| E4d: game instance (13:16) | 2 | 2 major, 5 minor | Fixed; the focused re-check (13:22) passed |
+| E4c-2: policy amendment (13:31) | 1 | 1 major, 4 minor | Fixed |
+| S5: domain events from reports (13:42) | 1 | 1 major, 4 minor | Fixed |
+| E4c-1: traceability (13:48) | 1 | 6 minor | Fixed; 43 of 43 planted faults caught |
+| S4: departures, R-12 (13:54) | 2 | R-12 not met: 4 major, 4 minor | Fixed (DEP-18 to DEP-21; the provenance call corrected); the re-check (14:00) found R-12 met |
+| E4f: shared run-time forms (13:55) | 1 | 1 major (a latent defect), 2 minor | Fixed before the merge |
+| D-4b: requirements cite tests (14:05) | 1 | 1 major, 6 minor | Fixed; a defect in `base.py` fixed (a read carries its token, source and time) |
+| D-8: the case (14:10) | 1 | R-14 not met: 2 major, 6 minor | Fixed; every pointer re-verified |
+| Full review, math and code (14:33) | 2 | 6 major seams, 7 minor | Fixed (E4i). The re-check (14:38) found one stale sentence and three minors, all fixed (E4j, 14:41) |
+| Full review, scope checklist (14:51) | 2 (at 77aa0659, then e54e2544) | D-1 to D-9 and R-1 to R-14 met; 4 minor; R-15 and D-10 owed | Minors fixed (E4k and spec fixes, 14:53); R-15 and D-10 here |
+
+One process slip was fixed forward: a commit took unreviewed files and was untracked in the next commit, with no amend (12:46). The rule kept is to stage named files only, in the checks' chain.
+
+## Departures and mission amendments
+
+The departures in `spec.md` 7.1, by id. The records each one names are revised at the logical level.
+
+- **DEP-1**: the state also holds the positions $\sigma$ and the measured losses $y$.
+- **DEP-2**: the domain declares its dynamics ($K^{\mathrm{ext}}$, $\Upsilon_D$); adapters report outside change on W-53.
+- **DEP-3**: every part but the domain and the process may be null.
+- **DEP-4**: C-K1 is optional; an empty or null role policy gives every verified actor the role none.
+- **DEP-5**: a loss may read the positions.
+- **DEP-6**: a condition reads every case's positions, and reads idx($y$) and $y$'s values under a declared C-K4 condition read.
+- **DEP-7**: every coupling is optional, with a defined null.
+- **DEP-8**: the measurement $a_y$ is an on-demand action writing $y$; the estimate writes nothing.
+- **DEP-9**: the verbose mode can be turned off; the logging rules are independent of it; with both off, nothing is logged.
+- **DEP-10**: a grant may name a stage, so the role check reads it; the two checks still commute.
+- **DEP-11**: the stale test covers every position and the idx($y$) that a check read, against $w(\xi)$.
+- **DEP-12**: reply runs beside the persisting blocks; the log outcome reaches the caller beside the result.
+- **DEP-13**: the game's admissible set $U_\alpha$ includes the role factor.
+- **DEP-14**: the checks are Policy blocks; the actors' proposals are the decision nodes.
+- **DEP-15**: losses are computed in Policy blocks; advance is a Mechanism.
+- **DEP-16**: the request is the BoundaryAction; the disturbances are outside change and dispositions.
+- **DEP-17**: only an ill-formed class is refused; a bad game builds, verifies and runs.
+- **DEP-18**: events name the verified actor whose action was processed; report-raised and unverified events name none.
+- **DEP-19**: a start action names a held case and moves it from $\varnothing$ into its entry stage.
+- **DEP-20**: the measurement's event belongs to no case; its partition is left to the logical level.
+- **DEP-21**: under a declared outcome the position stays; a class affords an action for the move.
+
+**Proposed amendments to `MISSION-2.md`, for the chief engineer's approval.** None is made. Each row cites the ruling it would record.
+
+| # | Amends | Proposed change | Ruling |
+|---|---|---|---|
+| A-1 | Agent's defaults (`gds-core` "surveyed, never a dependency") | `gds-core` becomes a test-time dependency of the executable specification and its battery, never a runtime one. SysML v2 tools and `tradespace` may be used as tooling only | Δ-6 (10:18); 10:33; 10:34 |
+| A-2 | Intent (the role policy); G2; R-4, R-16 | The role check reads the actor's roles and the case's stage (stage-named grants). The two checks stay independent and commute | OD1 (10:21); DEP-10 |
+| A-3 | R-1, R-16 | The role–process coupling is optional; an empty role policy gives every verified actor the one role none | OD2 (10:23); DEP-4 |
+| A-4 | R-1, R-9 | Only the domain and process are required; every other part and coupling may be null. Only an ill-formed class is refused | 10:43; 12:09; DEP-3, DEP-7, DEP-17 |
+| A-5 | Intent; G2; R-4, G4 | Process admissibility may also read any case's positions and, under a declared C-K4 condition read, the measured loss values | OD3 (10:23); 12:29; DEP-6 |
+| A-6 | R-7, G4 | The loss is measured by an on-demand action that writes $y$ to byoo's state, and the process may require it; the estimate is held apart and writes nothing | OD4 (10:26, 10:27); DEP-8 |
+| A-7 | R-8, R-9 | Every landing is logged while the verbose mode is on or a rule names it. With both off, landings and deviations go unlogged, and the systems' writes are the record. The measurement's event belongs to no case | 09:52; OD6 (10:47, 10:48); DEP-9, DEP-20 |
+| A-8 | R-1, R-6 | The domain declares what may change outside byoo, and adapters report it | 10:05 (Δ-18); DEP-2 |
+
+The revisions to the records (contracts, terms and the logical record) are not amendments here. They are made at the logical level, as 7.1 and 7.3 list. Among them is WP13's Rec 4 (`notes/mission-2/architecture/review-package.md` 4.7, `gds-core` vocabulary only), which Δ-6 also changes. By the scope's default, WP15 to WP17 and the logical part of M5 are re-planned after his acceptance.
+
+## For his attention
+
+Readings he may want to revisit. Each is stated in the package and points to its record.
+
+1. **The T1 SysML finding.** On the spike's evidence, SysML v2 text checks wire types no more easily than typed Python: a mismatched flow passed both tools, and a bind was caught only as a warning. A SysML v2 emitter is named as the later route. See `trades/T1-encoding-form.md` and row 11:07.
+2. **Deviations go unlogged when nothing is logged.** With the verbose mode off and no logging rules, no landing or deviation is logged. This departs from mission R-8 and C-P2.7, and follows OD6 (10:47, 10:48) and 10:43 literally. See DEP-9 in spec 2.4, row 11:14 (3), and `test_example_minimal.py::test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record`.
+3. **DEP-21, the G-5 reading.** Under a declared outcome the position stays where it was ($\sigma_c^+ = \sigma_c$): nothing landed (C-B1.7), and a position moves only at a landing (C-B5.16). This departs from the wording of C-B5.15's test. See spec 1.4 and row 13:58.
+4. **Proposition 1's declared-outcome exception.** A declared outcome changes $\xi$ as it says, and the base does not bound that change to $\mathrm{Wr}(a, p)$. A compensating outcome outside the reach is the systems' exception, and the executable specification models none. See spec 2.5, after Proposition 1, and row 14:37.
+5. **A change of $\mathrm{Aff}_S$ before landing** lies outside the stale test, and Proposition 3 assumes it away. See spec 4.9 (Proposition 3's premises) and row 14:37.
+6. **The corrected provenance call.** An adapter's report of outside change persists as "observed", not "reported": in the records, "reported" is an operator's report of an act in the world, with evidence (C-B3.2, F-B34, mission R-8). Row 13:54 (M1) corrects the call of 13:34. See also row 13:57 and spec 2.4, item 4.
+7. **His 12:09 and 12:29 rulings, as realised.**
+   - 12:09 (bad games are admitted): CON-31; DEP-17; spec 4.7, last paragraph; the 6.5 data and 6.7 conditions are diagnostics, never admission rules. Tests: `test_byoo_step.py::test_a_bad_game_builds_and_verifies`, each example's bad-game test, and `test_game_instance.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium`.
+   - 12:29 (gates on measured values, as a coupling): DEP-6; spec 2.3 and 4.3, rule 5; FR-31. W-20 carries the type Measured, so no new wire or port was needed, contrary to the 12:29 row's expectation (row 12:31). Tests: `test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero`, `test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance`, and `test_functional_requirements.py::test_no_measured_loss_value_reaches_a_check`.
+   - Two limits follow from 12:29 (spec 2.3). $y$ is one vector for the system, so a per-case gate needs a loss component per case. "Measured since the case entered its stage" is not expressible, since the state holds no stage-entry index.
+8. **Separation of duty has no slot.** The grants read roles, stages and action names, never the actor, so "the author may not review" cannot be declared at the role check; Eligibility's author may review and release their own amendment (`test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment`). This follows 09:50 (attribution to the actor, permission by role). Trial C raised it; the term was dropped from the docstring (E4h).
+9. **Units accepted over the 600-line guide.** S1 at about 2,400 lines, the glossary's YAML data being the bulk (row 11:14); E1 at 867 against an 800 guide, for the docstrings the review asked for (11:23); E2 at 834 against a 700 target, for the transcription tables (12:10). E4d, at 731, was also accepted, the excess being real checks (13:22).
+10. **Round 2's docstrings state the class declarations, written from the code** (E4g, 14:16; E4h, 14:27). R-13 asks for a derivation from the examples' plain-language descriptions alone. Round 2's descriptions are still prose, but they list each class's declarations in the spec's terms, as the code has them. Round 2 therefore shows that the functional level fixes the logical step once a class's declarations are stated, not that a reader can recover those declarations from a looser description. Round 1, on the earlier docstrings, recovered the blocks and wires all the same; most of its gaps were missing class content.
+
+## Gaps and dispositions
+
+| Gap | Disposition | Reason or follow-up |
+|---|---|---|
+| R-15: the full check and Linux CI on the final head | Pending | The ACE cites both outputs in the R-15 row before he is asked to accept |
+| `README.md`, two citations of this file said "(D-10, to be written)" | Fixed, to be committed | A records edit by the ACE, now that D-10 exists |
+| CON-26 and CON-29 untraced (R-8's reading, 12:28) | Accept as is | One is the method and the other the physical level; neither is a statement of function |
+| Separation of duty has no slot (trial C) | Accept as is, noted for him | Item 8 of "For his attention" |
+| The items left to the logical level (spec 7.3) | Follow-up work package | The logical part of M5, re-planned after acceptance |
+| The amendments A-1 to A-8 | His decision | Proposed above, not made |
+
+## Recommendation
+
+**I recommend acceptance, with the readings listed under "For his attention" noted, on the condition that R-15 holds.** The reasons:
+
+- D-1 to D-10 exist.
+- R-1 to R-14 are met on fresh reviews and on the battery, which was run for this report.
+- Both derivation rounds recovered the step, and the second did so with no guess.
+- Every finding of every reviewed unit and of the full review is fixed.
+- No non-goal was touched.
+
+The condition is R-15: `scripts/check.sh --full` must pass, and Linux CI must be green, on the final head of `dev`, which includes D-10. *ACE to complete: R-15 confirmed at head ____, with ____ (check output) and ____ (CI run).*
+
+Acceptance is the chief engineer's act, recorded in `WP14c-decisions.md`. This report does not accept the work.
