@@ -169,7 +169,7 @@ An instance is a running MCP server of one class, embedded in one action situati
 | Point | Where it goes |
 |---|---|
 | Whether the role policy limits what a role may read, as well as what it may do (the hypothesis's first open question; the primer says "what it may read stays open for D-2") | U5; then WP14 |
-| Whether an improvement rule may name a single metric (F-B6 refuses one that names an absent loss; the hypothesis's second open question) | Answered by `coupling-analysis.md` CA-17 (U3, U5) |
+| Whether an improvement rule may name a single metric (F-B6 refuses one that names an absent loss; the hypothesis's second open question) | Answered by `coupling-analysis.md` CA-17 |
 | How event kinds are declared in the ontologies and how they version with the envelope | U3, U4; WP14 |
 | Whether a coupling policy belongs to one class or can be shared | U5 |
 | The exact contract form of "stale" in F-B19 (its meaning is firm) | WP14 |
