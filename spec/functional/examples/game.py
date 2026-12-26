@@ -91,7 +91,7 @@ GUARDED = ("submit", "approve")
 """The actions guarded by ``MUST no_defects``, which reads the case's defects (C-K2)."""
 GRANTS = {("worker", a, s) for a, (s, _) in TAU.items() if a != "approve"}
 GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer", A_Y, "*")}
-"""Γ: grants that name a stage, or every stage (C-K1)."""
+"""Γ: grants that name a stage, None for ∅, or ``"*"`` for every stage (C-K1)."""
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """μ: claims to roles."""
 LOSSES = ("remaining", "waiting", "defects")
@@ -120,6 +120,7 @@ class WorkQueue:
     """The class: domain, process, roles and metric, with C-K1, C-K2, C-K3 and C-K4's rule and binding."""
 
     nu: Mapping[str, tuple[int, ...]] = field(default_factory=lambda: NU)
+    grants: frozenset = frozenset(GRANTS)
 
     def writes(self, u: Act) -> dict[str, object]:
         """The declared write values: fix declares the case's defects."""
@@ -142,8 +143,8 @@ class WorkQueue:
         u, roles, sigma = i["proposal"], i["roles"], i["positions"]
         if u is None or roles is None or sigma is None:
             return {"verdict": ex.SKIPPED}
-        stages = ("*",) if u.action == A_Y else ("*", sigma[u.case].stage)
-        if any((r, u.action, s) in GRANTS for r in roles for s in stages):
+        stages = ("*", None if u.action == A_Y else sigma[u.case].stage)  # a_y reads ∅
+        if any((r, u.action, s) in self.grants for r in roles for s in stages):
             return {"verdict": PERMIT}
         return {"verdict": ex.refused([("not permitted to the role", u.action)])}
 
@@ -385,9 +386,10 @@ def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
     return {"request": request, "disturbance input": {"disturbance": shock or Shock()}}
 
 
-def menu(roles: frozenset[str], x: Mapping) -> list[Act]:
-    """The rows of a listing: each running case, each action the roles hold, fix to 0, 1 or 2 defects."""
-    held = sorted({a for r, a, _ in GRANTS if r in roles and a != A_Y})
+def menu(roles: frozenset[str], x: Mapping, grants: frozenset) -> list[Act]:
+    """The rows of a listing: each running case, each action the roles hold in Γ (``grants``), fix
+    to 0, 1 or 2 defects."""
+    held = sorted({a for r, a, _ in grants if r in roles and a != A_Y})
     return [
         Act(a, c, p)
         for c, at in sorted(x["held"].sigma.items())
@@ -401,11 +403,16 @@ U_ALPHA = ("intake", "identify", "role check", "state check")
 """The checks whose permits make U_α: the protocol's restriction, the rule check aside."""
 
 
+def _grants(ev: Evaluator) -> frozenset:
+    """Γ of the class the evaluator runs: the one its role check reads, so listings agree with it."""
+    return ev.binding.filling.fills["role check"].__self__.grants
+
+
 def _rows(ev: Evaluator, x: Mapping, actors: tuple, checks: tuple, lowers: Callable) -> list:
     """Each (α, u) of α's menu on ``x`` that the checks permit and that ``lowers`` accepts."""
     found = []
     for a in actors:
-        for u in menu(_roles(TOKENS[f"tok-{a}"].claims), x):
+        for u in menu(_roles(TOKENS[f"tok-{a}"].claims), x, _grants(ev)):
             nxt, v = ev.step(x, ask(a, u))
             ok = all(v[f"{c}.verdict"].status == "permit" for c in checks)
             found += [(a, u)] if ok and lowers(nxt, v) else []
@@ -620,10 +627,10 @@ def _key(x: Mapping) -> tuple:  # the state up to tokens, y and the index
     return tuple(sorted((k, v) for k, (v, _) in x["world"].items())), tuple(x["held"].sigma.items())
 
 
-def _candidates(x: Mapping) -> list[tuple[str, Act | None]]:
+def _candidates(x: Mapping, grants: frozenset) -> list[tuple[str, Act | None]]:
     """One actor per player type (Proposition 5) with its menu, the measurement and ∅."""
-    rows = [("ana", u) for u in menu(MU["worker"], x)]
-    return [*rows, *(("cy", u) for u in [*menu(MU["reviewer"], x), Act(A_Y), None])]
+    rows = [("ana", u) for u in menu(MU["worker"], x, grants)]
+    return [*rows, *(("cy", u) for u in [*menu(MU["reviewer"], x, grants), Act(A_Y), None])]
 
 
 def reachable(floor: Floor) -> list[dict]:
@@ -634,7 +641,9 @@ def reachable(floor: Floor) -> list[dict]:
         if (k := _key(x)) in seen:
             continue
         seen[k] = x
-        todo.extend(_state(successor(ev, x, a, u)) for a, u in _candidates(x) if u is not None)
+        todo.extend(
+            _state(successor(ev, x, a, u)) for a, u in _candidates(x, _grants(ev)) if u is not None
+        )
     return list(seen.values())
 
 
@@ -642,7 +651,7 @@ def marden(floor: Floor, states: list[dict], w: Law | None = None) -> Iterator[t
     """Each (x, u, Φ(x, u), Φ(x', u)), x' = x^u, with Φ(x', u) > Φ(x, u): where 6.4's condition fails."""
     ev = _quiet(floor)
     for x in states:
-        for actor, u in _candidates(x):
+        for actor, u in _candidates(x, _grants(ev)):
             after = _state(successor(ev, x, actor, u, w), x["held"].n + 1)
             before, again = potential(ex_losses(after)), phi(ev, after, actor, u, w)
             if again > before:

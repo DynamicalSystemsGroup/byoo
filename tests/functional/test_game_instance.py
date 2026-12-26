@@ -127,7 +127,7 @@ def test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_und
 def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     ev = Evaluator(g.Floor().binding(), **BASE)
     x, _ = ev.step(g.x0(), g.ask("ana", Act("take", "c2")))
-    menu = [*g.menu(WORKER, x), Act("approve", "c2"), Act(g.A_Y), None]
+    menu = [*g.menu(WORKER, x, g.WorkQueue().grants), Act("approve", "c2"), Act(g.A_Y), None]
     phi = [g.phi(ev, x, "ana", u) for u in menu]
     utility = {(b, k): g.utility(ev, x, "ana", u, b) for b in g.ACTORS for k, u in enumerate(menu)}
     for b in g.ACTORS:  # the identity 6.4 states: common utilities, so J ∘ ex is exact
@@ -166,3 +166,22 @@ def test_a_landing_event_carries_the_answer_and_the_case_s_new_position():
         {"answer": out["land.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
     ]
     assert x["held"].sigma["c1"].stage == "doing"
+
+
+def test_a_grant_of_the_measurement_at_no_case_lets_only_that_role_measure():
+    grants = {t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)}  # a_y at ∅
+    ev = Evaluator(g.Floor(queue=g.WorkQueue(grants=frozenset(grants))).binding(), **BASE)
+    for actor, ok in [("cy", True), ("ana", False)]:  # cy reviews; ana works
+        _, out = ev.step(g.x0(), g.ask(actor, Act(g.A_Y)))
+        assert isinstance(out["decide.decision"], Permit) is ok, actor
+        assert (out["role check.verdict"].status == "permit") is ok
+
+
+def test_a_non_default_grant_set_changes_the_menu_and_the_better_replies_with_the_role_check():
+    no_take = frozenset(t for t in g.GRANTS if t[1] != "take")  # workers may no longer take
+    x, floor = g.x0(), g.Floor(queue=g.WorkQueue(grants=no_take))
+    assert any(u.action == "take" for u in g.menu(WORKER, x, g.WorkQueue().grants))
+    assert not any(u.action == "take" for u in g.menu(WORKER, x, no_take))
+    default = g.better_replies(g._quiet(g.Floor()), x, "ana")
+    assert default and all(u.action == "take" for u in default)  # on x0 only taking helps
+    assert g.better_replies(g._quiet(floor), x, "ana") == []  # the analysis reads the class's Γ
