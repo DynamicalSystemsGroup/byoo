@@ -36,6 +36,11 @@
 
 | Canonical term | Meaning | Symbol | Records | GDS | MAID |
 |---|---|---|---|---|---|
+| World | The full state, out in the world; byoo never holds it | — | the authoritative systems and what they record | — | — |
+| Model | The domain ontology's representation of the world's state | $X_D$ | domain ontology | state space (in part; Δ-5) | — |
+| Observer; state estimator | What forms a belief about the world's state from measurements, on which control conditions | $\hat\xi$ | the reads through domain adapters (C-B1) | — | — |
+| Belief | The observer's estimate of the state, possibly stale or wrong | $\hat\xi$ | observed state | — | — |
+| Domain dynamics | The changes the world admits, by byoo's writes or outside it | $\mathcal T_D$ | declared writes and domain event kinds (C-P1.3, C-P1.5); outside change undeclared (Δ-18) | — | arcs into $\xi_{n+1}$ |
 | Plant | What is controlled: the authoritative systems byoo does not own, and the cases moving through the process | | the domain and the cases | the system | — |
 | State | The current value of everything the step map acts on: the domain facts and each case's position | $x = (\xi, \sigma)$ | domain state and case position | state $x$ (`glossary.md`) | the chance nodes of a slice |
 | State space | The set of states | $X = X_D \times \Sigma_\varnothing^{\,C}$ | "the state space" names the kinds of fact only (`terms.md`; `math-spec.md` Δ-5) | state space $X$ | — |
@@ -55,6 +60,8 @@
 | Control input; action | What an agent proposes | $u \in \mathcal U$ | proposal; action | input; decision $d$ (reading 2) | decision node $u_n^\alpha$ |
 | Admissible action set; input constraint | The actions permitted to an actor in a state | $U_\alpha(x) = U_R \cap U_P$ | the role check and the state check together; `terms.md`'s "admissibility" is the process factor $U_P$ alone | $U_x$; `AdmissibleInputConstraint` (`math-spec.md` Δ-10) | — |
 | Affordance | Whether the process, and each system written, offers an action at a position | $\mathrm{Aff}_P$, $\mathrm{Aff}_S$ | affordance (C-P2.8; C-B5.12) | — | — |
+| World-admissible actions | What can be done at all: actions whose writes the world admits | $U_W(\xi)$ | system affordance (C-B5.12); declared writes | — | — |
+| Protocol restriction | What the SOP permits within what the world admits, by enforceable policy functions | $U_\alpha$, within $U_W$ on a correct belief | the role check and the state check | `AdmissibleInputConstraint` | — |
 | Constraint | A condition an action must meet to be admissible | $\mathrm{guard}(a)$, $\varphi$ | guard (MUST and MUST NOT) | admissibility constraint | — |
 | Soft constraint | A condition that warns but never blocks | $\mathrm{Warn}$ | guard (SHOULD and SHOULD NOT) | — | — |
 | Constraint relaxation | An action outside a constraint, permitted at a declared place with a reason | $(a, p, c, \varpi, \text{why})$ | deviation (C-P2.7) | — | — |

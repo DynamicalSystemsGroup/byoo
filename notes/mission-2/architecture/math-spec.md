@@ -36,6 +36,8 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 | $\hat X_D$ | set | the observations; conditions and losses are maps on it | C-B1.5 |
 | $\check\xi$ | $\hat X_D$ | an analysis's full observation, of every kind, at one time (section 5.5) | |
 | $K^{\mathrm{der}} \subseteq K$; $\mathrm{in}(k) \subseteq K$ | | derived kinds and the kinds each derives from; the value is computed by its authority, outside the core, and is never written | C-P1.8 |
+| $\mathcal T_D \subseteq X_D \times X_D$ | relation | the domain's dynamics: the changes the world admits, by byoo's writes or outside it (section 2.1; Δ-18) | C-P1.3, C-P1.5; Δ-18 |
+| $U_W(\xi) \subseteq \mathcal U$ | set | world-admissible proposals: those whose writes the world admits from $\xi$ (section 2.6) | C-B5.12; Δ-18 |
 | $\mathcal W$ | set of maps $X_D \to X_D$ | outside changes; $w \in \mathcal W$ is one; $\xi \oplus w := w(\xi)$ | F-B23 |
 | $\mathcal D_w$ | finite set | declared writes; each names its kinds, its consistency scope, and the outcome a refused confirm leaves | C-P1.3; C-B1.6 |
 | $O$ | set | an adapter's answer to a write: landed; deferred, staged or compensated (the declared outcome); stale; cannot be determined; and no write, for an action that writes nothing | C-B1.2, C-B1.7, C-B1.10; C-B5.15 |
@@ -137,6 +139,10 @@ Every symbol used later is defined here, with its set or type. No symbol has two
 ### 2.1 The domain ontology: the state space
 
 The domain ontology declares $K$, the values $X_k$, the declared writes $\mathcal D_w$, the derived kinds with their inputs, and its event kinds $E_D$ (C-P1). Its state space is $X_D$.
+
+**The world, the model and the observer.** The full state is out in the world. The domain ontology is a model of it: $X_D$ is what the model can represent, and $\xi$ is the world's state as the authoritative systems record it in the model's terms. byoo works as an observer in the control sense: it reads the systems and conditions every check on its observation $\hat\xi$, a belief about the world's state, which may be stale or wrong. Staleness, outside change and the answering systems' dispositions are the places where belief and world part (sections 4.5 and 4.6).
+
+**The domain's dynamics.** The model includes what can change. Its declared writes say what byoo can change and how (C-P1.3); its event kinds name what its facts undergo (C-P1.5). The chief engineer's direction is that the domain ontology be able to include the dynamics that describe what can change: a relation $\mathcal T_D$ of the changes the world admits, whether by byoo's writes or outside it. The records do not yet declare the changes that happen outside byoo; outside change is only noticed (F-B23). That is section 7, Δ-18.
 
 The base does not hold $\xi$ and never rebuilds it (F-B28). It reads an observation $\hat\xi$ through a domain adapter, each value with its record's token, source and time (C-B1.1, C-B1.5). A derived kind's value is computed by its authority and read with its inputs (C-P1.8).
 
@@ -259,6 +265,15 @@ U_\alpha(x) = U_R(\alpha) \cap U_P(\sigma, \hat\xi).
 $$
 
 This is the chief engineer's "which actions $u$ are admissible given which state the lifecycle state machine is in", in the form mission R-16 requires. The role factor reads no state. All dependence on the state enters through $U_P$, which reads the lifecycle state and, through the process–domain coupling, the domain state. Actors act through the laws of motion: a role reaches the state only through actions of the process. A role factor that reads the lifecycle state itself is section 7, Δ-1.
+
+### 2.6 What the world admits, and what the protocol permits
+
+Two admissibilities are kept apart, as protocols and institutions keep them apart.
+
+- **World-admissible.** $U_W(\xi)$ is the set of proposals whose writes the world admits from $\xi$: the systems written declare the affordance (C-B5.12; C-B1.9), and each write is a change in $\mathcal T_D$. This is what can be done at all.
+- **Protocol-admissible.** $U_\alpha(x) = U_R(\alpha) \cap U_P(\sigma, \hat\xi)$ is what the SOP permits: a restriction imposed by policy functions that the base executes and enforces.
+
+The protocol only restricts. The restriction is judged on belief, $\hat\xi$, while the world answers on its state, $\xi$. On a correct belief $U_\alpha(x) \subseteq U_W(\xi)$, because the first stage of the state check requires the system affordance. On a stale or wrong belief the protocol may permit what the world then refuses; the world's answer at landing (the stale test, $o_n$, a declared outcome) is the arbiter, so every action that lands lies in $U_W(\xi)$ (section 4.1). The protocol never enlarges what the world admits.
 
 ## 3. The couplings as cross terms
 
@@ -619,6 +634,7 @@ Each row says what the spec follows and what the records say. Rows marked **deci
 | Δ-15 decision (terms only) | — | terms.md maps the metric vector to `StateMetric`, and gives Mechanism only to a declared write landed through an adapter | $L$ is computed inside the estimate, a Policy, because it feeds the decision; the case position's update $\tau_a$ is a Mechanism too | terms.md's StateMetric and Mechanism rows |
 | Δ-16 **ruled** (26 Dec) | Track which specific actor did what; permission by role | Logged events are attributed to the actor (F-B32, F-B34; R-8); an ordinary landing is logged only if the class's policy names it (F-B31; C-P4.1); deviations always (C-P2.7) | His ruling: every landing is logged as a base event, attributed to the actor, as a deviation is | F-B31, C-P4.1, C-K5.6 and mission R-9, in the contract revision after M5 |
 | Δ-17 decision (terms only) | — | terms.md maps GDS's "Exogenous signal; BoundaryAction" to "an observation, or an outside change", and "Disturbance" to outside change only | The proposal is the BoundaryAction; an observation is an exogenous signal read inside $g$; the disturbances are outside change and the answering systems' disposition | terms.md's two rows |
+| Δ-18 **directed** (26 Dec 10:05) | The domain ontology is a model of the world's state and must be able to include dynamics describing what can change; the world admits actions and the protocol restricts them | The domain ontology declares kinds, declared writes (what byoo can change) and event kinds (C-P1.3, C-P1.5); outside change is noticed but not declared (F-B23); the system affordance is declared through adapters (C-B5.12) | His direction: $\mathcal T_D$, the domain's dynamics; landed actions lie in $U_W$, and the protocol restricts within it (section 2.6) | C-P1 gains a declaration of the changes the world admits outside byoo (which kinds change, and from what to what), and C-B1 how an adapter reports them; terms.md's Domain ontology row; mission R-1's domain clause. In the contract revision after M5 |
 
 ### 7.2 Gaps in the records the formalisation exposes
 
