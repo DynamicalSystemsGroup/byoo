@@ -38,11 +38,11 @@
 | C-B1.10 | The interface assumes no local store: a remote adapter passes the same tests as a local one, and an unreachable system answers cannot be determined, never stale and never a guess. | F-B27, F-I7; mission R-6 | Run one suite on a local and a remote stub: same results. Take the stub down: read, observe and write each answer cannot be determined. |
 | C-B1.11 | The interface adds nothing to the core: no representation's library is needed to assemble or run a class on a stub adapter. | F-B4, F-B40; OB1; mission R-2, direction 57 | Assemble and run a fixture class on a stub adapter with every representation package absent: passes. |
 
-**Version.** 0.1.
+**Version.** 0.2.
 
 **Rests on.** F-B3, F-B4, F-B5, F-B19, F-B22 to F-B25, F-B27, F-B40, F-I3, F-I7; LB12, OB1; LR-1 to LR-4; `coupling-analysis.md` section 3; rec 2 (every invariant; the grain G-key); the catalogue Lessons L2 to L4 as `domain-interface.md` cites them. Points 12 and 18 are named below.
 
-**Refusals.** At assembly, conformance findings: a write whose kind is outside a declared scope; a write with no scope; a kind with no adapter that affords it. At run time: stale (a token mismatch, C-B1.2; the contract form of stale at landing is C-B5's, point 1); not afforded; cannot be determined (unreachable). A fault in the adapter, such as an answer outside the interface or a refused-confirm outcome other than the declared, is a code failure. A write the system declines for another reason has no type in `README.md` section 5's set, a gap for U4 and the ACE.
+**Refusals.** At assembly, conformance findings: a write whose kind is outside a declared scope; a write with no scope; a kind with no adapter that affords it. At run time: stale (a token mismatch, C-B1.2; the contract form of stale at landing is C-B5's, point 1); not afforded; cannot be determined (unreachable). A fault in the adapter, such as an answer outside the interface or a refused-confirm outcome other than the declared, is a code failure. A write the system declines for another reason is not a refusal: it leaves the outcome the write declared (deferred, staged or compensated), named on the result (C-B1.7, C-B5.15).
 
 ## C-B2 Oracle
 
@@ -172,7 +172,7 @@
 **Gaps, named and not filled.**
 
 - The as-if read and "conform" of LB12 have no adapter side in rec 2 (C-B1).
-- A write the system declines for a reason other than a token mismatch has no refusal type (C-B1; `README.md` section 5's set). For U4 and the ACE.
+- A write the system declines for a reason other than a token mismatch is a declared outcome, not a refusal type: deferred, staged or compensated, named on the result (C-B1.7, C-B5.15).
 - The source of the oracle's probe batch (C-B2): the class author, or states built from the declared input names. Home: point 19.
 - The time slice of a partition, and who sets its length (C-B3): C-P4.3 fixes partitioning and declares retention, and neither states the slice.
 - Events that belong to no case (for example a refusal at identification before a case is named): their partition is not stated (C-B3).
