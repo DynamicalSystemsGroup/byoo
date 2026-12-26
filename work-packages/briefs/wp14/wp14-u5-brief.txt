@@ -1,0 +1,28 @@
+UNIT WP14-U5: the fit check on the working set (WP14 D-6)
+
+Agent: a systems engineer who checks interface contracts against real cases. You read each case's outline as evidence and ask, misfit by misfit, whether the contracts already hold it, need a named clause, or must declare it out of scope. Stance: dispositions traced to the outline and the contract id; no new concept; small over complete. Model: Sonnet. Staffed by the ACE (WP14-decisions.md, 26 Dec 2026).
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first (a copy of work-packages/briefs/wp14/wp14-brief-common.txt). It binds you. Then read the five contract files in your tree, notes/mission-2/architecture/contracts/ (README.md, parts.md, couplings.md, bindings.md, surface.md). You cite them and do not change them.
+
+TASK: write notes/mission-2/architecture/fit-check.md (WP14 D-6; G4, G6), and nothing else.
+1. For each of the eight outlines of the working set (mvp-cut.md option C; WP14 scope "The fit check's set"): ai-evaluation, requirements-traceability, letters-of-support, work-packages, policy-and-eligibility, technology-readiness-documentation, shared-pipelines, document-assurance (each at notes/mission-2/research/catalogue/<name>.md):
+   - list each recorded misfit of that outline (18 in all, as catalogue/summary.md "The misfits, grouped" and mvp-cut.md count them; if your count differs, say so and show both);
+   - give each a disposition: "held by C-xx.n" (the clause that already resolves it), "needs a clause" (named in the revision table below), or "out of scope" with its reason (each such one becomes a decision listed for M5).
+2. The ten contract pressures of mvp-cut.md 1.2: a verdict for each. The three the set does not carry (deviation expiry, name map, per-audience view, the last already future scope) are stated from the recorded misfits and marked "untested on an outline" (WP14 R-8).
+3. The open points the scope gives U5: 8 (deviation with an expiry), 9 (the tolerance gate: recast as an observed-state gate unless the outlines show it cannot hold; a fourth improvement setting changes mission G4 and goes to M5 with its reasons, WP14 default 6), 10 (name map, strictness by state, level-dependent loss), 11 (approver as verified identity), 12 (nested lifecycles, per-field notice): a verdict or a needed clause for each, with its reason and trace.
+4. The revision table: one row per contract clause a resolution needs (contract id and invariant, what changes, the misfit or point it resolves, major or minor by README's version rule). U5r makes these changes; you write none of them.
+5. Where an item of the ACE's 06:4x and 06:5x rows in WP14-decisions.md (gaps in WP14's own contracts) bears on a misfit you dispose of, put it in the revision table; leave the rest to WP14-TIDY and say which you left.
+Aim at about 250 to 450 lines.
+
+READ: the common brief's list; the eight outlines (whole) and catalogue/summary.md; mvp-cut.md (whole); the five contract files; functional.md and coupling-analysis.md as the dispositions need them; WP14-decisions.md (whole).
+
+BLAST ZONE: notes/mission-2/architecture/fit-check.md only. Branch WP14-U5; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U5 (from dev dc2cb47e; run the diff check as `git diff --stat dc2cb47e...HEAD`).
+
+ACCEPTANCE (paste each output):
+- (WP14 R-8) a count of misfit rows (18, or the difference explained), each with a disposition; ten pressure rows; points 8 to 12 each present.
+  grep -cE '^\| ' notes/mission-2/architecture/fit-check.md
+- every "held by" names a contract id that exists: grep -oE 'C-[PKB][0-9]+(\.[0-9]+)?' notes/mission-2/architecture/fit-check.md | sort -u, each found in contracts/.
+- the common brief's checks, with the diff against dc2cb47e (one file).
+- list each term you use that is not in terms.md or MISSION-2.md.
+
+NON-GOALS: editing any contract (U5r does); the review package (U6); outlines outside the eight; any physical choice; any change to WP13's records or the research.
