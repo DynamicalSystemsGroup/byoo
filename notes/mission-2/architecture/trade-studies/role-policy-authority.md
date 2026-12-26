@@ -26,7 +26,7 @@ RS7 records the core model as users, roles, permissions, operations, objects, se
 | **Roles** | The role policy's roles (F-C5) | The class |
 | **Operations** | The process ontology's named actions | The class's process part |
 | **Objects** | What an action is declared to write (F-C8, process-domain); the role policy never reads it | The class's couplings |
-| **Permissions** | A grant of an action to a role | The role-process coupling (F-C7) |
+| **Permissions** | A grant of an action to a role. NIST's permission is an operation on an object; the object drops out because the role-process coupling grants by action (F-B14, F-C7), and what an action writes is the process-domain coupling's (F-C8), which the role check never reads | The role-process coupling (F-C7) |
 | **User assignment** | The authority's claims or groups for the identity, mapped to roles by the class's declared mapping (mission Intent; G9) | The authority (membership), the role policy (mapping) |
 | **Permission assignment** | The role-process coupling's grants | The class |
 | **Sessions** | One call under one verified identity with the roles bound for it; no persistent session (RS7 f2). More than one active role per call is open (`functional.md` section 5, for WP14) | The base, per call |
@@ -79,7 +79,7 @@ The core's grain is role to action. A human's permission to an agent actor is ex
 ## Robustness
 
 - A leads B, C and D by 0.6 or more and holds under any single weight from 0 to 100, except R7: **if R7 (headroom) exceeds about 31 (base 10), B leads.** That is the flip point: it would mean a richer policy is wanted soon.
-- One point off A on any single cell leaves A first; two points off R3 (to 3) leaves A at 4.4 against B's 4.2. Random weights (20,000 draws): A 82%, B 18%. Each cell moved by up to one point: A 95%, B 5%.
+- One point off A on any single cell leaves A first; two points off R3 (to 3) leaves A at 4.4 against B's 4.2. Random weights (20,000 draws): A 82%, B 18%. Each score shifted by -1, 0 or +1 (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 20261226; a tie shares the draw): A 94%, B 6%.
 - D fails R1 outright, a mission term (G9, R-16): its score is irrelevant to the call, but the reuse option is kept honest.
 
 ## Recommendation

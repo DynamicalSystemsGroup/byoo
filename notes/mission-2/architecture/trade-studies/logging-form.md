@@ -66,10 +66,12 @@ D leads A by 0.10: the envelope choice is robust, the chain is a close call.
 
 - **Envelope.** B and C trail D by 0.5 or more. B leads only if L1 exceeds about 47 (base 20); C leads only if L6 exceeds about 42 (base 10).
 - **Chain (D against A).** D holds while L4 is at least 11 (base 15), L3 at most 27 (base 20) and L5 at most 18 (base 10); outside those, A wins. One point off D's score on L1, L2, L3 or L4 alone hands A the lead; on L5, L6 or L7 alone it ties.
-- **Random weights** (20,000 draws, each weight exponential): D 56%, A 32%, C 9%, B 3%. **Each cell moved by up to one point:** D 56%, A 37%, B 4%, C 3%.
+- **Random weights** (20,000 draws, each weight exponential): D 56%, A 32%, C 9%, B 3%. **Each score shifted by -1, 0 or +1** (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 20261226; a tie shares the draw): D 59%, A 35%, B 4%, C 2%.
 - **Flip point named:** if the core's budget for the chain matters more than tamper evidence (L3 above 27, or L4 below 11), choose A. The chain sits in the store, so choosing D does not enlarge the core; the evidence for that is RS4's probe, whose source was not committed and whose line count was not recorded (gap).
 
 ## Recommendation
+
+The CloudEvents envelope is a recommendation, not a requirement. It sits behind the log store interface and the envelope and schema version; D-4 or the ACE may substitute any envelope that carries the same fields.
 
 **D: reuse the CloudEvents envelope as is, with byoo's fields as extensions; the core builds the event and its content hash; the store links events in a partition by hash and offers verify, with an outside anchor left as a later option.** It sits behind the **log store interface** (F-B32), with the **event envelope and its schema version** as the contract's other face (F-I8). For the ACE's call.
 

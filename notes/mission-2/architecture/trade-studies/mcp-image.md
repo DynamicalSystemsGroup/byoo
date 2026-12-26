@@ -20,7 +20,7 @@ Which party owns the MCP wire, and does the core need the MCP SDK? And what is t
 
 - `notes/mission-2/research/RS5-mcp-images.md`: findings 2 (typed errors map to `isError`), 3 (tool list varies by authorization, not connection), 5 and 6 (transports; authorization over HTTP only), 7 and 8 (SDK lines, v2 breaks), 9 (one-file SDK seam, 3,099-line adapter), 10 (one process per instance), 11 and 12 (image practice), 13 (local build); "Where sources disagree or are thin"; "Feeds" (R-12 dependency sets).
 - `notes/mission-2/research/concept-audit.md`: CN-69 (operating surface moved out), "The M3 baseline" (core runtime dependencies at M3: `pyshacl`, `rdflib`).
-- `MISSION-2.md`: R-12 and Agent's defaults (the SDK "sits in the surface package... unless the architecture finds the core needs it").
+- `MISSION-2.md`: R-12 and Agent's defaults ("The MCP SDK sits in the surface package (named in D-5) unless the architecture (D-2) finds the core needs it.").
 - Outside sources as RS5 cites them: MCP specification 2026-07-28 [1][2][4]; Python SDK and migration guide [7][8][10]; uv and Docker image practice [17][18].
 
 ## Alternatives
@@ -67,7 +67,7 @@ The full resolved trees were not measured (gap).
 |---|---|---|---|
 | P-a | Two instances with separate state, cases and logs | mission R-14; F-C15 | 35 |
 | P-b | Simple image and surface | mission G8 | 25 |
-| P-c | Evidence in hand | WP13 R-6 | 20 |
+| P-c | Evidence in hand: a choice rests on read sources, not on assumption | mission R-13 (hard-to-undo choices come from trade studies); `notes/architecture-practice.md` (reuse stable tools, desk research first) | 20 |
 | P-d | A class outside the repository runs without changing byoo | mission R-14; F-C14 | 20 |
 
 ## Scores
@@ -88,7 +88,7 @@ Packaging (weights as above): **P1 4.55** (a5, b4, c5, d4), **P2 2.55** (a3 in-p
 ## Robustness
 
 - **The verdict is robust.** C scores 2.35 and trails by 1.7 or more; no single weight change lifts it (M1 at 100 still leaves A and B on top). D passes A only if M3 and M7 are both weighted near zero, and even then trails B.
-- **A against B is too close to call.** B leads by 0.15. One point off B on M2, M3 or M5 ties it with A; on M1, A leads. A leads if M6 exceeds about 22 (base 10) or M7 exceeds about 16 (base 10); B's lead holds for M2 at least 8. Random weights (20,000 draws): B 47%, A 45%, D 8%. Each cell moved by up to one point: B 62%, A 38%.
+- **A against B is too close to call.** B leads by 0.15. One point off B on M2, M3 or M5 ties it with A; on M1, A leads. A leads if M6 exceeds about 22 (base 10) or M7 exceeds about 16 (base 10); B's lead holds for M2 at least 8. Random weights (20,000 draws): B 47%, A 45%, D 8%. Each score shifted by -1, 0 or +1 (independently and with equal chance per cell, clipped to 1 to 5; base weights; 20,000 draws, seed 20261226; a tie shares the draw): B 65%, A 34%, D 1%.
 - **Flip point named:** a spike migrating the seam to 2.x (RS5 read the migration guide to half; no SDK code read) that finds more than a one-point cost on M3 or M7 returns the line to 1.x.
 - **Packaging:** P1 holds on all weights except P-d above 43 (P3 leads) and P-c below 8 (P3 leads).
 
