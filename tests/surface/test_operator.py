@@ -522,6 +522,7 @@ def test_F14_a_slow_token_hook_does_not_stall_another_request():
     import time
 
     from byoo_surface.layer import operations
+    from support import budgets  # imported here: a server child loads this file as its token hook
 
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
     operations.start(s.session(ANA, "crates-1"), "crates", "the first state", "two")
@@ -543,7 +544,7 @@ def test_F14_a_slow_token_hook_does_not_stall_another_request():
         assert h.post("t-ana") == 200
         took = time.monotonic() - started
         slow.join(10)
-    assert took < 1.0, took
+    assert took < budgets.seconds(1.0), took
 
 
 def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait_on_a_hung_refresh():
@@ -553,6 +554,7 @@ def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait
 
     from byoo_surface.layer import operations
     from byoo_surface.mcp import oidc
+    from support import budgets  # imported here: a server child loads this file as its token hook
     from test_oidc import RSA_KEY, Clock, Provider, public_jwk, token
 
     s = surface(kind_installed("crates"), bindings=bindings_for("crates", "crates-1"))
@@ -596,7 +598,7 @@ def test_F14_a_known_key_is_served_promptly_while_a_hundred_made_up_key_ids_wait
             assert answers == {401}, answers
     finally:
         release.set()
-    assert took < 1.0, took
+    assert took < budgets.seconds(1.0), took
 
 
 # ---- a placeholder issuer or resource never starts a hosted service ---------------------------------

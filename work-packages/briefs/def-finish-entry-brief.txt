@@ -1,0 +1,17 @@
+DEF-FINISH-2: THE FINISH LINE PAIRS EACH PROCESS RECORD WITH ITS ENTRY BY THE RECORD'S OWN `entry` (the follow-on the ACE approved at DEF-FINISH's review, due once DEF-WHY landed; DEF-WHY merged in gate55b, 2de87bcf) (PM6, Fri 25 Dec 03:45).
+Read AGENTS.md, work-packages/briefs/BRIEF-TEMPLATE.txt (all of it, IMPORTERS IN G3 included) and work-packages/briefs/def-finish-brief.txt (the defect and its first fix) first.
+WHY: tests/use_path/test_use_path.py's `carried_by` pairs records with entries by the positional rule (each entry owns the next records, as many as its attachments). That is the base's rule, but a reader of the answer could not apply it until DEF-WHY gave each carried record `entry`, its position (counted from 0) in the entries.
+DO: `carried_by` pairs by each record's `entry`.
+- It asserts that every record's `entry` is a valid index.
+- It asserts that the pairing equals the positional one: both rules, kept as a check that they agree.
+- It keeps its per-record check (action, actor, role, at, attachment name) and its check that every record belongs to an entry.
+RED FIRST: in a scratch copy, a mutant of the product that gives one carried record the wrong `entry` (in byoo's carrier, where DEF-WHY sets it) fails the finish line at your head and passes at your base.
+FILES: tests/use_path/test_use_path.py only. No src change.
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/DEF-FINISH-2, branch DEF-FINISH-2, cut from dev by the PM. Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/DEF-FINISH-2/.
+GUARDS:
+- G1: no assertion weakened.
+- G3: ids unchanged; the importers of test_use_path, if any, compared.
+- The file passes alone, at least 3 runs.
+- ruff; vocabulary and --imports; no attribution; no unit ids.
+SIZE: under 60 lines.
+REPLY in <= 6 lines.

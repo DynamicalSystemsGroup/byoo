@@ -21,6 +21,7 @@ from pathlib import Path
 import pytest
 from rdflib import BNode, Graph, Literal, Namespace
 from rdflib.namespace import RDF
+from support import budgets
 
 from byoo.domain import FieldDecl, Record, load_domain, load_registry, run
 
@@ -313,7 +314,7 @@ def test_a_long_list_loads_in_linear_time():
     f = load_domain(g, LIB).record_type("book").field("place")
     took = time.perf_counter() - start
     assert f.target_types == tuple(names)
-    assert took < 10, f"{took:.1f} s for 100000 members"
+    assert took < budgets.seconds(10), f"{took:.1f} s for 100000 members"
 
 
 def test_a_duplicate_far_down_a_long_list_is_refused():

@@ -1,9 +1,11 @@
 """A load guard for a gate (ACE, 23 Dec, after two load events in 30 minutes: instructions were not enough).
 
-While a gate is running (a process whose command line holds `gate-shards.sh`, or a pytest running inside a gate tree
-`.../byoo-wt/gate-trees/gate<N>/`), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
-list) that is OUR OWN (its command line or its working directory holds the worktrees folder or the scratchpad) and
-that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
+While a gate is running (its lock file names a live PID with that process's start time: scripts/gate-shards.sh
+writes its own PID and start time there when it starts and removes the file on exit; the path is named in scripts/gate-lock-path, or GATE_LOCK; a missing file, or
+one naming a dead PID or a PID whose start time differs (reused), means no gate; command lines are not read for this), every INTERVAL seconds each pytest (or a script of the never-outside-a-gate
+list) that is OUR OWN (its working directory, or a path it runs, lies under the worktrees folder or the scratchpad,
+where the review trees are; a run whose working directory cannot be read is judged by its command line) and that is
+OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE seconds) when it:
 
 - runs a directory, or no path at all (a whole-tree run);
 - uses `-n` / `--numprocesses` (xdist) or `-p xdist`;
@@ -11,7 +13,8 @@ that is OUTSIDE the gate tree is stopped with SIGTERM (SIGKILL after GRACE secon
   test_locality_ant, the probe3d tests);
 - runs, under `BYOO_FULL=1`, a file of the HEAVY list (the files whose full tier takes many minutes).
 
-A run the PM has scheduled between gates is not stopped: the guard acts only while a gate runs, and a process whose
+A run on a temporary tree (a test's own pytest under tmp_path, say) is never touched, whatever interpreter runs it:
+where a run is, not which interpreter it uses, makes it ours. A run the PM has scheduled between gates is not stopped: the guard acts only while a gate runs, and a process whose
 environment holds `BYOO_GUARD_ALLOW=1` is skipped. Only PIDs are signalled, never names or groups, and only after
 their command line has been read and matched; the PID, the working directory and the command line of each stop are
 appended to LOG.
@@ -27,6 +30,7 @@ import signal
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 OURS = (
     "/Users/z/Documents/GitHub/byoo-wt/",
@@ -47,6 +51,8 @@ WITH_VALUE = {
     "--maxfail", "--durations", "--durations-min", "--numprocesses", "--confcutdir", "--import-mode",
     "--junitxml", "--basetemp", "--capture", "--color", "--log-level", "--timeout", "--cov",
 }  # fmt: skip
+PLACE_OPTIONS = {"--rootdir", "-c", "--confcutdir", "--directory", "--project"}
+"""Options whose value names where a run is (pytest's, and uv run's --directory and --project)."""
 LOG = "/private/tmp/claude-501/s/028331487638/scratchpad/gate-guard.log"
 GRACE = 2
 
@@ -175,10 +181,29 @@ def _paths(tokens: list[str], cwd: str) -> list[str]:
     return found
 
 
+def _under(path: str, root: str) -> bool:
+    return (os.path.normpath(path) + "/").startswith(root.rstrip("/") + "/")
+
+
+def _located(command: str, cwd: str) -> bool:
+    """Whether the run lies in our trees: its working directory, or a path it runs, under a root of OURS.
+    The interpreter's own path does not count, so a test's run on a temporary tree is not ours. A run whose
+    working directory could not be read is judged by its command line."""
+    if not cwd:
+        return any(o in command for o in OURS)
+    words = _tokens(command) if _is_pytest(command) else command.split()[1:]
+    named = _paths(words, cwd)
+    every = command.split()
+    named += [every[i + 1] for i in range(len(every) - 1) if every[i] in PLACE_OPTIONS]
+    named += [w.split("=", 1)[1] for w in every if w.split("=", 1)[0] in PLACE_OPTIONS and "=" in w]
+    places = [cwd, *(p if os.path.isabs(p) else os.path.join(cwd, p) for p in named)]
+    return any(_under(place, o) for place in places for o in OURS)
+
+
 def verdict(pid: int, command: str, cwd: str, env: str) -> str | None:
     """Why this process is to be stopped, or None."""
     in_gate = GATE_TREE.search(command) or GATE_TREE.search(cwd)
-    ours = any(o in command or o in cwd for o in OURS)
+    ours = _located(command, cwd)
     if in_gate or not ours or "BYOO_GUARD_ALLOW=1" in env:
         return None
     if _is_never(command):
@@ -199,13 +224,60 @@ def verdict(pid: int, command: str, cwd: str, env: str) -> str | None:
     return None
 
 
-def _gate_running(force: bool) -> bool:
-    if force:
-        return True
-    return any(
-        ("gate-shards.sh" in c or (GATE_TREE.search(c) and "pytest" in c)) and "gate-guard" not in c
-        for _, c in _ps()
+ROOT = Path(__file__).resolve().parents[2]
+LOCK_PATH_FILE = ROOT / "scripts" / "gate-lock-path"
+
+
+def _alive(pid: int) -> bool:
+    out = subprocess.run(
+        ["ps", "-p", str(pid), "-o", "pid="], capture_output=True, text=True, check=False
     )
+    return out.stdout.strip() == str(pid)
+
+
+def _started(pid: int) -> str | None:
+    """The process's start time as `ps -o lstart=` gives it (whitespace folded), or None when no process
+    has that PID. Stable for one process; a reused PID has another."""
+    out = subprocess.run(
+        ["ps", "-o", "lstart=", "-p", str(pid)], capture_output=True, text=True, check=False
+    )
+    start = " ".join(out.stdout.split())
+    return start or None
+
+
+def lock_path() -> str:
+    """The gate's lock file: GATE_LOCK, else the path named in scripts/gate-lock-path (which the gate
+    script reads too)."""
+    return os.environ.get("GATE_LOCK") or LOCK_PATH_FILE.read_text().strip()
+
+
+def gate_pid(lock: str, alive=_alive, started=_started) -> int | None:
+    """The PID of the running gate: its lock holds the PID (first line) and that process's start time
+    (second line, `ps -o lstart=`); the PID counts only while it lives and its start time matches.
+    Else None: no lock, no start time, a dead PID, or a reused one."""
+    try:
+        lines = Path(lock).read_text().splitlines()
+    except OSError:
+        return None
+    if len(lines) < 2 or not lines[0].strip().isdigit() or int(lines[0]) <= 0:
+        return None
+    pid, start = int(lines[0]), " ".join(lines[1].split())
+    if not start or not alive(pid) or started(pid) != start:
+        return None
+    return pid
+
+
+def would_stop(procs, lock: str, alive=_alive, started=_started) -> list[tuple[int, str]]:
+    """The (pid, reason) of each process to stop: none unless the lock names a live gate.
+    procs: (pid, command, cwd, environment) of each candidate."""
+    if gate_pid(lock, alive, started) is None:
+        return []
+    found = []
+    for pid, command, cwd, env in procs:
+        why = verdict(pid, command, cwd, env)
+        if why is not None:
+            found.append((pid, why))
+    return found
 
 
 def main() -> None:
@@ -213,10 +285,13 @@ def main() -> None:
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     interval = float(args[0]) if args else 2.0
     me = os.getpid()
-    _log(f"gate-guard started: every {interval} s, pid {me}{' (selftest)' if selftest else ''}")
+    lock = lock_path()
+    _log(
+        f"gate-guard started: every {interval} s, pid {me}, lock {lock}{' (selftest)' if selftest else ''}"
+    )
     seen: set[int] = set()
     while True:
-        if _gate_running(selftest):
+        if selftest or gate_pid(lock) is not None:
             for pid, command in _ps():
                 if pid == me or pid in seen or "gate-guard" in command:
                     continue

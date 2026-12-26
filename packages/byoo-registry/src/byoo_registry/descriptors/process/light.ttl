@@ -1,0 +1,21 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/process/light/0.1.0+d71b34e> a dcat:Dataset, reg:ProcessEntry ;
+    dct:identifier "light" ;
+    dcat:version "0.1.0+d71b34e" ;
+    dct:title "ANT light process" ;
+    dct:description "Pick it when a machine scribe ingests in batches and a person confirms each batch once: ANT's practice, stageless, with findings in three tiers and the middle one waivable by the person. Light: little is asked before a change lands." ;
+    reg:distribution "byoo-ant" ;
+    reg:declaration "ant_entry.process:ONTOLOGY" ;
+    reg:tiers "ant_entry.process:TIERS" ;
+    reg:attribute
+        [ reg:key "who-acts" ;
+          reg:answer "Both. The scribe, a machine, reads, runs the dry run of an ingest, uploads inscriptions and creates and edits records. The ethnographer, a person, confirms an ingest batch, removes records and waives findings." ] ,
+        [ reg:key "what-is-carried" ;
+          reg:answer "Every action that changes the record carries its actor. An ingest lands only on the ethnographer's second act after a dry run, carrying the confirmation. A waiver carries the ethnographer's justification and may carry an expiry. No stage or status gates an action." ] ,
+        [ reg:key "how-deep" ;
+          reg:answer "Light. A person reviews an ingest batch as a whole, from its dry run, before it lands; records created or edited one at a time are not reviewed before they land. Findings are judged in three tiers: tier-1 blocks and cannot be waived, tier-2 may be waived by the ethnographer, tier-3 only advises." ] ,
+        [ reg:key "what-is-signed" ;
+          reg:answer "One thing: the ethnographer's confirmation of an ingest batch, a signature that lands in the process record. A waiver's justification lands too, and is a person's, but is not a signature." ] .

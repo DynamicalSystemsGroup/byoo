@@ -1,0 +1,12 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/domain/glossary/1+5216ac9b.1> a dcat:Dataset, reg:DomainEntry ;
+    dct:identifier "glossary" ;
+    dcat:version "1+5216ac9b.1" ;
+    dct:title "Glossary domain entry (the glossary knowledge complex's published schema)" ;
+    dct:description "Pick it to maintain a glossary as a knowledge complex: audiences, terms and sources joined by trust, use and definition, and a canonical definition where the three close; a definition is explicit only when a person signs it off." ;
+    reg:distribution "byoo-glossary" ;
+    reg:declaration "glossary_entry.bundle:BUNDLE.domain" ;
+    reg:recordType "audience", "canonical-definition", "definition", "source", "term", "trusts", "uses" .

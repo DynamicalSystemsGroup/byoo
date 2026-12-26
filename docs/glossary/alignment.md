@@ -11,7 +11,8 @@ that no row lists fails, and so does a row that names no element.
 `audience`, `term`, `source`, the edges `trusts`, `uses`, `definition` and the face `canonical-definition`. An
 edge or a face is a record whose boundary is the reference field `boundedBy`, reaching the types the tool joins
 it to. A field's key is the local name of its predicate. The published shapes are run as published, through the
-base's conform route, each with one `conform:rule` added; the entry judges a record graph read with the published
+base's conform route, each with one `conform:rule` added, apart from `kcs:FaceShape`'s closed triangle, which the
+entry checks in code as `kcg` does (below); the entry judges a record graph read with the published
 ontology's statements, so that a shape on `kc:Edge` reaches a `trusts` edge. The rules are in
 `glossary_entry/domain/rules.ini`, each with its kind, tier (`problem` or `warning`, `kcg check`'s two), sense and
 locality; tests compare the findings with the published shapes run as `kcg` runs them.
@@ -72,7 +73,7 @@ locality; tests compare the findings with the published shapes run as `kcg` runs
 | `kcs:EdgeShape sparql` | carried | `GLO-EDGE` | |
 | `kcs:FaceShape` | carried | `GLO-FACE` | |
 | `kcs:FaceShape / kc:boundedBy` | carried | `GLO-FACE` | |
-| `kcs:FaceShape sparql` | carried | `GLO-FACE` | |
+| `kcs:FaceShape sparql` | carried | `GLO-FACE` | carried as a code rule: the closed triangle is checked in code as `kcg` checks it (`src/kcg/conformance.py:57-68`; `domain.closed_triangle`), and the shapes run leave this constraint out; the published shape is the oracle, finding for finding (`tests/glossary/test_glossary_faceshape.py`) |
 | `kcs:ComplexShape` | mapped | `GLO-CLOSURE` | it judges a `kc:Complex`, and no record stands for the complex: the base's checker of reference resolution states the closure over the boundary of each element (AD-1) |
 | `kcs:ComplexShape sparql` | mapped | `GLO-CLOSURE` | as for the shape |
 
@@ -95,7 +96,7 @@ the head of its note in `rules.ini`, and `tests/glossary/test_glossary_code_rule
 | `src/kcg/ops.py:51-68` | — | not carried | faces are inferred, never made by hand, and only a person makes one explicit (`src/kcg/schema.py:55`): who may land or attest a face is the process's, for the pairing's coupling |
 | `src/kcg/ids.py:17-52` | — | not carried | an element's ID is built from what it joins; the entry identifies a record by its IRI and does not check its spelling, and `GLO-EDGE-ONCE` and `GLO-FACE-ONCE` hold what the IDs protect |
 | `src/kcg/ops.py:242-251` | — | not carried | the topology and the attribute files agree: the tool's written form, two files per element; the entry reads one graph |
-| `src/kcg/conformance.py:57-68` | — | not carried | the tool's native closed-triangle check, its faster equal of the published SPARQL constraint; the entry runs the published constraint (`GLO-FACE`) |
+| `src/kcg/conformance.py:57-68` | — | not carried | the tool's native closed-triangle check, its faster equal of the published SPARQL constraint: no rule of its own but a way to check a published one, which the entry follows for `kcs:FaceShape sparql` under `GLO-FACE` (above) |
 
 ## The allowed differences
 

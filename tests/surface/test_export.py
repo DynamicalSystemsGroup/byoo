@@ -37,7 +37,9 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.memory import MemoryStore
 from byoo_surface.layer.registry import Registry
 from byoo_surface.layer.session import Surface
+from child import run_child
 from entries_kit import waiver_params
+from support import budgets
 from surface_kit import ANA, ROOT, SEED, T0, crate
 from test_after_write import PATHS, _version
 from test_operate import LANDINGS
@@ -385,7 +387,6 @@ def test_R16_exporting_the_same_state_twice_gives_the_same_bytes(tmp_path):
 SCRIPT = """
 import hashlib, json, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[2])
 import test_export as te
 print(json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in te._run(Path(sys.argv[1])).items()}))
 """
@@ -394,21 +395,14 @@ print(json.dumps({k: hashlib.sha256(v).hexdigest() for k, v in te._run(Path(sys.
 def test_R16_two_processes_give_the_same_bytes(tmp_path):
     here = {k: hashlib.sha256(v).hexdigest() for k, v in _run(tmp_path / "here").items()}
     for seed in ("1", "2"):
-        got = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                SCRIPT,
-                str(tmp_path / f"there{seed}"),
-                str(ROOT / "tests" / "surface"),
-            ],
-            check=True,
-            capture_output=True,
-            text=True,
+        got = run_child(
+            SCRIPT,
+            args=[str(tmp_path / f"there{seed}")],
             cwd=ROOT,
             env={**os.environ, "PYTHONHASHSEED": seed},
         )
-        assert json.loads(got.stdout.strip().splitlines()[-1]) == here
+        assert got.outcome == "ok", got.stderr[-500:]
+        assert got.data == here
 
 
 def test_R16_ordering_does_not_depend_on_the_order_records_were_written(tmp_path):
@@ -963,7 +957,6 @@ def test_R16_two_exporters_on_one_root_keep_current_whole_and_never_move_it_back
 RACE = """
 import fcntl, hashlib, json, sys
 from pathlib import Path
-sys.path.insert(0, sys.argv[2])
 import test_export as te
 from surface_kit import ANA, crate
 root, rounds = Path(sys.argv[1]), int(sys.argv[3])
@@ -1116,7 +1109,7 @@ def test_R16_a_stuck_builder_makes_the_wait_end_busy_and_the_landing_stands(tmp_
     out = ex.outcome(instance)
     assert isinstance(out, build.Busy) and isinstance(out, NotCurrent)
     assert out.version == landed.version and "0.2" in out.reason
-    assert took < 5
+    assert took < budgets.seconds(5)
     assert folder(ex, instance) == before
     assert isinstance(ex.build(instance), Built)
 

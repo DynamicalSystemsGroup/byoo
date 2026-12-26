@@ -1,6 +1,6 @@
 # Reference
 
-The operations the surface offers for each installed pairing, with their parameters and returns, and each pairing's attributes. Every page is rendered from the surface's `describe` (the list `byoo-surface --installed <pairing> describe --entry <pairing> --json` prints and the MCP adapter's `tools/list` gives), over the installed pairing alone: no instance, no binding. Do not edit these pages by hand; regenerate them from the repository root with
+The operations the surface offers for each installed pairing, with their parameters and returns, and each pairing's attributes. Every page is rendered from the surface's `describe` (the list `byoo --installed <pairing> describe --entry <pairing> --json` prints and the MCP adapter's `tools/list` gives), over the installed pairing alone: no instance, no binding. Do not edit these pages by hand; regenerate them from the repository root with
 
     uv run --frozen --all-packages python docs/reference/generate.py
 
@@ -18,11 +18,11 @@ The [generic operations](generic.md) (26) are offered for every pairing.
 Each of these runs as shown, with no instance and no identity:
 
 ```bash
-byoo-surface --installed ant --installed scat entries
-byoo-surface --installed ant attributes --entry ant
-byoo-surface --installed ant describe --entry ant --json
-byoo-surface --installed scat attributes --entry scat
-byoo-surface --installed scat describe --entry scat --json
+byoo --installed ant --installed scat entries
+byoo --installed ant attributes --entry ant
+byoo --installed ant describe --entry ant --json
+byoo --installed scat attributes --entry scat
+byoo --installed scat describe --entry scat --json
 ```
 
 ## Reading these pages

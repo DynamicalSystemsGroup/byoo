@@ -8,12 +8,12 @@ name before the module sees it."""
 
 import random
 import string
-import subprocess
-import sys
 
 import pytest
+from child import run_child
 
 import byoo
+from byoo.shown import NAME_SHOWN
 
 BOUND = 4000
 PREFIX = "module 'byoo' has no attribute "
@@ -270,7 +270,7 @@ def test_a_str_subclass_that_equals_a_half_is_matched_without_running_its_method
     assert name.calls == [], name.calls
 
 
-@pytest.mark.parametrize("length", [1001, 4001, 4100, 100_000])
+@pytest.mark.parametrize("length", [NAME_SHOWN + 1, 4001, 4100, 100_000])
 def test_a_long_plain_name_is_cut(length):
     text = refusal(by_getattr("n" * length))
     assert_bounded_line(text)
@@ -310,7 +310,5 @@ def test_importing_the_root_stays_light_and_cycle_free():
         "else:\n"
         "    raise SystemExit('no refusal')\n"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", code], capture_output=True, text=True, timeout=10, check=False
-    )
+    done = run_child(code, timeout=10)
     assert done.returncode == 0, done.stderr

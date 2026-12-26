@@ -4,7 +4,10 @@ it writes its fix (PM rule, 23 Dec: four units narrowed legitimate input; the pa
     python differential.py --repo <git repo> --parent <rev> --head <worktree> --python <venv python> --cases cases.py
 
 `cases.py` (run with the head's worktree as the working directory) defines `CASES: dict[str, callable]`: each callable runs one public call with one shape of value and
-returns its result (or raises). The tool runs the same cases twice, each in its own process: once on a REAL scratch
+returns its result (or raises). The child's path holds, after the sources, the cases file's own folder and the
+folders the head's pyproject.toml names in pytest's `pythonpath` (a kit beside the cases file is imported by its
+plain name, and no test module edits sys.path at import). A cases file that reads files of its own defines
+`write_scratch(folder)` and `SCRATCH`: the child gives it a temporary folder of its own before any case runs. The tool runs the same cases twice, each in its own process: once on a REAL scratch
 copy of the parent (`git archive <rev> src packages`, PYTHONPATH on it) and once on the head's `src` (PYTHONPATH),
 checks that `byoo` was imported from the intended place (a worktree venv has an EDITABLE install of its own tree:
 an unchecked PYTHONPATH can silently run the head twice), and prints every case whose outcome differs.
@@ -24,25 +27,41 @@ import os
 import subprocess
 import sys
 import tempfile
+import tomllib
 from pathlib import Path
 
 RUNNER = r"""
-import importlib.util, json, sys
+import importlib.util, json, pathlib, sys, tempfile
 spec = importlib.util.spec_from_file_location("cases", sys.argv[1]); m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
 import byoo
 out = {"__byoo_file__": byoo.__file__}
-for name, call in m.CASES.items():
-    try:
-        out[name] = ["ok", repr(call())]
-    except BaseException as e:
-        out[name] = ["raised", type(e).__name__]
+with tempfile.TemporaryDirectory() as scratch:
+    if hasattr(m, "write_scratch"):
+        m.write_scratch(pathlib.Path(scratch))
+        m.SCRATCH = pathlib.Path(scratch)
+    for name, call in m.CASES.items():
+        try:
+            out[name] = ["ok", repr(call())]
+        except BaseException as e:
+            out[name] = ["raised", type(e).__name__]
 json.dump(out, sys.stdout)
 """
 
 
+def child_folders(cases: str, cwd: str) -> list[str]:
+    """The cases file's folder, then the folders of pytest's `pythonpath` in `cwd`'s pyproject.toml."""
+    project = Path(cwd, "pyproject.toml")
+    named = []
+    if project.is_file():
+        ini = tomllib.loads(project.read_text(encoding="utf-8")).get("tool", {}).get("pytest", {})
+        named = ini.get("ini_options", {}).get("pythonpath", [])
+    return [str(Path(cases).resolve().parent), *(str(Path(cwd, folder)) for folder in named)]
+
+
 def run_side(python: str, paths: list[str], cases: str, cwd: str) -> dict:
-    env = dict(os.environ, PYTHONPATH=os.pathsep.join(paths), PYTHONDONTWRITEBYTECODE="1")
+    path = os.pathsep.join([*paths, *child_folders(cases, cwd)])
+    env = dict(os.environ, PYTHONPATH=path, PYTHONDONTWRITEBYTECODE="1")
     done = subprocess.run(
         [python, "-c", RUNNER, cases],
         env=env,

@@ -13,7 +13,7 @@ token in your shell only; never write it in a file or the repository.
   `scat-tools`. The first three are 0.1.0; scat-tools keeps its own number, `0.2.0`, a final
   number so that a plain `pip install scat-tools` finds it. The chief engineer confirms the number at publication.
 - **byoo-surface ships with byoo as a separate distribution**, not inside it: it needs `byoo>=0.1.0,<0.2`, installs
-  the `byoo-surface` command, and is uploaded right after `byoo`. Pairings are separate again: a user installs
+  the `byoo` command, and is uploaded right after `byoo`. Pairings are separate again: a user installs
   `byoo-ant` or `scat-tools` beside it. The hosted service's container image is not part of this release; it is built
   from the same commit by whoever goes live (`docs/surface/readiness.md`).
 - **scat-tools' licence.** The Apache-2.0 licence and notice are inside the scat-tools distribution. The upstream
@@ -42,7 +42,7 @@ token in your shell only; never write it in a file or the repository.
 
        uv venv --python 3.12 ../byoo-try
        uv pip install --python ../byoo-try/bin/python ../byoo-release-0.1.0/*.whl
-       ../byoo-try/bin/byoo-surface --help
+       ../byoo-try/bin/byoo --help
        ../byoo-try/bin/scat --help
 
    Both commands print their usage. Delete `../byoo-try` afterwards.
@@ -64,7 +64,7 @@ token in your shell only; never write it in a file or the repository.
 
        uv venv --python 3.12 ../byoo-fresh
        uv pip install --python ../byoo-fresh/bin/python byoo-surface byoo-ant scat-tools
-       ../byoo-fresh/bin/byoo-surface --help
+       ../byoo-fresh/bin/byoo --help
 
 7. **Tag. The chief engineer's act: not run.** The tag marks the commit from step 1:
 

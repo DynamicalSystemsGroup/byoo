@@ -13,6 +13,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from child import ChildResult, run_child
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "scripts" / "check_vocabulary.py"
@@ -937,14 +938,8 @@ UNREADABLE = (
 )
 
 
-def run_without_the_entry(*args: str) -> subprocess.CompletedProcess:
-    return subprocess.run(
-        [sys.executable, "-c", UNREADABLE, *args],
-        check=False,
-        capture_output=True,
-        text=True,
-        cwd=ROOT,
-    )
+def run_without_the_entry(*args: str) -> ChildResult:
+    return run_child(UNREADABLE, args=args, cwd=ROOT)
 
 
 def test_an_entry_that_cannot_be_imported_is_an_error_with_a_message_not_a_pass():
@@ -1249,3 +1244,11 @@ def test_the_base_imports_nothing_of_the_glossary_entry(copy):
         assert "glossary_entry" not in path.read_text(), path
     plant(copy, "import glossary_entry", "process/port.py")
     assert any("glossary_entry" in p for p in mod.scan_imports(copy))
+
+
+def test_the_base_imports_nothing_of_the_registry(copy):
+    mod = load_script()
+    for path in BASE.rglob("*.py"):
+        assert "byoo_registry" not in path.read_text(), path
+    plant(copy, "from byoo_registry import pairing", "process/port.py")
+    assert any("byoo_registry" in p for p in mod.scan_imports(copy))

@@ -1,0 +1,11 @@
+@prefix glossary: <https://example.org/glossary#> .
+@prefix kc:       <https://w3id.org/kc#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+glossary:_complex kc:hasElement glossary:${term}__defined_by__${source} .
+
+glossary:${term}__defined_by__${source} a glossary:definition ;
+    kc:uri "definition.yaml#${term}__defined_by__${source}"^^xsd:anyURI ;
+    kc:boundedBy glossary:${term}, glossary:${source} ;
+    glossary:definition_text "${definition_text}" ;
+    glossary:locator "${locator}" .

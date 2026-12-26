@@ -14,7 +14,7 @@ skipped.
 |---|---|---|
 | **Chief engineer** (the supervisor, accountable; the product owner) | Michael Zargham, `mzargham` | — |
 | **ACE** (assistant to the chief engineer; the driver; the product manager) | The main Claude session | the main session's model |
-| **PM** (the scrum master) | Its own session in the app (`byoo-pm`), started by the ACE, following `.claude/agents/pm.md`; replaced by a fresh session when its context grows large. Until 2026-12-20 16:55 the PM ran as a subagent of the ACE (see below) | Sonnet |
+| **PM** (the scrum master) | Its own session in the app, following `.claude/agents/pm.md`, offered by the ACE and started on the chief engineer's click; replaced by a fresh session when its context grows large and, from Mission 2, at each phase boundary, by draining: the old PM finishes its units in flight and starts nothing new, and stops when it holds none (`work-packages/driver-log.md`). Until 2026-12-20 16:55 the PM ran as a subagent of the ACE (see below) | Sonnet |
 | **Activity-specific agents** | Fresh subagents the PM instantiates per unit, each bound to one task and one scope: researcher, trade analyst, ontology designer, developer, test engineer, writer, reviewer | Sonnet, or Haiku for mechanical work. Opus only on the ACE's word, for a named reason |
 
 In the chief engineer's words (2026-12-20, `work-packages/MISSION-decisions.md`): "i am the product owner (Chief Engineer), you the ACE are the product manager and the PM is a scrum master". The product owner decides what is built (the mission and its amendments) and accepts each milestone by merging its PR; the product manager holds scopes, priorities and package acceptance and is the owner's interface; the scrum master runs delivery: the pipeline of units, the merge gate and the board, clearing blockers.
@@ -32,7 +32,7 @@ Acceptance reviews run in a fresh context, never the one that built the work.
   between packages, dependencies (`pyproject.toml` and `uv.lock` are the ACE's), whether a problem is a defect or a
   question about the bar, physical-architecture decisions (`notes/architecture-practice.md`), and spikes where
   evidence is missing. Under the chief engineer's mandate of 2026-12-20 (`MISSION-decisions.md`) the ACE holds every package's scope and
-  acceptance gates, and opens a PR from `dev` to `main` at each milestone (`driver-log.md`).
+  acceptance gates (in Mission 2, except the architecture review at M5, which is the chief engineer's), and opens a PR from `dev` to `main` at each milestone (`driver-log.md`).
 - **The chief engineer** decides the mission and its amendments, and accepts each milestone by merging its PR.
   Before then he hears only problem-level questions, one at a time, with what was tried and plain options.
 

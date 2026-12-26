@@ -123,7 +123,7 @@ def test_a_raised_value_bound_reads_a_small_alias_bomb_without_hanging():
     began = time.monotonic()
     with pytest.raises(ValueError) as refused:
         PAGES.read({"a.md": _bomb(6)})  # about 1.3 million values: past the default
-    _names_limit(str(refused.value), "expanded_values", 100_000)
+    _names_limit(str(refused.value), "expanded_values", forms.NODES)
     got = PAGES.read({"a.md": _bomb(6)}, limits=forms.Limits(expanded_values=2_000_000))
     assert got["a.md"]["type"] == "c"
     with pytest.raises(ValueError):  # a larger bomb still stops at the raised bound

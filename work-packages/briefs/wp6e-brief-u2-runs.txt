@@ -1,0 +1,49 @@
+WP6e U2f, U2g, U2r: BIND THE RUNS (the run-group units of U2, after the kit; the ACE, Fri 25 Dec 03:46: the kit U2k1 to U2k3b is on dev; write and test the run units now; only the runs with people wait for M3 on main) (PM6).
+BASIS, read first:
+- AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt (all of it, IMPORTERS IN G3 included);
+- work-packages/WP6e-scope-of-work.md: U2's row, D-1, D-3, R-2 to R-5, Size, agent's defaults;
+- work-packages/WP6e-decisions.md (all rows);
+- work-packages/briefs/wp6e-brief-u2k.txt (THE SPLIT OF U2) and work-packages/briefs/wp6e-brief-u2k3-recut.txt (all of it: the sandbox's rulings);
+- docs/user-testing/protocol.md, sections 2 to 6 and 8; docs/user-testing/personas.md, section 2; docs/user-testing/scenarios.md, your runs and section 8 (forms, start states, the "tests only if" conditions); docs/user-testing/criteria.md, UC-24 to UC-27;
+- what the kit put on dev: tests/usertest/ (test_record, test_hosted_listing, test_hosted_call, test_sandbox), scripts/usertest/sandbox.sh, work-packages/WP6e-runs/TEMPLATE.md, deploy/disposable/.
+docs/user-testing/** is FROZEN: read only.
+WHAT BINDING IS (protocol 5.1, step 1 and section 8): for each run of your group, before any run:
+- the pairing's entries and versions, and the fallback where the matrix refuses the first;
+- the form, hosted on the disposable environment (R-5);
+- the seed instance built from the scenario's start state, with its start hashes (E-4); each "tests only if" condition checked against the seed and recorded as met or not;
+- the test identities, marked synthetic (protocol section 3);
+- the documents given, with their versions (E-2);
+- each actor's brief, exactly as protocol 4.1 composes it: the persona statement word for word (none for a machine actor; the product reader's brief of 4.5 where it applies), the scenario's Brief block for that actor, the standing part of 4.2, and the documents by kind. Nothing else (4.1's list of what a brief never holds).
+Record it as each run's record, work-packages/WP6e-runs/pass-1/<SC-k.n>[-variant].md, from TEMPLATE.md: E-1, E-2 and E-4 filled, the rest left for the run.
+THE RULES EVERY RUN UNIT CARRIES (ACE rulings of 25 Dec; pm-handover's PM6 section):
+- the void rule: a run whose log shows a fetch of byoo's source or records is void and is re-run with a fresh agent;
+  (ACE, Fri 25 Dec 04:11) The void rule targets the byoo repository, its records and this build's history, not an installed byoo package: a wheel installed in the agent's own environment is what every real user has, so a run that installs byoo the documented way is allowed. "Install from a checkout" in an onboarding stays as written; if it blocks the agent, that is a pass-1 finding for U3, never pre-fixed in a binding unit. The client bound as the agent's own MCP tools against the hosted instance with the identity's bearer is the binding for these runs (ACE).
+- a fresh, empty home per agent user;
+- harness findings are kept apart from byoo's findings: a failure traced to the sandbox or the harness is recorded as a harness finding, and the step is retried outside that cause;
+- pipes only: the harness collects an agent's output through pipes, or through files inside the working folder, never through files the caller opened elsewhere;
+- the harness stops a run with TERM, never INT (an interrupt ignored at entry stays ignored in sandbox.sh);
+- the client brings its own interpreter or uses the system's python3 shim, and its tools use $TMPDIR (plain mktemp ignores TMPDIR on macOS; use mktemp "$TMPDIR/...");
+- leftover agent processes are recorded and stopped by pid, as a harness finding.
+TESTS (red first, each failing on an assertion; your group's own test file, e.g. tests/usertest/test_binding_<group>.py):
+- each brief equals its sources, composed from the frozen documents by the test (R-4);
+- each record's binding fields pass test_record.py, and its E-4 start hashes equal the seed's, rebuilt;
+- each seed builds from its start state, and each "tests only if" condition holds or is recorded as not met;
+- each identity is marked synthetic;
+- no live provider, and no network beyond localhost. Tests needing the container image are marked to run only where it exists and say so; never build or start the image while a gate runs.
+NO RUN IS MADE (U3 runs them), no finding is judged, no E-3 or later field is filled.
+GUARDS:
+- R-2: git diff <base>..HEAD --stat -- docs/user-testing src/byoo packages/scat-tools baselines, empty;
+- the kit's tests still pass;
+- every new test passes alone, light tier;
+- ruff, vocabulary and --imports; no attribution; no unit ids in source.
+SIZE: about 600 changed lines; past it, stop at a clean commit and propose the split.
+U2f (first users: SC-F.1 heavy and SC-F.1 light): ALSO owns the SHARED TOOLS the other two groups use:
+- (a) the brief composer, a script or test helper that builds a brief from the frozen sources by actor and run, under scripts/usertest/ or tests/usertest/support;
+- (b) the run harness: starts a fresh agent user in sandbox.sh against the hosted instance with a fresh home, collects its output by pipes, stops it with TERM, records leftover processes. Test it with a stand-in agent (a shell script), never a live provider.
+Commit (a) and (b) FIRST, as their own commits, and report their hash at once to the PM by finishing a short reply; the PM cuts U2g and U2r from that commit. Then bind SC-F.1 heavy and light.
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2f.
+U2g (the glossary: SC-3.1 on agentic-on-glossary, both sessions and the product reader; SC-3.2 on heavy-on-glossary, from U1, on dev; SC-3.3 with its local twin, the evaluator's replay): uses U2f's tools, never edits them. If a tool lacks something, tell the PM.
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2g, cut from U2f's tools commit.
+U2r (the rest: SC-2.1 on light/ANT koi, SC-4.1 on agentic/SCAT with its fallback agentic/glossary, SC-5.1 the maker's own domain; plus D-3, the chief engineer's walk sheet from SC-F.1 and SC-3.1, one page, with its record template): uses U2f's tools, never edits them.
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2r, cut from U2f's tools commit.
+REPLY in <= 12 lines: commits (reds and greens), per run the pairing, seed and start hash, the conditions met or not, the briefs' sources, the files, and anything the protocol leaves open for U3.

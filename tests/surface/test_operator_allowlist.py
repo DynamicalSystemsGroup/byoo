@@ -23,6 +23,7 @@ import time
 import pytest
 from byoo_surface.mcp import __main__ as entry
 from byoo_surface.mcp import lines, oidc, sdk, settings
+from support import budgets
 from test_oidc import OTHER_RSA, RSA_KEY, Provider, public_jwk, verifier
 from test_oidc import token as signed_token
 from test_operator import started_from
@@ -127,7 +128,7 @@ def test_U13_five_hostile_host_headers_keep_the_readiness_route_quick():
         took = time.perf_counter() - start
         for t in senders:
             t.join()
-    assert got.startswith(b"HTTP/1.1 200") and took < 1.0, (got[:60], took)
+    assert got.startswith(b"HTTP/1.1 200") and took < budgets.seconds(1.0), (got[:60], took)
 
 
 # ---- (a), (b) what a record shows: fixed templates and event codes ------------------------------------

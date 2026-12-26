@@ -257,3 +257,265 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP8-CI1-P | 40aa8434 | a platform's narrower OSError accepted by MRO where the parent recorded OSError (ACE ruling) | PASS | to run | review-passed |
 
 Next: rig `scripts/check.sh --full` in one process on the combined tree (running), then the T and P deltas in the rig, then the macOS full gate, merge, push; the pass is GitHub CI green on dev. Review observations: FW-34 to FW-36 (#16 to #18).
+
+## State at 24 Dec 18:45 (PM5; supersedes the rows and sections above where they differ)
+
+Merged into dev since 08:3x: gate44 (WP8-CI1 H1, H2, G, R, T, P, M; WP6e-TS-E1; 44f396a0) and gate48 (TQ1-U3, WP8-CI1-N, TQ1-U7, WP6b2-B1, WP6b2-B2; 5dc1b1a0, macOS green, ci/gate48 green).
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP6b2-B3 (B3a, B3b, B3c) | 99db58cd | built (reviewed; surface shard green) | in gate49 (6e46d3f9, running) |
+| WP6b2-B4 | 0143289c | built (reviewed; rounds 2 and 3 delta-checked) | surface shard, gate50 |
+| TQ1-U6a | 3ed1de4b | built (reviewed; round 2 delta-checked) | bounded run under BYOO_FULL, gate50 |
+| WP8-CI1-V | ec053815 | built (reviewed) | surface shard, gate50 |
+| WP8-CI1-W | bf787f62 | built (delta-checked) | gate50 |
+| WP8-CI1-S | 18d45b93 | review | one fresh reviewer, then a gate |
+| WP6b2-B5 | | todo | after B4 merges |
+| TQ1 class 1 fork fix, tier 1 rest, tier 2, U5a to U5e | | todo | after gate50 |
+
+Details, rulings and the gate50 plan: `work-packages/briefs/pm-handover.md` (PM5 section).
+
+## State at 24 Dec 23:11 (PM6; supersedes the rows and sections above where they differ)
+
+Merged into dev since 18:45: gate49 (WP6b2-B3; 244e692d, PM5), gate50 (TQ1-U6a, WP6b2-B4, WP8-CI1-V, WP8-CI1-W; 8eadeab2, PM5, Linux proof ci/gate51b), gate51b (WP6b2-B4b, WP6b2-B5 (B5a, B5b), WP8-CI1-S, G51-fix; d8258828), WP8-GUARD-SCOPE (1488b6dc, PM5: the gate guard acts only on runs located in our trees) and gate52 (WP6b2-B4c, TQ1-U1a, TQ1-U4, WP6e-U1; 0539baed, macOS green and ci/gate52 run 51717558976 green; fork-with-threads warnings 21, against gate51's 1518). WP6b-2: reviewed (`WP6b-2-review.md`, 272258d1: acceptance recommended with the listed gaps noted); waits on the chief engineer's own run of `docs/guide/agentic.md` and the milestone PR after M3.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U2c (expected sets from ledgers) | b9f39662 | reviewed (3 rounds), delta-checked; dev merged | gate53 seam fix: tests/support/records.py renamed ledgers.py (U4's folder/module guard) |
+| TQ1-U2a, U2a-2 (sizes: step, shown, records) | in U2b | reviewed, delta-checked (U2a round 3: a child-loaded module imported tests/support) | gate53, inside U2b |
+| TQ1-U2b (sizes: the rest; carries U2a and U2a-2) | c018cdca | reviewed (2 rounds), delta-checked; dev merged | gate53 |
+| TQ1-U1b (the shared child kit; step and process on it) | 39ea6be5 | reviewed PASS; dev merged | gate53 |
+| TQ1-U5a0 (the impostor catalogue, tests/support/hostile.py) | 7c665afa | reviewed (2 rounds), delta-checked; dev merged | gate53 |
+| TQ1-U5a1..U5a4 (F1 prune by folder: assembly; process; step and records; surface, coupling, tiers) | | writing, in parallel, from U5a0's head (re-cut after the map: about 2,400 lines) | review; merge dev after gate53 |
+| TQ1-U4b (children inherit the parent's import roots) | | todo (ACE; brief written) | after U1b merges (shared files) |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U1b lands |
+| TQ1 class 5: U5b (F2), U5c (F3, F7), seeds prune, duplicates map | | todo | after U5a |
+| WP6e U2 onward | | todo | U1 landed in gate52 |
+
+Standing (ACE): dev is merged into each unit before its review and again before its gate. Details: `work-packages/briefs/pm-handover.md` and the shared notes `pm6-notes.md`.
+
+## State at 25 Dec 00:39 (PM6; supersedes the section above where they differ)
+
+Merged into dev: gate53 (TQ1-U2c, U2a, U2a-2, U2b, U1b, U5a0; 735594b7). macOS green, s4 by a partial re-gate (ACE, 24 Dec 23:40) after the U1b x U1a seam fix. ci/gate53b run 51726059736 green, s2 in 54 min. Dev's Linux CI on 0539baed had one flaky failure in the use path's finish line: DEF-FINISH (test pairing) and DEF-WHY (the "why" answer's records name their entry; ACE ruling (a)).
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U5a1, U5a2, U5a3, U5a4 (F1 prune by folder) | b18968e6, 68b5ddc4, 57e7fc80, 8835182c | reviewed, delta-checked | merge dev; gate54 |
+| TQ1-U5c (F3, F7 on the catalogues) | 8d075569 | reviewed, delta-checked | merge dev; gate54 |
+| TQ1-U5d (F5 seeds to 50; F6 has no random pairs, left whole) | ad1a7528 | reviewed PASS (F5 4,811 to 1,958) | merge dev; gate54 |
+| WP6e-U2k1, U2k2 (binding kit checker; hosted listing) | 8da8f957, dd8d951f | reviewed, delta-checked | merge dev; gate54 |
+| DEF-FINISH (the finish line pairs by the product's positional rule) | ca3a0c4e | reviewed: the test fix is correct; it hid DEF-WHY | gate54 (ACE) |
+| DEF-WHY (process records gain `entry`) | ca332ef7 | written | surface shard (g902), then review; at merge a row in WP6b-2-decisions.md |
+| DEF-TYPEEQ (exact-kind checks by identity, kind_among) | 51101215 | written; surface shard (g901) | review |
+| TQ1-U5b1 (hostile texts, the formatter grid, pilot) | 2b7b9198 | review FAIL (routing checks don't bite); fix round 2 | delta, then U5b2 to U5b4 merge it |
+| TQ1-U5b2, U5b3, U5b4 (F2 prune by group; surface) | | writing, routing checks in the tagged form | review |
+| TQ1-U5e (the duplicates map) | | mapping | ACE reads the map |
+| WP6e-U2k3a, U2k3b (sandbox: confinement; lifecycle, output, the python3 shim) | a935f5ce, 01f65537 | U2k3a PASS; U2k3b in review (frozen list; ACE threat model) | gate54 or 55 |
+| TQ1-U4b (children inherit the parent's import roots) | | todo, first now that gate53 has landed | cut from dev |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U4b |
+| DEF-FINISH follow-on (the finish line pairs by `entry`) | | todo | after DEF-WHY and DEF-FINISH land |
+| WP6e U2f, U2g, U2r | | todo; briefs carry the void rule, a fresh home per agent, harness findings kept apart, pipes only, the client's interpreter and $TMPDIR | after U2k |
+
+## State at 25 Dec 01:46 (PM6; supersedes the section above where they differ)
+
+Merged into dev: gate54 (TQ1-U5a1 to U5a4, U5c, U5d, WP6e-U2k1, U2k2, DEF-FINISH; 7e8ceba1). macOS green, and ci/gate54 run 51734531516 green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP6e-U2k3a + U2k3b (sandbox) | c635eed0 | reviewed (U2k3a PASS; U2k3b fix round delta-checked) | gate55; the merge row says whether the python3 shim test ran on macOS |
+| DEF-TYPEEQ (identity kind checks; R4 inline check) | c030ef11 | reviewed PASS | gate55 (its s3 runs in the gate) |
+| DEF-WHY (process records gain `entry`) | 70b96f96 | reviewed PASS | gate55; at merge a row in WP6b-2-decisions.md |
+| TQ1-U4b (children inherit the import roots) | 83c42742 | in review | gate55 if it passes |
+| TQ1-U5b1 (hostile texts, the formatter grid, pilot; tagging spy) | 41733b1f | review FAIL, then 2 fix rounds; round 3 delta PASS | gate55 |
+| TQ1-U5b2 (F2: coupling, overlay, domain, guidance type, tiers) | bf237243 | written (465 lines) | review (PM7); swap to U5b1's spy |
+| TQ1-U5b3a, U5b3b (F2: records; step and scope probes) | 7bc149a9, f2329235 | written, split before review | review (PM7); swap to U5b1's spy |
+| TQ1-U5b4 (F2 at the surface) | e9890912 | review FAIL: the CLI routing check reads raw JSON | fix round (PM7), with the swap to U5b1's spy |
+| TQ1-U5f (the 148 duplicates of the U5e map) | dev | cut (byoo-wt/TQ1-U5f); brief 09f8189f | writer (PM7) |
+| DEF-FINISH follow-on (the finish line pairs by `entry`) | | todo | after DEF-WHY lands |
+| U5a1's _CHILD sys.path lines | | todo (ACE approved) | after U4b lands |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U4b |
+| U5b5 and the busy-file follow-ons (test_named_scaling; test_records_port_content) | | todo | after gate55 |
+| WP6e U2f, U2g, U2r | | todo; briefs carry the rulings in pm-handover's PM6 section | after U2k3 lands |
+
+## State at 25 Dec 03:43 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate55b (WP6e-U2k3a+b, DEF-TYPEEQ, DEF-WHY, TQ1-U5b1; 2de87bcf). macOS g55 plus the partial re-gate g55b (ACE, 25 Dec 02:45) green; ci/gate55 and ci/gate55b green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U4b, U5b4, U5b3a, U5b2 | dbef26ba, 628824c7, a1dc0a0e, 389547c9 | reviewed; fix rounds delta-checked | gate56 (tree 27975e31): macOS running, ci/gate56 running |
+| TQ1-U5b6 (the shared spy; carries U5b3b's step changes) | 64ed2f14 | re-cut; reviewed; fix round delta-checked | gate57 (tree c384e3d6): ci/gate57 running, macOS queued |
+| TQ1-U5g (nine untested bound checks) | fa42ec7f | reviewed; fix round delta-checked | gate57 |
+| TQ1-U5f (148 duplicates) | | writer running | review, then gate58 |
+| DEF-FINISH follow-on (pair by `entry`) | | todo (DEF-WHY landed) | cut from dev |
+| TQ1 class 1: U1c, U1d, U1e | | todo | after U4b lands |
+| U5b5 and the busy-file follow-ons | | todo | after gate56 |
+| WP6e U2f, U2g, U2r | | todo; U2k3 landed; the briefs carry the rulings (pm-handover's PM6 section) | cut from dev |
+
+## State at 25 Dec 04:47 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate57b (TQ1-U4b, U5b2, U5b3a, U5b4, U5b6, U5g; 62a5da91), with gate56b in it. macOS g57 plus the partial re-gate g57b (ACE, 25 Dec 03:44) green; ci/gate57b green. Their worktrees, branches and gate trees removed (U5b3b too, merged earlier).
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| DEF-FINISH-2, WP6e-U2k4, WP6e-U2f | c04a3dc4, 91c281f2, 8f3d41a3 | reviewed PASS | gate58 (tree 25a346de): macOS full run starting, ci/gate58 running |
+| WP6e-U2w (walk sheet) | f50fcb5b | reviewed; fix delta PASS | gate59 |
+| WP6e-U2d (host a maker's entry) | c4be0df3 | reviewed; fix delta PASS | gate59 |
+| WP6e-U2r (SC-2.1, SC-4.1, SC-5.1 bindings) | ef5fac7c | seeds and records reviewed; fix rounds delta PASS | gate59 |
+| WP6e-U2g (glossary bindings, SC-3.2-agentic) | 145d9a10 | seeds PASS; records and SC-3.2-agentic FAIL; fix round running (the ACE's two rulings in it) | delta, then gate59 |
+| WP6e-U2h (one real person; flagged run identities) | 60e9027c | round 2 written; review in two parts running | gate59, with or after U2g and U2r |
+| TQ1-U5f (148 duplicates) | | writer running | review, then gate59 |
+| TQ1 class 1: U1c, U1d, U1e | | todo; U4b landed | cut from dev |
+| U5a1's _CHILD sys.path lines | | todo (ACE approved); U4b landed | cut from dev |
+| U5b5 and the busy-file follow-ons | | todo; gate56b landed | cut from dev |
+| WP6e U3 to U6 | | todo | after U2 lands |
+
+## State at 25 Dec 05:58 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate58b (DEF-FINISH-2, WP6e-U2k4, WP6e-U2f, DEF-HARNESS-LINUX; 7fd3009f). macOS g58 plus the partial re-gate g58b (ACE, 25 Dec 05:03) green; ci/gate58b green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP6e-U2w, U2d, U2r, U2g, U2h; TQ1-U5f; DEF-SEAM-SC51 | f50fcb5b, c4be0df3, ef5fac7c, 6d6d7471, 89203ff9, f72afa3c, c974b470 | reviewed PASS | gate59b (8bdc12e8): macOS g59 full running, then fast and s4 on gate59b; ci/gate59b running (ci/gate59 red on the U2r/U2h seam, fixed by DEF-SEAM-SC51) |
+| TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b | 4f010736, e735d4cc, 763d98da, ad037d80, f17a2e5d, a9397c82 | reviewed; fix rounds checked | gate60 |
+| TQ1-U5b5a (echo_bounded_more, records_port_content) | | writer running | review, then gate60 |
+| WP6e U3 to U6 | | todo | after U2 lands (gate59b) |
+
+## State at 25 Dec 07:05 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate59b (WP6e-U2w, U2d, U2r, U2g, U2h, TQ1-U5f, DEF-SEAM-SC51; e05ac852). macOS g59 plus the partial re-gate g59b (ACE, 25 Dec 05:45) green; ci/gate59b green. WP6e U2 is all on dev.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b | gate60 8953f8ed | ci/gate60 green; macOS g60 full running | merge on g60 DONE |
+| TQ1-U5b5a | 11019b1b | reviewed PASS (fix delta-checked) | gate61 (the last TQ1 unit) |
+| WP6e U3 to U6 | | todo | scope and cut, now that U2 is on dev |
+
+## State at 25 Dec 07:14 (PM6; supersedes the sections above where they differ)
+
+Merged into dev: gate60 (TQ1-U1c, U1c2, U1d, U1e, U5d2, U5b5b; 2723084d). macOS g60 full and ci/gate60 green.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| TQ1-U5b5a (the last TQ1 unit) | gate61 93b42d53 | reviewed PASS; gate60 merged in, with the U1c conflict resolved and checked | ci/gate61 and macOS g61 full running |
+| DEF-WALKER-BEARER | | writer running (the ACE's ruling: service-side bearers as digests) | review, then a gate; ships in the next milestone PR |
+| WP6e U3 to U6 | | prep: U3/U4/U5 briefs drafting; WP6e-U6a (the review skeleton) writing | no run until M3 merges and the ACE says start |
+
+## State at 25 Dec 08:55 (PM6; FROZEN at the chief engineer's order; supersedes the sections above where they differ)
+
+Merged into dev: gate61 (TQ1-U5b5a; 4b4ef828). All TQ1 units are on dev. Nothing is running.
+
+| Unit | Branch head | State | Next, when unfrozen |
+|---|---|---|---|
+| DEF-WALKER-BEARER | be52912e | reviewed PASS | gate62 |
+| DEF-FORM-GUARD | 114c88a2 | reviewed PASS | gate62 |
+| WP6e-U6a | d9b1abd2 | reviewed PASS | gate62 |
+| DEF-HARNESS-CHANNEL | dda4fcff | reviewed PASS; two follow-ups not started | follow-ups, then gate62 |
+| DEF-MAKER-DIR | 14dd2ae0 | fix round done | PM delta check, then gate62 |
+| DEF-HARNESS-CLIENT | 4e4709f9 | fix round done | PM delta check plus the mid-run arrival test, then gate62 |
+| CLI-NAME (the command is `byoo`; brief work-packages/briefs/cli-name-byoo.md, a3afff82) | | queued: the first unit after the parked six | write and review; about 95 files including tests and deploy, so gated on its own or with the parked units, never stacked under a running gate |
+
+## State at 25 Dec 13:51 (PM7; Mission 2 approved, freeze lifted; supersedes the sections above where they differ)
+
+Guards running from PM7's scratchpad (/private/tmp/claude-501/s/224327342969/scratchpad): watchdog pid 71346, gate guard pid 71347; the gate lock stays at scripts/gate-lock-path's path.
+
+| Unit | Branch head | State | Next |
+|---|---|---|---|
+| DEF-WALKER-BEARER | be52912e | reviewed PASS | gate62 |
+| DEF-FORM-GUARD | 114c88a2 | reviewed PASS | gate62 |
+| WP6e-U6a | d9b1abd2 | reviewed PASS | gate62 |
+| DEF-HARNESS-CHANNEL | dda4fcff | reviewed PASS | follow-ups at the stack tip, then gate62 |
+| DEF-MAKER-DIR | 14dd2ae0 | fix round F1 to F4: fresh delta review running (rv-harness-delta-brief.txt) | gate62 |
+| DEF-HARNESS-CLIENT | 4e4709f9 | fix round C1 to C3: same delta review running | stack-tip commit (CHANNEL follow-ups; the mid-run arrival test), then gate62 |
+| CLI-NAME | (cut from acd7b9a3) | writer running in byoo-wt/CLI-NAME | review; gate63 on its own after gate62 |
+| WP9b, WP10, WP11, WP12 scopes | | scope agents drafting (scope-agent-m2-brief.txt) | PM check, then the ACE's approval |
+
+## State at 25 Dec 13:55 (PM7; supersedes the sections above where they differ)
+
+Scopes approved by the ACE (5492bb8e): WP9b, WP10, WP12. WP11's scope (db38d3ae) is with the ACE.
+
+| Unit | Branch | State | Next |
+|---|---|---|---|
+| WP10-RS1 to RS7 | WP10-RS1 … WP10-RS7 (byoo-wt/WP10-RSn, from 5492bb8e) | researchers running (wp10-rs-brief-common.txt; RS6's private addendum in PM7's scratchpad only) | a fresh reviewer each; merge into dev (records, no gate) |
+| WP12-C0 | WP12-C0 | writer running (the outline form) | review; then C1 to C5 in parallel, then C6 |
+| WP9b | | waits on WP9a's six and CLI-NAME | writer, then a cold reviewer |
+| WP9a's six, CLI-NAME | as in the section above | delta review and CLI-NAME writer running | gate62, then gate63 |
+
+## State at 25 Dec 14:01 (PM7; supersedes the sections above where they differ)
+
+All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, no gate): WP12-C0 (bca7d8e2), WP10-RS4 (20d9edc7), RS2 (ca0a507b), WP11-U3 (d9873310), RS3, RS5, RS7 (f830c5ea, 36f125a4, 7d202d32), RS1 (22e2ef81).
+
+| Unit | Branch head | State | Next |
+|---|---|---|---|
+| WP10-RS6 | WP10-RS6b 24f4441d | first version FAILED confidentiality (remote branch deleted); rewritten on a fresh branch; fresh re-review running | merge on PASS |
+| WP11-U1 (concept audit) | WP11-U1-audit | writer running | review, merge |
+| WP11-U2 (count script) | WP11-U2-count c32b1091 | review running | sized gate with CLI-NAME (gate63) |
+| WP12-C1 to C5 | WP12-Cn | writers running (wp12-outline-brief-common.txt) | review each; then C6 summary |
+| CLI-NAME | 3672a726 | written (red 87b67323); review running | gate63 after gate62 |
+| WP9a harness stack | 4e4709f9 | delta review running | stack-tip commit, gate62 |
+
+## State at 25 Dec 14:12 (PM7)
+
+- **WP10:** RS1 to RS7 on dev (RS6 at 3276416e). Ready for the ACE's acceptance. The ACE is reviewing the RS6 incident. New rule (ACE 14:05, now in both research briefs): a record drawn from private sources is pushed only after its confidentiality review passes.
+- **WP9a:** the harness delta review PASSED (MAKER-DIR and CLIENT fix rounds). DEF-HARNESS-TIP (brief def-harness-tip-brief.txt) is being written at the stack's tip. CLI-NAME's fresh review PASSED; it waits for gate63. Then gate62 runs with the six.
+- **WP11:** U2 review PASS with 2 fixes, fix round running. U1 written (4e7779e0, 279 lines), fresh review running (rv-wp11-u1-brief.txt). U3 merged.
+- **WP12:** fresh reviews of C1 to C5 are in. No leaks and no missing headings. Fix rounds are running for all five, committed locally and not pushed until checked. C6 comes after.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a | be52912e, 114c88a2, d9b1abd2 | PASS | gate62 |
+| DEF-HARNESS-CHANNEL, MAKER-DIR, CLIENT | dda4fcff, 14dd2ae0, 4e4709f9 | PASS (delta) | TIP commit, then gate62 |
+| CLI-NAME | 3672a726 | PASS | gate63 (with WP11-U2) |
+| WP11-U1 | 4e7779e0 | written | review |
+| WP11-U2 | c32b1091 | PASS, 2 fixes | fix round, then gate63 |
+| WP12-C1 to C5 | 057e480d, 6c6d1b24, 7f9f7dd4, cbffd11a, aa56fd8a | reviewed | fix rounds, then PM delta check |
+| WP12-C6 | | queued | after C1 to C5 |
+
+## State at 25 Dec 15:26 (PM7; supersedes the sections above where they differ)
+
+- **WP10, WP12:** all units on dev. Acceptance reviews are with the ACE.
+- **WP11:** U1 and U3 merged. U2 waits for gate63.
+- **WP9a:** gate62 (the parked six, plus the harness tip) was red on both platforms. Two fixes were made: the WP6e pending check is now keyed on the review's Status row (ACE option A), and the sandbox tests were corrected for Linux bwrap's private /tmp, with a fresh review and no writable host path. A partial re-gate was approved by the ACE: macOS green, Linux CI running. gate63 follows at once.
+- **Rule 7 (WP8-O2 family):** O2 accepted. O2b and O2c are off the critical path; each joins gate63 only if its review has passed by then.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| gate62: DEF-WALKER-BEARER, DEF-FORM-GUARD, WP6e-U6a, DEF-HARNESS-CHANNEL, DEF-MAKER-DIR, DEF-HARNESS-CLIENT | tree 671c5b56 | partial re-gate: macOS green | Linux CI, then merge |
+| CLI-NAME | 0b4e1812 | PASS | gate63 |
+| WP11-U2 | 0d5ac584 | PASS (delta) | gate63 |
+| WP8-O2 | 9d2eb8d6 | PASS | gate63 |
+| DEF-HARNESS-FILES | 43f7af34 | PASS (delta, round 2) | gate63 |
+| WP8-O2b | | being written | review; off the critical path |
+| WP8-O2c | 2dce4ef5 | written | review; off the critical path |
+| WP8-O2d | | todo, off the critical path, staffed by PM8 | test_bounded_everywhere.py: the child is killed at its bound (seconds(400)), and both bases are padded. Measure its 1,020 cases under BYOO_FULL at low load, set the base from the measurements (rule 7), and kill at twice the bound (the WP8-O2c idiom). |
+
+## State at 25 Dec 17:02 (PM7; supersedes the sections above where they differ)
+
+- **gate62** MERGED (6eb1b91b).
+- **gate63** is CLI-NAME's gate no longer (its guide edits broke WP6e's run pins; ACE option A). It holds WP11-U2, WP8-O2, WP8-O2c and DEF-HARNESS-FILES, tree d1262875. The macOS partial re-gate is green; Linux CI is running.
+- **gate64** = CLI-NAME + DEF-BINDING-PINS. Then WP9b (PM8).
+- **Chief engineer's direction 56** (Mission 2 supersedes Mission 1): WP8-O2d is cancelled. WP8-O2b finishes only if its current round passes its next review; otherwise it is superseded.
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP11-U2, WP8-O2, WP8-O2c, DEF-HARNESS-FILES | gate63 tree d1262875 | partial re-gate: macOS green | Linux CI, then merge |
+| CLI-NAME | a0b4911d | PASS | gate64 |
+| DEF-BINDING-PINS | f7961394 | written | fresh review, then gate64 |
+| WP8-O2b | 235e6943 | round 3 written | one fresh review; superseded if it fails (direction 56) |
+| WP8-O2d | | CANCELLED (chief engineer's direction 56: Mission 2 supersedes Mission 1; the test is Mission 1's, and Mission 2 rebuilds the suite) | none |
+
+## State at 25 Dec 17:17 (PM7; supersedes the sections above where they differ)
+
+| Unit | Head | State | Next |
+|---|---|---|---|
+| WP8-O2b | 235e6943 (origin/WP8-O2b, kept for reference) | SUPERSEDED (chief engineer's direction 56; ACE ruling: no round 4; its last review failed at two sites) | none: Mission 2 rebuilds the suite |
+| DEF-BINDING-PINS | f7961394 | review: rework (5 fixes) | fix round; if its review fails, a re-cut goes to the ACE |
+
+## State at 25 Dec 19:04 (PM7, draining; supersedes the sections above where they differ)
+
+- **gate64 MERGED** (3fa0e677): CLI-NAME, DEF-BINDING-PINS (with the cache fix cd674c25), COUNT-REPO. macOS: full gate on 42b289a4, then the partial gate64b on df7ce279 (ACE). Linux: run 51863567095, green. Worktrees, branches and ci/gate64 removed.
+- **COUNT-BACKSTOP** (byoo-wt/COUNT-BACKSTOP, c625340f): reviewed, PASSES on its property (ACE, WP11-decisions). Goes in the next gate.
+- **COUNT-UNREADABLE**: new unit for PM8, not started (the silent zero on an unreadable folder; the git nit). Brief notes in pm-handover's PM7 section.
+- **WP9b**: next, on the critical path; PM8 staffs it.
+- **WP8-O2b**: superseded (origin/WP8-O2b kept for reference). **WP8-O2d**: cancelled (direction 56).
+- Nothing of PM7's is running: no writer, reviewer, gate or watcher. Hand-over: pm-handover.md, the PM7 section.

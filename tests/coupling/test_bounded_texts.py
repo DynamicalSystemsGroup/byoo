@@ -7,20 +7,31 @@ with `!r`: escaped, its first 1000 characters and its length when longer).
 One case for each echo site of the package: the reasons RR-56 to RR-68 of `verify_couplings`, the refusals of the
 evaluator (a second law on a constraint, two status types, a hypothetical status outside the set, a missing
 status source, a recorded status outside the set), `derive_status` and `HypotheticalRefused`. Each case builds the
-declaration with one hostile name at one place and asserts the texts of that site. The names: 10^6 characters; a
-newline; an escape; an astral character; a right-to-left override; a C1 control; a NUL; a lone surrogate.
+declaration with one hostile name at one place and asserts the texts of that site. The names: one text holding a
+newline, an escape, a NUL, a right-to-left override, bidirectional controls, a C1 control, a line separator, a lone
+surrogate and an astral character, then 10^6 characters; and an astral character alone. Each site is also checked
+to hand the name to the formatter.
 """
 
 from __future__ import annotations
 
 import os
-import subprocess
-import sys
+import re
+import types
 import unicodedata
 from dataclasses import replace
 from typing import ClassVar
 
 import pytest
+from child import run_child
+from support.hostile import (
+    HOSTILE_TEXTS,
+    TAG,
+    bypassed,
+    combined,
+    formatter_spy,
+    shown_through_formatter,
+)
 
 from byoo.coupling import (
     Coupling,
@@ -40,18 +51,29 @@ from byoo.shown import TEXT_BOUND, shown_name, shown_repr
 
 from .shelf import FACTS, TYPE, ladder, threshold
 
-NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
-}
+# Each site runs one text that holds every hostile part (`combined`) and "astral", which is printable and shown
+# unchanged; the full set of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py).
+KEPT = {"combined": combined(), "astral": HOSTILE_TEXTS["astral"]}
+
+
+def routed(parts, text, given=None, also=()) -> bool:
+    """Each part on its own holds `text` (or a short id the site built from it, `also`) only as the formatter
+    returned it; and the first characters of the text as the caller gave it (`given`, by default `text`) stand in
+    it only where the formatter returned them (the tag, a short id or prefix between), never raw or as `ascii` writes
+    them. One part shows it. Call it while `formatter_spy` is on."""
+    parts, forms = list(parts), (text, *also)
+    short = (text if given is None else given)[:8]
+    written = "".join(c if c.isprintable() else ascii(c)[1:-1] for c in short)
+    traces = {short, ascii(short)[1:-1]} - {written}
+    returned = re.compile(re.escape(TAG) + r"[\w:-]{0,12}" + re.escape(written))
+    return all(
+        any(not bypassed(p, f) for f in forms)
+        and not any(t in p for t in traces)
+        and p.count(written) == len(returned.findall(p))
+        for p in parts
+    ) and any(shown_through_formatter(p, f) for p in parts for f in forms)
+
+
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 
@@ -252,12 +274,27 @@ def _(n):
     )
 
 
+CASES = types.MappingProxyType(CASES)  # filled once, by the registrations above: a later one raises
+
+
 @pytest.mark.parametrize("label", sorted(CASES))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_reason_shows_a_name_as_the_formatter_does(label, name):
     """RR-56 to RR-68: each part of each reason is at most the bound, one printable line, and holds the name as
     shown (escaped; a long name by its first 1000 characters and its length)."""
     hold(CASES[label](name), name)
+
+
+ROUTED = KEPT["combined"]
+IDS = (f"th-{ROUTED}", f"ld-{ROUTED}")  # the ids the shelf builds from a constraint's name
+
+
+@pytest.mark.parametrize("label", sorted(CASES))
+def test_a_reason_hands_the_name_to_the_formatter(label, monkeypatch):
+    """A part of the reason holds the name as the formatter returned it: a site that writes it by code of its own
+    fails here."""
+    formatter_spy(monkeypatch)
+    assert routed(CASES[label](ROUTED), ROUTED, also=IDS), label
 
 
 # ---- the evaluator, derive_status and the hypothetical refusal
@@ -407,12 +444,23 @@ def _(n):
     return [str(e.value)]
 
 
+MESSAGES = types.MappingProxyType(
+    MESSAGES
+)  # filled once, by the registrations above: a later one raises
+
+
 @pytest.mark.parametrize("label", sorted(MESSAGES))
-@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("name", KEPT.values(), ids=KEPT)
 def test_a_message_shows_a_name_as_the_formatter_does(label, name):
     """The messages of the evaluator and of `derive_status`: at most the bound, one printable line, holding the
     name as shown."""
     hold(MESSAGES[label](name), name)
+
+
+@pytest.mark.parametrize("label", sorted(MESSAGES))
+def test_a_message_hands_the_name_to_the_formatter(label, monkeypatch):
+    formatter_spy(monkeypatch)
+    assert routed(MESSAGES[label](ROUTED), ROUTED, also=IDS), label
 
 
 # ---- several long names in one text, and the shape of the whole
@@ -572,13 +620,7 @@ def test_the_required_statuses_of_a_hypothetical_refusal_are_in_the_same_order_w
     the order of a set, which changes with the hash seed."""
     seen = set()
     for seed in ("0", "1", "2", "3", "4", "5", "6", "7"):
-        out = subprocess.run(
-            [sys.executable, "-c", ORDER],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            env={**os.environ, "PYTHONHASHSEED": seed},
-            check=True,
-        )
+        out = run_child(ORDER, timeout=10, env={**os.environ, "PYTHONHASHSEED": seed})
+        assert out.returncode == 0, out.stderr[-3000:]
         seen.add(out.stdout.strip())
     assert seen == {"a member of ['a', 'c', 'b', 'd']"}, seen

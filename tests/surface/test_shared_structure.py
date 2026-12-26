@@ -23,7 +23,6 @@ import subprocess
 import sys
 from collections.abc import Mapping
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 import pytest
@@ -31,6 +30,8 @@ from byoo_surface import forms
 from byoo_surface.layer import bulk
 from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, SurfaceError
+from support import budgets
+from support.sizes import SHARED_PARTS_SEEDS
 from surface_kit import ANA, crate, started
 
 SECONDS = 10
@@ -39,12 +40,10 @@ GOOD = {"@id": "http://example.test/a"}
 
 
 CHILD = """
-import pickle, sys
-sys.path.insert(0, sys.argv[1])
+import os, pickle, sys
 import test_shared_structure as m
 sys.stdout.buffer.write(pickle.dumps(m.resolved(*pickle.loads(sys.stdin.buffer.read()))))
 """
-HERE = str(Path(__file__).resolve().parent)
 
 
 @dataclass(frozen=True)
@@ -112,7 +111,7 @@ def guarded(call, *args: Any, **kwargs: Any) -> Any:
     and the value it answers can be pickled."""
     try:
         done = subprocess.run(
-            [sys.executable, "-c", CHILD, HERE],
+            [sys.executable, "-c", CHILD],
             input=pickle.dumps((call, args, kwargs)),
             capture_output=True,
             check=False,
@@ -285,7 +284,10 @@ def build(
     return make(len(spec) - 1)
 
 
-SEEDS = range(300)
+SEEDS = range(SHARED_PARTS_SEEDS)
+NESTED_MORE_THAN_FOUR = (81,)
+"""The first seed whose small value is nested more than four levels: no seed of `SEEDS` reaches the refusal at a
+`deepest` of 4, so this one is kept by name beside them."""
 
 
 # ---- forms.terms_problem -------------------------------------------------------------------------------------
@@ -445,7 +447,7 @@ def test_R9_a_value_that_holds_one_part_fifty_times_over_thirty_levels_is_refuse
     assert kind == "ValueError" and str(forms.NODES) in text, (kind, text)
 
 
-@pytest.mark.parametrize("seed", SEEDS[:60])
+@pytest.mark.parametrize("seed", SEEDS)
 def test_R9_a_small_value_with_shared_parts_is_plain_as_the_same_value_with_none_shared(seed):
     spec = spec_of(seed, bad=False)
     assert forms.plain(build(spec)) == forms.plain(build(spec, shared=False))
@@ -695,10 +697,13 @@ def tree_shape_problem(value: Any, deepest: int | None = None) -> str | None:
 
 
 @pytest.mark.parametrize("deepest", [None, 1, 2, 3, 4, 5])
-@pytest.mark.parametrize("seed", SEEDS)
+@pytest.mark.parametrize("seed", [*SEEDS, *NESTED_MORE_THAN_FOUR])
 def test_R9_a_small_value_with_shared_parts_gets_the_shape_answer_of_the_walk_of_every_place(
     seed, deepest
 ):
+    """What varies: the random small value (`spec_of(seed)`, one of `SEEDS` or `NESTED_MORE_THAN_FOUR`) and the
+    deepest level a value may reach (`None`, no limit, and 1 to 5). Each level is needed: the walk that meets a
+    part once must answer at that level as the walk of every place does."""
     value = build(spec_of(seed, bad=False))
     assert forms._shape_problem(value, deepest) == tree_shape_problem(value, deepest)
 
@@ -736,7 +741,7 @@ def test_R9_a_hundred_and_ninety_levels_of_shared_parts_are_told_their_shape_in_
 ):
     shape = Shape(kind, 190, 1000 if kind == "wrappers" else 2)
     seconds, shape_got, json_got = guarded(timed_shapes, shape, deepest)
-    assert seconds < 1, seconds
+    assert seconds < budgets.seconds(1), seconds
     assert shape_got is None and json_got is None
 
 
@@ -750,7 +755,7 @@ def test_R9_a_small_ladder_gets_the_shape_answer_of_the_walk_of_every_place(leve
 def test_R9_a_part_met_deeper_than_it_first_was_is_walked_once_there_and_not_again_at_each_place():
     shape = Shape("late", 300, 20000)  # 300 places at depth 7 after the one at depth 5
     seconds, shape_got, _ = guarded(timed_shapes, shape, 250)
-    assert seconds < 1, seconds
+    assert seconds < budgets.seconds(1), seconds
     assert shape_got is None
 
 

@@ -21,6 +21,7 @@ from decimal import Decimal
 import pytest
 from step_kit import make, req
 from step_kit import put as put_request
+from support import sizes
 
 from byoo.process import Refusal, RefusalKind
 from byoo.shown import TEXT_BOUND
@@ -39,7 +40,7 @@ class Raising:
 class Million:
     def __repr__(self):
         CALLS.append("repr")
-        return "x" * 1_000_000
+        return "x" * sizes.FAR_OVER_TEXT
 
 
 VALUES = {"a repr that raises": Raising, "a repr of a million characters": Million}

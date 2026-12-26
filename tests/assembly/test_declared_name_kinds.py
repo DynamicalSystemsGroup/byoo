@@ -16,17 +16,16 @@ run. An object whose own `__hash__`, `__eq__` or `__repr__` raises is the author
 
 from __future__ import annotations
 
-import functools
-import json
 import re
-import subprocess
-import sys
 import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
+import declared_flags_support as dfs
 import declared_kinds_support as dks
 import pytest
+from child import run_child
+from support import budgets
 
 from byoo.assembly import check
 from byoo.assembly.attributes import check_attributes
@@ -45,47 +44,36 @@ LIMIT_S = 10
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 _CHILD = """
-import json, os, sys, threading, time
-sys.path.insert(0, {support!r})
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > 1 << 30:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-sys.path.insert(0, {here!r})
+import json
 import declared_kinds_support as dks
 print(json.dumps(dks.run_group({group!r})))
 """
 
 
-@functools.cache
-def outcomes(group: str) -> dict | str:
+def outcome(group: str) -> dict | str:
     """What `check` did with each case of a group, run in a child process; or why the child gave none."""
-    try:
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                _CHILD.format(here=str(HERE), support=str(HERE.parent / "support"), group=group),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        _CHILD.format(group=group), timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING, paths=[HERE]
+    )
+    if done.outcome == "timed out":
         return f"the group {group} did not finish in {LIMIT_S} s (the child was killed)"
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         return f"the group {group} grew past 1 GB (the child stopped itself)"
-    if done.returncode != 0:
+    if done.outcome != "ok":
         return f"the child of the group {group} failed: {done.stderr[-1500:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
-def got(group: str, key: str) -> dict:
-    result = outcomes(group)
+@pytest.fixture(scope="module")
+def group_outcomes():
+    """What each group gave (`outcome`), each group run once for this module's tests; given back after them."""
+    held: dict = {}
+    yield lambda group: held[group] if group in held else held.setdefault(group, outcome(group))
+    held.clear()
+
+
+def got(group_outcomes, group: str, key: str) -> dict:
+    result = group_outcomes(group)
     assert isinstance(result, dict), result
     return result[key]
 
@@ -107,25 +95,34 @@ def contract_ids() -> set[str]:
     return set(re.findall(r"^\| (RR-\d+) \|", text, re.MULTILINE))
 
 
-CASES = dks.cases()
-COLLECTION_CASES = [
-    (c, k) for c in dks.COLLECTIONS for k in dks.NOT_COLLECTIONS if not (c.none_ok and k == "none")
-]
+CASES = dks.cases(whole=False)
+COLLECTION_CASES = dks.collection_cases()
 IDS = [f"{pos.path}|{kind}" for pos, kind in CASES]
+ROUTED = [(p, dks.KEPT) for p in dks.POSITIONS if dks.reader(p)] + [
+    (c, dks.KEPT_COLLECTION) for c in dks.COLLECTIONS if dks.reader(c)
+]
+READER_CASES = [(r, k) for r in dfs.READERS for k in dfs.reader_values(r)]
 
 
 def test_the_matrix_is_whole():
-    """A matrix that has lost its places proves nothing: it holds every kind at every place."""
+    """A matrix that has lost its places proves nothing: it holds every kind at every place, each place runs, and
+    every kind a place no longer runs runs at the reader of `Names` that judges it."""
     assert len(dks.POSITIONS) >= 100 and len(dks.KINDS) >= 15 and len(dks.COLLECTIONS) >= 50
-    assert len(CASES) >= 1500
+    assert len(dks.cases()) >= 1500
+    assert {p.path for p, _ in CASES} == {p.path for p in dks.POSITIONS}
+    assert {c.path for c, _ in COLLECTION_CASES} == {c.path for c in dks.COLLECTIONS}
+    kept = set(IDS)
+    at_reader = {r: {k for rr, k in READER_CASES if rr == r} for r in dfs.READERS}
+    for pos, kind in dks.cases():
+        assert f"{pos.path}|{kind}" in kept or kind in at_reader[dks.reader(pos)], (pos.path, kind)
     paths = [p.path for p in dks.POSITIONS]
     assert len(paths) == len(set(paths))
     assert check(dks.full()).accepted, [str(r) for r in check(dks.full()).reasons]
 
 
 @pytest.mark.parametrize(("pos", "kind"), CASES, ids=IDS)
-def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind):
-    result = got(dks.group_of(pos), f"{pos.path}|{kind}")
+def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind, group_outcomes):
+    result = got(group_outcomes, dks.group_of(pos), f"{pos.path}|{kind}")
     assert result["raised"] is None, f"check raised {result['raised']}"
     assert result["calls"] == [], f"a method of the value ran: {result['calls']}"
     bounded_lines(result["reasons"])
@@ -142,8 +139,8 @@ def test_a_name_that_is_not_exactly_a_str_is_a_reason_at_its_place(pos, kind):
     COLLECTION_CASES,
     ids=[f"{c.path}|{k}" for c, k in COLLECTION_CASES],
 )
-def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind):
-    result = got(dks.group_of(coll), f"{coll.path}|{kind}")
+def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind, group_outcomes):
+    result = got(group_outcomes, dks.group_of(coll), f"{coll.path}|{kind}")
     assert result["raised"] is None, f"check raised {result['raised']}"
     assert result["calls"] == [], f"a method of the value ran: {result['calls']}"
     bounded_lines(result["reasons"])
@@ -155,10 +152,33 @@ def test_a_collection_that_is_none_is_a_reason_at_its_place(coll, kind):
     assert named, [f"{rr}: {found}; at {where}" for rr, found, where, _ in result["reasons"]][:6]
 
 
-def test_every_reason_the_matrix_found_belongs_to_a_row_of_the_contract():
+@pytest.mark.parametrize(("place", "kind"), ROUTED, ids=[f"{p.path}|{k}" for p, k in ROUTED])
+def test_each_place_hands_its_value_to_the_reader_of_its_kind(place, kind, group_outcomes):
+    """Where a place runs one kind, the reader of `Names` its kind has is what judged it (every kind runs at the
+    reader, below): a place that judged the kind by a check of its own is a failure here."""
+    result = got(group_outcomes, dks.group_of(place), f"{place.path}|{kind}")
+    assert dks.reader(place) in result["routed"], result["routed"]
+
+
+@pytest.mark.parametrize(
+    ("reader", "kind"), READER_CASES, ids=[f"{r}|{k}" for r, k in READER_CASES]
+)
+def test_each_reader_of_names_refuses_every_kind_its_places_took(reader, kind, outcomes):
+    """Every kind a place took (here, and in the entries, the flags and texts, the shapes and the set
+    containers), at the reader of `Names` that judges the place: one bounded reason, no raise, no method run."""
+    seen = dfs.got(outcomes, "readers", reader, kind)
+    assert seen["raised"] is None, f"the reader raised {seen['raised']}"
+    assert seen["calls"] == [], f"a method of the value ran: {seen['calls']}"
+    assert seen["refused"], "the reader took the value"
+    bounded_lines(seen["reasons"])
+    assert len(seen["reasons"]) == 1, seen["reasons"]
+    assert dfs.REFUSAL[reader] in seen["reasons"][0][1], seen["reasons"][0][1]
+
+
+def test_every_reason_the_matrix_found_belongs_to_a_row_of_the_contract(group_outcomes):
     ids = set()
     for group in dks.GROUPS:
-        result = outcomes(group)
+        result = group_outcomes(group)
         assert isinstance(result, dict), result
         for case in result.values():
             ids |= {rr for rr, *_ in case["reasons"]}

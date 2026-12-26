@@ -1,6 +1,6 @@
-# The entries form of the disposable environment: the service serves the ANT and SCAT entries by name (the
-# image installs their packages; the surface finds them through the entry-point group `byoo_surface.entries`)
-# instead of the tests' synthetic pairing. `up.sh --entries NAMES` puts this file over compose.yaml and sets the
+# The entries form of the disposable environment: the service serves the registry's entries by name (ant, scat,
+# agentic-glossary, heavy-glossary, glossary and agentic; the image installs their packages and the surface finds
+# them through the entry-point group `byoo_surface.entries`) instead of the tests' synthetic pairing. `up.sh --entries NAMES` puts this file over compose.yaml and sets the
 # three variables below from NAMES; run by hand without them, compose stops and names the missing one.
 # Everything else (the proxy, the store volume, the test token hook, the test identities) is compose.yaml's.
 services:

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from typing import Any
 
 import declared_kinds_support as dks
+import support.hostile
 
 from byoo.assembly import Pairing, assemble, check
 from byoo.assembly.attributes import check_attributes
@@ -55,8 +56,6 @@ from byoo.process import assemble as process_assemble
 from byoo.tiers import WaiverRule
 
 CALLS = dks.CALLS
-Probe = dks.Probe
-HostileText = dks.HostileText
 
 
 @dataclass(frozen=True)
@@ -365,56 +364,15 @@ SINGLES: tuple[Single, ...] = (
 
 
 # the kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance
-NOT_COLLECTIONS = {
-    "none": None,
-    "an int": 5,
+NOT_COLLECTIONS = {  # "a str", "bytes", "a dict" and "a set" are ids the catalogue leaves to each file
+    "none": support.hostile.IMPOSTORS["none"]("ab"),
+    "an int": support.hostile.IMPOSTORS["an int"]("ab"),
     "a str": "ab",
     "bytes": b"ab",
     "a dict": {"a": 1},
     "a set": {"a"},
-    "a float": 1.5,
+    "a float": support.hostile.IMPOSTORS["a float"]("ab"),
 }
-
-
-class Raising:
-    """An instance of a class of the author's own whose every method raises and records that it ran: the report
-    reads its type and nothing else of it."""
-
-    def __getattribute__(self, name):
-        CALLS.append(f"__getattribute__({name})")
-        raise RuntimeError("an attribute of an entry was read")
-
-    def __getattr__(self, name):
-        CALLS.append("__getattr__")
-        raise RuntimeError("an attribute of an entry was read")
-
-    def __repr__(self):
-        CALLS.append("__repr__")
-        raise RuntimeError("the repr of an entry ran")
-
-    def __str__(self):
-        CALLS.append("__str__")
-        raise RuntimeError("the str of an entry ran")
-
-    def __eq__(self, other):
-        CALLS.append("__eq__")
-        raise RuntimeError("the equality of an entry ran")
-
-    def __hash__(self):
-        CALLS.append("__hash__")
-        raise RuntimeError("the hash of an entry ran")
-
-    def __bool__(self):
-        CALLS.append("__bool__")
-        raise RuntimeError("the truth of an entry ran")
-
-    def __len__(self):
-        CALLS.append("__len__")
-        raise RuntimeError("the length of an entry ran")
-
-    def __iter__(self):
-        CALLS.append("__iter__")
-        raise RuntimeError("an entry was iterated")
 
 
 def _other(cls: type):
@@ -422,27 +380,59 @@ def _other(cls: type):
     return Rung("s0", None) if cls is not Rung else Exemption("a1", "s2", "kept")
 
 
-def hostile(cls: type) -> dict[str, Any]:
-    """The values that are no `cls`, each built fresh, so that a record of the methods that ran is its own."""
+LOCAL = {  # the ids the catalogue (`support.hostile`) leaves to each file: their values here
+    "bytes": lambda r: b"x",
+    "a str": lambda r: "R1",
+    "a dict": lambda r: {"name": "R1"},
+    "a list": lambda r: ["R1"],
+    "a tuple": lambda r: ("R1", "R1"),
+    "a set": lambda r: {"R1"},
+    "an instance of another declaration class": lambda r: _other(type(r)),
+}
+KINDS = (
+    "none",
+    "an int",
+    "a float",
+    "bytes",
+    "a str",
+    "a long str",
+    "a lone-surrogate str",
+    "a subclass of str whose methods raise",
+    "a dict",
+    "a list",
+    "a tuple",
+    "a set",
+    "a type",
+    "the class of the kind",
+    "an unrelated instance",
+    "an instance whose methods all raise",
+    "an instance of another declaration class",
+)
+"""The kinds of value that are no declaration: a name, a number, none, a collection, a class, an instance."""
+KEPT = "an instance whose methods all raise"
+"""The one kind each entry and each part a reader of `Names` judges takes; every kind of `KINDS` runs once at the
+reader itself (`declared_flags_support.run_readers`). A collection a check of its own reads (`own`) takes them all."""
+KEPT_CONTAINER = "a dict"
+"""The one value each collection a reader of `Names` judges takes in place of itself (as `KEPT`)."""
+SETS = {"set": set, "frozenset": frozenset}
+
+
+def hostile(right: object) -> dict[str, Any]:
+    """The values that are no declaration of the kind `right` is (one as the place holds it), each built fresh, so
+    that a record of the methods that ran is its own."""
     return {
-        "none": None,
-        "an int": 5,
-        "a float": 1.5,
-        "bytes": b"x",
-        "a str": "R1",
-        "a long str": "x" * 10**6,
-        "a lone-surrogate str": "\ud800",
-        "a subclass of str whose methods raise": HostileText("R1"),
-        "a dict": {"name": "R1"},
-        "a list": ["R1"],
-        "a tuple": ("R1", "R1"),
-        "a set": {"R1"},
-        "a type": int,
-        "the class of the kind": cls,
-        "an unrelated instance": Probe(),
-        "an instance whose methods all raise": Raising(),
-        "an instance of another declaration class": _other(cls),
+        k: (LOCAL.get(k) or support.hostile.IMPOSTORS[k])(right if k in _OF_RIGHT else "R1")
+        for k in KINDS
     }
+
+
+_OF_RIGHT = ("the class of the kind", "an instance of another declaration class")
+
+
+def own(row: Row) -> bool:
+    """Whether a check of its own reads the collection, not a reader of `Names`: the couplings' are
+    `coupling_kinds`' (src/byoo/coupling/validate.py:24)."""
+    return row.path.startswith("pair.couplings")
 
 
 STR_KINDS = ("a str", "a long str", "a lone-surrogate str")
@@ -504,17 +494,24 @@ POINTS = {
 }
 
 
-def observe(p: Pairing, points: tuple[str, ...]) -> dict[str, dict]:
-    """What each entry point did with `p`: what it raised, its reasons, and the methods of a value that ran."""
+def observe(p: Pairing, points: tuple[str, ...], value: object = dks.UNSEEN) -> dict[str, dict]:
+    """What each entry point did with `p`: what it raised, its reasons, the methods of a value that ran, and the
+    readers of `Names` `value` was handed to."""
     out = {}
     for name in points:
         del CALLS[:]
         raised, reasons = None, []
-        try:
-            reasons = _out(POINTS[name](p))
-        except Exception as err:  # noqa: BLE001 (the test says what was raised)
-            raised = f"{type(err).__name__}: {str(err)[:200]}"
-        out[name] = {"raised": raised, "reasons": reasons, "calls": list(CALLS)}
+        with dks.reading(value) as seen:
+            try:
+                reasons = _out(POINTS[name](p))
+            except Exception as err:  # noqa: BLE001 (the test says what was raised)
+                raised = f"{type(err).__name__}: {str(err)[:200]}"
+        out[name] = {
+            "raised": raised,
+            "reasons": reasons,
+            "calls": list(CALLS),
+            "routed": sorted(seen),
+        }
     return out
 
 
@@ -527,27 +524,61 @@ def with_value(path: str, value: object) -> Pairing:
     return dks.put(dks.full(), dks.steps(path), value)
 
 
-def run_group(group: str) -> dict[str, dict]:
+def row_kinds(row: Row, whole: bool = False) -> list[str]:
+    """The kinds an entry of `row` takes: not `whole`, the one that runs at the place (`KEPT`), or every kind where
+    a check of its own reads it."""
+    every = whole or own(row)
+    return [k for k in KINDS if (every or k == KEPT) and not (row.str_ok and k in STR_KINDS)]
+
+
+def container_kinds(row: Row, whole: bool = False) -> list[str]:
+    """The values `row`'s collection is replaced by (a set of tiers is a collection of tiers: its members are
+    judged), as `row_kinds` chooses them."""
+    every = whole or own(row)
+    return [
+        k
+        for k in NOT_COLLECTIONS
+        if (every or k == KEPT_CONTAINER) and not (row.path == "tiers.tiers" and k == "a set")
+    ]
+
+
+def single_kinds(one: Single, whole: bool = False) -> list[str]:
+    """The kinds a part takes: not `whole`, `KEPT`, and none where an entry point takes none for a part not given
+    (an accepted value is never pruned)."""
+    return [k for k in KINDS if whole or k == KEPT or (k == "none" and one.absent)]
+
+
+def run_group(group: str, whole: bool = False) -> dict[str, dict]:
     out: dict[str, dict] = {}
+
+    def follow(value: object) -> object:
+        """The value whose readers are followed (`dks.reading`): none in the whole matrix."""
+        return dks.UNSEEN if whole else value
+
     for row in ROWS:
         if row.group != group:
             continue
-        for kind, value in hostile(row.cls).items():
-            if row.str_ok and kind in STR_KINDS:
-                continue
-            out[f"{row.path}|{kind}"] = observe(with_entry(row, value), row.points)
-        for kind, value in NOT_COLLECTIONS.items():
-            if row.path == "tiers.tiers" and kind == "a set":
-                continue  # a set of tiers is a collection of tiers: its members are judged
-            out[f"{row.path}|container|{kind}"] = observe(with_value(row.path, value), row.points)
         entry = dks.get(dks.full(), [*dks.steps(row.path), ("idx", 0)])
+        values = hostile(entry)
+        for kind in row_kinds(row, whole):
+            value = values[kind]
+            out[f"{row.path}|{kind}"] = observe(with_entry(row, value), row.points, follow(value))
+        for kind in container_kinds(row, whole):
+            value = NOT_COLLECTIONS[kind]
+            out[f"{row.path}|container|{kind}"] = observe(
+                with_value(row.path, value), row.points, follow(value)
+            )
         if not isinstance(entry, str):
             out[f"{row.path}|subclass"] = observe(with_entry(row, subclass_of(entry)), row.points)
     for one in SINGLES:
         if one.group != group:
             continue
-        for kind, value in hostile(one.cls).items():
-            out[f"{one.path}|{kind}"] = observe(with_value(one.path, value), one.points)
+        values = hostile(dks.get(dks.full(), dks.steps(one.path)))
+        for kind in single_kinds(one, whole):
+            value = values[kind]
+            out[f"{one.path}|{kind}"] = observe(
+                with_value(one.path, value), one.points, follow(value)
+            )
     return out
 
 

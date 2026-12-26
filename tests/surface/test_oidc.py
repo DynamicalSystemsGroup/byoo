@@ -28,6 +28,7 @@ from byoo_surface.mcp.identity import MARKER_CLAIM
 from byoo_surface.mcp.server import Service, hosted_app
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
+from support import budgets
 from surface_kit import bindings_for, kind_installed, surface
 
 ISSUER = "https://issuer.example.test"
@@ -397,7 +398,7 @@ def test_R11_an_unknown_key_id_while_a_refresh_is_in_flight_is_refused_at_once()
     took = time.monotonic() - begun
     release.set()
     first.join(10)
-    assert took < 0.2, took
+    assert took < budgets.seconds(0.2), took
     assert len(p.fetched) == 1
 
 
@@ -424,7 +425,7 @@ def test_R11_a_held_key_past_its_time_to_live_verifies_at_once_while_the_issuer_
     took = time.monotonic() - begun
     release.set()
     v.keys.settle(10)
-    assert took < 0.2, took
+    assert took < budgets.seconds(0.2), took
     assert len(p.fetched) == 2  # the refresh ran, behind
 
 

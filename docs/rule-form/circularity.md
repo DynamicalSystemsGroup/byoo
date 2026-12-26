@@ -1,8 +1,8 @@
 # The oracle is not the loader: where the stand-in asks SCAT's checks (WP5e R-14, R-18)
 
-The differential test of WP5b (`tests/domain/test_differential.py`) proves that the shapes return what SCAT's check functions return. Its input graph is built by the stand-in loader (`tests/domain/scat_records.py`), and the stand-in asks SCAT's check context (`Ctx`, `scat_tools/checks/ctx.py`) for part of what it states. So the oracle takes part in building the input it is judged on. This record lists every such call, by file and line, and says what the adapter (`tests/domain/scat_vault_adapter.py`) does instead. The adapter reaches a vault through SCAT's `read_vault` and the readers of SCAT's loading layer, imports nothing from `scat_tools.checks` and makes no call to `Ctx`; `tests/domain/test_real_loader.py` replays the differential over it, for all 31 shapes over the loader facts L1 to L13 (WP5e-U6b: the adapter states L7 to L13 as it states L1 to L6).
+The differential test of WP5b (`tests/domain/test_differential.py`) proves that the shapes return what SCAT's check functions return. Its input graph is built by the stand-in loader (`tests/domain/scat_stand_in.py`), and the stand-in asks SCAT's check context (`Ctx`, `scat_tools/checks/ctx.py`) for part of what it states. So the oracle takes part in building the input it is judged on. This record lists every such call, by file and line, and says what the adapter (`tests/domain/scat_vault_adapter.py`) does instead. The adapter reaches a vault through SCAT's `read_vault` and the readers of SCAT's loading layer, imports nothing from `scat_tools.checks` and makes no call to `Ctx`; `tests/domain/test_real_loader.py` replays the differential over it, for all 31 shapes over the loader facts L1 to L13 (WP5e-U6b: the adapter states L7 to L13 as it states L1 to L6).
 
-Lines are those of `scat_records.py` and `scat_differential.py` on branch WP5e-U6a, from `3ba27274`. Check them with
+Lines are those of `scat_records.py` (the file is now `scat_stand_in.py`) and `scat_differential.py` on branch WP5e-U6a, from `3ba27274`. Check them with
 
 ```
 grep -n "scat_tools.checks\|ctx\." tests/domain/scat_records.py
@@ -11,7 +11,7 @@ grep -n "ctx\|Ctx\|is_missing\|PAGE_TYPES" tests/domain/scat_records.py
 
 **Count, as found.** The first command prints 14 lines: 2 imports and 12 lines that call `ctx.` (the scope's "13" counts one more). The second prints 35 lines that name the check context or a check helper: the 14, the construction `Ctx(vault, as_done)` (:107), 3 uses of `is_missing` (:98, :141, :189), 1 use of `PAGE_TYPES` (:41), and 16 lines that only carry `ctx` as an argument or parameter (:142, :146, :152, :176, :190, :191, :197, :204, :234, :248, :250, :257, :267, :276, :279, :293). The scope's "19 lines use check helpers" does not match any single count; the table below accounts for all 35.
 
-## 1. The stand-in (`scat_records.py`)
+## 1. The stand-in (`scat_stand_in.py`)
 
 | Line | Call into SCAT's check logic | What it answers | What the adapter does instead |
 |---|---|---|---|
@@ -29,7 +29,7 @@ grep -n "ctx\|Ctx\|is_missing\|PAGE_TYPES" tests/domain/scat_records.py
 | 301 | `ctx.type_key(pages[0])` | the type key of the page `broader` reaches, None when not a Markdown page type | `pages[0].type_key != page.type_key`: the page's own property (equal for a page that is typed) |
 | the 16 lines that pass `ctx` along | the context is an argument of `reference`, `resolve`, `link_list`, `table_facts`, `told_names`, `broader_valid` | nothing of their own | the functions take the `Vault`, which is all they read of the context |
 
-### The facts L7 to L13 of the stand-in (appended by WP5e-U5, `scat_records.py`)
+### The facts L7 to L13 of the stand-in (appended by WP5e-U5, `scat_stand_in.py`)
 
 The stand-in's `loader_facts` builds `Ctx(vault, as_done)` (:532) and passes it to the builders of L10 to L12. What each asks of it, and what the adapter does instead:
 
@@ -49,7 +49,7 @@ These are not input builders. They are the oracle's side, and the part of the ha
 | 28, 202 | `checks_run._run(...)`: SCAT's check functions, the oracle | oracle | run first, by `record_oracle` in `test_real_loader.py`, and recorded before any stub of `Ctx` is installed |
 | 29, 214 | `NODE_TYPES`: whether a call runs the vault rules (`whole_run`) | oracle's scope of a call | used by `compare` to decide which findings belong to a call, the same rule on every side |
 | 30, 147 | `REGISTRY`: rule metadata (ids, tiers, status behaviour) handed to `conform` | output of the shapes, not the input graph | shared: the severity of a shape's finding by status is read from SCAT's registry, as in the oracle. Not an input; named here so it is not a hidden dependency |
-| 185 | `scat_records.records(...)`: the stand-in builds the input | input | the replay builds the stand-in's graphs only to compare them with the adapter's (and to keep WP5b's result); the findings over the adapter's graphs are the ones that answer R-14 |
+| 185 | `scat_stand_in.records(...)`: the stand-in builds the input | input | the replay builds the stand-in's graphs only to compare them with the adapter's (and to keep WP5b's result); the findings over the adapter's graphs are the ones that answer R-14 |
 
 ## 3. What the adapter still shares with SCAT
 

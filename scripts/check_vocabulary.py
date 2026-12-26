@@ -110,6 +110,10 @@ provenance, an explicit key of YAML): never scanned. `base word`: the glossary h
 does not list it, since it is the base's own (the records' `SignOff`, PC-26). The rulings are in
 docs/glossary/alignment.md (`## Vocabulary collisions`), and a test pins that list to this one."""
 
+REGISTRY_PACKAGE = "byoo_registry"
+"""The importable name of the registry (`packages/byoo-registry`), which ships the pairing `agentic-glossary`:
+imported by no part of the base. Its own words are the entries' and DCAT's; it declares none to scan."""
+
 ANT_COLLISIONS = {
     "label": "declared",
     "description": "declared",
@@ -562,6 +566,7 @@ def scan_imports(base: Path) -> list[str]:
                     ANT_ENTRY_PACKAGE,
                     AGENTIC_ENTRY_PACKAGE,
                     GLOSSARY_ENTRY_PACKAGE,
+                    REGISTRY_PACKAGE,
                 }:
                     problems.append(
                         f"{rel}:{node.lineno}: imports {name} (the base imports no pairing)"

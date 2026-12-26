@@ -10,7 +10,8 @@ import tracemalloc
 
 import pytest
 import surface_layer
-import surface_producers  # noqa: F401 (puts tests/shown on the path)
+import surface_producers  # noqa: F401 (registers the surface's drivers)
+from support import budgets
 
 # isort: split
 
@@ -104,7 +105,9 @@ def test_the_count_of_a_wide_argument_holds_memory_to_the_values_it_counts_not_t
     finally:
         tracemalloc.stop()
     assert over
-    assert peak <= 20 * 10**6, f"the count held {peak / 1e6:.0f} MB for a limit of {CAP} values"
+    assert peak <= budgets.held_under(20 * 10**6), (
+        f"the count held {peak / 1e6:.0f} MB for a limit of {CAP} values"
+    )
 
 
 # ---- the store setting --------------------------------------------------------------------------------------
@@ -127,7 +130,9 @@ def test_a_store_setting_raises_the_limit_and_lowers_it(tmp_path):
     assert not _counted(_call(lowered, 50)) and _counted(_call(lowered, 51))
 
 
-@pytest.mark.parametrize("value", [0, -1, 1.5, "12", True, 10**9 + 1, 10**30], ids=repr)
+@pytest.mark.parametrize(
+    "value", [0, -1, 1.5, "12", True, layer_store.CALL_VALUES_MAX + 1, 10**30], ids=repr
+)
 def test_a_setting_that_is_no_whole_number_in_range_is_refused_naming_the_setting(tmp_path, value):
     _have()
     with pytest.raises(Stop) as refused:
@@ -139,14 +144,17 @@ def test_a_setting_that_is_no_whole_number_in_range_is_refused_naming_the_settin
 
 def test_the_largest_setting_is_taken_and_set_limits_checks_it(tmp_path):
     _have()
-    store = GitStore(tmp_path / "s", call_values=10**9)
-    assert store.call_values == 10**9 and GitStore(tmp_path / "t").call_values == CAP
+    largest = layer_store.CALL_VALUES_MAX
+    store = GitStore(tmp_path / "s", call_values=largest)
+    assert store.call_values == largest and GitStore(tmp_path / "t").call_values == CAP
     with pytest.raises(Stop):
         store.set_limits(call_values=0)
-    assert store.call_values == 10**9
+    assert store.call_values == largest
 
 
-@pytest.mark.parametrize("text", ["0", "-5", "1.5", "12x", "", " 7", str(10**30), "1000000001"])
+@pytest.mark.parametrize(
+    "text", ["0", "-5", "1.5", "12x", "", " 7", str(10**30), str(layer_store.CALL_VALUES_MAX + 1)]
+)
 def test_an_invalid_variable_is_refused_naming_the_variable(text):
     _have()
     with pytest.raises(Stop) as refused:
@@ -181,8 +189,12 @@ def test_the_hosted_entry_refuses_what_a_body_of_4_mib_can_hold_at_once_and_with
     got = post(tool, arguments)
     assert not got.get("killed"), "the entry grew past a gigabyte"
     assert got["status"] == 200 and "call_values" in got["reply"], got["reply"][:300]
-    assert got["seconds"] <= 1.0, f"{got['seconds']:.1f} s: the body itself takes about 0.2"
-    assert got["grew_mb"] <= 220, f"grew {got['grew_mb']:.0f} MB: the body is parsed in about 175"
+    assert got["seconds"] <= budgets.seconds(1.0), (
+        f"{got['seconds']:.1f} s: the body itself takes about 0.2"
+    )
+    assert got["grew_mb"] <= budgets.held_under(220 * 10**6) / 10**6, (
+        f"grew {got['grew_mb']:.0f} MB: the body is parsed in about 175"
+    )
 
 
 # ---- the body limit of the hosted entry ----------------------------------------------------------------------

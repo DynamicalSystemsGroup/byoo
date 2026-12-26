@@ -25,6 +25,7 @@ from byoo_surface.stores.git import GitStore
 from forms_kit import SCAT_BUNDLE, SCAT_FORM
 from probes_kit import CASE, found_of, one_line, opened, started, tree_hash
 from scat_tools import vault
+from support.hostile import impostor
 from surface_kit import ANA, BOT, SEED, bindings_for, surface
 
 PAIRS = {
@@ -316,10 +317,6 @@ def test_R10_a_hostile_instance_name_is_held_inside_the_store_s_root(tmp_path):
         assert _outside_digest(tmp_path) == before, ascii(inst)[:40]
 
 
-class _Text(str):
-    pass
-
-
 def test_R10_an_attachment_reads_back_as_landed_or_is_refused_on_one_line(tmp_path):
     cases = {
         "tuple": (1, 2), "nested-tuple": ((1, 2), [3, (4,)]), "frozenset": frozenset({"a"}), "set": {1, 2},
@@ -331,7 +328,11 @@ def test_R10_an_attachment_reads_back_as_landed_or_is_refused_on_one_line(tmp_pa
         "list-of-bytes": [b"a"], "huge": "x" * 10**6, "unicode": "\u0301e\U0001f600",
         "emoji-mark": "=json:\U0001f600",
     }  # fmt: skip
-    refused = {"none": None, "subclass": _Text("hello"), "subclass-mark": _Text("=json:1")}
+    refused = {
+        "none": None,
+        "subclass": impostor("a subclass of str", "hello"),
+        "subclass-mark": impostor("a subclass of str", "=json:1"),
+    }
     for i, (label, value) in enumerate({**cases, **refused}.items()):
         root = tmp_path / f"s{i}"
         s = opened(root, kind="scat", instance="s-1")

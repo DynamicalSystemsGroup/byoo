@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import Any
 
+from byoo.kinds_of import kind_among
 from byoo.process.permission import Permissions
 from byoo.process.refusal import Refusal, RefusalKind
 from byoo.shown import LISTED, quoted, shown_name, shown_names
@@ -50,7 +51,7 @@ def _shown(value: Any) -> str:
         return f"bytes of {len(value)} bytes"
     if t is dict:
         return f"a dict of {dict.__len__(value)} entries"
-    if t in _COUNTED:
+    if kind_among(t, tuple(_COUNTED)):
         return f"a {_COUNTED[t]} of {t.__len__(value)} items"
     name = type.__dict__["__name__"].__get__(t, type)
     name = str.__str__(name) if issubclass(type(name), str) else "an unnamed kind"

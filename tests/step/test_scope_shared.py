@@ -19,6 +19,7 @@ import pytest
 from ant_entry import cases as ant_cases
 from ant_entry import domain as ant_domain
 from rdflib import URIRef
+from support import sizes
 
 from byoo.assembly.domain import DomainDeclaration, TypeDecl
 from byoo.process import (
@@ -413,7 +414,7 @@ REFUSED = {
     "an entry with a control character": (sheet("c1", ["a\x00b"]), "view", "printable"),
     "an entry with a lone surrogate": (sheet("c1", ["a\ud800b"]), "view", "printable"),
     "an entry of 1001 characters": (sheet("c1", ["x" * 1001]), "view", "1000"),
-    "an entry of a million characters": (sheet("c1", ["x" * 1_000_000]), "view", "1000"),
+    "an entry of a million characters": (sheet("c1", ["x" * sizes.FAR_OVER_TEXT]), "view", "1000"),
     "a tuple": (sheet("c1", ("v1", "v2")), "view", "`tuple`"),
     "a set": (sheet("c1", {"v1", "v2"}), "view", "`set`"),
     "a frozenset": (sheet("c1", frozenset({"v1"})), "view", "`frozenset`"),
@@ -427,7 +428,7 @@ REFUSED = {
     "an entry whose comparison raises": (sheet("c1", ["v1", Boom()]), "view", "Boom"),
     "a deeply nested entry": (sheet("c1", [[[[[[["v1"]]]]]]]), "view", "`list`"),
     "a long entry ahead of a bad one": (sheet("c1", ["y" * 5000, 3]), "view", "1000"),
-    "a very long list of one text twice": (sheet("c1", ["v"] * 200_000), "view", "`v`"),
+    "a very long list of one text twice": (sheet("c1", ["v"] * (200_000)), "view", "`v`"),
     "a very long list with a bad last entry": (
         sheet("c1", [f"m{i}" for i in range(200_000)] + [3]),
         "view",

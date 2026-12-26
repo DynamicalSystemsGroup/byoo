@@ -28,7 +28,6 @@ import os
 import signal
 import stat
 import subprocess
-import sys
 import time
 from pathlib import Path
 
@@ -41,12 +40,11 @@ from byoo_surface.layer.refusals import BAD_ARGUMENTS, RAISED, Stop, SurfaceErro
 from byoo_surface.mcp import __main__ as mcp_main
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
-from probes_kit import one_line, opened, started
-from surface_kit import ANA, ROOT
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
+from child import run_child
 from platform_probes import processes_with, was_killed
+from probes_kit import one_line, opened, started
+from support import budgets
+from surface_kit import ANA, ROOT
 
 INSTANCE = "hung"
 HERE = Path(__file__).parent
@@ -426,32 +424,21 @@ def test_a_loop_of_folders_under_the_refs_ends_a_read_or_a_landing_in_a_bounded_
     repo = Path(s.store.repository(INSTANCE).path)
     _loop(repo)
     before = _kept(root)
-    env = {**os.environ, "PYTHONPATH": str(HERE)}
     try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, str(root), INSTANCE, what],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=12,
-            env=env,
-            cwd=tmp_path,
-        )
-        stopped = None
-    except subprocess.TimeoutExpired:
-        stopped = "the read did not end within 12 s: the loop hangs git"
+        done = run_child(CHILD, args=[str(root), INSTANCE, what], timeout=12, cwd=tmp_path)
     finally:
         for pid in _strays(
             repo
         ):  # the hung git of an unfixed store: made by this test, stopped by it
             os.kill(pid, signal.SIGKILL)
-    assert stopped is None, stopped
-    assert done.returncode == 0, done.stderr[-500:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+    assert done.outcome != "timed out", "the read did not end within 12 s: the loop hangs git"
+    assert done.outcome == "ok", done.stderr[-500:]
+    out = done.data
     assert out["type"] == "SurfaceError" and out["kind"] == RAISED, out
     one_line(out["found"])
     assert "`git for-each-ref`" in out["found"] and "`git_timeout`" in out["found"], out
-    assert 0.9 < out["took"] < 6, out
+    # 0.9 is a floor, not a budget: the refusal must have waited out the 1 s `git_timeout`
+    assert 0.9 < out["took"] < budgets.seconds(6), out
     assert _strays(repo) == [], "a git process is left running"
     assert _kept(root) == before
 

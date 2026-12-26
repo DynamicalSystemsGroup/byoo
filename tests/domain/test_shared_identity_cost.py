@@ -6,15 +6,11 @@ it, and the message of an ordinary group is as it was."""
 
 from __future__ import annotations
 
-import os
-import subprocess
-import sys
-from pathlib import Path
+from child import run_child
+from support import budgets
 
 from byoo.domain import Domain, FieldDecl, Record, RecordTypeDecl, load_registry, run
 from byoo.shown import TEXT_BOUND, bounded_text, joined
-
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
 SETUP = """
 import sys, time
@@ -40,23 +36,15 @@ print(len(got), max(len(f.message) for f in got), len({f.message for f in got}),
 
 
 def test_8000_records_sharing_an_identity_with_900_character_ids_are_checked_in_under_two_seconds():
-    try:
-        out = subprocess.run(
-            [sys.executable, "-c", RUN],
-            capture_output=True,
-            text=True,
-            timeout=10,
-            check=True,
-            env={**os.environ, "PYTHONPATH": SUPPORT},
-        )
-    except subprocess.TimeoutExpired:
-        raise AssertionError("the check did not finish within 10 seconds") from None
+    out = run_child(RUN, timeout=10)
+    assert out.outcome != "timed out", "the check did not finish within its time limit"
+    assert out.returncode == 0, out.stderr[-3000:]
     count, longest, distinct, took, rss = out.stdout.split()
     assert int(count) == 8000
     assert int(longest) <= TEXT_BOUND
     assert int(distinct) == 1  # one text for the group
-    assert float(took) < 2, took
-    assert int(rss) < 10**9, rss
+    assert float(took) < budgets.seconds(2), took
+    assert int(rss) < budgets.held_under(10**9), rss
 
 
 def group(ids):

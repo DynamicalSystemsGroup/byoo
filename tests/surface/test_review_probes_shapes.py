@@ -22,6 +22,7 @@ from byoo_surface.mcp import sdk
 from byoo_surface.stores.git import GitStore
 from forms_kit import ANT_BUNDLE
 from probes_kit import CASE, found_of, one_line, started, tree_hash
+from support.hostile import impostor
 from surface_kit import ANA, BOT, ROLES, surface
 from test_hosted_git import hosted
 
@@ -250,10 +251,6 @@ def test_R9_through_the_command_line_a_strange_key_is_one_bounded_line_with_no_e
     assert tree_hash(tmp_path / "s") == landed
 
 
-class _Text(str):
-    pass
-
-
 def _library_cases() -> dict:
     cyclic = {"@value": "x"}
     cyclic["self"] = cyclic
@@ -287,9 +284,9 @@ def _library_cases() -> dict:
         "empty-lang": {"@value": "x", "@language": ""},
         "empty-type": {"@value": "x", "@type": ""},
         "empty-id": {"@id": ""},
-        "subclass-value": {"@value": _Text("x")},
-        "subclass-id": {"@id": _Text("urn:x:y")},
-        "subclass-key": {_Text("@value"): "x"},
+        "subclass-value": {"@value": impostor("a subclass of str", "x")},
+        "subclass-id": {"@id": impostor("a subclass of str", "urn:x:y")},
+        "subclass-key": {impostor("a subclass of str", "@value"): "x"},
         "int-key": {1: "x", "@value": "x"},
         "tuple-key": {("a",): 1, "@value": "x"},
         "cyclic": cyclic,

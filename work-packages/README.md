@@ -12,7 +12,7 @@ The repository is built as supervisor-gated work packages, following the supervi
 ## Roles and records
 
 - **Supervisor (accountable):** Michael Zargham (`mzargham`).
-- **Approval and acceptance records:** verbal, quoted verbatim with the time in `WPn-decisions.md` (the mission's in `MISSION-decisions.md`), per OD-7.
+- **Approval and acceptance records:** verbal, quoted verbatim with the time in `WPn-decisions.md` (the mission's in `MISSION-2-decisions.md`; the first mission's in `MISSION-decisions.md`), per OD-7.
 - **Hierarchy:** `ORG.md` (chief engineer → ACE → PM → activity-specific agents).
 - **Files per package:** `WPn-scope-of-work.md` (template in `scope-of-work`), `WPn-review.md` (template in `work-acceptance`), `WPn-decisions.md` (verbatim records).
 - **Decision loop:** only problem-level questions to the supervisor, one at a time, with plain options. Details become *(default)* items. Never defer or drop an item on the agent's own judgement. Quote answers verbatim.

@@ -25,13 +25,13 @@ change.
 from __future__ import annotations
 
 import collections
-import dataclasses
 import hashlib
 import random
 import unicodedata
 from datetime import UTC, datetime, timedelta, timezone
 
 import pytest
+from support.hostile import CALLS, DcGetattr, TickDict, TickList, impostor
 
 from byoo.records import (
     KINDS,
@@ -49,6 +49,7 @@ from byoo.records import (
     reconcile_records,
     to_turtle,
 )
+from byoo.records import kinds as kinds_module
 from byoo.records.kinds import build
 from byoo.shown import TEXT_BOUND
 
@@ -56,12 +57,13 @@ AT = "2026-01-01T00:00:00+00:00"
 ID_A = "a" * 32
 ID_B = "b" * 32
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
-SUBCLASS_STR = 50_000
 
 
 class Tripwire:
     def __init__(self) -> None:
-        self.ran: list[str] = []
+        self.ran: list[str] = (
+            CALLS  # the one record of calls, `support.hostile`'s values write in it too
+        )
 
     def tick(self, name: str) -> None:
         self.ran.append(name)
@@ -126,72 +128,21 @@ ticking(
 )
 
 
-class TickFloat(float):
-    pass
-
-
-ticking(TickFloat, "__repr__", "__str__", "__format__", "__float__", "__eq__", "__hash__")
-
-
-@dataclasses.dataclass(frozen=True)
-class DcGetattr:
-    a: object = "x" * 5000
-
-    def __getattribute__(self, name):
-        TRIPWIRE.tick("DcGetattr.__getattribute__")
-        raise RuntimeError("getattribute")
-
-
-class TickList(list):
-    pass
-
-
-ticking(TickList, "__iter__", "__len__", "__getitem__", "__contains__", "__eq__")
-
-
-class TickTuple(tuple):
-    pass
-
-
-ticking(TickTuple, "__iter__", "__len__", "__getitem__", "__contains__")
-
-
-class TickSet(set):
-    pass
-
-
-ticking(TickSet, "__iter__", "__len__", "__contains__")
-
-
-class TickFrozenset(frozenset):
-    pass
-
-
-ticking(TickFrozenset, "__iter__", "__len__", "__contains__")
-
-
-class TickDict(dict):
-    pass
-
-
-ticking(TickDict, "items", "keys", "values", "__iter__", "__len__", "__getitem__", "get")
-
-
-def long_str() -> TickStr:
-    return TickStr("s" * SUBCLASS_STR)
-
-
 # the labels of the parked property test of the base, for the values it hands a driver
-HOSTILE = {
-    "a str subclass": lambda: TickStr("sub"),
-    "a long str subclass": long_str,
-    "an int subclass": lambda: TickInt(7),
-    "a huge int subclass": lambda: TickInt(10**5000),
-    "a float subclass": lambda: TickFloat(1.5),
-    "a dataclass whose __getattribute__ raises": DcGetattr,
-    "a list subclass whose iteration raises": lambda: TickList(["x" * 5000]),
-    "a dict subclass whose items raise": lambda: TickDict(a="x" * 5000),
+HOSTILE = {  # `support.hostile`'s, but for the int subclass, this file's own (its methods raise)
+    name: lambda name=name: impostor(name, "sub")
+    for name in (
+        "a str subclass",
+        "a long str subclass",
+        "an int subclass",
+        "a huge int subclass",
+        "a float subclass",
+        "a dataclass whose __getattribute__ raises",
+        "a list subclass whose iteration raises",
+        "a dict subclass whose items raise",
+    )
 }
+HOSTILE["an int subclass"] = lambda: TickInt(7)
 NOT_TEXT = [k for k in HOSTILE if "str subclass" not in k]
 LABELS = list(HOSTILE)
 
@@ -266,7 +217,10 @@ def is_exactly_str(value) -> bool:
 # ---- R1: the instant -------------------------------------------------------------------------------------
 
 
-@pytest.mark.parametrize("label", ["a str subclass", "a long str subclass"])
+# each entry is tried with one impostor of each kind; every one is tried at the rule every entry asks (`_is_text`,
+# `_id_items`). The entries that read a name of a history (`heads_of`, `Names`, the status reader) and the Turtle
+# writer's test of a value have exact tests of their own and keep their every impostor.
+@pytest.mark.parametrize("label", ["a str subclass"])
 def test_an_instant_that_is_a_str_subclass_and_no_time_is_refused_and_none_of_its_methods_runs(
     label, store
 ):
@@ -327,16 +281,19 @@ def test_a_record_compared_with_a_value_whose_attributes_raise_runs_none_of_them
 # ---- R4: a list of ids is an exact container, read by its own base type --------------------------------
 
 
-CONTAINERS = {
-    "a list subclass": lambda: TickList([ID_A]),
-    "a tuple subclass": lambda: TickTuple((ID_A,)),
-    "a set subclass": lambda: TickSet({ID_A}),
-    "a frozenset subclass": lambda: TickFrozenset({ID_A}),
-    "a dict subclass": lambda: TickDict({ID_A: 1}),
+CONTAINERS = {  # `support.hostile`'s, each holding one id
+    name: lambda name=name: impostor(name, ID_A)
+    for name in (
+        "a list subclass",
+        "a tuple subclass",
+        "a set subclass",
+        "a frozenset subclass",
+        "a dict subclass",
+    )
 }
 
 
-@pytest.mark.parametrize("kind", CONTAINERS)
+@pytest.mark.parametrize("kind", ["a dict subclass"])
 def test_a_subclass_of_a_container_is_refused_as_a_list_of_ids_by_its_kind_and_none_of_it_runs(
     kind, store
 ):
@@ -351,9 +308,7 @@ def test_a_subclass_of_a_container_is_refused_as_a_list_of_ids_by_its_kind_and_n
         assert outcome.required == "a list of record ids", outcome.required
 
 
-@pytest.mark.parametrize(
-    "label", ["a list subclass whose iteration raises", "a dict subclass whose items raise"]
-)
+@pytest.mark.parametrize("label", ["a dict subclass whose items raise"])
 def test_a_hostile_list_or_dict_subclass_is_refused_and_none_of_it_runs(label):
     v = HOSTILE[label]()
     got = {"build": run(build, KINDS, "StatusChange", change(after=v))}
@@ -401,11 +356,9 @@ def after_of(raw):
     return got.get("after")
 
 
-STANDARD = {
-    "a deque": lambda ids: collections.deque(ids),
-    "a deque with a maxlen": lambda ids: collections.deque(ids, maxlen=10),
-    "the keys of a dict": lambda ids: dict.fromkeys(ids, 1).keys(),
-    "the values of a dict": lambda ids: {i: i for i in ids}.values(),
+STANDARD = {  # `support.hostile`'s, built from the ids
+    name: lambda ids, name=name: impostor(name, ids)
+    for name in ("a deque", "a deque with a maxlen", "the keys of a dict", "the values of a dict")
 }
 
 
@@ -416,7 +369,7 @@ def test_an_exact_deque_or_dict_view_of_ids_is_a_list_of_ids_as_a_list_of_them_i
     assert not TRIPWIRE.ran
 
 
-@pytest.mark.parametrize("kind", STANDARD)
+@pytest.mark.parametrize("kind", ["a deque"])
 def test_an_exact_deque_or_dict_view_with_a_bad_id_is_refused_as_that_bad_id_is_in_a_list(kind):
     ids = [ID_A, "not an id", 5]
     want = run(build, KINDS, "StatusChange", change(after=ids))
@@ -461,10 +414,16 @@ def test_a_huge_deque_of_ids_is_read_once_and_gives_the_ids_sorted():
     assert got == tuple(ids)
 
 
+NOT_IDS = {  # a value whose members are no ids, and the first of them, as the refusal shows it
+    "bytes": (b"abc", "97"),
+    "bytearray": (bytearray(b"ab"), "97"),
+    "range": (range(3), "0"),
+    "range of two digits": (range(5, 15), "10"),
+}
+
+
 @pytest.mark.parametrize(
-    ("raw", "found"),
-    [(b"abc", "97"), (bytearray(b"ab"), "97"), (range(3), "0"), (range(5, 15), "10")],
-    ids=["bytes", "bytearray", "range", "range of two digits"],
+    ("raw", "found"), [NOT_IDS["range of two digits"]], ids=["range of two digits"]
 )
 def test_bytes_and_a_range_are_refused_as_ids_that_are_no_ids_as_they_were(raw, found):
     got = run(build, KINDS, "StatusChange", change(after=raw))
@@ -537,7 +496,7 @@ def test_a_record_made_of_str_subclasses_is_written_read_and_reconciled_with_non
 # ---- R6: a kind that is no text is refused before it is looked up -----------------------------------------
 
 
-@pytest.mark.parametrize("label", NOT_TEXT)
+@pytest.mark.parametrize("label", ["a huge int subclass"])
 def test_a_record_whose_kind_is_no_text_is_refused_as_not_in_the_registry_without_hashing_it(label):
     try:
         record = Record(HOSTILE[label](), {"at": AT})
@@ -701,6 +660,86 @@ def test_a_record_made_by_hand_with_a_value_that_is_no_text_is_not_written_and_n
     got = run(to_turtle, record)
     held(label, {"to_turtle": got})
     assert isinstance(got, StoreError), type(got).__name__
+
+
+# ---- every impostor at the rule every entry asks
+
+IDS_IMPOSTORS = {
+    **CONTAINERS,
+    **{
+        k: HOSTILE[k]
+        for k in ("a list subclass whose iteration raises", "a dict subclass whose items raise")
+    },
+}
+READ = {  # an exact collection is read as its members, in order, by its own type's iterator
+    **{k: lambda k=k: STANDARD[k]([ID_A, "not an id", 5]) for k in STANDARD},
+    **{k: lambda k=k: NOT_IDS[k][0] for k in NOT_IDS},
+}
+
+
+@pytest.mark.parametrize("label", LABELS)
+def test_the_text_rule_judges_every_impostor_by_its_type_alone(label):
+    assert kinds_module._is_text(HOSTILE[label]()) is ("str subclass" in label)
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+
+
+@pytest.mark.parametrize("kind", IDS_IMPOSTORS)
+def test_the_ids_rule_refuses_every_subclass_of_a_container_and_none_of_it_runs(kind):
+    assert kinds_module._id_items(IDS_IMPOSTORS[kind]()) is None
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
+
+
+@pytest.mark.parametrize("kind", READ)
+def test_the_ids_rule_reads_an_exact_collection_as_its_members(kind):
+    raw = READ[kind]()
+    assert kinds_module._id_items(raw) == list(raw)
+
+
+# ---- each entry judges the kind at the package's one rule for it, never by a check of its own
+
+INSTANT = {  # the entries that read an instant
+    "normalise_instant": lambda v, r, s: normalise_instant(v),
+    "build": lambda v, r, s: build(KINDS, "Waiver", waiver(at=v)),
+    "append": lambda v, r, s: s.append("Waiver", **waiver(at=v)),
+    "status_change": lambda v, r, s: s.status_change("s", "t", at=v),
+}
+KIND = {  # the entries that look up a kind (`r` is a record of that kind)
+    "to_turtle": lambda v, r, s: to_turtle(r),
+    "field_types": lambda v, r, s: KINDS.field_types(v),
+    "getitem": lambda v, r, s: KINDS[v],
+    "contains": lambda v, r, s: v in KINDS,
+    "build": lambda v, r, s: build(KINDS, v, {"at": AT}),
+}
+IDS = {  # the entries that read a list of ids
+    "build": lambda v, r, s: build(KINDS, "StatusChange", change(after=v)),
+    "append": lambda v, r, s: s.append("StatusChange", **change(after=v)),
+}
+ROUTES = [  # each entry, the rule it asks (`_is_text` of a text, `_id_items` of a list of ids), the value kept
+    pytest.param(rule, kept, call, id=f"{what}, {site}")
+    for what, rule, kept, calls in (
+        ("the instant", "_is_text", "a str subclass", INSTANT),
+        ("the kind", "_is_text", "a huge int subclass", KIND),
+        ("the ids", "_id_items", "a dict subclass", IDS),
+    )
+    for site, call in calls.items()
+]
+
+
+@pytest.mark.parametrize(("rule", "kept", "call"), ROUTES)
+def test_each_entry_asks_the_packages_rule_of_the_kind(rule, kept, call, store, monkeypatch):
+    value = {**HOSTILE, **CONTAINERS}[kept]()
+    record = Record(value, {"at": AT})
+    seen = []
+    real = getattr(kinds_module, rule)
+
+    def spy(v, *args, **kwargs):
+        seen.append(v)
+        return real(v, *args, **kwargs)
+
+    monkeypatch.setattr(kinds_module, rule, spy)
+    run(call, value, record, store)
+    assert any(v is value for v in seen), (rule, kept)
+    assert not TRIPWIRE.ran, TRIPWIRE.ran[:5]
 
 
 # ---- the ordinary values of the package are as they were -------------------------------------------------

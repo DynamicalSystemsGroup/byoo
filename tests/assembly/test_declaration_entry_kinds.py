@@ -18,17 +18,15 @@ of cases runs in a child process killed after 10 s (and by itself above 1 GB).
 
 from __future__ import annotations
 
-import functools
-import json
 import re
-import subprocess
-import sys
 import unicodedata
 from dataclasses import replace
 from pathlib import Path
 
 import declaration_entries_support as des
 import pytest
+from child import run_child
+from support import budgets
 
 from byoo.assembly import check
 from byoo.shown import TEXT_BOUND
@@ -39,16 +37,7 @@ LIMIT_S = 10
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 
 _CHILD = """
-import json, os, sys, threading, time
-sys.path.insert(0, {support!r})
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > 1 << 30:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-sys.path.insert(0, {here!r})
+import json
 import declaration_entries_support as des
 print(json.dumps(des.run_group({group!r})))
 """
@@ -68,32 +57,30 @@ RUNTIME = {
 }
 
 
-@functools.cache
-def outcomes(group: str) -> dict | str:
+def outcome(group: str) -> dict | str:
     """What each entry point did with each case of a group, run in a child process; or why the child gave none."""
-    try:
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                _CHILD.format(here=str(HERE), support=str(HERE.parent / "support"), group=group),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(
+        _CHILD.format(group=group), timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING, paths=[HERE]
+    )
+    if done.outcome == "timed out":
         return f"the group {group} did not finish in {LIMIT_S} s (the child was killed)"
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         return f"the group {group} grew past 1 GB (the child stopped itself)"
-    if done.returncode != 0:
+    if done.outcome != "ok":
         return f"the child of the group {group} failed: {done.stderr[-1500:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
-def got(group: str, key: str) -> dict:
-    result = outcomes(group)
+@pytest.fixture(scope="module")
+def group_outcomes():
+    """What each group gave (`outcome`), each group run once for this module's tests; given back after them."""
+    held: dict = {}
+    yield lambda group: held[group] if group in held else held.setdefault(group, outcome(group))
+    held.clear()
+
+
+def got(group_outcomes, group: str, key: str) -> dict:
+    result = group_outcomes(group)
     assert isinstance(result, dict), result
     return result[key]
 
@@ -123,21 +110,14 @@ def unharmed(point: str, seen: dict) -> None:
             assert one_line(part), f"{point}: {part[:100]!r}"
 
 
-ROW_CASES = [
-    (row, kind)
-    for row in des.ROWS
-    for kind in des.hostile(row.cls)
-    if not (row.str_ok and kind in des.STR_KINDS)
-]
-CONTAINER_CASES = [
-    (row, kind)
-    for row in des.ROWS
-    for kind in des.NOT_COLLECTIONS
-    if not (
-        row.path == "tiers.tiers" and kind == "a set"
-    )  # a set of tiers is a collection of tiers
-]
-SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.hostile(one.cls)]
+ROW_CASES = [(row, kind) for row in des.ROWS for kind in des.row_kinds(row)]
+CONTAINER_CASES = [(row, kind) for row in des.ROWS for kind in des.container_kinds(row)]
+SINGLE_CASES = [(one, kind) for one in des.SINGLES for kind in des.single_kinds(one)]
+ROUTED = (
+    [(f"{r.path}|{k}", r, "entries") for r, k in ROW_CASES if not des.own(r)]
+    + [(f"{r.path}|container|{k}", r, "items") for r, k in CONTAINER_CASES if not des.own(r)]
+    + [(f"{o.path}|{k}", o, "single") for o, k in SINGLE_CASES if k == des.KEPT]
+)
 
 
 # ---- the matrix is the base's own
@@ -158,7 +138,8 @@ def test_the_collections_of_declarations_are_the_ones_the_base_holds():
 def test_every_row_of_the_matrix_is_a_place_of_the_full_pairing():
     import declared_kinds_support as dks
 
-    assert len(des.ROWS) >= 22 and len(ROW_CASES) >= 350
+    assert len(des.ROWS) >= 22 and sum(len(des.row_kinds(r, whole=True)) for r in des.ROWS) >= 350
+    assert {r.path for r, _ in ROW_CASES} == {r.path for r in des.ROWS}
     paths = [r.path for r in des.ROWS]
     assert len(paths) == len(set(paths))
     pairing = dks.full()
@@ -172,8 +153,8 @@ def test_every_row_of_the_matrix_is_a_place_of_the_full_pairing():
 
 
 @pytest.mark.parametrize(("row", "kind"), ROW_CASES, ids=[f"{r.path}|{k}" for r, k in ROW_CASES])
-def test_an_entry_that_is_no_declaration_is_one_reason_at_its_place(row, kind):
-    seen = got(row.group, f"{row.path}|{kind}")
+def test_an_entry_that_is_no_declaration_is_one_reason_at_its_place(row, kind, group_outcomes):
+    seen = got(group_outcomes, row.group, f"{row.path}|{kind}")
     for point in row.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -189,8 +170,10 @@ def test_an_entry_that_is_no_declaration_is_one_reason_at_its_place(row, kind):
 @pytest.mark.parametrize(
     ("row", "kind"), CONTAINER_CASES, ids=[f"{r.path}|container|{k}" for r, k in CONTAINER_CASES]
 )
-def test_a_collection_of_declarations_that_is_no_collection_is_a_reason_and_is_not_read(row, kind):
-    seen = got(row.group, f"{row.path}|container|{kind}")
+def test_a_collection_of_declarations_that_is_no_collection_is_a_reason_and_is_not_read(
+    row, kind, group_outcomes
+):
+    seen = got(group_outcomes, row.group, f"{row.path}|container|{kind}")
     for point in row.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -204,8 +187,8 @@ def test_a_collection_of_declarations_that_is_no_collection_is_a_reason_and_is_n
 
 
 @pytest.mark.parametrize("row", des.ROWS, ids=lambda r: r.path)
-def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row):
-    seen = got(row.group, f"{row.path}|subclass")
+def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row, group_outcomes):
+    seen = got(group_outcomes, row.group, f"{row.path}|subclass")
     for point in row.points:
         unharmed(point, seen[point])
         assert seen[point]["reasons"] == [], (point, shows(seen[point]["reasons"]))
@@ -217,8 +200,10 @@ def test_a_subclass_of_a_declaration_is_accepted_like_the_declaration(row):
 @pytest.mark.parametrize(
     ("one", "kind"), SINGLE_CASES, ids=[f"{o.path}|{k}" for o, k in SINGLE_CASES]
 )
-def test_a_part_of_a_pairing_that_is_no_declaration_is_a_reason_at_its_place(one, kind):
-    seen = got(one.group, f"{one.path}|{kind}")
+def test_a_part_of_a_pairing_that_is_no_declaration_is_a_reason_at_its_place(
+    one, kind, group_outcomes
+):
+    seen = got(group_outcomes, one.group, f"{one.path}|{kind}")
     for point in one.points:
         unharmed(point, seen[point])
         reasons = seen[point]["reasons"]
@@ -282,10 +267,20 @@ def test_a_set_of_tiers_with_an_entry_that_is_no_tier_names_the_member():
     assert "member of tiers" in r.where
 
 
-def test_every_reason_of_the_matrix_belongs_to_a_row_of_the_contract():
+@pytest.mark.parametrize(("key", "place", "reader"), ROUTED, ids=[k for k, _, _ in ROUTED])
+def test_each_place_hands_its_value_to_the_reader_of_its_kind(key, place, reader, group_outcomes):
+    """Where a place runs one kind, the reader of `Names` its kind has (`entries`, `items`, `single`) judged it at
+    every entry point (every kind runs at the reader: `test_declared_name_kinds.py`); a place that judged it by a
+    check of its own is a failure here."""
+    seen = got(group_outcomes, place.group, key)
+    for point in place.points:
+        assert reader in seen[point]["routed"], (point, seen[point]["routed"])
+
+
+def test_every_reason_of_the_matrix_belongs_to_a_row_of_the_contract(group_outcomes):
     ids: set[str] = set()
     for group in des.GROUPS:
-        result = outcomes(group)
+        result = group_outcomes(group)
         assert isinstance(result, dict), result
         for case in result.values():
             for seen in case.values():

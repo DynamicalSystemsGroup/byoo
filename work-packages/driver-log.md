@@ -5,11 +5,11 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
+0. **Mission 2** (approved 25 Dec 13:44, freeze lifted): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 54). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
    files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
-3. The PM is the app session `local_a03dc906-ddaf-4d03-8ccf-bf149790b009` ("byoo PM"). Its agents' briefs are under
-   `work-packages/briefs/`. Read its latest message with `list_events` (limit 10); never read a transcript whole.
+3. The PM is an app session: **PM7** (`local_a4cea24a-b762-4b1b-9d03-5f444028dd3d`, started 25 Dec 13:46 at the unfreeze), briefed from `work-packages/briefs/pm-handover.md` (PM6 to PM7) and `MISSION-2-breakdown.md`. PM6 (`local_d0b13fdb-...`) is retired, idle since the freeze; PM7's old card was dismissed. Agents' briefs are under `work-packages/briefs/`. Read a PM's latest message with `list_events` (limit 10); never read a transcript whole.
 4. The recurring jobs (below) live only in the ACE's session. If `CronList` lacks one, create it again.
 5. Every call is recorded before it is sent to the PM: a row in the package's decisions file (time, call, basis, next),
    committed and pushed. A standing rule also gets a line under "Standing rules" here. Nothing lives only in chat.
@@ -21,6 +21,8 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **A unit that touches `packages/byoo-surface` or adds an entry package runs the surface shard (s3 + s3b) once before review** (24 Dec). Three gate reds that day came from cross-cutting tests missing from briefs (vocabulary, deploy D7, producer registration).
 
 - **Read-only repositories are read only by file reads, or by `git --git-dir=<repo>/.git show <rev>:<path>` run from outside** (24 Dec). No `git -C <repo>`: `git status` there writes the index's stat cache. PM5 did this once in glossary-complex at 14:51, with no contents changed, and reported it.
+
+- **Read the last completed CI run, not only the latest** (25 Dec 14:01): record pushes cancel running CI on dev, so a red can hide behind cancelled runs (dev was red from 10:14 to 14:01 on a Mission 1 close test). Each drift check reads `gh run list --branch dev --json conclusion` for the last run with a conclusion other than cancelled, and its failed jobs.
 
 - **CI is part of the gate** (23-24 Dec, WP8-decisions): a gate passes only when GitHub CI is green on dev's merged head. The ACE checks `gh run list --branch dev` on every drift check. A milestone PR is opened only on green CI. Linux failures are reproduced in `work-packages/briefs/ci-rig/ci-linux.sh`.
 
@@ -55,6 +57,11 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 - **One value rule across the base and the surface:** exact `dict`, `list`, `tuple`, `set`, `frozenset` and scalars; a subclass is refused by its kind on every route (WP6f-decisions ac22a4f8).
 - Every test run by a writer, reviewer or gate keeps failing test names and tracebacks (`-rf --tb=short` or the full log); a count alone is not evidence (23 Dec, U12f).
 - Burners (CPU-load loops) run only when no gate is running; at load over 25, every writer and reviewer run pauses and only the gate keeps going (23 Dec 11:04, load 159 from memory thrash). The start bar for a heavy run is: no other heavy run of ours, and load under 20, since the machine idles at 15 to 18 with no byoo process (Zoom, Spotlight, Chrome; measured 23 Dec 11:55). Heavy runs go one at a time; each stops itself over 25. **Usable (WP6f-decisions 16:4x):** the getting-started tests (`tests/guide/test_guide_getting_started.py`, run through the installed command) are the measure of usable. **Classifier denials:** a run the auto-mode classifier denies is never retried in another form, by the writer, the PM or the ACE. It is reported verbatim and waits for the chief engineer. **During a gate** the PM runs nothing else. **Convergence (WP6b-1-decisions, 23 Dec 16:2x):** the unit list is frozen; a defect is a failure against the scope's requirements or a change from the parent on parent-accepted input; other findings go to `work-packages/future-work.md`; round 2 and later are the PM's delta check, not a new fresh reviewer; gates are batched about hourly. A hand-built-kind unit writes its accept-tests from a parent differential over a shape matrix before its fix (four units today narrowed legitimate input and failed review on it). Every brief says "quick single files only while a gate runs"; the PM checks `ps` for FULL runs before starting a gate (load 58 at 13:10). Instructions alone did not hold (load 66 at 13:35, a writer ran the domain differential beside g32), so the gate watchdog enforces it: while a gate runs, it TERMs any pytest outside the gate tree that runs a directory, `-n`, `BYOO_FULL=1`, or a file on the never-outside-a-gate list, and logs the PID and command line.
+- **Prunes (25 Dec):** no case where a value is accepted is pruned; each pruned site's writer lists every later check the removed cases reach and plants one bypass per check, which must still fail a test; the reviewer re-plants independently (TQ1 briefs 1a72d6dc, 5f6e8c93).
+- **Security reviews (25 Dec):** a stated threat model and a frozen list; a finding outside it goes to the ACE, never into a fix round (WP6e-U2k3, 9c5237a6). An approved requirement wins over an ACE convenience ruling (DEF-TYPEEQ, R4).
+- **The macOS gate lock:** a gate takes it ahead of a single unit's pre-review shard run; a gate's Linux CI is pushed without waiting for the lock, and a gate may be stacked on an unmerged gate tree (the superset rule proves the tree under it).
+- **Importers in G3 (25 Dec):** a unit that changes a test module runs every test file that imports it, by writer and reviewer alike (gate53 and gate56 reds).
+- **PM rotation waits on his click:** until the new PM confirms, the old PM keeps running and keeps its hand-off line current.
 
 ## Recurring jobs (the ACE's session; create again if missing)
 
@@ -79,24 +86,89 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Waiting for the chief engineer
 
-- **OD1 is settled** (24 Dec): plan C plus the first-user runs, from TS-E1. **The M3 milestone PR, https://github.com/DynamicalSystemsGroup/byoo/pull/15, is held: its CI is red until WP8-CI1 lands** (WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f; merging it accepts WP6b-1 and WP6f). After it, close the loop. Later: publishing on PyPI (the runbook marks his acts).
-- To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b).
+- **M3 merged** by him (PR #15, 25 Dec 09:58 New York; merge 4503eeaf); the ACE closed the loop (main merged into dev, behind 0). WP6b-1 and WP6f accepted by that merge.
+- **WP6b-2 acceptance:** he chose "Accept on tests" (25 Dec, `WP6b-2-decisions.md`): G-3 is met by the guide test; his hands-on run moves to Mission 2's rebuilt guide. His act left: the merge of M4, which carries WP6b-2.
+- Asked, not answered: whether to archive the idle PM4 and PM5 sessions (do not re-ask).
+- To remind him at M3: the upstream scat-tools repository has no licence file; PC-30 option (b). Later: publishing on PyPI (the runbook marks his acts).
 
 ## Waiting inside the run
 
-As of Thu 24 Dec 2026, 17:23 (step-back). The board holds the rows.
+**Resume plan, at his approval and unfreeze (started 25 Dec 13:44: PM7 running WP9a and drafting the WP9b to WP12 scopes; the ACE's WP8 acceptance review running; recurring jobs recreated: drift check :04/:24/:44, report :07/:37, step-back every two hours at :53)** (`MISSION-2-breakdown.md`): record the approval verbatim in `MISSION-2-decisions.md`; start a fresh PM (dismiss PM7's stale card first) and stop PM6; recreate the recurring jobs; the PM restarts the watchdog and gate guard and runs WP9a (gate62 for the parked six, then CLI-NAME) while the ACE runs WP8's acceptance review; scope WP9b, WP10, WP11 and WP12 (they start together once approved); open M4 on green CI. No code of the base changes before the detailed design is accepted (R-13); the architecture review (M5) is his.
+
+**Unfrozen at Fri 25 Dec 2026, 13:44, by the chief engineer's approval of Mission 2 ("Approve, lift freeze"); the resume plan above runs. Was FROZEN at Fri 25 Dec 2026, 08:05, by the chief engineer's order ("a clean state for testing").** No writer, reviewer, gate or recurring ACE job runs. gate61 merged (4b4ef828), so TQ1's build is complete. Parked, each pushed with no uncommitted work, in its own worktree under `byoo-wt/`: DEF-FORM-GUARD (114c88a2), DEF-HARNESS-CHANNEL (dda4fcff), DEF-HARNESS-CLIENT (4e4709f9), DEF-MAKER-DIR (14dd2ae0), DEF-WALKER-BEARER (be52912e), WP6e-U6a (d9b1abd2); `pm-handover.md`'s hand-off line holds each one's review state. The watchdog and the gate guard are stopped; the ACE's drift check, report and step-back crons are deleted (create them again from "Recurring jobs" when he unfreezes). To resume: the PM restarts the watchdog and the guard, then takes the parked units from the hand-off line.
+
+
+As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm-handover.md` (the hand-off line) hold the rows.
 
 | Thread | State | Next |
 |---|---|---|
-| M3 (PR #15: WP5f, WP6c, WP6d, WP6, WP6b-1, WP6f) | open; **its CI is red, so do not merge** until dev's CI is green | close the loop after it merges |
-| Dev's CI | 44f396a0: 1 failed of 37,443; ci/gate46 showed only the 4 reds macOS found, and N's timing case passed on Linux | gate48 merges; CI green on dev releases M3 to the chief engineer |
-| gate48 (gate47: TQ1-U3, WP8-CI1-N r4, WP6b-2 B1 r4 and B2 r2, TQ1-U7; plus U7 r3; a13f6ae3) | macOS: every shard green at gate47 except the "ACE" docstring that U7 r3 fixes; the rest shard re-running in full mode. ci/gate48 running | merge when both are green |
-| Next gate | WP6b-2 B3a, B3b, B3c, all reviewed (B3c: whole judgement on 1,000 records 102.9 s to 2.26 s) | the surface shard, then one gate |
-| After gate48 | the PM handover, then a fresh PM card; TQ1 class 6 (with the load-sensitive timing case, B3c's bound); the fork fix (class 1's first unit); **WP8-CI1-S, CI in parallel shards** | |
-| WP6b-2 | B4 (the pairing), B5 (`docs/guide/agentic.md`) | after B3 |
-| WP6e (plan C, U1 to U6) | approved; U1 waits on WP6b-2's pairing | |
-| TQ1 | U3, U7 done; class 6, class 1 (fork first), class 4; tier 2: 2, 2b; U5a to U5e | |
+| M3 (PR #15) | green, mergeable | his merge; then close the loop; it is now the critical path (WP6e's runs need WP6f accepted) |
+| WP6b-2 | every unit on dev; review delivered (272258d1) with an addendum (377f8b65) | his run and merge |
+| gate61 (TQ1-U5b5a, the last TQ1 unit) | macOS full and ci/gate61 running | merge (PM6); then the ACE's TQ1 acceptance review |
+| WP6e | every U2 binding on dev (gate59b); before any run: DEF-HARNESS-CHANNEL, DEF-MAKER-DIR, DEF-FORM-GUARD (the evaluator's up/down lock), DEF-WALKER-BEARER (digests); U3 to U5 drafts with the ACE's rulings, U6a the review skeleton in its fix round | U3 starts when M3 is on main |
 | WP7's rest | waits on WP6b-2 and WP6e | |
+| PM rotation | PM7's card offered (task_ca228846); PM6 runs on, hand-off line current | PM6 stops when PM7 confirms |
+
+**Step-back Fri 25 Dec 2026, 07:23, measured:**
+- Merges: 17 units in 2 hours (gate58b, gate59b, gate60). Two gates had one seam each, fixed by partial re-gates.
+- Open units: about 7, against about 17 at 05:22, plus WP6e U3 to U6 and WP7's rest, which wait on M3.
+- Size and rounds: no unit over ~600 own lines or on a third round.
+- Load 27 during g61 with four defect writers: writer test runs told to hold until load is under 20. Disk 91 GiB free; PM5/PM6's scratchpad 2.2 GB.
+
+**Rules and calls since 05:22:**
+- WP6e preparation: the evaluator agent runs `up.sh`/`down.sh` for its own run only, under a lock, no image builds; parts no user run tests are relaxed with an FW row and the covering automated test, never claimed as met; U5 runs as the confirming pass.
+- Correction: UC-2 and UC-3 are judged on one run (heavy SC-3.2); SC-3.2-agentic is supporting evidence (faee5020).
+- DEF-WALKER-BEARER: service-side bearers stored as digests; M3 untouched, the fix ships in the next milestone PR.
+- A PM keeps a background watcher on each CI run (gate59b sat green 20 minutes unmerged).
+
+**Step-back Fri 25 Dec 2026, 15:23, measured (since 13:44's unfreeze):**
+- Merges into dev: 13 record units (WP10 RS1 to RS7, WP11-U1 and U3, WP12-C0 and C6, with C1 to C5's fix rounds), and no code units. 100 commits on dev in 2 hours.
+- Accepted: WP8 (TQ1), WP10, WP12. All four phase-1 scopes approved.
+- Units (phases 0 and 1): 26 at 14:00, 31 now (5 added: DEF-HARNESS-TIP, DEF-HARNESS-FILES, WP8-O2, O2b, O2c). Left: 17 at 14:00, 15 now. Remaining is going down, slowly, because phase 0 added defects as fast as it closed them.
+- Gates: gate62 started 14:23, was red on macOS and on Linux (U6a's skeleton tripped a future-work check; Linux sandbox tests asserted macOS's refusal), and was fixed with reviewed partial re-gates. Its macOS re-gate is green, and its Linux CI is still running at this step-back: cycle time already over an hour. gate63's four units (CLI-NAME, WP11-U2, WP8-O2, DEF-HARNESS-FILES) are ready.
+- Rounds: DEF-HARNESS-FILES had one failed review, then passed the PM's delta check. The harness tip had three red rounds inside one unit (escaped forms), not failed reviews. No unit is on a third failed review, so none is re-cut.
+- CI: dev was red from 10:14 to 15:02 on the first mission's close test, hidden behind cancelled runs. Fixed at 4cdb07b4; green on 7bb9dfc9. The drift check now reads the last run not cancelled.
+- Load: peaked at 25 (13:58, the ACE's WP8 review suite run), under 10 since. Disk: scratchpad 60 MB.
+
+**Strategy and calls:**
+- Working: records units with fresh review and push-after-review land fast and clean. Phase 1 is one acceptance (WP11, after gate63) short of done.
+- Not yet working: phase 0's critical path. No code has merged since the unfreeze, and each defect unit's review finds more defects. Rule: new finds become their own unit, off the critical path (WP8-O2b, O2c), and never grow a unit in review; known fail-closed defects may ride a gate if the next gate fixes them (gate62's surrogate defect, fixed in gate63).
+- Gate63 starts as soon as gate62 merges; WP8-O2b and O2c join it only if reviewed by then.
+- RS6 confidentiality incident: closed, no purge (the chief engineer). A record drawn from private sources is never pushed before its confidentiality review passes.
+- Stale state cleaned: 30 local branches already merged into dev deleted. RS6's failed branches are gone locally and remotely. Worktrees: 12, every one a live unit or the gate tree. The idle PM sessions (byoo-pm, PM5, PM6) stay as they are: archiving them is the chief engineer's choice, and he has passed over it.
+- PM rotation: PM7's context is large (about 3,400 messages). Rotate to PM8 by draining at the first quiet point after gate63 merges, which is also phase 0's end once WP9b lands. PM8 takes WP9b, then phase 2.
+
+**Step-back Fri 25 Dec 2026, 17:23, measured (since 15:23):**
+- Merges into dev: gate62 (6eb1b91b, 16:06), the six parked units with the harness tip. 20 commits on dev in 2 hours, mostly records.
+- Accepted: WP6b-2, on its tests (the chief engineer, e7d2258e).
+- Directions 55 to 57 (no `byoo-surface`; a minimum viable product; Mission 2 supersedes Mission 1; a small core with examples as fixtures and demonstrations), applied to the mission package with a fresh drift review's mechanical fixes (8e614795).
+- Units (phases 0 and 1): 33 at 16:55 (DEF-BINDING-PINS added at gate63's red). WP8-O2d cancelled and WP8-O2b superseded (direction 56), so 31. Left: 15 at 15:23, 7 now (gate63's four, CLI-NAME, DEF-BINDING-PINS, WP9b), plus WP11's acceptance and M4. Remaining is going down: 8 closed, 2 of them by scope cut.
+- Gates: gate62 took 1 h 43 min (14:23 to 16:06) through two partial re-gates. Gate63 went red on its first run (CLI-NAME broke the pass-1 pins), was re-cut without CLI-NAME, and its Linux run 51852329048 has been going 40 min, 7 of 8 jobs green (s2-domain running).
+- Rounds: WP8-O2b failed three reviews and stopped (superseded, not re-cut, under direction 56). DEF-BINDING-PINS: one failed review, the fix round is in its last review, with a re-cut in place of a third round. About 456 lines, over its 250 budget, inside the 600-line unit limit.
+- CI: dev's last run that wasn't cancelled is green (21:08 UTC); the later runs wait behind gate63. Load 2.2 to 2.8.
+
+**Strategy and calls:**
+- Working: the critical path now moves by subtraction. Direction 56 lets Mission 1's test defects be left as known limits named in merge messages instead of growing units. Rule: a Mission 1 test defect found from now on is a note for Mission 2's rebuilt suite, not a unit, unless it blocks M4's gate.
+- Gate64 is CLI-NAME with DEF-BINDING-PINS when its review passes; WP9b follows. Then M4.
+- PM rotation: PM7 is at about 4,300 messages and mostly waiting. Still drain after gate64. If gate64 hasn't merged by 19:30, drain anyway at the next quiet point. PM8 takes WP9b, M4's PR, WP11's acceptance prep, then WP13's scope under directions 55 to 57.
+- Stale state: 9 worktrees, each a live unit, the gate tree or PM7's reviewer checkout. The only merged local branches are the milestone tags' branches, which stay. PM7's scratchpad is 205 MB, and it is cleaned at the drain. The idle PM sessions stay (his choice, not re-asked).
+- His open question: the minimum-viable-product cut (WP13 proposes it, I cut now, or full scope). Not re-asked.
+
+**Step-back Fri 25 Dec 2026, 19:23, measured (since 17:23):**
+- Merges into dev: gate63 (083c0535, 17:26: WP11-U2, WP8-O2, WP8-O2c, DEF-HARNESS-FILES) and gate64 (3fa0e677, 19:04: CLI-NAME, DEF-BINDING-PINS, COUNT-REPO). 27 commits.
+- Accepted: WP11 (98eec43f); D-1 indexed (8583a79b). Phase 1 is done.
+- Units (phase 0): 7 left at 17:23; 3 added (COUNT-REPO, COUNT-BACKSTOP, COUNT-UNREADABLE, all from WP11's review); 7 merged; 3 left (WP9b on the critical path; COUNT-BACKSTOP reviewed; COUNT-UNREADABLE not started). Remaining is going down.
+- Gates: gate63 about 80 min from its first run to merge, through one re-cut (CLI-NAME out); gate64 about 80 min, through one macOS red (a shared cache in a test support file) and an approved partial re-gate.
+- Rounds: DEF-BINDING-PINS two failed reviews then a pass with a known limit, about 456 lines; COUNT-REPO two rounds, then landed as it stood with the rest as COUNT-BACKSTOP (the re-cut rule held); COUNT-BACKSTOP passed on its property, its other-kind find a new unit. No unit is on a third failed round.
+- CI: the concurrency trap (an old run holds dev's group; every push replaces the pending run) cancelled about 15 dev runs. The last completed run not cancelled, on eea1b890 (gate63's content), is green; the run on dc1b0e98 (gate64's) is in progress. Load under 3.
+
+**Strategy and calls:**
+- Working: small units with fresh reviews and bounded rounds converge, and directions 55 to 57 cut Mission 1 work rather than adding it.
+- Not working: the critical path has stalled since 19:04. PM7 drained, and PM8 cannot be started from an automated turn; its card waits on the chief engineer. Call: so that WP9b does not wait, the ACE staffs WP9b's writer now in its own worktree, and then its fresh reviewer, under the approved scope. If PM8 starts, it takes the reviewer and the rest of its brief, and is told WP9b's writer is the ACE's.
+- Rule: records are pushed to dev only when no needed run is pending; the PM's handover push waits for the merge's run (PM7's lesson).
+- Stale state: 2 worktrees (main, COUNT-BACKSTOP). Eleven old local branches from the first mission hold unmerged commits (TQ1-U5b3, WP6b-A14f*, WP6b-A6c-2*, WP6e-U2k, gate37, 43, 45, 46). They are kept: deleting unmerged work is not needed, and they cost nothing. PM7's guards (71346, 71347) run until PM8 replaces them. The idle PM sessions stay (his choice, not re-asked); PM7 joins them.
+
+
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
 units, while a fresh PM, briefed from `work-packages/briefs/pm-handover.md`, the board and these records, starts every

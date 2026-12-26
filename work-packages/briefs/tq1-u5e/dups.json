@@ -1,0 +1,1038 @@
+[
+{
+"group": "DA",
+"pair": "DA-1",
+"remove": "tests/process/test_process_bounded_texts.py::test_the_names_a_text_lists_are_at_most_as_many_as_a_text_lists_and_counted[the roles that allow an action]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_list_in_a_text_shows_exactly_fifty_names_and_counts_the_rest[roles-200]",
+"later_checks": "removed reaches test :806-814 (Refusal; len<=TEXT_BOUND; >=LISTED-2 shown and no n199; ends 'more'; count 140..160) on the same call; kept :1098-1099 asserts Refusal and required == the exact text (implies each); no other branch: same entry, same 200 names"
+},
+{
+"group": "DA",
+"pair": "DA-2",
+"remove": "tests/process/test_process_bounded_texts.py::test_the_names_a_text_lists_are_at_most_as_many_as_a_text_lists_and_counted[the attachments an action declares]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_list_in_a_text_shows_exactly_fifty_names_and_counts_the_rest[declared-200]",
+"later_checks": "removed reaches test :806-814 (Refusal; len<=TEXT_BOUND; >=LISTED-2 shown and no n199; ends 'more'; count 140..160) on the same call; kept :1098-1099 asserts Refusal and required == the exact text (implies each); no other branch: same entry, same 200 names"
+},
+{
+"group": "DA",
+"pair": "DA-3",
+"remove": "tests/process/test_process_bounded_texts.py::test_the_names_a_text_lists_are_at_most_as_many_as_a_text_lists_and_counted[the types an action may write]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_list_in_a_text_shows_exactly_fifty_names_and_counts_the_rest[writes-200]",
+"later_checks": "removed reaches test :806-814 (Refusal; len<=TEXT_BOUND; >=LISTED-2 shown and no n199; ends 'more'; count 140..160) on the same call; kept :1098-1099 asserts Refusal and required == the exact text (implies each); no other branch: same entry, same 200 names"
+},
+{
+"group": "DB",
+"pair": "DB-1",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-long]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-long]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-2",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-newline]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-newline]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-3",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-esc]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-esc]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-4",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-astral]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-astral]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-5",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-rtl]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-rtl]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-6",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-c1]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-c1]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-7",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-nul]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-nul]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-8",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-surrogate]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-surrogate]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-9",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-bidi]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-bidi]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-10",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-line-separator]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-line-separator]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-11",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[DetectRegistry.evaluate-long-newlines]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StageEngine.advise-long-newlines]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-12",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-long]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-long]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-13",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-newline]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-newline]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-14",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-esc]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-esc]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-15",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-astral]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-astral]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-16",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-rtl]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-rtl]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-17",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-c1]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-c1]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-18",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-nul]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-nul]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-19",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-surrogate]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-surrogate]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-20",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-bidi]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-bidi]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-21",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-line-separator]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-line-separator]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DB",
+"pair": "DB-22",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[GuardRegistry.run-long-newlines]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message[StatusGate.guard-long-newlines]",
+"later_checks": "same test function :996-1001 (KeyError; hold str(err): len, printable, whole; one str arg; hold args[0]); removed calls Registry.evaluate/run({},name,None) directly, kept reaches the same call through StageEngine.advise src/byoo/process/stage.py:175 / StatusGate.guard src/byoo/process/status.py:82 with the same empty registry, name and subject; the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-1",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-long]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-long]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-2",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-newline]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-newline]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-3",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-esc]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-esc]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-4",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-astral]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-astral]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-5",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-rtl]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-rtl]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-6",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-c1]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-c1]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-7",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-nul]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-nul]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-8",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-surrogate]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-surrogate]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-9",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-bidi]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-bidi]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DC",
+"pair": "DC-10",
+"remove": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[an action not declared-line-separator]",
+"keep": "tests/process/test_process_bounded_texts.py::test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line[writes, an action not declared-line-separator]",
+"later_checks": "same test function :754-757 (Refusal/KeyError/ValueError; hold: len, printable, whole, shown); removed calls make().action(n) (src/byoo/process/ontology.py:322-326); kept check_writes(make(), n, []) reaches the same raise at :326 after _unwritable and plain_name (src/byoo/process/attachments.py:176-180), the same KeyError text (traced); the removed case reaches nothing the kept does not"
+},
+{
+"group": "DD",
+"pair": "DD-1",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-2",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-3",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-4",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-5",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-6",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-7",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-8",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-read-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-read|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-9",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-10",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-11",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a cyclic dict]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a cyclic dict]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-12",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a dataclass whose __getattribute__ raises]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a dataclass whose __getattribute__ raises]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-13",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a dict subclass whose items raise]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a dict subclass whose items raise]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-14",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a dict with a key whose __eq__ raises]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a dict with a key whose __eq__ raises]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-15",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a key that is no text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a key that is no text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-16",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-17",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-18",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-19",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-a tuple key holding such a key]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|a tuple key holding such a key]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-20",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-an int of 5000 digits]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|an int of 5000 digits]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-21",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-22",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-hostile str subclasses as dict keys]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|hostile str subclasses as dict keys]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-23",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-none]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|none]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-24",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[codec-write-true]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[codec-write|true]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-25",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-26",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-27",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-28",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-29",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-30",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-31",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-32",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[export-build-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[export-build|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-33",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-34",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-35",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-36",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-37",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-38",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-39",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-40",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[forms-settings-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[forms-settings|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-41",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-42",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-43",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-44",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-45",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-46",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-47",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-48",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[git-store-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[git-store|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-49",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-50",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-51",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a cyclic dict]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a cyclic dict]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-52",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a dataclass whose __getattribute__ raises]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a dataclass whose __getattribute__ raises]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-53",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a dict subclass whose items raise]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a dict subclass whose items raise]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-54",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a dict with a key whose __eq__ raises]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a dict with a key whose __eq__ raises]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-55",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a key that is no text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a key that is no text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-56",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-57",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-58",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-59",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-60",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-a tuple key holding such a key]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|a tuple key holding such a key]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-61",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-an int of 5000 digits]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|an int of 5000 digits]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-62",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-63",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-hostile str subclasses as dict keys]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|hostile str subclasses as dict keys]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-64",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-none]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|none]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-65",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-66",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-data-true]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-data|true]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-67",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-68",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-69",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-70",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-71",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-72",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-73",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-74",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-call-names-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-call-names|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-75",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-76",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-77",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a cyclic dict]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a cyclic dict]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-78",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a dataclass whose __getattribute__ raises]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a dataclass whose __getattribute__ raises]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-79",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a dict subclass whose items raise]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a dict subclass whose items raise]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-80",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a dict with a key whose __eq__ raises]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a dict with a key whose __eq__ raises]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-81",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a key that is no text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a key that is no text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-82",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-83",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-84",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-85",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-86",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-a tuple key holding such a key]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|a tuple key holding such a key]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-87",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-an int of 5000 digits]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|an int of 5000 digits]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-88",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-89",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-hostile str subclasses as dict keys]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|hostile str subclasses as dict keys]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-90",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-none]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|none]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-91",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-92",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-declared-true]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-declared|true]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-93",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-94",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-95",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-96",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-97",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-98",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-99",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-100",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-memory-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-memory|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-101",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-1001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|1001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-102",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-4001 characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|4001 characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-103",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-a million characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|a million characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-104",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-a million control characters]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|a million control characters]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-105",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-a short odd mixed text]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|a short odd mixed text]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-106",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-a str subclass]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|a str subclass]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-107",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-empty]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|empty]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DD",
+"pair": "DD-108",
+"remove": "tests/test_bounded_everywhere.py::test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it[layer-named-odd mixed]",
+"keep": "tests/surface/test_surface_bounded.py::test_the_texts_a_driver_produces_are_bounded_printable_and_built_without_the_value[layer-named|odd mixed]",
+"later_checks": "removed (everywhere :336-337, run_case :287-309, check_object :212-270, verdict :313-314) reaches: no raise out of the driver; no hostile method run by the base; each line <= TEXT_BOUND and printable (:200,:202); an exception's message <= TEXT_BOUND and text_size <= BOUND_BYTES[exception] (:238-242); a str's text_size <= BOUND_BYTES[reply] (:222); seconds < time_limit. Kept (test_surface_bounded :133-141, surface_child.run_case, surface_checks.problems :126-160) asserts: no error, no tick at all, total length <= TEXT_BOUND and no raw character (Cc, Cs, separators, bidi: the same set), utf-8 bytes <= BOUND_BYTES[exception], seconds <= 5x measured (<= 22.5 s), plus tool results and repeats. The byte bounds follow: a printable text of <= 4000 characters is <= 16,002 bytes as JSON (= 4*TEXT_BOUND+2). Not reached by these items (surface_kinds.json): a byoo Refusal (:225-235 rebuild), an exception's .refusal (:243-245), a Finding/Rejection/Reason (:247-266), a dict (:268-270), a KeyError (:237)"
+},
+{
+"group": "DE",
+"pair": "DE-1",
+"remove": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable[BYOO_SURFACE_TOKEN_HOOK-nomod:attr]",
+"keep": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_taken_cleanly[modattr-BYOO_SURFACE_TOKEN_HOOK]",
+"later_checks": "removed :303-308 (started_or_raised over probe_env with the same one change; judged(...) == 'refuse' :307 with judged's own checks :79-91; 'cannot start' absent :308); kept :271-288: the same start and judged, verdict must be refuse (:284 for a must-refuse setting, :286 for nul/surrogate/bidi), 'cannot start' absent (:288). Only difference: the kept case runs under monkeypatch.chdir(tmp_path) (:271); no relative path is read for these settings"
+},
+{
+"group": "DE",
+"pair": "DE-2",
+"remove": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable[BYOO_SURFACE_TOKEN_HOOK-surface_kit:nope]",
+"keep": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_taken_cleanly[modattr2-BYOO_SURFACE_TOKEN_HOOK]",
+"later_checks": "removed :303-308 (started_or_raised over probe_env with the same one change; judged(...) == 'refuse' :307 with judged's own checks :79-91; 'cannot start' absent :308); kept :271-288: the same start and judged, verdict must be refuse (:284 for a must-refuse setting, :286 for nul/surrogate/bidi), 'cannot start' absent (:288). Only difference: the kept case runs under monkeypatch.chdir(tmp_path) (:271); no relative path is read for these settings"
+},
+{
+"group": "DE",
+"pair": "DE-3",
+"remove": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable[BYOO_SURFACE_TOKEN_HOOK-:]",
+"keep": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_taken_cleanly[colon-only-BYOO_SURFACE_TOKEN_HOOK]",
+"later_checks": "removed :303-308 (started_or_raised over probe_env with the same one change; judged(...) == 'refuse' :307 with judged's own checks :79-91; 'cannot start' absent :308); kept :271-288: the same start and judged, verdict must be refuse (:284 for a must-refuse setting, :286 for nul/surrogate/bidi), 'cannot start' absent (:288). Only difference: the kept case runs under monkeypatch.chdir(tmp_path) (:271); no relative path is read for these settings"
+},
+{
+"group": "DE",
+"pair": "DE-4",
+"remove": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable[BYOO_SURFACE_INSTALLED-nomod:attr]",
+"keep": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_taken_cleanly[modattr-BYOO_SURFACE_INSTALLED]",
+"later_checks": "removed :303-308 (started_or_raised over probe_env with the same one change; judged(...) == 'refuse' :307 with judged's own checks :79-91; 'cannot start' absent :308); kept :271-288: the same start and judged, verdict must be refuse (:284 for a must-refuse setting, :286 for nul/surrogate/bidi), 'cannot start' absent (:288). Only difference: the kept case runs under monkeypatch.chdir(tmp_path) (:271); no relative path is read for these settings"
+},
+{
+"group": "DE",
+"pair": "DE-5",
+"remove": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_a_plausible_bad_value_is_refused_naming_its_variable[BYOO_SURFACE_INSTANCE-a\\ud800b]",
+"keep": "tests/surface/test_operator_probes.py::test_F14_probe_fz2_every_setting_with_a_hostile_value_is_refused_by_name_or_taken_cleanly[surrogate-BYOO_SURFACE_INSTANCE]",
+"later_checks": "removed :303-308 (started_or_raised over probe_env with the same one change; judged(...) == 'refuse' :307 with judged's own checks :79-91; 'cannot start' absent :308); kept :271-288: the same start and judged, verdict must be refuse (:284 for a must-refuse setting, :286 for nul/surrogate/bidi), 'cannot start' absent (:288). Only difference: the kept case runs under monkeypatch.chdir(tmp_path) (:271); no relative path is read for these settings"
+}
+]

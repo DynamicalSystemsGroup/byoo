@@ -1,0 +1,21 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/process/agentic/0.1.0> a dcat:Dataset, reg:ProcessEntry ;
+    dct:identifier "agentic" ;
+    dcat:version "0.1.0" ;
+    dct:title "byoo agentic process" ;
+    dct:description "Pick it when agents do most of the work under a person's mandate: each change, approval and waiver carries a justification and a log entry, and a person's acceptance is the one signature. Light per change, firm at acceptance." ;
+    reg:distribution "byoo-agentic" ;
+    reg:declaration "agentic_entry.process:ONTOLOGY" ;
+    reg:tiers "agentic_entry.process:TIERS" ;
+    reg:attribute
+        [ reg:key "who-acts" ;
+          reg:answer "Both, mostly agents. The ACE and the PM, machines, add, revise, retire and trial records; the ACE approves and waives under the chief engineer's mandate, which the PM may not. The chief engineer, a person, accepts a record." ] ,
+        [ reg:key "what-is-carried" ;
+          reg:answer "Every change to a record, every approval and every waiver carries its actor, a justification and a log entry, and lands both. An acceptance carries the chief engineer's acceptance. No stage gates an action; a status gates only the revision and retirement of an accepted record." ] ,
+        [ reg:key "how-deep" ;
+          reg:answer "Light per change, firm at acceptance. A change may be trialled before it lands and is not reviewed by a person first; a person reviews a record when accepting it. Findings are judged in three tiers: a block refuses and cannot be waived, a gap may be waived with a justification, an observation advises. An accepted record is fixed forward, not edited." ] ,
+        [ reg:key "what-is-signed" ;
+          reg:answer "One thing: the chief engineer's acceptance of a record, a person's signature that lands in the process record. The ACE's approvals and waivers are decisions carrying a justification and a log entry, not signatures." ] .

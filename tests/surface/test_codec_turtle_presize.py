@@ -13,23 +13,22 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import random
 import re
-import subprocess
-import sys
 import textwrap
 
 import pytest
 from ant_entry import cases
 from byoo_surface import forms
+from child import run_child
 from forms_kit import ANT_FORM
+from support import budgets
 
 TURTLE = forms.resolve(ANT_FORM)
 BASE = "https://w3id.org/ant/cases/hotel-keys/"
 NAME = BASE + "actant/a"
 PATH = "cases/hotel-keys/actant.ttl"
-DEFAULT = 16 * 1024 * 1024
+DEFAULT = forms.FILE_BYTES
 XSD = "http://www.w3.org/2001/XMLSchema#"
 
 
@@ -45,23 +44,10 @@ def actant(descriptions: list, **more) -> dict:
     return {"type": "Actant", "fields": fields, "scope": {"case": "hotel-keys"}, **more}
 
 
-# tests/ is not a package: the children reach the shared peak reading by this path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "support"))
-
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
+    import json, sys, time
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > 1 << 30:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import ANT_FORM
     from rdflib.plugins.serializers.turtle import TurtleSerializer
@@ -96,21 +82,14 @@ CHILD = textwrap.dedent(
 
 
 def _child(items: int, size: int, limit: int | None, timeout: float = 20.0) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"items": items, "size": size, "limit": limit})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=timeout, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{items} x {size}: not finished in {timeout} s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 def _refused_early(got: dict, limit: int, seconds: float = 2.0) -> None:
@@ -118,8 +97,8 @@ def _refused_early(got: dict, limit: int, seconds: float = 2.0) -> None:
     stopped_at = got["written"]  # characters of Turtle the serialiser was let write
     assert stopped_at <= limit + 65_536, stopped_at
     assert got["text"] == refused_for(limit)
-    assert got["took"] < seconds, got["took"]
-    assert got["peak"] < 500 * 1024 * 1024, got["peak"]
+    assert got["took"] < budgets.seconds(seconds), got["took"]
+    assert got["peak"] < budgets.held_under(500 * 1024 * 1024), got["peak"]
 
 
 # ---- a record far past the setting is refused where the output passes it --------------------------------------

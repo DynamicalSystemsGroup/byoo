@@ -118,6 +118,15 @@ class TrajectoryEntry:
         return json.loads(self.params) if self.params else {}
 
 
+def carriers(entries: Sequence[TrajectoryEntry], count: int) -> tuple[int | None, ...]:
+    """The index into `entries` of the entry that carries each of `count` process records, by the rule X_P is
+    kept by: the records are appended in landing order, and each entry carries the next records, as many as
+    the attachments it lists. A record past the last entry's share is carried by none (None); there is none
+    such when X_P and the trajectory agree."""
+    owned: list[int | None] = [i for i, e in enumerate(entries) for _ in e.attachments][:count]
+    return (*owned, *([None] * (count - len(owned))))
+
+
 def differs(a: Any, b: Any) -> bool:
     """Whether two records differ; a pair whose comparison raises (a value in it whose own comparison does) is
     counted as differing, so that no method of a value the state holds can stop a step."""

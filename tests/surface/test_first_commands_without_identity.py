@@ -1,6 +1,6 @@
 """The first commands of a user work with no identity set up (the local form's defaults).
 
-Every row runs the installed `byoo-surface` as a subprocess in a fresh temporary directory, with only the
+Every row runs the installed `byoo` as a subprocess in a fresh temporary directory, with only the
 settings a user gives: `--installed ant` or `scat` (by name), `--store DIR`, `--instance`, and where a row says
 so a binding file or `BYOO_ACTOR`. No row passes a binding file, an actor or an instance unless it says so.
 Nothing here imports a kit: the entries are the ones the distributions ship.
@@ -64,10 +64,10 @@ def home(tmp_path):
 
 
 def surface(home, *argv, env=None, store=None):
-    """`byoo-surface` as a user runs it in `home`: the arguments as given, and `--json`."""
+    """`byoo` as a user runs it in `home`: the arguments as given, and `--json`."""
     place = ["--store", str(store)] if store is not None else []
     done = subprocess.run(
-        [str(BIN / "byoo-surface"), *place, "--json", *argv],
+        [str(BIN / "byoo"), *place, "--json", *argv],
         cwd=home,
         env=_environment(**(env or {})),
         capture_output=True,
@@ -113,7 +113,7 @@ def test_the_views_work_with_both_entries_and_in_the_text_form(home):
     done = surface(home, "--installed", "ant", "--installed", "scat", "entries")
     assert sorted(e["name"] for e in value(done)) == ["ant", "scat"]
     plain = subprocess.run(
-        [str(BIN / "byoo-surface"), "--installed", "ant", "entries"],
+        [str(BIN / "byoo"), "--installed", "ant", "entries"],
         cwd=home,
         env=_environment(),
         capture_output=True,

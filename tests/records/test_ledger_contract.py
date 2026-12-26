@@ -3,13 +3,9 @@
 from __future__ import annotations
 
 import shutil
-import sys
 from pathlib import Path
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tiers"))
-
 from ledger_contract import LedgerContract, waiver
 
 from byoo.records import RecordLedger, RecordStore

@@ -21,20 +21,15 @@ is 16 MiB of text, which the caller asked for): it is held to the cheapest way t
 
 from __future__ import annotations
 
-import json
-import os
-import subprocess
-import sys
-from pathlib import Path
-
 import pytest
+from child import run_child
+from support import budgets
 
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 SMALL = 10_000
 BIG = 4 * 1024 * 1024
 
 CHILD = r"""
-import json, os, sys, threading, time
+import json, sys, time
 from own_peak import own_peak_bytes
 from byoo import shown
 from byoo.process import Refusal, RefusalKind
@@ -43,13 +38,6 @@ import enum
 def rss():
     return own_peak_bytes()
 
-def watchdog():
-    while True:
-        if rss() > 10**9:
-            os._exit(3)
-        time.sleep(0.02)
-
-threading.Thread(target=watchdog, daemon=True).start()
 name, kind, small_n, big_n = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4])
 
 def make(n):
@@ -92,16 +80,16 @@ print(json.dumps({"small": t_small, "big": t_big, "mb": (rss() - before) / 1e6})
 
 
 def measure(name: str, kind: str = "ctrl", small: int = SMALL, big: int = BIG) -> dict[str, float]:
-    done = subprocess.run(
-        [sys.executable, "-c", CHILD, name, kind, str(small), str(big)],
-        capture_output=True,
-        text=True,
+    done = run_child(
+        CHILD,
+        args=[name, kind, str(small), str(big)],
         timeout=10,
-        check=False,
-        env={**os.environ, "PYTHONPATH": SUPPORT},
+        ceiling=budgets.CHILD_CEILING,
     )
-    assert done.returncode == 0, (done.returncode, done.stderr[-500:])
-    return json.loads(done.stdout)
+    assert done.outcome == "ok", (done.outcome, done.stderr[-500:])
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in done.stdout.strip(), (done.outcome, done.stderr[-500:])
+    return done.data
 
 
 O_BOUND = ["shown_repr", "shown_name", "bounded_text", "shown_list", "quoted", "type_name"]
@@ -111,20 +99,20 @@ O_BOUND += ["enum_member", "refusal"]
 @pytest.mark.parametrize("name", O_BOUND)
 def test_an_echo_of_a_4_mib_control_text_costs_what_a_short_one_does(name):
     got = measure(name)
-    assert got["big"] <= 3 * got["small"] + 0.05, got
-    assert got["big"] < 0.2, got
-    assert got["mb"] <= 20, got
+    assert got["big"] <= 3 * got["small"] + budgets.seconds(0.05), got
+    assert got["big"] < budgets.seconds(0.2), got
+    assert got["mb"] <= budgets.held_under(20 * 10**6) / 10**6, got
 
 
 @pytest.mark.parametrize("kind", ["wide", "mixed", "nbsp", "private", "astral"])
 @pytest.mark.parametrize("name", ["shown_repr", "bounded_text", "refusal"])
 def test_an_echo_of_a_512_kib_text_of_other_escapes_costs_little_time_and_memory(name, kind):
     got = measure(name, kind, big=BIG // 8)
-    assert got["mb"] <= 20, got
-    assert got["big"] < 0.2, got
+    assert got["mb"] <= budgets.held_under(20 * 10**6) / 10**6, got
+    assert got["big"] < budgets.seconds(0.2), got
 
 
 def test_plain_text_of_a_4_mib_control_text_is_the_cheapest_whole_escape():
     got = measure("plain_text")
-    assert got["big"] < 0.4, got
-    assert got["mb"] <= 60, got
+    assert got["big"] < budgets.seconds(0.4), got
+    assert got["mb"] <= budgets.held_under(60 * 10**6) / 10**6, got

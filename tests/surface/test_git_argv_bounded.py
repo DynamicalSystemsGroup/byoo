@@ -22,14 +22,14 @@ from byoo_surface.layer import operations as ops
 from byoo_surface.layer.refusals import BAD_ARGUMENTS, Stop
 from byoo_surface.layer.snapshot import Tagged
 from byoo_surface.stores import git as gitstore
-from byoo_surface.stores.git import GitFailure, GitStore
+from byoo_surface.stores.git import ARG_ELEMENT, ARG_TOGETHER, GitFailure, GitStore
 from probes_kit import GRANTS
 from surface_kit import ANA, bindings_for, kind_installed, surface
 
 INSTANCE = "crates-1"
-ELEMENT = 4096
+ELEMENT = ARG_ELEMENT
 """The most bytes one argument, or one identity string of the environment, may hold."""
-TOGETHER = 16 * 1024
+TOGETHER = ARG_TOGETHER
 """The most bytes the arguments of one call may hold together."""
 ASTRAL = "\U0001f600"
 IDENTITY_KEYS = (
@@ -215,7 +215,7 @@ def test_arguments_each_under_the_bound_but_over_it_together_are_refused_and_no_
     """WP8-CI1-G round 2 (kills the mutant that drops the together bound): five arguments of 4005 bytes each are
     each under the bound for one argument and over the bound for all of them together."""
     repo = store.repository(INSTANCE)
-    patterns = ["refs/" + "a" * 4000] * 5
+    patterns = ["refs/" + "a" * (ELEMENT - 96)] * (TOGETHER // (ELEMENT - 96) + 1)
     assert all(_size(p) <= ELEMENT for p in patterns)
     assert sum(_size(p) + 1 for p in patterns) > TOGETHER
     started = len(sent)

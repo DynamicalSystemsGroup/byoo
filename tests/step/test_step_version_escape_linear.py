@@ -9,38 +9,28 @@ runs in a child process stopped on a time limit and on its size (a hang is a fai
 
 from __future__ import annotations
 
-import json
 import os
-import subprocess
-import sys
 import textwrap
-from pathlib import Path
 
 import pytest
+from child import run_child
+from support import budgets
 
 LIMIT_SECONDS = 10
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
+CEILING = budgets.held_under(1000 * 10**6)
+"""Bytes of its own peak at which the watcher stops a case's child (a budget under the one ceiling)."""
 CASE_SECONDS = 2.0
 FULL = os.environ.get("BYOO_FULL") == "1"
 SIZES = [100_000, *([1_000_000] if FULL else [])]
 
 HEAD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
-    sys.path.insert(0, {support!r})
+    import json, time
     from own_peak import own_peak_bytes
     from byoo.step.state import state_version
 
     def rss_mb():
         return own_peak_bytes() / 1e6
-
-    def watch():
-        while True:  # the child stops itself above a gigabyte (a thread runs only while Python code does)
-            if rss_mb() > 1000:
-                os._exit(3)
-            time.sleep(0.05)
-
-    threading.Thread(target=watch, daemon=True).start()
 
     n = {size}
     TEXTS = {{
@@ -107,20 +97,13 @@ PLACES = ("a value", "a key", "a set member", "a part of a tuple key", "a text h
 
 
 def in_child(where, size):
-    code = HEAD.format(size=size, where=where, support=SUPPORT)
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_SECONDS,
-        )
-    except subprocess.TimeoutExpired:
+    code = HEAD.format(size=size, where=where)
+    done = run_child(code, timeout=LIMIT_SECONDS, ceiling=CEILING)
+    if done.outcome == "timed out":
         return f"stopped after {LIMIT_SECONDS} s"
     if done.returncode != 0:
         return f"the child failed ({done.returncode}): {done.stderr[-300:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 @pytest.mark.parametrize("size", SIZES)
@@ -128,7 +111,8 @@ def in_child(where, size):
 def test_a_text_of_many_characters_of_a_shape_is_written_in_linear_time(where, size):
     got = in_child(where, size)
     assert isinstance(got, dict), got
-    slow = {k: round(s, 2) for k, (s, _) in got["seen"].items() if s >= CASE_SECONDS}
-    assert not slow, slow
+    bound = budgets.seconds(CASE_SECONDS)
+    slow = {k: round(s, 2) for k, (s, _) in got["seen"].items() if s >= bound}
+    assert not slow, (slow, bound)
     assert all(length == 64 for _, length in got["seen"].values())
-    assert got["rss_mb"] < 700
+    assert got["rss_mb"] < budgets.held_under(700 * 10**6) / 10**6

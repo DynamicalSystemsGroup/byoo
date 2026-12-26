@@ -14,13 +14,15 @@ What it holds (the slices' own tests say what each site shows; this one is the n
   containers of 10^6, cycles, dataclasses and namedtuples whose methods raise, str and int subclasses, colliding
   long keys, objects whose repr sleeps or allocates). Nothing raises out of the driver; no method of a hostile
   object ran; every text is at most `TEXT_BOUND` characters on printable lines; a refusal is within 64 KiB as JSON writes it (UTF-8, no ASCII escapes) and every other text
-  within the bound of its kind (`BOUND_BYTES`); a driver run takes under `TIME_BOUND` seconds; and what is built is
-  built again as it is: a dataclass rebuilt from its own fields is equal to it.
+  within the bound of its kind (`BOUND_BYTES`); a driver run takes under `TIME_BOUND` seconds on the machine the bounds were set on (`time_limit`); and what is built is
+  built again as it is: a dataclass rebuilt from its own fields is equal to it. The surface drivers' values that
+  `tests/surface/test_surface_bounded.py` runs by default are left out here (`SURFACE_COVERED`): that file runs
+  the same driver with the same value under checks that imply these; the drivers' other values stay.
 - **Real texts are unchanged.** The worked cases' findings of the second entry and the first pairing's refusals
   are pinned by count and digest.
 
 The cases that take over about 20 seconds (a container of 10^6 entries is read whole by a step) run only with
-`BYOO_FULL=1` (`scripts/check.sh --full`), each in a child process that is stopped on a time limit and on 1 GB.
+`BYOO_FULL=1` (`scripts/check.sh --full`), each in a child process that is stopped on a time limit and on a gigabyte (`budgets.CHILD_CEILING`).
 """
 
 from __future__ import annotations
@@ -29,7 +31,6 @@ import dataclasses
 import hashlib
 import json
 import os
-import subprocess
 import sys
 import time
 import unicodedata
@@ -37,19 +38,16 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
-sys.path.insert(0, str(Path(__file__).resolve().parent / "shown"))
-
 import shown_producers  # noqa: F401 (registers the base's producers)
-import shown_sites  # noqa: F401 (registers the base's drivers)
-
-sys.path.append(str(Path(__file__).resolve().parent / "surface"))
-
+import shown_sites  # registers the base's drivers; its SCRATCH is set below
 import surface_producers  # noqa: F401 (registers the surface's drivers: the cases are then the same in any run)
+import test_surface_bounded as surface_bounded
+from child import ChildResult, run_child
 from shown_drivers import DRIVERS, Driver, called_codes, code_family, code_of, discover
 from shown_hostile import TRIPWIRE, canon
 from shown_oracle import json_utf8, text_size
 from shown_sites import caught
+from support import budgets
 
 import byoo
 from byoo.process import Refusal
@@ -65,10 +63,18 @@ Measured: the slowest case that runs by default is layer-call-data with a value 
 macOS (the dict; the list about 11 s) after WP8-CI1-N (it was about 20 s before), about 31 to 35 s expected on the
 Linux runner (measured there at 2.5 to 2.8 times the macOS time). The first derivation (5 times a slowest case of
 8.2 s, tiers-sites with a million control characters) no longer holds: 45 is now about 1.3 times the expected
-Linux time of the slowest case. TQ1 class 6 (`tests/support/budgets.py`: every wall-clock bound calibrated in the
-same run) replaces it."""
+Linux time of the slowest case. It is the base: a run is held to `time_limit`, this scaled by the calibration of
+the same run (`tests/support/budgets.py`, TQ1 class 6), never to a raised number."""
 HEAVY_TIME_BOUND = 400.0
 """The same for a case that runs only with `BYOO_FULL=1`: measured at most 80 s (assembly-sites), 5 times is 400."""
+
+
+def time_limit(heavy: bool) -> float:
+    """The seconds a driver run may take on this machine: `HEAVY_TIME_BOUND` (a case run only with `BYOO_FULL=1`) or
+    `TIME_BOUND`, times the calibration factor of the run (`budgets.seconds`)."""
+    return budgets.seconds(HEAVY_TIME_BOUND if heavy else TIME_BOUND)
+
+
 SLOW_DRIVERS = frozenset(
     {
         "assembly-sites",
@@ -116,6 +122,17 @@ def slow(name: str, label: str) -> bool:
     return label in HEAVY or (name in SLOW_DRIVERS and label in SLOW_NAMES)
 
 
+SURFACE_COVERED = frozenset(
+    (name, label)
+    for name in surface_bounded.NAMES_OF_DRIVERS
+    for label in surface_bounded.QUICK
+    if label in DRIVERS[name].hostile() and (name, label) not in surface_bounded.SLOW
+)
+"""The cases `tests/surface/test_surface_bounded.py` runs by default (its `QUICK` values less its `SLOW` ones): it
+checks no error, no method of the value run, the total length, no raw character, the bytes and a tighter time,
+which imply this file's checks for what these drivers return. Left out here in both runs."""
+
+
 CASES = [
     pytest.param(
         name,
@@ -131,6 +148,7 @@ CASES = [
     )
     for name, d in sorted(DRIVERS.items())
     for label in d.hostile()
+    if (name, label) not in SURFACE_COVERED
 ]
 
 
@@ -311,36 +329,39 @@ def verdict(result: dict[str, Any], limit: float) -> None:
     assert result["seconds"] < limit, f"{result['seconds']:.1f} s"
 
 
+@pytest.fixture(scope="module", autouse=True)
+def _scratch(tmp_path_factory):
+    """The folder the drivers make their stores under (`shown_sites.SCRATCH`), for this module and the children it
+    starts; given back after it."""
+    folder = tmp_path_factory.mktemp("shown-sites")
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(shown_sites, "SCRATCH", folder)
+        yield folder
+
+
 @pytest.mark.parametrize(("name", "label"), CASES)
 def test_a_hostile_value_through_a_driver_is_bounded_and_runs_no_method_of_it(name, label):
     if slow(name, label):
-        child = subprocess.run(
-            [sys.executable, "-c", CHILD, name, label],
-            capture_output=True,
-            text=True,
-            timeout=int(HEAVY_TIME_BOUND),
-            check=False,
-        )
-        assert child.returncode == 0, child.stderr[-400:]
-        verdict(json.loads(child.stdout.splitlines()[-1]), HEAVY_TIME_BOUND)
+        child = in_child(name, label, HEAVY_TIME_BOUND)
+        assert child.outcome == "ok", child.stderr[-400:]
+        verdict(child.data, time_limit(heavy=True))
     else:
-        verdict(run_case(name, label), TIME_BOUND)
+        verdict(run_case(name, label), time_limit(heavy=False))
 
 
-CHILD = f"""
-import json, os, sys, threading, time
-sys.path.insert(0, {str(Path(__file__).resolve().parent)!r})
-sys.path.insert(0, {str(Path(__file__).resolve().parent / "support")!r})
-from own_peak import own_peak_bytes
-def watch():
-    while True:
-        if own_peak_bytes() > 1 << 30:
-            os._exit(137)
-        time.sleep(0.2)
-threading.Thread(target=watch, daemon=True).start()
+CHILD = """
+import json, sys
+from pathlib import Path
 import test_bounded_everywhere as m
+m.shown_sites.SCRATCH = Path(sys.argv[3])
 print(json.dumps(m.run_case(sys.argv[1], sys.argv[2])))
 """
+
+
+def in_child(name: str, label: str, seconds: float) -> ChildResult:
+    """A case run in a child (`run_case`), stopped after `seconds` (a base, through the budgets) and at the ceiling."""
+    args = [name, label, str(shown_sites.SCRATCH)]
+    return run_child(CHILD, args=args, timeout=seconds, ceiling=budgets.CHILD_CEILING)
 
 
 # ---- real texts are unchanged -------------------------------------------------------------------------------
@@ -415,6 +436,10 @@ def test_a_case_over_the_time_bound_or_with_a_problem_fails_and_the_bounds_are_t
         with pytest.raises(AssertionError):
             verdict(result, TIME_BOUND)
     assert 8.2 * 5 <= TIME_BOUND <= 60 and 80 * 5 <= HEAVY_TIME_BOUND <= 400
+    # the limit a run is held to is the base scaled by the run's own calibration, not a raised number
+    assert time_limit(heavy=False) == budgets.seconds(TIME_BOUND)
+    assert time_limit(heavy=True) == budgets.seconds(HEAVY_TIME_BOUND)
+    assert TIME_BOUND <= time_limit(heavy=False) <= TIME_BOUND * budgets.FACTOR_LIMIT
 
 
 def test_a_method_of_a_hostile_object_that_the_base_runs_is_found_and_one_the_test_runs_is_not(
@@ -454,16 +479,10 @@ def test_the_slow_cases_are_the_measured_ones_and_each_names_a_value_its_driver_
 
 
 def test_a_case_run_in_a_child_reports_the_way_the_parent_reads_it():
-    child = subprocess.run(
-        [sys.executable, "-c", CHILD, "tiers-sites", "empty"],
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-    assert child.returncode == 0, child.stderr[-400:]
-    result = json.loads(child.stdout.splitlines()[-1])
-    assert result["problems"] == [] and 0 <= result["seconds"] < TIME_BOUND
+    child = in_child("tiers-sites", "empty", 60)
+    assert child.outcome == "ok", child.stderr[-400:]
+    result = child.data
+    assert result["problems"] == [] and 0 <= result["seconds"] < time_limit(heavy=False)
     assert run_case("tiers-sites", "empty")["problems"] == []
 
 
@@ -480,6 +499,9 @@ def test_every_driver_is_given_the_hostile_values_that_matter_and_a_case_is_skip
         )
         assert driver.unfit <= {"empty"}, f"{name}: a value is left out of a driver"
     assert len(CASES) >= 240
+    assert SURFACE_COVERED and SURFACE_COVERED <= set(surface_bounded.CASES), (
+        "a case left out here that the surface's own file does not run"
+    )
     for case in CASES:
         name, label = case.values
         assert [bool(m.args[0]) for m in case.marks] == [slow(name, label) and not FULL], case.id

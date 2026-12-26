@@ -34,7 +34,7 @@ from byoo_surface.stores import git as gitstore
 from byoo_surface.stores import outside
 from byoo_surface.stores.git import GitStore
 from entries_kit import waiver_params
-from surface_kit import ANA, BO, SEED, bindings_for, crate, kind_installed, surface
+from surface_kit import ANA, BO, SEED, as_held, bindings_for, crate, kind_installed, surface
 
 from byoo.step import StateSpaceRefusal, TrialCopy
 
@@ -159,7 +159,7 @@ def test_R17_an_outside_change_in_X_is_admitted_through_MX8_with_who_admitted_it
     assert isinstance(got, admission.Admitted), got
     t = ops.trajectory(ana)
     assert t.entries[: len(entries)] == entries  # nothing earlier lost
-    assert t.process_records[: len(process)] == process
+    assert as_held(t.process_records[: len(process)]) == process
     last = t.entries[-1]
     assert (last.action, last.actor, last.role) == ("@admit-outside", "Ana", "keeper")
     facts = json.loads(t.process_records[-1].content)
@@ -196,7 +196,10 @@ def test_R17_an_outside_change_not_in_X_is_refused_writes_nothing_and_a_return_r
     now = ops.state(ana)
     assert now.digest == written.digest and now.version != written.version
     t = ops.trajectory(ana)
-    assert t.entries[: len(entries)] == entries and t.process_records[: len(process)] == process
+    assert (
+        t.entries[: len(entries)] == entries
+        and as_held(t.process_records[: len(process)]) == process
+    )
     assert t.entries[-1].action == "@return"
     reported = {(r.finding.id, r.finding.record): r for r in ops.findings(ana).findings}
     assert reported[("crate-colour", "c2")].waived  # the earlier waiver still in force
@@ -223,7 +226,7 @@ def test_R17_record_files_touched_outside_are_reported_and_never_taken_into_X_P(
     admitted = outside.admit_outside(ana, "the state is fine; the record files are not ours")
     assert isinstance(admitted, admission.Admitted), admitted
     t = ops.trajectory(ana)
-    assert t.entries[:-1] == entries and t.process_records[: len(process)] == process
+    assert t.entries[:-1] == entries and as_held(t.process_records[: len(process)]) == process
     assert (
         len(t.process_records) == len(process) + 2
     )  # the admission's own two records, nothing forged
@@ -309,7 +312,7 @@ def test_R17_local_an_edit_of_the_copied_state_files_is_reported_and_admitted_on
     assert isinstance(admitted, admission.Admitted), admitted
     assert ops.state(ana).records["c1"]["weight"] == 12
     t = ops.trajectory(ana)
-    assert t.entries[:-1] == entries and t.process_records[: len(process)] == process
+    assert t.entries[:-1] == entries and as_held(t.process_records[: len(process)]) == process
     assert json.loads(target.read_text())["record"]["weight"] == 12
 
 

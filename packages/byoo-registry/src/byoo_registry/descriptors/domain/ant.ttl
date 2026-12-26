@@ -1,0 +1,12 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/domain/ant/0.1.0-draft+d71b34e.1> a dcat:Dataset, reg:DomainEntry ;
+    dct:identifier "ant" ;
+    dcat:version "0.1.0-draft+d71b34e.1" ;
+    dct:title "ANT domain entry (ant-rdf core vocabulary, conformed)" ;
+    dct:description "Pick it for an actor-network account: actants, their translations and characterizations, read as ant-rdf's core vocabulary, by case and perspective." ;
+    reg:distribution "byoo-ant" ;
+    reg:declaration "ant_entry.pairing:DOMAIN" ;
+    reg:recordType "actant", "anti-program", "black-box", "characterization", "enrolment", "fluid-object", "immutable-mobile", "inscription", "interessement", "mobilization", "mode-of-ordering", "network", "perspective", "practice", "problematization", "program-of-action", "translation" .

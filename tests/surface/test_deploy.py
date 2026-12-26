@@ -32,7 +32,9 @@ runtime and a locally built image, and runs only with `--full`.
 from __future__ import annotations
 
 import ast
+import hashlib
 import importlib
+import importlib.metadata
 import json
 import math
 import os
@@ -60,6 +62,8 @@ from byoo_surface.mcp.identity import TOKEN_VARIABLE
 from byoo_surface.mcp.lines import one_line
 from byoo_surface.mcp.oidc import FETCH_DEADLINE, KEY_GRACE, KEY_SET_TTL, LEEWAY, REFETCH_GAP
 from byoo_surface.mcp.server import Service, hosted_app
+from child import run_child
+from support import budgets
 from surface_kit import ANA, BO, BOT, ISSUER, PACKAGE, ROOT, bindings_for, started
 from test_mcp_paths import hook_for
 
@@ -133,6 +137,11 @@ def env_file(path: Path) -> dict[str, str]:
             name, _, value = line.partition("=")
             out[name.strip()] = value.strip()
     return out
+
+
+def digested(bearers: dict[str, str]) -> dict[str, str]:
+    """The disposable form's bearer file holds each bearer's sha256 (hex), never the value itself."""
+    return {hashlib.sha256(value.encode()).hexdigest(): who for value, who in bearers.items()}
 
 
 def disposable_env() -> dict[str, str]:
@@ -612,7 +621,8 @@ def test_D7_the_disposable_service_starts_from_its_environment_and_serves_marked
     resource = f"http://127.0.0.1:{port}/mcp"
     s = disposable_settings(monkeypatch, tmp_path / "store", resource)
     values = tmp_path / "bearers.json"
-    values.write_text(json.dumps({"audience": resource, "bearers": {"b-1": "ana", "b-2": "bot"}}))
+    bearers = digested({"b-1": "ana", "b-2": "bot"})
+    values.write_text(json.dumps({"audience": resource, "bearers": bearers}))
     monkeypatch.delitem(sys.modules, "byoo_disposable", raising=False)
     monkeypatch.setattr(importlib.import_module("byoo_disposable"), "VALUES", values)
     hook = operator.token_hook(s)
@@ -1422,18 +1432,17 @@ def test_D7_probe_the_hosted_example_stops_the_entry_point_with_one_line(tmp_pat
 
 
 def test_D7_probe_the_kits_the_disposable_service_imports_need_no_test_tool():
-    # The image installs no test tools; the mounted kits must import without them.
+    # The image installs no test tools; the mounted kits must import without them, and with only tests/surface
+    # on the path (deploy/compose.yaml mounts that one folder as the kits): an environment of its own.
     code = (
-        "import sys; sys.path.insert(0, 'tests/surface'); import surface_kit; "
+        "import sys, surface_kit; "
         "print(sorted(m for m in sys.modules if m in ('pytest', 'yaml', 'httpx', 'hypothesis')))"
     )
-    done = subprocess.run(
-        [sys.executable, "-c", code],
+    done = run_child(
+        code,
+        env={"PATH": os.environ.get("PATH", ""), "PYTHONPATH": str(ROOT / "tests" / "surface")},
         cwd=ROOT,
-        capture_output=True,
-        text=True,
         timeout=120,
-        check=False,
     )
     assert done.returncode == 0 and done.stdout.strip() == "[]", done.stdout + done.stderr
 
@@ -1621,23 +1630,9 @@ def test_D7_the_health_check_reaches_a_wildcard_bind_on_the_loopback_address():
         env = {"PATH": os.environ.get("PATH", ""), config.PORT_VARIABLE: "9100"}
         if bind:
             env[config.HOST_VARIABLE] = bind
-        done = subprocess.run(
-            [sys.executable, "-c", fake + code],
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=30,
-            check=False,
-        )
+        done = run_child(fake + code, env=env, timeout=30)
         assert done.returncode == 0 and done.stdout.strip() == url, (bind, done.stdout, done.stderr)
-    default = subprocess.run(
-        [sys.executable, "-c", fake + code],
-        env={"PATH": os.environ.get("PATH", "")},
-        capture_output=True,
-        text=True,
-        timeout=30,
-        check=False,
-    )
+    default = run_child(fake + code, env={"PATH": os.environ.get("PATH", "")}, timeout=30)
     assert default.stdout.strip().endswith(f":{image_env()[config.PORT_VARIABLE]}{sdk.READY_PATH}")
 
 
@@ -2539,11 +2534,12 @@ def test_D7_up_returns_only_when_the_published_address_accepts_a_connection(tmp_
     port = _free_local_port()
     stop = threading.Event()
     thread = _listen_after(2.0, port, stop)
+    wait = 20
     started = time.monotonic()
     try:
         done = subprocess.run(
             ["bash", str(script)],
-            env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: "20"},
+            env={**env, UP_ADDRESS_VARIABLE: f"127.0.0.1:{port}", UP_WAIT_VARIABLE: str(wait)},
             capture_output=True,
             text=True,
             timeout=30,
@@ -2554,7 +2550,8 @@ def test_D7_up_returns_only_when_the_published_address_accepts_a_connection(tmp_
         thread.join(timeout=5)
     elapsed = time.monotonic() - started
     assert done.returncode == 0, done.stderr
-    assert 1.5 <= elapsed <= 10, elapsed  # it waited for the listener, and not for the bound
+    # it waited for the listener, and not for the bound
+    assert 1.5 <= elapsed <= budgets.seconds(10) and elapsed < wait, elapsed
     last = done.stdout.strip().splitlines()[-1]
     assert last.startswith("up: ") and f"127.0.0.1:{port}" in last, done.stdout
 
@@ -2643,13 +2640,31 @@ def test_D7_the_image_syncs_every_entry_s_package_by_name_with_no_extra_and_no_m
     assert "matplotlib" not in CONTAINERFILE.read_text()
 
 
-def test_D7_the_entries_binding_file_binds_the_people_of_the_ant_and_scat_roles():
+def test_D7_the_entries_binding_file_binds_the_test_identities_on_every_listed_pairing_in_its_roles():
     from ant_entry.bundle import BUNDLE as ANT
     from scat_tools.bundle import BUNDLE as SCAT
 
     bound = operator.read_bindings(str(ENTRIES_BINDINGS), setting(config.ISSUER_VARIABLE))
     rows = json.loads(ENTRIES_BINDINGS.read_text())["bindings"]
-    assert len(rows) == 6 and all(r.get("test") is True for r in rows)
+    assert all(r.get("test") is True for r in rows), rows
+    # Exactly the rows the declared entries give: each `byoo_surface.entries` entry whose bundle is a
+    # pairing runs the instance `<name>-1` (up.sh's rule), with the two persons in a person role of its
+    # process and the agent in a machine role, each through its own client. An entry with one side only (a
+    # domain or a process) runs no instance and has no row. A missing or an extra row fails.
+    want: dict[tuple[str, str], str] = {}
+    for point in importlib.metadata.entry_points(group="byoo_surface.entries"):
+        if getattr(point.load(), "pairing", None) is not None:
+            for claim in (ANA, BO, BOT):
+                want[(f"{point.name}-1", claim.subject)] = "MACHINE" if claim is BOT else "PERSON"
+    got = {(r["instance"], r["subject"]): r for r in rows}
+    assert len(got) == len(rows) and set(got) == set(want), (sorted(got), sorted(want))
+    for (instance, subject), kind in want.items():
+        point = instance.removesuffix("-1")
+        (entry,) = importlib.metadata.entry_points(group="byoo_surface.entries", name=point)
+        kinds = {r.name: r.kind.name for r in entry.load().pairing.process.roles}
+        row = got[(instance, subject)]
+        assert kinds.get(row["role"]) == kind, (instance, subject, row["role"], kinds)
+        assert row["clients"] == [f"{subject}-client"], row
     expected = {
         "ant-1": (ANT, {"ana": "ethnographer", "bo": "ethnographer", "bot": "scribe"}),
         "scat-1": (SCAT, {"ana": "coder", "bo": "organiser", "bot": "assistant"}),
@@ -2763,7 +2778,7 @@ def test_D7_the_entries_form_serves_ant_and_scat_by_name_from_its_own_environmen
     assert tuple(s.installed) == ("ant", "scat") and s.instance == "ant-1" and s.entry == "ant"
     values = tmp_path / "bearers.json"
     bearers = {"b-1": "ana", "b-2": "bo", "b-3": "bot"}
-    values.write_text(json.dumps({"audience": resource, "bearers": bearers}))
+    values.write_text(json.dumps({"audience": resource, "bearers": digested(bearers)}))
     monkeypatch.delitem(sys.modules, "byoo_disposable", raising=False)
     monkeypatch.setattr(importlib.import_module("byoo_disposable"), "VALUES", values)
     hook = operator.token_hook(s)

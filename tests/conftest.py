@@ -7,9 +7,14 @@ which saves the state a module began with, would then save the leaked one. This 
 up before the module-scoped fixtures of a test file and of a sub-conftest (autouse fixtures of a higher
 conftest come first among those of one scope): each module begins with the state the process began with, and
 gives it back after.
+
+A child process a test starts imports the tests' helpers as the test does: when the session starts, the folders
+pytest's `pythonpath` puts on this process's path go first on `PYTHONPATH`, ahead of the entries already there,
+so every child that inherits the environment has them (a child given an environment of its own sets its own).
 """
 
 import logging
+import os
 import warnings
 
 import pytest
@@ -27,3 +32,11 @@ def _logging_and_warnings_state_given_back_after_the_module():
         logging.captureWarnings(False)
     warnings.filters[:] = filters
     warnings.showwarning = showwarning
+
+
+def pytest_sessionstart(session):
+    roots = [str(path) for path in session.config.getini("pythonpath")]
+    if roots:
+        inherited = os.environ.get("PYTHONPATH", "")
+        kept = [entry for entry in inherited.split(os.pathsep) if inherited and entry not in roots]
+        os.environ["PYTHONPATH"] = os.pathsep.join(roots + kept)

@@ -14,8 +14,9 @@ container once, by identity, and answers as the walk of every place answers:
   a key's hash) reads a value as a tree, and cannot be made linear. A value with no part held twice is never
   refused for its size.
 
-Every call that may not return runs in a child process (`subprocess.run(..., timeout=10)`, killed on expiry),
-and the value is built there and never shown: its text would be as large as the walk of every place. The oracle
+Every call that may not return runs in a child process (`run_child` of `child.py`, killed past its time limit,
+`SECONDS` by default, and stopped by the shared watcher once its own peak passes `RSS_LIMIT`, 900 MiB), and the
+value is built there and never shown: its text would be as large as the walk of every place. The oracle
 below is the walk of every place as it was before this unit, kept verbatim.
 """
 
@@ -26,15 +27,13 @@ import json
 import math
 import os
 import random
-import subprocess
-import sys
-import time
 from collections.abc import Mapping
-from pathlib import Path
 from typing import Any
 
 import pytest
+from child import run_child as start_child
 from step_kit import SEED, book, make, put
+from support import budgets
 
 from byoo.process import RefusalKind
 from byoo.records import Declaration, RecordStore
@@ -50,11 +49,6 @@ from byoo.step.canonical import (
     canonical,
 )
 
-HERE = str(Path(__file__).resolve().parent)
-sys.path.insert(0, str(Path(HERE).parent / "support"))  # tests/ is not a package
-
-from platform_probes import rss_bytes
-
 SECONDS = 6  # an unfixed copy has grown to about 450 MB by then (about 700 MB at 10 s)
 FULL = os.environ.get("BYOO_FULL") == "1"
 
@@ -62,8 +56,6 @@ FULL = os.environ.get("BYOO_FULL") == "1"
 
 CHILD = r"""
 import json, os, sys
-sys.path.insert(0, sys.argv[2])
-sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
 from byoo.step.canonical import canonical, Uncopyable
 from own_peak import own_peak_bytes
 
@@ -192,40 +184,24 @@ print(json.dumps(out))
 """
 
 
-def _rss_mb(pid: int) -> int:
-    return rss_bytes(pid) // (1024 * 1024)
-
-
-RSS_LIMIT_MB = 900
+RSS_LIMIT = budgets.held_under(900 * 1024 * 1024)
+"""Bytes of its own peak at which the watcher stops a child and the case fails."""
+RSS_LIMIT_MB = RSS_LIMIT // (1024 * 1024)
+"""The same, in megabytes (of 2**20 bytes)."""
 
 
 def run_child(script: str, spec: dict[str, Any], seconds: float = 0) -> dict[str, Any]:
-    """`script` run in a child process given `spec` (and the directory of the tests) and `seconds` (`SECONDS`
-    when 0), killed when they pass or when it holds more than `RSS_LIMIT_MB` (polled every 0.2 s): an
-    assertion says which. The child's one line of JSON is the answer."""
+    """`script` run in a child process given `spec` and `seconds` (`SECONDS` when 0), killed when they pass, or
+    stopped by its watcher once its own peak passes `RSS_LIMIT`: an assertion says which. The child's one line of
+    JSON is the answer."""
     limit = seconds or SECONDS
-    proc = subprocess.Popen(
-        [sys.executable, "-c", script, json.dumps(spec), HERE],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-    )
-    began = time.monotonic()
-    try:
-        while proc.poll() is None:
-            if time.monotonic() - began > limit:
-                proc.kill()
-                raise AssertionError(f"the call was still running after {limit} s")
-            if _rss_mb(proc.pid) > RSS_LIMIT_MB:
-                proc.kill()
-                raise AssertionError(f"the call held more than {RSS_LIMIT_MB} MB")
-            time.sleep(0.2)
-        out, err = proc.communicate()
-    finally:
-        if proc.poll() is None:
-            proc.kill()
-        proc.wait()
-    assert proc.returncode == 0, err.decode(errors="replace")[-600:]
-    return json.loads(out)
+    done = start_child(script, args=[json.dumps(spec)], timeout=limit, ceiling=RSS_LIMIT)
+    if done.outcome == "timed out":
+        raise AssertionError(f"the call was still running after {limit} s")
+    if done.outcome == "over the ceiling":
+        raise AssertionError(f"the call held more than {RSS_LIMIT_MB} MB")
+    assert done.returncode == 0, done.stderr[-600:]
+    return done.data
 
 
 def child(spec: dict[str, Any], seconds: float = 0) -> dict[str, Any]:

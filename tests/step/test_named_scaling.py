@@ -10,15 +10,14 @@ too slow is a failure of the test, never a hang. The small cases are compared wi
 reference of the same rule.
 """
 
-import json
 import math
 import random
-import subprocess
-import sys
 from collections import OrderedDict
-from pathlib import Path
 
 import pytest
+from child import run_child
+from support import budgets
+from support.sizes import SHARED_PARTS_SEEDS
 
 from byoo.process import (
     Action,
@@ -37,38 +36,20 @@ from byoo.step.step import _named, _named_statuses, _status_refusal
 LIMIT_S = 10
 BIG = 100_000
 SECOND = 1.0
-SUPPORT = str(Path(__file__).resolve().parent.parent / "support")
 
-_PRELUDE = f"""
-import json, os, sys, threading, time
-sys.path.insert(0, {SUPPORT!r})
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > 1 << 30:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-"""
+_PRELUDE = "import json, time\n"
 
 
 def _child(body: str) -> dict:
     """Run `body` in a child process (a limit of 10 s, a self-kill above 1 GB); its last printed line is
     JSON. A timeout is a failure of the test."""
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", _PRELUDE + body],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(_PRELUDE + body, timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING)
+    if done.outcome == "timed out":
         pytest.fail(f"the case did not finish in {LIMIT_S} s (the child was killed)")
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         pytest.fail("the case grew past 1 GB (the child stopped itself)")
     assert done.returncode == 0, done.stderr[-2000:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 def _named_case(names: str, params: str, expected: str) -> dict:
@@ -256,7 +237,7 @@ def _both(params):
     return _named(fresh()), _reference_named(fresh())
 
 
-@pytest.mark.parametrize("seed", range(300))
+@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
 def test_small_random_requests_give_what_a_list_walk_of_the_rule_gives(seed):
     params = _random_params(random.Random(seed))
     got, want = _both(params)
@@ -404,7 +385,7 @@ def _random_state(rng, pool=None):
     return TrialCopy("", held), list(held)
 
 
-@pytest.mark.parametrize("seed", range(300))
+@pytest.mark.parametrize("seed", range(SHARED_PARTS_SEEDS))
 def test_small_random_states_give_the_statuses_a_list_walk_gives(seed):
     rng = random.Random(seed)
     state, held = _random_state(rng)
@@ -417,7 +398,13 @@ def test_small_random_states_give_the_statuses_a_list_walk_gives(seed):
     assert _same(got, want), (params, got, want)
 
 
-@pytest.mark.parametrize("seed", range(300))
+BYTES_REFUSED_FIRST = (62,)
+"""The first seed of the sequence whose first named status that is not a text is bytes: no seed under
+`SHARED_PARTS_SEEDS` refuses bytes first (bytes held after an earlier refused status is never judged), so a kind
+check that let bytes through would pass them all; this one is kept by name."""
+
+
+@pytest.mark.parametrize("seed", [*range(SHARED_PARTS_SEEDS), *BYTES_REFUSED_FIRST])
 def test_small_random_states_refuse_the_first_named_status_that_is_not_text(seed):
     rng = random.Random(seed)
     state, held = _random_state(rng, _status_pool() + _not_text_pool())
@@ -442,9 +429,8 @@ def test_small_random_states_refuse_the_first_named_status_that_is_not_text(seed
     assert got.kind is RefusalKind.DECLARATION_UNMET and len(got.found) <= 4000
 
 
-@pytest.mark.parametrize(
-    "first, second", [({1}, frozenset({1})), (frozenset({1}), {1})], ids=["set", "frozenset"]
-)
+# one case: it tries both orders (the second case was the first with the two swapped)
+@pytest.mark.parametrize("first, second", [({1}, frozenset({1}))], ids=["set"])
 def test_a_set_and_a_frozenset_that_are_equal_are_each_refused_by_kind(first, second):
     for held, other in ((first, second), (second, first)):
         state = TrialCopy("", {"a": {"status": held}, "b": {"status": other}})

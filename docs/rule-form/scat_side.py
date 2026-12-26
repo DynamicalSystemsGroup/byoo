@@ -5,7 +5,7 @@
 For each probe vault (a clean vault with one thing changed, see PROBES) it writes: the findings SCAT's check
 functions make for the eight rules (the oracle), and the records graph in two forms:
 
-- `today`: the graph the stand-in loader (`tests/domain/scat_records.py`) builds, unchanged;
+- `today`: the graph the stand-in loader (`tests/domain/scat_stand_in.py`) builds, unchanged;
 - `facts`: that graph plus the facts the eight need and the stand-in does not state (L7 to L13 of
   `classification.md`). The facts are raw: positions, texts, counts, the entries of a folder, the entries of a
   parsed file, the tokens of a statement. A verdict is added only where a parser rejects the source (L7 line of a
@@ -26,7 +26,7 @@ sys.path.insert(0, str(ROOT / "tests" / "domain"))
 sys.path.insert(0, str(ROOT / "packages" / "scat-tools" / "tests" / "checks"))
 
 import helpers as H
-import scat_records
+import scat_stand_in
 from rdflib import Literal
 from scat_tools import statements
 from scat_tools.checks import check_vault
@@ -34,7 +34,7 @@ from scat_tools.checks.ctx import NODE_TYPES, Ctx
 from scat_tools.graph import _cells
 from scat_tools.vault import blank_code, read_vault
 
-REC = scat_records.REC
+REC = scat_stand_in.REC
 EIGHT = {
     "SCAT-CAP-CONFIG",
     "SCAT-FM-PARSE",
@@ -327,7 +327,7 @@ def toml_kind(value) -> str:
 
 def extra_facts(g, vault, root: Path) -> None:
     ctx = Ctx(vault, None)
-    ids = scat_records.Ids()
+    ids = scat_stand_in.Ids()
     v = ids.vault
     # L7: the line a front matter error names
     for page in vault.pages:
@@ -370,7 +370,7 @@ def extra_facts(g, vault, root: Path) -> None:
             g.add((n, REC.tableHeaderColumn, Literal(table.header_column)))
             for i, cell in enumerate(table.header):
                 c = ids._node("hcell", f"{page.path}:{i}")
-                g.add((c, scat_records.RDF.type, REC.HeaderCell))
+                g.add((c, scat_stand_in.RDF.type, REC.HeaderCell))
                 g.add((c, REC.inPage, n))
                 g.add((c, REC.at, Literal(i)))
                 g.add((c, REC.cellText, Literal(cell.text)))
@@ -378,7 +378,7 @@ def extra_facts(g, vault, root: Path) -> None:
                 line = page.body.split("\n")[table.header_line + 1 - page.body_line]
                 for i, cell in enumerate(_cells(line, table.header_line + 1)[0]):
                     c = ids._node("scell", f"{page.path}:{i}")
-                    g.add((c, scat_records.RDF.type, REC.SeparatorCell))
+                    g.add((c, scat_stand_in.RDF.type, REC.SeparatorCell))
                     g.add((c, REC.inPage, n))
                     g.add((c, REC.at, Literal(i)))
                     g.add((c, REC.cellText, Literal(cell.text)))
@@ -396,7 +396,7 @@ def extra_facts(g, vault, root: Path) -> None:
             item, line_no = m.group(2), page.body_line + i
             node = ids._node("stmt", f"{page.path}:{line_no}")
             links = list(statements._LINK.finditer(item))
-            g.add((node, scat_records.RDF.type, REC.StatementItem))
+            g.add((node, scat_stand_in.RDF.type, REC.StatementItem))
             g.add((node, REC.inPage, n))
             g.add((node, REC.line, Literal(line_no)))
             g.add((node, REC.linkCount, Literal(len(links))))
@@ -409,15 +409,15 @@ def extra_facts(g, vault, root: Path) -> None:
                 ln = ids._node("slink", f"{page.path}:{line_no}:{k}")
                 link_nodes.append(ln)
                 name = statements.link_target(link.group(1))
-                g.add((ln, scat_records.RDF.type, REC.ItemLink))
+                g.add((ln, scat_stand_in.RDF.type, REC.ItemLink))
                 g.add((ln, REC.linkOf, node))
                 g.add((ln, REC.pos, Literal(k)))
                 if name is not None:
                     g.add((ln, REC.linkName, Literal(name)))
-                    g.add((ln, REC.reaches, scat_records.resolve(ctx, ids, name)))
+                    g.add((ln, REC.reaches, scat_stand_in.resolve(ctx, ids, name)))
             for k, (a, b) in enumerate(itertools.pairwise(links)):
                 hn = ids._node("shop", f"{page.path}:{line_no}:{k}")
-                g.add((hn, scat_records.RDF.type, REC.Hop))
+                g.add((hn, scat_stand_in.RDF.type, REC.Hop))
                 g.add((hn, REC.hopOf, node))
                 g.add((hn, REC.fromLink, link_nodes[k]))
                 g.add((hn, REC.toLink, link_nodes[k + 1]))
@@ -435,9 +435,9 @@ def extra_facts(g, vault, root: Path) -> None:
         def occurrence(name, n=n, page=page, ctx=ctx):
             """The page as this narrative tells it: one node for each (narrative, page), so that a path over the
             hops cannot leave the narrative that tells them."""
-            target = scat_records.resolve(ctx, ids, name)
+            target = scat_stand_in.resolve(ctx, ids, name)
             occ = ids._node("occ", f"{page.path}|{target}")
-            g.add((occ, scat_records.RDF.type, REC.Occurrence))
+            g.add((occ, scat_stand_in.RDF.type, REC.Occurrence))
             g.add((occ, REC.occurrenceIn, n))
             g.add((occ, REC.occurrenceOf, target))
             return occ
@@ -445,13 +445,13 @@ def extra_facts(g, vault, root: Path) -> None:
         accepted, _ = statements.parse(page, type_of)
         for s in accepted:
             sn = ids._node("stat", f"{page.path}:{s.line}")
-            g.add((sn, scat_records.RDF.type, REC.Statement))
+            g.add((sn, scat_stand_in.RDF.type, REC.Statement))
             g.add((sn, REC.inNarrative, n))
             g.add((sn, REC.line, Literal(s.line)))
             g.add((sn, REC.n, Literal(s.n)))
             for k, (a, b) in enumerate(zip(s.nodes, s.nodes[1:])):
                 hn = ids._node("thop", f"{page.path}:{s.line}:{k}")
-                g.add((hn, scat_records.RDF.type, REC.ToldHop))
+                g.add((hn, scat_stand_in.RDF.type, REC.ToldHop))
                 g.add((hn, REC.inStatement, sn))
                 g.add((hn, REC.hopFrom, occurrence(a)))
                 g.add((hn, REC.hopTo, occurrence(b)))
@@ -471,11 +471,11 @@ def main(out_path: str) -> None:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text, encoding="utf-8")
         vault = read_vault(root)
-        today = scat_records.records(vault)
-        facts = scat_records.records(vault)
+        today = scat_stand_in.records(vault)
+        facts = scat_stand_in.records(vault)
         extra_facts(facts, vault, root)
-        scat_records.old_shape_facts(
-            facts, vault, scat_records.Ids()
+        scat_stand_in.old_shape_facts(
+            facts, vault, scat_stand_in.Ids()
         )  # L13, added in the WP5e-U5 review
         out[name] = {
             "oracle": oracle(vault),

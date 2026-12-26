@@ -621,7 +621,7 @@ def test_R5_a_store_root_the_default_opener_cannot_open_is_a_surface_error(tmp_p
 
 
 def _program(*argv, environ=None):
-    env = {**os.environ, "PYTHONPATH": str(ROOT / "tests" / "surface"), **(environ or {})}
+    env = {**os.environ, **(environ or {})}
     return subprocess.run(
         [sys.executable, "-m", "byoo_surface.cli", *argv],
         capture_output=True,

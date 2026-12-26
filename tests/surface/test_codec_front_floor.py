@@ -13,23 +13,23 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import random
-import subprocess
-import sys
 import textwrap
 
 import pytest
 from byoo_surface import forms
+from child import run_child
 from forms_kit import SCAT_FORM
+from support import budgets
 
 PAGES = forms.resolve(SCAT_FORM)
 DEFAULT = 16 * 1024 * 1024
 BIG = 10**18
 
-BOUNDS = {"items5M": 5.5, "none5M": 3.0, "none10M": 3.6, "shared1M": 6.0, "pairs5M": 19.0}
-"""The seconds a child may take for each case before the test fails: a backstop, the larger of 3 times the bound
-it had and 4 times the slowest run measured (see test_codec_front_floor_bounds.py); the visits are counted there."""
+BOUNDS = {"items5M": 1.0, "none5M": 1.0, "none10M": 1.0, "shared1M": 2.0, "pairs5M": 5.0}
+"""The base in seconds of the time each case's refusal may take (`budgets.seconds`, rule 7): the bounds the cases
+were written with (874b3acb), before cf62e397 raised them; the values the floor visits are counted in
+test_codec_front_floor_bounds.py."""
 
 
 def refused_for(limit: int, name: str = "a.md") -> str:
@@ -39,23 +39,10 @@ def refused_for(limit: int, name: str = "a.md") -> str:
     )
 
 
-# tests/ is not a package: the children reach the shared peak reading by this path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "support"))
-
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
+    import json, sys, time
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > 1 << 30:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import SCAT_FORM
 
@@ -89,28 +76,21 @@ CHILD = textwrap.dedent(
 
 
 def _child(kind: str, size: int, limit: int = DEFAULT, timeout: float = 30.0) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"kind": kind, "size": size, "limit": limit})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=timeout, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{kind} {size}: not finished in {timeout} s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 def _refused_at_once(got: dict, seconds: float, limit: int = DEFAULT) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == refused_for(limit)
-    assert got["took"] < seconds, got["took"]
-    assert got["peak"] < 300 * 1024 * 1024, got["peak"]
+    assert got["took"] < budgets.seconds(seconds), got["took"]
+    assert got["peak"] < budgets.held_under(300 * 1024 * 1024), got["peak"]
 
 
 @pytest.mark.parametrize("kind", ["items", "pairs", "none"])

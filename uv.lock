@@ -18,6 +18,7 @@ members = [
     "byoo-agentic",
     "byoo-ant",
     "byoo-glossary",
+    "byoo-registry",
     "byoo-surface",
     "scat-tools",
 ]
@@ -141,6 +142,25 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "byoo", editable = "." },
+    { name = "rdflib", specifier = ">=7.6,<8" },
+]
+
+[[package]]
+name = "byoo-registry"
+version = "0.1.0"
+source = { editable = "packages/byoo-registry" }
+dependencies = [
+    { name = "byoo" },
+    { name = "byoo-agentic" },
+    { name = "byoo-glossary" },
+    { name = "rdflib" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "byoo", editable = "." },
+    { name = "byoo-agentic", editable = "packages/agentic-entry" },
+    { name = "byoo-glossary", editable = "packages/glossary-entry" },
     { name = "rdflib", specifier = ">=7.6,<8" },
 ]
 

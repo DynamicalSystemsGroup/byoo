@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from support import sizes
+from support.hostile import impostor
 
 from byoo.process import (
     Action,
@@ -37,6 +39,7 @@ from byoo.process import (
     StatusScheme,
     check_process,
 )
+from byoo.process.ontology import STATUS_FIELD_LENGTH
 from byoo.records import Declaration, RecordStore
 from byoo.step import (
     STEP_KINDS,
@@ -351,23 +354,15 @@ def test_the_default_pairing_is_the_same_whether_the_field_is_named_or_left_out(
 # ---- a malformed name is refused by check 1 as RR-90 ----------------------------------------------------
 
 
-class Hostile(str):
-    """A text whose every method raises: none may be called."""
-
-    def _no(self, *a, **k):
-        raise RuntimeError("a method of the value was called")
-
-    __eq__ = __ne__ = __hash__ = __str__ = __repr__ = __len__ = __iter__ = __bool__ = _no
-    __format__ = __getitem__ = __contains__ = strip = isprintable = encode = _no  # type: ignore[assignment]
-
-
 MALFORMED: dict[str, Any] = {
-    "a number": 5,
-    "a truth value": True,
-    "none": None,
+    "a number": impostor("an int"),
+    "a truth value": impostor("a bool"),
+    "none": impostor("none"),
     "bytes": b"state",
     "a list": ["state"],
-    "a text subclass whose methods raise": Hostile("state"),
+    "a text subclass whose methods raise": impostor(
+        "a text whose every method raises, isprintable and encode too", "state"
+    ),
     "an empty text": "",
     "a blank text": "   ",
     "a tab": "\t",
@@ -377,9 +372,9 @@ MALFORMED: dict[str, Any] = {
     "a line separator": "sta\u2028te",
     "the key `type`": "type",
     "the key `scopes`": "scopes",
-    "a name of 129 characters": "n" * 129,
-    "a very long name": "n" * 1_000_000,
-    "a very long name with a control character": "n" * 100_000 + "\x00",
+    "a name of 129 characters": "n" * sizes.over(STATUS_FIELD_LENGTH),
+    "a very long name": "n" * sizes.FAR_OVER_TEXT,
+    "a very long name with a control character": "n" * sizes.LONG_TEXT + "\x00",
 }
 
 
@@ -406,7 +401,18 @@ def test_a_malformed_status_field_name_is_refused_as_rr_90_naming_the_type(label
 
 @pytest.mark.parametrize(
     "name",
-    ["status", "state", "phase_2", "état", "a b", "x" * 128, "Type", "scope", "scopes_", "_type"],
+    [
+        "status",
+        "state",
+        "phase_2",
+        "état",
+        "a b",
+        "x" * STATUS_FIELD_LENGTH,
+        "Type",
+        "scope",
+        "scopes_",
+        "_type",
+    ],
 )
 def test_a_well_formed_status_field_name_is_accepted(name):
     assert check_process(with_name(name)) == ()
@@ -482,10 +488,10 @@ def _rr90(*names):
             1,
         ),  # one is malformed, the other well formed: the malformed one only
         (("state", ""), 1),
-        (("x" * 129, "state"), 1),
+        (("x" * sizes.over(STATUS_FIELD_LENGTH), "state"), 1),
         (("type", "state"), 1),  # reserved, and so unusable: one fault
         (
-            ("x" * 129, "y" * 130),
+            ("x" * sizes.over(STATUS_FIELD_LENGTH), "y" * sizes.over(STATUS_FIELD_LENGTH, 2)),
             2,
         ),  # two sets, each malformed: one finding each, none for the difference
         (("", "type"), 2),

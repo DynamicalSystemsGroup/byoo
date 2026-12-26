@@ -1,0 +1,14 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/pairing/scat/0.2.0> a dcat:Dataset, reg:Pairing ;
+    dct:identifier "scat" ;
+    dcat:version "0.2.0" ;
+    dct:title "scat" ;
+    dct:description "SCAT as it is: the heavy process on SCAT's domain, with SCAT's own couplings of status to its constraints." ;
+    reg:distribution "scat-tools" ;
+    reg:declaration "scat_tools.pairing:PAIRING" ;
+    reg:process <https://w3id.org/byoo/registry/process/heavy/0.2.0> ;
+    reg:domain <https://w3id.org/byoo/registry/domain/scat/0.3.0> ;
+    reg:installs "scat" .

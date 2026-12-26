@@ -1,7 +1,7 @@
 """The two commands of the local form that resolve a change made outside the surface (F-12, R-17; MX-8).
 
-    byoo-surface [settings] admit-outside --justification TEXT
-    byoo-surface [settings] return --outside --justification TEXT
+    byoo [settings] admit-outside --justification TEXT
+    byoo [settings] return --outside --justification TEXT
 
 `admit-outside` admits the state as it was changed outside, when it is in X (`stores.outside.admit_outside`);
 `return --outside` returns to the last version the surface wrote (`stores.outside.return_to_written`). Each is
@@ -46,7 +46,7 @@ def asked(rest: Sequence[str], parser_class: type[argparse.ArgumentParser]) -> A
     """The command `rest` asks for when it is one of the two, else None (anything else is the catalogue's)."""
     if not rest or not (rest[0] == ADMIT or (rest[0] == RETURN and f"--{FLAG}" in rest[1:])):
         return None
-    parser = parser_class(prog=f"byoo-surface {rest[0]}", allow_abbrev=False)
+    parser = parser_class(prog=f"byoo {rest[0]}", allow_abbrev=False)
     parser.add_argument(
         "--justification", help="why the instance is taken as it is, or returned (required)"
     )

@@ -3,7 +3,7 @@
 `docs/rule-form/loader-facts.md` is the contract between a loader and the shapes. For each fact of it there is a
 probe vault (`data/loader_fact_probes.json.gz`, written by `data/loader_fact_probes.py`; more than one where the
 alternatives of a fact cannot be in one vault), and for each probe this file runs BOTH loaders: the stand-in
-(`scat_records.records_with_facts`, which asks SCAT's check context for part of what it states) and the real
+(`scat_stand_in.records_with_facts`, which asks SCAT's check context for part of what it states) and the real
 adapter (`scat_vault_adapter.load`, which reaches the vault through SCAT's loading layer only). It asserts, for
 every probe:
 
@@ -28,7 +28,7 @@ import urllib.parse
 from pathlib import Path
 
 import pytest
-import scat_records
+import scat_stand_in
 import scat_vault_adapter
 from rdflib import RDF, Graph, Literal, URIRef
 from rdflib.namespace import SKOS
@@ -38,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[2]
 DOC = ROOT / "docs" / "rule-form" / "loader-facts.md"
 GENERATOR = ROOT / "tests" / "domain" / "data" / "loader_fact_probes.py"
 RECORDED = ROOT / "tests" / "domain" / "data" / "loader_fact_probes.json.gz"
-REC = scat_records.REC
+REC = scat_stand_in.REC
 
 
 # ---------------------------------------------------------------------------------------------------------
@@ -107,7 +107,7 @@ def graphs(tmp_path_factory) -> dict[str, tuple[Graph, Graph]]:
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
         out[pid] = (
-            scat_records.records_with_facts(read_vault(root)),
+            scat_stand_in.records_with_facts(read_vault(root)),
             scat_vault_adapter.load(root),
         )
     return out

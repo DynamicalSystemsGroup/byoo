@@ -61,6 +61,7 @@ def test_one_case_per_reason_rejected_with_that_code_and_no_other(code):
 
 
 def test_every_reason_of_the_range_is_covered():
+    # WP5c is approved and landed, so its range is frozen: RR-56 to RR-68 is its R-5.
     assert sorted(CASES) == [f"RR-{n}" for n in range(56, 69)]
 
 

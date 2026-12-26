@@ -2,7 +2,7 @@
 
 Runs in SCAT's environment (it imports `scat_tools`), by `tests/domain/test_differential.py`:
 
-    uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json
+    uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json --scratch DIR
 
 For every recorded call of the checks (a vault as its files stood, the pages checked, the page judged as done):
 the problems SCAT's functions return, and the findings the adapter returns for the shapes over the graph of the
@@ -12,17 +12,20 @@ once for a vault (and for each page judged as done), and a call keeps the findin
 
 WP5e-U5 adds: the eight rules of `docs/rule-form/classification.md` (they are compared whether or not the shapes
 file states them yet, so a missing shape shows as a difference), the loader facts L7 to L13 in the graph
-(`scat_records.records_with_facts`), and multiplicity: a finding is counted as many times as SCAT's problem says
+(`scat_stand_in.records_with_facts`), and multiplicity: a finding is counted as many times as SCAT's problem says
 (`repeat`) and as many times as the shapes report it, and the report lists, for every rule, the calls where the two
 counts differ. Options:
 
     --only R1,R2   compare only those rules, and run only the shapes that state them
     --seed N1,N2   run with seeded defects in a scratch copy of loader facts (`FACT_SEEDS`), to show the comparison fails
+    --scratch DIR  write the corpus's vaults under DIR (the test's `tmp_path`); without it, in a temporary folder
+                   removed when the run ends
 
     uv run --frozen --package scat-tools python tests/domain/scat_differential.py CORPUS SHAPES OUT.json [options]
 """
 
 import argparse
+import contextlib
 import gzip
 import hashlib
 import json
@@ -33,7 +36,7 @@ import time
 from collections import Counter, defaultdict
 from pathlib import Path
 
-import scat_records
+import scat_stand_in
 from rdflib import BNode, Graph, Literal, URIRef
 from rdflib.namespace import SH
 from scat_tools.checks import run as checks_run
@@ -43,9 +46,10 @@ from scat_tools.vault import read_vault
 
 from byoo.domain import CONFORM, conform
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
+if __name__ == "__main__":  # run as a program: pytest's `pythonpath` does not reach it
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))
 
-from pool_support import WorkerMap
+from pool_support import WorkerMap, worker_cap
 
 TIERS = {SH.Violation: "error", SH.Warning: "warning"}
 VAULT_FILE = "scat.toml"
@@ -65,7 +69,7 @@ EIGHT = frozenset(
 
 
 def page_path(iri) -> str:
-    _, kind, tail = scat_records.decode(iri)
+    _, kind, tail = scat_stand_in.decode(iri)
     assert kind == "page", iri
     return tail
 
@@ -83,12 +87,12 @@ def vault_where(finding, graph):
 def link_where(finding, graph):
     """A finding on a link of a body: the page it is in, the name it names, the line it is on."""
     node = URIRef(finding.record)
-    page = graph.value(node, scat_records.REC.inPage)
+    page = graph.value(node, scat_stand_in.REC.inPage)
     path = page_path(page)
     return (
         path,
-        f"link [[{graph.value(node, scat_records.REC.linkName)}]]",
-        int(graph.value(node, scat_records.REC.line)),
+        f"link [[{graph.value(node, scat_stand_in.REC.linkName)}]]",
+        int(graph.value(node, scat_stand_in.REC.line)),
         None,
     )
 
@@ -96,7 +100,7 @@ def link_where(finding, graph):
 def cell_where(finding, graph):
     """A finding on a cell of a row: the page, `row n cell `holds``, the cell's line and column."""
     node = URIRef(finding.record)
-    rec = scat_records.REC
+    rec = scat_stand_in.REC
     row = graph.value(node, rec.inRow)
     holds = str(graph.value(node, rec.holds)).replace("edge-type", "type")
     return (
@@ -109,7 +113,7 @@ def cell_where(finding, graph):
 
 def row_where(finding, graph):
     node = URIRef(finding.record)
-    rec = scat_records.REC
+    rec = scat_stand_in.REC
     return (
         page_path(graph.value(node, rec.inPage)),
         f"row {graph.value(node, rec.n)}",
@@ -120,7 +124,7 @@ def row_where(finding, graph):
 
 def link_column_where(finding, graph):
     file, where, line, _ = link_where(finding, graph)
-    return (file, where, line, int(graph.value(URIRef(finding.record), scat_records.REC.column)))
+    return (file, where, line, int(graph.value(URIRef(finding.record), scat_stand_in.REC.column)))
 
 
 def table_where(finding, graph):
@@ -138,13 +142,13 @@ def body_where(finding, graph):
 def fm_parse_where(finding, graph):
     """The page and the line the parser named (L7), when it named one."""
     node = URIRef(finding.record)
-    line = graph.value(node, scat_records.REC.frontmatterErrorLine)
+    line = graph.value(node, scat_stand_in.REC.frontmatterErrorLine)
     return (page_path(finding.record), "frontmatter", int(line) if line is not None else None, None)
 
 
 def old_shape_where(finding, graph):
     """SCAT-OLD-SHAPE: the one finding for the vault (`vault shape`), or a narrative's old key."""
-    _, kind, _ = scat_records.decode(finding.record)
+    _, kind, _ = scat_stand_in.decode(finding.record)
     if kind == "vault":
         return (VAULT_FILE, "vault shape", None, None)
     return where_of(finding, graph)
@@ -152,7 +156,7 @@ def old_shape_where(finding, graph):
 
 def table_header_where(finding, graph):
     """SCAT-TABLE-HEADER: the page, `table header`, and the header's line and column (L10)."""
-    node, rec = URIRef(finding.record), scat_records.REC
+    node, rec = URIRef(finding.record), scat_stand_in.REC
     return (
         page_path(finding.record),
         "table header",
@@ -163,7 +167,7 @@ def table_header_where(finding, graph):
 
 def item_where(finding, graph):
     """SCAT-STATEMENT: the page of the item, `statement`, the item's line (L11), column 1."""
-    node, rec = URIRef(finding.record), scat_records.REC
+    node, rec = URIRef(finding.record), scat_stand_in.REC
     return (
         page_path(graph.value(node, rec.inPage)),
         "statement",
@@ -175,7 +179,7 @@ def item_where(finding, graph):
 def parts_where(finding, graph):
     """SCAT-NARRATIVE-PARTS: the narrative, `statements`, the line of the first statement of the second part (the
     focus node of the shape is that statement, L12), column 1."""
-    node, rec = URIRef(finding.record), scat_records.REC
+    node, rec = URIRef(finding.record), scat_stand_in.REC
     return (
         page_path(graph.value(node, rec.inNarrative)),
         "statements",
@@ -222,37 +226,37 @@ def vault_level(key) -> bool:
 # seeded defects in a scratch copy of a loader fact (R-8): each edits the records graph of a vault after the loader
 # stated it, and the comparison must then fail for the rule named
 def _seed_drop_invalid_toml(g):
-    g.remove((None, scat_records.REC.configParse, Literal("invalid")))
+    g.remove((None, scat_stand_in.REC.configParse, Literal("invalid")))
 
 
 def _seed_front_matter_line(g):
-    for s_, _, o in list(g.triples((None, scat_records.REC.frontmatterErrorLine, None))):
-        g.set((s_, scat_records.REC.frontmatterErrorLine, Literal(int(o) + 1)))
+    for s_, _, o in list(g.triples((None, scat_stand_in.REC.frontmatterErrorLine, None))):
+        g.set((s_, scat_stand_in.REC.frontmatterErrorLine, Literal(int(o) + 1)))
 
 
 def _seed_drop_attribution_problem(g):
-    g.remove((None, scat_records.REC.attributionProblem, None))
+    g.remove((None, scat_stand_in.REC.attributionProblem, None))
 
 
 def _seed_cell_count(g):
-    for s_, _, o in list(g.triples((None, scat_records.REC.cellCount, None))):
-        g.set((s_, scat_records.REC.cellCount, Literal(int(o) + 1)))
+    for s_, _, o in list(g.triples((None, scat_stand_in.REC.cellCount, None))):
+        g.set((s_, scat_stand_in.REC.cellCount, Literal(int(o) + 1)))
 
 
 def _seed_drop_old_folder_remnant(g):
-    g.remove((None, scat_records.REC.oldShapeRemnant, Literal("folder")))
+    g.remove((None, scat_stand_in.REC.oldShapeRemnant, Literal("folder")))
 
 
 def _seed_unscoped_occurrences(g):
     """Each end of a hop is the page itself, not the page as one narrative tells it: a path leaves the narrative."""
-    rec = scat_records.REC
+    rec = scat_stand_in.REC
     for pred in (rec.hopFrom, rec.hopTo):
         for hop, _, occ in list(g.triples((None, pred, None))):
             g.set((hop, pred, g.value(occ, rec.occurrenceOf)))
 
 
 def _seed_statement_links_blind(g):
-    g.remove((None, scat_records.REC.leadText, None))
+    g.remove((None, scat_stand_in.REC.leadText, None))
 
 
 FACT_SEEDS = {
@@ -302,23 +306,11 @@ def _conform_chunk(args):
     if only:
         restrict(shapes, only)
     found = conform(data, shapes, registry=REGISTRY, tiers=TIERS)
-    return [(scat_records.decode(f.record)[0], shape_key(f, data)) for f in found]
+    return [(scat_stand_in.decode(f.record)[0], shape_key(f, data)) for f in found]
 
 
-def worker_cap() -> int:
-    """The cap on test worker processes: BYOO_TEST_WORKERS, a positive integer; default 4, at most 64."""
-    text = os.environ.get("BYOO_TEST_WORKERS", "")
-    try:
-        n = int(text)
-    except (
-        ValueError
-    ):  # not an integer, or digits beyond int()'s length limit: a huge number clamps
-        text = text.strip()
-        return 64 if text.isascii() and text.isdigit() and text.strip("0") else 4
-    return min(n, 64) if n > 0 else 4
-
-
-def main(corpus_path, shapes_path, out_path, only=None, seed=None):
+def main(corpus_path, shapes_path, out_path, only=None, seed=None, *, scratch):
+    """Replay the corpus and write the report to `out_path`; the vaults are written under the folder `scratch`."""
     started = time.time()
     with gzip.open(corpus_path, "rt", encoding="utf-8") as f:
         corpus = json.load(f)
@@ -327,7 +319,8 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
     ruled = {str(o) for o in shapes.objects(None, CONFORM.rule)} | EIGHT
     if only:
         ruled &= only
-    tmp = Path(tempfile.mkdtemp(prefix="differential-"))
+    tmp = Path(scratch)
+    tmp.mkdir(parents=True, exist_ok=True)
     vaults = {}
     stats = defaultdict(
         lambda: {
@@ -364,7 +357,7 @@ def main(corpus_path, shapes_path, out_path, only=None, seed=None):
             gkey not in graphs
         ):  # the records of each distinct vault go in one graph, each under its own namespace
             graphs[gkey] = f"g{len(graphs)}:"
-            records = scat_records.records_with_facts(vault, as_done, graphs[gkey])
+            records = scat_stand_in.records_with_facts(vault, as_done, graphs[gkey])
             for name in seed or ():
                 FACT_SEEDS[name][1](records)
             texts[graphs[gkey]] = records.serialize(format="nt")
@@ -468,9 +461,22 @@ if __name__ == "__main__":
     ap.add_argument("out")
     ap.add_argument("--only", default="", help="comma-separated rule ids: compare only these")
     ap.add_argument("--seed", default="", help="comma-separated names of FACT_SEEDS to apply")
+    ap.add_argument("--scratch", help="the folder the vaults are written in (else a temporary one)")
     a = ap.parse_args()
     seeds = [n for n in a.seed.split(",") if n]
     unknown = [n for n in seeds if n not in FACT_SEEDS]
     if unknown:
         ap.error(f"no such fact seed: {unknown}; they are {sorted(FACT_SEEDS)}")
-    main(a.corpus, a.shapes, a.out, {r for r in a.only.split(",") if r} or None, seeds)
+    with (
+        contextlib.nullcontext(a.scratch)
+        if a.scratch
+        else tempfile.TemporaryDirectory(prefix="differential-")
+    ) as scratch:
+        main(
+            a.corpus,
+            a.shapes,
+            a.out,
+            {r for r in a.only.split(",") if r} or None,
+            seeds,
+            scratch=scratch,
+        )

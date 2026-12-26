@@ -32,7 +32,7 @@ Run singly on this commit (`uv run --frozen --all-packages pytest -q -p no:cache
 | Each sdist holds only sources, metadata, README and licences, and a wheel built from it equals the one built from the tree | `tests/release/test_sdist_contents.py` | 12 passed |
 
 Also run by hand, with nothing uploaded: `uv build --all-packages` builds all eight files (an sdist and a wheel per
-distribution); the four wheels install together into a new virtual environment; the `byoo-surface` and `scat`
+distribution); the four wheels install together into a new virtual environment; the `byoo` and `scat`
 commands answer `--help`; the four distributions import and report their versions.
 
 ## What is not done, and why

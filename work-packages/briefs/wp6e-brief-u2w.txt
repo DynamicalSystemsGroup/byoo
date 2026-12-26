@@ -1,0 +1,29 @@
+WP6e-U2w: THE CHIEF ENGINEER'S WALK SHEET (D-3), split out of U2r for size (PM6, Fri 25 Dec 04:19).
+BASIS, read first:
+- AGENTS.md; work-packages/briefs/BRIEF-TEMPLATE.txt;
+- work-packages/briefs/wp6e-brief-u2-runs.txt (all of it, the ACE's clarification under the void rule included);
+- work-packages/WP6e-scope-of-work.md: D-3, the finish line item 2 (lines 104 to 116), definition of good enough, agent's default 6;
+- docs/user-testing/protocol.md, sections 6 and 7.9 (no ritual is imposed on him; the record is made afterwards by a recorder from the instance's records and his words); docs/user-testing/scenarios.md SC-F.1 and SC-3.1; docs/guide/README.md and the guides it routes to; deploy/disposable/ (up.sh, the operator, bindings-entries.json); WP6e-runs/TEMPLATE.md;
+- the bound SC-F.1 records on this branch (work-packages/WP6e-runs/pass-1/SC-F.1-*.md), for the pairing names and versions only.
+docs/user-testing/** is FROZEN.
+DO:
+(1) work-packages/WP6e-runs/walk/SHEET.md: ONE PAGE (about 60 lines) the chief engineer runs himself on a clean checkout. It covers:
+  - where to start (docs/guide/README.md and the guide for the kind he chooses);
+  - how to bring up the disposable hosted instance (up.sh --entries <name>) and his own identity: a real person, never a synthetic one; his identity is added by the recorder before the walk, so name the step, not a value;
+  - the SC-F.1 path (a first data product from the onboarding), then the SC-3.1 path (operate, produce, maintain: two sittings and a product reader's read);
+  - what he may tell the ACE at any time (findings, in his words);
+  - how it ends.
+  Per 7.9: no brief, no statement log, no fresh agent, no time imposed. The sheet points; it never tells him how to do a step the guides should teach (that would hide a UC-5 finding). It names no test file, no unit id and no internal path beyond the documents a user reads and deploy/disposable/.
+(2) work-packages/WP6e-runs/walk/RECORD.md: the walk's record template in the protocol's form (section 6.2), with 7.9's rules marked: who records (the recorder, never him), which fields come from the instance's records, which say "not recorded", and the criteria the walk decides (UC-1a to UC-1d, per the finish line).
+(3) tests/usertest/test_walk_sheet.py, red first, each failing on an assertion:
+  - the sheet is at most one page (a line bound you state and justify from the scope's "one-page");
+  - every document it names exists and is one a user reads (docs/guide/**, docs/reference/**, deploy/disposable/README or up.sh);
+  - every up.sh entry name it uses is one up.sh accepts, read from up.sh;
+  - it holds none of 4.1's excluded items (criteria, success tests, verdict rules, seeded conditions, test files, unit ids);
+  - RECORD.md passes test_record.py's form check, as a template, wherever the check applies to templates; otherwise it carries every E-1 to E-10 heading;
+  - the criteria the record names for the walk equal the finish line's, read from the scope.
+GUARDS: R-2 empty; ruff, vocabulary and --imports; no attribution; no unit ids in source; the kit's and U2f's tests still pass.
+FILES: work-packages/WP6e-runs/walk/** and tests/usertest/test_walk_sheet.py only.
+WORKTREE: /Users/z/Documents/GitHub/byoo-wt/WP6e-U2w, branch WP6e-U2w, cut from WP6e-U2f's head (7f0b7319). Scratch: /private/tmp/claude-501/s/028331487638/scratchpad/WP6e-U2w/.
+SIZE: about 250 lines.
+REPLY in <= 8 lines.

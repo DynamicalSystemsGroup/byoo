@@ -290,8 +290,9 @@ def test_each_finding_is_given_once_not_repeated(examples, ticker):
     assert [p.file for p in found].count(path) == 1
 
 
-def test_a_vault_path_with_a_space_gives_commands_that_run_from_anywhere(tmp_path, ticker):
-    import os
+def test_a_vault_path_with_a_space_gives_commands_that_run_from_anywhere(
+    tmp_path, ticker, monkeypatch
+):
     import shutil
 
     source = examples_copy(tmp_path)
@@ -304,12 +305,8 @@ def test_a_vault_path_with_a_space_gives_commands_that_run_from_anywhere(tmp_pat
     manual = p.fix_data.options[0]
     words = command_of(manual)  # shlex: the path is one word
     assert words[words.index("--vault") + 1] == str(root.resolve())
-    cwd = os.getcwd()
-    os.chdir(tmp_path)  # not the vault's directory
-    try:
-        assert records.main([*words, "--actor", ACTOR]) == 0
-    finally:
-        os.chdir(cwd)
+    monkeypatch.chdir(tmp_path)  # not the vault's directory; given back after the test
+    assert records.main([*words, "--actor", ACTOR]) == 0
     assert ours(root) == []
 
 

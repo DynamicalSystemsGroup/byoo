@@ -1,0 +1,23 @@
+TQ1-U5g: TESTS FOR THE BOUNDED-TEXT CHECKS NO TEST CATCHES (ACE, Fri 25 Dec 02:49: "cut it"; the list is frozen; anything new found goes to the ACE through the PM) (PM6).
+Read AGENTS.md, work-packages/briefs/BRIEF-TEMPLATE.txt and work-packages/briefs/tq1-brief-common.txt first; they bind you.
+WHY: TQ1-U5b2's reviewer planted one bypass per later check and found ten bypasses that fail no test, at the base and at the head alike. The prune lost nothing, but these checks were never tested. They are bounded-text checks a requirement asks for, and a check no test catches is untested scope.
+THE LIST (frozen), with each bypass exactly as planted, in work-packages/briefs/tq1-u5g/bypasses.json:
+- the coupling evaluator, evaluate.py:47 and :128, bounded_text dropped;
+- DeclarationError's lines, registry.py:107, bounded_lines replaced by a plain join;
+- the identity message, registry.py:650;
+- bounded.json_bytes' ASCII path, bounded.py:95, the count off by one;
+- the loader's refusal, loader.py:163;
+- conform's refusal, conform.py:82;
+- guidance, guidance.py:23 and :29;
+- the process Refusal, refusal.py:82, its bound skipped.
+Line numbers are those at TQ1-U5b2's head; find each by its "old" text.
+DO: for each item, one test (a parameter of one test where several share a route), through the public route where there is one (the registry, the loader, the evaluator, conform, guidance, Refusal; json_bytes is itself the public function). Each test fails under its bypass at your head and passes without it. Values come from the shared hostile catalogue (tests/support/hostile.py: the combined text, long, and the sizes in tests/support/sizes.py) and the formatter spy where routing matters, never new local values. Expected values come from the contracts (the bound constants, the documented forms), never from the code under test.
+FILES (U5b2, U5b3b and U5b4 are in fix rounds on these folders' bounded-text files): new test files only, one per folder that needs one, e.g. tests/coupling/test_evaluator_bounds.py, tests/domain/test_bounds_untested.py, tests/process/test_refusal_bound.py. Choose plain names that say what they test, with no unit ids. Do not edit any file changed on TQ1-U5b2, TQ1-U5b3a, TQ1-U5b3b or TQ1-U5b4 (`git diff --name-only origin/dev...<branch>` for each). If a test can only live in one of them, stop and tell the PM.
+GUARDS:
+- G1: no existing assertion touched.
+- G2: each of the ten bypasses fails at your head and passes at your base. Record the counts in scratch bypass-results.tsv.
+- G3: only added ids; list them.
+- Each new file passes alone; ruff; vocabulary and --imports; no attribution; no unit ids.
+RED FIRST: commit the tests and show each failing under its bypass, in a scratch copy, before any helper refactor (there should be none).
+SIZE: about 200 lines.
+REPLY in <= 8 lines.

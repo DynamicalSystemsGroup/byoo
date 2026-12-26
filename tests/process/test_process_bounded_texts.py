@@ -12,19 +12,23 @@ escaped line within the bound, in the `Refusal` and in every exception message, 
 the package: `Admissibility.check`, `Permissions.check` and `require_actor`, `check_attachments`, `check_writes`
 and `check_trial_supported`, `StageEngine`, `StatusGate`, the registries and `check_process` and `assemble`.
 
-One parametrized case for each echo site (the names: 10^6 characters; a newline; an escape; an astral character;
-a right-to-left override; a C1 control; a NUL; a lone surrogate; bidirectional controls; a line separator).
-`member_of` reads a value through the enumeration's own table of values.
+Each echo site runs two names: one text holding a newline, an escape, a NUL, a right-to-left override,
+bidirectional controls, a C1 control, a line separator, a lone surrogate and an astral character, then 10^6
+characters (`hostile.combined`); and an astral character alone, which is printable and shown unchanged. The full set
+of hostile texts runs once at the formatter (tests/shown/test_shown_echo_differential.py), and each site that shows
+the name is checked to hand it to the formatter (`hostile.formatter_spy`). `member_of` reads a value through the
+enumeration's own table of values.
 """
 
 from __future__ import annotations
 
-import json
-import subprocess
-import sys
+import importlib
 import unicodedata
 
 import pytest
+from child import run_child
+from engine_kit_a14e import routed
+from support import budgets, hostile
 
 from byoo.process import (
     Action,
@@ -63,18 +67,8 @@ from byoo.process import (
 from byoo.process.assembly import member_of
 from byoo.shown import NAME_SHOWN, TEXT_BOUND, shown_name, shown_repr
 
-NAMES = {
-    "long": "n" * 10**6,
-    "newline": "a\nb",
-    "esc": "a\x1bb",
-    "astral": "a\U0001f600b",
-    "rtl": "\u05d0\u202e\u05d1",
-    "c1": "a\x85b",
-    "nul": "a\x00b",
-    "surrogate": "a\ud800b",
-    "bidi": "a\u2066b\u200fc",
-    "line-separator": "a\u2028b",
-}
+NAMES = {"combined": hostile.combined(), "astral": hostile.HOSTILE_TEXTS["astral"]}
+"""The names each site runs (see the docstring)."""
 BIDI = set("\u200e\u200f\u202a\u202b\u202c\u202d\u202e\u2066\u2067\u2068\u2069")
 LISTED = 50
 
@@ -87,6 +81,11 @@ def printable_line(text: str) -> bool:
     )
 
 
+def written(text: str) -> str:
+    """`text` as the formatter writes it: each character `str.isprintable` rejects as `ascii` writes it."""
+    return "".join(c if c.isprintable() else ascii(c)[1:-1] for c in text)
+
+
 def hold(texts, name, *, shown: bool = True, whole: bool = True) -> None:
     """Each text is at most the bound and one printable line; unless `shown` is off, one of them holds the name
     as the formatter shows it; unless `whole` is off, no text holds more of a name than a name shows (a text
@@ -97,9 +96,13 @@ def hold(texts, name, *, shown: bool = True, whole: bool = True) -> None:
         assert isinstance(t, str)
         assert len(t) <= TEXT_BOUND, len(t)
         assert printable_line(t), repr(t[:80])
-    if whole and isinstance(name, str) and len(name) > NAME_SHOWN:
-        # no echo of a name holds more of it than a name shows: the bound of a text is not what cuts it
-        assert all(name[: NAME_SHOWN + 1] not in t for t in texts), [t[:80] for t in texts]
+    more = (
+        written(name[: NAME_SHOWN + 1])[: NAME_SHOWN + 1] if whole and isinstance(name, str) else ""
+    )
+    if len(more) > NAME_SHOWN:
+        # no echo of a name holds more of it, as the formatter writes it, than a name shows: the bound of a text
+        # is not what cuts it
+        assert all(more not in t for t in texts), [t[:80] for t in texts]
     if shown:
         forms = (shown_name(name), shown_repr(name))
         assert any(form in t for t in texts for form in forms), [t[:200] for t in texts]
@@ -443,6 +446,36 @@ def test_the_message_of_an_assembly_error_is_bounded_and_its_lines_are_printable
     assert any(r.id == code for r in err.rejections)
 
 
+ROUTED = NAMES["combined"]
+"""The name the routing checks run: while `hostile.formatter_spy` is on, each text the formatter returns begins with
+`hostile.TAG`, so a place that holds the name in another form shows a site that wrote it by code of its own."""
+
+
+def through_formatter(places, name=ROUTED) -> bool:
+    """No place holds `name` in a form the formatter did not return (`hostile.bypassed`), and one place shows it
+    as the formatter returned it (`hostile.shown_through_formatter`)."""
+    places = list(places)
+    assert [ascii(p[:300]) for p in places if hostile.bypassed(p, name)] == []
+    return any(hostile.shown_through_formatter(p, name) for p in places)
+
+
+@pytest.mark.parametrize("site", ASSEMBLY_SITES)
+def test_a_finding_of_check_1_and_the_message_hand_the_name_to_the_formatter(site, monkeypatch):
+    """The parts of the site's finding hold the name only as the formatter returned it, and one part shows it; no
+    line of the assembly error's message holds it in another form (the spy marks a finding's id too: the formatter
+    shows it)."""
+    code, declared = ASSEMBLY_SITES[site]
+    hostile.formatter_spy(monkeypatch)
+    onto = make(**declared(ROUTED))
+    ours = [r for r in check_process(onto, ("rd",)) if str.replace(r.id, hostile.TAG, "") == code]
+    assert ours, site
+    assert through_formatter(t for r in ours for t in (r.found, r.where, r.required)), site
+    err = caught(assemble, onto, ("rd",))
+    assert isinstance(err, AssemblyError), repr(err)[:200]
+    lines = lines_of(str(err))
+    assert [ascii(line[:300]) for line in lines if hostile.bypassed(line, ROUTED)] == [], site
+
+
 def test_an_assembly_error_holds_every_reason_and_cuts_its_message_at_the_bound_of_a_text():
     ids = tuple(transition(id=f"t{i:03d}") for i in range(300))
     ids += tuple(transition(id=f"t{i:03d}") for i in range(300))
@@ -490,6 +523,13 @@ def test_a_rejection_built_from_a_hostile_text_is_bounded_and_one_printable_line
     assert printable_line(str(r))
 
 
+@pytest.mark.parametrize("part", ["id", "found", "where", "required"])
+def test_a_rejection_hands_a_hostile_text_to_the_formatter(part, monkeypatch):
+    hostile.formatter_spy(monkeypatch)
+    r = Rejection(**{"id": "RR-1", "found": "f", "where": "w", "required": "r", part: ROUTED})
+    assert through_formatter([getattr(r, part)]), part
+
+
 def test_a_rejection_within_the_bound_is_the_text_it_was_built_from():
     r = Rejection("RR-1", "found", "where", "required")
     assert (r.id, r.found, r.where, r.required) == ("RR-1", "found", "where", "required")
@@ -509,6 +549,17 @@ def test_the_reason_of_an_exemption_is_bounded_and_one_printable_line(name):
     got = Admissibility(onto).check("edit", status="draft")
     assert isinstance(got, Admission) and got.status_kept, got
     hold([got.reason], name, shown=False, whole=False)
+
+
+def test_the_reason_of_an_exemption_is_handed_to_the_formatter(monkeypatch):
+    hostile.formatter_spy(monkeypatch)
+    onto = make(
+        admissibility=(AdmissibilityEntry("edit", status="draft", admit=False, reason="no"),),
+        exemptions=(Exemption("edit", "draft", reason=ROUTED),),
+    )
+    got = Admissibility(onto).check("edit", status="draft")
+    assert isinstance(got, Admission) and got.status_kept, got
+    assert through_formatter([got.reason])
 
 
 def test_the_reason_of_an_exemption_within_the_bound_is_the_text_declared():
@@ -748,14 +799,27 @@ SITES = {
     "an attachment not declared, the action": lambda n: Action(n, Effect.READ).attachment("x"),
     "an action not declared": lambda n: make().action(n),
 }
+ECHO_SITES = [site for site in SITES if site != "an action not declared"]
+"""The sites checked here: `make().action(n)` raises the same text that "writes, an action not declared" reaches
+(`check_writes` calls it), so it adds no check; it stays in `SITES` for the net's driver."""
 
 
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
-@pytest.mark.parametrize("site", SITES)
+@pytest.mark.parametrize("site", ECHO_SITES)
 def test_a_refusal_or_a_message_that_echoes_a_name_is_one_bounded_printable_line(site, name):
     got = caught(SITES[site], name)
     assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
     hold(parts(got), name)
+
+
+@pytest.mark.parametrize("site", ECHO_SITES)
+def test_a_refusal_or_a_message_hands_the_name_to_the_formatter(site, monkeypatch):
+    """Each text of the refusal, or the message, holds the name only as the formatter returned it, and one shows
+    it: a site that writes the name by code of its own fails here."""
+    hostile.formatter_spy(monkeypatch)
+    got = caught(SITES[site], ROUTED)
+    assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
+    assert through_formatter(parts(got)), site
 
 
 @pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
@@ -770,30 +834,9 @@ def many(count):
     return [f"n{i:03d}" for i in range(count)]
 
 
+# the roles, the attachments and the types an action may write: their exact text over the same 200 names is
+# `test_a_list_in_a_text_shows_exactly_fifty_names_and_counts_the_rest`
 LISTS = {
-    "the roles that allow an action": (
-        lambda: Permissions(
-            make(permissions=tuple(PermissionRule(n, "edit") for n in many(200)))
-        ).check("keeper", "edit"),
-        "required",
-    ),
-    "the attachments an action declares": (
-        lambda: check_attachments(
-            make(**action_named("e2", attachments=tuple(att(n) for n in many(200)))),
-            "e2",
-            {"x": 1},
-            "keeper",
-        ),
-        "required",
-    ),
-    "the types an action may write": (
-        lambda: check_writes(
-            make(actions=(Action("edit", Effect.RECORD, writes=tuple(many(200))),)),
-            "edit",
-            ["other"],
-        ),
-        "required",
-    ),
     "the stages a move may go to": (
         lambda: engine(make(stages=("s1", "s2", *many(200)))).resolve_move("zz"),
         "required",
@@ -854,7 +897,10 @@ def test_the_ordinary_texts_of_the_entry_points_are_as_they_were():
 
 # ---- a name that is no text is shown without running a method of it -----------------------------------------
 
-KINDS = {"a raising repr": RaisingRepr(), "an int": 5, "a float": 1.5, "a tuple": ("a", "b")}
+KINDS = {
+    **{k: hostile.impostor(k) for k in ("a raising repr", "an int", "a float")},
+    "a tuple": ("a", "b"),
+}
 
 KIND_SITES = {
     "admissibility, the stage asked": lambda k: adm(make(**entry_for(stage="s1"))).check(
@@ -879,12 +925,51 @@ KIND_SITES = {
 }
 
 
-@pytest.mark.parametrize("kind", KINDS.values(), ids=KINDS)
+# Each site keeps one value that is no text (a raising repr); every value runs once at the shared showing
+# (`shown_name`, `shown_repr`), and each site is checked to hand the value to it, as its own module holds it.
+ONE_KIND = {"a raising repr": KINDS["a raising repr"]}
+
+
+@pytest.mark.parametrize("kind", ONE_KIND.values(), ids=ONE_KIND)
 @pytest.mark.parametrize("site", KIND_SITES)
 def test_a_value_that_is_no_text_is_shown_without_running_a_method_of_it(site, kind):
     got = caught(KIND_SITES[site], kind)
     assert isinstance(got, (Refusal, KeyError, ValueError)), repr(got)[:200]
     hold(parts(got), kind, shown=False)
+
+
+EVERY_KIND = {
+    **{k: (lambda v=v: v) for k, v in KINDS.items() if k not in hostile.IMPOSTORS},
+    **{k: (lambda k=k: hostile.impostor(k)) for k in hostile.IMPOSTORS},
+}
+
+
+@pytest.mark.parametrize("make", EVERY_KIND.values(), ids=EVERY_KIND)
+def test_every_value_is_shown_by_the_shared_showing_without_running_a_method_of_it(make):
+    hostile.quiet()
+    value = make()
+    hold([shown_name(value), shown_repr(value)], value, shown=False, whole=False)
+    assert not hostile.CALLS, hostile.CALLS
+
+
+SHOWN_BY = {
+    "admissibility, the stage asked": ("admissibility", "shown_name"),
+    "admissibility, the status asked": ("admissibility", "shown_name"),
+    "permission, the status asked": ("refusal", "shown_repr"),
+    "permission, the status left": ("permission", "shown_name"),
+    "permission, the role": ("stage", "shown_repr"),
+    "stage, a stage not declared": ("stage", "shown_name"),
+    "status, no change declared": ("status", "shown_name"),
+    "a record not in the state": ("port", "shown_repr"),
+    "a status not in the set": ("ontology", "shown_repr"),
+}
+
+
+@pytest.mark.parametrize("site", KIND_SITES)
+def test_each_site_hands_a_value_that_is_no_text_to_the_shared_showing(site, monkeypatch):
+    module, name = SHOWN_BY[site]
+    where = importlib.import_module(f"byoo.process.{module}")
+    assert routed(monkeypatch, where, name, KIND_SITES[site], ONE_KIND["a raising repr"]), site
 
 
 # ---- member_of ------------------------------------------------------------------------------------------
@@ -969,8 +1054,6 @@ def test_a_declaration_whose_kind_is_no_text_is_refused_without_running_a_method
 
 # ---- the registries: a name that is not registered ----------------------------------------------------------
 
-REGISTRY_NAMES = {**NAMES, "long-newlines": "\n" * 10**6}
-
 
 def advise_unregistered(name):
     """A detect transition whose reader is not registered, through `StageEngine.advise`."""
@@ -992,14 +1075,30 @@ REGISTRY_SITES = {
 }
 
 
-@pytest.mark.parametrize("name", REGISTRY_NAMES.values(), ids=REGISTRY_NAMES)
-@pytest.mark.parametrize("site", REGISTRY_SITES)
+ENTRY_SITES = [site for site in REGISTRY_SITES if site.startswith(("StageEngine.", "StatusGate."))]
+"""The sites whose hostile names are checked here: `advise` and `guard` reach `DetectRegistry.evaluate` and
+`GuardRegistry.run` with the same empty registry, name and subject, so the direct calls add no check; they stay
+in `REGISTRY_SITES` for the ordinary name below and for the net's driver."""
+
+
+@pytest.mark.parametrize("name", NAMES.values(), ids=NAMES)
+@pytest.mark.parametrize("site", ENTRY_SITES)
 def test_a_name_that_is_not_registered_is_one_bounded_printable_line_in_the_message(site, name):
     err = caught(REGISTRY_SITES[site], name)
     assert isinstance(err, KeyError), repr(err)[:200]
     hold([str(err)], name, shown=False)
     assert len(err.args) == 1 and isinstance(err.args[0], str)
     hold([err.args[0]], name, shown=False)
+
+
+@pytest.mark.parametrize("site", ENTRY_SITES)
+def test_a_name_that_is_not_registered_is_handed_to_the_formatter(site, monkeypatch):
+    """The key error's one argument holds the name as the formatter returned it (its text, `repr` of that
+    argument, writes each backslash twice, so the argument is what is read)."""
+    hostile.formatter_spy(monkeypatch)
+    err = caught(REGISTRY_SITES[site], ROUTED)
+    assert isinstance(err, KeyError), repr(err)[:200]
+    assert through_formatter([err.args[0]]), site
 
 
 @pytest.mark.parametrize("site", REGISTRY_SITES)
@@ -1135,22 +1234,12 @@ def test_member_of_a_value_that_claims_a_class_is_judged_by_its_type_and_not_ask
 # ---- the message of an assembly error is built only up to the bound --------------------------------------
 
 MEMORY_CHILD = """
-import json, os, threading, time, tracemalloc
+import json, tracemalloc
 from byoo.process import AssemblyError, Rejection
 
 LINE = "f" * 3000  # one text shared by every reason: the child holds only the reasons' own objects
 rejections = tuple(Rejection("RR-1", LINE, "w", "r") for _ in range(100_000))
 tracemalloc.start()
-
-
-def watch():  # the child kills itself above 1 GB
-    while True:
-        if tracemalloc.get_traced_memory()[0] > 10**9:
-            os._exit(3)
-        time.sleep(0.05)
-
-
-threading.Thread(target=watch, daemon=True).start()
 before, _ = tracemalloc.get_traced_memory()
 tracemalloc.reset_peak()
 err = AssemblyError(rejections)
@@ -1165,15 +1254,9 @@ MEMORY_LIMIT = (
 
 
 def test_the_message_of_a_hundred_thousand_long_reasons_is_built_up_to_the_bound_only():
-    done = subprocess.run(
-        [sys.executable, "-c", MEMORY_CHILD],
-        check=False,
-        capture_output=True,
-        text=True,
-        timeout=10,
-    )
+    done = run_child(MEMORY_CHILD, timeout=10, ceiling=budgets.CHILD_CEILING)
     assert done.returncode == 0, (done.returncode, done.stderr[-300:])
-    got = json.loads(done.stdout)
+    got = done.data
     print("peak memory added by the message:", got["added"], "bytes")
     assert got["all"] == 100_000 and got["same"]
     assert got["length"] <= TEXT_BOUND

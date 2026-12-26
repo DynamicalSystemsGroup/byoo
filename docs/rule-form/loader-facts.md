@@ -6,7 +6,7 @@ A fact is **raw** where it says a position, a text, a count, the entries of a fo
 
 **Real loader.** The replay of the real loader (`tests/domain/test_real_loader.py`, over `scat_vault_adapter.py`) covers all 31 shapes over L1 to L13, the adapter stating L7 to L13 as it states L1 to L6. L8, L9 and L13 are about files no reader of SCAT states whole (the entries of the vault folder, `scat.toml` as a TOML parser reads it, the old-shape remnants), so the adapter reads them in one function (`vault_files`); L13's old words are SCAT's, from its migration (`scat_tools.ops.migrate`), and none is written in the adapter.
 
-The stand-in loader is `tests/domain/scat_records.py` (`records` for L1 to L6, `records_with_facts` adds L7 to L13; the loader of the real-loader differential is `tests/domain/scat_vault_adapter.py`, WP5e-U6a). Vocabulary: `rec:` is `https://w3id.org/scat/records#`. A node's name carries the vault's namespace when the nodes of several vaults share a graph.
+The stand-in loader is `tests/domain/scat_stand_in.py` (`records` for L1 to L6, `records_with_facts` adds L7 to L13; the loader of the real-loader differential is `tests/domain/scat_vault_adapter.py`, WP5e-U6a). Vocabulary: `rec:` is `https://w3id.org/scat/records#`. A node's name carries the vault's namespace when the nodes of several vaults share a graph.
 
 | Fact | What the loader states | Properties and classes | Kind | Rules that need it |
 |---|---|---|---|---|

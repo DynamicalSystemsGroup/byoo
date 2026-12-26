@@ -16,47 +16,34 @@ that was read one character at a time is a failure of the test and never a hang 
 
 from __future__ import annotations
 
-import functools
-import json
 import re
-import subprocess
-import sys
 from pathlib import Path
 
 import declared_kinds_support as dks
 import pytest
+from child import run_child
+from support import budgets
+from support.hostile import IMPOSTORS
 
 HERE = Path(__file__).resolve().parent
 LIMIT_S = 10
 BOUND = dks.BOUND
 
 
-class LenText(str):
-    """A text of a subclass whose size, iteration and truth raise: read by its kind, none of them runs."""
-
-    def __len__(self):
-        dks.CALLS.append("__len__")
-        raise RuntimeError("the size of a text ran")
-
-    def __iter__(self):
-        dks.CALLS.append("__iter__")
-        raise RuntimeError("the iteration of a text ran")
-
-    def __bool__(self):
-        dks.CALLS.append("__bool__")
-        raise RuntimeError("the truth of a text ran")
+def _shared(kind: str):
+    return lambda: IMPOSTORS[kind]("abc")
 
 
-NOT_COLLECTIONS = {
-    "none": lambda: None,
-    "an int": lambda: 5,
-    "a float": lambda: 1.5,
+NOT_COLLECTIONS = {  # "an enum member", "a text" and "a probe" are the ids the catalogue leaves to each file
+    "none": _shared("none"),
+    "an int": _shared("an int"),
+    "a float": _shared("a float"),
     "an enum member": lambda: dks.Colour.RED,
     "a text": lambda: "abc",
-    "a text of a million characters": lambda: "x" * 10**6,
+    "a text of a million characters": _shared("a text of a million characters"),
     "a probe": lambda: dks.Probe(),
-    "a text subclass whose size raises": lambda: LenText("abc"),
-    "a hostile text": lambda: dks.HostileText("abc"),
+    "a text subclass whose size raises": _shared("a text subclass whose size raises"),
+    "a hostile text": _shared("a hostile text"),
 }
 FIELDS = {
     "stages": ("domain.stages", "stages"),
@@ -114,16 +101,7 @@ LABELS = (
 )
 
 _CHILD = """
-import json, os, sys, threading, time
-sys.path.insert(0, {support!r})
-from own_peak import own_peak_bytes
-def _guard():
-    while True:
-        if own_peak_bytes() > 1 << 30:
-            os._exit(97)
-        time.sleep(0.05)
-threading.Thread(target=_guard, daemon=True).start()
-sys.path.insert(0, {here!r})
+import json
 import test_declared_kinds_shapes as m
 print(json.dumps({{l: m.dks.observed(m.build(l)) for l in m.LABELS if m.group(l) == {group!r}}}))
 """
@@ -137,31 +115,29 @@ def group(label: str) -> str:
     return f"{kind}|{rest[0]}" + ("|big" if "million" in rest[1] else "")
 
 
-@functools.cache
-def outcomes(which: str) -> dict | str:
-    try:
-        done = subprocess.run(
-            [
-                sys.executable,
-                "-c",
-                _CHILD.format(here=str(HERE), support=str(HERE.parent / "support"), group=which),
-            ],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=LIMIT_S,
-        )
-    except subprocess.TimeoutExpired:
+def outcome(which: str) -> dict | str:
+    done = run_child(
+        _CHILD.format(group=which), timeout=LIMIT_S, ceiling=budgets.CHILD_CEILING, paths=[HERE]
+    )
+    if done.outcome == "timed out":
         return f"the cases did not finish in {LIMIT_S} s (the child was killed)"
-    if done.returncode == 97:
+    if done.outcome == "over the ceiling":
         return "the cases grew past 1 GB (the child stopped itself)"
-    if done.returncode != 0:
+    if done.outcome != "ok":
         return f"the child failed: {done.stderr[-1500:]}"
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
-def got(label: str) -> dict:
-    result = outcomes(group(label))
+@pytest.fixture(scope="module")
+def group_outcomes():
+    """What each group gave (`outcome`), each group run once for this module's tests; given back after them."""
+    held: dict = {}
+    yield lambda group: held[group] if group in held else held.setdefault(group, outcome(group))
+    held.clear()
+
+
+def got(group_outcomes, label: str) -> dict:
+    result = group_outcomes(group(label))
     assert isinstance(result, dict), result
     return result[label]
 
@@ -173,8 +149,10 @@ def bounded_lines(reasons: list[list[str]]) -> None:
 
 @pytest.mark.parametrize("kind", NOT_COLLECTIONS)
 @pytest.mark.parametrize("field", FIELDS)
-def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_characters(field, kind):
-    out = got(f"field|{field}|{kind}")
+def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_characters(
+    field, kind, group_outcomes
+):
+    out = got(group_outcomes, f"field|{field}|{kind}")
     assert out["raised"] is None, out["raised"]
     assert out["calls"] == [], out["calls"]
     assert 1 <= len(out["reasons"]) <= 2, len(out["reasons"])
@@ -186,24 +164,24 @@ def test_a_field_that_is_no_collection_is_a_reason_and_is_never_read_by_its_char
 
 
 @pytest.mark.parametrize("field", FIELDS)
-def test_a_collection_of_declared_names_is_still_refused_by_what_it_declares(field):
-    out = got(f"declared|{field}")
+def test_a_collection_of_declared_names_is_still_refused_by_what_it_declares(field, group_outcomes):
+    out = got(group_outcomes, f"declared|{field}")
     assert out["raised"] is None and out["calls"] == []
     assert out["reasons"] and all(r[0] == "RR-47" for r in out["reasons"]), out["reasons"]
     assert not any("which is not a" in r[1] for r in out["reasons"]), out["reasons"]
 
 
 @pytest.mark.parametrize("field", [f for f in FIELDS if f != "permissions"])
-def test_an_entry_of_such_a_collection_that_is_not_exactly_a_str_is_a_reason(field):
-    out = got(f"entries|{field}")
+def test_an_entry_of_such_a_collection_that_is_not_exactly_a_str_is_a_reason(field, group_outcomes):
+    out = got(group_outcomes, f"entries|{field}")
     assert out["raised"] is None and out["calls"] == []
     assert any("which is not exactly a str" in r[1] for r in out["reasons"]), out["reasons"]
     bounded_lines(out["reasons"])
 
 
 @pytest.mark.parametrize("shape", REACHES)
-def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape):
-    out = got(f"reach|{shape}")
+def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape, group_outcomes):
+    out = got(group_outcomes, f"reach|{shape}")
     assert out["raised"] is None, out["raised"]
     assert out["calls"] == []
     bounded_lines(out["reasons"])
@@ -211,16 +189,16 @@ def test_a_reach_that_is_not_a_dimension_and_a_member_is_a_reason(shape):
     assert any("which is not a pair" in r[1] for r in out["reasons"]), out["reasons"]
 
 
-def test_a_reach_with_no_member_is_still_a_reach():
-    out = got("member|none")
+def test_a_reach_with_no_member_is_still_a_reach(group_outcomes):
+    out = got(group_outcomes, "member|none")
     assert out["raised"] is None
     assert not [r for r in out["reasons"] if "reach" in r[2]], out["reasons"]
 
 
 @pytest.mark.parametrize("shape", SHAPES)
 @pytest.mark.parametrize("pair", PAIRS)
-def test_a_pair_of_names_of_a_length_other_than_two_is_a_reason(pair, shape):
-    out = got(f"pair|{pair}|{shape}")
+def test_a_pair_of_names_of_a_length_other_than_two_is_a_reason(pair, shape, group_outcomes):
+    out = got(group_outcomes, f"pair|{pair}|{shape}")
     assert out["raised"] is None, out["raised"]
     assert out["calls"] == []
     bounded_lines(out["reasons"])
@@ -248,10 +226,10 @@ def test_the_place_of_a_reason_does_not_say_its_words_twice(group):
 # ---- one reason for one fault
 
 
-ONE_REASON = {
-    "an int": 5,
+ONE_REASON = {  # "a text", "a set" and "bytes" are the ids the catalogue leaves to each file
+    "an int": IMPOSTORS["an int"]("abc"),
     "a text": "abc",
-    "none": None,
+    "none": IMPOSTORS["none"]("abc"),
     "a set": {"a"},
     "bytes": b"x",
 }
@@ -263,13 +241,23 @@ def reasons_of(path: str, value) -> list[list[str]]:
     return out["reasons"]
 
 
-@pytest.mark.parametrize("kind", ONE_REASON)
+# the one kind each of these places takes: every kind runs at the reader of `Names` that judges it (the pairs and
+# the types at `pair` and `items`, the initial status at `name`: `test_declared_name_kinds.py`)
+KEPT = {"collection": "a set", "initial": "a subclass of str"}
+ROUTED = {  # each of these places, the value it takes, and the reader of `Names` that judges it
+    **{pair: (path, "a set", "pair") for pair, path in PAIRS.items()},
+    "types": ("domain.types", "a set", "entries"),
+    "initial status": ("domain.types[0].initial_status", "a subclass of str", "name"),
+}
+
+
+@pytest.mark.parametrize("kind", [KEPT["collection"]])
 def test_a_types_declaration_that_is_no_collection_is_one_reason_not_two(kind):
     got = reasons_of("domain.types", ONE_REASON[kind])
     assert len(got) == 1, got
 
 
-@pytest.mark.parametrize("kind", ONE_REASON)
+@pytest.mark.parametrize("kind", [KEPT["collection"]])
 @pytest.mark.parametrize("pair", PAIRS)
 def test_a_pair_of_names_that_is_no_collection_is_one_reason_not_two(pair, kind):
     got = reasons_of(PAIRS[pair], ONE_REASON[kind])
@@ -277,19 +265,31 @@ def test_a_pair_of_names_that_is_no_collection_is_one_reason_not_two(pair, kind)
     assert "which is not a" in got[0][1], got
 
 
-INITIAL = {
-    "an int": lambda: 5,
-    "a float": lambda: 1.5,
+INITIAL = {  # "bytes", "a list", "an enum member" and "a probe" are the ids the catalogue leaves to each file
+    "an int": lambda: IMPOSTORS["an int"]("a"),
+    "a float": lambda: IMPOSTORS["a float"]("a"),
     "bytes": lambda: b"x",
     "a list": lambda: ["a"],
     "an enum member": lambda: dks.Colour.RED,
-    "a subclass of str": lambda: dks.Text("a"),
-    "a subclass of str whose methods raise": lambda: dks.HostileText("a"),
+    "a subclass of str": lambda: IMPOSTORS["a subclass of str"]("a"),
+    "a subclass of str whose methods raise": lambda: IMPOSTORS[
+        "a subclass of str whose methods raise"
+    ]("a"),
     "a probe": lambda: dks.Probe(),
 }
 
 
-@pytest.mark.parametrize("kind", INITIAL)
+@pytest.mark.parametrize("place", ROUTED)
+def test_each_place_hands_its_value_to_the_reader_of_its_kind(place):
+    """The reader of `Names` its kind has is what judged the value; a place that judged it by a check of its own
+    is a failure here."""
+    path, kind, reader = ROUTED[place]
+    value = (ONE_REASON | {k: make() for k, make in INITIAL.items()})[kind]
+    seen = dks.observed(dks.put(dks.full(), dks.steps(path), value), value)
+    assert reader in seen["routed"], seen["routed"]
+
+
+@pytest.mark.parametrize("kind", [KEPT["initial"]])
 def test_an_initial_status_a_domain_type_leaves_empty_is_a_name_or_none(kind):
     del dks.CALLS[:]
     got = reasons_of("domain.types[0].initial_status", INITIAL[kind]())

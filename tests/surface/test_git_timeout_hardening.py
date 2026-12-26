@@ -16,7 +16,6 @@ Every stand-in `git` hangs for five seconds at most (three where it ignores the 
 
 from __future__ import annotations
 
-import json
 import os
 import signal
 import stat
@@ -31,10 +30,12 @@ from byoo_surface.layer.refusals import RAISED, Stop, stop
 from byoo_surface.mcp import __main__ as mcp_main
 from byoo_surface.stores import git as gitstore
 from byoo_surface.stores.git import GitStore
+from child import run_child
+from platform_probes import processes_with, was_killed
 from probes_kit import one_line, opened
+from support import budgets
 from test_git_timeout import (
     HANG,
-    HERE,
     INSTANCE,
     LIMIT,
     _back,
@@ -46,10 +47,6 @@ from test_git_timeout import (
     _strays,
     _try,
 )
-
-sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "support"))  # tests/ is not a package
-
-from platform_probes import processes_with, was_killed
 
 
 @pytest.fixture
@@ -131,7 +128,7 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
         tmp_path / "fake",
         real,
         "for-each-ref",
-        f"    trap '' TERM\n    : > {ready}\n    exec sleep 3",
+        f"    trap '' TERM\n    : > {ready}\n    exec sleep {budgets.seconds(3):g}",
     )
     monkeypatch.setattr(gitstore, "_PROGRAM", [str(script)])
     seen = _recording(monkeypatch)
@@ -144,9 +141,8 @@ def test_a_git_that_ignores_the_request_to_end_is_killed_after_the_grace(
     _refused(got, "for-each-ref")
     hung = [p for p in seen if p.args[0] == str(script)]
     assert hung and was_killed(hung[-1].returncode, signal.SIGKILL), [p.returncode for p in hung]
-    assert took < 2.3, (
-        took
-    )  # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3
+    # from the stand-in's readiness: the grace 0.3 + 2 s of margin, under the hang of 3 (margin and hang scaled)
+    assert took < 0.3 + budgets.seconds(2.0), took
 
 
 # ---- what a git forked goes with it ---------------------------------------------------------------------------------
@@ -374,31 +370,18 @@ def test_a_git_that_floods_its_output_is_stopped_past_the_cap_with_memory_held_s
     script = _stand(tmp_path / "fake", real, "for-each-ref", body)
     repo = _bare(tmp_path, real)
     try:
-        done = subprocess.run(
-            [sys.executable, "-c", FLOOD, str(script), str(repo)],
-            capture_output=True,
-            text=True,
-            check=False,
-            timeout=10,
-            env={
-                **os.environ,
-                "PYTHONPATH": os.pathsep.join([str(HERE), str(Path(HERE).parent / "support")]),
-            },
-            cwd=tmp_path,
-        )
-        stopped = None
-    except subprocess.TimeoutExpired:
-        stopped = "the flood was not stopped within 10 s"
+        done = run_child(FLOOD, args=[str(script), str(repo)], timeout=10, cwd=tmp_path)
     finally:
         for pid in _strays(script):
             os.kill(pid, signal.SIGKILL)
-    assert stopped is None, stopped
-    assert done.returncode == 0, done.stderr[-400:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+    assert done.outcome != "timed out", "the flood was not stopped within 10 s"
+    assert done.outcome == "ok", done.stderr[-400:]
+    out = done.data
     assert out.get("kind") == RAISED, out
     one_line(out["found"])
     assert "`git for-each-ref`" in out["found"] and "output over the limit" in out["found"], out
-    assert out["took"] < 1.4 and out["grew_mb"] < 80, out
+    assert out["took"] < budgets.seconds(1.4), out
+    assert out["grew_mb"] < budgets.held_under(80 * 10**6) / 10**6, out
     assert _strays(script) == []
 
 

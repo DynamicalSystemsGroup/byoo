@@ -1,0 +1,21 @@
+@prefix dcat: <http://www.w3.org/ns/dcat#> .
+@prefix dct:  <http://purl.org/dc/terms/> .
+@prefix reg:  <https://w3id.org/byoo/registry#> .
+
+<https://w3id.org/byoo/registry/process/heavy/0.2.0> a dcat:Dataset, reg:ProcessEntry ;
+    dct:identifier "heavy" ;
+    dcat:version "0.2.0" ;
+    dct:title "SCAT lifecycle" ;
+    dct:description "Pick it when people code every page and a person signs each status change: SCAT's lifecycle, staged from planning to report, with the done check guarding the top status and no finding waivable. Heavy: much is checked before a page is done." ;
+    reg:distribution "scat-tools" ;
+    reg:declaration "scat_tools.pairing:PAIRING.process" ;
+    reg:tiers "scat_tools.pairing:PAIRING.tiers" ;
+    reg:attribute
+        [ reg:key "who-acts" ;
+          reg:answer "Both. The person roles (the organiser and the coder) decide the stage moves; setting a page to done and moving it out of done are the coder's; any other status change is open to every role, the assistant, a machine role, included; the assistant never sets a page to done or moves one out of it." ] ,
+        [ reg:key "what-is-carried" ;
+          reg:answer "A status change carries a person's signature; reaching done passes the done check as its guard; a stage move by a person predicate is the say-so of its deciding role; an action on a done narrative's rows or statements is refused." ] ,
+        [ reg:key "how-deep" ;
+          reg:answer "A page reaches done only when SCAT's check of the page, run as if it were done, passes; moving from coding to synthesis is detected from every narrative being done with no error. Findings are graded error, which blocks, and warning, which only advises; no finding can be waived." ] ,
+        [ reg:key "what-is-signed" ;
+          reg:answer "A status change: a person's signature, an attestation, lands with it. Leaving done is the coder's." ] .

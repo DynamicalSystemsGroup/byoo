@@ -16,11 +16,13 @@ of none of the shapes is a bounded reason (see the sibling files); the shapes of
 from __future__ import annotations
 
 import collections
+import importlib
 import itertools
 
 import engine_kit_a14e as kit
 import pytest
-from engine_kit_a14e import CALLS, ONTOLOGY, outcome
+from engine_kit_a14e import CALLS, ONTOLOGY, outcome, routed
+from support import hostile
 
 from byoo.process import (
     Permissions,
@@ -36,6 +38,7 @@ from byoo.step import InMemoryTrialPort, Landing, Request, Step
 @pytest.fixture(autouse=True)
 def _clean():
     CALLS.clear()
+    hostile.quiet()
 
 
 class OnlyIter:
@@ -131,7 +134,15 @@ def test_a_one_shot_iterator_written_is_read_once():
     assert reads == ["T", "T"]
 
 
-@pytest.mark.parametrize("text", ["T", b"T", bytearray(b"T")], ids=["str", "bytes", "bytearray"])
+# A site that refuses a text keeps one text (a `str`); every text runs once at the shared check of the site (the
+# record types written at `_unwritable`, a step's maps at `_mapped`), and each site is checked to hand its text to it.
+ATTACHMENTS = importlib.import_module("byoo.process.attachments")
+STEP = importlib.import_module("byoo.step.step")
+WRITTEN_TEXTS = {"str": "T", "bytes": b"T", "bytearray": bytearray(b"T")}
+MAP_TEXTS = {"str": "ab", "long": "T" * 1000, "bytes": b"T", "bytearray": bytearray(b"T")}
+
+
+@pytest.mark.parametrize("text", ["T"], ids=["str"])
 def test_a_text_is_no_collection_of_names(text):
     got = check_writes(ONTOLOGY, "act", text)
     assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET
@@ -216,9 +227,7 @@ def test_an_actor_of_a_str_kind_is_read_as_its_characters_and_its_truth_value_ne
     assert isinstance(got, Refusal) and got.kind is RefusalKind.ACTOR_MISSING
 
 
-@pytest.mark.parametrize(
-    "text", ["ab", "T" * 1000, b"T", bytearray(b"T")], ids=["str", "long", "bytes", "bytearray"]
-)
+@pytest.mark.parametrize("text", ["ab"], ids=["str"])
 @pytest.mark.parametrize("part", ["operations", "record_names"])
 def test_a_text_is_no_map_of_a_step_and_the_reason_is_the_standard_one(part, text):
     got, exc = outcome(lambda: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{part: text}))
@@ -226,3 +235,47 @@ def test_a_text_is_no_map_of_a_step_and_the_reason_is_the_standard_one(part, tex
         exc
     ), kit.brief(got, exc)
     assert len(str(exc)) < kit.BOUND
+
+
+# every text of the files and of the catalogue (a subclass of str or bytes, a long one) where names are written
+EVERY_TEXT = {
+    **{k: (lambda v=v: v) for k, v in WRITTEN_TEXTS.items()},
+    **{k: (lambda k=k: hostile.impostor(k)) for k in hostile.IMPOSTORS},
+}
+EVERY_TEXT = {k: v for k, v in EVERY_TEXT.items() if issubclass(type(v()), (str, bytes, bytearray))}
+
+
+@pytest.mark.parametrize("make", EVERY_TEXT.values(), ids=EVERY_TEXT)
+def test_every_text_is_refused_by_the_shared_check_of_the_record_types_written(make):
+    got = ATTACHMENTS._unwritable("act", make())
+    assert isinstance(got, Refusal) and got.kind is RefusalKind.DECLARATION_UNMET, got
+    assert not hostile.CALLS, hostile.CALLS
+
+
+@pytest.mark.parametrize("text", MAP_TEXTS.values(), ids=MAP_TEXTS)
+def test_every_text_is_refused_by_the_shared_reading_of_a_step_map(text):
+    got, exc = outcome(lambda: STEP._mapped(text, "the operations"))
+    assert isinstance(exc, ValueError | TypeError) and "which is not a mapping, or pairs" in str(
+        exc
+    ), kit.brief(got, exc)
+    assert len(str(exc)) < kit.BOUND
+
+
+ROUTES = {
+    "check_writes": (ATTACHMENTS, "_unwritable", lambda v: check_writes(ONTOLOGY, "act", v), "T"),
+    **{
+        f"Step, its {p}": (
+            STEP,
+            "_mapped",
+            lambda v, p=p: Step(ONTOLOGY, InMemoryTrialPort("A", {}), **{p: v}),
+            "ab",
+        )
+        for p in ("operations", "record_names")
+    },
+}
+
+
+@pytest.mark.parametrize("site", ROUTES)
+def test_each_site_hands_its_text_to_the_shared_check(site, monkeypatch):
+    where, name, call, text = ROUTES[site]
+    assert routed(monkeypatch, where, name, call, text), f"{site} does not call {name}"

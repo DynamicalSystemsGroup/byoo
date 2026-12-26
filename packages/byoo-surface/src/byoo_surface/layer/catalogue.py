@@ -144,9 +144,10 @@ GENERIC_SPECS = (
     ),
     Spec(
         GENERIC + "trajectory",
-        "The trajectory in order, landings and admissions alike.",
+        "The trajectory in order, landings and admissions alike, with the process records they carried.",
         (),
-        "the entries, with actor, role and time",
+        "the entries, with actor, role and time; and process_records, in landing order, each with entry, the "
+        "position (counted from 0) in the entries of the landing or admission that carried it",
         False,
         ("generic", "trajectory"),
     ),

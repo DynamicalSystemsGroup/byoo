@@ -15,15 +15,12 @@ from __future__ import annotations
 
 import builtins
 import json
-import sys
 from collections import defaultdict
 from pathlib import Path
 
 import pytest
 
 HERE = Path(__file__).resolve().parent
-sys.path.insert(0, str(HERE))
-sys.path.insert(0, "tests/process")
 import engine_matrix_a14e as matrix
 
 RECORDED = json.loads((HERE / "engine_matrix_a14e_parent.json").read_text())

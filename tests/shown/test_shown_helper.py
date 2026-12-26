@@ -18,6 +18,9 @@ from shown_api import (
     shown_repr,
 )
 from shown_hostile import HOSTILE, NAMES, TRIPWIRE, HostileFloat, HostileInt, HostileStr
+from support import sizes
+
+from byoo.shown import ENTRIES, INT_DIGITS
 
 
 def test_the_numbers_are_the_aces():
@@ -54,14 +57,20 @@ def test_the_helper_imports_nothing_of_byoo_so_the_surface_may_import_it_without
 def test_a_text_is_whole_up_to_4000_characters_and_cut_beyond_to_3900_and_its_length():
     assert bounded_text("x" * 4000) == "x" * 4000
     assert bounded_text("x" * 4001) == "x" * 3900 + "... (first 3900 shown, 4001 characters)"
-    assert bounded_text("x" * 10**6) == "x" * 3900 + "... (first 3900 shown, 1000000 characters)"
+    assert (
+        bounded_text("x" * sizes.FAR_OVER_TEXT)
+        == "x" * 3900 + f"... (first 3900 shown, {sizes.FAR_OVER_TEXT} characters)"
+    )
     assert bounded_text("") == ""
 
 
 def test_a_name_is_whole_up_to_1000_characters_and_cut_beyond_to_1000_and_its_length():
     assert shown_name("n" * 1000) == "n" * 1000
     assert shown_name("n" * 1001) == "n" * 1000 + "... (1001 characters)"
-    assert shown_name("n" * 10**6) == "n" * 1000 + "... (1000000 characters)"
+    assert (
+        shown_name("n" * sizes.FAR_OVER_TEXT)
+        == "n" * 1000 + f"... ({sizes.FAR_OVER_TEXT} characters)"
+    )
     assert quoted("n" * 1001) == "`" + "n" * 1000 + "... (1001 characters)`"
 
 
@@ -119,7 +128,7 @@ def test_a_hundred_thousand_names_are_listed_in_well_under_a_second():
     start = time.perf_counter()
     text = shown_names(frozenset(f"t{i}" for i in range(100_000)))
     assert time.perf_counter() - start < 1
-    assert text.endswith("and 99000 more") and len(text) < 20_000
+    assert text.endswith(f"and {100_000 - ENTRIES} more") and len(text) < 20_000
 
 
 def test_each_name_of_a_list_is_shown_as_a_name():
@@ -154,7 +163,7 @@ def test_each_name_of_a_list_is_shown_as_a_name():
         (b"abc", "b'abc'"),
         (b"x" * 1001, "1001 bytes"),
         (bytearray(b"a"), "1 bytes"),
-        (bytearray(10**7), "10000000 bytes"),
+        (bytearray(sizes.HUGE_TEXT), f"{sizes.HUGE_TEXT} bytes"),
         (object(), "object"),
         (len, "builtin_function_or_method"),
         (int, "type"),
@@ -166,13 +175,15 @@ def test_the_exact_types_text_for_scalars_and_the_types_name_for_anything_else(v
 
 
 def test_an_int_of_4300_digits_is_written_and_one_of_4301_is_named_by_its_digits():
-    assert plain_text(10**4299) == "1" + "0" * 4299
-    assert plain_text(10**4300) == "an int of 4301 digits"
-    assert plain_text(10**4299 - 1) == "9" * 4299
-    assert plain_text(10**4300 - 1) == "9" * 4300  # 4300 digits: the limit itself is written
-    assert plain_text(-(10**4300)) == "an int of 4301 digits"
-    assert plain_text(10**5000) == "an int of 5001 digits"
-    assert plain_text(10**5000 - 1) == "an int of 5000 digits"
+    assert plain_text(10 ** (INT_DIGITS - 1)) == "1" + "0" * (INT_DIGITS - 1)
+    assert plain_text(10**INT_DIGITS) == f"an int of {INT_DIGITS + 1} digits"
+    assert plain_text(10 ** (INT_DIGITS - 1) - 1) == "9" * (INT_DIGITS - 1)
+    assert (
+        plain_text(10**INT_DIGITS - 1) == "9" * INT_DIGITS
+    )  # 4300 digits: the limit itself is written
+    assert plain_text(-(10**INT_DIGITS)) == f"an int of {INT_DIGITS + 1} digits"
+    assert plain_text(sizes.PAST_INT_DIGITS) == f"an int of {INT_DIGITS + 701} digits"
+    assert plain_text(sizes.PAST_INT_DIGITS - 1) == f"an int of {INT_DIGITS + 700} digits"
     assert plain_text(10**100_000) == "an int of 100001 digits"
     assert plain_text(1 << 100_000) == "an int of 30103 digits"
 
@@ -184,7 +195,7 @@ def test_an_int_is_decided_by_this_limit_and_not_the_interpreters(monkeypatch):
     old = sys.get_int_max_str_digits()
     try:
         sys.set_int_max_str_digits(0)
-        assert plain_text(10**5000) == "an int of 5001 digits"
+        assert plain_text(sizes.PAST_INT_DIGITS) == f"an int of {INT_DIGITS + 701} digits"
         sys.set_int_max_str_digits(640)
         assert plain_text(10**1000) == "an int of 1001 digits"  # never raises, whatever the limit
     finally:
@@ -205,7 +216,7 @@ def test_a_subclass_of_a_built_in_kind_is_its_types_name_and_no_method_of_it_run
     assert plain_text(HostileStr("abc")) == "HostileStr"
     assert plain_text(HostileInt(7)) == "HostileInt"
     assert plain_text(HostileFloat(1.5)) == "HostileFloat"
-    assert plain_text(HostileInt(10**5000)) == "HostileInt"
+    assert plain_text(HostileInt(sizes.PAST_INT_DIGITS)) == "HostileInt"
     assert shown_name(HostileStr("n" * 1001)) == "HostileStr"
     assert shown_repr(HostileStr("a'b")) == "HostileStr"
     assert plain_text(["a", HostileStr("b")]) == "list"
@@ -289,7 +300,7 @@ def test_data_too_big_or_too_deep_or_not_plain_is_shown_by_its_types_name():
         and plain_text({"k": b"v"}) == "{'k': b'v'}"
         and plain_text({"k": object()}) == "dict"
     )
-    assert plain_text([HostileStr("a")]) == "list" and plain_text([10**5000]) == "list"
+    assert plain_text([HostileStr("a")]) == "list" and plain_text([sizes.PAST_INT_DIGITS]) == "list"
     cyc: list = []
     cyc.append(cyc)
     assert plain_text(cyc) == "list" and plain_text({"a": cyc}) == "dict"
@@ -316,8 +327,8 @@ def test_a_name_is_always_a_plain_str_of_bounded_length(label):
 
 
 def test_showing_a_shown_name_again_changes_nothing_and_a_look_alike_is_still_cut():
-    once = shown_name("a" * 10**7)
-    assert once == "a" * 1000 + "... (10000000 characters)" and shown_name(once) == once
+    once = shown_name("a" * sizes.HUGE_TEXT)
+    assert once == "a" * 1000 + f"... ({sizes.HUGE_TEXT} characters)" and shown_name(once) == once
     assert shown_name(shown_name("b" * 1001)) == "b" * 1000 + "... (1001 characters)"
     # a text that only looks shown (the wrong length, the count of a short text, a huge count) is cut as any other
     for fake in (

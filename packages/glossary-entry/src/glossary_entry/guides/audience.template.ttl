@@ -1,0 +1,9 @@
+@prefix glossary: <https://example.org/glossary#> .
+@prefix kc:       <https://w3id.org/kc#> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+glossary:_complex kc:hasElement glossary:${audience} .
+
+glossary:${audience} a glossary:audience ;
+    kc:uri "audience.yaml#${audience}"^^xsd:anyURI ;
+    glossary:name "${name}" .

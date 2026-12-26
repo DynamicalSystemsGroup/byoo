@@ -39,6 +39,7 @@ import pytest
 from ant_entry import domain as entry
 from rdflib import Graph, Namespace, URIRef
 from rdflib.namespace import RDF, SH
+from support.ledgers import declared_ids
 
 from byoo.domain import CONFORM, Registry
 
@@ -49,6 +50,7 @@ SHAPE_FILES = tuple(
     SNAPSHOT / "ontology" / "shapes" / f"ant-shapes-{t}.ttl" for t in ("core", "warnings")
 )
 ALIGNMENT = ROOT / "docs" / "ant" / "alignment.tsv"
+ALIGNMENT_RECORD = ROOT / "docs" / "ant" / "alignment.md"
 WAIVER_PROPERTIES = {ANT.waivesForTarget, ANT.waivedBy}
 
 # pySHACL reads ant-rdf's shapes from an rdflib Dataset, as ant-rdf does; rdflib warns on each access.
@@ -192,7 +194,7 @@ def test_tiers_are_mapped_as_the_alignment_says():
 
 def test_every_allowed_difference_has_its_row_in_the_alignment():
     rows = {row["term"]: row for row in _alignment() if row["kind"] == "difference"}
-    assert set(rows) == {f"AD-{n}" for n in range(1, 8)}
+    assert set(rows) == declared_ids(ALIGNMENT_RECORD, "AD")
     for row in rows.values():
         assert row["status"] in ("mapped", "not carried") and row["how_or_why"].strip()
 

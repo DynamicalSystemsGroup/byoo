@@ -4,9 +4,9 @@ The front-matter codec counts a floor under the size of a page before it writes 
 passes `file_bytes`. A test of that by the seconds a refusal takes fails on a loaded machine (a refusal that
 took 1.005 s against a bound of 1.0 s); a codec that walked the whole record first would cost about 2 s at 10
 million values. So the cases that grow are asserted by a count a child reports: how many items the floor pulls
-from the lists and mappings it walks, which holds whatever the load. The seconds a child takes stay as a backstop
-at the larger of three times the bound it had and four times the slowest time measured (20 runs, half under two
-CPU burners), and the peak memory stays as the other guard.
+from the lists and mappings it walks, which holds whatever the load. The seconds a child takes stay as the other
+guard at the bound each case was written with, a base scaled by the run's factor (rule 7), never a raised number;
+and the peak memory stays as a guard too.
 
 How many items the floor pulls. The floor adds, for each item it meets, at least the bytes the page spends on it,
 and stops at the first total past the limit, so it pulls about `limit / bytes` units and no more than one unit
@@ -28,25 +28,20 @@ rows, 4194305 for the empty lists, the same for 5 and for 10 million.
 from __future__ import annotations
 
 import json
-import os
-import subprocess
-import sys
 import textwrap
 
 import pytest
+from child import run_child
+from support import budgets
 from test_codec_front_floor import BOUNDS, DEFAULT, refused_for
 
-# seconds the slowest of 20 runs of each case took (10 with the machine as it was, 10 under two CPU burners)
-MEASURED = {"items5M": 1.34, "none5M": 0.62, "none10M": 0.88, "shared1M": 1.40, "pairs5M": 4.60}
-# the bounds the cases had before the backstops were set from these figures
+# the bounds the cases were written with (874b3acb), before cf62e397 raised them to backstops
 HAD = {"items5M": 1.0, "none5M": 1.0, "none10M": 1.0, "shared1M": 2.0, "pairs5M": 5.0}
 
 
-@pytest.mark.parametrize("case", sorted(MEASURED))
-def test_the_backstop_of_each_case_is_three_times_its_old_bound_and_four_times_the_slowest_run(
-    case,
-):
-    assert BOUNDS[case] >= max(3 * HAD[case], 4 * MEASURED[case]), (case, BOUNDS[case])
+@pytest.mark.parametrize("case", sorted(HAD))
+def test_the_base_of_each_case_is_the_bound_it_was_written_with_never_a_raised_number(case):
+    assert BOUNDS[case] == HAD[case], (case, BOUNDS[case])
 
 
 # bytes of a unit of the record, and the items pulled for it (see the note above)
@@ -58,23 +53,10 @@ def at_most(kind: str, limit: int = DEFAULT) -> int:
     return pulls * (limit // bytes_ + 1) + 2
 
 
-# tests/ is not a package: the children reach the shared peak reading by this path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "support"))
-
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
+    import json, sys
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > 1 << 30:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import SCAT_FORM
 
@@ -126,21 +108,14 @@ CHILD = textwrap.dedent(
 
 
 def _child(kind: str, size: int, standin: bool = False, limit: int = DEFAULT) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"kind": kind, "size": size, "limit": limit, "standin": standin})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=60.0,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=60.0, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{kind} {size}: not finished in 60 s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 @pytest.mark.parametrize("size", [5_000_000, 10_000_000])
@@ -150,7 +125,7 @@ def test_the_floor_pulls_no_more_than_the_limit_and_one_unit_whatever_the_record
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == refused_for(DEFAULT)
     assert 0 < got["pulled"] <= at_most(kind), got["pulled"]
-    assert got["peak"] < 300 * 1024 * 1024, got["peak"]
+    assert got["peak"] < budgets.held_under(300 * 1024 * 1024), got["peak"]
 
 
 @pytest.mark.parametrize(

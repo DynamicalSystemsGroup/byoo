@@ -22,6 +22,7 @@ import time
 
 import pytest
 from shown_hostile import TRIPWIRE, HostileStr
+from support.hostile import HOSTILE_TEXTS, combined
 
 from byoo import shown
 
@@ -224,7 +225,7 @@ LENGTHS = sorted(
         TEXT_BOUND + 5,
         TEXT_BOUND + 6,
         4 * TEXT_BOUND,
-        10**5,
+        100_000,
     }
 )
 
@@ -241,6 +242,21 @@ def test_the_boundary_grid_of_every_alphabet_and_length_is_the_old_text(case):
     alpha, n = case
     value = _text_of(random.Random(f"{alpha}-{n}"), alpha, n)
     same(value, ENTRIES)
+
+
+HOSTILE = {**HOSTILE_TEXTS, "combined": combined()}
+
+
+@pytest.mark.parametrize("label", HOSTILE)
+def test_every_hostile_text_is_the_old_text_on_one_printable_bounded_line(label):
+    """The full set of hostile texts, run once here: a site that shows a caller's text runs one combined text and
+    checks that it went through this formatter (the routing checks beside each site)."""
+    value = HOSTILE[label]
+    same(value, ENTRIES)
+    for name, new, _old in ENTRIES:
+        got = new(value)
+        assert got.isprintable(), (name, ascii(got[:200]))
+        assert name == "plain_text" or len(got) <= TEXT_BOUND, (name, len(got))
 
 
 def _text_of(rng, alpha, n):
@@ -333,7 +349,7 @@ def test_an_all_control_an_all_printable_and_the_empty_and_one_character_texts()
 
 
 def test_a_name_that_is_already_shown_is_shown_unchanged_as_before():
-    for n in (1001, 1002, 5000, 10**5):
+    for n in (1001, 1002, 5000, 100_000):
         for ch in ("a", "\x01", "é"):
             once = shown.shown_name(ch * n)
             assert once == old_shown_name(ch * n)

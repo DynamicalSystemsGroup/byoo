@@ -11,14 +11,13 @@ a child process with a limit; a codec that is slow there is a defect.
 from __future__ import annotations
 
 import pytest
+from support import budgets
 from test_shared_parts import run_child
 
-from byoo.step.canonical import SHARING_TOO_WIDE
+from byoo.step.canonical import SHARING_EXTRA, SHARING_TOO_WIDE
 
 CHILD = r"""
 import json, os, sys, time
-sys.path.insert(0, sys.argv[2])
-sys.path.insert(0, os.path.join(sys.argv[2], os.pardir, "support"))
 from own_peak import own_peak_bytes
 from byoo_surface import forms
 
@@ -75,7 +74,7 @@ out = {"written": len(files), "bytes": sum(len(b) for b in files.values()),
 print(json.dumps(out))
 """
 
-ROWS = {"turtle": 200_000, "markdown": 9_000}
+ROWS = {"turtle": SHARING_EXTRA // 5, "markdown": 9_000}
 """Rows of the table each codec is given. The Turtle codec is given the largest table the step admits (200,000
 rows, 5 values beyond those held once for each row after the first: 999,995). The front-matter codec holds a
 read limit of its own, the store's `expanded_values` (100,000 values once its YAML aliases are expanded, the
@@ -88,8 +87,14 @@ def test_the_thirty_by_fifty_record_is_refused_before_any_codec_runs():
     assert got["codecs_ran"] == [] and got["kept"] is True
 
 
+WRITE = 10
+"""The base in seconds of the time a codec may take to write the record (`budgets.seconds`); the child is killed at
+twice it (a base too), so that the kill sits above the bound at every factor."""
+
+
 @pytest.mark.parametrize("codec", ["turtle", "markdown"])
 def test_a_record_just_under_the_bound_is_written_by_the_codec_in_time(codec):
-    got = run_child(CHILD, {"codec": codec, "rows": ROWS[codec]}, seconds=10)
+    got = run_child(CHILD, {"codec": codec, "rows": ROWS[codec]}, seconds=2 * WRITE)
     assert got["written"] == 1 and got["bytes"] > 100_000
-    assert got["seconds"] < 10 and got["rss_mb"] < 900
+    assert got["seconds"] < budgets.seconds(WRITE)
+    assert got["rss_mb"] < budgets.held_under(900 * 2**20) // 2**20

@@ -16,23 +16,22 @@ killed from outside made `map()` wait for ever. The five sites no longer build a
 `tests/support/pool_support.py` (`map_in_workers`, or `WorkerMap`), which sizes the pool by the same cap, recycles
 its workers and fails (never hangs) when one is lost; section (e) below checks that statically.
 
-Where the rule lives. The four places do not share a directory or an environment: two are test modules in
+Where the rule lives. The sites do not share a directory or an environment: three are test modules in
 `tests/domain` and `tests/ant`, two are scripts that run in SCAT's environment (`scat_differential.py`,
-`capture_findings.py`) and `tests/` is not a package, so a shared module would not import from all four. Each
-file therefore holds the same short function `worker_cap`, and `test_the_four_functions_are_the_same_text`
-proves they are identical. The pinning tests below create no real pool: `multiprocessing.get_context` is
-replaced by a recorder that notes the pool size and stops.
+`capture_findings.py`). All of them reach `tests/support` (pytest's `pythonpath`, or the scripts' own path line), so
+each imports the helper's one `worker_cap` and holds no copy: `test_the_four_functions_are_the_same_text` and
+`test_the_helper_reads_the_cap_with_the_same_text` check that. The pinning tests below create no real pool: the helper's `WorkerMap.__enter__`,
+where a map starts its workers, is replaced by a recorder that notes the pool size it was given and stops
+(TQ1-U1a: the helper no longer builds a `multiprocessing` pool, so the recorder sits where the size is used).
 """
 
 import ast
 import gzip
 import importlib.util
 import json
-import multiprocessing
 import os
 import re
 import signal
-import subprocess
 import sys
 from pathlib import Path
 
@@ -49,9 +48,10 @@ SITES = {
 SHAPES_FILE = ROOT / "packages" / "scat-tools" / "ontology" / "rules.shacl"
 VAR = "BYOO_TEST_WORKERS"
 
-sys.path.insert(0, str(ROOT / "tests" / "support"))  # tests/ is not a package
-
+import pool_support
+from child import run_child
 from platform_probes import processes_with
+from support import budgets
 
 
 @pytest.fixture(scope="module")
@@ -78,7 +78,7 @@ def modules():
 
 
 class Stop(Exception):
-    """Raised by the recorder when a pool is asked for: nothing is forked."""
+    """Raised by the recorder when a map starts its workers: nothing is forked."""
 
 
 @pytest.fixture
@@ -86,12 +86,11 @@ def pools(monkeypatch):
     """The sizes of the pools asked for, in order; the CPU count is 16 unless a test says otherwise."""
     sizes = []
 
-    class Ctx:
-        def Pool(self, n=None, *args, **kwargs):
-            sizes.append(n)
-            raise Stop
+    def start(running):
+        sizes.append(running.workers)  # the number of workers the map would run at once
+        raise Stop
 
-    monkeypatch.setattr(multiprocessing, "get_context", lambda *a, **k: Ctx())
+    monkeypatch.setattr(pool_support.WorkerMap, "__enter__", start)
     monkeypatch.setattr(os, "cpu_count", lambda: 16)
     return sizes
 
@@ -114,7 +113,12 @@ def ask(key, mod, tmp_path, monkeypatch) -> None:
             mod.pmap(lambda x: x, range(10))
     elif key == "differential":
         with pytest.raises(Stop):
-            mod.main(tiny_corpus(tmp_path), SHAPES_FILE, tmp_path / "out.json")
+            mod.main(
+                tiny_corpus(tmp_path),
+                SHAPES_FILE,
+                tmp_path / "out.json",
+                scratch=tmp_path / "vaults",
+            )
     elif key == "real_loader":
         with pytest.raises(Stop):
             mod.conform_all({}, None)  # no graphs, so no jobs: it still asks for its pool
@@ -241,17 +245,24 @@ def test_no_literal_eight_is_left(key):
 
 
 def test_the_four_functions_are_the_same_text():
-    texts = {}
+    """One text for every site: each imports the helper's `worker_cap` and writes no copy of its own, and the
+    helper's reads the variable from the environment."""
     for key in SITES:
-        text = source(key)
-        node = next(
+        body = ast.parse(source(key)).body
+        copies = [n for n in body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"]
+        assert not copies, key
+        assert [
             n
-            for n in ast.parse(text).body
-            if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-        )
-        texts[key] = ast.get_source_segment(text, node)
-    assert len(set(texts.values())) == 1, texts
-    assert "os.environ" in next(iter(texts.values()))
+            for n in body
+            if isinstance(n, ast.ImportFrom)
+            and n.module == "pool_support"
+            and "worker_cap" in {a.name for a in n.names}
+        ], key
+    text = HELPER.read_text()
+    node = next(
+        n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
+    )
+    assert "os.environ" in ast.get_source_segment(text, node)
 
 
 # (d) the guard against a sixth site (TI-2)
@@ -279,12 +290,19 @@ CAPPED = {
     "tests/coupling/capture_findings.py",
     "tests/domain/test_real_loader.py",
 }
+# A fan-out only through the helper, with no `worker_cap` of its own: `WorkerMap` sizes the pool by the helper's
+# `worker_cap()` and clamps any `workers=` asked for to it, so the cap holds (checked in section (e)).
+HELPER_ONLY = {
+    "tests/glossary/test_glossary_locality.py",
+    "tests/glossary/test_glossary_faceshape.py",
+}
 # Not a process fan-out, and why it is fine.
 # The one file that builds the process pool the five sites use (TI-3).
 POOL_SITE = {"tests/support/pool_support.py"}
 NOT_A_FAN_OUT = {
     "tests/domain/test_worker_cap.py": "this file: it stubs `get_context` and `cpu_count`, forks nothing, and names the patterns",
     "tests/support/test_pool_recycling_held.py": "tests the helper (recycle by held counts and pids): its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
+    "tests/support/test_pool_no_fork_with_threads.py": "tests the helper (no fork while a thread runs): its work runs in the child of a subprocess and in the helper's own workers; it builds no pool itself",
     "tests/support/test_pool_support.py": "tests the helper: its work runs in children of subprocesses and in the helper's own workers; it builds no pool itself",
     "tests/surface/test_review_probes_store.py": "ThreadPoolExecutor(max_workers=6): six threads of one process, each lands one small record in a temporary store (about 10 ms of work); no fork, no extra memory",
     "tests/surface/test_operator.py": "ThreadPoolExecutor(100): 100 threads of one process posting to a local server that is made to wait; they hold sockets, not memory",
@@ -330,16 +348,17 @@ def test_the_scan_finds_each_way_to_fan_out(tmp_path):
 
 def test_every_fan_out_in_the_repository_is_registered():
     found = scan(ROOT)
-    registered = CAPPED | POOL_SITE | set(NOT_A_FAN_OUT)
+    registered = CAPPED | HELPER_ONLY | POOL_SITE | set(NOT_A_FAN_OUT)
     assert sorted(set(found) - registered) == [], (
         "a file fans out to processes (or reads the CPU count) and is not registered in test_worker_cap.py: "
-        "read the cap through `worker_cap()` and add it to SITES and CAPPED, or say in NOT_A_FAN_OUT why it is fine"
+        "read the cap through `worker_cap()` and add it to SITES and CAPPED, or fan out only through the helper "
+        "and add it to HELPER_ONLY, or say in NOT_A_FAN_OUT why it is fine"
     )
 
 
 def test_no_registration_is_stale():
     found = scan(ROOT)
-    assert sorted((CAPPED | POOL_SITE | set(NOT_A_FAN_OUT)) - set(found)) == []
+    assert sorted((CAPPED | HELPER_ONLY | POOL_SITE | set(NOT_A_FAN_OUT)) - set(found)) == []
 
 
 def test_the_registered_sites_agree_with_the_site_table():
@@ -400,30 +419,34 @@ def test_a_site_runs_its_work_through_the_helper(key):
     assert "pool_support" in imports, f"{key} does not import pool_support"
 
 
-def test_the_helper_reads_the_cap_with_the_same_text():
-    text = HELPER.read_text()
-    node = next(
-        n for n in ast.parse(text).body if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-    )
-    mine = ast.get_source_segment(text, node)
-    theirs = {
-        ast.get_source_segment(
-            source(k),
-            next(
-                n
-                for n in ast.parse(source(k)).body
-                if isinstance(n, ast.FunctionDef) and n.name == "worker_cap"
-            ),
-        )
-        for k in SITES
+@pytest.mark.parametrize("path", sorted(HELPER_ONLY))
+def test_a_helper_only_file_fans_out_through_the_helper_alone(path):
+    """It imports the helper and calls it, builds no pool, and never reads the CPU count itself."""
+    text = (ROOT / path).read_text()
+    assert not BUILDS_A_POOL.search(text), f"{path} builds a pool itself"
+    assert "cpu_count" not in text, f"{path} reads the CPU count itself"
+    assert calls_of(ROOT / path) & {"map_in_workers", "WorkerMap"}, f"{path} never calls the helper"
+    imported = {
+        a.name
+        for n in ast.walk(ast.parse(text))
+        if isinstance(n, ast.Import | ast.ImportFrom)
+        for a in n.names
     }
-    assert theirs == {mine}
+    assert "pool_support" in imported | {
+        n.module for n in ast.walk(ast.parse(text)) if isinstance(n, ast.ImportFrom)
+    }, f"{path} does not import pool_support"
+
+
+def test_the_helper_reads_the_cap_with_the_same_text(modules):
+    """The cap each site reads is the helper's own function, not a copy of its text."""
+    assert {key: modules[key].worker_cap for key in SITES} == dict.fromkeys(
+        SITES, pool_support.worker_cap
+    )
 
 
 LOST_CHILD = """
 # {root}
 import importlib.util, json, os, signal, sys, time
-sys.path.insert(0, {here!r})
 spec = importlib.util.spec_from_file_location("site", {path!r})
 mod = importlib.util.module_from_spec(spec)
 sys.modules["site"] = mod
@@ -454,32 +477,29 @@ def test_pmap_computes_through_the_helper(modules, monkeypatch, key):
     assert mod.pmap(abs, []) == []
 
 
+LOST = 60
+"""The base in seconds of the time `pmap` may take to fail on a lost worker (`budgets.seconds`); the child is killed
+at twice it (a base too), so that the kill sits above the bound at every factor."""
+
+
 @pytest.mark.parametrize("key", ["locality", "locality_ant"])
 def test_pmap_fails_on_a_lost_worker_and_never_hangs(tmp_path, key):
     """A worker killed from outside fails `pmap`, in a child killed on a time limit (the old pool hung for ever)."""
     pids = tmp_path / "pids"
     path = SITES[key]
-    code = LOST_CHILD.format(root=ROOT, here=str(path.parent), path=str(path), pids=str(pids))
+    code = LOST_CHILD.format(root=ROOT, path=str(path), pids=str(pids))
     env = {**os.environ, VAR: "2"}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=120,
-            env=env,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(code, timeout=2 * LOST, paths=[path.parent], env=env)
+    if done.outcome == "timed out":
         if pids.exists():
             # only the workers this child recorded, if still ours
             recorded = {int(text) for text in pids.read_text().split()}
             for pid in recorded & set(processes_with(str(ROOT))):
                 os.kill(pid, signal.SIGKILL)
-        pytest.fail("pmap hung after a worker was killed (the child was killed after 90 s)")
-    assert done.returncode == 0, done.stderr[-3000:]
-    out = json.loads(done.stdout.strip().splitlines()[-1])
+        pytest.fail("pmap hung after a worker was killed (the child was killed on its time limit)")
+    assert done.outcome == "ok", done.stderr[-3000:]
+    out = done.data
     assert out["raised"] == "WorkerLost", out
     assert out["assertion"]
     assert "a worker process was lost" in out["message"], out
-    assert out["elapsed"] < 60, out
+    assert out["elapsed"] < budgets.seconds(LOST), out

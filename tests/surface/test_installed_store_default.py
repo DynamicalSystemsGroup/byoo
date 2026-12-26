@@ -1,4 +1,4 @@
-"""The installed `byoo-surface` opens a git store at `--store DIR` (or `BYOO_SURFACE_STORE`) by default.
+"""The installed `byoo` opens a git store at `--store DIR` (or `BYOO_SURFACE_STORE`) by default.
 
 Every row runs the console script as a subprocess in a fresh temporary directory with only the settings a user
 gives: `--store`, `--installed module:attribute` (the tests' own bundle, a file on `PYTHONPATH`: the by-name form
@@ -25,8 +25,7 @@ from pathlib import Path
 
 import pytest
 
-HERE = Path(__file__).resolve().parent
-SCRIPT = Path(sys.executable).parent / "byoo-surface"
+SCRIPT = Path(sys.executable).parent / "byoo"
 BUNDLE = "surface_kit:CRATES"
 REFUSED_STATUS = 4
 INSTANCE = "yard-1"
@@ -50,7 +49,6 @@ def user(tmp_path):
 
     def run(*argv, environ=None, path=None):
         env = {k: v for k, v in os.environ.items() if not k.startswith("BYOO_")}
-        env["PYTHONPATH"] = str(HERE)
         if path is not None:
             env["PATH"] = str(path)
         env.update(environ or {})

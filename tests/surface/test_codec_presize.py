@@ -13,40 +13,26 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import random
-import subprocess
-import sys
 import textwrap
 
 import pytest
 from byoo_surface import forms
+from child import run_child
 from forms_kit import SCAT_FORM
+from support import budgets
 
 PAGES = forms.resolve(SCAT_FORM)
-LIMIT = 100_000
+LIMIT = forms.NODES
 REFUSED = (
-    "record `a.md`: the files written do not read back: file `a.md`: more than 100000 values once its "
-    "YAML aliases are expanded, past the limit of 100000 (the store setting `expanded_values` raises it)"
+    f"record `a.md`: the files written do not read back: file `a.md`: more than {LIMIT} values once its "
+    f"YAML aliases are expanded, past the limit of {LIMIT} (the store setting `expanded_values` raises it)"
 )
-
-# tests/ is not a package: the children reach the shared peak reading by this path
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), os.pardir, "support"))
 
 CHILD = textwrap.dedent(
     """
-    import json, os, sys, threading, time
+    import json, sys, time
     from own_peak import own_peak_bytes as peak
-
-    def watch():
-        while True:
-            time.sleep(0.02)
-            if peak() > 1 << 30:
-                sys.stdout.write(json.dumps({"outcome": "grew past 1 GB"}) + "\\n")
-                sys.stdout.flush()
-                os._exit(3)
-
-    threading.Thread(target=watch, daemon=True).start()
     from byoo_surface import forms
     from forms_kit import SCAT_FORM
 
@@ -75,40 +61,33 @@ CHILD = textwrap.dedent(
 
 
 def _child(kind: str, size: int, timeout: float = 20.0) -> dict:
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
     spec = json.dumps({"kind": kind, "size": size})
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CHILD, spec],
-            check=False,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
+    got = run_child(CHILD, args=[spec], timeout=timeout, ceiling=budgets.CHILD_CEILING)
+    if got.outcome == "timed out":
         pytest.fail(f"{kind} {size}: not finished in {timeout} s (the child was stopped)")
-    assert done.returncode in (0, 3), done.stderr[-600:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    if got.outcome == "over the ceiling":
+        return {"outcome": got.outcome}
+    assert got.outcome == "ok", got.stderr[-600:]
+    return got.data
 
 
 def _refused_at_once(got: dict) -> None:
     assert got["outcome"] == "refused", got["outcome"]
     assert got["text"] == REFUSED
-    assert got["took"] < 2.0, got["took"]
-    assert got["peak"] < 300 * 1024 * 1024, got["peak"]
+    assert got["took"] < budgets.seconds(2.0), got["took"]
+    assert got["peak"] < budgets.held_under(300 * 1024 * 1024), got["peak"]
 
 
 # ---- a record past the default limit is refused at once ------------------------------------------------------
 
 
 def test_a_record_of_200000_rows_is_refused_at_once_with_the_read_back_words():
-    _refused_at_once(_child("rows", 200_000))
+    _refused_at_once(_child("rows", 2 * LIMIT))
 
 
 def test_a_record_of_25000_rows_that_share_a_part_is_refused_at_once():
     # each row holds the row, its id, the shared list and its 3 items: 6 values, shared or not
-    _refused_at_once(_child("shared", 25_000))
+    _refused_at_once(_child("shared", LIMIT // 4))
 
 
 def test_a_record_of_ten_million_values_is_refused_after_the_limit_not_after_a_full_walk():
@@ -135,7 +114,7 @@ def test_a_lowered_limit_is_exact_at_the_bound_and_refused_one_value_past_it(bou
     assert PAGES.write({"a.md": _flat(bound - 3)}, limits=limits)
     with pytest.raises(ValueError) as refused:
         PAGES.write({"a.md": _flat(bound - 2)}, limits=limits)
-    assert str(refused.value) == REFUSED.replace("100000", str(bound))
+    assert str(refused.value) == REFUSED.replace(str(LIMIT), str(bound))
 
 
 def test_a_raised_limit_writes_a_record_the_default_refuses():
@@ -175,7 +154,7 @@ def test_shared_parts_and_aliases_are_counted_at_every_place_as_a_read_back_coun
     assert PAGES.write({"a.md": record}, limits=forms.Limits(expanded_values=count))
     with pytest.raises(ValueError) as refused:
         PAGES.write({"a.md": record}, limits=forms.Limits(expanded_values=count - 1))
-    assert str(refused.value) == REFUSED.replace("100000", str(count - 1))
+    assert str(refused.value) == REFUSED.replace(str(LIMIT), str(count - 1))
 
 
 def test_the_refusal_has_the_words_of_the_refusal_to_read_the_page():
@@ -252,20 +231,13 @@ CYCLE = textwrap.dedent(
 
 
 def test_the_count_never_follows_a_part_into_itself():
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", CYCLE],
-            check=False,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(CYCLE, timeout=10)
+    if done.outcome == "timed out":
         pytest.fail("the count walked a cycle (the child was stopped)")
-    assert done.returncode == 0, done.stderr[-500:]
-    got = json.loads(done.stdout)
+    assert done.outcome == "ok", done.stderr[-500:]
+    # the one JSON line is the whole of the output, as when the output was read whole
+    assert "\n" not in done.stdout.strip(), done.stderr[-500:]
+    got = done.data
     assert got[:2] == [3, 4]
     assert all("contains itself" in x for x in got[2:]), got
 
@@ -317,17 +289,8 @@ HOSTILE = textwrap.dedent(
 
 
 def test_the_count_runs_no_code_of_a_subclass_of_a_list_a_mapping_or_a_scalar():
-    env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", HOSTILE],
-            check=False,
-            env=env,
-            capture_output=True,
-            text=True,
-            timeout=10,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(HOSTILE, timeout=10)
+    if done.outcome == "timed out":
         pytest.fail("the count ran the code of a subclass (the child was stopped)")
     assert done.returncode == 0, done.stderr[-500:]
     # the record, its 4 fields and the two members of the third: each subclass is one value, not walked

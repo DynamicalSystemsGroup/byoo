@@ -21,28 +21,29 @@ The cases that hang or fork run in a subprocess killed on a time limit (the rule
 fails here as a timeout of the child, never as a hung test run.
 """
 
-import json
 import multiprocessing
 import os
 import signal
-import subprocess
-import sys
 import textwrap
 import time
 from pathlib import Path
 
 import pool_support as ps
 import pytest
+from child import run_child
 from platform_probes import processes_with
+from support import budgets
 
 SUPPORT = Path(__file__).resolve().parent
-CHILD_TIMEOUT = (
-    60  # a child past this is a hang: it is killed, with its workers, and the test fails
-)
+LOST = 30
+"""The base in seconds of the time a map may take to fail on a lost worker (`budgets.seconds`), the largest bound a
+test of a child judges here."""
+CHILD_TIMEOUT = 2 * LOST
+"""The base of a child's time limit: a child past it is a hang, killed with its workers, and the test fails (twice
+the largest bound, so that the kill sits above every bound at every factor)."""
 
-PRE = f"""
+PRE = """
 import json, multiprocessing, os, resource, signal, sys, threading, time
-sys.path.insert(0, {str(SUPPORT)!r})
 import pool_support as ps
 D = os.environ["T_DIR"]
 """
@@ -61,23 +62,14 @@ def reap(directory: Path) -> None:
 def child(body: str, tmp_path: Path, workers: str = "2", timeout: int = CHILD_TIMEOUT) -> dict:
     """Run `body` in a fresh interpreter (after `PRE`), killed on `timeout`; the last stdout line is its JSON."""
     env = {**os.environ, "BYOO_TEST_WORKERS": workers, "T_DIR": str(tmp_path)}
-    code = PRE + textwrap.dedent(body)
-    try:
-        done = subprocess.run(
-            [sys.executable, "-c", code],
-            check=False,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-            env=env,
-        )
-    except subprocess.TimeoutExpired:
+    done = run_child(PRE + textwrap.dedent(body), timeout=timeout, paths=[SUPPORT], env=env)
+    if done.outcome == "timed out":
         reap(tmp_path)
         pytest.fail(
             f"the child hung for {timeout} s and was killed: a lost worker must fail the map, never hang it"
         )
     assert done.returncode == 0, done.stderr[-3000:]
-    return json.loads(done.stdout.strip().splitlines()[-1])
+    return done.data
 
 
 def no_children(wait: float = 5.0) -> bool:
@@ -155,7 +147,7 @@ def test_a_lost_worker_fails_the_map_and_is_named(tmp_path, how, chunk):
     assert "a worker process was lost" in out["message"], out
     assert f"pid {out['victim']}" in out["message"], out
     assert "SIGKILL" in out["message"], out
-    assert out["elapsed"] < 30, out
+    assert out["elapsed"] < budgets.seconds(LOST), out
     assert out["children_left"] == 0, "no worker is left behind"
 
 
@@ -179,7 +171,8 @@ def test_the_time_limit_fails_the_map(tmp_path):
     assert out["raised"] == "WorkerTimeout", out
     assert out["assertion"]
     assert "1.5" in out["message"]
-    assert 1.4 <= out["elapsed"] < 15, out
+    # 1.4 is a floor, not a budget: the map must have waited out its 1.5 s limit before it failed
+    assert 1.4 <= out["elapsed"] < budgets.seconds(15), out
     assert out["children_left"] == 0
 
 
@@ -246,6 +239,51 @@ def test_an_exception_that_cannot_cross_the_process_boundary_is_still_a_failure_
     text = f"{caught.value}\n" + "\n".join(getattr(caught.value, "__notes__", []))
     assert "Odd" in text and "item 0" in text, text
     assert no_children()
+
+
+HANG = 10  # seconds: a child past this hung (the rule for hang tests: a subprocess with timeout=10)
+BAD = 3  # the item whose `fn` raises
+
+BASE_EXCEPTION = """
+def fn(i):
+    with open(os.path.join(D, "pids"), "a") as f:
+        f.write(f"{{os.getpid()}}\\n")
+    if i == {bad}:
+        raise {raised}
+    return i
+running = ps.WorkerMap(fn, list(range({items})), workers=2)
+try:
+    with running:
+        running.get()
+    out = {{"raised": None, "notes": []}}
+except BaseException as e:
+    out = {{"raised": type(e).__name__, "notes": getattr(e, "__notes__", [])}}
+out["alive"] = [p.pid for p in running.started if p.is_alive()]
+out["children_left"] = len(multiprocessing.active_children())
+print(json.dumps(out))
+"""
+
+
+@pytest.mark.parametrize("raised", ["SystemExit(0)", "KeyboardInterrupt()"])
+def test_a_base_exception_of_an_item_propagates_naming_its_item(tmp_path, raised):
+    """A BaseException that is not an Exception, raised by `fn`, fails the map like any exception of an item.
+
+    `SystemExit(0)` used to end its worker with status 0, as if it retired, holding the chunk it took: with no
+    `limit` the map then waited for ever. The map has no `limit` here; the child is killed on `HANG`."""
+    items = 2 * BAD + 2  # items after the bad one, for the other worker to take
+    body = BASE_EXCEPTION.format(bad=BAD, raised=raised, items=items)
+    env = {**os.environ, "BYOO_TEST_WORKERS": "2", "T_DIR": str(tmp_path)}
+    done = run_child(PRE + body, timeout=HANG, paths=[SUPPORT], env=env)
+    hung = done.outcome == "timed out"
+    if hung:
+        reap(tmp_path)
+    assert not hung, f"the map hung for {HANG} s after `fn` raised {raised} on item {BAD}"
+    assert done.returncode == 0, done.stderr[-3000:]
+    out = done.data
+    assert out["raised"] == raised.split("(")[0], out
+    assert any(f"item {BAD}:" in note for note in out["notes"]), out
+    assert out["alive"] == [], f"workers left alive: {out}"
+    assert out["children_left"] == 0, out
 
 
 def test_leaving_the_context_early_leaves_no_worker():

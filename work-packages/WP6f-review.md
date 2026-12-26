@@ -203,6 +203,8 @@ The eleven gaps of the acceptance table written from the G37 base (`acceptance-W
 10. **MCP `attributes` content** (GAP 10): **accepted as is, 20:09** (observation 4). `surface.attributes` is offered by the MCP adapter (catalogue equality, `test_R6_tools_list_equals_the_catalogue`) and reached with hostile arguments (`test_echo_bounded.py`), but no test reads its answer through MCP; the CLI reads it for SCAT and ANT installed. The adapter is generic over the catalogue.
 11. **Hardening units open on the board** (GAP 11): **closed.** U14b(i) not built (FW-8, dec 23 16:10); U14c is FW-6, future work; U31 and U25 are merged (U31: `test_ant_missing_record_named.py`, 6 tests; U25: D7 test above), U32 merged.
 
+Issued: R6F-obs-1 to R6F-obs-5. Withdrawn: none.
+
 Observations (new; they affect no good-enough item; all accepted as is, dec 23 20:09):
 
 1. **Outside the table without a row naming it:** the regenerations of `docs/reference/*` by U14 (2 files), U23 (2), U28 (2), U29 (3), and new test files in `tests/ant` (U12) and `tests/step` (U14d). They are outputs of WP8's generator over the surface's own description (R-6) or new files; no WP6f row names the paths. Accept as is.

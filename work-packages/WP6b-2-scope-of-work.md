@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | DRAFT for the ACE's approval. Approved only by the recorded act below. Nothing in this package is executed before then. |
+| **Status** | APPROVED (the ACE, Wed 23 Dec 2026, 20:58, under the chief engineer's mandate; `WP6b-2-decisions.md`). Every unit is on `dev`; reviewed in `WP6b-2-review.md`. |
 | **Replaces** | **The WP6b-2 half of `work-packages/WP6b-scope-of-work.md`** (goals G1 to G6 and G8, deliverables D-5 to D-8 and D-11, requirements R-16 to R-21, units B0 to B5), cut to the shortest path to use under the ACE's sizing rule of 23 Dec. That file is left as it is: it stays the record of the WP6b-1 half, and what it holds that this document does not carry is listed under Non-goals with a pointer. |
 | **Supervisor (accountable)** | mzargham |
 | **Repository** | `DynamicalSystemsGroup/byoo`; this document at `work-packages/WP6b-2-scope-of-work.md`, drafted on the branch `scope-WP6b-2` from `dev` at `e0aee078` |

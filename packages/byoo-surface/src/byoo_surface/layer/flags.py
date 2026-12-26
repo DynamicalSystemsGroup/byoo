@@ -14,8 +14,15 @@ data and the product leaves them out (`promote.deliverable`).
 **Sign-off by batch.** Where the process declares an act that signs over several records (`params["records"]`,
 which the base names in the attestation it records), `signoff` lands it once over the whole batch, through the
 base's step: one landing, one entry in the trajectory, and the signature's attestation names the action and
-every record of the batch, and none outside it. Who may sign is the base's to decide: a machine role signing a
-person's attestation is the base's refusal, unchanged.
+every record of the batch, and none outside it. A status change names the one record it moves
+(`params["record"]`), so a batch of one record signs it, with the action's other parameters (`to`) as given.
+An action whose default is a trial lands only on a person's act on a trial of it: `signoff` given the trial's
+handle lands that trial, with the parameters it was made with. Who may sign is the base's to decide: a machine
+role signing a person's attestation, or acting second on a trial, is the base's refusal, unchanged.
+
+The arguments are checked for their kinds first, before the state is read; the base's own order follows
+unchanged, so a request whose parameters do not say which record moves where is refused before its
+attachments are judged.
 """
 
 from __future__ import annotations
@@ -24,6 +31,7 @@ from collections.abc import Callable, Mapping, Sequence
 from dataclasses import dataclass
 from typing import Any
 
+from byoo.process import Effect
 from byoo.step import TrialCopy
 from byoo_surface import forms
 from byoo_surface.layer import operations as ops
@@ -90,19 +98,47 @@ def signoff(
     action: str,
     attachments: Mapping[str, Any],
     batch: Sequence[str] | None = None,
+    params: Mapping[str, Any] | None = None,
+    trial: str | None = None,
 ) -> Signed | Refused:
     """Land the declared action `action` once over the batch, as the bound identity.
 
-    The batch is `batch` when given, else every flag of the state as it now stands."""
+    The batch is `batch` when given; with a trial (`trial`) and neither `batch` nor `params`, the records
+    the trial names, landed with its own parameters; else every flag of the state as it now stands. The
+    batch goes in `params.record` for a status change over one record, else in `params.records`, beside the
+    other parameters `params` gives."""
+    where = f"action {forms.shown(action, forms.NAME_SHOWN)}"
+    refuse_kinds({"batch": batch, "params": params}, "argument", where)
+    if trial is not None and batch is None and params is None:
+        got = ops.act(session, action, ops.LAND, trial=trial, attachments=attachments)
+        if isinstance(got, ops.Landed):
+            return Signed(_named(got.landing.entry.parameters), got)
+        return got  # the base's refusal, or the surface's own error, unchanged
+    entry = session.entry()
     if batch is None:
-        entry = session.entry()
         batch = [f.name for f in flags_of(marks_of(entry), session.view().copy())]
-    refuse_kinds({"batch": batch}, "argument", f"action {forms.shown(action, forms.NAME_SHOWN)}")
     names = list(batch)
-    got = ops.act(session, action, ops.LAND, attachments=attachments, params={"records": names})
+    given = {**(params or {}), **_batch_params(entry, action, names)}
+    got = ops.act(session, action, ops.LAND, trial, attachments, given)
     if isinstance(got, ops.Landed):
         return Signed(tuple(names), got)
     return got  # the base's refusal, or the surface's own error, unchanged
+
+
+def _batch_params(entry: Entry, action: str, names: list[str]) -> dict[str, Any]:
+    """The parameter that carries the batch: `record` for a status change over one record, else `records`."""
+    declared = entry.installed.pairing.process.actions
+    status = type(action) is str and any(
+        a.name == action and a.effect is Effect.STATUS for a in declared
+    )
+    return {"record": names[0]} if status and len(names) == 1 else {"records": names}
+
+
+def _named(params: Mapping[str, Any]) -> tuple[str, ...]:
+    """The records a landing's parameters name: `record`, then the names in `records`, as texts."""
+    several = params.get("records")
+    walk = several if isinstance(several, list) else []
+    return tuple(n for n in (params.get("record"), *walk) if isinstance(n, str))
 
 
 SPECS = (
@@ -117,8 +153,9 @@ SPECS = (
     ),
     Spec(
         GENERIC + "signoff",
-        "Land a declared action once over a batch of records (`params.records`), through the base's step: "
-        "one landing, its attestation naming the batch.",
+        "Land a declared action once over a batch of records (`params.records`, or `params.record` for a "
+        "status change over one record), through the base's step: one landing, its attestation naming the "
+        "batch. Given a trial's handle, it lands that trial with the parameters it was made with.",
         (
             Parameter("action", "text", True, "the declared action that signs over the batch"),
             Parameter(
@@ -127,6 +164,10 @@ SPECS = (
             Parameter(
                 "batch", "list", False, "the records of the batch; every flag when not given"
             ),
+            Parameter(
+                "params", "object", False, "the declared action's other parameters, as given (`to`)"
+            ),
+            Parameter("trial", "handle", False, "the handle of a trial of the action, to land it"),
         ),
         "the batch and the landing, or the base's refusal",
         True,
@@ -137,7 +178,9 @@ SPECS = (
 
 CALLS: dict[str, Callable[[Session, Mapping[str, Any]], Any]] = {
     "flags": lambda s, a: listed(s),
-    "signoff": lambda s, a: signoff(s, a["action"], a.get("attachments") or {}, a.get("batch")),
+    "signoff": lambda s, a: signoff(
+        s, a["action"], a.get("attachments") or {}, a.get("batch"), a.get("params"), a.get("trial")
+    ),
 }
 """Each operation of `SPECS`, by its generic name, and the layer call it is."""
 

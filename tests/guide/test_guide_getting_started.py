@@ -2,9 +2,9 @@
 
 Each path is a page of `docs/guide/` whose fenced `sh` blocks hold the commands and whose `text` blocks hold the
 results a user will see. This module reads the page back and plays it, in an empty temporary folder, through the
-installed command (`byoo-surface`, as a subprocess, the environment's own), and checks:
+installed command (`byoo`, as a subprocess, the environment's own), and checks:
 
-- every `byoo-surface` command runs, in order, and exits with the status the page states (`# exits N` after the
+- every `byoo` command runs, in order, and exits with the status the page states (`# exits N` after the
   command; none stated means 0);
 - the `text` block after a command is the result: each of its lines, a line holding `...` taking any text, and a
   line that is only `...` any lines, is found in the command's output, in order;
@@ -40,11 +40,12 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 import pytest
+from child import run_child
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "docs" / "guide"
 BIN = Path(sys.executable).parent
-PROGRAM = "byoo-surface"
+PROGRAM = "byoo"
 FENCE = re.compile(r"^```(\w*)\n(.*?)^```", re.DOTALL | re.MULTILINE)
 NOT_RUN = ("uv ", "source ")
 HANDLE = re.compile(r"^handle: (\S+)$", re.MULTILINE)
@@ -350,19 +351,11 @@ def remote(url: str, token: str, *words: str, env: dict[str, str] | None = None)
     """The command line in remote mode: `--service URL`, the token in `BYOO_SURFACE_TOKEN`. `surface.test`
     (the disposable form's name) is resolved to this machine inside the process, so no hosts file is edited."""
     full = {**clean_env(), "BYOO_SURFACE_TOKEN": token, **(env or {})}
-    return subprocess.run(
-        [sys.executable, "-c", RESOLVE, "--service", url, *words],
-        env=full,
-        capture_output=True,
-        text=True,
-        timeout=120,
-        check=False,
-    )
+    return run_child(RESOLVE, args=["--service", url, *words], timeout=120, env=full)
 
 
 def test_the_remote_form_takes_the_commands_the_pages_use(tmp_path):
     """`--service URL` with a token reads the entry and the state of a hosted instance, as the pages say."""
-    sys.path.insert(0, str(ROOT / "tests" / "surface"))
     from byoo_surface.stores.git import GitStore
     from test_hosted_git import hosted
 
@@ -393,7 +386,7 @@ def test_the_remote_form_takes_the_commands_the_pages_use(tmp_path):
 )
 def test_the_running_disposable_form_takes_the_remote_commands_of_the_pages():
     """The disposable service (a synthetic pairing, `crates`) with the bearer values `up.sh` made for this run."""
-    held = json.loads((ROOT / "deploy" / "disposable" / "run" / "bearers.json").read_text())
+    held = json.loads((ROOT / "deploy" / "disposable" / "harness" / "bearers.json").read_text())
     token = next(t for t, who in held["bearers"].items() if who == "ana")
     port = ADDRESS.rpartition(":")[2]
     url = f"https://surface.test:{port}/mcp"
