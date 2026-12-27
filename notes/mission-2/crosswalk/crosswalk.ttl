@@ -231,7 +231,7 @@ ai:protocol a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "protocol"
     dct:source "Model Context Protocol Specification, version 2026-07-28. https://modelcontextprotocol.io/specification/2026-07-28" ;
     skos:relatedMatch byoo:call .
 ai:alignment a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "alignment"@en ;
-    skos:scopeNote "Making a model's behaviour match intended values, in general. byoo aims at alignment local to one game and its goals."@en ;
+    skos:scopeNote "Making a model's behaviour match intended values, in general. byoo aims at alignment local to one game and its goals. Inside the game every agent is a player with a known human principal; in the wider world a machine may have an unknown principal and no prior reason to be aligned, so it is a possible threat vector, met at the hookups and by identity."@en ;
     dct:source "common usage" ;
     skos:relatedMatch byoo:guarantee .
 ai:trace a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "trace"@en ;
