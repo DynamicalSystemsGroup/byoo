@@ -17,7 +17,7 @@ Every game is a dynamic game. A game fills slots with components that meet each 
 - it **should** have roles, metrics, a ledger and playbooks;
 - it **may** have couplings.
 
-The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world and actuates it. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
+The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world, actuates it, and puts questions to oracles. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
 
 A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals. CI/CD serves the custodian, and is essentially verification: the game is as adopted and runs as written. CA/CP serves the other stakeholders, as their common operating picture, and supports validation: their judgement of whether the game is fit for its purpose at the fieldsite.
 
@@ -66,7 +66,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they are diverse in subject (their world models) and in their rules of play, and cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings. Three of them are preconfigured games, simple but distinct enough from each other to show the breadth, that a user can hook up to their own fieldsite and use almost out of the box.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
 - **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
-- **G11. Games as live applications.** CI/CD, for the custodian and essentially verification, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players and in support of validation, is their common operating picture: it monitors the game's behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
+- **G11. Games as live applications.** CI/CD tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP monitors play and assesses it against governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
 
 ## Non-goals
 
@@ -78,7 +78,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 
 ## How the work is organised
 
-As in Mission 2: the chief engineer is product owner; the ACE holds package scopes and acceptance under his mandate, opens milestone PRs and runs the decision loop with him; a PM, rotated at phase boundaries, runs delivery; activity-specific agents do units of about 600 lines, each reviewed fresh before merge. Every package has an explicit scope before work starts (`work-packages/README.md`). State lives in files.
+As in Mission 2, per `ORG.md` and `work-packages/README.md`: every package has an explicit scope before work starts, units are about 600 lines and reviewed fresh before merge, and state lives in files.
 
 ## High-level plan
 
@@ -89,11 +89,11 @@ As in Mission 2: the chief engineer is product owner; the ACE holds package scop
 | 2. Examples against the contracts | Examples played against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
 | 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
 | 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
-| 5. Examples | A short research and design sprint, then the examples (G8), the three preconfigured games among them (R-21), and a template game with its CI/CD and CA/CP (G11). Building the preconfigured games tests the base: what they show it lacks goes back into the base, and a contract change goes to him (R-15) | D-8, D-13 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
+| 5. Examples | A short research and design sprint, then the examples (G8), the three preconfigured games among them (R-21), and a template game with its CI/CD and CA/CP (G11). Building the preconfigured games tests the base: what they show it lacks goes back into the base, and a contract change goes to him (R-15) | D-8, D-13 (D-6, D-7 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 7. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
 
-Phase 2 plays examples against the contracts in the specification, before the base exists; phase 5 builds the examples on the base, as tests and demonstrations, starting from phase 2's. The three preconfigured games come near the end, on the finished base, and trying to build them is part of testing it. No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and each phase's own opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
+Phase 2 plays examples against the contracts in the specification, before the base exists; phase 5 builds the examples on the base, as tests and demonstrations, starting from phase 2's. No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and each phase's own opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
 
 ## Deliverables
 
@@ -110,7 +110,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | D-9 | **The documentation site**, with its generated API reference, glossary and crosswalk | G3, G9 |
 | D-10 | **Simplicity record**: the base against the first mission's engine | G7 |
 | D-11 | **Front doors**: `README.md` and `AGENTS.md`, short and current | G9 |
-| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each; and the research of phases 5 and 6's opening sprints | G6, G10, G11 |
+| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each, and where and why it departs; and the research of phases 5 and 6's opening sprints | G6, G10, G11 |
 | D-13 | **A game's lifecycle**: a template game, in byoo's tree (for example under `examples/`), whose CI/CD tests and builds each revision and hands the adopted version to an emulated deployment in test, publishing nothing; and CA/CP on that running deployment | G11 |
 
 ## Requirements
@@ -122,7 +122,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | R-3 | Code, records, specification and documentation use the glossary's words: no retired name from its section 9 and no word from its avoid list (section 8) remains, outside history and the decisions files | A check that fails on the retired code identifiers (such as `step`, `land`, `observe`, `Outcome`, `ClassDecl`, `Plant`, `.logging`); a fresh vocabulary review at each gate for the avoided words and for every name retired in one sense only (answer, outcome, oracle, query, class, instance, logging, loss, surface, permit, finding, plant, proposal, tier) |
 | R-4 | A game is assembled from components in slots: a world model and rules required; roles, metrics, a ledger, playbooks and couplings optional; only an ill-formed game is refused, naming the slot and the fault | Contract tests; one example for each of a bare game, a permissionless, an unquantified and a memoryless game, and a full game |
 | R-5 | Every move resolves to a typed result: refused, stale, applied, or applied and actuated, each with any warning; a query changes nothing; a query of the listing returns it, with the playbook's guidance where there is one | Contract tests planting each result; a listing on a full example |
-| R-6 | Readings carry their source and time; an actuation carries the move and player it serves, what was asked and when, and returns a receipt; only an applied write that is not stale can actuate | Tests with emulated hookups |
+| R-6 | Readings carry their source and time; an actuation carries the move and player it serves, what was asked and when, and returns a receipt; only an applied write that is not stale can actuate; an oracle takes a question and returns an answer, each with its declared schema | Tests with emulated hookups and an emulated oracle |
 | R-7 | Couplings are three-valued, with schemas; a fact that cannot be determined never counts as false | Tests planting each value |
 | R-8 | Where a game has metrics, each has an acceptable range, whether play is within the envelope can be checked, metric by metric, and the potential is computable; a game without metrics runs, with no envelope | Tests on an unquantified and a full example |
 | R-9 | Where a game has a ledger, it records each move, by whom and why, its result and any actuation; with the version of the game in force, it proves which rules applied to each move | A test reconstructing the version in force for each move |
@@ -136,7 +136,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | R-17 | The base emits its logs to the custodian's tooling, and keeps no log store of its own *(default)* | A test with an emulated log sink |
 | R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
 | R-19 | A game built from the template runs its tests and builds its image on each revision (CI), and hands the adopted version to an emulated deployment in test, publishing nothing (CD); a running deployment reports, continuously, play against governance's goals: where the game has metrics, each metric against its acceptable range and whether play is within the envelope; where it has a ledger, its record (CA/CP), leaving outcomes to adjudication | The template's CI run on an example game; a CD run handing an example's adopted version to an emulated deployment; CA/CP reports from that deployment |
-| R-20 | The examples are diverse: they span different subjects (world models) and different rules of play, and no two share both | A table in D-5 and D-8 of each game's world model and rules |
+| R-20 | The examples are diverse: they span different subjects (world models) and different rules of play, and no two share both | A table in D-5 and D-8 of each game's world model, rules and game profile |
 | R-21 | Three examples are preconfigured games: each is simple, runs once its hookups are bound with no other change, and is documented as a starting point; the three differ from each other in world model, rules and game profile, to show the breadth | A guide for each that binds emulated hookups and plays it, run as a test; the R-20 table |
 
 ## Definitions
@@ -149,7 +149,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 
 - His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 3 on are his; milestone PRs M6, M7 and M8 at the ends of phases 0, 4 and 7.
 - Diagram labels are brought into the glossary's words where their source is editable (Mermaid); a rendered SVG with no source gets a caption mapping its old names to the glossary's, until it is redrawn for the documentation. The three figures in `docs/images/` move to the documentation source.
-- G11's CI/CD and CA/CP are shown on a template game in byoo's tree, deployed to an emulated deployment in test; a real deployment is the custodian's, and publishing is his.
+- A real deployment is the custodian's, and publishing is his; Mission 3 shows CI/CD and CA/CP on an emulated deployment (D-13).
 - The code inventory (`notes/mission-3/code-inventory.md`) is the starting map for the research sprint and for R-16.
 - The pruning also edits what still reads the deleted paths: `spec/physical`'s component map and its test, the core count script, `check.sh`, CI's SCAT job and the vocabulary check (the inventory's section 9).
 - Mission 3's decisions go in `work-packages/MISSION-3-decisions.md`; Mission 2's file stays as its record.
@@ -177,4 +177,4 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 - **Verification and validation** (16:07): CI/CD is essentially verification; CA/CP supports validation (intent, G11).
 - **Three preconfigured games; component libraries later** (16:12): three simple, distinct games a user can hook up and use almost out of the box (G8, D-8, R-21); libraries of components, after scientific Python's organisation but for loopy knowledge processing, are future scope (non-goals).
 - **The preconfigured games come near the end and test the base** (16:12): changes they show the base needs go back into it (phase 5, R-15).
-- **The production ML pipeline as the nearest analogy** (16:16): typed building blocks and standards for what plugs into what, with actors in the loop and dynamics in place of a DAG; patterns as familiar as possible, departures stated (intent).
+- **The production ML pipeline as the nearest analogy** (16:16; 16:17): typed building blocks and standards for what plugs into what, with actors in the loop and dynamics in place of a DAG; patterns as familiar as possible, departures stated (intent).
