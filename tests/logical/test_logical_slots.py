@@ -112,6 +112,32 @@ BYPASSES = {
     "a structural import of a module": "import functional.base.Block\n",
     "a decorated function": "def deco(f):\n    return f\n\n\n@deco\ndef body(x):\n    return x\n",
     "an aliased declaration": "from logical.declarations import ClassDecl as CD\n",
+    "attrgetter with a string-built name": "import operator\nfrom functional import base as fb\nW = operator.attrgetter('Wi' + 're')(fb)\n",
+    "sys.modules": "import sys\nm = sys.modules['functional.model']\n",
+    "inspect.getmembers": "import inspect\nfrom functional import base as fb\nW = dict(inspect.getmembers(fb))['Wire']\n",
+    "methodcaller on a placed function": "import operator\ndef body(m):\n    return m\nT = (body,)\nx = operator.methodcaller('__call__', 1)(T[0])\n",
+    "typing.NamedTuple": "import typing\nP = typing.NamedTuple('P', [('a', int)])\n",
+    "from typing import NamedTuple": "from typing import NamedTuple\n",
+    "enum.Enum": "import enum\nE = enum.Enum('E', 'a b')\n",
+    "itemgetter into sensors": bound(
+        "sensors=operator.itemgetter('a'), actuators=desk.land", "import operator\n"
+    ),
+    "a body imported from an unchecked module": bound(
+        "sensors=body, actuators=desk.land", "from scratch_helper import body\n"
+    ),
+    "a relative import": "from . import helper\n",
+    "a name not on the allow-list from an allowed module": "from functools import reduce\n",
+    "a plain import of a name-limited module": "import functools\n",
+    "a star import of functional.base": "from functional.base import *\n",
+    "a star import of components": "from logical.components import *\n",
+    "a module reached by attribute of base": "from functional import base\nm = base.b\n",
+    "a module reached through components": "from logical import components\nm = components.ex.b\n",
+    "sys through components": "from logical import components\nm = components.sys\n",
+    "json through base": "from functional import base\nm = base.json\n",
+    "NullFill through components": "from logical import components\nm = components.NullFill\n",
+    "a star import of an example": "from functional.examples.minimal import *\n",
+    "a star import of collections.abc": "from collections.abc import *\n",
+    "a non-listed name of functional.base": "from functional.base import b\n",
 }
 
 
@@ -163,3 +189,20 @@ def test_a_function_used_beside_its_table_is_caught_with_its_place():
     src = "def phi(x):\n    return True\n\n\nok = phi(1)\n"
     (line,) = fills_only_slots(src)
     assert "phi" in line and line.startswith("line 5")
+
+
+def test_the_nine_examples_import_only_from_the_allow_list():
+    from logical import slots
+
+    root = Path(lx.__file__).parent
+    for path in sorted(root.glob("*.py")):
+        if path.name == "__init__.py":
+            continue
+        assert fills_only_slots(path.read_text(encoding="utf-8")) == [], path.name
+    assert slots.ALLOWED_MODULES and slots.ALLOWED_NAMES
+
+
+def test_the_module_says_what_a_syntactic_check_cannot():
+    from logical import slots
+
+    assert "semantics cannot be checked syntactically" in " ".join(slots.__doc__.split())

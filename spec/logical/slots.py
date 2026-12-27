@@ -6,8 +6,9 @@ body instead of declaring what the base components compute from:
 
 - no function or lambda takes a parameter named ``i`` (the input mapping of a block's fill), of any kind
   (positional-only, positional, keyword-only, ``*args``, ``**kwargs``), and nothing subscripts a name ``i``;
-- no import of ``functional.model``, ``functional.byoo`` or ``logical.step`` (in any form, aliased or by
-  ``from functional import model``), and none of ``importlib`` or ``__import__``;
+- every import is on an allow-list taken from what the nine examples use (below); any other import, plain,
+  aliased, relative or of a name the list does not give, is a finding, which closes ``operator``, ``sys``,
+  ``inspect``, ``typing``, ``enum``, ``importlib``, ``builtins`` and every helper module at once;
 - no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
   (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Step``, ``Filling``, ``Binding``) as a name
   or an attribute, nor the modules ``model``, ``byoo`` and ``step`` reached as attributes;
@@ -26,13 +27,44 @@ body instead of declaring what the base components compute from:
   call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
   tuple, list or set of names), or is an assembly function, one that itself calls ``ClassDecl`` or ``board``.
   A function that is none of these is a block body, or a helper a block body might hide behind.
+
+The allow-list (``ALLOWED_MODULES``, ``ALLOWED_NAMES``): ``__future__``, ``collections.abc``,
+``functional.examples.*`` as modules; from ``datetime`` the names ``datetime`` and
+``timedelta``, from ``functools`` ``partial``, from ``types`` ``SimpleNamespace``, from ``functional`` the module
+``base`` and from ``logical`` the modules ``components``, ``declarations`` and ``processors``, from ``functional.base``
+``Pos`` and from ``logical.declarations`` the declaration constructors and helpers the examples import. A star
+import is a finding. An attribute read off an imported allowed module must be one the examples use
+(``MODULE_ATTRS``), which closes ``components.sys``, ``base.b`` and the like.
+
+Limit: a block body passed as a Condition or tau function is placed and passes: semantics cannot be checked
+syntactically. What the check closes is the other ways in: structure, reflection and imports.
 """
 
 from __future__ import annotations
 
 import ast
 
-BANNED_MODULES = ("functional.model", "functional.byoo", "logical.step", "importlib", "builtins")
+ALLOWED_MODULES = frozenset({"__future__", "collections.abc"})
+ALLOWED_PREFIXES = ("functional.examples.",)
+ALLOWED_NAMES = {
+    "datetime": frozenset({"datetime", "timedelta"}),
+    "functools": frozenset({"partial"}),
+    "types": frozenset({"SimpleNamespace"}),
+    "functional": frozenset({"base"}),
+    "logical": frozenset({"components", "declarations", "processors"}),
+    "functional.base": frozenset({"Pos"}),
+    "logical.declarations": frozenset(
+        {"A_Y", "Action", "ClassDecl", "Condition", "DeclaredReads", "EventKind", "LogRule"}
+        | {"Loss", "Metric", "Roles", "Rule", "SIGMA", "as_real", "declares", "with_declared_reads"}
+    ),
+}
+MODULE_ATTRS = {
+    "functional.base": frozenset({"Belief", "Event"}),
+    "logical.components": frozenset({"Custodian", "LoopBinding", "board", "oracle_calls"}),
+    "logical.declarations": frozenset(),
+    "logical.processors": frozenset({"consider"}),
+}
+"""The attributes an example may read off an imported allowed module (what the nine examples use)."""
 BANNED_NAMES = frozenset(
     {"Block", "Wire", "CrossWire", "DataType", "Port", "Step", "Filling", "Binding"}
 )
@@ -55,31 +87,30 @@ def _called(node: ast.Call) -> str | None:
     return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
 
 
-def _banned_module(name: str) -> bool:
-    return any(name == m or name.startswith(m + ".") for m in BANNED_MODULES)
+def _module_ok(name: str) -> bool:
+    return name in ALLOWED_MODULES or name.startswith(ALLOWED_PREFIXES)
 
 
 def _imports(node: ast.AST) -> list[str]:
-    """The banned imports of one node: a banned module, a banned name, or an alias of a declaring name."""
+    """The disallowed imports of one node: off the allow-list, relative, structural, or an alias of a declaring name."""
     names = BANNED_NAMES | BANNED_ATTRS | BANNED_CALLS
     out = []
-    if isinstance(node, ast.Import | ast.ImportFrom):
-        mod = node.module or "" if isinstance(node, ast.ImportFrom) else ""
+    if isinstance(node, ast.Import):
         for a in node.names:
-            full = a.name if isinstance(node, ast.Import) else f"{mod}.{a.name}"
-            last = a.name.rsplit(".", 1)[-1]
-            text = (
-                f"import {a.name}"
-                if isinstance(node, ast.Import)
-                else f"from {mod} import {a.name}"
+            if not _module_ok(a.name):
+                out.append(f"import {a.name}")
+    elif isinstance(node, ast.ImportFrom):
+        mod = node.module or ""
+        for a in node.names:
+            text = f"from {'.' * node.level}{mod} import {a.name}"
+            ok = (
+                node.level == 0
+                and a.name != "*"
+                and (_module_ok(mod) or a.name in ALLOWED_NAMES.get(mod, ()))
             )
-            if (
-                _banned_module(full)
-                or (isinstance(node, ast.ImportFrom) and _banned_module(mod))
-                or last in names
-            ):
+            if not ok or a.name in names:
                 out.append(text)
-            elif a.asname and last in DECLARING | BINDING | ASSEMBLING:
+            elif a.asname and a.name in DECLARING | BINDING | ASSEMBLING:
                 out.append(f"{text} as {a.asname}")
     return out
 
@@ -148,13 +179,19 @@ def fills_only_slots(source: str) -> list[str]:
     tree = ast.parse(source)
     parents = {c: p for p in ast.walk(tree) for c in ast.iter_child_nodes(p)}
     out: list[str] = []
+    aliases: dict[str, str] = {}
+    for n in ast.walk(tree):
+        if isinstance(n, ast.ImportFrom) and n.level == 0:
+            for a in n.names:
+                if f"{n.module}.{a.name}" in MODULE_ATTRS:
+                    aliases[a.asname or a.name] = f"{n.module}.{a.name}"
 
     def at(node: ast.AST, what: str) -> None:
         out.append(f"line {getattr(node, 'lineno', 0)}: {what}")
 
     for node in ast.walk(tree):
         for imp in _imports(node):
-            at(node, f"banned import: {imp}")
+            at(node, f"import off the allow-list: {imp}")
         for p in _params(node):
             if p.arg == "i":
                 at(p, "a function takes the block input mapping `i`")
@@ -172,6 +209,13 @@ def fills_only_slots(source: str) -> list[str]:
             at(node, f"structural name: {node.id}")
         if isinstance(node, ast.Name) and node.id == "__builtins__":
             at(node, "reaches the builtins")
+        if (
+            isinstance(node, ast.Attribute)
+            and isinstance(node.value, ast.Name)
+            and node.value.id in aliases
+            and node.attr not in MODULE_ATTRS[aliases[node.value.id]]
+        ):
+            at(node, f"an attribute of {aliases[node.value.id]} no example uses: {node.attr}")
         if isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRS:
             at(node, f"structural attribute: {node.attr}")
         if (
