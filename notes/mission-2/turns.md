@@ -42,8 +42,24 @@ So there are three things that the word "move" could mean, and they are distinct
 4. **Turns from many players interleave.** The game takes them one at a time. That is what makes the ledger a single, legible history.
 5. **Two time scales again:** turns and observations are play, and fast; revisions are slow.
 
+## 5. "Turn" in AI engineering (his note, 11:2x)
+
+In AI engineering, *turn* already has a meaning inside a session: one exchange in a conversation (a prompt and its response), or one pass of an agent loop, as in agent frameworks' limits on the number of turns. A single such turn can contain many calls to a game: a look at the listing, then a move, then another look. A participant working with an assistant has conversation turns with the assistant, and the assistant makes moves in the game. These are different units, and the same word would confuse them in exactly the logs and traces where an AI engineer looks. Board-game "turns" also suggest players taking turns, while byoo's players act whenever they choose.
+
+Revised proposal, from the session down:
+
+| Unit | What it is | Whose record |
+|---|---|---|
+| **session** | One connection between a player and the game's server, from start to close | logs |
+| **turn** (AI sense only) | One exchange between a participant and an assistant, or one pass of an agent's loop. It is outside the game, and byoo does not use the word | the assistant's or agent's own trace |
+| **call** | One request to the server: a look at the listing, or a move | logs |
+| **move** | One action a player takes, which the game **resolves**: check, decide, carry out, enter in the ledger, ending in an outcome | ledger |
+| **effect** | What a carried-out move changes at the fieldsite | ledger, and the fieldsite itself |
+
+So *move* becomes the game's unit for both the request and its resolution. In code, `step` would become something like `resolve(move)` at the terminology refactor.
+
 ## 4. For his decision
 
-1. *Move* for the request and *turn* for the game taking it, with *step* renamed to *turn* in code at the terminology refactor.
+1. Superseded by §5: *move* as the game's unit, which the game *resolves*; *turn* left to its AI sense.
 2. *Effect* for what a carried-out move changes at the fieldsite.
 3. *Outcome* for how a turn ends, with the four kinds in plain words.
