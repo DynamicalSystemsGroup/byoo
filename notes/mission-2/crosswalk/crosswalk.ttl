@@ -133,6 +133,8 @@ byoo:oracle a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "oracl
     skos:definition "A hookup: a machine provided outside the game to answer a question the game cannot answer by querying itself; question in, answer out, each interpretable through a declared schema, whatever is behind it."@en .
 byoo:query a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "query"@en ;
     skos:definition "A read: looking something up inside the game."@en .
+byoo:coupling a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "coupling"@en ;
+    skos:definition "An optional rule linking slots: an oracle answering a three-valued boolean question over three-valued facts from the slots, interpretable through their schemas."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
     skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
 
@@ -480,3 +482,7 @@ ai:database-query a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "que
     skos:scopeNote "A request to retrieve data from a store. byoo's query is the same idea, scoped to what the game itself holds."@en ;
     dct:source "common usage in databases" ;
     skos:broadMatch byoo:query .
+ce:kleene-logic a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "three-valued logic (Kleene)"@en ;
+    skos:scopeNote "Logic with true, false and unknown, where unknown propagates unless the other operand settles the result (false and unknown is false; true or unknown is true). byoo's couplings and guards use it, so that cannot be determined is never read as false."@en ;
+    dct:source "Kleene, S. C. (1952). Introduction to Metamathematics. North-Holland" ;
+    skos:relatedMatch byoo:coupling .
