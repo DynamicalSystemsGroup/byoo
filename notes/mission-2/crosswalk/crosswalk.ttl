@@ -56,7 +56,7 @@ byoo:action a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "actio
 byoo:move a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "move"@en ;
     skos:definition "One action a player takes, now, which the game resolves."@en .
 byoo:session a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "session"@en ;
-    skos:definition "One connection between a player and the game, from start to close."@en .
+    skos:definition "A sequence of one player's interactions with the game, which can be started and ended."@en .
 byoo:call a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "call"@en ;
     skos:definition "One request to the game: a look at the listing, or a move."@en .
 byoo:situation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "situation"@en ;
@@ -188,7 +188,7 @@ ai:turn a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "turn"@en ;
     dct:source "common usage in agent frameworks" ;
     skos:relatedMatch byoo:move .
 ai:session a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "session"@en ;
-    skos:scopeNote "A conversation's lifetime. MCP itself is stateless from version 2026-07-28 (earlier versions opened a session with a handshake), so a byoo session is the game's own, not the protocol's."@en ;
+    skos:scopeNote "A conversation's lifetime. MCP itself is stateless from version 2026-07-28 (earlier versions opened a session with a handshake), byoo's session is a sequence of interactions, naturally implemented as a conversation or agent run, but not defined as one."@en ;
     dct:source "Model Context Protocol Specification, version 2026-07-28. https://modelcontextprotocol.io/specification/2026-07-28" ;
     skos:closeMatch byoo:session .
 ai:tool-call a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "tool call"@en ;
