@@ -36,7 +36,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | domain state | $\xi$ | $X_D$ | bound | The world's state in the model's terms, as the authoritative systems record it. | domain state (byoo records (terms.md)); plant state (control theory); state x (in part) (gds-core (glossary.md)) | CON-5, CON-6 |
 | observation space | $\hat X_D$ | set | abstract | Partial assignments of values to state variables, each value with its record's token, source and time. | observed state (byoo records (contracts)); Observation (executable specification (spec/functional)) | C-B1.5 |
 | observation | $\hat\xi$ | $\hat X_D$ | bound | What byoo reads of the domain state for a check. It may be stale or wrong. Not a loss measurement. | observation; read through a domain adapter (byoo records (contracts)); an exogenous signal read inside g (gds-core (glossary.md)); measurement of the plant (control theory) | C-B1.5, F-B22, CON-6 |
-| record token | $\mathrm{tok}$ | opaque value per record | bound | A value that changes after any change to its record, by anyone; the stale test compares tokens. | token (byoo records (contracts)) | C-B1.1 |
+| record token | $\mathrm{tok}$ | opaque value per record | bound | A value that changes after any change to its record, by anyone; the stale test compares tokens. Read as carried in the world state with the record's value. | token (byoo records (contracts)) | C-B1.1 |
 | derived variables | $K^{\mathrm{der}}$ | subset of $K$ | concrete | Variables computed from others by their authority, outside the base, and never written. | derived kinds (byoo records (contracts)); deterministic nodes (influence diagrams) | C-P1.8 |
 | derivation inputs | $\mathrm{in}$ | $K^{\mathrm{der}} \to 2^K$ | concrete | The variables each derived variable is computed from. | a derived kind's inputs (byoo records (contracts)) | C-P1.8 |
 
@@ -109,8 +109,8 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | system disposition | $\omega$ | $\Omega$ | bound | One disposition. | chance node (influence diagrams) | C-B1.7 |
 | disturbance space | $W$ | pairs of an outside change on $X_D$ and a disposition in $\Omega$ | abstract | The disturbances of one step: the world's outside change, any map on X_D, which the model assumes lies in the disturbance maps, with the answering systems' disposition. | disturbance space W (gds-core (gds-framework)); Disturbance (executable specification (spec/functional)) | F-B23 |
 | decisions | $\mathcal D$ | set | abstract | The base's verdicts: a permit, carrying what the update needs (the proposal, the index, the position and tokens read, and for the measurement the loss values), or a finite set of typed refusals. | permit or refusal (byoo records (terms.md)); decision space D (gds-core (gds-framework)); Decision (executable specification (spec/functional)) | C-B5.11 |
-| decision | $d$ | $\mathcal D$ | abstract | The base's verdict on one proposal. | decision d (gds-core (glossary.md)); deterministic node (influence diagrams) | C-B5.11 |
-| state update map | $f$ | $X \times \mathcal D \times W \to X$ | abstract | How the state changes when a decision is applied, with the disturbances. Its form is the base's; filled with an instance's systems, it is a bound map. | state update map f; Mechanism (gds-core (glossary.md)) | CON-25 |
+| decision | $d$ | $\mathcal D$ | bound | The base's verdict on one proposal. | decision d (gds-core (glossary.md)); deterministic node (influence diagrams) | C-B5.11 |
+| state update map | $f$ | $\mathbb N \times X \times \mathcal D \times W \to X$ | abstract | How the state changes when a decision is applied, at the step index, with the disturbances; the index enters through the measurement's y. Its form is the base's; filled with an instance's systems, it is a bound map. | state update map f; Mechanism (gds-core (glossary.md)) | CON-25 |
 | policy | $g$ | map from $X$ and the controlled inputs to $\mathcal D$ | abstract | The base's checks, from the state and the controlled inputs to a decision. No disturbance enters it. Its form is the base's; filled with an instance's authority and adapters, it is a bound map. | input map g; Policy (gds-core (glossary.md)) | CON-25 |
 | step index | $n$ | $\mathbb N$ | bound | Indexes the actions the base processes, one per step. The instance holds it beside σ and y; advance increments it once per step, and it is fixed when the step reaches land. No check reads it. A run-time value, so bound. | event index (discrete event systems) | CON-24 |
 
@@ -183,7 +183,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | process event kinds | $E_P$ | subset of $E$ | concrete | The event kinds the process declares, each with what raises it and its payload: raised from a landing, as a stage entry when the case's stage changes or as a named action's landing. |  | C-P2.9 |
 | domain event kinds | $E_D$ | subset of $E$ | concrete | The event kinds the domain declares, each with what raises it and its payload: raised from the landed writes of byoo's own actions, the class naming the variables whose write raises each kind, and from observe's reports of outside change, each report carrying its kind. |  | C-P1.5 |
 | events | $\mathfrak E$ | set | abstract | Each event has a kind, a case, the index, the actor and roles, and a payload. | events (byoo records (contracts)) | C-B3 |
-| event | $e$ | $\mathfrak E$ | abstract | One event. |  | C-B3 |
+| event | $e$ | $\mathfrak E$ | bound | One event. |  | C-B3 |
 | event kind of | $\mathrm{kind}$ | $\mathfrak E \to E$ | abstract | An event's kind. |  | C-B3 |
 | raw event log | $\mathcal E$ | for each $n$, a finite subset of $\mathfrak E$ | bound | E_n is every event step n raises, byoo's record of its own behaviour before any filter. Always raised. | raw event logs (09:53) (chief engineer's rulings); controller event stream (control theory); Events (executable specification (spec/functional)) | CON-19, 09:53 |
 | verbose mode | $\chi$ | $\mathbb B$ | bound | When on, every raw event is persisted whole. Set by the instance, on unless turned off; may run in production. | debug mode (10:47), renamed verbose (10:48) (chief engineer's rulings) | CON-21, 10:47, 10:48 |
@@ -303,7 +303,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
-| information set | $\Lambda$ | finite set of rows | abstract | What an actor sees before acting, the actions its roles hold in each case, with check results and estimates. | admissible set; listing (byoo records (terms.md)); parents of a decision node (influence diagrams) | CON-8, C-B5.3 |
+| information set | $\Lambda$ | finite set of rows | bound | What an actor sees before acting, the actions its roles hold in each case, with check results and estimates. A run-time value, so bound; the Listing type that carries it is n/a, outside section 4's step. | admissible set; listing (byoo records (terms.md)); parents of a decision node (influence diagrams) | CON-8, C-B5.3 |
 
 ## 5. The influence diagram and the step DAG
 

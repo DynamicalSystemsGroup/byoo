@@ -297,7 +297,7 @@ terms:
     term: 'record token'
     symbol: '\mathrm{tok}'
     type: 'opaque value per record'
-    meaning: 'A value that changes after any change to its record, by anyone; the stale test compares tokens.'
+    meaning: 'A value that changes after any change to its record, by anyone; the stale test compares tokens. Read as carried in the world state with the record''s value.'
     tier: 'bound'
     section: '1.1'
     aka: [{name: 'token', in: 'byoo records (contracts)'}]
@@ -839,15 +839,15 @@ terms:
     symbol: 'd'
     type: '$\mathcal D$'
     meaning: 'The base''s verdict on one proposal.'
-    tier: 'abstract'
+    tier: 'bound'
     section: '1.4'
     aka: [{name: 'decision d', in: 'gds-core (glossary.md)'}, {name: 'deterministic node', in: 'influence diagrams'}]
     sources: ['C-B5.11']
   - id: 'update-map'
     term: 'state update map'
     symbol: 'f'
-    type: '$X \times \mathcal D \times W \to X$'
-    meaning: 'How the state changes when a decision is applied, with the disturbances. Its form is the base''s; filled with an instance''s systems, it is a bound map.'
+    type: '$\mathbb N \times X \times \mathcal D \times W \to X$'
+    meaning: 'How the state changes when a decision is applied, at the step index, with the disturbances; the index enters through the measurement''s y. Its form is the base''s; filled with an instance''s systems, it is a bound map.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'state update map f; Mechanism', in: 'gds-core (glossary.md)'}]
@@ -1290,7 +1290,7 @@ terms:
     symbol: 'e'
     type: '$\mathfrak E$'
     meaning: 'One event.'
-    tier: 'abstract'
+    tier: 'bound'
     section: '2.4'
     aka: []
     sources: ['C-B3']
@@ -1518,8 +1518,8 @@ terms:
     term: 'information set'
     symbol: '\Lambda'
     type: 'finite set of rows'
-    meaning: 'What an actor sees before acting, the actions its roles hold in each case, with check results and estimates.'
-    tier: 'abstract'
+    meaning: 'What an actor sees before acting, the actions its roles hold in each case, with check results and estimates. A run-time value, so bound; the Listing type that carries it is n/a, outside section 4''s step.'
+    tier: 'bound'
     section: '4.10'
     aka: [{name: 'admissible set; listing', in: 'byoo records (terms.md)'}, {name: 'parents of a decision node', in: 'influence diagrams'}]
     sources: ['CON-8', 'C-B5.3']
