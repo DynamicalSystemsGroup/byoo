@@ -669,9 +669,11 @@ def no_engine_on_disk(monkeypatch):
 def test_the_engine_checks_hold_with_the_working_tree_engine_unreadable(
     replaces, no_engine_on_disk
 ):
+    _engine.cache_clear()  # an earlier test may have filled the cache; the guard must see the read itself
     test_replaces_data_names_real_files_with_real_line_counts(replaces)
     test_no_module_is_claimed_twice(replaces)
     test_replaced_plus_kept_is_the_core_as_the_script_counts_it(replaces)
+    _engine()  # put the engine back in the cache for the tests that follow
 
 
 def test_the_generator_needs_neither_src_nor_packages(tmp_path):
