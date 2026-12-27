@@ -9,6 +9,7 @@ and the custodian's clock sensor stamps each log envelope's time.
 
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta, timezone
@@ -21,6 +22,7 @@ from functional.base import Act, HeldState, Outcome, Permit, Pos, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import letters as fx
 from functional.examples import sensing as sx
+from functional.model import UnfedInputError
 from logical import binding as bd
 from logical import components
 from logical.components import BASE
@@ -231,7 +233,8 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     clock = bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC))
     act = bd.Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
     reading = bd.Sensor("plant", plant, {"reading_a": "reading_a"})
-    bd.bind(ls.watch(), plant, [reading, clock], act, CUSTODIAN())
+    bound = bd.bind(ls.watch(), plant, [reading, clock], act, CUSTODIAN())
+    act = bound.binds["land"].__self__  # bind works on its own copy, the one that knows the clocks
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
@@ -428,6 +431,12 @@ def test_every_battery_binding_is_marked_simulator():
         )
 
 
+def sealed_subclass(sim):
+    b = type("B", (bd.Bound,), {})(sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator")
+    object.__setattr__(b, "seal", sim.seal)
+    return b
+
+
 def forged_candidates():
     _, _, sim = sensing_parts()
     flown = bd.bind(
@@ -449,9 +458,7 @@ def forged_candidates():
         "a namespace with the seal": SimpleNamespace(
             mode="simulator", real_source=None, seal=sim.seal
         ),
-        "a copy that copies the seal into a subclass": type("B", (bd.Bound,), {})(
-            sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator", seal=sim.seal
-        ),
+        "a copy that copies the seal into a subclass": sealed_subclass(sim),
         "none": None,
     }
 
@@ -468,14 +475,54 @@ def test_a_simulator_binding_the_caller_marked_with_a_real_source_is_refused():
     marked = replace(
         sim, real_source=bd.RealSource("tank 7")
     )  # a simulator-mode binding, with a source
-    assert marked.mode == "simulator" and marked.seal is sim.seal
+    assert marked.mode == "simulator" and marked.seal is None
     with pytest.raises(AssertionError):
         bd.assert_simulator(marked)
+
+
+def test_the_seal_is_no_init_field_and_no_part_of_equality():
+    _, _, sim = sensing_parts()
+    seal = next(f for f in fields(bd.Bound) if f.name == "seal")
+    assert not seal.init and not seal.compare and not seal.repr
+    with pytest.raises(TypeError):  # a constructor cannot carry it
+        bd.Bound(sim.filling, sim.by, sim.binds, decl=sim.decl, seal=sim.seal)
     assert (
-        replace(sim, seal=None) != sim or True
-    )  # the seal is no part of equality, only of the mark
+        replace(sim).seal is None and replace(sim) == sim
+    )  # a replace drops it, equality ignores it
+
+
+def test_a_simulator_with_its_fillings_replaced_is_refused():
+    _, _, sim = sensing_parts()
+    real = lambda i: {"real": True}
+    swapped = replace(sim, binds={**sim.binds, "observe": real, "land": real})
+    assert swapped.mode == "simulator" and swapped.real_source is None
     with pytest.raises(AssertionError):
-        bd.assert_simulator(replace(sim, seal=object()))
+        bd.assert_simulator(swapped)
+    bd.assert_simulator(copy.copy(sim))  # the same content: still the binding bind made
+
+
+def test_a_simulator_refuses_an_actuator_whose_land_is_overridden():
+    plant = bd.Plant({("c1", "level"): 1.0})
+
+    class Real(bd.Actuator):
+        def land(self, i):
+            return {"answer": None, "world": {}}
+
+    with pytest.raises(ValueError, match="land"):
+        bd.bind(ls.watch(), plant, [], Real(ls.watch(), plant), CUSTODIAN())
+
+
+def test_bind_leaves_the_callers_actuator_alone_and_each_bind_keeps_its_own_clocks():
+    plant = bd.Plant({("c1", "level"): 1.0})
+    decl = ls.watch()
+    act = bd.Actuator(decl, plant)
+    now = lambda: datetime(2026, 1, 1, tzinfo=UTC)
+    c1, c2 = bd.ClockSensor(now, "t1"), bd.ClockSensor(now, "t2")
+    b1 = bd.bind(decl, plant, [c1], act, CUSTODIAN())
+    b2 = bd.bind(decl, plant, [c2], act, CUSTODIAN())
+    assert act.clocks == frozenset()
+    assert b1.binds["land"].__self__.clocks == {"t1"}
+    assert b2.binds["land"].__self__.clocks == {"t2"}
 
 
 def test_a_simulator_takes_only_sensor_objects_of_the_kit():
@@ -794,3 +841,189 @@ def test_the_binding_module_defines_no_clock_of_its_own():
     for name in ("binding.py", "faults.py", "clock.py"):
         text = (spec / name).read_text(encoding="utf-8")
         assert "datetime.now" not in text and "time.time" not in text and "utcnow" not in text, name
+
+
+def _reduced(binding):
+    """What a reduction gives, or the error it raises: blocks, wire ends, cross wire ends."""
+    ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
+    try:
+        step = binding.reduce()
+    except UnfedInputError as err:
+        return "unfed", str(err)
+    return (
+        [b.name for b in step.blocks],
+        sorted(ends(w) for w in step.wires),
+        sorted(ends(w) for w in step.cross),
+    )
+
+
+def _functional_bindings():
+    """Functional bindings with nulls, folded slots, off couplings and (planted) unfed inputs."""
+    from dataclasses import replace as rep
+
+    from functional import byoo
+    from functional import model as m
+    from functional.examples import eligibility, game
+
+    minimal = byoo.minimal()
+    held = m.Filling(
+        byoo.STEP,
+        "held",
+        byoo.full().filling.fills | {"rule check": m.NullFill("permit")},
+        (),
+        ("C-K4:rule",),
+    )
+
+    def without(wires):
+        step = rep(byoo.STEP, wires=tuple(w for k, w in byoo.WIRES.items() if k not in wires))
+        return m.Binding(
+            m.Filling(step, "cut", minimal.filling.fills, ("role", "metric", "logging")),
+            "cut",
+            minimal.binds,
+        )
+
+    decide_proposal = [
+        k
+        for k, w in byoo.WIRES.items()
+        if w.target.name == "decide" and w.target_port == "proposal"
+    ]
+    return {
+        "full": byoo.full(),
+        "minimal": minimal,
+        "minimal quiet": byoo.minimal(verbose=False),
+        "minimal, C-K2 null": byoo.minimal(verbose=False, null_couplings=("C-K2",)),
+        "a coupling held null with a folded rule check": m.Binding(held, "held", byoo.full().binds),
+        "letters": fx.Office().binding(),
+        "letters quiet": fx.Office(verbose=False).binding(),
+        "eligibility": eligibility.Board().binding(),
+        "game": game.Floor(verbose=False).binding(),
+        "state check unfed": without({"W-18"}),
+        "decide.proposal unfed": without(decide_proposal),
+    }
+
+
+@pytest.mark.parametrize("name", sorted(_functional_bindings()))
+def test_the_loop_binding_reduce_agrees_with_the_functional_one_on_nulls_folds_and_unfed_inputs(
+    name,
+):
+    from logical import step
+
+    old = _functional_bindings()[name]
+    mine = step.LoopBinding(old.filling, old.by, old.binds)
+    assert _reduced(mine) == _reduced(old)
+    if name.endswith("unfed"):
+        assert _reduced(old)[0] == "unfed"
+
+
+def test_the_loop_binding_reduce_agrees_with_the_functional_one_but_for_the_loop_fed_ports(
+    monkeypatch,
+):
+    from logical import step
+
+    ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
+    office = fx.Office().binding()  # functional's own binding: no loop-fed port in it
+    mine = step.LoopBinding(office.filling, office.by, office.binds)
+    old, new = office.reduce(), mine.reduce()
+    assert {ends(w) for w in old.wires} == {ends(w) for w in new.wires}
+    assert [b.name for b in old.blocks] == [b.name for b in new.blocks]
+    # the one difference is the loop-fed test: functional refuses the full class, and so does the loop's
+    # once LOOP_FED is emptied, with the same message
+    full = step.full()
+    with pytest.raises(UnfedInputError) as functional:
+        super(step.LoopBinding, full).reduce()
+    monkeypatch.setattr(step, "LOOP_FED", frozenset())
+    with pytest.raises(UnfedInputError) as loop:
+        full.reduce()
+    assert str(functional.value) == str(loop.value) and "reply.listing" in str(loop.value)
+
+
+def _memory(sensors):
+    """Every memory of the sensors, compared generically: vars, with each fault's vars and generator state."""
+    out = []
+    for s in sensors:
+        state = {k: dict(v) if isinstance(v, dict) else v for k, v in vars(s).items()}
+        fault = state.pop("fault", None)
+        out.append((state, None if fault is None else _state_of(fault)))
+    return out
+
+
+def _state_of(obj):
+    return {
+        k: (v.getstate() if hasattr(v, "getstate") else dict(v) if isinstance(v, dict) else v)
+        for k, v in vars(obj).items()
+    }
+
+
+def _observe_inputs():
+    return {
+        "proposal": Act("accept", "c1", {}),
+        "held": HeldState({"c1": Pos("holding")}),
+        "after": ex.PERMIT,
+    }
+
+
+def test_every_simulator_binds_an_observe_with_an_apart_fill():
+    _, _, sim = sensing_parts()
+    assert callable(sim.binds["observe"].apart)
+
+
+def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouched():
+    plant = bd.Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
+    now = lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)
+    decl = ls.watch()
+    for fault in (bd.Stuck(), bd.Bias(1.0), bd.Dropout(0.5, seed=3), bd.Noise(0.5, seed=4)):
+        s = bd.Sensor("s", plant, {"reading_a": "level"}).faulted(fault)
+        fill = bd.observe(decl, [s], None)
+        before = _memory([s])
+        twin = fill.apart()
+        got = [twin(_observe_inputs()) for _ in range(3)]
+        assert _memory([s]) == before, type(fault).__name__
+        again = [fill(_observe_inputs()) for _ in range(3)]
+        assert got == again, type(fault).__name__  # same values, so the copies began equal
+    clock = bd.clock_sensor(now, "clock")
+    fill = bd.observe(decl, [bd.Sensor("s", plant, {"reading_a": "level"}), clock], None)
+    before = _memory([clock])
+    fill.apart()(_observe_inputs())
+    assert _memory([clock]) == before and clock.count == 0
+    assert callable(fill.apart().apart)  # an apart fill has its own apart
+
+
+def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
+    import threading
+
+    class Source:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def now(self):
+            return datetime(2026, 12, 26, 9, tzinfo=UTC)
+
+    clock = bd.clock_sensor(Source().now, "clock")
+    twin = bd.observe(ls.watch(), [clock], None).apart()
+    assert callable(twin)
+    with pytest.raises(TypeError, match="kit sensors"):
+        bd.observe(
+            ls.watch(), [SimpleNamespace(name="x", claims=None, news=lambda n: [])], None
+        ).apart()
+
+
+def test_the_seal_stops_accidents_only_a_hand_that_sets_it_is_accepted_a_documented_limit():
+    _, _, sim = sensing_parts()
+    real = lambda i: {"real": True}
+    forged = copy.copy(replace(sim, binds={**sim.binds, "land": real}))
+    object.__setattr__(forged, "seal", bd._SEAL)  # reading the private token and setting it by hand
+    bd.assert_simulator(forged)  # accepted: the seal guards accident and in-library forgery only
+
+
+def test_the_copy_of_a_sensor_has_its_own_memory():
+    plant = bd.Plant({("c1", "level"): 10.0})
+    now = lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)
+    s = bd.Sensor("s", plant, {"reading_a": "level"}, reports="reading reported")
+    clock = bd.clock_sensor(now, "clock")
+    for original in (s, clock):
+        before = _memory([original])
+        twin = bd._copy_of(original)
+        assert twin is not original and twin.plant is original.plant
+        twin.sense(("c1", "reading_a" if original is s else "clock"), 1)
+        twin.news(1)
+        assert _memory([original]) == before
