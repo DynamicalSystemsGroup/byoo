@@ -69,12 +69,12 @@ A game is a control system. These words keep apart what happens inside its model
 | **world model** | in AI, a model of how the world works | The game's local, simplified model of the world it plays in: the facts it tracks, and its laws of motion. Good enough for play, not a model of everything, and judged by whether it serves play, not by whether it is true (Clarke and Primo, *A Model Discipline*, 2012) | narrower |
 | **state of play** | where a game stands | The current values of the world model's facts. It is the game's picture of the world, not the world | same |
 | **laws of motion** | physics | How the facts change: when a move is applied, and on their own as the world changes | defined |
-| **reading** | what an instrument shows | What a sensor returns from the world: a value, and when it was taken | same |
+| **reading** | what an instrument shows | What a sensor returns from the world: a value, with which sensor took it, how, and when. A reading never arrives unqualified. Its source is what lets a game resist spoofing, keep its sensors calibrated, and drop or replace a sensor that is hacked, attacked or no longer useful | narrower |
 | **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whatever caused the change | same |
 | **actuation** | making something move | The game acting on the world through an actuator: code shipped, money moved. Only an applied write can actuate, and only if the facts it relied on have not changed since they were observed | defined |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
 | **controllability** | how much can be steered | What the game can change in the world through its actuators, and so what it cannot | narrower |
-| **hookup** | a connection | How a game reaches its fieldsite: a **sensor** takes readings, an **actuator** actuates, and an **oracle** answers a question the game cannot work out itself. An oracle never acts on the world | same |
+| **hookup** | a connection | How a game reaches its fieldsite: a **sensor** takes readings, each carrying its source, an **actuator** actuates, and an **oracle** answers a question the game cannot work out itself. An oracle never acts on the world. The custodian keeps hookups calibrated and secure, and replaces any that are compromised | same |
 
 ## 5. Measuring and recording
 
