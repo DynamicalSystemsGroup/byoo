@@ -358,7 +358,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     assert v["decide.decision"].reads["tokens"] == {
         KEY: 1
     }  # the estimate reads the setting's record
-    assert ruled.actuator.answers[-1] == "stale"
+    assert ruled.answers[-1] == "stale"
     bare = tu.tuning()
     bare = replace(
         bare,
@@ -367,7 +367,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     open_ = Run(world(depart=False), bare)
     v = open_.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
-    assert open_.actuator.answers[-1] == "landed"
+    assert open_.answers[-1] == "landed"
 
 
 # The measured loss follows the choice.
