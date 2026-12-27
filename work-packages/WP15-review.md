@@ -44,7 +44,7 @@ This report recommends. It does not accept. Every verdict cites a command that w
 | R-6 | met | `test_every_component_map_row_traces_to_something_that_exists`, `test_every_decision_record_traces_to_an_existing_item`, `test_every_deployment_process_traces_to_decision_records`; the trace's `flagged` list is empty |
 | R-7 | met | `uv run --frozen pytest tests/physical/test_phys_example_matrix.py -q`: 44 passed. It checks all nineteen columns and the size bound (four stages, six actions, three roles, 100 lines) |
 | R-8 | met | `uv run --frozen pytest tests/physical -q`: `327 passed, 6 xfailed in 1.75s`. The 6 xfails are strict and are PD-10's remedy for phase 4 (`test_physical_staleness_limits.py`, `test_remedy_p1_*` and `test_remedy_p2_*`); a build flips them. No spike group exists (`tests/physical/spikes/` is absent), so none was needed |
-| R-9 | pending: filled by the PM after the merge | `scripts/check.sh --full` and Linux CI on `dev` cannot be run on this branch yet: a WP14d full check is running in the main checkout, and the merge to `dev` comes after. To run: `scripts/check.sh --full`, and `gh run list --branch dev --limit 3` (CI green on `dev`) |
+| R-9 | met | `scripts/check.sh --full` on dev head cf96c961 (the merge): exit 0, `29693 passed, 5 skipped, 6 xfailed` and scat-tools `5759 passed, 26 skipped`, `check passed`. Linux CI run 52095490050 on cf96c961: `completed success` (`gh run list --branch dev`) |
 | R-10 | met | `git diff --name-only b964d757..HEAD -- src/` printed nothing |
 | R-11 | met on subjects; paths: see below | `git log --format=%s b964d757..HEAD` printed 24 subjects; `grep -v '^WP15'` printed one, `board and INDEX: WP15 built, merge pending` (`4708d82f`), the INDEX and board commit R-11 allows unprefixed. Paths changed (`git diff --name-only b964d757..HEAD`, 71): `notes/mission-2/physical/` (component-map, deployment, test-design, trace, decisions/PD-1 to PD-10, sprints S1 to S9 with `S3-scratch/` and `S4-scratch/` scripts); `tests/physical/` (23 files); `work-packages/WP15-decisions.md` and `WP15-review.md`; and outside R-11's list: `spec/physical/` (4 files), `work-packages/board.md` and `INDEX.md` (the unprefixed commit), `work-packages/briefs/` (3 files). **Trial revert (run on `origin/dev` at `5a959d28`, scratch worktree outside the repo, since removed):** `git merge --no-ff -m 'WP15: trial' WP15-int` **conflicted** in `work-packages/board.md` and `work-packages/briefs/pm-handover.md`, because `dev` has changed both since the base `b964d757` (both are additive; resolved by keeping both sides). Then `git revert -m 1 HEAD --no-edit` and `uv sync --frozen --all-packages`: `git diff --stat origin/dev` printed nothing (the tree equals `dev`). `pytest tests/domain/test_worker_cap.py tests/close tests/records -q`: `890 passed, 1 skipped in 30.57s`. `ruff check .`: `All checks passed!`. `ruff format --check .`: `1126 files already formatted`. Every changed path goes with the set, `spec/physical/`, `board.md`, `INDEX.md` and `briefs/` included (the revert also removed the unprefixed commit's edits). The merge to `dev` needs the conflict resolved first |
 | R-12 | met by the brief below | The morning brief is the last section. Its word count (367) is in its last line |
@@ -54,14 +54,14 @@ This report recommends. It does not accept. Every verdict cites a command that w
 | Item | Verdict | Evidence |
 |---|---|---|
 | D-1 to D-8 exist | met | The table above |
-| R-1 to R-12 hold on a fresh review and the tests | not yet | R-9 is pending; R-3 holds as written and fails in substance; R-11 has the path observations below |
+| R-1 to R-12 hold on a fresh review and the tests | met except as noted | R-9 is met; R-3 holds as written and fails in substance; R-11 has the path observations below |
 | Every finding is fixed or ruled out with a reason | met for the reviews held | Findings of each round were fixed forward in new units (above). Open items are listed under "Open decisions" and are for the supervisor |
 | The ACE recommends acceptance in D-8 | see the recommendation | Below |
 
 ## Outside the scope
 
 - **Out-of-scope changes** (R-11's path list is the physical folder, `tests/physical/`, `work-packages/WP15-*`, and `pyproject.toml` and `uv.lock` only for a spike group):
-  - `spec/physical/` (`__init__.py`, `component_map.py`, `replaces.yaml`, `trace.py`): the generators of `component-map.md` and `trace.md`, each with a `--check` mode, tested in `tests/physical/test_physical_generators.py` (4 passed). The PM added it as a default so that the generated records are reproducible. To revert it with the rest: it is in the same set, so `git revert -m 1 <merge sha>` removes it; alone, the two records would then have to be edited by hand and `test_physical_generators.py` and the `--check` assertions in `test_physical_component_map.py` would go with it.
+  - `spec/physical/` (`__init__.py`, `component_map.py`, `replaces.yaml`, `trace.py`): the generators of `component-map.md` and `trace.md`, each with a `--check` mode, tested in `tests/physical/test_physical_generators.py` (4 passed). The PM added it as a default so that the generated records are reproducible. To revert it with the rest: it is in the same set, so `git revert -m 1 cf96c961` removes it; alone, the two records would then have to be edited by hand and `test_physical_generators.py` and the `--check` assertions in `test_physical_component_map.py` would go with it.
   - `work-packages/board.md` and `work-packages/briefs/pm-handover.md` were changed in the prefixed commit `81266267`, though R-11 puts `board.md` updates in unprefixed commits. `work-packages/briefs/WP15-common.md` and `WP15-rulings.md` are outside `work-packages/WP15-*`. All four are inside the WP15 set, so the revert removes them (trial above), which also removes the PM's handover note and the rulings that records cite.
 - **Non-goals touched:** none found. No edit under `src/` (R-10), no change to `pyproject.toml` or `uv.lock`, no edit to the functional or logical records, the contracts or `MISSION-2.md` (`git diff --name-only` above lists none). Proposed revisions are in `trace.md` table A2 and below.
 
@@ -92,14 +92,14 @@ Each gap is for the chief engineer through the decision loop (`~/.claude/skills/
 | Gap | Disposition, for the supervisor (accept as is / fix before acceptance / follow-up work package) | Reason or follow-up |
 |---|---|---|
 | R-3 holds as written, not in substance | for the supervisor | G-6 |
-| R-9 pending | for the supervisor | The PM runs the two commands after the merge |
+| R-9 closed | for the supervisor | Run after the merge: both green (see the R-9 row) |
 | `spec/physical/`, `board.md`, `briefs/` outside R-11's list | for the supervisor | Listed above; reverts with the set (trial revert) |
 | The 01:59 decisions row's S6 and S7b figures are older than the records | for the supervisor | PD-10's gap is closed by the 03:31 row (`77674133`); the stale figures remain as the record of the time |
 | G-1 to G-7 | for the supervisor | Above |
 
 ## Recommendation
 
-Recommend acceptance with the listed gaps noted, once R-9 has been run after the merge and is green. Reasons: D-1 to D-7 exist and their tests pass (327 passed, 6 strict xfails that are PD-10's remedy); nothing under `src/` changed; every commit subject begins `WP15` but the one allowed INDEX and board commit. Two things the chief engineer should read before accepting: the R-12 net size is over the limit on the firm basis, so WP15 shows the core is not yet thin; and PD-8 reverses the first mission's install surface. Do not accept if R-9 is red.
+Recommend acceptance with the listed gaps noted (R-9 is green on cf96c961). Reasons: D-1 to D-7 exist and their tests pass (327 passed, 6 strict xfails that are PD-10's remedy); nothing under `src/` changed; every commit subject begins `WP15` but the one allowed INDEX and board commit. Two things the chief engineer should read before accepting: the R-12 net size is over the limit on the firm basis, so WP15 shows the core is not yet thin; and PD-8 reverses the first mission's install surface. Do not accept if R-9 is red.
 
 Acceptance is the supervisor's act, recorded as named above. This report does not accept the work.
 
@@ -120,8 +120,8 @@ Acceptance is the supervisor's act, recorded as named above. This report does no
 
 **Rulings wanted.** R-K: do extras count under R-12. The name `byoo-surface` against `MISSION-2.md` line 192. The command line against single-writer stores. The 25 gaps of `deployment.md`. Fold WP17 into WP15 (19 items carried)?
 
-**R-9 is unrun.** `scripts/check.sh --full` and CI on `dev` have not run at the time of writing; the recommendation to accept depends on them.
+**R-9 is met.** The full check and Linux CI are green on dev head cf96c961.
 
-**To revert.** Base `b964d757`: `git revert -m 1 <merge sha>` removes all of it. The merge needs board.md and pm-handover.md conflicts resolved first (trial revert).
+**To revert.** Base `b964d757`: `git revert -m 1 cf96c961` removes all of it. The merge needs board.md and pm-handover.md conflicts resolved first (trial revert).
 
 Brief word count (`split()`): 367.
