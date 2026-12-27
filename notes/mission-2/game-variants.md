@@ -23,7 +23,7 @@ The custodian's low-level logs are not a slot: they come with the tooling, as pa
 |---|---|---|---|
 | **Roles** | Admissibility alone decides what anyone can do | Permission by who you are | **permissionless**, already in the glossary |
 | **Metrics** | Moves resolve, actuations land, the rules hold, and readings and measures still exist | The roll-up into metrics: the game is not a potential game, objectives are not comparable, and reporting has no quantified target | **game form** in mechanism design: rules, actions and outcomes, with no payoffs attached (Gibbard 1973; Hurwicz). Plain word: **unquantified** |
-| **Ledger** | Play still happens, and records still exist: the custodian's logs and the systems' own histories | The record of the trajectory: procedural legitimacy cannot be shown, and movements in the goals cannot be explained on drill-down | **memoryless**, in the sense of keeping no trajectory. Bleed: in control and probability, memoryless means Markov, which byoo's play is either way |
+| **Ledger** | Play still happens, and records still exist: the custodian's logs and the systems' own histories | The record of the trajectory: procedural legitimacy cannot be shown, and movements in the goals cannot be explained on drill-down | **memoryless**: keeping no trajectory. This matches the control sense: without a ledger, play is Markov in the state of play. With one, couplings can read history, and play is Markov only in the state augmented with the ledger |
 
 ## Options
 

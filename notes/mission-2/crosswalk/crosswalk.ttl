@@ -433,9 +433,9 @@ di:permissionless a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "per
     dct:source "common usage in blockchain networks" ;
     skos:broadMatch byoo:permissionless .
 ce:memoryless a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "memoryless (Markov)"@en ;
-    skos:scopeNote "A system or process whose next state depends only on its current state, not its history. byoo's play is Markov in the state of play whether or not it keeps a ledger; byoo's memoryless is about record keeping, not dynamics."@en ;
+    skos:scopeNote "A system or process whose next state depends only on its current state, not its history. A memoryless byoo game is Markov in its state of play. With a ledger, couplings can read history, so play is Markov only in the state augmented with the ledger. A ledgered game whose couplings never read it is Markov too, so this sense is broader."@en ;
     dct:source "common usage in control and probability" ;
-    skos:relatedMatch byoo:memoryless .
+    skos:broadMatch byoo:memoryless .
 ie:game-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "game form"@en ;
     skos:scopeNote "In mechanism design, a game without payoffs: players, their strategies and the outcome each profile yields. byoo's unquantified game is close: rules and outcomes, with no metrics rolled up into a potential."@en ;
     dct:source "Gibbard, A. (1973). Manipulation of Voting Schemes: A General Result. Econometrica 41(4): 587-601. doi:10.2307/1914083" ;
