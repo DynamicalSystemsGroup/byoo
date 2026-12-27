@@ -1,0 +1,191 @@
+"""R-2 and R-3 for the eligibility example (WP14d-U7a): the reduced class gives the functional one's every value.
+
+``logical.examples.eligibility`` is declarations and slot content only. The scripts of
+``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
+at every step every port the functional step has must hold the same value (the queries and raw values included:
+the base's loss-input form is the example's own), and so must the world, the held state and the persisted
+entries. Variants: the verbose mode, the rule form, a second held case, and malformed oracle outputs.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from functional.base import BASE as BASE_OLD
+from functional.base import Act, HeldState, Shock
+from functional.evaluate import Evaluator
+from functional.examples import eligibility as fx
+from functional.examples.eligibility import V1, derive, initial
+from logical.components import BASE
+from logical.examples import eligibility as lx
+from logical.slots import fills_only_slots
+
+V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
+BAD = {**V2, "min_age": 16}
+SAME = {**V1, "version": 2}
+AMEND = ("ivy", "amend", "p1", {"draft": V2})
+SUBMIT = ("ivy", "submit", "p1")
+PASS = ("ivy", "review", "p1", {"verdict": "pass"})
+FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
+RELEASE = ("ivy", "release", "p1")
+MEASURE = ("oto", "a_y", None)
+SCRIPTS = {
+    "to release": [AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE],
+    "no-op amendment, a warning": [("ivy", "amend", "p1", {"draft": SAME}), SUBMIT],
+    "forced derived write": [("ivy", "amend", "p1", {"draft": V2, "changed": frozenset()})],
+    "unverified and unrelated": [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT],
+    "own review and release": [AMEND, SUBMIT, PASS, MEASURE, RELEASE],
+    "release guard over tolerance": [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS]
+    + [MEASURE, RELEASE, FAIL, AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE],
+    "rule refuses a rise": [AMEND, ("ivy", "amend", "p1", {"draft": BAD})],
+    "bad draft first": [("ivy", "amend", "p1", {"draft": BAD})],
+    "re-amendment": [AMEND, ("ivy", "amend", "p1", {"draft": SAME}), SUBMIT],
+    "events and persistence": [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE],
+    "afforded and stage refusals": [
+        ("ivy", "amend", "p1"),
+        ("ivy", "release", "p1"),
+        ("ivy", "review", "p1", {"verdict": "pass"}),
+        AMEND,
+        ("ivy", "amend", "p1", {"draft": V2}),
+        ("ivy", "review", "p1", {"verdict": "pass"}),
+        SUBMIT,
+        ("ivy", "amend", "p1"),  # at review: not afforded, and its Wr {draft} is out of scope
+        SUBMIT,
+        FAIL,
+        ("ivy", "publish", "p1"),
+        ("ivy", "amend", "p9", {"draft": V2}),
+        ("ivy", "a_y", "p1"),
+        ("ivy", "a_y", None, {"x": 1}),
+    ],
+}
+MALFORMED = [
+    {k: v for k, v in V2.items() if k != "intended"},
+    "text",
+    None,
+    {**V2, "min_age": True},
+]
+VARIANTS = {
+    "verbose on": {},
+    "verbose off": {"verbose": False},
+    "inform only": {"rules": {"amend": "inform only"}},
+    "inform only, quiet": {"rules": {"amend": "inform only"}, "verbose": False},
+    "no rules": {"rules": {}},
+}
+ORACLES = {
+    "negative": lambda cases: -2,
+    "unreadable": lambda cases: "n/a",
+    "a bool": lambda cases: False,
+    "a real": lambda cases: 0.5,
+}
+FA1_PORTS = {"loss evaluation.processed"}
+"""The ports the reduced step adds to the functional one's (FA-1); every other port is compared."""
+
+
+def ask(who, action, case, params=None, shock=None):
+    draft = Act(action, case, params or {})
+    return {
+        "request": {"credential": f"tok-{who}", "draft": draft},
+        "disturbance input": {"disturbance": shock or Shock()},
+    }
+
+
+def pair(variant="verbose on", **inst):
+    """The functional board and the reduced one: the same instance slots, over the two classes."""
+    kw = dict(VARIANTS[variant])
+    verbose = kw.pop("verbose", True)
+    old = fx.Board(fx.Eligibility(**kw), verbose=verbose, **inst)
+    new = fx.Board(verbose=verbose, **inst)
+    return old, old.binding(), new, lx.board(new, lx.eligibility(**kw))
+
+
+def same(vx, vy, where):
+    assert set(vx) <= set(vy) and set(vy) - set(vx) <= FA1_PORTS, where
+    for port in vx:
+        assert vy[port] == vx[port], f"{where}: {port}"
+
+
+def drive(ob, nb, moves, x0=None):
+    """Both evaluators over the same moves; every port, the world and the held state are compared."""
+    a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
+    x = y = x0 or initial()
+    for n, move in enumerate(moves):
+        x, vx = a.step(x, ask(*move))
+        y, vy = b.step(y, ask(*move))
+        assert x == y, n
+        same(vx, vy, f"step {n} {move}")
+    return x
+
+
+@pytest.mark.parametrize("script", SCRIPTS)
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+    old, ob, new, nb = pair(variant)
+    drive(ob, nb, SCRIPTS[script])
+    assert new.store == old.store
+    assert bool(old.store) == (variant not in ("verbose off", "inform only, quiet"))
+
+
+@pytest.mark.parametrize("draft", MALFORMED)
+def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
+    old, ob, new, nb = pair()
+    drive(ob, nb, [("ivy", "amend", "p1", {"draft": draft})])
+    assert new.store == old.store
+
+
+@pytest.mark.parametrize("name", ORACLES)
+def test_malformed_oracle_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(oracle=ORACLES[name])
+    drive(ob, nb, [MEASURE, AMEND, SUBMIT])
+    assert new.store == old.store
+
+
+def test_the_loss_reads_every_held_case_on_both():
+    x = initial()
+    world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
+    world[("p2", "draft")] = (BAD, 2)
+    x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
+    old, ob, new, nb = pair()
+    drive(ob, nb, [AMEND, MEASURE, ("ivy", "amend", "p2", {"draft": V2}), MEASURE], x0)
+    assert new.store == old.store
+
+
+def test_a_late_change_makes_the_permit_stale_on_both():
+    _, ob, _, nb = pair()
+    x = drive(ob, nb, [AMEND])
+    a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
+    for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (MEASURE, AMEND)):
+        later, _ = a.step(x, ask(*other))
+        _, vx = a.step(x, ask(*move), late=later)
+        _, vy = b.step(x, ask(*move), late=later)
+        same(vx, vy, f"late {move}")
+        assert vy["land.answer"].kind == "stale"
+    y = drive(ob, nb, [SUBMIT, PASS, MEASURE], x)
+    later, _ = a.step(y, ask(*MEASURE))
+    _, vx = a.step(y, ask(*RELEASE), late=later)
+    _, vy = b.step(y, ask(*RELEASE), late=later)
+    same(vx, vy, "late release")
+    assert vy["land.answer"].kind == "stale"
+
+
+def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
+    with pytest.raises(ValueError, match="directional"):
+        lx.eligibility(rules={"amend": "directional"})
+
+
+def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
+    for variant in ("verbose on", "verbose off"):
+        _, ob, _, nb = pair(variant)
+        assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
+        assert nb.nulls == ob.nulls and nb.folded == ob.folded
+        # the FA-1 step has no coupling C-K4:binding to switch off (its wires stay with an execute)
+        assert nb.filling.off == ob.filling.off - {"C-K4:binding"}
+
+
+# R-3: the reduced example fills only slots (the checker is tested in test_logical_slots).
+
+SOURCE = Path(lx.__file__)
+
+
+def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
+    assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []

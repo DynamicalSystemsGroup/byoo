@@ -105,7 +105,8 @@ def role_check(d: ClassDecl) -> Fill:
             None if u.action == A_Y else positions[u.case]
         )  # the measurement reads the empty position
         if any((r, u.action, s) in grants for r in roles for s in (at and at.stage, "*")):
-            return {"verdict": ex.Ruling("permit", reads={"positions": {u.case: at}} if at else {})}
+            reads = {"positions": {u.case: at}} if at and d.role_reads else {}
+            return {"verdict": ex.Ruling("permit", reads=reads)}
         return {"verdict": ex.refused([("not permitted to the role", u.action)])}
 
     return fill

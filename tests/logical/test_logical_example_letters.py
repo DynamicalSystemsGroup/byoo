@@ -1,0 +1,228 @@
+"""R-2 and R-3 for the letters example (WP14d-U7a): the reduced class gives the functional one's every value.
+
+``logical.examples.letters`` is declarations and slot content only. The scripts of
+``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
+every step every port the functional step has must hold the same value; so must the world, the held state, the
+persisted entries and the logging stores. Each variant the functional tests use is covered: the verbose mode,
+rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale landing.
+"""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from functional.base import BASE as BASE_OLD
+from functional.base import Act, HeldState, Shock
+from functional.evaluate import Evaluator
+from functional.examples import letters as fx
+from logical.components import BASE
+from logical.examples import letters as lx
+from logical.slots import fills_only_slots
+
+X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
+FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
+TO_SIGNING = [
+    ("rae", "open", "c1", {"request": "A letter for a grant"}),
+    ("rae", "submit", "c1"),
+    ("dov", "write", "c1", {"draft": FULL}),
+    ("dov", "finish", "c1"),
+]
+SIGN = ("sol", "sign", "c1", {"signature": "S. O. L."})
+MEASURE = ("sol", "a_y", None)
+SEND = ("sol", "send", "c1")
+OPEN = ("rae", "open", "c1", {"request": "A letter for a grant"})
+OTHER = ("zed", "open", "c2", {"request": "x"})
+AMEND = Shock({("c1", "request"): "An amended request"})
+SCRIPTS = {
+    "to sent": [*TO_SIGNING, SIGN, MEASURE, SEND],
+    "sign too early": [*TO_SIGNING[:3], SIGN],
+    "drafter signs": [*TO_SIGNING, ("dov", "sign", "c1", {"signature": "D"})],
+    "positions loss": [MEASURE, OPEN, MEASURE, TO_SIGNING[1], MEASURE, *TO_SIGNING[2:], MEASURE]
+    + [SIGN, MEASURE, SEND, MEASURE],
+    "drafter measures": [*TO_SIGNING, ("dov", "a_y", None), MEASURE],
+    "measure, then outside change": [*TO_SIGNING, MEASURE, (*MEASURE, {}, AMEND), MEASURE],
+    "send blocked until measured": [*TO_SIGNING, SEND, MEASURE, SEND, SIGN, MEASURE, SEND],
+    "inform only estimate": [*TO_SIGNING, SIGN],
+    "directional refuses a shorter draft": [
+        *TO_SIGNING[:3],
+        ("dov", "write", "c1", {"draft": {"purpose": "Why"}}),
+        ("dov", "write", "c1", {"draft": {}}),
+        ("dov", "write", "c1"),
+    ],
+    "write at intake, no estimate": [TO_SIGNING[0], TO_SIGNING[2]],
+    "empty request": [("rae", "open", "c1", {"request": ""})],
+    "logging kinds and a stranger": [*TO_SIGNING, SIGN, MEASURE, SEND, OTHER],
+    "a letter on a second case": [OPEN, OTHER, ("rae", "open", "c2", {"request": "y"})]
+    + [("rae", "submit", "c2"), MEASURE, ("dov", "write", "c2", {"draft": FULL})],
+    "intake refusals": [
+        ("rae", "open", "c9", {"request": "R"}),
+        ("rae", "publish", "c1"),
+        ("rae", "open", "c1", {"colour": "red"}),
+        ("rae", "a_y", None, {"x": 1}),
+        ("rae", "a_y", "c1"),
+        ("rae", "a_y", None),
+        ("sol", "a_y", None),
+        ("zed", "open", "c1", {"request": "R"}),
+    ],
+    "refusals mid-process": [
+        OPEN,
+        ("rae", "open", "c1", {"request": "again"}),
+        ("dov", "finish", "c1"),
+        ("rae", "submit", "c1"),
+        ("dov", "finish", "c1"),
+        ("dov", "write", "c1", {"draft": {}}),
+        ("dov", "finish", "c1"),
+        ("dov", "return", "c1"),
+        TO_SIGNING[2],
+        TO_SIGNING[3],
+        ("dov", "write", "c1", {"draft": FULL}),  # at signing: not afforded, and out of scope
+        ("sol", "send", "c1"),
+    ],
+}
+SHOCKS = {
+    "stale": Shock({("c1", "signature"): "Changed outside"}),
+    "created": Shock({("c1", "request"): "Made outside"}),
+    "silent": Shock(disposition="no answer"),
+}
+VARIANTS = {
+    "verbose on": {},
+    "verbose off": {"verbose": False},
+    "no rules, quiet": {"rules": {}, "verbose": False},
+    "no rules": {"rules": {}},
+    "a stage-free grant": {
+        "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
+    },
+    "bad game": {
+        "grants": fx.GRANTS - {("signer", "send", "signing")} | {("auditor", "send", "signing")}
+    },
+    "rule on open, elementwise": {"rules": {"open": "elementwise"}},
+    "rule on open, directional": {"rules": {"open": "directional"}, "nu": (0.0, 1.0)},
+    "rule on open, directional, equal weights": {"rules": {"open": "directional"}},
+    "rule on open, inform only": {"rules": {"open": "inform only"}},
+}
+FA1_PORTS = {"loss evaluation.processed"}
+"""The ports the reduced step adds to the functional one's (FA-1); every other port is compared."""
+ORACLES = {
+    "negative count": (lambda cases: -3, lambda cases: 0),
+    "unreadable count": (lambda cases: 0, lambda cases: "n/a"),
+    "a bool": (lambda cases: True, lambda cases: 0),
+    "a real": (lambda cases: 1.5, lambda cases: 2),
+}
+
+
+def ask(who, action, case, params=None, shock=None):
+    draft = Act(action, case, params or {})
+    return {
+        "request": {"credential": f"tok-{who}", "draft": draft},
+        "disturbance input": {"disturbance": shock or Shock()},
+    }
+
+
+def pair(variant="verbose on", **inst):
+    """The functional office and the reduced one: the same instance slots, over the two classes."""
+    kw = dict(VARIANTS[variant])
+    verbose = kw.pop("verbose", True)
+    old = fx.Office(fx.Letters(**kw), verbose=verbose, **inst)
+    new = fx.Office(verbose=verbose, **inst)
+    return old, old.binding(), new, lx.board(new, lx.letters(**kw))
+
+
+def unpack(move):
+    shock, move = None, list(move)
+    if isinstance(move[-1], Shock):
+        shock = move.pop()
+    return move, shock
+
+
+def same(vx, vy, where):
+    assert set(vx) <= set(vy) and set(vy) - set(vx) <= FA1_PORTS, where
+    for port in vx:
+        assert vy[port] == vx[port], f"{where}: {port}"
+
+
+def drive(ob, nb, moves, x0=X0):
+    """Both evaluators over the same moves; every port, the world and the held state are compared."""
+    a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
+    x = y = x0
+    for n, move in enumerate(moves):
+        move, shock = unpack(move)
+        x, vx = a.step(x, ask(*move, shock=shock))
+        y, vy = b.step(y, ask(*move, shock=shock))
+        assert x == y, n
+        same(vx, vy, f"step {n} {move}")
+    return x
+
+
+def agree(old, new):
+    assert new.store == old.store
+    assert new.stores == old.stores
+
+
+@pytest.mark.parametrize("script", SCRIPTS)
+@pytest.mark.parametrize("variant", VARIANTS)
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+    old, ob, new, nb = pair(variant)
+    drive(ob, nb, SCRIPTS[script])
+    agree(old, new)
+    assert bool(old.store) == (variant not in ("verbose off", "no rules, quiet"))
+
+
+@pytest.mark.parametrize("name", SHOCKS)
+def test_outside_change_and_silent_systems_give_the_same_values(name):
+    old, ob, new, nb = pair()
+    moves = [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, SHOCKS[name]), SIGN, MEASURE]
+    drive(ob, nb, moves)
+    agree(old, new)
+
+
+@pytest.mark.parametrize("name", ORACLES)
+def test_malformed_oracle_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(oracles=ORACLES[name])
+    drive(ob, nb, [MEASURE, *TO_SIGNING[:3], SIGN])
+    agree(old, new)
+
+
+def late(ob, nb, x, move, other):
+    """A step whose checks run on ``x`` and whose landing sees ``other`` (a landing in between)."""
+    a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
+    _, vx = a.step(x, ask(*move), late=other)
+    _, vy = b.step(x, ask(*move), late=other)
+    same(vx, vy, f"late {move}")
+    return vy
+
+
+def test_a_measurement_landing_between_the_checks_and_landing_makes_send_stale_on_both():
+    _, ob, _, nb = pair()
+    x = drive(ob, nb, [*TO_SIGNING, SIGN, MEASURE])
+    a = Evaluator(ob, **BASE_OLD)
+    other, _ = a.step(x, ask(*MEASURE))
+    values = late(ob, nb, x, SEND, other)
+    assert values["land.answer"].kind == "stale"
+
+
+def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both():
+    _, ob, _, nb = pair()
+    x = drive(ob, nb, TO_SIGNING)
+    a = Evaluator(ob, **BASE_OLD)
+    other, _ = a.step(x, ask("rae", "a_y", None, shock=AMEND))
+    # a late state in which the request changed: the measurement read it
+    values = late(ob, nb, x, MEASURE, other)
+    assert values["land.answer"].kind == "stale"
+
+
+def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
+    for verbose in (True, False):
+        _, ob, _, nb = pair("verbose on" if verbose else "verbose off")
+        assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
+        assert nb.nulls == ob.nulls and nb.folded == ob.folded
+        assert nb.filling.off == ob.filling.off and not nb.folded
+
+
+# R-3: the reduced example fills only slots (the checker is tested in test_logical_slots).
+
+SOURCE = Path(lx.__file__)
+
+
+def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
+    assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []

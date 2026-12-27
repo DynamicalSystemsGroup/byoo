@@ -1,0 +1,341 @@
+# The logical glossary (WP14d, D-7, R-13): the terms the logical level adds to the functional glossary
+# (notes/mission-2/functional/glossary.yaml), whose terms and symbols it uses in their senses and clashes with
+# none. glossary.md is generated from this file by spec/logical/glossary.py; never edit it by hand.
+# Fields: id, term, symbol (one LaTeX symbol, or empty), meaning, aka (other names, a list of strings), sources
+# (records of notes/mission-2/logical, FA-1 items, or ruling times), overlaps (each functional term or phrase this
+# term contains or is contained in: `with`, and `how`, specialises where it keeps that term's sense, distinct
+# where it does not), section (a key of `sections`). Every string is quoted: YAML reads an unquoted 10:26 as a number.
+
+sections:
+  'fa1': 'FA-1: read, write and execute'
+  'board': 'The board'
+  'boundaries': 'The boundaries'
+  'crew': 'The crew stations'
+  'spec': 'The executable specification'
+
+terms:
+  # FA-1
+  - id: 'rel'
+    term: 'relevant information'
+    symbol: '\mathrm{Rel}'
+    meaning: 'The variables, among K, σ and y, relevant to taking action a, declared beside its writes. By default its guards'' reads (with y where a condition reads it), its writes and the positions, and y for the measurement; a declared value replaces the default whole.'
+    aka: ['Rel_a']
+    sources: ['FA-1.md 1.1', '18:16']
+    overlaps: []
+    section: 'fa1'
+  - id: 'action-kind'
+    term: 'action kind'
+    symbol: ''
+    meaning: 'What an action is expected to do: write, read or execute. Each is a tool call, afforded by stage, granted by role and checked like any other; the kinds set expectations.'
+    aka: ['kind of an action']
+    sources: ['FA-1.md 1.2', '19:39']
+    overlaps: [{with: 'action', how: 'specialises'}]
+    section: 'fa1'
+  - id: 'write-action'
+    term: 'write action'
+    symbol: ''
+    meaning: 'An action that changes the state: today''s actions, which land and write within their scope.'
+    aka: []
+    sources: ['FA-1.md 1.2']
+    overlaps: [{with: 'action', how: 'specialises'}]
+    section: 'fa1'
+  - id: 'read-action'
+    term: 'read action'
+    symbol: ''
+    meaning: 'A lookup of what is held: starts nothing, returns at once, writes nothing. The listing is its query form, and its rows carry the values of the relevant information.'
+    aka: ['read']
+    sources: ['FA-1.md 1.2', '18:17', '19:39']
+    overlaps: [{with: 'action', how: 'specialises'}]
+    section: 'fa1'
+  - id: 'execute-action'
+    term: 'execute action'
+    symbol: ''
+    meaning: 'An action that kicks off a processor''s run; its result comes at once or later, at a cost the class declares, and it writes nothing to the domain.'
+    aka: ['execute']
+    sources: ['FA-1.md 1.2', '18:20', '19:39']
+    overlaps: [{with: 'action', how: 'specialises'}]
+    section: 'fa1'
+  - id: 'considering'
+    term: 'considering'
+    symbol: ''
+    meaning: 'An execute over one candidate action or several, returning each one''s result to inform the choice; the exercise of an affordance, writing nothing and moving no case.'
+    aka: ['consider']
+    sources: ['FA-1.md 1.2', '18:38']
+    overlaps: []
+    section: 'fa1'
+  - id: 'processor'
+    term: 'processor'
+    symbol: ''
+    meaning: 'The bound code a processor pattern runs, hosted by the custodian: any oracle, such as a query, a data pipeline, a statistical analysis or a trade study. The user fills it.'
+    aka: ['oracle (in the logical sense)']
+    sources: ['FA-1.md 1.3', '18:25', '18:31']
+    overlaps: []
+    section: 'fa1'
+  - id: 'processor-pattern'
+    term: 'processor pattern'
+    symbol: ''
+    meaning: 'A processor named by its hooks, with generic types; the loss metric is one filling of it, which an execute need not use.'
+    aka: []
+    sources: ['FA-1.md 1.3', '18:25']
+    overlaps: []
+    section: 'fa1'
+  - id: 'hook'
+    term: 'hook'
+    symbol: ''
+    meaning: 'One of the four declarations that name a processor pattern: when (stage, affordance, grants and guards), scope (what the processor is given, from the domain and the process state), process (the run) and interpret (the processed result, in its context).'
+    aka: ['when, scope, process, interpret']
+    sources: ['FA-1.md 1.3', '18:25']
+    overlaps: []
+    section: 'fa1'
+  - id: 'scoped-context'
+    term: 'scoped context'
+    symbol: ''
+    meaning: 'What the board attaches to a processor''s input from the domain and the process state; the user''s processor does not attach it.'
+    aka: []
+    sources: ['FA-1.md 1.3']
+    overlaps: []
+    section: 'fa1'
+  - id: 'processed'
+    term: 'processed result'
+    symbol: ''
+    meaning: 'The value of the type Processed: an interpreted result, a ruling, or none. It reaches reply on W-54 and raise events on W-55, and no decision, landing or update.'
+    aka: ['Processed']
+    sources: ['FA-1.md 4']
+    overlaps: [{with: 'result', how: 'distinct'}]
+    section: 'fa1'
+  - id: 'ruling'
+    term: 'ruling'
+    symbol: ''
+    meaning: 'A form a processed result may take: a judgement of a candidate action, not a measurement.'
+    aka: []
+    sources: ['FA-1.md 5']
+    overlaps: []
+    section: 'fa1'
+  - id: 'job'
+    term: 'job'
+    symbol: ''
+    meaning: 'The run a long-running processor holds, answered by a later execute that asks that processor; byoo stores no job result.'
+    aka: []
+    sources: ['FA-1.md 1.2', '18:35']
+    overlaps: []
+    section: 'fa1'
+  - id: 'expected-loss-impact'
+    term: 'expected-loss impact'
+    symbol: ''
+    meaning: 'The prediction and the predicted change of a considered action: the first execute example, in the sense of the functional glossary''s prediction and predicted change in loss.'
+    aka: []
+    sources: ['FA-1.md 1.3', '18:26']
+    overlaps: [{with: 'loss', how: 'distinct'}]
+    section: 'fa1'
+  - id: 'widened-type'
+    term: 'widened type'
+    symbol: ''
+    meaning: 'A functional data type that FA-1 widens to the processor pattern''s generic types, by subtype and on the ports that carried it (the oracle inputs, the raw output, the result); its tier is kept.'
+    aka: []
+    sources: ['FA-1.md 4']
+    overlaps: [{with: 'data type', how: 'specialises'}]
+    section: 'fa1'
+  - id: 'execute-declared-step'
+    term: 'execute-declared step'
+    symbol: ''
+    meaning: 'A step of a class that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the loss blocks are filled by the hooks and not null-filled.'
+    aka: []
+    sources: ['FA-1.md 3.1']
+    overlaps: [{with: 'step', how: 'specialises'}]
+    section: 'fa1'
+  - id: 'loop-fed-input'
+    term: 'loop-fed input'
+    symbol: ''
+    meaning: 'An input port fed only from the closed loop, by CL-5 into reply''s listing, and null-filled in section 4''s step alone; FR-48''s third case. It is not an error where the loop is absent.'
+    aka: ['LoopBinding']
+    sources: ['FA-1.md 3.2', 'FR-48']
+    overlaps: []
+    section: 'fa1'
+  # The board
+  - id: 'soldered'
+    term: 'soldered'
+    symbol: ''
+    meaning: 'A block the base alone fills; its tier is abstract.'
+    aka: []
+    sources: ['board.md 1', '18:08']
+    overlaps: []
+    section: 'board'
+  - id: 'pre-soldered-board'
+    term: 'pre-soldered board'
+    symbol: ''
+    meaning: 'The twenty blocks of the step as the base wires them, so that a class wires nothing and a user fills only the slots.'
+    aka: ['the board', 'pre-soldered']
+    sources: ['board.md 1', '18:08', '18:14']
+    overlaps: []
+    section: 'board'
+  - id: 'base-component'
+    term: 'base component'
+    symbol: ''
+    meaning: 'A block that is the base''s fixed computation driven by a class''s declarations in forms the base fixes (a table, a binding of names, a list of kinds, a choice among the spec''s forms, a threshold or a weight); its tier is concrete.'
+    aka: []
+    sources: ['board.md 1']
+    overlaps: [{with: 'component', how: 'distinct'}]
+    section: 'board'
+  - id: 'slot'
+    term: 'slot'
+    symbol: ''
+    meaning: 'A block filled from outside the base, of one slot kind, where a user drops a policy or binds a fitting: the pre-soldered board''s socket. Not a computation slot or a data-flow slot of the functional glossary, which are the places a block or a wire holds.'
+    aka: ['socket']
+    sources: ['board.md 1', '18:08']
+    overlaps: [{with: 'computation slot', how: 'distinct'}, {with: 'data-flow slot', how: 'distinct'}]
+    section: 'board'
+  - id: 'slot-kind'
+    term: 'slot kind'
+    symbol: ''
+    meaning: 'One of policy, sensor, actuator, processor, custodian (and unassigned, for request and disturbance input, which the specification gives no kind).'
+    aka: ['slot kinds']
+    sources: ['board.md 1', '18:14', '18:25']
+    overlaps: [{with: 'slot', how: 'specialises'}]
+    section: 'board'
+  - id: 'policy-slot'
+    term: 'policy slot'
+    symbol: ''
+    meaning: 'A slot of kind policy: a concrete block whose declaration carries a map the class writes (a named condition, a conditioning map, a position map). Distinct from the functional glossary''s policy (the base''s checks, g), role policy and logging policy.'
+    aka: []
+    sources: ['board.md 1', 'FA-1.md 5']
+    overlaps: [{with: 'policy', how: 'distinct'}, {with: 'slot', how: 'specialises'}]
+    section: 'board'
+  - id: 'sensor'
+    term: 'sensor'
+    symbol: ''
+    meaning: 'A slot of kind sensor: observe''s adapters, which read the variables the declarations name and report outside change. A clock read is a sensor.'
+    aka: []
+    sources: ['board.md 2.4', '18:14', '19:29']
+    overlaps: []
+    section: 'board'
+  - id: 'actuator'
+    term: 'actuator'
+    symbol: ''
+    meaning: 'A slot of kind actuator: land''s systems, which apply the permitted writes and answer.'
+    aka: []
+    sources: ['board.md 2.4', '18:14']
+    overlaps: []
+    section: 'board'
+  - id: 'declaration'
+    term: 'declaration'
+    symbol: ''
+    meaning: 'What a class supplies, as data in a form the base fixes, or as the content of a policy slot; the base computes every component from declarations alone.'
+    aka: []
+    sources: ['board.md 1', 'FA-1.md 4']
+    overlaps: []
+    section: 'board'
+  - id: 'slot-content'
+    term: 'slot content'
+    symbol: ''
+    meaning: 'The function a class writes for a policy slot: a named condition, a conditioning map or a position map. It is passed to a declaration, never run as a block body.'
+    aka: []
+    sources: ['board.md 2.3']
+    overlaps: [{with: 'slot', how: 'specialises'}]
+    section: 'board'
+  # The boundaries
+  - id: 'boundary'
+    term: 'boundary'
+    symbol: ''
+    meaning: 'One of the four interfaces of the engine: operators, world, command, custodian. Each is a contract of what crosses each way (type, version, owner) and what may never cross; a block, port or store belongs to at most one.'
+    aka: []
+    sources: ['boundaries.md 1', '17:27', '17:36']
+    overlaps: []
+    section: 'boundaries'
+  - id: 'fitting'
+    term: 'fitting'
+    symbol: ''
+    meaning: 'A bound adapter of the engine to an outside, bound to a slot without changing the class: identity, storage, hosted processors, and the clock sensor are the custodian''s; the sensors and actuators are the world''s.'
+    aka: ['binding of a slot']
+    sources: ['boundaries.md 5', '18:14', '19:31']
+    overlaps: []
+    section: 'boundaries'
+  - id: 'never-crosses'
+    term: 'never-crosses statement'
+    symbol: ''
+    meaning: 'A statement of what may not cross a boundary, written as a structural fact (a wire that does not exist, a type a port does not take) so that a test can read it from the step and the declarations.'
+    aka: []
+    sources: ['boundaries.md 1']
+    overlaps: []
+    section: 'boundaries'
+  # The crew stations
+  - id: 'seat'
+    term: 'seat'
+    symbol: ''
+    meaning: 'A role as the role policy declares it, seen at a stage, with its knobs, instruments and procedures: what an operator behind it is given to work with, never what it decides.'
+    aka: ['station']
+    sources: ['crew-stations.md 1', '18:13']
+    overlaps: [{with: 'role', how: 'specialises'}]
+    section: 'crew'
+  - id: 'knob'
+    term: 'knob'
+    symbol: '\mathrm{Kn}'
+    meaning: 'An action a role may take at a stage, by name: the grant slice Kn(r, s) of the expanded permission assignment; reads and executes are knobs too.'
+    aka: ['granted action']
+    sources: ['crew-stations.md 2.1', '18:13']
+    overlaps: []
+    section: 'crew'
+  - id: 'live-knob'
+    term: 'live knob'
+    symbol: '\mathrm{Live}'
+    meaning: 'A knob the process affords at a case''s position, with the places declared there; the measurement is live at every position. A knob granted but not afforded is shown as such.'
+    aka: []
+    sources: ['crew-stations.md 2.1']
+    overlaps: []
+    section: 'crew'
+  - id: 'instrument'
+    term: 'instrument'
+    symbol: ''
+    meaning: 'An operator-facing view: what a seat needs at a stage to decide, read through read actions; the listing is the first.'
+    aka: []
+    sources: ['crew-stations.md 1', '18:16']
+    overlaps: []
+    section: 'crew'
+  - id: 'panel'
+    term: 'panel'
+    symbol: '\mathrm{Panel}'
+    meaning: 'A seat''s reads at a stage: the union of the relevant information over the actions its role is granted there.'
+    aka: []
+    sources: ['FA-1.md 1.1', 'crew-stations.md 2.2', '18:16']
+    overlaps: []
+    section: 'crew'
+  - id: 'procedure'
+    term: 'procedure'
+    symbol: ''
+    meaning: 'What the process affords at a position and what must hold first, derived from the affordance, the position map, the guards and the write scope; presented as the listing''s rows.'
+    aka: ['operating procedure']
+    sources: ['crew-stations.md 3', '18:13']
+    overlaps: [{with: 'machine-mediated standard operating procedure', how: 'distinct'}]
+    section: 'crew'
+  - id: 'interlock'
+    term: 'interlock'
+    symbol: ''
+    meaning: 'A guard on a live knob: a must or must-not guard blocks the action, and a should or should-not guard warns.'
+    aka: []
+    sources: ['crew-stations.md 2.1']
+    overlaps: []
+    section: 'crew'
+  - id: 'seat-view'
+    term: 'seat view'
+    symbol: '\mathrm{View}'
+    meaning: 'A seat''s knobs, live knobs, procedures and panel at a stage, a function of the class alone; an actor holding several roles has the union of its roles'' views.'
+    aka: []
+    sources: ['crew-stations.md 2.2', 'R-7']
+    overlaps: [{with: 'role', how: 'specialises'}]
+    section: 'crew'
+  # The executable specification
+  - id: 'assembly-function'
+    term: 'assembly function'
+    symbol: ''
+    meaning: 'A function of a reduced example that only gathers declarations and slot fillings by calling the class declaration or the board; it defines no block body.'
+    aka: []
+    sources: ['spec/logical/slots.py']
+    overlaps: []
+    section: 'spec'
+  - id: 'simulator-binding'
+    term: 'simulator binding'
+    symbol: ''
+    meaning: 'A binding of the slots to an emulated world: the plant supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. Every battery binding is marked simulator.'
+    aka: ['simulator mode']
+    sources: ['crew-stations.md 8', '17:46', '18:13']
+    overlaps: []
+    section: 'spec'

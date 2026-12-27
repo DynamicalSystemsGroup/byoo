@@ -1,0 +1,382 @@
+"""R-13 (WP14d, D-7): the logical requirements and glossary, and their generated Markdown.
+
+Every logical requirement traces to a functional requirement that exists, to FA-1 or to a ruling time that a
+decisions file records; ids are unique; a requirement marked tested names only tests that exist, and the planned
+ones are counted. Every logical term is unique and clashes with no term, name or symbol of the functional
+glossary, and says where it overlaps one. The records and the specification's docstrings use no symbol that the
+two glossaries do not bind, and each `.md` equals its generated text.
+"""
+
+from __future__ import annotations
+
+import ast
+import copy
+import os
+import re
+import subprocess
+import sys
+
+import pytest
+from functional import glossary as fg
+from logical import glossary as lg
+from logical import requirements as rq
+
+LOGICAL = rq.LOGICAL
+SPEC_LOGICAL = rq.ROOT / "spec" / "logical"
+
+
+@pytest.fixture(scope="module")
+def data() -> dict:
+    return rq.load()
+
+
+@pytest.fixture(scope="module")
+def terms() -> dict:
+    return lg.load()
+
+
+@pytest.fixture(scope="module")
+def functional() -> dict:
+    return fg.load()
+
+
+def run_check(module: str) -> subprocess.CompletedProcess:
+    env = {**os.environ, "PYTHONPATH": str(rq.ROOT / "spec")}
+    return subprocess.run(
+        [sys.executable, "-m", module, "--check"],
+        cwd=rq.ROOT,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def mutated(data: dict, lid: str, **change) -> dict:
+    out = copy.deepcopy(data)
+    next(fr for fr in out["requirements"] if fr["id"] == lid).update(change)
+    return out
+
+
+# --- The requirements ---------------------------------------------------------------------------------
+
+
+def test_the_requirements_source_passes_every_check(data):
+    assert rq.check(data) == []
+
+
+def test_each_requirement_has_exactly_the_schema_fields(data):
+    for fr in data["requirements"]:
+        assert tuple(fr) == rq.FIELDS, fr.get("id")
+        assert isinstance(fr["traces_to"], list) and isinstance(fr["verified_by"], list), fr["id"]
+
+
+def test_ids_are_unique_in_order_and_every_number_is_used(data):
+    assert rq.check_ids(data) == []
+    ids = [fr["id"] for fr in data["requirements"]]
+    assert len(ids) == len(set(ids))
+    broken = copy.deepcopy(data)
+    broken["requirements"][1]["id"] = broken["requirements"][0]["id"]
+    assert any("unique" in p for p in rq.check_ids(broken))
+    gap = copy.deepcopy(data)
+    del gap["requirements"][1]
+    assert rq.check_ids(gap) != []
+
+
+def test_every_requirement_traces_to_an_existing_functional_requirement_fa1_or_a_ruling_time(data):
+    fr_ids, times = rq.functional_ids(), rq.ruling_times()
+    assert {"17:27", "18:08", "18:38", "19:13", "19:45"} <= times
+    for fr in data["requirements"]:
+        assert fr["traces_to"], f"{fr['id']} traces to nothing"
+        for t in fr["traces_to"]:
+            ok = t in fr_ids or rq.FA1_TRACE.fullmatch(t) or (rq.TIME.fullmatch(t) and t in times)
+            assert ok, (fr["id"], t)
+
+
+@pytest.mark.parametrize(
+    "bad", ["FR-999", "CON-5", "FA-2", "FA-1 I-9", "03:33", "mission R-3", "the chief engineer"]
+)
+def test_a_trace_that_resolves_to_nothing_is_found(data, bad):
+    problems = rq.check(mutated(data, "LR-1", traces_to=[bad]))
+    assert any("LR-1" in p and "traces to" in p for p in problems), bad
+
+
+def test_a_requirement_with_no_trace_is_found(data):
+    assert any("traces to nothing" in p for p in rq.check(mutated(data, "LR-1", traces_to=[])))
+
+
+def test_a_requirement_marked_tested_names_only_existing_tests(data):
+    nodes = rq.test_nodes()
+    for fr in data["requirements"]:
+        if fr["status"] == "tested":
+            assert rq.tests_of(fr), fr["id"]
+            assert [t for t in rq.tests_of(fr) if t not in nodes] == [], fr["id"]
+    ghost = ["tests/logical/test_logical_core.py::test_no_such_test"]
+    problems = rq.check(mutated(data, "LR-1", verified_by=ghost))
+    assert any("LR-1: marked tested, but no test" in p for p in problems)
+
+
+def test_a_planned_requirement_may_name_a_test_that_does_not_exist_yet(data):
+    ghost = ["tests/logical/test_logical_core.py::test_no_such_test"]
+    assert rq.check(mutated(data, "LR-1", verified_by=ghost, status="planned")) == []
+
+
+def test_a_status_must_agree_with_what_the_requirement_names(data):
+    for change in (
+        {"status": "done"},
+        {"status": "inspection"},  # LR-1 names tests
+        {"verified_by": ["inspection: look"], "status": "tested"},
+        {"verified_by": ["tests/logical/not_a_test.py::test_x"], "status": "planned"},
+        {"verified_by": ["tests/logical/test_core.py::test_x"], "status": "planned"},
+    ):
+        assert rq.check(mutated(data, "LR-1", **change)) != [], change
+
+
+def test_the_planned_tests_are_counted_and_their_requirements_named(data, capsys):
+    counts = rq.status_counts(data)
+    assert sum(counts.values()) == len(data["requirements"])
+    assert set(counts) <= set(rq.STATUSES)
+    todo = rq.planned_tests(data)
+    planned = {fr["id"] for fr in data["requirements"] if fr["status"] == "planned"}
+    assert planned and {i for ids in todo.values() for i in ids} <= planned
+    assert all(t.startswith("tests/logical/test_logical_") for t in todo)
+    flip = rq.ready_to_flip(data)
+    with capsys.disabled():
+        print(
+            f"\nR-13: {counts['tested']} tested, {counts['planned']} planned ({len(todo)} tests to write), "
+            f"{counts['inspection']} by inspection; planned and ready to flip: {flip or 'none'}"
+        )
+
+
+def test_every_scope_requirement_is_served_or_excused_with_a_reason(data):
+    scope = rq.scope_ids()
+    assert scope == [f"R-{n}" for n in range(1, 19)]
+    served = {s for fr in data["requirements"] for s in fr["serves"]}
+    excused = {e["id"] for e in data["not_covered"]}
+    assert set(scope) == served | excused and not served & excused
+    assert all(e["reason"].strip() for e in data["not_covered"])
+    for r in (
+        "R-1",
+        "R-2",
+        "R-3",
+        "R-4",
+        "R-5",
+        "R-6",
+        "R-7",
+        "R-8",
+        "R-9",
+        "R-10",
+        "R-11",
+        "R-12",
+    ):
+        assert r in served, r
+    for r in ("R-13", "R-16", "R-17", "R-18"):
+        assert r in served, r
+    unserved = [fr for fr in data["requirements"] if fr["id"] == "LR-49"]
+    assert unserved[0]["serves"] == ["R-13"]
+
+
+def test_every_fa1_test_of_the_records_is_named_by_a_requirement(data):
+    names = rq.fa1_test_names()
+    assert len(names) == 17, names
+    named = {t.split("::")[-1] for fr in data["requirements"] for t in rq.tests_of(fr)}
+    assert [n for n in names if n not in named] == []
+
+
+def test_a_statement_that_names_a_tool_or_has_no_shall_is_found(data):
+    assert any(
+        "tool or format" in p for p in rq.check(mutated(data, "LR-1", statement="pytest shall run"))
+    )
+    assert any(
+        "no 'shall'" in p
+        for p in rq.check(mutated(data, "LR-1", statement="The board classifies."))
+    )
+
+
+def test_a_record_that_does_not_exist_is_found(data):
+    assert any("no record" in p for p in rq.check(mutated(data, "LR-1", records=["nothing.md"])))
+
+
+def test_a_scope_requirement_served_by_none_is_found(data):
+    gone = copy.deepcopy(data)
+    for fr in gone["requirements"]:
+        fr["serves"] = [s for s in fr["serves"] if s != "R-18"] or ["R-1"]
+    assert any("R-18: served by no requirement" in p for p in rq.check(gone))
+
+
+def test_the_requirements_markdown_equals_the_generated_text(data):
+    assert rq.TARGET.read_text(encoding="utf-8") == rq.render(data)
+    done = run_check("logical.requirements")
+    assert done.returncode == 0, done.stderr
+
+
+def test_a_stale_requirements_file_fails_the_check_mode(data, tmp_path):
+    stale = tmp_path / "requirements.md"
+    stale.write_text(rq.render(data) + "an edit\n", encoding="utf-8")
+    assert rq.main(["--check"], target=stale) == 1
+    stale.write_text(rq.render(data), encoding="utf-8")
+    assert rq.main(["--check"], target=stale) == 0
+
+
+def test_the_requirements_markdown_does_not_depend_on_which_tests_exist(data):
+    assert rq.render(data) == rq.render(copy.deepcopy(data))
+    assert (
+        "tests/" not in rq.render(data).split("## Tests named by the planned requirements")[0]
+    )  # tests appear by name, not by path
+
+
+# --- The glossary -------------------------------------------------------------------------------------
+
+
+def test_the_glossary_source_passes_every_check(terms, functional):
+    assert lg.check(terms, functional) == []
+
+
+def test_each_term_has_exactly_the_schema_fields(terms):
+    for t in terms["terms"]:
+        assert tuple(t) == lg.FIELDS, t.get("id")
+        assert t["sources"] and t["meaning"].strip() and t["section"] in terms["sections"], t["id"]
+        assert all(set(o) == {"with", "how"} for o in t["overlaps"]), t["id"]
+
+
+def test_every_term_is_unique_and_clashes_with_no_functional_term_or_symbol(terms, functional):
+    names = lg.functional_names(functional)
+    own: list[str] = []
+    for t in terms["terms"]:
+        for name in (t["term"], *t["aka"]):
+            assert lg.norm(name) not in names, (t["id"], name)
+            own.append(lg.norm(name))
+    assert len(own) == len(set(own)), sorted({n for n in own if own.count(n) > 1})
+    ids = [t["id"] for t in terms["terms"]]
+    assert len(ids) == len(set(ids))
+    f_symbols = {fg.canonical(t["symbol"]) for t in functional["terms"] if t["symbol"]}
+    mine = [fg.canonical(t["symbol"]) for t in terms["terms"] if t["symbol"]]
+    assert mine and len(mine) == len(set(mine)) and not set(mine) & f_symbols
+
+
+def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
+    def add(**entry):
+        out = copy.deepcopy(terms)
+        base = copy.deepcopy(out["terms"][0])
+        base.update({"id": "x-new", "term": "novel", "symbol": "", "aka": [], "overlaps": []})
+        base.update(entry)
+        out["terms"].append(base)
+        return lg.check(out, functional)
+
+    assert any("clashes" in p for p in add(term="listing"))
+    assert any("clashes" in p for p in add(aka=["blocks; proposal"]) or add(aka=["proposal"]))
+    assert any("clashes" in p for p in add(term="Listing Evaluation"))
+    assert any("already bound" in p for p in add(symbol="n"))
+    assert any("already bound" in p for p in add(symbol="\\Gamma^{\\ast}"))
+    assert any("already the name" in p for p in add(term="seat"))
+    assert any("overlaps the functional" in p for p in add(term="state machine"))
+    assert any("no source" in p for p in add(sources=[]))
+    assert any("not declared" in p for p in add(section="nowhere"))
+    assert add() == []
+
+
+def test_a_word_shared_with_a_functional_term_is_disambiguated(terms):
+    by = {t["term"]: {lg.norm(o["with"]): o["how"] for o in t["overlaps"]} for t in terms["terms"]}
+    assert by["policy slot"]["policy"] == "distinct"
+    assert by["base component"]["component"] == "distinct"
+    assert (
+        by["slot"]["computation slot"] == "distinct" and by["slot"]["data flow slot"] == "distinct"
+    )
+    assert by["read action"]["action"] == "specialises"
+    broken = copy.deepcopy(terms)
+    next(t for t in broken["terms"] if t["term"] == "policy slot")["overlaps"] = []
+    assert any("policy" in p and "overlaps" in p for p in lg.check(broken))
+    meaning = {t["term"]: t["meaning"] for t in terms["terms"]}["policy slot"]
+    assert "role policy" in meaning and "logging policy" in meaning
+
+
+def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
+    section = (LOGICAL / "FA-1.md").read_text(encoding="utf-8").split("## 5. New terms", 1)[1]
+    section = section.split("## 6.", 1)[0]
+    cells = re.findall(r"^\| ([^|]+?) \|", section, flags=re.MULTILINE)[2:]
+    assert len(cells) == 19, cells
+    mine = {lg.norm(n) for t in terms["terms"] for n in (t["term"], *t["aka"])}
+    theirs = set(lg.functional_names(functional))
+    for cell in cells:
+        key = lg.norm(re.sub(r"\(.*?\)", "", cell.split(":")[0]))
+        assert key in mine or key in theirs, cell
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "declaration", "pre-soldered", "slot content", "assembly function", "widened type",
+        "execute-declared step", "LoopBinding", "boundary", "fitting", "seat", "knob", "instrument",
+        "panel", "interlock", "procedure", "live knob", "consider", "soldered", "base component",
+        "policy slot", "slot kinds",
+    ],
+)  # fmt: skip
+def test_each_term_the_units_reported_is_a_term_or_a_name_of_one(terms, name):
+    mine = {lg.norm(n) for t in terms["terms"] for n in (t["term"], *t["aka"])}
+    assert lg.norm(name) in mine
+
+
+def test_the_glossary_markdown_equals_the_generated_text(terms):
+    assert lg.TARGET.read_text(encoding="utf-8") == lg.render(terms)
+    done = run_check("logical.glossary")
+    assert done.returncode == 0, done.stderr
+
+
+def test_a_stale_glossary_file_fails_the_check_mode(terms, tmp_path):
+    stale = tmp_path / "glossary.md"
+    stale.write_text(lg.render(terms).replace("seat", "chair", 1), encoding="utf-8")
+    assert lg.main(["--check"], target=stale) == 1
+    stale.write_text(lg.render(terms), encoding="utf-8")
+    assert lg.main(["--check"], target=stale) == 0
+
+
+# --- The symbols of the records and the docstrings -----------------------------------------------------
+
+# crew-stations.md's mathematics has four defects that are not this unit's to edit: a `cases` environment, `\iota` and
+# `a_y` inside scripts, and `\mathit{ana}`. The strict xfail turns into a failure when the record is fixed.
+DEFECTIVE = "crew-stations.md"
+
+
+def docstrings() -> str:
+    out = []
+    for path in sorted(SPEC_LOGICAL.rglob("*.py")):
+        tree = ast.parse(path.read_text(encoding="utf-8"))
+        for node in ast.walk(tree):
+            if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
+                doc = ast.get_docstring(node)
+                if doc:
+                    out.append(doc)
+    return "\n\n".join(out)
+
+
+@pytest.mark.parametrize(
+    "record",
+    [
+        "FA-1.md",
+        "board.md",
+        "boundaries.md",
+        pytest.param(
+            DEFECTIVE, marks=pytest.mark.xfail(strict=True, reason="four unbound atoms in D-3")
+        ),
+        "requirements.md",
+        "glossary.md",
+    ],
+)
+def test_the_logical_records_use_no_symbol_that_the_glossaries_do_not_bind(record):
+    text = (LOGICAL / record).read_text(encoding="utf-8")
+    assert fg.unbound_in_text(text, lg.merged()) == []
+
+
+def test_the_new_symbols_are_what_the_records_need():
+    text = (LOGICAL / "FA-1.md").read_text(encoding="utf-8")
+    assert (
+        fg.unbound_in_text(text, fg.load()) != []
+    )  # without the logical terms, the records are not covered
+    assert fg.unbound_in_text(text, lg.merged()) == []
+
+
+def test_the_specifications_docstrings_use_no_unbound_symbol():
+    text = docstrings()
+    assert "functional" in text
+    assert fg.unbound_in_text(text, lg.merged()) == []
+    assert fg.unbound_in_text("The map $zz$ and $\\mathrm{Rel}_a$.", lg.merged()) == ["zz"]

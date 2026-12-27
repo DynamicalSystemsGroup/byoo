@@ -136,6 +136,9 @@ class EventKind:
     landed) or ``variable`` (a landed write of that variable). ``fields`` select the payload from the
     context: ``decision``, ``estimate``, ``answer``, ``position``, ``stage`` and the action's parameters.
     ``derive`` is an optional class function from the context to more payload (flagged: F-3).
+    ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observed variables
+    whether or not a write lands (a variable trigger's conservative read); the default is none, and the
+    read then follows the proposal's Wr.
     """
 
     kind: str
@@ -144,6 +147,7 @@ class EventKind:
     variable: str | None = None
     fields: tuple[str, ...] = ()
     derive: Callable[[Mapping[str, object]], Mapping[str, object]] | None = None
+    sensed_for: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if [bool(self.stage), self.action is not None, self.variable is not None].count(True) != 1:
@@ -203,6 +207,9 @@ class ClassDecl:
         The kind of refusal intake gives the measurement ``a_y`` when it is proposed with a case or
         parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
         ``"case not held"``, which is declared here (parameters stay malformed).
+    role_reads
+        Whether a role check's permit records the position it read (the default, as a grant may name a
+        stage). A class whose grants all name every stage (``"*"``) reads none, and declares False.
     """
 
     name: str
@@ -219,6 +226,7 @@ class ClassDecl:
     token_reads: str = "action"
     not_evaluated: str = "an earlier check refused"
     measurement_case: str = "malformed draft"
+    role_reads: bool = True
 
     @property
     def coupled(self) -> bool:
@@ -262,6 +270,8 @@ class ClassDecl:
             elif k.action is not None:
                 if action.name == k.action:
                     out |= set(r.observed)
+            elif action.name in k.sensed_for:
+                out |= set(r.observed)
             elif action.wr is not None or params is not None or action.values is None:
                 if k.variable in action.written(params or {}):
                     out |= set(r.observed)
@@ -287,6 +297,28 @@ class ClassDecl:
         else:
             out |= self._observed(one, params)
         return out
+
+    def records(
+        self,
+        action: str,
+        case: str | None,
+        params: Mapping[str, object],
+        cases: Collection[str],
+    ) -> list[tuple[str, str]]:
+        """The records ``(case, variable)`` a sensor reads for a proposal, sorted.
+
+        The variables of K_phi and of the log rules' observation (C-K6) are read on the proposal's case;
+        the losses' variables, for the measurement and a rule's action, on every held case in ``cases``.
+        """
+        one = self.action(action)
+        loss = (
+            set(self.metric.variables)
+            if self.metric and (action == A_Y or (one and one.rule))
+            else set()
+        )
+        near = set(self.phi_reads(one)) if one else set()
+        near |= self._observed(one, params) - loss
+        return sorted({(case, k) for k in near} | {(c, k) for c in cases for k in loss})
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
         """The declared write values (for a system's effect); none with C-K2 null or for no action."""
