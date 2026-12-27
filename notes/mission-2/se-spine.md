@@ -60,7 +60,7 @@ That dynamical decomposition is byoo's dynamics layer. For users it needs a plai
 5. **"Organisation" is avoided.** It collides with the user's own company or team, which is part of the environment.
 6. **The two orders become two time scales:** **play** is fast and **revision** is slow. Configuration management is how a revision happens, as the chapter says of merging updated code into production.
 
-## 3b. Players (ruled 27 Dec)
+## 3a. Players (ruled 27 Dec)
 
 The fourth role is **player**, which replaces "operator". Players are of two kinds:
 - **operators** are human players;
@@ -68,7 +68,7 @@ The fourth role is **player**, which replaces "operator". Players are of two kin
 
 byoo does not prescribe which kind a player is. A game may separate what each kind can do through its roles socket, mapping the kind recorded in a player's claims to roles.
 
-## 3a. Ostrom's levels, attributed by source
+## 3b. Ostrom's levels, attributed by source
 
 Ostrom is a key source, used selectively. Her writings are not one consistent theory, so each idea is attributed to the published work it comes from:
 - working rules, and rules nested in rules that say how the first may change: *Governing the Commons* (1990);
