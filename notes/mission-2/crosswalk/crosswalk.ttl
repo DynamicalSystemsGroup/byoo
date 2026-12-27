@@ -593,3 +593,7 @@ ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "m
     skos:scopeNote "A model is judged by whether it serves its purpose, not by whether it is true. byoo's world model is judged by whether it serves play. Its laws of motion encode the game's understanding of cause and effect as interpretable parts of the ontology; cause and effect themselves are about the world, and byoo does not suppose it can truly know them."@en ;
     dct:source "Clarke, K. A. and Primo, D. M. (2012). A Model Discipline: Political Science and the Logic of Representations. Oxford University Press" ;
     skos:relatedMatch byoo:world-model .
+ce:goodharts-law a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "Goodhart's law"@en ;
+    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Outcomes in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface."@en ;
+    dct:source "Strathern, M. (1997). 'Improving Ratings': Audit in the British University System. European Review 5(3): 305-321. doi:10.1002/(SICI)1234-981X(199707)5:3<305::AID-EURO184>3.0.CO;2-4" ;
+    skos:relatedMatch byoo:metric , byoo:governance-surface .
