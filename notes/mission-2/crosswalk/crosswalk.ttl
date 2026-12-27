@@ -20,6 +20,7 @@
 @prefix ai:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/ai-engineering#> .
 @prefix ce:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/control-engineering#> .
 @prefix sf:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/safety-engineering#> .
+@prefix se:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/systems-engineering#> .
 
 # ---------------------------------------------------------------- schemes
 
@@ -28,6 +29,7 @@ ie:scheme a skos:ConceptScheme ; skos:prefLabel "institutional economics"@en .
 ai:scheme a skos:ConceptScheme ; skos:prefLabel "AI engineering"@en .
 ce:scheme a skos:ConceptScheme ; skos:prefLabel "control engineering"@en .
 sf:scheme a skos:ConceptScheme ; skos:prefLabel "safety engineering"@en .
+se:scheme a skos:ConceptScheme ; skos:prefLabel "systems engineering"@en .
 
 # ---------------------------------------------------------------- byoo's concepts
 
@@ -95,6 +97,24 @@ byoo:recovery a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rec
     skos:definition "How play returns to the envelope after a disturbance, and how quickly."@en .
 byoo:revision a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "revision"@en ;
     skos:definition "A change to a game, written, adopted and put into use."@en .
+byoo:facilities a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "facilities"@en ;
+    skos:definition "Everything the custodian provides and runs for a game, taken together."@en .
+byoo:goals a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "goals"@en ;
+    skos:definition "What governance wants the game to achieve at its fieldsite: its purpose, made specific."@en .
+byoo:stakeholder a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "stakeholder"@en ;
+    skos:definition "Anyone the game affects."@en .
+byoo:integration a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "integration"@en ;
+    skos:definition "Connecting a game to its fieldsite: its hookups, identities and existing tools."@en .
+byoo:verification a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "verification"@en ;
+    skos:definition "Checking that the game is as adopted and runs as written."@en .
+byoo:validation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "validation"@en ;
+    skos:definition "Judging, as people, whether the game is fit for its purpose at the fieldsite."@en .
+byoo:black-box a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "black box"@en ;
+    skos:definition "A game seen only by its behaviour: governance's view of effectiveness."@en .
+byoo:glass-box a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "glass box"@en ;
+    skos:definition "A game whose rules, and the rules for changing them, anyone can read without touching its implementation."@en .
+byoo:white-box a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "white box"@en ;
+    skos:definition "A game open down to its implementation: code, facilities and logs."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
     skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
 
@@ -314,3 +334,58 @@ ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontol
     dct:source "W3C, OWL 2 Web Ontology Language (2012)" ;
     skos:broader ai:ontology ;
     skos:relatedMatch byoo:world-model , byoo:rules .
+
+# ---------------------------------------------------------------- systems engineering (SEBoK)
+
+se:system-of-interest a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "system of interest"@en ;
+    skos:scopeNote "The system whose life cycle is under consideration. For byoo, the game in play: the game and its players together."@en ;
+    dct:source "SEBoK, Guide to the Systems Engineering Body of Knowledge" ;
+    skos:relatedMatch byoo:game , byoo:player .
+se:enabling-system a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "enabling system"@en ;
+    skos:scopeNote "A system that supports the system of interest through its life cycle without being part of its operation."@en ;
+    dct:source "SEBoK" ;
+    skos:closeMatch byoo:facilities .
+se:operational-environment a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "operational environment"@en ;
+    skos:scopeNote "The context the system of interest operates in and interacts with. byoo says fieldsite, which adds that it is studied before the game is designed."@en ;
+    dct:source "SEBoK" ;
+    skos:closeMatch byoo:fieldsite .
+se:stakeholder a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "stakeholder"@en ;
+    dct:source "SEBoK" ;
+    skos:exactMatch byoo:stakeholder .
+se:mission a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "mission"@en ;
+    skos:scopeNote "The purpose the system serves, from which stakeholder needs and requirements follow. byoo says governance gives the purpose, and goals make it specific."@en ;
+    dct:source "SEBoK" ;
+    skos:closeMatch byoo:goals .
+se:integration a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "system integration"@en ;
+    skos:scopeNote "Assembling elements into a whole that works with its environment. byoo's integration is the part that connects the game to its fieldsite."@en ;
+    dct:source "SEBoK" ;
+    skos:broadMatch byoo:integration .
+se:verification a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "verification"@en ;
+    skos:scopeNote "Confirming that the system meets its specified requirements: built right."@en ;
+    dct:source "SEBoK" ;
+    skos:exactMatch byoo:verification .
+se:validation a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "validation"@en ;
+    skos:scopeNote "Confirming that the system fulfils its intended use in its environment: the right system. byoo stresses that it is a human judgement, not a proof."@en ;
+    dct:source "SEBoK" ;
+    skos:closeMatch byoo:validation .
+se:configuration-management a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "configuration management"@en ;
+    skos:scopeNote "Controlling changes to a system's baselines through its life. byoo's revision, with governance adopting and the custodian releasing."@en ;
+    dct:source "SEBoK" ;
+    skos:closeMatch byoo:revision .
+se:black-box-view a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "black-box view"@en ;
+    skos:scopeNote "A system described by its externally visible behaviour, without its internals."@en ;
+    dct:source "SEBoK" ;
+    skos:exactMatch byoo:black-box .
+se:white-box-view a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "white-box view"@en ;
+    skos:scopeNote "A system described by its internal elements and their relations. byoo splits it: the glass box shows the rules and how they change; the white box goes down to the implementation."@en ;
+    dct:source "SEBoK" ;
+    skos:broadMatch byoo:glass-box ;
+    skos:closeMatch byoo:white-box .
+ai:glass-box-testing a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "glass-box testing"@en ;
+    skos:scopeNote "In software testing, a synonym for white-box testing: tests written with the code in view. byoo separates the two: its glass box shows the rules, not the code."@en ;
+    dct:source "common usage in software testing" ;
+    skos:relatedMatch byoo:glass-box , byoo:white-box .
+ce:black-box-model a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "black-box model"@en ;
+    skos:scopeNote "In system identification, a model fitted from data alone, as against a white-box model from first principles (grey-box mixes the two). It says how a model was built, not who can see into a game."@en ;
+    dct:source "Ljung (1999), System Identification" ;
+    skos:relatedMatch byoo:black-box , byoo:white-box .

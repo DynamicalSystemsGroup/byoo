@@ -125,6 +125,9 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | **disturbance** | an upset | A failure, shock or attack from the world that pushes play off course | same |
 | **recovery** | getting back to normal | How play returns to the envelope after a disturbance, and how quickly | same |
 | **pattern** | something that keeps happening | A regularity the ledger shows holding over time | same |
+| **black box** | something judged only by what it does | A game seen only by its behaviour. This is governance's first view: is play effective, within the envelope and toward the goals? | same |
+| **glass box** | something you can see into | A game whose rules, and the rules by which those rules change, anyone can read without touching its implementation. Effectiveness can be judged from outside, but legitimacy needs the glass box | narrower |
+| **white box** | something open to full inspection | A game open down to its implementation: the code, the facilities and the logs. This is the designer's and custodian's view, used for verification | narrower |
 
 ## 8. Words to avoid
 

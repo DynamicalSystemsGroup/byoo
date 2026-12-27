@@ -24,7 +24,13 @@ MAPS = {
     SKOS.narrowMatch: "byoo's is narrower",
     SKOS.relatedMatch: "related, not the same",
 }
-FIELDS = ("institutional economics", "AI engineering", "control engineering", "safety engineering")
+FIELDS = (
+    "institutional economics",
+    "AI engineering",
+    "control engineering",
+    "safety engineering",
+    "systems engineering",
+)
 
 
 def load(path: Path) -> Graph:
