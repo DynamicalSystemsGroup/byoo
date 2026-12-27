@@ -1,0 +1,401 @@
+"""byoo's base at run time (WP14c, D-5): the values its step carries, their predicates, decide and reply.
+
+:mod:`functional.evaluate` is generic; this module gives it what byoo's step needs to run, for every
+class. Each data type of :mod:`functional.byoo` has a run-time form and a predicate
+(:data:`CONFORMS`), each null filling's words a value (:data:`CONSTANTS`), and the two abstract
+blocks, decide and reply, the base's fills. :data:`BASE` passes all three to the evaluator. ``None``
+is what a later block receives where a stage that ended the action would have given its output
+(spec 4.1). A refusal on the ``losses`` or ``estimate`` port is a :class:`Ruling` that refuses or
+was not evaluated, never a permit.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from collections.abc import Mapping
+from dataclasses import dataclass, field, fields, is_dataclass, replace
+from typing import NamedTuple
+
+from functional import byoo as b
+
+
+@dataclass(frozen=True)
+class Act:
+    """A draft or a proposal: an action's name, a case and parameter values."""
+
+    action: str
+    case: str | None = None
+    params: Mapping[str, object] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class Ruling:
+    """A verdict: permit, refused or not evaluated; its kinds (or reason), names, warnings and reads.
+
+    Each warning is a kind (``"not met"`` or ``"cannot be determined"``) with a guard's name.
+    """
+
+    status: str
+    kinds: tuple[str, ...] = ()
+    names: tuple[str, ...] = ()
+    warnings: tuple[tuple[str, str], ...] = ()
+    reads: Mapping[str, Mapping[object, object]] = field(default_factory=dict)
+
+
+PERMIT = Ruling("permit")
+SKIPPED = Ruling("not evaluated", ("an earlier stage ended the action",))
+
+
+def refused(found: list[tuple[str, str]], **kw: object) -> Ruling:
+    """A refusal of the kinds found, each with the declared name it concerns."""
+    return Ruling("refused", tuple(k for k, _ in found), tuple(n for _, n in found), **kw)  # type: ignore[arg-type]
+
+
+def ended(*rulings: Ruling) -> Ruling | None:
+    """``not evaluated`` if a ruling read is not a permit: an earlier stage ended the action."""
+    return SKIPPED if any(r.status != "permit" for r in rulings) else None
+
+
+@dataclass(frozen=True)
+class Who:
+    """A verified actor, with its claims."""
+
+    subject: str
+    claims: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Pos:
+    """A position: a stage, its AICC step or none, and a status."""
+
+    stage: str
+    step: str | None = None
+    status: str = "open"
+
+
+@dataclass(frozen=True)
+class Read:
+    """An observed value with its record's token, its source and its time (spec 1.1): the system the
+    adapter read it from, and the index n of the step that read it."""
+
+    value: object
+    token: int
+    source: str
+    time: int
+
+
+@dataclass(frozen=True)
+class Belief:
+    """The belief x̂ a condition reads: the proposal's case, every position σ, the observation ξ̂
+    and y, the last measurement: None before one, or where no C-K4 condition read brings it."""
+
+    case: str | None
+    positions: Mapping[str, Pos | None]
+    observation: Mapping[tuple[str, str], Read]
+    measured: tuple | None
+
+
+class Queries(NamedTuple):
+    """OracleInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
+
+    now: object
+    as_if: object | None
+    reads: Mapping
+
+
+class Estimated(NamedTuple):
+    """Estimate: L̂ and Δ, with the reads."""
+
+    l_hat: tuple
+    delta: tuple
+    reads: Mapping
+
+
+class Measurement(NamedTuple):
+    """Losses: L(x̂), each loss against its tolerance, with the reads."""
+
+    values: tuple
+    within: tuple
+    reads: Mapping
+
+
+@dataclass(frozen=True)
+class Permit:
+    """A permit: the proposal, the reads its checks relied on, the warnings, and any losses."""
+
+    proposal: Act
+    reads: Mapping[str, Mapping[object, object]]
+    warnings: tuple[tuple[str, str], ...] = ()
+    losses: object = None
+
+
+@dataclass(frozen=True)
+class Refusal:
+    """The refusals, as (check, kinds, names), in decide's order; the stages not evaluated."""
+
+    proposal: Act | None
+    refusals: tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]
+    skipped: tuple[tuple[str, str], ...] = ()
+
+
+@dataclass(frozen=True)
+class Shock:
+    """A step's disturbances: outside change to records, and the systems' disposition."""
+
+    change: Mapping[tuple[str, str], object] = field(default_factory=dict)
+    disposition: str = "answer"
+
+
+@dataclass(frozen=True)
+class HeldState:
+    """The held state (σ, y, n): each held case's position or none, the last measurement, the index."""
+
+    sigma: Mapping[str, Pos | None]
+    y: object = None
+    n: int = 0
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """The systems' answer: landed, no write, stale or cannot be determined; the variables written."""
+
+    kind: str
+    written: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class Reply:
+    """Reply's result: the decision with the answer."""
+
+    decision: Permit | Refusal
+    answer: Outcome | None
+
+
+@dataclass(frozen=True)
+class Event:
+    """A raw event: its kind, case, index, actor and roles, and its payload.
+
+    ``reported`` is true only for an event :func:`reported` raised from an adapter's report, so
+    that :func:`entry` persists it as observed whatever its kind: E_D need not be disjoint from the
+    base's kinds.
+    """
+
+    kind: str
+    case: str | None
+    n: int
+    actor: Who | None
+    roles: frozenset[str] | None
+    payload: Mapping[str, object]
+    reported: bool = False
+
+
+@dataclass(frozen=True)
+class Report:
+    """An outside change an adapter reports: its domain event kind, in E_D, its case and the change."""
+
+    kind: str
+    case: str | None
+    change: Mapping[str, object] = field(default_factory=dict)
+
+
+def reported(reports: tuple[Report, ...] | None, n: int) -> tuple[Event, ...]:
+    """The E_D events raise events raises from observe's reports at index n, one per report.
+
+    No actor made an outside change, so its event carries neither actor nor roles (spec 2.4). Each
+    is marked reported, so that :func:`entry` persists it with provenance ``"observed"``: an
+    adapter observed the change, and ``"reported"`` is an operator's report with evidence (R-8).
+    """
+    return tuple(Event(r.kind, r.case, n, None, None, dict(r.change), True) for r in reports or ())
+
+
+@dataclass(frozen=True)
+class Envelope:
+    """Env(e): an id from content, the case, the index as time, the actor and roles, the versions in
+    force, the kind, the content hash H and the provenance (spec 2.4, C-B3)."""
+
+    id: str
+    case: str | None
+    n: int
+    actor: Who | None
+    roles: frozenset[str] | None
+    versions: Mapping[str, str]
+    kind: str
+    hash: str
+    provenance: str
+
+
+@dataclass(frozen=True)
+class Entry:
+    """A persisted entry z_e = (Env(e), payload)."""
+
+    env: Envelope
+    payload: Mapping[str, object]
+
+
+PROVENANCES = ("landed", "observed", "reported", "deviation")
+"""What an entry's provenance may be (C-B3.2)."""
+_PROVENANCE = {"landing": "landed", "measurement": "landed", "deviation": "deviation"}
+
+
+def canonical(v: object) -> object:
+    """The type-tagged, JSON-ready form of a value that H serialises.
+
+    None, booleans, integers, floats and strings stand for themselves, so ``1`` and ``1.0``, and
+    ``True`` and ``1``, hash differently. Sequences are tagged ``"seq"``, mappings ``"map"`` and
+    sets ``"set"``, the last two sorted, so neither order counts and no two kinds collide; bytes are
+    ``"bytes"`` with their hex, and a dataclass ``"dc"`` with its name and fields.
+
+    Raises
+    ------
+    TypeError
+        For any other value: nothing is serialised by ``repr``.
+    """
+    if v is None or isinstance(v, str | bool | int | float):
+        return v
+    if isinstance(v, bytes):
+        return ["bytes", v.hex()]
+    if is_dataclass(v) and not isinstance(v, type):
+        return [
+            "dc",
+            type(v).__name__,
+            [[f.name, canonical(getattr(v, f.name))] for f in fields(v)],
+        ]
+    if isinstance(v, Mapping):
+        return ["map", sorted(([canonical(k), canonical(x)] for k, x in v.items()), key=_dump)]
+    if isinstance(v, set | frozenset):
+        return ["set", sorted((canonical(x) for x in v), key=_dump)]
+    if isinstance(v, tuple | list):
+        return ["seq", [canonical(x) for x in v]]
+    raise TypeError(f"{type(v).__name__} has no canonical form")
+
+
+def _dump(v: object) -> str:
+    return json.dumps(v, separators=(",", ":"), allow_nan=False)
+
+
+def _h(env: Envelope, payload: Mapping[str, object]) -> str:
+    covered = [[f.name, getattr(env, f.name)] for f in fields(env) if f.name not in ("id", "hash")]
+    return hashlib.sha256(_dump(canonical([covered, payload])).encode()).hexdigest()
+
+
+def entry(
+    e: Event,
+    payload: Mapping[str, object] | None = None,
+    *,
+    versions: Mapping[str, str] | None = None,
+    provenance: str | None = None,
+) -> Entry:
+    """Persist an event: its envelope and payload, the event's own payload by default.
+
+    The provenance is by default observed for an event raised from an adapter's report (C-B3.2),
+    and otherwise the event kind's: landed for a landing or a measurement's landing, deviation for
+    a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
+    JSON serialisation of :func:`canonical` applied to every envelope field but the id and H, and
+    to the payload; the id is ``"z-"`` and H's first 16 hex digits. Both come from content alone,
+    so equal events give equal entries. The predecessor link (C-B3.8, provisional) is not kept.
+    The schema version of C-B3's logical table, which versions the hash's byte form, is a matter
+    for the logical level.
+
+    Raises
+    ------
+    ValueError
+        If the provenance is not one of :data:`PROVENANCES`, or a float in the content is not
+        finite.
+    TypeError
+        If the content holds a value with no canonical form.
+    """
+    payload = e.payload if payload is None else payload
+    if provenance is None:
+        provenance = "observed" if e.reported else _PROVENANCE.get(e.kind, "observed")
+    if provenance not in PROVENANCES:
+        raise ValueError(f"provenance {provenance!r} is not one of {PROVENANCES}")
+    env = Envelope("", e.case, e.n, e.actor, e.roles, dict(versions or {}), e.kind, "", provenance)
+    h = _h(env, payload)
+    return Entry(replace(env, id=f"z-{h[:16]}", hash=h), payload)
+
+
+def intact(z: Entry) -> bool:
+    """Whether an entry's envelope and payload still give its hash H and id."""
+    h = _h(z.env, z.payload)
+    return z.env.hash == h and z.env.id == f"z-{h[:16]}"
+
+
+def _refusal_or(*types: type):
+    """A value of the types, none, or a Ruling that refuses or was not evaluated: never a permit."""
+    return lambda v: (
+        v is None or isinstance(v, types) or (isinstance(v, Ruling) and v.status != "permit")
+    )
+
+
+def _is(*types: type, none: bool = False):
+    return lambda v: (none and v is None) or isinstance(v, types)
+
+
+def _all(t: type):
+    return lambda v: isinstance(v, tuple) and all(isinstance(e, t) for e in v)
+
+
+def _reads(v: object) -> bool:
+    """None, or a mapping of reads, each with its token, source and time (spec 1.1)."""
+    return v is None or (isinstance(v, Mapping) and all(isinstance(r, Read) for r in v.values()))
+
+
+CONFORMS = {
+    b.Credential: _is(str), b.Draft: _is(Act), b.Proposal: _is(Act, none=True),
+    b.Verdict: _is(Ruling), b.Actor: _is(Who, none=True), b.RoleSet: _is(frozenset, none=True),
+    b.Positions: _is(Mapping, none=True), b.Observation: _reads,
+    b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
+    b.Reports: lambda v: v is None or _all(Report)(v),
+    b.OracleInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),
+    b.Estimate: _refusal_or(tuple), b.Losses: _refusal_or(tuple),
+    b.Decision: _is(Permit, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),
+    b.Held: _is(HeldState), b.Answer: _is(Outcome, none=True), b.Result: _is(Reply),
+    b.Events: _all(Event), b.Payloads: _is(tuple), b.Entries: _all(Entry),
+}  # fmt: skip
+"""A predicate per data type of byoo's step."""
+
+CONSTANTS = {"{none}": frozenset({"none"}), "permit": PERMIT, "no query": (), "none": None}
+CONSTANTS["the empty family"] = ()
+"""The value of each null filling's words in :func:`functional.byoo.minimal`."""
+
+_CHECKS = {"intake": "intake", "identity": "identify", "role": "role check", "state": "state check"}
+_CHECKS["rule"] = "rule check"
+
+
+def decide(i: Mapping[str, object]) -> dict[str, object]:
+    """The base's decide: a permit if every check permits, else the refusals in the fixed order.
+
+    The order is intake, identify, role check, state check, rule check, then a refusal on
+    ``losses``, raised by loss evaluation. When intake or identify ends the action, every later
+    check is reported not evaluated, a null-filled one included, whatever constant it gives. A
+    permit carries the reads of every verdict, the rule check's (and so the estimate's) included,
+    and of the losses where they carry ``reads``, so that land stale-tests them all (DEP-11).
+    """
+    rulings = [(check, i[port]) for port, check in _CHECKS.items()]
+    if isinstance(losses := i["losses"], Ruling):
+        if losses.status == "permit":
+            raise TypeError("a permit is not a value of the losses port")
+        rulings.append(("loss evaluation", losses))
+    end = next((k for k, (_, r) in enumerate(rulings[:2]) if r.status != "permit"), None)
+    if end is not None:  # intake (0) or identify (1) ended the action
+        rulings = [(c, r if k <= end else SKIPPED) for k, (c, r) in enumerate(rulings)]
+    if all(r.status == "permit" for _, r in rulings):
+        reads: dict[str, dict] = {}
+        for r in [r.reads for _, r in rulings] + [getattr(losses, "reads", {})]:
+            for key, value in r.items():
+                reads.setdefault(key, {}).update(value)
+        warnings = tuple(w for _, r in rulings for w in r.warnings)
+        return {"decision": Permit(i["proposal"], reads, warnings, losses)}
+    found = tuple((c, r.kinds, r.names) for c, r in rulings if r.status == "refused")
+    skipped = tuple((c, r.kinds[0]) for c, r in rulings if r.status == "not evaluated")
+    return {"decision": Refusal(i["proposal"], found, skipped)}
+
+
+def reply(i: Mapping[str, object]) -> dict[str, object]:
+    """The base's reply: the decision with the answer."""
+    return {"result": Reply(i["decision"], i["answer"])}
+
+
+BASE = {"base": {"decide": decide, "reply": reply}, "constants": CONSTANTS, "conforms": CONFORMS}
+"""The keyword arguments :func:`functional.evaluate.run` takes for byoo's step."""

@@ -1,0 +1,18 @@
+FRESH REVIEW, WP14-U5r: the fit check's contract revisions (staffed by the ACE, 26 Dec 2026)
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
+
+THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-U5r, branch WP14-U5r, commit 4c0b23c5, against base 584c914e (the reviewed U5). Four contract files, +19/-16. The writer's brief: work-packages/briefs/wp14/wp14-u5r-brief.txt (on dev; read with `git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:<path>`). The ACE's rulings: origin/dev:work-packages/WP14-decisions.md, rows 07:03 and after.
+
+JUDGE AGAINST: WP14 R-2 to R-4 for the revised and added clauses, and the revision table in notes/mission-2/architecture/fit-check.md section 5 (R1 to R9).
+
+CHECK:
+1. Each row R1 to R9 is made as the table states, at the clause it names, and no other clause changed (`git diff 584c914e 4c0b23c5`).
+2. Each touched contract shows version 0.2 once; untouched ones stay 0.1 (ruling 1).
+3. New invariants C-P1.8 and C-P2.10 carry a trace and a test form (R-2).
+4. R1 (derived kind) adds no block and no core function, its value computed outside the core (ruling 3). R7/R8 (start action) add no declaration form: the base knows a start action by where it is declared (ruling 4). Judge whether either adds a part, coupling, block or term the architecture lacks (R-4); a term not in terms.md is a finding, not a block, if it names an existing thing.
+5. Nothing physical is chosen (R-3).
+6. The common brief's checks, with the diff against 584c914e (contract files only).
+Bound to the changed lines. Stale Status lines and README's version rule are WP14-TIDY's, not findings here.
+
+REPLY: as the common brief's REVIEWER REPLY.

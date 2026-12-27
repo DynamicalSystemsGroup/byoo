@@ -1,5 +1,7 @@
 # The operating surface: design note
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 | | |
 |---|---|
 | **Deliverable** | WP6f D-2 (unit U3): the functions F-1 to F-14 mapped to surface operations and to the base's API, how the adapters are derived from the declarations, OD1's mechanism written, and the needs raised (`docs/surface/needs.md`) |

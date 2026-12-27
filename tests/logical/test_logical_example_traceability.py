@@ -1,0 +1,282 @@
+"""R-2 and R-3 on the traceability example (WP14d-U7b).
+
+The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
+the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
+at every step, the same value on every port the functional step has: decisions, writes (the world), events,
+persisted entries, replies, and the logging stores.
+"""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from pathlib import Path
+
+import pytest
+from functional.base import BASE as BASE_OLD
+from functional.base import Act, HeldState, Shock
+from functional.evaluate import Evaluator
+from functional.examples.traceability import (
+    GUARDS,
+    Ev,
+    Office,
+    Req,
+    Trace,
+    all_evidenced,
+    shortfall,
+    untraced,
+)
+from logical.components import BASE
+from logical.declarations import Action
+from logical.examples import traceability as lx
+from logical.slots import fills_only_slots
+
+REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
+REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}
+X0 = {"world": {("c1", "requirements"): (REQS, 1)}, "held": HeldState({"c1": None, "c2": None})}
+EVIDENCE = {"R1": Ev("ev-1", 0.97, 1), "R2": Ev("ev-2", 4.0, 1)}
+TO_ATTEST = [
+    ("ash", "open", "c1"),
+    ("ash", "record", "c1", {"evidence": EVIDENCE}),
+    ("ash", "submit", "c1"),
+    ("ivy", "pass", "c1"),
+]
+ATTEST = ("eli", "attest", "c1", {"attestation": "Meets intent; R2 accepted at 4.0"})
+MEASURE = ("eli", "a_y", None)
+REOPEN = ("eli", "reopen", "c1")
+MOVED = Shock({("c1", "requirements"): REVISED})
+STALE_ATTEST = [*TO_ATTEST, (*ATTEST, MOVED)]
+FRESH = {"evidence": {**EVIDENCE, "R1": Ev("ev-3", 0.995, 2)}}
+PARTIAL = ("ash", "record", "c1", {"evidence": {"R1": EVIDENCE["R1"]}})
+BARE = [
+    ("ash", "open", "c2"),
+    ("ash", "submit", "c2"),
+    ("ivy", "pass", "c2"),
+    (*ATTEST[:2], "c2", ATTEST[3]),
+]
+SCRIPTS = {
+    "to closed and measured": [*TO_ATTEST, ATTEST, MEASURE],
+    "wrong roles and stages": [
+        *TO_ATTEST,
+        ("ash", *ATTEST[1:]),
+        ("ivy", *ATTEST[1:]),
+        ("ash", "a_y", None),
+        ("ivy", "a_y", None),
+        ("ash", "open", "c9"),
+        ("ash", "reopen", "c1"),
+        ("eli", "record", "c1", {"evidence": {}}),
+    ],
+    "engineer early": [*TO_ATTEST[:2], ATTEST, ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")],
+    "partial and absent evidence": [TO_ATTEST[0], PARTIAL, *TO_ATTEST[2:], ATTEST]
+    + [TO_ATTEST[0], *TO_ATTEST[2:], ATTEST],
+    "no requirements record": BARE,
+    "blank attestation": [*TO_ATTEST, ("eli", "attest", "c1", {"attestation": ""})],
+    "stale attest, re-check": [*STALE_ATTEST, ATTEST, ("ash", "reopen", "c1")],
+    "reopen without a change": [*TO_ATTEST, ATTEST, REOPEN],
+    "outside change reported, one rerun record": [
+        *STALE_ATTEST,
+        REOPEN,
+        ("ash", "record", "c1", FRESH),
+        *TO_ATTEST[2:],
+        ATTEST,
+    ],
+    "no change, then measurement": [*TO_ATTEST, ATTEST, MEASURE],
+    "reported once over two steps": [*STALE_ATTEST, ATTEST, REOPEN],
+    "unverified request ends the step": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
+    "reported on a step about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
+    "measurements": [MEASURE, *TO_ATTEST, MEASURE, (*ATTEST, MOVED), MEASURE],
+    "measurement stale on a changed record": [
+        *TO_ATTEST,
+        (*MEASURE, MOVED),
+        (*MEASURE, Shock({("c2", "requirements"): REQS})),
+    ],
+    "malformed drafts": [
+        ("ash", "open", "c1", {"x": 1}),
+        ("ash", "publish", "c1"),
+        ("ash", "a_y", "c1"),
+        ("ash", "a_y", None, {"x": 1}),
+        ("ash", "open", "c1"),
+    ],
+    "logging with refusals": [
+        *STALE_ATTEST,
+        REOPEN,
+        ("ivy", "submit", "c1"),
+        ("zed", "open", "c2"),
+    ],
+    "silent systems": [*TO_ATTEST, (*ATTEST, Shock(disposition="no answer"))],
+}
+VARIANTS = {
+    "default": {},
+    "rules gone": {"rules": {}},
+    "record elementwise": {"rules": {"record": "elementwise"}},
+    "bad game": {
+        "guards": {**GUARDS, "attest": (("MUST", all_evidenced), ("MUST NOT", all_evidenced))}
+    },
+    "no operator grants": {"grants": frozenset()},
+}
+
+
+def scaled(cases):
+    """A shortfall oracle whose values fall between epsilon 0.5 and 0.6."""
+    return 0.55 * shortfall(cases)
+
+
+def malformed(cases):
+    """An oracle whose output is none of a non-negative number: refused (F-B29)."""
+    return -1
+
+
+def counted(cases):
+    """An oracle that gives an integer where a real is read."""
+    return int(shortfall(cases))
+
+
+def at_epsilon(cases):
+    """An oracle that gives exactly the shortfall's tolerance (0.5): not over it."""
+    return 0.5
+
+
+def tiny(cases):
+    """An oracle that gives a value in (0, 0.1], over the untraced tolerance (0) and under the shortfall's."""
+    return 0.05
+
+
+ORACLES = {
+    "exactly the tolerance": (at_epsilon, at_epsilon),
+    "a value in (0, 0.1]": (tiny, tiny),
+    "scaled shortfall": (untraced, scaled),
+    "a malformed output": (untraced, malformed),
+    "integer outputs": (counted, counted),
+}
+OVER_EPSILON = ("measurements", "to closed and measured", "no change, then measurement")
+
+
+def ask(who, action, case, params=None, shock=None):
+    draft = Act(action, case, params or {})
+    return {
+        "request": {"credential": f"tok-{who}", "draft": draft},
+        "disturbance input": {"disturbance": shock or Shock()},
+    }
+
+
+def pair(verbose=True, oracles=None, **kw):
+    """The functional office and the reduced one over the same instance slots.
+
+    A default variant leaves the reduced class to its own tables; a varied one gives both the same values.
+    """
+    extra = {} if oracles is None else {"oracles": oracles}
+    old = Office(Trace(**kw), verbose=verbose, **extra)
+    new = Office(Trace(**kw), verbose=verbose, **extra)
+    return old, old.binding(), new, lx.board(new, lx.trace(**kw) if kw else None)
+
+
+def step_both(a, b, x, y, move):
+    shock = None
+    if isinstance(move[-1], Shock):
+        *move, shock = move
+    x, vx = a.step(x, ask(*move, shock=shock))
+    y, vy = b.step(y, ask(*move, shock=shock))
+    assert x == y
+    assert {k: vy[k] for k in vx} == vx
+    return x, y
+
+
+def drive(old_binding, new_binding, moves, x0=X0):
+    a, b = Evaluator(old_binding, **BASE_OLD), Evaluator(new_binding, **BASE)
+    x = y = x0
+    for move in moves:
+        x, y = step_both(a, b, x, y, move)
+
+
+def same_stores(old, new):
+    assert new.store == old.store
+    assert new.stores == old.stores
+    assert new.seen == old.seen
+
+
+@pytest.mark.parametrize("script", SCRIPTS)
+@pytest.mark.parametrize("variant", VARIANTS)
+@pytest.mark.parametrize("verbose", [True, False])
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(
+    verbose, variant, script
+):
+    old, ob, new, nb = pair(verbose, **VARIANTS[variant])
+    drive(ob, nb, SCRIPTS[script])
+    same_stores(old, new)
+    assert bool(old.store) == (verbose and bool(SCRIPTS[script]))
+
+
+@pytest.mark.parametrize("script", OVER_EPSILON)
+@pytest.mark.parametrize("oracles", ORACLES)
+def test_other_oracles_give_the_same_values_on_every_port(oracles, script):
+    """The oracles are bound slots: the losses' conditions and tolerances read their outputs alike."""
+    old, ob, new, nb = pair(oracles=ORACLES[oracles])
+    drive(ob, nb, SCRIPTS[script])
+    same_stores(old, new)
+
+
+def test_late_landings_give_the_same_values():
+    """The functional test's checks of the positions read being stale-tested, on both bindings."""
+    _, ob, _, nb = pair()
+    ev = [Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)]
+    x = [e.step(X0, ask(*TO_ATTEST[0]))[0] for e in ev]
+    for m in TO_ATTEST[1:3]:
+        x = [e.step(s, ask(*m))[0] for e, s in zip(ev, x, strict=True)]
+    later = [e.step(s, ask(*TO_ATTEST[3]))[0] for e, s in zip(ev, x, strict=True)]
+    got = [
+        e.step(s, ask("ivy", "redirect", "c1"), late=lt)
+        for e, s, lt in zip(ev, x, later, strict=True)
+    ]
+    assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "stale"
+    assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
+    other = [e.step(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
+    got = [
+        e.step(s, ask("ivy", "redirect", "c1"), late=o)
+        for e, s, o in zip(ev, x, other, strict=True)
+    ]
+    assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "no write"
+    assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
+
+
+def test_a_rule_refusal_reads_the_same_on_both_bindings():
+    """An elementwise rule on record refuses a rising estimate (inform only never does)."""
+    _, ob, _, nb = pair(rules={"record": "elementwise"})
+    drive(ob, nb, TO_ATTEST[:2])
+    ev = Evaluator(nb, **BASE)
+    x, _ = ev.step(X0, ask(*TO_ATTEST[0]))
+    _, values = ev.step(x, ask(*TO_ATTEST[1]))
+    assert values["decide.decision"].refusals == (
+        ("rule check", ("improvement rule broken",), ("record",)),
+    )
+
+
+def reading():
+    """The class with ``view``, a read of the requirements and the evidence, granted to the engineer."""
+    base = lx.trace(grants=lx.GRANTS | {("engineer", "view", "*")})
+    view = Action("view", frozenset(), (None, *lx.SCOPE), kind="read", rel=frozenset(lx.BETA))
+    return replace(base, actions=(*base.actions, view))
+
+
+def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
+    decl = reading()
+    ev = Evaluator(lx.board(Office(), decl), **BASE)
+    x = X0
+    for move in TO_ATTEST[:2]:
+        x, _ = ev.step(x, ask(*move))
+    nxt, v = ev.step(x, ask("eli", "view", "c1"))
+    seen = v["observe.observation"]
+    assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
+    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
+
+
+def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
+    _, ob, _, nb = pair()
+    old, new = ob.reduce(), nb.reduce()
+    assert {b.name for b in old.blocks} <= {b.name for b in new.blocks}
+    assert nb.nulls == ob.nulls and not nb.folded
+
+
+SOURCE = Path(lx.__file__)
+
+
+def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
+    assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []

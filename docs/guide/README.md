@@ -1,5 +1,7 @@
 # The user's set
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 byoo documents each kind of user reads, and which of them each user is given. Start with the getting-started path for your process kind; the other documents are for when you need them.
 
 A document marked "coming" is not written yet and has no link.

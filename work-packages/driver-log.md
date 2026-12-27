@@ -168,6 +168,42 @@ As of Fri 25 Dec 2026, 07:23 (step-back). The board and `work-packages/briefs/pm
 - Rule: records are pushed to dev only when no needed run is pending; the PM's handover push waits for the merge's run (PM7's lesson).
 - Stale state: 2 worktrees (main, COUNT-BACKSTOP). Eleven old local branches from the first mission hold unmerged commits (TQ1-U5b3, WP6b-A14f*, WP6b-A6c-2*, WP6e-U2k, gate37, 43, 45, 46). They are kept: deleting unmerged work is not needed, and they cost nothing. PM7's guards (71346, 71347) run until PM8 replaces them. The idle PM sessions stay (his choice, not re-asked); PM7 joins them.
 
+**Step-back Fri 25 Dec 2026, 21:23, measured (since 19:23):**
+- Landed on dev: WP9b (083c6226; writer, cold review, one fix round), FRONT-RECORDS (987937b5, from WP9b's G-7), M4's reviewer's guide and INDEX rows (9a676d9e). 9 commits; no gate.
+- Accepted: WP9b (3cd9396e). Phase 0's critical path is complete; M4 waits only on dev's CI on 9a676d9e (run 51873895660: 7 of 8 jobs green, s2-domain running since 20:29). The last completed green run is on e89f6b67.
+- Units (phase 0): 3 left at 19:23; FRONT-RECORDS added and landed; WP9b landed; 2 left, both off M4's path (COUNT-BACKSTOP reviewed, merged with dev locally; COUNT-UNREADABLE written, 68cec556, in fresh review). Remaining went down.
+- PM8 started at 21:16 (the chief engineer started its card). Its guards replaced PM7's by PID. It staffs gate65 (the two count units) and WP13's scope (draft d1dbea4d, in a fresh check).
+- Rounds: WP9b one round as its scope allows; no unit near a third failed round.
+- Load under 4.
+
+**Strategy and calls:**
+- Working: when no PM was running, the ACE ran WP9b itself with a writer and a cold reviewer in a worktree, and the critical path closed in about 40 minutes. Call: the ACE may staff a critical-path unit directly while no PM is running, under its approved scope, with the same writer, reviewer and record rules.
+- CI: a push does not cancel a run already in progress (\`cancel-in-progress: false\`); it replaces only a pending one. So records may be pushed while the run a gate needs is in progress, but not while it is pending.
+- M4: the PR opens from \`milestone/m4\` at 9a676d9e when that run is green. Records landing on dev afterwards are not in M4.
+- Stale state cleaned: the ACE's scratchpad from 283 MB to 39 MB (the reviewers' fresh clones). Worktrees: 4, each live (COUNT-BACKSTOP, COUNT-UNREADABLE, WP13-scope, main). The idle PM sessions stay.
+
+**Step-back Fri 25 Dec 2026, 23:23, measured (since 21:23):**
+- M4 opened: PR #35 from \`milestone/m4\` at 9a676d9e, 8 checks green, mergeable; waiting on the chief engineer's merge.
+- Merged into dev: gate65 (41bf7bba: COUNT-BACKSTOP, COUNT-UNREADABLE). 13 commits.
+- Units (phase 0, none on M4's path): 3 at 21:45; COUNT-CORE-EMPTY added; gate65 merged 2; 2 left, both in gate66 (COUNT-PY314 two rounds; COUNT-CORE-EMPTY one, no fixes). Gate66's Linux run has been going 40 minutes; its macOS fast tier takes about 47.
+- WP13's scope: drafted, fresh-checked (2 blocking and 8 minor findings fixed), sound; not approvable while OD1, the minimum-viable-product cut, is open. Put to the chief engineer with M4's opening, with a recommendation (a).
+- CI: dev's last completed run not cancelled is green (7d4090e4). Load under 3.
+
+**Strategy and calls:**
+- Lesson: the count script took five units and about four hours of review rounds on edge cases that could not change its measure. Rule (now general): when a tool's reviews start finding only cases that cannot change what it measures on a real repository, the ACE freezes its list and later reviews are bounded to that measure. Apply it at the first such find, not the fourth.
+- The work now waits on the chief engineer: M4's merge and OD1. Nothing else is on a critical path. WP13's U1 and U2 would not depend on OD1, but the scope gate does not open with an open item, so phase 2 does not start on a partial approval.
+- Stale state: 5 worktrees, each live (gate66's tree and its two units, WP13-scope, main); cleaned when gate66 merges. Scratchpad 39 MB. PM8 is fresh (started 21:16) and idles after gate66; no rotation. The idle PM sessions stay.
+
+**Step-back Sat 26 Dec 2026, 01:23, measured (since 23:23):**
+- Merged into dev: gate66 (14dc6f6e: COUNT-PY314, COUNT-CORE-EMPTY), partial re-gate, macOS fast tier 47 minutes, Linux green. 3 commits.
+- Phase 0 units: 0 (from 2). The count script's list is closed.
+- Open: M4, PR #35, green and mergeable, waiting on the chief engineer's merge; WP13's scope, waiting on OD1 (the minimum-viable-product cut). No other unit, review or gate is open.
+- CI: dev green on 54b0d786. Load about 2.
+
+**Strategy and calls:**
+- Remaining went to zero; phase 0's work is done except his merge. Nothing can be started without him: WP13 needs OD1, and nothing else in phase 2 precedes WP13.
+- Stale state: 2 worktrees (main, WP13-scope, both live); no \`ci/\` branches; scratchpad 38 MB. PM8 is idle with its handover written (54b0d786); its two guards (pids 66231, 66235) run. No rotation now: the phase-boundary drain comes when M4 merges, and a fresh PM for phase 2 is proposed then, so phase 2 starts on a clean context.
+
 
 
 **PM rotation** is done by **draining**: the old PM starts nothing new and only finishes, gates and merges its in-flight
@@ -224,3 +260,288 @@ From 22 Dec, the ACE's calls are recorded as rows in the packages' decisions fil
 - Mon 21 Dec 2026, 20:25: WP6c accepted by the ACE at 2db20664 (fast check rc 0; review R-4 and R-6 complete). Leftovers F-8, F-8b to WP6e; F-9 to WP6d. WP6d's scope can start.
 - Mon 21 Dec 2026, 22:02: WP6d accepted by the ACE at f7e980ca (fast check rc 0; 0 problem cells). UC-5 and E-4 leftovers to WP6e.
 - Tue 22 Dec 2026, 02:18: WP6 accepted by the ACE at ebf254db (own `check.sh --full` rc 0: root 2888 passed, 0 skipped with the clone set; SCAT 5757/26/5783 equals the baseline). Needs routed to WP6b and WP7. WP6b's scope can start.
+
+**Step-back Sat 26 Dec 2026, 03:23, measured (since 01:23):**
+- The chief engineer merged M4 (6fcc98f9, about 02:3x); main merged back into dev (e883d48e), behind 0. Phase 0 closed. PM8 drained; OD1 answered (a) on one question; WP13's scope approved (e4688db7); PM9 started from the ACE's card.
+- WP13 in about 45 minutes of PM9's time: 7 units (U1 to U6 and WP13-TIDY, added from U5's review), all written and passed fresh review. Sizes: U1 223 lines, U2 318, U3 336, U4 287, U5 209, U6 366, TIDY 4. Rounds: U1 one note round; U2 failed round 1 on one citation, then passed; U3, U4, U5 and U6 one fix round each; TIDY failed round 1 on a citation PM9's brief introduced, then passed. No unit near a third round.
+- Merged into dev from WP13: none yet. Gate68 (U1 to U4) has its macOS fast tier about 22 minutes in, Linux 5 of 8 green; gate69 (U5, TIDY, U6) Linux running, resting on gate68's fast tier. 15 commits on dev.
+- Load about 5; dev's CI: run on 5d8062a8 in progress.
+
+**Strategy and calls:**
+- The parallel start (U2 to U4 from U1's reviewed commit, U5 from a merge of U1 to U4) worked: writing ran ahead of the gates, and the gates are the critical path now.
+- ACE calls this window: the clone rule spelled out in every brief (U3's writer ran commands inside \`gds-core\`; nothing written); robustness checks bounded to a rerunnable method and flip points; gate67 folded into gate68 (two fast tiers were halving each other); gate69 rests on gate68's fast tier (its diff is under \`notes/\`, which no test reads). One lapse: the robustness call was sent a moment before its record was pushed; the record says so.
+- Rule: one macOS fast tier at a time; a records-only gate under \`notes/\` rests on the previous gate's fast tier.
+- Stale state: 10 worktrees, all live (gate68, gate69, U1 to U6, TIDY, main); cleaned as the gates merge. Scratchpad 38 MB. PM9 is fresh (since about 02:45); no rotation. The idle PM sessions stay.
+
+**Step-back Sat 26 Dec 2026, 05:23, measured (since 03:23):**
+- Merged into dev: gate68 (U1 to U4) and gate69 (U5, TIDY, U6) at 3d7f3b11, 14 files, 1,745 lines; gate70 (WP13-TIDY2) with the acceptance review at 259ac2a2. Gate68's macOS fast tier: 27,373 passed, about 48 minutes; Linux runs about 50 to 60 minutes each.
+- WP13: 8 units in all (U1 to U6, TIDY, TIDY2), each one fix round, none near a third. Acceptance review written and re-checked: accept, G-4 (dev's CI) the only gap; run 51931702038 on 41786685 in progress.
+- WP14: scope drafted (138 lines), fresh-checked READY (6 minor fixed); the ACE split U5r out of U5. Approval waits on WP13's acceptance.
+- Remaining is going down: WP13 from 7 open units to 0 open, acceptance pending on CI.
+
+**Strategy and calls:**
+- What cost time: record pushes cancelled the run acceptance needed twice (259ac2a2's by the ACE, 7957c8b0's replaced in turn). Rule: once an acceptance's CI run is pending, no one pushes to dev until it starts; a push while it is in progress is safe. Acceptance reads the run on the latest head whose diff from the accepted work is records only.
+- ACE calls: gate69 on gate68's fast tier; the units' four items; the recommendations logged; acceptance reads the accepted head's run; U5r.
+- Stale state: 1 worktree (main) plus PM9's `WP14-scope` already merged; scratchpad 38 MB. PM9 since about 02:45, carrying WP13 and WP14's scope: rotate it at WP13's acceptance, before WP14's U1, so WP14 runs on a fresh PM.
+
+## Step-back, 26 Dec 2026, 07:23 (ACE)
+
+**Measured, the last two hours (since about 05:3x):**
+- Merged into dev: WP14 U1 to U4 (gate72, e87818d5). PM9 drained at 06:45; PM10's card unstarted, so the ACE staffs WP14's units directly under the mandate (dc2cb47e).
+- Units since: U5 (163 lines, 2 rounds), U5r (+19/-16, 1 round), WP14-TIDY (+32/-33, 2 rounds; its block was the brief's), WP14-TIDY2 (+6/-6, 1 round), U6 (301 lines, in review). No unit reached a third round; no re-cut.
+- WP14: 9 units (seven scoped, TIDY and TIDY2 added for WP14's own defects); 8 written and passed or in review, 4 merged. Remaining is falling.
+- Gates: gate73 (U5) superseded by gate74 (U5, U5r, TIDY: 16b6e7c4, ruff clean, 38 record tests); gate74's Linux run started about 07:16, shards still running at 07:23. Gate73's run cancelled by the ACE at 07:23 to free runners.
+- CI: dev's last completed run is green on 4c636cb3 (06:06); every later dev run, all on records-only heads, was cancelled by a later records push (the ACE's own, six times). Load about 3.
+
+**Strategy and calls:**
+- What cost time: records pushes replacing dev's pending run. Rule (restated, binding on the ACE): records are committed at once but pushed only while dev's run is in progress, never while it is pending, so a run completes.
+- ACE calls: U5's rulings (versions minor before 1.0; no identity-filled parameter; no new declaration forms; derived kind as a property only); the role stays in the envelope (TIDY); TIDY2 for three contract lines U6 found (defects fixed, not documented).
+- Stale state cleaned: gate73's worktree, branch and ci/gate73 removed; U5 and U5r worktrees removed (their branches stay until merged). Remaining worktrees: dev, gate74, WP14-TIDY, WP14-TIDY2, WP14-U6. Old local branches gate37, gate43, gate45 and gate46 are not ancestors of dev and are kept. Scratchpad 38 MB.
+- Sessions: no PM running; PM5 to PM9 idle. The ACE's own context is the one to watch; WP14 is near its end (U6's review, one gate, acceptance), so the ACE finishes it rather than rotate mid-package.
+
+## Step-back, 26 Dec 2026, 09:29 (ACE)
+
+**Measured, the last two hours (since 07:23):**
+- Merged into dev: gate75 (WP14 U5, U5r, TIDY, TIDY2, U6; 184161f3, 07:54) and gate76 (TIDY3 and the acceptance review; 6bb5a3d1, 08:01). WP14 accepted at 6bb5a3d1 (53ac58d4). WP14 is done: 12 units, none reached a third round.
+- Added since: seven M5 review figures (b0a39d1b), the chief engineer's indirect-reach direction in the records (7bae95a7), and WP14b, the mathematical specification he asked for at 09:05 (scope 398ecc08). Its D-1 and D-2 failed the first fresh review (53 items, about 30 corrections), were rewritten (ae04da58, 2bfcfa37) and are in their second review. That is round 2 of 3; a third failure re-cuts it.
+- Remaining packages: 3 at WP14's acceptance, 4 now (WP14b added on his direction; WP15 to WP17 wait on M5). Up by scope, not stalled; the chart went to him at 09:15.
+- Gate cycle: gate75 to gate76, about 7 minutes apart on records-only heads; gate76's Linux run green.
+- CI: dev's last completed run is green on 606d63cd. The run on 53ac58d4 has been in progress since 13:35Z, one shard (s2-domain) still running after about 45 minutes, within recent runs' 50 to 85 minutes. The run on b0a39d1b is pending. Load about 3.
+
+**Strategy and calls:**
+- The CI push rule, sharpened. A push replaces only the pending run, never the one in progress. So while a run is in progress, pushing is safe even with a pending one queued: the pending run is replaced by a superset head, and the run in progress completes. The ACE's background job that waited for b0a39d1b's run to start held five records commits unpushed for about 40 minutes, against the rule that a call's record is pushed before the call is sent. It is stopped, and the commits are pushed now. The rule: push records whenever dev has a run in progress; hold only when the newest run is pending with none in progress.
+- WP14b is written by the ACE, as its scope's default says, and reviewed fresh. The first review's failure came from too little reading of the contracts' detail (C-B5.3 to C-B5.15, C-B1) before writing. The rewrite read them first.
+- Stale state: one worktree (dev). Local branches TQ1-U5b3, WP6b-A14f, WP6b-A14f1, WP6b-A14f2, WP6b-A6c-2-wip, WP6b-A6c-2a, WP6e-U2k and gate37, gate43, gate45, gate46 are local-only and not merged by ancestry (Mission 1 work landed by other merges). They are kept, unchanged since the last step-back: deleting them would lose commits that are not on the remote.
+- Sessions: no PM running. The ACE's context is the one to watch. WP14b is small and near its end, so the ACE finishes it rather than rotate.
+
+## WP14c started, Sat 26 Dec 2026, 10:49 (ACE)
+
+**Re-entry.** WP14c (the functional architecture candidate, a sub-mission) was approved by the chief engineer at 10:48 (`WP14c-decisions.md`). The scope is the anchor: `work-packages/WP14c-scope-of-work.md`. Its acceptance is his, not the ACE's. The ACE drives directly with activity agents (no PM session; one may be offered). Report to him only at the gate, to offer a PM, or when the problem must change.
+
+**Unit plan** (each unit small, reviewed fresh before merge; trade studies under `notes/mission-2/functional/trades/`):
+1. T1: the encoding's form (SysML v2 via `sysml-toolkit` and OpenSysML, `gds-core`, typed Python), spiked in a scratch uv project; then the `spec` dependency group in byoo.
+2. D-1 `conceptual.md` (statement ids) and D-3 `glossary.yaml` with its generator and R-2's test, from WP14b's glossary.
+3. D-2 `spec.md`, rebuilt from `math-spec.md` on the rulings (Δ-1, Δ-2, Δ-3, Δ-6, Δ-12, Δ-16 with OD6's verbose mode, Δ-18, null parts), in sections.
+4. D-5 `spec/functional/`: types, blocks, ports, wires, tiers; tests R-4 to R-6; the GDS translation (R-7).
+5. Worked examples with instances (minimal, letter-of-support, two catalogue classes) for R-11; D-4 requirements with R-8; D-7 figures with R-9; the synthetic game instance with R-10.
+6. D-8 the case; R-13 derivation trials; full fresh review; D-10.
+
+**Tool clones** (fresh, apart from the read-only references): scratchpad `tools/sysml-toolkit` at 15baacf, `tools/OpenSysML` at 94e7718e7d.
+
+## Step-back, Sat 26 Dec 2026, 11:23 (ACE)
+
+**Measured, the last two hours (since about 09:25):**
+- On dev: 34 commits, nearly all records: WP14b's last fixes and acceptance (10:27); the chief engineer's framing, the sub-mission and its definition of done; the WP14c scope through its decision loop (OD1 to OD6, two fresh reviews of the scope) to his approval at 10:48.
+- WP14c units since 10:48: D-1 conceptual architecture (merged); T1 encoding-form trade study (merged, an ACE call: typed Python, checked by gds-core); E1 the framework (867 lines, one review round, pass with fixes, merged); S1 spec sections 1 and 2 with the binding glossary (about 2,400 lines, 1,426 of them glossary data; one review round, pass with fixes, fixes in progress). No unit near a third round.
+- CI: dev green on 9d82020f (run about 31 minutes). The run on 16f0ed60 in progress since 15:58Z; 0953b62c pending (the first code-path change, the `spec` dependency group). Load 1.3.
+
+**Strategy and calls:**
+- Working: a writer and a developer in parallel on disjoint files, each unit reviewed fresh; both reviews found real defects (the YAML base-60 times; f's domain; G-005's block-level limit; tiers on ports and types).
+- Rule for the next spec units: about 400 lines of prose each, the glossary grown inside the same unit. S2: couplings as cross terms, and one step as blocks and wiring rules with tiers (the contract E2 implements). S3: the influence diagram and its DAG, the game reading and analysis conditions. S4: departures, correspondence, the case.
+- Remaining: packages flat at 4 (WP14c, then WP15 to WP17 re-planned after it); inside WP14c 3 of about 12 units merged, one in fix round.
+- Stale state cleaned: the scratchpad from 1.5 GB to 93 MB (the spike's environment and binary, and the OpenSysML clone, re-clonable at 94e7718e7d). One worktree. No PM session running; none needed while the ACE drives. The ACE's own context is the one to watch.
+
+## Step-back, Sat 26 Dec 2026, 13:23 (ACE)
+
+**Measured, the last two hours (since 11:23):**
+- On dev: 26 commits. WP14c units merged, each after a fresh review:
+  - spec: S1, S2 and S3 (sections 1 to 6);
+  - code: E2 (byoo's step as code), E3 with E3b (the influence map, completeness both ways), E4a-1 (the evaluator), E4a-2 (the minimal example), E4e (base fills: losses refusal, merged reads, entries with envelope and content hash), E4b (the letter-of-support class), E4d (the synthetic game instance, R-10);
+  - D-4 (the requirements table);
+  - three rounds of spec clarifications found by running the step.
+- The chief engineer's rulings: 12:09 (the base admits bad games) and 12:29 (gates on measured losses, as a coupling). Both are applied.
+- Rounds: E3 failed two rounds; its correct part merged, and the rest was cut forward as E3b, which passed. E4a-1, E4b, E4d and E4e each passed on round 2, after fixes. No unit reached a third failed round, so no re-cut.
+- Gate cycle: a fresh review takes 2 to 4 minutes; a fix round 2 to 5 minutes; a unit from brief to merge about 20 to 40 minutes.
+- Sizes: units of 650 to 730 lines (letters 733, game 731), over the guide. Accepted, because the excess is checks, not padding.
+- Open: E4c-1 (requirements-traceability class) and E4c-2 (policy-amendment class, the empty role policy), both in build.
+- CI: the last green on dev is 94e426ad (finished 18:09Z). A run on 511fe14c has been in progress since 18:09Z; 0e90f466 is pending. A run takes about 40 minutes, and pending runs are superseded. Load is 3.
+
+**Strategy and calls:**
+- Working: running the specification as code finds real gaps. Three base-fill defects and twelve spec clarifications came from running worked examples, none from reading. Fresh reviews found a major finding in four of the five units.
+- Remaining is going down: WP14c went from 9 open items at 11:23 to 7. Those 7 are:
+  - E4c-1 and E4c-2;
+  - citing the new tests in requirements.yaml;
+  - S4 (departures and correspondence);
+  - D-8 (the case);
+  - R-13 (derivation trials);
+  - the full fresh review and D-10.
+- New rules from slips this period:
+  - In zsh, never put a file list in a variable for git add; zsh does not split it, so name each file.
+  - With in-flight untracked tests in the tree, the check chain names their --ignore explicitly, so a collection error cannot hide behind a grep.
+- Stale state: one worktree (dev); the scratchpad is at 94 MB; no scratch worktrees. milestone/m1 and milestone/m2 are kept as milestone records. No PM session is running or needed while the ACE drives. The ACE's context was compacted once; re-entry is from this log and WP14c-decisions.md.
+
+## Step-back, Sat 26 Dec 2026, 15:23 (ACE)
+
+**Measured, the last two hours (since 13:23):**
+- On dev: 31 commits, 18 of them work (the rest are ACE call records).
+- WP14c units merged, each after a fresh review:
+  - E4c-1, E4c-2, E4f, E4g to E4k;
+  - S4 and S5;
+  - D-4b (requirements cite their tests), D-8 (the case) and D-10 (the review record);
+  - two rounds of derivation-trial clarifications;
+  - the full review's two halves and their fixes.
+- Rounds:
+  - D-4b, D-8 and D-10 each passed on their second round;
+  - the math review had one fix round and one re-check;
+  - the scope checklist had one fix round.
+  - No unit reached a third round, so no re-cut.
+- Gate cycle: a fresh review takes 3 to 6 minutes, a fix round 2 to 7 minutes, and a unit from brief to merge 15 to 40 minutes.
+- Sizes: every unit since 13:23 is under 600 lines. The largest are E4h's docstrings (175 added) and E4i (55).
+- CI: green on e54e2544 and 65eb158e. The run on the head, a95a807b, is in progress.
+- `check.sh --full` is running on a95a807b in a clean worktree.
+
+**Strategy and calls:**
+- Working.
+  - The derivation trials turned up 35 under-determinations over two rounds. Each is clarified or listed in 7.3.
+  - Fresh reviews found 6 major seams in the math and 2 in the record; all are fixed.
+  - Code governed wherever spec and code disagreed on a settled ruling (round-2 calls 4 and 5; check events; the positions-only variant).
+- Remaining is going down: from 7 open items at 13:23 to 1, which is R-15 (the full check and CI green on the head). After it comes the gate report.
+- Stale state:
+  - The reviewer's stalled full-check run (PID 46182) was stopped by its PID. My own run on 5e18a692 was stopped and restarted on the head, because D-10 is part of the check.
+  - One worktree is open, wt-final; I remove it when the run ends.
+  - Local branches: m1 and m2 are milestone records, merged, and kept. The 11 others are earlier missions' unmerged work and are not this package's to delete.
+  - No PM session is running, so there is nothing to rotate.
+- Rule from this period: when a call would change a wire or a type that the code and tests pin, the developer stops and reports, and the ACE re-calls with the code governing. That happened twice, both caught.
+
+## Pause point, Sat 26 Dec 2026, 15:33 (ACE)
+
+The chief engineer asked for a graceful pause of a few hours, with a candidate functional architecture at his gate if one could be ready.
+
+**State at the pause:**
+- **WP14c, the candidate, is complete at his gate**, except for R-15.
+  - The review record `work-packages/WP14c-review.md` (D-10) recommends acceptance with the readings noted, conditional on R-15.
+  - The case is `notes/mission-2/functional/README.md`.
+  - Every review finding is fixed. Battery: 324 functional tests pass.
+- **R-15 is open:**
+  - `check.sh --full` on a95a807b is running in the scratch worktree `wt-final`. Its log is `scratchpad/full_a95a807b.log`, which ends in a line `exit N` when done.
+  - The Linux CI run on a95a807b is in progress. Commits after a95a807b are records only: the driver log, the decisions files and two future-work documents.
+  - The SCAT suite is slow in its domain tests (real_loader), so a serial full run takes over an hour.
+- **Branches:** the superseded ones are archived as `archive/*` tags (MISSION-2-decisions, 15:3x). The only branches left besides dev and main are milestone/m1 to m4.
+- **Processes:** the orphaned pytest from the reviewer's stalled run (PIDs 46184 and 46188) was stopped by its PIDs. The one process left running is the full check above.
+- **Agents:** all of them are idle, and nothing is in flight.
+
+**On re-entry, in order:**
+1. Read the end of `scratchpad/full_a95a807b.log` and `gh run list --branch dev -L 3`.
+   - If both are green: fill R-15's slot in WP14c-review.md (the head SHA, the check's exit and summary line, the CI run id) in the R-15 row and the Recommendation. Commit, then run `git worktree remove --force` on wt-final.
+   - If either fails: fix forward, rerun, and say so plainly at the gate.
+2. Bring him the gate: the recommendation, the eight proposed amendments (A-1 to A-8, his to approve), and the ten readings for his attention.
+3. **After his acceptance:** the logical level is next (`notes/architecture-practice.md`, level by level). It needs a scope first.
+   - Draft it from WP14c's 7.3 (what is left to the logical level) and the breakdown, and check it fresh for drift and accretion.
+   - It goes to him for approval if he wants it, or to the ACE under the mandate if he says so.
+   - It runs overnight only on an approved scope.
+
+## Step-back, Sat 26 Dec 2026, 17:23 (ACE)
+
+**Measured, the last two hours (since 15:23):**
+- On dev: 4 commits, all records or consolidation:
+  - the archive of superseded branches as 8 `archive/*` tags, which he approved;
+  - the pause point and re-entry;
+  - the derivation trials' records kept in the repository.
+- No new WP14c unit merged. The package has been at his gate since 15:3x.
+- CI is green on the head, d5624fec (run 52005576614), and on a95a807b.
+- The local `check.sh --full` on a95a807b is at 90%, with no failures.
+- **One unit open, E4l:** `tests/functional/test_derivation_trials.py`, untracked and in build.
+  - It turns a checker into a battery test. The checker compared each trial's wire and block tables with the code's reduced steps.
+  - Reason: he asked whether the review record's "every wire recovered" was checked or assumed. It had been inferred from counts. The check now shows round 2 matches exactly and round 1 matches with the known C-K1/W-17 caveat.
+- Rounds: none failed this period.
+
+**Strategy and calls:**
+- Working: the candidate is at his gate.
+- His question exposed a claim resting on inference rather than a check. The fix is a test, plus an honest rewrite of the review record's passage once it lands.
+- Remaining: R-15's local full check, E4l, and the record's rewrite. Then his acceptance.
+- Stale state:
+  - Load spiked to 57 at 16:39, from my own backgrounded test run; it was stopped by its task id.
+  - Scratch copies removed (fr2_repo, d4br_copy, head_e4c2, fresh2), which leaves the scratchpad under 250 MB.
+  - wt-final stays until the full check ends.
+  - PM sessions PM to PM9 are idle; none is in use while the ACE drives.
+- Rule: a review record states only what a named check or test verified. An inference is labelled as one, or replaced by a check before the gate.
+
+## Step-back, Sat 26 Dec 2026, 19:23
+
+- **Measured, last two hours:** 52 commits on dev, none merged to main. All were records or drafts:
+  - the corpus audit;
+  - the body-of-work review (read-only; nothing in the repository changed);
+  - WP14c's audit wording;
+  - WP14d scope rounds;
+  - the records of his context.
+- **Accepted packages: 7 of 12, flat for two hours.** WP14c is at gate preparation, and WP14d's scope has converged as a draft (convergence check: no blocker or major).
+- **Rounds:** WP14d's draft has had six review passes: four rounds, a final check, the audit re-check, then convergence. Its last two passes found no blocker. No re-cut is needed.
+- **CI: no completed run on dev in two hours.** Five runs were cancelled, each by the next record push. Rule: record calls are committed locally and pushed in batches. A push goes out only when a call must reach him or a gate needs CI. After the audit batch, pushes are held until a run completes on the final head.
+- **Rule: his conversation is context unless he instructs** ("watercooler", and "do not take my tangents as directives"). Asides shape drafts only as marked proposals. Rows that called an aside "his direction" are corrected by the 19:0x framing row in MISSION-2-decisions.
+- **Clean-up:**
+  - the local branches milestone/m1 and m2 deleted, both merged to main;
+  - the remote milestone branches left (his);
+  - scratch copies `head` and `e4fr_mut` removed, leaving 86 MB.
+
+  One worktree, the main checkout. The PM sessions are idle, and none is in use while the ACE drives, so there is no rotation.
+- **Strategy:** it holds. The functional candidate goes to his acceptance as it stands, with FA-1 carried in WP14d (his ruling). WP14d goes to him as a DRAFT, with every item traced to its source.
+
+## Overnight plan, Sat 26 Dec 2026, 21:22 (ACE)
+
+**Re-entry:** WP14c was accepted and WP14d's scope approved by the chief engineer at 21:21 (decisions files). WP14d executes autonomously under `work-execution`, to good enough, and stops at his acceptance. Nothing goes to him before then except an amendment (scope-of-work section 6).
+
+- **Order (units of about 600 lines, each reviewed fresh, fixes forward):**
+  1. records: apply A-1 to A-13 to `MISSION-2.md`; cite the full check on 229400ba in WP14c-review R-15;
+  2. D-10 `FA-1.md` and D-7 terms; then the board (D-1), the four boundaries (D-2), crew stations (D-3);
+  3. FA-1 in `spec/functional/` with I-1 to I-5 tests (R-8, R-9);
+  4. reductions of the examples to slots (R-2, R-3), rebinding (R-10), crew in the loop (R-16);
+  5. the time-salient example (R-17) and the placement guide D-11 with its tests (R-18);
+  6. figures D-6 with the cross-step wire fix (R-11, R-12), looked at once rendered;
+  7. D-8 trace, D-9 review, R-15 on the final head.
+- **Rules held:** batch pushes (one per finished unit), CI green before the gate, record times from `date`, stage named files only, no amend, the read-only repositories untouched, nothing private committed.
+
+## Step-back, Sat 26 Dec 2026, 21:23 (ACE)
+
+- **Merged to main:** none (his act). **On dev, two hours:** 14 commits: WP14c's audit wording, three review rounds (consistency, game theory, math), the math corrections (Propositions 1 and 3; 6.4 and 6.7 premises), and the gates' records.
+- **Gates:** WP14c accepted and WP14d's scope approved by him at 21:21, about 2 h after the package went to gate preparation (19:23). **Accepted packages: 8 of 12**, up from 7 (no longer flat).
+- **Rounds:** the math needed two (finding, then re-check converged); the game-theory review one. No unit reached a third round; no re-cut.
+- **CI:** green on 229400ba (1h14m) and on 4c3ea5f5 (1h5m). Four record-only heads after 229400ba cancelled their own runs; acceptable, since the content was gated on 229400ba. The full check on 229400ba is at 91%, cited in R-15 by the PM when it ends.
+- **Stale state:** one worktree (the main checkout); no stray processes of mine beyond the full check; review agents finished. The PM was spawned at 21:2x with fresh context, so no rotation.
+- **Strategy:** holds. WP14d runs overnight under the PM, in the driver log's order, units of about 600 lines, fresh reviews, one push per finished unit.
+
+## Step-back, Sat 26 Dec 2026, 23:23 (ACE)
+
+- **Merged to main:** none. **On dev, two hours:** 17 commits; WP14d units U1 to U17 (about 20 units), 63 files and about 16,400 lines under `spec/logical`, `tests/logical` and `notes/mission-2/logical`.
+- **Done in WP14d:** A-1 to A-13 applied; D-10, D-1, D-2, D-3 records; the FA-1 step, reads, executes and the processor pattern; five examples reduced to slots; the binding seam and emulated world; seat views; the time-salient tank (R-17); crew in the loop (R-16); the placement guide (D-11, R-18); the step figures' cross-step wires fixed (looked at by the ACE). **Left:** D-7 terms check, D-8 trace, D-9 review, R-15 on the final head. Remaining work is going down.
+- **Rounds:** no unit reached a third round; no re-cut. **Sizes:** several bundles exceed the bound (cbb67f0a, 3,745 lines for three units). Rule re-stated to the PM: about 600 lines of non-test code a unit, one fresh review a unit.
+- **Rework:** a security review flagged deferred-job tickets collectable across cases; fixed by binding jobs to their case (2ed4f207), the physical-level item recorded in D-2.
+- **CI:** green on ec24afda, 00a6a3a7 (53m46s) and the driver-log head; running on 6a78af2e, U17 queued. No red.
+- **Stale state:** one worktree; branches dev and main only; scratch 207 MB (figures and logs, kept until the review). The PM has run about 2 h with delegated units; asked to keep the board re-entry-ready and to call for rotation at a quiet point.
+- **Strategy:** holds. This record is committed locally and rides the PM's next push, so as not to cancel the running CI.
+
+## Step-back, Sun 27 Dec 2026, 01:23 (ACE)
+
+- **Merged to main:** none. **On dev, two hours:** 10 commits; WP14d U18 to U24 (review-round fixes, the D-8 trace, D-9 review, the whole-package review's major) reached good enough at f576c5cc (00:12).
+- **The extra review round (his 23:27 instruction)** at f576c5cc: 1 blocker (listing evaluation consumed the sensors' change detection), 4 majors, about 14 minors (WP14d-decisions, 00:2x). Fix units U25 to U32 are open in eight worktrees with an integration branch `WP14d-int`; none merged yet. **Rounds:** no unit at a third round.
+- **Gate cycle:** WP14d good enough to its extra review's report about 30 min; the fixes since about 60 min so far.
+- **CI:** green on fa77bb7a (1h24m), confirming the worker-cap fix; red on 6a78af2e and 1baf9a88 from that one guard, before the fix. Running on f576c5cc, which the fixes will supersede.
+- **Remaining work:** down in content (D-1 to D-11 exist), but WP14d's gate moved back by the blocker; WP15's scope is approved and waits on it. Not flat.
+- **Stale state:** nine worktrees, all live fix units; ten local branches matching them; scratch 217 MB (review evidence, kept until the gate). The PM's full check on f576c5cc is now superseded; the PM is told to stop it by its own PID and run one on the post-fix head.
+- **PM context:** the PM has run about 4 h. Rotation is set for the WP14d to WP15 boundary: the board and handover are current (14f80140), and WP15 starts with a fresh PM.
+- **Strategy:** holds. The extra round earned its place: the blocker broke FA-1's first invariant and no earlier review caught it.
+
+## Step-back, Sun 27 Dec 2026, 03:23 (ACE)
+
+- **Merged to main:** none. **dev:** 7 commits in two hours, WP14d's extra-round fixes (U25 to U33) ending at b964d757; **WP15-int:** 25 commits, not yet on dev (it waits on WP14d's full check, running from the main checkout).
+- **WP14d:** the extra round's blocker and 4 majors fixed; the math re-check CONVERGED at 9a1bd504 and its new minor fixed in U33. CI green on b964d757 (40m50s); the full check there is near its end. Gate cycle from the extra round's report (00:2x) to green CI about 2 h.
+- **WP15:** started 01:52 from base b964d757. S1 to S9, PD-1 to PD-10 through three review rounds (round 3 a verification pass; no re-cut); 65 cases designed, 21 executable; tests/physical 266 passed, 6 strict xfails (PD-10's remedy); deployment, component map, trace written. **Open finding for him:** core lines already 15,029 against R-12's 14,998, and the PDs add about 1,665; the net estimate (what each component replaces) is being added.
+- **PM rotation:** the first WP15 PM drained at 81266267 for context size (03:0x); a fresh PM resumed from `pm-handover.md`. The WP14d PM retires after its full check and report.
+- **Stale state:** worktrees: main, WP15, WP15-Uf (live); branches dev, main, WP15-int, WP15-Uf (live). No stray process of mine. Scratch kept for the morning brief's evidence.
+- **Remaining work:** down; WP14d at its last check, WP15's deliverables all drafted.
+- **Strategy:** holds. Rule kept: a PM is rotated when it reports a heavy context, at a committed quiet point, from a current handover.
+
+## Step-back, Sun 27 Dec 2026, 05:23 (ACE; written Sun 27 Dec 2026, 05:53, held while WP15's full check read the main checkout)
+
+- **WP14d delivered:** full check 29,366 passed, 5 skipped, exit 0, and CI green on b964d757; dev 5a959d28 (records) CI green. Acceptance is his, on `WP14d-review.md`, with seven defaults.
+- **WP15:** all of D-1 to D-8 written, each freshly reviewed; generators reproducible; R-12 net figures over the limit on the firm basis (extras counted +1,582; excluded +247); trial revert restores dev exactly. Merged into dev (cf96c961) after its full check, pushed 05:2x; CI running there.
+- **Rounds:** no third failed round in either package; no re-cut. **PM rotation:** done at 03:0x; the WP14d PM retired after its report.
+- **Stale state:** one worktree (main); branches dev and main. Scratch holds the review evidence for the brief.
+- **Strategy:** holds. Phase 2's logical and phase 3's physical architecture are drafted; what remains overnight is CI on cf96c961, the PM's final report, and the ACE's brief for him.
+
+## Step-back, Sun 27 Dec 2026, 07:23 (ACE)
+
+- **Two hours:** WP15 merged and pushed (cf96c961; full check 29,693 passed, 5 skipped, 6 strict xfails, exit 0; CI green, 37m14s); R-9 recorded (575ece96); the ACE's morning brief (`briefs/morning-2026-12-27.md`, 2b951f38). No units open; no rounds.
+- **CI:** a records-only run on 2b951f38 queued 38 min with no jobs while GitHub reported Actions operational; cancelled and re-run by the ACE, then it started (8 jobs).
+- **Remaining work:** flat since 06:15 by design. WP16 and WP17 depend on his rulings (WP15's R-K, the R-12 overrun, PD-8, the surface name, the CLI against single-writer stores, the deployment gaps, the WP17 fold), and WP14d's acceptance is his. Flat here is waiting on the gate, not failure.
+- **Stale state:** one worktree; branches dev and main; no PM running (both retired after their reports); scratch 2xx MB kept as the brief's evidence until he has reviewed.
+- **Strategy:** hold at the gate; brief him on his return.

@@ -1,0 +1,15 @@
+UNIT WP14-TIDY3: three stale lines the acceptance review found (staffed by the ACE, 26 Dec 2026)
+
+Agent: an editor who tidies records; each edit exact and traced, nothing new. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; it binds you. Read the newest row of origin/dev:work-packages/WP14-decisions.md (`git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:work-packages/WP14-decisions.md`), the ACE's ruling on these three lines.
+
+TASK, these edits only:
+1. contracts/README.md section 5, "Extension": the kind of a malformed intake is settled (the section's table and C-B5.6 treat it as a conformance finding); drop it from "Gaps known now", citing C-B5.6. Keep the log-store gap.
+2. contracts/bindings.md C-B3.8: replace "for the ACE to confirm" with the ACE's confirmation as the row states it (one writer at a time per partition, the reading of logging-form.md D, confirmed by the ACE at acceptance). C-B3's version goes 0.3 to 0.4 (ruling 1).
+3. review-package.md: the "Written against" row (line 6) names dev at 184161f3 (gate75) and WP14-decisions.md to the acceptance; the index shows C-B3 at 0.4.
+No other change.
+
+BLAST ZONE: those three files under notes/mission-2/architecture/. Branch WP14-TIDY3; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY3 (from the head named in your dispatch; diff check against it).
+
+ACCEPTANCE (paste): one line per item, old and new in brief; `grep -nE '^\*\*Version' notes/mission-2/architecture/contracts/bindings.md`; the common brief's checks.

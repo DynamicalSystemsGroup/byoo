@@ -1,0 +1,30 @@
+UNIT WP14-U2: the six coupling contracts and the class-level matrix (WP14 D-3)
+
+Agent: an interface architect who writes contracts that tests are written against. You state what crosses a boundary, what must always hold, and what is refused, with nothing physical in it. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change.
+
+TASK: write notes/mission-2/architecture/contracts/couplings.md (WP14 D-3; G1).
+- C-K1 to C-K6, the six coupling policies, with the ids and order that README.md section 1 fixes. Each contract takes the README's form: interface; invariants, numbered (C-K2.3), each with its trace and test form; version 0.1; rests on; refusals.
+- C-K2 (process–domain) also states what each stage and step may write (mission D-3).
+- The class-level matrix (WP14 R-5): restate coupling-analysis.md 2.1's matrix with its header and its ten rows, in the same order, with the data columns unchanged, so that a later test can read it as data (mission R-17). Then restate the four tests that coupling-analysis.md describes for the matrix as contract checks (find them in 2.1 to 2.4 and section 7).
+- Open point 5 (README.md of the architecture, "Open points handed to WP14"): does a coupling's label record the versions of the parts it was written against? Give a verdict or a clause, with its reason and trace, and say which.
+- Cite C-P, C-B and C-K ids where you need another contract. Do not write their content.
+Aim at about 30 to 60 lines per contract, plus the matrix; about 600 lines or fewer in all.
+
+READ: the common brief's list, especially coupling-analysis.md (whole), functional.md 2.2, logical.md 1.3, terms.md, and trade-studies/blocks-and-metrics.md and role-policy-authority.md where they bear (rec 1, rec 7).
+
+BLAST ZONE: notes/mission-2/architecture/contracts/couplings.md only. Branch WP14-U2; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U2 (from U1's reviewed commit 7ec3938e; U1 is not yet on dev, so run the diff check against 7ec3938e: `git diff --stat 7ec3938e...HEAD`).
+
+ACCEPTANCE (paste each output):
+- (WP14 R-2) for f in Interface Invariants Version 'Rests on' Refusals; do printf "$f "; grep -cE "^\*\*$f" notes/mission-2/architecture/contracts/couplings.md; done   (each 6)
+  and every invariant row has a trace and a test form.
+- (WP14 R-3) grep -niE 'sqlite|mongo|flexo|sysml|json|yaml|turtle|rdf|owl|shacl|pydantic|fastmcp|sdk|docker|oci|parquet|postgres|cloudevents|\bgit\b|python|markdown' notes/mission-2/architecture/contracts/couplings.md
+  Justify each hit.
+- (WP14 R-5) diff the matrix's data rows against coupling-analysis.md 2.1. Show the command and its output; the data columns must be equal.
+- (WP14 R-4) every invariant has a trace. List the terms you use that are not in terms.md or MISSION-2.md.
+- The common brief's checks, with the diff against 7ec3938e.
+
+NON-GOALS: the part contracts (U1, done); the bindings (U3); the MCP surface and the action contract, including the order of checks at action time (U4; cite C-B5); the fit check (U5); any file but yours; any change to WP13's records.
+
+REPORT: the common brief's writer reply.

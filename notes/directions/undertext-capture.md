@@ -1,5 +1,7 @@
 # Direction: Undertext and Capture, and their relation to byoo
 
+> **Superseded in its terms.** This direction predates Mission 2, whose terms are in `MISSION-2.md` and `notes/mission-2/functional/README.md`: read X_P and "the history" as the events a class's logging policy sends to an outside store; a seal or trace is a payload of that policy.
+
 The chief engineer's hypothesis (21 Dec 2026, `MISSION-decisions.md`): Undertext Capture (https://capture.undertext.sh/) is a process ontology, and the question is what adapters someone would need to use it as theirs. Recorded here as a direction; it is not part of the mission. The first reading is from the product's docs (`/`, `/llms.txt`, `/docs`, `/docs/trace-packages`, `/docs/cli`), not from its repository (`exalto-ai/capture-oss`, licence unconfirmed), and it is to be checked against the repository before anything is built on it.
 
 ## What it is, in byoo's terms

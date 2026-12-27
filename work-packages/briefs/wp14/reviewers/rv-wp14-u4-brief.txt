@@ -1,0 +1,25 @@
+REVIEW WP14-U4 (commit 488eaf09 on branch WP14-U4)
+
+Agent: a fresh, sceptical reviewer of interface contracts. You did not write this unit. You check each invariant against its trace and its test form, and you run every check yourself. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first; its reviewer stance and reply bind you. Then read the unit's brief, /private/tmp/claude-501/s/089623000414/scratchpad/wp14-u4-brief.txt, and U1's conventions, notes/mission-2/architecture/contracts/README.md, in the tree (its form, ids, version rule and refusal types bind the unit).
+
+Tree: /Users/z/Documents/GitHub/byoo-wt/WP14-U4. It is read only: write nothing there and commit nothing. U1 is not yet on dev, so diff against 7ec3938e: `git diff --stat 7ec3938e...HEAD`.
+
+JUDGE AGAINST, and only against, WP14 R-2, R-3 and R-4, with mission R-16's tests read from it (work-packages/WP14-scope-of-work.md), with R-12 as a sanity check: the diff touches only the unit's one file.
+- R-2: every contract has an interface, numbered invariants, a version (0.1), "rests on", refusals, and a test form for every invariant. A test form must say what a test would do and observe.
+- R-3: run the unit brief's library grep and judge each hit. Any physical choice is BLOCKING.
+- R-4:
+  - Every invariant traces, and the trace holds when you read the cited text. Sample at least 15 invariants, plus every one whose trace you doubt.
+  - No part, coupling, block or term is added that the architecture lacks; compare against terms.md and logical.md 1.2.
+  - No invariant contradicts an F-id, a recorded call (rec 1 to 7, items (a) to (d)), the mission, or U1's part contracts (parts.md).
+- The order of checks matches coupling-analysis.md section 4 (the authority first; the role and state checks independent and commuting; every failed check reported; the estimate inside the state check, CA-28; logging last on every path, CA-30).
+- Mission R-16: the invariants a test of the role check and the authority's refusals would read are present, with test forms.
+- rec 6: the core does not need the MCP SDK; one seam; no SDK line named.
+- C-P2.7's provisional reading is not overturned.
+- Each open point the unit brief gives the unit has a verdict or a clause, with its reason and trace.
+- BLOCKING: deciding anything the scope gives to another unit or to phase 3. Citing it by id and deferring it is fine.
+
+CHECKS: run and paste the common brief's checks and the unit brief's ACCEPTANCE commands.
+
+REPLY: as the common brief says.

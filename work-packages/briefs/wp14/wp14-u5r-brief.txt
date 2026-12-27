@@ -1,0 +1,26 @@
+UNIT WP14-U5r: the contract revisions the fit check names (WP14 D-6's revised contracts)
+
+Agent: an interface architect who revises contracts precisely. You change exactly the clauses a revision table names, raise their versions, and add nothing else. Stance: smallest edit that resolves the row; no new concept. Model: Sonnet. Staffed by the ACE (WP14-decisions.md, 26 Dec 2026).
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first (a copy of work-packages/briefs/wp14/wp14-brief-common.txt). It binds you. Then read the ACE's rows of 06:4x to 07:03 in work-packages/WP14-decisions.md: ruling (1) on versions before 1.0 (every change raises the minor, 0.1 to 0.2) and rulings (2) to (4) on what is admitted.
+
+TASK: in notes/mission-2/architecture/contracts/ (parts.md, couplings.md, bindings.md, surface.md; README.md only if a row names it), make each change of the revision table R1 to R9 in notes/mission-2/architecture/fit-check.md section 5, and nothing else:
+- each change as the row states it, at the clause it names; a proposed new invariant (C-P1.8 for R1, C-P2.10 for R7) is added in the contract's form, with a trace and a test form (WP14 R-2);
+- the contract's version raised to the version the row gives (0.2), once per contract however many rows touch it;
+- R1: the derived kind is a property of a domain kind's declaration only, its value computed outside the core; no block, no core function (ruling 3).
+- R7 and R8: the start action is an ordinary action the process ontology declares at a lifecycle's entry. State how the base knows an action starts a case (for example, that it is declared at a lifecycle's entry stage) without adding a declaration form (ruling 4; the U5 reviewer's NOTE 3).
+- No other clause changes. A defect you see elsewhere goes in your reply for the ACE.
+Aim at well under 200 changed lines.
+
+READ: the common brief's list; fit-check.md (whole, especially sections 2, 4 and 5); the four contract files; README.md section 3 (versions).
+
+BLAST ZONE: the contract files the rows name, under notes/mission-2/architecture/contracts/. Not fit-check.md. Branch WP14-U5r; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U5r (from 584c914e, the reviewed U5; run the diff check as `git diff --stat 584c914e...HEAD`).
+
+ACCEPTANCE (paste each output):
+- one line per row R1 to R9: the contract and clause changed, the old and new text in brief, and the version now shown;
+- grep -nE '^\*\*Version' notes/mission-2/architecture/contracts/*.md   (each touched contract at 0.2, untouched at 0.1);
+- (WP14 R-3) the common brief's library and format grep over the changed lines, each hit justified;
+- (WP14 R-4) list each term the changes use that is not in terms.md or MISSION-2.md;
+- the common brief's checks, with the diff against 584c914e (contract files only).
+
+NON-GOALS: fit-check.md; the review package (U6); the gaps WP14-TIDY takes (a store that declines an append, the envelope fields beyond LB10, F-B12 as a MUST, C-P2.7 and logging when the policy is silent, C-B5's reading of R-16, README's version rule); any physical choice; WP13's records.

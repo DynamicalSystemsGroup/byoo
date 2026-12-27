@@ -1,5 +1,7 @@
 # Operator's guide
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 For the person who runs the hosted service: one container that serves one instance of one pairing to a collective
 of people and agents, with its store on one volume, behind a proxy that holds the TLS certificate. Where a step
 needs an account, a provider or a payment, it is yours and is marked **your step, not run here**.

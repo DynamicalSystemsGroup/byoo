@@ -1,5 +1,7 @@
 # Release readiness: what is ready, and what is not
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 Checked on 23 Dec 2026 at `820bb896` (the `dev` commit this record was cut from). Nothing is published: no upload,
 tag, release, account, token or deploy has been made. The steps that publish are in [runbook.md](runbook.md), each
 the chief engineer's act and not run.

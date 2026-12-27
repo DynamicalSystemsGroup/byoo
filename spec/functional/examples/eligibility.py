@@ -1,0 +1,463 @@
+"""A catalogue class, policy amendment, worked on the evaluator: an empty role policy and no logging.
+
+The class, :class:`Eligibility`, declares:
+
+- the domain, per policy case, with the value sets X_k:
+  - ``draft``, in X_draft: a mapping with integer ``min_age`` and ``max_income`` and a tuple of
+    ``intended`` applicants;
+  - ``released``: the released rule version, of the same form;
+  - ``cases``: a fixed mapping of applicants to their facts, age and income;
+  - ``changed``, derived (K^der, with in = {draft, released, cases}): the set of applicants whose
+    eligibility differs under the draft and the released version. The systems compute it behind
+    land, and no action writes it.
+
+  K_ext = ∅; Υ_D undeclared. DW is Wr below, each write to one case's variable, with no
+  consistency scope beyond it and no refused-confirm outcome;
+- the stages: amend, review and released, S₀ = {amend}; none has an AICC step. Θ = {open, approved,
+  closed}, and a position's status is open unless the action says otherwise. ``amend``, the start
+  action, moves a held case from ∅ into amend;
+- the actions, with P_a, then Aff_P by stage and status, then τ, then Wr. Intake checks the
+  parameter names, and that a draft is in X_draft:
+  - ``amend`` (draft, in X_draft), at ∅ and (amend, open): to amend, writes ``draft``;
+  - ``submit``, at (amend, open): to review;
+  - ``review`` (verdict), at (review, open) and (review, approved): ``pass`` goes to
+    (review, approved), and any other verdict to amend;
+  - ``release``, at (review, approved): to (released, closed). It writes ``released``: δ sets it
+    to the draft's value;
+- the write scopes: amend {draft}, review {released}, released ∅;
+- the guards:
+  - ``submit`` SHOULD ``changes_something``, that the observed ``changed`` is not empty (C-K2);
+  - ``release`` MUST ``within_tolerance``, that y's last loss is within ε (C-K4's condition read,
+    the ruling of 12:29). It also reads idx(y);
+- the role part, present with an empty role policy (Δ-2):
+  - μ maps no claim, so every verified actor holds the one role none;
+  - Γ grants none every action and ``a_y`` at every stage, so anyone verified may measure;
+  - Γ reads roles, names and stages, never the actor. An author may therefore review their own
+    amendment: a bad game that runs;
+- one loss, unexpected changes: over held cases with a draft, the changed results the draft does not
+  list as intended, found by replaying the case set through the calculation under the draft and
+  under the released version. β binds draft, released and cases (C-K3); no loss reads σ. cond
+  reads a non-negative count as a real;
+- the tolerance and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
+  raises the loss is refused; there is no ν. Constructing the class with a rule of any form but
+  elementwise or inform only raises an error;
+- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: no kind is declared,
+  and no write raises one. An outside change the adapters reported would raise one event, but K_ext
+  is empty and they report none;
+- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
+  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+  reads travel in the decision's payload d, and no separate check event is raised;
+- no logging part: logging rules and the logging pipeline are dropped (spec 4.8);
+- couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
+  binding is null, so W-25 leaves the step (spec 3). C-K5 and C-K6 go with the logging part.
+
+The instance, :class:`Board`, binds:
+
+- request, to the agent, and the disturbance input, to the world and the systems;
+- identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
+  oto, with none;
+- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+  - the systems recompute ``changed`` behind land;
+  - observe reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
+    reads as none with token 0;
+  - Aff_S: the systems do not afford an ``amend`` without a draft, and observe reports that;
+  - land stale-tests the positions, tokens and measurement index read;
+- the oracle;
+- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+  (``store``), the only record. Each entry's versions in force map ``policy amendment`` to ``1``.
+
+x₀ (:func:`initial`) holds one policy case, not yet started: four synthetic applicants, V1 released
+and no draft.
+
+Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
+stale test does not cover the value δ applies (spec 1.4). The instance assumes the draft is
+unchanged between the checks and landing: K_ext is empty, and amend is not afforded at review.
+Everything is synthetic.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass, field
+from typing import NamedTuple
+
+from functional import base as ex
+from functional import byoo as b
+from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
+from functional.model import Binding, Filling, Tier
+
+VERSION = "1"
+"""The class's version, in force in every entry it persists."""
+A_Y = "a_y"
+"""The measurement, which the base supplies with the metric part."""
+K = ("draft", "released", "cases", "changed")
+"""The domain's variables, held per policy case."""
+K_DER = {"changed": {"draft", "released", "cases"}}
+"""The derived variables and their inputs, computed by the systems and never written."""
+K_EXT: frozenset[str] = frozenset()
+"""Nothing changes outside byoo: the case set is fixed."""
+PARAMS = {"amend": {"draft"}, "submit": set(), "review": {"verdict"}, "release": set()}
+"""The actions A, each with its parameters P_a."""
+AFFORDED = {None: {"amend"}, ("amend", "open"): {"amend", "submit"}, ("review", "open"): {"review"}}
+AFFORDED |= {("review", "approved"): {"review", "release"}, ("released", "closed"): set()}
+"""Aff_P by stage and status, None for no case yet: amend starts a case in amend, the entry stage."""
+SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
+"""The write scope of each stage; no stage has an AICC step."""
+WR = {"amend": {"draft"}, "release": {"released"}}
+"""Wr(a, p): amend writes the draft it declares; release marks the draft released, by δ."""
+MOVES = {"amend": Pos("amend"), "submit": Pos("review")}
+MOVES["release"] = Pos("released", status="closed")
+
+
+def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
+    """τ_a: a passed review approves the amendment for release, a failed one sends it back."""
+    if action == "review":
+        return Pos("review", status="approved") if p.get("verdict") == "pass" else Pos("amend")
+    return MOVES[action]
+
+
+def declared(action: str, p: Mapping[str, object]) -> dict[str, object]:
+    """The values a proposal declares for its writes: release declares none, its value is δ's."""
+    return {"draft": p["draft"]} if action == "amend" and "draft" in p else {}
+
+
+def in_x_draft(v: object) -> bool:
+    """X_draft: a mapping with integer ``min_age`` and ``max_income`` and a tuple of ``intended``."""
+    if not isinstance(v, Mapping):
+        return False
+    limits = [v.get(k) for k in ("min_age", "max_income")]
+    return all(type(n) is int for n in limits) and isinstance(v.get("intended"), tuple)
+
+
+def eligible(rules: Mapping, facts: Mapping) -> bool:
+    """The deterministic calculation: an applicant's eligibility under a rule version."""
+    return facts["age"] >= rules["min_age"] and facts["income"] <= rules["max_income"]
+
+
+def changed(draft: Mapping | None, released: Mapping | None, cases: Mapping | None) -> frozenset:
+    """The applicants whose result differs under the draft and the released version."""
+    if not (draft and released and cases):
+        return frozenset()
+    return frozenset(a for a, f in cases.items() if eligible(draft, f) != eligible(released, f))
+
+
+def unexpected_changes(by_case: Mapping) -> int:
+    """ℓ: over the held cases, the changed results each draft does not declare it intends."""
+    return sum(
+        len(changed(v["draft"], v["released"], v["cases"]) - set(v["draft"]["intended"]))
+        for v in by_case.values()
+        if v["draft"]
+    )
+
+
+def changes_something(x: ex.Belief) -> bool | None:
+    """The amendment changes some result; cannot be determined if ``changed`` was not observed."""
+    r = x.observation.get((x.case, "changed"))
+    return None if r is None or r.value is None else bool(r.value)
+
+
+def within_tolerance(x: ex.Belief) -> bool | None:
+    """The last measured unexpected changes are within ε; cannot be determined before one."""
+    return None if x.measured is None else x.measured[0][0] <= EPS[0]
+
+
+GUARDS = {"submit": (("SHOULD", changes_something),), "release": (("MUST", within_tolerance),)}
+"""guard(a): pairs of a strength and a condition."""
+K_PHI = {"changes_something": {"changed"}, "within_tolerance": set()}
+"""The variables each condition reads (C-K2)."""
+READS_Y = {"within_tolerance"}
+"""The conditions that read the values in y (C-K4's condition read)."""
+GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
+"""Γ under the empty role policy: none, granted every name at every stage (spec 2.5)."""
+LOSS = "unexpected changes"
+BETA = ("draft", "released", "cases")
+"""β: the loss's input names, each bound to the variable of its name (C-K3); none to σ."""
+EPS = (0.0,)
+"""The tolerance ε."""
+RULES = {"amend": "elementwise"}
+"""rule (C-K4): no amendment may raise the loss."""
+FORMS = {"elementwise", "inform only"}
+"""The rule forms this class supports."""
+
+
+class Raw(NamedTuple):
+    """RawLosses: the oracle's output on x̂ and, for an estimate, on x̃; the reads."""
+
+    now: tuple
+    as_if: tuple | None
+    reads: Mapping
+
+
+def _cond(raw: tuple) -> tuple | ex.Ruling:
+    """cond: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
+    if all(isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw):
+        return tuple(float(v) for v in raw)
+    return ex.refused([("malformed oracle output", LOSS)])
+
+
+@dataclass(frozen=True)
+class Eligibility:
+    """The class: logging null, the role policy empty; its rules may be varied."""
+
+    rules: Mapping[str, str] = field(default_factory=lambda: RULES)
+
+    def __post_init__(self) -> None:
+        if unsupported := sorted(set(self.rules.values()) - FORMS):
+            raise ValueError(f"rule forms {unsupported} are not supported; only {sorted(FORMS)}")
+
+    def intake(self, i: Mapping) -> dict:
+        d, found = i["draft"], []
+        if d.action == A_Y:
+            found = [("malformed draft", A_Y)] if d.params or d.case is not None else []
+        elif d.action not in PARAMS:
+            found = [("undeclared action", d.action)]
+        elif not set(d.params) <= PARAMS[d.action] or not in_x_draft(d.params.get("draft", V1)):
+            found = [("malformed draft", d.action)]  # or a draft value outside X_draft
+        elif d.case not in i["held"].sigma:
+            found = [("case not held", d.action)]
+        return {"proposal": None if found else d, "verdict": ex.refused(found) if found else PERMIT}
+
+    def role_assignment(self, i: Mapping) -> dict:
+        """ρ(α) under the empty role policy: {none} for every verified actor, whatever its claims."""
+        return {"roles": None if i["actor"] is None else frozenset({"none"})}
+
+    def role_check(self, i: Mapping) -> dict:
+        u, roles, positions = i["proposal"], i["roles"], i["positions"]
+        if u is None or roles is None or positions is None:
+            return {"verdict": ex.SKIPPED}
+        at = None if u.action == A_Y else positions[u.case]  # the measurement reads ∅
+        if any((r, u.action, s) in GRANTS for r in roles for s in (at and at.stage, "*")):
+            return {"verdict": ex.Ruling("permit", reads={"positions": {u.case: at}} if at else {})}
+        return {"verdict": ex.refused([("not permitted to the role", u.action)])}
+
+    def state_check(self, i: Mapping) -> dict:
+        u = i["proposal"]
+        if u is None or i["positions"] is None:
+            return {"verdict": ex.SKIPPED}
+        if u.action == A_Y:  # a_y is in U_P^1 always
+            return {"verdict": PERMIT}
+        at, found, warn = i["positions"].get(u.case), [], []
+        if u.action not in AFFORDED[at and (at.stage, at.status)] or not i["afforded"]:
+            found.append(("not afforded", u.action))
+        scope = SCOPE[(at or tau(u.action, None, u.params)).stage]
+        found += [("not permitted", k) for k in sorted(WR.get(u.action, set()) - scope)]
+        x = ex.Belief(u.case, i["positions"], i["observation"], i["last"])
+        guards = GUARDS.get(u.action, ())
+        for strength, phi in guards:
+            v, soft = phi(x), strength.startswith("SHOULD")
+            if v is None or v == strength.endswith("NOT"):
+                kind = "not met" if soft else "not permitted"
+                kind = "cannot be determined" if v is None else kind
+                (warn if soft else found).append((kind, phi.__name__))
+        keys = [(u.case, k) for _, phi in guards for k in sorted(K_PHI[phi.__name__])]
+        tokens = {key: x.observation[key].token for key in keys}
+        reads = {"positions": x.positions, "tokens": tokens}
+        if any(phi.__name__ in READS_Y for _, phi in guards):
+            reads["index"] = {"y": None if x.measured is None else x.measured[1]}
+        kw = {"warnings": tuple(warn), "reads": reads}
+        return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
+
+    def loss_inputs(self, i: Mapping) -> dict:
+        """The queries: with C-K4's binding null there is no positions input, and the held cases
+        are those observe read; x̃ takes the declared draft (the loss reads no position)."""
+        u, after, obs = i["proposal"], i["after"], i["observation"]
+        if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
+            return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
+        cases = sorted({c for c, k in obs if k in BETA})
+
+        def by_case(values: Mapping) -> tuple:
+            return ({c: {k: values.get((c, k)) for k in BETA} for c in cases},)
+
+        now = {key: r.value for key, r in obs.items()}
+        as_if = None
+        if u.action != A_Y:
+            as_if = by_case(now | {(u.case, k): v for k, v in declared(u.action, u.params).items()})
+        tokens = {key: r.token for key, r in obs.items() if key[1] in BETA}
+        return {"queries": ex.Queries(by_case(now), as_if, {"tokens": tokens})}
+
+    def loss_evaluation(self, i: Mapping) -> dict:
+        raw = i["raw"]
+        if raw is None:
+            return {"estimate": None, "losses": None}
+        now = _cond(raw.now)
+        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on losses
+            if isinstance(now, ex.Ruling):
+                return {"estimate": None, "losses": now}
+            within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
+            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
+        l_hat = _cond(raw.as_if)
+        if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
+            return {"estimate": failed, "losses": None}  # the refusal, on estimate
+        delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
+
+    def rule_check(self, i: Mapping) -> dict:
+        u, est = i["proposal"], i["estimate"]
+        if u is None:
+            return {"verdict": ex.SKIPPED}
+        if (form := self.rules.get(u.action)) is None:
+            return {"verdict": PERMIT}
+        if isinstance(est, ex.Ruling):  # a malformed oracle output: the rule check's own refusal
+            return {"verdict": est}
+        if est is None:  # the state check refused, so no estimate was computed (W-24)
+            return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
+        if form == "inform only" or all(d <= 0 for d in est.delta):
+            return {"verdict": ex.Ruling("permit", reads=est.reads)}
+        return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
+
+    def advance(self, i: Mapping) -> dict:
+        d, o, held = i["decision"], i["answer"], i["held"]
+        sigma, y = dict(held.sigma), held.y
+        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+            u = d.proposal
+            if u.action == A_Y:
+                y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
+            else:
+                sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
+        return {"held": HeldState(sigma, y, held.n + 1)}
+
+    def raise_events(self, i: Mapping) -> dict:
+        d, o, after = i["decision"], i["answer"], i["held_after"]
+        who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
+        u = d.proposal
+        case = u.case if u else None
+        events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
+        if o is not None and o.kind in ("landed", "no write") and u.action == A_Y:
+            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+        elif o is not None and o.kind in ("landed", "no write"):
+            now = after.sigma[case]
+            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
+            if (d.reads["positions"][case] or Pos("")).stage != now.stage:
+                events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
+        elif isinstance(d, ex.Refusal) or o is not None:
+            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+        events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
+        return {"events": tuple(events)}
+
+    def filling(self) -> Filling:
+        """The class's filling: a method per concrete block but logging rules, which is dropped."""
+        slots = [s.name for s in b.STEP.of_tier(Tier.CONCRETE) if s.name != "logging rules"]
+        fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
+        fills["logging rules"] = None
+        return Filling(b.STEP, "policy amendment", fills, ("logging",), ("C-K4:binding",))
+
+
+CASES = {
+    "a1": {"age": 17, "income": 12000},
+    "a2": {"age": 30, "income": 28000},
+    "a3": {"age": 45, "income": 41000},
+    "a4": {"age": 22, "income": 35000},
+}
+"""The fixed case set: synthetic applicants."""
+V1 = {"version": 1, "min_age": 18, "max_income": 30000, "intended": ()}
+"""The released rule version at the start."""
+
+
+def _token(world: Mapping, key: tuple[str, str]) -> int:
+    return world.get(key, (None, 0))[1]
+
+
+def _put(world: dict, key: tuple[str, str], value: object) -> None:
+    world[key] = (value, _token(world, key) + 1)  # any change to a record changes its token
+
+
+def derive(world: dict) -> dict:
+    """The systems' authority for ``changed``: recomputed from its inputs, its token moved on change."""
+    for c in {c for c, k in world if k == "cases"}:
+        now = changed(*(world.get((c, k), (None, 0))[0] for k in BETA))
+        if (c, "changed") not in world or world[(c, "changed")][0] != now:
+            _put(world, (c, "changed"), now)
+    return world
+
+
+def initial() -> dict:
+    """x_0: one held policy case not yet started; V1 released, no draft, the case set."""
+    world = {("p1", "cases"): (CASES, 1), ("p1", "released"): (V1, 1), ("p1", "draft"): (None, 1)}
+    return {"world": derive(world), "held": HeldState({"p1": None})}
+
+
+def _stale(reads: Mapping, held: HeldState, world: Mapping) -> bool:
+    """A position, token or measurement index read has changed (spec 4.9, DEP-11)."""
+    index = None if held.y is None else held.y[1]
+    return (
+        any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
+        or any(_token(world, k) != t for k, t in reads.get("tokens", {}).items())
+        or any(index != v for v in reads.get("index", {}).values())
+    )
+
+
+TOKENS = {"tok-ivy": ex.Who("ivy", ("policy staff",)), "tok-oto": ex.Who("oto")}
+"""The toy authority's fixed token table: one actor with a claim, one with none."""
+
+
+@dataclass
+class Board:
+    """The instance: an authority, adapters, systems and an oracle in memory, and χ."""
+
+    eligibility: Eligibility = field(default_factory=Eligibility)
+    verbose: bool = True
+    tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
+    oracle: Callable[[Mapping], object] = unexpected_changes
+    store: list[ex.Entry] = field(default_factory=list)
+    """The verbose store S_χ, the only record."""
+
+    def identify(self, i: Mapping) -> dict:
+        if stop := ex.ended(i["after"]):
+            return {"actor": None, "verdict": stop}
+        who = self.tokens.get(i["credential"])
+        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        return {"actor": who, "verdict": verdict}
+
+    def observe(self, i: Mapping) -> dict:
+        """The reads K_φ and β name; an absent record is read as none with token 0."""
+        u, held, world = i["proposal"], i["held"], i["world"]
+        if u is None or ex.ended(i["after"]):
+            return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
+        keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
+        if u.action == A_Y or u.action in self.eligibility.rules:  # the loss reads every held case
+            keys |= {(c, k) for c in held.sigma for k in BETA}
+        obs = {key: Read(*world.get(key, (None, 0)), "policies", held.n) for key in sorted(keys)}
+        out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
+        out |= {"reports": ()}  # the adapters report no outside change
+        return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
+
+    def oracle_calls(self, i: Mapping) -> dict:
+        q = i["queries"]
+        if q is None:
+            return {"raw": None}
+        as_if = None if q.as_if is None else (self.oracle(q.as_if[0]),)
+        return {"raw": Raw((self.oracle(q.now[0]),), as_if, q.reads)}
+
+    def land(self, i: Mapping) -> dict:
+        d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
+        for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
+            _put(world, key, value)
+        derive(world)
+        if not isinstance(d, Permit):
+            return {"answer": None, "world": world}
+        if shock.disposition != "answer":
+            return {"answer": Outcome("cannot be determined"), "world": world}
+        if _stale(d.reads, held, world):  # decide merged the losses' reads into d's
+            return {"answer": Outcome("stale"), "world": world}
+        u = d.proposal
+        if u.action == "amend":
+            _put(world, (u.case, "draft"), u.params["draft"])
+        elif u.action == "release":  # δ: the released marker moves to the draft
+            _put(world, (u.case, "released"), world[(u.case, "draft")][0])
+        derive(world)  # the derived variable, behind land
+        written = tuple(sorted(WR.get(u.action, ())))
+        kind = "landed" if written or u.action == A_Y else "no write"
+        return {"answer": Outcome(kind, written), "world": world}
+
+    def persist(self, i: Mapping) -> dict:
+        z = tuple(ex.entry(e, versions={"policy amendment": VERSION}) for e in i["events"])
+        self.store.extend(z)
+        return {"entries": z}
+
+    def binding(self) -> Binding:
+        """The instance's binding: no logging pipeline, since the class has no logging part."""
+        binds = {"request": "the agent", "disturbance input": "the world and the systems"}
+        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
+        binds["verbose persistence"] = self.persist if self.verbose else None
+        return Binding(self.eligibility.filling(), "board", binds)

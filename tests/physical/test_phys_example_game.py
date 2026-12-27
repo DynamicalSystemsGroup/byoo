@@ -1,0 +1,95 @@
+"""EX-3 (test design 5.2): the work queue, two roles, several cases at once.
+
+``logical.examples.game`` grants ``worker`` and ``reviewer`` different actions (C-K1): each role's listing shows
+exactly the live knobs of its seat, and the other's actions are refused it. Three cases at three stages run in
+one simulator-bound run and each moves alone (R-3). The directional rule with its weights refuses a write that raises
+the weighted loss.
+"""
+
+from __future__ import annotations
+
+import phys_kit as kit
+from functional.base import Pos
+from functional.examples import game as fx
+from logical import binding as bd
+from logical import seats
+from logical.examples import game as lg
+
+HELD = {"c1": Pos("queued"), "c2": Pos("doing"), "c3": Pos("review")}
+DEFECTS = {("c1", "defects"): 1, ("c2", "defects"): 1, ("c3", "defects"): 0}
+SEATS = {"ana": "worker", "cy": "reviewer"}  # actors by the role their claim gives
+
+
+def floor():
+    return kit.Run(lg.work_queue(), bd.Plant(DEFECTS), None, fx.TOKENS, HELD, oracles=lg.ORACLES)
+
+
+@kit.covers(
+    "part_domain",
+    "part_process",
+    "part_metric",
+    "part_role",
+    "c_k1",
+    "c_k2",
+    "kind_write",
+    "sim_bound",
+)
+def test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_refused_it():
+    run = floor()
+    view = seats.seat_view(run.decl)
+    for who, role in SEATS.items():
+        shown = {(r.action, r.case) for r in run.rows(who).rows if r.case}
+        live = {(a, c) for c, at in HELD.items() if (s := view.of(role, at.stage)) for a in s.live}
+        assert shown == live, who  # the listing is the seat table's live knobs, case by case
+    assert {a for a, _ in live_of(run, "ana")} == {"take", "fix", "submit"}
+    assert {a for a, _ in live_of(run, "cy")} == {"approve"}
+    refused = run.step(
+        "ana", "approve", "c3"
+    )  # a worker is not granted approve, though c3 is at review
+    assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
+    assert run.position("c3") == Pos("review")
+    approved = run.step("cy", "approve", "c3")
+    assert kit.permitted(approved) and run.position("c3") == Pos("done", status="closed")
+
+
+def live_of(run, who):
+    return {(r.action, r.case) for r in run.rows(who).rows if r.case}
+
+
+@kit.covers("part_domain", "part_process", "c_k1", "c_k2", "kind_write", "sim_bound")
+def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
+    run = floor()
+    run.step("ana", "take", "c1")
+    assert {c: p.stage for c, p in run.held.sigma.items()} == {
+        "c1": "doing",
+        "c2": "doing",
+        "c3": "review",
+    }
+    run.step("ana", "fix", "c2", {"defects": 0})
+    assert run.plant.values() == {
+        **DEFECTS,
+        ("c2", "defects"): 0,
+    }  # the write reached its own case's record
+    run.step("ana", "submit", "c2")
+    run.step("cy", "approve", "c3")
+    assert {c: p.stage for c, p in run.held.sigma.items()} == {
+        "c1": "doing",
+        "c2": "review",
+        "c3": "done",
+    }
+    assert run.held.n == 4  # four actions processed; each was one case's alone
+
+
+@kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "sim_bound")
+def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
+    run = floor()
+    before = run.plant.snapshot()
+    worse = run.step("ana", "fix", "c2", {"defects": 5})  # c2 has one: five defects raise the loss
+    assert kit.refusals(worse) == (("rule check", ("improvement rule broken",), ("fix",)),)
+    nu = lg.LAMBDA
+    delta = worse["loss evaluation.estimate"].delta
+    assert sum(n * d for n, d in zip(nu, delta, strict=True)) > 0  # the weighted loss the rule read
+    assert run.plant.snapshot() == before and kit.landed(worse) is None
+    better = run.step("ana", "fix", "c2", {"defects": 0})  # none lowers it
+    assert sum(n * d for n, d in zip(nu, better["loss evaluation.estimate"].delta, strict=True)) < 0
+    assert kit.landed(better) == "landed" and run.plant.values()[("c2", "defects")] == 0

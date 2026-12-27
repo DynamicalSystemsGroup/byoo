@@ -1,0 +1,41 @@
+UNIT WP14-U3: the outside-binding contracts (WP14 D-4)
+
+Agent: an interface architect who writes contracts at a system's edge. Each states what an adapter, an oracle, a store or an authority must offer and what the base refuses from it, with nothing physical in it. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you. Then read U1's conventions, notes/mission-2/architecture/contracts/README.md, in your tree; its contract form, ids, version rule and refusal types bind you. Also read parts.md (C-P1 to C-P5), which you cite and do not change. parts.md leaves some items to you by id (the version token and the write's consistency scope to C-B1; the partitioning check against the store to C-B3; the refusal type for a failing log store, in README section 5): settle each, or name it as a gap with a reason.
+
+TASK: write notes/mission-2/architecture/contracts/bindings.md (WP14 D-4; G2, G6): C-B1 to C-B4, in README section 1's ids and form.
+- C-B1, the domain adapter, on rec 2 and trade-studies/domain-interface.md: the version token, conditional write, resumable observation with "cannot say, re-read", declared consistency scope, the declared refused-confirm outcome, outside change noticed per record, one authority per kind of fact (L2).
+- C-B2, the oracle, on rec 3 and oracles.md: a batch of states in and non-negative losses out; names, version and tolerance in the vector's declaration (C-P3); assembly's signature, names and probe check; "cannot be determined", malformed output and a code failure typed apart.
+- C-B3, the log store with the event schema, on rec 5 and logging-form.md:
+  - the envelope and byoo's fields at the logical level;
+  - the core builds the event and its content hash;
+  - the store links events in a partition by hash and offers verify. The chain is the recommendation, held to M5 as a close call.
+  - item (b), as a clause: a canonical byte form for hashing exists and is versioned with the envelope; its form is phase 3's (D-4), and you choose none.
+  - CloudEvents may be cited as the study's choice, with the study named.
+- C-B4, the identity and role authority, on rec 7 and role-policy-authority.md: a verified identity with claims or groups, or "not verified", or "cannot be determined"; a declared mapping from claims or groups to roles.
+  - item (a), as a clause: an identity that maps to no role is refused as not permitted to the role.
+Settle these open points (architecture README, "Open points handed to WP14"), each with a verdict or a clause, its reason and its trace:
+- point 2: whether more than one role may be active in a call;
+- point 4: how an ontology's version reaches the record;
+- point 13: the contract for an identity that maps to no role; item (a) gives its content.
+Points 16 to 21 that touch these bindings (16 the byte form, chain size and anchor; 17 the HTTP layer if no SDK; 18 Flexo, MongoDB and RDF change notice; 19 oracle check strength): state only the logical need, and name the home.
+Aim at about 30 to 60 lines per contract; about 600 lines or fewer in all.
+
+READ: the common brief's list, especially trade-studies/domain-interface.md, oracles.md, logging-form.md and role-policy-authority.md (whole), functional.md 1.4 to 1.7, logical.md 1.2 (LB8 to LB12, OB ids), coupling-analysis.md 3 and 6, and terms.md.
+
+BLAST ZONE: notes/mission-2/architecture/contracts/bindings.md only. Branch WP14-U3; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U3 (from 7ec3938e; run the diff check as `git diff --stat 7ec3938e...HEAD`).
+
+ACCEPTANCE (paste each output):
+- (WP14 R-2) for f in Interface Invariants Version 'Rests on' Refusals; do printf "$f "; grep -cE "^\*\*$f" notes/mission-2/architecture/contracts/bindings.md; done   (each 4)
+  and every invariant row has a trace and a test form.
+- (WP14 R-3) grep -niE 'sqlite|mongo|flexo|sysml|json|yaml|turtle|rdf|owl|shacl|pydantic|fastmcp|sdk|docker|oci|parquet|postgres|cloudevents|\bgit\b|python|markdown|sha-?256|blake' notes/mission-2/architecture/contracts/bindings.md
+  Justify each hit as the mission's name or a WP13 study's choice. No hash algorithm or byte form is chosen.
+- (WP14 R-6) grep -nE 'rec [2357]\b|item \((a|b)\)' notes/mission-2/architecture/contracts/bindings.md
+  Quote the clauses for items (a) and (b) in your reply.
+- (WP14 R-4) every invariant has a trace. List the terms you use that are not in terms.md or MISSION-2.md.
+- The common brief's checks, with the diff against 7ec3938e.
+
+NON-GOALS: the part contracts (U1, done); the couplings and the matrix (U2); the MCP surface, the operations interface and the action contract (U4; cite C-B5); the fit check (U5); any physical choice; any file but yours; any change to WP13's records.
+
+REPORT: the common brief's writer reply.

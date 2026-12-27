@@ -1,0 +1,22 @@
+REVIEW WP14-U2 (commit e99e75d5 on branch WP14-U2)
+
+Agent: a fresh, sceptical reviewer of interface contracts. You did not write this unit. You check each invariant against its trace and its test form, and you run every check yourself. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first; its reviewer stance and reply bind you. Then read the unit's brief, /private/tmp/claude-501/s/089623000414/scratchpad/wp14-u2-brief.txt, and U1's conventions, notes/mission-2/architecture/contracts/README.md, in the tree (its form, ids, version rule and refusal types bind the unit).
+
+Tree: /Users/z/Documents/GitHub/byoo-wt/WP14-U2. It is read only: write nothing there and commit nothing. U1 is not yet on dev, so diff against 7ec3938e: `git diff --stat 7ec3938e...HEAD`.
+
+JUDGE AGAINST, and only against, WP14 R-2, R-3, R-4 and R-5 (work-packages/WP14-scope-of-work.md), with R-12 as a sanity check: the diff touches only the unit's one file.
+- R-2: every contract has an interface, numbered invariants, a version (0.1), "rests on", refusals, and a test form for every invariant. A test form must say what a test would do and observe.
+- R-3: run the unit brief's library grep and judge each hit. Any physical choice is BLOCKING.
+- R-4:
+  - Every invariant traces, and the trace holds when you read the cited text. Sample at least 15 invariants, plus every one whose trace you doubt.
+  - No part, coupling, block or term is added that the architecture lacks; compare against terms.md and logical.md 1.2.
+  - No invariant contradicts an F-id, a recorded call (rec 1 to 7, items (a) to (d)), the mission, or U1's part contracts (parts.md).
+- R-5: the matrix's header and ten rows equal coupling-analysis.md 2.1's in order and data columns; diff them yourself and paste the output. The four tests coupling-analysis.md describes are restated as contract checks (mission R-17). C-K2 states what each stage and step may write.
+- Each open point the unit brief gives the unit has a verdict or a clause, with its reason and trace.
+- BLOCKING: deciding anything the scope gives to another unit or to phase 3. Citing it by id and deferring it is fine.
+
+CHECKS: run and paste the common brief's checks and the unit brief's ACCEPTANCE commands.
+
+REPLY: as the common brief says.

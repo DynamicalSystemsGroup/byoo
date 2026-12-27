@@ -519,3 +519,122 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 - **WP9b**: next, on the critical path; PM8 staffs it.
 - **WP8-O2b**: superseded (origin/WP8-O2b kept for reference). **WP8-O2d**: cancelled (direction 56).
 - Nothing of PM7's is running: no writer, reviewer, gate or watcher. Hand-over: pm-handover.md, the PM7 section.
+
+## State at 25 Dec 21:27 (PM8; supersedes the sections above where they differ)
+
+- **PM8** started 21:16 (handover: pm-handover.md, PM7 to PM8). Its guards (watchdog, gate-guard) run from its scratchpad; PM7's were stopped by PID. Notes: pm8-notes.md in the shared notes folder.
+- **Phase 0:** WP9b accepted (ACE, 3cd9396e); FRONT-RECORDS landed; M4 open as PR #35 from milestone/m4, for the chief engineer's merge.
+- **COUNT-BACKSTOP** (byoo-wt/COUNT-BACKSTOP): reviewed, PASSES; dev merged in locally (cd108fed). Gates with COUNT-UNREADABLE as gate65.
+- **COUNT-UNREADABLE** (byoo-wt/COUNT-UNREADABLE, stacked on cd108fed): red 1b6f6544, fix 68cec556; fresh review FAILED round 1 (--ref with an unreadable --repo blamed git; Path.is_dir/is_file hide EACCES on Python 3.14). Fix round 2 with the writer; a third failed round is a re-cut to the ACE.
+- **COUNT-PY314** (new, ACE): COUNT-BACKSTOP's three tests that fail on 3.14 and the 3.11 docstring; red first on 3.14; staffed after gate65; off the critical path.
+- **WP13** scope drafted (branch WP13-scope, 099a1749, local); fresh check READY after fixes; the ACE finds it sound and has put OD1 (the minimum-viable-product cut) to the chief engineer. Pushed and started (U1) only on the ACE's recorded approval.
+
+## State at 25 Dec 22:23 (PM8; supersedes the sections above where they differ)
+
+- **gate65 MERGED** (41bf7bba): COUNT-BACKSTOP and COUNT-UNREADABLE (round 2, cd23a102). Partial re-gate (ACE, WP11-decisions): macOS test_count_core 37 passed on 3.12 and on 3.14, check.sh fast tier passed; Linux run 51884389560 on ci/gate65 green. ci/gate65, the worktrees and the branches removed.
+- **COUNT-PY314** (byoo-wt/COUNT-PY314, from 41bf7bba): red 397bca07, fix 73a3294e (docstring 3.12; tests/README rule 1 entry; tree and ref agree: a package is reported only when its src holds a .py; the packages/ symlink-loop refusal pinned). In fresh review. Off the critical path.
+- **WP13** scope (WP13-scope, 099a1749, local): with the chief engineer for OD1 (the ACE). Pushed and started on the ACE's recorded approval.
+- **M4**: PR #35 open, for the chief engineer's merge.
+
+## State at 25 Dec 23:41 (PM8; supersedes the sections above where they differ)
+
+- **gate66 MERGED** (14dc6f6e): COUNT-PY314 (e5ead25b) and COUNT-CORE-EMPTY (f5c4784b). Partial re-gate (ACE, WP11-decisions): macOS test_count_core 59 passed on 3.12 and on 3.14, check.sh fast tier passed; Linux run 51891983872 on ci/gate66 green. ci/gate66, the worktrees and the branches removed.
+- **The count script's unit list is FROZEN** (ACE): later reviews of scripts/count_core.py are bounded to R-12's measure on a real repository; an edge case that cannot change it goes in the unit's report.
+- **Phase 0: no unit left.** M4 is PR #35, waiting on the chief engineer's merge.
+- **WP13** scope (branch WP13-scope, 099a1749, local): waits on the chief engineer's answer to OD1 (the minimum-viable-product cut). Pushed and U1 started on the ACE's recorded approval.
+- Running: nothing but PM8's guards (watchdog, gate-guard). Worktrees: main, WP13-scope.
+
+## State at 26 Dec 02:47 (PM9; supersedes the sections above where they differ)
+
+- **PM9** started 02:45 (handover: pm-handover.md, PM8's state and drain). Guards (watchdog, gate-guard) run from PM9's scratchpad; notes: pm9-notes.md in the shared notes folder. WP13-scope's worktree and branch removed (its commits are in dev).
+- **WP13** (the architecture, phase 2, mission D-2) approved by the ACE (02:44). Units, in order: U1 functional; U2 logical and the core boundary (after U1); U3 trade studies on declarations and the domain, U4 trade studies on the outside bindings (both after U1, in parallel); U5 coupling analysis (after U2 to U4); U6 cut proposal, index and terms (after U5). Records only, under notes/mission-2/architecture/. Gate: ruff format --check, tests/architecture and tests/close, check.sh fast tier, Linux CI green.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP13-U1 | systems architect (writer), fresh reviewer | WP13-U1 | active | | functional.md (WP13 D-1) |
+| WP13-U2 | systems architect | | todo | U1 | logical.md (D-2) |
+| WP13-U3 | trade analyst | | todo | U1 | trade studies: blocks-and-metrics, domain-interface, oracles, gds-core (D-3) |
+| WP13-U4 | trade analyst | | todo | U1 | trade studies: logging-form, mcp-image, role-policy-authority (D-3) |
+| WP13-U5 | systems architect | | todo | U2, U3, U4 | coupling-analysis.md (D-4) |
+| WP13-U6 | systems engineer | | todo | U5 | mvp-cut.md (D-5), README.md and terms.md (D-6) |
+
+## State at 26 Dec 03:11 (PM9; supersedes the sections above where they differ)
+
+- **Reviewed, fix rounds closed:** U1 (functional.md, 67f15664), U2 (logical.md, 00e0bda5), U3 (four studies, a8e1bc78), U4 (three studies, 94245041), U5 (coupling-analysis.md and the hypothesis pointer, 6150cbb0), and WP13-TIDY (new small unit: four stale-pointer lines in functional.md and logical.md after the coupling analysis, 6ade4a85).
+- **gate68** (byoo-wt/gate-trees/gate68, head 469f2ac9 = dev 99908758 + U1 to U4): fast tier and Linux CI (ci/gate68) running. gate67 was folded into it on the ACE's order: its fast tier stopped by PID, ci/gate67 and its tree removed. One fast tier at a time from now on.
+- **U6** (mvp-cut.md, README.md, terms.md): writer working, from U5's head. gate69 = U5 + TIDY + U6 after gate68.
+- Briefs for every WP13 writer and reviewer: work-packages/briefs/wp13/.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP13-U1 | systems architect, fresh reviewer | WP13-U1 | built | gate68 | functional.md; review PASS, 1 fix round |
+| WP13-U2 | systems architect, fresh reviewer | WP13-U2 | built | gate68 | logical.md; review FAIL then PASS (1 fix round) |
+| WP13-U3 | trade analyst, fresh reviewer | WP13-U3 | built | gate68 | four studies; review PASS, 1 fix round + tie clause |
+| WP13-U4 | trade analyst, fresh reviewer | WP13-U4 | built | gate68 | three studies; review PASS, 1 fix round |
+| WP13-U5 | systems architect, fresh reviewer | WP13-U5 | built | gate69 | coupling analysis; review PASS, 1 fix round |
+| WP13-TIDY | technical editor, fresh reviewer | WP13-TIDY | built | gate69 | pointers; review FAIL (brief's citation) then PASS |
+| WP13-U6 | systems engineer | WP13-U6 | active | | mvp-cut, README, terms |
+
+## State at 26 Dec 04:59 (PM9; supersedes the sections above where they differ)
+
+- **WP13's six units and WP13-TIDY merged into dev at 3d7f3b11** (gate68: macOS fast tier and Linux CI green; gate69: ruff, the 38 record tests and Linux CI green, resting on gate68's fast tier by the ACE's approval). Gate trees, ci/ branches and unit worktrees removed.
+- **WP13-TIDY2** (new small unit for the acceptance review's G-2 and G-3: status rows, stale pointers, logical.md §7, full flip-point tables in mcp-image.md and logging-form.md): fresh review PASS, two notes fixed. gate70 (records-only basis, confirmed by the ACE): ruff clean, 38 passed, Linux CI green on ci/gate70. Merged into dev.
+- **Acceptance review** (work-packages/WP13-review.md, fresh acceptance reviewer): recommend acceptance; G-1 to G-3 resolved on re-check; open only Linux CI on dev's head. Merged into dev. With the ACE for acceptance.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP13-U1 to U6, TIDY | writers, fresh reviewers | (removed) | merged | | dev 3d7f3b11 |
+| WP13-TIDY2 | technical editor, fresh reviewer | (removed) | merged | | statuses, pointers, flip points; review PASS |
+| WP13 acceptance | fresh acceptance reviewer | (removed) | merged | ACE acceptance; Linux CI on dev | WP13-review.md |
+
+## State at 26 Dec 05:07 (PM9; supersedes the sections above where they differ)
+
+- **WP13:** units, TIDY2 and the acceptance review on dev; the ACE accepts on Linux CI green on dev's head (records only).
+- **WP14 scope drafted** (work-packages/WP14-scope-of-work.md): six units (U1 conventions and part contracts; U2 couplings; U3 outside bindings; U4 the MCP surface with the operations interface and action contract; U5 the fit check on the working set of 8; U6 the review package, stopping at M5). Fresh check READY, 0 blocking, 6 minor, all fixed (2e9f9914). With the ACE for approval after WP13's acceptance. Briefs: work-packages/briefs/wp14/.
+
+## State at 26 Dec 06:45 (PM9; supersedes the sections above where they differ)
+
+- **WP14 U1 to U4 merged into dev** (e87818d5): `notes/mission-2/architecture/contracts/`, 16 contracts at 0.1. Gate71 (U1) and gate72 (U1 to U4) on the records-only basis; Linux 51937505893 and 51938694427 green. Each unit reviewed fresh, one fix round each.
+- **Next: U5** (the fit check), then **U5r**, then **U6** (the review package; stops at M5). Not staffed: PM9 drains here, and PM10 takes WP14 from U5.
+
+| Unit | Agent | Branch | State | Waits on | Done |
+|---|---|---|---|---|---|
+| WP14-U1 to U4 | interface architects, fresh reviewers | (removed) | merged | | contracts/, e87818d5 |
+| WP14-U5 | | | pending | PM10 | |
+| WP14-U5r | | | pending | U5 | |
+| WP14-U6 | | | pending | U5r | |
+
+## State at 26 Dec 26 Dec 08:35 (ACE; supersedes the sections above where they differ)
+
+- **WP14 accepted** at 6bb5a3d1. No PM ran after PM9; the ACE staffed U5, U5r, WP14-TIDY, WP14-TIDY2, U6 and WP14-TIDY3 directly under the mandate (`WP14-decisions.md`). Gates 73 and 74 were superseded by 75; gate76 carried TIDY3 and the review.
+- **Next: M5**, the chief engineer's architecture review of `notes/mission-2/architecture/review-package.md`. Phase 3 (WP15 to WP17) starts after M5.
+
+| Unit | Agent | Worktree | State | Waits on | Result |
+|---|---|---|---|---|---|
+| WP14-U5 | systems engineer, fresh reviewer | (removed) | merged | | fit-check.md, gate74 |
+| WP14-U5r | interface architect, fresh reviewer | (removed) | merged | | contracts revised, gate74 |
+| WP14-TIDY | interface architect, fresh reviewer | (removed) | merged | | contracts' gaps, gate74 |
+| WP14-TIDY2 | interface architect, fresh reviewer | (removed) | merged | | four contract lines, gate75 |
+| WP14-U6 | systems engineer, fresh reviewer | (removed) | merged | | review-package.md, gate75 |
+| WP14-TIDY3 | editor, the acceptance reviewer's delta check | (removed) | merged | | three stale lines, gate76 |
+| WP14d | PM | dev | done, awaiting acceptance | none: R-15 met on b964d757 | scope approved 21:21; units below merged on dev (fa77bb7a); `briefs/pm-handover.md` |
+| WP14d-U1 | technical editor | dev | merged | | A-1 to A-13 applied (ca8240e8); WP14c R-15 filled |
+| WP14d-U2 to U5, R1 | architects, reviewer | dev | merged | | D-10, D-1, D-2, D-3 reviewed and fixed |
+| WP14d-U6a to U6d, R2, R3 | python developer, reviewers | dev | merged | | core step, board tables, base components, minimal; slot checker |
+| WP14d-U7a to U7c, R5 | python developers, reviewer | dev | merged | | letters, eligibility, traceability, sensing, game reduced (R-2, R-3); fixes U8c1 |
+| WP14d-U8a, U8b, U8c2, U8d, R6 | python developers, reviewer | dev | merged | | FA-1: Rel_a, reads, listing, executes, expected loss, jobs bound to the case |
+| WP14d-U9, U17, U18, R7 | simulation engineer, reviewer | dev | merged | | binding seam, emulated world, clock sensor, stamped stores, simulator seal |
+| WP14d-U10, U12, U19, R8 | developers, reviewer | dev | merged | | seat views, crew in the loop (R-16), fixes |
+| WP14d-U11, U16, U20, R9 | developers, reviewer | dev | merged | | time example (R-17), placement guide D-11 (R-18), records and requirements (52 tested) |
+| WP14d-U13, U13b, U14 | diagram engineer | dev | merged | | functional step and influence figure cross-step fix (rendered and looked at); logical figures (D-6) |
+| WP14d-U15 | requirements engineer | dev | merged | | D-7 requirements and glossary |
+| WP14d-U21 | haiku | dev | merged | | worker-cap guard (CI failure on 6a78af2e) |
+| WP14d-U22 | technical writer | dev | active | | D-8 `logical/README.md` |
+| WP14d-R10 | fresh reviewer | dev | active | | whole-package review against R-1 to R-18 (feeds D-9) |
+| WP14d-U23 | technical writer | dev | todo | U22, R10 | D-9 `WP14d-review.md` |
+| WP14d-U25 to U33 | developers, reviewers | dev | merged | | the extra review round and the re-check minor, each test first and reviewed fresh |
+| WP15 | PM (rotated at the ACE's request) | byoo-wt/WP15, branch WP15-int | merge pending | merge to dev after WP14d's full check, full check, CI | D-1..D-8 done; `WP15-review.md` recommends acceptance with gaps noted once R-9 is green |
+| WP15-U1 sprints S1 to S9, decisions PD-1 to PD-10 | researchers, trade analysts; fresh reviewers (3 rounds) | WP15-int | done | | all `proposed`; 0 blockers open |
+| WP15-U2 test design D-5, physical tests D-6 | test engineers; fresh reviewers | WP15-int | done | | tests/physical: 327 passed, 6 strict xfails (PD-10 remedy) |
+| WP15-U3 deployment.md D-4, component-map.md D-1 (with R-12 net), trace.md D-7, generators in spec/physical | writers with tests; fresh reviewers | WP15-int | done | | reviews fixed forward; both generators `--check` clean |
+| WP15-U4 WP15-review.md D-8 and morning brief | technical writer | WP15-int | done | | brief 373 words |

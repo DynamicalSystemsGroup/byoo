@@ -16,10 +16,20 @@ dev = [
     "pytest",
     "ruff",
 ]
+spec = [
+    "gds-framework==0.3.0",
+    "gds-viz==0.1.2",
+    "pyyaml>=6",
+]
 
 [build-system]
 requires = ["uv_build>=0.9.18,<0.10"]
 build-backend = "uv_build"
+
+[tool.uv]
+# The spec group holds the tools of the executable specification (WP14c, D-5 and D-6): used by tests/functional
+# only, never by the shipped package. Synced by default so check.sh and CI run the battery.
+default-groups = ["dev", "spec"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -29,7 +39,7 @@ testpaths = ["tests"]
 # The folders the tests share, put on the path once for the whole run (tests/ is not a package): no test module
 # edits sys.path when it is imported. A child process inherits it: the session hook in tests/conftest.py puts
 # the same folders first on PYTHONPATH.
-pythonpath = ["tests/support", "tests/surface", "tests/shown", "tests/step", "tests/tiers", "tests"]
+pythonpath = ["tests/support", "tests/surface", "tests/shown", "tests/step", "tests/tiers", "tests", "spec"]
 # A fork while another thread runs is shown in the warnings summary, whatever PYTHONWARNINGS says: the warning's
 # frame is the standard library's, and a run that ignores DeprecationWarning would hide it.
 filterwarnings = ["default::DeprecationWarning:multiprocessing.popen_fork"]

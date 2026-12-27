@@ -1,5 +1,7 @@
 # The registry
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 The place to look for what byoo can be set up as: the process entries (how work is done), the domain entries (what
 the work is on) and the pairings (a process on a domain, which an operator installs by name). WP6b-2 B4 (D-4,
 R-8 to R-10), in `packages/byoo-registry/`.

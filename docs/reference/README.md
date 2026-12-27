@@ -1,5 +1,7 @@
 # Reference
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 The operations the surface offers for each installed pairing, with their parameters and returns, and each pairing's attributes. Every page is rendered from the surface's `describe` (the list `byoo --installed <pairing> describe --entry <pairing> --json` prints and the MCP adapter's `tools/list` gives), over the installed pairing alone: no instance, no binding. Do not edit these pages by hand; regenerate them from the repository root with
 
     uv run --frozen --all-packages python docs/reference/generate.py

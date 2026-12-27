@@ -1,0 +1,36 @@
+REVIEW WP13-U6: the cut proposal, D-2's index and Mission 2's terms, commit 0c990cab on branch WP13-U6 (base bd0ebfa2)
+Agent:      a fresh, sceptical reviewer of decision papers and indexes: you did not write this unit; you check every
+            cost against its source, every pointer against its target, and that the proposal never decides. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance,
+            reply and CLONES rule bind you), then the unit's brief
+            /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u6-brief.txt.
+Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U6 (read only: write nothing there; commit nothing). The other
+            architecture records in the tree are reviewed evidence. Two wording rounds landed after this branch's base
+            and are not in this tree: coupling-analysis.md at 6150cbb0 (branch WP13-U5) and functional.md/logical.md
+            pointers at 6ade4a85 (branch WP13-TIDY); read them with `git -C /Users/z/Documents/GitHub/byoo show
+            <commit>:<path>` where a pointer depends on them.
+Files:      notes/mission-2/architecture/{mvp-cut,README,terms}.md.
+Judge against (and only against): WP13 R-1, R-9, R-10 (work-packages/WP13-scope-of-work.md), with R-2 and R-11 as
+            sanity checks.
+            - R-10: mvp-cut.md gives, for each of the three parts (fit-check systems; OD-2's representations; mission
+              R-9's log store), at least two options including the mission as stated; each option's costs (units;
+              core lines and dependencies; requirements and goals affected) and what it leaves out; the proposal set
+              apart under its own heading with reasons. Check every count against its cited source (catalogue/summary.md
+              misfit and pressure counts; concept-audit.md line counts; the studies) and that every estimate states its
+              basis. The proposal departs from the mission's text (R-13's "every catalogued system", OD-2's four
+              representations): check that each departure is named as such, as a decision for the chief engineer
+              (OD1 (a)), never presented as decided. Presenting a departure as decided is BLOCKING.
+            - R-1: README.md's table has one row for every clause of MISSION-2.md's D-2 deliverable text (the D-2 row);
+              open each pointed file and section and confirm it exists and holds that clause. A missing clause or a
+              dead pointer is BLOCKING. Check the seven recommendations match the studies' Recommendation sections and
+              the open-points list matches its sources (sample at least 8).
+            - R-9: no first-mission name or behaviour taken as a constraint; the first mission's surface package named
+              only as that package.
+            - terms.md: each term in its MISSION-2.md sense (sample at least 12 against MISSION-2.md's Definitions and
+              the records); the glossary clashes real (check against glossary.yaml); the gds-core mapping's file paths
+              exist in the clone (read by absolute path only, per CLONES).
+Checks to run and paste: the common brief's self-checks with `git diff --stat bd0ebfa2..HEAD`; the unit brief's
+            Acceptance items; a script or loop that checks every README pointer's file exists and its section heading
+            is present.
+Reply:      as the common brief says (PASS or FAIL, a requirement table with evidence, numbered findings each BLOCKING
+            or NOTE with file and line, pasted outputs, "none opened").

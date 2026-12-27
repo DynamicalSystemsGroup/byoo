@@ -1,0 +1,57 @@
+UNIT WP14-U1: the conventions and the five part contracts (WP14 D-1, D-2)
+
+Agent: an interface architect who writes contracts that tests are written against. You state what crosses a boundary, what must always hold, and what is refused, with nothing physical smuggled in. Stance: every invariant earns its place by a trace and a test form; small over complete. Model: Sonnet.
+
+Common: read /private/tmp/claude-501/s/089623000414/scratchpad/wp14-brief-common.txt first. It binds you.
+
+TASK: write two files.
+
+1. notes/mission-2/architecture/contracts/README.md (WP14 D-1; G3): the conventions every WP14 contract follows.
+   - The ids, fixed here for all 16 contracts so that U2 to U4 can cite them (WP14 default 2):
+     - C-P1 to C-P5: the base with each part, in MISSION-2.md's order of the five parts;
+     - C-K1 to C-K6: the six coupling policies, in the order coupling-analysis.md and logical.md 1.3 use;
+     - C-B1 to C-B5: domain adapter, oracle, log store with the event schema, identity and role authority, and C-B5 the MCP surface. C-B5 covers the operations interface (LB13) and the action contract it exposes (WP14 R-1, D-5).
+     Give one table row per id: its name, its file (parts.md, couplings.md, bindings.md or surface.md) and the unit that writes it. Writing U2 to U4's contracts is their units' job, not yours.
+   - The contract form: the field list of WP14 R-2, as headings or labelled fields every contract uses (interface; invariants, numbered, each with its trace and its test form; version; rests on; refusals).
+   - The version rule (WP14 default 3): major.minor, starting at 0.1. A change that alters an invariant or an interface raises the major; a clarification raises the minor. The ACE sets 1.0 when the review closes.
+   - The change rule (WP14 R-11, G3):
+     - before M5, a contract changes only through a unit of this package. The fit check's revisions are U5r's, for rows of U5's table.
+     - at M5, a change by the chief engineer to a recommendation re-opens the contracts that name that rec in "rests on". They are revised by a revision unit and re-reviewed before the review closes (WP14 default 7). The change table itself is U6's (D-7); you state the rule only.
+     - after M5, a change to any contract goes back to the chief engineer (mission R-13).
+   - Refusal types: the shared names a contract uses for what it refuses. Take them from functional.md and logical.md, for example not permitted to the role, stale, cannot be determined, malformed, not verified, as those records give them; do not invent new ones. Note where U2 to U4 extend the list, and that any extension must trace.
+   Aim at about 80 to 140 lines.
+
+2. notes/mission-2/architecture/contracts/parts.md (WP14 D-2; G1): C-P1 to C-P5, the base with each of the five parts (domain ontology, process ontology, metric vector, logging policy, role policy). For each contract:
+   - the interface: what the part declares to the base and what the base requires and offers, at the functional or logical level;
+   - the invariants, numbered (for example C-P3.1), each with its trace (mission G/R, F-id, LB or OB id, CA-id, rec n) and a test form (how a later test would check it);
+   - the version, 0.1;
+   - "rests on";
+   - its refusals, including the assembly-time refusals functional.md 1.1 and 2 give for a missing or ill-formed part.
+   Carry the recs that bear on the parts:
+   - rec 1 (two blocks; AICC inside lifecycle stages; no nested lifecycles; the metric vector a versioned declaration apart from the oracles) for C-P2 and C-P3;
+   - rec 3, for the vector's declaration of names, version and tolerance;
+   - rec 4, for vocabulary only;
+   - rec 5's logging form, for C-P4, only as far as the part's declaration goes (the store and envelope are C-B3's, U3);
+   - rec 7, for C-P5: core role-based access control as a lookup of (role, action) over the role–process coupling.
+   Leave the outside bindings (C-B1 to C-B5) and the couplings (C-K1 to C-K6) to their units; cite them by id where a part contract needs them.
+   Aim at about 30 to 60 lines per contract.
+
+The unit is about 600 lines or fewer in all.
+
+READ: the common brief's list, especially functional.md sections 1 and 2, logical.md 1.2 and 1.3, coupling-analysis.md 1 and 2, the README's recommendations, trade-studies/blocks-and-metrics.md, oracles.md, logging-form.md and role-policy-authority.md as you need them, and terms.md.
+
+BLAST ZONE: notes/mission-2/architecture/contracts/README.md and notes/mission-2/architecture/contracts/parts.md only. Branch WP14-U1; worktree /Users/z/Documents/GitHub/byoo-wt/WP14-U1.
+
+ACCEPTANCE (paste each output in your reply):
+- (WP14 R-2) every contract has every field:
+  for f in Interface Invariants Version 'Rests on' Refusals; do printf "$f "; grep -ciE "^(#+ |\*\*)?$f" notes/mission-2/architecture/contracts/parts.md; done   (each 5 or more)
+  and every invariant has a test form; say how you marked it.
+- (WP14 R-3) grep -niE 'sqlite|mongo|flexo|sysml|json|yaml|turtle|rdf|owl|shacl|pydantic|fastmcp|sdk|docker|oci|parquet|postgres|cloudevents|\bgit\b|python|markdown' notes/mission-2/architecture/contracts/*.md
+  Justify each hit in your reply as the mission's own name or a WP13 study's choice.
+- (WP14 R-4) every invariant has a trace. List any term you use that is not in terms.md or MISSION-2.md.
+- (WP14 R-11) the version rule and the change rule are present in README.md, including "after M5 ... back to the chief engineer (mission R-13)".
+- The common brief's checks.
+
+NON-GOALS: the coupling contracts and the matrix (U2); the outside bindings (U3); the MCP surface, the operations interface and the action contract (U4); the fit check (U5, U5r); the review package and the change table (U6); any file but yours; any change to WP13's records.
+
+REPORT: the common brief's writer reply.

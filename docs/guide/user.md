@@ -1,5 +1,7 @@
 # User guide
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 You are using an instance of a tool built from byoo: one pairing (a domain ontology that says what the state is, a process ontology that says what may be done) that an operator has installed and started for you. This guide says what you can do with an instance, when, and why a call is refused. It does not repeat what each operation takes: that is in the [reference](../reference/README.md).
 
 Passages marked *as of version 0.1.0* describe behaviour that may change. The examples use the hotel-keys case, a public actor-network example, with the pairing named `ant`. Two roles appear: the **ethnographer** (a person) and the **scribe** (a machine). Another pairing has other roles and other actions, and its [reference page](../reference/README.md) lists them.

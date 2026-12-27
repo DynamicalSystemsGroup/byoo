@@ -1,0 +1,111 @@
+"""The sensor-anomaly class runs: a surprising reading is held for corroboration by the class's own
+conditions, guards and affordances, with no machinery of its own (17:54).
+
+Each test is named for what it shows, so that the functional requirements can cite it (D-4).
+"""
+
+from functional import byoo
+from functional.base import BASE, Act, Pos, Refusal, Shock
+from functional.evaluate import run
+from functional.examples.sensing import Post, x0
+from functional.gds_bridge import build, verify
+from functional.model import Tier
+
+
+def ask(action, shock=None, who="wes"):
+    return {
+        "request": {"credential": f"tok-{who}", "draft": Act(action, "c1")},
+        "disturbance input": {"disturbance": shock or Shock()},
+    }
+
+
+def play(post, x, *steps):
+    return run(post.binding(), x, [s if isinstance(s, dict) else ask(s) for s in steps], **BASE)
+
+
+def landed(out):
+    answer = out["reply.result"].answer
+    return answer is not None and answer.kind in ("landed", "no write")
+
+
+def refused(out):
+    d = out["reply.result"].decision
+    return d.refusals if isinstance(d, Refusal) else ()
+
+
+def at(r):
+    return r.trajectory[-1]["held"].sigma["c1"]
+
+
+def accepted(r):
+    return r.trajectory[-1]["world"][("c1", "accepted")][0]
+
+
+def test_the_sensing_class_fills_every_slot_and_verifies_under_gds_core():
+    binding = Post().binding()
+    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
+    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert binding.folded == {"loss inputs", "oracle calls", "loss evaluation", "rule check"}
+    verdict = verify(*build(binding.reduce()))
+    assert verdict.ok and tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS
+
+
+def test_a_plausible_reading_is_accepted():
+    r = play(Post(), x0(a=12.0, b=12.0), "accept")
+    assert landed(r.outputs[0]) and accepted(r) == 12.0 and at(r) == Pos("monitoring")
+
+
+def test_a_jump_refuses_accept_and_flag_moves_the_case_to_corroboration():
+    r = play(Post(), x0(a=30.0), "accept", "flag")
+    assert refused(r.outputs[0]) == (("state check", ("not permitted",), ("anomalous",)),)
+    assert landed(r.outputs[1]) and at(r) == Pos("corroborating") and accepted(r) == 10.0
+
+
+def test_a_corroborating_second_sensor_lets_confirm_accept_the_new_value():
+    post, jump = Post(), Shock({("c1", "reading_a"): 30.0, ("c1", "reading_b"): 29.5})
+    r = play(post, x0(), ask("reject", jump), "flag", "reject", "confirm")  # reported, from x0
+    assert "not afforded" in refused(r.outputs[0])[0][1]  # the jump comes as outside change
+    assert [z.env.n for z in post.stores["watch log"] if z.env.kind == "reading reported"] == [1, 1]
+    assert refused(r.outputs[2]) == (("state check", ("not permitted",), ("contradicted",)),)
+    assert landed(r.outputs[3]) and accepted(r) == 30.0 and at(r) == Pos("monitoring")
+
+
+def test_with_sensor_b_never_observed_the_case_waits_at_corroborating():
+    x = x0(a=30.0)
+    del x["world"][("c1", "reading_b")]
+    r = play(Post(), x, "flag", "confirm", "reject")
+    undetermined = [("state check", ("cannot be determined",), (c,)) for c in ("corroborated",
+                    "contradicted")]  # fmt: skip
+    assert [refused(o) for o in r.outputs[1:]] == [(u,) for u in undetermined]
+    assert at(r) == Pos("corroborating") and accepted(r) == 10.0
+
+
+def test_a_change_to_sensor_b_before_confirm_lands_makes_confirm_stale():
+    r = play(Post(), x0(a=30.0, b=29.5), "flag", ask("confirm", Shock({("c1", "reading_b"): 29.0})))
+    assert r.outputs[1]["reply.result"].answer.kind == "stale"
+    assert accepted(r) == 10.0 and at(r) == Pos("corroborating")
+
+
+def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last_value():
+    r = play(Post(), x0(a=30.0, b=10.0), "flag", "confirm", "reject")
+    assert refused(r.outputs[1]) == (("state check", ("not permitted",), ("corroborated",)),)
+    assert landed(r.outputs[2]) and r.outputs[2]["reply.result"].answer.kind == "no write"
+    assert accepted(r) == 10.0 and at(r) == Pos("monitoring")
+
+
+def test_reports_are_logged_observed_with_each_source_and_never_move_a_position():
+    post, jump = Post(), Shock({("c1", "reading_a"): 31.0, ("c1", "reading_b"): 12.0})
+    r = play(post, x0(a=30.0, b=11.0), ask("flag", jump), "flag")  # the jump lands with a flag
+    assert r.outputs[0]["reply.result"].answer.kind == "stale"
+    assert r.trajectory[1]["held"].sigma["c1"] == Pos("monitoring")  # the jump moved nothing
+    assert r.trajectory[1]["world"][("c1", "reading_a")] == (31.0, 2)  # kept, never overwritten
+    log = [z for z in post.stores["watch log"] if z.env.kind == "reading reported"]
+    assert [(z.env.n, z.env.provenance, z.env.actor) for z in log] == [(1, "observed", None)] * 2
+    assert [z.payload for z in log] == [
+        {"reading_a": (31.0, "sensor a", 1)},
+        {"reading_b": (12.0, "sensor b", 1)},
+    ]  # reported at the next look, each read with its source and time
+    assert at(r) == Pos("corroborating")  # only the second flag's landing moved it
+    kinds = [z.env.kind for z in post.stores["watch log"]]
+    assert kinds.count("flagged") == 1 and kinds.count("decision") == 2

@@ -1,0 +1,40 @@
+UNIT WP13-U4: trade studies on the outside bindings (WP13 D-3, part)
+Agent:      a trade analyst for software architecture: you read research records, frame real alternatives
+            (reuse first), score them against stated requirements with weights, and test whether the answer is
+            robust. Stance: evidence over preference; the losing options kept honest; logical decisions only.
+            Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt and
+            /private/tmp/claude-501/s/089623000414/scratchpad/wp13-trade-study-form.txt first; they bind you.
+Task:       Write three trade-study records under notes/mission-2/architecture/trade-studies/, each on the form:
+            1. logging-form.md: the logging policy's form (mission G5, R-8, R-9): the event envelope, hashing,
+               what the log store interface covers, and where the default log store sits relative to the core
+               (evidence for U2, which decides its place: give the evidence and a recommendation, and say U2
+               decides). Sources: RS4.
+            2. mcp-image.md: MCP serving and container-image packaging (mission G6, R-2, R-11, R-12, R-14). It
+               MUST state whether the core needs the MCP SDK (mission R-12's allowance; WP13 R-8), with the
+               reason, and what each option adds to the core's runtime dependencies. Sources: RS5.
+            3. role-policy-authority.md: the role policy against role-based access control standards and the
+               authority interface (mission G9, R-4, R-16): the core role model, the upstream identity and role
+               authority consulted like an oracle, the typed refusals (not permitted to the role, credential not
+               verified, authority unreachable), the role check independent of the state check. It MUST trace its
+               terms to the NIST core RBAC model (users, roles, permissions, operations, objects, sessions, user
+               assignment, permission assignment) as RS7 records it (WP13 R-8, mission R-16), in a small table;
+               and answer the granularity question RS6 raises. A richer role policy is future scope: name it as
+               such, do not design it. Sources: RS7, RS6.
+            Criteria come from notes/mission-2/architecture/functional.md (on dev: read it from your worktree) and
+            the mission. Weigh records that predate directions 55 to 57 against them, and say so.
+Read:       the common brief's list; functional.md; the sources named above; notes/inputs/trade-study-abstract-vs-fork.md
+            (the pattern).
+Blast zone: notes/mission-2/architecture/trade-studies/{logging-form,mcp-image,role-policy-authority}.md only;
+            branch WP13-U4; worktree /Users/z/Documents/GitHub/byoo-wt/WP13-U4.
+Acceptance: (WP13 R-6) the form's self-check on each file (8 headings, in order); each study cites the D-1 records
+            the scope ties to it; at least two alternatives, one reuse as is; weights stated; a robustness section
+            that names a flip point. (WP13 R-8) grep -niE 'MCP SDK' mcp-image.md shows the verdict line;
+            grep -niE 'NIST|user assignment|permission assignment|session' role-policy-authority.md shows the
+            trace table. (WP13 R-2) a physical name appears only as an option compared or as the mission's own.
+            The common brief's self-checks. Each file about 60 to 120 lines; the unit under 600.
+Non-goals:  the blocks, domain, oracle and gds-core studies (U3); the logical architecture and the log store's
+            place (U2 decides); the coupling analysis (U5); contracts (WP14); new research (name gaps); any file
+            but yours.
+Report:     the common brief's writer reply, plus each study's recommendation in one line (the PM sends them to
+            the ACE as calls).

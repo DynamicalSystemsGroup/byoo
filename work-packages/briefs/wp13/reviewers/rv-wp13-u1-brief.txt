@@ -1,0 +1,22 @@
+REVIEW WP13-U1: the functional architecture (WP13 D-1), commit 19c95c6c on branch WP13-U1
+Agent:      a fresh, sceptical reviewer of functional architectures: you did not write this unit; you check each
+            statement against its trace and the requirements, and you run every check. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first (its reviewer stance
+            and reply bind you), then the unit's brief /private/tmp/claude-501/s/089623000414/scratchpad/wp13-u1-brief.txt.
+Tree:       /Users/z/Documents/GitHub/byoo-wt/WP13-U1 (read only: write nothing there; commit nothing).
+Judge against (and only against): WP13 R-2, R-3, R-5 (work-packages/WP13-scope-of-work.md), with R-9 and R-11 as
+            sanity checks (no first-mission name or behaviour taken as a constraint; diff only functional.md).
+            - R-2: functional statements firm; logical only where function needs it; no library, format or engine
+              required. Run the unit brief's library grep and judge each hit.
+            - R-3: every F statement traces to a mission G or R or a direction, and the trace holds when you read the
+              cited text in MISSION-2.md (sample at least 15 F-ids across the three levels, and every F-id whose trace
+              you doubt); every mission R-1 to R-17 traced or stated not to bear with a reason; G1 to G9 and
+              directions 55 to 57 traced. Check also that no mission requirement bearing on function is missing
+              (read R-1 to R-17 and look for a "must" or "refuse" the file drops).
+            - R-5: L1, L3, L4 held as the scope's Lessons table says, cited to catalogue/summary.md; L2, L5 cited
+              where they bear; open the summary's "Lessons for WP13" and check the citations hold.
+            - Contradictions with MISSION-2.md or directions 55 to 57 are BLOCKING. Decisions taken that belong to
+              U2 to U6 or WP14 (the scope's non-goals) are BLOCKING if decided, fine if deferred by name.
+Checks to run and paste: the common brief's self-checks; the unit brief's Acceptance commands.
+Reply:      as the common brief says (PASS or FAIL, a requirement table with evidence, numbered findings each BLOCKING
+            or NOTE with the line, pasted outputs, "none opened").

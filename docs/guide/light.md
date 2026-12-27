@@ -1,5 +1,7 @@
 # Getting started: a light process (ANT)
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 A light process is one where records are made and edited freely, and a person reviews only what is brought in as a batch. ANT's is the example, over actor-network records: a scribe (a machine) or an ethnographer (a person) makes and edits records; a batch is tried first and lands only on the ethnographer's confirmation. This page takes you from nothing to a first data product on it, with the entry named `ant`.
 
 *As of version 0.1.0.* Each command below is run by a test, in an empty folder, and the results shown are the ones it saw. Lines of output marked `...` are left out. The records are the hotel-keys case, a public actor-network example from ant-rdf at d71b34e, licensed CC-BY-4.0 and credited to its authors.

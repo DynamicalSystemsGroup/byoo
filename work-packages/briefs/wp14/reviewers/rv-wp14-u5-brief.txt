@@ -1,0 +1,20 @@
+FRESH REVIEW, WP14-U5: the fit check on the working set (staffed by the ACE, 26 Dec 2026)
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first (a copy of work-packages/briefs/wp14/wp14-brief-common.txt); its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree.
+
+Agent: a systems engineer who checks fit checks. Sceptical and bounded: you find a misfit wrongly disposed of, a "held by" that does not hold, a count that is wrong, or a revision that adds a concept the architecture lacks. Model: Sonnet.
+
+THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-U5, branch WP14-U5, commit 6b19c6dc; the file notes/mission-2/architecture/fit-check.md (163 lines), against base dc2cb47e. The writer's brief is work-packages/briefs/wp14/wp14-u5-brief.txt in that tree.
+
+JUDGE AGAINST: WP14 R-8, and R-4 for the revision table's proposed clauses (no part, coupling, block or term the architecture lacks; a proposed term is a finding, not a coinage). Also the scope's "Carried into WP14" for points 8 to 12 and WP14 default 6 (the tolerance gate).
+
+CHECK:
+1. Counts: 18 misfits from the eight outlines (catalogue/summary.md "The misfits, grouped", mvp-cut.md 1.1 and 1.2); ten pressures; points 8 to 12. Recount them yourself from the records.
+2. For each "held by C-xx.n": open the contract clause in contracts/ and say whether it holds the misfit as the outline records it. Sample at least half, and every one the writer marks conditional or inferred.
+3. For each "out of scope": is the reason sound, and is it listed for M5?
+4. Point 9: the recast as an observed-state gate, with no fourth improvement setting. Does policy-and-eligibility's outline support it, and is the nonzero-tolerance residual named for M5?
+5. Point 11: the writer reads approver-as-identity as a parameter the base fills, not a role-domain coupling. Does that add a concept the architecture lacks (R-4)?
+6. The revision table R1 to R11: each row names a contract clause that exists or a proposed new invariant, what changes, what it resolves, major or minor. Flag any row that would add a part, coupling, block or term (derived kind, report action, start action, actor parameter, reading, record grain).
+7. The common brief's checks, with `git diff --stat dc2cb47e...HEAD` (one file).
+
+REPLY: as the common brief's REVIEWER REPLY, PASS or FAIL, one row per check above.

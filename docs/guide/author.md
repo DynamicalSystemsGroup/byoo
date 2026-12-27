@@ -1,5 +1,7 @@
 # Author guide
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 You are a tool maker. You write an **entry**: a domain ontology (what the state is), a process ontology (what may be done), the tiers that grade findings, and the functions that carry out its actions. byoo holds the mechanism and no policy, so every name you use, a role, a stage, a tier, is yours. This guide takes you from an empty file to an entry that assembles, runs and is found by name, shows what assembly says when it refuses, and says how an entry reaches a hosted service.
 
 *As of version 0.1.0.* Each command and Python snippet below is run by a test, in an empty folder, and the results shown are the ones it saw; lines marked `...` are left out. You write against four contracts: the [process contract](../contracts/process-contract.md), the [domain contract](../contracts/domain-contract.md), the [coupling form](../contracts/coupling-constraints.md) and the [assembly checks](../contracts/assembly-checks.md). Their elements are cited by id: `PC-n` for the process side, `DC-n` for the domain side, `RR-n` for a reason assembly refuses for.

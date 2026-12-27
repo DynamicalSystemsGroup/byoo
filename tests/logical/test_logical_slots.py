@@ -1,0 +1,208 @@
+"""R-3's checker, tested on its own: the reduced example is clean, and each way round it is caught (WP14d-U6d)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from logical.examples import minimal as lx
+from logical.slots import fills_only_slots
+
+BASE = Path(lx.__file__).read_text(encoding="utf-8")
+
+
+def bound(args: str, before: str = "") -> str:
+    """A board assembled with ``args`` in its slots: ``before`` is module-level, the function takes ``desk``."""
+    return (
+        before
+        + "\n\ndef board2(desk):\n    return components.board(desk.review, "
+        + args
+        + ", custodian=components.Custodian(desk.identify, None))\n"
+    )
+
+
+SNEAKY = "def sneaky(inputs):\n    return {'x': inputs['a']}\n"
+SLOTS = "sensors=desk.observe, actuators=desk.land"
+
+BYPASSES = {
+    "block body, parameter i": "def body(i):\n    return {'verdict': None}\n",
+    "block body, another name": "def body(inp):\n    return {'verdict': None}\n",
+    "block body, keyword-only i": "def body(*, i):\n    return {}\n",
+    "block body, *i": "def body(*i):\n    return {}\n",
+    "block body, **i": "def body(**i):\n    return {}\n",
+    "block body, positional-only i": "def body(i, /):\n    return {}\n",
+    "async block body": "async def body(inp):\n    return {}\n",
+    "lambda i": "f = lambda i: {}\n",
+    "subscripts i": "x = i['proposal']\n",
+    "Wire through a module attribute": "from functional import model as mm\nW = mm.Wire\n",
+    "import functional.model": "import functional.model\nW = functional.model.CrossWire\n",
+    "aliased from-import": "from functional.model import Wire as W2\n",
+    "import ... as": "import functional.model as fm\nz = fm.Block\n",
+    "functional.byoo": "from functional import byoo\nB = byoo.STEP\n",
+    "logical.step": "from logical.step import LoopBinding\n",
+    "logical.step as a module": "from logical import step\n",
+    "importlib": "import importlib\nm = importlib.import_module('functional.model')\n",
+    "from importlib": "from importlib import import_module\n",
+    "__import__": "m = __import__('functional.model')\n",
+    "type() class": "T = type('Port', (), {})\n",
+    "make_dataclass": "import dataclasses\nT = dataclasses.make_dataclass('P', ['a'])\n",
+    "from dataclasses import make_dataclass": "from dataclasses import make_dataclass\nT = make_dataclass('P', ['a'])\n",
+    "a class": "class Thing:\n    pass\n",
+    "a structural name": "x = Block\n",
+    "a structural attribute": "from logical import components\nx = components.Step\n",
+    "the step module as an attribute": "from logical import components\nx = components.step.STEP\n",
+    "a helper that is never passed": "def helper(x):\n    return x\n",
+    "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
+    "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"
+    "    return components.board(desk.review, sensors=desk.observe, actuators=desk.land, processors=body)\n",
+    "a nested function with a parameter not named i": "def make(desk):\n    def body(m):\n        return m\n    return 1\n",
+    "a module lambda assigned, then passed as sensors": bound(
+        "sensors=body, actuators=desk.land", "body = lambda m: {}\n"
+    ),
+    "a module function passed to board as sensors": bound(
+        "sensors=sneaky, actuators=desk.land", SNEAKY
+    ),
+    "a module function passed to board under another parameter name": bound(
+        "sensors=desk.observe, actuators=sneaky", SNEAKY
+    ),
+    "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.land"),
+    "an inline lambda in oracle_calls": bound(
+        f"{SLOTS}, processors=components.oracle_calls((lambda c: 1,))"
+    ),
+    "a lambda inside partial in board": bound(
+        "sensors=partial(lambda m: m, desk), actuators=desk.land"
+    ),
+    "an alias of a function, passed to board": bound(
+        "sensors=alias, actuators=desk.land", SNEAKY + "alias = sneaky\n"
+    ),
+    "an alias of a function": SNEAKY + "alias = sneaky\n",
+    "an alias of board": "b = components.board\n",
+    "a ** table splat into board": bound(
+        "actuators=desk.land, **TABLE", SNEAKY + "TABLE = {'sensors': sneaky}\n"
+    ),
+    "a ** call splat into board": bound("actuators=desk.land, **dict(sensors=desk.observe)"),
+    "a * splat into board": bound("*desk.slots"),
+    "a module table passed to board": bound(
+        "sensors=TABLE['s'], actuators=desk.land", SNEAKY + "TABLE = {'s': sneaky}\n"
+    ),
+    "an augmented table passed to board": bound(
+        "sensors=TABLE['s'], actuators=desk.land",
+        SNEAKY + "TABLE = {}\nTABLE |= {'s': sneaky}\n",
+    ),
+    "a call of a block-body maker in board": bound(
+        "sensors=make(), actuators=desk.land", "def make():\n    return None\n"
+    ),
+    "an augmented table read beside its function": "def cond(x):\n    return True\nT = {}\nT |= {'a': cond}\nok = cond(1)\n",
+    "getattr of builtins for type": "import builtins\nK = getattr(builtins, 'ty' + 'pe')('K', (), {})\n",
+    "getattr of builtins, no import": "K = getattr(__builtins__, 'ty' + 'pe')\n",
+    "import builtins": "import builtins\n",
+    "types.new_class": "import types\nK = types.new_class('K')\n",
+    "from types import new_class": "from types import new_class\n",
+    "types.FunctionType": "import types\nF = types.FunctionType\n",
+    "exec": "exec('def zz(inputs): return inputs')\n",
+    "eval": "f = eval('lambda m: m')\n",
+    "compile": "c = compile('1', 'f', 'eval')\n",
+    "setattr": "import logical\nsetattr(logical, 'x', 1)\n",
+    "globals": "g = globals()\n",
+    "vars": "g = vars(components)\n",
+    "getattr of a module for Wire": "import functional.base as fb\nW = getattr(fb, 'Wi' + 're')\n",
+    "a dunder dictionary": "import functional.base as fb\nW = fb.__dict__['Wire']\n",
+    "a bare structural import": "from functional.base import Block\n",
+    "a structural import, aliased": "from functional.base import Wire as W\n",
+    "a structural import of a module": "import functional.base.Block\n",
+    "a decorated function": "def deco(f):\n    return f\n\n\n@deco\ndef body(x):\n    return x\n",
+    "an aliased declaration": "from logical.declarations import ClassDecl as CD\n",
+    "attrgetter with a string-built name": "import operator\nfrom functional import base as fb\nW = operator.attrgetter('Wi' + 're')(fb)\n",
+    "sys.modules": "import sys\nm = sys.modules['functional.model']\n",
+    "inspect.getmembers": "import inspect\nfrom functional import base as fb\nW = dict(inspect.getmembers(fb))['Wire']\n",
+    "methodcaller on a placed function": "import operator\ndef body(m):\n    return m\nT = (body,)\nx = operator.methodcaller('__call__', 1)(T[0])\n",
+    "typing.NamedTuple": "import typing\nP = typing.NamedTuple('P', [('a', int)])\n",
+    "from typing import NamedTuple": "from typing import NamedTuple\n",
+    "enum.Enum": "import enum\nE = enum.Enum('E', 'a b')\n",
+    "itemgetter into sensors": bound(
+        "sensors=operator.itemgetter('a'), actuators=desk.land", "import operator\n"
+    ),
+    "a body imported from an unchecked module": bound(
+        "sensors=body, actuators=desk.land", "from scratch_helper import body\n"
+    ),
+    "a relative import": "from . import helper\n",
+    "a name not on the allow-list from an allowed module": "from functools import reduce\n",
+    "a plain import of a name-limited module": "import functools\n",
+    "a star import of functional.base": "from functional.base import *\n",
+    "a star import of components": "from logical.components import *\n",
+    "a module reached by attribute of base": "from functional import base\nm = base.b\n",
+    "a module reached through components": "from logical import components\nm = components.ex.b\n",
+    "sys through components": "from logical import components\nm = components.sys\n",
+    "json through base": "from functional import base\nm = base.json\n",
+    "NullFill through components": "from logical import components\nm = components.NullFill\n",
+    "a star import of an example": "from functional.examples.minimal import *\n",
+    "a star import of collections.abc": "from collections.abc import *\n",
+    "a non-listed name of functional.base": "from functional.base import b\n",
+}
+
+
+def test_the_reduced_example_is_clean():
+    assert fills_only_slots(BASE) == []
+
+
+@pytest.mark.parametrize("name", BYPASSES)
+def test_each_way_round_the_rule_is_caught(name):
+    found = fills_only_slots(BASE + "\n" + BYPASSES[name])
+    assert found, f"not caught: {name}"
+
+
+def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
+    ok = (
+        "from logical.declarations import Action, ClassDecl\n"
+        "def vals(p):\n    return {}\n"
+        "def phi(x):\n    return True\n"
+        "TABLE = {'a': (('MUST', phi),)}\n"
+        "def make():\n    return ClassDecl('c', (Action('a', values=vals),), None)\n"
+    )
+    assert fills_only_slots(ok) == []
+
+
+def test_slots_of_the_instance_and_its_imports_are_clean():
+    ok = bound(f"{SLOTS}, processors=components.oracle_calls((desk.oracle,))")
+    assert fills_only_slots(BASE + ok) == []
+    ok = bound("sensors=partial(Desk.observe, desk), actuators=desk.land")
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_the_oracles_alone_take_the_examples_own_functions():
+    own = "def count(c):\n    return 1\n\n\nORACLES = (count,)\n"
+    ok = bound(f"{SLOTS}, processors=components.oracle_calls(ORACLES)", own)
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_a_lambda_that_is_a_direct_argument_of_a_declaration_is_a_slot():
+    ok = "from logical.declarations import Condition\nC = Condition('z', lambda x: True)\n"
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_a_function_in_an_augmented_table_is_placed_like_one_in_a_table():
+    ok = "def cond(x):\n    return True\n\n\nT = {}\nT |= {'a': (('MUST', cond),)}\n"
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_a_function_used_beside_its_table_is_caught_with_its_place():
+    src = "def phi(x):\n    return True\n\n\nok = phi(1)\n"
+    (line,) = fills_only_slots(src)
+    assert "phi" in line and line.startswith("line 5")
+
+
+def test_the_nine_examples_import_only_from_the_allow_list():
+    from logical import slots
+
+    root = Path(lx.__file__).parent
+    for path in sorted(root.glob("*.py")):
+        if path.name == "__init__.py":
+            continue
+        assert fills_only_slots(path.read_text(encoding="utf-8")) == [], path.name
+    assert slots.ALLOWED_MODULES and slots.ALLOWED_NAMES
+
+
+def test_the_module_says_what_a_syntactic_check_cannot():
+    from logical import slots
+
+    assert "semantics cannot be checked syntactically" in " ".join(slots.__doc__.split())

@@ -1,0 +1,36 @@
+UNIT WP13-U1: the functional architecture (WP13 D-1)
+Agent:      a systems architect who writes functional architectures: what a system must do and must refuse, stated
+            firmly enough that contracts and tests are written against it, with nothing physical smuggled in. Stance:
+            every statement earns its place by a trace; small over complete; the base is a small core. Model Sonnet.
+Common:     read /private/tmp/claude-501/s/089623000414/scratchpad/wp13-brief-common.txt first; it binds you.
+Task:       Write notes/mission-2/architecture/functional.md (WP13 G1, G5): what the base, a concrete class and a
+            deployed instance must do and must refuse, at the functional level, across the three levels and the five
+            parts as MISSION-2.md names them. State each statement as a numbered requirement (an F-id of your own),
+            grouped by level (base, class, instance) and, within a level, by part or concern; each with its trace.
+            Hold the catalogue's Lessons as WP13's scope table says (catalogue/summary.md, "Lessons for WP13"):
+            L1 as a functional requirement (a gate on observed state is a MUST guard; the tolerance gate's place is
+            left to the coupling analysis, U5, and the fit check is WP14's: say so, do not decide it); L3 as a
+            requirement on normal operation (outside change expected, noticed, never overwritten; the grain of
+            notice is the domain-interface study's, U3); L4 as a check that no concept is added for "staged" or a
+            trial; cite L2 and L5 where they bear on function and leave their logical form to U2. Sized to the
+            product (directions 55 to 57): nothing required because the first mission did it. End with a trace
+            table: every mission requirement R-1 to R-17 (and the goals G1 to G9) either traced to the F-ids that
+            serve it or stated not to bear on the functional architecture, with a reason; and the directions 55 to
+            57 traced.
+Read:       the common brief's list; notes/mission-2/research/catalogue/summary.md (whole) and the outlines it
+            cites where you rely on one; notes/mission-2/research/concept-audit.md (as evidence of what the base
+            holds today, not as a constraint); notes/mission-2/architecture/coupling-hypothesis.md (context only:
+            U5 tests it); notes/mission-2/research/RS6-mission-twin.md and RS7-rbac-authority.md where function
+            depends on them; MISSION-2-primer.md (informative).
+Blast zone: notes/mission-2/architecture/functional.md only; branch WP13-U1; worktree
+            /Users/z/Documents/GitHub/byoo-wt/WP13-U1.
+Acceptance: (WP13 R-2) no library, format or engine required at the functional level; every such name in the file
+            justified as the mission's own or a logical need, listed in your reply with
+            grep -niE 'sqlite|mongo|flexo|sysml|json|yaml|turtle|rdf|owl|shacl|pydantic|fastmcp|sdk|docker|oci|image|parquet|postgres|\bgit\b|python|markdown' notes/mission-2/architecture/functional.md
+            (WP13 R-3) the trace table rows: for i in $(seq 1 17); do printf "R-$i "; grep -cE "mission R-$i\b|\| *R-$i\b" notes/mission-2/architecture/functional.md; done   (each at least 1)
+            (WP13 R-5) L1, L3, L4 each held, cited to catalogue/summary.md: grep -nE '\bL[1-5]\b' notes/mission-2/architecture/functional.md
+            the common brief's self-checks; about 150 to 400 lines.
+Non-goals:  the logical architecture, blocks and the core boundary (U2); trade studies (U3, U4); the coupling matrix
+            and the order of checks (U5, though function may require that both checks happen and stay
+            independent, mission R-4, R-16); interface contracts (WP14); the cut (U6); any file but yours.
+Report:     the common brief's writer reply.

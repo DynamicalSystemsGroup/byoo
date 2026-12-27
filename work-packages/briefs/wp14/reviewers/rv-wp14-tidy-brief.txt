@@ -1,0 +1,19 @@
+FRESH REVIEW, WP14-TIDY: the gaps in WP14's own contracts (staffed by the ACE, 26 Dec 2026)
+
+Common: read /private/tmp/claude-501/s/347766081206/scratchpad/wp14-brief-common.txt first; its CLONES rule, frame and REVIEWER STANCE and REPLY bind you. Write nothing in the worktree. Model: Sonnet.
+
+THE UNIT: /Users/z/Documents/GitHub/byoo-wt/WP14-TIDY, branch WP14-TIDY, commit e92102e8, against base 4c0b23c5 (the reviewed U5r). Six files, +30/-31. The writer's brief: origin/dev:work-packages/briefs/wp14/wp14-tidy-brief.txt (read with `git --git-dir=/Users/z/Documents/GitHub/byoo/.git show origin/dev:<path>`), items 1 to 10. The ACE's rulings: origin/dev:work-packages/WP14-decisions.md, rows 06:46 on.
+
+JUDGE AGAINST: the brief's items 1 to 10, WP14 R-2 to R-4, and the rule that no clause outside the items changes.
+
+CHECK:
+1. Each item made as the brief states (`git diff 4c0b23c5 e92102e8`), and nothing else.
+2. Item 4, with care: the writer dropped "the roles bound for the call" from the envelope's actor field, saying no F-id or mission R needs them. Search MISSION-2.md (R-1 to R-17, the logging and role parts), functional.md (F-B30 to F-B35 and the role-policy rows), logical.md LB10 and the logging and role trade studies for any requirement that an event record the role in which the actor acted. If one exists, the drop is BLOCKING.
+3. Item 3: is the gap named for M5 sound, against F-B20's closed set and README section 5?
+4. Item 5 against F-B12's own wording; item 6 against F-B20, F-B34 and C-P4.2; item 7 against coupling-analysis.md section 4 and mission R-16.
+5. Versions: C-P2, C-B3 and C-B5 at 0.3; others unchanged; no Status line names a number.
+6. Item 10: the start-only-when-not-held clause in C-P2.10 and C-B5.6 agree.
+7. The common brief's checks, with the diff against 4c0b23c5.
+Known and not a finding here: fit-check.md line 141 still lists the C-P2.7 item as left to TIDY.
+
+REPLY: as the common brief's REVIEWER REPLY.

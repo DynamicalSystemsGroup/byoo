@@ -1,0 +1,271 @@
+"""The FA-1 step: the functional step with read, write and execute (WP14d, FA-1, R-4).
+
+It is built from :mod:`functional.byoo` without editing it. The twenty blocks keep their names and tiers.
+FA-1 adds no block. It adds the types :class:`Processed` and :class:`Listing`, widens three types by subtype
+(:class:`ProcessorInputs`, :class:`ProcessorOutput`, :class:`ReplyResult`, swapped on the ports that carried the
+functional types), and adds the wires W-54 and W-55. W-25 and W-26 lose their coupling: with an execute they
+exist even where C-K3 and C-K4's binding are null. CL-5 joins ``listing evaluation``, a block of the closed loop
+and not of the step, to ``reply``: it is a :class:`~functional.influence.Link` (:data:`LINKS`), as CL-3 and CL-4
+are, and ``reply.listing`` is the step's one input fed from outside it (:data:`LOOP_FED`, FR-48's third case).
+
+FA-1's "listing's rows widened" has no separate type: the rows are covered by :class:`Listing`. Section 5.3's
+tables gain N-15's port ``processed`` (:data:`NODES`) and three arc templates (:data:`ARCS`, 61 to 63).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Collection
+from dataclasses import replace
+from types import MappingProxyType
+
+from functional import byoo, influence
+from functional.model import (
+    Binding,
+    Block,
+    CrossWire,
+    DataType,
+    Filling,
+    NullFill,
+    Port,
+    Step,
+    UnfedInputError,
+    Wire,
+)
+
+# The new types.
+
+
+class Processed(DataType):
+    """An interpreted result, a ruling, or none (FA-1): the processor pattern's output."""
+
+
+class Listing(DataType):
+    """One actor's listing, its rows carrying the values of the relevant information (FA-1)."""
+
+
+class ProcessorInputs(byoo.OracleInputs):
+    """The pattern's generic input to the process hook, with the scoped context (widens OracleInputs)."""
+
+
+class ProcessorOutput(byoo.RawLosses):
+    """The process hook's raw output with the scoped context, concrete (widens RawLosses)."""
+
+
+class ReplyResult(byoo.Result):
+    """The decision with the answer and, on a permit, the listing or `processed`, filtered (widens Result)."""
+
+
+NEW_TYPES = (Processed, Listing, ProcessorInputs, ProcessorOutput, ReplyResult)
+"""The types FA-1 adds, the widened ones last."""
+
+WIDENED = {
+    byoo.OracleInputs: ProcessorInputs,
+    byoo.RawLosses: ProcessorOutput,
+    byoo.Result: ReplyResult,
+}
+"""Each widened functional type and the subtype that replaces it on the ports."""
+
+TYPES = tuple(WIDENED.get(t, t) for t in byoo.TYPES) + (Processed, Listing)
+"""The types of the step's ports: the functional ones with the widened swapped in, then the two new."""
+
+# The blocks: the same twenty, by name, with FA-1's ports.
+
+_ADDED = {
+    "loss evaluation": ((), (Port("processed", Processed),)),
+    "raise events": ((Port("processed", Processed),), ()),
+    "reply": ((Port("processed", Processed), Port("listing", Listing)), ()),
+}
+
+
+def _widen(ports: tuple[Port, ...]) -> tuple[Port, ...]:
+    return tuple(Port(p.name, WIDENED.get(p.type, p.type)) for p in ports)
+
+
+def _rebuilt(b: Block) -> Block:
+    more_in, more_out = _ADDED.get(b.name, ((), ()))
+    return replace(b, inputs=_widen(b.inputs) + more_in, outputs=_widen(b.outputs) + more_out)
+
+
+BLOCKS = tuple(_rebuilt(b) for b in byoo.BLOCKS)
+"""The twenty blocks, those of :data:`functional.byoo.BLOCKS` by name, in order, with FA-1's ports."""
+
+_BY_NAME = {b.name: b for b in BLOCKS}
+
+
+def _end(text: str) -> tuple[Block, str]:
+    block, port = text.rsplit(".", 1)
+    return _BY_NAME[block], port
+
+
+def _carry(w: Wire, coupling: str | None) -> Wire:
+    src, tgt = _BY_NAME[w.source.name], _BY_NAME[w.target.name]
+    return Wire(src, w.source_port, tgt, w.target_port, coupling=coupling)
+
+
+EXECUTE_WIRES = ("W-25", "W-26")
+"""The wires present with an execute even where C-K4's binding and C-K3 are null (FA-1, F-4)."""
+
+WIRES = MappingProxyType(
+    {k: _carry(w, None if k in EXECUTE_WIRES else w.coupling) for k, w in byoo.WIRES.items()}
+    | {
+        "W-54": Wire(*_end("loss evaluation.processed"), *_end("reply.processed")),
+        "W-55": Wire(*_end("loss evaluation.processed"), *_end("raise events.processed")),
+    }
+)
+"""The wires inside the step by spec id: the functional ones, W-25 and W-26 uncoupled, and W-54 and W-55."""
+
+CROSS = MappingProxyType(
+    {
+        k: CrossWire(
+            _BY_NAME[w.source.name],
+            w.source_port,
+            _BY_NAME[w.target.name],
+            w.target_port,
+            name=w.name,
+        )
+        for k, w in byoo.CROSS.items()
+    }
+)
+"""The six cross-step wires, rebuilt on the new blocks."""
+
+STEP = Step(
+    "byoo with execute",
+    BLOCKS,
+    tuple(WIRES.values()),
+    tuple(CROSS.values()),
+    byoo.STEP.declared,
+    byoo.COUPLINGS,
+)
+"""The FA-1 step: byoo's step with an execute declared, which is the whole of FA-1's amendment."""
+
+# CL-5 and the loop.
+
+CL5 = influence.Link("listing evaluation", "listing", "reply", "listing", "Listing", influence.SAME)
+"""CL-5: the listing, at the same index, from listing evaluation to reply (FA-1, I-4, I-5)."""
+
+LINKS = MappingProxyType(
+    {
+        **influence.WIRING,
+        "W-54": influence.Link("loss evaluation", "processed", "reply", "processed", "Processed"),
+        "W-55": influence.Link(
+            "loss evaluation", "processed", "raise events", "processed", "Processed"
+        ),
+        "CL-5": CL5,
+    }
+)
+"""The closed-loop DAG's wires (:data:`functional.influence.WIRING`) with W-54, W-55 and CL-5."""
+
+NODES = MappingProxyType(
+    {
+        **influence.NODES,
+        "N-15": replace(
+            influence.NODES["N-15"], ports=(*influence.NODES["N-15"].ports, "processed")
+        ),
+    }
+)
+"""Section 5.1's nodes with N-15 widened by the port ``processed`` (FA-1, 5.3, flagged F-5)."""
+
+_A = influence.Path
+ARCS = (
+    *(
+        replace(a, paths=(*a.paths, _A(("W-55",))))
+        if (a.source, a.target) == ("N-15", "N-22")
+        else a
+        for a in influence.ARCS
+    ),
+    influence.Arc("N-15", "N-26", (_A(("W-54",)),)),
+    influence.Arc("N-5", "N-26", (_A(("CL-5",)),)),
+)
+"""The 63 arc templates: section 5.3's 61, W-55 a path of N-15 to N-22, and N-15 to N-26 (W-54), N-5 to N-26 (CL-5)."""
+
+LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
+"""The input ports the step alone leaves unfed because the closed loop feeds them (CL-5): FR-48's third case."""
+
+# The worked fillings.
+
+
+# LoopBinding overrides reduce for FR-48's third case: an input fed only from the closed loop (CL-5) is not an error.
+# The body duplicates functional's Binding.reduce, differing only in the LOOP_FED test, and deliberately: functional
+# is not edited at this level. A test reduces both and holds them to agree but for the loop-fed ports.
+class LoopBinding(Binding):
+    """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the step alone null-fills them."""
+
+    def reduce(self) -> Step:
+        """Reduce as :meth:`functional.model.Binding.reduce`, with the loop-fed ports allowed unfed.
+
+        Returns
+        -------
+        Step
+            The reduced step.
+
+        Raises
+        ------
+        UnfedInputError
+            If a remaining block's input, a loop-fed one apart, is fed by nothing.
+        """
+        base, gone, off = self.filling.base, self.nulls | self.folded, self.filling.off
+        every = (*base.wires, *base.cross)
+        kept = [
+            w
+            for w in every
+            if not w.leaves_with & off and not {w.source.name, w.target.name} & gone
+        ]
+        blocks = tuple(b for b in base.blocks if b.name not in gone)
+        for b in blocks:
+            for p in b.inputs:
+                into = [w for w in every if w.target is b and w.target_port == p.name]
+                fed = any(
+                    w in kept or w.leaves_with & off or w.source.name in self.folded for w in into
+                )
+                if not fed and (b.name, p.name) not in LOOP_FED:
+                    raise UnfedInputError(f"{self.by!r}: {b.name}.{p.name} is fed by nothing")
+        inside = tuple(w for w in kept if not isinstance(w, CrossWire))
+        cross = tuple(w for w in kept if isinstance(w, CrossWire))
+        return Step(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
+
+
+def full() -> LoopBinding:
+    """A class with every part and coupling present, an execute declared, the verbose mode on.
+
+    Returns
+    -------
+    LoopBinding
+        Its binding, whose reduced step is :data:`STEP`.
+    """
+    return LoopBinding(Filling(STEP, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
+
+
+def minimal(
+    execute: bool = False, verbose: bool = True, null_couplings: tuple[str, ...] = ()
+) -> LoopBinding:
+    """Section 4.8's minimal class, with or without an execute declared.
+
+    Without one it is the functional class's: the metric part is null, so the loss blocks and their wires,
+    W-25 and W-26, W-54 and W-55 among them, leave. With one, the loss blocks are filled by the hooks, not
+    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay.
+
+    Parameters
+    ----------
+    execute
+        Whether an execute is declared.
+    verbose
+        The instance's verbose mode.
+    null_couplings
+        Couplings null beyond those that touch the null parts.
+
+    Returns
+    -------
+    LoopBinding
+        Its binding.
+    """
+    fills = {**byoo._CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+    fills |= {"rule check": NullFill("permit"), "logging rules": None}
+    binds = {**byoo._INSTANCE, "logging pipeline": None}
+    binds["verbose persistence"] = binds["verbose persistence"] if verbose else None
+    if execute:
+        parts, cut = ("role", "logging"), ("C-K3", "C-K4", *null_couplings)
+    else:
+        fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
+        binds["oracle calls"] = NullFill("the empty family")
+        parts, cut = ("role", "metric", "logging"), null_couplings
+    return LoopBinding(Filling(STEP, "minimal", fills, parts, cut), "minimal instance", binds)

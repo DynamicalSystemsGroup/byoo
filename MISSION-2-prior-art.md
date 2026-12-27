@@ -62,7 +62,7 @@ Most of byoo's ideas have been built before, in DSG's and BlockScience's work, u
 
 **MCP authorization** (the Model Context Protocol specification; public). An MCP server over HTTP acts as an OAuth 2.1 resource server and receives the client's authenticated subject with each request. *Takes:* the authority as an oracle: the subject as the actor's identity, and roles from its claims or groups. *Leaves:* running the authorisation server, which is the custodian's.
 
-**Governed compute** (DSG; public write-up, *Governed Compute, End to End*, https://docs.dynamicalsystemsgroup.com/governed-compute/, September 2026). How DSG runs the custodian level: a kernel that decides, a plane that builds machines and proves their teardown, and signed registries holding the rules, with every permit naming a human and the evidence a byproduct of the work. Its principles (integrate, do not invent; compliance by construction; machines verify, humans validate) are byoo's too. Out of scope; listed so the custodian behind the backgrounded box is understood.
+**Governed compute** (DSG; public write-up, *Governed Compute, End to End*, https://docs.dynamicalsystemsgroup.com/governed-compute/, September 2026). How DSG runs the custodian level: a kernel that decides, a plane that builds machines and proves their teardown, and signed registries holding the rules, with every permit naming a human and the evidence a byproduct of the work. Its principles (integrate, do not invent; compliance by construction; machines verify, humans validate) are ones byoo makes easy to declare; who verifies and who validates is each class's process ontology, coupled with its role policy (C-K1). Out of scope; listed so the custodian behind the backgrounded box is understood.
 
 **DSG's mission-twin work** (DSG; private, abstracted). A mission twin holds a unit's admissible actions, each actor within a scope of authority a human grants, with state derived from evidence and sources keeping their authority. *Takes:* byoo's place: not a twin, but possibly its SOP part. *Leaves:* the engine, the runtime and the authorisation regime.
 
@@ -72,7 +72,7 @@ Across the chief engineer's and DSG's repositories, the same pattern is built ag
 
 | Domain | What was built (abstracted) | Repository | As a concrete byoo class |
 |---|---|---|---|
-| Social media engagement | A personal tool for deliberate engagement; the person always acts | private | Domain: posts, people, topics on the platform (read only); process: a lifecycle of draft and ratify with AICC on each reply; V: engagement worth, time spent |
+| Social media engagement | A personal tool for deliberate engagement; the person always acts | private | Domain: posts, people, topics on the platform (read only); process: a lifecycle of draft and ratify with AICC on each reply; V: engagement short of worth, time over budget |
 | Social media and brand | A brand knowledge complex and a social-media complex, typed and human-approved | private | Domain: brand entities and relations; process: AICC per assertion; V: unapproved or unconnected elements |
 | Technology readiness documentation | A TRL documentation ontology whose higher levels add stricter shapes without touching the core | private | Lifecycle: the TRL levels, re-enterable; each level narrows what may be written; V: unmet criteria at the current level |
 | Glossaries | Several governed glossaries: a master glossary with per-audience views, terms with coordinates and readiness, an authoritative terminology register | private | Domain: terms, sources, audiences; process: propose, rule, admit, with AICC between term owner and editor; V: terms not ready, uncited anchors |
@@ -86,7 +86,7 @@ Across the chief engineer's and DSG's repositories, the same pattern is built ag
 | Shared pipelines | A shared operating picture over a team's own canonical tool | private | Domain: the sheet (authoritative, read and write); process: pipeline stages; surface: where the team already works |
 | Document assurance | Verification and validation of documents with human accountability, as typed complexes and a spec registry | `assurances-audits-accountability` (public), private | Domain: documents and specs; process: verify (conform), validate (confirm), sign |
 | Governed work | A governed-work kernel and its organisation, platform and infrastructure repositories; a firm modelled as a distributed control system | private | The heavy runtime byoo is not; a source of principles |
-| Games and education | A control-theoretic strategy game on an actor-network state space; an interactive systems-engineering primer | private | Domain: the actor network; process: the game's admissible moves; V: mission progress |
+| Games and education | A control-theoretic strategy game on an actor-network state space; an interactive systems-engineering primer | private | Domain: the actor network; process: the game's admissible moves; V: distance from the mission's objective |
 | Work packages | The supervisor-gated work-package skills this project itself runs on | private | Lifecycle: scope, execute, accept; AICC between supervisor (substance) and agent (form) |
 
 **Why they struggled.** Most served command (traceability, assurance, sign-off) and left operators to learn a bespoke tool; the two that put operators first kept the operators' own tools canonical. Each was sound in idea and bespoke in form, with its own ontology tooling, gates, validator, command line and documentation, so each was hard to read, unfamiliar and costly to change, and several were rebuilt or stalled. As concrete classes they would share the five parts, the two blocks and the surfaces, and differ only where they truly differ.
@@ -96,6 +96,6 @@ Across the chief engineer's and DSG's repositories, the same pattern is built ag
 - Writes to systems byoo does not own cannot be rolled back; the contracts must say how a refused confirm leaves the world (deferred, staged, or compensated; scope R-6).
 - Loops are first class: re-entry is an edge, not an exception.
 - Every admissibility rule, action and metric declares what it reads and writes.
-- Each part of a concrete class says whether it may be empty (the metric vector may; scope R-1).
+- Each part of a concrete class says whether it may be empty (only the domain and process ontologies may not; scope R-1, A-9).
 - "Inform, don't trigger" is one improvement setting, beside elementwise and directional (scope G4).
 - The catalogue is the test of generality: each entry should be expressible as a concrete class, checked on paper before code changes (scope R-13). These SOPs stay out of the byoo repository but supply its test cases and examples.

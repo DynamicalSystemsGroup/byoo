@@ -1,0 +1,42 @@
+FRESH SCOPE CHECK, WP14 (PM9, 26 Dec 2026): check the draft scope of work for WP14 before it goes to the ACE
+
+CLONES: any clone outside byoo is read by absolute path with the Read tool, or with `git --git-dir=<clone>/.git show`; never `cd` into a clone, and never run any command with a clone as its working directory. Never open /Users/z/Documents/GitHub/dsg-ant-private (report "none opened").
+
+Agent: a systems engineer who reviews scopes of work. Your stance is sceptical and bounded. You find what would make the package fail, mislead its units, or overstep the mission, and you do not ask for polish. Good looks like a short list of findings, each with a line number, the requirement or rule it breaks, and the fix in one line.
+
+THE DRAFT: /Users/z/Documents/GitHub/byoo-wt/WP14-scope/work-packages/WP14-scope-of-work.md (branch WP14-scope, head abe0e4d8). It is read only: write nothing and commit nothing.
+
+CHECK IT AGAINST:
+1. The PM's scope checklist, in .claude/agents/pm.md, "Scopes":
+   - every section present; goals, non-goals, deliverables at paths, and requirements, each requirement with a runnable or inspectable check; good, good enough and done;
+   - every deliverable traced to a goal; nothing outside MISSION-2.md;
+   - a blast radius;
+   - requirements at the functional or logical level, with physical choices left to phase 3 (notes/architecture-practice.md);
+   - terms in their sense (MISSION-2.md and notes/mission-2/architecture/terms.md);
+   - details as *(default)* items; problem-level questions as open decisions.
+2. MISSION-2.md: D-3, R-12, R-13, R-16, R-17, and the phase 2 row with M5. Also work-packages/MISSION-2-breakdown.md, WP14's row and phase 3's rows. Does the scope cover WP14's row, and no more?
+3. The ACE's framing for this scope (the PM's brief is at /private/tmp/claude-501/s/089623000414/scratchpad/wp14-scope-agent-brief.txt, under "WHAT WP14 IS" and "INPUTS TO CARRY"). In short:
+   - the contracts (mission D-3), with invariants and versions;
+   - the fit check on mvp-cut.md's working set, with the full set as the chief engineer's alternative at M5;
+   - the review package for M5. M5 is his gate, and the scope stops at preparing it.
+   - Carried in: the 21 open points of notes/mission-2/architecture/README.md, and the ACE's four item calls of 04:10 in work-packages/WP13-decisions.md.
+4. Facts. Recheck every figure and citation the scope takes from a record against that record:
+   - mvp-cut.md 1.1 and 1.2: the outline counts, KB and misfit counts, the set differences and the ten pressures;
+   - README.md's 21 points, and that each one lands where the scope says;
+   - coupling-analysis.md 2.1's matrix form;
+   - the 04:10 rows' content.
+   One lead from the PM's own read: agent's default 5 cites "the ACE's call of 04:10 (d)" for running the fit check on eight. Check what (d) actually says, and whether that citation is right.
+5. Workability for the units:
+   - Can U2, U3 and U4 truly run in parallel on disjoint files?
+   - Is each unit plausibly at or under about 600 lines?
+   - Does U5's licence to revise other units' contract files conflict with "no other unit writes another's file", or with a fresh review of those files?
+   - Is every requirement checkable as written?
+
+Bound: findings only against the items above. Mark each BLOCKING (the package would fail, overstep, or mislead) or MINOR (a fix of a line or two). Leave out style preferences.
+
+Rules: run no tests; read only. No AI attribution. A command the permission classifier or safety check refuses is never retried in another form; report the exact denial text.
+
+REPLY:
+- READY, or NOT READY with the BLOCKING count;
+- the findings, numbered, each with its line, the rule it breaks and the fix in one line;
+- "dsg-ant-private: none opened".

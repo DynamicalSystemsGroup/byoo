@@ -1,0 +1,245 @@
+"""A catalogue class runs: policy amendment, with an empty role policy and no logging part.
+
+Each test is named for what it shows, so that the functional requirements can cite it (D-4).
+"""
+
+import pytest
+from functional import byoo
+from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, intact
+from functional.evaluate import Evaluator, ValueTypeError, run
+from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
+from functional.model import Binding, Filling, Tier, WrongTierError
+
+V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}  # a4 meant to change
+BAD = {**V2, "min_age": 16}  # also lets a1 in, which it does not declare: one unexpected change
+SAME = {**V1, "version": 2}  # changes no result
+AMEND = ("ivy", "amend", "p1", {"draft": V2})
+SUBMIT = ("ivy", "submit", "p1")
+PASS = ("ivy", "review", "p1", {"verdict": "pass"})  # the author reviews their own amendment
+FAIL = ("ivy", "review", "p1", {"verdict": "fail"})
+RELEASE = ("ivy", "release", "p1")
+MEASURE = ("oto", "a_y", None)
+UNDETERMINED = ("state check", ("cannot be determined",), ("within_tolerance",))
+OVER = ("state check", ("not permitted",), ("within_tolerance",))
+
+
+def ask(who, action, case, params=None):
+    draft = Act(action, case, params or {})
+    return {
+        "request": {"credential": f"tok-{who}", "draft": draft},
+        "disturbance input": {"disturbance": Shock()},
+    }
+
+
+def play(board, moves, x0=None):
+    return run(board.binding(), x0 or initial(), [ask(*m) for m in moves], **BASE)
+
+
+def decision(out):
+    return out["reply.result"].decision
+
+
+def refusals(out):
+    d = decision(out)
+    return d.refusals if isinstance(d, Refusal) else ()
+
+
+def value(x, k):
+    return x["world"][("p1", k)][0]
+
+
+@pytest.mark.parametrize("verbose", [True, False])
+def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(verbose):
+    binding = Board(verbose=verbose).binding()
+    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
+    assert set(binding.binds) == tiers[Tier.BOUND]
+    assert binding.filling.off == {"logging", "C-K5", "C-K6", "C-K4:binding"}
+    assert not binding.folded  # roles and metrics present: nothing folded to a constant
+    dropped = {"logging rules", "logging pipeline", *(() if verbose else ("verbose persistence",))}
+    assert binding.nulls == dropped
+    step = binding.reduce()
+    assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
+    gone = {"W-25", "W-43", "W-44", "W-45", "W-46"} | (set() if verbose else {"W-42"})
+    assert set(step.wires) == {w for k, w in byoo.WIRES.items() if k not in gone}  # spec 4.8
+    assert set(step.cross) == set(byoo.CROSS.values())
+
+
+def test_an_amendment_moves_through_review_and_a_measurement_to_release():
+    r = play(Board(), [AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE])
+    assert [x["held"].sigma["p1"] for x in r.trajectory] == [
+        None, Pos("amend"), Pos("review"), Pos("review", status="approved"),
+        Pos("review", status="approved"), Pos("review", status="approved"),
+        Pos("released", status="closed"),
+    ]  # fmt: skip
+    assert refusals(r.outputs[3]) == (UNDETERMINED,)  # no measurement yet
+    kinds = [o and o.kind for o in (out["reply.result"].answer for out in r.outputs)]
+    assert kinds == ["landed", "no write", "no write", None, "landed", "landed"]
+    assert r.trajectory[5]["held"].y == ((0.0,), 4)
+    last = r.trajectory[-1]
+    assert value(last, "released") == value(last, "draft") == V2  # δ marks the draft released
+    assert value(last, "cases") == value(r.trajectory[0], "cases")  # the case set is fixed
+    assert [x["held"].n for x in r.trajectory] == list(range(7))
+
+
+def test_the_calculation_is_a_derived_fact_computed_behind_land_and_never_written():
+    r = play(Board(), [AMEND, SUBMIT])
+    before, after = (x["world"][("p1", "changed")] for x in r.trajectory[:2])
+    assert before == (frozenset(), 1) and after == (frozenset({"a4"}), 2)
+    w0, w1 = (x["world"] for x in r.trajectory[:2])
+    moved = {k for k in w0.keys() | w1.keys() if w0.get(k) != w1.get(k)}
+    assert moved == {("p1", "draft"), ("p1", "changed")}  # its one write, and what derives from it
+    assert r.trajectory[2]["world"] == r.trajectory[1]["world"]  # submit writes nothing
+    assert decision(r.outputs[1]).warnings == ()
+    noop = play(Board(), [("ivy", "amend", "p1", {"draft": SAME}), SUBMIT])
+    assert decision(noop.outputs[1]).warnings == (("not met", "changes_something"),)
+    forced = play(Board(), [("ivy", "amend", "p1", {"draft": V2, "changed": frozenset()})])
+    assert refusals(forced.outputs[0]) == (("intake", ("malformed draft",), ("amend",)),)
+
+
+def test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none():
+    board = Board()
+    r = play(board, [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT])
+    by = {z.env.actor.subject: z.env.roles for z in board.store if z.env.actor}
+    assert by == {"ivy": frozenset({"none"}), "oto": frozenset({"none"})}  # claims or none
+    assert board.tokens["tok-ivy"].claims and not board.tokens["tok-oto"].claims
+    unverified = [z for z in board.store if z.env.n == 2]
+    assert unverified and all(z.env.actor is z.env.roles is None for z in unverified)
+    assert refusals(r.outputs[2]) == (("identify", ("credential not verified",), ("credential",)),)
+    assert ("role check", "an earlier stage ended the action") in decision(r.outputs[2]).skipped
+    assert r.trajectory[3]["held"] == HeldState({"p1": Pos("amend")}, ((0.0,), 0), 3)
+    assert "tok-" not in repr(board.store)
+    assert Eligibility().role_assignment({"actor": None}) == {"roles": None}
+
+
+def test_the_author_may_review_and_release_their_own_amendment():
+    board = Board()
+    r = play(board, [AMEND, SUBMIT, PASS, MEASURE, RELEASE])
+    assert all(isinstance(decision(o), Permit) for o in r.outputs)
+    landings = [z for z in board.store if z.env.kind == "landing"]
+    landed = {z.payload["position"]: z.env.actor.subject for z in landings}
+    assert landed[Pos("amend")] == landed[Pos("review", status="approved")] == "ivy"
+    assert landed[Pos("released", status="closed")] == "ivy"  # no separation of duty: it runs
+
+
+def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance():
+    inform = Board(Eligibility(rules={"amend": "inform only"}))
+    moves = [("ivy", "amend", "p1", {"draft": BAD}), SUBMIT, PASS, MEASURE, RELEASE]
+    moves += [FAIL, AMEND, SUBMIT, PASS, RELEASE, MEASURE, RELEASE]
+    r = play(inform, moves)
+    assert r.trajectory[4]["held"].y == ((1.0,), 3)
+    assert refusals(r.outputs[4]) == (OVER,)  # one unexpected change, against ε = 0
+    assert r.trajectory[6]["held"].sigma["p1"] == Pos("amend")  # a failed review re-enters amend
+    assert refusals(r.outputs[9]) == (OVER,)  # fixed, but the last measurement still says 1
+    assert r.trajectory[11]["held"].y == ((0.0,), 10)
+    assert isinstance(decision(r.outputs[11]), Permit)
+    assert decision(r.outputs[11]).reads["index"] == {"y": 10}
+    assert decision(r.outputs[11]).reads["tokens"] == {}  # the guard reads y alone, no variable
+    ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[11]
+    later, _ = ev.step(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
+    _, values = ev.step(x, ask(*RELEASE), late=later)
+    assert isinstance(values["decide.decision"], Permit) and values["land.answer"].kind == "stale"
+
+
+def test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss():
+    board = Board()
+    r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": BAD})])
+    estimates = [z.payload["estimate"] for z in board.store if z.env.kind == "decision"]
+    assert [e.delta for e in estimates] == [(0.0,), (1.0,)]
+    assert estimates[1].l_hat == (1.0,)
+    assert refusals(r.outputs[1]) == (("rule check", ("improvement rule broken",), ("amend",)),)
+    assert value(r.trajectory[-1], "draft") == V2  # the refused draft was never written
+    first = play(Board(), [("ivy", "amend", "p1", {"draft": BAD})])
+    assert refusals(first.outputs[0]) == refusals(r.outputs[1])
+    assert r.trajectory[-1]["held"].y is None  # an estimate is never written to X
+
+
+def test_the_loss_reads_every_held_case_not_only_the_proposal_s():
+    x = initial()
+    world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
+    world[("p2", "draft")] = (BAD, 2)  # a second, unstarted case: one unexpected change
+    x0 = {"world": derive(world), "held": HeldState({"p1": None, "p2": None})}
+    board = Board()
+    r = play(board, [AMEND, MEASURE], x0)
+    estimate = next(z.payload["estimate"] for z in board.store if z.env.kind == "decision")
+    assert estimate.l_hat == (1.0,) and estimate.delta == (0.0,)  # p2's change counts for p1's
+    assert r.trajectory[-1]["held"].y == ((1.0,), 1)
+
+
+def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submit_stale():
+    board = Board()
+    r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": SAME})])
+    assert [z.env.kind for z in board.store if z.env.n == 1] == ["decision", "landing"]
+    assert [o["reply.result"].answer.written for o in r.outputs] == [("draft",)] * 2
+    ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
+    _, values = ev.step(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
+    assert values["decide.decision"].reads["tokens"] == {("p1", "changed"): 2}
+    assert values["land.answer"].kind == "stale"
+
+
+@pytest.mark.parametrize(
+    "draft",
+    [{k: v for k, v in V2.items() if k != "intended"}, "text", None, {**V2, "min_age": True}],
+)
+def test_intake_refuses_a_draft_value_outside_x_draft_as_malformed(draft):
+    r = play(Board(), [("ivy", "amend", "p1", {"draft": draft})])
+    assert refusals(r.outputs[0]) == (("intake", ("malformed draft",), ("amend",)),)
+    assert r.trajectory[1]["world"] == r.trajectory[0]["world"]
+
+
+def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
+    with pytest.raises(ValueError, match="directional"):
+        Eligibility(rules={"amend": "directional"})
+
+
+def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_lands():
+    ev, x = Evaluator(Board().binding(), **BASE), initial()
+    later, _ = ev.step(x, ask(*AMEND))  # an amendment lands between the checks and landing
+    _, values = ev.step(x, ask(*MEASURE), late=later)
+    assert ("p1", "draft") in values["decide.decision"].reads["tokens"]  # the loss's reads, merged
+    assert values["land.answer"].kind == "stale" and values["advance.held"].y is None
+
+
+def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():
+    board = Board()
+    ev, x = Evaluator(board.binding(), **BASE), initial()
+    for m in [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
+        x, values = ev.step(x, ask(*m))
+        events, entries = values["raise events.events"], values["verbose persistence.entries"]
+        assert [(z.env.kind, z.env.n, z.payload) for z in entries] == [
+            (e.kind, e.n, e.payload) for e in events
+        ]
+    assert ev.outputs == ("verbose persistence.entries", "reply.result")  # no logging pipeline
+    kinds = {"decision", "landing", "stage entered", "measurement", "refusal"}
+    assert {z.env.kind for z in board.store} == kinds
+    assert all(intact(z) and z.env.versions == {"policy amendment": "1"} for z in board.store)
+    quiet = Board(verbose=False)
+    r = play(quiet, [AMEND, SUBMIT])
+    assert quiet.store == [] and set(r.outputs[0]) == {"reply.result"}  # nothing persisted
+
+
+def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class():
+    f, binds = Eligibility().filling(), Board().binding().binds
+    with pytest.raises(WrongTierError, match="'observe' is bound, not concrete"):
+        Filling(f.base, f.by, {**f.fills, "observe": Board().observe}, f.null_parts)
+    with pytest.raises(WrongTierError, match="'reply' is abstract, not concrete"):
+        Filling(f.base, f.by, {**f.fills, "reply": Eligibility().advance}, f.null_parts)
+    with pytest.raises(WrongTierError, match="'role check' is concrete, not bound"):
+        Binding(f, "board", {**binds, "role check": Eligibility().role_check})
+
+
+@pytest.mark.parametrize(
+    ("block", "out"),
+    [
+        ("role assignment", {"roles": {"none"}}),  # a set, not a frozenset
+        ("oracle calls", {"raw": [0]}),
+    ],
+)
+def test_a_fill_giving_a_wrong_type_is_refused_at_its_port_for_the_eligibility_class(block, out):
+    board, f = Board(), Eligibility().filling()
+    binds = dict(board.binding().binds)
+    fills = dict(f.fills)
+    (binds if block in binds else fills)[block] = lambda i: out
+    bad = Binding(Filling(f.base, f.by, fills, f.null_parts, f.null_couplings), "board", binds)
+    with pytest.raises(ValueTypeError, match=f"{block}.{next(iter(out))}"):
+        run(bad, initial(), [ask(*AMEND)], **BASE)

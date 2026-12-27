@@ -1,0 +1,34 @@
+ACCEPTANCE REVIEW WP13 (the architecture, mission D-2), on dev
+Agent:      a fresh acceptance reviewer: you did not build any of WP13; you check the delivered records against the
+            approved scope item by item with evidence, and you repair nothing. Model Sonnet.
+Method:     follow ~/.claude/skills/work-acceptance/SKILL.md (read ~/.claude/skills/CLAUDE.md first) for steps 1 to 4
+            and 6, and write the report from ~/.claude/skills/work-acceptance/assets/review-report-template.md. Step 5
+            (bringing the supervisor into accord) is NOT yours: list every gap with a proposed disposition (accept as
+            is with a reason, fix before acceptance, follow-up) and stop; the PM takes the report to the ACE, who
+            accepts under the chief engineer's mandate. Model the report on work-packages/WP12-review.md.
+Rules:      AGENTS.md binds you. Read-only everywhere except the one file you write. Never open
+            /Users/z/Documents/GitHub/dsg-ant-private ("none opened"). CLONES (ACE, 26 Dec): any clone outside byoo is
+            read by absolute path with the Read tool or with `git --git-dir=<clone>/.git show`; never cd into it or run
+            a command with it as the working directory. Record times from `TZ=America/New_York date`. No AI attribution.
+            Never `git commit --amend`.
+Scope:      work-packages/WP13-scope-of-work.md; approval in work-packages/WP13-decisions.md (Sat 26 Dec 2026, 02:44,
+            the ACE under the chief engineer's mandate; OD1 resolved (a)); verify the approval and that the scope file
+            is unchanged since it (git log on the file). Later ACE calls in WP13-decisions.md (the clone rule, the
+            robustness call, gate67 folded) bind as recorded.
+Work:       notes/mission-2/architecture/ on dev at <HEAD given in dispatch>, from the scope's merge 7163dbed. The
+            units' merges: <listed in dispatch>. Unit briefs and reviewer briefs: work-packages/briefs/wp13/; the PM's
+            board: work-packages/board.md.
+Check:      every deliverable D-1 to D-6 at its path; every requirement R-1 to R-11 by its stated "checked by" (R-1:
+            build your own table, one row per clause of MISSION-2.md's D-2 row, and compare with README.md's; R-4:
+            recount the 20 block rows; R-6: the heading check over trade-studies/ and at least three citations
+            followed per study; R-7: the matrix's 10 rows and the order of checks; R-11: `git diff --stat 7163dbed..<HEAD>`
+            restricted to the units' merges touches only notes/mission-2/architecture/; separate any record commits
+            (board, briefs, decisions, INDEX) as the PM's and the ACE's); definition of good enough (including
+            `scripts/check.sh` green on the merged records: cite the gate logs and the Linux CI run ids the dispatch
+            gives you, and confirm the last dev run's conclusion with `gh run list --branch dev`); each non-goal (no
+            change under src/, packages/, tests/, docs/, scripts/, pyproject.toml, uv.lock, glossary.yaml, MISSION-2.md
+            or the D-1 records by WP13's units); every Carried-into-WP13 row and Lesson.
+Write:      work-packages/WP13-review.md only, in the worktree /Users/z/Documents/GitHub/byoo-wt/WP13-review (branch
+            WP13-review, cut from dev at the HEAD under review): commit it ("WP13: acceptance review") and do not push
+            (the PM merges it). Do not touch any other file, and do not touch the shared checkout.
+Reply:      the commit hash, the recommendation in one line, the gap list with proposed dispositions, "none opened".

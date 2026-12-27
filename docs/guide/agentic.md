@@ -1,5 +1,7 @@
 # Getting started: an agentic process (agentic on the glossary)
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 An agentic process is one where agents do the work and a person accepts it. byoo's own practice is the example: an agent adds, revises and retires records, and waives a finding it may waive, each act carrying a justification and a log entry; only a person accepts a record, with an acceptance that is recorded as theirs. Here it runs on the glossary knowledge complex, whose canonical definitions only a person may sign off. This page takes you from nothing to a data product you keep up, with the pairing named `agentic-glossary`.
 
 *As of version 0.1.0.* Each command below is run by a test, in an empty folder, and the results shown are the ones it saw. Lines of output marked `...` are left out. It is the same walk as the record of the finish line, `docs/agentic/use-path.md`, and a test checks that the two give the same commands. The records are the glossary entry's worked data, `lanterns`: an invented subject, lantern making, with no real source.

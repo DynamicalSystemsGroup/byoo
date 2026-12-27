@@ -1,5 +1,7 @@
 # Release runbook: publishing byoo 0.1.0
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 For the chief engineer. Every step marked **the chief engineer's act: not run** publishes or needs his account,
 and has not been done: nothing has been uploaded, tagged or released. The steps without that mark are local and
 change nothing outside this machine. What is ready, and what was checked, is in [readiness.md](readiness.md).
