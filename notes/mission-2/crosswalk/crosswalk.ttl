@@ -144,7 +144,7 @@ byoo:governance-surface a skos:Concept ; skos:inScheme byoo:glossary ; skos:pref
 byoo:adjudication a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "adjudication"@en ;
     skos:definition "Settling, after the fact, a dispute the rules did not settle in advance, by whoever the rules of change name, including how outcomes in the world were measured and judged, keeping those choices contestable."@en .
 byoo:legitimacy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "legitimacy"@en ;
-    skos:definition "Whether a game and its changes are accepted as rightful: substantively and procedurally (internal), and externally by other systems."@en .
+    skos:definition "Whether a game and its changes are accepted as rightful: substantively and procedurally (internal), and externally by outside parties."@en .
 byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules of change"@en ;
     skos:definition "The rules by which a game's own rules change."@en .
 byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@en ;
@@ -435,7 +435,7 @@ ce:black-box-model a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "bl
 # ---------------------------------------------------------------- digital identity (standards a component may meet, never dependencies)
 
 di:entity a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "entity"@en ;
-    skos:scopeNote "Something relevant to a domain's operation that has a recognisably distinct existence, physical or logical. byoo's participants and the systems acting for them are entities in this sense."@en ;
+    skos:scopeNote "Something relevant to a domain's operation that has a recognisably distinct existence, physical or logical. byoo's participants and the agents and tools acting for them are entities in this sense."@en ;
     dct:source "ISO/IEC 24760-1:2025, A framework for identity management, Part 1: Core concepts and terminology, 3rd ed. ISO/IEC JTC 1/SC 27. https://www.iso.org/standard/87485.html" ;
     skos:relatedMatch byoo:participant , byoo:player .
 di:identity a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "identity (partial identity)"@en ;
