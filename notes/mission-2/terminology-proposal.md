@@ -13,8 +13,8 @@ The chief engineer placed the four roles on a two-by-two of idealized and realiz
 | Realized, high complexity | **custodian** | the implemented system, manufactured and emergent: software, hookups (sensors, actuators, oracles), infrastructure, security | affordances (views and controls) to the operators; monitoring and data to the designer | game versions; changes effected through use |
 | Realized, low complexity | **operators** (players: people and agents) | each player's own model of the system. Low complexity is their experience, not the system's: the game carries the complexity in aggregate and situates each operator in flow, with the information, tools, decision scope and levers fit for their role and situation | changes through use (actions) to the implemented system; experiences of use to command | affordances (the listing) |
 
-What it changes in this proposal, still to agree:
-- the four **planes** of the first draft (command, custodian, instrumentation, operations) give way to the four **roles**, with the game designer as the fourth and instrumentation as part of the custodian's implemented system;
+What it changes in this proposal:
+- **ruled (27 Dec):** the four **roles** replace the four planes of the first draft (command, custodian, instrumentation, operations), with the game designer as the fourth and instrumentation as part of the custodian's implemented system. Open: "command" or "governance" for the first role;
 - the three records follow the arrows: **tracking** (implemented system to designer), **reporting** (designer to command), **logging** (the custodian's own);
 - "plane" is free for the operators' views and controls, or retires.
 
