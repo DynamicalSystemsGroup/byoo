@@ -79,7 +79,7 @@ Rows are added by the unit that deletes the group. Files and lines are counted a
 
 ## Kept because a kept file reads it
 
-Paths that would be deleted by the scope's table but stay because a kept file reads them. Each row names the reader. Units U3 and U5 found none among their groups: after their deletions the whole test suite and `scripts/check.sh` pass with every path of the rows above absent. For U5 a search of the kept files (outside `notes/`, `work-packages/` and the mission documents) for `docs/`, `spikes`, `MISSION.md`, `glossary.yaml` and `MISSION-amendment` found only the pointers in `README.md` and `AGENTS.md` (repaired by U6) and the pages' links to `docs/images/`, which stays. Unit U6 found one: the reference-clone table.
+Paths that would be deleted by the scope's table but stay because a kept file reads them. Each row names the reader. Units U3 and U5 found none among their groups: after their deletions the whole test suite and `scripts/check.sh` pass with every path of the rows above absent. For U5 a search of the kept files (outside `notes/`, `work-packages/` and the mission documents) for `docs/`, `spikes`, `MISSION.md`, `glossary.yaml` and `MISSION-amendment` found only the pointers in `README.md` and `AGENTS.md` (repaired by U6) and the pages' links to `docs/images/`, which stays. Unit U6 found one: the reference-clone table. R-12's history set, the files its search leaves out, also holds `work-packages/briefs/ace-orders.md` and the Mission 2 briefs (`scope-agent-m2-brief.txt` among them): they are records of work done, and nothing live points to them.
 
 | Group | Kept path | Reader | Reason |
 |---|---|---|---|
@@ -113,7 +113,7 @@ Counted at P with the commands below. The after column is counted by U6 at the h
 | Measure | At P | After the pruning |
 |---|---:|---|
 | Tracked files | 2,603 | 417 |
-| Lines in text files | 456,604 | 71,310 |
+| Lines in text files | 456,604 | 71,297 |
 | Lines of `src/byoo` (inventory: 15,029) | 15,029 | none |
 | Files and lines of the deleted set | not applicable | 2,196 files, 385,040 lines (the rows above sum to the same) |
 
