@@ -1,0 +1,49 @@
+# Turns, moves and effects: the game's discrete events
+
+A proposal for the chief engineer (27 Dec 2026), following his ruling of 11:06 (`work-packages/MISSION-2-decisions.md`). It examines what happens, event by event, when a game is played, and proposes the words. It is grounded in what the logical architecture already does: `spec/logical/step.py`, `components.py`, `binding.py` and `listing.py`.
+
+## 1. What the architecture does today
+
+A game is a discrete-event system. Everything that happens is one of a few kinds of event:
+
+1. **A call** reaches the server. It is either a request to see the listing, or a request to take an action. The listing is evaluated from the held state, writes nothing, and is not part of the step.
+2. **The step** takes one requested action through four stages:
+   - **check:** the role must permit the action, the guards must hold, and the writes must be within scope. A failed MUST refuses, as *not permitted* or *cannot be determined*. A failed SHOULD warns, as *not met*, and never blocks.
+   - **decide:** the action is applied to the game's state.
+   - **land:** a write is carried out through the actuator. First comes a stale test: if a fact the guards read has changed since it was observed, the answer is *stale*. Otherwise the answer is *landed* or *no write*.
+   - **track:** the step is recorded.
+3. **An observation**: sensors bring in changes in the world. The world moves on its own, and the laws of motion cover this.
+4. **A revision** (outside play): a new game version is adopted and released.
+
+So there are three things that the word "move" could mean, and they are distinct in the code:
+- an **action** offered in the listing, for example "approve the draft";
+- the **request** a player makes to take one, now, with its parameters;
+- the **landing**, where the decision is carried out on the world beyond the game: code shipped, money moved.
+
+## 2. Proposed words
+
+| Word | What it is | Everyday sense | In code today |
+|---|---|---|---|
+| **action** | A kind of thing a player can do, offered in its action situation: read, write or execute | same | action |
+| **move** | One action a player chooses to take, now, with its details | same: "make a move" | the request, `u` |
+| **turn** | The game taking one move: check, decide, carry out, enter in the ledger. It ends in an **outcome** | same: "take a turn" | step |
+| **outcome** | How a turn ended: refused (not permitted, or cannot be determined), stale (the world moved since the player looked), carried out, or nothing to carry out. A warning (not met) can accompany any outcome | same | answer |
+| **effect** | What a carried-out move changes at the fieldsite, through an actuator, or through an oracle for work done outside | same: "take effect" | land, `landed` |
+| **observation** | A change at the fieldsite that the game sees through its sensors, made by no player | same | observe |
+| **call** | One request to the server, either a look at the listing or a move. The logs record calls; the ledger records turns | same | (the MCP call) |
+
+**The ??? is *effect*.** A move is inside the game. Its effect is outside, at the fieldsite the game is laid over, and the effect is the reason the game exists. P&I draws the same line, between the admissible actions and the specific action taken. byoo adds the effect, because its actions reach a real fieldsite.
+
+## 3. What it clarifies
+
+1. **"Stale" has a plain meaning:** the world moved since you looked. A player's turn can be refused even though the move was allowed when the listing was shown, because another player's turn, or an observation, changed a fact the guards read. This is time-of-check against time-of-use, explained without the jargon.
+2. **The ledger and the logs split cleanly:** the ledger has one entry per turn (who, what, why, the outcome and the effect), and the logs have every call.
+3. **Not every turn has an effect.** A read has none. A write that is refused or stale has none. An execute may have an effect through an oracle doing work outside the game.
+4. **Turns from many players interleave.** The game takes them one at a time. That is what makes the ledger a single, legible history.
+5. **Two time scales again:** turns and observations are play, and fast; revisions are slow.
+
+## 4. For his decision
+
+1. *Move* for the request and *turn* for the game taking it, with *step* renamed to *turn* in code at the terminology refactor.
+2. *Effect* for what a carried-out move changes at the fieldsite.
+3. *Outcome* for how a turn ends, with the four kinds in plain words.
