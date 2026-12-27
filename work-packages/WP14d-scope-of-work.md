@@ -68,7 +68,7 @@ Records in `notes/mission-2/logical/` *(default)*; code in units of about 600 li
 | D-3 | `crew-stations.md`: each seat, as G3 describes it | G3 |
 | D-4 | `spec/logical/`, in units: the board's components; the examples reduced, about two per unit; FA-1, then the expected-loss execute, the battery and the crew in the loop; the binding seam, with the emulated world (the plant, supplying the disturbance) bound apart from the sensors, so a sensor can be faulted alone, and drifting or departing from declared writes by default; the view generators | G1, G3 to G5 |
 | D-5 | The battery, `tests/logical/` | G1 to G6 |
-| D-6 | `figures/`, generated: the stage view, the closed loop across steps through operators and world, the gds-viz figure, and a seat view per role-bearing example | G3, G5 |
+| D-6 | `figures/`, generated: the stage view, the closed loop across steps through operators and world, the gds-viz figure, and a seat view per role-bearing example; also the fix to the functional step figures, whose cross-step wires (held state, world) render as stray loops or dangling edges (his call, 21:19) | G3, G5 |
 | D-7 | `requirements.yaml` and `glossary.yaml`, each with its generated `.md` | G6 |
 | D-8 | `README.md`: the case | G7 |
 | D-9 | `work-packages/WP14d-review.md`: review, recommendation and proposed record revisions, among them the free reads (C-B5.1, C-B5.3, C-B5.5, C-K1.7, LB13, F-B21, F-B26) and the loss-only oracle contract (C-B2) | all |
@@ -89,7 +89,7 @@ Records in `notes/mission-2/logical/` *(default)*; code in units of about 600 li
 | R-8 | I-1 to I-5 hold; reads return $\mathrm{Rel}_a$'s values, and reads and executes are refused like any action, and recorded exactly when named or in verbose mode | Tests |
 | R-9 | The expected-loss execute returns, for one candidate or several, $\hat L$ and $\Delta$ as the step computes them under a rule, and by 2.3's formula otherwise; a battery of *(default)* at least two simulator-bound runs returns analysis data, directly and through a later execute | Tests |
 | R-10 | An example's sensors and actuators rebind to a second source, its class unchanged; every battery binding is marked simulator | Tests |
-| R-11 | The loop and stage views are generated from the step and its loop: each block in one of spec 4.1's stages, *(default)* the rule check with the estimate it reads, so the stages form an acyclic chain; verdict-only wires fold into gates and record flows into the record stage; slots are sockets | Test; regenerates unchanged |
+| R-11 | The loop and stage views are generated from the step and its loop: each block in one of spec 4.1's stages, *(default)* the rule check with the estimate it reads, so the stages form an acyclic chain; verdict-only wires fold into gates and record flows into the record stage; slots are sockets; in these and the functional step figures, every cross-step wire is drawn from the previous step to its consumer, with no self-loop or dangling edge | Test; regenerates unchanged; the rendered figures are looked at |
 | R-12 | The gds-viz figure of `gds_bridge.py`'s verified GDSSpec regenerates unchanged; the translation keeps every block and wire | Tests |
 | R-13 | Each logical requirement traces to an FR-n, FA-1 or a direction; new terms are in D-7 or D-10, clashing with none | Test |
 | R-14 | D-8 maps each of his directions and design statements from 17:27 on to where it lives | Fresh reviewer |

@@ -248,6 +248,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 | `README.md`, two citations of this file said "(D-10, to be written)" | Fixed (a95a807b) | A records edit by the ACE, now that D-10 exists |
 | CON-26, CON-29 and CON-34 untraced (R-8's reading, 12:28) | Accept as is | The method, the physical level, and a statement realised at the logical level; none is a statement of function here |
 | Separation of duty has no slot (trial C) | Accept as is, noted for him | Item 8 of "For his attention" |
+| The step figures draw the cross-step wires (held state, world, from step $n-1$) as stray dotted loops or edges into empty space; found by rendering them for this review. The wiring is right; the drawing is not | Follow-up: WP14d (D-6, R-11), by his call | Rendering only; `figures --check` passes because the figures regenerate unchanged |
 | The items left to the logical level (spec 7.3) | Follow-up work package | The logical part of M5, re-planned after acceptance |
 | The amendments A-1 to A-13 | His decision | Proposed above, not made; A-9 to A-13 come from the corpus audit |
 | Known duplication: each example hand-writes near-identical bodies for the seven concrete blocks (intake, role assignment, role check, state check, advance, raise events, logging rules), with small drift between copies (18:08) | Deferred to WP14d | His decision of 18:13: pre-soldering the concrete blocks, driven by the class's declarations, is the logical level's deliverable |
