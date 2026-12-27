@@ -19,6 +19,7 @@ The chief engineer meets this constantly in his work. His own answer elsewhere i
 3. **Every field concept needs a source,** or it drifts into the author's own reading.
 4. **The everyday sense is a field too,** and the one that matters most for a general audience.
 5. **A generated table keeps the human view honest.** Edit the graph, never the table.
+6. **A glossary is already an ontology** in Gruber's broad sense (*Ontology*, 2009), which runs from simple glossaries to logical theories, and a crosswalk is the interoperability work ontologies exist for. A glossary-curation game would be byoo applied to its own name.
 
 ## Why it would make a good byoo game
 

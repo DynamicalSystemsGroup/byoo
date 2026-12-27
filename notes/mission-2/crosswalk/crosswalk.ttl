@@ -306,6 +306,6 @@ sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "proc
     dct:source "Leveson (2011)" ;
     skos:closeMatch byoo:world-model , byoo:state-of-play .
 ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"@en ;
-    skos:scopeNote "A formal, machine-readable description of a domain: classes, attributes, relationships and rules, shared by software and people. The sense in byoo's name: what a user brings is the game's world model and rules, written as one. byoo's world model adds laws of motion, which an ontology need not have."@en ;
-    dct:source "Gruber, Ontology (tomgruber.org/writing/definition-of-ontology.pdf)" ;
+    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: the game's world model and rules, to which players commit at the game's interface. byoo's world model adds laws of motion."@en ;
+    dct:source "Gruber (2009), Ontology, in Encyclopedia of Database Systems" ;
     skos:relatedMatch byoo:world-model , byoo:rules .
