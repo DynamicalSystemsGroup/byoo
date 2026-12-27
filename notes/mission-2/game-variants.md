@@ -4,14 +4,16 @@ An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISS
 
 ## Each slot: why, what, and what its absence means
 
-| Slot | Tier | Why | What | Without it |
+**An empty slot is not model-free: it is a modelling choice.** Each row says what leaving the slot empty chooses.
+
+| Slot | Tier | Why | What | Left empty, it chooses |
 |---|---|---|---|---|
-| **World model** | must | A game can only coordinate what it can represent | The facts the game tracks about its fieldsite, with their laws of motion: the domain ontology | There is no game: nothing to act on, so nothing to coordinate |
-| **Rules** | must | Coordination needs the same rules for everyone | Which actions are admissible in which states, and the stages work moves through: the process ontology | There is no game: only a description of the world, with no moves |
-| **Roles** | should | Some actions should depend on who takes them, not only on the state | Participants' identity, the roles they hold, and the actions each role permits | **Permissionless:** admissibility alone decides what anyone can do, and players need no distinguishing identity |
-| **Metrics** | should | Coordination has a purpose, and the purpose must be measurable to be pursued and reported on | Governance's goals as measures, each with an acceptable range; together they form the potential and the envelope | **Unmeasured:** not a potential game. Play is not steered toward the goals, nothing says whether it is effective, and reporting has nothing to report against |
-| **Ledger** | should | Behaviour must be explainable to be governed and to be legitimate | The state of play and the actions taken over time, by whom and why, so that movements in the goals can be explained on drill-down | **Unrecorded:** play still happens and the custodian's logs record the calls, but behaviour is illegible to participants and governance, and validation has nothing to read |
-| **Couplings** | may | Some rules depend on facts from more than one part | Boolean circuits over boolean facts from the parts: oracles computing booleans from booleans | The parts stand independent; nothing is lost that the game did not ask for |
+| **World model** | must | A game can only coordinate what it can represent | The facts the game tracks about its fieldsite, with their laws of motion: the domain ontology | Cannot be left empty: with nothing represented, there is nothing to coordinate |
+| **Rules** | must | Coordination needs the same rules for everyone | Which actions are admissible in which states, and the stages work moves through: the process ontology | Cannot be left empty: a world with no rules has no moves |
+| **Roles** | should | Some actions should depend on who takes them, not only on the state | Participants' identity, the roles they hold, and the actions each role permits | **Permissionless:** everyone is equal; admissibility alone decides what anyone can do, and players need no distinguishing identity |
+| **Metrics** | should | Coordination has a purpose, and the purpose must be measurable to be pursued and reported on | Governance's goals as measures, each with an acceptable range; together they form the potential and the envelope | **Unmeasured:** to set no measured goal. It is not a potential game: play is not steered toward goals, nothing says whether it is effective, and reporting has nothing to report against |
+| **Ledger** | should | Behaviour must be explainable to be governed and to be legitimate | The state of play and the actions taken over time, by whom and why, so that movements in the goals can be explained on drill-down | **Unrecorded:** to keep no history of play. Play still happens and the custodian's logs record the calls, but behaviour is illegible to participants and governance, and validation has nothing to read |
+| **Couplings** | may | Some rules depend on facts from more than one part | Boolean circuits over boolean facts from the parts: oracles computing booleans from booleans | To let the parts stand independent: no rule depends on facts from more than one of them |
 
 The custodian's low-level logs are not a slot: they come with the tooling, as part of the facilities.
 
