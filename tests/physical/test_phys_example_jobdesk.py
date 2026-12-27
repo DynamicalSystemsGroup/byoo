@@ -14,6 +14,7 @@ from __future__ import annotations
 from collections.abc import Mapping
 
 import phys_kit as kit
+import pytest
 from functional.base import Pos, Who
 from logical import binding as bd
 from logical import processors, seats
@@ -171,3 +172,15 @@ def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malfor
     assert kit.refusals(strange) and processed(strange) is None
     assert len(jobs.held) == 1  # no refused or unknown ask started anything
     held_nothing(run, result)
+
+
+@kit.covers(
+    "part_domain", "part_process", "part_role", "c_k1", "kind_execute", "kind_job", "sim_bound"
+)
+@pytest.mark.parametrize("bad", [["job-0"], {"job": "job-0"}, ("job-0",)])
+def test_ask_itself_answers_unknown_job_to_an_unhashable_ticket_instead_of_crashing(bad):
+    """``Jobs.ask`` guards its own input: intake refuses a malformed ticket first, so only a direct call reaches it."""
+    jobs = processors.Jobs(work)
+    jobs.held["job-0"] = (None, work({"size": 1}))
+    item = processors.Item(None, None, {"job": bad})
+    assert jobs.ask(processors.Scoped("collect", (item,), {})) == ("unknown job",)
