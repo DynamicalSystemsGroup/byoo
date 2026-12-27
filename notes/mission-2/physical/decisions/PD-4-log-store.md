@@ -14,7 +14,8 @@ logical: logging_stores
 logical: K-2
 handed-on: 7.3-row-4
 handed-on: 7.3-row-7
-handed-on: boundaries.md section 7, "The log's partition" (keys, indexes, retention)
+handed-on: log-partition (boundaries.md section 7, "The log's partition": keys, indexes, retention)
+handed-on: 7.3-row-6 (a store that declines an append: `cannot_be_determined` on `entries`)
 
 **Dependency effect.** Core runtime: none. Extras: none. Test groups: none (a temporary directory).
 
@@ -26,5 +27,5 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 265
 surface_lines: 0
-serves: [verbose_store, logging_stores, K-2, 7.3-row-4, 7.3-row-7]
+serves: [verbose_store, logging_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
 ```

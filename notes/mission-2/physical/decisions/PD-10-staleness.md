@@ -45,7 +45,6 @@
 
 - logical: LR-42
 - logical: LR-43
-- logical: P-1 (the clock-guard exception)
 - handed-on: P-1
 - handed-on: P-2
 

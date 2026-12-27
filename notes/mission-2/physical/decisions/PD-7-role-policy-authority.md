@@ -27,7 +27,7 @@
 - logical: LR-16 (the identity verdict is the one custodian output leading to decide)
 - logical: K-3 (the credential is never kept)
 - logical: C-B4.6 (an identity that maps to no role is not permitted to the role)
-- logical: WP13-D3, `notes/mission-2/architecture/trade-studies/role-policy-authority.md`, recommendation A
+- handed-on: WP13-D3, `notes/mission-2/architecture/trade-studies/role-policy-authority.md`, recommendation A
 - handed-on: authority_state (`notes/mission-2/logical/boundaries.md` section 6; owned here)
 - handed-on: identify.credential (boundaries.md section 6)
 - handed-on: identify.actor (boundaries.md section 6)

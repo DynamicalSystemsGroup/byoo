@@ -22,6 +22,7 @@ logical: processor_jobs
 logical: LR-13
 logical: K-4
 handed-on: P-4
+handed-on: 7.3-row-6 (a refused or unreachable held-state commit after landing: `cannot_be_determined` on `entries`)
 handed-on: 7.3-row-11 (held-state side; the sensor side is PD-6's)
 
 **Dependency effect.** Core runtime: none. Extras: none. Test groups: none.
@@ -34,5 +35,5 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 155
 surface_lines: 0
-serves: [held_state, processor_jobs, LR-13, K-4, P-4]
+serves: [held_state, processor_jobs, LR-13, K-4, P-4, 7.3-row-6]
 ```
