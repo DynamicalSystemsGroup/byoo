@@ -1,12 +1,14 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 14:38. It accounts for the chief engineer's rulings and directions of that day, through 14:38 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 14:46. It accounts for the chief engineer's rulings and directions of that day, through 14:46 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
 **byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
 
-Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures players actually use to play, and, where it has metrics and a ledger, a means to evaluate outcomes, with the evaluation left open to adjudication. The game becomes a means of governing an organisation populated by participants within the fieldsite.
+Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures players actually use to play, and a way to evaluate outcomes, through metrics or by judgement, left open to adjudication. The game becomes a means of governing an organisation populated by participants within the fieldsite.
+
+**Why software.** byoo moves the locus of coordination from tacit agreements and documents into a natively version-controlled substrate. Its models remain tools; the substrate is what transforms. This is self-governance after endemic generative AI.
 
 **Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
 
