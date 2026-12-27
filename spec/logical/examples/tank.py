@@ -23,6 +23,9 @@ reports it.
 The instance's slots (authority, stores, the gauge and clock sensors, the plant) are bound slots, assembled by
 :func:`logical.binding.bind`. The clock's source and the plant's dynamics belong to the world the class is bound
 to, not to the class.
+
+The emulated plant does not clamp the level at capacity: past it the level keeps rising, and the loss stays at
+``T_required`` (time to overflow is zero). The class declares no such limit; the world would.
 """
 
 from __future__ import annotations

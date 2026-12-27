@@ -578,7 +578,9 @@ requirements:
     statement: >-
       One class shall be bound to an emulated world in testing and to real sensors and actuators in
       operation, unchanged; every battery binding shall be marked simulator, and an example's
-      sensors and actuators shall rebind to a second source.
+      sensors and actuators shall rebind to a second source. The bindings made by `board()` are the
+      equivalence fittings (emulated, the functional examples' own) and lie outside the simulator
+      mark's scope; the mark is carried by `bind`.
     traces_to: [FR-62, "17:46", "18:13"]
     serves: [R-10]
     records: [crew-stations.md, boundaries.md]

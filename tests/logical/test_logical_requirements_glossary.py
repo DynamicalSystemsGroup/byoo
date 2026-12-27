@@ -405,3 +405,34 @@ def test_the_specifications_docstrings_use_no_unbound_symbol():
     assert "functional" in text
     assert fg.unbound_in_text(text, lg.merged()) == []
     assert fg.unbound_in_text("The map $zz$ and $\\mathrm{Rel}_a$.", lg.merged()) == ["zz"]
+
+
+def test_every_public_declaration_field_is_named_in_the_records() -> None:
+    """Each public field of the declaration classes is named, as a word, in FA-1, the glossary or the board."""
+    import dataclasses
+
+    from logical import declarations as dc
+
+    text = "\n".join(
+        (LOGICAL / name).read_text(encoding="utf-8")
+        for name in ("FA-1.md", "glossary.yaml", "board.md")
+    )
+    unnamed = [
+        f"{cls}.{f.name}"
+        for cls in (
+            "ClassDecl",
+            "Action",
+            "Hooks",
+            "Condition",
+            "Roles",
+            "Metric",
+            "Loss",
+            "Rule",
+            "EventKind",
+            "LogRule",
+        )
+        for f in dataclasses.fields(getattr(dc, cls))
+        if not f.name.startswith("_") and not re.search(rf"\b{re.escape(f.name)}\b", text)
+    ]
+    print("unnamed:", unnamed)
+    assert not unnamed

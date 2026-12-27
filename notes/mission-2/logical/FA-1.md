@@ -176,6 +176,8 @@ The tier of a wire is that of its type, by spec 4.2's tier rule (a block uses on
 
 The additions list adds no block. The count of blocks stays twenty (FR-46).
 
+The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Condition.y`, `Action.valid` and the `derive` callables (`EventKind.derive`, `LogRule.derive`) are parts of the hooks pattern and of the functional declarations, not additions to FA-1's list. The other public fields of the declaration classes are the functional declarations' own: `Action.params` is $P_a$, `Condition.fn` is the condition's map $\varphi$, `Loss.beta` and `Loss.eps` are a loss's input names and its tolerance, and `Action.valid` checks the parameters' values ($X_k$).
+
 ## 5. New terms, for the glossary (D-7)
 
 | Term | Symbol | Meaning |
@@ -244,7 +246,7 @@ Taken by WP14d-U8b (executes, `spec/logical/processors.py`); each is inside the 
 
 Taken by WP14d-U8c2 (review findings); each is inside the additions list, and none adds a block, wire, type or tier.
 
-- **Board configuration options, not additions.** `ClassDecl.rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records` and `sensed_for` are board configuration options for behaviours of the base components, each with the base behaviour as its default. They are outside FA-1's additions list, and they are not blocks, wires, types or tiers. They exist because R-2 holds the reduced examples to the functional examples' exact outputs, so each example's departure from the base behaviour is a declared option and not a different component. They are glossary terms (D-7) and are listed in D-9 as the price of R-2 (PM ruling, 26 Dec 23:30).
+- **Board configuration options, not additions.** `ClassDecl.rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records`, `sensed_for` and `sigma_reads` are board configuration options for behaviours of the base components, each with the base behaviour as its default. They are outside FA-1's additions list, and they are not blocks, wires, types or tiers. They exist because R-2 holds the reduced examples to the functional examples' exact outputs, so each example's departure from the base behaviour is a declared option and not a different component. They are glossary terms (D-7) and are listed in D-9 as the price of R-2 (PM ruling, 26 Dec 23:30). `sigma_reads` is `"all"` or `"case"`: which positions the checks' permits read, every held position or the proposal's case only; the base behaviour is `"all"` (PM ruling, 27 Dec 00:10).
 - **`Hooks.latency`, not `cost`.** An execute's declared latency is `"immediate"` or `"later"`; it was first named `cost`, which clashes with the functional glossary's alias `cost` of the loss, and is renamed (PM ruling, 26 Dec 23:30). It resolves F-1 above.
 - **The listing rides on any permit, on the state before the step.** Listing evaluation reads the state before the step. A permitted write returns the rows as they stood before its landing, and a permit that does not land (the systems' answer is not a landing) still returns the rows. A measurement proposal, which names no case, gets the whole listing. Each statement has one pinning test in `test_logical_fa1_invariants.py`.
 - **F-11 (ruled, accepted by the PM).** A candidate's affordance and guards are not checked by the expected-loss execute: the estimate follows the formula for any write action on a held case.

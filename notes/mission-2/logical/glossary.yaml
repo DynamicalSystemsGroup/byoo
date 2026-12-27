@@ -406,8 +406,8 @@ terms:
   - id: 'board-configuration-option'
     term: 'board configuration option'
     symbol: ''
-    meaning: 'A setting of a base component''s behaviour on the class declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records` and `sensed_for`. It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
+    meaning: 'A setting of a base component''s behaviour on the class declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records`, `sensed_for` and `sigma_reads` ("all" or "case": which positions the checks'' permits read; base behaviour "all"). It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
     aka: ['board configuration options']
-    sources: ['FA-1.md 7', '23:30']
+    sources: ['FA-1.md 7', '23:30', '00:10']
     overlaps: []
     section: 'spec'
