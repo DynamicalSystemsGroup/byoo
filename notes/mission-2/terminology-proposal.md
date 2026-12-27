@@ -2,6 +2,22 @@
 
 A proposal for the chief engineer's review (27 Dec 2026), from the terms inventory against his framing of 08:41 to 09:00 in `MISSION-2-decisions.md`. Nothing is renamed until he rules. "Replaces" names the current term.
 
+## Revision under discussion (27 Dec, 09:18): four stakeholders on the idealized and realized quadrants
+
+The chief engineer placed the four roles on a two-by-two of idealized and realized models against low and high complexity. All four are stakeholders; in collective governance the same people and agents may hold all four, with different affordances. The arrows between the quadrants are the interfaces.
+
+| Quadrant | Role | Its model | Gives | Receives |
+|---|---|---|---|---|
+| Idealized, low complexity | **command** (executive or board-level governance) | the narrative model: goals, user stories, theories of change | goals and resources, as stories of preferred futures, to the designer | refinements and expectation management from the designer (**reporting**); experiences of use from the operators |
+| Idealized, high complexity | **game designer** (a control systems engineer) | the designer's models: the sockets' components, formal requirements, metrics | a game version, by manufacture or intervention, to the implemented system; refinements to command | monitoring and data from the implemented system (**tracking**) |
+| Realized, high complexity | **custodian** | the implemented system, manufactured and emergent: software, hookups (sensors, actuators, oracles), infrastructure, security | affordances (views and controls) to the operators; monitoring and data to the designer | game versions; changes effected through use |
+| Realized, low complexity | **operators** (players: people and agents) | each player's own model of the system | changes through use (actions) to the implemented system; experiences of use to command | affordances (the listing) |
+
+What it changes in this proposal, still to agree:
+- the four **planes** of the first draft (command, custodian, instrumentation, operations) give way to the four **roles**, with the game designer as the fourth and instrumentation as part of the custodian's implemented system;
+- the three records follow the arrows: **tracking** (implemented system to designer), **reporting** (designer to command), **logging** (the custodian's own);
+- "plane" is free for the operators' views and controls, or retires.
+
 ## User roles
 
 | # | Item | Proposed term | Definition | Replaces |
