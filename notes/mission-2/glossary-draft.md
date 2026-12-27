@@ -12,7 +12,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 
 | Layer | The game as | Anchor | Who needs it |
 |---|---|---|---|
-| **Mission** | played by a team of humans and agents, toward goals, in an fieldsite | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
+| **Mission** | played by a team of humans and agents, toward goals, at a fieldsite | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
 | **Game** | built and run, across the whole V | AI engineering: MCP servers, harnesses, executable specifications | the game designer and the custodian, with working competency, not deep expertise |
 | **Dynamics** | analysed: a dynamic game with a potential, and what its rules guarantee when players cooperate, when some do not, and when the fieldsite pushes back | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
 
