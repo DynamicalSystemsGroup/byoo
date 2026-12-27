@@ -1,6 +1,6 @@
 # byoo glossary
 
-Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there; section 9 was extended by his ruling at 15:47. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -190,3 +190,17 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | event log | logs |
 | oracle, for a metric's loss functions | measure, computed from the state of play; *oracle* is kept for machines outside the game's own machinery |
 | queries, for an oracle's inputs | an oracle's question; *query* is kept for looking something up inside the game |
+| class, `ClassDecl` | game; a game's declaration |
+| instance | deployment |
+| pairing | a game's world model and rules |
+| `logging`, for the ledger slot | ledger; *logs* are kept for the custodian's records |
+| loss, loss vector | metric, metrics; *measure* for a quantity not conditioned to compare |
+| tolerance | acceptable range |
+| processor | oracle |
+| proposal | move |
+| permit | admissible and permissible |
+| finding | the fault a refusal names |
+| plant | the fieldsite; in test support, an emulated hookup |
+| seat, knob | the listing, and what a player sees with it |
+| surface | the MCP and command-line adapter |
+| tier, waiver | none: a guard's strength (MUST, SHOULD) and a warning |

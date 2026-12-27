@@ -58,6 +58,7 @@ A designer writes a game in a folder outside byoo, from the glossary and the gui
 - **G7. A thin core.** The core, which is the base without its MCP and command-line adapter, imports no library of a representation, a surface or a standard tool; such tools are components' own dependencies.
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
+- **G10. A lean stack, chosen by study.** Existing tools are used where they fit, as components' dependencies, and kept out of the core; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
 
 ## Non-goals
 
@@ -75,14 +76,15 @@ As in Mission 2: the chief engineer is product owner; the ACE holds package scop
 | Phase | Work | Output | Gate |
 |---|---|---|---|
 | 0. Opening | Pruning (the closing plan's WP18), the engine with it; the carve-back (WP19); the vocabulary applied to records and specification (WP20); the documentation site's scope (WP21) | D-1 to D-4 | ACE; **M6**, his merge |
-| 1. Games in test | Games played in test against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
-| 2. Contracts corrected | Detailed design of each slot and hookup, correcting the contracts by what phase 1 found (WP17, recast) | D-6 | **His review** of each contract change |
-| 3. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
-| 4. Examples | The examples (G8) | D-8 | ACE |
-| 5. Documentation | The documentation site, built | D-9 | ACE |
-| 6. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
+| 1. Research sprint | Existing tools and standards for each slot and hookup, and for what the code inventory found missing (receipts, playbooks, the result kinds, the logging hookup, the documentation build, the image); what the inventory says to reuse | D-12 | ACE |
+| 2. Games in test | Games played in test against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
+| 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
+| 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
+| 5. Examples | A short research and design sprint, then the examples (G8) | D-8 | ACE |
+| 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 | ACE |
+| 7. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
 
-Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
+No phase jumps to code: research and design come first, and code starts only once its phase's design is accepted (R-18). Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
 
 ## Deliverables
 
@@ -93,12 +95,13 @@ Phase 0's packages are scoped one at a time after this mission is approved; late
 | D-3 | **The vocabulary applied** to records and specification, with a check that fails on any retired name | G3 |
 | D-4 | **The documentation site's scope**: its information architecture by audience and what is generated | G9 |
 | D-5 | **Games-in-test record**: the games played, and each place a contract proved wrong | G6 |
-| D-6 | **Corrected contracts**: each slot's and hookup's, with its invariants and version | G4, G5, G6 |
+| D-6 | **Design record**: the corrected contracts, each slot's and hookup's, with invariants and version; the component trade studies | G4, G5, G6, G10 |
 | D-7 | **The base**, implementing D-6 and serving each game through MCP and a command line, with an image definition | G4, G5, G7 |
 | D-8 | **Examples** covering every slot, the named game profiles, the three actions and couplings | G8 |
 | D-9 | **The documentation site**, with its generated API reference, glossary and crosswalk | G9 |
 | D-10 | **Simplicity record**: the base against the first mission's engine | G7 |
 | D-11 | **Front doors**: `README.md` and `AGENTS.md`, short and current | G9 |
+| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each | G6, G10 |
 
 ## Requirements
 
@@ -118,19 +121,22 @@ Phase 0's packages are scoped one at a time after this mission is approved; late
 | R-12 | The core imports no library of a representation, a surface or a standard tool; it has fewer lines than the first mission's engine at M3 (14,998 in `src/byoo` at `5dc1b1a0`) and no more runtime dependencies | An import-graph test; the count script |
 | R-13 | A designer writes a game outside the repository with no change to byoo; any game runs as two deployments side by side, with separate state, and ledgers where kept | A game in a temporary folder; two deployments of one example |
 | R-14 | The package follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API; the site builds strictly with MkDocs, Material and mkdocstrings, and the examples in it run as tests | Docstring lint; a strict build in CI; the guides' tests |
-| R-15 | From phase 2 on, each change to a slot or hookup contract goes to the chief engineer | `git log` of the contracts against the decisions file |
+| R-15 | From phase 3 on, each change to a slot or hookup contract goes to the chief engineer | `git log` of the contracts against the decisions file |
 | R-16 | Each unit that builds the base, the games in test or the examples starts from what exists: its brief names what it reuses or learns from the first mission's engine (at the reference commits) and from the specification, or says why nothing fits | The briefs, at each gate |
 | R-17 | The base emits its logs to the custodian's tooling through a hookup, and keeps no log store of its own *(default)* | A test with an emulated logging hookup |
+| R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
 
 ## Definitions
 
 - **Good:** a designer builds and runs a game from the glossary and guides alone; players carry out their part with less effort than without it; governance can prove procedural legitimacy from the ledger and the record of revisions; byoo is smaller and clearer than the first mission's engine.
-- **Good enough:** R-1 to R-17 met and D-1 to D-11 complete.
+- **Good enough:** R-1 to R-18 met and D-1 to D-12 complete.
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
 
-- His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 2 on are his; milestone PRs M6, M7 and M8 at the ends of phases 0, 3 and 6.
+- His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 3 on are his; milestone PRs M6, M7 and M8 at the ends of phases 0, 4 and 7.
+- The code inventory (`notes/mission-3/code-inventory.md`) is the starting map for the research sprint and for R-16.
+- The pruning also edits what still reads the deleted paths: `spec/physical`'s component map and its test, the core count script, `check.sh`, CI's SCAT job and the vocabulary check (the inventory's section 9).
 - Mission 3's decisions go in `work-packages/MISSION-3-decisions.md`; Mission 2's file stays as its record.
 - The approved glossary moves from `notes/mission-2/` to the documentation source in phase 0, with its crosswalk; the first mission's `glossary.yaml` goes in the pruning.
 - The closing plan's examples (E1 to E11), recast in the glossary's words, are the starting list for D-8, cut to those that each show something the others do not.
@@ -144,3 +150,4 @@ Phase 0's packages are scoped one at a time after this mission is approved; late
 - **Mission 2's closing packages open Mission 3** (27 Dec 2026, 15:26).
 - **The first mission's engine is deleted in the pruning** (15:27), referenced rather than retained (15:29).
 - **Learn from the old code and reuse it**: this is not a blank sheet (15:29; R-16).
+- **Research and design sprints before code**: use existing tools, but keep the stack lean and maintainable (15:47; phases 1 and 3, G10, R-18).
