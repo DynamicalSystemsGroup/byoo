@@ -4,9 +4,9 @@ Fresh draft, 27 Dec 2026, 11:14. It accounts for the chief engineer's rulings an
 
 ## What byoo does
 
-**byoo is a framework for building an ontology as a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
+**byoo is a framework for important an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
 
-The game is a potential game overlaid onto the fieldsite. An overlay holds only if it brings working machinery: the procedures participants actually use. The game becomes a governance surface for the fieldsite.
+Under the hood, the *game* is a potential game overlaid onto the fieldsite. This overlay is practically useful only if it brings working machinery: the procedures participants actually use to play and a means to evaluate outcomes. The game becomes a governance surface for an organization populated by participants within fieldsite.
 
 **Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
 
