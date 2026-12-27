@@ -1027,3 +1027,26 @@ def test_the_copy_of_a_sensor_has_its_own_memory():
         twin.sense(("c1", "reading_a" if original is s else "clock"), 1)
         twin.news(1)
         assert _memory([original]) == before
+
+
+def test_a_simulator_refuses_a_sensor_whose_fault_cannot_be_deep_copied():
+    import threading
+
+    class Locked:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def apply(self, key, record):
+            return record
+
+    plant = bd.Plant({("c1", "level"): 1.0})
+    decl = ls.watch()
+    sensor = bd.Sensor("gauge", plant).faulted(Locked())
+    with pytest.raises(ValueError, match="cannot be deep-copied"):
+        bd.bind(
+            decl,
+            plant,
+            [sensor],
+            bd.Actuator(decl, plant),
+            components.Custodian(sx.Post().identify, None, sx.Post().logging_pipeline),
+        )

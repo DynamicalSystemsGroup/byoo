@@ -97,10 +97,14 @@ def test_nodes() -> set[str]:
     return {node for folder in TESTS for node in frq.test_nodes(folder)}
 
 
-def fa1_test_names(path: Path = FA1) -> list[str]:
-    """The tests FA-1's section 2 names, each once, in order (a test is ``test_*`` in backquotes)."""
+def fa1_test_names(path: Path = FA1, whole: bool = False) -> list[str]:
+    """The tests FA-1's section 2 names (the whole record when ``whole``), each once, in order.
+
+    A test is ``test_*`` in backquotes. Section 2 is the list a requirement must name; every name in the
+    record, any section, must exist.
+    """
     text = path.read_text(encoding="utf-8")
-    section = text.split("\n## 2. ", 1)[1].split("\n## 3. ", 1)[0]
+    section = text if whole else text.split("\n## 2. ", 1)[1].split("\n## 3. ", 1)[0]
     return list(dict.fromkeys(re.findall(r"`(test_\w+)`", section)))
 
 
@@ -187,6 +191,12 @@ def check(data: dict) -> list[str]:
     excused = {e["id"] for e in data["not_covered"]}
     problems += [
         f"{r}: served by no requirement and not excused" for r in scope if r not in served | excused
+    ]
+    exist = {n.split("::")[-1] for n in nodes}
+    problems += [
+        f"FA-1 names the test {t}, which does not exist"
+        for t in fa1_test_names(whole=True)
+        if t not in exist
     ]
     named = {t.split("::")[-1] for fr in frs for t in tests_of(fr)}
     problems += [

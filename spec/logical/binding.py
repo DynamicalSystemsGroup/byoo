@@ -509,6 +509,14 @@ def bind(
         sensors = tuple(sensors)
         if not all(type(s) in (Sensor, ClockSensor) for s in sensors):
             raise ValueError("a simulator binds Sensor or ClockSensor objects, not other sensors")
+        for s in sensors:
+            try:
+                copy.deepcopy(getattr(s, "fault", None))
+            except Exception as err:
+                raise ValueError(
+                    f"sensor {s.name!r}: its fault cannot be deep-copied ({err}); a listing reads through a"
+                    " copy of the sensor, so a fault must hold nothing that cannot be copied (a lock, a generator)"
+                ) from err
         if any(getattr(s, "plant", plant) not in (plant, None) for s in (*sensors, actuators)):
             raise ValueError(
                 "a simulator's sensors and actuator read and write one plant, not another plant"

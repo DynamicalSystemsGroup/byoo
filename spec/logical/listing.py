@@ -12,13 +12,15 @@ writes nothing. :func:`run_with_listing` is one slice of the loop, the step with
 drives one read through it. A read is an action like any other: its role check, state check and refusals are
 the step's, and a refusal returns no listing (I-3).
 
-A row's Aff_S, which observe computes from a proposal's parameter values, is not read: rows are for the actor's
-parameters unknown (G-11), and the step's own check of a proposal still refuses what Aff_S does not afford.
+Rows are for the actor's parameters unknown (G-11): a row is the step's check of the action proposed with no
+parameter values. Aff_S, which observe computes for that proposal, feeds its state check, so a row's verdict
+reflects it. An action whose write values come from its parameters has no estimate on a row (the row has no
+values to forecast), and the step's own check of a real proposal still decides.
 """
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 from functional import base as ex
 from functional.base import PERMIT, Act, Shock
@@ -44,6 +46,70 @@ def _value(
     if k == SIGMA:
         return dict(positions) if case is None else positions[case]
     return held.y if k == "y" else seen.get((case, k))
+
+
+def _reading(observe: Callable) -> Callable:
+    """The filling of observe that a listing reads through, leaving every sensor's memory as it is (I-5).
+
+    A look at a sensor is not free: it consumes the news (W-53), a clock counts its reads, a fault keeps what it
+    froze or draws from its generator. The simulator's observe (:func:`logical.binding.observe`) offers ``apart``:
+    an equivalent filling over copies of its sensors, which share the plant they read and keep their memory
+    apart, so the originals are never looked at. Each row takes its own reading, so each starts from the sensors'
+    state the step finds (a seeded generator is not advanced by the row before). A filling with no ``apart`` (a flight binding's own, over a real
+    source) is the caller's and is read as given.
+    """
+    apart = getattr(observe, "apart", None)
+    return apart() if callable(apart) else observe
+
+
+def _checked(
+    binding: components.Declared,
+    u: Act,
+    who: Mapping[str, object],
+    roles: object,
+    sensed: Mapping[str, object],
+) -> tuple[ex.Permit | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None]:
+    """The step's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
+
+    Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
+    check, then for a write with a rule the loss inputs, the oracle calls, the loss evaluation and the rule check.
+    An execute is not run, since a run is the processor's. The measurement's losses go to the decision, as in the step. The proposal has no
+    parameter values (G-11), so intake, which checks them, is not run; the step's intake still checks a real one.
+    """
+    fills, d = binding.filling.fills, binding.decl
+
+    def run(block: str, given: Mapping[str, object], null: Mapping[str, object]) -> Mapping:
+        fill = fills[block]
+        return fill(given) if callable(fill) else null
+
+    ins = {"proposal": u, "positions": sensed["positions"], "roles": roles}
+    role = run("role check", ins, {"verdict": PERMIT})["verdict"]
+    state = run("state check", {**sensed, "proposal": u}, {"verdict": PERMIT})["verdict"]
+    after = ex.ended(role, state) or PERMIT
+    a = d.action(u.action)
+    estimate = rule = losses = None
+    if u.action == A_Y or (a is not None and a.kind == "write" and a.rule):
+        q = run("loss inputs", {**ins, "after": after, **sensed}, {"queries": None})["queries"]
+        raw = binding.binds["oracle calls"]({"queries": q})["raw"]
+        out = run("loss evaluation", {"raw": raw}, {"estimate": None, "losses": None})
+        estimate, losses = out["estimate"], out["losses"]
+        if u.action != A_Y:
+            rule = run("rule check", {"proposal": u, "estimate": estimate}, {"verdict": PERMIT})
+            rule = rule["verdict"]
+    decided = components.BASE["base"]["decide"](
+        {
+            "proposal": u,
+            "intake": PERMIT,
+            "identity": who["verdict"],
+            "role": role,
+            "state": state,
+            "rule": PERMIT if rule is None else rule,
+            "losses": losses,
+        }
+    )["decision"]
+    if a is not None and a.kind == "write" and a.values:
+        estimate = None  # the values come from parameters a row has none of: a forecast of nothing written misleads
+    return decided, state.warnings, estimate if isinstance(estimate, ex.Estimated) else None
 
 
 def evaluate(binding: components.Declared, state: Mapping[str, object], credential: str) -> Rows:
@@ -76,15 +142,22 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
         for a in d.actions:
             if not (d.holds(roles, a.name, stage) and a.afforded_at(at)):
                 continue
-            sensed = observe(
+            sensed = _reading(observe)(
                 {"proposal": Act(a.name, case), "after": PERMIT, "held": held, "world": world}
             )
             seen = sensed["observation"] or {}
             vals = {k: _value(k, case, held.sigma, held, seen) for k in sorted(d.rel(a.name))}
-            rows.append(Row(a.name, case, tuple(sorted(a.params)), vals))
+            u = Act(a.name, case)
+            verdict, warnings, estimate = _checked(binding, u, who, roles, sensed)
+            rows.append(
+                Row(a.name, case, tuple(sorted(a.params)), vals, verdict, warnings, estimate)
+            )
     if d.metric is not None and d.holds(roles, A_Y, None):
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
-        rows.append(Row(A_Y, None, (), vals))
+        u = Act(A_Y, None)
+        sensed = _reading(observe)({"proposal": u, "after": PERMIT, "held": held, "world": world})
+        verdict, warnings, estimate = _checked(binding, u, who, roles, sensed)
+        rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate))
     return Rows(who["actor"], held.n, tuple(rows))
 
 
