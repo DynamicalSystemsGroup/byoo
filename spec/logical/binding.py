@@ -312,7 +312,7 @@ class Actuator:
         # a clock is no record of the world: its token counts reads, so it takes no part in the stale test.
         # So a permit whose guard reads a clock is outside Proposition 3: time of check is not time of use at
         # landing. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
-        # past_deadline is unsafe). See boundaries.md section 7.
+        # past_deadline is unsafe). Recorded in boundaries.md section 7 (physical-level list).
         tokens = {k: t for k, t in reads.get("tokens", {}).items() if k[1] not in self.clocks}
         return (
             any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
@@ -379,7 +379,10 @@ MODES = ("simulator", "flight")
 
 
 _SEAL: Final = object()
-"""The token :func:`bind` seals a simulator binding with: a label alone (mode, a copy, a namespace) is no mark."""
+"""The token :func:`bind` seals a simulator binding with: a label alone (mode, a copy, a namespace) is no mark.
+
+The seal guards against accidental and in-library forgery, not a caller who reads ``bd._SEAL`` or ``sim.seal``
+and calls ``object.__setattr__``."""
 
 
 def assert_simulator(binding: object) -> None:
@@ -388,6 +391,8 @@ def assert_simulator(binding: object) -> None:
     A :class:`Bound` built by hand, a copy of one with its mode changed, and any other object are all refused:
     the mode is a label, and the seal is what :func:`bind` alone puts on a simulator. The seal is no init field,
     so a replace (of the fillings, say) drops it; ``land`` of a sealed binding is the kit's own, as bind checked.
+    The seal guards against accidental and in-library forgery, not a caller who reads ``bd._SEAL`` or
+    ``sim.seal`` and calls ``object.__setattr__``.
     """
     if not (
         type(binding) is Bound
@@ -421,6 +426,10 @@ def observe(
     def sensor_of(var: str) -> object | None:
         return taken.get(var) or (free[0] if free else None)
 
+    def apart() -> Fill:
+        """An equivalent observe fill over copies of the sensors: reading it changes no memory of the originals."""
+        return observe(decl, [_copy_of(s) for s in sensors], afforded)
+
     def fill(i: Mapping[str, object]) -> dict:
         u, held = i["proposal"], i["held"]
         if u is None or ex.ended(i["after"]):
@@ -439,7 +448,17 @@ def observe(
             "reports": reports,
         }
 
+    fill.apart = apart
     return fill
+
+
+def _copy_of(sensor: object) -> object:
+    """A copy of a kit sensor with its own memory (seen, fault state, count); the plant, view and source are shared."""
+    if type(sensor) is Sensor:
+        return replace(sensor, seen=dict(sensor.seen), fault=copy.deepcopy(sensor.fault))
+    if type(sensor) is ClockSensor:
+        return replace(sensor)
+    raise TypeError(f"no copy is made of {type(sensor).__name__}: a simulator binds kit sensors")
 
 
 def bind(
