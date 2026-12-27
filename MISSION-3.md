@@ -25,10 +25,10 @@ Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on m
 
 | Stakeholder | Stake | Needs |
 |---|---|---|
-| **Game designers** (primary) | Build a game for a fieldsite | To write a game outside byoo's repository, with no byoo code beyond their components; to read it back as the procedure it encodes |
+| **Game designers** (primary) | Build and maintain games for a fieldsite; they own the algorithms | To write a game outside byoo's repository, with no byoo code beyond their components; to read it back as the procedure it encodes; to maintain it once deployed, proposing revisions that governance adopts and the custodian puts into use |
 | **Players** | Play the game: people, directly or with an assistant, and agents | A listing of what they may do now and why; results they can rely on; effort lower than without the game |
-| **Governance** (background) | Gives a game its purpose; changes it through the governance surface | Revisions it adopts, in force when adopted; reporting it can trust; procedural legitimacy it can prove from the ledger and the record of revisions |
-| **Custodian** (background) | Provides the facilities, the hookups among them | byoo to run on its facilities and administer nothing; logs that go to its own tooling |
+| **Governance** (background) | Owns the goals and the outcomes, and adjudicates; gives a game its purpose and changes it through the governance surface | Revisions it adopts, in force when adopted; reporting it can trust; procedural legitimacy it can prove from the ledger and the record of revisions |
+| **Custodian** (background) | Owns the infrastructure: provides the facilities, the hookups among them | byoo to run on its facilities and administer nothing; logs that go to its own tooling |
 | **DSG** | Owns many bespoke games of this kind | One thin base to build them on |
 | **The chief engineer** | Product owner | A base he can use, not an overbuilt one |
 
