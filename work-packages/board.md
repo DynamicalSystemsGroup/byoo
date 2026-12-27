@@ -633,3 +633,8 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP14d-R10 | fresh reviewer | dev | active | | whole-package review against R-1 to R-18 (feeds D-9) |
 | WP14d-U23 | technical writer | dev | todo | U22, R10 | D-9 `WP14d-review.md` |
 | WP14d-U25 to U33 | developers, reviewers | dev | merged | | the extra review round and the re-check minor, each test first and reviewed fresh |
+| WP15 | PM (rotated at the ACE's request) | byoo-wt/WP15, branch WP15-int | merge pending | merge to dev after WP14d's full check, full check, CI | D-1..D-8 done; `WP15-review.md` recommends acceptance with gaps noted once R-9 is green |
+| WP15-U1 sprints S1 to S9, decisions PD-1 to PD-10 | researchers, trade analysts; fresh reviewers (3 rounds) | WP15-int | done | | all `proposed`; 0 blockers open |
+| WP15-U2 test design D-5, physical tests D-6 | test engineers; fresh reviewers | WP15-int | done | | tests/physical: 327 passed, 6 strict xfails (PD-10 remedy) |
+| WP15-U3 deployment.md D-4, component-map.md D-1 (with R-12 net), trace.md D-7, generators in spec/physical | writers with tests; fresh reviewers | WP15-int | done | | reviews fixed forward; both generators `--check` clean |
+| WP15-U4 WP15-review.md D-8 and morning brief | technical writer | WP15-int | done | | brief 373 words |

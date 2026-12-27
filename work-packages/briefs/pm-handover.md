@@ -1,5 +1,7 @@
-# PM handover (WP14d, overnight 26-27 Dec 2026)
+# PM handover (WP15, physical architecture)
 
-Read `work-packages/briefs/WP14d-common.md` (every unit's rules), `work-packages/WP14d-scope-of-work.md`, `work-packages/WP14d-decisions.md` (last rows: the PM's defaults) and `work-packages/board.md` (WP14d rows). Agents write only inside their blast zone and never commit; the PM commits named files and pushes once per finished unit (`git pull --no-rebase` first: the ACE also pushes to dev).
+State: D-1 to D-8 done on branch `WP15-int` (worktree `/Users/z/Documents/GitHub/byoo-wt/WP15`, base b964d757). Read `work-packages/WP15-review.md` (D-8, with the morning brief), `WP15-decisions.md`, `briefs/WP15-rulings.md`.
 
-WP14d is complete at b964d757 on dev: D-1 to D-11 and R-1 to R-18 met; R-15 met (`scripts/check.sh --full` 29366 passed, 5 skipped, exit 0; Linux CI run 52071269034 success). The extra review round (1 blocker, 4 majors, minors) and the ACE's math re-check minor are fixed (units U25 to U33). Acceptance is the chief engineer's act on `work-packages/WP14d-review.md`. Open for his defaults, listed in D-9: FA-1 F-5, F-8, F-9; board F-2, F-3, F-4, F-8. Physical-level items for WP15: boundaries.md section 7 P-1 to P-4. WP15 runs under a fresh PM; do not start it from this file.
+Remaining: merge `WP15-int` into `dev` from the main checkout once `pgrep -f "check.sh --full"` is empty; push; `scripts/check.sh --full`; Linux CI green (`gh run list --branch dev`); fill R-9 and the merge sha in WP15-review.md; remove the worktree and branch. No unit is in flight.
+
+Generated records: `PYTHONPATH=spec uv run python -m physical.component_map` and `-m physical.trace` (`--check` compares); never hand-edit component-map.md or trace.md.

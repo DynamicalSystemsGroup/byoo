@@ -1,0 +1,95 @@
+"""EX-5 (test design 5.2): the tuning rig, read, write, consider.
+
+``logical.examples.tuning`` has one operator role holding a read (``inspect``), a write (``adjust``) and an execute
+(``consider``). The read writes nothing and moves no case; the execute returns each candidate's expected-loss result
+and writes nothing to the domain; the rule on ``adjust`` is inform only, so it refuses nothing on the forecast, where
+the same rule declared directional refuses the worse candidate.
+"""
+
+from __future__ import annotations
+
+import phys_kit as kit
+from functional.base import Act, Pos, Who
+from logical import binding as bd
+from logical.declarations import SIGMA
+from logical.examples import tuning as tu
+
+CASE = tu.CASE
+TOKENS = {"tok-operator": Who("op-1", (tu.ROLE,)), "tok-guest": Who("guest")}
+START = {(CASE, "setting"): 2.0}
+
+
+def rig(gated=False):
+    return kit.Run(
+        tu.tuning(gated=gated),
+        bd.Plant(START),
+        None,
+        TOKENS,
+        {CASE: Pos("holding")},
+        oracles=tu.ORACLES,
+    )
+
+
+def candidates(*settings):
+    return tuple(Act("adjust", CASE, {"setting": s}) for s in settings)
+
+
+@kit.covers("part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_read", "sim_bound")
+def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
+    run = rig()
+    world, held = run.plant.snapshot(), run.held
+    read = run.step("operator", "inspect", CASE)
+    assert kit.permitted(read) and kit.landed(read) == "no write"
+    assert read["land.answer"].written == ()
+    assert run.plant.snapshot() == world  # not a record, not a token moved
+    assert run.held.sigma == held.sigma and run.held.y is None
+    (row,) = [r for r in run.rows("operator").rows if r.action == "inspect"]
+    assert row.rel[SIGMA] == Pos("holding")
+    assert row.rel["setting"].value == 2.0  # the panel the seat sees is what is held
+    guest = run.step("guest", "inspect", CASE)  # the grant is the operator's: C-K1
+    assert kit.refusals(guest)[0][:2] == ("role check", ("not permitted to the role",))
+
+
+@kit.covers(
+    "part_domain",
+    "part_process",
+    "part_metric",
+    "part_role",
+    "c_k1",
+    "c_k3",
+    "kind_execute",
+    "kind_considering",
+    "sim_bound",
+)
+def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain():
+    run = rig()
+    world, held = run.plant.snapshot(), run.held
+    asked = candidates(5.0, 9.0)
+    considered = run.step("operator", "consider", None, {"candidates": asked})
+    assert kit.permitted(considered) and kit.landed(considered) == "no write"
+    findings = considered["reply.result"].processed.findings
+    assert [f.act for f in findings] == list(asked)  # one finding per candidate, in order
+    # the loss responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
+    assert [f.value.l_hat for f in findings] == [(5.0, 2.5), (1.0, 8.1)]
+    assert findings[0].value.delta == (-3.0, 2.1)
+    assert (
+        run.plant.snapshot() == world and run.held.sigma == held.sigma
+    )  # nothing written, no case moved
+    assert run.held.y is None  # a considered result is not a measurement (I-1)
+
+
+@kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "kind_considering", "sim_bound")
+def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directional_form_would():
+    worse = 9.0  # forecast: the speed shortfall falls by 7 and the wear rises by 7.7, so nu^T delta is positive
+    run = rig()
+    considered = run.step("operator", "consider", None, {"candidates": candidates(worse)})
+    (finding,) = considered["reply.result"].processed.findings
+    assert sum(n * d for n, d in zip(tu.NU, finding.value.delta, strict=True)) > 0
+    assert finding.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
+    landed = run.step("operator", "adjust", CASE, {"setting": worse})
+    assert kit.permitted(landed) and kit.landed(landed) == "landed"
+    assert run.plant.values()[(CASE, "setting")] == worse
+    gated = rig(gated=True)
+    refused = gated.step("operator", "adjust", CASE, {"setting": worse})
+    assert kit.refusals(refused) == (("rule check", ("improvement rule broken",), ("adjust",)),)
+    assert gated.plant.values()[(CASE, "setting")] == 2.0
