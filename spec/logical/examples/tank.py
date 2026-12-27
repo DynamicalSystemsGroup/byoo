@@ -12,7 +12,7 @@ Variable   Is                                           Comes from
 ``entered_at`` the instant the stage was entered       the entering action's declared write (``start``)
 ``deadline`` the instant after which the valve must not be opened  written at entry, so a run varies it
 ``interval`` seconds after entry at which a check-up is due        written at entry, so a run varies it
-``level``, ``inflow``, ``outflow`` the physics          the plant (its dynamics moves ``level``)
+``level``, ``inflow``, ``outflow`` the physics          the plant (moves ``level``); ``outflow`` also the ``open_valve`` write
 ========== ============================================ =====================================================
 
 Elapsed time is not a variable: it is derived, by a named condition, from two instants (``now - entered_at``).
@@ -77,6 +77,14 @@ GRANTS = frozenset(("operator", a, "*") for a in (*MOVES, A_Y))
 """mu and Gamma (C-K1): the operator is granted every action and the measurement at every stage."""
 
 
+def _valid(p: Mapping[str, object]) -> bool:
+    """The outflow, where given, is a real, non-negative number (a negative one would be an inflow)."""
+    o = p.get("outflow", 0.0)
+    return (
+        isinstance(o, int | float) and not isinstance(o, bool) and o >= 0
+    )  # nan is no number here
+
+
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     """tau_a: each action leads to one stage."""
     return Pos(MOVES[action])
@@ -136,6 +144,7 @@ def tank() -> ClassDecl:
             frozenset({"outflow"}),
             AT["open_valve"],
             declares("outflow"),
+            valid=_valid,
             guards=(("MUST NOT", "past_deadline"),),
         ),
     )
