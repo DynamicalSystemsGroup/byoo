@@ -12,7 +12,9 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 |---|---|---|---|
 | **Mission** | played by a team of humans and agents, toward goals, in an environment | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
 | **Game** | built and run, across the whole V | AI engineering: MCP servers, harnesses, executable specifications | the game designer and the custodian, with working competency, not deep expertise |
-| **Dynamics** | analysed: a cooperative dynamic game with a potential | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
+| **Dynamics** | analysed: a dynamic game with a potential, and what its rules guarantee when players cooperate, when some do not, and when the environment pushes back | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
+
+**Not only cooperative play.** The theory is called cooperative control, but byoo's guarantees do not depend on players cooperating. A guarantee holds for every allowed action, whoever takes it and whatever they intend. The rules bound the harm any player can do while staying within them, and the game is built to recover from shocks and attacks from its environment. The documentation says this in plain words, never assuming the reader knows control theory.
 
 **Who it is for.** The ideal user is an organisation with a governance use case and little AI engineering competency. Its game designer needs to work in the game layer. The cases come first, and the theory defines them and interprets their results.
 
@@ -103,6 +105,10 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **potential** | The metrics taken together, as one quantity that play should not increase | Marden and Shamma | |
 | **allowed actions** | The actions the rules permit in a given state of play | *Protocols and Institutions*: admissible actions | |
 | **guarantee** | A property the rules keep, whatever allowed action a player takes: here, that the potential does not rise | Designed; compare *regularity*. A Lyapunov argument | institution (designed) |
+| **adversarial player** | A player who acts against the goals while staying within the rules | The guarantees cover such players, because they hold for every allowed action | |
+| **harm bound** | A limit on how far any allowed action, or any run of them, can worsen the metrics, whoever takes it | Where the guarantee is weaker than strict descent (directional or inform only), the bound says how much harm remains possible | |
+| **disturbance** | A change from the environment, accidental or hostile, that pushes the state of play off course: a failure, a shock, an attack | Plain word for a perturbation | perturbation |
+| **recovery** | How play brings the metrics back after a disturbance, and how quickly | Plain word for stability under disturbance | robustness, stability (to a general audience) |
 | **convergence** | Play settling toward states where the potential is low, under weak assumptions about how players choose | *From Nash to Lyapunov* | |
 
 ## Restricted words
@@ -117,6 +123,8 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | goal | the mission layer | metrics (game layer), potential (dynamics layer) |
 | situation | only in *action situation* | environment, state of play |
 | institution | not used | guarantee, regularity |
+| cooperative | the dynamics layer, with *harm bound* in reach | shared measures; players working toward the same goals |
+| stability, Lyapunov, equilibrium | the dynamics layer | recovery, guarantee, where play settles |
 | model | only in *world model* | game, component |
 | win, score, gamify | not used | metrics, how play is judged |
 | organisation | the user's own organisation only | game in play, environment |
