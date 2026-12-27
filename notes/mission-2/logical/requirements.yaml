@@ -15,17 +15,18 @@
 #                planned: a later unit writes the named tests (their names are the intended ones);
 #                inspection: verified by inspection alone
 #
-# Planned test files, for the units that write them:
-#   tests/logical/test_logical_fa1_invariants.py      T-1 to T-12 of FA-1.md
-#   tests/logical/test_logical_fa1_panel_and_types.py T-13 to T-15
-#   tests/logical/test_logical_fa1_expected_loss.py   T-16 and R-9's battery
-#   tests/logical/test_logical_fa1_crew_loop.py       T-17 and R-16
-#   tests/logical/test_logical_examples_reduced.py    R-2 and R-3 for the four other examples
+# A requirement is "planned" only while a later unit has still to write a test it names; as of WP14d-U20 every
+# test exists and each requirement is tested or by inspection. Test files, by what they verify:
+#   tests/logical/test_logical_core.py                R-1, R-4, R-5 (the step, the board, the boundaries)
+#   tests/logical/test_logical_records.py             R-4 to R-6: the never-crosses statements, spec 7.3's
+#                                                     dispositions, the envelope's versions (LR-17 to LR-19)
+#   tests/logical/test_logical_fa1_*.py               R-8, R-9, R-16 (T-1 to T-17 of FA-1.md)
+#   tests/logical/test_logical_scoped_context.py      R-9 (LR-30: the board attaches the scoped context)
+#   tests/logical/test_logical_example_*.py           R-2 and R-3 for each reduced example
 #   tests/logical/test_logical_seats.py               R-7 and D-3's derivations
 #   tests/logical/test_logical_binding.py             R-10 and the seam of D-4
 #   tests/logical/test_logical_time.py                R-17
 #   tests/logical/test_logical_placement.py           R-18
-#   tests/logical/test_logical_records.py             R-6 and R-4's record checks
 # R-14 (the case map, a fresh reviewer's) and R-15 (the full check and CI, cited in D-9) are not
 # requirements of the architecture; they are listed under not_covered.
 
@@ -80,8 +81,12 @@ requirements:
     serves: [R-2]
     records: [board.md]
     verified_by:
-      - tests/logical/test_logical_examples_reduced.py::test_each_reduced_example_gives_the_same_decisions_writes_events_and_entries_as_its_functional_filling
-    status: planned
+      - tests/logical/test_logical_example_letters.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step
+      - tests/logical/test_logical_example_eligibility.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step
+      - tests/logical/test_logical_example_traceability.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step
+      - tests/logical/test_logical_example_game.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step
+      - tests/logical/test_logical_example_sensing.py::test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step
+    status: tested
   - id: LR-4
     statement: >-
       A part or coupling a class leaves null shall make its blocks take their null fillings, a
@@ -117,8 +122,8 @@ requirements:
     serves: [R-3]
     records: [board.md]
     verified_by:
-      - tests/logical/test_logical_examples_reduced.py::test_the_reduced_sensing_example_handles_its_anomaly_by_declarations_alone
-    status: planned
+      - tests/logical/test_logical_example_sensing.py::test_the_anomaly_is_handled_by_declarations_alone
+    status: tested
   - id: LR-6a
     statement: >-
       The board shall be the functional step plus exactly the additions of FA-1: twenty blocks, the
@@ -192,14 +197,17 @@ requirements:
     status: tested
   - id: LR-10
     statement: >-
-      Nothing from an operator, from command or from identity shall reach the world except a write on
-      a permit through land: no wire shall join request or identify to land or observe.
+      Nothing from an operator, from command or from identity shall reach the world except a write
+      on a permit through land: no wire shall join request to land or observe, none shall join identify
+      to land, and identify shall reach observe by its verdict alone, which orders and carries no actor
+      or credential.
     traces_to: [FR-55, FR-1b, "17:27", "17:30"]
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
       - tests/logical/test_logical_core.py::test_w3_land_is_reached_by_a_decision_from_decide_alone
+      - tests/logical/test_logical_records.py::test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_observe_by_its_verdict_alone
     status: tested
   - id: LR-11
     statement: >-
@@ -241,6 +249,9 @@ requirements:
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
+      - tests/logical/test_logical_records.py::test_c1_c6_nothing_in_the_step_is_a_command_port_and_no_mandate_enters_a_step
+      - tests/logical/test_logical_records.py::test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_by_a_role
+      - "inspection: redeclaration is the custodian's medium (boundaries.md section 5), outside the step, so no test of the logical level can show it"
     status: tested
   - id: LR-15
     statement: >-
@@ -252,6 +263,8 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check
+      - tests/logical/test_logical_records.py::test_o7_the_raw_log_the_operators_see_is_the_steps_own_entries_and_nothing_takes_entries_in
+      - "inspection: the operators read the record through a read action or a view of command, and the view's reader is not specified at the logical level (boundaries.md section 8, item 5)"
     status: tested
   - id: LR-16
     statement: >-
@@ -265,14 +278,17 @@ requirements:
     status: tested
   - id: LR-17
     statement: >-
-      An instance shall run only declared policy versions, each envelope shall name the versions it
-      ran under, and a redeclaration shall take effect only as a new version.
+      Each envelope shall name the versions in force it was given, the class's version map; a version
+      the custodian does not declare shall be refused by the custodian, at the physical level.
     traces_to: ["19:12", FR-33, FR-36]
     serves: [R-5, R-6]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_records.py::test_an_instance_refuses_an_undeclared_policy_version_and_each_envelope_names_its_version
-    status: planned
+      - tests/logical/test_logical_records.py::test_each_envelope_names_the_versions_in_force_it_was_given_the_classs_version_map_minimal
+      - tests/logical/test_logical_records.py::test_each_envelope_names_the_versions_in_force_it_was_given_the_classs_version_map_letters
+      - tests/logical/test_logical_records.py::test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions
+      - "inspection: the refusal of an undeclared policy, metric or schema version is custodian-owned, listed for the physical level (boundaries.md K-5, C-6 and section 7)"
+    status: tested
   - id: LR-18
     statement: >-
       Each open item named by the boundaries record and each row of the functional specification's
@@ -283,8 +299,10 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_records.py::test_every_hand_off_row_has_one_disposition_settled_or_physical_with_a_reason
+      - tests/logical/test_logical_records.py::test_the_physical_rows_are_the_link_of_an_entry_and_the_schema_version_and_none_is_left_open
+      - tests/logical/test_logical_records.py::test_the_logical_data_model_of_listing_rows_and_processed_findings_names_the_code_s_fields
       - "inspection: the fresh reviewer's read of D-2 section 7"
-    status: planned
+    status: tested
   - id: LR-19
     statement: >-
       Each of the four boundaries shall state its basic affordances and what may never cross it as
@@ -294,8 +312,9 @@ requirements:
     serves: [R-4, R-5]
     records: [boundaries.md]
     verified_by:
+      - tests/logical/test_logical_records.py::test_every_never_crosses_statement_of_the_record_is_mapped_to_a_test_or_an_inspection
       - tests/logical/test_logical_records.py::test_each_never_crosses_statement_names_its_boundary_and_a_structural_fact
-    status: planned
+    status: tested
   # FA-1: read, write and execute (D-10; R-8, R-9)
   - id: LR-20
     statement: >-
@@ -309,9 +328,11 @@ requirements:
     verified_by:
       - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_the_game
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check
-    status: planned
+    status: tested
   - id: LR-21
     statement: >-
       A processed result that informed an action shall be recorded exactly when a logging rule names
@@ -321,7 +342,7 @@ requirements:
     records: [FA-1.md]
     verified_by:
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose
-    status: planned
+    status: tested
   - id: LR-22
     statement: >-
       A read, and by default an execute, shall land but write nothing and move no case, leaving the
@@ -334,7 +355,7 @@ requirements:
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_read_lands_writing_nothing_and_moving_no_case
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_rule_naming_the_landing_kind_records_it
-    status: planned
+    status: tested
   - id: LR-23
     statement: >-
       Reply shall return a listing or an execute's result, a ruling included, only on a permit, and
@@ -347,7 +368,7 @@ requirements:
       - tests/logical/test_logical_core.py::test_o5_reply_processed_is_fed_by_loss_evaluation_alone_and_decide_takes_no_processed
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_reply_filters_the_result_to_the_permits_proposal
-    status: planned
+    status: tested
   - id: LR-24
     statement: >-
       The listing that reply returns shall be the listing of the actor whose request is at the index,
@@ -357,7 +378,7 @@ requirements:
     records: [FA-1.md, boundaries.md]
     verified_by:
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_cl5_carries_the_listing_of_the_actor_processed
-    status: planned
+    status: tested
   - id: LR-25
     statement: >-
       The logical run shall run listing evaluation, so that a granted read returns its rows with the
@@ -371,7 +392,7 @@ requirements:
       - tests/logical/test_logical_core.py::test_the_full_class_reduces_to_the_step_and_reply_listing_is_loop_fed
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_section4_step_alone_null_fills_the_listing_port
-    status: planned
+    status: tested
   - id: LR-26
     statement: >-
       Reads and executes shall be refused like any action, as not permitted to the role, not
@@ -382,7 +403,7 @@ requirements:
     records: [FA-1.md, crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_action
-    status: planned
+    status: tested
   - id: LR-27
     statement: >-
       A granted read shall return the values of the relevant information of its actions: for the
@@ -393,7 +414,7 @@ requirements:
     records: [FA-1.md, crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_a_granted_read_returns_the_values_of_rel_with_token_source_and_time
-    status: planned
+    status: tested
   - id: LR-28
     statement: >-
       W-54 and W-55 shall exist exactly when an execute is declared, and W-25 and W-26 shall also
@@ -405,7 +426,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_core.py::test_w25_and_w26_stay_with_an_execute_where_c_k3_and_c_k4_are_null_and_w54_w55_with_them
       - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute
-    status: planned
+    status: tested
   - id: LR-29
     statement: >-
       Processed and Listing shall be abstract, the widened types shall keep their tiers, and no block
@@ -415,7 +436,7 @@ requirements:
     records: [FA-1.md]
     verified_by:
       - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check
-    status: planned
+    status: tested
   - id: LR-30
     statement: >-
       Every action shall declare its kind (write, read or execute) and its relevant information; the
@@ -425,8 +446,11 @@ requirements:
     serves: [R-8, R-9]
     records: [FA-1.md, board.md]
     verified_by:
-      - tests/logical/test_logical_fa1_expected_loss.py::test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context
-    status: planned
+      - tests/logical/test_logical_scoped_context.py::test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context
+      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_an_action_has_a_kind_and_it_defaults_to_write
+      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound
+      - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_a_declared_rel_replaces_the_default_whole
+    status: tested
   - id: LR-31a
     statement: >-
       The expected-loss execute shall return, for one candidate or several, the prediction and the
@@ -436,9 +460,12 @@ requirements:
     serves: [R-9]
     records: [FA-1.md, crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_estimate_is_computed_for_any_considered_action
-      - tests/logical/test_logical_fa1_expected_loss.py::test_the_game_what_if_gives_the_worked_changes_and_the_ranking_of_crew_stations
-    status: planned
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_game_what_if_gives_the_estimates_of_crew_stations_section_5
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_considering_one_candidate_returns_its_estimate_alone
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_estimate_equals_the_steps_own_when_a_rule_is_declared
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_without_a_rule_the_estimate_follows_the_formula_of_spec_2_3
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55
+    status: tested
   - id: LR-31b
     statement: >-
       A battery of at least two simulator-bound runs shall return analysis data, directly and
@@ -448,8 +475,10 @@ requirements:
     serves: [R-9]
     records: [FA-1.md, boundaries.md]
     verified_by:
-      - tests/logical/test_logical_fa1_expected_loss.py::test_a_battery_of_two_simulator_runs_returns_analysis_data_directly_and_through_a_later_execute
-    status: planned
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_a_simulator_bound_run_returns_analysis_data_directly
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_asks_it
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_the_battery_is_the_same_direct_or_through_a_later_execute
+    status: tested
   - id: LR-32
     statement: >-
       Considering one candidate action or several shall be an execute, an affordance granted and
@@ -459,8 +488,9 @@ requirements:
     serves: [R-8, R-9]
     records: [FA-1.md, crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_fa1_expected_loss.py::test_considering_several_candidates_returns_one_result_each_in_order_and_moves_no_case
-    status: planned
+      - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_order
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case
+    status: tested
   # The crew stations (D-3; R-7, R-16)
   - id: LR-33
     statement: >-
@@ -474,7 +504,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_seats.py::test_the_generated_seat_tables_equal_the_records_tables_for_the_five_examples
       - tests/logical/test_logical_fa1_panel_and_types.py::test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions
-    status: planned
+    status: tested
   - id: LR-34
     statement: >-
       A declared relevant information of an action shall replace the default whole, the default
@@ -485,7 +515,7 @@ requirements:
     records: [FA-1.md, crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_examples
-    status: planned
+    status: tested
   - id: LR-35
     statement: >-
       A seat's panel shall lie in the declared variables, the positions and the measured losses, and
@@ -496,7 +526,7 @@ requirements:
     records: [crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse
-    status: planned
+    status: tested
   - id: LR-36
     statement: >-
       A seat's view shall be the same in simulator and in flight, and under a second source of
@@ -506,7 +536,7 @@ requirements:
     records: [crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_a_seats_view_is_identical_under_a_second_emulated_source
-    status: planned
+    status: tested
   - id: LR-37
     statement: >-
       The seat views of each role-bearing example shall be drawn from the same derivation, and the
@@ -516,7 +546,7 @@ requirements:
     records: [crew-stations.md]
     verified_by:
       - tests/logical/test_logical_seats.py::test_the_seat_figure_per_role_bearing_example_regenerates_unchanged
-    status: planned
+    status: tested
   - id: LR-38
     statement: >-
       On a class with re-entry and no terminal stage, a drifting world and conflicting losses, a
@@ -527,9 +557,12 @@ requirements:
     serves: [R-16]
     records: [crew-stations.md, FA-1.md]
     verified_by:
-      - tests/logical/test_logical_fa1_crew_loop.py::test_logical_fa1_the_loop_closes_through_the_crew
-      - tests/logical/test_logical_fa1_crew_loop.py::test_the_choice_with_the_considering_result_differs_from_the_choice_without_it
-    status: planned
+      - tests/logical/test_logical_fa1_crew_loop.py::test_each_cycle_shows_the_order_interval_read_consider_land_measure
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back
+      - tests/logical/test_logical_fa1_crew_loop.py::test_a_strategy_that_ignores_the_considering_result_does_worse_than_one_that_follows
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_considering_result
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_holds_the_potential
+    status: tested
   - id: LR-39
     statement: >-
       byoo shall hold no strategy: an operator's choice, a person's, an agent's or a scripted one,
@@ -552,17 +585,20 @@ requirements:
     verified_by:
       - tests/logical/test_logical_binding.py::test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged
       - tests/logical/test_logical_binding.py::test_every_battery_binding_is_marked_simulator
-    status: planned
+    status: tested
   - id: LR-41
     statement: >-
-      The emulated world shall supply the disturbance apart from the sensors, so that one sensor can
-      be faulted alone, and shall drift or depart from the declared writes by default.
+      The emulated world shall supply the disturbance apart from the sensors, so that one sensor can be
+      faulted alone; the battery's emulated world (`emulated_world`) shall drift and depart from the
+      declared writes by default, the plain plant staying exact.
     traces_to: [FR-4, FR-62, "17:36", "18:13"]
     serves: [R-10]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_binding.py::test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default
-    status: planned
+      - tests/logical/test_logical_binding.py::test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth
+      - tests/logical/test_logical_binding.py::test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact
+    status: tested
   - id: LR-42
     statement: >-
       Time shall be salient in one example: an emulated physical process with time and rates as
@@ -574,7 +610,7 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_time.py::test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_a_check_up_after_a_set_time
-    status: planned
+    status: tested
   - id: LR-43
     statement: >-
       A clock read shall be a sensor, in the canonical ISO 8601 form, and the custodian's clock
@@ -584,8 +620,11 @@ requirements:
     serves: [R-17]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_time.py::test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians
-    status: planned
+      - tests/logical/test_logical_binding.py::test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians
+      - tests/logical/test_logical_time.py::test_clocks_are_read_through_observe_like_any_sensor_in_iso_8601_canonical_form
+      - tests/logical/test_logical_time.py::test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact
+      - tests/logical/test_logical_time.py::test_byoos_components_and_declarations_import_neither_time_nor_datetime
+    status: tested
   - id: LR-44
     statement: >-
       Each common policy of the placement guide shall be expressed in a test class by filling only
@@ -596,7 +635,23 @@ requirements:
     records: [board.md]
     verified_by:
       - tests/logical/test_logical_placement.py::test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason
-    status: planned
+      - tests/logical/test_logical_placement.py::test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choice
+      - tests/logical/test_logical_placement.py::test_the_two_validation_classes_differ_in_the_one_grant_alone
+      - tests/logical/test_logical_placement.py::test_separation_of_concerns_each_role_holds_the_action_of_its_own_stage_alone
+      - tests/logical/test_logical_placement.py::test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case
+      - tests/logical/test_logical_placement.py::test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold_both_roles
+      - tests/logical/test_logical_placement.py::test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read
+      - tests/logical/test_logical_placement.py::test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then
+      - tests/logical/test_logical_placement.py::test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates_it
+      - tests/logical/test_logical_placement.py::test_a_plausible_reading_is_accepted_and_needs_no_corroboration
+      - tests/logical/test_logical_placement.py::test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within
+      - tests/logical/test_logical_placement.py::test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_not_worsen_them
+      - tests/logical/test_logical_placement.py::test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time
+      - tests/logical/test_logical_placement.py::test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits
+      - tests/logical/test_logical_placement.py::test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor
+      - tests/logical/test_logical_placement.py::test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice
+      - tests/logical/test_logical_placement.py::test_the_guide_s_code_blocks_are_the_source_of_the_test_classes
+    status: tested
   # The generated views (D-6; R-11, R-12)
   - id: LR-45
     statement: >-
@@ -666,6 +721,7 @@ requirements:
       - tests/logical/test_logical_requirements_glossary.py::test_every_requirement_traces_to_an_existing_functional_requirement_fa1_or_a_ruling_time
       - tests/logical/test_logical_requirements_glossary.py::test_every_term_is_unique_and_clashes_with_no_functional_term_or_symbol
       - tests/logical/test_logical_requirements_glossary.py::test_a_requirement_marked_tested_names_only_existing_tests
+      - tests/logical/test_logical_requirements_glossary.py::test_a_word_shared_with_a_functional_term_is_disambiguated
     status: tested
 
 not_covered:

@@ -688,7 +688,7 @@ def test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case():
         ("sol", "consider", "c1", {"candidates": (Act("send", "c1"),)}),
         ("dov", "consider", None, {"candidates": (FINISH_ACT, WRITE_ACT)}),
         ("dov", "peek", None, {"q": 2}),
-        ("sol", "peek", "c1", {}),
+        ("sol", "peek", "c1", {"q": 3}),
     ):
         _, nxt, v = run_execute(x, who, name, case, params)
         assert isinstance(v["decide.decision"], Permit), name
@@ -736,6 +736,7 @@ def family_execute():
         "family",
         at=(None, *STAGES),
         params=frozenset({"candidates"}),
+        valid=lambda p: set(p) == {"candidates"},  # structured parameters: not the scalar default
         interpret=lambda d, raw: processors.ProcessedResult(raw.action, FAMILY),
     )
 

@@ -100,6 +100,28 @@ def test_the_view_is_per_role_and_position_with_knob_kinds_live_procedures_and_t
     assert [m.role for m in view.measuring] == ["engineer", "reviewer"]
 
 
+def test_a_status_keyed_position_is_a_seat_of_its_own_under_the_stage_grants():
+    """A knob afforded at ``(stage, status)``: the seat at that key holds it live, the stage alone does not."""
+    decl = letters.letters()
+    look = Action(
+        "look", frozenset(), (("drafting", "held"),), kind="read", rel=frozenset({"draft"})
+    )
+    odd = replace(
+        decl,
+        actions=(*decl.actions, look),
+        roles=Roles(decl.roles.mu, decl.roles.grants | {("drafter", "look", "drafting")}),
+    )
+    view = seats.seat_view(odd)
+    held = view.of("drafter", ("drafting", "held"))  # the grant is by stage; the affordance by key
+    assert held is not None and "look" in held.live and ("look", "read") in held.knobs
+    assert seats.label(held.position) == "drafting/held"
+    assert (
+        "look" not in view.of("drafter", "drafting").live
+    )  # granted there, not afforded at status open
+    assert ("look", "read") in view.of("drafter", "drafting").knobs
+    assert ("drafter", ("drafting", "held")) in {(s.role, s.position) for s in view.seats}
+
+
 def test_the_null_and_empty_role_policies_have_the_one_seat_none():
     """LR-33 (D-3 section 9, 16): one seat ``none`` holding every action, whatever the position."""
     bare = replace(letters.letters(), roles=None)

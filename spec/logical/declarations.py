@@ -22,7 +22,7 @@ FORMS = ("elementwise", "directional", "inform only")
 """The rule's three forms (spec 2.3)."""
 KINDS = ("write", "read", "execute")
 """The three kinds of action (FA-1 item 2)."""
-COSTS = ("immediate", "later")
+LATENCIES = ("immediate", "later")
 """When an execute's result comes (FA-1 item 2): at once, or through a later execute that asks the processor."""
 SIGMA = "σ"
 """The positions, a member of Rel_a beside the variables of K and ``y``."""
@@ -60,7 +60,7 @@ class Rule:
 
 @dataclass(frozen=True)
 class Hooks:
-    """An execute's hooks, the processor pattern of FA-1 item 3, and the cost it declares.
+    """An execute's hooks, the processor pattern of FA-1 item 3, and the latency it declares.
 
     *when* is the action's own ``at``, ``guards`` and grants (the existing checks). ``scope`` is
     ``(decl, context) -> Scoped``: what the processor is given, from the domain and the process state
@@ -68,20 +68,20 @@ class Hooks:
     ``(decl, raw) -> Processed result``: the processor's output in that context, computed by loss evaluation.
     *process*, the oracle call, is bound: the instance's processors (:func:`logical.components.oracle_calls`).
 
-    ``cost`` is ``"immediate"``, or ``"later"`` for a long-running processor, which holds its job in the
+    ``latency`` is ``"immediate"``, or ``"later"`` for a long-running processor, which holds its job in the
     custodian-hosted processor so that a later execute asks it (byoo stores no job results). ``metric`` says the
     scope reads the metric part's variables; ``reads`` names other variables of K it reads.
     """
 
     scope: Callable[[ClassDecl, object], object]
     interpret: Callable[[ClassDecl, object], object]
-    cost: str = "immediate"
+    latency: str = "immediate"
     metric: bool = False
     reads: frozenset[str] = frozenset()
 
     def __post_init__(self) -> None:
-        if self.cost not in COSTS:
-            raise ValueError(f"cost {self.cost!r} is not one of {COSTS}")
+        if self.latency not in LATENCIES:
+            raise ValueError(f"latency {self.latency!r} is not one of {LATENCIES}")
 
 
 @dataclass(frozen=True)

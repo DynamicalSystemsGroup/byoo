@@ -40,7 +40,7 @@ from functional.gds_bridge import build
 from functional.model import Block
 
 from logical import board, seats
-from logical.examples import eligibility, game, letters, sensing, traceability
+from logical.examples import eligibility, game, letters, sensing, traceability, tuning
 from logical.step import STEP, WIRES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -315,6 +315,7 @@ SEAT_EXAMPLES = {
     "traceability": traceability.trace,
     "game": game.work_queue,
     "sensing": sensing.watch,
+    "tuning": tuning.tuning,
 }
 """The role-bearing examples, by the name their figure carries (``minimal`` declares no roles)."""
 

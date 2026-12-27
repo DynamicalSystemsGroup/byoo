@@ -324,7 +324,7 @@ def consider(
     *,
     at: Collection[object],
     guards: tuple[tuple[str, str], ...] = (),
-    cost: str = "immediate",
+    latency: str = "immediate",
     rel: frozenset[str] | None = None,
 ) -> Action:
     """The execute that considers alternatives, its hooks defaulting to :func:`expected_loss`.
@@ -332,7 +332,7 @@ def consider(
     Its parameter ``candidates`` carries the candidate acts (one or several) in the draft's payload; no new type.
     ``at`` is where it is afforded (``None`` in it for no case); the class grants it by role like any action.
     """
-    hooks = Hooks(expected_loss_scope, expected_loss_interpret, cost, metric=True)
+    hooks = Hooks(expected_loss_scope, expected_loss_interpret, latency, metric=True)
     return Action(
         name,
         frozenset({"candidates"}),
@@ -362,19 +362,32 @@ def passthrough(d: ClassDecl, raw: ProcessorRaw) -> ProcessedResult:
     )
 
 
+SCALARS = (str, int, float, bool)
+
+
+def params_valid(declared: frozenset[str]) -> Callable[[Mapping[str, object]], bool]:
+    """The default ``valid`` of an execute: exactly its declared parameters, each a hashable scalar."""
+
+    def valid(p: Mapping[str, object]) -> bool:
+        return set(p) == declared and all(isinstance(v, SCALARS) for v in p.values())
+
+    return valid
+
+
 def execute(
     name: str,
     *,
     at: Collection[object],
     params: frozenset[str] = frozenset(),
     guards: tuple[tuple[str, str], ...] = (),
-    cost: str = "immediate",
+    latency: str = "immediate",
     scope: Callable[[ClassDecl, Context], Scoped] = params_scope,
     interpret: Callable[[ClassDecl, ProcessorRaw], object] = passthrough,
     reads: frozenset[str] = frozenset(),
     rel: frozenset[str] | None = None,
+    valid: Callable[[Mapping[str, object]], bool] | None = None,
 ) -> Action:
-    """An execute of a class's own: its hooks (scope and interpret) and its cost, declared with it.
+    """An execute of a class's own: its hooks (scope and interpret) and its latency, declared with it.
 
     The process hook is bound: the instance's ``processes`` entry for ``name`` in
     :func:`logical.components.oracle_calls`.
@@ -383,10 +396,11 @@ def execute(
         name,
         params,
         at,
+        valid=valid or params_valid(frozenset(params)),
         guards=guards,
         kind="execute",
         rel=rel,
-        hooks=Hooks(scope, interpret, cost, reads=reads),
+        hooks=Hooks(scope, interpret, latency, reads=reads),
     )
 
 
@@ -420,6 +434,11 @@ class Jobs:
         """
         out = []
         for it in s.items:
-            case, result = self.held.get(it.now["job"], (None, _UNKNOWN))
+            ticket = it.now.get("job")
+            case, result = (
+                self.held.get(ticket, (None, _UNKNOWN))
+                if isinstance(ticket, str)
+                else (None, _UNKNOWN)
+            )
             out.append(result if result is not _UNKNOWN and case == it.case else "unknown job")
         return tuple(out)

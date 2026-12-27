@@ -209,7 +209,8 @@ def test_the_translation_keeps_every_block_and_wire():
 def test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal():
     names = sorted(n for n in TEXT if n.startswith("seat-view-"))
     assert names == [
-        f"seat-view-{x}.mmd" for x in ("eligibility", "game", "letters", "sensing", "traceability")
+        f"seat-view-{x}.mmd"
+        for x in ("eligibility", "game", "letters", "sensing", "traceability", "tuning")
     ]
     for n in names:
         assert TEXT[n].startswith("---\ntitle:") and "flowchart LR" in TEXT[n]

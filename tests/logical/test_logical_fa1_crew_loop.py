@@ -240,6 +240,23 @@ def test_the_tuning_class_fills_only_slots_and_has_re_entry_and_conflicting_loss
     )
 
 
+def test_the_tuning_setting_is_valid_only_from_zero_and_the_shortfall_is_zero_above_the_target():
+    assert tu._valid({"setting": 0}) and tu._valid({"setting": 4.5})
+    assert not tu._valid({"setting": -1}) and not tu._valid({"setting": True})
+    assert not tu._valid({"setting": "5"}) and not tu._valid({})
+    above = {tu.CASE: {"setting": tu.TARGET + 3.0}}
+    assert tu.speed_shortfall(above) == 0.0
+    assert tu.speed_shortfall({tu.CASE: {"setting": tu.TARGET}}) == 0.0
+    assert tu.speed_shortfall({tu.CASE: {"setting": tu.TARGET - 1.0}}) == 1.0
+
+
+def test_the_stand_down_hold_is_afforded_only_while_adjusting():
+    decl = tu.tuning()
+    hold = decl.action("hold")
+    assert hold.afforded_at(Pos("adjusting")) and not hold.afforded_at(Pos("holding"))
+    assert decl.action("adjust").afforded_at(Pos("holding"))  # the others are afforded at both
+
+
 def test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact():
     plant = bd.emulated_world({KEY: 5.0})  # defaults: both on
     assert plant.dynamics is not None and plant.deviation is not None

@@ -402,7 +402,7 @@ The class is one object; only its binding differs (18:13; G4). A seat's view is 
 | | Simulator (every test) | Flight (operation) |
 |---|---|---|
 | the class | the declarations | the same declarations |
-| sensors: observe's adapters, the disturbance input, the clock sensor | an emulated world: the plant, supplying the outside change, with the sensors bound apart so one can be faulted alone, drifting or departing from the declared writes by default (D-4) | real sensors reading the systems |
+| sensors: observe's adapters, the disturbance input, the clock sensor | an emulated world: the plant, supplying the outside change, with the sensors bound apart so one can be faulted alone, drifting and departing from the declared writes, as the battery's emulated world (`emulated_world`) does (D-4) | real sensors reading the systems |
 | actuators: land's adapters | emulated systems answering for the declared writes | real actuators |
 | processors | the same slot, hosted by the custodian | the same slot, hosted by the custodian |
 | the operators: request | scripted or modelled strategies $\pi_\alpha$ and an arrival order $\psi$ (spec 5.2, 6.5) | people and agents at the seats |

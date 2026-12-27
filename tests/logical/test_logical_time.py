@@ -18,6 +18,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from functional import base as ex
@@ -31,6 +32,7 @@ from logical.slots import fills_only_slots
 
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
+CUSTODIAN_TZ = timezone(timedelta(hours=9))
 TOKENS = {"tok-ops": Who("ops", ("ops",))}
 
 
@@ -39,6 +41,8 @@ class Yard:
     """The instance's slots for the tank: the authority and the stores, in memory."""
 
     oracles: tuple = tk.ORACLES
+    entry: object = ex.entry
+    """The entry factory the custodian gives the adapters: the stamper's, so what is stored carries the time."""
     store: list = field(default_factory=list)
     stores: dict = field(default_factory=lambda: {"tank log": []})
     verbose: bool = True
@@ -55,14 +59,14 @@ class Yard:
         }
 
     def persist(self, i):
-        z = tuple(ex.entry(e) for e in i["events"])
+        z = tuple(self.entry(e) for e in i["events"])
         self.store.extend(z)
         return {"entries": z}
 
     def logging_pipeline(self, i):
         out = []
         for e, payload, stores in i["payloads"]:
-            out.append(z := ex.entry(e, payload))
+            out.append(z := self.entry(e, payload))
             for s in stores:
                 self.stores[s].append(z)
         return {"entries": tuple(out)}
@@ -100,28 +104,25 @@ class World:
 class Run:
     """One run: a world, the class bound to it, and the operator's steps."""
 
-    def __init__(self, decl=None, **world):
+    def __init__(self, decl=None, *, observe_clock=True, **world):
         self.world = World(**world)
         self.plant = self.world.plant()
         self.decl = decl or tk.tank()
-        self.yard = Yard()
         self.clock = bd.clock_sensor(self.world.clock, "now")
-        self.stamper = bd.Stamper(bd.clock_sensor(self.world.clock))
+        # the custodian's own clock sensor, apart from the one observe reads: the same instant, another offset
+        self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
+        self.yard = Yard(entry=self.stamper.entry)
         gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         self.binding = bd.bind(
             self.decl,
             self.plant,
-            [gauge, self.clock],
+            [gauge, self.clock] if observe_clock else [gauge],
             bd.Actuator(
                 self.decl,
                 self.plant,
                 supply=lambda plant, case, action, params: {"entered_at": self.clock.instant()},
             ),
-            self.stamper.custodian(
-                components.Custodian(
-                    self.yard.identify, self.yard.persist, self.yard.logging_pipeline
-                )
-            ),
+            components.Custodian(self.yard.identify, self.yard.persist, self.yard.logging_pipeline),
             processors=components.oracle_calls(self.yard.oracles),
         )
         self.ev = Evaluator(self.binding, **BASE)
@@ -283,19 +284,98 @@ def test_a_clock_with_no_offset_is_no_instant_and_the_run_refuses_to_proceed():
         run.do("check_up")
 
 
-def test_the_custodians_clock_sensor_stamps_the_log_envelopes_with_the_worlds_time():
+def stored(run):
+    """Every entry the instance's stores hold: its persistence store and each named store."""
+    return [*run.yard.store, *(z for log in run.yard.stores.values() for z in log)]
+
+
+def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact():
     run = Run()
     run.start()
     run.elapse(60)
     v = run.do("check_up")
     entries = (*v["verbose persistence.entries"], *v["logging pipeline.entries"])
-    assert entries
-    for z in entries:
+    assert entries and run.yard.store and run.yard.stores["tank log"]
+    for z in stored(run):  # what lands in the store, not a copy of it
         assert datetime.fromisoformat(z.env.time).utcoffset() is not None
-        assert z.env.time == run.iso(60)  # the instant of the step, from the clock sensor
         assert ex.intact(z)
-    assert {z.env.time for z in run.stamper.entries} >= {run.iso(0), run.iso(60)}
-    assert not hasattr(run.yard.store[0].env, "time")  # the instance's own copy is unstamped
+    for z in entries:
+        assert z in stored(run)
+    # the time is the custodian's clock sensor's (+09:00), not the observe clock's (-05:00)
+    seen = v["observe.observation"][(CASE, "now")].value
+    assert seen.endswith("-05:00")
+    last = max(stored(run), key=lambda z: datetime.fromisoformat(z.env.time))
+    assert last.env.time.endswith("+09:00")
+    assert datetime.fromisoformat(last.env.time) == datetime.fromisoformat(run.iso(60))
+    assert {datetime.fromisoformat(z.env.time) for z in stored(run)} == {
+        datetime.fromisoformat(run.iso(0)),
+        datetime.fromisoformat(run.iso(60)),
+    }
+    assert {z.env.id for z in run.stamper.entries} == {z.env.id for z in stored(run)}
+    stale = ex.entry(ex.Event("decision", None, 0, None, None, {}))
+    assert not hasattr(stale.env, "time")  # a functional entry made without the factory has none
+
+
+def test_a_tank_with_its_clock_sensor_dropped_is_undetermined_not_permitted():
+    run = Run(observe_clock=False)
+    run.start()
+    run.elapse(600)  # long past any interval
+    v = run.do("check_up")
+    assert not permitted(v)
+    assert (CASE, "now") not in v["observe.observation"]
+    assert refusal(v) and all(kinds == ("cannot be determined",) for kinds, _ in refusal(v)), (
+        refusal(v)
+    )
+    assert run.x["held"].sigma[CASE].stage == "filling"
+
+
+def belief(**values):
+    obs = {(CASE, k): ex.Read(v, 1, "s", 0) for k, v in values.items()}
+    return SimpleNamespace(case=CASE, observation=obs)
+
+
+def test_instants_with_different_offsets_compare_as_instants():
+    """Entered at -05:00, now at +09:00: 23:01:00+09:00 is 09:00:00-05:00 plus one minute."""
+    entered = "2026-12-26T09:00:00-05:00"
+    due = belief(now="2026-12-26T23:01:00+09:00", entered_at=entered, interval=60)
+    early = belief(now="2026-12-26T23:00:59+09:00", entered_at=entered, interval=60)
+    assert tk.check_up_due(due) is True and tk.check_up_due(early) is False
+    by = belief(now="2026-12-26T23:00:00+09:00", deadline=entered)
+    after = belief(now="2026-12-26T23:00:01+09:00", deadline=entered)
+    assert tk.past_deadline(by) is False and tk.past_deadline(after) is True
+    # no offset is stripped: read as the wall clocks they show, the answer would be a different one
+    wall = belief(now="2026-12-26T09:01:00+09:00", entered_at=entered, interval=60)
+    assert tk.check_up_due(wall) is False  # 14 hours before it, as instants
+
+
+def test_a_condition_with_an_input_unobserved_is_undetermined_not_true_or_false():
+    full = {"now": "2026-12-26T09:05:00-05:00", "entered_at": START, "interval": 60}
+    assert tk.check_up_due(belief(**full)) is True
+    for missing in full:
+        assert tk.check_up_due(belief(**{k: v for k, v in full.items() if k != missing})) is None
+        assert tk.check_up_due(belief(**full | {missing: None})) is None
+    both = {"now": "2026-12-26T09:05:00-05:00", "deadline": START}
+    assert tk.past_deadline(belief(**both)) is True
+    for missing in both:
+        assert tk.past_deadline(belief(**{k: v for k, v in both.items() if k != missing})) is None
+        assert tk.past_deadline(belief(**both | {missing: None})) is None
+
+
+def test_an_entry_the_factory_stamped_is_not_stamped_again_by_the_wrapping_fill_and_the_clock_reads_once():
+    reads = []
+
+    def source():
+        reads.append(1)
+        return datetime(2026, 12, 26, 9, tzinfo=UTC)
+
+    stamper = bd.Stamper(bd.clock_sensor(source))
+    event = ex.Event("decision", None, 0, None, None, {})
+    wrapped = stamper.stamped(lambda i: {"entries": (stamper.entry(event),)})
+    (z,) = wrapped({})["entries"]
+    assert len(reads) == 1 and z.env.time == "2026-12-26T09:00:00+00:00" and ex.intact(z)
+    assert stamper.entries == (z,)
+    legacy = stamper.stamped(lambda i: {"entries": (ex.entry(event),)})({})["entries"][0]
+    assert len(reads) == 2 and legacy.env.time and ex.intact(legacy) and len(stamper.entries) == 2
 
 
 # LR-42: the loss on time to the threshold.
@@ -369,8 +449,11 @@ def test_byoos_components_and_declarations_import_neither_time_nor_datetime():
 
 
 def test_byoos_binding_takes_its_clock_source_from_its_caller():
-    text = (SPEC / "binding.py").read_text(encoding="utf-8")
-    assert not re.search(r"datetime\.(now|utcnow|today)|time\.(time|monotonic)|date\.today", text)
+    for name in ("binding.py", "faults.py", "clock.py"):
+        text = (SPEC / name).read_text(encoding="utf-8")
+        assert not re.search(
+            r"datetime\.(now|utcnow|today)|time\.(time|monotonic)|date\.today", text
+        )
     with pytest.raises(TypeError):
         bd.clock_sensor()  # no source, no clock
     assert (
@@ -391,3 +474,40 @@ def test_the_class_declares_no_clock_of_its_own():
     assert "now" in tk.tank().condition("check_up_due").reads
     assert "now" in tk.tank().condition("past_deadline").reads
     assert "now" not in tk.tank().action("start").written({})
+
+
+# A duration's canonical form: ISO 8601.
+
+
+def test_a_duration_has_one_canonical_iso_8601_form_and_parses_back():
+    cases = {0: "PT0S", 45: "PT45S", 60: "PT1M", 90: "PT1M30S", 3600: "PT1H", 3661: "PT1H1M1S"}
+    for seconds, text in cases.items():
+        assert bd.duration_iso(seconds) == text
+        assert bd.parse_duration(text) == seconds
+    assert bd.duration_iso(0.5) == "PT0.5S" and bd.parse_duration("PT0.5S") == 0.5
+    assert bd.duration_iso(36 * 3600) == "PT36H"
+    assert bd.parse_duration("P1DT2H") == 93600 and bd.parse_duration("P2D") == 172800
+    assert bd.parse_duration("PT1H30M") == 5400 and bd.parse_duration("PT2M0.25S") == 120.25
+    for seconds in (0, 1, 59, 61, 3599, 86400, 1234.5):
+        assert bd.parse_duration(bd.duration_iso(seconds)) == seconds
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["", "P", "PT", "45", "45S", "PT45", "P1Y", "P1M", "P1W", "PT-5S", "P1DT", "pt45s", "PT1.S"],
+)
+def test_a_text_that_is_no_duration_of_a_fixed_length_is_refused(text):
+    with pytest.raises(ValueError):
+        bd.parse_duration(text)
+
+
+@pytest.mark.parametrize("bad", [-1, float("nan"), float("inf"), True, "45"])
+def test_a_length_that_is_no_duration_is_refused(bad):
+    with pytest.raises(ValueError):
+        bd.duration_iso(bad)
+
+
+def test_the_tank_interval_can_be_given_in_the_canonical_form():
+    assert datetime.fromisoformat(START) + timedelta(seconds=bd.parse_duration("PT45S")) == (
+        datetime.fromisoformat("2026-12-26T09:00:45-05:00")
+    )

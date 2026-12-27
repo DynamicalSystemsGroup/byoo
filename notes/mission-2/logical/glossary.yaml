@@ -50,7 +50,7 @@ terms:
   - id: 'execute-action'
     term: 'execute action'
     symbol: ''
-    meaning: 'An action that kicks off a processor''s run; its result comes at once or later, at a cost the class declares, and it writes nothing to the domain.'
+    meaning: 'An action that kicks off a processor''s run; its result comes at once or later, at a latency the class declares, and it writes nothing to the domain.'
     aka: ['execute']
     sources: ['FA-1.md 1.2', '18:20', '19:39']
     overlaps: [{with: 'action', how: 'specialises'}]
@@ -83,7 +83,7 @@ terms:
     term: 'hook'
     symbol: ''
     meaning: 'One of the four declarations that name a processor pattern: when (stage, affordance, grants and guards), scope (what the processor is given, from the domain and the process state), process (the run) and interpret (the processed result, in its context).'
-    aka: ['when, scope, process, interpret']
+    aka: ['when, scope, process, interpret', 'hooks']
     sources: ['FA-1.md 1.3', '18:25']
     overlaps: []
     section: 'fa1'
@@ -117,6 +117,46 @@ terms:
     meaning: 'The run a long-running processor holds, answered by a later execute that asks that processor; byoo stores no job result.'
     aka: []
     sources: ['FA-1.md 1.2', '18:35']
+    overlaps: []
+    section: 'fa1'
+  - id: 'latency'
+    term: 'latency'
+    symbol: ''
+    meaning: 'How soon an execute''s result comes, declared with its hooks (`Hooks.latency`): immediate, or later for a long-running processor, which holds its job so that a later execute asks it. It is no cost and no loss; it was first called an execute''s cost.'
+    aka: []
+    sources: ['FA-1.md 7', '18:20', '18:35', '23:30']
+    overlaps: []
+    section: 'fa1'
+  - id: 'scoped-item'
+    term: 'scoped item'
+    symbol: ''
+    meaning: 'One thing a processor is asked, in the scoped context: a candidate action, or the call''s own parameters, with its oracle inputs now and as if the candidate had landed, or the refusal that met it.'
+    aka: ['scoped items']
+    sources: ['FA-1.md 7']
+    overlaps: []
+    section: 'fa1'
+  - id: 'finding'
+    term: 'finding'
+    symbol: ''
+    meaning: 'One item''s result in a processed result: its candidate (none for another execute), its case, the value and the ruling or the refusal the item met.'
+    aka: []
+    sources: ['FA-1.md 7', 'boundaries.md 7']
+    overlaps: []
+    section: 'fa1'
+  - id: 'candidate'
+    term: 'candidate'
+    symbol: ''
+    meaning: 'An action proposed to the considering execute, for which it returns a result: one act or several, the execute''s parameter, in no new type.'
+    aka: []
+    sources: ['FA-1.md 7', '18:38']
+    overlaps: [{with: 'lyapunov candidate', how: 'distinct'}]
+    section: 'fa1'
+  - id: 'process-hook'
+    term: 'process hook'
+    symbol: ''
+    meaning: 'The instance''s binding of an execute''s process (one of the four hooks): the hosted processor run on the scoped items, giving one plain output per item. It does not attach the scoped context; the board does.'
+    aka: []
+    sources: ['FA-1.md 7', '18:25']
     overlaps: []
     section: 'fa1'
   - id: 'expected-loss-impact'
@@ -327,7 +367,7 @@ terms:
     term: 'assembly function'
     symbol: ''
     meaning: 'A function of a reduced example that only gathers declarations and slot fillings by calling the class declaration or the board; it defines no block body.'
-    aka: []
+    aka: ['assembling function']
     sources: ['spec/logical/slots.py']
     overlaps: []
     section: 'spec'
@@ -337,5 +377,37 @@ terms:
     meaning: 'A binding of the slots to an emulated world: the plant supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. Every battery binding is marked simulator.'
     aka: ['simulator mode']
     sources: ['crew-stations.md 8', '17:46', '18:13']
+    overlaps: []
+    section: 'spec'
+  - id: 'declared-reads'
+    term: 'declared reads'
+    symbol: ''
+    meaning: 'The variables of K that a class''s declarations name for a sensor to read: the reads of a condition, of a loss, of a log rule and of a declared relevant information. A sensor reads nothing a declaration does not name.'
+    aka: []
+    sources: ['boundaries.md 7', 'spec 4.2']
+    overlaps: []
+    section: 'spec'
+  - id: 'emulated-world'
+    term: 'emulated world'
+    symbol: ''
+    meaning: 'The plant a test binds in place of the real systems: the true state with a token per record, supplying the outside change apart from the sensors. The battery''s emulated world (`emulated_world`) drifts and departs from the declared writes by default; the plain plant is exact.'
+    aka: []
+    sources: ['crew-stations.md 8', '18:13', '23:30']
+    overlaps: [{with: 'world', how: 'specialises'}]
+    section: 'spec'
+  - id: 'battery'
+    term: 'battery'
+    symbol: ''
+    meaning: 'A set of simulator-bound runs of one class over an emulated world, each returning analysis data, directly or through a later execute; the crew-in-the-loop battery uses the drifting, departing emulated world.'
+    aka: []
+    sources: ['FA-1.md 1.3', 'crew-stations.md 8', '18:20']
+    overlaps: []
+    section: 'spec'
+  - id: 'board-configuration-option'
+    term: 'board configuration option'
+    symbol: ''
+    meaning: 'A setting of a base component''s behaviour on the class declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records` and `sensed_for`. It is no block, wire, type or tier; it exists so that a reduced example gives the functional one''s exact outputs.'
+    aka: ['board configuration options']
+    sources: ['FA-1.md 7', '23:30']
     overlaps: []
     section: 'spec'

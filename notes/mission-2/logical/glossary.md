@@ -5,7 +5,7 @@ The terms the logical level adds to the functional glossary, whose terms and sym
 clash with none. A term that contains, or is contained in, a functional term says in *Overlaps* whether it
 specialises that term or is distinct from it.
 
-40 terms.
+49 terms.
 
 ## FA-1: read, write and execute
 
@@ -15,15 +15,20 @@ specialises that term or is distinct from it.
 | action kind |  | What an action is expected to do: write, read or execute. Each is a tool call, afforded by stage, granted by role and checked like any other; the kinds set expectations. | kind of an action | specialises action | FA-1.md 1.2, 19:39 |
 | write action |  | An action that changes the state: today's actions, which land and write within their scope. |  | specialises action | FA-1.md 1.2 |
 | read action |  | A lookup of what is held: starts nothing, returns at once, writes nothing. The listing is its query form, and its rows carry the values of the relevant information. | read | specialises action | FA-1.md 1.2, 18:17, 19:39 |
-| execute action |  | An action that kicks off a processor's run; its result comes at once or later, at a cost the class declares, and it writes nothing to the domain. | execute | specialises action | FA-1.md 1.2, 18:20, 19:39 |
+| execute action |  | An action that kicks off a processor's run; its result comes at once or later, at a latency the class declares, and it writes nothing to the domain. | execute | specialises action | FA-1.md 1.2, 18:20, 19:39 |
 | considering |  | An execute over one candidate action or several, returning each one's result to inform the choice; the exercise of an affordance, writing nothing and moving no case. | consider |  | FA-1.md 1.2, 18:38 |
 | processor |  | The bound code a processor pattern runs, hosted by the custodian: any oracle, such as a query, a data pipeline, a statistical analysis or a trade study. The user fills it. | oracle (in the logical sense) |  | FA-1.md 1.3, 18:25, 18:31 |
 | processor pattern |  | A processor named by its hooks, with generic types; the loss metric is one filling of it, which an execute need not use. |  |  | FA-1.md 1.3, 18:25 |
-| hook |  | One of the four declarations that name a processor pattern: when (stage, affordance, grants and guards), scope (what the processor is given, from the domain and the process state), process (the run) and interpret (the processed result, in its context). | when, scope, process, interpret |  | FA-1.md 1.3, 18:25 |
+| hook |  | One of the four declarations that name a processor pattern: when (stage, affordance, grants and guards), scope (what the processor is given, from the domain and the process state), process (the run) and interpret (the processed result, in its context). | when, scope, process, interpret; hooks |  | FA-1.md 1.3, 18:25 |
 | scoped context |  | What the board attaches to a processor's input from the domain and the process state; the user's processor does not attach it. |  |  | FA-1.md 1.3 |
 | processed result |  | The value of the type Processed: an interpreted result, a ruling, or none. It reaches reply on W-54 and raise events on W-55, and no decision, landing or update. | Processed | distinct result | FA-1.md 4 |
 | ruling |  | A form a processed result may take: a judgement of a candidate action, not a measurement. |  |  | FA-1.md 5 |
 | job |  | The run a long-running processor holds, answered by a later execute that asks that processor; byoo stores no job result. |  |  | FA-1.md 1.2, 18:35 |
+| latency |  | How soon an execute's result comes, declared with its hooks (`Hooks.latency`): immediate, or later for a long-running processor, which holds its job so that a later execute asks it. It is no cost and no loss; it was first called an execute's cost. |  |  | FA-1.md 7, 18:20, 18:35, 23:30 |
+| scoped item |  | One thing a processor is asked, in the scoped context: a candidate action, or the call's own parameters, with its oracle inputs now and as if the candidate had landed, or the refusal that met it. | scoped items |  | FA-1.md 7 |
+| finding |  | One item's result in a processed result: its candidate (none for another execute), its case, the value and the ruling or the refusal the item met. |  |  | FA-1.md 7, boundaries.md 7 |
+| candidate |  | An action proposed to the considering execute, for which it returns a result: one act or several, the execute's parameter, in no new type. |  | distinct lyapunov candidate | FA-1.md 7, 18:38 |
+| process hook |  | The instance's binding of an execute's process (one of the four hooks): the hosted processor run on the scoped items, giving one plain output per item. It does not attach the scoped context; the board does. |  |  | FA-1.md 7, 18:25 |
 | expected-loss impact |  | The prediction and the predicted change of a considered action: the first execute example, in the sense of the functional glossary's prediction and predicted change in loss. |  | distinct loss | FA-1.md 1.3, 18:26 |
 | widened type |  | A functional data type that FA-1 widens to the processor pattern's generic types, by subtype and on the ports that carried it (the oracle inputs, the raw output, the result); its tier is kept. |  | specialises data type | FA-1.md 4 |
 | execute-declared step |  | A step of a class that declares an execute: it has W-54 and W-55, and W-25 and W-26 even where the process-metric and domain-metric couplings are null; the loss blocks are filled by the hooks and not null-filled. |  | specialises step | FA-1.md 3.1 |
@@ -69,5 +74,9 @@ specialises that term or is distinct from it.
 
 | Term | Symbol | Meaning | Also known as | Overlaps | Sources |
 |---|---|---|---|---|---|
-| assembly function |  | A function of a reduced example that only gathers declarations and slot fillings by calling the class declaration or the board; it defines no block body. |  |  | spec/logical/slots.py |
+| assembly function |  | A function of a reduced example that only gathers declarations and slot fillings by calling the class declaration or the board; it defines no block body. | assembling function |  | spec/logical/slots.py |
 | simulator binding |  | A binding of the slots to an emulated world: the plant supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. Every battery binding is marked simulator. | simulator mode |  | crew-stations.md 8, 17:46, 18:13 |
+| declared reads |  | The variables of K that a class's declarations name for a sensor to read: the reads of a condition, of a loss, of a log rule and of a declared relevant information. A sensor reads nothing a declaration does not name. |  |  | boundaries.md 7, spec 4.2 |
+| emulated world |  | The plant a test binds in place of the real systems: the true state with a token per record, supplying the outside change apart from the sensors. The battery's emulated world (`emulated_world`) drifts and departs from the declared writes by default; the plain plant is exact. |  | specialises world | crew-stations.md 8, 18:13, 23:30 |
+| battery |  | A set of simulator-bound runs of one class over an emulated world, each returning analysis data, directly or through a later execute; the crew-in-the-loop battery uses the drifting, departing emulated world. |  |  | FA-1.md 1.3, crew-stations.md 8, 18:20 |
+| board configuration option |  | A setting of a base component's behaviour on the class declaration, with the base behaviour as its default: `rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records` and `sensed_for`. It is no block, wire, type or tier; it exists so that a reduced example gives the functional one's exact outputs. | board configuration options |  | FA-1.md 7, 23:30 |

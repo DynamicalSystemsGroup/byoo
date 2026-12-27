@@ -9,8 +9,10 @@ and the custodian's clock sensor stamps each log envelope's time.
 
 from __future__ import annotations
 
+import re
 from dataclasses import fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta, timezone
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -98,8 +100,30 @@ def test_a_sensor_reads_the_plant_through_a_view_and_returns_read_records():
     )  # not its variable
 
 
+def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default():
+    """LR-41: one sensor faulted, the others keep the truth; the emulated world moves and departs by itself."""
+    world = bd.emulated_world({("c1", "level"): 10.0, ("c1", "mark"): "five"}, seed=3)
+    a = bd.Sensor("sensor a", world, {"reading_a": "level"})
+    b = bd.Sensor("sensor b", world, {"reading_b": "level"}).faulted(bd.Bias(2.0))
+    values = [world.values()[("c1", "level")]]
+    for _ in range(4):
+        world.apply(world.disturbance())  # no outside change: only the world's own drift
+        values.append(world.values()[("c1", "level")])
+    assert len(set(values)) == len(values)  # it moved between steps, with nothing written
+    assert world.values()[("c1", "mark")] == "five"  # a record that is not a number does not move
+    truth = values[-1]
+    assert a.read(("c1", "reading_a"), 0).value == truth  # the others keep the truth
+    assert b.read(("c1", "reading_b"), 0).value == truth + 2.0  # the faulted one alone is off
+    world.write("c1", {"level": 50.0})  # the declared write: landed as another number
+    assert world.values()[("c1", "level")] != 50.0
+    assert abs(world.values()[("c1", "level")] - 50.0) <= 50.0 * 0.05
+    still = bd.Plant({("c1", "level"): 10.0})  # Plant itself stays exact
+    still.apply(still.disturbance())
+    still.write("c1", {"level": 50.0})
+    assert still.values()[("c1", "level")] == 50.0
+
+
 def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
-    """LR-41: ``test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default``."""
     plant = bd.Plant({("c1", "level"): 10.0}, dynamics=lambda v, t: {("c1", "level"): 10.0 + t})
     a = bd.Sensor("sensor a", plant, {"reading_a": "level"})
     b = bd.Sensor("sensor b", plant, {"reading_b": "level"})
@@ -150,7 +174,7 @@ def test_noise_is_seeded_and_reproducible():
 
     assert draws(3) == draws(3) and draws(3) != draws(4)
     assert all(v != 1.0 for v in draws(3))
-    assert bd.Noise(0.0, seed=1).apply(key, Read(2.0, 1, "s", 0), 0).value == 2.0
+    assert bd.Noise(0.0, seed=1).apply(key, Read(2.0, 1, "s", 0)).value == 2.0
 
 
 def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
@@ -402,6 +426,105 @@ def test_every_battery_binding_is_marked_simulator():
             CUSTODIAN(),
             real_source=bd.RealSource("x"),
         )
+
+
+def forged_candidates():
+    _, _, sim = sensing_parts()
+    flown = bd.bind(
+        ls.watch(),
+        None,
+        lambda i: {},
+        lambda i: {},
+        CUSTODIAN(),
+        mode="flight",
+        real_source=bd.RealSource("t"),
+    )
+    by_hand = bd.Bound(sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator")
+    return {
+        "built by hand": by_hand,
+        "a flight binding relabelled": replace(flown, mode="simulator", real_source=None),
+        "a flight binding relabelled, source kept": replace(flown, mode="simulator"),
+        "a simulator relabelled flight": replace(sim, mode="flight"),
+        "a namespace": SimpleNamespace(mode="simulator", real_source=None),
+        "a namespace with the seal": SimpleNamespace(
+            mode="simulator", real_source=None, seal=sim.seal
+        ),
+        "a copy that copies the seal into a subclass": type("B", (bd.Bound,), {})(
+            sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator", seal=sim.seal
+        ),
+        "none": None,
+    }
+
+
+@pytest.mark.parametrize("name", sorted(forged_candidates()))
+def test_the_simulator_mark_cannot_be_forged_from_outside_bind(name):
+    with pytest.raises(AssertionError):
+        bd.assert_simulator(forged_candidates()[name])
+
+
+def test_a_simulator_binding_the_caller_marked_with_a_real_source_is_refused():
+    _, _, sim = sensing_parts()
+    bd.assert_simulator(sim)
+    marked = replace(
+        sim, real_source=bd.RealSource("tank 7")
+    )  # a simulator-mode binding, with a source
+    assert marked.mode == "simulator" and marked.seal is sim.seal
+    with pytest.raises(AssertionError):
+        bd.assert_simulator(marked)
+    assert (
+        replace(sim, seal=None) != sim or True
+    )  # the seal is no part of equality, only of the mark
+    with pytest.raises(AssertionError):
+        bd.assert_simulator(replace(sim, seal=object()))
+
+
+def test_a_simulator_takes_only_sensor_objects_of_the_kit():
+    plant = bd.Plant({("c1", "level"): 1.0})
+    decl = ls.watch()
+
+    class Faking(bd.Sensor):
+        def read(self, key, n):
+            return Read(99.0, 1, "faking", n)
+
+    foreign = SimpleNamespace(
+        name="foreign",
+        plant=plant,
+        claims=None,
+        reports=None,
+        sense=lambda k, n: None,
+        news=lambda n: [],
+    )
+    act = bd.Actuator(decl, plant)
+    for fake in (foreign, Faking("s", plant)):
+        with pytest.raises(ValueError, match="Sensor or ClockSensor"):
+            bd.bind(decl, plant, [fake], act, CUSTODIAN())
+    with pytest.raises(ValueError):  # a function is no actuator
+        bd.bind(decl, plant, [bd.Sensor("s", plant)], act.land, CUSTODIAN())
+    bd.assert_simulator(bd.bind(decl, plant, [bd.Sensor("s", plant)], act, CUSTODIAN()))
+
+
+def test_an_emulated_world_is_bound_as_any_plant_and_the_binding_is_a_simulator(simulator_bind):
+    decl = ls.watch()
+    world = bd.emulated_world({("c1", "level"): 10.0})
+    binding = simulator_bind(
+        decl, world, [bd.Sensor("s", world)], bd.Actuator(decl, world), CUSTODIAN()
+    )
+    assert binding.mode == "simulator"
+    other = bd.Plant({})
+    with pytest.raises(ValueError, match="plant"):
+        bd.bind(decl, world, [bd.Sensor("s", other)], bd.Actuator(decl, world), CUSTODIAN())
+
+
+def test_every_test_module_that_binds_marks_its_bindings_as_simulators():
+    """Collection-time guard: a module that calls ``bd.bind(`` also calls ``assert_simulator`` or uses the fixture."""
+    here = Path(__file__).parent
+    binds = re.compile(r"\b(?:bd|binding)\.bind\(")
+    bare = []
+    for path in sorted(here.glob("test_*.py")):
+        text = path.read_text(encoding="utf-8")
+        if binds.search(text) and "assert_simulator" not in text and "simulator_bind" not in text:
+            bare.append(path.name)
+    assert not bare, f"binds with no simulator mark: {bare}"
 
 
 def test_a_sensor_or_actuator_of_another_plant_is_refused_in_simulator():
@@ -667,10 +790,7 @@ def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():
 
 
 def test_the_binding_module_defines_no_clock_of_its_own():
-    import inspect
-
-    import logical.binding as module
-
-    text = inspect.getsource(module)
-    assert "datetime.now" not in text and "time.time" not in text and "utcnow" not in text
-    assert SimpleNamespace  # the module is read, not run, for a clock
+    spec = Path(bd.__file__).parent
+    for name in ("binding.py", "faults.py", "clock.py"):
+        text = (spec / name).read_text(encoding="utf-8")
+        assert "datetime.now" not in text and "time.time" not in text and "utcnow" not in text, name

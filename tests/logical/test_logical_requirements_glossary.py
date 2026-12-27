@@ -138,7 +138,9 @@ def test_the_planned_tests_are_counted_and_their_requirements_named(data, capsys
     assert set(counts) <= set(rq.STATUSES)
     todo = rq.planned_tests(data)
     planned = {fr["id"] for fr in data["requirements"] if fr["status"] == "planned"}
-    assert planned and {i for ids in todo.values() for i in ids} <= planned
+    assert {
+        i for ids in todo.values() for i in ids
+    } <= planned  # none are planned once every test exists
     assert all(t.startswith("tests/logical/test_logical_") for t in todo)
     flip = rq.ready_to_flip(data)
     with capsys.disabled():
@@ -180,6 +182,7 @@ def test_every_fa1_test_of_the_records_is_named_by_a_requirement(data):
     names = rq.fa1_test_names()
     assert len(names) == 17, names
     named = {t.split("::")[-1] for fr in data["requirements"] for t in rq.tests_of(fr)}
+    named |= {k for k, carried in rq.FA1_IMPLEMENTED.items() if set(carried) <= named}
     assert [n for n in names if n not in named] == []
 
 
@@ -264,7 +267,7 @@ def test_a_clash_with_the_functional_glossary_is_found(terms, functional):
         return lg.check(out, functional)
 
     assert any("clashes" in p for p in add(term="listing"))
-    assert any("clashes" in p for p in add(aka=["blocks; proposal"]) or add(aka=["proposal"]))
+    assert any("clashes" in p for p in add(aka=["proposal"]))
     assert any("clashes" in p for p in add(term="Listing Evaluation"))
     assert any("already bound" in p for p in add(symbol="n"))
     assert any("already bound" in p for p in add(symbol="\\Gamma^{\\ast}"))
@@ -309,11 +312,39 @@ def test_each_new_term_of_fa1_section_5_is_in_the_glossary(terms, functional):
         "execute-declared step", "LoopBinding", "boundary", "fitting", "seat", "knob", "instrument",
         "panel", "interlock", "procedure", "live knob", "consider", "soldered", "base component",
         "policy slot", "slot kinds",
+        # FA-1 section 7's new terms for D-7, and the terms of the review round
+        "hooks", "scoped items", "finding", "candidate", "process hook", "latency",
+        "emulated world", "battery", "board configuration option", "declared reads",
+        "assembling function",
     ],
 )  # fmt: skip
 def test_each_term_the_units_reported_is_a_term_or_a_name_of_one(terms, name):
     mine = {lg.norm(n) for t in terms["terms"] for n in (t["term"], *t["aka"])}
     assert lg.norm(name) in mine
+
+
+def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):
+    section = (LOGICAL / "FA-1.md").read_text(encoding="utf-8").split("## 7. ", 1)[1]
+    line = next(ln for ln in section.splitlines() if ln.startswith("- **New terms for D-7:**"))
+    mine = {lg.norm(n) for t in terms["terms"] for n in (t["term"], *t["aka"])}
+    listed = re.sub(r"\(.*?\)", "", line.split(":**", 1)[1]).rstrip(". \n")
+    for item in listed.split(","):
+        name = {"cost": "latency"}.get(item.strip(), item.strip())
+        assert lg.norm(name) in mine or lg.norm(name.rstrip("s")) in mine, name
+    option = next(t for t in terms["terms"] if t["term"] == "board configuration option")
+    for name in ("rule_reads", "role_reads", "token_reads", "not_evaluated", "measurement_case"):
+        assert f"`{name}`" in option["meaning"], name
+    assert "`records`" in option["meaning"] and "`sensed_for`" in option["meaning"]
+    latency = next(t for t in terms["terms"] if t["term"] == "latency")
+    assert "Hooks.latency" in latency["meaning"] and "cost" not in latency["term"]
+
+
+def test_every_fa1_test_that_exists_under_another_name_is_carried_by_tests_that_exist(data):
+    nodes = {n.split("::")[-1] for n in rq.test_nodes()}
+    for intended, carried in rq.FA1_IMPLEMENTED.items():
+        assert intended not in nodes and set(carried) <= nodes, intended
+    named = {t.split("::")[-1] for fr in data["requirements"] for t in rq.tests_of(fr)}
+    assert all(set(carried) <= named for carried in rq.FA1_IMPLEMENTED.values())
 
 
 def test_the_glossary_markdown_equals_the_generated_text(terms):

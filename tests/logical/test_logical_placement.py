@@ -10,6 +10,7 @@ class declares. Person-level separation of duty is listed with its reason.
 from __future__ import annotations
 
 import inspect
+from dataclasses import replace
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -332,6 +333,52 @@ def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cl
     rig.plant.put(("c1", "cause"), "")
     assert rig.step("re", "release") == OK and rig.stage == "active"
     assert rig.step("wo", "work", params={"output": "p"}) == LANDED
+
+
+def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
+    """Nothing in the class requires the cause to be non-empty: an empty one quarantines, and is already cleared."""
+    people = {"mo": ["monitors"], "re": ["reviewers"]}
+    rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
+    assert not [g for a in rig.decl.actions if a.name == "quarantine" for g in a.guards]
+    assert rig.step("mo", "quarantine", params={"cause": ""}) == LANDED
+    assert rig.stage == "quarantined"
+    assert (
+        rig.step("re", "release") == OK and rig.stage == "active"
+    )  # the empty cause is cleared at once
+
+
+def spied(decl, calls):
+    """The class with each condition's function replaced by one that records what it is given."""
+
+    def spy(c):
+        def fn(*args, **kw):
+            calls.append((c.name, args, kw))
+            return c.fn(*args, **kw)
+
+        return replace(c, fn=fn)
+
+    return replace(decl, conditions=tuple(spy(c) for c in decl.conditions))
+
+
+def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
+    """C-K2: a condition reads the belief (case, positions, observation, measurement); no actor, roles or draft."""
+    calls = []
+    people = {"hal": ["people"], "bot": ["bots"]}
+    rig = Rig(spied(px.verification("human"), calls), {("c1", "body"): "x"}, "prepared", people)
+    assert rig.step("bot", "verify") == OK
+    rig = Rig(
+        spied(px.quarantine(), calls),
+        {("c1", "output"): "", ("c1", "cause"): ""},
+        "quarantined",
+        {"re": ["reviewers"]},
+    )
+    assert rig.step("re", "release") == OK
+    assert {name for name, _, _ in calls} == {"consistent", "cleared"}
+    for name, args, kw in calls:
+        assert kw == {} and len(args) == 1 and isinstance(args[0], ex.Belief), name
+        belief = args[0]
+        assert not any(isinstance(v, ex.Who) for v in vars(belief).values()), name
+        assert not hasattr(belief, "actor") and not hasattr(belief, "roles"), name
 
 
 # The guide: its code is the classes' source, its table is what the classes declare, and it lists what cannot be.

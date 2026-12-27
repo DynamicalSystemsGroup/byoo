@@ -23,6 +23,7 @@ from functional.evaluate import Evaluator
 from functional.examples import game as g
 from logical import components, processors
 from logical.components import BASE
+from logical.declarations import Action, Rule
 from logical.examples import game as lx
 
 EXECUTES = ("consider", "simulate", "start", "collect")
@@ -44,12 +45,12 @@ def declared(nu=lx.NU, extra=(), grants=()):
     return replace(base, actions=(*base.actions, processors.consider(at=(None,)), *extra))
 
 
-def machine(nu=lx.NU, extra=(), processes=None, floor=None, verbose=True):
+def machine(nu=lx.NU, extra=(), hosted=None, floor=None, verbose=True):
     floor = floor or QueueFloor(verbose=verbose)
     decl = declared(nu, extra)
     binding = lx.board(floor, decl)
-    if processes:
-        oracles = components.oracle_calls(lx.ORACLES, processes)
+    if hosted:
+        oracles = components.oracle_calls(lx.ORACLES, hosted)
         binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
     return floor, decl, binding, Evaluator(binding, **BASE)
 
@@ -153,10 +154,22 @@ def test_logical_fa1_the_estimate_equals_the_steps_own_when_a_rule_is_declared(a
 def test_logical_fa1_the_estimate_equals_the_steps_own_on_a_state_with_outside_change():
     _, _, _, ev = machine()
     x = at_what_if(ev)
-    x, _ = ev.step(x, g.ask("ana", Act("fix", "c1", {"defects": 3})))
-    _, own = ev.step(x, g.ask("ana", Act("take", "c2")))
-    _, v = consider(ev, x, Act("take", "c2"))
-    assert processed(v).findings[0].value == own["loss evaluation.estimate"]
+    # the outside change: the world edited directly (not by a step), c1 gets defects and a bumped token
+    world = dict(x["world"])
+    _, token = world[("c1", "defects")]
+    world[("c1", "defects")] = (3, token + 1)
+    x = {**x, "world": world}
+    assert x["world"] != at_what_if(ev)["world"]  # the change is there
+    before = at_what_if(ev)
+    moved = 0
+    for act in (Act("take", "c2"), Act("fix", "c1", {"defects": 0})):
+        _, own = ev.step(x, g.ask("ana", act))
+        step_estimate = own["loss evaluation.estimate"]
+        assert step_estimate is not None  # a rule is declared and the act is not refused
+        _, v = consider(ev, x, act)
+        assert processed(v).findings[0].value == step_estimate
+        moved += processed(consider(ev, before, act)[1]).findings[0].value != step_estimate
+    assert moved  # the outside change shows in at least one estimate: the test is not vacuous
 
 
 # by spec 2.3's formula where no rule is declared
@@ -263,7 +276,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
 
 def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
     ran, by_metric = [], processors.metric_process(lx.ORACLES)
-    _, _, _, ev = machine(processes={"consider": lambda s: ran.append(s) or by_metric(s)})
+    _, _, _, ev = machine(hosted={"consider": lambda s: ran.append(s) or by_metric(s)})
     x = at_what_if(ev)
     for who, name, params in (
         ("cy", "consider", {"candidates": (TAKE_C2,)}),  # a reviewer is granted it, so...
@@ -301,7 +314,7 @@ def analysis(seed: int) -> dict[str, object]:
 def battery_extra():
     return (
         processors.execute("simulate", at=(None,), params=frozenset({"seed"})),
-        processors.execute("start", at=(None,), params=frozenset({"seed"}), cost="later"),
+        processors.execute("start", at=(None,), params=frozenset({"seed"}), latency="later"),
         processors.execute("collect", at=(None,), params=frozenset({"job"})),
     )
 
@@ -317,7 +330,7 @@ def battery_processes(jobs=None):
 
 def battery():
     jobs = processors.Jobs(lambda params: analysis(params["seed"]))
-    return jobs, machine(extra=battery_extra(), processes=battery_processes(jobs))
+    return jobs, machine(extra=battery_extra(), hosted=battery_processes(jobs))
 
 
 def run(ev, x, name, **params):
@@ -326,7 +339,7 @@ def run(ev, x, name, **params):
 
 def test_logical_fa1_a_simulator_bound_run_returns_analysis_data_directly():
     _, (_, decl, _, ev) = battery()
-    assert decl.action("simulate").hooks.cost == "immediate"
+    assert decl.action("simulate").hooks.latency == "immediate"
     for seed in (0, 1):
         _, v = run(ev, g.x0(), "simulate", seed=seed)
         (found,) = processed(v).findings
@@ -337,7 +350,7 @@ def test_logical_fa1_a_simulator_bound_run_returns_analysis_data_directly():
 
 def test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_asks_it():
     jobs, (_, decl, _, ev) = battery()
-    assert decl.action("start").hooks.cost == "later"
+    assert decl.action("start").hooks.latency == "later"
     x = g.x0()
     tickets = {}
     for seed in (0, 1):
@@ -380,6 +393,46 @@ def test_logical_fa1_a_case_less_job_is_collected_only_case_less_and_a_cased_job
     assert jobs.ask(jobs_scoped("A", job=a_ticket)) == (8,)
 
 
+def collected(ev, x, params):
+    """What the public step answers a collect: the refusal, or the one finding's value (never an exception)."""
+    _, v = ev.step(x, g.ask("ana", Act("collect", None, params)))
+    reply = v["reply.result"]
+    if getattr(reply, "processed", None) is None:
+        assert isinstance(reply.decision, Refusal)
+        return "refused"
+    return processed(v).findings[0].value
+
+
+@pytest.mark.parametrize("job", [[1], {"a": 1}, ["job-0"], ("job-0",)])
+def test_logical_fa1_collecting_a_malformed_ticket_is_refused_never_a_crash(job):
+    jobs, (_, _, _, ev) = battery()
+    x, _ = run(ev, g.x0(), "start", seed=0)
+    assert jobs.held
+    assert collected(ev, x, {"job": job}) == "refused"  # not a hashable scalar: a malformed draft
+
+
+def test_logical_fa1_collecting_a_scalar_that_is_not_a_ticket_says_unknown_job():
+    _, (_, _, _, ev) = battery()
+    x, _ = run(ev, g.x0(), "start", seed=0)
+    assert collected(ev, x, {"job": 3}) == "unknown job"
+
+
+def test_logical_fa1_collecting_with_no_ticket_or_other_params_is_refused_never_a_crash():
+    _, (_, _, _, ev) = battery()
+    for params in ({}, {"job": "job-0", "extra": 1}, {"other": "job-0"}):
+        assert collected(ev, g.x0(), params) == "refused"
+    assert collected(ev, g.x0(), {"job": "job-none"}) == "unknown job"
+
+
+def test_logical_fa1_asking_the_hosted_processor_for_a_non_str_ticket_says_unknown_job():
+    jobs = processors.Jobs(lambda params: 1)
+    for bad in ([1], {"a": 1}, 3, None):
+        assert jobs.ask(jobs_scoped(None, job=bad)) == ("unknown job",)
+    assert jobs.ask(processors.Scoped("x", (processors.Item(None, None, {}),), {})) == (
+        "unknown job",
+    )
+
+
 def test_logical_fa1_the_battery_is_the_same_direct_or_through_a_later_execute():
     _, (_, _, _, ev) = battery()
     x = g.x0()
@@ -401,7 +454,7 @@ def strip(x):
 
 
 def test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_the_game():
-    _, _, _, ev = machine(extra=battery_extra(), processes=battery_processes())
+    _, _, _, ev = machine(extra=battery_extra(), hosted=battery_processes())
     script = [
         ("ana", Act("take", "c1")),
         ("cy", Act("a_y")),
@@ -453,3 +506,19 @@ def test_logical_fa1_an_execute_without_a_bound_process_hook_or_oracles_says_so(
     q = processors.Scoped("peek", (processors.Item(None, None, {}),), {})
     with pytest.raises(LookupError, match="peek"):
         ask_it({"queries": q})
+
+
+def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_carries_no_rule():
+    _, decl, _, ev = machine()
+    x = at_what_if(ev)
+    obs = {k: fx.Read(v, t, "world", 0) for k, (v, t) in x["world"].items()}
+    view = Action("view", frozenset(), (None,), kind="read", rel=frozenset({"defects"}))
+    d = replace(decl, actions=(*decl.actions, view))
+    for name in ("consider", "view"):
+        q = processors.queries_for(d, x["held"].sigma, obs, Act(name, "c2", {"candidates": ()}))
+        assert q.as_if == q.now  # no case moves and nothing is written (I-2)
+    write = processors.queries_for(d, x["held"].sigma, obs, Act("take", "c2"))
+    assert write.as_if != write.now  # the contrast: a write moves the case
+    for kind in ("read", "execute"):  # and a rule cannot be carried by either
+        with pytest.raises(ValueError, match="no rule"):
+            Action("x", frozenset(), (None,), kind=kind, rule=Rule("inform only"))

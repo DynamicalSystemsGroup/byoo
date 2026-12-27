@@ -88,7 +88,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 - C-3. The mandate never rewrites the log or the position: no declaration is applied inside a step, and no declaration edits `S_chi`, `S` or held state.
 - C-4. A view carries no credential, and no Entry payload exceeds the log's own entries.
 - C-5. Command is no actor except through a role: a request with command's authority passes identify and the role check like any other.
-- C-6. A redeclaration takes effect only as a new version, and a past entry keeps the version it ran under (spec 2.4).
+- C-6. A redeclaration takes effect only as a new version, and a past entry keeps the version it ran under (spec 2.4): custodian-owned, physical level; the logical level holds no declaration to replace.
 
 ## 5. The custodian's boundary
 
@@ -124,7 +124,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 - K-2. No check reads a store: no wire from `S_chi`'s or `S`'s `entries` outputs reaches any check or the update (C-P4.6; rule 8).
 - K-3. The credential is never kept, in a store, event, refusal or the log (spec 2.5).
 - K-4. A hosted processor's result is never written as a measurement or an observation, and byoo stores no job result (I-1; 18:35).
-- K-5. An instance runs no policy version that is not declared: a past entry's envelope names the version it ran under.
+- K-5. An instance runs no policy version that is not declared, and refuses one: custodian-owned, physical level. The logical level holds no store of versions, and an envelope names the versions in force it was given.
 - K-6. The custodian refuses only what is ill-formed (spec 4.7): a class is refused at assembly only for a type, wire, tier, cycle or null filling that is wrong, never for being a bad game.
 
 ## 6. Every bound block, port and store, and its boundary
@@ -276,7 +276,7 @@ Command owns no block, port or store: it is the outside party that declares and 
 
 The two named open items first, then each of spec 7.3's fourteen rows. A *(default)* marks a detail the logical level needs and sets.
 
-**The metric version's source.** *Settled here:* the metric vector declares its own version (spec 2.1, "a version"); it is part of command's mandate, the losses being in it (D-2's command row); the custodian fingerprints it as a policy version with the rest of the declarations; the envelope carries it among the versions in force. It is not an instance setting and no block makes it.
+**The metric version's source.** *Settled here:* the metric vector declares its own version (spec 2.1, "a version"); it is part of command's mandate, the losses being in it (D-2's command row); the custodian fingerprints it as a policy version with the rest of the declarations; the envelope carries it among the versions in force. It is not an instance setting and no block makes it. Refusing an undeclared metric version is custodian-owned, at the physical level (K-5, C-6).
 
 **The log's partition.** *Settled here (default):* each store's entries are partitioned by (case, time), the time being the envelope's time, which the clock sensor stamps. An event that belongs to no case has its own partition, "no case", also by time. *Physical level:* the storage engine's keys and indexes, retention and the predecessor link.
 
@@ -284,20 +284,31 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 |---|---|---|
 | 1 | "the revision of the records each departure names; the mission's amendments (D-10)" | settled here: out of D-2's reach; it is D-9's proposed revisions and D-10's FA-1 (the scope's rows). |
 | 2 | "the revision of the records to state this spec's reading of each gap: G-1 to G-7, G-9, G-10, G-12" | settled here: out of D-2's reach; carried by D-9 as 1 is. G-11, in 3, is closed by FA-1. |
-| 3 | "G-11: the parameters a listing row is evaluated for" | settled here: FA-1's read is $\Lambda$'s query form; the request names the case, and the action and parameters it asks about; the row is evaluated for them. *(default)* with none named, one row per afforded action granted to the roles, parameters left unbound. |
-| 4 | "the predecessor link of an entry (C-B3.8, provisional)" | physical level: it depends on the store's append and ordering semantics, which the storage fitting's engine fixes; the envelope keeps a link field, provisional. |
-| 5 | "the schema version of C-B3's table, which versions the hash's byte form" | settled here: the schema version is one of the versions in force in each envelope, owner the custodian's storage fitting *(default)*. The byte form itself is physical level: an encoding. |
+| 3 | "G-11: the parameters a listing row is evaluated for" | settled here: FA-1's read is $\Lambda$'s query form; the request names the case, and the action and parameters it asks about; the row is evaluated for them. *(default)* the form implemented is the actor's whole listing: one row per action the process affords at the case's position and the actor's roles hold, parameters' names given and their values unbound. The parameterised form, a row evaluated for named parameters with the stage's write scope read, is physical level and future. |
+| 4 | "the predecessor link of an entry (C-B3.8, provisional)" | physical level: no link field is kept, in the envelope or elsewhere; whether an entry names its predecessor depends on the store's append and ordering semantics, which the storage fitting's engine fixes. |
+| 5 | "the schema version of C-B3's table, which versions the hash's byte form" | physical level: the schema version is declared, not exercised: no logical test reads it, and an envelope names only the versions it is given. It is the custodian's storage fitting's, with the byte form it versions, an encoding. |
 | 6 | "the refusal type for a store that declines an append" | settled here: no new type. Entries carries the append's outcome; a store that declines or cannot be reached gives cannot be determined on its entries, naming the store, beside a result that says the action landed (spec 4.5). |
 | 7 | "the partition of the measurement's event, and of a refused measurement's refusal event" | settled here (default): the "no case" partition by time, in each store the event goes to (see the log's partition). |
 | 8 | "the interface by which a class's declarations reach a bound fill" | settled here: the contract is a read-only, versioned view of the declarations the fill reads (K$_\varphi$, $\beta_i$, $\mathrm{Log}$ for observe), handed at binding by the custodian's policy medium; a fill cannot alter it. The transport is physical level: the server's mechanism. |
-| 9 | "the data standard of each wire's type: fields and encoding" | physical level: the fields and encoding are the server's wire format. D-2 fixes, for each type that crosses a boundary, its name, version and owner (sections 2 to 5), and nothing of its encoding. |
+| 9 | "the data standard of each wire's type: fields and encoding" | settled here: the logical data model of the two FA-1 types that cross at the operators, Listing's rows and Processed's findings, in the table below; for every type that crosses a boundary D-2 fixes its name, version and owner (sections 2 to 5). Only the encoding, the server's wire format, is physical level. |
 | 10 | "the form of World on W-47 and W-48: a value, or a handle" | settled here (default): a handle to the systems' shared state. byoo carries no copy of $\xi$, and only `observe` and `land` dereference it (rule 7). |
 | 11 | "observe's read set for each proposal and across cases" | settled here: derived from the declarations, and only from them: the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name for the proposal's case and any case a declaration names; observe reads nothing a declaration does not name. Batching and caching are physical level. |
-| 12 | "the source of the metric's version" | settled here: see the metric version above. |
+| 12 | "the source of the metric's version" | settled here: the metric vector declares its own version, as the metric version above says. |
 | 13 | "whether the reduced step is the class's alone or the class's with its instance's settings, such as $\chi$" | settled here: the class with its instance's settings, which are the binding's, as `Binding` is. $\chi$ is a custodian setting at its boundary, not a declaration. |
 | 14 | "how the surface gathers the result and the entries for the caller" | settled here: a pair, the Result and the Entries of this step's own events (spec 4.5, DEP-12), returned together on the operators' boundary. *(default)* Entries beyond the step's own are not in the pair; a read reaches the rest, if granted. |
 
-Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14) and two physical level (rows 4, 9); none left open.
+Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 6, 7, 8, 9, 10, 11, 12, 13, 14) and two physical level (rows 4, 5); none left open.
+
+**The logical data model of Listing rows and Processed findings (row 9).** Four values, the fields in the order the code gives them (`Row` and `Rows` of `logical.components`, `Finding` and `ProcessedResult` of `logical.processors`). Their encoding is physical level.
+
+| Value | Meaning | Fields |
+|---|---|---|
+| `Row` | one row of a listing: an action afforded and granted, its parameters' names, its $\mathrm{Rel}_a$ values | `action`, `case`, `params`, `rel` |
+| `Rows` | Listing's value: the actor's rows at index $n$, the actor none where unverified | `actor`, `n`, `rows` |
+| `Finding` | one item's result: its candidate (none for another execute), its case, the value and the ruling | `act`, `case`, `value`, `ruling` |
+| `ProcessedResult` | Processed's value: an execute's interpreted result, one finding per item | `action`, `findings` |
+
+Each field is the one named by FA-1's and the specification's types: `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last measurement with its index; `value` is an estimate for the expected-loss execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
 
 **Jobs of the hosted processors.** *Physical level:* for the hosted processors' jobs, tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
 

@@ -7,44 +7,81 @@ A class's declarations are unchanged by what they are bound to. In testing the i
   :class:`~functional.base.Shock`) to the disturbance input, and applies landed writes as declared, or, by option,
   departs from them;
 - :class:`Sensor` objects, bound apart from the plant: each reads the plant through a view and returns the
-  records observe asks for. A fault (:class:`Stuck`, :class:`Bias`, :class:`Dropout`, :class:`Noise`) is put on one
-  sensor alone; the others keep reading the truth. Two sensors may read one plant variable from different sources;
+  records observe asks for. A fault (:mod:`logical.faults`) is put on one sensor alone; the others keep reading
+  the truth. Two sensors may read one plant variable from different sources;
 - an :class:`Actuator`: land, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
 
-:func:`bind` assembles :func:`logical.components.board` with them and marks the binding ``simulator``; a binding of
-``flight`` is constructible only with an explicit mode and a :class:`RealSource` marker, and takes real fillings.
+:func:`bind` assembles :func:`logical.components.board` with them and marks the binding ``simulator`` with a seal only
+:func:`bind` holds, which :func:`assert_simulator` checks; a binding of ``flight`` is constructible only with an
+explicit mode and a :class:`RealSource` marker, and takes real fillings.
 
-:class:`Plant` itself is exact (still, and landing writes as declared). The ready-made options are :func:`drifting`
-(a seeded dynamics) and :func:`departing` (a seeded, bounded deviation of landed writes), and
-:func:`emulated_world` makes a plant with both, ON by default (D-4); the crew-in-the-loop battery uses it.
+:class:`Plant` itself is exact (still, and landing writes as declared), as the R-2 equivalence runs need it.
+:func:`emulated_world` is the emulated world of the battery: a plant that drifts (a seeded dynamics) and whose
+landed writes depart from the declared ones (a seeded, bounded deviation), both ON by default (D-4).
 
-Time is a sensor: :class:`ClockSensor` reads an injectable source (byoo holds no clock of its own) as an ISO 8601
-instant with offset. The custodian's :class:`Stamper` stamps each persisted entry's envelope with that time. The
-functional :class:`~functional.base.Envelope` has no time field (its index ``n`` is the time of spec 2.4), so the
-stamp is a copy of the envelope as a :class:`TimedEnvelope` (one more field) whose hash and id are recomputed over
-it; functional is not edited.
+The faults, drift and departure are in :mod:`logical.faults`, the clock sensor, the custodian's stamper and the
+duration form in :mod:`logical.clock`; this module re-exports them.
 
 The stale test is spec 4.2's land, written out here: the functional examples keep theirs private.
 """
 
 from __future__ import annotations
 
-import hashlib
-import json
-import random
 from collections.abc import Callable, Collection, Iterable, Mapping
-from dataclasses import dataclass, field, fields, replace
-from datetime import datetime
-from typing import Protocol
+from dataclasses import dataclass, field, replace
+from typing import Final
 
 from functional import base as ex
 from functional.base import HeldState, Outcome, Permit, Read, Shock
 
 from logical import components
+from logical.clock import (
+    ClockSensor,
+    Stamper,
+    TimedEnvelope,
+    clock_sensor,
+    duration_iso,
+    parse_duration,
+)
 from logical.declarations import A_Y, ClassDecl
+from logical.faults import (
+    Bias,
+    Dropout,
+    Fault,
+    Key,
+    Noise,
+    Stuck,
+    departing,
+    drifting,
+)
 
-Key = tuple[str, str]
-"""A record's key: the case and the variable."""
+__all__ = [
+    "NOT_WRITTEN",
+    "Actuator",
+    "Bias",
+    "Bound",
+    "ClockSensor",
+    "Dropout",
+    "Fault",
+    "Key",
+    "Noise",
+    "Plant",
+    "RealSource",
+    "Sensor",
+    "Stamper",
+    "Stuck",
+    "TimedEnvelope",
+    "assert_simulator",
+    "bind",
+    "clock_sensor",
+    "departing",
+    "drifting",
+    "duration_iso",
+    "emulated_world",
+    "observe",
+    "parse_duration",
+]
+
 Fill = Callable[[Mapping[str, object]], dict]
 NOT_WRITTEN = object()
 """A deviation's answer for a write that never reached the plant."""
@@ -129,78 +166,6 @@ class Plant:
                 self.put(key, value)
 
 
-# Ready-made options of the emulated world: drift and departure (D-4).
-
-
-def _numeric(value: object) -> bool:
-    return isinstance(value, int | float) and not isinstance(value, bool)
-
-
-def drifting(
-    rates: Mapping[Key, float] | float = 0.0,
-    *,
-    noise: float = 0.05,
-    seed: int = 0,
-    lo: float | None = None,
-) -> Callable[[Mapping[Key, object], int], dict[Key, object]]:
-    """A dynamics that moves domain values each time the world is stepped: a rate and seeded noise.
-
-    Parameters
-    ----------
-    rates
-        The change per step by ``(case, variable)``; or one rate for every numeric record held.
-    noise
-        The standard deviation of a Gaussian added to each moved value, from a generator seeded by ``seed``.
-    lo
-        A floor the moved value does not go below, none for no floor.
-
-    Returns
-    -------
-    Callable
-        ``dynamics(values, t) -> changes``, for :class:`Plant`'s ``dynamics``: the moved values of the records
-        that move; a record that is not a number does not move.
-    """
-    rng = random.Random(seed)
-
-    def dynamics(values: Mapping[Key, object], t: int) -> dict[Key, object]:
-        moving = {k: r for k, r in rates.items()} if isinstance(rates, Mapping) else None
-        out: dict[Key, object] = {}
-        for key, value in values.items():
-            if not _numeric(value) or (moving is not None and key not in moving):
-                continue
-            rate = moving[key] if moving is not None else rates
-            moved = value + rate + (rng.gauss(0.0, noise) if noise else 0.0)
-            out[key] = moved if lo is None else max(lo, moved)
-        return out
-
-    return dynamics
-
-
-def departing(
-    fraction: float = 0.05, *, seed: int = 0, variables: Collection[str] | None = None
-) -> Callable[[Key, object, object], object]:
-    """A deviation by which a landed write departs from the declared one by a bounded fraction, seeded.
-
-    A declared number ``v`` lands as ``v * (1 + e)`` with ``e`` uniform on ``[-fraction, fraction]``; a value
-    that is not a number, and a variable outside ``variables`` (when given), lands as declared.
-
-    Raises
-    ------
-    ValueError
-        For a ``fraction`` that is negative.
-    """
-    if fraction < 0:
-        raise ValueError(f"a departure is a non-negative fraction, not {fraction}")
-    rng = random.Random(seed)
-
-    def deviation(key: Key, declared: object, current: object) -> object:
-        if not _numeric(declared) or (variables is not None and key[1] not in variables):
-            return declared
-        return declared * (1.0 + rng.uniform(-fraction, fraction))
-
-    return deviation
-
-
 def emulated_world(
     state: Mapping[Key, object] | None = None,
     *,
@@ -221,74 +186,6 @@ def emulated_world(
     dynamics = drifting(rates, noise=noise, seed=seed, lo=lo) if drift is True else drift or None
     deviation = departing(fraction, seed=seed + 1) if depart is True else depart or None
     return Plant(state, dynamics=dynamics, deviation=deviation)
-
-
-# Faults, each on one sensor.
-
-
-class Fault(Protocol):
-    """A fault of one sensor: what it makes of a record it read, or none for no read."""
-
-    def apply(self, key: Key, record: Read, n: int) -> Read | None: ...
-
-
-def _number(value: object) -> float:
-    if isinstance(value, bool) or not isinstance(value, int | float):
-        raise TypeError(f"a numeric fault cannot act on {value!r}")
-    return value
-
-
-@dataclass
-class Stuck:
-    """The sensor keeps the first record it read (with its token), or ``at`` where that is given."""
-
-    at: object = None
-    held: dict[Key, Read] = field(default_factory=dict)
-
-    def apply(self, key: Key, record: Read, n: int) -> Read:
-        if key not in self.held:
-            self.held[key] = record if self.at is None else replace(record, value=self.at)
-        return replace(self.held[key], time=record.time)
-
-
-@dataclass
-class Bias:
-    """The sensor reads ``offset`` too high, with the true token."""
-
-    offset: float
-
-    def apply(self, key: Key, record: Read, n: int) -> Read:
-        return replace(record, value=_number(record.value) + self.offset)
-
-
-@dataclass
-class Dropout:
-    """The sensor gives no record: always (``rate`` 1), or with that probability, from a seeded generator."""
-
-    rate: float = 1.0
-    seed: int = 0
-
-    def __post_init__(self) -> None:
-        if not 0.0 <= self.rate <= 1.0:
-            raise ValueError(f"a dropout rate is a probability, not {self.rate}")
-        self._rng = random.Random(self.seed)
-
-    def apply(self, key: Key, record: Read, n: int) -> Read | None:
-        return None if self._rng.random() < self.rate else record
-
-
-@dataclass
-class Noise:
-    """The sensor adds Gaussian noise of standard deviation ``sigma``, from a seeded generator."""
-
-    sigma: float
-    seed: int = 0
-
-    def __post_init__(self) -> None:
-        self._rng = random.Random(self.seed)
-
-    def apply(self, key: Key, record: Read, n: int) -> Read:
-        return replace(record, value=_number(record.value) + self._rng.gauss(0.0, self.sigma))
 
 
 # Sensors, bound apart from the plant.
@@ -350,7 +247,7 @@ class Sensor:
         if got is None:
             return None
         record = Read(got[0], got[1], self.name, n)
-        return self.fault.apply(key, record, n) if self.fault else record
+        return self.fault.apply(key, record) if self.fault else record
 
     sense = read
 
@@ -453,111 +350,6 @@ class Actuator:
         return a.written(u.params) if a and self.decl.coupled else frozenset()
 
 
-# Time is a sensor.
-
-
-@dataclass
-class ClockSensor:
-    """A clock read as a sensor: the instant, ISO 8601 with its offset, from a source the caller injects.
-
-    byoo has no clock: ``source`` is the ontologies' (a test's emulated clock, operation's real one). A class
-    binds it through observe like any sensor, reading the variable ``variable`` of any case.
-    """
-
-    source: Callable[[], datetime]
-    variable: str = "clock"
-    name: str = "clock"
-    plant: None = None
-    reports: None = None
-    count: int = 0
-
-    @property
-    def claims(self) -> frozenset[str]:
-        return frozenset({self.variable})
-
-    def instant(self) -> str:
-        """The source's instant, ISO 8601 with offset; an instant with none is no instant."""
-        at = self.source()
-        if at.tzinfo is None or at.utcoffset() is None:
-            raise ValueError(f"the clock gave {at!r}, which has no offset: ISO 8601 needs one")
-        return at.isoformat()
-
-    def read(self, n: int) -> Read:
-        """A read at step ``n``: each read is a new record, so its token advances."""
-        self.count += 1
-        return Read(self.instant(), self.count, self.name, n)
-
-    def sense(self, key: Key, n: int) -> Read | None:
-        """As a sensor of observe: the clock for the declared variable, of any case."""
-        return self.read(n) if key[1] == self.variable else None
-
-    def news(self, n: int) -> list[Key]:
-        return []
-
-
-def clock_sensor(source: Callable[[], datetime], variable: str = "clock") -> ClockSensor:
-    """The clock sensor over ``source``, which the caller must give."""
-    return ClockSensor(source, variable)
-
-
-@dataclass(frozen=True)
-class TimedEnvelope(ex.Envelope):
-    """The envelope with the time the custodian's clock sensor stamped (ISO 8601 with offset)."""
-
-    time: str = ""
-
-
-def _dump(v: object) -> str:
-    return json.dumps(v, separators=(",", ":"), allow_nan=False)
-
-
-class Stamper:
-    """The custodian's clock sensor, as a fitting: it stamps each entry's envelope with the time and re-hashes.
-
-    The instance's own stores keep the entries it persisted, unstamped; the stamped copies are what the
-    persistence and pipeline fills return, and what :attr:`entries` keeps.
-    """
-
-    def __init__(self, clock: ClockSensor) -> None:
-        self.clock, self._entries = clock, []
-
-    @property
-    def entries(self) -> tuple[ex.Entry, ...]:
-        """Every entry stamped, in order."""
-        return tuple(self._entries)
-
-    def stamp(self, z: ex.Entry) -> ex.Entry:
-        """A copy of the entry whose envelope carries the time; its hash and id cover it, so :func:`intact` holds."""
-        env = TimedEnvelope(
-            **{f.name: getattr(z.env, f.name) for f in fields(ex.Envelope)},
-            time=self.clock.instant(),
-        )
-        covered = [
-            [f.name, getattr(env, f.name)] for f in fields(env) if f.name not in ("id", "hash")
-        ]
-        h = hashlib.sha256(_dump(ex.canonical([covered, z.payload])).encode()).hexdigest()
-        out = ex.Entry(replace(env, id=f"z-{h[:16]}", hash=h), z.payload)
-        self._entries.append(out)
-        return out
-
-    def stamped(self, fill: Fill) -> Fill:
-        """A persistence or pipeline fill whose entries come out stamped."""
-
-        def run(i: Mapping[str, object]) -> dict:
-            out = fill(i)
-            return out | {"entries": tuple(self.stamp(z) for z in out["entries"])}
-
-        return run
-
-    def custodian(self, c: components.Custodian) -> components.Custodian:
-        """The custodian with its storage adapters stamping; the authority is as it was."""
-        return components.Custodian(
-            c.identify,
-            c.persist and self.stamped(c.persist),
-            c.pipeline and self.stamped(c.pipeline),
-        )
-
-
 # The seam.
 
 
@@ -574,15 +366,32 @@ class Bound(components.Declared):
 
     mode: str = "simulator"
     real_source: RealSource | None = None
+    seal: object = field(default=None, repr=False, compare=False)
+    """The mark only :func:`bind` puts on a simulator binding; a copy made by hand has none."""
 
 
 MODES = ("simulator", "flight")
 
 
+_SEAL: Final = object()
+"""The token :func:`bind` seals a simulator binding with: a label alone (mode, a copy, a namespace) is no mark."""
+
+
 def assert_simulator(binding: object) -> None:
-    """Raise AssertionError unless the binding was made by :func:`bind` as a simulator with no real source."""
-    if getattr(binding, "mode", None) != "simulator" or getattr(binding, "real_source", None):
-        raise AssertionError(f"not a simulator binding: mode {getattr(binding, 'mode', None)!r}")
+    """Raise AssertionError unless :func:`bind` made the binding as a simulator, with no real source.
+
+    A :class:`Bound` built by hand, a copy of one with its mode changed, and any other object are all refused:
+    the mode is a label, and the seal is what :func:`bind` alone puts on a simulator.
+    """
+    if not (
+        type(binding) is Bound
+        and binding.seal is _SEAL
+        and binding.mode == "simulator"
+        and binding.real_source is None
+    ):
+        raise AssertionError(
+            f"not a simulator binding made by bind: mode {getattr(binding, 'mode', None)!r}"
+        )
 
 
 def observe(
@@ -642,7 +451,8 @@ def bind(
     """The class's declarations bound to a world: the board with its sensors, actuators and custodian, marked.
 
     In ``simulator`` (the default, and every battery binding) ``sensors`` are :class:`Sensor` or
-    :class:`ClockSensor` objects and ``actuators`` an :class:`Actuator`, all of the one ``plant``; ``afforded`` is
+    :class:`ClockSensor` objects (exactly those) and ``actuators`` an :class:`Actuator` (a subclass that
+    wraps its land, to count, is one), all of the one ``plant`` (an :func:`emulated_world` serves); ``afforded`` is
     the systems' Aff_S, which observe reports. In ``flight``, which needs ``mode="flight"`` and a ``real_source``
     marker, there is no plant and ``sensors`` and ``actuators`` are the real fillings of observe and land.
 
@@ -650,7 +460,8 @@ def bind(
     ------
     ValueError
         For a mode that is neither, a flight with no marker or with a plant, a marker in a simulator, a
-        simulator given real fillings or a fitting of another plant, and two sensors that claim a variable.
+        simulator given real fillings, other sensors, a fitting of another plant, and
+        two sensors that claim a variable.
     """
     if mode not in MODES:
         raise ValueError(f"mode {mode!r} is not one of {MODES}")
@@ -668,6 +479,8 @@ def bind(
                 "a simulator binds emulated sensors and an actuator, not real fillings"
             )
         sensors = tuple(sensors)
+        if not all(type(s) in (Sensor, ClockSensor) for s in sensors):
+            raise ValueError("a simulator binds Sensor or ClockSensor objects, not other sensors")
         if any(getattr(s, "plant", plant) not in (plant, None) for s in (*sensors, actuators)):
             raise ValueError(
                 "a simulator's sensors and actuator read and write one plant, not another plant"
@@ -679,4 +492,7 @@ def bind(
     b = components.board(
         decl, sensors=observing, actuators=landing, processors=processors, custodian=custodian
     )
-    return Bound(b.filling, b.by, b.binds, decl=b.decl, mode=mode, real_source=real_source)
+    seal = _SEAL if mode == "simulator" else None
+    return Bound(
+        b.filling, b.by, b.binds, decl=b.decl, mode=mode, real_source=real_source, seal=seal
+    )
