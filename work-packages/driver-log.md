@@ -554,3 +554,7 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **Remaining work:** rises by design. His reframing adds a Mission 2 close (pruning, documentation design, terminology, carve-back) and a Mission 3. Nothing is scoped until he and the ACE agree terminology and the split between the core package, the examples and the user documentation (his rule, 09:18): no autonomous run before then.
 - **Stale state:** one worktree; local branches dev and main; remote milestone branches m1 to m5 kept as merge records; no PM or agent running; scratch 186 MB.
 - **Strategy:** close the conversation loop with him on terms and scope, then the documentation-first close.
+
+## Sun 27 Dec 2026, 10:15: M5 merged
+
+PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). main merged back into dev; behind count 0. Mission 2 work up to WP15 is now on main. Next: agree the glossary (the SE spine) and the split of core, examples and documentation with him before any autonomous run.
