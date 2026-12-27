@@ -1,7 +1,10 @@
 """Render a step as a Mermaid flowchart, the same text on every run (R-9).
 
 Shapes show the GDS role, classes the tier; solid arrows are wires inside the step and dotted arrows the
-named cross-step wires. Everything is emitted in step order, so the output depends only on the step.
+named cross-step wires. A cross-step wire is drawn from the previous step: a subgraph ``step n−1`` holds
+one stub node per block that produces a cross-step wire, and each such wire runs from its stub to its
+consumer in step n, so no wire is a self-loop or ends in empty space. Everything is emitted in step
+order, so the output depends only on the step.
 """
 
 from __future__ import annotations
@@ -23,6 +26,42 @@ STYLES = {
 
 def _text(s: str) -> str:
     return s.replace('"', "#quot;")
+
+
+def cross_step_lines(step: Step, ids: dict[str, str]) -> list[str]:
+    """Return the Mermaid statements that draw a step's cross-step wires from the previous step.
+
+    Reusable by any generator that draws a step: pass the Mermaid id of each block, by block name.
+
+    Parameters
+    ----------
+    step
+        The step whose cross-step wires are drawn.
+    ids
+        The Mermaid id of each block of the step, by block name.
+
+    Returns
+    -------
+    list of str
+        A subgraph ``prev`` titled ``step n−1`` holding one stub node ``p<i>`` for each block that
+        sources a cross-step wire (in step order, labelled with the block's name), then one dotted
+        edge from the stub to the consumer for each wire, labelled with the wire's name. Empty when
+        the step has no cross-step wires.
+    """
+    if not step.cross:
+        return []
+    sources = [b for b in step.blocks if any(c.source is b for c in step.cross)]
+    stub = {b.name: f"p{i}" for i, b in enumerate(sources)}
+    lines = ['subgraph prev ["step n−1"]']
+    lines += [f'    {stub[b.name]}["{_text(b.name)}<br/>previous step"]' for b in sources]
+    lines.append("end")
+    for c in step.cross:
+        text = _text(f"{c.name}: {c.source_port} → {c.target_port}: {c.source_type.__name__}")
+        lines.append(f'{stub[c.source.name]} -. "{text}" .-> {ids[c.target.name]}')
+    lines.append("style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3")
+    lines.append("classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3")
+    lines.append(f"class {','.join(stub.values())} previous")
+    return lines
 
 
 def mermaid(step: Step) -> str:
@@ -50,9 +89,7 @@ def mermaid(step: Step) -> str:
         lines.append(f"{ids[b.name]}{opened}{_text(b.name)}<br/>{label}{closed}")
     for w in step.wires:
         lines.append(f'{ids[w.source.name]} -- "{_text(arrow(w))}" --> {ids[w.target.name]}')
-    for c in step.cross:
-        text = _text(f"{c.name}: {arrow(c)}")
-        lines.append(f'{ids[c.source.name]} -. "{text}" .-> {ids[c.target.name]}')
+    lines += cross_step_lines(step, ids)
     lines += [f"classDef {t.value} {STYLES[t]}" for t in Tier]
     for t in Tier:
         if members := [ids[b.name] for b in step.of_tier(t)]:

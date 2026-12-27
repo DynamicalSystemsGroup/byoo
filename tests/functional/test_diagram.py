@@ -35,7 +35,13 @@ flowchart LR
     b0 -- "q → q: Ask" --> b1
     b1 -- "a → a: Ask" --> b2
     b1 -- "a → a: Ask" --> b3
-    b3 -. "the #quot;state#quot;: s → s: Now" .-> b1
+    subgraph prev ["step n−1"]
+        p0["apply<br/>previous step"]
+    end
+    p0 -. "the #quot;state#quot;: s → s: Now" .-> b1
+    style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
+    classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
+    class p0 previous
     classDef abstract fill:#eeeeee,stroke:#555555
     classDef concrete fill:#dde8f6,stroke:#2b5797
     classDef bound fill:#f6eedd,stroke:#97652b

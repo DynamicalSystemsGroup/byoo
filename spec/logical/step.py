@@ -7,6 +7,9 @@ functional types), and adds the wires W-54 and W-55. W-25 and W-26 lose their co
 exist even where C-K3 and C-K4's binding are null. CL-5 joins ``listing evaluation``, a block of the closed loop
 and not of the step, to ``reply``: it is a :class:`~functional.influence.Link` (:data:`LINKS`), as CL-3 and CL-4
 are, and ``reply.listing`` is the step's one input fed from outside it (:data:`LOOP_FED`, FR-48's third case).
+
+FA-1's "listing's rows widened" has no separate type: the rows are covered by :class:`Listing`. Section 5.3's
+tables gain N-15's port ``processed`` (:data:`NODES`) and three arc templates (:data:`ARCS`, 61 to 63).
 """
 
 from __future__ import annotations
@@ -152,12 +155,36 @@ LINKS = MappingProxyType(
 )
 """The closed-loop DAG's wires (:data:`functional.influence.WIRING`) with W-54, W-55 and CL-5."""
 
+NODES = MappingProxyType(
+    {
+        **influence.NODES,
+        "N-15": replace(
+            influence.NODES["N-15"], ports=(*influence.NODES["N-15"].ports, "processed")
+        ),
+    }
+)
+"""Section 5.1's nodes with N-15 widened by the port ``processed`` (FA-1, 5.3, flagged F-5)."""
+
+_A = influence.Path
+ARCS = (
+    *(
+        replace(a, paths=(*a.paths, _A(("W-55",))))
+        if (a.source, a.target) == ("N-15", "N-22")
+        else a
+        for a in influence.ARCS
+    ),
+    influence.Arc("N-15", "N-26", (_A(("W-54",)),)),
+    influence.Arc("N-5", "N-26", (_A(("CL-5",)),)),
+)
+"""The 63 arc templates: section 5.3's 61, W-55 a path of N-15 to N-22, and N-15 to N-26 (W-54), N-5 to N-26 (CL-5)."""
+
 LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
 """The input ports the step alone leaves unfed because the closed loop feeds them (CL-5): FR-48's third case."""
 
 # The worked fillings.
 
 
+# LoopBinding overrides reduce for FR-48's third case: an input fed only from the closed loop (CL-5) is not an error.
 class LoopBinding(Binding):
     """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the step alone null-fills them."""
 

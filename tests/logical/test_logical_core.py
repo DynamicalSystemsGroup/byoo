@@ -17,6 +17,9 @@ from logical import board, step
 
 STEP = step.STEP
 
+# Mis-declarations (a port of the wrong type, a wire to a missing port, a tier that does not match) are caught
+# at import by functional.model's validation of the blocks and the step, so the tests here pin which, not that.
+
 
 def ends(w):
     return (w.source.name, w.source_port, w.target.name, w.target_port, w.coupling)
@@ -75,6 +78,52 @@ def test_cl5_is_a_closed_loop_link_from_listing_evaluation_to_reply_at_the_same_
     assert set(step.LINKS) - set(influence.WIRING) == {"W-54", "W-55", "CL-5"}
     assert cl5.source in influence.LOOP_BLOCKS and cl5.source not in {b.name for b in STEP.blocks}
     assert not into("reply") or all(w.target_port != "listing" for w in into("reply"))
+
+
+def test_links_w54_w55_and_cl5_are_the_literal_wires_of_fa1():
+    got = {
+        k: (l.source, l.source_port, l.target, l.target_port, l.type, l.lag)
+        for k, l in step.LINKS.items()
+        if k in ("W-54", "W-55", "CL-5")
+    }
+    assert got == {
+        "W-54": ("loss evaluation", "processed", "reply", "processed", "Processed", influence.SAME),
+        "W-55": (
+            "loss evaluation",
+            "processed",
+            "raise events",
+            "processed",
+            "Processed",
+            influence.SAME,
+        ),
+        "CL-5": ("listing evaluation", "listing", "reply", "listing", "Listing", influence.SAME),
+    }
+    assert step.LINKS["W-54"].coupling is None and step.LINKS["W-55"].coupling is None
+
+
+def test_the_arcs_are_the_functional_ones_plus_fa1s_three_and_the_tables_agree():
+    old, new = influence.ARCS, step.ARCS
+    assert (len(old), len(new)) == (61, 63)
+
+    def key(a):
+        return (a.source, a.target)
+
+    added = [a for a in new if key(a) not in {key(b) for b in old}]
+    assert {key(a): [p.wires for p in a.paths] for a in added} == {
+        ("N-15", "N-26"): [("W-54",)],
+        ("N-5", "N-26"): [("CL-5",)],
+    }
+    assert all(a.lag == influence.SAME for a in added)
+    old_by = {key(a): a for a in old}
+    changed = {key(a) for a in new if key(a) in old_by and a != old_by[key(a)]}
+    assert changed == {("N-15", "N-22")}
+    arc = next(a for a in new if key(a) == ("N-15", "N-22"))
+    assert [p.wires for p in arc.paths] == [("W-31",), ("W-55",)]
+    assert step.NODES["N-15"].ports == (*influence.NODES["N-15"].ports, "processed")
+    assert {k: v for k, v in step.NODES.items() if k != "N-15"} == {
+        k: v for k, v in influence.NODES.items() if k != "N-15"
+    }
+    assert influence.problems(nodes=step.NODES, arcs=step.ARCS, links=step.LINKS) == []
 
 
 def test_the_types_are_the_functional_ones_plus_the_new_and_the_widened():
@@ -193,6 +242,52 @@ def test_every_bound_block_port_and_store_is_at_exactly_one_boundary():
     }
     assert sum(v == "store" for v in items.values()) == 6
     assert {k for k in items if k.startswith("reply.")} == {"reply.processed", "reply.listing"}
+
+
+BLOCK_BOUNDARY = {
+    "request": "operators",
+    "disturbance input": "world",
+    "observe": "world",
+    "land": "world",
+    "identify": "custodian",
+    "oracle calls": "custodian",
+    "verbose persistence": "custodian",
+    "logging pipeline": "custodian",
+}
+BOUND_KINDS = {
+    "request": "unassigned",
+    "disturbance input": "unassigned",
+    "observe": "sensor",
+    "land": "actuator",
+    "oracle calls": "processor",
+    "identify": "custodian",
+    "verbose persistence": "custodian",
+    "logging pipeline": "custodian",
+}
+POLICY_SLOTS = {"state check", "loss evaluation", "advance"}
+
+
+def test_each_bound_block_and_port_is_at_its_own_boundary_and_listing_evaluation_at_operators():
+    assert BLOCK_BOUNDARY.keys() == {b.name for b in STEP.blocks if b.tier is Tier.BOUND}
+    for b in STEP.blocks:
+        if b.name in BLOCK_BOUNDARY:
+            assert board.BOUNDARY[b.name] == BLOCK_BOUNDARY[b.name], b.name
+            for n, _ in ports(b):
+                assert board.BOUNDARY[f"{b.name}.{n}"] == BLOCK_BOUNDARY[b.name], (b.name, n)
+    assert board.BOUNDARY["listing evaluation"] == "operators"
+    assert board.BOUNDARY["reply.processed"] == board.BOUNDARY["reply.listing"] == "operators"
+
+
+def test_the_boards_kinds_are_the_expected_ones_block_by_block():
+    assert {n: board.BOARD[n].kind for n in BOUND_KINDS} == BOUND_KINDS
+    assert {n for n, e in board.BOARD.items() if e.kind == "policy"} == POLICY_SLOTS
+    assert {n for n, e in board.BOARD.items() if e.kind == "none"} == {
+        n for n, e in board.BOARD.items() if e.classification != "slot"
+    }
+    assert {n for n, e in board.BOARD.items() if e.classification == "slot"} == {
+        *BOUND_KINDS,
+        *POLICY_SLOTS,
+    }
 
 
 def test_no_item_of_a_concrete_or_abstract_block_has_a_boundary_but_the_two_reply_ports():

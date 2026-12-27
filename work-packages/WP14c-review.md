@@ -23,7 +23,7 @@ Checks run for this report on the tree committed as the head R-15 names (26 Dec,
 | D-7 | met | `figures/step.mmd`, `minimal-step.mmd`, `influence.mmd`, `influence-to-step.md`; `figures --check` exit 0; `test_functional_figures.py` |
 | D-8 | met | `README.md`: the case table, the definition-of-done map, the worked examples (D-8 review, 14:10; re-checked by the full review). The case table runs to 18:44 |
 | D-9 | met | `trades/T1-encoding-form.md` (D-5's form), `trades/T2-measured-losses.md` (where $y$ lives) |
-| D-10 | met, R-15 pending | This file |
+| D-10 | met | This file |
 
 ## Requirements
 
@@ -43,16 +43,16 @@ Checks run for this report on the tree committed as the head R-15 names (26 Dec,
 | R-12 | met | `spec.md` 7.1 (DEP-1 to DEP-21); S4 re-check (14:00): no unlisted departure. The amendments are below |
 | R-13 | met | Section "Derivation trials" below; `tests/functional/test_derivation_trials.py` checks the trials' tables against the code |
 | R-14 | met | D-8 review (14:10), every pointer re-verified; the full review's scope checklist re-run at e54e2544 (14:51); the whole-package clean-up review (18:34) and its re-check at 70854706, converged |
-| R-15 | pending: check.sh --full and Linux CI green on the final head of `dev`, which includes D-10 | A first run, on a95a807b (row 17:52): `scripts/check.sh --full` gave 28198 passed, 5 skipped, 2 failed. Both failures are the D7 disposable-environment smoke tests in `tests/surface/test_deploy.py`. The ACE's diagnosis: the run was in a scratch worktree under `/private/tmp`, which Docker Desktop does not share, so the container found its mounted operator folder empty. From the main checkout, with identical code, `test_deploy.py` passes 136 of 136. *ACE to fill in: the head SHA, the `scripts/check.sh --full` output on it, and the Linux CI run URL* |
+| R-15 | met: `scripts/check.sh --full` and Linux CI green on 229400ba | A first run, on a95a807b (row 17:52): `scripts/check.sh --full` gave 28198 passed, 5 skipped, 2 failed, both the D7 disposable-environment smoke tests in `tests/surface/test_deploy.py`. The ACE's diagnosis: the run was in a scratch worktree under `/private/tmp`, which Docker Desktop does not share, so the container found its mounted operator folder empty; from the main checkout, with identical code, `test_deploy.py` passes 136 of 136. The run on 229400ba, from the main checkout: 28232 passed, 5 skipped in 1:39:36, exit 0. CI run 52035535614 on 229400ba: completed, success, 1h13m59s |
 
 ## Definition of good enough
 
 | Item | Verdict | Evidence |
 |---|---|---|
 | D-1 to D-10 exist | met | Above |
-| R-1 to R-15 hold on a fresh reviewer's report and the battery | met but R-15, pending | Above; the full review's two halves (14:33 to 14:53) |
+| R-1 to R-15 hold on a fresh reviewer's report and the battery | met, R-15 included (229400ba) | Above; the full review's two halves (14:33 to 14:53) |
 | Every finding fixed, or ruled out of scope with a reason | met | Section "Reviews and rework"; nothing ruled out of scope |
-| The ACE recommends acceptance in D-10 | met, conditional on R-15 | Section "Recommendation" |
+| The ACE recommends acceptance in D-10 | met; R-15 holds (229400ba) | Section "Recommendation" |
 
 ## Non-goals and scope
 
@@ -244,7 +244,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 
 | Gap | Disposition | Reason or follow-up |
 |---|---|---|
-| R-15: the full check and Linux CI on the final head | Pending | The ACE cites both outputs in the R-15 row before he is asked to accept |
+| R-15: the full check and Linux CI on the final head | Met | The R-15 row cites both outputs, on 229400ba |
 | `README.md`, two citations of this file said "(D-10, to be written)" | Fixed (a95a807b) | A records edit by the ACE, now that D-10 exists |
 | CON-26, CON-29 and CON-34 untraced (R-8's reading, 12:28) | Accept as is | The method, the physical level, and a statement realised at the logical level; none is a statement of function here |
 | Separation of duty has no slot (trial C) | Accept as is, noted for him | Item 8 of "For his attention" |
@@ -267,7 +267,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 - Every finding listed under "Reviews and rework" is recorded as fixed in `WP14c-decisions.md`. Where a row names a re-check (E4d, S4, the full review), it confirmed the fixes. The surrogate wording's re-check found two seams, fixed and then inside the clean-up review's scope; that review's own re-check converged (70854706), as did the audit batch's re-check and convergence check.
 - No non-goal was touched.
 
-The condition is R-15: `scripts/check.sh --full` must pass, and Linux CI must be green, on the final head of `dev`, which includes D-10. *ACE to complete: R-15 confirmed at head ____, with ____ (check output) and ____ (CI run).*
+The condition is R-15: `scripts/check.sh --full` must pass, and Linux CI must be green, on the final head of `dev`, which includes D-10. R-15 is confirmed at head 229400ba: `scripts/check.sh --full` gave 28232 passed, 5 skipped, 71 warnings in 1:39:36 for the byoo tests and 5759 passed, 26 skipped for scat-tools (equal to its baseline), ruff clean, exit 0; and Linux CI on `dev` for 229400ba (`gh run list --branch dev`, run 52035535614) completed with success in 1h13m59s.
 
 **What he decides.** One act: acceptance of WP14c as it stands, conditional on R-15. FA-1 is carried in WP14d, by his ruling. Accepting keeps the provenance items (item 16), approves amendments A-1 to A-13 and takes the readings under "For his attention" as noted, unless he names an exception. Striking a provenance item removes that entry and its traces, and nothing else.
 

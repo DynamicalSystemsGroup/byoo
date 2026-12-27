@@ -37,12 +37,19 @@ flowchart LR
     b8 -- "held → held_after: Held" --> b9
     b9 -- "events → events: Events" --> b10
     b4 -- "reports → reports: Reports" --> b9
-    b7 -. "world: world → world: World" .-> b4
-    b7 -. "world: world → world: World" .-> b7
-    b8 -. "held: held → held: Held" .-> b2
-    b8 -. "held: held → held: Held" .-> b4
-    b8 -. "held: held → held: Held" .-> b7
-    b8 -. "held: held → held: Held" .-> b8
+    subgraph prev ["step n−1"]
+        p0["land<br/>previous step"]
+        p1["advance<br/>previous step"]
+    end
+    p0 -. "world: world → world: World" .-> b4
+    p0 -. "world: world → world: World" .-> b7
+    p1 -. "held: held → held: Held" .-> b2
+    p1 -. "held: held → held: Held" .-> b4
+    p1 -. "held: held → held: Held" .-> b7
+    p1 -. "held: held → held: Held" .-> b8
+    style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
+    classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
+    class p0,p1 previous
     classDef abstract fill:#eeeeee,stroke:#555555
     classDef concrete fill:#dde8f6,stroke:#2b5797
     classDef bound fill:#f6eedd,stroke:#97652b
