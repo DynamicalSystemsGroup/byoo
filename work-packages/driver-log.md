@@ -498,3 +498,13 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **CI:** green on 229400ba (1h14m) and on 4c3ea5f5 (1h5m). Four record-only heads after 229400ba cancelled their own runs; acceptable, since the content was gated on 229400ba. The full check on 229400ba is at 91%, cited in R-15 by the PM when it ends.
 - **Stale state:** one worktree (the main checkout); no stray processes of mine beyond the full check; review agents finished. The PM was spawned at 21:2x with fresh context, so no rotation.
 - **Strategy:** holds. WP14d runs overnight under the PM, in the driver log's order, units of about 600 lines, fresh reviews, one push per finished unit.
+
+## Step-back, Sat 26 Dec 2026, 23:23 (ACE)
+
+- **Merged to main:** none. **On dev, two hours:** 17 commits; WP14d units U1 to U17 (about 20 units), 63 files and about 16,400 lines under `spec/logical`, `tests/logical` and `notes/mission-2/logical`.
+- **Done in WP14d:** A-1 to A-13 applied; D-10, D-1, D-2, D-3 records; the FA-1 step, reads, executes and the processor pattern; five examples reduced to slots; the binding seam and emulated world; seat views; the time-salient tank (R-17); crew in the loop (R-16); the placement guide (D-11, R-18); the step figures' cross-step wires fixed (looked at by the ACE). **Left:** D-7 terms check, D-8 trace, D-9 review, R-15 on the final head. Remaining work is going down.
+- **Rounds:** no unit reached a third round; no re-cut. **Sizes:** several bundles exceed the bound (cbb67f0a, 3,745 lines for three units). Rule re-stated to the PM: about 600 lines of non-test code a unit, one fresh review a unit.
+- **Rework:** a security review flagged deferred-job tickets collectable across cases; fixed by binding jobs to their case (2ed4f207), the physical-level item recorded in D-2.
+- **CI:** green on ec24afda, 00a6a3a7 (53m46s) and the driver-log head; running on 6a78af2e, U17 queued. No red.
+- **Stale state:** one worktree; branches dev and main only; scratch 207 MB (figures and logs, kept until the review). The PM has run about 2 h with delegated units; asked to keep the board re-entry-ready and to call for rotation at a quiet point.
+- **Strategy:** holds. This record is committed locally and rides the PM's next push, so as not to cancel the running CI.
