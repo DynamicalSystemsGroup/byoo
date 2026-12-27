@@ -4,7 +4,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 
 ## Preamble
 
-**What byoo does, in one sentence: it overlays a potential game onto a fieldsite to coordinate behaviour.** The game is laid over existing practice and does not replace it. The site is surveyed before the game is designed.
+**What byoo does, in one sentence: it overlays a potential game onto a fieldsite to coordinate behaviour.** The game is laid over existing practice and does not replace it. The site is surveyed before the game is designed. An overlay gives the potential only if it brings the game's **machinery**, the procedures players actually use. When the players build and revise that machinery themselves, it is **terraforming**: the game made by you.
 
 **One thread: the game.** Every term is about a game: how it is played, how it is built, and what its rules guarantee. A game is designed by a game designer, adopted by governance, provisioned by a custodian, and played by players.
 
@@ -37,6 +37,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **stakeholder** | Anyone the game in play affects. The four roles are stakeholders, and so are those affected by its outcomes | | |
 | **play** | The moves players make and the changes they cause, step by step. Fast | | interaction, behaviour |
 | **revision** | A change to a game, written, adopted and released through configuration management. It produces a new game version. Slow | Ostrom's collective-choice level (*Governing the Commons*, 1990) | rule change, governance action |
+| **terraforming** | Revision done by the players themselves: the people whose behaviour the game coordinates build and revise its machinery | Rennie, ethnography of SourceCred (*Digital Culture & Society*, 2024). The "by you" in byoo | self-governance (in this sense) |
 | **regularity** | A pattern that the tracked data of play shows holding over time | Observed; compare *guarantee* | institution (observed) |
 | **rules-in-use** | How players actually behave: norms, workarounds and habits beyond what the game's rules require | Ostrom, Gardner and Walker (1994). byoo never encodes them | shared strategies, norms |
 | **validation** | Judging whether the game in play serves its goals in its fieldsite. Done by people | Compare *verification* | |
@@ -79,6 +80,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **action situation** | What one player faces at one moment: what it can see, what it can do now, and the machinery that turns its choice into a carried-out move | Ostrom's term (*Understanding Institutional Diversity*, 2005), made precise per player | situation (local) |
 | **listing** | The actions a player may take now, each with its relevant information | What the player sees of its action situation | |
 | **relevant information** | What an action declares it needs read, shown or computed before a player chooses | | |
+| **machinery** | The working procedures of a game that turn a player's choice into a carried-out move: the step, the hookups and their checks, served to players as executable SOPs (an MCP server) | Without it, an overlay is a description, and the potential does not hold | SOP (in prose) |
 | **step** | One turn of play: a player's request checked, decided, applied and tracked | | |
 | **case** | One item moving through the stages of play, such as one order or one ticket | | |
 
