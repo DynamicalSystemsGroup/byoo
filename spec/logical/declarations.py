@@ -23,9 +23,9 @@ FORMS = ("elementwise", "directional", "inform only")
 
 
 def nonneg(raw: object) -> float | None:
-    """The usual cond_i: a non-negative number read as a real; anything else is malformed (None)."""
+    """The usual cond_i: a non-negative number, returned as given (its type kept); anything else is malformed (None)."""
     ok = isinstance(raw, int | float) and not isinstance(raw, bool) and raw >= 0
-    return float(raw) if ok else None  # type: ignore[arg-type]
+    return raw if ok else None  # type: ignore[return-value]
 
 
 @dataclass(frozen=True)
@@ -192,6 +192,17 @@ class ClassDecl:
         The couplings null beyond those that touch a null part (``"C-K2"`` is the positions-only class).
     sigma_reads
         ``"all"`` if the checks read every position, ``"case"`` if only the proposal's case.
+    token_reads
+        ``"action"`` if the state check relies on the records of its action's conditions (K_phi of the
+        action's guards), ``"class"`` if on those of every action's: a class whose guard-less actions
+        still go stale on a record another action's guard reads (the minimal class).
+    not_evaluated
+        The reason a rule check gives when the state check refused, so that no estimate was computed.
+        The default is the base's wording; a class whose example words it otherwise declares it here.
+    measurement_case
+        The kind of refusal intake gives the measurement ``a_y`` when it is proposed with a case or
+        parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
+        ``"case not held"``, which is declared here (parameters stay malformed).
     """
 
     name: str
@@ -205,6 +216,9 @@ class ClassDecl:
     events: tuple[EventKind, ...] = ()
     off: tuple[str, ...] = ()
     sigma_reads: str = "all"
+    token_reads: str = "action"
+    not_evaluated: str = "an earlier check refused"
+    measurement_case: str = "malformed draft"
 
     @property
     def coupled(self) -> bool:
@@ -224,13 +238,54 @@ class ClassDecl:
         names = {k for _, n in action.guards for k in self.condition(n).reads}
         return sorted(names) if self.coupled else []
 
-    def reads(self, action: str | None = None) -> set[str]:
-        """The variables a sensor reads: K_phi (all actions' for None), and the losses' for a rule's action."""
+    def phi_reads_all(self) -> list[str]:
+        """K_phi over every action's guards, sorted: nothing with C-K2 null."""
+        return sorted({k for a in self.actions for k in self.phi_reads(a)})
+
+    def _observed(self, action: Action | None, params: Mapping[str, object] | None) -> set[str]:
+        """The variables the log rules observe (C-K6) for events this action can raise.
+
+        A rule's event kind is raised by: an action trigger (that action), a variable trigger (a landed
+        write of the variable: with ``params`` its Wr, or the fixed ``wr``, or none for an action that
+        declares no write values; unknown, so read, when its values need the parameters),
+        a stage trigger (any landing) or no declared kind (an E_B kind, raised by any action).
+        """
+        kinds = {k.kind: k for k in self.events}
+        out: set[str] = set()
+        for r in self.logging or ():
+            if (k := kinds.get(r.kind)) is None:
+                out |= set(r.observed)
+            elif action is None:
+                continue  # the measurement raises no E_P event
+            elif k.stage:
+                out |= set(r.observed)
+            elif k.action is not None:
+                if action.name == k.action:
+                    out |= set(r.observed)
+            elif action.wr is not None or params is not None or action.values is None:
+                if k.variable in action.written(params or {}):
+                    out |= set(r.observed)
+            else:
+                out |= set(r.observed)
+        return out
+
+    def reads(
+        self, action: str | None = None, params: Mapping[str, object] | None = None
+    ) -> set[str]:
+        """The variables a sensor reads: K_phi (all actions' for None), the losses' for a rule's action, and
+        the variables the log rules observe for the events the action can raise (C-K6).
+
+        ``params`` make Wr exact for a variable-triggered event; without them it is read when not fixed.
+        """
         one = self.action(action) if action else None
         acts = [one] if one else list(self.actions)
         out = {k for a in acts for k in self.phi_reads(a)}
         if self.metric and (action == A_Y or (one and one.rule)):
             out |= set(self.metric.variables)
+        if action is None:
+            out |= {k for r in self.logging or () for k in r.observed}
+        else:
+            out |= self._observed(one, params)
         return out
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:

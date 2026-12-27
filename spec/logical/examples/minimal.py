@@ -92,10 +92,11 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
         conditions,
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
         off=() if coupled else ("C-K2",),
+        token_reads="class",
     )
 
 
-def board(desk: Desk) -> components.step.LoopBinding:
+def board(desk: Desk) -> components.LoopBinding:
     """The desk's slots on the board of the declarations in ``desk.review``."""
     return components.board(
         desk.review,

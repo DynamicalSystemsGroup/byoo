@@ -19,6 +19,7 @@ from functional.model import Filling, NullFill
 from logical import step
 from logical.declarations import A_Y, ClassDecl, EventKind
 
+LoopBinding = step.LoopBinding
 LANDED = ("landed", "no write")
 Fill = Callable[[Mapping[str, object]], dict]
 STRONG = {"MUST": False, "MUST NOT": True, "SHOULD": False, "SHOULD NOT": True}
@@ -65,7 +66,8 @@ def intake(d: ClassDecl) -> Fill:
     def fill(i: Mapping) -> dict:
         dr, found, a = i["draft"], [], d.action(i["draft"].action)
         if d.metric and dr.action == A_Y:
-            found = [("malformed draft", A_Y)] if dr.params or dr.case is not None else []
+            found = [("malformed draft", A_Y)] if dr.params else []
+            found = found or ([(d.measurement_case, A_Y)] if dr.case is not None else [])
         elif a is None:
             found = [("undeclared action", dr.action)]
         elif not set(dr.params) <= a.params or (a.valid and not a.valid(dr.params)):
@@ -138,7 +140,9 @@ def state_check(d: ClassDecl) -> Fill:
                     "cannot be determined" if v is None else "not met" if soft else "not permitted"
                 )
                 (warn if soft else found).append((kind, phi.name))
-        keys = [(u.case, k) for k in d.phi_reads(a)]
+        keys = [
+            (u.case, k) for k in (d.phi_reads_all() if d.token_reads == "class" else d.phi_reads(a))
+        ]
         tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
         reads = {
             "positions": x.positions if d.sigma_reads == "all" else {u.case: at},
@@ -233,7 +237,7 @@ def rule_check(d: ClassDecl) -> Fill:
         if isinstance(est, ex.Ruling):  # a malformed oracle output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
-            return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
+            return {"verdict": ex.Ruling("not evaluated", (d.not_evaluated,))}
         r = a.rule
         if r.form == "elementwise":
             holds = all(x <= 0 for x in est.delta)
@@ -362,7 +366,7 @@ def board(
     actuators: Fill,
     processors: Fill | None = None,
     custodian: Custodian,
-) -> step.LoopBinding:
+) -> LoopBinding:
     """The binding of a class's declarations and an instance's bound slots: the class wires nothing.
 
     Parameters
@@ -383,6 +387,10 @@ def board(
     """
     if d.logging is not None and custodian.pipeline is None:
         raise ValueError(f"{d.name!r} declares logging: the custodian needs a pipeline")
+    if d.logging is None and custodian.pipeline is not None:
+        raise ValueError(
+            f"{d.name!r} declares no logging: a bound logging pipeline has nothing to run (drop it, or declare logging rules)"
+        )
     binds: dict[str, object] = {
         "request": "the agent",
         "disturbance input": "the world and the systems",

@@ -4,7 +4,8 @@ import re
 from pathlib import Path
 
 import pytest
-from functional import byoo
+from functional import byoo, figures
+from functional import influence as inf
 from functional.diagram import mermaid
 
 FIGURES = Path(__file__).resolve().parents[2] / "notes/mission-2/functional/figures"
@@ -50,4 +51,40 @@ def test_each_cross_wire_once_from_previous_step_to_consumer(key, source):
     for c in step.cross:
         found = [e for e in dotted if e[2].startswith(f"{c.name}:") and e[4] == ids[c.target.name]]
         assert len(found) == 1
+    assert "step n−1" in text
+
+
+def influence_texts() -> dict[str, str]:
+    return {
+        "generated": figures.influence(),
+        "file": (FIGURES / "influence.mmd").read_text(encoding="utf-8"),
+    }
+
+
+@pytest.mark.parametrize("source", ["generated", "file"])
+def test_influence_no_self_loop_and_no_dangling_edge(source):
+    nodes, edges = parse(influence_texts()[source])
+    assert edges
+    for a, _, _, _, b in edges:
+        assert a != b
+        assert a in nodes
+        assert b in nodes
+
+
+@pytest.mark.parametrize("source", ["generated", "file"])
+def test_influence_lagged_arcs_drawn_from_a_previous_step_stub(source):
+    text = influence_texts()[source]
+    _, edges = parse(text)
+    stubs = {a for a, *_ in edges if re.fullmatch(r"p\d+", a)}
+    lagged = [a for a in inf.ARCS if a.lag.steps >= 1]
+    from_stub = [e for e in edges if e[0] in stubs]
+    assert len(from_stub) == len(lagged)
+    for a in lagged:
+        target = figures.node_id(a.target)
+        assert (
+            sum(1 for e in from_stub if e[4] == target and e[2].startswith(a.paths[0].wires[0]))
+            == 1
+        )
+    # every other edge runs between real nodes of one slice (or the n-or-earlier arc)
+    assert all(not re.fullmatch(r"p\d+", b) for *_, b in edges)
     assert "step n−1" in text

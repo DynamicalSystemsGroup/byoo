@@ -31,20 +31,25 @@ flowchart TB
     subgraph loss ["loss plate, i = 1, …, m"]
         N27{"N-27 · L_i(ex(x_{n+1}))<br/>loss evaluation of slice n+1"}
     end
-    N21 -. "CL-1, from n−1" .-> N5
-    N20 -. "CL-2, from n−1" .-> N5
+    subgraph prev ["step n−1"]
+        p0["N-21 · (σ_{n+1}, y_{n+1})<br/>previous step"]
+        p1["N-20 · ξ_{n+1}<br/>previous step"]
+        p2["N-26 · the result<br/>previous step"]
+    end
+    p0 -. "CL-1, from n−1" .-> N5
+    p1 -. "CL-2, from n−1" .-> N5
     N5 -. "CL-3, from n or earlier" .-> N6
-    N26 -. "CL-4, from n−1 or earlier" .-> N6
+    p2 -. "CL-4, from n−1 or earlier" .-> N6
     N4 -- "W-2" --> N7
     N6 -- "W-2" --> N7
-    N21 -. "W-49, from n−1" .-> N7
+    p0 -. "W-49, from n−1" .-> N7
     N4 -- "W-1" --> N8
     N7 -- "W-3" --> N8
     N8 -- "W-11" --> N9
     N7 -- "W-5" --> N10
     N8 -- "W-13" --> N10
-    N20 -. "W-47, from n−1" .-> N10
-    N21 -. "W-50, from n−1" .-> N10
+    p1 -. "W-47, from n−1" .-> N10
+    p0 -. "W-50, from n−1" .-> N10
     N7 -- "W-6" --> N11
     N9 -- "W-15" --> N11
     N10 -- "W-17 [C-K1]" --> N11
@@ -67,16 +72,16 @@ flowchart TB
     N18 -- "W-33" --> N19
     N2 -- "W-37" --> N19
     N3 -- "W-37" --> N19
-    N20 -. "W-48, from n−1" .-> N19
-    N21 -. "W-51, from n−1" .-> N19
+    p1 -. "W-48, from n−1" .-> N19
+    p0 -. "W-51, from n−1" .-> N19
     N18 -- "W-33" --> N20
     N2 -- "W-37" --> N20
     N3 -- "W-37" --> N20
-    N20 -. "W-48, from n−1" .-> N20
-    N21 -. "W-51, from n−1" .-> N20
+    p1 -. "W-48, from n−1" .-> N20
+    p0 -. "W-51, from n−1" .-> N20
     N18 -- "W-34" --> N21
     N19 -- "W-38" --> N21
-    N21 -. "W-52, from n−1" .-> N21
+    p0 -. "W-52, from n−1" .-> N21
     N8 -- "W-12" --> N22
     N9 -- "W-16" --> N22
     N10 -- "W-53" --> N22
@@ -92,6 +97,9 @@ flowchart TB
     N19 -- "W-40" --> N26
     N20 -- "W-47 → W-26 [C-K3] → W-27 → W-28" --> N27
     N21 -- "W-50 → W-25 [C-K4:binding] → W-27 → W-28" --> N27
+    style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
+    classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
+    class p0,p1,p2 previous
     classDef chance fill:#f6eedd,stroke:#97652b
     class N1,N2,N3,N4 chance
     classDef decision fill:#dde8f6,stroke:#2b5797

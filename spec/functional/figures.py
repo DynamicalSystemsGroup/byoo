@@ -75,7 +75,8 @@ def influence() -> str:
     Returns
     -------
     str
-        Mermaid source. Arcs within a slice are solid; arcs from an earlier slice are dotted.
+        Mermaid source. Arcs within a slice are solid; arcs from an earlier slice are dotted and run from
+        a stub of their source in the group ``step n−1``.
     """
     lines = [f"%% {SOURCE}", "flowchart TB"]
 
@@ -91,13 +92,29 @@ def influence() -> str:
         lines.append(f'    subgraph {plate} ["{title}"]')
         lines += [draw(nid, "        ") for nid, n in inf.NODES.items() if n.plate == plate]
         lines.append("    end")
+    # An arc from an earlier slice is drawn from a stub of its source in a group "step n−1", so that no
+    # arc is a self-loop and none spans the diagram; an arc of the same slice joins the nodes.
+    earlier = [a.source for a in inf.ARCS if a.lag.steps >= 1]
+    stub = {nid: f"p{i}" for i, nid in enumerate(dict.fromkeys(earlier))}
+    if stub:
+        lines.append('    subgraph prev ["step n−1"]')
+        for nid, sid in stub.items():
+            lines.append(
+                f'        {sid}["{nid} · {plain(inf.NODES[nid].variable)}<br/>previous step"]'
+            )
+        lines.append("    end")
     for a in inf.ARCS:
         text = " | ".join(path_text(p) for p in a.paths)
         if a.lag == inf.Lag():
             lines.append(f'    {node_id(a.source)} -- "{text}" --> {node_id(a.target)}')
         else:
             text += f", from {when(a.lag)}"
-            lines.append(f'    {node_id(a.source)} -. "{text}" .-> {node_id(a.target)}')
+            source = stub[a.source] if a.lag.steps >= 1 else node_id(a.source)
+            lines.append(f'    {source} -. "{text}" .-> {node_id(a.target)}')
+    if stub:
+        lines.append("    style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3")
+        lines.append("    classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3")
+        lines.append(f"    class {','.join(stub.values())} previous")
     for kind in inf.Kind:
         lines.append(f"    classDef {kind.value} {STYLES[kind]}")
         members = [node_id(nid) for nid, n in inf.NODES.items() if n.kind is kind]
