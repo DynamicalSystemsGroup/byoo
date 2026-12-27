@@ -1,6 +1,6 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 13:05. It accounts for the chief engineer's rulings and directions of that day, through 13:03 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 13:29. It accounts for the chief engineer's rulings and directions of that day, through 13:21 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -66,6 +66,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). Admissibility depends only on the state of play, never on who is moving; permissibility depends on who is moving, through the roles. The rules handle how the two meet, and keep track of where each case stands. These are the written rules; how people actually behave can differ | same |
 | **role** | a part someone plays; a job | A position in the game. It sets which actions are permissible for the player who holds it, so permission attaches to players through roles. A game with no role differentiation has one role, held by every identified player. The roles slot also holds players' identity: who each one is, and which roles they hold. If it leaves identity empty, identity is inherited from the systems the game acts on, such as the accounts people already have there. A game with no roles slot at all is *permissionless* | narrower |
 | **case** | one instance of something to handle | One item moving through the stages of play, such as one order or one request | same |
+| **stage** | a step in a process | One of the named steps a case moves through, as the rules lay them out. The stage decides which actions are afforded, and each stage limits what may be written | same |
 | **session** | a period of use | A bounded sequence of related activity by one player in the game: it is started and ended, and what happens in it belongs together; the player may be a participant acting directly or through an assistant or agent. Its natural implementation is a session in the AI engineering sense, such as a conversation or an agent run, but byoo does not define it that way | same |
 | **call** | a request | One request to the game: a look at the listing, or a move | same |
 | **listing** | a list | The actions a player may take now, with what it needs to see to choose | narrower |
