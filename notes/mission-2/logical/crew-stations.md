@@ -40,7 +40,7 @@ The inputs are the class's declarations only: $R$, $\mu$, $\Gamma$; the actions 
 ### 2.2 The same, pseudo-formally
 
 $$
-\mathrm{Kn}(r, s) = \{\, \iota \in A \cup \mathrm{Pl} \cup \{a_y\} : (r, \iota, s) \in \Gamma^{\ast} \,\}, \qquad s \in S_\varnothing .
+\mathrm{Kn}(r, s) = \{\, a \in A \cup \mathrm{Pl} \cup \{a_y\} : (r, a, s) \in \Gamma^{\ast} \,\}, \qquad s \in S_\varnothing .
 $$
 
 $$
@@ -48,14 +48,18 @@ $$
 $$
 
 $$
-\mathrm{Rel}_a^{0} = \{\sigma\} \cup \mathrm{Wr}(a) \cup \bigcup_{(\cdot,\, \varphi) \in \mathrm{guard}(a)} \Big( K_\varphi \cup \big[\{y\} \text{ if } \varphi \text{ reads } y\big] \Big), \qquad \mathrm{Rel}_a = \begin{cases} \text{declared } \mathrm{Rel}_a & \text{if declared} \\ \mathrm{Rel}_a^{0} & \text{otherwise.} \end{cases}
+\mathrm{Rel}_a^{0} = \{\sigma\} \cup \mathrm{Wr}(a) \cup \bigcup_{(\cdot,\, \varphi) \in \mathrm{guard}(a)} \Big( K_\varphi \cup \big[\{y\} \text{ if } \varphi \text{ reads } y\big] \Big), 
+$$
+
+and $\mathrm{Rel}_a$ is $\mathrm{Rel}_a^{0}$, except that a $\mathrm{Rel}_a$ the class declares replaces it whole.
+
 $$
 
 $$
-\mathrm{Panel}(r, s) = \bigcup_{\iota \,\in\, (\mathrm{Kn}(r, s) \setminus \{a_y\}) \,\cup\, (\mathrm{Kn}(r, \varnothing) \cap \{a_y\})} \mathrm{Rel}_\iota \;\subseteq\; K \cup \{\sigma, y\}.
+\mathrm{Kn}^{\ast}(r, s) = \big(\mathrm{Kn}(r, s) \setminus \{a_y\}\big) \cup \big(\mathrm{Kn}(r, \varnothing) \cap \{a_y\}\big), \qquad \mathrm{Panel}(r, s) = \bigcup_{a \,\in\, \mathrm{Kn}^{\ast}(r, s)} \mathrm{Rel}_a \;\subseteq\; K \cup \{\sigma, y\}.
 $$
 
-For the measurement the default is $\mathrm{Rel}_{a_y}^{0} = \{y, \sigma\}$, since $a_y$ writes $y$ and has no guards (spec 2.3, 4.6). For an actor, $\mathrm{View}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} (\mathrm{Kn}, \mathrm{Live}, \mathrm{Panel})(r, s)$. Each map is a finite union and intersection of declared sets, so the view is computable from a class with no instance, and a change to one grant or one $\mathrm{Rel}_a$ changes only the views it enters.
+For the measurement the default is $\mathrm{Rel}_a^{0} = \{y, \sigma\}$ for $a = a_y$, since $a_y$ writes $y$ and has no guards (spec 2.3, 4.6). For an actor, $\mathrm{View}(\alpha, s) = \bigcup_{r \in \rho(\alpha)} (\mathrm{Kn}, \mathrm{Live}, \mathrm{Panel})(r, s)$. Each map is a finite union and intersection of declared sets, so the view is computable from a class with no instance, and a change to one grant or one $\mathrm{Rel}_a$ changes only the views it enters.
 
 What the panel contains. A panel names variables, and a read returns their values: for the case in question, the observation's records for the variables in $K$ with each record's token, source and time (spec 1.1; C-B1.5), the position $\sigma_c$, and $y$ with $\mathrm{idx}(y)$, which are exact (spec 1.2). Other cases' records and positions reach the panel only where a condition or loss declares them (spec 1.1; DEP-6). The values are the belief's, never the world's (CON-6), and may be stale (CON-8); the token and time let the seat see how old.
 
@@ -111,7 +115,7 @@ The estimate of step 2 and the measurement of step 5 never feed each other: no p
 
 For a candidate whose action is under a rule the values are those the step computes (R-9); otherwise they follow spec 2.3's formula, so the estimate is available for any considered action (FR-28 as amended), not only the actions in $\operatorname{dom}(\mathrm{rule})$. The several results come back together, one per candidate, on W-54 to reply and then, as the actor's own result, to its next request on CL-4. They may be recorded as the justification of the choice through W-55 and a logging rule or the verbose mode (CON-20; 18:35).
 
-**A worked what-if,** from the game example (`spec/functional/examples/game.py`): worker $\mathit{ana}$, losses (remaining, waiting, defects), weights $\nu = (2, 1, 2)$. Case c1 is at doing with no defects, c2 is at queued, and $L(\hat x) = (5, 0, 0)$. She considers two candidates, both afforded and permitted by the first stage:
+**A worked what-if,** from the game example (`spec/functional/examples/game.py`): worker ana, losses (remaining, waiting, defects), weights $\nu = (2, 1, 2)$. Case c1 is at doing with no defects, c2 is at queued, and $L(\hat x) = (5, 0, 0)$. She considers two candidates, both afforded and permitted by the first stage:
 
 | Candidate | $\hat L$ | $\Delta$ | $\nu^{\top}\Delta$ | Reading |
 |---|---|---|---|---|
@@ -184,7 +188,7 @@ The table gives, for the examples that declare roles, each role at each position
 
 ### 7.2 The measurement knob
 
-A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement at every position. Its default panel is $\{y, \sigma\}$, which is added to each of the role's rows above. The last column shows the variables the losses read ($\beta_i$), which observe reads for the measurement but which the default $\mathrm{Rel}_{a_y}$ does not name (flagged, section 9).
+A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement at every position. Its default panel is $\{y, \sigma\}$, which joins the role's panel (`ClassDecl.panel`) and is shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the losses read ($\beta_i$), which observe reads for the measurement but which the default $\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 9).
 
 | Example | Role | Measurement panel | Loss inputs read, not in the default panel |
 |---|---|---|---|
@@ -206,6 +210,8 @@ A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement a
 - **minimal** declares no role policy. It has the one seat $\mathrm{none}$ (spec 2.5), holding every action it affords, and is not in the table.
 
 ### 7.4 The checking script and its output
+
+**The check today.** The generator `logical.seats` derives these tables from the logical declarations, and `tests/logical/test_logical_seats.py` is the check against them (the 25 seat rows and the 7 measurement rows). The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
 
 The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `seats.py` in a scratch directory, as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.
 

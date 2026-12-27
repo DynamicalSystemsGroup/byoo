@@ -299,6 +299,8 @@ The two named open items first, then each of spec 7.3's fourteen rows. A *(defau
 
 Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (rows 1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14) and two physical level (rows 4, 9); none left open.
 
+**Jobs of the hosted processors.** *Physical level:* for the hosted processors' jobs, tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
+
 ## 8. Flagged
 
 Items for the chief engineer or the ACE, not settled by a default here.

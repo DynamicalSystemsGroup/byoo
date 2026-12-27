@@ -357,6 +357,29 @@ def test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_
     assert x["held"].sigma == g.x0()["held"].sigma and x["held"].y is None
 
 
+def jobs_scoped(case, **now):
+    return processors.Scoped("x", (processors.Item(None, case, now),), {})
+
+
+def test_logical_fa1_a_job_is_collected_only_by_the_case_it_was_started_for():
+    jobs = processors.Jobs(lambda params: ("result", params["seed"]))
+    (ticket,) = jobs.start(jobs_scoped("A", seed=1))
+    assert jobs.ask(jobs_scoped("A", job=ticket)) == (("result", 1),)
+    wrong = jobs.ask(jobs_scoped("B", job=ticket))
+    assert wrong == ("unknown job",)
+    assert wrong == jobs.ask(jobs_scoped("B", job="job-none"))  # no oracle on which tickets exist
+
+
+def test_logical_fa1_a_case_less_job_is_collected_only_case_less_and_a_cased_job_not_case_less():
+    jobs = processors.Jobs(lambda params: params["seed"])
+    (none_ticket,) = jobs.start(jobs_scoped(None, seed=7))
+    (a_ticket,) = jobs.start(jobs_scoped("A", seed=8))
+    assert jobs.ask(jobs_scoped(None, job=none_ticket)) == (7,)
+    assert jobs.ask(jobs_scoped("A", job=none_ticket)) == ("unknown job",)
+    assert jobs.ask(jobs_scoped(None, job=a_ticket)) == ("unknown job",)
+    assert jobs.ask(jobs_scoped("A", job=a_ticket)) == (8,)
+
+
 def test_logical_fa1_the_battery_is_the_same_direct_or_through_a_later_execute():
     _, (_, _, _, ev) = battery()
     x = g.x0()

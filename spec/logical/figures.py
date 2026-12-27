@@ -1,6 +1,6 @@
 """The logical figures (WP14d, D-6, R-11, R-12), generated from the FA-1 step, the board and the loop.
 
-Three files in ``notes/mission-2/logical/figures/``, never edited by hand:
+Eight files in ``notes/mission-2/logical/figures/``, never edited by hand:
 
 ``stage-view.mmd``
     The FA-1 step by the stages of the functional spec's 4.1. A block is a socket drawn by the board's
@@ -12,6 +12,10 @@ Three files in ``notes/mission-2/logical/figures/``, never edited by hand:
     drawn from a node of the previous step.
 ``gds-spec.mmd``
     gds-viz's figure of the GDSSpec that :mod:`functional.gds_bridge` builds from the step and verifies.
+``seat-view-<example>.mmd``
+    The seat view of each role-bearing example (letters, eligibility, traceability, game, sensing), derived by
+    :mod:`logical.seats` from the class's declarations: per role, the knobs at each position by kind and the
+    panel as its instruments.
 
 It runs as a module from the repository root::
 
@@ -27,6 +31,7 @@ import argparse
 import sys
 from collections import defaultdict
 from collections.abc import Callable, Sequence
+from functools import partial
 from pathlib import Path
 
 import gds_viz
@@ -34,7 +39,8 @@ from functional.diagram import cross_step_lines
 from functional.gds_bridge import build
 from functional.model import Block
 
-from logical import board
+from logical import board, seats
+from logical.examples import eligibility, game, letters, sensing, traceability
 from logical.step import STEP, WIRES
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -301,10 +307,34 @@ def gds_spec() -> str:
     return gds_viz.spec_to_mermaid(spec) + "\n"
 
 
+# The seat views.
+
+SEAT_EXAMPLES = {
+    "letters": letters.letters,
+    "eligibility": eligibility.eligibility,
+    "traceability": traceability.trace,
+    "game": game.work_queue,
+    "sensing": sensing.watch,
+}
+"""The role-bearing examples, by the name their figure carries (``minimal`` declares no roles)."""
+
+
+def seat_view(example: str) -> str:
+    """Return the seat view of a role-bearing example as Mermaid, derived by :mod:`logical.seats`.
+
+    Returns
+    -------
+    str
+        A box per role, a node per position the role holds a knob at, with the knobs by kind and the panel.
+    """
+    return seats.seat_diagram(SEAT_EXAMPLES[example](), f"Seat view: {example}")
+
+
 FIGURES: dict[str, Callable[[], str]] = {
     "stage-view.mmd": stage_view,
     "loop.mmd": loop,
     "gds-spec.mmd": lambda: f"%% {SOURCE}\n" + gds_spec(),
+    **{f"seat-view-{n}.mmd": partial(seat_view, n) for n in SEAT_EXAMPLES},
 }
 """Each figure's file name and the function that renders it."""
 

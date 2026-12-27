@@ -390,6 +390,9 @@ def execute(
     )
 
 
+_UNKNOWN = object()
+
+
 class Jobs:
     """The custodian-hosted processor of a long-running run: it holds each job, and a later execute asks it.
 
@@ -399,16 +402,24 @@ class Jobs:
 
     def __init__(self, run: Callable[[Mapping[str, object]], object]) -> None:
         self.run = run
-        self.held: dict[str, object] = {}
+        self.held: dict[str, tuple[str | None, object]] = {}
 
     def start(self, s: Scoped) -> tuple:
         """Execute 1: start a job per item and return its ticket."""
         tickets = []
         for it in s.items:
             tickets.append(ticket := f"job-{len(self.held)}")
-            self.held[ticket] = self.run(it.now)
+            self.held[ticket] = (it.case, self.run(it.now))
         return tuple(tickets)
 
     def ask(self, s: Scoped) -> tuple:
-        """Execute 2: ask the processor for each item's job (``job`` is the ticket) or say it is unknown."""
-        return tuple(self.held.get(it.now["job"], "unknown job") for it in s.items)
+        """Execute 2: ask the processor for each item's job (``job`` is the ticket) or say it is unknown.
+
+        A job is bound to the case it was started for (``None`` for a case-less item): collecting it is a read and
+        stays inside the asker's scope. A ticket of another case answers as a ticket that does not exist.
+        """
+        out = []
+        for it in s.items:
+            case, result = self.held.get(it.now["job"], (None, _UNKNOWN))
+            out.append(result if result is not _UNKNOWN and case == it.case else "unknown job")
+        return tuple(out)

@@ -332,10 +332,6 @@ def test_a_stale_glossary_file_fails_the_check_mode(terms, tmp_path):
 
 # --- The symbols of the records and the docstrings -----------------------------------------------------
 
-# crew-stations.md's mathematics has four defects that are not this unit's to edit: a `cases` environment, `\iota` and
-# `a_y` inside scripts, and `\mathit{ana}`. The strict xfail turns into a failure when the record is fixed.
-DEFECTIVE = "crew-stations.md"
-
 
 def docstrings() -> str:
     out = []
@@ -355,9 +351,7 @@ def docstrings() -> str:
         "FA-1.md",
         "board.md",
         "boundaries.md",
-        pytest.param(
-            DEFECTIVE, marks=pytest.mark.xfail(strict=True, reason="four unbound atoms in D-3")
-        ),
+        "crew-stations.md",
         "requirements.md",
         "glossary.md",
     ],
