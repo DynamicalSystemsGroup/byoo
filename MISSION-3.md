@@ -19,7 +19,7 @@ Every game is a dynamic game. A game fills slots with components that meet each 
 
 The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world and actuates it. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
 
-A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals. CI/CD serves the custodian; CA/CP serves the other stakeholders, as their common operating picture.
+A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals. CI/CD serves the custodian, and is essentially verification: the game is as adopted and runs as written. CA/CP serves the other stakeholders, as their common operating picture, and supports validation: their judgement of whether the game is fit for its purpose at the fieldsite.
 
 **The spine is a balance.** byoo offers tools that make a game easy to build and govern: the slots, the machinery, CI/CD and CA/CP (G4, G5, G11). It preserves expressivity: it stays unopinionated about the world model and the rules, keeps the stack lean (G7, G10), and proves its reach on diverse games (G8, R-20). Each design choice in this mission is judged against both.
 
@@ -64,7 +64,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they are diverse in subject (their world models) and in their rules of play, and cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
 - **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
-- **G11. Games as live applications.** CI/CD, for the custodian, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players, is their common operating picture: it monitors its behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
+- **G11. Games as live applications.** CI/CD, for the custodian and essentially verification, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players and in support of validation, is their common operating picture: it monitors its behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
 
 ## Non-goals
 
@@ -168,4 +168,5 @@ No code for the base, the examples or the documentation site starts before its d
 - **byoo is a dependency that organises a game** (16:01), unopinionated about its world model and rules (success).
 - **The spine** (16:03): balance tools that make a game easy to build and govern against preserving expressivity (intent).
 - **Whom CI/CD and CA/CP serve** (16:06): CI/CD serves the custodian; CA/CP serves the other stakeholders as a common operating picture (G11, stakeholders).
+- **Verification and validation** (16:07): CI/CD is essentially verification; CA/CP supports validation (intent, G11).
 - **Diverse games** (16:02): the examples differ in subject (world models) and in rules of play (G8, R-20).
