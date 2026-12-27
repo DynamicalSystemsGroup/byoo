@@ -6,7 +6,7 @@ Revised draft, 27 Dec 2026, 13:29. It accounts for the chief engineer's rulings 
 
 **byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
 
-Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures participants actually use to play, and, through its metrics and ledger, a means to evaluate outcomes. The game becomes a governance surface, where governance can see and steer the work, for an organisation populated by participants within the fieldsite.
+Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures participants actually use to play, and, through its metrics and ledger, a means to evaluate outcomes. The game becomes a governance surface for an organisation populated by participants within the fieldsite.
 
 **Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
 
@@ -120,7 +120,8 @@ For game designers and custodians.
 | **deployment** | putting something into use | A game version running on the custodian's facilities, connected to its fieldsite | same |
 | **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the tools participants already use, and, where the roles slot leaves identity empty, the identities those systems already hold. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | same |
 | **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
-| **revision** | a change | A change to a game: written, adopted and put into use, producing a new game version. Slow, where play is fast | same |
+| **rules of change** | how the rules get changed | The rules by which a game's own rules change: who may propose a revision, how it is decided, and how it is adopted and put into use. Governance sets them on its surface; play cannot change them. In Hart's terms they are secondary rules, rules about rules, beside the rules of recognition (which version is in force) and of adjudication (who settles disputes about the rules) | same |
+| **revision** | a change | A change to a game: written, adopted under the rules of change and put into use, producing a new game version. Slow, where play is fast | same |
 | **verification** | checking it was built right | Checking that the game is as adopted and runs as written. The logs serve it | same |
 | **validation** | checking it is the right thing | Judging, as people, whether the game is fit for its purpose at the fieldsite. It is not a proof that the game is correct. The ledger serves it | same |
 
@@ -139,9 +140,11 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | **disturbance** | an upset | A failure, shock or attack from the world that pushes play off course | same |
 | **recovery** | getting back to normal | How play returns to the envelope after a disturbance, and how quickly | same |
 | **pattern** | something that keeps happening | A regularity the ledger shows holding over time | same |
-| **black box** | something judged only by what it does | A game seen only by its behaviour. This is governance's first view: is play effective, within the envelope and toward the goals? | same |
-| **glass box** | something you can see into | A game whose rules, and the rules by which those rules change, anyone can read without touching its implementation. Effectiveness can be judged from outside, but legitimacy needs the glass box | narrower |
+| **governance surface** | the controls a governing body can reach | Governance's control plane over the game, at the level of the glass box: what it can set and what it can see. It sets the goals and acceptable ranges, the rules and the rules of change, the roles, and the resources. It sees the metrics, the ledger through reporting, and whether play stays within the envelope. Players are the many fast inner loops of play; governance closes a slower outer loop around them, steering the game rather than making moves | defined |
+| **black box** | something judged only by what it does | A game seen only by its behaviour. Governance judges play this way (is it effective, within the envelope and toward the goals?), but steers through the glass box, on its governance surface | same |
+| **glass box** | something you can see into | A game whose rules, and its rules of change, anyone can read without touching its implementation. Effectiveness can be judged from outside, but substantive and procedural legitimacy need the glass box | narrower |
 | **white box** | something open to full inspection | A game open down to its implementation: the code, the facilities and the logs. This is the designer's and custodian's view, used for verification | narrower |
+| **legitimacy** | being accepted as rightful | Whether a game and its changes are accepted as rightful. It has three senses, which can disagree. **Substantive:** the participants judge its rules and outcomes good, by their values and its purpose. **Procedural:** the rules were followed, and changes came through the rules of change. **External:** other systems, such as another organisation, a regulator or a state, accept it; each judges for itself, and they need not agree with the participants or with each other. The first two are internal to the game; the third is conferred from outside, and it matters at the hookups, where actuation depends on others accepting what the game does. Procedural legitimacy can be proved from the ledger. Substantive legitimacy is argued, because what counts as good is contested and metrics are only surrogates for it; contested substance is settled through the rules of change, whose procedural legitimacy lets a disputed outcome stand | narrower |
 
 ## 8. Words to avoid
 
