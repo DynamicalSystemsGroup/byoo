@@ -125,6 +125,8 @@ byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "m
     skos:definition "A game that keeps no ledger: records exist, but none is reduced to a record of its trajectory."@en .
 byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "unquantified"@en ;
     skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game, sometimes by choice."@en .
+byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
+    skos:definition "Which optional slots a game fills: roles, metrics, a ledger, couplings."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
     skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
 
@@ -439,4 +441,5 @@ ce:memoryless a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "memoryl
 ie:game-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "game form"@en ;
     skos:scopeNote "In mechanism design, a game without payoffs: players, their strategies and the outcome each profile yields. byoo's unquantified game is close: rules and outcomes, with no metrics rolled up into a potential."@en ;
     dct:source "Gibbard, A. (1973). Manipulation of Voting Schemes: A General Result. Econometrica 41(4): 587-601. doi:10.2307/1914083" ;
-    skos:closeMatch byoo:unquantified .
+    skos:closeMatch byoo:unquantified ;
+    skos:relatedMatch byoo:game-profile .

@@ -1,6 +1,6 @@
-# Games without the "should" slots: do the variants need names?
+# Game profiles: which optional slots a game fills
 
-An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISSION-2-decisions.md`). A game must have a world model and rules. It should have three more parts, each optional: roles (permissions and identity), metrics (goals with acceptable ranges), and the ledger. Leaving any of them out gives a different kind of game, and the question is whether each kind needs a name.
+An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISSION-2-decisions.md`). A game must have a world model and rules. It should have three more parts, each optional: roles (permissions and identity), metrics (goals with acceptable ranges), and the ledger. Leaving any of them out gives a different **game profile** (his ruling). Every byoo game is a dynamic game; its profile says which optional slots it fills.
 
 ## Each slot: why, what, and what its absence means
 
