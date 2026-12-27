@@ -4,13 +4,14 @@ Fresh draft, 27 Dec 2026, 11:14. It accounts for the chief engineer's rulings an
 
 ## What byoo does
 
-**byoo overlays a potential game onto a fieldsite to coordinate behaviour.** An overlay holds only if it brings working machinery: the procedures participants actually use. When the people being coordinated build and revise that machinery themselves, that is terraforming, and the game is made by you.
+**byoo overlays a potential game onto a fieldsite to coordinate behaviour.** An overlay holds only if it brings working machinery: the procedures participants actually use. The game becomes a governance surface for the fieldsite.
 
-Underneath, a game is a control system. It sees the world only through what it can observe, and changes it only through what it can actuate. A game respects those limits and works effectively and legitimately within them.
+Underneath, a game is a distributed control system. It sees the world only through a world model that respects can be observed, and what can be acted upon. A game respects limits of this representation and works effectively and legitimately within those limits.
 
-**Two principles for every game:**
+**Three principles for every game:**
 1. **Make the right way the easy way.** What is right comes from governance.
-2. **As simple as possible, but no simpler.** The behaviour that results is the goal. Build the simplest world model that produces it, because a legible game is easier to govern, and so more legitimate.
+2. **As simple as possible, but no simpler.** A stable pattern of behavior is the goal. Build the simplest world model that reliably produces it.
+3. **Evolve the game rather than future proof.** Legible and effective is more legitimate than a future proofed but inscrutable mode. Configuration management and release control can be used to implement rules about changing the rules.
 
 **How to read the entries.** Each gives the everyday sense, byoo's sense, and the gap between them:
 - **same:** use the word as people already do;
