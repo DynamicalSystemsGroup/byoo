@@ -240,3 +240,9 @@ The ledger records each move's result. The preamble's "a means to evaluate outco
 - **Outcome:** measurement pulls outcomes back into the game, where they can be analysed; the evaluation stays open to adjudication, and results and metrics never replace the outcomes themselves.
 - **Adjudication:** it covers how outcomes in the world were measured and judged, and it keeps those choices contestable rather than taken for granted.
 Crosswalk: the Goodhart note adds adjudication beside governance's power to change metrics. |
+| Sun 27 Dec 2026, 14:38 | **Glossary draft: fourth fresh review fixed** | (the ACE's review before his final read, at his request: "run another fresh review before my final read") | Few items remained, and all are fixed:
+- **Preamble:** "where it has metrics and a ledger, a means to evaluate outcomes, with the evaluation left open to adjudication". This keeps bare and unquantified games useful; it is a change to his text, flagged.
+- **Glossary:** the avoid row narrowed to "measurement, for a sensor's output", so the outcome entry may use measurement; *oracle* kept for machines outside the game's own machinery; call and assistant are narrower; towards.
+- **Crosswalk definitions:** outcome, adjudication, ledger, playbook, integration and oracle now match the glossary. Notes: state of play kept current, not true; the metric drifts, not play; members becomes participants; the tool call is narrow with a note; Goodhart relates to outcome and result, so both now show in the table.
+- **game-variants:** results named in byoo terms; couplings are questions over facts from the slots; the adjectives option is marked adopted.
+- **sources:** DIDs and the ToIP architecture marked as background. |

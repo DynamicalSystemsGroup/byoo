@@ -108,7 +108,7 @@ byoo:goals a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "goals"
 byoo:stakeholder a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "stakeholder"@en ;
     skos:definition "Anyone the game affects."@en .
 byoo:integration a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "integration"@en ;
-    skos:definition "Connecting a game to its fieldsite: its hookups, identities and existing tools."@en .
+    skos:definition "Connecting a game to its fieldsite: its hookups, existing tools and, where the roles slot leaves it empty, identity."@en .
 byoo:verification a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "verification"@en ;
     skos:definition "Checking that the game is as adopted and runs as written."@en .
 byoo:validation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "validation"@en ;
@@ -130,9 +130,9 @@ byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel 
 byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
     skos:definition "Which optional slots a game fills: roles, metrics, a ledger, playbooks and couplings."@en .
 byoo:playbook a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "playbook"@en ;
-    skos:definition "The game's normative guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
+    skos:definition "The game's guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
 byoo:oracle a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "oracle"@en ;
-    skos:definition "A hookup: a machine provided outside the game to answer a question the game cannot answer by querying itself; question in, answer out, each interpretable through a declared schema, whatever is behind it."@en .
+    skos:definition "A hookup: a machine outside the game's own machinery, provided to answer a question the game cannot answer by querying itself; question in, answer out, each interpretable through a declared schema, whatever is behind it."@en .
 byoo:query a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "query"@en ;
     skos:definition "A read: looking something up inside the game."@en .
 byoo:coupling a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "coupling"@en ;
@@ -140,7 +140,7 @@ byoo:coupling a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "cou
 byoo:governance-surface a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "governance surface"@en ;
     skos:definition "The parameters through which governance can change the game; large enough to keep the goals reachable and no larger."@en .
 byoo:adjudication a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "adjudication"@en ;
-    skos:definition "Settling, after the fact, a dispute the rules did not settle in advance, by whoever the rules of change name."@en .
+    skos:definition "Settling, after the fact, a dispute the rules did not settle in advance, by whoever the rules of change name, including how outcomes in the world were measured and judged, keeping those choices contestable."@en .
 byoo:legitimacy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "legitimacy"@en ;
     skos:definition "Whether a game and its changes are accepted as rightful: substantively and procedurally (internal), and externally by other systems."@en .
 byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules of change"@en ;
@@ -152,9 +152,9 @@ byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "po
 byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
     skos:definition "How a move was resolved, in the game; it never stands in for an outcome."@en .
 byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;
-    skos:definition "What happens in the world, as participants experience it; known to the game only through observation."@en .
+    skos:definition "What happens in the world, as participants experience it; measurement pulls it back into the game for analysis, and its evaluation stays open to adjudication."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
-    skos:definition "The history of play: each move, by whom and why, its result and any actuation."@en .
+    skos:definition "The record of the trajectory of play: each move, by whom and why, its result and any actuation."@en .
 
 # ---------------------------------------------------------------- institutional economics
 
@@ -212,8 +212,9 @@ ai:session a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "session"@e
     dct:source "Model Context Protocol Specification, version 2026-07-28. https://modelcontextprotocol.io/specification/2026-07-28" ;
     skos:closeMatch byoo:session .
 ai:tool-call a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "tool call"@en ;
+    skos:scopeNote "An agent's call to a tool. byoo's call is a tool call to the game: a query or a move."@en ;
     dct:source "Model Context Protocol Specification, version 2026-07-28. https://modelcontextprotocol.io/specification/2026-07-28" ;
-    skos:exactMatch byoo:call .
+    skos:narrowMatch byoo:call .
 ai:policy a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "policy"@en ;
     skos:scopeNote "In reinforcement learning, a mapping from states to actions: how an agent chooses. In byoo that belongs to the player, never to the game."@en ;
     dct:source "Sutton, R. S. and Barto, A. G. (2018). Reinforcement Learning: An Introduction, 2nd ed. MIT Press" ;
@@ -249,7 +250,7 @@ ce:state-space-model a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "
     dct:source "Sontag, E. D. (1998). Mathematical Control Theory, 2nd ed. Springer. doi:10.1007/978-1-4612-0577-7" ;
     skos:closeMatch byoo:world-model .
 ce:state a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "state"@en ;
-    skos:scopeNote "The plant's state. byoo's state of play is the game's estimate of it, kept true by observation."@en ;
+    skos:scopeNote "The plant's state. byoo's state of play is the game's estimate of it, kept current by observation."@en ;
     dct:source "Sontag, E. D. (1998). Mathematical Control Theory, 2nd ed. Springer. doi:10.1007/978-1-4612-0577-7" ;
     skos:relatedMatch byoo:state-of-play .
 ce:control-input a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "control input"@en ;
@@ -300,7 +301,7 @@ ie:principal a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "principa
     dct:source "Jensen, M. C. and Meckling, W. H. (1976). Theory of the Firm. Journal of Financial Economics 3(4): 305-360. doi:10.1016/0304-405X(76)90026-X" ;
     skos:closeMatch byoo:principal .
 ai:action a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "action"@en ;
-    skos:scopeNote "What an agent emits at each step. To byoo, an agent's action becomes a move only when it calls the game."@en ;
+    skos:scopeNote "What an agent emits at each step. To byoo, an agent's action becomes a move only when it calls the game to write or execute."@en ;
     dct:source "Sutton, R. S. and Barto, A. G. (2018). Reinforcement Learning: An Introduction, 2nd ed. MIT Press" ;
     skos:relatedMatch byoo:action , byoo:move .
 ie:situation-pi a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "situation"@en ;
@@ -323,7 +324,7 @@ ce:flight-envelope a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "fl
     dct:source "aerospace usage" ;
     skos:closeMatch byoo:envelope .
 ce:attractivity a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "attractivity"@en ;
-    skos:scopeNote "States near a set tend toward it. byoo says the game tends to return to the envelope, and calls the return recovery."@en ;
+    skos:scopeNote "States near a set tend towards it. byoo says play tends to return to the envelope, and calls the return recovery."@en ;
     dct:source "Khalil, H. K. (2002). Nonlinear Systems, 3rd ed. Prentice Hall" ;
     skos:closeMatch byoo:recovery .
 ce:reachable-set a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "reachable set"@en ;
@@ -354,11 +355,11 @@ sf:unsafe-control-action a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLab
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:relatedMatch byoo:actuation .
 sf:control-structure a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "control structure"@en ;
-    skos:scopeNote "The hierarchy of controllers, from governance down to the physical process, with their control actions and feedback. Governance, the designer, the custodian and the players, the game and its hookups form one, without assuming the hierarchy is a chain of command."@en ;
+    skos:scopeNote "The hierarchy of controllers, from governance down to the physical process, with their control actions and feedback. Governance, the designer, the custodian, the players, the game and its hookups form one, without assuming the hierarchy is a chain of command."@en ;
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:relatedMatch byoo:game , byoo:governance .
 sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "process model"@en ;
-    skos:scopeNote "A controller's model of the process it controls; accidents often follow when it is wrong. byoo's world model and state of play, kept true by readings."@en ;
+    skos:scopeNote "A controller's model of the process it controls; accidents often follow when it is wrong. byoo's world model and state of play, kept current by readings."@en ;
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:closeMatch byoo:world-model , byoo:state-of-play .
 ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"@en ;
@@ -443,7 +444,7 @@ di:identifier a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "identif
     dct:source "ISO/IEC 24760-1:2025, A framework for identity management, Part 1: Core concepts and terminology, 3rd ed. ISO/IEC JTC 1/SC 27. https://www.iso.org/standard/87485.html" ;
     skos:relatedMatch byoo:identity , byoo:permissionless .
 di:level-of-assurance a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "level of assurance"@en ;
-    skos:scopeNote "How much confidence an authentication gives: four levels in ISO/IEC 29115; three, or none where no personal information is needed, in NIST SP 800-63-4. A scale on which the identity a byoo game brings can sit anywhere."@en ;
+    skos:scopeNote "How much confidence an authentication gives: four levels in ISO/IEC 29115; three, or none where no personal information is needed, in NIST SP 800-63-4. A scale on which the identity a byoo game holds can sit anywhere."@en ;
     dct:source "ISO/IEC 29115:2013, Entity authentication assurance framework; NIST SP 800-63-4 (2025), Digital Identity Guidelines" ;
     skos:relatedMatch byoo:identity .
 di:toip-identity a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "identity (Trust over IP)"@en ;
@@ -587,7 +588,7 @@ ie:resilience-robustness a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLab
     dct:source "Capano, G. and Woo, J. J. (2017). Resilience and Robustness in Policy Design: A Critical Appraisal. Policy Sciences 50(3): 399-426. doi:10.1007/s11077-016-9273-x" ;
     skos:relatedMatch byoo:governance-surface , byoo:recovery .
 ce:second-order-cybernetics a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "second-order cybernetics"@en ;
-    skos:scopeNote "The cybernetics of observing systems: the designer is part of the designed system. Governance through code enshrines the designer's subjective assumptions, so they must stay open to revision by members; this is part of substantive legitimacy."@en ;
+    skos:scopeNote "The cybernetics of observing systems: the designer is part of the designed system. Governance through code enshrines the designer's subjective assumptions, so they must stay open to revision by participants, through governance; this is part of substantive legitimacy."@en ;
     dct:source "von Foerster, H. (2003). Cybernetics of Cybernetics. In Understanding Understanding, Springer, 283-286. doi:10.1007/0-387-21722-3_13" ;
     skos:relatedMatch byoo:legitimacy , byoo:revision .
 ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "models as tools"@en ;
@@ -595,6 +596,6 @@ ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "m
     dct:source "Clarke, K. A. and Primo, D. M. (2012). A Model Discipline: Political Science and the Logic of Representations. Oxford University Press" ;
     skos:relatedMatch byoo:world-model .
 ie:goodharts-law a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "Goodhart's law"@en ;
-    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Results in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface, and by adjudication, which keeps contestable how outcomes in the open world were measured and judged in the closed world of the game."@en ;
+    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Results in the game and outcomes in the world are different phenomena: a metric steers play, and drifts from what it stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface, and by adjudication, which keeps contestable how outcomes in the open world were measured and judged in the closed world of the game."@en ;
     dct:source "Strathern, M. (1997). 'Improving Ratings': Audit in the British University System. European Review 5(3): 305-321. doi:10.1002/(SICI)1234-981X(199707)5:3<305::AID-EURO184>3.0.CO;2-4" ;
-    skos:relatedMatch byoo:metric , byoo:governance-surface .
+    skos:relatedMatch byoo:metric , byoo:governance-surface , byoo:outcome , byoo:result .
