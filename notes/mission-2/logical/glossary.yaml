@@ -245,7 +245,7 @@ terms:
     symbol: ''
     meaning: 'A slot of kind sensor: observe''s adapters, which read the variables the declarations name and report outside change. A clock read is a sensor.'
     aka: []
-    sources: ['board.md 2.4', '18:14', '19:29']
+    sources: ['board.md 2.4', 'boundaries.md 5', '18:14', '19:29']
     overlaps: []
     section: 'board'
   - id: 'actuator'

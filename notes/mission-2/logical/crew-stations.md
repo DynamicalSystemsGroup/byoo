@@ -102,7 +102,7 @@ The estimate of step 2 and the measurement of step 5 never feed each other: no p
 
 ## 5. Considering alternatives
 
-**What it is.** An execute whose candidates, one proposal or several, are carried as its parameters in the draft's payload, with no new type (the PM default of 26 Dec, last row of `work-packages/WP14d-decisions.md`) (18:38). It starts a processor's run, writes nothing to the domain and moves no case (I-2, by the default recorded in the scope), and returns each candidate's result to inform the actor's choice. It is a tool call of its own kind, so a seat holds it as a knob: granted in $\Gamma$, afforded by stage, refused like any action when not (R-8).
+**What it is.** An execute whose candidates, one proposal or several, are carried as its parameters in the draft's payload, with no new type (the PM default of 26 Dec 21:35 (2), `work-packages/WP14d-decisions.md`) (18:38). It starts a processor's run, writes nothing to the domain and moves no case (I-2, by the default recorded in the scope), and returns each candidate's result to inform the actor's choice. It is a tool call of its own kind, so a seat holds it as a knob: granted in $\Gamma$, afforded by stage, refused like any action when not (R-8).
 
 **The processor pattern** (FA-1 item 3), filled by the expected-loss impact, the first example:
 

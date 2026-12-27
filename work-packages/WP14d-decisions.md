@@ -1,6 +1,6 @@
 # WP14d decisions
 
-The calls made while the logical architecture's scope is drafted, and its approval when it comes. His directions that feed it are in `WP14c-decisions.md` (17:46 onwards) and `MISSION-2-decisions.md` (17:27 to 17:36).
+The calls made while the logical architecture's scope is drafted, and its approval when it comes. His directions that feed it are in `MISSION-2-decisions.md` (26 Dec, 17:27 to 17:36, 18:40 to 19:17 and 23:03 to 23:28) and `WP14c-decisions.md` (17:46 to 18:31), and in this file from 18:32.
 
 | Time (America/New_York) | Decision | Words or basis | Outcome |
 |---|---|---|---|
