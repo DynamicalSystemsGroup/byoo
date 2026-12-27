@@ -209,3 +209,11 @@ On 26 Dec 2026 at 21:21 the chief engineer accepted WP14c, which approved amendm
 - **A-11**: the primer's operator row: operators choose among the admissible actions, shown with each one's estimated effect (applied in `MISSION-2-primer.md`).
 - **A-12**: the prior-art catalogue's metrics as losses (applied in `MISSION-2-prior-art.md`).
 - **A-13**: "machines verify, humans validate" is a class's choice, not byoo's principle (applied in `MISSION-2-prior-art.md`).
+
+### Proposed: A-14, Mission 2 closes at phase 3 (for his approval)
+
+Following his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`), proposed with Mission 3's draft (`MISSION-3.md`):
+- **Mission 2 closes at phase 3**, with what is on `main` (his merge of milestone M5, PR #36, `b19acf7a`). Phases 4 to 7 move to Mission 3, as do WP16 and WP17 and the closing plan's WP18 to WP21, which open it.
+- **Good enough, restated:** D-1 to D-4 complete, the architecture review passed, and the approved glossary in hand. D-5 to D-8, D-10 and D-11, and R-1 to R-17, carry to Mission 3 as recast there.
+- **Acceptance, restated:** his acceptance of WP14d and WP15, and of this amendment. M5's merge stands in for the phase-7 PR.
+- **R-13** lapses: Mission 3's pruning deletes `src/byoo`.
