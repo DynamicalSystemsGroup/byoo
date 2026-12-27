@@ -617,3 +617,11 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP14-TIDY2 | interface architect, fresh reviewer | (removed) | merged | | four contract lines, gate75 |
 | WP14-U6 | systems engineer, fresh reviewer | (removed) | merged | | review-package.md, gate75 |
 | WP14-TIDY3 | editor, the acceptance reviewer's delta check | (removed) | merged | | three stale lines, gate76 |
+| WP14d | PM (this session) | dev | active | acceptance by the chief engineer | scope approved 21:21 (WP14d-decisions.md); common brief `briefs/WP14d-common.md` |
+| WP14d-U1 | technical editor | dev | merged | | A-1 to A-13 applied (ca8240e8) |
+| WP14d-U2 | systems architect | dev | built | review R1 | D-10 `logical/FA-1.md` |
+| WP14d-U3 | systems architect | dev | built | review R1 | D-1 `logical/board.md` |
+| WP14d-U4 | interface author | dev | built | review R1 | D-2 `logical/boundaries.md` |
+| WP14d-U5 | human-factors engineer | dev | built | review R1 | D-3 `logical/crew-stations.md` |
+| WP14d-R1 | fresh reviewer | dev | todo | U2 to U5 | consistency of the four records with scope and spec |
+| WP14d-U6 | python developer | dev | todo | R1 | `spec/logical` core: FA-1 step, board contracts (R-1, R-4, R-5) |
