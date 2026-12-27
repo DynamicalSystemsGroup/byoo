@@ -83,9 +83,9 @@ A game is a control system. These words keep apart what happens inside its model
 | **oracle** | a source of authoritative answers | A hookup: a machine provided outside the game to answer a question the game cannot answer by querying itself. Its contract is a question in and an answer out, each interpretable through a declared schema or data dictionary that says what it means; whatever sits behind it, such as an AI model, a solver, a service or a lookup elsewhere, is free and hidden. Executes are answered by oracles, and a coupling is one. An oracle never acts on the world, and what it returns is an answer, not a reading: outside data about the world arrives through a sensor | narrower |
 | **world model** | in AI, a model of how the world works | The game's local, simplified model of the world it plays in: the facts it tracks, and its laws of motion. Good enough for play, not a model of everything, and judged by whether it serves play, not by whether it is true | narrower |
 | **state of play** | where a game stands | The current values of the world model's facts. It is the game's picture of the world, not the world | same |
-| **laws of motion** | how things move | How the facts change: when a move is applied, and on their own as the world changes | narrower |
+| **laws of motion** | how things move | How the facts change: when a move is applied, and on their own as the world changes. They encode the game's understanding of cause and effect, in interpretable parts of its ontology, not claims about the world | narrower |
 | **reading** | what an instrument shows | What a sensor returns from the world: a value, with which sensor took it, how, and when. A reading never arrives unqualified. Its source is what lets a game resist spoofing, keep its sensors calibrated, and drop or replace a sensor that is hacked, attacked or no longer useful | narrower |
-| **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whatever caused the change | narrower |
+| **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whether or not an actuation came first | narrower |
 | **actuation** | making something move | The game acting on the world through a named actuator, for a resolved move: code shipped, money moved. An actuation never goes out unqualified. It carries which move and player it serves, what was asked, and when. The actuator returns a receipt, and only a later reading confirms what changed. Only an applied write can actuate, and only if the facts it relied on have not changed since they were observed | narrower |
 | **receipt** | proof that something was done | An actuator's own report of what it did for an actuation, or that it failed. It says what the actuator did, not what changed in the world; only a later reading confirms that | narrower |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
@@ -152,7 +152,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | Word | Why it misleads | Say instead |
 |---|---|---|
 | turn | In AI engineering it is one exchange in a conversation or one pass of an agent loop, which may hold many calls | move; session |
-| effect | It blurs the game's model and the world | actuation, then observation |
+| cause, effect | They are about the world, which byoo does not suppose it can truly know; outside direct actuation, cause is only the mirror of effect | laws of motion, for the game's understanding; actuation, then observation, for what happened |
 | policy | It means different things in public policy, control, AI and software | rules, role, coupling |
 | ontology | A specialist word, with other senses in philosophy | world model, rules. Kept in the name and in *the ontology the user brings*, in Gruber's broad sense (see *The name*). Its narrower semantic-web sense, an ontology written in RDF Schema or OWL, appears only where a component uses those standards |
 | protocol | It means MCP here, and rules elsewhere | MCP; rules |

@@ -590,6 +590,6 @@ ce:second-order-cybernetics a skos:Concept ; skos:inScheme ce:scheme ; skos:pref
     dct:source "von Foerster, H. (2003). Cybernetics of Cybernetics. In Understanding Understanding, Springer, 283-286. doi:10.1007/0-387-21722-3_13" ;
     skos:relatedMatch byoo:legitimacy , byoo:revision .
 ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "models as tools"@en ;
-    skos:scopeNote "A model is judged by whether it serves its purpose, not by whether it is true. byoo's world model is judged by whether it serves play."@en ;
+    skos:scopeNote "A model is judged by whether it serves its purpose, not by whether it is true. byoo's world model is judged by whether it serves play. Its laws of motion encode the game's understanding of cause and effect as interpretable parts of the ontology; cause and effect themselves are about the world, and byoo does not suppose it can truly know them."@en ;
     dct:source "Clarke, K. A. and Primo, D. M. (2012). A Model Discipline: Political Science and the Logic of Representations. Oxford University Press" ;
     skos:relatedMatch byoo:world-model .
