@@ -1,5 +1,7 @@
 # Mission 2's terms
 
+> **Superseded.** WP13's candidate, superseded by WP14c's functional architecture (`notes/mission-2/functional/README.md`) and WP14d's logical architecture; read it as a crosswalk only; its revisions are those spec 7.3 lists.
+
 | | |
 |---|---|
 | **Status** | WP13 unit U6 (deliverable D-6 of `work-packages/WP13-scope-of-work.md`, default 7; `AGENTS.md` says Mission 2's terms come with D-2). Reviewed fresh and merged into dev at 3d7f3b11. A proposal with the rest of D-2, for the chief engineer's architecture review at M5. |

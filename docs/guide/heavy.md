@@ -1,5 +1,7 @@
 # Getting started: a heavy process (SCAT)
 
+> **Superseded.** This page describes byoo 0.1.0, the first mission's surface; `MISSION-2.md` replaces it (deliverable D-8). Here *operator* means the person who runs the service, whom Mission 2 calls the custodian.
+
 A heavy process is one where people decide and sign, and the process refuses what its rules do not allow. SCAT's is the example: a page moves from `stub` through `draft` to `done`, a person signs each change, and a page reaches `done` only when its check passes. This page takes you from nothing to a first data product on it, with the entry named `scat`.
 
 *As of version 0.1.0.* Each command below is run by a test, in an empty folder, and the results shown are the ones it saw. Lines of output marked `...` are left out.

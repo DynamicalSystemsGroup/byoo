@@ -1,5 +1,7 @@
 # Coupling analysis: which parts meet, what joins them, what each binds outside, and the order of checks
 
+> **Superseded.** WP13's candidate, superseded by WP14c's functional architecture (`notes/mission-2/functional/README.md`) and WP14d's logical architecture; read it as a crosswalk only; its revisions are those spec 7.3 lists.
+
 | | |
 |---|---|
 | **Status** | WP13 unit U5 (deliverable D-4 of `work-packages/WP13-scope-of-work.md`; serves WP13 G4), the coupling analysis of mission D-2 (`MISSION-2.md`). It tests `coupling-hypothesis.md` and replaces it as the working statement; the hypothesis stays as a dated record (WP13 default 6). Reviewed fresh and merged into dev at 3d7f3b11. D-2 is a proposal for the chief engineer's architecture review at M5. |

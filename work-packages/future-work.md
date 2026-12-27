@@ -1,5 +1,7 @@
 # Future work
 
+> **Superseded in its terms.** A first-mission record; `MISSION-2.md` governs the current work. Here *operator* is Mission 1's host, which is Mission 2's custodian; Mission 2's operators are the controllers in the loop.
+
 Work found during the build that byoo does not need in order to be used, and which the ACE decided not to do now. Each item says what it would do, why it was set aside, and where its partial work is. The parent's behaviour (the code before the item) stays the reference: what the parent does today is acceptable, and these items would only improve it. WP7 ranks them among the recommended future work. Each item has a GitHub issue. Partial work that was dropped is archived under an `archive/FW-n-...` tag named in its row (the parked branches became tags on 26 Dec 2026) and its issue. Those tags get no further work before the first release, and they are donors to pick up later from dev.
 
 Issued: FW-1 to FW-52. Withdrawn: FW-24, FW-25, FW-26, FW-28, FW-37.

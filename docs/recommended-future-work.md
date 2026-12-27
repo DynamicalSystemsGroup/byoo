@@ -1,5 +1,7 @@
 # Recommended future work (D-13)
 
+> **Superseded in its terms.** A first-mission record; `MISSION-2.md` governs the current work. Here *operator* is Mission 1's host, which is Mission 2's custodian; Mission 2's operators are the controllers in the loop.
+
 The ranked record of what byoo's build found and did not do. It ranks and points: the text of each item stays in its source, and this record gives only why the item matters, a rough size, what it depends on, and its place in the order. The chief engineer reorders it as he sees fit.
 
 ## How to read it

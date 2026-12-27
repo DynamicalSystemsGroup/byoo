@@ -1,5 +1,7 @@
 # Functional architecture: what the base, a class and an instance must do and refuse
 
+> **Superseded.** WP13's candidate, superseded by WP14c's functional architecture (`notes/mission-2/functional/README.md`) and WP14d's logical architecture; read it as a crosswalk only; its revisions are those spec 7.3 lists.
+
 | | |
 |---|---|
 | **Status** | WP13 unit U1 (deliverable D-1 of `work-packages/WP13-scope-of-work.md`; serves WP13 G1, G5), a record under mission D-2 (`MISSION-2.md`). Reviewed fresh and merged into dev at 3d7f3b11. D-2 is a proposal for the chief engineer's architecture review at M5. |
