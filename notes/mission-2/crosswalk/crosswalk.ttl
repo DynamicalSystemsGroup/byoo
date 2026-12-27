@@ -305,3 +305,7 @@ sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "proc
     skos:scopeNote "A controller's model of the process it controls; accidents often follow when it is wrong. byoo's world model and state of play, kept true by readings."@en ;
     dct:source "Leveson (2011)" ;
     skos:closeMatch byoo:world-model , byoo:state-of-play .
+ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"@en ;
+    skos:scopeNote "A formal, machine-readable description of a domain: classes, attributes, relationships and rules, shared by software and people. The sense in byoo's name: what a user brings is the game's world model and rules, written as one. byoo's world model adds laws of motion, which an ontology need not have."@en ;
+    dct:source "Gruber, Ontology (tomgruber.org/writing/definition-of-ontology.pdf)" ;
+    skos:relatedMatch byoo:world-model , byoo:rules .

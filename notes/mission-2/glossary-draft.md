@@ -18,6 +18,8 @@ Underneath, a game is a distributed control system. It sees the world only throu
 - **narrower:** byoo means one part of the everyday sense, and says so once;
 - **defined:** a word people will not know, which byoo has to define.
 
+**The name.** byoo stands for *bring your own ontology*, and is said "by you", for the self-governance it serves. *Ontology* here has its computer-science sense: a formal, machine-readable description of a domain, giving its classes of things, their attributes and relationships, and the rules over them, so that software and people share one meaning ([Gruber, *Ontology*](https://tomgruber.org/writing/definition-of-ontology.pdf)). What a user brings is their game's world model and rules, written that way.
+
 The theory behind byoo comes from three places: Ostrom's work on rules, at the top; AI engineering, in the middle; and cooperative control and potential games, at the bottom. It is built into the software and the guides, and no reader needs it to use byoo.
 
 ## 1. People and roles
@@ -126,7 +128,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | turn | In AI engineering it is one exchange in a conversation or one pass of an agent loop, which may hold many calls | move; session |
 | effect | It blurs the game's model and the world | actuation, then observation |
 | policy | It means different things in public policy, control, AI and software | rules, role, coupling |
-| ontology | A specialist word | world model, rules. Kept for the standards a component may be written in (RDF, OWL), and in the name |
+| ontology | A specialist word, with other senses in philosophy | world model, rules. Kept in the name, in its computer-science sense (see *The name*), and for the standards a component may be written in (RDF, OWL) |
 | protocol | It means MCP here, and rules elsewhere | MCP; rules |
 | control (on its own) | It suggests command and control | governance; actuation; controllability |
 | institution | Contested, and too abstract | guarantee, pattern |
