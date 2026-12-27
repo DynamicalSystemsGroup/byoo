@@ -87,11 +87,11 @@ As in Mission 2: the chief engineer is product owner; the ACE holds package scop
 | 2. Examples against the contracts | Examples played against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
 | 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
 | 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
-| 5. Examples | A short research and design sprint, then the examples (G8), and a template game with its CI/CD and CA/CP (G11) | D-8, D-13 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
+| 5. Examples | A short research and design sprint, then the examples (G8), the three preconfigured games among them (R-21), and a template game with its CI/CD and CA/CP (G11). Building the preconfigured games tests the base: what they show it lacks goes back into the base, and a contract change goes to him (R-15) | D-8, D-13 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 7. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
 
-Phase 2 plays examples against the contracts in the specification, before the base exists; phase 5 builds the examples on the base, as tests and demonstrations, starting from phase 2's. No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and each phase's own opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
+Phase 2 plays examples against the contracts in the specification, before the base exists; phase 5 builds the examples on the base, as tests and demonstrations, starting from phase 2's. The three preconfigured games come near the end, on the finished base, and trying to build them is part of testing it. No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and each phase's own opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
 
 ## Deliverables
 
@@ -174,3 +174,4 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 - **Whom CI/CD and CA/CP serve** (16:06): CI/CD serves the custodian; CA/CP serves the other stakeholders as a common operating picture (G11, stakeholders).
 - **Verification and validation** (16:07): CI/CD is essentially verification; CA/CP supports validation (intent, G11).
 - **Three preconfigured games; component libraries later** (16:12): three simple, distinct games a user can hook up and use almost out of the box (G8, D-8, R-21); libraries of components, after scientific Python's organisation but for loopy knowledge processing, are future scope (non-goals).
+- **The preconfigured games come near the end and test the base** (16:12): changes they show the base needs go back into it (phase 5, R-15).
