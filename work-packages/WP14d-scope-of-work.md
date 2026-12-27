@@ -130,5 +130,4 @@ Each item is traced in `work-packages/WP14-source-trace.md`. Unlisted items rest
 
 ## Open decisions (for the supervisor)
 
-- **OD1. The Agent's defaults**, approved or changed as one item.
-- **OD2. The provenance list above:** each item he does not strike stands as scoped.
+None open: he resolved them in conversation (WP14d decisions). Approving this scope approves the Agent's defaults and keeps every provenance item, unless he strikes one or changes a default.

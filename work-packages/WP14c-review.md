@@ -223,7 +223,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 14. **FA-1 will amend this architecture.** His directions of 18:16 to 18:26 (instruments as views the process ontology declares; reads as actions; read, write and execute; sensors, actuators and processors; the estimate as one processor) are carried by WP14d as the named amendment FA-1, put to him with that scope's approval. WP14c stands as built.
 15. **Forecasts affect decisions.** At 18:37 he challenged the ACE's statement that predictions never reach decide, land or advance. The ACE had overstated it. His 10:27 ruling keeps a prediction from being written as a measured value. FR-28's wiring implements that split, and forecasts do affect decisions: through the rule check's verdict, and through the actor's listing. Spec 4.6 now says so, and WP14d's I-1 is restated. At 18:38 he added that considering an action, or a set of alternatives, is itself an affordance (WP14d).
 
-16. **Provenance: items resting on your conversation or on the ACE.** Every item was traced to its source (`work-packages/WP14-source-trace.md`). Of 30 items, 23 rest on your instructions. Keep or strike these:
+16. **Provenance: items resting on your conversation or on the ACE.** Every item was traced to its source (`work-packages/WP14-source-trace.md`). Of 30 items, 23 rest on your instructions. These stand unless you strike one:
     - **CON-32** (surprise is the ontologies' to handle, 17:54): a design statement in conversation. "Add it now" (17:56) covered the sensing example, not the statement.
     - **CON-34** (one actor to command, distributed within, 18:44): a design statement. It adds no structure and is realised at the logical level.
     - **A-13** ("machines verify, humans validate" is a class's choice): the ACE's proposal.
@@ -268,12 +268,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 
 The condition is R-15: `scripts/check.sh --full` must pass, and Linux CI must be green, on the final head of `dev`, which includes D-10. *ACE to complete: R-15 confirmed at head ____, with ____ (check output) and ____ (CI run).*
 
-**What he decides.**
-
-1. **Acceptance** of WP14c as it stands, conditional on R-15. FA-1 is carried in WP14d, by his ruling.
-2. **The provenance items (item 16):** keep or strike CON-32, CON-33's conversational sources and CON-34. Striking one removes that entry and its traces, and nothing else.
-3. **Amendments A-1 to A-13:** approve, change or decline each. None is made until he approves it.
-4. **The readings under "For his attention":** accept as noted, or name any to revisit.
+**What he decides.** One act: acceptance of WP14c as it stands, conditional on R-15. FA-1 is carried in WP14d, by his ruling. Accepting keeps the provenance items (item 16), approves amendments A-1 to A-13 and takes the readings under "For his attention" as noted, unless he names an exception. Striking a provenance item removes that entry and its traces, and nothing else.
 
 Acceptance is the chief engineer's act, recorded in `WP14c-decisions.md`. This report does not accept the work.
 
