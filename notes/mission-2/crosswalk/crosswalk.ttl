@@ -66,7 +66,7 @@ byoo:reading a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "read
 byoo:observation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "observation"@en ;
     skos:definition "The world reaching the game through a sensor."@en .
 byoo:actuation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "actuation"@en ;
-    skos:definition "The game acting on the world through an actuator."@en .
+    skos:definition "The game acting on the world through a named actuator, for a resolved move; qualified like a reading, and confirmed only by a later reading."@en .
 byoo:observability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "observability"@en ;
     skos:definition "What the game can know about the world through its sensors, and so what it cannot."@en .
 byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "controllability"@en ;
