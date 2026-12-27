@@ -36,7 +36,7 @@ Who builds byoo, and who answers for it, is in `ORG.md`; the games it must serve
 
 ## What success looks like
 
-A designer writes a game in a folder outside byoo, from the glossary and the guides alone, and runs two deployments of it side by side. Each named game profile, from a bare game to a full game, runs on the same base with nothing added to it. Players see what they may do, and every move resolves to a typed result. byoo cannot tell a game played in a test from one played at a fieldsite, and does not need to. A revision of a game passes its CI/CD to deployment, and its CA/CP shows, while it runs, whether play is achieving governance's goals. The base is smaller than the first mission's engine, and its words are the glossary's.
+byoo is a dependency of each game: it organises the game and makes it easy to deploy and monitor, without being opinionated about the world model or the rules. A designer writes a game in its own repository, with byoo as a dependency, from the glossary and the guides alone, and runs two deployments of it side by side. Each named game profile, from a bare game to a full game, runs on the same base with nothing added to it. Players see what they may do, and every move resolves to a typed result. byoo cannot tell a game played in a test from one played at a fieldsite, and does not need to. A revision of a game passes its CI/CD to deployment, and its CA/CP shows, while it runs, whether play is achieving governance's goals. The base is smaller than the first mission's engine, and its words are the glossary's.
 
 ## Scope at a glance
 
