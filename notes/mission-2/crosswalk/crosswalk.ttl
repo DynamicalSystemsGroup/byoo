@@ -336,52 +336,51 @@ ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontol
     skos:relatedMatch byoo:world-model , byoo:rules .
 
 # ---------------------------------------------------------------- systems engineering (SEBoK)
-# Article titles and URLs from search results; the page wording is not yet read (sebokwiki.org refused automated
-# fetches). See sources.md.
+# Definitions checked against the SEBoK v2.14 glossary (released 18 May 2026). See sources.md.
 
 se:system-of-interest a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "system of interest"@en ;
     skos:scopeNote "The system whose life cycle is under consideration (after ISO/IEC/IEEE 15288). For byoo, the game in play: the game and its players together."@en ;
-    dct:source "SEBoK v2.13 (2025), System-of-Interest (glossary), https://sebokwiki.org/wiki/System-of-Interest_(glossary)" ;
+    dct:source "SEBoK v2.14 (2026), System-of-Interest (glossary), https://sebokwiki.org/wiki/System-of-Interest_(glossary)" ;
     skos:relatedMatch byoo:game , byoo:player .
 se:enabling-system a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "enabling system"@en ;
-    skos:scopeNote "A system that supports the system of interest across its life-cycle stages, and need not contribute to its function in operation."@en ;
-    dct:source "SEBoK v2.13 (2025), Enabling System (glossary), https://sebokwiki.org/wiki/Enabling_System_(glossary)" ;
+    skos:scopeNote "A system that complements the system of interest through its life-cycle stages, such as test, training or maintenance, without necessarily contributing directly to its function in operation (after the INCOSE handbook)."@en ;
+    dct:source "SEBoK v2.14 (2026), Enabling System (glossary), https://sebokwiki.org/wiki/Enabling_System_(glossary)" ;
     skos:closeMatch byoo:facilities .
 se:operational-environment a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "operational environment"@en ;
     skos:scopeNote "Where the system is deployed and operates, and where the problem it addresses arises. byoo says fieldsite, which adds that it is studied before the game is designed."@en ;
-    dct:source "SEBoK v2.13 (2025), Operational Environment (glossary), https://sebokwiki.org/wiki/Operational_Environment_(glossary)" ;
+    dct:source "SEBoK v2.14 (2026), Operational Environment (glossary), https://sebokwiki.org/wiki/Operational_Environment_(glossary)" ;
     skos:closeMatch byoo:fieldsite .
 se:stakeholder a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "stakeholder"@en ;
-    skos:scopeNote "A person or organisation with an interest in the system, or in whether it meets their needs (after ISO/IEC/IEEE 15288)."@en ;
-    dct:source "SEBoK v2.13 (2025), Stakeholder (glossary), https://sebokwiki.org/wiki/Stakeholder_(glossary)" ;
-    skos:exactMatch byoo:stakeholder .
+    skos:scopeNote "An individual or organisation with a right, share, claim or interest in the system (after ISO/IEC/IEEE 15288). byoo's sense, anyone the game affects, is closest to Freeman's, which SEBoK also gives."@en ;
+    dct:source "SEBoK v2.14 (2026), Stakeholder (glossary), https://sebokwiki.org/wiki/Stakeholder_(glossary)" ;
+    skos:closeMatch byoo:stakeholder .
 se:mission a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "mission"@en ;
-    skos:scopeNote "The system's top-level function, worked out in business or mission analysis before stakeholder needs and requirements. byoo's goals are governance's purpose for the game, made specific: related, not the same."@en ;
-    dct:source "SEBoK v2.13 (2025), Mission (glossary), https://sebokwiki.org/wiki/Mission_(glossary)" ;
+    skos:scopeNote "The system's top-level function, synthesising how all its inputs become outputs (SEBoK's own definition); mission analysis examines its purposes. byoo's goals are governance's purpose for the game, made specific: related, not the same."@en ;
+    dct:source "SEBoK v2.14 (2026), Mission (glossary), https://sebokwiki.org/wiki/Mission_(glossary)" ;
     skos:relatedMatch byoo:goals .
 se:integration a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "integration"@en ;
     skos:scopeNote "Combining system elements, step by step, into partial and then complete configurations that realise what the requirements specify. byoo's integration is the part that connects a game to its fieldsite."@en ;
-    dct:source "SEBoK v2.13 (2025), Integration (glossary), https://sebokwiki.org/wiki/Integration_(glossary)" ;
+    dct:source "SEBoK v2.14 (2026), Integration (glossary), https://sebokwiki.org/wiki/Integration_(glossary)" ;
     skos:broadMatch byoo:integration .
 se:verification a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "verification"@en ;
     skos:scopeNote "Confirming, with objective evidence, that specified requirements are met: built right."@en ;
-    dct:source "SEBoK v2.13 (2025), Verification (glossary), https://sebokwiki.org/wiki/Verification_(glossary)" ;
+    dct:source "SEBoK v2.14 (2026), Verification (glossary), https://sebokwiki.org/wiki/Verification_(glossary)" ;
     skos:exactMatch byoo:verification .
 se:validation a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "validation"@en ;
-    skos:scopeNote "Confirming, with objective evidence, that the requirements for an intended use are met: the right system. byoo stresses that it is a human judgement, not a proof."@en ;
-    dct:source "SEBoK v2.13 (2025), Validation (glossary), https://sebokwiki.org/wiki/Validation_(glossary)" ;
+    skos:scopeNote "Confirming, with objective evidence, that the requirements for an intended use are met in the intended operational environment: the right system. byoo stresses that it is a human judgement, not a proof."@en ;
+    dct:source "SEBoK v2.14 (2026), Validation (glossary), https://sebokwiki.org/wiki/Validation_(glossary)" ;
     skos:closeMatch byoo:validation .
 se:configuration-management a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "configuration management"@en ;
-    skos:scopeNote "Controlling a system's configuration through its life: identifying it, controlling changes, and accounting for and auditing its status. byoo's revision covers the change control, with governance adopting and the custodian releasing."@en ;
-    dct:source "SEBoK v2.13 (2025), Configuration Management (glossary), https://sebokwiki.org/wiki/Configuration_Management_(glossary)" ;
+    skos:scopeNote "Identifying and documenting the characteristics of a configuration item, controlling changes to them, recording and reporting their status, and verifying compliance (after ISO/IEC/IEEE 24765). byoo's revision covers the change control, with governance adopting and the custodian releasing."@en ;
+    dct:source "SEBoK v2.14 (2026), Configuration Management (glossary), https://sebokwiki.org/wiki/Configuration_Management_(glossary)" ;
     skos:broadMatch byoo:revision .
 se:black-box-system a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "black-box system"@en ;
-    skos:scopeNote "A system known only by its inputs, its outputs and the relation between them (after Ashby)."@en ;
-    dct:source "SEBoK v2.13 (2025), Black-Box System (glossary), https://sebokwiki.org/wiki/Black-Box_System_(glossary)" ;
+    skos:scopeNote "A system viewed only in terms of its inputs, outputs and transfer characteristics, without knowledge of its internal workings (after Ashby)."@en ;
+    dct:source "SEBoK v2.14 (2026), Black-Box System (glossary), https://sebokwiki.org/wiki/Black-Box_System_(glossary)" ;
     skos:exactMatch byoo:black-box .
 se:white-box-system a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "white-box system"@en ;
-    skos:scopeNote "A system whose internal parts and logic can be inspected (after Ashby). byoo splits it: the glass box shows the rules and how they change; the white box goes down to the implementation."@en ;
-    dct:source "SEBoK v2.13 (2025), White-Box System (glossary), https://sebokwiki.org/wiki/White-Box_System_(glossary)" ;
+    skos:scopeNote "A system whose inner components or logic are available for inspection (after Ashby). byoo splits it: the glass box shows the rules and how they change; the white box goes down to the implementation."@en ;
+    dct:source "SEBoK v2.14 (2026), White-Box System (glossary), https://sebokwiki.org/wiki/White-Box_System_(glossary)" ;
     skos:broadMatch byoo:glass-box ;
     skos:closeMatch byoo:white-box .
 ai:glass-box-testing a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "glass-box testing"@en ;
