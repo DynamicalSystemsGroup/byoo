@@ -10,6 +10,7 @@ row traces to a logical item and a decision record, or to a default with a parag
 
 from __future__ import annotations
 
+import importlib.util
 import re
 import tomllib
 from collections import Counter
@@ -22,6 +23,8 @@ ROOT = Path(__file__).resolve().parents[2]
 LOGICAL = ROOT / "notes" / "mission-2" / "logical"
 PHYSICAL = ROOT / "notes" / "mission-2" / "physical"
 DOC = PHYSICAL / "component-map.md"
+REPLACES = ROOT / "spec" / "physical" / "replaces.yaml"
+CORE_SRC = ROOT / "src" / "byoo"
 DECISIONS = {"-".join(p.name.split("-", 2)[:2]): p for p in PHYSICAL.glob("decisions/PD-*.md")}
 LOCATIONS = {"core", "surface", "extra:rdf", "extra:mongo", "test", "image"}
 KINDS = {"import", "stdlib", "thin", "via"}
@@ -29,6 +32,18 @@ SCOPES = {"core", "surface", "extra:rdf", "extra:mongo", "test", "build", "stdli
 BASES = {"block", "store", "fitting", "listing", "fa1", "cross"}
 LIMIT = 14998
 BASELINE = 15029
+
+
+def _wc_l(path: Path) -> int:
+    """Newlines, as ``wc -l`` counts them."""
+    return path.read_bytes().count(b"\n")
+
+
+def _core_lines_by_script() -> int:
+    spec = importlib.util.spec_from_file_location("count_core", ROOT / "scripts" / "count_core.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.count(mod.Tree(None))["core_lines"]
 
 
 def _yaml_blocks(path: Path) -> list:
@@ -365,3 +380,151 @@ def test_the_extras_are_rdf_and_mongo(table):
         d["scope"].split(":")[1] for d in table["dependencies"] if d["scope"].startswith("extra:")
     }
     assert extras == {"rdf", "mongo"}
+
+
+# ---- R-12 net size (WP15-Ua) --------------------------------------------------------------------------------
+
+TIERS = {
+    "firm": {"firm"},
+    "firm_plus_likely": {"firm", "likely"},
+    "all": {"firm", "likely", "possible"},
+}
+READINGS = ("extras_counted", "extras_excluded")
+
+
+@pytest.fixture(scope="module")
+def replaces() -> dict:
+    return yaml.safe_load(REPLACES.read_text())
+
+
+def _modules(replaces: dict):
+    for entry in replaces["replaces"]:
+        for m in entry["modules"]:
+            yield entry, m
+
+
+def test_replaces_data_names_real_files_with_real_line_counts(replaces):
+    for entry, m in _modules(replaces):
+        path = CORE_SRC / m["path"]
+        assert path.is_file(), f"{m['path']}: not under src/byoo"
+        assert m["lines"] == _wc_l(path), f"{m['path']}: stale line count"
+        assert m["certainty"] in TIERS["all"], f"{m['path']}: certainty {m['certainty']!r}"
+    for k in replaces["kept_unreplaced"]:
+        assert k["lines"] == _wc_l(CORE_SRC / k["path"]), f"{k['path']}: stale line count"
+
+
+def test_no_module_is_claimed_twice(replaces):
+    paths = [m["path"] for _, m in _modules(replaces)] + [
+        k["path"] for k in replaces["kept_unreplaced"]
+    ]
+    dupes = [p for p, n in Counter(paths).items() if n > 1]
+    assert not dupes, f"claimed or kept more than once: {dupes}"
+
+
+def test_replaced_plus_kept_is_the_core_as_the_script_counts_it(replaces):
+    replaced = sum(m["lines"] for _, m in _modules(replaces))
+    kept = sum(k["lines"] for k in replaces["kept_unreplaced"])
+    assert replaced + kept == _core_lines_by_script() == BASELINE
+    assert kept == replaces["verification"]["sum_kept"] == 10887
+    on_disk = {str(p.relative_to(CORE_SRC)) for p in CORE_SRC.rglob("*.py")}
+    listed = {m["path"] for _, m in _modules(replaces)} | {
+        k["path"] for k in replaces["kept_unreplaced"]
+    }
+    assert listed == on_disk, "every .py under src/byoo is claimed or kept exactly once"
+
+
+def test_every_replaces_component_is_a_row_of_the_map(replaces, rows):
+    ids = {r["id"] for r in rows}
+    comps = [e["component"] for e in replaces["replaces"]]
+    assert len(comps) == len(set(comps))
+    for e in replaces["replaces"]:
+        assert e["component"] in ids, f"{e['component']!r} is not a row id of the map"
+        row = next(r for r in rows if r["id"] == e["component"])
+        assert e["pd"] == row["pd"], f"{e['component']}: pd {e['pd']} against {row['pd']}"
+        assert e["adds_core"] == row.get("lines", 0), f"{e['component']}: adds_core"
+
+
+def _removed(replaces: dict, tier: str) -> int:
+    """Lines the tier removes; a moved module's lines are moved, not removed, so they are left out."""
+    return sum(
+        m["lines"]
+        for e, m in _modules(replaces)
+        if "moved" not in e and m["certainty"] in TIERS[tier]
+    )
+
+
+def _net(replaces: dict, pd_yaml: dict, rows: list[dict]) -> dict:
+    core = sum(y["thin_code_lines"] for y in pd_yaml.values())
+    extra = sum(y.get("extra_lines", 0) for y in pd_yaml.values())
+    moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
+    out = {}
+    for tier in TIERS:
+        rem = _removed(replaces, tier)
+        out[("extras_counted", tier)] = (BASELINE + core + (extra - moved) - rem, rem)
+        out[("extras_excluded", tier)] = (BASELINE - moved + core - rem, rem)
+    return out
+
+
+def test_the_moved_modules_sum_to_the_maps_moved_figure(replaces, rows):
+    moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
+    entry = next(e for e in replaces["replaces"] if "moved" in e)
+    assert entry["moved"] == moved == sum(m["moves_lines"] for m in entry["modules"])
+
+
+def test_the_net_table_is_recomputed(table, replaces, rows, pd_yaml):
+    net = table["net_size"]
+    want = _net(replaces, pd_yaml, rows)
+    got = {(n["reading"], n["tier"]): n for n in net["figures"]}
+    assert set(got) == set(want) and len(net["figures"]) == 6
+    for key, (total, removed) in want.items():
+        assert got[key]["removed"] == removed, key
+        assert got[key]["total"] == total, key
+        assert got[key]["gap_to_limit"] == total - LIMIT, key
+    # the analyst's own summary agrees with the recomputation
+    s = replaces["summary"]
+    assert s["net_firm_only"]["extras_counted"] == want[("extras_counted", "firm")][0]
+    assert s["net_all"]["extras_excluded"] == want[("extras_excluded", "all")][0]
+    assert (
+        s["net_firm_plus_likely"]["extras_counted"]
+        == want[("extras_counted", "firm_plus_likely")][0]
+    )
+
+
+def test_the_net_table_is_in_the_prose_and_does_not_hide_an_overrun(table, replaces, rows, pd_yaml):
+    text = DOC.read_text()
+    assert "## 4. R-12 net core size" in text
+    section = text.split("## 4. R-12 net core size")[1].split("\n## ")[0]
+    for (reading, tier), (total, removed) in _net(replaces, pd_yaml, rows).items():
+        assert f"{total:,}" in section, f"the table does not state {reading}/{tier} total {total:,}"
+        gap = total - LIMIT
+        assert (f"+{gap:,}" if gap > 0 else f"{gap:,}".replace("-", "\u2212")) in section
+        met = gap <= 0
+        line = next(ln for ln in section.splitlines() if f"| {total:,} |" in ln)
+        assert ("meets" if met else "over") in line
+    assert section.count("far below") == 1 and 'Nothing is claimed "far below"' in section
+    assert all(n["tier"] != "firm" for n in table["net_size"]["figures"] if n["gap_to_limit"] <= 0)
+    assert "no record estimates them" in section
+    assert "10,887" in section
+    assert "chief engineer" in section
+    assert "do not meet" in section or "does not meet" in section
+
+
+def test_the_map_table_carries_a_replaces_column(replaces):
+    section = DOC.read_text().split("## 2. The map")[1].split("## 3.")[0]
+    assert "| Replaces |" in section
+    for e, m in _modules(replaces):
+        row_line = next(
+            ln for ln in section.splitlines() if ln.startswith(f"| `{e['component']}` |")
+        )
+        assert f"`{m['path']}` {m['lines']} ({m['certainty']})" in row_line
+
+
+def test_the_replaces_data_is_in_the_machine_table(table, replaces):
+    assert table["replaces"] == replaces["replaces"]
+    assert table["kept_unreplaced"] == replaces["kept_unreplaced"]
+
+
+def test_the_generator_check_passes():
+    from physical import component_map
+
+    assert component_map.main(["--check"]) == 0
