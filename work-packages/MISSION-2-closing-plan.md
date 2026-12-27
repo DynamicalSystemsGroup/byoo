@@ -27,6 +27,7 @@ byoo's code knows the planes, the sockets, their contracts and the step. Everyth
 | 15 | **The levels of architecture** and how byoo was designed | Explanation: design records | Nothing |
 | 16 | **The name.** byoo is "bring your own ontology" (the designer brings the two required sockets), pronounced "by you" (a game governed by those who play it) | Home and the explanation of the four roles and self-governance | Nothing |
 | 17 | **Two principles for every game:** make the right way the easy way (what is right comes from governance); as simple as possible, but no simpler (the simplest world model that produces the desired behaviour; legibility serves governability and legitimacy) | Home, and the designer's walk-through | Nothing |
+| 18 | **What a game must, should and may have.** Must: a world model and the rules of the game, the two ontologies the user brings; with only these, a game is permissionless. Should, each optional but easy: permissions (identity, roles), goals measured against acceptable ranges for reporting, and record keeping that explains movements in the goals on drill-down. May, possible but possibly bespoke: couplings, boolean circuits over boolean facts from the parts (oracles from booleans to booleans) | Home and the designer's walk-through; one explanation page | Couplings optional, as boolean oracles; reconcile the six couplings at the refactor |
 
 ## 2. Example cases: features and contexts of use
 
