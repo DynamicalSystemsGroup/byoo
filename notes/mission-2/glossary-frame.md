@@ -53,7 +53,7 @@ Adapted from tradespace's vocabulary review, which a test enforces:
 
 | Word | Its senses across the fields | Proposed reservation |
 |---|---|---|
-| goal / objective | governance's aim; optimisation's objective; an agent's goal | **goal**: situation layer only. The dynamics layer says **potential**. The specification layer says **metrics** (the socket that encodes the potential) |
+| goal / objective | governance's aim; optimisation's objective; an agent's goal | **goal**: situation layer only. The dynamics layer says **potential**. The system layer says **metrics** (the socket that encodes the potential) |
 | policy | public policy; a control policy; a reinforcement-learning policy; a GDS policy block; a coupling policy | **avoid**. Use *rule* (situation), *contract* or *guard* (specification), *strategy* or *learning rule* (dynamics). The secondary sockets become **couplings** |
 | rule | rules-in-use; a guard; an action set | **rule**: situation layer only, in Ostrom's sense |
 | agent | an AI agent; a game-theoretic player; the agent in principal-agent | **agent**: an AI agent, an operator that is software. The dynamics layer says **player** |
