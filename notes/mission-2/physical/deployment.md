@@ -1,18 +1,18 @@
 # Deployment: processes, stores, adapters, image and the four boundaries (WP15 D-4)
 
-Written 27 Dec 2026 from the physical decision records, which are all `proposed`; this record decides nothing. It says what they settle and cites each claim by PD id or by `boundaries.md` row (section numbers are that file's). Where no record decides, the text says **carried** and names the package that must. A figure that may move (line counts, scores) is cited by record, not repeated.
+Written 27 Dec 2026 from the physical decision records, which are all `proposed`; this record decides nothing. It says what they settle and cites the record behind a claim by PD id or by `boundaries.md` row where it can (section numbers are that file's); a claim with no cite is this record's reading of the PDs it names, and the test pins the ones that carry a number or a name. Where no record decides, the text says **carried** and names the package that must, and where two records disagree, section 9 states the disagreement and does not settle it. A figure that may move (line counts, scores) is cited by record, not repeated.
 
 ## 1. What runs
 
-One instance is one process in one container; one image serves one class; two instances are two containers (PD-9). The process serves the class over MCP and holds its own stores. The command line is a separate in-process adapter that imports no `mcp` (PD-1). Nothing else is hosted by byoo: no database server, no broker, no session store (PD-1: stateless HTTP; PD-4 and PD-5: files and embedded SQLite).
+One instance is one process in one container; one image serves one class; two instances are two containers (PD-9). The process serves the class over MCP and holds its own stores. The command line is a second entry into the same code, a separate adapter that imports no `mcp` (PD-1); whether it runs inside that process's container or owns stores of its own is not decided (gap 3). Nothing else is hosted by byoo: no database server, no broker, no session store (PD-1: stateless HTTP; PD-4 and PD-5: files and embedded SQLite).
 
 ```text
  operators (agents)                      command (outer loop)             custodian (keeper)
    |  MCP over HTTP (bearer)  or stdio     | versioned declarations          | builds image, hosts it,
-   |  CLI (in-process)                     |  = class package in the image   | supplies the verifier (PD-7)
+   |  CLI (placement: gap 3)               |  = class package in the image   | supplies the verifier (PD-7)
    v                                       v   (no request path, C-1)        v
  +------------------------------ container: one byoo process (uid 65532) --------------------------+
- | surface: Starlette app + mcp 2.x seam (PD-1)   | CLI adapter (PD-1)                              |
+ | surface: Starlette app + mcp 2.x seam (PD-1)   | CLI adapter (PD-1; where: gap 3)                |
  | core: identify (PD-7) -> observe -> decide -> land -> persist                                    |
  | stores: log JSONL (PD-4) /var/lib/byoo/log ; held.db, jobs.db (PD-5) /var/lib/byoo/state         |
  | adapters (PD-6): rdf, sqlite, sysml, mongo, lazily imported                                      |
@@ -29,7 +29,7 @@ One instance is one process in one container; one image serves one class; two in
 | Core engine, role check, identify contract, stand-in file | the instance process | `byoo` (core) | none | PD-7, PD-8 |
 | MCP seam, envelope, catalogue, verifier hook, Starlette app | the instance process | the surface package (named `byoo-surface` in PD-1; see gap 1) | none | PD-1, PD-7 |
 | MCP SDK `mcp>=2.4.1,<3` and its tree (starlette, uvicorn among it) | the instance process | the surface package only; the core imports none | none | PD-1 |
-| Command line | the instance process, or a second one (gap 3) | carried (package and entry point not named) | none | PD-1 |
+| Command line | carried: in the instance process's container, or a process with stores of its own (gap 3) | carried (package and entry point not named) | none | PD-1 |
 | Log store (JSON Lines) | the instance process | `byoo` core, `byoo/stores/` | none | PD-4 |
 | Held-state and job stores, shared SQLite helper | the instance process | `byoo` core, `byoo/stores/` | none | PD-5 |
 | RDF adapter, RDF representation (loader, conformance runner, Turtle view) | the instance process | `byoo`, `byoo.adapters.rdf` and RDF modules | `rdf` (rdflib, pyshacl) | PD-6, PD-8 |
@@ -47,12 +47,12 @@ One instance is one process in one container; one image serves one class; two in
 - **stdio.** Identify runs in the core and the envelope carries the typed outcome; a failed identify gives an empty `tools/list` (PD-1). The credential comes from the environment (PD-7); how a container receives it is **carried: to phase 4**.
 - **Credentials at rest.** None kept: the adapter copies out issuer, subject and groups and drops the token (PD-7, K-3). The stand-in file of verified claim sets is keyed by credential digest, read only (PD-7). The actor is `Who.subject` = `<iss>#<sub>` (PD-7, R-I).
 - **Health.** `/healthz`, HTTP only; a stdio instance has none (PD-9). No PD says how the unauthenticated route sits beside the bearer middleware (gap 7).
-- **Concurrency.** One step at a time, a per-instance step lock whose kind PD-1 carries to PD-5 and PD-5 leaves to PD-1 (gap 8). One process per instance (PD-9), not replicated (PD-4: one owning process per root; PD-5: WAL is local only).
+- **Concurrency.** One step at a time, a per-instance step lock whose kind PD-1 names PD-5 as owner of and PD-5 carries to phase 4, default an asyncio lock if the surface is async (gap 8). One process per instance (PD-9), not replicated (PD-4: one owning process per root; PD-5: WAL is local only).
 - **Rate limiting** is in the surface, not the core (PD-1).
 
 ## 4. The command line
 
-PD-1 settles only that the command line is a separate in-process adapter over the same interface, importing no `mcp`. Its package, entry point, and whether it opens the stores itself or calls a running server are **carried: to phase 4** (gap 3). On the command line identify runs in the core and the envelope carries the typed outcome (PD-1, PD-7). Mission R-2 requires it to run each example from the image (`MISSION-2.md`).
+PD-1 settles only that the command line is a separate in-process adapter over the same interface, importing no `mcp`. Its package, entry point, and whether it runs in the instance process's container or owns stores of its own are **carried: to phase 4** (gap 3); in a distroless image it also has no shell to be started from (gap 18). If it ran beside a live server on the same roots it would be a second writer, which PD-4 and PD-5 do not allow (gap 3). On the command line identify runs in the core and the envelope carries the typed outcome (PD-1, PD-7). Mission R-2 requires it to run each example from the image (`MISSION-2.md`).
 
 ## 5. The stores
 
@@ -72,7 +72,7 @@ PD-1 settles only that the command line is a separate in-process adapter over th
 
 ## 6. The adapters and their extras
 
-Modules `byoo.adapters.{rdf,sqlite,sysml,mongo}` in the one `byoo` distribution, imported lazily; extras `rdf` and `mongo`; SQLite and SysML v2 need none (PD-6). `byoo[rdf]` brings rdflib and pyshacl, the second needed by the conformance runner and not the adapter (PD-6, PD-8); the core's runtime dependencies are none beyond the standard library (PD-8).
+Modules `byoo.adapters.{rdf,sqlite,sysml,mongo}` in the one `byoo` distribution, imported lazily; extras `rdf` and `mongo`; SQLite and SysML v2 need none (PD-6). `byoo[rdf]` brings rdflib and pyshacl, the second needed by the conformance runner and not the adapter (PD-6, PD-8); the core's runtime dependencies are none beyond the standard library (PD-8). The extra's modules sit under `src/byoo`, so mission R-12's count includes them until the chief engineer rules otherwise; PD-6 and PD-8 give both readings (ruling R-K).
 
 | Adapter | Reaches | Token | Failure answer | Cited |
 |---|---|---|---|---|
@@ -85,16 +85,28 @@ Credentials for a world system are the caller's, passed in; byoo stores none (PD
 
 ## 7. The image
 
-- **Definition** (PD-9): a container file under `deploy/`, two stages, local build only. Builder `python:3.13-slim-trixie` with `uv` from `ghcr.io/astral-sh/uv:0.14.0`; final `gcr.io/distroless/python3-debian13:nonroot`, uid 65532, no shell, exec-form entrypoint, Python as PID 1.
+- **Definition** (PD-9): a container file under `deploy/`, two stages, local build only. Builder `python:3.13-slim-trixie` with `uv` from `ghcr.io/astral-sh/uv:0.14.0`; final `gcr.io/distroless/python3-debian13:nonroot`, uid 65532, no shell, exec-form entrypoint, Python as PID 1 (PD-9 also asks for an init: gap 17).
 - **Build command** (PD-9): `uv sync --frozen --no-default-groups --no-editable --compile-bytecode`, with `--package` for the surface and the class's packages and `--extra rdf` or `--extra mongo` where the class needs one. `--no-default-groups` is required. The venv's `python` links are repointed to `/usr/bin/python3`. The `docker build` or compose line is **carried: to phase 4**; digests are recorded by whoever builds (PD-9).
-- **Run** (PD-9): `--read-only`, `tmpfs` on `/tmp`, `cap_drop: ALL`, `no-new-privileges`, an init so a processor job's children are reaped. Volumes `/var/lib/byoo/state` and `/var/lib/byoo/log`, owned by 65532.
+- **Run** (PD-9): `--read-only`, `tmpfs` on `/tmp`, `cap_drop: ALL`, `no-new-privileges`, an init so a processor job's children are reaped (gap 17). Volumes `/var/lib/byoo/state` and `/var/lib/byoo/log`, owned by 65532.
 - **Health check:** exec-form Python against `/healthz`, HTTP only (PD-9).
+
+### Environment names
+
+The records name roles that an environment variable or a flag must fill, and none names the variable. Phase 4 must fix each, so they sit here together (gap 4).
+
+| Name | Role | Owner PD | Status |
+|---|---|---|---|
+| stdio credential variable | the credential of a stdio or command-line caller | PD-7, PD-9 | carried: to phase 4 (PD-7 says the environment; PD-9 says the variable changes with the image) |
+| HTTP bind address and port | where the Starlette app listens | PD-1, PD-9 | carried: to phase 4 |
+| state root | the directory holding `held.db` and `jobs.db` (the path `/var/lib/byoo/state` is PD-9's) | PD-5, PD-9 | carried: to phase 4 |
+| log root | the directory holding the log stores (the path `/var/lib/byoo/log` is PD-9's) | PD-4, PD-9 | carried: to phase 4 |
+| world-system credentials | what an adapter needs to reach its system | PD-6 | carried: to phase 4 (gap 14) |
 
 ## 8. The four boundaries, physically
 
 ### Operators
 
-Lives behind the MCP surface (HTTP or stdio) and the command line (PD-1; `boundaries.md` section 2). Over HTTP the network edge is the bearer token and the surface's Starlette app; over stdio, the process's parent. **In:** a credential and a draft. **Out:** one envelope (outcome, result, entries, listing, processed), with no credential in any field (PD-1; O-1). **Fails how:** a token not verified is 401; an unreachable authority is 503, the typed outcome in the body and the diagnostic log and not the trail (PD-1, PD-7, R-J). A missing token is a bare 401 outside the trail: a gap against C-B5.2 and C-P4.1, carried to D-8 as a proposed revision (PD-1, PD-7). On stdio and the command line the envelope carries `cannot_be_determined` for an unreachable authority (PD-7). A store's declined append leaves the outcome `permitted`, with the cannot-be-determined in `entries` (PD-1; `boundaries.md` section 7, row 6).
+Lives behind the MCP surface (HTTP or stdio) and the command line, whose placement is open (gap 3) (PD-1; `boundaries.md` section 2). Over HTTP the network edge is the bearer token and the surface's Starlette app; over stdio, the process's parent. **In:** a credential and a draft. **Out:** one envelope (outcome, result, entries, listing, processed), with no credential in any field (PD-1; O-1). **Fails how:** a token not verified is 401; an unreachable authority is 503, the typed outcome in the body and the diagnostic log and not the trail (PD-1, PD-7, R-J). A missing token is a bare 401 outside the trail: a gap against C-B5.2 and C-P4.1, carried to D-8 as a proposed revision (PD-1, PD-7). On stdio and the command line the envelope carries `cannot_be_determined` for an unreachable authority (PD-7). A store's declined append leaves the outcome `permitted`, with the cannot-be-determined in `entries` (PD-1; `boundaries.md` section 7, row 6).
 
 ### World
 
@@ -102,29 +114,39 @@ Lives behind the adapters, inside the instance process, reaching the systems ove
 
 ### Command
 
-Has no process of its own. **In:** the mandate as versioned declarations, which are the class's package, installed in the image (`boundaries.md` sections 4 and 5; PD-1: an in-process fill receives the frozen `ClassDecl`). Redeclaring is a new version, hence a new image; no wire joins command to `request`, `land` or `advance` (C-1). **Out:** read-only views, served only as read actions over MCP and the command line (WP15 scope D-4; mission non-goal: no other surface). **Fails how:** a view is a read action, so it fails as any operator request does. No PD says whether a reporting pipeline may mount the log volume read-only; the scope's wording allows only read actions, so none is assumed (gap 11).
+Has no process of its own: it is the class's package, installed in the image, and the inventory hosts it by `image_build`. **In:** the mandate as versioned declarations, which are the class's package, installed in the image (`boundaries.md` sections 4 and 5; PD-1: an in-process fill receives the frozen `ClassDecl`). Redeclaring is a new version, hence a new image; no wire joins command to `request`, `land` or `advance` (C-1). **Out:** read-only views, served only as read actions over MCP and the command line (WP15 scope D-4; mission non-goal: no other surface). **Fails how:** a view is a read action, so it fails as any operator request does. No PD says whether a reporting pipeline may mount the log volume read-only; the scope's wording allows only read actions, so none is assumed (gap 11).
 
 ### Custodian
 
-Lives behind the image and the volumes: authority, storage, processor host, clock sensor, image (`boundaries.md` section 5; scope D-4). **Authority:** the transport's verifier, supplied by the adopter; byoo ships none, and the stand-in file serves tests and local use as an assertion, not an authentication (PD-7). **Storage:** section 5. **Processor host:** `jobs.db` and the `Jobs` hooks, in the instance process; byoo stores no job result (PD-5; K-4). **Clock sensor:** stamps the log and any class may bind it; its physical source is **carried: to phase 4** (no PD; PD-4 and PD-5 use it). **Image:** PD-9. **Fails how:** an unreachable authority is 503 or `cannot_be_determined`; a locked database is `cannot_be_determined`; a held-state divergence is `cannot_be_determined` until reconciled (PD-1, PD-5). Publishing, fingerprinting and refusing an undeclared policy version (K-5) is custodian-owned and physical, and no PD realises it (gap 12).
+Lives behind the image and the volumes: authority, storage, processor host, clock sensor, image (`boundaries.md` section 5; scope D-4). **Authority:** the transport's verifier, supplied by the adopter; byoo ships none, and the stand-in file serves tests and local use as an assertion, not an authentication (PD-7). **Storage:** section 5. **Processor host:** `jobs.db` and the `Jobs` hooks, in the instance process; byoo stores no job result (PD-5; K-4). **Clock sensor:** stamps the log and any class may bind it; its physical source is **carried: to phase 4** (no PD; PD-4 and PD-5 use it; gap 16). **Image:** PD-9. **Fails how:** an unreachable authority is 503 or `cannot_be_determined`; a locked database is `cannot_be_determined`; a held-state divergence is `cannot_be_determined` until reconciled (PD-1, PD-5). Publishing, fingerprinting and refusing an undeclared policy version (K-5) is custodian-owned and physical, and no PD realises it (gap 12).
 
 ## 9. Gaps and contradictions found among the records
 
 1. **Package name.** `MISSION-2.md` ("No `byoo-surface`": the package, command, image and MCP server carry byoo's names) against PD-1 ("installed as `byoo-surface`") and PD-9 (`--package byoo-surface`).
 2. **MCP line against the workspace lock.** PD-1 moves the surface to `mcp>=2.4.1,<3`; the `scat-tools` `mcp` extra pins `<2` under one lock, and PD-9's `--package scat-tools` meets it.
-3. **The command line against single ownership.** PD-4 and PD-5 allow one owning process per store root; PD-1 makes the command line a separate adapter and PD-9 runs one process per instance. A command line run beside a live server would be a second writer. No record says which.
-4. **Ports and environment.** PD-9 names no port and no environment variables; the first mission's set is not adopted.
+3. **The command line's placement.** PD-4 and PD-5 allow one owning process per store root; PD-1 makes the command line a separate in-process adapter and PD-9 runs one process per instance. Two readings fit: the command line runs in the instance process's container (a second process on the same roots, hence a second writer), or it owns stores of its own (separate roots, so it sees no server's state). No record says which; the inventory marks it `placement: carried`.
+4. **Ports and environment.** PD-9 names no port and no environment variables; the first mission's set is not adopted. The names to fix are in the table in section 7.
 5. **Container file against the PD-9 definition.** The existing `deploy/Containerfile` uses uid 10001, `/var/lib/byoo-surface`, git, `--no-dev` and Python 3.12; PD-9 changes all of them (it says so) and routes the change to phase 4.
 6. **Python 3.13 in the image, 3.12 in CI** (PD-9 flags it).
 7. **`/healthz` and authentication.** PD-9 relies on an unauthenticated `/healthz`; PD-1 and PD-7 describe the Starlette app and bearer middleware without that route.
-8. **Step lock.** PD-1 says the kind is PD-5's carry; PD-5 says the kind is PD-1's.
+8. **Step lock's owner.** PD-1 names PD-5 as the owner of the step lock's kind; PD-5 disclaims PD-1 and carries the kind to phase 4 (default an asyncio lock if the surface is async). The records agree it is undecided and disagree on who decides.
 9. **`authority_state` location.** PD-7 names the stand-in file, not where it sits; PD-9's volumes are two, and the stand-in is neither.
 10. **Reconciliation.** PD-5 requires the custodian to reconcile a divergence, with no tool or procedure in any record.
 11. **Command's read path.** `boundaries.md` section 4 says views are read by reporting pipelines "of the readers of S_chi, S, held and the systems"; scope D-4 allows only read actions. The log volume's read-only mount is undecided.
-12. **No PD realises K-5** (policy versions published, fingerprinted, refused if undeclared) or the physical clock source.
-13. **Extra mounts.** The RDF adapter writes a document by temp file and `os.replace`, and a SQLite world file is the system owner's; with `--read-only` and `/tmp` on tmpfs, both need their own mounts, and PD-9 has only two volumes. The temp file must share the document's filesystem.
+12. **No PD realises K-5** (policy versions published, fingerprinted, refused if undeclared). What is fingerprinted (the class's declarations, an image tag, an image digest?) and where a version is published are questions no record answers; PD-1 names a fingerprint only for an out-of-process fill's data part, and PD-9 says digests are recorded by whoever builds.
+13. **Extra mounts.** The RDF adapter writes a document by temp file and `os.replace`, and a SQLite world file is the system owner's; with `--read-only` and `/tmp` on tmpfs, both need their own mounts, and PD-9 has only two volumes. The temp file must share the document's filesystem. PD-6 adds that a `mode=ro` reader on a WAL database needs a writable directory or an existing `-shm` file, else the open fails and the adapter reports `Unreachable`: a read-only mount of a world file's directory would make every read cannot-be-determined.
 14. **Credentials for world systems and the stdio credential** have no secret-delivery decision (PD-6, PD-7).
 15. **The `rdf` extra's weight.** PD-6 notes `byoo[rdf]` pulls pyshacl for an adapter that does not need it; PD-8 takes that cost.
+16. **Clock source.** The clock sensor stamps the log (PD-4) and the job expiry (PD-5), and any class may bind it; no record says what supplies it in a container (the host clock, a time service, a class's own binding).
+17. **PID 1 and the init.** PD-9 says the exec-form entrypoint makes Python PID 1, and also asks for an init so a processor job's children are reaped. Either the entrypoint runs under the init or Python is PID 1 and orphaned children are not reaped; the record says both.
+18. **The command line in a distroless image.** The final stage has no shell and one exec-form entrypoint (PD-9), so no record says how the command line is started in it: a second entrypoint, a second image, or `docker exec` into a running container. The `docker exec` case is a second process on `held.db` and the log (gap 3). Mission R-2 requires the command line to run each example from the image.
+19. **Two instances and the volumes.** Mission R-14 requires two instances of one class side by side with separate state, cases and logs, and PD-9 says two instances are two containers. Each needs its own pair of volumes, and instances must never share a volume: that would be two writers on one root (PD-4, PD-5). No record states the rule, and nothing checks it.
+20. **The surface's git store against the final stage.** PD-9 says a surface that keeps `byoo_surface/stores/git.py` cannot be built on a distroless final stage (no `git` binary), so the fallback applies; PD-8 says `stores/git.py` imports `byoo.records`, which its move changes. A decision on whether the git store stays is needed before phase 4, and PD-9's reopening says to re-run the spike if it does.
+21. **Keys, backup and restore.** No record says where a verifier's keys, a world system's credentials or the stdio credential are kept (gap 14 is only their delivery), nor how the two volumes are backed up or restored, in what order, or how a restored held state meets a log that is ahead of it (PD-5's divergence answer).
+22. **Schema upgrades and migrations.** PD-5 uses `user_version` as the held state's schema version and PD-2 names the stored line's `byooschema`; no record says what an image upgrade does to existing volumes whose schema is older, or who runs a migration.
+23. **Where the diagnostic log goes.** PD-1 and PD-7 put the typed 401 and 503 outcomes in the body and in a diagnostic log, which no record defines as a store, a stream or a volume; stdout capture is not stated, and under `--read-only` with two volumes it has no named home.
+24. **Restart and crash behaviour.** No record gives a restart policy, says what `/healthz` reports (process alive, stores open, authority reachable), or says what a graceful shutdown does beyond PD-4's `fsync` by default and PD-5's `synchronous=FULL`.
+25. **Egress network and DNS.** A verifier fetching an issuer's JWKS (PD-7), the SysML v2 and RDF adapters, and MongoDB, including an `+srv` name resolved with dnspython (PD-6), need outbound network and DNS from a container whose network no record describes.
 
 ## 10. Machine-readable inventory
 
@@ -136,7 +158,7 @@ deployment:
       transports: [stdio, http]
       user: 65532
       replicas: 1
-      packages: [byoo, byoo-surface]
+      packages: [byoo, "surface: <name carried, gap 1>"]
       extras: [rdf, mongo]
       dependencies:
         - {name: "mcp", pd: PD-1}
@@ -149,13 +171,14 @@ deployment:
         - {name: "sqlite3", pd: PD-5}
     - id: cli_adapter
       pd: [PD-1]
+      placement: carried
       transports: []
       packages: [carried]
       extras: []
       dependencies: []
     - id: image_build
       pd: [PD-9]
-      packages: [byoo, byoo-surface]
+      packages: [byoo, "surface: <name carried, gap 1>"]
       extras: [rdf, mongo]
       dependencies:
         - {name: "uv", pd: PD-9}
@@ -163,14 +186,13 @@ deployment:
     - {id: state_volume, path: /var/lib/byoo/state, pd: [PD-5, PD-9], files: [held.db, jobs.db], owner_uid: 65532, mode: "0600 files"}
     - {id: log_volume, path: /var/lib/byoo/log, pd: [PD-4, PD-9], files: [entries.jsonl, retention.jsonl], owner_uid: 65532}
   ports:
-    - {id: mcp_http, pd: PD-1, number: carried}
-    - {id: healthz, pd: PD-9, number: carried, path: /healthz}
+    - {id: mcp_http, pd: [PD-1, PD-9], number: carried, healthz_path: /healthz}
   extras:
     - {id: rdf, pd: [PD-6, PD-8], brings: [rdflib, pyshacl]}
     - {id: mongo, pd: [PD-6], brings: [pymongo, dnspython]}
   boundaries:
     - {id: operators, pd: [PD-1, PD-7], hosted_by: [instance_process, cli_adapter], fails: {http_unverified: 401, http_authority_unreachable: 503}}
     - {id: world, pd: [PD-6], hosted_by: [instance_process], fails: {refused: stale, unreachable: cannot_be_determined}}
-    - {id: command, pd: [PD-1], hosted_by: [instance_process, cli_adapter], fails: {}}
+    - {id: command, pd: [PD-1], hosted_by: [image_build], fails: {}}
     - {id: custodian, pd: [PD-4, PD-5, PD-7, PD-9], hosted_by: [instance_process, state_volume, log_volume, image_build], fails: {divergence: cannot_be_determined}}
 ```
