@@ -545,3 +545,12 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **Remaining work:** flat since 06:15 by design. WP16 and WP17 depend on his rulings (WP15's R-K, the R-12 overrun, PD-8, the surface name, the CLI against single-writer stores, the deployment gaps, the WP17 fold), and WP14d's acceptance is his. Flat here is waiting on the gate, not failure.
 - **Stale state:** one worktree; branches dev and main; no PM running (both retired after their reports); scratch 2xx MB kept as the brief's evidence until he has reviewed.
 - **Strategy:** hold at the gate; brief him on his return.
+
+## Step-back, Sun 27 Dec 2026, 09:23 (ACE)
+
+- **Two hours:** no package work; work is held at his gates. Merged to dev: the interface-standards investigation (387ac7b3), the terminology proposal, the closing plan with three audits (`notes/mission-2/audits/`), and seven decisions rows recording his 27 Dec directions (08:20 to now). PR #36 opened from `milestone/m5` (75f9c741) to main for his merge: WP13 to WP15 and the investigations; `src/` unchanged.
+- **Reviews:** two fresh reviews, of the interface-standards note (1 major, 4 minors) and of the closing plan (3 majors, 7 minors), all applied before commit.
+- **CI:** dev runs take about 40 to 55 minutes; pushes are batched behind them. 75f9c741's run gates PR #36.
+- **Remaining work:** rises by design. His reframing adds a Mission 2 close (pruning, documentation design, terminology, carve-back) and a Mission 3. Nothing is scoped until he and the ACE agree terminology and the split between the core package, the examples and the user documentation (his rule, 09:18): no autonomous run before then.
+- **Stale state:** one worktree; local branches dev and main; remote milestone branches m1 to m5 kept as merge records; no PM or agent running; scratch 186 MB.
+- **Strategy:** close the conversation loop with him on terms and scope, then the documentation-first close.
