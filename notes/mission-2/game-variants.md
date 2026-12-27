@@ -30,7 +30,7 @@ The custodian's low-level logs are not a slot: they come with the tooling, as pa
 
 Option 1 was adopted (his rulings of 27 Dec 2026, 12:48 to 12:55); the others are kept for the record.
 
-1. **Adjectives, not names** *(recommended; his words)*. Each absence is a property that composes: a game can be *permissionless*, *unquantified* or *memoryless*, in any combination, so the variants need three words and "playbooks or none", not a name each. Two extremes get a name of their own:
+1. **Adjectives, not names** *(recommended; his words)*. Each absence is a property that composes: a game can be *permissionless*, *unquantified* or *memoryless*, in any combination, so the variants need three words, "playbooks or none" and "couplings or none", not a name each. Two extremes get a name of their own:
    - a **bare game** has only the two required slots: permissionless, unquantified and memoryless;
    - a **full game** has every slot it should: roles, metrics, a ledger and playbooks.
 2. **One name per variant.** This precisely names the thirty-two combinations, counting couplings, but it adds over a dozen words nobody will remember, and it breaks the principle of as simple as possible.

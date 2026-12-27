@@ -1,6 +1,6 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 14:46. It accounts for the chief engineer's rulings and directions of that day, through 14:46 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 14:49. It accounts for the chief engineer's rulings and directions of that day, through 14:49 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -8,7 +8,7 @@ Revised draft, 27 Dec 2026, 14:46. It accounts for the chief engineer's rulings 
 
 Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures players actually use to play, and a way to evaluate outcomes, through metrics or by judgement, left open to adjudication. The game becomes a means of governing an organisation populated by participants within the fieldsite.
 
-**Why software.** byoo moves the locus of coordination from tacit agreements and documents into a natively version-controlled substrate. Its models remain tools; the substrate is what transforms. This is self-governance after endemic generative AI.
+**Why software.** byoo moves the locus of coordination from tacit agreements and documents into a natively version-controlled substrate. Its world models remain tools; the substrate is what transforms. This is self-governance after endemic generative AI.
 
 **Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
 
@@ -34,7 +34,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **participant** | someone who takes part | A person in the world around a game. Participants may take part in its governance, and they experience outcomes in the world, not just in the game. Participants are always human | narrower |
+| **participant** | someone who takes part | A person in the world around a game. Participants may take part in its governance, and they experience outcomes, which happen in the world. Participants are always human | narrower |
 | **governance** | who decides, and how | Whoever sets the goals, provides resources and authority, adopts changes to the game, and answers for it. byoo does not say who that is or how they decide | same |
 | **game designer** | someone who designs games | Writes the game, calibrates its metrics, reads the ledger and logs, and proposes changes | same |
 | **custodian** | a caretaker of something held in trust | Provides, runs and secures the game's facilities, puts adopted versions into use, and keeps the logs | narrower |
@@ -88,7 +88,7 @@ A game is a control system. These words keep apart what happens inside its world
 | **oracle** | a source of authoritative answers | A hookup: a machine outside the game's own machinery, provided to answer a question the game cannot answer by querying itself. Its contract is a question in and an answer out, each interpretable through a declared schema or data dictionary that says what it means; whatever sits behind it, such as an AI model, a solver, a service or a lookup elsewhere, is free and hidden. Executes are answered by oracles, and a coupling is an oracle in a slot. An oracle never acts on the world, and what it returns is an answer, not a reading: outside data about the world arrives through a sensor | narrower |
 | **reading** | what an instrument shows | What a sensor returns from the world: a value, with which sensor took it, how, and when. A reading never arrives unqualified. Its source is what lets a game resist spoofing, keep its sensors calibrated, and drop or replace a sensor that is hacked, attacked or no longer useful | narrower |
 | **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whether or not an actuation came first | narrower |
-| **outcome** | how things turned out | What happens in the world, as participants experience it. Measurement pulls outcomes back into the game, where they can be analysed; the evaluation stays open to adjudication, and the game's results and metrics never replace the outcomes themselves | narrower |
+| **outcome** | how things turned out | What happens in the world, as participants experience it. Outcomes are evaluated, through metrics or by judgement; measurement pulls them back into the game, where they can be analysed, and the evaluation stays open to adjudication, and the game's results and metrics never replace the outcomes themselves | narrower |
 | **actuation** | making something move | The game acting on the world through a named actuator, for a resolved move: code shipped, money moved. An actuation never goes out unqualified. It carries which move and player it serves, what was asked, and when. The actuator returns a receipt, and only a later reading confirms what changed. Only an applied write can actuate, and only if the facts it relied on have not changed since they were observed | narrower |
 | **receipt** | proof that something was done | An actuator's own report of what it did for an actuation, or that it failed. It says what the actuator did, not what changed in the world; only a later reading confirms that | narrower |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
