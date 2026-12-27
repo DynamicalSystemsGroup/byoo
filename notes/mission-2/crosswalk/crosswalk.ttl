@@ -595,6 +595,6 @@ ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "m
     dct:source "Clarke, K. A. and Primo, D. M. (2012). A Model Discipline: Political Science and the Logic of Representations. Oxford University Press" ;
     skos:relatedMatch byoo:world-model .
 ie:goodharts-law a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "Goodhart's law"@en ;
-    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Results in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface."@en ;
+    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Results in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface, and by adjudication, which keeps contestable how outcomes in the open world were measured and judged in the closed world of the game."@en ;
     dct:source "Strathern, M. (1997). 'Improving Ratings': Audit in the British University System. European Review 5(3): 305-321. doi:10.1002/(SICI)1234-981X(199707)5:3<305::AID-EURO184>3.0.CO;2-4" ;
     skos:relatedMatch byoo:metric , byoo:governance-surface .

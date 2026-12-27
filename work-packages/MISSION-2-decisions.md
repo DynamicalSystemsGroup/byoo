@@ -235,3 +235,8 @@ Flagged for him, not changed: his preamble's "The game becomes a governance surf
 - **Result** (formerly the game-side *outcome*): how a move was resolved; it never stands in for an outcome.
 - **Outcome** (new, section 4): what happens in the world, as participants experience it, known to the game only through observation; its results and metrics never replace it.
 The ledger records each move's result. The preamble's "a means to evaluate outcomes" becomes "results", a change to his text, flagged. Code names: `answer` and `Outcome`, for a move's result, become *result*. Crosswalk: byoo result and outcome are defined; the ledger, game form, rules of change and Goodhart notes are updated. |
+| Sun 27 Dec 2026, 14:33 | **Outcomes are evaluated, left open to adjudication (his correction)** | "i think it is a means to evaluate outcomes -- but we leave them up to adjudication rather than collapsign that away. outcomes happen in the world but we use the measurements to pull that open world experience back into a closed world suitable to analysis. i think adjudication is the process that allows us to continue to contend those choices rather than taking them for granted." | Applied:
+- **Preamble:** restored to his "a means to evaluate outcomes", with "left open to adjudication" added.
+- **Outcome:** measurement pulls outcomes back into the game, where they can be analysed; the evaluation stays open to adjudication, and results and metrics never replace the outcomes themselves.
+- **Adjudication:** it covers how outcomes in the world were measured and judged, and it keeps those choices contestable rather than taken for granted.
+Crosswalk: the Goodhart note adds adjudication beside governance's power to change metrics. |
