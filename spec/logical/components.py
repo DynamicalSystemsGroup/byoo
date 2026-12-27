@@ -10,6 +10,7 @@ tau, loss evaluation over cond_i). A null part takes the null filling of ``minim
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from dataclasses import dataclass
 from typing import NamedTuple
 
 from functional import base as ex
@@ -20,13 +21,71 @@ from logical import step
 from logical.declarations import A_Y, ClassDecl, EventKind
 
 LoopBinding = step.LoopBinding
+
+
+@dataclass(frozen=True)
+class Declared(LoopBinding):
+    """A board's binding with the declarations it was built from, which listing evaluation reads (FA-1, I-5)."""
+
+    decl: ClassDecl | None = None
+
+
 LANDED = ("landed", "no write")
 Fill = Callable[[Mapping[str, object]], dict]
 STRONG = {"MUST": False, "MUST NOT": True, "SHOULD": False, "SHOULD NOT": True}
 """Each strength's negation flag: a NOT condition fails when it holds."""
 
+
+@dataclass(frozen=True)
+class Row:
+    """One row of a listing: an action afforded and granted, its parameters' names, its Rel_a values.
+
+    ``rel`` maps each variable of Rel_a to its value on the belief: a variable of K to its record (value, token,
+    source and time) or None where unobserved, ``"σ"`` to the case's position (the positions of every case for a
+    row of no case), ``"y"`` to the last measurement with its index. ``case`` is None for the measurement.
+    """
+
+    action: str
+    case: str | None
+    params: tuple[str, ...]
+    rel: Mapping[str, object]
+
+
+@dataclass(frozen=True)
+class Rows:
+    """Listing's value: the actor's rows at index ``n`` (FA-1, I-4): the actor, none where unverified."""
+
+    actor: ex.Who | None
+    n: int
+    rows: tuple[Row, ...]
+
+    def filtered(self, proposal: ex.Act) -> Rows:
+        """The rows of the proposal's case, and those naming no case; every row for a proposal of no case."""
+        keep = tuple(r for r in self.rows if proposal.case in (None, r.case) or r.case is None)
+        return Rows(self.actor, self.n, keep)
+
+
+@dataclass(frozen=True)
+class Replied(ex.Reply):
+    """Reply's result on a permit with a listing: the decision with the answer and the proposal's rows (I-3)."""
+
+    listing: Rows | None = None
+
+
+def reply(i: Mapping[str, object]) -> dict[str, object]:
+    """The base's reply, with the listing: returned only on a permit, filtered to the permit's proposal.
+
+    ``listing`` is fed by CL-5 in the closed loop and absent in section 4's step alone (FR-48), where reply
+    gives the decision with the answer only.
+    """
+    dec, answer, shown = i["decision"], i["answer"], i.get("listing")
+    if shown is None or not isinstance(dec, ex.Permit):
+        return {"result": ex.Reply(dec, answer)}
+    return {"result": Replied(dec, answer, shown.filtered(dec.proposal))}
+
+
 BASE = {
-    "base": ex.BASE["base"],
+    "base": {**ex.BASE["base"], "reply": reply},
     "constants": ex.BASE["constants"],
     "conforms": {
         **ex.BASE["conforms"],
@@ -72,7 +131,7 @@ def intake(d: ClassDecl) -> Fill:
             found = [("undeclared action", dr.action)]
         elif not set(dr.params) <= a.params or (a.valid and not a.valid(dr.params)):
             found = [("malformed draft", dr.action)]
-        elif dr.case not in i["held"].sigma:
+        elif dr.case not in i["held"].sigma and not (a.kind == "read" and dr.case is None):
             found = [("case not held", dr.action)]
         verdict = ex.refused(found) if found else PERMIT
         return {"proposal": None if found else dr, "verdict": verdict}
@@ -102,8 +161,8 @@ def role_check(d: ClassDecl) -> Fill:
         if u is None or roles is None or positions is None:
             return {"verdict": ex.SKIPPED}
         at = (
-            None if u.action == A_Y else positions[u.case]
-        )  # the measurement reads the empty position
+            None if u.action == A_Y or u.case is None else positions[u.case]
+        )  # the measurement, and a read of no case, read the empty position
         if any((r, u.action, s) in grants for r in roles for s in (at and at.stage, "*")):
             reads = {"positions": {u.case: at}} if at and d.role_reads else {}
             return {"verdict": ex.Ruling("permit", reads=reads)}
@@ -125,12 +184,12 @@ def state_check(d: ClassDecl) -> Fill:
         found, warn = [], []
         if not a.afforded_at(at) or not i["afforded"]:
             found.append(("not afforded", u.action))
-        scope = (
+        wr = a.written(u.params) if d.coupled else frozenset()
+        scope = (  # a read writes nothing and has no tau: it needs no scope
             set(d.scope.get((at or d.tau(u.action, None, u.params)).stage, ()))
-            if d.coupled
+            if d.coupled and a.kind != "read"
             else set()
         )
-        wr = a.written(u.params) if d.coupled else frozenset()
         found += [("not permitted", k) for k in sorted(wr - scope)]
         x = ex.Belief(u.case, i["positions"], i.get("observation") or {}, i.get("last"))
         conds = [(s, d.condition(n)) for s, n in a.guards]
@@ -248,7 +307,8 @@ def rule_check(d: ClassDecl) -> Fill:
             holds = True  # inform only: always, with the estimate shown
         if holds:
             return {"verdict": ex.Ruling("permit", reads=est.reads)}
-        return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
+        reads = est.reads if d.rule_reads else {}
+        return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=reads)}
 
     return fill
 
@@ -263,14 +323,18 @@ def advance(d: ClassDecl) -> Fill:
             u = dec.proposal
             if u.action == A_Y:
                 y = (dec.losses.values, held.n)  # y+ = (L(x), n)
-            else:
+            elif d.action(u.action).kind != "read":  # a read moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
 
     return fill
 
 
-def _fires(k: EventKind, u: ex.Act, o: ex.Outcome, before: Pos | None, now: Pos) -> bool:
+def _fires(
+    k: EventKind, u: ex.Act, o: ex.Outcome, before: Pos | None, now: Pos | None, read: bool = False
+) -> bool:
+    if read:  # a read moves no case and writes no variable: only an action trigger can name it
+        return k.action == u.action
     if k.stage:
         return (before or Pos("")).stage != now.stage
     return u.action == k.action if k.action else k.variable in o.written
@@ -288,12 +352,13 @@ def raise_events(d: ClassDecl) -> Fill:
         if o is not None and o.kind in LANDED and d.metric and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
         elif o is not None and o.kind in LANDED:
-            now = after.sigma[case]
+            read = d.action(u.action).kind == "read"
+            now = after.sigma.get(case)  # a read of no case has none
             events.append(Event("landing", case, *who, {"answer": o, "position": now}))
             ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "answer": o}
-            ctx |= {"position": now, "stage": now.stage}
+            ctx |= {"position": now, "stage": now.stage if now else None}
             for k in d.events:
-                if _fires(k, u, o, dec.reads["positions"][case], now):
+                if _fires(k, u, o, dec.reads["positions"].get(case), now, read):
                     payload = {f: ctx[f] for f in k.fields} | dict(
                         k.derive(ctx) if k.derive else {}
                     )
@@ -367,7 +432,7 @@ def board(
     actuators: Fill,
     processors: Fill | None = None,
     custodian: Custodian,
-) -> LoopBinding:
+) -> Declared:
     """The binding of a class's declarations and an instance's bound slots: the class wires nothing.
 
     Parameters
@@ -383,8 +448,8 @@ def board(
 
     Returns
     -------
-    LoopBinding
-        The binding, whose reduced step is the class's.
+    Declared
+        The binding (a :class:`LoopBinding`), whose reduced step is the class's; it keeps ``decl``.
     """
     if d.logging is not None and custodian.pipeline is None:
         raise ValueError(f"{d.name!r} declares logging: the custodian needs a pipeline")
@@ -399,4 +464,4 @@ def board(
     binds |= {"identify": custodian.identify, "observe": sensors, "land": actuators}
     binds["oracle calls"] = processors or NullFill("the empty family")
     binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}
-    return step.LoopBinding(filling(d), f"{d.name} instance", binds)
+    return Declared(filling(d), f"{d.name} instance", binds, d)

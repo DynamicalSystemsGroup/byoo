@@ -20,6 +20,11 @@ A_Y = "a_y"
 """The measurement, which the base supplies with the metric part."""
 FORMS = ("elementwise", "directional", "inform only")
 """The rule's three forms (spec 2.3)."""
+KINDS = ("write", "read", "execute")
+"""The three kinds of action (FA-1 item 2)."""
+SIGMA = "σ"
+"""The positions, a member of Rel_a beside the variables of K and ``y``."""
+_PROBE = object()
 
 
 def nonneg(raw: object) -> float | None:
@@ -60,6 +65,12 @@ class Action:
     given); ``wr`` is Wr(a) when the variables are fixed and a system supplies the values. ``valid``
     checks the parameters' values (X_k; a false result is a malformed draft). ``guards`` are pairs of a
     strength (MUST, MUST NOT, SHOULD, SHOULD NOT) and a condition's name.
+
+    ``kind`` is one of :data:`KINDS` (FA-1): ``"write"`` (the default) is today's action; ``"read"`` is a
+    lookup of what is held, which writes nothing and moves no case (I-2), so it declares no values, no ``wr``
+    and no rule. ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
+    relevant to taking the action; None takes the default (:meth:`ClassDecl.rel`), and a declared one
+    replaces it whole.
     """
 
     name: str
@@ -70,13 +81,23 @@ class Action:
     valid: Callable[[Mapping[str, object]], bool] | None = None
     guards: tuple[tuple[str, str], ...] = ()
     rule: Rule | None = None
+    kind: str = "write"
+    rel: frozenset[str] | None = None
+
+    def __post_init__(self) -> None:
+        if self.kind not in KINDS:
+            raise ValueError(f"action {self.name!r}: kind {self.kind!r} is not one of {KINDS}")
+        if self.kind == "read" and (self.values or self.wr is not None or self.rule):
+            raise ValueError(f"action {self.name!r}: a read writes nothing and has no rule")
 
     def declared(self, p: Mapping[str, object]) -> dict[str, object]:
-        """The declared write values for the parameters ``p``."""
-        return dict(self.values(p)) if self.values else {}
+        """The declared write values for the parameters ``p``: none for a read."""
+        return dict(self.values(p)) if self.values and self.kind != "read" else {}
 
     def written(self, p: Mapping[str, object]) -> frozenset[str]:
-        """Wr(a, p), the variables the action writes."""
+        """Wr(a, p), the variables the action writes: none for a read."""
+        if self.kind == "read":
+            return frozenset()
         return self.wr if self.wr is not None else frozenset(self.declared(p))
 
     def afforded_at(self, at: Pos | None) -> bool:
@@ -210,6 +231,9 @@ class ClassDecl:
     role_reads
         Whether a role check's permit records the position it read (the default, as a grant may name a
         stage). A class whose grants all name every stage (``"*"``) reads none, and declares False.
+    rule_reads
+        Whether a rule check's refusal carries the estimate's reads (the default, as its permit does). A class
+        whose refusal records none declares False.
     """
 
     name: str
@@ -227,6 +251,7 @@ class ClassDecl:
     not_evaluated: str = "an earlier check refused"
     measurement_case: str = "malformed draft"
     role_reads: bool = True
+    rule_reads: bool = True
 
     @property
     def coupled(self) -> bool:
@@ -245,6 +270,72 @@ class ClassDecl:
         """K_phi over the action's guards, sorted: nothing with C-K2 null."""
         names = {k for _, n in action.guards for k in self.condition(n).reads}
         return sorted(names) if self.coupled else []
+
+    def rel(self, name: str) -> frozenset[str]:
+        """Rel_a, the relevant information of the action (FA-1 item 1; ``a_y`` for the measurement).
+
+        The declared one if the action declares it; else the default: what its guards read (K_phi, and ``y``
+        where a condition reads it under C-K4), its writes, and the positions. The measurement's includes ``y``.
+        """
+        if name == A_Y:
+            if self.metric is None:
+                raise KeyError(f"{self.name!r} declares no metric part, so no measurement")
+            return frozenset({"y", SIGMA})
+        if (a := self.action(name)) is None:
+            raise KeyError(f"{self.name!r} declares no action {name!r}")
+        if a.rel is not None:
+            return a.rel
+        out = {SIGMA} | set(self.phi_reads(a)) | set(self._wr(a))
+        if any(self.condition(n).y for _, n in a.guards):
+            out.add("y")
+        return frozenset(out)
+
+    def _wr(self, a: Action) -> frozenset[str]:
+        """Wr(a) with the parameters unknown: the fixed ``wr``, else the variables its values name."""
+        if not self.coupled:
+            return frozenset()
+        if a.wr is not None or not a.params:
+            return a.written({})
+        try:
+            return a.written(dict.fromkeys(a.params, _PROBE))
+        except (KeyError, TypeError, ValueError, AttributeError):
+            return frozenset()
+
+    def holds(self, roles: Collection[str], name: str, stage: str | None) -> bool:
+        """Whether a role of ``roles`` is granted the name at the stage (None: no case; ``"*"`` grants count).
+
+        With the role part null every role holds every action and, with a metric part, ``a_y`` (spec 2.5).
+        """
+        if self.roles is None:
+            return name != A_Y or self.metric is not None
+        return any((r, name, s) in self.roles.grants for r in roles for s in (stage, "*"))
+
+    def panel(self, role: str, stage: str | None) -> frozenset[str]:
+        """Panel(r, s): the union of Rel_a over the actions the role is granted at the stage.
+
+        The measurement is granted at no case (its grant names ``None`` or ``"*"``), so it joins every
+        stage's panel where the role holds it.
+        """
+        names = [a.name for a in self.actions if self.holds({role}, a.name, stage)]
+        if self.metric is not None and self.holds({role}, A_Y, None):
+            names.append(A_Y)
+        return frozenset().union(*(self.rel(n) for n in names))
+
+    @property
+    def has_reads(self) -> bool:
+        """Whether the class declares a read action."""
+        return any(a.kind == "read" for a in self.actions)
+
+    def rel_reads(self, action: Action | None) -> set[str]:
+        """The variables of K that observe reads for Rel_a: the action's, or every action's for None.
+
+        Only a class declaring a read reads them, since only it has listing rows to fill: a class with no read
+        keeps the sensors' reads it always had.
+        """
+        if not self.has_reads:
+            return set()
+        acts = [action] if action else self.actions
+        return {k for a in acts for k in self.rel(a.name) - {SIGMA, "y"}}
 
     def phi_reads_all(self) -> list[str]:
         """K_phi over every action's guards, sorted: nothing with C-K2 null."""
@@ -296,6 +387,8 @@ class ClassDecl:
             out |= {k for r in self.logging or () for k in r.observed}
         else:
             out |= self._observed(one, params)
+        if action is None or one:
+            out |= self.rel_reads(one)
         return out
 
     def records(
@@ -318,6 +411,7 @@ class ClassDecl:
         )
         near = set(self.phi_reads(one)) if one else set()
         near |= self._observed(one, params) - loss
+        near |= self.rel_reads(one) if one else set()
         return sorted({(case, k) for k in near} | {(c, k) for c in cases for k in loss})
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
