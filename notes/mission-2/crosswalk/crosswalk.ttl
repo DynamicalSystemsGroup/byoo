@@ -366,7 +366,7 @@ sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "proc
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:closeMatch byoo:world-model , byoo:state-of-play .
 ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"@en ;
-    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Any form, from a glossary to a logical theory. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: the game's world model and rules, to which players commit at the game's interface. byoo's ontologies explicitly include dynamics: laws of motion, as constraints on how states may follow one another."@en ;
+    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Any form, from a glossary to a logical theory. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: at least the game's world model and rules, to which players commit at the game's interface. byoo's ontologies explicitly include dynamics: laws of motion, as constraints on how states may follow one another."@en ;
     dct:source "Gruber, T. (2009). Ontology. In Liu, L. and Ozsu, M. T. (eds), Encyclopedia of Database Systems, pp. 1963-1965. Springer. doi:10.1007/978-0-387-39940-9_1318" ;
     skos:relatedMatch byoo:world-model , byoo:rules .
 ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology (semantic web)"@en ;
@@ -575,7 +575,7 @@ ct:minimal-constitution a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabe
     dct:source "Alston, E. (2022). Governance as Conflict: Constitution of Shared Values Defining Future Margins of Disagreement. MIT Computational Law Report, https://law.mit.edu/pub/governanceasconflict/release/1" ;
     skos:relatedMatch byoo:goals , byoo:guarantee .
 ce:control-surface a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "control surface"@en ;
-    skos:scopeNote "The variables a controller's decisions can change through its actuators. The governance surface is the organisation's control surface; what governance sees comes through sensors, a matter of observability."@en ;
+    skos:scopeNote "The variables a controller's decisions can change through its actuators. The governance surface is the organisation's control surface; what governance sees comes back separately, through the metrics, the ledger and reporting."@en ;
     dct:source "Zargham, M. and Nabben, K. (2023). Aligning 'Decentralized Autonomous Organization' to Precedents in Cybernetics. MIT Computational Law Report, https://law.mit.edu/pub/dao-precedents-cybernetics/release/1" ;
     skos:narrowMatch byoo:governance-surface .
 ce:requisite-variety a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "requisite variety"@en ;

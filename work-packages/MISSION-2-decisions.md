@@ -258,3 +258,18 @@ Put to him: whether the envelope should also hold for unquantified games, as the
 | Sun 27 Dec 2026, 15:16 | **Potential: rooted in potential energy; the detail in the crosswalk (his direction)** | "potential as we use has its root in potential energy since potential games are based on generalized notions of energy encoded as potential fields. there is a lot of meat here but it needs to be relegated to the crosswalk" | Applied. The glossary only changes the everyday sense of *potential* to "stored energy, in physics"; the entry is otherwise unchanged. The crosswalk adds potential energy and potential fields (Monderer and Shapley 1996): one function of the joint state tracks each player's own change, so the game behaves like a system descending a generalised energy, beside the Lyapunov function. |
 | Sun 27 Dec 2026, 15:17 | **Reporting: for any stakeholder; bears on legitimacy (his direction)** | "not just for decision makers, may relevant to any affected stakeholder, has bearing on legitimacy" (on the reporting entry) | Applied: *reporting* is "Rolled-up views of the ledger and the metrics, for governance and for any stakeholder. What they show bears on legitimacy"; the gap is now broader. *Stakeholder* is already defined as anyone the game affects, so no new word is needed. The crosswalk has no reporting concept, so nothing changes there. |
 | Sun 27 Dec 2026, 15:19 | **Turn: lined up with AI engineering, not avoided (his direction)** | "i am not sure we need to avoid turn; we could line it up so there is no conflict instead" (on the avoid row for turn) | Applied: *turn* leaves the avoid list and becomes a term after *session*: "One pass by a player within a session: for an agent, one pass of its loop; for a person or an assistant, one exchange. It may hold many calls, queries and moves alike" (broader than a player's go). So the nesting is session, turn, call, and a move is a call that writes or executes. Crosswalk: ai:turn is now an exact match. The term list grows to 80, at his direction. |
+| Sun 27 Dec 2026, 15:20 | **Glossary draft: sixth fresh review fixed** | (his request: "great make sure the fixes are applied and do one more clean read (fresh session); i am reading in parallel") | The clean read found fourteen small items, all fixed:
+- **Key:** *broader* is added to the gap key.
+- **Unquantified:** it has no envelope, so no formal guarantee, harm bound or hazard; game-variants lists that among what is lost.
+- **Envelope:** satisficing is said in plain words, pointing to the crosswalk.
+- **Hazard:** the gap is narrower, since a hazard here is a state of play.
+- **Legitimacy:** the first two senses are "internal: held by the game's own participants and its own record".
+- **Actuation:** "not stale: the facts it relied on have not changed since the player looked".
+- **Outcome:** split into two sentences.
+- **Coupling:** the slot holds its contract, and what answers stays outside the game's machinery.
+- **Action:** as a mass noun, as in the opening line, it keeps its everyday sense.
+- **SOP:** "through the calls they make".
+- **Theory line:** names top, middle and bottom.
+- **Links:** the crosswalk is linked.
+- **Crosswalk:** the control surface note uses the glossary's wording, and the ontology note says "at least".
+- **game-variants:** objectives becomes goals. |
