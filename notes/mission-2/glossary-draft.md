@@ -6,7 +6,7 @@ Revised draft, 27 Dec 2026, 13:05. It accounts for the chief engineer's rulings 
 
 **byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
 
-Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery: the procedures participants actually use to play and a means to evaluate outcomes. The game becomes a governance surface for an organisation populated by participants within the fieldsite.
+Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures participants actually use to play, and, through its metrics and ledger, a means to evaluate outcomes. The game becomes a governance surface, where governance can see and steer the work, for an organisation populated by participants within the fieldsite.
 
 **Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
 
@@ -59,7 +59,8 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
 | **situation** | the circumstances someone is in | What one player faces at one moment: what it can see, which actions it can take, the machinery that resolves its choice, and the playbook, where there is one, that guides it. A formalisation of Ostrom's *action situation* (*Understanding Institutional Diversity*, 2005), cut to one player | narrower |
-| **action** | something someone does | A kind of thing a player can do in its situation: **read** (look something up), **write** (change the state of play) or **execute** (have something worked out) | narrower |
+| **action** | something someone does | A kind of thing a player can do in its situation: **read** (query: look something up inside the game), **write** (change the state of play) or **execute** (ask an oracle to work something out) | narrower |
+| **query** | a question put to a database | A read: looking something up inside the game, in the state of play, the ledger or the listing. It never leaves the game; a question the game cannot answer from inside goes to an oracle | same |
 | **move** | something a player does in a game | One action a player takes, now. The game **resolves** it: checks it, applies it to the state of play, and enters it in the ledger | same |
 | **outcome** | how something ended | How a move was resolved: refused, stale (the world changed since the player looked), applied, or applied and actuated. A warning can come with any of them | narrower |
 | **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). Admissibility depends only on the state of play, never on who is moving; permissibility depends on who is moving, through the roles. The rules handle how the two meet, and keep track of where each case stands. These are the written rules; how people actually behave can differ | same |
@@ -77,7 +78,8 @@ A game is a control system. These words keep apart what happens inside its model
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **hookup** | a connection | How a game reaches its fieldsite: a **sensor** takes readings, each carrying its source, an **actuator** actuates, scoped to what it is provisioned to do and returning a receipt, and an **oracle** works something out and answers, whether a question the game cannot settle itself or, in a coupling, booleans from booleans. An oracle never acts on the world. The custodian keeps hookups calibrated and secure, and replaces any that are compromised | narrower |
+| **hookup** | a connection | How a game reaches its fieldsite: a **sensor** takes readings, each carrying its source, an **actuator** actuates, scoped to what it is provisioned to do and returning a receipt, and an **oracle** answers a question the game cannot answer by querying itself (see *oracle*). The custodian keeps hookups calibrated and secure, and replaces any that are compromised | narrower |
+| **oracle** | a source of authoritative answers | A hookup: a machine provided outside the game to answer a question the game cannot answer by querying itself. Its contract is only a question in and an answer out, so whatever sits behind it, such as a model, a solver, a service or a lookup elsewhere, is free and hidden. Executes and couplings are answered by oracles. An oracle never acts on the world, and what it returns is an answer, not a reading: outside data about the world arrives through a sensor | narrower |
 | **world model** | in AI, a model of how the world works | The game's local, simplified model of the world it plays in: the facts it tracks, and its laws of motion. Good enough for play, not a model of everything, and judged by whether it serves play, not by whether it is true (Clarke and Primo, *A Model Discipline*, 2012) | narrower |
 | **state of play** | where a game stands | The current values of the world model's facts. It is the game's picture of the world, not the world | same |
 | **laws of motion** | physics | How the facts change: when a move is applied, and on their own as the world changes | narrower |
@@ -107,7 +109,7 @@ For game designers and custodians.
 |---|---|---|---|
 | **slot** | a place where something fits | A part of a game with a fixed job and a contract, where a component drops in. A game **must** fill the world model and the rules. It **should** fill the roles (with players' identity), the metrics (goals quantified, each with an acceptable range), the ledger, and the playbooks; each is optional but easy to add. It **may** add couplings. An empty slot is not model-free: it is a modelling choice | narrower |
 | **component** | a part | What a designer supplies for a slot. It may be built any way that meets the contract | same |
-| **coupling** | a link between two parts | An optional rule linking slots, such as a permission that holds only while a metric is in its acceptable range: a boolean circuit over boolean facts from the slots, an oracle computing booleans from booleans. Always possible, though sometimes bespoke | narrower |
+| **coupling** | a link between two parts | An optional rule linking slots, such as a permission that holds only while a metric is in its acceptable range. A coupling is an oracle answering a boolean question over boolean facts from the slots. Because its contract is only booleans in and a boolean out, a coupling can be anything behind it without adding to the framework. Always possible, though sometimes bespoke | narrower |
 | **game profile** | (none) | Which optional slots a game fills: roles or none (*permissionless*), metrics or none (*unquantified*), a ledger or none (*memoryless*), playbooks or none, and couplings or none. Every byoo game is a dynamic game; the profile says what kind | defined |
 | **permissionless** | open to anyone | A game with no roles slot: admissibility alone decides what anyone can do, so it has no identity-based permissions, and its players need no distinguishing identity | narrower |
 | **unquantified** | not put into numbers | A game whose goals are not rolled up into metrics. Readings and measures still exist. It is not interpretable as a potential game, and some games fit their situation better this way, since metrics are surrogates for real goals | narrower |
@@ -175,3 +177,5 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | process ontology | rules |
 | tracking | the ledger's tracking |
 | event log | logs |
+| oracle, for a metric's loss functions | measure, computed from the state of play; *oracle* is kept for outside hookups |
+| queries, for an oracle's inputs | an oracle's question; *query* is kept for looking something up inside the game |
