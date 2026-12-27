@@ -529,3 +529,11 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **Stale state:** worktrees: main, WP15, WP15-Uf (live); branches dev, main, WP15-int, WP15-Uf (live). No stray process of mine. Scratch kept for the morning brief's evidence.
 - **Remaining work:** down; WP14d at its last check, WP15's deliverables all drafted.
 - **Strategy:** holds. Rule kept: a PM is rotated when it reports a heavy context, at a committed quiet point, from a current handover.
+
+## Step-back, Sun 27 Dec 2026, 05:23 (ACE; written Sun 27 Dec 2026, 05:53, held while WP15's full check read the main checkout)
+
+- **WP14d delivered:** full check 29,366 passed, 5 skipped, exit 0, and CI green on b964d757; dev 5a959d28 (records) CI green. Acceptance is his, on `WP14d-review.md`, with seven defaults.
+- **WP15:** all of D-1 to D-8 written, each freshly reviewed; generators reproducible; R-12 net figures over the limit on the firm basis (extras counted +1,582; excluded +247); trial revert restores dev exactly. Merged into dev (cf96c961) after its full check, pushed 05:2x; CI running there.
+- **Rounds:** no third failed round in either package; no re-cut. **PM rotation:** done at 03:0x; the WP14d PM retired after its report.
+- **Stale state:** one worktree (main); branches dev and main. Scratch holds the review evidence for the brief.
+- **Strategy:** holds. Phase 2's logical and phase 3's physical architecture are drafted; what remains overnight is CI on cf96c961, the PM's final report, and the ACE's brief for him.
