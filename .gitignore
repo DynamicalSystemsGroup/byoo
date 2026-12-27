@@ -5,4 +5,3 @@ __pycache__/
 work-packages/archive/
 .ruff_cache/
 .pytest_cache/
-spikes/wp2b/out/

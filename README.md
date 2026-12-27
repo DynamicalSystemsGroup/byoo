@@ -19,32 +19,35 @@ Operators use an instance together to coordinate the work that regulates the rea
 
 ## Status
 
-Version 0.1.0 is the first mission's base, closed as delivered. It supports RDF domain ontologies and flat process ontologies, ships the SCAT and ANT pairings and an agentic process on a glossary, and serves them over the `byoo` command line and MCP. It is not yet on PyPI (#31).
+byoo has no installable base yet. What the repository holds is the executable specification (`spec/`, with its tests in `tests/`), Mission 2's architecture records (`notes/mission-2/`), and the records of the work. Mission 3 builds the base from the approved glossary and the specification; it started by deleting everything off its mission (work package WP18).
 
-Mission 2, the work in hand, supersedes the first mission and builds the design above from 0.1.0, aiming at a minimum viable product; until it lands, 0.1.0 is what runs. The documents are:
+The first mission's base, version 0.1.0, is gone from the tree: its engine (`src/byoo`), its `byoo` command line and MCP surface, the SCAT and ANT pairings, the agentic process, the registry, the imported scat-tools and its guides and records. It is read in git, at the last commit before the pruning, and [`work-packages/WP18-pruning-list.md`](work-packages/WP18-pruning-list.md) lists each deleted part with the command that prints it. It was never on PyPI.
 
-- [`MISSION-2.md`](MISSION-2.md), the scope;
+The documents are:
+
+- [`MISSION-3.md`](MISSION-3.md), the scope of the work in hand;
+- [`MISSION-2.md`](MISSION-2.md), the scope of the mission before it, which closed at phase 3;
 - [`MISSION-2-primer.md`](MISSION-2-primer.md), the theory;
 - [`MISSION-2-prior-art.md`](MISSION-2-prior-art.md), sources and earlier attempts.
 
 ## Getting started
 
-byoo needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/). From a clone of the repository:
+There is nothing to install or run yet but the specification and its checks. byoo needs Python 3.12 or later and [uv](https://docs.astral.sh/uv/). From a clone of the repository:
 
-    uv sync --frozen --all-packages
-    uv run byoo --help
+    uv sync --frozen
+    scripts/check.sh
 
-Then follow a getting-started path in the guide, [`docs/guide/README.md`](docs/guide/README.md), such as the agentic one, [`docs/guide/agentic.md`](docs/guide/agentic.md). The 0.1.0 guides use the first mission's terms: a *pairing* is a concrete class, an *entry* a package that supplies a process or a domain, and their *operator* guide is about hosting, which Mission 2 gives to the custodian.
+`scripts/check.sh` runs the specification's tests and the checks (lint, format, lock, attribution, crosswalk, vocabulary); `--full` is the merge gate's tier.
 
-## Packages
+## What is here
 
-| Package | Where | What |
-|---|---|---|
-| `byoo` | `src/byoo/` | The base |
-| `byoo-surface` | `packages/byoo-surface/` | The `byoo` command and MCP server over the base (the first mission's package name) |
-| `byoo-registry` | `packages/byoo-registry/` | The registry of entries and pairings |
-| `byoo-agentic`, `byoo-ant`, `byoo-glossary` | `packages/*-entry/` | Example process and domain entries |
-| `scat-tools` | `packages/scat-tools/` | The SCAT tools, imported at `ae1ba7d` |
+| Folder | What |
+|---|---|
+| `spec/` | The executable specification: the functional, logical and physical architecture as code |
+| `tests/` | The specification's tests, and the tests of the checks |
+| `notes/` | Mission 2's architecture and research records, the chief engineer's directions, Mission 3's inventory of the first mission's code |
+| `work-packages/` | The records of the work: scopes, decisions, reviews, the pruning list |
+| `docs/images/` | The three figures of the design |
 
 ## How it is built
 

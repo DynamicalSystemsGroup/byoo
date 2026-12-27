@@ -26,12 +26,9 @@ esac
 }
 
 # Files that quote the rule's own wording and would match the scan. Only files that match today are
-# listed; every other file is scanned. Adding a file needs a reason in the commit message.
-ATTRIBUTION_EXCLUDE=(
-  work-packages/WP0-scope-of-work.md # quotes the rule's patterns (R-5, default 5)
-  work-packages/WP0-decisions.md     # quotes the approval amendment that restates the rule
-  work-packages/WP0-review.md        # records the attribution trial strings it was reviewed with
-)
+# listed; every other file is scanned. None does: the records that quoted the rule left with WP18's
+# pruning. Adding a file needs a reason in the commit message.
+ATTRIBUTION_EXCLUDE=()
 
 # Which phases a tier runs: the tests (the fast and full tiers) and the checks (every tier). --checks skips the
 # tests phase; a step outside its tier's phases is skipped.
@@ -71,7 +68,7 @@ attribution() {
     bad=1
   fi
   while IFS= read -r f; do
-    case " ${ATTRIBUTION_EXCLUDE[*]} " in *" $f "*) continue ;; esac
+    case " ${ATTRIBUTION_EXCLUDE[*]-} " in *" $f "*) continue ;; esac
     [ -f "$f" ] || continue
     if hits=$(grep -IniE "$gen.*$tools" -- "$f"); then
       echo "$f: $hits" >&2

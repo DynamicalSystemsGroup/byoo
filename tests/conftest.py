@@ -1,12 +1,11 @@
 """The logging and warnings state of the process, given back after every module of tests.
 
-Tests run in one process in the whole-tree check. Code that starts the hosted service in this process
-(`byoo_surface.mcp.lines.install`) puts in a record factory and sends warnings through logging; a module of any
-directory that does so and does not restore it leaves it for the files after it, and `tests/surface/conftest.py`,
-which saves the state a module began with, would then save the leaked one. This fixture is at the root, so it is set
-up before the module-scoped fixtures of a test file and of a sub-conftest (autouse fixtures of a higher
-conftest come first among those of one scope): each module begins with the state the process began with, and
-gives it back after.
+Tests run in one process in the whole-tree check. Code that puts a record factory into logging, or sends
+warnings through logging, in this process leaves them for the files after it unless its module restores them;
+a sub-conftest that saves the state a module began with would then save the leaked one. This fixture is at the
+root, so it is set up before the module-scoped fixtures of a test file and of a sub-conftest (autouse fixtures of
+a higher conftest come first among those of one scope): each module begins with the state the process began
+with, and gives it back after.
 
 A child process a test starts imports the tests' helpers as the test does: when the session starts, the folders
 pytest's `pythonpath` puts on this process's path go first on `PYTHONPATH`, ahead of the entries already there,
