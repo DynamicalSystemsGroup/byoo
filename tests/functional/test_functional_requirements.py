@@ -225,7 +225,7 @@ def test_three_verdict_only_wires_fix_the_order_of_the_checks():  # section 4.1
     assert "oracle calls" in _reach("state check")
 
 
-def test_no_measured_loss_value_reaches_a_check():  # rules 5 and 6; the ruling of 12:29
+def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     held = {w.target.name for w in every if w.source_type is byoo.Held}
     assert held == {"intake", "observe", "land", "advance", "raise events"}

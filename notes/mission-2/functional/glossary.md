@@ -2,7 +2,7 @@
 
 Generated from `glossary.yaml` by `spec/functional/glossary.py`; do not edit by hand. Each term is bound to
 one symbol and one interpretation (WP14c, D-3). Tiers: abstract (fixed by the base), concrete (declared by
-a class), bound (supplied by an instance, or a value that exists only at run time), n/a (analysis only).
+a class), bound (supplied by an instance, or a value that exists only at run time), n/a (outside the step and not held by byoo, such as the strategies, or analysis only).
 
 ## What byoo is, and the levels
 
@@ -60,8 +60,8 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | domain dynamics | $\Upsilon_D$ | subset of $X_D \times X_D$ | concrete | The transitions the domain model admits, by byoo or outside it: the model's surrogate for the world's dynamics, as the losses are for the objectives. The world may violate it, which shows as outside change beyond K^ext or as residual. All of X_D × X_D when undeclared. | admissible transition relation (control theory); declared writes and domain event kinds (in part) (byoo records (contracts)) | CON-7, CON-15, 10:05, 17:46 |
 | exogenously driven variables | $K^{\mathrm{ext}}$ | subset of $K$ | concrete | The variables the world changes outside byoo. All of K when undeclared. | what can change outside byoo (10:05) (chief engineer's rulings) | CON-7, 10:05 |
 | actuation channels | $\mathrm{DW}$ | finite set | concrete | The domain's declared writes, each with its variables, consistency scope and the outcome a refused confirm leaves. The only way byoo changes the domain. | declared writes (byoo records (contracts)); actuators (control theory) | C-P1.3, C-B1.6 |
-| disturbance maps | $\mathcal W$ | set of maps $X_D \to X_D$ | abstract | The outside changes the domain model admits, each changing only exogenously driven variables, within the domain dynamics. | outside change (byoo records (contracts)) | F-B23, 10:05 |
-| disturbance | $w$ | $\mathcal W$ | bound | One outside change. It bypasses the policy and enters the update only; byoo notices it and never overwrites it. | outside change (byoo records (terms.md)); disturbance (gds-core (gds-framework)); chance node (influence diagrams) | F-B23, C-B1.3 |
+| disturbance maps | $\mathcal W$ | set of maps $X_D \to X_D$ | abstract | The outside changes the domain model assumes, each changing only exogenously driven variables, within the domain dynamics. The world's outside change is any map on X_D; a change outside this set shows in the observation and the residual. | outside change (byoo records (contracts)) | F-B23, 10:05 |
+| disturbance | $w$ | map $X_D \to X_D$; the model assumes it lies in $\mathcal W$ | bound | One outside change. It bypasses the policy and enters the update only; byoo notices it and never overwrites it. | outside change (byoo records (terms.md)); disturbance (gds-core (gds-framework)); chance node (influence diagrams) | F-B23, C-B1.3 |
 | reported outside changes |  | finite set of reports, each a kind in $E_D$, a case and the change | abstract | The outside changes the adapters report with an observation. Raise events raises a domain event from each, in every class. | how an adapter reports a change (byoo records (contracts)); Reports (executable specification (spec/functional)) | C-B1.3, F-B23 |
 
 ## 1.4 The laws of motion
@@ -101,13 +101,13 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | grant name | $\iota$ | $\mathcal U \to A \cup \mathrm{Pl} \cup \{a_y\}$ | abstract | The name the role check reads, the action's, the place's for a relaxation, or the measurement's. |  | C-B5.8 |
 | measurement action | $a_y$ | $\mathcal U$, not in $A$ | abstract | The base's action that measures the losses of the current state and writes them to y. Exists when the metric part is not null; names no case. | losses computed on demand, as an action (OD4, 10:26) (chief engineer's rulings); measurement (chief engineer's rulings); output sampling (control theory) | CON-16, 10:26, 10:27 |
 | rationale | $\mathrm{why}$ | text | abstract | The reason a relaxation gives for departing from its guards. | a deviation's rationale (byoo records (contracts)) | C-P2.7, C-B5.13 |
-| actuation effect | $\delta_{a,p}$ | $X_D \to X_D$ | bound | The effect of action a's writes when they land, applied by the authoritative system; changes only Wr(a, p), and lies in the domain dynamics at every state. | a declared write landed (byoo records (contracts)); Mechanism (gds-core (glossary.md)) | F-B17, C-K2.5 |
+| actuation effect | $\delta_{a,p}$ | $X_D \to X_D$ | bound | The effect of action a's writes when they land, applied by the authoritative system; changes only Wr(a, p). The model assumes it lies in the domain dynamics; a write outside them is a model violation that shows as residual. | a declared write landed (byoo records (contracts)); Mechanism (gds-core (glossary.md)) | F-B17, C-K2.5 |
 | actuation answers | $O$ | finite set | abstract | An adapter's answer to a write, landed, a declared outcome, stale, cannot be determined, or no write. The measurement's answer is landed, with nothing written. | adapter outcomes (byoo records (contracts)); Answer (executable specification (spec/functional)) | C-B1.2, C-B1.7, C-B1.10 |
 | actuation answer | $o$ | $O$ | bound | The answer one step's writes receive; none when the decision is a refusal. |  | C-B1.7 |
 | answer map | $\mathrm{ans}$ | map to $O$ | bound | The answering systems' response, o = ans(d, w, ξ, ω). |  | C-B1.7 |
 | system dispositions | $\Omega$ | set | bound | The answering systems' dispositions, which no part of byoo chooses or sees. | disturbance (second component) (gds-core (gds-framework)) | C-B1.7 |
 | system disposition | $\omega$ | $\Omega$ | bound | One disposition. | chance node (influence diagrams) | C-B1.7 |
-| disturbance space | $W$ | $\mathcal W \times \Omega$ | abstract | The disturbances of one step, the disturbance maps times the dispositions. | disturbance space W (gds-core (gds-framework)); Disturbance (executable specification (spec/functional)) | F-B23 |
+| disturbance space | $W$ | pairs of an outside change on $X_D$ and a disposition in $\Omega$ | abstract | The disturbances of one step: the world's outside change, any map on X_D, which the model assumes lies in the disturbance maps, with the answering systems' disposition. | disturbance space W (gds-core (gds-framework)); Disturbance (executable specification (spec/functional)) | F-B23 |
 | decisions | $\mathcal D$ | set | abstract | The base's verdicts: a permit, carrying what the update needs (the proposal, the index, the position and tokens read, and for the measurement the loss values), or a finite set of typed refusals. | permit or refusal (byoo records (terms.md)); decision space D (gds-core (gds-framework)); Decision (executable specification (spec/functional)) | C-B5.11 |
 | decision | $d$ | $\mathcal D$ | abstract | The base's verdict on one proposal. | decision d (gds-core (glossary.md)); deterministic node (influence diagrams) | C-B5.11 |
 | state update map | $f$ | $X \times \mathcal D \times W \to X$ | abstract | How the state changes when a decision is applied, with the disturbances. Its form is the base's; filled with an instance's systems, it is a bound map. | state update map f; Mechanism (gds-core (glossary.md)) | CON-25 |
@@ -271,7 +271,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | held state |  | $\Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$ | abstract | What the instance holds: the case positions, the measured losses and the step index, which advance increments. | Held (executable specification (spec/functional)) | C-B5.16, 10:26 |
 | result |  | a typed result or a typed refusal | abstract | The decision with its answer, or with none for a refusal, in the typed result or refusal reply forms. The step's outputs are it and the entries of each persisting block in the step, which the surface gathers for the caller (DEP-12). | Result (executable specification (spec/functional)) | C-B5.11, C-B5.18 |
 | log payload |  | triggered events with their payloads | concrete | Each triggered event with the payload the log map gives it and the stores it goes to. Its form is the class's. | Payloads (executable specification (spec/functional)) | C-P4.2, C-K5.4 |
-| listing |  | data type | n/a | Carries one actor's listing, its information set, from listing evaluation to request. Used only by the closed loop. | listing operation's rows (byoo records (contracts)) | C-B5.3, CON-8 |
+| listing |  | data type | n/a | Carries one actor's listing, its information set, from listing evaluation to the operator at request. Outside section 4's step, in the closed loop; the logical level (FA-1) gives it a tier. | listing operation's rows (byoo records (contracts)) | C-B5.3, CON-8 |
 
 ## 4.4 The cross-step wires
 
@@ -328,7 +328,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
 | information arc |  | concept | n/a | An arc into a decision node: what its owner knows when it chooses. Here from the actor's listings, of the same or earlier indices, and from the results of its own earlier proposals. | information arc (influence diagrams); information structure (game theory) | CON-8, 09:40 |
-| closed loop |  | concept | n/a | The analysis reading in which request is filled by the strategies and reads listings and results, so that information arcs have wires. Section 4's step is unchanged. | agents as Policy blocks (WP14b (math-spec.md)); closed loop (control theory) | CON-2, 09:05 |
+| closed loop |  | concept | n/a | The operators' loop across steps, drawn with request filled by the strategies and reading listings and results, so that information arcs have wires. byoo holds no strategy: real operators close the loop in operation, modelled strategies in simulator mode and in the analysis. Section 4's step is unchanged. | agents as Policy blocks (WP14b (math-spec.md)); closed loop (control theory) | CON-2, 09:05 |
 | listing evaluation |  | Policy block, on the actor plate | bound | The act's blocks intake to rule check, run for every candidate row on the state carried in and stopping before decide. Outputs a Listing carrying the actor's information set. | listing operation (byoo records (contracts)) | C-B5.3, C-B5.4 |
 | initial condition |  | source of the closed-loop DAG | n/a | Carries the initial state into step 0 on the world and held carries. | initial state (control theory) | CON-24 |
 | closed-loop DAG | $\mathcal H$ | directed acyclic graph of blocks and wires | n/a | Section 4's step unrolled along the cross-step wires, with the initial condition, listing evaluation and the closed-loop wires CL-1 to CL-4. |  | CON-25, 09:05 |
@@ -349,7 +349,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
-| strategy | $\pi$ | histories of listings and results to $\mathcal U \cup \{\varnothing\}$ | n/a | An actor's policy, from its history of listings and results to a proposal or none. byoo never holds one; an analysis assumes it. | strategy (game theory); decision rule (influence diagrams); agent policy (control theory) | CON-2, CON-8, 09:40 |
+| strategy | $\pi$ | histories of listings and results to $\mathcal U \cup \{\varnothing\}$ | n/a | An actor's policy, from its history of listings and results to a proposal or none. The operators hold their strategies and byoo never holds one; simulator mode and the analysis model them. | strategy (game theory); decision rule (influence diagrams); agent policy (control theory) | CON-2, CON-8, 09:40 |
 
 ## 6.3 The potential function
 

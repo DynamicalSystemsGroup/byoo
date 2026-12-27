@@ -2,8 +2,10 @@
 
 :data:`NODES` and :data:`ARCS` transcribe section 5's node and arc tables: each node with its kind,
 plate, block (the node map blk) and ports, each arc with the wire paths its image follows. The closed
-loop of section 5.2, the analysis's, is kept apart from :data:`functional.byoo.STEP`, which it leaves
-unchanged: two more blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
+loop of section 5.2 is the operators' loop across steps: real operators close it in operation, and
+modelled strategies in simulator mode and in the analysis. It is kept apart from
+:data:`functional.byoo.STEP`, which it leaves unchanged, because byoo holds no strategy: two more
+blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
 
 Indices are relative. An arc's ``lag`` is how many slices before its target's its source lies, and a
 node's ``lead`` how far its block's index is from its slice: N-27's block is the loss evaluation of the

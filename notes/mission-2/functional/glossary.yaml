@@ -427,7 +427,7 @@ terms:
     term: 'disturbance maps'
     symbol: '\mathcal W'
     type: 'set of maps $X_D \to X_D$'
-    meaning: 'The outside changes the domain model admits, each changing only exogenously driven variables, within the domain dynamics.'
+    meaning: 'The outside changes the domain model assumes, each changing only exogenously driven variables, within the domain dynamics. The world''s outside change is any map on X_D; a change outside this set shows in the observation and the residual.'
     tier: 'abstract'
     section: '1.3'
     aka: [{name: 'outside change', in: 'byoo records (contracts)'}]
@@ -435,7 +435,7 @@ terms:
   - id: 'outside-change'
     term: 'disturbance'
     symbol: 'w'
-    type: '$\mathcal W$'
+    type: 'map $X_D \to X_D$; the model assumes it lies in $\mathcal W$'
     meaning: 'One outside change. It bypasses the policy and enters the update only; byoo notices it and never overwrites it.'
     tier: 'bound'
     section: '1.3'
@@ -766,7 +766,7 @@ terms:
     term: 'actuation effect'
     symbol: '\delta_{a,p}'
     type: '$X_D \to X_D$'
-    meaning: 'The effect of action a''s writes when they land, applied by the authoritative system; changes only Wr(a, p), and lies in the domain dynamics at every state.'
+    meaning: 'The effect of action a''s writes when they land, applied by the authoritative system; changes only Wr(a, p). The model assumes it lies in the domain dynamics; a write outside them is a model violation that shows as residual.'
     tier: 'bound'
     section: '1.4'
     aka: [{name: 'a declared write landed', in: 'byoo records (contracts)'}, {name: 'Mechanism', in: 'gds-core (glossary.md)'}]
@@ -819,8 +819,8 @@ terms:
   - id: 'disturbance-space'
     term: 'disturbance space'
     symbol: 'W'
-    type: '$\mathcal W \times \Omega$'
-    meaning: 'The disturbances of one step, the disturbance maps times the dispositions.'
+    type: 'pairs of an outside change on $X_D$ and a disposition in $\Omega$'
+    meaning: 'The disturbances of one step: the world''s outside change, any map on X_D, which the model assumes lies in the disturbance maps, with the answering systems'' disposition.'
     tier: 'abstract'
     section: '1.4'
     aka: [{name: 'disturbance space W', in: 'gds-core (gds-framework)'}, {name: 'Disturbance', in: 'executable specification (spec/functional)'}]
@@ -1824,7 +1824,7 @@ terms:
     term: 'listing'
     symbol: ''
     type: 'data type'
-    meaning: 'Carries one actor''s listing, its information set, from listing evaluation to request. Used only by the closed loop.'
+    meaning: 'Carries one actor''s listing, its information set, from listing evaluation to the operator at request. Outside section 4''s step, in the closed loop; the logical level (FA-1) gives it a tier.'
     tier: 'n/a'
     section: '4.3'
     aka: [{name: 'listing operation''s rows', in: 'byoo records (contracts)'}]
@@ -1965,7 +1965,7 @@ terms:
     term: 'closed loop'
     symbol: ''
     type: 'concept'
-    meaning: 'The analysis reading in which request is filled by the strategies and reads listings and results, so that information arcs have wires. Section 4''s step is unchanged.'
+    meaning: 'The operators'' loop across steps, drawn with request filled by the strategies and reading listings and results, so that information arcs have wires. byoo holds no strategy: real operators close the loop in operation, modelled strategies in simulator mode and in the analysis. Section 4''s step is unchanged.'
     tier: 'n/a'
     section: '5.2'
     aka: [{name: 'agents as Policy blocks', in: 'WP14b (math-spec.md)'}, {name: 'closed loop', in: 'control theory'}]
@@ -2025,7 +2025,7 @@ terms:
     term: 'strategy'
     symbol: '\pi'
     type: 'histories of listings and results to $\mathcal U \cup \{\varnothing\}$'
-    meaning: 'An actor''s policy, from its history of listings and results to a proposal or none. byoo never holds one; an analysis assumes it.'
+    meaning: 'An actor''s policy, from its history of listings and results to a proposal or none. The operators hold their strategies and byoo never holds one; simulator mode and the analysis model them.'
     tier: 'n/a'
     section: '6.2'
     aka: [{name: 'strategy', in: 'game theory'}, {name: 'decision rule', in: 'influence diagrams'}, {name: 'agent policy', in: 'control theory'}]

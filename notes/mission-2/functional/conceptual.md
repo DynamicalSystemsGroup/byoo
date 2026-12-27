@@ -14,6 +14,8 @@ This file says what byoo is, before any mathematics. The functional architecture
 |---|---|---|
 | CON-1 | To a layman, byoo runs a machine-mediated standard operating procedure: people and programs carry out a procedure through an MCP server that checks each step. With reporting pipelines attached, it also gives a common operating picture of where every case stands. | 10:01 |
 | CON-2 | To a control engineer, a byoo class encodes a cooperative control problem, modelled as a potential game whose agent types are defined by roles. | 10:01 |
+| CON-33 | byoo is a cooperative control system that steers mixed groups of people and agents toward an outcome in the real world: operations, not science. Its operators, human and machine, are controllers in the loop, which closes through them across steps. Forecasts and analyses inform their decisions and may gate actions; only a predicted value is held apart from a measured one. | 18:37; 18:40; 10:27; mission Intent, G2, G4 |
+| CON-34 | The system is hierarchical. To command, the unit is one actor under a mandate. Within it, the procedures (the domain and process ontologies and the other policies), the facilities, the sensors and the actuators distribute authority and information among the operators. | 18:44 |
 | CON-3 | byoo is an abstract base. A user brings their own ontologies and fills in typed policies to make a concrete class; a deployed instance binds the class to real systems. byoo itself encodes the canonical form: a reference architecture for a cooperative game. | 09:40; 10:01; `MISSION-2.md` |
 | CON-4 | A class assembles only if its policies type-check, so that every wiring holds. | 09:40 |
 | CON-30 | The base prespecifies the typed fields a class fills: Boolean-valued for judgements such as guards, real-valued for losses. With a domain ontology and a process ontology, these suffice to instantiate a cooperative game. | 09:40 |
@@ -32,7 +34,7 @@ This file says what byoo is, before any mathematics. The functional architecture
 
 | Id | Statement | Source |
 |---|---|---|
-| CON-9 | The process ontology gives the laws of motion: which actions exist, where they are possible, and where they lead. Agents act on the world only through these laws. | 09:05; 10:01 |
+| CON-9 | The process ontology gives the laws of motion: which actions exist, where they are possible, and where they lead. Through byoo, agents act on the world only through these laws; what they do outside it reaches byoo as outside change. | 09:05; 10:01 |
 | CON-10 | The world admits some actions. The protocol (the SOP, a set of policy functions that byoo executes and enforces) restricts them further. The protocol never enlarges what the world admits. | 10:05 |
 | CON-11 | Roles lump actors into populations. Permission is by role, and a role's grant may name a stage of the lifecycle. Attribution is to the specific actor. | 09:05; 09:50; 10:21 |
 | CON-12 | Identity is a boundary concept, and must not creep into the rest of the system. Most likely a token arrives with each message, and the role associated with it determines what may be done (role-based access control). | 09:40 |

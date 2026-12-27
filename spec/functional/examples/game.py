@@ -55,8 +55,9 @@ The instance, :class:`Floor`, binds:
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
   dispositions always answer.
 
-:func:`play` closes the loop as section 5.2 does, for the analysis only: better-reply strategies on
-listings, and an arrival order ψ. The helpers after it compute:
+:func:`play` closes the loop as section 5.2 does, in simulator mode: simulated operators, with
+better-reply strategies on listings and an arrival order ψ, and a simulated world close the loop
+that real ones close in operation; byoo holds no strategy. The helpers after it compute:
 
 - section 6.6's measured change, expected reduction and residual;
 - Marden's dynamics condition (6.4);
@@ -377,7 +378,7 @@ class Floor:
         return dict(zip(ANALYSIS_DATA, data, strict=True))
 
 
-# The closed loop (section 5.2), for the analysis only.
+# The closed loop (section 5.2), in simulator mode: simulated operators and world close it.
 
 
 def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:

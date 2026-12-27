@@ -68,8 +68,9 @@ requirements:
       The domain part shall accept optional declarations of the variables the world changes outside
       byoo, K^ext, and of the transitions the domain model admits, Υ_D, its surrogate for the
       world's, and shall read their absence as
-      "anything may change"; outside change shall be a disturbance within them, which byoo notices
-      and never overwrites.
+      "anything may change"; the world's outside change shall be a disturbance, which the model
+      assumes lies within them, which byoo notices and never overwrites, and whose departure from
+      them shows in the observation and the residual.
     traces_to: [CON-7, mission R-6]
     realised_by:
       sections: ["1.3"]
@@ -449,7 +450,7 @@ requirements:
       check and raise events, never decide, land or advance; the rule check's verdict on it does
       reach decide, so forecasts affect decisions while a prediction is never written as a measured
       value (4.6; 10:27).
-    traces_to: [CON-8, CON-16, mission R-7]
+    traces_to: [CON-8, CON-16, CON-33, mission R-7]
     realised_by:
       sections: ["2.3", "4.2", "4.6"]
       blocks: [loss inputs, oracle calls, loss evaluation, rule check, raise events]
@@ -514,7 +515,7 @@ requirements:
       blocks: [observe, state check, role check, loss inputs, logging rules]
       wires: [W-20, W-50]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_no_measured_loss_value_reaches_a_check
+      - tests/functional/test_functional_requirements.py::test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
     dep: [DEP-6]
@@ -975,7 +976,7 @@ requirements:
       its roles; U_α(x̂) ∪ {∅}, the role factor included, to admissible actions; h with its
       disturbances to the dynamics; and the losses of the next state to utility nodes every player
       shares.
-    traces_to: [CON-2, CON-11, CON-14]
+    traces_to: [CON-2, CON-11, CON-14, CON-33]
     realised_by:
       sections: ["2.5", "6.1"]
       blocks: [request, role assignment, role check, loss evaluation]
@@ -992,7 +993,7 @@ requirements:
       Strategies shall be the agents', outside byoo: maps from an actor's listing to a proposal or
       none, filling the decision nodes, so that request has no input inside the step and byoo makes
       no actor's choice.
-    traces_to: [CON-3, CON-8]
+    traces_to: [CON-3, CON-8, CON-33]
     realised_by:
       sections: ["5.2", "6.2"]
       blocks: [request]
@@ -1150,7 +1151,7 @@ requirements:
     statement: >-
       The common operating picture of every case shall be formed outside the step, by readers of the
       positions the instance holds and of the stores, which read and never write; nothing they form
-      shall reach a check, a decision or the update.
+      shall reach a check, decide's decision d or the update, and the operators may act on it.
     traces_to: [CON-1, CON-18]
     realised_by:
       sections: ["2.4", "4.3"]
@@ -1232,6 +1233,10 @@ untraced:
     reason: >-
       The method of building the architecture level by level, not a statement of function. By the
       ACE's call of 12:28 (WP14c-decisions), R-8 covers every conceptual statement of function.
+  - id: CON-34
+    reason: >-
+      The unit-level view, one actor to command with authority and information distributed
+      within, is realised at the logical level: WP14d's four boundaries (D-2) and crew stations (D-3) (18:44).
   - id: CON-29
     reason: >-
       The physical architecture (abstract base classes and worked examples), the level after the
