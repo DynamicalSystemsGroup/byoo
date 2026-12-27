@@ -312,4 +312,5 @@ ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"
 ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology (semantic web)"@en ;
     skos:scopeNote "An ontology written in RDF and OWL, as classes and properties with formal semantics. A narrower sense than Gruber's, and only one way to write the world model and rules a user brings."@en ;
     dct:source "W3C, OWL 2 Web Ontology Language (2012)" ;
+    skos:broader ai:ontology ;
     skos:relatedMatch byoo:world-model , byoo:rules .
