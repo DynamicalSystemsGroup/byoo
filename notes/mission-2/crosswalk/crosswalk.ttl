@@ -130,7 +130,7 @@ byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel 
 byoo:playbook a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "playbook"@en ;
     skos:definition "The game's normative guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
 byoo:oracle a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "oracle"@en ;
-    skos:definition "A hookup: a machine provided outside the game to answer a question the game cannot answer by querying itself; question in, answer out, whatever is behind it."@en .
+    skos:definition "A hookup: a machine provided outside the game to answer a question the game cannot answer by querying itself; question in, answer out, each interpretable through a declared schema, whatever is behind it."@en .
 byoo:query a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "query"@en ;
     skos:definition "A read: looking something up inside the game."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
