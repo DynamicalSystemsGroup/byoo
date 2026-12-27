@@ -87,7 +87,7 @@ Every logged event passes through the instance; operators act on the world direc
 |---|---|---|
 | Command | Sets goals as metrics, provides SOPs, grants authorities; rescopes the metrics from outcomes (the second-order loop of §2) | The metric vector, the role policy, and the process ontology's admissibility, as declarations |
 | Custodian | Provides and secures the systems | The runtime, the stores and their affordances: systems byoo runs on and does not administer |
-| Operator | Produces real-world outcomes | The process's actors: byoo shows them their next actions and records what they did |
+| Operator | Produces real-world outcomes | The process's actors: byoo shows them the admissible actions, with guidance and each action's estimated effect on the losses; they choose, and byoo logs what its policy names |
 
 A written SOP maps onto a concrete class:
 

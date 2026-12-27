@@ -185,7 +185,7 @@ The departures in `spec.md` 7.1, by id. The records each one names are revised a
 - **DEP-20**: the measurement's event belongs to no case; its partition is left to the logical level.
 - **DEP-21**: under a declared outcome the position stays; a class affords an action for the move.
 
-**Proposed amendments to `MISSION-2.md`, for the chief engineer's approval.** None is made. Each row cites the ruling it would record.
+**Proposed amendments to `MISSION-2.md`.** The chief engineer approved them at 21:21 on 26 Dec 2026, by accepting WP14c, and they are applied in the commit that follows. Each row cites the ruling it records.
 
 | # | Amends | Proposed change | Ruling |
 |---|---|---|---|
