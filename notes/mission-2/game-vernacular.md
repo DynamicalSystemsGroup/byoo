@@ -1,5 +1,7 @@
 # The core concepts in the vernacular of the game
 
+> Superseded in part by `se-spine.md` (27 Dec 2026), which governs where the two differ.
+
 A test for the chief engineer (27 Dec 2026). He proposed naming the middle layer "game", not "system", because institutional economics already talks about the players of the game, the rules of the game, and who makes the rules. This note takes each core concept from the terminology proposal (`terminology-proposal.md`) and asks how it reads in that vernacular. Each concept is marked **fits** (the plain phrase works), **strains** (it reads, but the game words add little) or **collides** (a game word would mislead). The light anchors are North (institutions as the rules of the game, organisations as its players) and Ostrom (the action situation, rules-in-form and rules-in-use, and levels of rules).
 
 ## 1. The one-liner

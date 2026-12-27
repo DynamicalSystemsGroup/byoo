@@ -1,5 +1,7 @@
 # The glossary's frame: one dynamic game, three layers
 
+> Superseded in part by `se-spine.md` (27 Dec 2026), which governs where the two differ.
+
 A proposal for the chief engineer's review (27 Dec 2026), following his direction of 09:55 (`work-packages/MISSION-2-decisions.md`). It sets the rules the glossary follows before any entry is written. Sources:
 - tradespace's layering and its vocabulary check (read through the GitHub API);
 - *From Nash to Lyapunov* (BlockScience blog, 2018);
