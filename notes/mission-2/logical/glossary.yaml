@@ -47,6 +47,14 @@ terms:
     sources: ['FA-1.md 1.2', '18:17', '19:39']
     overlaps: [{with: 'action', how: 'specialises'}]
     section: 'fa1'
+  - id: 'unevaluated'
+    term: 'unevaluated'
+    symbol: ''
+    meaning: 'A listing row''s list of the checks its verdict did not evaluate: the rule check for a write whose values come from its parameters and which declares a rule, empty otherwise. Unrelated to the `not_evaluated` board option, a refusal''s label for a stage not run after an earlier refusal.'
+    aka: []
+    sources: ['boundaries.md 7', 'FA-1.md 1.2']
+    overlaps: []
+    section: 'fa1'
   - id: 'execute-action'
     term: 'execute action'
     symbol: ''

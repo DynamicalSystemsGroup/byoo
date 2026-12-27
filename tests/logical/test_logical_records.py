@@ -519,3 +519,18 @@ def test_the_physical_level_items_are_listed_by_id_in_section_7_and_flagged_in_s
     flagged = secs["8"]
     for pid in ("P-1", "P-2", "P-3"):
         assert pid in flagged, pid
+
+
+def test_the_rule_is_not_evaluated_for_a_parameterised_write_row_and_the_records_say_so():
+    said = "the rule is not evaluated"
+    row9 = next(d for n, _, d in dispositions() if n == 9)
+    assert said in norm_text(row9) and said in norm_text(components.Row.__doc__)
+    assert "unevaluated" in norm_text(components.Row.__doc__)
+    assert "`unevaluated`" in sections()[
+        "7"
+    ] and "the grant, the identity and the guards" in norm_text(sections()["7"])
+    assert said in norm_text(__import__("logical.listing", fromlist=["x"]).__doc__)
+
+
+def norm_text(s: str) -> str:
+    return " ".join(s.split()).replace("`", "")

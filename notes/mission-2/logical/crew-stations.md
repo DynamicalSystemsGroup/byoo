@@ -91,7 +91,7 @@ The base holds no strategy. In operation the crew closes the loop, and in simula
 
 | # | The operator | What byoo does | Wire |
 |---|---|---|---|
-| 1 | **Reads** its instruments: the listing, with the panel's values | listing evaluation runs intake to rule check on the held state and world carried in, and stops before decide; the rows return on a permit, filtered to the proposal (I-3), as the actor's own (I-4) | CL-1, CL-2 in; CL-5 to reply; CL-3 to request |
+| 1 | **Reads** its instruments: the listing, with the panel's values | listing evaluation runs intake to rule check on the held state and world carried in, and stops before decide (except the rule check for a write whose values come from parameters, which a row has none of: the row's `unevaluated` names it); the rows return on a permit, filtered to the proposal (I-3), as the actor's own (I-4) | CL-1, CL-2 in; CL-5 to reply; CL-3 to request |
 | 2 | **Considers** one candidate or several: an execute whose candidates are carried as its parameters, in the draft's payload | the processor chain runs for each (section 5); results reach reply on W-54, only on a permit | W-54; CL-4 |
 | 3 | **Chooses** a proposal, by its own strategy, informed by the rows and the results | nothing: byoo holds no strategy (spec 5.2) | |
 | 4 | **Lands** it as a write | the eight stages of spec 4.1: role check and state check (the knobs and interlocks of the table above), the rule check on the estimate $\Delta$ (a forecast affecting a decision through a declared check, I-1), decide, land and advance. The position moves only here | the step's wires |
