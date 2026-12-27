@@ -17,7 +17,7 @@ Checked 27 Dec 2026, so that the crosswalk neither misquotes nor miscites. Each 
 ## What the check changed
 
 - **Unsafe control action:** the four types corrected to the *STPA Handbook*'s list (not provided; provided; too early, too late or out of order; applied too long or stopped too soon).
-- **MCP session:** MCP is stateless from version 2026-07-28, so a byoo session belongs to the game, not the protocol. The glossary's *session* entry should say so when the chief engineer has finished his pass.
+- **MCP session:** MCP is stateless from version 2026-07-28, so a byoo session belongs to the game, not the protocol. The glossary's *session* entry no longer mentions MCP; this note lives in the crosswalk.
 - **Agent:** the principal–agent framing is the BlockScience post's own; byoo takes the same view rather than adding it.
 - **Participant (Ostrom):** an individual, or a team or organisation acting as one; not "human or not".
 - **Rules-in-use (Ostrom):** rules people actually follow, not behaviour itself.
