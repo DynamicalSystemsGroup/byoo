@@ -11,10 +11,12 @@ import threading
 from dataclasses import replace
 
 import pytest
+from functional.base import Refusal
 from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical import listing
 from logical.components import BASE
+from logical.declarations import SIGMA
 from logical_listing_helpers import memory, sensing_case, sensing_to_flag, tuning_kept
 from test_logical_binding import ask
 from test_logical_time import Run as TankRun
@@ -93,6 +95,35 @@ def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_th
     _, a = Evaluator(binding, **BASE).step(x, ask("inspect", case="rig", who="operator"))
     _, b = Evaluator(plain[0], **BASE).step(plain[1], ask("inspect", case="rig", who="operator"))
     assert a["observe.observation"] == b["observe.observation"]
+
+
+STOCHASTIC = {k: FAULTS[k] for k in ("dropout seeded", "noise seeded")}
+
+
+@pytest.mark.parametrize("fault", STOCHASTIC.values(), ids=list(STOCHASTIC))
+def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it(
+    fault,
+):
+    """Each row starts from the sensors' original state: its rel and verdict are the step's on that proposal."""
+
+    def twin():
+        return tuning_kept(lambda plant: bd.Sensor("rig gauge", plant).faulted(fault()))
+
+    binding, x, credential, _ = twin()
+    rows = listing.evaluate(binding, x, credential).rows
+    assert len(rows) >= 3
+    for row in rows:
+        b, x2, _, _ = twin()
+        given = ask(row.action, case=row.case, who="operator")
+        _, v = Evaluator(b, **BASE).step(x2, given)
+        step_says = v["decide.decision"]
+        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+            continue
+        assert row.verdict == step_says, (row.action, row.case)
+        seen = v["observe.observation"] or {}
+        for k, got in row.rel.items():
+            if k not in ("y", SIGMA):
+                assert got == seen.get((row.case, k)), (row.action, k)
 
 
 def test_the_sensing_case_has_news_pending_so_the_memory_check_is_not_vacuous():

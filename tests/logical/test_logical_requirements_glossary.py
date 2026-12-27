@@ -180,14 +180,15 @@ def test_every_scope_requirement_is_served_or_excused_with_a_reason(data):
 
 def test_every_fa1_test_of_the_records_is_named_by_a_requirement(data):
     names = rq.fa1_test_names()
-    assert len(names) == 20, names
+    assert len(names) == 21, names
     named = {t.split("::")[-1] for fr in data["requirements"] for t in rq.tests_of(fr)}
     assert [n for n in names if n not in named] == []
 
 
-def test_every_test_that_fa1_section_2_names_exists():
+def test_every_test_that_fa1_names_in_any_section_exists():
     nodes = {n.split("::")[-1] for n in rq.test_nodes()}
-    assert [n for n in rq.fa1_test_names() if n not in nodes] == []
+    assert len(rq.fa1_test_names(whole=True)) >= len(rq.fa1_test_names())
+    assert [n for n in rq.fa1_test_names(whole=True) if n not in nodes] == []
 
 
 def test_a_statement_that_names_a_tool_or_has_no_shall_is_found(data):

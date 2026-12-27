@@ -515,7 +515,7 @@ def test_the_physical_level_items_are_listed_by_id_in_section_7_and_flagged_in_s
     tol = re.search(r"^- \*\*P-2\..*", body, flags=re.MULTILINE).group()
     assert "tolerance" in tol and "inform-only" in tol and "crew-stations.md" in tol
     assert "unguessable" in re.search(r"^- \*\*P-4\..*", body, flags=re.MULTILINE).group()
-    assert "once more" in re.search(r"^- \*\*P-3\..*", body, flags=re.MULTILINE).group()
+    assert "per row" in re.search(r"^- \*\*P-3\..*", body, flags=re.MULTILINE).group()
     flagged = secs["8"]
-    for pid in ("P-1", "P-2"):
+    for pid in ("P-1", "P-2", "P-3"):
         assert pid in flagged, pid
