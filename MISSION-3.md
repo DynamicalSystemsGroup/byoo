@@ -21,6 +21,8 @@ The base supplies the machinery that resolves moves, the slot contracts, and the
 
 A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals.
 
+**The spine is a balance.** byoo offers tools that make a game easy to build and govern: the slots, the machinery, CI/CD and CA/CP (G4, G5, G11). It preserves expressivity: it stays unopinionated about the world model and the rules, keeps the stack lean (G7, G10), and proves its reach on diverse games (G8, R-20). Each design choice in this mission is judged against both.
+
 Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on mission, the context of use is carved out of the design, and the records and specification take the glossary's words The first mission's engine is deleted in that pruning: referenced, not retained. This is not a blank sheet: two missions have iterated quickly towards this deliverable. The new base is built from the specification, taking working code from the engine and the specification wherever it meets the corrected contracts, tested against games played in test, and documented for its four audiences.
 
 ## Stakeholders
@@ -164,4 +166,5 @@ No code for the base, the examples or the documentation site starts before its d
 - **Who owns what** (15:56): designers maintain deployed games and own the algorithms; the custodian owns the infrastructure; governance owns the goals and outcomes, and adjudicates (stakeholders).
 - **Games are live applications** (15:58): CI/CD for deploying code, and CA/CP for monitoring behaviour and assessing whether goals are achieved (G11, D-13, R-19).
 - **byoo is a dependency that organises a game** (16:01), unopinionated about its world model and rules (success).
+- **The spine** (16:03): balance tools that make a game easy to build and govern against preserving expressivity (intent).
 - **Diverse games** (16:02): the games in test and the examples differ in subject (world models) and in rules of play (G8, R-20).
