@@ -1,33 +1,42 @@
-# PD-9: The image is a two-stage build on the official slim Python, one process per instance
+# PD-9: The image is a distroless final stage built from a slim Python builder, one process per instance
 
-**Call.** The image definition byoo provides (under `deploy/`, local build only; publishing is the custodian's) has two stages. Builder: `python:3.12-slim-trixie` with `uv` copied from `ghcr.io/astral-sh/uv:<pinned version>` (0.14.0 at 27 Dec 2026; MIT or Apache-2.0), running `uv sync --frozen --no-dev --no-editable --compile-bytecode`. Final: the same slim base, the venv copied in, no `uv`, no `git`, uid 10001, exec-form entrypoint (the server is PID 1), a health check on the server's own route. Both base images are pinned by digest when built. One process per instance (one image per class; two instances are two containers). Run read-only with a `tmpfs` for `/tmp`, `cap_drop: ALL`, `no-new-privileges`; each instance's held state and log store are on their own volume, the image holds code only. Basis: sprint S9 (`sprints/S9-image-base.md`), winner `slim_multistage` 4.20 against 3.60 and 3.45.
+**Call.** The image definition byoo provides (a container file under `deploy/`, local build only; the surface provides the definition, the custodian builds and hosts it, `logical.md` OB5 and scope D-4) has two stages.
+- Builder: `python:3.13-slim-trixie` with `uv` copied from `ghcr.io/astral-sh/uv:0.14.0` (MIT or Apache-2.0), then `uv sync --frozen --no-default-groups --no-editable --compile-bytecode` with `--package` for the surface and the class's package (the spike used the first mission's list: `--package byoo-surface --package byoo --package byoo-agentic --package byoo-ant --package byoo-glossary --package byoo-registry --package scat-tools`; a bare sync installs only the root project and leaves out `mcp`, `uvicorn`, `starlette` and `byoo_surface`), and `--extra rdf` or `--extra mongo` where the class needs one. `--no-default-groups` is required: the default groups `dev` and `spec` would add `gds-framework`, `gds-viz`, `pydantic`, `pyyaml` and others (a reviewer's `uv` plan counted 15 packages for dev plus spec, 8 for spec alone). The `python` links of the venv are then repointed to `/usr/bin/python3`, and the two volume directories are created and chowned to the final uid.
+- Final: `gcr.io/distroless/python3-debian13:nonroot` (Apache-2.0, uid 65532, Python 3.13, no shell), the venv and the directories copied in (`--chown`), exec-form entrypoint (Python is PID 1; the first mission's exec-form Python `HEALTHCHECK` carries over, needs no shell and is what compose's `service_healthy` reads).
+- Run: one process per instance, one image per class (two instances are two containers); `--read-only`, a `tmpfs` for `/tmp`, `cap_drop: ALL`, `no-new-privileges`, and an init so a processor job's children are reaped (`--init` and `init: true` are Docker's; `deploy/compose.yaml` has none today). Two volume mount points, `/var/lib/byoo/state` (SQLite `held.db`, PD-5) and `/var/lib/byoo/log` (JSON Lines, PD-4), both existing and owned by uid 65532 in the image (`jobs.db` sits beside `held.db` under `state`; only named volumes inherit that ownership, a host-owned bind mount is not writable by uid 65532); without that a fresh volume fails with `unable to open database file` (spike). The health check is the server's own `/healthz`, HTTP only; a stdio instance has none.
+- The definition carries tags; digests are recorded by the person who builds. Basis: sprint S9, winner `distroless` 4.25 against 4.05 and 3.45 (a margin of 0.20; a tie at 4.05 if its `maintained` were 3, broken by the lower attack surface), built and run in a spike on arm64 only: with the surface package set 142 MB against 213 MB for the slim final (33 percent smaller); the first mission's image was 366 MB.
 
-**Why.** It is the first mission's measured path (same interpreter path in both stages, so the locked venv runs unmodified) with the two measured wastes removed: of the 366 MB first-mission image, `git` was 94.7 MB and `uv` 44.3 MB (139 MB, 38 percent), and the store no longer needs git once the default log store is local files (`logical.md` OB3). Official images are maintained; the definition is a few lines.
+**Why.** The spike showed the locked venv builds on Python 3.13 (the lock admits it; `requires-python >=3.12`), the link repoint is one loop, the image runs read-only, non-root and capability-dropped and writes both volumes, and `uv_build>=0.9.18,<0.10` built under uv 0.14.0. The result is a third smaller and has no shell or package manager. The first mission's 366 MB image carried 139 MB of `git` and `uv` that the two-stage layout removes; the stores need no `git` (PD-4, PD-5).
 
 **Losing options.**
-- `distroless` (3.45): the smallest surface, but Python 3.13 under `/usr/bin` means the venv's interpreter link breaks across stages and needs a spike (unmeasured); no shell for health checks or inspection.
-- `uv_derived` (3.60): one stage, but `uv` and the build tree stay in the final image (RS5 finding 12).
+- `slim_multistage` (4.05): official, plain build, but shell and `apt` remain and the final image is 213 MB; the fallback.
+- `uv_derived` (3.45): `uv` and the build tree stay in the final image (RS5 finding 12); the base alone is 63.2 MB compressed.
 
 **What reopens it.**
-- A spike shows the distroless build is as plain (`buildable` 5): the totals tie at 4.20 and the lower attack surface decides, so distroless then wins.
-- The attack surface is weighted above 45.5 of 100 (a hosted, multi-tenant custodian).
-- S4 chooses a git-backed store: the final stage adds `git` (about 95 MB) back.
-- The slim variant of the uv derived image is read and found smaller than assumed (a gap in S9).
+- The repoint proves fragile across a Debian point release, or a dependency lacks a cp313 wheel: fall back to `slim_multistage`.
+- Distroless's Python lacks a security fix the official image has (check the Debian security tracker; Debian backports, so versions differ without that meaning a gap).
+- The image is run on another architecture or runtime (only arm64 under Docker was run), or a 3.13 smoke job is not added to CI (the repository is on 3.12 and CI has no 3.13 job: untested by CI until a named job is added).
+- The surface keeps its git store (`byoo_surface/stores/git.py`): distroless cannot carry `git`, so the fallback `slim_multistage` with `git` applies. Re-run the spike on the surface image when the definition is rewritten.
+- The weights move: slim leads if `buildable` carries more than 37.5 of 100.
 
 **Traces.**
-logical: boundaries.md section 5 (custodian: image)
-handed-on: WP13-P1
-handed-on: RS5-opt-D4
-handed-on: WP15-default-image-base
+logical: OB5 (the image definition is the surface's)
+handed-on: trade-studies/mcp-image.md P1
+handed-on: RS5 "Options for D-2 and D-4"
+handed-on: WP15 scope D-4
+handed-on: WP15 scope, "Agent's defaults", the image's base
 
-**Dependency effect.** Core runtime: none. Extras: none. Test groups: none; the image is built by hand or by the example-case runner (mission R-2: "each example's image built and run locally"). Build-time only: the `uv` binary in the builder.
+**Phase-4 unit.** The image definition and `tests/surface/test_deploy.py` are replaced together (the test asserts `git` installed at lines 1163 to 1167 and `--no-dev` in every sync at 1167 and 2306, which this call fails); the uid (10001 to 65532), the volume layout (`/var/lib/byoo-surface` to the two paths) and the environment variable change with them.
 
-**Code estimate.** 0 lines of core code. The definition is a container file of about 40 lines under `deploy/`, which the line count does not include (`.py` lines under `src/byoo`); no import exists for it.
+**Dependency effect.** Core runtime: none. Extras: none. Test groups: none; the image is built by hand or by the example-case runner (mission R-2). Build-time only: the `uv` binary in the builder.
+
+**Code estimate.** 0 core lines. The definition is a container file of about 40 lines under `deploy/`, not counted (the count reads `.py` lines under `src/byoo`); no import exists for it.
 
 ```yaml
 decision: PD-9
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 0
-serves: [WP13-P1, RS5-opt-D4, WP15-default-image-base, boundaries-5-custodian-image]
+surface_lines: 0
+serves: ["OB5", "mcp-image.md P1", "RS5 \"Options for D-2 and D-4\"", "WP15 scope D-4", "the image's base"]
 ```

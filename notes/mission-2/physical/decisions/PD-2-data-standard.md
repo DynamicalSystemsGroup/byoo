@@ -4,21 +4,21 @@ Proposed 27 Dec 2026, from S2 (`sprints/S2-data-standard.md`).
 
 ## Call
 
-byoo writes, in the core, a codec of about 90 lines (`to_wire`, `from_wire`) over the standard library's `json`, for the dozen logical types that cross a boundary (`Row`, `Rows`, `Finding`, `ProcessedResult`, `Replied`, `Act`, `Ruling`, `Who`, `Permit`, `Refusal`, `Estimated`, `Envelope`/`Entry`). The wire is JSON: UTF-8, one value per message and per store line, fields in the code's order, a `type` tag on unions, non-string map keys as `[key, value]` pairs, frozensets as sorted lists, and a `schema` string (`byoo.entry/1` for entries; see PD-3) at the top. No import: the logical dataclasses are the data standard. The surface (MCP SDK, which carries pydantic) derives each tool's output schema from the same dataclasses with `pydantic.TypeAdapter`; a test in `tests/physical` checks that the codec's output validates against it. Declarations: the data part takes the same codec, the callables are named as `module:qualname`; an in-process fill receives the frozen `ClassDecl` itself.
+byoo writes, in the core, a codec of about 130 lines (`to_wire`, `from_wire`) over the standard library's `json`, for the 22 logical types that cross a boundary (listed in S2). No import: the logical dataclasses are the data standard. The wire is JSON, UTF-8, one value per message and per store line, by the rule table in S2 ("The wire's rule"): a declared-type position is plain JSON (dataclass and NamedTuple as objects in field order, a `type` key for a subclass or a union arm, tuple as array, frozenset as an array in PD-3's order, floats by PD-3's number text so `-0.0` is `0`); a position whose type does not fix its elements (`object`, bare `tuple`, bare `Mapping`) and any map with a non-string key take the tagged tree of PD-3. The stored line is PD-4's CloudEvents-shaped line (`byooschema`, `id`, `source`, `type`, `time`, `subject`, `data`, extensions `n`, `actor`, `roles`, `versions`, `hash`, `provenance`; None omitted), written and read by this codec; PD-3 owns the rule from line to tree to hash and PD-4 the line-to-`Entry` projection. Round trips are equal up to the hash's equivalence (a list returns as a tuple, a set as a frozenset, a Mapping as a dict, `-0.0` as `0.0`). The surface (MCP SDK, which carries pydantic) derives the one envelope schema PD-1 publishes from the same dataclasses with `pydantic.TypeAdapter`; a test in `tests/physical` checks the codec's output against it on declared positions (a schema cannot describe an `object` value; those have the codec's round-trip tests). Declarations: the data part is fingerprinted by PD-3's tagged tree (callables as `["ref", "module:qualname"]`, declaration types in the registry), and an in-process fill receives the frozen `ClassDecl` itself. The actor's issuer travels in `Who.subject` as `<iss>#<sub>` (PD-7, the PM's ruling R-I); first-class issuer is a proposed revision for D-8.
 
 ## Why
 
-R-12 allows no new core runtime dependency; the core already has two. The types are few and frozen, the codec is small, and keeping it in the core keeps the logical types free of any library's idioms (LR-2). The schema, which is the part a library does well, lives in the surface, where pydantic is present anyway.
+R-12 allows no new core runtime dependency; the core already has two. The types are few and frozen. The `object` fields and the tuple-keyed maps force a tagged layer under any candidate (run in S2: msgspec raises on a tuple key, pydantic flattens it to text, and both lose a NamedTuple in an `object` field), and that layer is about half of the code, so a library saves about 60 of 130 lines. The schema, which a library does well, lives in the surface, where pydantic is present anyway. The repository already has the tagged form (`functional.base.canonical`), which this reuses.
 
 ## Losing options
 
-- msgspec 0.23.0 in the core: a new core dependency (C extension) for about 90 lines saved; 0.x.
-- pydantic 2.14.4 in the core: a new core dependency with four transitive ones; its model idioms tend to leak into the types.
+- msgspec 0.23.0 in the core: a new core dependency; needs the same tagged layer.
+- pydantic 2.14.4 in the core: a new core dependency with four transitive ones; needs the same tagged layer.
 - attrs: dropped before scoring; replaces dataclasses the logical level already has.
 
 ## What reopens it
 
-The MCP SDK entering the core (R-12's one exception) makes pydantic a non-new dependency: C then scores 4.40 against A's 4.15 and the call is reopened. A type that needs a recursive or open-ended union the registry cannot name. A second wire (for example binary) required by a consumer.
+The MCP SDK entering the core (R-12's one exception): pydantic would then score 4.25 against A's 4.05 and lead; the call is reopened. A type needing an open-ended union the registry cannot name. A second wire (for example binary) required by a consumer.
 
 ## Traces
 
@@ -27,7 +27,8 @@ The MCP SDK entering the core (R-12's one exception) makes pydantic a non-new de
 - handed-on: 7.3-row-8
 - logical: LR-2
 - logical: LR-25
-- logical: boundaries.md section 7 (the logical data model of Row, Rows, Finding, ProcessedResult)
+- logical: `notes/mission-2/logical/boundaries.md` section 7 (the logical data model of Row, Rows, Finding, ProcessedResult)
+- cross-reference: PD-3 (the tagged tree and the hash), PD-7 (the issuer)
 
 ## Dependency effect
 
@@ -35,12 +36,13 @@ Core runtime: none. Extras: none (the surface's pydantic comes with the MCP SDK 
 
 ## Code estimate
 
-About 90 lines in the core. No import does the job without a new core dependency, and a dozen frozen types with two unions and one key rule do not need one.
+About 130 core lines (declared-type walk, the tag reader and registry of the 22 names and the declaration types, the `type` key, the `byooschema` check). The tagged writer is PD-3's 55 lines and the line-to-`Entry` projection is PD-4's, each counted once there; wire and hash together are about 185 core lines. Surface: about 15 lines (the `TypeAdapter` schema builder), outside the core. No import does the job without a new core dependency, and the tagged layer is needed with any of them.
 
 ```yaml
 decision: PD-2
 status: proposed
 core_runtime_deps_added: []
-thin_code_lines: 90
+thin_code_lines: 130
+surface_lines: 15
 serves: [7.3-row-9, 7.3-row-5, 7.3-row-8, LR-2, LR-25]
 ```

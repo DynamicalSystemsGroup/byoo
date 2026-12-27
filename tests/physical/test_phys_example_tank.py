@@ -1,0 +1,112 @@
+"""EX-6 (test design 5.2): the tank, in which time is salient.
+
+``logical.examples.tank`` declares time as domain variables and holds no clock of its own: the clock is a sensor read
+through observe, in ISO 8601, over a source the world injects. The deadline guard permits ``open_valve`` before the
+deadline and refuses it after; the time-to-threshold loss responds to the written ``outflow``.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime, timedelta
+
+import phys_kit as kit
+from functional.base import Who
+from logical import binding as bd
+from logical.examples import tank as tk
+
+CASE = "t1"
+START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
+DEADLINE = 120  # seconds after the start
+TOKENS = {"tok-ops": Who("ops", ("ops",))}
+
+
+class Yard:
+    """The tank bound to a world with a clock the test moves."""
+
+    def __init__(self):
+        self.now = START
+        state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
+        self.plant = bd.Plant(state)
+        self.clock = bd.clock_sensor(lambda: self.now, "now")
+        gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
+        decl = tk.tank()
+        supply = lambda plant, case, action, params: {"entered_at": self.clock.instant()}
+        self.run = kit.Run(
+            decl, self.plant, [gauge, self.clock], TOKENS, {CASE: None},
+            actuator=bd.Actuator(decl, self.plant, supply=supply), oracles=tk.ORACLES, log=True,
+        )  # fmt: skip
+
+    def started(self):
+        deadline = (START + timedelta(seconds=DEADLINE)).isoformat()
+        self.run.step("ops", "start", CASE, {"deadline": deadline, "interval": 60})
+        return self
+
+    def at(self, seconds):
+        self.now = START + timedelta(seconds=seconds)
+        return self
+
+
+@kit.covers("part_domain", "part_process", "c_k2", "kind_write", "sim_bound", "time_salient")
+def test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_declares_none():
+    yard = Yard().started()
+    yard.at(100)
+    probe = yard.run.step("ops", "open_valve", CASE, {"outflow": 0.5})
+    now = probe["observe.observation"][(CASE, "now")]
+    assert now.source == "clock" and datetime.fromisoformat(now.value) == START + timedelta(
+        seconds=100
+    )
+    assert datetime.fromisoformat(now.value).utcoffset() == timedelta(
+        hours=-5
+    )  # an instant with its offset
+    assert (CASE, "now") not in yard.plant.values()  # the world's plant holds no such record
+    decl = yard.run.decl
+    assert {a.name for a in decl.actions} == {
+        "start",
+        "check_up",
+        "open_valve",
+    }  # no action reads or sets a clock
+    assert not any(
+        "now" in written for written in decl.scope.values()
+    )  # no stage lets `now` be written
+    assert {c.name: c.reads for c in decl.conditions}["past_deadline"] == frozenset(
+        {"now", "deadline"}
+    )
+
+
+@kit.covers(
+    "part_domain",
+    "part_process",
+    "part_role",
+    "c_k1",
+    "c_k2",
+    "kind_write",
+    "sim_bound",
+    "time_salient",
+)
+def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after():
+    before = Yard().started().at(DEADLINE - 1)
+    permitted = before.run.step("ops", "open_valve", CASE, {"outflow": 0.5})
+    assert kit.permitted(permitted) and kit.landed(permitted) == "landed"
+    after = Yard().started().at(DEADLINE + 1)
+    refused = after.run.step("ops", "open_valve", CASE, {"outflow": 0.5})
+    assert kit.refusals(refused) == (("state check", ("not permitted",), ("past_deadline",)),)
+    assert after.plant.values()[(CASE, "outflow")] == 0.1  # nothing was written
+    assert after.run.position(CASE).stage == "filling"
+
+
+@kit.covers(
+    "part_metric", "part_logging", "c_k3", "c_k5", "kind_write", "sim_bound", "time_salient"
+)
+def test_the_time_to_threshold_loss_responds_to_the_written_outflow_and_the_decision_is_logged():
+    yard = Yard().started().at(30)
+    measure = lambda: yard.run.step("ops", "a_y")["decide.decision"].losses.values
+    assert measure() == (75.0,)  # 90 left at a net 0.4 a second: 225 s to overflow of 300 required
+    yard.run.step("ops", "open_valve", CASE, {"outflow": 0.5})  # the net rate falls to nothing
+    assert measure() == (0.0,)
+    log = yard.run.store.logs["tank log"]
+    kinds = [z.env.kind for z in log]
+    assert "decision" in kinds  # C-K5: the process events the class declares are logged ...
+    (entered,) = [
+        z for z in log if z.env.kind == "stage entered" and z.payload["stage"] == "draining"
+    ]
+    assert entered.env.case == CASE and "from" in entered.payload  # ... with the position they left

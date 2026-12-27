@@ -1,96 +1,107 @@
-# S6: How do the world's adapters reach RDF, SysML v2, SQLite and MongoDB, and what is a read that starts nothing?
+# S6: Import or write the SysML v2 client, and what is the adapter surface and a read that starts nothing?
 
-Written 27 Dec 2026 (record time from `TZ=America/New_York date`). Terms are Mission 2's. "Adapter" is a sensor/actuator fitting of the world's boundary, a representation of the plant (`spec/logical/binding.py`: a `Plant` subclass replaces `record`, `put` and `held`, and nothing else).
+Written 27 Dec 2026 (record times from `TZ=America/New_York date`); revised the same day after a fresh review. Terms are Mission 2's. An "adapter" is a fitting of the world's boundary: it reaches a system of record, and byoo's `observe` and `land` fillings read and write through it.
 
 ## Question and why it is hard to undo
 
-Which adapters does byoo ship, in what package shape, with which libraries; and what does the sensor fitting promise about a read, so that a listing, which reads per row, starts nothing? The adapter contract is hard to undo: every representation package, example and contract suite is written against it (and a read that is not pure would silently corrupt tokens, reports and the stale test). The package shape is cheap to change later (a module move); the contract and the library calls are not.
+Three things are hard to undo, and the sprint scores only the first: (1) whether byoo imports a young SysML v2 client or writes one (RS1 finding 11), because the commit, refusal and pinned-read behaviour is built on it; (2) the adapter surface and its token and refusal contract, because every adapter, example and contract suite is written to it; (3) the sensor fitting's promise about a read, because a listing reads per row. (2) and (3) are specified in PD-6 (they are a contract, not a choice among products); (1) is the scored choice below.
+
+The package shape is cheap to undo, so it closes as a default (next section), not as a scored choice.
+
+**Default: the shape.** Adapters live as modules `byoo.adapters.{rdf,sqlite,sysml,mongo}` in the one `byoo` distribution, each backend's library behind an extra (`byoo[rdf]`, `byoo[mongo]`; per ruling R-C of the PM, rdflib and pyshacl go to `byoo[rdf]`), imported lazily. The alternatives were a separate `byoo-adapters` workspace package (precedent: `packages/byoo-surface`), or each adapter beside its representation or domain package. They differ by a directory and a `pyproject.toml`; the surface and the module boundaries are identical, so moving a module is a rename plus a version range. One distribution means one version and one CI before the first release. The shape is not neutral for the R-12 count, however: `scripts/count_core.py` counts every `.py` under `src/byoo`, so under this default the adapter modules COUNT (about 1,120 code lines, about 1,350 raw; PD-6 shows both totals); a separate workspace package would sit outside the count, and so would a count-script rule excluding extras, which is a proposed revision for D-8 and the chief engineer's call (ruling R-K), not assumed here. The shared SQLite helper (`byoo/stores/_sqlite.py`, 50 lines) lives in the core and is imported by PD-5's store and the adapter. So what is cheap to undo is the file move, not its accounting. Reopens if a third party wants adapters without the core, or the release needs them versioned apart. The shape was first scored as a near tie (415 to 410); that score is dropped because it was a reversible choice scored as if hard to undo.
 
 ## Handed-on items closed
 
-- `P-3`: the sensor fitting's contract for a read that starts nothing (boundaries.md sections 7 and 8, item 10). Closed by PD-6, "The contract".
-- `7.3-row-11` (physical part): batching and caching of observe's reads. Closed: an adapter may batch reads inside one observe; no cache survives a step (a cached read would be a stale token). Recorded in PD-6.
-- `WP13-D4` (SysML v2 tool, RS1 "Feeds" D-4): short owned client over the stdlib; the candidates `flexo-sysml`, `sysml2kit` are declined.
-- `7.3-row-10`/W-47: the World is a handle; adapters own the handle's connection. Recorded in PD-6.
-- Carried: P-1 and P-2 (staleness of clock guards and tolerance) are not this sprint's; PD-6 only fixes that the clock's token is outside the stale test.
+- `P-3`: the sensor fitting's contract for a read that starts nothing (boundaries.md section 7, "Listed for the physical level"; section 8 item 10): PD-6, "The contract for a read that starts nothing".
+- `7.3-row-11` (physical part: batching and caching of observe's reads): sensor side here (an optional `records(keys)` batch inside one observe; no cache across steps); the held-state side is PD-5's (S5 notes).
+- `7.3-row-10` (the World handle, physical part): the handle is the adapter set held by the flight fillings; only `observe` and `land` dereference it.
+- `WP13-D4` (SysML v2 tool): the scored sub-study below.
+- Carried, not closed: `P-1`, `P-2` (clock-guard and tolerance staleness): PD-6 only fixes that the clock's token is outside the stale test.
 
 ## Research reused
 
-- RS1 (`notes/mission-2/research/RS1-flexo-sysml.md`): findings 4, 5, 7, 8, 11 to 17 (OMG API routes, commit as write, branch head and Flexo etag as the outside-change signal, `If-Match` 412, no mature Python client). Not repeated.
-- RS2 (`notes/mission-2/research/RS2-sqlite-mongodb.md`): findings 1 to 10 and 12 (stdlib SQLite, `data_version`, version column, trigger log; PyMongo, single-document filter, change streams; interface needs).
-- `notes/mission-2/architecture/trade-studies/domain-interface.md`: D1 (narrow interface, one adapter per system, token per record) is inherited; not re-scored.
-- Only re-checked live (27 Dec 2026): versions, licences, dates below.
+- RS1 (`notes/mission-2/research/RS1-flexo-sysml.md`): findings 4, 5, 7, 8, 10 to 17 and "Thin" (OMG API routes; commit as write; branch head and Flexo etag as signals; `If-Match` 412 as source-level finding, not exercised; no mature Python client). Not repeated.
+- RS2 (`notes/mission-2/research/RS2-sqlite-mongodb.md`): findings 1 to 10, 12 and "thin" (stdlib SQLite, `data_version`, version column, trigger log; PyMongo, single-document filter, change streams; interface needs). Not repeated.
+- `notes/mission-2/architecture/trade-studies/domain-interface.md`: D1 (one narrow interface, a token per record) is inherited and not re-scored.
+- Live re-check, 27 Dec 2026, PyPI JSON: `flexo-sysml` 0.2.0 (5 May 2026, Apache-2.0, one release, https://pypi.org/project/flexo-sysml/); `sysml2kit` 0.5.0 (18 Dec 2026, Apache-2.0, Alpha; seven releases, six on 21 Aug 2026 and one on 18 Dec; https://pypi.org/project/sysml2kit/); `pymongo` 4.20.3 (10 Dec 2026, Apache-2.0, requires `dnspython>=2.7,<3`, https://pypi.org/project/pymongo/); `dnspython` 2.9.2 (3 Nov 2026, ISC); `rdflib` 7.6.0 (13 Feb 2026, BSD-3-Clause, https://pypi.org/project/rdflib/). The specification text (https://www.omg.org/spec/SystemsModelingAPI/1.0 answered 403; the PDF in `Systems-Modeling/SysML-v2-Release/doc/` was not read) is unread, so the adoption date of 30 Jun 2025 (RS1, from the release repository's statement) is unverified here. What is read, and settles the write path, is the services repository's OpenAPI, `info.version` 1.0 (https://raw.githubusercontent.com/Systems-Modeling/SysML-v2-API-Services/master/public/docs/openapi.json, fetched 27 Dec 2026): `CommitRequest` has only `@type`, `alias`, `change`, `description` and `name`, with `additionalProperties` false, so a write carries no precondition; `POST /projects/{id}/commits` takes only a `branchId` parameter; the response `Commit.previousCommit` is an array of `Identified`; and `/projects/{id}/commits/{compareCommitId}/diff` and `/commits/{id}/changes` exist, so an element diff may be computed server-side. The write path is therefore: post to the branch; the refusal is the client's own head check with a declared race; Flexo's `If-Match` where it works (RS1 4, 15, source-level, unexercised). The Python reference client `Systems-Modeling/SysML-v2-API-Python-Client` (last commit 14 Oct 2021, LGPL/GPL, not on PyPI) is declined (RS1 11).
 
 ## Candidates
 
-All three carry the same four adapters' contract (PD-6); they differ in where the adapters live and who writes them.
+The SysML v2 adapter's client. The written client needs no extra; the two imports would each need one (`byoo[sysml]`), which exists only for them and is not created if the client is written.
 
-| Id | Shape | Concretely |
-|---|---|---|
-| `one_package_extras` | One distribution, modules per backend, one extra where a library is needed | `byoo.adapters.{rdf,sqlite,sysml,mongo}` inside the `byoo` distribution; RDF uses the already-core `rdflib` (7.6.0, BSD-3-Clause, 13 Feb 2026, https://pypi.org/project/rdflib/); SQLite is `sqlite3` (stdlib); SysML v2 is an owned client over `urllib.request` (stdlib); MongoDB is `byoo[mongo]` = `pymongo>=4.20,<5` (4.20.3, Apache-2.0, 10 Dec 2026, https://pypi.org/project/pymongo/; requires `dnspython>=2.7,<3`, 2.9.2, ISC, 3 Nov 2026). Modules import their library lazily. About 650 lines. |
-| `separate_dist` | A workspace package `byoo-adapters`, an extra per backend | As above but in `packages/byoo-adapters/` with its own `pyproject.toml`, version and release, extras `mongo`; precedent: `packages/byoo-surface`. Core carries only the contract. About 650 lines outside `src/byoo`, about 120 in it. |
-| `write_nothing` | Byoo ships the contract and a conformance suite; each class supplies its own fittings | No adapter code. The examples write toy `Plant` subclasses. The user of SQLite, SysML or MongoDB writes their own. |
-
-SysML v2 libraries considered inside `one_package_extras`/`separate_dist` (import or write), checked 27 Dec 2026 on PyPI: `flexo-sysml` 0.2.0 (5 May 2026, Apache-2.0, one release, urllib3 plus pydantic), `sysml2kit` 0.5.0 (18 Dec 2026, Apache-2.0, Alpha, httpx plus pint, pydantic, typer; single author), https://pypi.org/project/flexo-sysml/ and https://pypi.org/project/sysml2kit/. Both are younger than the "stable, user base beyond us" bar and their size is less than the client; write.
+| Id | Concretely |
+|---|---|
+| `import_flexo_sysml` | `flexo-sysml` 0.2.0, an OpenAPI-generated client: dependencies `pydantic>=2.11`, `urllib3`, `python-dateutil`, `typing-extensions`. Wrapped by about 200 lines of byoo code (token by element digest, head pinning, refusal mapping). |
+| `import_sysml2kit` | `sysml2kit` 0.5.0: `httpx`, `pint`, `pydantic`, `typer`; one author, Alpha. Wrapped by about 250 lines. |
+| `write_urllib_client` | An owned client over the stdlib `urllib.request` and `json`: pagination, bearer or header credential given by the caller, 4xx and 5xx mapping (409 and 412 are refusals, 401 and 403 are refusals of authority, 5xx and network are "unreachable"), element diff by `@id`, canonical-JSON hashing, commit payloads. About 350 to 400 lines (the first estimate, 260, was low). The element diff is client-side by `@id` or the server's `/diff` (below). |
 
 ## Criteria
 
 | Id | Criterion | Source | Weight |
 |---|---|---|---|
-| `core_thin` | Adapter code and dependencies kept out of the core's size and R-12 count | mission R-12, minimal-dependency rule | 25 |
-| `new_backend` | A new representation is an adapter only: no edit to the core or another adapter | F-B3, F-C1, mission R-17; domain-interface D1 | 20 |
-| `install` | A user of one backend installs only what it needs, in one step | minimal-dependency rule; floor | 15 |
-| `conformance` | One contract suite per boundary and adapter runs against every adapter, a remote one included | R-10 (rebind), mission R-6, WP15 D-5 | 20 |
-| `release` | Release and maintenance burden: versions to keep consistent, the road to a usable package | MISSION-2 aim (a usable package) | 20 |
+| `size` | Lines byoo writes (fewer is better) | mission R-12, thin code | 15 |
+| `deps` | Dependencies added (none best) | mission R-12, minimal-dependency rule | 25 |
+| `fit` | Fit to the adapter contract: a refusal that names the current token, a read pinned to one commit, a head check or `If-Match` on the write | R-6; PD-6 contract | 30 |
+| `maintenance` | Stability and maintenance: releases, users beyond us | AGENTS.md ("each import must be stable") | 20 |
+| `testability` | Contract-testable against a local stub in CI, no network | WP15 D-5, R-8 | 10 |
 
 ## Scores
 
-| | `one_package_extras` | `separate_dist` | `write_nothing` |
+The clients' source was not read beyond their PyPI metadata and RS1; the `fit` cells for the two imports are therefore the lower of what is known, and they would rise if a read showed `If-Match` and pinned reads exposed (they are generated clients with no body schemas, RS1 4, 11).
+
+| | `import_flexo_sysml` | `import_sysml2kit` | `write_urllib_client` |
 |---|---|---|---|
-| `core_thin` | 3: about 650 lines sit in the distribution and count toward the limit, though far below it; zero runtime deps added | 5: core holds about 120 lines of contract; adapters outside | 5: nothing added |
-| `new_backend` | 4: an adapter module and, if needed, an extra; the core is not edited, but the same release carries it | 5: a new package version or a new package; core untouched | 3: possible, but each class reinvents the fitting; nothing is reusable |
-| `install` | 4: `pip install byoo[mongo]`; SQLite, RDF, SysML need nothing more | 3: two distributions to install and pin together | 2: the user writes and tests the fitting |
-| `conformance` | 5: the suite and the adapters share a tree; every adapter is tested in CI | 5: same suite, in the workspace | 1: the suite would test only toy fittings; no real adapter is checked |
-| `release` | 5: one version, one release, one CI | 2: two versions and compatibility ranges between them; before the first release this is overhead | 4: nothing to release, but the world has no fitting to try |
+| `size` | 4: wrapper about 200 lines | 3: wrapper about 250 lines | 2: about 400 lines |
+| `deps` | 2: four packages, pydantic 2.11 or later | 1: four packages including `typer` and `pint`, which the adapter does not use | 5: stdlib only |
+| `fit` | 2: generated client with no body schemas (RS1 4); headers and precondition control not shown | 2: Alpha; element and commit models, no stated refusal or pin | 3: it controls headers, pinned reads and the head check, but the API offers no write precondition (`CommitRequest` carries none), so the refusal is check-then-act with a declared race, whatever the client |
+| `maintenance` | 1: one release, 5 May 2026 | 2: seven releases (six on 21 Aug 2026, one on 18 Dec), one author, Alpha | 3: ours; about ten routes; the spec is the moving part |
+| `testability` | 3: a stub server works, the client's models fight it | 3: the same | 5: a stdlib `http.server` stub, no dependency |
 
 ## Robustness
 
-Computed with the snippet below (seed 1 for weights, seed 2 for cells; method of the domain-interface study: Dirichlet(1) weights, 20,000 draws; cells shifted by -1, 0, +1, clipped to 1..5).
+The snippet (seed 1 weights, seed 2 cells, the domain-interface method: Dirichlet(1) weights, cells shifted by -1, 0 or +1, clipped to 1..5, 20,000 draws each):
 
 ```python
-import random
-w={"core_thin":25,"new_backend":20,"install":15,"conformance":20,"release":20}
-c={"one_package_extras":{"core_thin":3,"new_backend":4,"install":4,"conformance":5,"release":5},
-"separate_dist":{"core_thin":5,"new_backend":5,"install":3,"conformance":5,"release":2},
-"write_nothing":{"core_thin":5,"new_backend":3,"install":2,"conformance":1,"release":4}}
-tot=lambda w,s:sum(w[k]*s[k] for k in w)
-for n,s in c.items(): print(n,tot(w,s),tot(w,s)/100)
-print("winner",max(c,key=lambda n:tot(w,c[n])))
+w = {"size": 15, "deps": 25, "fit": 30, "maintenance": 20, "testability": 10}
+c = {
+    "import_flexo_sysml": {"size": 4, "deps": 2, "fit": 2, "maintenance": 1, "testability": 3},
+    "import_sysml2kit": {"size": 3, "deps": 1, "fit": 2, "maintenance": 2, "testability": 3},
+    "write_urllib_client": {"size": 2, "deps": 5, "fit": 3, "maintenance": 3, "testability": 5},
+}
+tot = lambda w, s: sum(w[k] * s[k] for k in w)
+for n, s in c.items():
+    print(n, tot(w, s), tot(w, s) / 100)
+print("winner", max(c, key=lambda n: tot(w, c[n])))
 ```
 
-Output, pasted:
+Real output of the full script (`/private/tmp/claude-501/s/347766081206/scratchpad/s6b.py`, which also holds the sweeps; the snippet above prints the first four lines):
 
 ```
-one_package_extras 415 4.15
-separate_dist 410 4.1
-write_nothing 315 3.15
-winner one_package_extras
+import_flexo_sysml 220 2.2
+import_sysml2kit 200 2.0
+write_urllib_client 355 3.55
+winner write_urllib_client
+size first weight at which the winner changes: 49.3
+deps first weight at which the winner changes: None
+fit first weight at which the winner changes: None
+maintenance first weight at which the winner changes: None
+testability first weight at which the winner changes: None
+random weights {'import_flexo_sysml': 7.0, 'import_sysml2kit': 0.0, 'write_urllib_client': 93.0}
+cells +-1 {'import_flexo_sysml': 0.9, 'import_sysml2kit': 0.2, 'write_urllib_client': 98.9}
 ```
 
-The lead is five points of 500: thin. Single-weight sweeps (others rescaled in proportion) flip the winner to `separate_dist` when: `core_thin` passes 27 (from 25); `new_backend` passes 24 (from 20); `install` falls below 10 (from 15); `release` falls below 18 (from 20). `conformance` never flips it. Random weights (20,000 draws): `one_package_extras` 58.3%, `separate_dist` 40.4%, `write_nothing` 1.3%. Cells shifted by one point: 64.4%, 35.2%, 0.4%. One cell does it: `separate_dist` `release` from 2 to 3 gives 430 against 415. So the choice between the first two is a coin the shape does not decide; `write_nothing` is out under any weights tried (1.3% of draws at best).
-
-Why the call is still cheap to make: the shapes differ by a directory and a `pyproject.toml`; the contract (PD-6) and the module boundaries are identical, so moving `byoo.adapters` into a workspace package later is a rename plus a version range. Which is why PD-6 takes the lighter shape now and names the reopening condition.
+Only the `size` weight, raised from 15 to 49.3 or more, hands the win to an import (`import_flexo_sysml`); no other single weight does. Random weights: the written client wins 93.0% of draws; cell shifts of one point: 98.9%. The lead is 135 points of 500. Caveat: the two imports' `fit` and `testability` cells rest on metadata, not on their code; raising both imports' `fit` to 4 gives 280 and 260 (computed) against 355, still a win for the written client.
 
 ## Recommendation
 
-`one_package_extras`: write the four adapters as modules of `byoo.adapters`, one extra (`mongo`), lazy imports, no change to the core's two runtime dependencies. Write the SysML v2 client over the stdlib; import `rdflib` (core today), `sqlite3` and PyMongo. The P-3 contract is PD-6's. Flags: (1) the shape is a near tie and the weights are the author's; (2) the RDF adapter's home follows the sprint on whether `rdflib` stays in the core (if it leaves, it becomes the extra `rdf`); (3) MongoDB behaviour is read from documentation, unrun (no `mongod` here, RS2 "thin"); (4) Flexo's mapping of OMG commits to Layer 1 commits and whether a stale `previousCommit` is refused are unread (RS1 "thin").
+Write the SysML v2 client over the stdlib, about 400 lines; the contract (a refusal naming the current token by the client's own head check, pinned reads, `If-Match` where Flexo's Layer 1 supports it) is better held by code byoo owns than by a young single-author or one-release client; no client can make the OMG write conditional, since `CommitRequest` has no precondition. RDF, SQLite and MongoDB import their libraries (rdflib, `sqlite3`, PyMongo), as RS1 and RS2 found; their surface is PD-6's. Flags: the Flexo `If-Match` behaviour is a source-level reading (RS1 4), not run; the specification text is unread (the OpenAPI is read); MongoDB behaviour is documentation only; the MongoDB and live-Flexo contract tests need services CI does not yet run (PD-6 says which are skipped).
 
 ```yaml
 sprint: S6
-weights: {core_thin: 25, new_backend: 20, install: 15, conformance: 20, release: 20}
+weights: {size: 15, deps: 25, fit: 30, maintenance: 20, testability: 10}
 candidates:
-  one_package_extras: {core_thin: 3, new_backend: 4, install: 4, conformance: 5, release: 5}
-  separate_dist: {core_thin: 5, new_backend: 5, install: 3, conformance: 5, release: 2}
-  write_nothing: {core_thin: 5, new_backend: 3, install: 2, conformance: 1, release: 4}
-winner: one_package_extras
+  import_flexo_sysml: {size: 4, deps: 2, fit: 2, maintenance: 1, testability: 3}
+  import_sysml2kit: {size: 3, deps: 1, fit: 2, maintenance: 2, testability: 3}
+  write_urllib_client: {size: 2, deps: 5, fit: 3, maintenance: 3, testability: 5}
+winner: write_urllib_client
 ```
