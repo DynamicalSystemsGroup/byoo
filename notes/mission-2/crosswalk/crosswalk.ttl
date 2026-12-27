@@ -127,6 +127,8 @@ byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel 
     skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game, sometimes by choice."@en .
 byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
     skos:definition "Which optional slots a game fills: roles, metrics, a ledger, couplings."@en .
+byoo:playbook a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "playbook"@en ;
+    skos:definition "The game's normative guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
     skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
 
@@ -443,3 +445,11 @@ ie:game-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "game for
     dct:source "Gibbard, A. (1973). Manipulation of Voting Schemes: A General Result. Econometrica 41(4): 587-601. doi:10.2307/1914083" ;
     skos:closeMatch byoo:unquantified ;
     skos:relatedMatch byoo:game-profile .
+ie:norms-strategies a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "norms and shared strategies"@en ;
+    skos:scopeNote "In the grammar of institutions, statements about what to do in a situation that carry no sanction: a rule has an \"or else\", a norm or strategy does not. byoo's playbooks are these; its rules, with their \"or else\", are enforced by the machinery."@en ;
+    dct:source "Crawford, S. E. S. and Ostrom, E. (1995). A Grammar of Institutions. American Political Science Review 89(3): 582-600. doi:10.2307/2082975" ;
+    skos:closeMatch byoo:playbook .
+ai:agent-skill a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "agent skill"@en ;
+    skos:scopeNote "A directory with a SKILL.md file, YAML front matter and markdown instructions, that an agent loads for a task. One form a byoo playbook can take for an AI player; a person reads the same markdown."@en ;
+    dct:source "Agent Skills specification. https://agentskills.io/specification" ;
+    skos:broadMatch byoo:playbook .
