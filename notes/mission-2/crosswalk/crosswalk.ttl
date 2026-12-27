@@ -306,7 +306,7 @@ sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "proc
     dct:source "Leveson (2011)" ;
     skos:closeMatch byoo:world-model , byoo:state-of-play .
 ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"@en ;
-    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Any form, from a glossary to a logical theory. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: the game's world model and rules, to which players commit at the game's interface. byoo's world model adds laws of motion."@en ;
+    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Any form, from a glossary to a logical theory. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: the game's world model and rules, to which players commit at the game's interface. byoo's ontologies explicitly include dynamics: laws of motion, as constraints on how states may follow one another."@en ;
     dct:source "Gruber (2009), Ontology, in Encyclopedia of Database Systems" ;
     skos:relatedMatch byoo:world-model , byoo:rules .
 ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology (semantic web)"@en ;
