@@ -51,8 +51,3 @@ target-version = "py312"
 # notes/ holds input material (e.g. notes/inputs/trade_study_scoring.py), not project code; it is not
 # linted. Accepted by the reviewer.
 extend-exclude = ["notes"]
-
-[tool.ruff.lint.isort]
-# `byoo` is this project's own name and the base returns under it (Mission 3); with src/byoo gone ruff would
-# otherwise file it with the third-party imports and re-sort every file that still imports it (docs/, until it goes).
-known-first-party = ["byoo"]
