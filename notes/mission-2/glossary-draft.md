@@ -82,7 +82,7 @@ A game is a control system. These words keep apart what happens inside its model
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
 | **measure** | how something is quantified | A quantity computed from the state of play. A reading is about the world; a measure is about the game's picture of it | same |
-| **metric** | a number used to judge performance | A measure conditioned to be comparable with the others and used in the game's potential. Each has a level that counts as good enough. Conditioning is the designer's engineering work; most people need to know it was done legitimately, not how | narrower |
+| **metric** | a number used to judge performance | A measure conditioned to be comparable with the others and used in the game's potential. Each has a level that counts as good enough. Conditioning is the designer's calibration work; most people need to know it was done legitimately, not how | narrower |
 | **ledger** | a book of accounts | The history of play: each move, by whom and why, its outcome, and any actuation. A legible audit trail from the participants' side, used to validate behaviour | same |
 | **logs** | low-level system records | The custodian's detailed record of every session and call, used to verify the implementation. The designer may read them too | same |
 | **reporting** | summaries for decision-makers | Rolled-up views of the ledger for governance | same |
@@ -97,6 +97,8 @@ For game designers and custodians.
 | **component** | a part | What a designer supplies for a socket. It may be built any way that meets the contract | same |
 | **coupling** | a link between two parts | A rule where two sockets meet, such as which roles may take which actions. Six in all, each with a default | narrower |
 | **deployment** | putting something into use | A game version running on the custodian's infrastructure, connected to its fieldsite | same |
+| **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the identity of its participants, and the tools they already use. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | same |
+| **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
 | **revision** | a change | A change to a game: written, adopted and put into use, producing a new game version. Slow, where play is fast | same |
 | **verification** | checking it was built right | Checking that the game is as adopted and runs as written. The logs serve it | same |
 | **validation** | checking it is the right thing | Judging, as people, whether the game is fit for its purpose at the fieldsite. It is not a proof that the game is correct. The ledger serves it | same |
