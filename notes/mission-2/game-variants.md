@@ -2,6 +2,19 @@
 
 An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISSION-2-decisions.md`). A game must have a world model and rules. It should have three more parts, each optional: roles (permissions and identity), metrics (goals with acceptable ranges), and the ledger. Leaving any of them out gives a different kind of game, and the question is whether each kind needs a name.
 
+## Each slot: why, what, and what its absence means
+
+| Slot | Tier | Why | What | Without it |
+|---|---|---|---|---|
+| **World model** | must | A game can only coordinate what it can represent | The facts the game tracks about its fieldsite, with their laws of motion: the domain ontology | There is no game: nothing to act on, so nothing to coordinate |
+| **Rules** | must | Coordination needs the same rules for everyone | Which actions are admissible in which states, and the stages work moves through: the process ontology | There is no game: only a description of the world, with no moves |
+| **Roles** | should | Some actions should depend on who takes them, not only on the state | Participants' identity, the roles they hold, and the actions each role permits | **Permissionless:** admissibility alone decides what anyone can do, and players need no distinguishing identity |
+| **Metrics** | should | Coordination has a purpose, and the purpose must be measurable to be pursued and reported on | Governance's goals as measures, each with an acceptable range; together they form the potential and the envelope | **Unmeasured:** not a potential game. Play is not steered toward the goals, nothing says whether it is effective, and reporting has nothing to report against |
+| **Ledger** | should | Behaviour must be explainable to be governed and to be legitimate | The state of play and the actions taken over time, by whom and why, so that movements in the goals can be explained on drill-down | **Unrecorded:** play still happens and the custodian's logs record the calls, but behaviour is illegible to participants and governance, and validation has nothing to read |
+| **Couplings** | may | Some rules depend on facts from more than one part | Boolean circuits over boolean facts from the parts: oracles computing booleans from booleans | The parts stand independent; nothing is lost that the game did not ask for |
+
+The custodian's low-level logs are not a slot: they come with the tooling, as part of the facilities.
+
 ## What each absence costs
 
 | Left out | What remains true | What is lost | Nearest established word |
