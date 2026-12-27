@@ -494,16 +494,9 @@ D8 = [
 ]
 
 # What a decision's Traces cite as handed on but its yaml `serves` omits: kept in table B, and flagged.
-EXTRA_TRACES = {
-    "PD-5": [
-        (
-            "7.3-row-11",
-            "PD-5's Traces cite `handed-on: 7.3-row-11 (held-state side)` but its serves yaml omits it; table B records the PD-5 side",
-        )
-    ],
-}
+EXTRA_TRACES: dict[str, list[tuple[str, str]]] = {}
 # Map rows whose `logical` id their decision does not serve: the links the decision does serve (the adapters read
-# and land a world's state, rows 10 and 11), where the map cites LB12, which PD-8 serves.
+# and land a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
 MAP_LINKS = {
     f"adapter_{n}": ["7.3-row-10", "7.3-row-11"]
     for n in ("flight", "sqlite", "sysml", "rdf", "mongo")
@@ -595,7 +588,7 @@ Dispositions:
 - `carried`: not settled here; carried to a named later package, with the reason. `WP17` is the detailed design (the scope's D-8 proposes folding it into WP15; the carry then moves with it). `phase-4` is the core build.
 - `proposed-revision`: the fix is a change to a logical, functional or mission record, proposed in D-8 (table A2); this package does not edit those records.
 
-Table B also holds every row of `component-map.md` (D-1), as `map:<id>`: a row traces to the id its decision record serves, to a logical item (a block, store or type name) that exists, or, for a default row, to its paragraph. Where the map cites an id its record does not serve (the five adapters cite `LB12` under PD-6, whose `serves` holds rows 10 and 11), the trace holds the links the record does serve and the row is flagged. The yaml's `flagged` list is for the PM: records this package may not edit.
+Table B also holds every row of `component-map.md` (D-1), as `map:<id>`: a row traces to the id its decision record serves, to a logical item (a block, store or type name) that exists, or, for a default row, to its paragraph. Where the map cites an id its record does not serve (none today), the trace holds the links the record does serve and the row is flagged. The yaml's `flagged` list is for the PM: records this package may not edit.
 
 Entries whose id is an alias (`quoted-...`) are references the decisions' `serves` lists quote as free text, not ids of any record; `source_text` holds the text as quoted, and a reader should take it as a pointer to the document it names.
 

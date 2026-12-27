@@ -108,6 +108,7 @@ Import where a stable library exists; write where the alternatives are young and
 
 ## Traces
 
+- logical: LB12 (the domain contract, which the five adapters realise)
 - logical: boundaries.md section 3, the world's basic affordances 1 to 4
 - logical: W-53 (reports), W-47 and W-48 (the World handle)
 - logical: mission R-6 (outside change, refused confirm, remote store) and mission R-10 (rebind)
@@ -143,5 +144,5 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 830
 extra_lines: 290
-serves: [P-3, 7.3-row-10, 7.3-row-11, WP13-D4]
+serves: [LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4]
 ```

@@ -304,6 +304,14 @@ def test_every_decision_record_traces_to_an_existing_item(trace, serving):
                 )
 
 
+def test_serves_and_traces_agree_on_handed_on_ids(trace, serving):
+    handed_on = set(_handed(trace))
+    for pd, info in serving.items():
+        cited = re.findall(r"^handed-on: (\S+)", info["lines"], re.MULTILINE)
+        missing = [c for c in cited if c in handed_on and c not in info["serves"]]
+        assert not missing, f"{pd}: Traces cite handed-on {missing} but its serves omits them"
+
+
 def test_every_deployment_process_traces_to_decision_records(trace, serving):
     table = _by_id(trace["physical"])
     block = re.findall(

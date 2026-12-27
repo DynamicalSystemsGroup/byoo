@@ -11,7 +11,7 @@ Dispositions:
 - `carried`: not settled here; carried to a named later package, with the reason. `WP17` is the detailed design (the scope's D-8 proposes folding it into WP15; the carry then moves with it). `phase-4` is the core build.
 - `proposed-revision`: the fix is a change to a logical, functional or mission record, proposed in D-8 (table A2); this package does not edit those records.
 
-Table B also holds every row of `component-map.md` (D-1), as `map:<id>`: a row traces to the id its decision record serves, to a logical item (a block, store or type name) that exists, or, for a default row, to its paragraph. Where the map cites an id its record does not serve (the five adapters cite `LB12` under PD-6, whose `serves` holds rows 10 and 11), the trace holds the links the record does serve and the row is flagged. The yaml's `flagged` list is for the PM: records this package may not edit.
+Table B also holds every row of `component-map.md` (D-1), as `map:<id>`: a row traces to the id its decision record serves, to a logical item (a block, store or type name) that exists, or, for a default row, to its paragraph. Where the map cites an id its record does not serve (none today), the trace holds the links the record does serve and the row is flagged. The yaml's `flagged` list is for the PM: records this package may not edit.
 
 Entries whose id is an alias (`quoted-...`) are references the decisions' `serves` lists quote as free text, not ids of any record; `source_text` holds the text as quoted, and a reader should take it as a pointer to the document it names.
 
@@ -117,7 +117,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `PD-3` | 7.3-row-5 |
 | `PD-4` | verbose_store, logging_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition |
 | `PD-5` | held_state, processor_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11 |
-| `PD-6` | P-3, 7.3-row-10, 7.3-row-11, WP13-D4 |
+| `PD-6` | LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4 |
 | `PD-7` | LR-9, LR-10, LR-16, K-3, C-B4.6, WP13-D3, authority_state, identify.credential, identify.actor, identify.verdict |
 | `PD-8` | LB12, LB3, CN-34, logical.md section 5.1, MISSION-2.md R-12, WP15 scope |
 | `PD-9` | OB5, mcp-image.md P1, RS5 "Options for D-2 and D-4", WP15 scope D-4, the image's base |
@@ -171,11 +171,11 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:wire_schema_builder` | LR-25 |
 | `map:canonical_hash` | 7.3-row-5 |
 | `map:hash_oracle_test` | 7.3-row-5 |
-| `map:adapter_flight` | 7.3-row-10, 7.3-row-11 |
-| `map:adapter_sqlite` | 7.3-row-10, 7.3-row-11 |
-| `map:adapter_sysml` | 7.3-row-10, 7.3-row-11 |
-| `map:adapter_rdf` | 7.3-row-10, 7.3-row-11 |
-| `map:adapter_mongo` | 7.3-row-10, 7.3-row-11 |
+| `map:adapter_flight` | LB12 |
+| `map:adapter_sqlite` | LB12 |
+| `map:adapter_sysml` | LB12 |
+| `map:adapter_rdf` | LB12 |
+| `map:adapter_mongo` | LB12 |
 | `map:role_policy_core` | LR-9 |
 | `map:authority_http_wrapper` | LR-16 |
 | `map:core_import_split` | LB12 |
@@ -189,12 +189,6 @@ Records outside this package's blast zone (decision records, the map) that disag
 
 | Item | What |
 |---|---|
-| PD-5 | PD-5's Traces cite `handed-on: 7.3-row-11 (held-state side)` but its serves yaml omits it; table B records the PD-5 side |
-| map:adapter_flight | the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11 |
-| map:adapter_sqlite | the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11 |
-| map:adapter_sysml | the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11 |
-| map:adapter_rdf | the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11 |
-| map:adapter_mongo | the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11 |
 
 ```yaml
 trace:
@@ -662,6 +656,7 @@ trace:
     - 7.3-row-11
   - id: PD-6
     traces:
+    - LB12
     - P-3
     - 7.3-row-10
     - 7.3-row-11
@@ -956,37 +951,27 @@ trace:
     pd: PD-6
     logical: LB12
     traces:
-    - 7.3-row-10
-    - 7.3-row-11
-    note: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
+    - LB12
   - id: map:adapter_sqlite
     pd: PD-6
     logical: LB12
     traces:
-    - 7.3-row-10
-    - 7.3-row-11
-    note: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
+    - LB12
   - id: map:adapter_sysml
     pd: PD-6
     logical: LB12
     traces:
-    - 7.3-row-10
-    - 7.3-row-11
-    note: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
+    - LB12
   - id: map:adapter_rdf
     pd: PD-6
     logical: LB12
     traces:
-    - 7.3-row-10
-    - 7.3-row-11
-    note: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
+    - LB12
   - id: map:adapter_mongo
     pd: PD-6
     logical: LB12
     traces:
-    - 7.3-row-10
-    - 7.3-row-11
-    note: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
+    - LB12
   - id: map:role_policy_core
     pd: PD-7
     logical: LR-9
@@ -1017,17 +1002,5 @@ trace:
     logical: LR-42
     traces:
     - LR-42
-  flagged:
-  - id: PD-5
-    what: 'PD-5''s Traces cite `handed-on: 7.3-row-11 (held-state side)` but its serves yaml omits it; table B records the PD-5 side'
-  - id: map:adapter_flight
-    what: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
-  - id: map:adapter_sqlite
-    what: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
-  - id: map:adapter_sysml
-    what: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
-  - id: map:adapter_rdf
-    what: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
-  - id: map:adapter_mongo
-    what: 'the map cites LB12 under PD-6, whose serves does not hold it; the trace holds the links PD-6 serves: 7.3-row-10, 7.3-row-11'
+  flagged: []
 ```

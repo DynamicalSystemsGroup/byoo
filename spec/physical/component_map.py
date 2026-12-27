@@ -206,7 +206,7 @@ row(
     lines=120,
     why_not_import="The import is the standard library's; the lines are the shared helper (50, counted once, here), the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)",
     dependency=["sqlite3"],
-    serves=["held_state", "LR-13", "K-4", "P-4", "7.3-row-6"],
+    serves=["held_state", "LR-13", "K-4", "P-4", "7.3-row-6", "7.3-row-11"],
 )
 row(
     "s-world-state",
