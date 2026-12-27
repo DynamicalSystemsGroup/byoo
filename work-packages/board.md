@@ -617,7 +617,7 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP14-TIDY2 | interface architect, fresh reviewer | (removed) | merged | | four contract lines, gate75 |
 | WP14-U6 | systems engineer, fresh reviewer | (removed) | merged | | review-package.md, gate75 |
 | WP14-TIDY3 | editor, the acceptance reviewer's delta check | (removed) | merged | | three stale lines, gate76 |
-| WP14d | PM | dev | active | D-8, D-9, final review, full check, CI on the final head | scope approved 21:21; units below merged on dev (fa77bb7a); `briefs/pm-handover.md` |
+| WP14d | PM | dev | done, awaiting acceptance | none: R-15 met on b964d757 | scope approved 21:21; units below merged on dev (fa77bb7a); `briefs/pm-handover.md` |
 | WP14d-U1 | technical editor | dev | merged | | A-1 to A-13 applied (ca8240e8); WP14c R-15 filled |
 | WP14d-U2 to U5, R1 | architects, reviewer | dev | merged | | D-10, D-1, D-2, D-3 reviewed and fixed |
 | WP14d-U6a to U6d, R2, R3 | python developer, reviewers | dev | merged | | core step, board tables, base components, minimal; slot checker |
@@ -632,3 +632,4 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP14d-U22 | technical writer | dev | active | | D-8 `logical/README.md` |
 | WP14d-R10 | fresh reviewer | dev | active | | whole-package review against R-1 to R-18 (feeds D-9) |
 | WP14d-U23 | technical writer | dev | todo | U22, R10 | D-9 `WP14d-review.md` |
+| WP14d-U25 to U33 | developers, reviewers | dev | merged | | the extra review round and the re-check minor, each test first and reviewed fresh |

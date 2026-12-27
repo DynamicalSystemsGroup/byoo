@@ -8,7 +8,7 @@
 | **Supervisor (accepts)** | mzargham (the chief engineer) |
 | **Acceptance record** | His verbal acceptance, quoted with its time in `WP14d-decisions.md`. It closes the logical part of M5 |
 
-**Head.** c70d97b0 (`git rev-parse --short HEAD` in the review worktree, `dev` plus all the extra round's fixes, 27 Dec 2026, 01:14, clean tree before this report's own edits). Every check below was run on that tree. This report is committed after it, so the PM re-states the head, and re-runs the checks, at the end (R-15 is a placeholder, below).
+**Head.** The checks in this report were run on c70d97b0 (`git rev-parse --short HEAD` in the review worktree, `dev` plus all the extra round's fixes, 27 Dec 2026, 01:14, clean tree before this report's own edits). The head named by R-15 is b964d757 (the WP14d-U33 merge): U33 merged after the report's checks, and its own checks are in the extra-round table. The checks listed below were run on c70d97b0; the R-15 checks were run on b964d757.
 
 **Checks run for this report (27 Dec 2026, 01:13 to 01:18, `TZ=America/New_York date`).**
 
@@ -19,7 +19,7 @@
 - `git diff aeaa73c2..HEAD -- pyproject.toml uv.lock`: empty. `git diff --name-only aeaa73c2..HEAD -- src`: empty.
 - A scripted check of `notes/mission-2/logical/README.md`: 56 `file::test` citations, none missing from `tests/logical/`.
 
-The full check and Linux CI are R-15's, owed on the final head.
+The full check and Linux CI are R-15's, met on b964d757 (R-15).
 
 Paths below are under `notes/mission-2/logical/` unless they say otherwise.
 
@@ -57,7 +57,7 @@ Paths below are under `notes/mission-2/logical/` unless they say otherwise.
 | R-12 | met | `test_the_gds_figure_is_gds_viz_of_the_verified_spec`, `test_the_translation_keeps_every_block_and_wire`, `test_the_fa1_step_passes_gds_core` (LR-6b, LR-48) |
 | R-13 | met | `test_logical_requirements_glossary.py::test_every_requirement_traces_to_an_existing_functional_requirement_fa1_or_a_ruling_time`, `test_every_term_is_unique_and_clashes_with_no_functional_term_or_symbol`, `test_a_requirement_marked_tested_names_only_existing_tests`, `test_a_word_shared_with_a_functional_term_is_disambiguated` (LR-49); `test_every_public_declaration_field_is_named_in_the_records` (U24) |
 | R-14 | met | `README.md`: 44 case rows from 17:27 on, each carrying a disposition; its gaps section lists none outstanding and two readings for the PM (18:44 has no requirement of its own; R-14 and R-15 are the two `not_covered` entries of `requirements.yaml`); the "uncovered rows" are the process rows marked record only (18:28, 18:41, 18:56, 19:14, 21:17, 21:21) with their reasons. All 56 cited tests exist. R10 ran while U22 was still being written; the extra round's consistency reviewer read the committed README whole at f576c5cc and found every row's home correct but for its minors 2 and 3, fixed in U30 (377f402b; `test_each_section_the_readme_stated_column_cites_exists_in_the_cited_record`, `test_the_readme_rows_on_time_cite_sections_that_speak_of_a_clock_or_of_time`). That closes the fresh-reviewer clause |
-| R-15 | pending | R-15: pending: `scripts/check.sh --full` and Linux CI on c70d97b0 (a placeholder: the PM re-states the final head and fills this with that head's two outputs) |
+| R-15 | met: `scripts/check.sh --full` and Linux CI green on b964d757 | `scripts/check.sh --full` on b964d757, run from the main checkout: 29366 passed, 5 skipped in 1:38:02 (5882 s), exit 0; scat-tools 5759 passed, 26 skipped (equals the baseline). Linux CI run 52071269034 on b964d757: completed, success, 40m50s |
 | R-16 | met | `test_logical_fa1_crew_loop.py::test_each_cycle_shows_the_order_interval_read_consider_land_measure`, `test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back`, `test_a_strategy_that_ignores_the_considering_result_does_worse_than_one_that_follows`, `test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_considering_result` (LR-38; LR-39 is by inspection: no block takes or returns a strategy) |
 | R-17 | met | `test_logical_time.py::test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_a_check_up_after_a_set_time`, `test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact`, `test_byoos_components_and_declarations_import_neither_time_nor_datetime`; `test_logical_binding.py::test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians` (LR-42, LR-43) |
 | R-18 | met | `test_logical_placement.py::test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason` and the per-policy tests (who verifies and who validates, separation of concerns, four eyes between roles, deadlines and check-ups, a surprising reading corroborated). Person-level separation of duty is listed as inexpressible, with its reason: `test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold_both_roles` (17 tests, LR-44) |
@@ -67,9 +67,9 @@ Paths below are under `notes/mission-2/logical/` unless they say otherwise.
 | Item | Verdict | Evidence |
 |---|---|---|
 | D-1 to D-11 exist | met | Above; D-9 is this record |
-| R-1 to R-18 hold on a fresh review and the battery | met for R-1 to R-14 and R-16 to R-18 on the battery run for this report (1122 passed), on R10 and on the extra review round; R-15 pending | Above; R10's report (decisions, 00:10) found WP14d at good enough, with one major and minor points, all dispositioned below. Above all, R-2, R-3, R-18 and R-17 hold |
+| R-1 to R-18 hold on a fresh review and the battery | met for R-1 to R-14 and R-16 to R-18 on the battery run for this report (1122 passed), on R10 and on the extra review round; R-15 met | Above; R10's report (decisions, 00:10) found WP14d at good enough, with one major and minor points, all dispositioned below. Above all, R-2, R-3, R-18 and R-17 hold |
 | Every finding is fixed, or ruled out of scope with a reason | met | "Reviews and rework" (R10 and the extra round): nothing is deferred; the items left to the physical level are the architecture's own listed rows, with their reasons |
-| The ACE recommends acceptance in D-9 | met, conditional on R-15 | "Recommendation" |
+| The ACE recommends acceptance in D-9 | met | "Recommendation" |
 
 ## Definition of good
 
@@ -242,18 +242,18 @@ Two files use F-labels, and they differ. `FA-1.md` section 6 flags F-1 to F-11, 
 
 ## Recommendation
 
-**I recommend acceptance, with the proposed record revisions and the notes above for his decision, on the condition that R-15 holds on the final head.** The reasons:
+**I recommend acceptance, with the proposed record revisions and the notes above for his decision. R-15 holds on b964d757.** The reasons:
 
 - D-1 to D-11 exist; D-9 is this record.
 - R-1 to R-14 and R-16 to R-18 are met on the battery run for this report (1122 logical tests passed; the requirements, glossary and figures checks exit 0; 52 of the 54 requirements tested and 2 by inspection) and on the ten fresh reviews and the extra round's three.
 - The whole-package review, R10, found WP14d at good enough. Its one major finding (F-1, `sigma_reads`) is fixed in U24, with a test that holds the fix; its minor points are ruled and recorded.
-- **Extra review round.** At f576c5cc the ACE ran three more fresh reviews (math and control, consistency, code), by his instruction. They found 1 blocker, 4 majors, about 14 minors and nits; all are fixed in U25 to U31 and re-reviewed per unit, and each is held by a test or a record (the table in "The extra review round"). The blocker was a real defect of the loop: a listing read consumed the sensors' change memory, which broke "a read starts nothing"; it is fixed at its cause (listing reads apart) and tested through the step. Two of the majors are limits of the logical run and not defects of it (clock guards outside Proposition 3, inform-only as a staleness gate under drift at every step): they are stated in the records, tested where a test can show them, and listed for WP15 as P-1 and P-2. The recommendation is the same as before the round, on a package that has had its second review. It still depends on R-15 on the final head, which must now cover the whole extra round's commits.
+- **Extra review round.** At f576c5cc the ACE ran three more fresh reviews (math and control, consistency, code), by his instruction. They found 1 blocker, 4 majors, about 14 minors and nits; all are fixed in U25 to U31 and re-reviewed per unit, and each is held by a test or a record (the table in "The extra review round"). The blocker was a real defect of the loop: a listing read consumed the sensors' change memory, which broke "a read starts nothing"; it is fixed at its cause (listing reads apart) and tested through the step. Two of the majors are limits of the logical run and not defects of it (clock guards outside Proposition 3, inform-only as a staleness gate under drift at every step): they are stated in the records, tested where a test can show them, and listed for WP15 as P-1 and P-2. The recommendation is the same as before the round, on a package that has had its second review. R-15 was run on b964d757, which includes the whole extra round's commits.
 - No non-goal was touched; no dependency was added; `src/` is unchanged.
 - Every finding is fixed or ruled with a reason, and nothing is deferred; what goes to WP15 is the physical-level list, which the logical records themselves name.
 
-The condition is R-15: `scripts/check.sh --full` must pass from the main checkout, and Linux CI must be green, on the final head of `dev`. R-15: pending: `scripts/check.sh --full` and Linux CI on c70d97b0 (a placeholder; the PM re-states the final head at the end).
+R-15 holds on b964d757: `scripts/check.sh --full` passed from the main checkout (29366 passed, 5 skipped; exit 0), and Linux CI run 52071269034 on the same head completed with success.
 
-**What he decides.** One act: acceptance of WP14d as it stands, conditional on R-15. Accepting takes the readings above as noted, and approves the proposed record revisions unless he names an exception: striking one removes that item and nothing else.
+**What he decides.** One act: acceptance of WP14d as it stands (R-15 holds on b964d757). Accepting takes the readings above as noted, and approves the proposed record revisions unless he names an exception: striking one removes that item and nothing else.
 
 Acceptance is the chief engineer's act, recorded in `WP14d-decisions.md`. This report does not accept the work.
 
@@ -263,7 +263,7 @@ Each gap is stated with its disposition proposed; none is deferred.
 
 | Gap | Disposition | Reason or follow-up |
 |---|---|---|
-| R-15: the full check and Linux CI on the final head | Pending | The PM re-states the head, then fills the placeholder in R-15 and in "Recommendation" |
+| R-15: the full check and Linux CI on the final head | Met | `scripts/check.sh --full` on b964d757 from the main checkout: 29366 passed, 5 skipped in 1:38:02 (5882 s), exit 0; scat-tools 5759 passed, 26 skipped (the baseline). Linux CI run 52071269034 on b964d757: success, 40m50s |
 | LR-6c and LR-39 are verified by inspection only | Accept as is | LR-6c is the reviewer's read of D-1 to D-3 against the spec, FA-1 and the decisions (R1, R10). LR-39 says no block takes or returns a strategy, which no test can show |
 | R-14's fresh-reviewer clause | Closed | My checks of the README are mechanical (44 rows, 56 cited tests present); the extra round's consistency reviewer read the committed file whole |
 | The findings of R1 to R6 are not counted in any decisions row | Accept as is | The fixes are named in the commit subjects; the later rounds (R7 to R10) are in the decisions rows with their rulings |
