@@ -84,7 +84,7 @@ byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLab
 byoo:metric a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "metric"@en ;
     skos:definition "A measure conditioned to be comparable and used in the game's potential."@en .
 byoo:envelope a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "envelope"@en ;
-    skos:definition "The range of play that counts as acceptable: every metric within its acceptable range."@en .
+    skos:definition "The range of play that counts as acceptable: every metric within its acceptable range; it needs metrics, and lets the game satisfice formally."@en .
 byoo:guarantee a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "guarantee"@en ;
     skos:definition "What the rules are written to ensure, whatever permitted moves players make: play the game mediates stays within the envelope, and tends to return to it after a disturbance."@en .
 byoo:reach a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "reach"@en ;
@@ -599,3 +599,26 @@ ie:goodharts-law a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "Good
     skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Results in the game and outcomes in the world are different phenomena: a metric steers play, and drifts from what it stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface, and by adjudication, which keeps contestable how outcomes in the open world were measured and judged in the closed world of the game."@en ;
     dct:source "Strathern, M. (1997). 'Improving Ratings': Audit in the British University System. European Review 5(3): 305-321. doi:10.1002/(SICI)1234-981X(199707)5:3<305::AID-EURO184>3.0.CO;2-4" ;
     skos:relatedMatch byoo:metric , byoo:governance-surface , byoo:outcome , byoo:result .
+
+# ---------------------------------------------------------------- requirements, verification and satisficing
+
+se:requirement a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "requirement"@en ;
+    skos:scopeNote "A statement of a characteristic or constraint that is unambiguous, testable or measurable, and necessary for acceptability (after ISO/IEC 42010 and the INCOSE handbook). Each of byoo's acceptable ranges works as a requirement on play, which is why envelopes need metrics."@en ;
+    dct:source "SEBoK v2.14 (2026), Requirement (glossary), https://sebokwiki.org/wiki/Requirement_(glossary)" ;
+    skos:relatedMatch byoo:envelope , byoo:metric .
+se:acceptance-criteria a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "acceptance criteria"@en ;
+    skos:scopeNote "The criteria by which delivery is accepted, often set out in a verification matrix (INCOSE). byoo's envelope states the criteria for acceptable play, not for delivery."@en ;
+    dct:source "SEBoK v2.14 (2026), Acceptance Criteria (glossary), https://sebokwiki.org/wiki/Acceptance_Criteria_(glossary)" ;
+    skos:relatedMatch byoo:envelope .
+se:technical-measures a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "measures of effectiveness and performance"@en ;
+    skos:scopeNote "Technical measurement includes measures of effectiveness (MOEs), tied to the mission objective, decomposed into measures of performance (MOPs) and tracked as technical performance measures (TPMs), each against thresholds and goals. byoo's metrics with their acceptable ranges play the part of MOEs for governance's goals."@en ;
+    dct:source "SEBoK v2.14 (2026), Measurement; Human Systems Integration (on MOEs and MOPs)" ;
+    skos:relatedMatch byoo:metric , byoo:goals .
+se:verification-case a skos:Concept ; skos:inScheme se:scheme ; skos:prefLabel "verification case (SysML v2)"@en ;
+    skos:scopeNote "A requirement holds a constraint on its subject; a verification case has the objective of verifying it, collects and evaluates data, and returns a verdict: pass, fail, inconclusive or error. byoo's checks against the envelope have the same shape, and inconclusive matches its three-valued cannot be determined."@en ;
+    dct:source "OMG Systems Modeling Language v2, Systems Library, VerificationCases (VerdictKind), in the SysML v2 release, https://github.com/Systems-Modeling/SysML-v2-Release" ;
+    skos:relatedMatch byoo:envelope , byoo:verification , byoo:coupling .
+ie:satisficing a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "satisficing"@en ;
+    skos:scopeNote "Choosing a course of action that meets an aspiration level rather than maximising, because computation and information are limited (Simon). SEBoK uses it for enterprises whose stakeholders cannot all be fully satisfied. byoo's goals are met well enough, not maximised; the envelope makes this formal, by stating each acceptable range as a requirement, which needs metrics."@en ;
+    dct:source "Simon, H. A. (1956). Rational Choice and the Structure of the Environment. Psychological Review 63(2): 129-138. doi:10.1037/h0042769; SEBoK v2.14 (2026), Enterprise Systems Engineering Background, note 2" ;
+    skos:relatedMatch byoo:goals , byoo:envelope .

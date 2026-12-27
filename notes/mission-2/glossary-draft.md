@@ -1,6 +1,6 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 14:49. It accounts for the chief engineer's rulings and directions of that day, through 14:49 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 15:02. It accounts for the chief engineer's rulings and directions of that day, through 15:02 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -136,7 +136,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **envelope** | the limits within which something operates safely | The range of play that counts as acceptable: every metric within its acceptable range. Set by governance's goals, encoded by the designer | narrower |
+| **envelope** | the limits within which something operates safely | The range of play that counts as acceptable: every metric within its acceptable range. Set by governance's goals, encoded by the designer. Envelopes need metrics: each acceptable range works as a requirement, so the game can satisfice formally | narrower |
 | **guarantee** | a promise | What the rules are written to ensure, whatever permitted moves players make: that play the game mediates stays within the envelope, and that it tends to return to the envelope if a disturbance knocks it out | narrower |
 | **reach** | what could happen | Every state of play the rules allow from here, whatever players choose. What lies outside the reach cannot happen through play | narrower |
 | **harm bound** | (none) | How far outside the envelope any player can push play while keeping to the rules, whatever it intends: the edge of the reach, measured against the envelope; zero where the guarantee holds | defined |
