@@ -615,3 +615,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Approved:** Mission 3 and A-14, by his words "Approve both". WP14d and WP15 accepted through A-14; Mission 2 closed at phase 3 with M5 on `main`.
 - **Records:** `MISSION-3-decisions.md` started; `MISSION-2.md` edited per A-14; `INDEX.md`, `AGENTS.md` and the re-entry above point to Mission 3.
 - **Next:** scope WP18, the pruning, against `MISSION-3.md` (R-1, D-1) and the code inventory (`notes/mission-3/code-inventory.md`); the ACE approves it under the mandate.
+
+## Step-back, Sun 27 Dec 2026, 17:13
+
+- **Measured, last two hours:** 44 commits to dev, no merges to main or unit merges yet. Mission 3 and A-14 approved; WP14d and WP15 accepted through A-14; WP18's scope approved with two edits; PM10 started on his click. Units in flight: WP18 U0 to U2, each in its own worktree; U3 to U6 briefed and queued.
+- **CI:** of the last 30 runs on dev, 2 passed, 26 were cancelled by newer pushes, 2 are running; none failed. The last completed run passed (21:17Z). Unit branches run CI under `ci/**` before they merge.
+- **Strategy:** on track. Phase 0 is pruning and records only, so R-18 (design before code) is not yet in play; WP18 deletes code and adds none. WP18's R-10 keeps the stack lean: `pyshacl` goes, and `rdflib` stays only for the crosswalk build.
+- **Remaining work:** going down. Mission 2 is closed. Phase 0 has 4 packages: WP18 is in execution, and WP19 to WP21 are next.
+- **Pushes:** records pushes again cancelled most dev runs. CI is green where it completed, but the gate samples dev sparsely; WP18's merges will each wait on a completed run.
+- **Stale state:** none of mine to clean. The three worktrees are PM10's live units, and no processes of my own are running. PM7 and the earlier PM sessions are idle and stale, offered to him for archiving, not done. Scratch is 8.7 MB.
+- **PM rotation:** not due. PM10 started at the phase boundary.
