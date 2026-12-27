@@ -46,6 +46,7 @@ A designer writes a game in a folder outside byoo, from the glossary and the gui
 | The examples, one per game profile at least | Organisations' own games; writing oracles for them |
 | The documentation site, built locally and strictly, by audience | Changing a game's purpose: governance's |
 | The vocabulary applied to code, records, specification and documentation | Changing the glossary, except by his ruling |
+| Mission 2's architecture records, conceptual to physical, with their diagrams: kept, and their words brought into the glossary's | Redrawing the architecture: the diagrams keep their structure |
 
 ## Goals
 
@@ -92,7 +93,7 @@ No code for the base, the examples or the documentation site starts before its d
 |---|---|---|
 | D-1 | **The pruned tree**, with the list of what was deleted, the commit that removed each part, and the reference commits for the old code: `b19acf7a` on `main` (the M5 merge) and the last commit before the pruning | G1 |
 | D-2 | **The carve-back**: the design and specification without the context of use | G2 |
-| D-3 | **The vocabulary applied** to records and specification, with a check that fails on any retired name | G3 |
+| D-3 | **The vocabulary applied** to records and specification, Mission 2's architecture records and diagrams among them, with a check that fails on any retired name | G3 |
 | D-4 | **The documentation site's scope**: its information architecture by audience and what is generated | G9 |
 | D-5 | **Games-in-test record**: the games played, and each place a contract proved wrong | G6 |
 | D-6 | **Design record**: the corrected contracts, each slot's and hookup's, with invariants and version; the component trade studies; and the designs of phases 5 and 6's opening sprints | G4, G5, G6, G10 |
@@ -107,7 +108,7 @@ No code for the base, the examples or the documentation site starts before its d
 
 | ID | Requirement | Checked by |
 |---|---|---|
-| R-1 | The paths in the closing plan's section 3 (its repository paragraph), `src/byoo`, `packages/byoo-surface` and the tests that go with them are gone; the deletions are listed with their commits; CI is green after the pruning | A path check against that list; CI |
+| R-1 | The paths in the closing plan's section 3 (its repository paragraph), except Mission 2's architecture records and diagrams under `notes/mission-2/`, which are kept; `src/byoo`, `packages/byoo-surface` and the tests that go with them are gone; the deletions are listed with their commits; CI is green after the pruning | A path check against that list; CI |
 | R-2 | byoo has one binding, with no mode, seal or flag that tells a test from a fieldsite; emulated hookups exist only under test support and the examples | An import-graph test; a search for mode flags |
 | R-3 | Code, records, specification and documentation use the glossary's words: no retired name from its section 9 and no word from its avoid list (section 8) remains, outside history and the decisions files | A check that fails on the retired code identifiers (such as `step`, `land`, `observe`, `Outcome`, `ClassDecl`, `Plant`, `.logging`); a fresh vocabulary review at each gate for the avoided words and for every name retired in one sense only (answer, outcome, oracle, query, class, instance, logging, loss, surface, permit, finding, plant, proposal, tier) |
 | R-4 | A game is assembled from components in slots: a world model and rules required; roles, metrics, a ledger, playbooks and couplings optional; only an ill-formed game is refused, naming the slot and the fault | Contract tests; one example for each of a bare game, a permissionless, an unquantified and a memoryless game, and a full game |
@@ -135,6 +136,7 @@ No code for the base, the examples or the documentation site starts before its d
 ## Agent's defaults
 
 - His mandate carries over from Mission 2: the ACE holds package scopes and acceptance; contract changes from phase 3 on are his; milestone PRs M6, M7 and M8 at the ends of phases 0, 4 and 7.
+- Diagram labels are brought into the glossary's words where their source is editable (Mermaid); a rendered SVG with no source gets a caption mapping its old names to the glossary's, until it is redrawn for the documentation. The three figures in `docs/images/` move to the documentation source.
 - The code inventory (`notes/mission-3/code-inventory.md`) is the starting map for the research sprint and for R-16.
 - The pruning also edits what still reads the deleted paths: `spec/physical`'s component map and its test, the core count script, `check.sh`, CI's SCAT job and the vocabulary check (the inventory's section 9).
 - Mission 3's decisions go in `work-packages/MISSION-3-decisions.md`; Mission 2's file stays as its record.
@@ -150,4 +152,5 @@ No code for the base, the examples or the documentation site starts before its d
 - **Mission 2's closing packages open Mission 3** (27 Dec 2026, 15:26).
 - **The first mission's engine is deleted in the pruning** (15:27), referenced rather than retained (15:29).
 - **Learn from the old code and reuse it**: this is not a blank sheet (15:29; R-16).
+- **Mission 2's conceptual architecture and its diagrams are kept** (15:52): they were instrumental, and only their language is out of date (scope, D-3, R-1).
 - **Research and design sprints before code**: use existing tools, but keep the stack lean and maintainable (15:47; phases 1 and 3, G10, R-18).
