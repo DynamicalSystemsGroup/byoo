@@ -25,6 +25,7 @@ byoo's code knows the planes, the sockets, their contracts and the step. Everyth
 | 13 | **Reconfiguring a game:** versions, comparing deployments, rolling back | Tutorial 3; command how-to | A new version is a new declaration |
 | 14 | **Using the interface standards:** RDF and SHACL, statecharts, scikit-learn metrics, CloudEvents, Casbin, OpenTelemetry | Reference: standards map; socket how-tos | Exporters for the required sockets only (interface-standards section 5) |
 | 15 | **The levels of architecture** and how byoo was designed | Explanation: design records | Nothing |
+| 17 | **Two principles for every game:** make the right way the easy way (what is right comes from governance); as simple as possible, but no simpler (the simplest world model that produces the desired behaviour; legibility serves governability and legitimacy) | Home, and the designer's walk-through | Nothing |
 | 16 | **The name.** byoo is "bring your own ontology" (the designer brings the two required sockets), pronounced "by you" (a game governed by those who play it) | Home and the explanation of the four roles and self-governance | Nothing |
 
 ## 2. Example cases: features and contexts of use

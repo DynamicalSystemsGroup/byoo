@@ -8,6 +8,10 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 
 **One thread: the game.** Every term is about a game: how it is played, how it is built, and what its rules guarantee. A game is designed by a game designer, adopted by governance, provisioned by a custodian, and played by players.
 
+**Two principles for every game.**
+1. **Make the right way the easy way.** What is right comes from governance. The game makes it the path of least resistance for players.
+2. **As simple as possible, but no simpler.** The goal is the behaviour that results, not the model. The simplest world model that produces the desired behaviour is the one to build, and the model's fidelity is not itself an objective. A legible, interpretable game is easier to govern, and so more legitimate.
+
 **Three layers, three anchors.** Each term belongs to the layer whose readers use it. The theory grounds the software and the guidance, but no user has to learn it:
 
 | Layer | The game as | Anchor | Who needs it |
