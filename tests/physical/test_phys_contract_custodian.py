@@ -6,6 +6,11 @@
   needs the append's outcome as a value, which the spec's ``Entries`` port cannot hold: it is a phase-4 case.
 * CT-CU-2 (identify): an unverified credential gives the refusal "credential not verified"; observe reads nothing and
   land writes nothing for it, the verdict alone reaching observe (LR-10), however valid the draft.
+
+The refusal itself ("credential not verified") is produced by the test kit's own ``authority()`` (:mod:`phys_kit`),
+not by spec code, which has no identify: that half of CT-CU-2 guards future bindings (the adapters, the surface) and
+binds to the real authority in phase 4. Its downstream half (observe reads nothing, land writes nothing) does
+exercise spec code.
 """
 
 from __future__ import annotations
