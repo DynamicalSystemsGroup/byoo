@@ -558,3 +558,27 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 ## Sun 27 Dec 2026, 10:15: M5 merged
 
 PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). main merged back into dev; behind count 0. Mission 2 work up to WP15 is now on main. Next: agree the glossary (the SE spine) and the split of core, examples and documentation with him before any autonomous run.
+
+## Sun 27 Dec 2026, 11:23: step-back
+
+- **Last two hours:**
+  - 42 commits, all records and design notes.
+  - One milestone merge: PR #36, by the chief engineer at 10:05. main was merged back into dev, and the behind count is 0.
+  - No units open and no gates run. Autonomous work is held by his rule until the glossary and the split of core, examples and documentation are agreed.
+- **CI:** the post-merge run on dev passed. Five queued records runs were superseded by newer pushes, under the workflow's concurrency rule. None failed.
+- **Remaining work:** the package burn-down is flat, since nothing was accepted, but the critical path is the glossary, and it is converging. Ruled this period:
+  - player, participant, agent and principal;
+  - fieldsite;
+  - the world model and laws of motion;
+  - machinery;
+  - the two principles;
+  - satisficing;
+  - harm bounds and recovery;
+  - measure and metric;
+  - logs, ledger and reporting;
+  - move, actuation, observation, observability and controllability.
+
+  The fresh draft is out with him.
+- **His edits in progress:** two edits to the glossary draft are uncommitted in the working tree: "governance surface for the fieldsite", and "distributed control system". The ACE leaves them uncommitted until he finishes, and stages named files only.
+- **Stale state:** none. One worktree, branches dev and main, scratch 187 MB. Background readers are finished, and no PM unit is in flight.
+- **Rule:** batch records pushes. A push supersedes the queued run but not the running one, so CI is not starved. Push when a run completes, or with a batch.
