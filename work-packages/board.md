@@ -617,11 +617,18 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP14-TIDY2 | interface architect, fresh reviewer | (removed) | merged | | four contract lines, gate75 |
 | WP14-U6 | systems engineer, fresh reviewer | (removed) | merged | | review-package.md, gate75 |
 | WP14-TIDY3 | editor, the acceptance reviewer's delta check | (removed) | merged | | three stale lines, gate76 |
-| WP14d | PM (this session) | dev | active | acceptance by the chief engineer | scope approved 21:21 (WP14d-decisions.md); common brief `briefs/WP14d-common.md` |
-| WP14d-U1 | technical editor | dev | merged | | A-1 to A-13 applied (ca8240e8) |
-| WP14d-U2 | systems architect | dev | built | review R1 | D-10 `logical/FA-1.md` |
-| WP14d-U3 | systems architect | dev | built | review R1 | D-1 `logical/board.md` |
-| WP14d-U4 | interface author | dev | built | review R1 | D-2 `logical/boundaries.md` |
-| WP14d-U5 | human-factors engineer | dev | built | review R1 | D-3 `logical/crew-stations.md` |
-| WP14d-R1 | fresh reviewer | dev | todo | U2 to U5 | consistency of the four records with scope and spec |
-| WP14d-U6 | python developer | dev | todo | R1 | `spec/logical` core: FA-1 step, board contracts (R-1, R-4, R-5) |
+| WP14d | PM | dev | active | D-8, D-9, final review, full check, CI on the final head | scope approved 21:21; units below merged on dev (fa77bb7a); `briefs/pm-handover.md` |
+| WP14d-U1 | technical editor | dev | merged | | A-1 to A-13 applied (ca8240e8); WP14c R-15 filled |
+| WP14d-U2 to U5, R1 | architects, reviewer | dev | merged | | D-10, D-1, D-2, D-3 reviewed and fixed |
+| WP14d-U6a to U6d, R2, R3 | python developer, reviewers | dev | merged | | core step, board tables, base components, minimal; slot checker |
+| WP14d-U7a to U7c, R5 | python developers, reviewer | dev | merged | | letters, eligibility, traceability, sensing, game reduced (R-2, R-3); fixes U8c1 |
+| WP14d-U8a, U8b, U8c2, U8d, R6 | python developers, reviewer | dev | merged | | FA-1: Rel_a, reads, listing, executes, expected loss, jobs bound to the case |
+| WP14d-U9, U17, U18, R7 | simulation engineer, reviewer | dev | merged | | binding seam, emulated world, clock sensor, stamped stores, simulator seal |
+| WP14d-U10, U12, U19, R8 | developers, reviewer | dev | merged | | seat views, crew in the loop (R-16), fixes |
+| WP14d-U11, U16, U20, R9 | developers, reviewer | dev | merged | | time example (R-17), placement guide D-11 (R-18), records and requirements (52 tested) |
+| WP14d-U13, U13b, U14 | diagram engineer | dev | merged | | functional step and influence figure cross-step fix (rendered and looked at); logical figures (D-6) |
+| WP14d-U15 | requirements engineer | dev | merged | | D-7 requirements and glossary |
+| WP14d-U21 | haiku | dev | merged | | worker-cap guard (CI failure on 6a78af2e) |
+| WP14d-U22 | technical writer | dev | active | | D-8 `logical/README.md` |
+| WP14d-R10 | fresh reviewer | dev | active | | whole-package review against R-1 to R-18 (feeds D-9) |
+| WP14d-U23 | technical writer | dev | todo | U22, R10 | D-9 `WP14d-review.md` |
