@@ -13,6 +13,8 @@ stores) are the functional example's :class:`~functional.examples.traceability.O
 from __future__ import annotations
 
 from collections.abc import Collection, Mapping
+from functools import partial
+from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
@@ -23,12 +25,15 @@ from logical.declarations import (
     Action,
     ClassDecl,
     Condition,
+    DeclaredReads,
     EventKind,
     LogRule,
     Loss,
     Metric,
     Roles,
     Rule,
+    as_real,
+    declares,
 )
 
 K_PHI = {"all_evidenced": frozenset({"requirements", "evidence"})}
@@ -51,11 +56,6 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("closed", status="closed") if action == "attest" else Pos(MOVES[action])
 
 
-def declared(p: Mapping[str, object]) -> dict[str, object]:
-    """The values a proposal declares for its writes: each is the parameter of its name."""
-    return {k: p[k] for k in ("evidence", "attestation") if k in p}
-
-
 def all_evidenced(x: ex.Belief) -> bool | None:
     """Every requirement of the case has an evidence record; an absent requirements record is not evidenced."""
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
@@ -68,12 +68,6 @@ def outdated(x: ex.Belief) -> bool | None:
     """Some requirement of the case changed, outside byoo, after its evidence was recorded."""
     req, ev = (x.observation.get((x.case, k)) for k in ("requirements", "evidence"))
     return None if req is None or ev is None else bool(changed(req.value, ev.value or {}))
-
-
-def real(raw: object) -> float | None:
-    """cond_i: a non-negative number, read as a real; anything else is malformed."""
-    ok = isinstance(raw, int | float) and not isinstance(raw, bool) and raw >= 0
-    return float(raw) if ok else None  # type: ignore[arg-type]
 
 
 def rerun(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, object]:
@@ -123,7 +117,7 @@ def trace(
             name,
             PARAMS.get(name, frozenset()),
             at,
-            declared,
+            declares("evidence", "attestation"),  # each declared write is the parameter of its name
             guards=tuple((s, phi.__name__) for s, phi in guards.get(name, ())),
             rule=Rule(rules[name]) if name in rules else None,
         )
@@ -136,7 +130,7 @@ def trace(
         SCOPE,
         conditions,
         roles=Roles(MU, frozenset(grants)),
-        metric=Metric(tuple(Loss(n, BETA, real, e) for n, e in EPS.items())),
+        metric=Metric(tuple(Loss(n, BETA, as_real, e) for n, e in EPS.items())),
         logging=(
             LogRule("attested", STORES["attested"], sigma=True),
             LogRule("refusal", STORES["refusal"], fields=("decision", "answer")),
@@ -149,9 +143,11 @@ def trace(
 
 def board(office: Office, decl: ClassDecl | None = None) -> components.LoopBinding:
     """The office's slots on the board of the declarations in :func:`trace` (or of ``decl``, a variation)."""
+    decl = decl or trace()
+    own = SimpleNamespace(trace=DeclaredReads(decl), seen=office.seen)
     return components.board(
-        decl or trace(),
-        sensors=office.observe,
+        decl,
+        sensors=partial(Office.observe, own),
         actuators=office.land,
         processors=components.oracle_calls(office.oracles),
         custodian=components.Custodian(

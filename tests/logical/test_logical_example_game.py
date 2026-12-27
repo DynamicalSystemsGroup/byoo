@@ -21,6 +21,7 @@ from functional.base import Act, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as g
 from logical.components import BASE
+from logical.declarations import Rule
 from logical.examples import game as lx
 from logical.slots import fills_only_slots
 
@@ -130,19 +131,29 @@ class Reduced(g.Floor):
     def binding(self):
         decl = lx.work_queue(self.queue.nu, self.queue.grants)
         binding = lx.board(self, decl)
-        GRANTS_OF[id(binding)] = decl.roles.grants
+        GRANTS_OF[id(binding)] = (binding, decl.roles.grants)
         return binding
 
 
-GRANTS_OF: dict[int, frozenset] = {}
+GRANTS_OF: dict[int, tuple[object, frozenset]] = {}
+"""Each binding with its grants, keyed by its id. The binding is held in the value, so its id cannot be reused
+by another object while the entry stands (a bare ``id`` key is reused after garbage collection)."""
+
+
+def grants_of(ev):
+    """The grants of a reduced binding made by :class:`Reduced`, None for any other."""
+    return GRANTS_OF.get(id(ev.binding), (None, None))[1]
 
 
 @pytest.fixture
 def reduced(monkeypatch):
     """The game's helpers on the reduced binding: the evaluator's base, and the grants its role check reads."""
     functional = g._grants
+    GRANTS_OF.clear()
     monkeypatch.setattr(g, "BASE", BASE)
-    monkeypatch.setattr(g, "_grants", lambda ev: GRANTS_OF.get(id(ev.binding)) or functional(ev))
+    monkeypatch.setattr(g, "_grants", lambda ev: grants_of(ev) or functional(ev))
+    yield
+    GRANTS_OF.clear()
 
 
 def same(vx, vy, where):
@@ -300,6 +311,22 @@ def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
     data = new.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA and data["initial state"] == g.x0()
     assert data["observer's fidelity"] == new.observe and data["persistence"]["chi"] is True
+
+
+def test_the_class_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():
+    for name in ("TAU", "SCOPE", "MU", "GRANTS", "RANK", "LAMBDA"):
+        assert getattr(lx, name) == getattr(g, name), name
+        assert getattr(lx, name) is not getattr(g, name), f"{name} is imported, not declared"
+    assert lx.NU == g.NU
+
+
+def test_the_defaults_of_work_queue_are_the_functional_queue_s_declarations():
+    queue = g.WorkQueue()
+    assert lx.work_queue() == lx.work_queue(queue.nu, queue.grants)
+    assert lx.work_queue().roles.grants == frozenset(queue.grants)
+    assert {a.name: a.rule for a in lx.work_queue().actions} == {
+        a: Rule("directional", queue.nu[a]) for a in queue.nu
+    }
 
 
 # R-3: the reduced example fills only slots (the checker is tested in test_logical_slots).

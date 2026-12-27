@@ -9,6 +9,7 @@ entries. Variants: the verbose mode, the rule form, a second held case, and malf
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -18,6 +19,7 @@ from functional.evaluate import Evaluator
 from functional.examples import eligibility as fx
 from functional.examples.eligibility import V1, derive, initial
 from logical.components import BASE
+from logical.declarations import Action, Roles
 from logical.examples import eligibility as lx
 from logical.slots import fills_only_slots
 
@@ -64,6 +66,7 @@ MALFORMED = [
     "text",
     None,
     {**V2, "min_age": True},
+    {**V2, "intended": ["a4"]},  # a list, not a tuple
 ]
 VARIANTS = {
     "verbose on": {},
@@ -140,6 +143,19 @@ def test_malformed_oracle_outputs_refuse_the_same_way(name):
     assert new.store == old.store
 
 
+def test_a_changed_that_was_never_observed_cannot_be_determined_on_both():
+    """No case set, so the systems derive no ``changed``: submit's SHOULD condition cannot be determined."""
+    x = initial()
+    world = {k: v for k, v in x["world"].items() if k[1] not in ("cases", "changed")}
+    old, ob, new, nb = pair()
+    drive(ob, nb, [AMEND, SUBMIT, PASS], {"world": world, "held": x["held"]})
+    assert new.store == old.store
+    ev = Evaluator(nb, **BASE)
+    y, _ = ev.step({"world": world, "held": x["held"]}, ask(*AMEND))
+    _, v = ev.step(y, ask(*SUBMIT))
+    assert v["decide.decision"].warnings == (("cannot be determined", "changes_something"),)
+
+
 def test_the_loss_reads_every_held_case_on_both():
     x = initial()
     world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
@@ -180,6 +196,26 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
         assert nb.nulls == ob.nulls and nb.folded == ob.folded
         # the FA-1 step has no coupling C-K4:binding to switch off (its wires stay with an execute)
         assert nb.filling.off == ob.filling.off - {"C-K4:binding"}
+
+
+def reading():
+    """The class with ``view``, a read of the draft and the released result, granted under the empty role policy."""
+    base = lx.eligibility()
+    stages = (None, "amend", "review", "released")
+    view = Action("view", frozenset(), stages, kind="read", rel=frozenset({"draft", "released"}))
+    roles = Roles(None, base.roles.grants | {("none", "view", "*")})
+    return replace(base, actions=(*base.actions, view), roles=roles)
+
+
+def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
+    ev = Evaluator(lx.board(fx.Board(), reading()), **BASE)
+    x, _ = ev.step(initial(), ask(*AMEND))
+    nxt, v = ev.step(x, ask("ivy", "view", "p1"))
+    seen = v["observe.observation"]
+    assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
+    assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]
+    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
+    assert nxt["held"].sigma == x["held"].sigma
 
 
 # R-3: the reduced example fills only slots (the checker is tested in test_logical_slots).

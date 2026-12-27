@@ -13,13 +13,23 @@ functional example's :class:`~functional.examples.sensing.Post`, which are bound
 from __future__ import annotations
 
 from collections.abc import Mapping
+from functools import partial
+from types import SimpleNamespace
 
 from functional import base as ex
 from functional.base import Pos
 from functional.examples.sensing import PLAUSIBLE, TOLERANCE, Post
 
 from logical import components
-from logical.declarations import Action, ClassDecl, Condition, EventKind, LogRule, Roles
+from logical.declarations import (
+    Action,
+    ClassDecl,
+    Condition,
+    DeclaredReads,
+    EventKind,
+    LogRule,
+    Roles,
+)
 
 K_PHI = {"anomalous": frozenset({"reading_a", "accepted"})}
 K_PHI["corroborated"] = frozenset({"reading_a", "reading_b"})
@@ -112,11 +122,17 @@ def watch() -> ClassDecl:
     )
 
 
-def board(post: Post) -> components.LoopBinding:
-    """The post's slots on the board of the declarations in :func:`watch`."""
+def board(post: Post, decl: ClassDecl | None = None) -> components.LoopBinding:
+    """The post's slots on the board of the declarations in :func:`watch` (or of ``decl``, a variation).
+
+    The adapters' reads are the declarations' (:meth:`~logical.declarations.ClassDecl.records`), so an action the
+    class adds, a read or an execute, is read for as it declares.
+    """
+    decl = decl or watch()
+    own = SimpleNamespace(watch=DeclaredReads(decl), seen=post.seen)
     return components.board(
-        watch(),
-        sensors=post.observe,
+        decl,
+        sensors=partial(Post.observe, own),
         actuators=post.land,
         custodian=components.Custodian(
             post.identify, post.persist if post.verbose else None, post.logging_pipeline

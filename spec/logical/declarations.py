@@ -474,3 +474,56 @@ class ClassDecl:
         """The declared write values (for a system's effect); none with C-K2 null or for no action."""
         a = self.action(action)
         return a.declared(params) if a and self.coupled else {}
+
+
+# Helpers for the content of slots, which the reduced examples share.
+
+
+def as_real(raw: object) -> float | None:
+    """cond_i: a count read as a real; anything but a non-negative number is malformed (None)."""
+    return None if nonneg(raw) is None else float(raw)  # type: ignore[arg-type]
+
+
+def declares(*names: str) -> Callable[[Mapping[str, object]], dict[str, object]]:
+    """An action's ``values``: it declares each parameter of the given names that it is given, as itself."""
+
+    def values(p: Mapping[str, object]) -> dict[str, object]:
+        return {k: p[k] for k in names if k in p}
+
+    return values
+
+
+@dataclass(frozen=True)
+class DeclaredReads:
+    """An adapter's reads, taken from a class's declarations (:meth:`ClassDecl.records`), not its own tables.
+
+    It stands in for an instance's class object where the instance's sensor asks it what to read: ``reads`` gives
+    the records of a proposal, whatever its action (a read or an execute included).
+    """
+
+    decl: ClassDecl
+
+    def reads(self, u: ex.Act, cases: Collection[str] = ()) -> list[tuple[str, str]]:
+        """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the losses'."""
+        return self.decl.records(u.action, u.case, u.params, cases)
+
+
+def with_declared_reads(
+    observe: Callable[[Mapping], dict], decl: ClassDecl, source: str
+) -> Callable[[Mapping], dict]:
+    """A sensor that also reads what the declarations name: the instance's ``observe`` plus ``decl.records``.
+
+    A record the instance's sensor did not read is read here as the world holds it (none with token 0 for an
+    absent one), from ``source``. A sensor that reads nothing (no proposal, or the step ended) still reads nothing.
+    """
+
+    def sense(i: Mapping) -> dict:
+        out = observe(i)
+        if out["observation"] is None:
+            return out
+        u, held, world = i["proposal"], i["held"], i["world"]
+        near = decl.records(u.action, u.case, u.params, held.sigma)
+        more = {k: ex.Read(*world.get(k, (None, 0)), source, held.n) for k in near}
+        return out | {"observation": dict(sorted((more | out["observation"]).items()))}
+
+    return sense

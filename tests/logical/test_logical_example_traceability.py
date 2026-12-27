@@ -8,6 +8,7 @@ persisted entries, replies, and the logging stores.
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,7 @@ from functional.examples.traceability import (
     untraced,
 )
 from logical.components import BASE
+from logical.declarations import Action
 from logical.examples import traceability as lx
 from logical.slots import fills_only_slots
 
@@ -128,11 +130,24 @@ def counted(cases):
     return int(shortfall(cases))
 
 
+def at_epsilon(cases):
+    """An oracle that gives exactly the shortfall's tolerance (0.5): not over it."""
+    return 0.5
+
+
+def tiny(cases):
+    """An oracle that gives a value in (0, 0.1], over the untraced tolerance (0) and under the shortfall's."""
+    return 0.05
+
+
 ORACLES = {
+    "exactly the tolerance": (at_epsilon, at_epsilon),
+    "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
     "a malformed output": (untraced, malformed),
     "integer outputs": (counted, counted),
 }
+OVER_EPSILON = ("measurements", "to closed and measured", "no change, then measurement")
 
 
 def ask(who, action, case, params=None, shock=None):
@@ -190,9 +205,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(
     assert bool(old.store) == (verbose and bool(SCRIPTS[script]))
 
 
-@pytest.mark.parametrize(
-    "script", ["measurements", "to closed and measured", "no change, then measurement"]
-)
+@pytest.mark.parametrize("script", OVER_EPSILON)
 @pytest.mark.parametrize("oracles", ORACLES)
 def test_other_oracles_give_the_same_values_on_every_port(oracles, script):
     """The oracles are bound slots: the losses' conditions and tolerances read their outputs alike."""
@@ -234,6 +247,25 @@ def test_a_rule_refusal_reads_the_same_on_both_bindings():
     assert values["decide.decision"].refusals == (
         ("rule check", ("improvement rule broken",), ("record",)),
     )
+
+
+def reading():
+    """The class with ``view``, a read of the requirements and the evidence, granted to the engineer."""
+    base = lx.trace(grants=lx.GRANTS | {("engineer", "view", "*")})
+    view = Action("view", frozenset(), (None, *lx.SCOPE), kind="read", rel=frozenset(lx.BETA))
+    return replace(base, actions=(*base.actions, view))
+
+
+def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
+    decl = reading()
+    ev = Evaluator(lx.board(Office(), decl), **BASE)
+    x = X0
+    for move in TO_ATTEST[:2]:
+        x, _ = ev.step(x, ask(*move))
+    nxt, v = ev.step(x, ask("eli", "view", "c1"))
+    seen = v["observe.observation"]
+    assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
+    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

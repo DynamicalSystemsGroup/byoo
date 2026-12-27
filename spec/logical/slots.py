@@ -11,6 +11,16 @@ body instead of declaring what the base components compute from:
 - no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
   (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Step``, ``Filling``, ``Binding``) as a name
   or an attribute, nor the modules ``model``, ``byoo`` and ``step`` reached as attributes;
+- no ``exec``, ``eval``, ``compile``, ``getattr``, ``setattr``, ``delattr``, ``globals``, ``locals``, ``vars``,
+  ``new_class`` or ``FunctionType`` call or name, no import of ``builtins``, no dunder attribute but ``__name__``, and no decorator,
+  and no import of a structural name (``from functional.base import Block``), whether aliased or not;
+- no nested function, and no lambda unless it is a direct argument of a declaration constructor;
+- the arguments of a call that binds slots (``board``, ``Custodian``) are references to the instance (a parameter
+  of the enclosing function, or a local built from them) or to imported objects, or calls on them, and never a
+  module-level function, lambda or table; ``oracle_calls`` alone takes the example's own oracle functions. No
+  ``*`` or ``**`` splat goes into a binding call;
+- a function that assembles (calls ``ClassDecl`` or ``board``) is only ever called; any other module-level
+  function is only ever placed (never called, never aliased, never read through a name), as follows:
 - every module-level function either appears only as an argument of a declaration constructor (``Action``,
   ``Condition``, ``Loss``, ``Rule``, ``EventKind``, ``ClassDecl``, ``Metric``, ``Roles``, ``LogRule``) or of a
   call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
@@ -22,18 +32,22 @@ from __future__ import annotations
 
 import ast
 
-BANNED_MODULES = ("functional.model", "functional.byoo", "logical.step", "importlib")
+BANNED_MODULES = ("functional.model", "functional.byoo", "logical.step", "importlib", "builtins")
 BANNED_NAMES = frozenset(
     {"Block", "Wire", "CrossWire", "DataType", "Port", "Step", "Filling", "Binding"}
 )
-BANNED_ATTRS = BANNED_NAMES | {"model", "byoo", "step"}
-BANNED_CALLS = frozenset({"type", "make_dataclass", "__import__"})
+BANNED_ATTRS = BANNED_NAMES | {"model", "byoo", "step", "new_class", "FunctionType", "CodeType"}
+REFLECTION = frozenset(
+    {"exec", "eval", "compile", "getattr", "setattr", "delattr", "globals", "locals", "vars"}
+)
+BANNED_CALLS = frozenset({"type", "make_dataclass", "__import__", "new_class"}) | REFLECTION
 DECLARING = frozenset(
     {"Action", "Condition", "Loss", "Rule", "EventKind", "ClassDecl", "Metric", "Roles", "LogRule"}
 )
 BINDING = frozenset({"board", "Custodian", "oracle_calls"})
 ASSEMBLING = frozenset({"ClassDecl", "board"})
 TABLE = (ast.Dict, ast.Tuple, ast.List, ast.Set, ast.Starred)
+ASSIGNING = (ast.Assign, ast.AnnAssign, ast.AugAssign)
 
 
 def _called(node: ast.Call) -> str | None:
@@ -46,16 +60,28 @@ def _banned_module(name: str) -> bool:
 
 
 def _imports(node: ast.AST) -> list[str]:
-    if isinstance(node, ast.Import):
-        return [f"import {a.name}" for a in node.names if _banned_module(a.name)]
-    if isinstance(node, ast.ImportFrom):
-        mod = node.module or ""
-        return [
-            f"from {mod} import {a.name}"
-            for a in node.names
-            if _banned_module(mod) or _banned_module(f"{mod}.{a.name}")
-        ]
-    return []
+    """The banned imports of one node: a banned module, a banned name, or an alias of a declaring name."""
+    names = BANNED_NAMES | BANNED_ATTRS | BANNED_CALLS
+    out = []
+    if isinstance(node, ast.Import | ast.ImportFrom):
+        mod = node.module or "" if isinstance(node, ast.ImportFrom) else ""
+        for a in node.names:
+            full = a.name if isinstance(node, ast.Import) else f"{mod}.{a.name}"
+            last = a.name.rsplit(".", 1)[-1]
+            text = (
+                f"import {a.name}"
+                if isinstance(node, ast.Import)
+                else f"from {mod} import {a.name}"
+            )
+            if (
+                _banned_module(full)
+                or (isinstance(node, ast.ImportFrom) and _banned_module(mod))
+                or last in names
+            ):
+                out.append(text)
+            elif a.asname and last in DECLARING | BINDING | ASSEMBLING:
+                out.append(f"{text} as {a.asname}")
+    return out
 
 
 def _params(node: ast.AST) -> list[ast.arg]:
@@ -66,9 +92,12 @@ def _params(node: ast.AST) -> list[ast.arg]:
 
 
 def _placed(name: ast.Name, parents: dict[ast.AST, ast.AST]) -> bool:
-    """Whether a reference is an argument of a declaring or binding call, or inside a module-level table."""
+    """Whether a reference is an argument of a declaring or binding call, or inside a module-level table.
+
+    A bare name assigned to a name (an alias) is not in a table.
+    """
     child, node = name, parents.get(name)
-    only_table = True
+    in_table = False
     while node is not None:
         if (
             isinstance(node, ast.Call)
@@ -76,11 +105,31 @@ def _placed(name: ast.Name, parents: dict[ast.AST, ast.AST]) -> bool:
             and _called(node) in DECLARING | BINDING
         ):
             return True
-        if isinstance(node, ast.Assign | ast.AnnAssign):
-            return only_table and isinstance(parents.get(node), ast.Module)
-        only_table = only_table and isinstance(node, (*TABLE, ast.keyword))
+        if isinstance(node, ASSIGNING):
+            return in_table and isinstance(parents.get(node), ast.Module)
+        if not isinstance(node, (*TABLE, ast.keyword)):
+            return False
+        in_table = in_table or isinstance(node, TABLE)
         child, node = node, parents.get(node)
     return False
+
+
+def _function_of(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> ast.AST | None:
+    """The innermost function or lambda around the node, None at module level."""
+    while (node := parents.get(node)) is not None:  # type: ignore[assignment]
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.Lambda):
+            return node
+    return None
+
+
+def _bound_in(fn: ast.AST | None) -> set[str]:
+    """The names a function binds: its parameters and every name it assigns (comprehension targets too)."""
+    if fn is None:
+        return set()
+    names = {p.arg for p in _params(fn)}
+    return names | {
+        n.id for n in ast.walk(fn) if isinstance(n, ast.Name) and isinstance(n.ctx, ast.Store)
+    }
 
 
 def fills_only_slots(source: str) -> list[str]:
@@ -118,12 +167,81 @@ def fills_only_slots(source: str) -> list[str]:
         if isinstance(node, ast.ClassDef):
             at(node, f"defines a class: {node.name}")
         if isinstance(node, ast.Call) and _called(node) in BANNED_CALLS:
-            at(node, f"builds a type or imports dynamically: {_called(node)}")
-        if isinstance(node, ast.Name) and node.id in BANNED_NAMES | BANNED_CALLS - {"type"}:
+            at(node, f"builds a type, reflects or imports dynamically: {_called(node)}")
+        if isinstance(node, ast.Name) and node.id in BANNED_NAMES | (BANNED_CALLS - {"type"}):
             at(node, f"structural name: {node.id}")
+        if isinstance(node, ast.Name) and node.id == "__builtins__":
+            at(node, "reaches the builtins")
         if isinstance(node, ast.Attribute) and node.attr in BANNED_ATTRS:
             at(node, f"structural attribute: {node.attr}")
+        if (
+            isinstance(node, ast.Attribute)
+            and node.attr.startswith("__")
+            and node.attr.endswith("__")
+            and node.attr != "__name__"
+        ):
+            at(node, f"dunder attribute: {node.attr}")
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            if node.decorator_list:
+                at(node, f"a decorated function: {node.name}")
+            if not isinstance(parents.get(node), ast.Module):
+                at(node, f"a nested function: {node.name}")
+        if isinstance(node, ast.Lambda):
+            call = (
+                parents.get(parents[node])
+                if isinstance(parents[node], ast.keyword)
+                else parents[node]
+            )
+            if not (isinstance(call, ast.Call) and _called(call) in DECLARING):
+                at(node, "a lambda that is not a direct argument of a declaration")
+        if isinstance(node, ast.Assign | ast.AnnAssign) and isinstance(
+            node.value, ast.Name | ast.Attribute
+        ):
+            v = node.value
+            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING | ASSEMBLING:
+                at(node, "an alias of a declaring or binding callable")
     funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)}
+    module = set(funcs) | {
+        t.id
+        for n in tree.body
+        if isinstance(n, (*ASSIGNING, ast.ClassDef))
+        for t in ast.walk(n)
+        if isinstance(t, ast.Name) and isinstance(t.ctx, ast.Store)
+    }
+    assembling = {
+        name
+        for name, fn in funcs.items()
+        if any(isinstance(n, ast.Call) and _called(n) in ASSEMBLING for n in ast.walk(fn))
+    }
+
+    def instance_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
+        """Every name under a binding call's argument is the instance's, an import, or builds from them."""
+        if isinstance(node, ast.Call) and _called(node) == "oracle_calls":
+            for a in (*node.args, *(k.value for k in node.keywords)):
+                splat(a, node)
+            return  # the oracles are the example's own functions
+        if isinstance(node, ast.Name) and node.id in module and node.id not in scope:
+            call_of = isinstance(parents.get(node), ast.Call) and parents[node].func is node
+            if not (call_of and node.id in assembling):
+                at(node, f"{node.id}, of the module, is bound to a slot of {_called(where)}")
+        for child in ast.iter_child_nodes(node):
+            instance_only(child, where, scope)
+
+    def splat(node: ast.AST, call: ast.Call) -> None:
+        if isinstance(node, ast.Starred):
+            at(node, f"a * splat into {_called(call)}")
+
+    for node in ast.walk(tree):
+        if not (isinstance(node, ast.Call) and _called(node) in BINDING):
+            continue
+        scope = _bound_in(_function_of(node, parents))
+        for k in node.keywords:
+            if k.arg is None:
+                at(k, f"a ** splat into {_called(node)}")
+        for a in (*node.args, *(k.value for k in node.keywords)):
+            splat(a, node)
+            if _called(node) != "oracle_calls":
+                instance_only(a, node, scope)
     refs: dict[str, list[ast.Name]] = {n: [] for n in funcs}
     for node in ast.walk(tree):
         if isinstance(node, ast.Name) and node.id in funcs and isinstance(node.ctx, ast.Load):
@@ -131,13 +249,13 @@ def fills_only_slots(source: str) -> list[str]:
     for name, fn in funcs.items():
         if isinstance(fn, ast.AsyncFunctionDef):
             at(fn, f"an async function: {name}")
-        if not refs[name]:
-            assembles = any(
-                isinstance(n, ast.Call) and _called(n) in ASSEMBLING for n in ast.walk(fn)
-            )
-            if not assembles:
-                at(fn, f"function {name} is not a slot's content: never passed, never assembling")
+        if not refs[name] and name not in assembling:
+            at(fn, f"function {name} is not a slot's content: never passed, never assembling")
         for ref in refs[name]:
-            if not _placed(ref, parents):
+            called = isinstance(parents.get(ref), ast.Call) and parents[ref].func is ref
+            if name in assembling:
+                if not called:
+                    at(ref, f"assembling function {name} is used other than by calling it")
+            elif called or not _placed(ref, parents):
                 at(ref, f"function {name} is used other than as a slot's content")
     return out

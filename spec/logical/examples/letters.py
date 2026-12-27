@@ -26,13 +26,15 @@ from logical.declarations import (
     Action,
     ClassDecl,
     Condition,
+    DeclaredReads,
     EventKind,
     LogRule,
     Loss,
     Metric,
     Roles,
     Rule,
-    nonneg,
+    as_real,
+    declares,
 )
 
 SCOPE = {"intake": {"request"}, "drafting": {"draft"}, "signing": {"signature"}, "sent": set()}
@@ -60,21 +62,6 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos("sent", status="closed") if action == "send" else Pos(MOVES[action])
 
 
-def request_value(p: Mapping[str, object]) -> dict[str, object]:
-    """open declares the request it is given."""
-    return {"request": p["request"]} if "request" in p else {}
-
-
-def draft_value(p: Mapping[str, object]) -> dict[str, object]:
-    """write declares the draft it is given."""
-    return {"draft": p["draft"]} if "draft" in p else {}
-
-
-def signature_value(p: Mapping[str, object]) -> dict[str, object]:
-    """sign declares the signature it is given."""
-    return {"signature": p["signature"]} if "signature" in p else {}
-
-
 def has_draft(x: ex.Belief) -> bool | None:
     """The case's draft is not empty; cannot be determined if it was not observed."""
     r = x.observation.get((x.case, "draft"))
@@ -85,11 +72,6 @@ def measured_complete(x: ex.Belief) -> bool | None:
     """The last measured missing parts, over every requested letter, are zero; cannot be determined
     before a measurement."""
     return None if x.measured is None else x.measured[0][0] == 0
-
-
-def real(raw: object) -> float | None:
-    """cond_i: a count read as a real; anything but a non-negative number is malformed (None)."""
-    return None if nonneg(raw) is None else float(raw)  # type: ignore[arg-type]
 
 
 def draft_sections(ctx: Mapping[str, object]) -> dict[str, object]:
@@ -103,28 +85,35 @@ def letters(
     """The class's declarations; its grants, rules (by action: a form) and weights may be varied."""
     rules = RULES if rules is None else rules
 
-    def rule(a: str) -> Rule | None:
-        return Rule(rules[a], nu if rules[a] == "directional" else ()) if a in rules else None
+    rule = {a: Rule(f, nu if f == "directional" else ()) for a, f in rules.items()}
 
     actions = (
-        Action("open", frozenset({"request"}), (None,), request_value, rule=rule("open")),
-        Action("submit", frozenset(), ("intake",), rule=rule("submit")),
-        Action("write", frozenset({"draft"}), ("drafting",), draft_value, rule=rule("write")),
+        Action("open", frozenset({"request"}), (None,), declares("request"), rule=rule.get("open")),
+        Action("submit", frozenset(), ("intake",), rule=rule.get("submit")),
+        Action(
+            "write", frozenset({"draft"}), ("drafting",), declares("draft"), rule=rule.get("write")
+        ),
         Action(
             "finish",
             frozenset(),
             ("drafting",),
             guards=(("MUST", "has_draft"),),
-            rule=rule("finish"),
+            rule=rule.get("finish"),
         ),
-        Action("sign", frozenset({"signature"}), ("signing",), signature_value, rule=rule("sign")),
-        Action("return", frozenset(), ("signing",), rule=rule("return")),
+        Action(
+            "sign",
+            frozenset({"signature"}),
+            ("signing",),
+            declares("signature"),
+            rule=rule.get("sign"),
+        ),
+        Action("return", frozenset(), ("signing",), rule=rule.get("return")),
         Action(
             "send",
             frozenset(),
             ("signing",),
             guards=(("MUST", "measured_complete"),),
-            rule=rule("send"),
+            rule=rule.get("send"),
         ),
     )
     return ClassDecl(
@@ -139,8 +128,8 @@ def letters(
         roles=Roles(MU, grants),
         metric=Metric(
             (
-                Loss("missing parts", ("request", "draft", "signature"), real),
-                Loss("stages to go", ("σ",), real),
+                Loss("missing parts", ("request", "draft", "signature"), as_real),
+                Loss("stages to go", ("σ",), as_real),
             )
         ),
         logging=(
@@ -159,10 +148,10 @@ def letters(
 
 def board(office: Office, decl: ClassDecl) -> components.LoopBinding:
     """The office's slots on the board of the declarations ``decl``; its adapter reads what they name."""
-    reads = SimpleNamespace(reads=lambda u, cases: decl.records(u.action, u.case, u.params, cases))
+    own = SimpleNamespace(letters=DeclaredReads(decl))
     return components.board(
         decl,
-        sensors=partial(Office.observe, SimpleNamespace(letters=reads)),
+        sensors=partial(Office.observe, own),
         actuators=office.land,
         processors=components.oracle_calls(office.oracles),
         custodian=components.Custodian(

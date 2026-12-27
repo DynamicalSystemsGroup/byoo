@@ -197,6 +197,10 @@ def present(binding) -> set[str]:
 
 
 def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
+    """T-14: W-54 and W-55 are present in every class with a metric part or an execute; absent only when both are null."""
+    metric_only = game_ex.board(game_fx.Floor(), game_ex.work_queue())
+    assert game_ex.work_queue().metric is not None and not game_ex.work_queue().has_executes
+    assert present(metric_only) == set(WIRES)  # a metric part, no execute (F-12: uncoupled wires)
     decl, with_execute = desk_with(True)
     assert present(with_execute) == set(WIRES)  # even with C-K3 and C-K4 null: W-25 and W-26 stay
     assert {"C-K3", "C-K4"} <= with_execute.filling.off
@@ -225,7 +229,7 @@ def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
 
 
 def test_logical_fa1_a_class_with_no_execute_carries_no_result_on_w54_or_w55():
-    """Flagged (F-12): with a metric and no execute the two wires remain, as loss evaluation does; they carry none."""
+    """F-12, accepted: with a metric and no execute the two wires remain, uncoupled; they carry none (FR-48's third case)."""
     binding = game_ex.board(desk_game_floor(), game_ex.work_queue())
     assert present(binding) == set(WIRES)  # step.py gives W-54 and W-55 no coupling to cut
     ev, x = Evaluator(binding, **BASE), game_fx.x0()

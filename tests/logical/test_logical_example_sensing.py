@@ -8,14 +8,17 @@ port the functional step has: decisions, writes (the world), events, persisted e
 
 from __future__ import annotations
 
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, Shock
+from functional.base import Act, HeldState, Pos, Shock
 from functional.evaluate import Evaluator
 from functional.examples.sensing import Post, x0
+from logical import components, processors
 from logical.components import BASE
+from logical.declarations import Action, Roles
 from logical.examples import sensing as lx
 from logical.slots import fills_only_slots
 
@@ -111,3 +114,63 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
 
 def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
     assert fills_only_slots(Path(lx.__file__).read_text(encoding="utf-8")) == []
+
+
+def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
+    """Positions are read for the proposal's case only (sigma_reads is ``case``), whatever else is held."""
+    x = x0(a=30.0)
+    x["world"] |= {("c2", k): v for (_, k), v in x["world"].items()}
+    x["held"] = HeldState({"c1": Pos("monitoring"), "c2": Pos("monitoring")})
+    _, ob, _, nb = pair(False)
+    a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
+    other, _ = a.step(x, ask("flag", case="c2"))
+    assert other["held"].sigma["c2"].stage == "corroborating"
+    _, vx = a.step(x, ask("flag"), late=other)
+    _, vy = b.step(x, ask("flag"), late=other)
+    assert {k: vy[k] for k in vx} == vx
+    assert vy["land.answer"].kind == "no write"
+    _, vz = a.step(x, ask("flag", case="c2"), late=other)
+    _, vw = b.step(x, ask("flag", case="c2"), late=other)
+    assert vz["land.answer"].kind == vw["land.answer"].kind == "stale"
+
+
+def reading(*extra):
+    """The class with ``view``, a read of both readings, and the executes ``extra``, granted to the officer."""
+    base = lx.watch()
+    stages = ("monitoring", "corroborating")
+    view = Action(
+        "view", frozenset(), stages, kind="read", rel=frozenset({"reading_a", "reading_b"})
+    )
+    names = ("view", *(e.name for e in extra))
+    grants = base.roles.grants | {("watch officer", n, "*") for n in names}
+    actions = (*base.actions, view, *extra)
+    return replace(base, actions=actions, roles=Roles(base.roles.mu, frozenset(grants)))
+
+
+def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
+    post = Post()
+    ev = Evaluator(lx.board(post, reading()), **BASE)
+    x = x0(a=12.0, b=11.5)
+    nxt, v = ev.step(x, ask("view"))
+    seen = v["observe.observation"]
+    assert seen[("c1", "reading_a")].value == 12.0 and seen[("c1", "reading_b")].value == 11.5
+    assert seen[("c1", "reading_a")].source == "sensor a"
+    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
+    assert nxt["held"].sigma == x["held"].sigma
+
+
+def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_the_positions():
+    consider = processors.execute("consider", at=("monitoring", "corroborating"))
+    post = Post()
+    binding = lx.board(post, reading(consider))
+    process = {"consider": lambda scoped: tuple(("seen", it.now) for it in scoped.items)}
+    oracles = components.oracle_calls((), process)
+    binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+    ev = Evaluator(binding, **BASE)
+    x = x0(a=30.0)
+    for before in (x, ev.step(x, ask("flag"))[0]):
+        nxt, v = ev.step(before, ask("consider"))
+        assert v["land.answer"].kind == "no write"
+        assert nxt["world"] == before["world"]
+        assert nxt["held"].sigma == before["held"].sigma and nxt["held"].y == before["held"].y
+        assert nxt["held"].n == before["held"].n + 1

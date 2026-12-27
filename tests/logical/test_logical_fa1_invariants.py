@@ -186,6 +186,8 @@ def test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit():
         "role": ("rae", "view", "c1"),  # requesters are not granted the read
         "state": ("dov", "overview", "c1"),  # overview is afforded for no case, not at drafting
         "intake": ("dov", "peek", "c1"),  # undeclared
+        "unheld view": ("dov", "view", "c9"),  # a case the state does not hold
+        "unheld overview": ("dov", "overview", "c9"),
         "identity": ("zed", "view", "c1"),  # not a verified actor
     }
     for name, (who, action, case) in refused.items():
@@ -195,6 +197,8 @@ def test_logical_fa1_reply_returns_a_listing_or_result_only_on_a_permit():
         assert type(result(v)).__name__ == "Reply", (
             name
         )  # the decision with the answer, nothing more
+        if "unheld" in name:
+            assert any("case not held" in str(r) for r in v["decide.decision"].refusals), name
     # the rule check's refusal (a write the rule refuses) returns none either, with the listing fed
     binding = machine()[1]
     short = Act("write", "c1", {"draft": {"purpose": "Why"}})
@@ -299,6 +303,51 @@ def test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run():
     measure = [r for r in shown.rows if r.action == A_Y]
     assert [(r.case, r.params) for r in measure] == [(None, ())]
     assert measure[0].rel["y"] is None  # no measurement yet
+    assert measure[0].rel["σ"] == x["held"].sigma  # the positions map, whole (no case)
+
+
+def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over_actions():
+    decl = reading(rel=frozenset({"request"}))
+    x = play(TO_DRAFTING, decl)
+    *_, v = read(x, "dov", "view", decl=decl)
+    seen = {k for k in v["observe.observation"] or {}}
+    assert seen == {("c1", "request")}  # view's own Rel_a; write's draft is not read for it
+    assert decl.rel_reads(decl.action("view")) == {"request"}
+    assert decl.rel_reads(decl.action("write")) == {"draft"}
+
+
+# The listing is computed on the state before the step, and rides on any permit (FA-1 section 7)
+
+
+def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_landing():
+    x = play(TO_DRAFTING)
+    _, binding = machine()
+    _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
+    assert isinstance(v["decide.decision"], Permit)
+    assert v["land.answer"].kind in ("landed", "no write")
+    shown = rows_of(v)
+    assert shown.n == x["held"].n
+    write = next(r for r in shown.rows if r.action == "write" and r.case == "c1")
+    assert write.rel["σ"] == Pos("drafting")  # finish moved c1 to signing; the rows do not show it
+
+
+def test_logical_fa1_a_permit_not_landed_still_returns_the_rows():
+    x = play(TO_DRAFTING)
+    _, binding = machine()
+    shock = Shock(disposition="down")
+    nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
+    assert isinstance(v["decide.decision"], Permit)
+    assert v["land.answer"].kind == "cannot be determined"
+    assert nxt["held"].sigma == x["held"].sigma  # not landed, so no move
+    assert rows_of(v) is not None and rows_of(v).rows
+
+
+def test_logical_fa1_a_measurement_proposal_gets_the_whole_listing():
+    x = two_cases()
+    _, binding = machine()
+    _, v = listing.run_with_listing(binding, x, "tok-sol", Act(A_Y, None))
+    assert isinstance(v["decide.decision"], Permit)
+    assert {r.case for r in rows_of(v).rows} >= {"c1", "c2", None}
 
 
 def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after_a_measurement():

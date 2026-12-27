@@ -10,6 +10,20 @@ from logical.slots import fills_only_slots
 
 BASE = Path(lx.__file__).read_text(encoding="utf-8")
 
+
+def bound(args: str, before: str = "") -> str:
+    """A board assembled with ``args`` in its slots: ``before`` is module-level, the function takes ``desk``."""
+    return (
+        before
+        + "\n\ndef board2(desk):\n    return components.board(desk.review, "
+        + args
+        + ", custodian=components.Custodian(desk.identify, None))\n"
+    )
+
+
+SNEAKY = "def sneaky(inputs):\n    return {'x': inputs['a']}\n"
+SLOTS = "sensors=desk.observe, actuators=desk.land"
+
 BYPASSES = {
     "block body, parameter i": "def body(i):\n    return {'verdict': None}\n",
     "block body, another name": "def body(inp):\n    return {'verdict': None}\n",
@@ -39,6 +53,65 @@ BYPASSES = {
     "the step module as an attribute": "from logical import components\nx = components.step.STEP\n",
     "a helper that is never passed": "def helper(x):\n    return x\n",
     "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
+    "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"
+    "    return components.board(desk.review, sensors=desk.observe, actuators=desk.land, processors=body)\n",
+    "a nested function with a parameter not named i": "def make(desk):\n    def body(m):\n        return m\n    return 1\n",
+    "a module lambda assigned, then passed as sensors": bound(
+        "sensors=body, actuators=desk.land", "body = lambda m: {}\n"
+    ),
+    "a module function passed to board as sensors": bound(
+        "sensors=sneaky, actuators=desk.land", SNEAKY
+    ),
+    "a module function passed to board under another parameter name": bound(
+        "sensors=desk.observe, actuators=sneaky", SNEAKY
+    ),
+    "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.land"),
+    "an inline lambda in oracle_calls": bound(
+        f"{SLOTS}, processors=components.oracle_calls((lambda c: 1,))"
+    ),
+    "a lambda inside partial in board": bound(
+        "sensors=partial(lambda m: m, desk), actuators=desk.land"
+    ),
+    "an alias of a function, passed to board": bound(
+        "sensors=alias, actuators=desk.land", SNEAKY + "alias = sneaky\n"
+    ),
+    "an alias of a function": SNEAKY + "alias = sneaky\n",
+    "an alias of board": "b = components.board\n",
+    "a ** table splat into board": bound(
+        "actuators=desk.land, **TABLE", SNEAKY + "TABLE = {'sensors': sneaky}\n"
+    ),
+    "a ** call splat into board": bound("actuators=desk.land, **dict(sensors=desk.observe)"),
+    "a * splat into board": bound("*desk.slots"),
+    "a module table passed to board": bound(
+        "sensors=TABLE['s'], actuators=desk.land", SNEAKY + "TABLE = {'s': sneaky}\n"
+    ),
+    "an augmented table passed to board": bound(
+        "sensors=TABLE['s'], actuators=desk.land",
+        SNEAKY + "TABLE = {}\nTABLE |= {'s': sneaky}\n",
+    ),
+    "a call of a block-body maker in board": bound(
+        "sensors=make(), actuators=desk.land", "def make():\n    return None\n"
+    ),
+    "an augmented table read beside its function": "def cond(x):\n    return True\nT = {}\nT |= {'a': cond}\nok = cond(1)\n",
+    "getattr of builtins for type": "import builtins\nK = getattr(builtins, 'ty' + 'pe')('K', (), {})\n",
+    "getattr of builtins, no import": "K = getattr(__builtins__, 'ty' + 'pe')\n",
+    "import builtins": "import builtins\n",
+    "types.new_class": "import types\nK = types.new_class('K')\n",
+    "from types import new_class": "from types import new_class\n",
+    "types.FunctionType": "import types\nF = types.FunctionType\n",
+    "exec": "exec('def zz(inputs): return inputs')\n",
+    "eval": "f = eval('lambda m: m')\n",
+    "compile": "c = compile('1', 'f', 'eval')\n",
+    "setattr": "import logical\nsetattr(logical, 'x', 1)\n",
+    "globals": "g = globals()\n",
+    "vars": "g = vars(components)\n",
+    "getattr of a module for Wire": "import functional.base as fb\nW = getattr(fb, 'Wi' + 're')\n",
+    "a dunder dictionary": "import functional.base as fb\nW = fb.__dict__['Wire']\n",
+    "a bare structural import": "from functional.base import Block\n",
+    "a structural import, aliased": "from functional.base import Wire as W\n",
+    "a structural import of a module": "import functional.base.Block\n",
+    "a decorated function": "def deco(f):\n    return f\n\n\n@deco\ndef body(x):\n    return x\n",
+    "an aliased declaration": "from logical.declarations import ClassDecl as CD\n",
 }
 
 
@@ -61,6 +134,29 @@ def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
         "def make():\n    return ClassDecl('c', (Action('a', values=vals),), None)\n"
     )
     assert fills_only_slots(ok) == []
+
+
+def test_slots_of_the_instance_and_its_imports_are_clean():
+    ok = bound(f"{SLOTS}, processors=components.oracle_calls((desk.oracle,))")
+    assert fills_only_slots(BASE + ok) == []
+    ok = bound("sensors=partial(Desk.observe, desk), actuators=desk.land")
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_the_oracles_alone_take_the_examples_own_functions():
+    own = "def count(c):\n    return 1\n\n\nORACLES = (count,)\n"
+    ok = bound(f"{SLOTS}, processors=components.oracle_calls(ORACLES)", own)
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_a_lambda_that_is_a_direct_argument_of_a_declaration_is_a_slot():
+    ok = "from logical.declarations import Condition\nC = Condition('z', lambda x: True)\n"
+    assert fills_only_slots(BASE + ok) == []
+
+
+def test_a_function_in_an_augmented_table_is_placed_like_one_in_a_table():
+    ok = "def cond(x):\n    return True\n\n\nT = {}\nT |= {'a': (('MUST', cond),)}\n"
+    assert fills_only_slots(BASE + ok) == []
 
 
 def test_a_function_used_beside_its_table_is_caught_with_its_place():

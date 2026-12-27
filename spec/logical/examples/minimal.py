@@ -64,9 +64,7 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
     guards = (GUARDS if coupled else {}) if guards is None else guards
     named = {phi.__name__: phi for g in guards.values() for _, phi in g}
     conditions = tuple(Condition(n, f, K_PHI.get(n, frozenset())) for n, f in named.items())
-
-    def guarded(action: str) -> tuple[tuple[str, str], ...]:
-        return tuple((s, phi.__name__) for s, phi in guards.get(action, ()))
+    guarded = {a: tuple((s, phi.__name__) for s, phi in g) for a, g in guards.items()}
 
     actions = (
         Action(
@@ -74,14 +72,14 @@ def review(guards: Mapping | None = None, coupled: bool = True) -> ClassDecl:
             frozenset({"text", "submit"}),
             (None, "drafting"),
             write_values,
-            guards=guarded("write"),
+            guards=guarded.get("write", ()),
         ),
         Action(
             "decide",
             frozenset({"verdict", "note", "edit"}),
             ("review",),
             decide_values,
-            guards=guarded("decide"),
+            guards=guarded.get("decide", ()),
         ),
     )
     return ClassDecl(

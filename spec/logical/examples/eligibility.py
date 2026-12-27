@@ -30,7 +30,9 @@ from logical.declarations import (
     Metric,
     Roles,
     Rule,
-    nonneg,
+    as_real,
+    declares,
+    with_declared_reads,
 )
 
 SCOPE = {"amend": {"draft"}, "review": {"released"}, "released": set()}
@@ -55,18 +57,15 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     )
 
 
-def draft_value(p: Mapping[str, object]) -> dict[str, object]:
-    """amend declares the draft it is given; release declares none (its value is delta's)."""
-    return {"draft": p["draft"]} if "draft" in p else {}
-
-
 def in_x_draft(p: Mapping[str, object]) -> bool:
     """X_draft: a mapping with integer ``min_age`` and ``max_income`` and a tuple of ``intended``."""
     v = p.get("draft", V1)
     if not isinstance(v, Mapping):
         return False
     limits = [v.get(k) for k in ("min_age", "max_income")]
-    return all(n.__class__ is int for n in limits) and isinstance(v.get("intended"), tuple)
+    return all(isinstance(n, int) and not isinstance(n, bool) for n in limits) and isinstance(
+        v.get("intended"), tuple
+    )
 
 
 def changes_something(x: ex.Belief) -> bool | None:
@@ -80,43 +79,36 @@ def within_tolerance(x: ex.Belief) -> bool | None:
     return None if x.measured is None else x.measured[0][0] <= TOLERANCE
 
 
-def real(raw: object) -> float | None:
-    """cond: a count read as a real; anything but a non-negative number is malformed (None)."""
-    return None if nonneg(raw) is None else float(raw)  # type: ignore[arg-type]
-
-
 def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
     """The class's declarations; its rules (by action: a form) may be varied within :data:`FORMS`."""
     rules = RULES if rules is None else rules
     if unsupported := sorted(set(rules.values()) - FORMS):
         raise ValueError(f"rule forms {unsupported} are not supported; only {sorted(FORMS)}")
 
-    def rule(a: str) -> Rule | None:
-        return Rule(rules[a]) if a in rules else None
-
+    rule = {a: Rule(form) for a, form in rules.items()}
     amended, approved = ("amend", "open"), ("review", "approved")
     actions = (
         Action(
             "amend",
             frozenset({"draft"}),
             (None, amended),
-            draft_value,
+            declares("draft"),  # release declares none: its value is delta's
             wr=frozenset({"draft"}),
             valid=in_x_draft,
-            rule=rule("amend"),
+            rule=rule.get("amend"),
         ),
         Action(
             "submit",
             frozenset(),
             (amended,),
             guards=(("SHOULD", "changes_something"),),
-            rule=rule("submit"),
+            rule=rule.get("submit"),
         ),
         Action(
             "review",
             frozenset({"verdict"}),
             (("review", "open"), approved),
-            rule=rule("review"),
+            rule=rule.get("review"),
         ),
         Action(
             "release",
@@ -124,7 +116,7 @@ def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
             (approved,),
             wr=frozenset({"released"}),
             guards=(("MUST", "within_tolerance"),),
-            rule=rule("release"),
+            rule=rule.get("release"),
         ),
     )
     return ClassDecl(
@@ -138,7 +130,7 @@ def eligibility(rules: Mapping[str, str] | None = None) -> ClassDecl:
         ),
         roles=Roles(None, GRANTS),
         metric=Metric(
-            (Loss("unexpected changes", ("draft", "released", "cases"), real, TOLERANCE),)
+            (Loss("unexpected changes", ("draft", "released", "cases"), as_real, TOLERANCE),)
         ),
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
     )
@@ -150,7 +142,7 @@ def board(office: Board, decl: ClassDecl) -> components.LoopBinding:
     shim = SimpleNamespace(eligibility=SimpleNamespace(rules=named))
     return components.board(
         decl,
-        sensors=partial(Board.observe, shim),
+        sensors=with_declared_reads(partial(Board.observe, shim), decl, "policies"),
         actuators=office.land,
         processors=components.oracle_calls((office.oracle,)),
         custodian=components.Custodian(office.identify, office.persist if office.verbose else None),

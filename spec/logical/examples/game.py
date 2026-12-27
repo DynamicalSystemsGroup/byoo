@@ -16,10 +16,11 @@ from collections.abc import Mapping
 
 from functional import base as ex
 from functional.base import Pos
-from functional.examples.game import GRANTS, LAMBDA, MU, RANK, SCOPE, TAU, Floor
+from functional.examples.game import Floor
 
 from logical import components
 from logical.declarations import (
+    A_Y,
     Action,
     ClassDecl,
     Condition,
@@ -27,8 +28,23 @@ from logical.declarations import (
     Metric,
     Roles,
     Rule,
+    declares,
 )
 
+TAU = {"take": ("queued", "doing"), "fix": ("doing", "doing"), "submit": ("doing", "review")}
+TAU["approve"] = ("review", "done")
+"""Each action's stage of departure, which affords it, and of arrival, tau_a."""
+SCOPE = {"doing": {"defects"}}
+"""The write scope of each stage."""
+GRANTS = {("worker", a, s) for a, (s, _) in TAU.items() if a != "approve"}
+GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer", A_Y, "*")}
+"""Gamma: grants that name a stage, None for no case, or ``"*"`` for every stage."""
+MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
+"""mu: claims to roles."""
+LAMBDA = (2, 1, 2)
+"""The weights lambda of the analysis: each step of the work lowers J = lambda^T L."""
+RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
+"""The stages each stage still has to pass, for ell_remaining."""
 GUARDED = ("submit", "approve")
 """The actions guarded by ``MUST no_defects``."""
 NU = dict.fromkeys(TAU, LAMBDA)
@@ -41,9 +57,8 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
     return Pos(stage, status="closed" if stage == "done" else "open")
 
 
-def defects_value(p: Mapping[str, object]) -> dict[str, object]:
-    """fix declares the case's defects it is given."""
-    return {"defects": p["defects"]} if "defects" in p else {}
+defects_value = declares("defects")
+"""fix declares the case's defects it is given."""
 
 
 def no_defects(x: ex.Belief) -> bool | None:
@@ -80,10 +95,7 @@ def work_queue(
     nu: Mapping[str, tuple[float, ...]] = NU, grants: frozenset = frozenset(GRANTS)
 ) -> ClassDecl:
     """The class's declarations; its grants and weights (by action; absent: no rule) may be varied."""
-
-    def rule(a: str) -> Rule | None:
-        return Rule("directional", nu[a]) if a in nu else None
-
+    rules = {a: Rule("directional", w) for a, w in nu.items()}
     actions = tuple(
         Action(
             a,
@@ -91,7 +103,7 @@ def work_queue(
             (frm,),
             defects_value if a == "fix" else None,
             guards=(("MUST", "no_defects"),) if a in GUARDED else (),
-            rule=rule(a),
+            rule=rules.get(a),
         )
         for a, (frm, _) in TAU.items()
     )

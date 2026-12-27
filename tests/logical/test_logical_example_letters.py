@@ -36,6 +36,11 @@ OTHER = ("zed", "open", "c2", {"request": "x"})
 AMEND = Shock({("c1", "request"): "An amended request"})
 SCRIPTS = {
     "to sent": [*TO_SIGNING, SIGN, MEASURE, SEND],
+    "returned to drafting, then finished": [
+        *TO_SIGNING,
+        ("sol", "return", "c1"),
+        ("dov", "finish", "c1"),
+    ],
     "sign too early": [*TO_SIGNING[:3], SIGN],
     "drafter signs": [*TO_SIGNING, ("dov", "sign", "c1", {"signature": "D"})],
     "positions loss": [MEASURE, OPEN, MEASURE, TO_SIGNING[1], MEASURE, *TO_SIGNING[2:], MEASURE]
