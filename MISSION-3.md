@@ -61,7 +61,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - **G5. Machinery that resolves moves.** Queries, writes and executes; typed results (refused, stale, applied, applied and actuated, each with any warning); readings that carry their source; actuations that are qualified and return a receipt.
 - **G6. Contracts tested by play.** Examples played against the contracts find where the slot and hookup contracts are wrong before the base is built, and the contracts are corrected first.
 - **G7. A thin core.** The core, which is the base without its MCP and command-line adapter, imports no library of a representation, an adapter (MCP or command line) or a standard tool; such tools are components' own dependencies.
-- **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they are diverse in subject (their world models) and in their rules of play, and cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
+- **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they are diverse in subject (their world models) and in their rules of play, and cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings. Three of them are preconfigured games, simple but distinct enough from each other to show the breadth, that a user can hook up to their own fieldsite and use almost out of the box.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
 - **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
 - **G11. Games as live applications.** CI/CD, for the custodian and essentially verification, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players and in support of validation, is their common operating picture: it monitors the game's behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
@@ -71,6 +71,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - Publishing the documentation site or a release to a package index (his acts) *(default)*.
 - A graphical interface, a hosted service, performance work *(default)*.
 - Persisting or rebuilding the full state *(default)*.
+- Libraries of components users can grab and use, organised the way scientific Python packages organise components for pipelines (future scope). Pipelines are linear information processing; byoo's games are loopy knowledge processing, so its libraries will differ in kind.
 - Telling a test from a fieldsite in code (glossary: byoo cannot tell the two apart, and does not need to).
 
 ## How the work is organised
@@ -103,7 +104,7 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | D-5 | **Examples record**: the examples played against the contracts, diverse in world model and rules, and each place a contract proved wrong | G6 |
 | D-6 | **Design record**: the corrected contracts, each slot's and hookup's, with invariants and version; the component trade studies; and the designs of phases 5 and 6's opening sprints | G4, G5, G6, G10 |
 | D-7 | **The base**, implementing D-6 and serving each game through MCP and a command line, with an image definition | G3, G4, G5, G7 |
-| D-8 | **Examples** covering every slot, the named game profiles, the three actions and couplings | G8 |
+| D-8 | **Examples** covering every slot, the named game profiles, the three actions and couplings; three of them preconfigured games, ready to hook up and use | G8 |
 | D-9 | **The documentation site**, with its generated API reference, glossary and crosswalk | G3, G9 |
 | D-10 | **Simplicity record**: the base against the first mission's engine | G7 |
 | D-11 | **Front doors**: `README.md` and `AGENTS.md`, short and current | G9 |
@@ -134,11 +135,12 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 | R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
 | R-19 | A game built from the template runs its tests and builds its image on each revision (CI), and hands the adopted version to an emulated deployment in test, publishing nothing (CD); a running deployment reports, continuously, play against governance's goals: where the game has metrics, each metric against its acceptable range and whether play is within the envelope; where it has a ledger, its record (CA/CP), leaving outcomes to adjudication | The template's CI run on an example game; a CD run handing an example's adopted version to an emulated deployment; CA/CP reports from that deployment |
 | R-20 | The examples are diverse: they span different subjects (world models) and different rules of play, and no two share both | A table in D-5 and D-8 of each game's world model and rules |
+| R-21 | Three examples are preconfigured games: each is simple, runs once its hookups are bound with no other change, and is documented as a starting point; the three differ from each other in world model, rules and game profile, to show the breadth | A guide for each that binds emulated hookups and plays it, run as a test; the R-20 table |
 
 ## Definitions
 
 - **Good:** a designer builds and runs a game from the glossary and guides alone; players carry out their part with less effort than without it; governance can prove procedural legitimacy from the ledger and the record of revisions; byoo is smaller and clearer than the first mission's engine.
-- **Good enough:** R-1 to R-20 met and D-1 to D-13 complete.
+- **Good enough:** R-1 to R-21 met and D-1 to D-13 complete.
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
@@ -171,3 +173,4 @@ Phase 2 plays examples against the contracts in the specification, before the ba
 - **Examples** (16:05): the word for the games byoo is shown and tested on; "games in test" was confusing (phases 2 and 5).
 - **Whom CI/CD and CA/CP serve** (16:06): CI/CD serves the custodian; CA/CP serves the other stakeholders as a common operating picture (G11, stakeholders).
 - **Verification and validation** (16:07): CI/CD is essentially verification; CA/CP supports validation (intent, G11).
+- **Three preconfigured games; component libraries later** (16:12): three simple, distinct games a user can hook up and use almost out of the box (G8, D-8, R-21); libraries of components, after scientific Python's organisation but for loopy knowledge processing, are future scope (non-goals).
