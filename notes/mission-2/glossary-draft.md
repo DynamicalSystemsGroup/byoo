@@ -8,6 +8,8 @@ Fresh draft, 27 Dec 2026, 11:14. It accounts for the chief engineer's rulings an
 
 The game is a potential game overlaid onto the fieldsite. An overlay holds only if it brings working machinery: the procedures participants actually use. The game becomes a governance surface for the fieldsite.
 
+**Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
+
 Underneath, a game is a distributed control system. It sees the world only through a world model that respects can be observed, and what can be acted upon. A game respects limits of this representation and works effectively and legitimately within those limits.
 
 **Three principles for every game:**
@@ -31,7 +33,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **participant** | someone who takes part | Any person involved with a game, in any role. Participants are always human | same |
 | **governance** | who decides, and how | Whoever sets the goals, provides resources and authority, adopts changes to the game, and answers for it. byoo does not say who that is or how they decide | same |
 | **game designer** | someone who designs games | Writes the game, conditions its metrics, reads the ledger and logs, and proposes changes | same |
-| **custodian** | a caretaker of something held in trust | Provides, runs and secures what the game runs on, puts adopted versions into use, and keeps the logs | same |
+| **custodian** | a caretaker of something held in trust | Provides, runs and secures the game's facilities, puts adopted versions into use, and keeps the logs | same |
 | **player** | someone who takes part in a game | Whoever makes moves inside the game. Inside the game it is always just *player*, never saying whether a participant acts directly, with an assistant, or through an agent | narrower |
 | **agent** | an AI agent, which acts for someone | An AI agent acting for a principal. Used outside the game; inside it, an agent is a player | same |
 | **principal** | who an agent acts for | The participant or organisation an agent acts for, which provides it, bounds what it may do, and answers for what it does. When the organisation is the principal, the custodian provides and handles the agent | same |
@@ -45,8 +47,9 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **game** | an activity with rules and players; also a pastime | A world model, rules, roles and metrics that players play to coordinate real work. Each adopted version is a *game version* | narrower. Say once that the game is serious work |
 | **fieldsite** | a real place studied in the field | The real setting a game is laid over: the organisation, its people and practices, the work, and the world. It is studied before the game is designed | narrower |
 | **world** | everything out there | What lies beyond the game at its fieldsite, which the game can only observe and actuate | same |
-| **goals** | what we are trying to achieve | What governance wants the game to achieve at its fieldsite. There are usually several, and they compete, so they are balanced and met well enough, not maximised | same |
+| **goals** | what we are trying to achieve | What governance wants the game to achieve at its fieldsite: its purpose, made specific. There are usually several, and they compete, so they are balanced and met well enough, not maximised | same |
 | **machinery** | the working parts | The procedures that turn a player's choice into a resolved move, and an actuation where there is one. Players meet it as SOPs. Without it, a game is only a description | same |
+| **facilities** | the buildings and services something needs to operate | Everything the custodian provides and runs for a game, taken together: where it runs, its storage, its hookups, identity and access, the logs, and the means to release a version. Governance gives a game its purpose; the custodian gives it its facilities | narrower |
 | **SOP** | a standard operating procedure | A game's machinery as players meet it, served to them by byoo | same |
 
 ## 3. Playing
@@ -100,7 +103,7 @@ For game designers and custodians.
 | **socket** | where something plugs in | A part every game has, with a fixed job and a contract: the world model, the rules, the roles, the metrics, and the ledger's tracking | same |
 | **component** | a part | What a designer supplies for a socket. It may be built any way that meets the contract | same |
 | **coupling** | a link between two parts | A rule where two sockets meet, such as which roles may take which actions. Six in all, each with a default | narrower |
-| **deployment** | putting something into use | A game version running on the custodian's infrastructure, connected to its fieldsite | same |
+| **deployment** | putting something into use | A game version running on the custodian's facilities, connected to its fieldsite | same |
 | **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the identity of its participants, and the tools they already use. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | same |
 | **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
 | **revision** | a change | A change to a game: written, adopted and put into use, producing a new game version. Slow, where play is fast | same |
