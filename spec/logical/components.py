@@ -43,12 +43,20 @@ class Row:
     ``rel`` maps each variable of Rel_a to its value on the belief: a variable of K to its record (value, token,
     source and time) or None where unobserved, ``"σ"`` to the case's position (the positions of every case for a
     row of no case), ``"y"`` to the last measurement with its index. ``case`` is None for the measurement.
+
+    ``verdict`` is the step's decision on the action proposed with no parameter values (G-11), on the same state:
+    a permit, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
+    row's included. ``estimate`` is the rule's estimate where the action has a rule and the check reached it, else
+    None.
     """
 
     action: str
     case: str | None
     params: tuple[str, ...]
     rel: Mapping[str, object]
+    verdict: ex.Permit | ex.Refusal
+    warnings: tuple[tuple[str, str], ...]
+    estimate: ex.Estimated | None
 
 
 @dataclass(frozen=True)
