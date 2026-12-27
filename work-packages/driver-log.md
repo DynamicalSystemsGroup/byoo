@@ -489,3 +489,12 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
   6. figures D-6 with the cross-step wire fix (R-11, R-12), looked at once rendered;
   7. D-8 trace, D-9 review, R-15 on the final head.
 - **Rules held:** batch pushes (one per finished unit), CI green before the gate, record times from `date`, stage named files only, no amend, the read-only repositories untouched, nothing private committed.
+
+## Step-back, Sat 26 Dec 2026, 21:23 (ACE)
+
+- **Merged to main:** none (his act). **On dev, two hours:** 14 commits: WP14c's audit wording, three review rounds (consistency, game theory, math), the math corrections (Propositions 1 and 3; 6.4 and 6.7 premises), and the gates' records.
+- **Gates:** WP14c accepted and WP14d's scope approved by him at 21:21, about 2 h after the package went to gate preparation (19:23). **Accepted packages: 8 of 12**, up from 7 (no longer flat).
+- **Rounds:** the math needed two (finding, then re-check converged); the game-theory review one. No unit reached a third round; no re-cut.
+- **CI:** green on 229400ba (1h14m) and on 4c3ea5f5 (1h5m). Four record-only heads after 229400ba cancelled their own runs; acceptable, since the content was gated on 229400ba. The full check on 229400ba is at 91%, cited in R-15 by the PM when it ends.
+- **Stale state:** one worktree (the main checkout); no stray processes of mine beyond the full check; review agents finished. The PM was spawned at 21:2x with fresh context, so no rotation.
+- **Strategy:** holds. WP14d runs overnight under the PM, in the driver log's order, units of about 600 lines, fresh reviews, one push per finished unit.
