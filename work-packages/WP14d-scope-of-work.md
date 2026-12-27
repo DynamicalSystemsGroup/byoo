@@ -73,6 +73,7 @@ Records in `notes/mission-2/logical/` *(default)*; code in units of about 600 li
 | D-8 | `README.md`: the case | G7 |
 | D-9 | `work-packages/WP14d-review.md`: review, recommendation, proposed record revisions, among them the free reads (C-B5.1, C-B5.3, C-B5.5, C-K1.7, LB13, F-B21, F-B26) and the loss-only oracle contract (C-B2) | all |
 | D-10 | `notes/mission-2/functional/amendments/FA-1.md`: FA-1 against each section and FR it amends | G3 |
+| D-11 | `placement.md`: common policies, each placed in its slot, either a part (domain, process, role, logging, metric) or a coupling (C-K1 to C-K6), with the declarations that express it. Among them: who verifies and who validates, separation of concerns, four eyes, deadlines and check-ups, corroborating a surprise, budgets, quality targets, audit trails and quarantine with re-entry (19:45) | G1 |
 
 ## Requirements
 
@@ -95,6 +96,7 @@ Records in `notes/mission-2/logical/` *(default)*; code in units of about 600 li
 | R-15 | `scripts/check.sh --full` passes and Linux CI is green on `dev` | Both outputs, cited in D-9 |
 | R-16 | Crew in the loop: on a class with re-entry (no terminal stage), a drifting world and conflicting losses, a scripted operator strategy reads, considers alternatives, chooses and lands over a simulator-bound run; the measured loss follows, exercising CL-3 to CL-5 | Test |
 | R-17 | Time is salient in one example: a simple physics model in the emulated world (a tank that fills and drains, or a body that cools), with time and rates as declared domain variables read by sensors, a deadline guard and a loss on time-to-threshold; a process-side clock rule (after an elapsed time, a check-up is afforded), reading a stage-entry time written as a declared domain write; a clock read is a sensor, with ISO 8601 as the canonical form of a declared time variable (19:29); clocks enter through the ontologies, contextual and varied, and byoo has no clock of its own (19:28; CON-24; 19:26) | Test |
+| R-18 | Each D-11 policy is expressed in a test class by filling only its named slots, with no block body, wire or port type. Any policy that cannot be is listed with its reason, as the person-level separation of duty is under CON-11 | Test |
 
 ## Definition of good
 
@@ -103,7 +105,7 @@ He recognises the crewed simulator in the board: what is soldered, what fills ea
 ## Definition of good enough
 
 - D-1 to D-10 exist.
-- R-1 to R-17 hold on a fresh review and the battery; above all, every example fills only slots (R-3) and behaves as before (R-2).
+- R-1 to R-18 hold on a fresh review and the battery; above all, every example fills only slots (R-3) and behaves as before (R-2).
 - Every finding is fixed, or ruled out of scope with a reason; the ACE recommends acceptance in D-9.
 
 ## Definition of done
@@ -122,7 +124,7 @@ Good enough is met, no open item remains unresolved, and he has accepted the wor
 
 Every item was traced to its source (`work-packages/WP14-source-trace.md`): his instruction, a design statement he made in conversation, an aside, or the ACE's own reading. The trace is item by item, and he may keep or strike any item below without affecting the rest.
 
-- **From his design statements in conversation (keep or strike):** G3 to G5; FA-1, its lead and items 1 to 3, with the additions' declarations (18:16 to 18:38); the non-goal on learning; D-3 and D-6; R-7 to R-12, R-16 and R-17 (19:26); the definition of good (18:13, 18:14).
+- **From his design statements in conversation (keep or strike):** G3 to G5; FA-1, its lead and items 1 to 3, with the additions' declarations (18:16 to 18:38); the non-goal on learning; D-3 and D-6; D-11, R-18 (19:45); R-7 to R-12, R-16 and R-17 (19:26); the definition of good (18:13, 18:14).
 - **From asides, proposed by the ACE:**
   - the purpose's "starts from simple action situations";
   - its framing of the MCP server as the game engine;
