@@ -138,7 +138,9 @@ byoo:query a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "query"
 byoo:coupling a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "coupling"@en ;
     skos:definition "An optional rule linking slots: an oracle answering a three-valued boolean question over three-valued facts from the slots, interpretable through their schemas."@en .
 byoo:governance-surface a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "governance surface"@en ;
-    skos:definition "Governance's control plane over the game, at the level of the glass box: what it can set and what it can see."@en .
+    skos:definition "The parameters through which governance can change the game; large enough to keep the goals reachable and no larger."@en .
+byoo:adjudication a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "adjudication"@en ;
+    skos:definition "Settling, after the fact, a dispute the rules did not settle in advance, by whoever the rules of change name."@en .
 byoo:legitimacy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "legitimacy"@en ;
     skos:definition "Whether a game and its changes are accepted as rightful: substantively and procedurally by its participants, and externally by other systems."@en .
 byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules of change"@en ;
@@ -510,13 +512,13 @@ ct:rules-of-change a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "ru
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
     skos:exactMatch byoo:rules-of-change .
 ct:rule-of-recognition a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "rule of recognition"@en ;
-    skos:scopeNote "The secondary rule that says what counts as a valid rule. In byoo, roughly which game version is adopted and in force; byoo has no term of its own for it."@en ;
+    skos:scopeNote "The secondary rule that says what counts as a valid rule. In byoo, the adopted version is the one in force (see revision). byoo keeps no term recognition, so as not to collide with recognition by outside parties, which is external legitimacy."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
     skos:relatedMatch byoo:revision , byoo:rules-of-change .
 ct:rules-of-adjudication a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "rules of adjudication"@en ;
-    skos:scopeNote "The secondary rules that say who settles whether a rule was broken. byoo has no term of its own: today the step's checks settle admissibility and permissibility, and disputes beyond them go to governance."@en ;
+    skos:scopeNote "The secondary rules that say who settles whether a rule was broken. byoo's adjudication is the settling; its rules of change name the adjudicator."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
-    skos:relatedMatch byoo:rules-of-change , byoo:governance .
+    skos:closeMatch byoo:adjudication .
 ct:points-of-view a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "internal and external points of view"@en ;
     skos:scopeNote "Rules seen by those who accept them as guides to conduct, and by observers who only record regularities. An echo of byoo's internal and external legitimacy, not the same distinction."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
@@ -538,10 +540,46 @@ ct:recognition a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "recogn
     dct:source "common usage in international law" ;
     skos:relatedMatch byoo:legitimacy .
 ct:governance-surface a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "governance surface"@en ;
-    skos:scopeNote "The term's origin, in the chief engineer's work on online governance. byoo reads it as governance's control plane over the game."@en ;
-    dct:source "Schneider, N., Nabben, K., Tamari, R. and Zargham, M. (2025). Online Governance Surfaces and Attention Economies. OSF preprint. doi:10.33767/osf.io/cdrmp_v1" ;
+    skos:scopeNote "The set of parameters through which an organisation's code may be modified: a variation on the control surface. The rules for amending the rules sit with the rules themselves (System 3 of the Viable System Model), and deciding on changes sits above them (Systems 4 and 5). Developed further for online platforms in Schneider, Nabben, Tamari and Zargham (2025), Online Governance Surfaces and Attention Economies, OSF preprint, doi:10.33767/osf.io/cdrmp_v1."@en ;
+    dct:source "Zargham, M. and Nabben, K. (2023). Aligning 'Decentralized Autonomous Organization' to Precedents in Cybernetics. MIT Computational Law Report, https://law.mit.edu/pub/dao-precedents-cybernetics/release/1 (earlier version 2022, doi:10.2139/ssrn.4077358)" ;
     skos:closeMatch byoo:governance-surface .
 ce:hierarchical-control a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "hierarchical, multilevel control"@en ;
     skos:scopeNote "Higher-level controllers coordinate lower-level ones by setting their goals and constraints, on slower time scales. The control reading of the governance surface: governance the outer loop, players the inner loops."@en ;
     dct:source "Mesarovic, M. D., Macko, D. and Takahara, Y. (1970). Theory of Hierarchical, Multilevel Systems. Academic Press" ;
     skos:relatedMatch byoo:governance-surface .
+ct:constitutional-archetype a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "constitutional archetype"@en ;
+    skos:scopeNote "Of three archetypes for governing organisational code (immutable, constitutional, mutable), the one whose code can be changed only under significant constraints: a small governance surface that keeps the goals reachable. byoo's rules of change aim at it."@en ;
+    dct:source "Zargham, M. and Nabben, K. (2023). Aligning 'Decentralized Autonomous Organization' to Precedents in Cybernetics. MIT Computational Law Report, https://law.mit.edu/pub/dao-precedents-cybernetics/release/1" ;
+    skos:relatedMatch byoo:governance-surface , byoo:rules-of-change .
+ct:ex-ante-ex-post a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "ex-ante mitigation and ex-post resolution"@en ;
+    skos:scopeNote "Protocol governance is mechanism design defining members' action space in advance; because it is always incomplete, ex-post resolution with human input is inevitable, more so as purpose broadens, preferences diverge and exit grows costly. byoo's rules and the step's checks are ex ante; adjudication is ex post."@en ;
+    dct:source "Alston, E. (2022). Governance as Conflict: Constitution of Shared Values Defining Future Margins of Disagreement. MIT Computational Law Report, https://law.mit.edu/pub/governanceasconflict/release/1" ;
+    skos:relatedMatch byoo:adjudication , byoo:rules .
+ct:systems-within-alongside a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "systems within and alongside systems"@en ;
+    skos:scopeNote "Subsidiary units within a larger order and parallel authorities beside it, with their boundary and residual-authority questions. Where external legitimacy between games is worked out."@en ;
+    dct:source "Alston, E. (2022). Governance as Conflict: Constitution of Shared Values Defining Future Margins of Disagreement. MIT Computational Law Report, https://law.mit.edu/pub/governanceasconflict/release/1" ;
+    skos:relatedMatch byoo:legitimacy .
+ct:minimal-constitution a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "minimal shared values"@en ;
+    skos:scopeNote "Sufficiently shared values precede constitution, but entrenching more than is needed invites conflict; interim constitutions and bills of rights limit what collective choice can reach. Related to byoo's goals and guarantees."@en ;
+    dct:source "Alston, E. (2022). Governance as Conflict: Constitution of Shared Values Defining Future Margins of Disagreement. MIT Computational Law Report, https://law.mit.edu/pub/governanceasconflict/release/1" ;
+    skos:relatedMatch byoo:goals , byoo:guarantee .
+ce:control-surface a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "control surface"@en ;
+    skos:scopeNote "The variables a controller's decisions can change through its actuators. The governance surface is the organisation's control surface; what governance sees comes through sensors, a matter of observability."@en ;
+    dct:source "Zargham, M. and Nabben, K. (2023). Aligning 'Decentralized Autonomous Organization' to Precedents in Cybernetics. MIT Computational Law Report, https://law.mit.edu/pub/dao-precedents-cybernetics/release/1" ;
+    skos:broadMatch byoo:governance-surface .
+ce:requisite-variety a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "requisite variety"@en ;
+    skos:scopeNote "A regulator needs at least as much variety as the disturbances it must counter. A governance surface needs enough variety to keep the goals reachable; beyond that, it widens reach into harm (the resilience and robustness trade-off)."@en ;
+    dct:source "Ashby, W. R. (1956). An Introduction to Cybernetics. London: Chapman and Hall" ;
+    skos:relatedMatch byoo:governance-surface , byoo:reach .
+ce:viable-system-model a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "Viable System Model"@en ;
+    skos:scopeNote "Five co-regulating systems on progressively slower time scales: primary activity, coordination, rules and software, strategy, and governance. In byoo, players, machinery and rules below; governance and its rules of change above."@en ;
+    dct:source "Beer, S. (1972). Brain of the Firm: A Development in Management Cybernetics. Herder and Herder" ;
+    skos:relatedMatch byoo:governance-surface , byoo:governance .
+ce:resilience-robustness a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "resilience and robustness"@en ;
+    skos:scopeNote "Resilience is bouncing back by adapting; robustness is staying unchanged under disturbance. A larger governance surface buys resilience, a smaller one robustness."@en ;
+    dct:source "Capano, G. and Woo, J. J. (2017). Resilience and Robustness in Policy Design: A Critical Appraisal. Policy Sciences 50(3): 399-426. doi:10.1007/s11077-016-9273-x" ;
+    skos:relatedMatch byoo:governance-surface , byoo:recovery .
+ce:second-order-cybernetics a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "second-order cybernetics"@en ;
+    skos:scopeNote "The cybernetics of observing systems: the designer is part of the designed system. Governance through code enshrines the designer's subjective assumptions, so they must stay open to revision by members; this is part of substantive legitimacy."@en ;
+    dct:source "von Foerster, H. (2003). Cybernetics of Cybernetics. In Understanding Understanding, Springer, 283-286. doi:10.1007/0-387-21722-3_13" ;
+    skos:relatedMatch byoo:legitimacy , byoo:revision .
