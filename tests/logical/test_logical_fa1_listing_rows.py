@@ -106,6 +106,12 @@ def without_the_rule(v, row):
     )["decision"]
 
 
+def unevaluated_rule(binding, row):
+    """The checks a row's verdict leaves out: the rule, for a write whose values come from parameters and has a rule."""
+    a = binding.decl.action(row.action)
+    return ("rule check",) if has_values(binding, row) and a.rule else ()
+
+
 def has_values(binding, row):
     """Whether the action's declared write values come from its parameters, which a row has none of."""
     a = binding.decl.action(row.action)
@@ -123,9 +129,12 @@ def test_a_row_carries_a_verdict_warnings_an_estimate_and_the_checks_it_did_not_
 
 def test_a_row_names_the_rule_check_as_unevaluated_exactly_when_its_write_values_come_from_parameters():
     """A seat can tell a verdict that covers the grant and guards only from one the rule also decided."""
-    assert {"fix", "adjust", "write"} <= {r.action for *_, r in ROWS if r.unevaluated}
+    assert {"fix", "adjust"} <= {r.action for *_, r in ROWS if r.unevaluated}
     for n, b, _, _, r in ROWS:
-        assert r.unevaluated == (("rule check",) if has_values(b, r) else ()), (n, r.action)
+        assert r.unevaluated == unevaluated_rule(b, r), (n, r.action)
+    assert any(
+        has_values(b, r) and not r.unevaluated for _, b, _, _, r in ROWS
+    )  # no rule: nothing left out
     game_rows = {(r.action, r.case): r for n, _, _, _, r in ROWS if n == "game"}
     assert game_rows["fix", "c1"].unevaluated == ("rule check",)
     assert all(r.unevaluated == () for (a, _), r in game_rows.items() if a in ("take", "submit"))
@@ -178,7 +187,7 @@ def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_
         ):  # a row's values come from parameters: the rule is not evaluated
             step_says = without_the_rule(v, row)
         assert row.verdict == step_says, (name, row.action, row.case)
-        assert row.unevaluated == (("rule check",) if has_values(binding, row) else ())
+        assert row.unevaluated == unevaluated_rule(binding, row)
         assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
         if isinstance(row.verdict, Refusal):
             assert row.verdict.refusals, (name, row.action)  # the reasons

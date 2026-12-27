@@ -113,7 +113,7 @@ def _checked(
             "losses": losses,
         }
     )["decision"]
-    unevaluated = ("rule check",) if parameterised else ()
+    unevaluated = ("rule check",) if parameterised and a.rule else ()
     return (
         decided,
         state.warnings,
