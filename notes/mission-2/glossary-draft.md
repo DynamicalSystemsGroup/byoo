@@ -1,6 +1,6 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 15:02. It accounts for the chief engineer's rulings and directions of that day, through 15:02 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 15:17. It accounts for the chief engineer's rulings and directions of that day, through 15:17 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -103,7 +103,7 @@ A game is a control system. These words keep apart what happens inside its world
 | **potential** | stored energy, in physics | One function, built from the metrics, that improves when any player improves its own standing within the rules. Through it, the game is interpretable as a *potential game*, and coordination follows from each player pursuing its own aims | defined |
 | **ledger** | a book of accounts | The record of the trajectory of play: each move, by whom and why, its result, and any actuation. It shows that the rules were followed (procedural legitimacy) and explains movements in the metrics on drill-down; it serves validation | narrower |
 | **logs** | low-level system records | The custodian's detailed record of every session and call, used to verify the implementation. The designer may read them too. They come with the tooling, as part of the facilities, so every game has them; they are not a slot | same |
-| **reporting** | summaries for decision-makers | Rolled-up views of the ledger and the metrics for governance | same |
+| **reporting** | summaries for decision-makers | Rolled-up views of the ledger and the metrics, for governance and for any stakeholder. What they show bears on legitimacy | broader |
 
 ## 6. Building and changing a game
 
