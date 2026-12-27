@@ -411,6 +411,41 @@ def test_the_loss_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow(
     assert level.measure() == 0.0 and level.plant.values()[(CASE, "level")] == 10.0
 
 
+def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_control_action():
+    """MINOR 5: the tank drains by the operator's action; without it J is constant in every action."""
+    run = Run()  # filling at 0.5, draining at 0.1: the margin shrinks
+    run.start(deadline=120)
+    run.elapse(30)
+    before = run.measure()
+    assert before > 0.0
+    v = run.do("open_valve", params={"outflow": 0.9})
+    assert permitted(v) and v["land.answer"].kind == "landed"
+    assert v["land.answer"].written == ("outflow",)
+    assert run.plant.values()[(CASE, "outflow")] == 0.9  # the emulated plant honours the write
+    assert run.x["held"].sigma[CASE].stage == "draining"
+    assert run.measure() < before  # the loss changed with the action: the tank is now emptying
+    assert run.measure() == 0.0
+
+
+@pytest.mark.parametrize("bad", ["x", -1.0, True, None, float("nan")])
+def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad):
+    run = Run()
+    run.start(deadline=120)
+    v = run.do("open_valve", params={"outflow": bad})
+    assert not permitted(v) and "malformed draft" in str(v["decide.decision"])
+    assert run.plant.values()[(CASE, "outflow")] == 0.1  # nothing written
+    assert run.x["held"].sigma[CASE].stage == "filling"
+    ok = run.do("open_valve", params={"outflow": 0.9})
+    assert permitted(ok) and ok["land.answer"].kind == "landed"
+
+
+def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
+    run = Run()
+    run.start(deadline=120)
+    v = run.do("open_valve")
+    assert permitted(v) and v["land.answer"].kind == "no write"
+
+
 def test_the_loss_oracle_is_a_pure_function_over_observed_values():
     case = {"level": 34.0, "inflow": 0.5, "outflow": 0.1}
     assert tk.time_short({CASE: case}) == pytest.approx(135.0)
