@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import builtins
 import functools
+import importlib.util
 import io
 import os
 import re
@@ -67,8 +68,16 @@ def _engine() -> dict[str, bytes]:
 
 
 def _core_lines() -> int:
-    """The core's ``.py`` lines at the reference commit, as ``scripts/count_core.py`` counts them."""
+    """The core's ``.py`` lines at the reference commit: this file's own sum of the files it reads from git."""
     return sum(_wc_l(data) for data in _engine().values())
+
+
+def _core_lines_by_script() -> int:
+    """The same figure as ``scripts/count_core.py`` reports it for ``--ref`` the reference commit."""
+    spec = importlib.util.spec_from_file_location("count_core", ROOT / "scripts" / "count_core.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod.count(mod.Tree(REFERENCE))["core_lines"]
 
 
 def _yaml_blocks(path: Path) -> list:
@@ -401,7 +410,9 @@ def test_the_mcp_sdk_is_in_the_surface_not_the_core(table):
 
 
 def test_todays_core_dependencies_are_accounted_for(table):
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    # the first mission's core dependencies: the root pyproject.toml at the reference commit (WP18: the working
+    # tree's no longer lists them)
+    pyproject = tomllib.loads(_git("show", f"{REFERENCE}:pyproject.toml").decode())
     today = {re.split(r"[<>=!~ ]", d, maxsplit=1)[0] for d in pyproject["project"]["dependencies"]}
     assert today == {"rdflib", "pyshacl"}
     by_name = {d["name"]: d for d in table["dependencies"]}
@@ -462,7 +473,7 @@ def test_no_module_is_claimed_twice(replaces):
 def test_replaced_plus_kept_is_the_core_as_the_script_counts_it(replaces):
     replaced = sum(m["lines"] for _, m in _modules(replaces))
     kept = sum(k["lines"] for k in replaces["kept_unreplaced"])
-    assert replaced + kept == _core_lines() == BASELINE
+    assert replaced + kept == _core_lines() == _core_lines_by_script() == BASELINE
     assert kept == replaces["verification"]["sum_kept"]
     assert replaced == replaces["verification"]["sum_claimed"]
     in_engine = set(_engine())

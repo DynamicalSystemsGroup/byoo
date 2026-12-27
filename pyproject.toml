@@ -6,10 +6,7 @@ requires-python = ">=3.12"
 readme = "README.md"
 license = "Apache-2.0"
 license-files = ["LICENSE", "NOTICE"]
-dependencies = [
-    "pyshacl>=0.40.2,<0.41",
-    "rdflib>=7.6,<8",
-]
+dependencies = []
 
 [dependency-groups]
 dev = [
@@ -21,15 +18,22 @@ spec = [
     "gds-viz==0.1.2",
     "pyyaml>=6",
 ]
+# The records tooling: notes/mission-2/crosswalk/build.py reads and writes RDF (WP18, R-10).
+records = [
+    "rdflib>=7.6,<8",
+]
 
 [build-system]
 requires = ["uv_build>=0.9.18,<0.10"]
 build-backend = "uv_build"
 
 [tool.uv]
-# The spec group holds the tools of the executable specification (WP14c, D-5 and D-6): used by tests/functional
-# only, never by the shipped package. Synced by default so check.sh and CI run the battery.
-default-groups = ["dev", "spec"]
+# The root is not built as a package until the base exists (WP18, R-10): there is no source tree to build.
+package = false
+# The spec group holds the tools of the executable specification (WP14c, D-5 and D-6), used by the tests of
+# spec/ only; the records group holds the crosswalk build's library. Both are synced by default so that
+# check.sh and CI run the battery and the crosswalk check.
+default-groups = ["dev", "spec", "records"]
 
 [tool.uv.workspace]
 members = ["packages/*"]
@@ -39,7 +43,7 @@ testpaths = ["tests"]
 # The folders the tests share, put on the path once for the whole run (tests/ is not a package): no test module
 # edits sys.path when it is imported. A child process inherits it: the session hook in tests/conftest.py puts
 # the same folders first on PYTHONPATH.
-pythonpath = ["tests/support", "tests/surface", "tests/shown", "tests/step", "tests/tiers", "tests", "spec"]
+pythonpath = ["tests", "spec"]
 # A fork while another thread runs is shown in the warnings summary, whatever PYTHONWARNINGS says: the warning's
 # frame is the standard library's, and a run that ignores DeprecationWarning would hide it.
 filterwarnings = ["default::DeprecationWarning:multiprocessing.popen_fork"]
@@ -52,3 +56,8 @@ target-version = "py312"
 # packages/scat-tools is imported unchanged (WP4) and is linted under its own configuration by
 # scripts/check.sh --full.
 extend-exclude = ["notes", "packages/scat-tools"]
+
+[tool.ruff.lint.isort]
+# `byoo` is this project's own name and the base returns under it (Mission 3); with src/byoo gone ruff would
+# otherwise file it with the third-party imports and re-sort every file that still imports it (docs/, until it goes).
+known-first-party = ["byoo"]

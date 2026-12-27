@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # The one check: tests, lint, format, lock agreement, attribution rule. Stops at the first failure
 # and names the step. Needs only uv and git. Run from anywhere:
-#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check and the architecture trace check (minutes, not the full suite)
+#   ./scripts/check.sh         the fast tier: byoo's own checks, including the contracts check (minutes, not the full suite)
 #   ./scripts/check.sh --full  the fast tier plus SCAT's full suite and its own lint (over six
 #                              minutes); this is what CI and the PM's merge gate run.
 #                              --full sets BYOO_FULL=1; slow tests (over about 20 seconds) skip unless it is set
 #   ./scripts/check.sh --checks  the fast tier's checks without its tests (lint, format, lock, attribution,
-#                              contracts, architecture trace, vocabulary): CI's checks job and the sharded gate
+#                              crosswalk, contracts, vocabulary): CI's checks job
 #   ./scripts/check.sh --scat    SCAT's full suite and its own lint and format only: CI's SCAT job
 # The uv run steps are --frozen so that only the lock step touches or checks the lock.
 set -u
@@ -166,8 +166,8 @@ step "lint" uv run --frozen ruff check .
 step "format" uv run --frozen ruff format --check .
 step "lock" uv lock --check
 step "attribution" attribution
+step "crosswalk (notes/mission-2/crosswalk/build.py)" uv run --frozen python notes/mission-2/crosswalk/build.py --check
 step "contracts (docs/contracts/check.py)" uv run --frozen docs/contracts/check.py
-step "architecture trace (docs/architecture/check.py)" uv run --frozen docs/architecture/check.py
 step "vocabulary (scripts/check_vocabulary.py)" uv run --frozen --all-packages python scripts/check_vocabulary.py
 phase=scat
 if [ "$full" -eq 1 ] || [ "$scat" -eq 1 ]; then
