@@ -53,7 +53,7 @@ byoo:session a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "sess
     skos:definition "One connection between a player and the game, from start to close."@en .
 byoo:call a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "call"@en ;
     skos:definition "One request to the game: a look at the listing, or a move."@en .
-byoo:action-situation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "action situation"@en ;
+byoo:situation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "situation"@en ;
     skos:definition "What one player faces at one moment: what it can see, what it can do, and the machinery that resolves its choice."@en .
 byoo:fieldsite a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "fieldsite"@en ;
     skos:definition "The real setting a game is laid over."@en .
@@ -104,7 +104,7 @@ ie:position a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "position"
 ie:action-situation a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "action situation"@en ;
     skos:scopeNote "The social space where participants interact, with seven elements. byoo's is one player's slice of it, made precise by the game."@en ;
     dct:source "Ostrom (2005)" ;
-    skos:broadMatch byoo:action-situation .
+    skos:broadMatch byoo:situation .
 ie:rules-in-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "rules-in-form"@en ;
     dct:source "Ostrom, Gardner and Walker (1994), Rules, Games, and Common-Pool Resources" ;
     skos:closeMatch byoo:rules .
@@ -232,3 +232,7 @@ ai:action a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "action"@en 
     skos:scopeNote "What an agent emits at each step. To byoo, an agent's action becomes a move only when it calls the game."@en ;
     dct:source "Sutton and Barto (2018)" ;
     skos:relatedMatch byoo:action , byoo:move .
+ie:situation-pi a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "situation"@en ;
+    skos:scopeNote "In Protocols and Institutions, the state of the whole organisation at a given time. byoo calls that the state of play, and keeps situation for one player's view."@en ;
+    dct:source "Zargham and Ben-Meir, Protocols and Institutions" ;
+    skos:relatedMatch byoo:state-of-play .

@@ -49,8 +49,8 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **action situation** | (none) | What one player faces at one moment: what it can see, which actions it can take, and the machinery that resolves its choice | defined (Ostrom, *Understanding Institutional Diversity*, 2005) |
-| **action** | something someone does | A kind of thing a player can do: **read** (look something up), **write** (change the state of play) or **execute** (have something worked out) | same |
+| **situation** | the circumstances someone is in | What one player faces at one moment: what it can see, which actions it can take, and the machinery that resolves its choice. A formalisation of Ostrom's *action situation* (*Understanding Institutional Diversity*, 2005), cut to one player | narrower |
+| **action** | something someone does | A kind of thing a player can do in its situation: **read** (look something up), **write** (change the state of play) or **execute** (have something worked out) | same |
 | **move** | something a player does in a game | One action a player takes, now. The game **resolves** it: checks it, applies it to the state of play, and enters it in the ledger | same |
 | **outcome** | how something ended | How a move was resolved: refused, stale (the world changed since the player looked), applied, or applied and actuated. A warning can come with any of them | same |
 | **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). The rules handle how the two meet, and keep track of where each case stands. These are the written rules; how people actually behave can differ | same |
