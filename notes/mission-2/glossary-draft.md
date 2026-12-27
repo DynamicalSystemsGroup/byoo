@@ -1,6 +1,6 @@
-# byoo glossary: draft for review
+# byoo glossary
 
-Revised draft, 27 Dec 2026, 15:22. It accounts for the chief engineer's rulings and directions of that day, through 15:22 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
