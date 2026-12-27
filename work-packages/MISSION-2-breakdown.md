@@ -59,7 +59,7 @@ Functional and logical architecture are pinned here; the physical design stays f
 
 | WP | Goal | Depends on |
 |---|---|---|
-| **WP15 Component trade studies** | Physical choices inside the contracts: tools for SysML v2, SQLite and MongoDB; log formats and stores; other components the contracts leave open | M5 |
+| **WP15 Physical architecture** (recast from component trade studies, 23:27; `WP15-scope-of-work.md`) | Physical choices inside the contracts: tools for SysML v2, SQLite and MongoDB; log formats and stores; other components the contracts leave open | M5 |
 | **WP16 Prototypes** | Throwaway, outside `src/`: cases, the operator's view, the rendered procedure, the metric vector with an error ball, a logging policy and a role policy with two roles, with two instances of one class side by side, on two or three catalogued systems (for example letters of support, a requirements trace and a DEER lifecycle), each built against the contracts | M5; WP15 in part |
 | **WP17 Detailed design** | Each component's design inside the contracts; the prototypes' findings; the ACE's acceptance. A finding that needs a contract changed goes back to the chief engineer (R-13) | WP15, WP16 |
 
