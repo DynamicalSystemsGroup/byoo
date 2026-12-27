@@ -582,3 +582,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **His edits in progress:** two edits to the glossary draft are uncommitted in the working tree: "governance surface for the fieldsite", and "distributed control system". The ACE leaves them uncommitted until he finishes, and stages named files only.
 - **Stale state:** none. One worktree, branches dev and main, scratch 187 MB. Background readers are finished, and no PM unit is in flight.
 - **Rule:** batch records pushes. A push supersedes the queued run but not the running one, so CI is not starved. Push when a run completes, or with a batch.
+
+## Step-back, Sun 27 Dec 2026, 13:23
+
+- **Measured, last two hours:** 51 commits to dev, 0 merges, no units in flight (cowork on the glossary with him; no PM run). CI: 1 success (the run of 17:22Z, which took 32 minutes), 37 cancelled (superseded while queued), 2 pending, 0 failures.
+- **Strategy:** working. Every ruling of his is recorded, applied and pushed within minutes. The source check is complete: every crosswalk source has been read or had its bibliography confirmed, including SEBoK v2.14, which was read in its PDF export. The queue of glossary edits was applied in one pass and reviewed fresh. The draft (73 terms) is out with him.
+- **Remaining work:** going down, not flat. The queue fell from 12 items to 0. The open questions with him fell to one: his review of the draft. The term count grows only with his own additions, but it has gone from 62 to 73 in four hours. **Rule:** the glossary's term list is frozen except for terms he adds or asks for. Further changes are revisions, not new entries.
+- **Rework and defects:** the cold review found ten contradictions, all fixed before he read the draft. His corrections (Markov and the ledger, session, oracle) were applied as rulings, not as rework.
+- **Rule broken: batch records pushes.** 51 pushes in two hours meant 37 superseded CI runs and one completed check. CI was never red, but the gate barely sampled dev. **Rule, tightened:** commit locally as each ruling is recorded, and push at most once per completed CI run, or when he needs to read the result. The decisions file is the record; the push is only its delivery.
+- **Stale state:** none to clean. One worktree. Local branches are dev and main. The remote milestone branches m1 to m5 are merged PR branches; deleting them is a repository act, his. Scratch is 8 MB. The background readers are finished, and no PM is running.
