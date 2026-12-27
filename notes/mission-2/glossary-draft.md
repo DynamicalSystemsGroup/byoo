@@ -49,7 +49,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **world** | everything out there | What lies beyond the game at its fieldsite, which the game can only observe and actuate | same |
 | **goals** | what we are trying to achieve | What governance wants the game to achieve at its fieldsite: its purpose, made specific. There are usually several, and they compete, so they are balanced and met well enough, not maximised | same |
 | **machinery** | the working parts | The procedures that turn a player's choice into a resolved move, and an actuation where there is one. Players meet it as SOPs. Without it, a game is only a description | same |
-| **facilities** | the buildings and services something needs to operate | Everything the custodian provides and runs for a game, taken together: where it runs, its storage, its hookups, identity and access, the logs, and the means to release a version. Governance gives a game its purpose; the custodian gives it its facilities | narrower |
+| **facilities** | the buildings and services something needs to operate | Everything the custodian provides and runs for a game, taken together: where it runs, its storage, its hookups, the means of sign-in and access, the logs, and the means to release a version. Governance gives a game its purpose; the custodian gives it its facilities | narrower |
 | **SOP** | a standard operating procedure | A game's machinery as players meet it, served to them by byoo | same |
 
 ## 3. Playing
@@ -61,7 +61,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **move** | something a player does in a game | One action a player takes, now. The game **resolves** it: checks it, applies it to the state of play, and enters it in the ledger | same |
 | **outcome** | how something ended | How a move was resolved: refused, stale (the world changed since the player looked), applied, or applied and actuated. A warning can come with any of them | same |
 | **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). The rules handle how the two meet, and keep track of where each case stands. These are the written rules; how people actually behave can differ | same |
-| **role** | a part someone plays; a job | A position in the game. It sets which actions are permissible for the player who holds it | narrower |
+| **role** | a part someone plays; a job | A position in the game. It sets which actions are permissible for the player who holds it. The roles slot also holds participants' identity: who each one is, and which roles they hold. It may be left empty; then identity is inherited from the systems the game acts on, such as the accounts people already have there | narrower |
 | **case** | one instance of something to handle | One item moving through the stages of play, such as one order or one request | same |
 | **session** | a period of use | One connection between a player and the game, from start to close | same |
 | **call** | a request | One request to the game: a look at the listing, or a move | same |
@@ -100,11 +100,11 @@ For game designers and custodians.
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **slot** | a place where something fits | A part every game has, with a fixed job and a contract, where a component drops in: the world model, the rules, the roles, the metrics, and the ledger's tracking | same |
+| **slot** | a place where something fits | A part every game has, with a fixed job and a contract, where a component drops in: the world model, the rules, the roles (with participants' identity), the metrics, and the ledger's tracking | same |
 | **component** | a part | What a designer supplies for a slot. It may be built any way that meets the contract | same |
 | **coupling** | a link between two parts | A rule where two slots meet, such as which roles may take which actions. Six in all, each with a default | narrower |
 | **deployment** | putting something into use | A game version running on the custodian's facilities, connected to its fieldsite | same |
-| **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the identity of its participants, and the tools they already use. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | same |
+| **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the tools participants already use, and, where the roles slot leaves identity empty, the identities those systems already hold. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | same |
 | **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
 | **revision** | a change | A change to a game: written, adopted and put into use, producing a new game version. Slow, where play is fast | same |
 | **verification** | checking it was built right | Checking that the game is as adopted and runs as written. The logs serve it | same |
