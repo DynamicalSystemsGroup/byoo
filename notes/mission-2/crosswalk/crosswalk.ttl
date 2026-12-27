@@ -121,6 +121,10 @@ byoo:identity a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ide
     skos:definition "What a game holds of who a player is, as the ontology the user brings defines it: from nothing, for anonymous players, to a strict identity regime."@en .
 byoo:permissionless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "permissionless"@en ;
     skos:definition "A game that runs entirely on admissibility, with no identity-based permissions."@en .
+byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "memoryless"@en ;
+    skos:definition "A game that keeps no ledger: records exist, but none is reduced to a record of its trajectory."@en .
+byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "unquantified"@en ;
+    skos:definition "A game whose goals are not rolled up into metrics; so not a potential game, sometimes by choice."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
     skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
 
@@ -428,3 +432,11 @@ di:permissionless a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "per
     skos:scopeNote "In blockchain networks, open participation: anyone may join without an operator's approval. byoo's sense is narrower and exact: no identity-based permissions; admissibility alone decides."@en ;
     dct:source "common usage in blockchain networks" ;
     skos:broadMatch byoo:permissionless .
+ce:memoryless a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "memoryless (Markov)"@en ;
+    skos:scopeNote "A system or process whose next state depends only on its current state, not its history. byoo's play is Markov in the state of play whether or not it keeps a ledger; byoo's memoryless is about record keeping, not dynamics."@en ;
+    dct:source "common usage in control and probability" ;
+    skos:relatedMatch byoo:memoryless .
+ie:game-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "game form"@en ;
+    skos:scopeNote "In mechanism design, a game without payoffs: players, their strategies and the outcome each profile yields. byoo's unquantified game is close: rules and outcomes, with no metrics rolled up into a potential."@en ;
+    dct:source "Gibbard, A. (1973). Manipulation of Voting Schemes: A General Result. Econometrica 41(4): 587-601. doi:10.2307/1914083" ;
+    skos:closeMatch byoo:unquantified .
