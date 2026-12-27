@@ -35,7 +35,7 @@ The custodian's low-level logs are not a slot: they come with the tooling, as pa
 
 ## Notes for the call
 
-- **Game form** is exact for the unmeasured case and well established. But it is technical, so it suits the crosswalk better than the glossary. The citation still has to be checked before it is used: Gibbard (1973), "Manipulation of voting schemes", *Econometrica*.
+- **Game form** is exact for the unquantified case and well established. But it is technical, so it suits the crosswalk better than the glossary. The citation still has to be checked before it is used: Gibbard (1973), "Manipulation of voting schemes", *Econometrica*.
 - **Records and measures exist either way.** The adjectives name what is not reduced: no ledger kept from the records, no metrics rolled up from the measures.
 - **Unquantified is a choice, not a lack.** Metrics are surrogates for real-world goals, and quantification can create its own problems.
 - **The adjectives point the right way:** each names what a designer can add next, which fits the claim that each "should" slot is optional but easy to add.
