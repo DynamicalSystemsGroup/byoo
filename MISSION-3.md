@@ -19,7 +19,7 @@ Every game is a dynamic game. A game fills slots with components that meet each 
 
 The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world and actuates it. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
 
-A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals.
+A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals. CI/CD serves the custodian; CA/CP serves the other stakeholders, as their common operating picture.
 
 **The spine is a balance.** byoo offers tools that make a game easy to build and govern: the slots, the machinery, CI/CD and CA/CP (G4, G5, G11). It preserves expressivity: it stays unopinionated about the world model and the rules, keeps the stack lean (G7, G10), and proves its reach on diverse games (G8, R-20). Each design choice in this mission is judged against both.
 
@@ -29,10 +29,10 @@ Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on m
 
 | Stakeholder | Stake | Needs |
 |---|---|---|
-| **Game designers** (primary) | Build and maintain games for a fieldsite; they own the algorithms | To write a game outside byoo's repository, with no byoo code beyond their components; to read it back as the procedure it encodes; to maintain it once deployed, proposing revisions that governance adopts and the custodian puts into use |
-| **Players** | Play the game: people, directly or with an assistant, and agents | A listing of what they may do now and why; results they can rely on; effort lower than without the game |
-| **Governance** (background) | Owns the goals and the outcomes, and adjudicates; gives a game its purpose and changes it through the governance surface | Revisions it adopts, in force when adopted; reporting it can trust; procedural legitimacy it can prove from the ledger and the record of revisions |
-| **Custodian** (background) | Owns the infrastructure: provides the facilities, the hookups among them | byoo to run on its facilities and administer nothing; logs that go to its own tooling |
+| **Game designers** (primary) | Build and maintain games for a fieldsite; they own the algorithms | To write a game outside byoo's repository, with no byoo code beyond their components; to read it back as the procedure it encodes; to maintain it once deployed, proposing revisions that governance adopts and the custodian puts into use; a common operating picture of how play is going (CA/CP) |
+| **Players** | Play the game: people, directly or with an assistant, and agents | A listing of what they may do now and why; results they can rely on; a common operating picture of how play is going (CA/CP); effort lower than without the game |
+| **Governance** (background) | Owns the goals and the outcomes, and adjudicates; gives a game its purpose and changes it through the governance surface | Revisions it adopts, in force when adopted; reporting it can trust, as its common operating picture (CA/CP); procedural legitimacy it can prove from the ledger and the record of revisions |
+| **Custodian** (background) | Owns the infrastructure: provides the facilities, the hookups among them | byoo to run on its facilities and administer nothing; CI/CD that hands it adopted versions to put into use; logs that go to its own tooling |
 
 Who builds byoo, and who answers for it, is in `ORG.md`; the games it must serve come in as its examples (phases 2 and 5).
 
@@ -64,7 +64,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they are diverse in subject (their world models) and in their rules of play, and cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
 - **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
-- **G11. Games as live applications.** CI/CD tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP monitors its behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
+- **G11. Games as live applications.** CI/CD, for the custodian, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players, is their common operating picture: it monitors its behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
 
 ## Non-goals
 
@@ -167,4 +167,5 @@ No code for the base, the examples or the documentation site starts before its d
 - **Games are live applications** (15:58): CI/CD for deploying code, and CA/CP for monitoring behaviour and assessing whether goals are achieved (G11, D-13, R-19).
 - **byoo is a dependency that organises a game** (16:01), unopinionated about its world model and rules (success).
 - **The spine** (16:03): balance tools that make a game easy to build and govern against preserving expressivity (intent).
+- **Whom CI/CD and CA/CP serve** (16:06): CI/CD serves the custodian; CA/CP serves the other stakeholders as a common operating picture (G11, stakeholders).
 - **Diverse games** (16:02): the examples differ in subject (world models) and in rules of play (G8, R-20).
