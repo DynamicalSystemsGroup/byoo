@@ -14,6 +14,10 @@ A class's declarations are unchanged by what they are bound to. In testing the i
 :func:`bind` assembles :func:`logical.components.board` with them and marks the binding ``simulator``; a binding of
 ``flight`` is constructible only with an explicit mode and a :class:`RealSource` marker, and takes real fillings.
 
+:class:`Plant` itself is exact (still, and landing writes as declared). The ready-made options are :func:`drifting`
+(a seeded dynamics) and :func:`departing` (a seeded, bounded deviation of landed writes), and
+:func:`emulated_world` makes a plant with both, ON by default (D-4); the crew-in-the-loop battery uses it.
+
 Time is a sensor: :class:`ClockSensor` reads an injectable source (byoo holds no clock of its own) as an ISO 8601
 instant with offset. The custodian's :class:`Stamper` stamps each persisted entry's envelope with that time. The
 functional :class:`~functional.base.Envelope` has no time field (its index ``n`` is the time of spec 2.4), so the
@@ -123,6 +127,100 @@ class Plant:
             value = self.deviation(key, declared, got and got[0]) if self.deviation else declared
             if value is not NOT_WRITTEN:
                 self.put(key, value)
+
+
+# Ready-made options of the emulated world: drift and departure (D-4).
+
+
+def _numeric(value: object) -> bool:
+    return isinstance(value, int | float) and not isinstance(value, bool)
+
+
+def drifting(
+    rates: Mapping[Key, float] | float = 0.0,
+    *,
+    noise: float = 0.05,
+    seed: int = 0,
+    lo: float | None = None,
+) -> Callable[[Mapping[Key, object], int], dict[Key, object]]:
+    """A dynamics that moves domain values each time the world is stepped: a rate and seeded noise.
+
+    Parameters
+    ----------
+    rates
+        The change per step by ``(case, variable)``; or one rate for every numeric record held.
+    noise
+        The standard deviation of a Gaussian added to each moved value, from a generator seeded by ``seed``.
+    lo
+        A floor the moved value does not go below, none for no floor.
+
+    Returns
+    -------
+    Callable
+        ``dynamics(values, t) -> changes``, for :class:`Plant`'s ``dynamics``: the moved values of the records
+        that move; a record that is not a number does not move.
+    """
+    rng = random.Random(seed)
+
+    def dynamics(values: Mapping[Key, object], t: int) -> dict[Key, object]:
+        moving = {k: r for k, r in rates.items()} if isinstance(rates, Mapping) else None
+        out: dict[Key, object] = {}
+        for key, value in values.items():
+            if not _numeric(value) or (moving is not None and key not in moving):
+                continue
+            rate = moving[key] if moving is not None else rates
+            moved = value + rate + (rng.gauss(0.0, noise) if noise else 0.0)
+            out[key] = moved if lo is None else max(lo, moved)
+        return out
+
+    return dynamics
+
+
+def departing(
+    fraction: float = 0.05, *, seed: int = 0, variables: Collection[str] | None = None
+) -> Callable[[Key, object, object], object]:
+    """A deviation by which a landed write departs from the declared one by a bounded fraction, seeded.
+
+    A declared number ``v`` lands as ``v * (1 + e)`` with ``e`` uniform on ``[-fraction, fraction]``; a value
+    that is not a number, and a variable outside ``variables`` (when given), lands as declared.
+
+    Raises
+    ------
+    ValueError
+        For a ``fraction`` that is negative.
+    """
+    if fraction < 0:
+        raise ValueError(f"a departure is a non-negative fraction, not {fraction}")
+    rng = random.Random(seed)
+
+    def deviation(key: Key, declared: object, current: object) -> object:
+        if not _numeric(declared) or (variables is not None and key[1] not in variables):
+            return declared
+        return declared * (1.0 + rng.uniform(-fraction, fraction))
+
+    return deviation
+
+
+def emulated_world(
+    state: Mapping[Key, object] | None = None,
+    *,
+    drift: bool | Callable = True,
+    depart: bool | Callable = True,
+    rates: Mapping[Key, float] | float = 0.0,
+    noise: float = 0.05,
+    fraction: float = 0.05,
+    seed: int = 0,
+    lo: float | None = None,
+) -> Plant:
+    """The emulated world as a test should have it by default: drifting, and departing from declared writes (D-4).
+
+    Both options are ON unless turned off (``drift=False``, ``depart=False``), or replaced by a dynamics or a
+    deviation of the caller's own. ``Plant()`` itself stays exact: still, and landing writes as declared. The
+    drift and the departure draw on generators seeded from ``seed`` (apart, so one does not move the other's).
+    """
+    dynamics = drifting(rates, noise=noise, seed=seed, lo=lo) if drift is True else drift or None
+    deviation = departing(fraction, seed=seed + 1) if depart is True else depart or None
+    return Plant(state, dynamics=dynamics, deviation=deviation)
 
 
 # Faults, each on one sensor.

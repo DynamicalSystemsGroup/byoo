@@ -1,0 +1,417 @@
+"""R-18 on the placement guide (WP14d-U16, D-11, LR-44): each common policy is a class that fills only its slots.
+
+Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
+declarations alone (ClassDecl: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
+world (:class:`~logical.binding.Plant`, sensors, an actuator) as a simulator, and run through the board to show the
+policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
+class declares. Person-level separation of duty is listed with its reason.
+"""
+
+from __future__ import annotations
+
+import inspect
+from datetime import UTC, datetime
+from pathlib import Path
+
+import pytest
+from functional import base as ex
+from functional.base import PERMIT, Act, HeldState, Permit, Pos, Who
+from functional.evaluate import Evaluator
+from logical import binding as bd
+from logical import components
+from logical.components import BASE
+from logical.examples import placement as px
+from logical.slots import fills_only_slots
+
+ROOT = Path(__file__).resolve().parents[2]
+GUIDE = ROOT / "notes/mission-2/logical/placement.md"
+CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
+
+# The instance: an authority, a store for the logging pipeline and an emulated world, in memory.
+
+
+class Rig:
+    """A class bound as a simulator: people with claims, one plant, and optional oracles, supply, sensors."""
+
+    def __init__(self, decl, state, stage, people, *, oracles=(), supply=None, sensors=None):
+        self.decl, self.plant, self.stores = decl, bd.Plant(state), {}
+        self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
+        sensing = sensors(self.plant) if sensors else [bd.Sensor("plant", self.plant)]
+        act = bd.Actuator(decl, self.plant, supply=supply)
+        pipe = self.pipeline if decl.logging is not None else None
+        self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
+        custodian = components.Custodian(self.identify, None, pipe)
+        custodian = self.stamper.custodian(custodian) if pipe else custodian
+        processors = components.oracle_calls(tuple(oracles)) if decl.metric else None
+        self.binding = bd.bind(decl, self.plant, sensing, act, custodian, processors=processors)
+        bd.assert_simulator(self.binding)
+        self.ev = Evaluator(self.binding, **BASE)
+        self.x = {"world": self.plant.snapshot(), "held": HeldState({"c1": Pos(stage)})}
+
+    def identify(self, i):
+        if stop := ex.ended(i["after"]):
+            return {"actor": None, "verdict": stop}
+        who = self.claims.get(i["credential"])
+        verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
+        return {"actor": who, "verdict": verdict}
+
+    def pipeline(self, i):
+        out = []
+        for e, payload, stores in i["payloads"]:
+            out.append(z := ex.entry(e, payload))
+            for s in stores:
+                self.stores.setdefault(s, []).append(z)
+        return {"entries": tuple(out)}
+
+    def step(self, who, action, case="c1", params=None, outside=None):
+        """One step; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
+        req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
+        shock = self.plant.disturbance(outside)
+        inputs = {"request": req, "disturbance input": {"disturbance": shock}}
+        self.x, v = self.ev.step(self.x, inputs)
+        d, answer = v["decide.decision"], v["land.answer"]
+        refusals = () if isinstance(d, Permit) else d.refusals
+        verdict = (
+            "permit"
+            if isinstance(d, Permit)
+            else tuple((check, kind) for check, kinds, _ in refusals for kind in kinds)
+        )
+        return verdict, answer and answer.kind
+
+    @property
+    def stage(self):
+        return self.x["held"].sigma["c1"].stage
+
+    def value(self, var):
+        return self.plant.values()[("c1", var)]
+
+
+def total(cases):
+    """The instance's oracle: the first bound variable's value, summed over the held cases."""
+    return sum(next(iter(v.values())) for v in cases.values())
+
+
+ROLE = ("role check", "not permitted to the role")
+GUARD = ("state check", "not permitted")
+UNDECIDED = ("state check", "cannot be determined")
+NOT_AFFORDED = ("state check", "not afforded")
+OK = ("permit", "no write")
+LANDED = ("permit", "landed")
+
+# Who verifies and who validates.
+
+
+@pytest.mark.parametrize("validator", ["human", "agent"])
+def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choice(validator):
+    people = {"hal": ["people"], "bot": ["bots"]}
+    rig = Rig(px.verification(validator), {("c1", "body"): ""}, "prepared", people)
+    assert GUARD in rig.step("bot", "verify")[0]  # the machine's check refuses an empty body
+    rig.plant.put(("c1", "body"), "text")
+    assert ROLE in rig.step("hal", "verify")[0]  # a person is not granted verify
+    assert rig.step("bot", "verify") == OK and rig.stage == "verified"
+    ok, no = ("hal", "bot") if validator == "human" else ("bot", "hal")
+    assert ROLE in rig.step(no, "validate")[0]
+    assert rig.step(ok, "validate") == OK and rig.stage == "validated"
+
+
+def test_the_two_validation_classes_differ_in_the_one_grant_alone():
+    human, agent = px.verification("human"), px.verification("agent")
+    assert human.roles.grants ^ agent.roles.grants == {
+        ("human", "validate", "*"),
+        ("agent", "validate", "*"),
+    }
+    assert human.actions == agent.actions and human.conditions == agent.conditions
+
+
+# Separation of concerns and four eyes, between roles.
+
+
+def test_separation_of_concerns_each_role_holds_the_action_of_its_own_stage_alone():
+    decl = px.concerns()
+    held = {r: {(n, s) for g, n, s in decl.roles.grants if g == r} for r, _, _ in decl.roles.grants}
+    assert held == {
+        "writer": {("draft", "drafting")},
+        "editor": {("review", "reviewing")},
+        "printer": {("publish", "publishing")},
+    }
+    people = {"wes": ["writers"], "ed": ["editors"], "pat": ["printers"]}
+    rig = Rig(decl, {("c1", "text"): ""}, "drafting", people)
+    for who, action in [("ed", "review"), ("pat", "publish"), ("ed", "draft")]:
+        assert ROLE in rig.step(who, action)[0]  # not their concern
+    for who, action, stage in [
+        ("wes", "draft", "reviewing"),
+        ("ed", "review", "publishing"),
+        ("pat", "publish", "published"),
+    ]:
+        assert rig.step(who, action) == OK and rig.stage == stage
+
+
+def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case():
+    decl = px.four_eyes()
+    holds = {r: {n for g, n, _ in decl.roles.grants if g == r} for r, _, _ in decl.roles.grants}
+    assert holds == {"preparer": {"prepare"}, "approver": {"approve"}}
+    rig = Rig(decl, {("c1", "terms"): "x"}, "new", {"pru": ["preparers"], "abe": ["approvers"]})
+    assert ROLE in rig.step("abe", "prepare")[0]
+    assert rig.step("pru", "prepare") == OK and rig.stage == "prepared"
+    assert ROLE in rig.step("pru", "approve")[0]  # the preparing role cannot approve
+    assert rig.step("abe", "approve") == OK and rig.stage == "approved"
+
+
+def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold_both_roles():
+    """R-18's exception: permission reads roles, never the actor (CON-11), so four eyes between persons fails."""
+    rig = Rig(px.four_eyes(), {("c1", "terms"): "x"}, "new", {"pat": ["preparers", "approvers"]})
+    assert rig.step("pat", "prepare") == OK
+    assert (
+        rig.step("pat", "approve") == OK and rig.stage == "approved"
+    )  # the same person, both eyes
+    # nothing a class declares can see the actor: a condition reads the belief, which holds none
+    assert set(ex.Belief.__dataclass_fields__) == {"case", "positions", "observation", "measured"}
+
+
+# Deadlines and check-ups: time is a sensor.
+
+DUE, EARLY, LATE = (
+    "2026-12-26T17:00:00-05:00",
+    "2026-12-26T09:00:00-05:00",
+    "2026-12-26T18:00:00-05:00",
+)
+LAST = "2026-12-25T09:00:00-05:00"
+NEXT_DAY = "2026-12-27T09:00:00-05:00"
+
+
+def clocked(now=EARLY, sensors=None):
+    state = {("c1", "clock"): now, ("c1", "due"): DUE, ("c1", "last_check"): LAST}
+    supply = lambda plant, case, action, params: {"last_check": plant.values()[(case, "clock")]}
+    return Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
+
+
+def test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read():
+    rig = clocked()
+    assert GUARD in rig.step("wes", "escalate")[0]  # not yet overdue
+    assert rig.step("wes", "complete") == OK and rig.stage == "done"
+    late = clocked(LATE)
+    assert GUARD in late.step("wes", "complete")[0]
+    assert late.step("wes", "escalate") == OK and late.stage == "escalated"
+
+
+def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
+    rig = clocked()
+    assert rig.step("wes", "check up") == LANDED and rig.stage == "open"
+    assert rig.value("last_check") == EARLY  # the check-up wrote the instant it read
+    assert GUARD in rig.step("wes", "check up")[0]
+    rig.plant.put(("c1", "clock"), NEXT_DAY)
+    assert rig.step("wes", "check up") == LANDED and rig.value("last_check") == NEXT_DAY
+
+
+def test_the_deadline_decision_is_the_same_whether_the_clock_is_the_plant_s_or_a_clock_sensor():
+    """The declaration is unchanged by the binding (G4): a clock sensor bound in place of the plant's reading."""
+    source = bd.clock_sensor(lambda: datetime(2026, 12, 26, 23, 0, tzinfo=UTC))  # 18:00 at -05:00
+    sensors = lambda plant: [
+        source,
+        bd.Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
+    ]
+    by_clock = clocked(sensors=sensors)
+    assert GUARD in by_clock.step("wes", "complete")[0]
+    assert by_clock.step("wes", "complete") == clocked(LATE).step("wes", "complete")
+
+
+# Corroborating a surprise, by the pattern of logical.examples.sensing.
+
+
+def corroborating(a, b, accepted=10.0):
+    state = {("c1", "reading_a"): a, ("c1", "reading_b"): b, ("c1", "accepted"): accepted}
+    sensors = lambda plant: [
+        bd.Sensor("sensor a", plant, {"reading_a": "reading_a"}),
+        bd.Sensor("sensor b", plant, {"reading_b": "reading_b"}),
+        bd.Sensor("record", plant, {"accepted": "accepted"}),
+    ]
+    return Rig(px.corroboration(), state, "monitoring", {"wes": []}, sensors=sensors)
+
+
+def test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates_it():
+    rig = corroborating(30.0, 10.0)
+    assert GUARD in rig.step("wes", "accept", params={"accepted": 30.0})[0]
+    assert rig.step("wes", "flag") == OK and rig.stage == "corroborating"
+    assert GUARD in rig.step("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
+    rig.plant.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
+    assert rig.step("wes", "confirm", params={"accepted": 30.0}) == LANDED
+    assert rig.stage == "monitoring" and rig.value("accepted") == 30.0
+
+
+def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
+    rig = corroborating(12.0, 12.0)
+    assert GUARD in rig.step("wes", "flag")[0]
+    assert rig.step("wes", "accept", params={"accepted": 12.0}) == LANDED
+    assert rig.value("accepted") == 12.0
+
+
+# Budgets and quality targets: a loss with its tolerance, read through C-K4's condition.
+
+
+def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
+    rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, oracles=[total])
+    spend = lambda to: rig.step("amy", "spend", params={"spent": to})
+    assert "y" in rig.decl.rel(
+        "spend"
+    )  # C-K4: the guard reads the measurement, so a new one stales it
+    assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
+    assert rig.step("amy", "a_y", case=None) == LANDED  # L = 150, over the cap of 100
+    assert GUARD in spend(160.0)[0]
+    rig.plant.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
+    assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
+    assert rig.step("amy", "a_y", case=None) == LANDED
+    assert spend(130.0) == LANDED and rig.value("spent") == 130.0
+    assert rig.step("amy", "a_y", case=None) == LANDED
+    assert GUARD in spend(140.0)[0]  # budget exhausted once measured
+
+
+def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_not_worsen_them():
+    rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, oracles=[total])
+    measure = lambda: rig.step("qua", "a_y", case=None)
+    assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
+    assert measure() == LANDED and GUARD in rig.step("qua", "ship")[0]
+    assert rig.step("qua", "rework", params={"defects": 7.0}) == (
+        (("rule check", "improvement rule broken"),),
+        None,
+    )
+    assert rig.step("qua", "rework", params={"defects": 1.0}) == LANDED
+    assert GUARD in rig.step("qua", "ship")[0]  # the last measurement still says 5
+    assert measure() == LANDED and rig.step("qua", "ship") == OK and rig.stage == "shipped"
+
+
+# Audit trails: a logging rule persists exactly the named kinds.
+
+
+def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
+    rig = Rig(px.audit_trail(), {("c1", "note"): ""}, "new", {"ann": ["clerks"]})
+    rig.step("ann", "close")  # refused: not afforded at new
+    rig.step("ann", "file", params={"note": "n"})
+    rig.step("ann", "close")
+    kinds = [z.env.kind for z in rig.stores["audit"]]
+    assert kinds == [
+        "decision",
+        "refusal",
+        "decision",
+        "stage entered",
+        "decision",
+        "stage entered",
+    ]
+    raised = {"decision", "refusal", "landing", "stage entered", "noted"}
+    assert raised - set(kinds) == {"landing", "noted"}  # raised, never named, never persisted
+    assert {z.env.actor.subject for z in rig.stores["audit"]} == {"ann"}
+    entered = [z.payload for z in rig.stores["audit"] if z.env.kind == "stage entered"]
+    assert entered == [
+        {"stage": "filed", "from": Pos("new")},
+        {"stage": "closed", "from": Pos("filed")},
+    ]
+    assert len(rig.stamper.entries) == 6 and all(z.env.time for z in rig.stamper.entries)
+
+
+# Quarantine with re-entry (19:45).
+
+
+def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits():
+    people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
+    rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
+    assert rig.step("wo", "work", params={"output": "o"}) == LANDED
+    assert rig.step("mo", "quarantine", params={"cause": "bad batch"}) == LANDED
+    assert rig.stage == "quarantined"
+    held = [("wo", "work", {"output": "o"}), ("mo", "quarantine", {"cause": "c"})]
+    for who, action, params in held:  # granted, but the process affords neither here
+        assert NOT_AFFORDED in rig.step(who, action, params=params)[0]
+    assert ROLE in rig.step("re", "work", params={"output": "o"})[0]
+    assert ROLE in rig.step("mo", "release")[0]  # a monitor cannot re-enter the case
+    assert GUARD in rig.step("re", "release")[0]  # the cause is still held
+    rig.plant.put(("c1", "cause"), "")
+    assert rig.step("re", "release") == OK and rig.stage == "active"
+    assert rig.step("wo", "work", params={"output": "p"}) == LANDED
+
+
+# The guide: its code is the classes' source, its table is what the classes declare, and it lists what cannot be.
+
+POLICIES = {
+    "verification": (px.consistent, px.verification),
+    "concerns": (px.concerns,),
+    "four_eyes": (px.four_eyes,),
+    "deadline": (px.overdue, px.checkup_due, px.deadline),
+    "corroboration": (px.surprising, px.corroborated, px.corroboration),
+    "budget": (px.within_budget, px.budget),
+    "quality": (px.meets_target, px.quality),
+    "audit_trail": (px.audit_trail,),
+    "quarantine": (px.cleared, px.quarantine),
+}
+DECLS = {
+    "verification": px.verification("human"),
+    "concerns": px.concerns(),
+    "four_eyes": px.four_eyes(),
+    "deadline": px.deadline(),
+    "corroboration": px.corroboration(),
+    "budget": px.budget(),
+    "quality": px.quality(),
+    "audit_trail": px.audit_trail(),
+    "quarantine": px.quarantine(),
+}
+
+
+def source(key):
+    return "\n\n".join(inspect.getsource(f) for f in POLICIES[key]).rstrip()
+
+
+def parts_of(d):
+    """The parts and couplings a class's declarations fill: the guide's columns, read off the ClassDecl."""
+    parts = ["process"] + ["domain"] * bool(d.conditions or d.scope)
+    parts += (
+        ["role"] * bool(d.roles)
+        + ["metric"] * bool(d.metric)
+        + ["logging"] * (d.logging is not None)
+    )
+    k = (
+        ["C-K1"] * bool(d.roles)
+        + ["C-K2"] * bool(d.conditions or d.scope)
+        + ["C-K3"] * bool(d.metric)
+    )
+    k += ["C-K4"] * bool(any(c.y for c in d.conditions) or any(a.rule for a in d.actions))
+    k += ["C-K5"] * bool(d.logging and any(r.sigma for r in d.logging))
+    k += ["C-K6"] * bool(d.logging and any(r.observed for r in d.logging))
+    return parts, k
+
+
+def table():
+    """The guide's table, by the class function of each row (``-`` for a policy that cannot be expressed)."""
+    section = GUIDE.read_text(encoding="utf-8").split("\n## Table\n")[1].split("\n## 1.")[0]
+    rows = [
+        [c.strip() for c in line.strip().strip("|").split("|")]
+        for line in section.splitlines()
+        if line.startswith("| ") and not line.startswith("| Policy") and "---" not in line
+    ]
+    return {r[2].strip("`"): r for r in rows}
+
+
+def test_each_placed_policy_is_expressed_by_filling_only_its_named_slots_or_listed_with_its_reason():
+    rows = table()
+    assert set(rows) == set(POLICIES) | {"-"}
+    for key in POLICIES:
+        assert fills_only_slots(source(key)) == [], (
+            key
+        )  # the class fills slots and writes no block, wire or type
+        assert rows[key][1] == "yes", key
+        parts, couplings = parts_of(DECLS[key])
+        assert rows[key][3].split(", ") == parts, key
+        assert rows[key][4].split(", ") == (couplings or ["-"]), key
+    (listed,) = [r for k, r in rows.items() if k == "-"]
+    assert listed[1] == "no" and "person-level separation of duty" in listed[0]
+    guide = GUIDE.read_text(encoding="utf-8")
+    assert "CON-11" in listed[5] and "CON-11 | Roles lump actors" in CONCEPTUAL.read_text(
+        encoding="utf-8"
+    )
+    assert "conceptual.md" in guide
+
+
+def test_the_examples_module_as_a_whole_defines_no_block_body_wire_or_port_type():
+    assert fills_only_slots(Path(px.__file__).read_text(encoding="utf-8")) == []
+
+
+def test_the_guide_s_code_blocks_are_the_source_of_the_test_classes():
+    guide = GUIDE.read_text(encoding="utf-8")
+    for key in POLICIES:
+        assert f"<!-- code: {key} -->\n```python\n{source(key)}\n```\n" in guide, key
