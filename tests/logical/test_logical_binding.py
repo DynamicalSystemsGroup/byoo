@@ -201,6 +201,23 @@ def test_land_stale_tests_tokens_positions_and_the_measurement_index_then_writes
     assert land(act, permit("flag"))["answer"] == Outcome("no write")  # flag writes nothing
 
 
+def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_still_does():
+    """A clock is no record of the world: reading it advances its token, so a guard on it never goes stale."""
+    plant = bd.Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    clock = bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC))
+    act = bd.Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
+    reading = bd.Sensor("plant", plant, {"reading_a": "reading_a"})
+    bd.bind(ls.watch(), plant, [reading, clock], act, CUSTODIAN())
+    for _ in range(3):
+        clock.read(0)  # the count is 3, and the plant holds no record of "clock"
+    held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
+    assert land(act, permit(tokens=held))["answer"] == Outcome("landed", ("accepted",))
+    plant.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
+    assert land(act, permit(tokens=held))["answer"] == Outcome("stale")
+    only_clock = {("c1", "clock"): clock.count}
+    assert land(act, permit(tokens=only_clock))["answer"] == Outcome("landed", ("accepted",))
+
+
 def test_land_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world():
     plant = bd.Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = bd.Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})

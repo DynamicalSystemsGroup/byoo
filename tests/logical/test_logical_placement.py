@@ -179,10 +179,29 @@ LAST = "2026-12-25T09:00:00-05:00"
 NEXT_DAY = "2026-12-27T09:00:00-05:00"
 
 
-def clocked(now=EARLY, sensors=None):
-    state = {("c1", "clock"): now, ("c1", "due"): DUE, ("c1", "last_check"): LAST}
-    supply = lambda plant, case, action, params: {"last_check": plant.values()[(case, "clock")]}
-    return Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
+class Now:
+    """The emulated world's time, the clock sensor's source: a test moves it."""
+
+    def __init__(self, at):
+        self.at = datetime.fromisoformat(at)
+
+    def __call__(self):
+        return self.at
+
+
+def clocked(now=EARLY):
+    """The deadline class with its clock bound as a sensor (the world holds no clock variable)."""
+    source = Now(now)
+    clock = bd.clock_sensor(source)
+    state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
+    sensors = lambda plant: [
+        clock,
+        bd.Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
+    ]
+    supply = lambda plant, case, action, params: {"last_check": clock.instant()}
+    rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
+    rig.source = source
+    return rig
 
 
 def test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read():
@@ -199,20 +218,8 @@ def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
     assert rig.step("wes", "check up") == LANDED and rig.stage == "open"
     assert rig.value("last_check") == EARLY  # the check-up wrote the instant it read
     assert GUARD in rig.step("wes", "check up")[0]
-    rig.plant.put(("c1", "clock"), NEXT_DAY)
+    rig.source.at = datetime.fromisoformat(NEXT_DAY)
     assert rig.step("wes", "check up") == LANDED and rig.value("last_check") == NEXT_DAY
-
-
-def test_the_deadline_decision_is_the_same_whether_the_clock_is_the_plant_s_or_a_clock_sensor():
-    """The declaration is unchanged by the binding (G4): a clock sensor bound in place of the plant's reading."""
-    source = bd.clock_sensor(lambda: datetime(2026, 12, 26, 23, 0, tzinfo=UTC))  # 18:00 at -05:00
-    sensors = lambda plant: [
-        source,
-        bd.Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
-    ]
-    by_clock = clocked(sensors=sensors)
-    assert GUARD in by_clock.step("wes", "complete")[0]
-    assert by_clock.step("wes", "complete") == clocked(LATE).step("wes", "complete")
 
 
 # Corroborating a surprise, by the pattern of logical.examples.sensing.

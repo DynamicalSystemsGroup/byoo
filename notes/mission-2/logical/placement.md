@@ -114,9 +114,9 @@ def four_eyes() -> ClassDecl:
 
 ## 4. Deadlines and check-ups
 
-**Slot.** A condition over a clock read, which is a sensor, so time enters through the ontologies and byoo holds no clock (19:26 to 19:31). The deadline is a guard: completing is refused when the clock reads later than the case's due instant (MUST NOT overdue), and escalating is afforded exactly then (MUST overdue). A check-up is a guard on the instant of the last one: it is permitted when a day or more has passed, and its landing writes the instant it read as the new last check-up, so a second is refused until the next day. The declared variables are `clock`, `due` and `last_check`; the instance binds `clock` to whatever supplies time (the emulated world's, in the test).
+**Slot.** A condition over a clock read, which is a sensor, so time enters through the ontologies and byoo holds no clock (19:26 to 19:31). The deadline is a guard: completing is refused when the clock reads later than the case's due instant (MUST NOT overdue), and escalating is afforded exactly then (MUST overdue). A check-up is a guard on the instant of the last one: it is permitted when a day or more has passed, and its landing writes the instant it read as the new last check-up, so a second is refused until the next day. The declared variables are `clock`, `due` and `last_check`; the instance binds `clock` to a clock sensor over whatever supplies time (the emulated world's, in the test).
 
-*Binding note.* The test binds the clock as a variable of the emulated world, and also binds a clock sensor in its place (`logical.binding.clock_sensor`), where the decision is the same. A landing guarded on a clock sensor's read is judged stale by the actuator, since the sensor's token advances with every read and the world holds no record of it: reported in WP14d-U16's report, not changed here.
+*Binding note.* The test binds the clock as a sensor (`logical.binding.clock_sensor`), over a source it moves; the emulated world holds no `clock` variable. The actuator leaves a clock variable out of its stale test: a clock is no record of the world, which changes by outside change, and a clock read changes by being read.
 
 <!-- code: deadline -->
 ```python

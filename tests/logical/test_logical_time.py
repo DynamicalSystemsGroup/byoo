@@ -68,22 +68,6 @@ class Yard:
         return {"entries": tuple(out)}
 
 
-class Timed(bd.Plant):
-    """The plant, whose record of the clock variable carries the clock sensor's read count as its token.
-
-    Land stale-tests each record a permit relied on against the plant's token, and the clock is no record of
-    the plant (flagged: ``binding.Actuator`` would call every guard that reads a clock variable stale), so the
-    emulated world answers for it here: the clock's record changes only when the clock is read again.
-    """
-
-    clock: bd.ClockSensor | None = None
-
-    def record(self, key):
-        if self.clock is not None and key[1] == self.clock.variable:
-            return (None, self.clock.count)
-        return super().record(key)
-
-
 class World:
     """The emulated world: its own time (the clock's source, which byoo does not hold) and the tank's physics."""
 
@@ -110,7 +94,7 @@ class World:
     def plant(self):
         level, inflow, outflow = self.start
         state = {(CASE, "level"): level, (CASE, "inflow"): inflow, (CASE, "outflow"): outflow}
-        return Timed(state, dynamics=self.dynamics)
+        return bd.Plant(state, dynamics=self.dynamics)
 
 
 class Run:
@@ -122,7 +106,6 @@ class Run:
         self.decl = decl or tk.tank()
         self.yard = Yard()
         self.clock = bd.clock_sensor(self.world.clock, "now")
-        self.plant.clock = self.clock
         self.stamper = bd.Stamper(bd.clock_sensor(self.world.clock))
         gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         self.binding = bd.bind(

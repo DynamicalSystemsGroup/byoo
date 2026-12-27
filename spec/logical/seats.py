@@ -171,7 +171,7 @@ def _sorted_panel(names: Collection[str]) -> tuple[str, ...]:
 
 def _procedure(decl: ClassDecl, a: Action, key: object) -> Procedure:
     dest = _dest(decl, a, key)
-    return Procedure(a.name, a.kind, a.guards, tuple(sorted(decl._wr(a))), dest and dest.stage)
+    return Procedure(a.name, a.kind, a.guards, tuple(sorted(decl.wr_of(a))), dest and dest.stage)
 
 
 def _seat(decl: ClassDecl, role: str, key: object) -> Seat | None:

@@ -324,7 +324,7 @@ class ClassDecl:
             raise KeyError(f"{self.name!r} declares no action {name!r}")
         if a.rel is not None:
             return a.rel
-        out = {SIGMA} | set(self.phi_reads(a)) | set(self._wr(a)) | self.scope_reads(a)
+        out = {SIGMA} | set(self.phi_reads(a)) | set(self.wr_of(a)) | self.scope_reads(a)
         if any(self.condition(n).y for _, n in a.guards):
             out.add("y")
         return frozenset(out)
@@ -335,7 +335,7 @@ class ClassDecl:
             return set()
         return set(a.hooks.reads) | (set(self.metric.variables) if a.hooks.metric else set())
 
-    def _wr(self, a: Action) -> frozenset[str]:
+    def wr_of(self, a: Action) -> frozenset[str]:
         """Wr(a) with the parameters unknown: the fixed ``wr``, else the variables its values name."""
         if not self.coupled:
             return frozenset()

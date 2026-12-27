@@ -401,6 +401,9 @@ class Actuator:
         | None = None,
     ) -> None:
         self.decl, self.plant, self.alias, self.supply = decl, plant, dict(alias or {}), supply
+        self.clocks: frozenset[str] = (
+            frozenset()
+        )  # the variables clock sensors claim: bind sets them
 
     def _key(self, case: str, var: str) -> Key:
         return (case, self.alias.get(var, var))
@@ -408,9 +411,11 @@ class Actuator:
     def _stale(self, reads: Mapping, held: HeldState) -> bool:
         index = None if held.y is None else held.y[1]
         token = lambda k: (r := self.plant.record(self._key(*k))) and r[1] or 0
+        # a clock is no record of the world: its token counts reads, so it takes no part in the stale test
+        tokens = {k: t for k, t in reads.get("tokens", {}).items() if k[1] not in self.clocks}
         return (
             any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
-            or any(token(k) != t for k, t in reads.get("tokens", {}).items())
+            or any(token(k) != t for k, t in tokens.items())
             or any(index != v for v in reads.get("index", {}).values())
         )
 
@@ -667,6 +672,9 @@ def bind(
             raise ValueError(
                 "a simulator's sensors and actuator read and write one plant, not another plant"
             )
+        actuators.clocks = frozenset().union(
+            *(s.claims for s in sensors if isinstance(s, ClockSensor))
+        )
         observing, landing = observe(decl, sensors, afforded), actuators.land
     b = components.board(
         decl, sensors=observing, actuators=landing, processors=processors, custodian=custodian
