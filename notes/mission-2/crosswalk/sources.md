@@ -1,0 +1,25 @@
+# Source check for the crosswalk
+
+Checked 27 Dec 2026, so that the crosswalk neither misquotes nor miscites. Each field concept in `crosswalk.ttl` carries its full citation in `dct:source`. Scope notes are byoo's paraphrases, never quotations.
+
+## How each source was checked
+
+| Status | Sources | What was done |
+|---|---|---|
+| **Read** | Gruber 2009; Zargham and Ben-Meir 2025; Ostrom 2005 (chapters 1, 2 and 5); Sutton and Barto 2018 (chapters 1 and 3); the MCP specification, version 2026-07-28; the BlockScience post of 10 June 2025; OWL 2 overview; Leveson and Thomas, *STPA Handbook* 2018; Sontag 1998 (definitions 3.1.6 and 3.2.1) | Paraphrases checked against the text |
+| **Bibliography confirmed, text not read** | North 1990; Ostrom 1990; Ostrom, Gardner and Walker 1994; Crawford and Ostrom 1995; Jensen and Meckling 1976; Khalil 2002; Ljung 1999; Wiener 1948; Leveson 2011; Marden and Shamma 2018; Zargham and Shorish 2022 (abstract only); Clarke and Primo 2012 | Authors, year, title and publisher confirmed (Crossref, publisher pages, catalogues). Leveson's terms checked against the *STPA Handbook* instead. North's and Crawford and Ostrom's senses checked through the quotations in Zargham and Ben-Meir. |
+| **Titles and URLs confirmed, wording not read** | SEBoK v2.13 (2025): the eleven glossary articles cited | Found by search; sebokwiki.org refuses automated fetches, and reading it in a browser is waiting on the chief engineer's permission. Paraphrases follow the search results' summaries and are provisional. |
+| **Common usage** | turn, world model (AI), trace, alignment, glass-box testing, flight envelope, governance (institutional analysis) | No single source; not checked |
+
+## What the check changed
+
+- **Unsafe control action:** the four types corrected to the *STPA Handbook*'s list (not provided; provided; too early, too late or out of order; applied too long or stopped too soon).
+- **MCP session:** MCP is stateless from version 2026-07-28, so a byoo session belongs to the game, not the protocol. The glossary's *session* entry should say so when the chief engineer has finished his pass.
+- **Agent:** the principal–agent framing is the BlockScience post's own; byoo takes the same view rather than adding it.
+- **Participant (Ostrom):** an individual, or a team or organisation acting as one; not "human or not".
+- **Rules-in-use (Ostrom):** rules people actually follow, not behaviour itself.
+- **Controllability (Sontag):** any state can be steered to any other.
+- **OWL:** written in OWL, with RDF/XML as its required exchange syntax, not "in RDF".
+- **Governance:** no definition found in Ostrom 1990, so it is cited as common usage.
+- **SEBoK:** enabling system ("need not" contribute to operation), mission (a top-level function, not a purpose) and integration (combining elements into configurations) corrected; configuration management marked broader than byoo's revision.
+- Smaller refinements: hazard ("or set of conditions"), safety constraint ("system-level"), institution (Crawford and Ostrom's fuller sense).
