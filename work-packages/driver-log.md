@@ -5,7 +5,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
-0. **Mission 2** (approved 25 Dec 13:44, freeze lifted): `MISSION-2.md`, `MISSION-2-primer.md`, `MISSION-2-prior-art.md`, and `work-packages/MISSION-2-breakdown.md`; calls in `work-packages/MISSION-2-decisions.md`; his words, verbatim, in `notes/inputs/next-mission-directions.md` (directions 1 to 54). The scope's "How the work is organised" and "High-level plan" govern; the first mission's records below still hold for its close-out (WP9a).
+0. **Mission 3** (approved 27 Dec 2026 at 16:27): `MISSION-3.md`, written in the approved glossary (`notes/mission-2/glossary-draft.md`); calls in `work-packages/MISSION-3-decisions.md`. Mission 2 closed at phase 3 by A-14. Phase 0 is open: its packages (WP18 pruning, WP19 carve-back, WP20 vocabulary, WP21 documentation site scope) are scoped one at a time, the pruning first. No PM is running; PM7 and earlier PM sessions are idle and stale. Items 1 to 3 below describe Mission 2's run and are history.
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
    files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.
@@ -609,3 +609,9 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
   - The glossary-read session finished its read and is idle. Archiving it is offered to him, not done.
   - The remote milestone branches remain his to delete.
 - **Calls:** none needed. The next step after his approval is unchanged: record it, lock the glossary, then scope the core / examples / documentation split.
+
+## Mission 3 opens, Sun 27 Dec 2026, 16:27
+
+- **Approved:** Mission 3 and A-14, by his words "Approve both". WP14d and WP15 accepted through A-14; Mission 2 closed at phase 3 with M5 on `main`.
+- **Records:** `MISSION-3-decisions.md` started; `MISSION-2.md` edited per A-14; `INDEX.md`, `AGENTS.md` and the re-entry above point to Mission 3.
+- **Next:** scope WP18, the pruning, against `MISSION-3.md` (R-1, D-1) and the code inventory (`notes/mission-3/code-inventory.md`); the ACE approves it under the mandate.

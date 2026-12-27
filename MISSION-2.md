@@ -2,9 +2,9 @@
 
 | | |
 |---|---|
-| **Status** | **Approved** by the chief engineer, verbally, 25 Dec 2026, 13:44 (`work-packages/MISSION-2-decisions.md`). The approval covered this scope with its defaults, `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3; phase 3 refined after the architecture review). |
+| **Status** | **Approved** by the chief engineer, verbally, 25 Dec 2026, 13:44 (`work-packages/MISSION-2-decisions.md`). The approval covered this scope with its defaults, `MISSION-2-primer.md` (theory), `MISSION-2-prior-art.md` (sources and earlier attempts) and `work-packages/MISSION-2-breakdown.md` (phases 0 to 3; phase 3 refined after the architecture review). **Closed at phase 3** by A-14, approved 27 Dec 2026, 16:27. |
 | **Supervisor (accountable)** | mzargham |
-| **Records** | Approval: verbal, quoted with the time in `work-packages/MISSION-2-decisions.md`. Acceptance: his merge of the phase-7 milestone PR |
+| **Records** | Approval: verbal, quoted with the time in `work-packages/MISSION-2-decisions.md`. Acceptance: his acceptance of WP14d and WP15 and of A-14, with M5's merge in place of the phase-7 PR (A-14) |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), from `main` after M4 |
 | **Inputs** | The chief engineer's directions (`notes/inputs/next-mission-directions.md`); the first mission and its records |
 
@@ -116,10 +116,10 @@ Research, then architecture and interface contracts, then detailed design, all b
 | 1. Research | Flexo MMS and SysML v2; SQLite and MongoDB; oracle interfaces; role-based access control and the identity and role authority; large event logs; MCP servers and images; the fit with DSG's mission-twin work; the concept audit; the catalogue outlined as classes | D-1 | ACE |
 | 2. Architecture and interface contracts | Functional and logical architecture; architecture trade studies; the interface contracts | D-2, D-3 | **His architecture review**; M5 |
 | 3. Detailed design | Physical design inside the contracts; component trade studies; throwaway prototypes | D-4 | ACE *(default)* |
-| 4. Core | Contracts as code; base refactored and documented; the contract suite green on the examples | D-5 | ACE |
-| 5. Representations and examples | Representations; examples (G7); pattern examples | D-6, D-7 | ACE; M6 |
-| 6. Operator surface | Operator's view, rendered procedure, guides | D-8 | ACE |
-| 7. Close | Simplicity record; README to the delivered state; fresh acceptance review | D-10, D-11 | His acceptance; M7 |
+| 4. Core | Contracts as code; base refactored and documented; the contract suite green on the examples | D-5 | Moved to Mission 3 (A-14) |
+| 5. Representations and examples | Representations; examples (G7); pattern examples | D-6, D-7 | Moved to Mission 3 (A-14) |
+| 6. Operator surface | Operator's view, rendered procedure, guides | D-8 | Moved to Mission 3 (A-14) |
+| 7. Close | Simplicity record; README to the delivered state; fresh acceptance review | D-10, D-11 | Moved to Mission 3 (A-14) |
 
 ## Deliverables
 
@@ -164,12 +164,12 @@ Research, then architecture and interface contracts, then detailed design, all b
 ## Definitions
 
 - **Good:** operators carry out procedures through byoo with less effort than without it; command trusts the record and sees, at arm's length, whether the unit's outcomes converge on its goals (A-10); each catalogued system could be rebuilt on byoo as a short class instead of a bespoke tool; byoo is smaller and clearer than before.
-- **Good enough:** R-1 to R-17 met, D-1 to D-11 complete (D-9 dropped), the architecture review passed before detailed design, and the detailed design accepted before phase 4.
+- **Good enough:** as restated by A-14: D-1 to D-4 complete, the architecture review passed, and the approved glossary in hand; the rest is superseded by Mission 3. (Before A-14: R-1 to R-17 met, D-1 to D-11 complete (D-9 dropped), the architecture review passed before detailed design, and the detailed design accepted before phase 4.)
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
 
-- His mandate of 20 Dec carries over: the ACE holds package scopes and acceptance, except the architecture review, which is his; the ACE accepts the detailed design; milestone PRs after phases 0, 2, 5 and 7 (M4 to M7).
+- His mandate of 20 Dec carries over: the ACE holds package scopes and acceptance, except the architecture review, which is his; the ACE accepts the detailed design; milestone PRs after phases 0 and 2 (M4 and M5); M6 and M7 are not used, and Mission 3 numbers on from M6 (A-14).
 - Command and the custodian stand outside the process ontology: their acts arrive as versioned declarations and as systems with affordances; a process's actors are operators.
 - Authority is declared per kind of fact; research may refine the grain.
 - Oracles follow the data-science pipeline convention (a batch of states in, a row of losses per state out, with names) and need no pipeline library; one that cannot evaluate a state returns a typed "cannot be determined".
@@ -210,9 +210,9 @@ On 26 Dec 2026 at 21:21 the chief engineer accepted WP14c, which approved amendm
 - **A-12**: the prior-art catalogue's metrics as losses (applied in `MISSION-2-prior-art.md`).
 - **A-13**: "machines verify, humans validate" is a class's choice, not byoo's principle (applied in `MISSION-2-prior-art.md`).
 
-### Proposed: A-14, Mission 2 closes at phase 3 (for his approval)
+### A-14, Mission 2 closes at phase 3 (approved 27 Dec 2026, 16:27, and applied)
 
-Following his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`), proposed with Mission 3's draft (`MISSION-3.md`):
+Following his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`), proposed with Mission 3's draft and approved with it (`MISSION-3.md`):
 - **Mission 2 closes at phase 3**, with what is on `main` (his merge of milestone M5, PR #36, `b19acf7a`). Phases 4 to 7 move to Mission 3, as do WP16 and WP17 and the closing plan's WP18 to WP21, which open it.
 - **Good enough, restated:** D-1 to D-4 complete, the architecture review passed, and the approved glossary in hand. D-5 to D-8, D-10 and D-11, and R-1 to R-12 and R-14 to R-17, are superseded by Mission 3's deliverables and requirements; R-13 lapses, since Mission 3's pruning deletes `src/byoo`.
 - **Acceptance, restated:** his acceptance of WP14d and WP15, and of this amendment. M5's merge stands in for the phase-7 PR.

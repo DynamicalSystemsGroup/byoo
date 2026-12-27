@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Status** | **DRAFT**, for the chief engineer's approval. Approval is verbal, quoted with the time in `work-packages/MISSION-3-decisions.md`. |
+| **Status** | **Approved** by the chief engineer, verbally, 27 Dec 2026, 16:27 (`work-packages/MISSION-3-decisions.md`), with its defaults. |
 | **Supervisor (accountable)** | mzargham |
 | **Records** | Acceptance: his merge of the closing milestone PR (M8) |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), on `dev`, merged to `main` by him at each milestone |
