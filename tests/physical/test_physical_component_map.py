@@ -346,6 +346,20 @@ def test_every_dependency_is_justified_by_a_decision(table, rows):
             assert dep["pd"] == r["pd"] or r["pd"] in dep.get("also_pd", []), f"{r['id']}: {n}"
 
 
+def test_each_licence_and_range_occurs_in_the_named_record(table):
+    """A licence or range is checked against the decision's text, not against this generator's own output."""
+    for d in table["dependencies"]:
+        text = DECISIONS[d["pd"]].read_text()
+        for pd in d.get("also_pd", []):
+            text += DECISIONS[pd].read_text()
+        if "not re-verified" in d["licence"]:
+            continue
+        licence = d["licence"].split(" (")[0]
+        assert licence in text, f"{d['name']}: licence {licence!r} is not in {d['pd']}"
+        if not d["range"].startswith("transitive"):
+            assert d["range"] in text, f"{d['name']}: range {d['range']!r} is not in {d['pd']}"
+
+
 def test_the_core_runtime_set_is_inside_pd8s_result(table, pd_yaml):
     core = {d["name"] for d in table["dependencies"] if d["scope"] == "core"}
     pd8 = DECISIONS["PD-8"].read_text()
@@ -425,7 +439,8 @@ def test_replaced_plus_kept_is_the_core_as_the_script_counts_it(replaces):
     replaced = sum(m["lines"] for _, m in _modules(replaces))
     kept = sum(k["lines"] for k in replaces["kept_unreplaced"])
     assert replaced + kept == _core_lines_by_script() == BASELINE
-    assert kept == replaces["verification"]["sum_kept"] == 10887
+    assert kept == replaces["verification"]["sum_kept"]
+    assert replaced == replaces["verification"]["sum_claimed"]
     on_disk = {str(p.relative_to(CORE_SRC)) for p in CORE_SRC.rglob("*.py")}
     listed = {m["path"] for _, m in _modules(replaces)} | {
         k["path"] for k in replaces["kept_unreplaced"]
@@ -504,7 +519,7 @@ def test_the_net_table_is_in_the_prose_and_does_not_hide_an_overrun(table, repla
     assert section.count("far below") == 1 and 'Nothing is claimed "far below"' in section
     assert all(n["tier"] != "firm" for n in table["net_size"]["figures"] if n["gap_to_limit"] <= 0)
     assert "no record estimates them" in section
-    assert "10,887" in section
+    assert f"{sum(k['lines'] for k in replaces['kept_unreplaced']):,}" in section
     assert "chief engineer" in section
     assert "do not meet" in section or "does not meet" in section
 
@@ -528,3 +543,65 @@ def test_the_generator_check_passes():
     from physical import component_map
 
     assert component_map.main(["--check"]) == 0
+
+
+# ---- WP15-Uf: the review's findings --------------------------------------------------------------------------
+
+UNQUANTIFIED = {"step/state.py"}
+OVERCLAIMED = {
+    "tiers/ledger.py",
+    "tiers/memory.py",
+    "records/ledger.py",
+    "step/records_port.py",
+    "process/permission.py",
+    "records/batch.py",
+}
+
+
+def test_a_likely_removal_has_a_decision_record_basis(replaces):
+    """Likely needs a PD-level basis; the audit alone (or a PD silent on the module) is only possible."""
+    for entry, m in _modules(replaces):
+        if m["certainty"] == "likely":
+            assert re.search(r"PD-\d+[^.]*\b(names|states|says|line \d+)", m["why"]), m["path"]
+        assert not (m["path"] in OVERCLAIMED and m["certainty"] != "possible"), m["path"]
+
+
+def test_audit_kept_and_hardening_modules_are_not_subtracted(replaces):
+    claimed = {m["path"] for _, m in _modules(replaces)}
+    assert "records/reconcile.py" not in claimed
+    kept = {k["path"]: k for k in replaces["kept_unreplaced"]}
+    assert kept["records/reconcile.py"]["audit_verdict"] == "block"
+    assert "step/state.py" not in claimed
+    assert kept["step/state.py"].get("unquantified") is True
+    assert UNQUANTIFIED <= {p for p, k in kept.items() if k.get("unquantified")}
+
+
+def test_the_prose_states_which_readings_meet_and_the_firm_gap(table, replaces, rows, pd_yaml):
+    section = DOC.read_text().split("## 4. R-12 net core size")[1].split("\n## ")[0]
+    net = _net(replaces, pd_yaml, rows)
+    met = sum(1 for total, _ in net.values() if total <= LIMIT)
+    assert f"met in {met} of the six" in section
+    for reading in READINGS:
+        gap = net[(reading, "firm")][0] - LIMIT
+        assert f"+{gap:,}" in section.split("On the firm basis")[1]
+    assert "over the limit in both readings" in section
+    assert "unquantified" in section and "`step/state.py`" in section
+
+
+def test_canonical_hash_names_one_new_core_dependency(rows):
+    r = next(r for r in rows if r["id"] == "canonical_hash")
+    assert "third" not in r["why_not_import"]
+    assert (
+        "one new core runtime dependency" in r["why_not_import"] and "PD-3" in r["why_not_import"]
+    )
+
+
+def test_the_surface_pydantic_import_is_said_to_be_transitive(rows):
+    r = next(r for r in rows if r["id"] == "wire_schema_builder")
+    assert "transitive" in r["note"] and "pyproject" in r["note"]
+
+
+def test_the_sysml_licence_cell_separates_the_specification_from_the_code_licence(rows):
+    r = next(r for r in rows if r["id"] == "adapter_sysml")
+    assert "OMG Systems Modeling API 1.0, PSF" not in r["licence"]
+    assert "spec: OMG Systems Modeling API 1.0" in r["licence"] and "PSF" in r["licence"]

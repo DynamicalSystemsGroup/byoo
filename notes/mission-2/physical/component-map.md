@@ -39,11 +39,11 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-reply` | reply | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `l-listing-evaluation` | listing evaluation | via `surface_seam` | surface | PD-1 |  |
 | `s-verbose-store` | verbose_store | via `s-logging-stores` | core | PD-4 |  |
-| `s-logging-stores` | logging_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (likely); `tiers/ledger.py` 40 (likely); `tiers/memory.py` 46 (likely); `records/ledger.py` 81 (likely); `step/records_port.py` 380 (likely) |
-| `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 120 lines | core | PD-5 | none |
+| `s-logging-stores` | logging_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
+| `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | core | PD-5 | none |
 | `s-world-state` | world_state | via `adapter_flight` | core | PD-6 |  |
 | `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 | none |
-| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 35 lines | core | PD-5 | none |
+| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 35 lines | core | PD-5 | none |
 | `f-clock-sensor` | clock sensor | via `adapter_flight`, `staleness_recheck` | core | PD-6 |  |
 | `a-w54` | W-54 | via `surface_seam` | surface | PD-1 |  |
 | `a-w55` | W-55 | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
@@ -63,12 +63,12 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `wire_schema_builder` | LR-25 | import `pydantic` as locked with mcp (2.x); not a byoo pin, MIT (the package's own metadata, not re-verified here); wrapper 15 lines | surface | PD-2 |  |
 | `canonical_hash` | 7.3-row-5 | thin code, 55 lines | core | PD-3 | none |
 | `hash_oracle_test` | 7.3-row-5 | import `rfc8785` 0.1.4, Apache-2.0 (per its README) | test | PD-3 |  |
-| `adapter_flight` | LB12 | thin code, 330 lines | core | PD-6 | `step/state.py` 748 (possible); `records/reconcile.py` 293 (possible) |
-| `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 100 lines | core | PD-6 | none |
-| `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` OMG Systems Modeling API 1.0, PSF (module); wrapper 400 lines | core | PD-6 | none |
+| `adapter_flight` | LB12 | thin code, 330 lines | core | PD-6 | none |
+| `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 100 lines | core | PD-6 | none |
+| `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` API version 1.0, spec: OMG Systems Modeling API 1.0; code: standard library, PSF; wrapper 400 lines | core | PD-6 | none |
 | `adapter_rdf` | LB12 | import `rdflib` >=7.6,<8, BSD-3-Clause; wrapper 170 lines | extra:rdf | PD-6 | none |
 | `adapter_mongo` | LB12 | import `pymongo` >=4.20,<5, Apache-2.0; wrapper 120 lines | extra:mongo | PD-6 | none |
-| `role_policy_core` | LR-9 | thin code, 50 lines | core | PD-7 | `process/permission.py` 141 (likely) |
+| `role_policy_core` | LR-9 | thin code, 50 lines | core | PD-7 | `process/permission.py` 141 (possible) |
 | `authority_http_wrapper` | LR-16 | thin code, 80 lines | surface | PD-7 | none |
 | `core_import_split` | LB12 | thin code, 65 lines | core | PD-8 | none |
 | `rdf_representation` | CN-34 | thin code, moved 1045 lines | extra:rdf | PD-8 | `domain/conform.py` 158 (firm); `domain/region.py` 196 (firm); `domain/neighbourhood.py` 45 (firm); `records/serialize.py` 139 (firm); `records/view.py` 182 (firm); `domain/loader.py` 305 (firm); `step/judge.py` 298 (firm); moved to the extra, not removed (1,045 lines) |
@@ -108,20 +108,24 @@ In neither reading does the core meet the limit. The core rows' estimates on the
 
 Section 3 adds the decisions' lines to today's core. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's 15,029, which is measured, and each module's lines, which are newline counts that the test checks against the files.
 
-Certainty: **firm** means a record states the replacement; **likely** means the audit's disposition and a record's function agree but no record names the module; **possible** means the function may have moved, but no record says this module goes. Moved lines (PD-8's 1,045) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm 404, likely 727, possible 1,688.
+Certainty: **firm** means a record states the replacement; **likely** means a decision record itself states that the function is removed or replaced, without naming the module (after WP15-Uf's review no module meets that test, so likely is 0 lines and the "firm and likely" rows equal the "firm only" rows); **possible** means the concept audit's disposition and a record's function point the same way but no decision record removes the module (the audit's disposition alone, or a kept module importing it, is not a basis for more); Moved lines (PD-8's 1,045) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm 404, likely 0, possible 1,374.
 
 | Reading | Certainty counted | Arithmetic | Total | Gap to 14,998 | Limit |
 |---|---|---|---|---|---|
 | Extras counted | firm only | 15,029 + 1,665 + 290 - 404 | 16,580 | +1,582 | over |
 | Extras excluded | firm only | 15,029 + 1,665 - 1,045 - 404 | 15,245 | +247 | over |
-| Extras counted | firm and likely | 15,029 + 1,665 + 290 - 1,131 | 15,853 | +855 | over |
-| Extras excluded | firm and likely | 15,029 + 1,665 - 1,045 - 1,131 | 14,518 | −480 | meets |
-| Extras counted | all (firm, likely and possible) | 15,029 + 1,665 + 290 - 2,819 | 14,165 | −833 | meets |
-| Extras excluded | all (firm, likely and possible) | 15,029 + 1,665 - 1,045 - 2,819 | 12,830 | −2,168 | meets |
+| Extras counted | firm and likely | 15,029 + 1,665 + 290 - 404 | 16,580 | +1,582 | over |
+| Extras excluded | firm and likely | 15,029 + 1,665 - 1,045 - 404 | 15,245 | +247 | over |
+| Extras counted | all (firm, likely and possible) | 15,029 + 1,665 + 290 - 1,778 | 15,206 | +208 | over |
+| Extras excluded | all (firm, likely and possible) | 15,029 + 1,665 - 1,045 - 1,778 | 13,871 | −1,127 | meets |
 
-The gap is the total less the limit: `+` is over, `−` is under. **The limit is met in 3 of the six cases and not in 3.** The cases that do not meet it: extras counted, firm only (+1,582); extras excluded, firm only (+247); extras counted, firm and likely (+855). The cases that meet it: extras excluded, firm and likely (−480); extras counted, all (firm, likely and possible) (−833); extras excluded, all (firm, likely and possible) (−2,168). 2 of the 3 cases that meet it count possible removals, which are a guess about modules no record names; none of the cases that meet it is firm only.
+The gap is the total less the limit: `+` is over, `−` is under. **The limit is met in 1 of the six cases and not in 5.** The cases that do not meet it: extras counted, firm only (+1,582); extras excluded, firm only (+247); extras counted, firm and likely (+1,582); extras excluded, firm and likely (+247); extras counted, all (firm, likely and possible) (+208). The cases that meet it: extras excluded, all (firm, likely and possible) (−1,127). 1 of the 1 cases that meet it count possible removals, which are a guess about modules no record names; none of the cases that meet it is firm only.
 
-The first-mission modules that no record replaces (10,887 lines in 49 files, the `kept_unreplaced` list; the replaced modules are 4,142 lines in 18 files, and the two sums make the 15,029) are assumed to be rewritten at today's size, because no record estimates them: the twenty blocks' own code has no estimate (finding 1). A phase 4 rewrite that is smaller would lower every figure above and one that is larger would raise it; neither is claimed. Spec code under `spec/` is not in `src/byoo` and, if phase 4 lifts it into the core, is new core lines no record estimates. Nothing is claimed "far below" the limit: every total is a sum of estimates against a measured baseline that was already over it.
+**On the firm basis the net is over the limit in both readings** (firm only: +1,582 lines extras counted, +247 extras excluded). Any reading that meets the limit does so only by counting possible removals.
+
+`step/state.py` (748 lines) is **unquantified**: the audit says part of it moves to the domain adapters and most of it is hardening that stays, no record sizes the part, so none of it is counted in any figure and it is listed in the cutting candidates below. `records/reconcile.py` is kept (audit CN-62, block).
+
+The first-mission modules that no record replaces (11,928 lines in 51 files, the `kept_unreplaced` list; the replaced modules are 3,101 lines in 16 files, and the two sums make the 15,029) are assumed to be rewritten at today's size, because no record estimates them: the twenty blocks' own code has no estimate (finding 1). A phase 4 rewrite that is smaller would lower every figure above and one that is larger would raise it; neither is claimed. Spec code under `spec/` is not in `src/byoo` and, if phase 4 lifts it into the core, is new core lines no record estimates. Nothing is claimed "far below" the limit: every total is a sum of estimates against a measured baseline that was already over it.
 
 For the chief engineer: the candidates for cutting, if the limit is to be met on figures that do not rest on possible removals. They are the biggest modules that are either possible removals or in no record at all. The audit's own disposition of each is shown; whether any leaves `src/byoo` is the chief engineer's call (D-8).
 
@@ -129,7 +133,7 @@ For the chief engineer: the candidates for cutting, if the limit is to be met on
 |---|---|---|
 | `step/step.py` | 941 | unreplaced, audit: kept |
 | `domain/registry.py` | 761 | unreplaced, audit: block |
-| `step/state.py` | 748 | possible |
+| `step/state.py` | 748 | unreplaced, audit: moved out (partly; the hardening stays); unquantified (a partial removal no record sizes, counted as 0) |
 | `records/command.py` | 640 | possible |
 | `bounded.py` | 582 | unreplaced, audit: block |
 | `process/assembly.py` | 571 | unreplaced, audit: kept |
@@ -389,7 +393,7 @@ component_map:
     basis: store
     kind: stdlib
     library: sqlite3 (standard library)
-    range: SQLite 3.8.8 or later
+    range: SQLite minimum 3.8.8
     licence: public domain (SQLite); PSF (module)
     reason: 'Conditional write is one SQL statement, which the stale test of land needs (S5: 4.35 against 4.20 and
       3.40)'
@@ -437,7 +441,7 @@ component_map:
     basis: store
     kind: stdlib
     library: sqlite3 (standard library)
-    range: SQLite 3.8.8 or later
+    range: SQLite minimum 3.8.8
     licence: public domain (SQLite); PSF (module)
     reason: 'A separate `jobs.db`: the processor''s data has its own lifecycle (S5)'
     why_not_import: The import is the standard library's; the lines are the jobs table, ticket issue, lookup, expiry
@@ -636,13 +640,17 @@ component_map:
     - pydantic
     serves:
     - LR-25
+    note: The surface imports pydantic directly but declares it only as transitive via mcp (deliberately, since
+      the SDK pins it); whether the surface's pyproject should declare it is a call for the surface package, flagged
+      and not made here
   - id: canonical_hash
     logical: 7.3-row-5
     basis: cross
     kind: thin
     reason: SHA-256 over a JCS-style serialisation of the tagged tree under the domain tag `byoo.entry/1`
-    why_not_import: '`rfc8785` is pure Python and could be imported, but it would be a third core runtime dependency
-      against R-12; the serialiser is 45 lines and `hashlib` is the import'
+    why_not_import: '`rfc8785` is pure Python and could be imported, but it would be one new core runtime dependency
+      (after PD-8 the core has none; the R-12 limit is two); the saving is about 45 lines against a new core dependency,
+      a minimal-dependencies call (PD-3); `hashlib` is the import for the digest'
     lines: 55
     location: core
     pd: PD-3
@@ -680,7 +688,7 @@ component_map:
     basis: cross
     kind: stdlib
     library: sqlite3 (standard library)
-    range: SQLite 3.8.8 or later
+    range: SQLite minimum 3.8.8
     licence: public domain (SQLite); PSF (module)
     reason: The world adapter for a system owner's SQLite file; two connections, the reader `mode=ro`
     why_not_import: The import is the standard library's; the lines are the token and refusal contract; the 50-line
@@ -695,8 +703,8 @@ component_map:
     basis: cross
     kind: stdlib
     library: urllib.request, json (standard library)
-    range: OMG Systems Modeling API 1.0
-    licence: PSF (module)
+    range: API version 1.0
+    licence: 'spec: OMG Systems Modeling API 1.0; code: standard library, PSF'
     reason: A client over the standard library against the OMG API's OpenAPI (S6 sub-study)
     why_not_import: 'No maintained Python client for the OMG API with users beyond its author: flexo-sysml, sysml2kit,
       mbse4u-sysmlv2-helpers and the reference client were declined (PD-6, RS1)'
@@ -889,7 +897,7 @@ component_map:
     status: added
     pd: PD-6
   - name: sqlite3
-    range: SQLite 3.8.8 or later
+    range: SQLite minimum 3.8.8
     licence: public domain (SQLite)
     scope: stdlib
     status: stdlib
@@ -931,8 +939,8 @@ component_map:
   net_size:
     removed_by_certainty:
       firm: 404
-      likely: 727
-      possible: 1688
+      likely: 0
+      possible: 1374
     figures:
     - reading: extras_counted
       tier: firm
@@ -946,24 +954,24 @@ component_map:
       gap_to_limit: 247
     - reading: extras_counted
       tier: firm_plus_likely
-      removed: 1131
-      total: 15853
-      gap_to_limit: 855
+      removed: 404
+      total: 16580
+      gap_to_limit: 1582
     - reading: extras_excluded
       tier: firm_plus_likely
-      removed: 1131
-      total: 14518
-      gap_to_limit: -480
+      removed: 404
+      total: 15245
+      gap_to_limit: 247
     - reading: extras_counted
       tier: all
-      removed: 2819
-      total: 14165
-      gap_to_limit: -833
+      removed: 1778
+      total: 15206
+      gap_to_limit: 208
     - reading: extras_excluded
       tier: all
-      removed: 2819
-      total: 12830
-      gap_to_limit: -2168
+      removed: 1778
+      total: 13871
+      gap_to_limit: -1127
   replaces:
   - component: s-logging-stores
     pd: PD-4
@@ -977,27 +985,37 @@ component_map:
         ''default log store behind the store interface'', Turtle form leaves it'
     - path: records/batch.py
       lines: 39
-      certainty: likely
+      certainty: possible
       why: 'Docstring: all-or-nothing append of several records to the store; CN-58 groups it with store.py; PD-4
-        appends one JSON line per O_APPEND write and has no multi-record batch'
+        appends one JSON line per O_APPEND write and has no multi-record batch; downgraded from likely (WP15-Uf):
+        PD-4 does not mention a multi-record batch at all (no PD names or states it), so the removal rests on CN-58
+        grouping it with store.py'
     - path: tiers/ledger.py
       lines: 40
-      certainty: likely
+      certainty: possible
       why: 'notes/mission-2/research/concept-audit.md CN-44 ''removed'': a deviation is a logged event through the
-        one store interface (R-8, R-9); PD-4 is that store'
+        one store interface (R-8, R-9); PD-4 is that store; downgraded from likely (WP15-Uf): no PD mentions waivers
+        or the ledger; the removal rests only on CN-44; the module is imported by kept tiers/route.py, tiers/waiver.py
+        and tiers/__init__.py'
     - path: tiers/memory.py
       lines: 46
-      certainty: likely
-      why: CN-44 removed (in-memory stand-in of the waiver ledger); same reason as tiers/ledger.py
+      certainty: possible
+      why: 'CN-44 removed (in-memory stand-in of the waiver ledger); same reason as tiers/ledger.py; downgraded
+        from likely (WP15-Uf): no PD mentions waivers; rests only on CN-44; its ledger interface is used by kept
+        tiers modules'
     - path: records/ledger.py
       lines: 81
-      certainty: likely
-      why: CN-44 removed (adapter from the Waiver kind to the ledger interface); same reason
+      certainty: possible
+      why: 'CN-44 removed (adapter from the Waiver kind to the ledger interface); same reason; downgraded from likely
+        (WP15-Uf): no PD mentions waivers; rests only on CN-44; imported by kept tiers/route.py, tiers/waiver.py,
+        tiers/__init__.py and records/__init__.py'
     - path: step/records_port.py
       lines: 380
-      certainty: likely
+      certainty: possible
       why: 'CN-55 ''removed'': ''glues a state port to a log store, which G1 separates; domain adapters and a log
-        store replace it''; the log-store half is PD-4 (the adapters'' half is PD-6)'
+        store replace it''; the log-store half is PD-4 (the adapters'' half is PD-6); downgraded from likely (WP15-Uf):
+        PD-8 (line 11) lists it among the modules step/__init__.py imports and keeps, checked in the same pass;
+        CN-55 ''removed'' is an audit disposition and no PD removes it'
   - component: s-held-state
     pd: PD-5
     adds_core: 120
@@ -1021,10 +1039,12 @@ component_map:
     modules:
     - path: process/permission.py
       lines: 141
-      certainty: likely
+      certainty: possible
       why: 'Docstring: ''may a role take an action'' (role, action, stage/status query, allow/deny); notes/mission-2/research/concept-audit.md
         CN-28 ''moved out'' to the role-process coupling, status/stage keys dropped; PD-7 builds that role check
-        directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module'
+        directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module; downgraded
+        from likely (WP15-Uf): CN-28 says ''moved out'', not removed; kept process/status.py and tiers/waiver.py
+        import it; PD-7''s 50-line role policy is not a drop-in'
   - component: wire_codec
     pd: PD-2
     adds_core: 130
@@ -1041,20 +1061,9 @@ component_map:
   - component: adapter_flight
     pd: PD-6
     adds_core: 330
-    modules:
-    - path: step/state.py
-      lines: 748
-      certainty: possible
-      why: 'notes/mission-2/research/concept-audit.md CN-54: state port and in-memory reference implementation ''moved
-        out'' to ''the domain adapters'' implementations''; PD-6 adapters (flight observe/land over a handle) are
-        those adapters, but no PD record names step/state.py. The audit also says most of its lines are plain-copy
-        hardening of the CN-67/68 kind, which stays; a partial removal at best'
-    - path: records/reconcile.py
-      lines: 293
-      certainty: possible
-      why: 'CN-62 ''block'': outside-change detection (pages vs records disagree); PD-6''s adapter contract takes
-        outside-change detection through `changed` and tokens (PD-6 contract clauses 2-8), but reconcile compares
-        a vault''s pages with records, a SCAT-class function PD-6 does not mention'
+    modules: []
+    note: step/state.py (748) is not claimed; it is in kept_unreplaced as an unquantified partial removal (CN-54),
+      and records/reconcile.py is kept (CN-62 'block').
   - component: adapter_sqlite
     pd: PD-6
     adds_core: 100
@@ -1362,6 +1371,12 @@ component_map:
     audit_verdict: removed
     why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-61 disposition 'removed'
       (logical-level removal, no physical component takes over the function)
+  - path: records/reconcile.py
+    lines: 293
+    audit_verdict: block
+    why: 'Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-62 disposition ''block''
+      (outside-change detection, pages against records; kept). Moved here from the claimed list (WP15-Uf): PD-6''s
+      adapter contract does not take over this function'
   - path: shown.py
     lines: 568
     audit_verdict: block
@@ -1388,6 +1403,13 @@ component_map:
     why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-38 disposition 'moved out
       (domain part)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
       not fixed by the audit)
+  - path: step/state.py
+    lines: 748
+    audit_verdict: moved out (partly; the hardening stays)
+    unquantified: true
+    why: notes/mission-2/research/concept-audit.md CN-54 gives the state port's implementations to the domain adapters
+      (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that stays; no record sizes
+      the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
   - path: step/step.py
     lines: 941
     audit_verdict: kept
