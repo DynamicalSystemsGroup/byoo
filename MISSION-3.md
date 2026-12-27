@@ -19,6 +19,8 @@ Every game is a dynamic game. A game fills slots with components that meet each 
 
 The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world and actuates it. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
 
+A game is a live application, not software that shipped once. It needs CI/CD, to test and deploy each revision of its code, and CA/CP, to monitor how it behaves in play and assess whether it is achieving its intents.
+
 Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on mission, the context of use is carved out of the design, and the records and specification take the glossary's words (his ruling of 27 Dec). The first mission's engine is deleted in that pruning: referenced, not retained (his rulings of 27 Dec). This is not a blank sheet: two missions have iterated quickly towards this deliverable. The new base is built from the specification, taking working code from the engine and the specification wherever it meets the corrected contracts, tested against games played in test, and documented for its four audiences.
 
 ## Stakeholders
@@ -29,12 +31,12 @@ Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on m
 | **Players** | Play the game: people, directly or with an assistant, and agents | A listing of what they may do now and why; results they can rely on; effort lower than without the game |
 | **Governance** (background) | Owns the goals and the outcomes, and adjudicates; gives a game its purpose and changes it through the governance surface | Revisions it adopts, in force when adopted; reporting it can trust; procedural legitimacy it can prove from the ledger and the record of revisions |
 | **Custodian** (background) | Owns the infrastructure: provides the facilities, the hookups among them | byoo to run on its facilities and administer nothing; logs that go to its own tooling |
-| **DSG** | Owns many bespoke games of this kind | One thin base to build them on |
-| **The chief engineer** | Product owner | A base he can use, not an overbuilt one |
+
+Who builds byoo, and who answers for it, is in `ORG.md`; the games it must serve come in as its cases (phases 2 and 5).
 
 ## What success looks like
 
-A designer writes a game in a folder outside byoo, from the glossary and the guides alone, and runs two deployments of it side by side. Each named game profile, from a bare game to a full game, runs on the same base with nothing added to it. Players see what they may do, and every move resolves to a typed result. byoo cannot tell a game played in a test from one played at a fieldsite, and does not need to. The base is smaller than the first mission's engine, and its words are the glossary's.
+A designer writes a game in a folder outside byoo, from the glossary and the guides alone, and runs two deployments of it side by side. Each named game profile, from a bare game to a full game, runs on the same base with nothing added to it. Players see what they may do, and every move resolves to a typed result. byoo cannot tell a game played in a test from one played at a fieldsite, and does not need to. A revision of a game passes its CI/CD to deployment, and its CA/CP shows, while it runs, whether play is achieving governance's goals. The base is smaller than the first mission's engine, and its words are the glossary's.
 
 ## Scope at a glance
 
@@ -60,6 +62,7 @@ A designer writes a game in a folder outside byoo, from the glossary and the gui
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
 - **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
+- **G11. Games as live applications.** CI/CD tests and deploys each revision of a game; CA/CP monitors its behaviour in play and assesses whether it is achieving its intents, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
 
 ## Non-goals
 
@@ -77,11 +80,11 @@ As in Mission 2: the chief engineer is product owner; the ACE holds package scop
 | Phase | Work | Output | Gate |
 |---|---|---|---|
 | 0. Opening | Pruning (the closing plan's WP18), the engine with it; the carve-back (WP19); the vocabulary applied to records and specification (WP20); the documentation site's scope (WP21) | D-1 to D-4 | ACE; **M6**, his merge |
-| 1. Research sprint | Existing tools and standards for each slot and hookup, and for what the code inventory found missing (receipts, playbooks, the logs' interface, the image); what the inventory says to reuse | D-12 | ACE |
+| 1. Research sprint | Existing tools and standards for each slot and hookup, and for what the code inventory found missing (receipts, playbooks, the logs' interface, the image, CI/CD and CA/CP for games); what the inventory says to reuse | D-12 | ACE |
 | 2. Games in test | Games played in test against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
 | 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
 | 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
-| 5. Examples | A short research and design sprint, then the examples (G8) | D-8 | ACE accepts the sprint's design, then the phase |
+| 5. Examples | A short research and design sprint, then the examples (G8), and a game repository with its CI/CD and CA/CP (G11) | D-8, D-13 | ACE accepts the sprint's design, then the phase |
 | 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 | ACE accepts the sprint's design, then the phase |
 | 7. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
 
@@ -102,7 +105,8 @@ No code for the base, the examples or the documentation site starts before its d
 | D-9 | **The documentation site**, with its generated API reference, glossary and crosswalk | G3, G9 |
 | D-10 | **Simplicity record**: the base against the first mission's engine | G7 |
 | D-11 | **Front doors**: `README.md` and `AGENTS.md`, short and current | G9 |
-| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each; and the research of phases 5 and 6's opening sprints | G6, G10 |
+| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each; and the research of phases 5 and 6's opening sprints | G6, G10, G11 |
+| D-13 | **A game's lifecycle**: a template game repository whose CI/CD tests and builds each revision and hands an adopted version to the custodian's deployment; and CA/CP on a running deployment | G11 |
 
 ## Requirements
 
@@ -126,11 +130,12 @@ No code for the base, the examples or the documentation site starts before its d
 | R-16 | Each unit that builds the base, the games in test or the examples starts from what exists: its brief names what it reuses or learns from the first mission's engine (at the reference commits) and from the specification, or says why nothing fits | The briefs, at each gate |
 | R-17 | The base emits its logs to the custodian's tooling, and keeps no log store of its own *(default)* | A test with an emulated log sink |
 | R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
+| R-19 | A game built from the template runs its tests and builds its image on each revision (CI), and hands an adopted version to the custodian's deployment (CD); a running deployment reports, continuously, play against governance's goals: each metric against its acceptable range, whether play is within the envelope, and the ledger's record (CA/CP), leaving outcomes to adjudication | The template's CI run on an example game; CA/CP reports from a deployment of an example in test |
 
 ## Definitions
 
 - **Good:** a designer builds and runs a game from the glossary and guides alone; players carry out their part with less effort than without it; governance can prove procedural legitimacy from the ledger and the record of revisions; byoo is smaller and clearer than the first mission's engine.
-- **Good enough:** R-1 to R-18 met and D-1 to D-12 complete.
+- **Good enough:** R-1 to R-19 met and D-1 to D-13 complete.
 - **Done:** good enough, no open item, and his acceptance by the record above.
 
 ## Agent's defaults
@@ -153,4 +158,5 @@ No code for the base, the examples or the documentation site starts before its d
 - **The first mission's engine is deleted in the pruning** (15:27), referenced rather than retained (15:29).
 - **Learn from the old code and reuse it**: this is not a blank sheet (15:29; R-16).
 - **Mission 2's conceptual architecture and its diagrams are kept** (15:52): they were instrumental, and only their language is out of date (scope, D-3, R-1).
+- **Games are live applications** (15:58): CI/CD for deploying code, and CA/CP for monitoring behaviour and assessing whether intents are achieved (G11, D-13, R-19).
 - **Research and design sprints before code**: use existing tools, but keep the stack lean and maintainable (15:47; phases 1 and 3, G10, R-18).
