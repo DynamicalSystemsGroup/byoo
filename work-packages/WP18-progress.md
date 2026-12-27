@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Sun 27 Dec 2026, 18:23: U3a merged; U3 reviewed PASS; U4 running; combined U0-U2 in CI
+
+- **U3a merged** into `dev` (cf524d4a) after its `ci/` run passed all nine jobs; `tests/close/` is gone.
+- **U0, U1, U2 (count script)**: merged into scratch branch `ci/WP18-U012` (one CI run for three disjoint units; the ACE accepted this). CI running; they merge to `dev` in order when it is green.
+- **U3** (A 18030c7e deletions: 834 files, about 218,000 lines; B 2984bb66 knock-on; C bb526220 list rows): fresh review PASS (deletion set equals the scope's, nothing kept deleted, fresh-clone sync and 1,995 tests pass, `check.sh` passes, mutations caught). Known red: `check.sh --scat` and CI's `scat` job, because scat-tools imports the deleted engine. **Call (PM, accepted by the ACE):** U3 and U4 merge to `dev` as one gate; U4 is cut from U3's tip and running.
+- Next: U4's review and a `ci/` run on the U3+U4 tip; then merge U0 to U2, then U3 and U4; then U5 and U6.
+- Blockers: none. Rework: U1 once. Deferrals: none.
+
 ## Sun 27 Dec 2026, 17:38: U0, U1, U2 and U3a reviewed PASS; waiting on U3a's Linux CI
 
 - **U3a** (delete `tests/close/`, c3e80250): fresh review PASS (one deleted file; collected tests 29,367 to 29,358, the 9 of the file; shards coverage and the checks tier pass). CI run on `ci/WP18-U3a` in progress; it merges on green, then `dev` must be green.
