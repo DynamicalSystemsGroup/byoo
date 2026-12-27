@@ -105,6 +105,8 @@ byoo:harm-bound a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "h
     skos:definition "How far outside the envelope any player can push play while keeping to the rules."@en .
 byoo:recovery a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "recovery"@en ;
     skos:definition "How play returns to the envelope after a disturbance, and how quickly."@en .
+byoo:goals a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "goals"@en ;
+    skos:definition "What governance wants the game to achieve at its fieldsite: its purpose, made specific; several, competing, met well enough."@en .
 byoo:revision a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "revision"@en ;
     skos:definition "A change to a game, written, adopted and put into use."@en .
 byoo:facilities a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "facilities"@en ;
@@ -135,6 +137,8 @@ byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel 
     skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game: a choice, not a lack."@en .
 byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
     skos:definition "Which optional slots a game fills: roles, metrics, a ledger, playbooks and couplings."@en .
+byoo:policy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "policy"@en ;
+    skos:definition "A player's way of choosing: a mapping from what the player sees to a move, within the rules; hand-written, from a playbook, or learned."@en .
 byoo:playbook a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "playbook"@en ;
     skos:definition "The game's guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
 byoo:oracle a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "oracle"@en ;
@@ -223,8 +227,9 @@ ai:tool-call a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "tool cal
     dct:source "Model Context Protocol Specification, version 2026-07-28. https://modelcontextprotocol.io/specification/2026-07-28" ;
     skos:narrowMatch byoo:call .
 ai:policy a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "policy"@en ;
-    skos:scopeNote "In reinforcement learning, a mapping from states to actions: how an agent chooses. In byoo that belongs to the player, never to the game."@en ;
+    skos:scopeNote "In reinforcement learning, a mapping from states to actions: how an agent chooses. byoo's policy is this, with the listing and features of the state of play as the state and a move as the action; it belongs to the player, never to the game."@en ;
     dct:source "Sutton, R. S. and Barto, A. G. (2018). Reinforcement Learning: An Introduction, 2nd ed. MIT Press" ;
+    skos:closeMatch byoo:policy ;
     skos:relatedMatch byoo:player .
 ai:world-model a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "world model"@en ;
     skos:scopeNote "A learned model of an environment's dynamics, often held by an agent. byoo's is the game's, designed and local."@en ;
@@ -637,3 +642,15 @@ ai:ml-pipeline a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ML pip
     skos:scopeNote "A chain of typed steps, each a transformer or estimator meeting a common interface, hooked up to data sources and downstream consumers; standards decide what can plug into what. The nearest analogy to a byoo game. As in an ML library, byoo's components are parameterised classes that the designer fits, though not necessarily from data; a pipeline of classifiers or regressors can itself be a component mapping features of the world model to decisions. byoo keeps the typed parts and contracts but has actors in the loop: a dynamical system (distributed control and a dynamic game), not a computational DAG."@en ;
     dct:source "scikit-learn User Guide, Pipelines and composite estimators. https://scikit-learn.org/stable/modules/compose.html" ;
     skos:relatedMatch byoo:game , byoo:slot , byoo:component .
+ce:control-law a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "control law"@en ;
+    skos:scopeNote "A feedback rule mapping measurements to control inputs. A player with a policy is a controller in this sense: operators are controllers, and the game's analysis is their feedback."@en ;
+    dct:source "Åström, K. J. and Murray, R. M. (2008). Feedback Systems: An Introduction for Scientists and Engineers. Princeton University Press" ;
+    skos:closeMatch byoo:policy .
+ie:strategy a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "strategy (game theory)"@en ;
+    skos:scopeNote "A player's complete plan of play: what to do at each point where it chooses. byoo's policy is a strategy, possibly adaptive or learned."@en ;
+    dct:source "von Neumann, J. and Morgenstern, O. (1944). Theory of Games and Economic Behavior. Princeton University Press" ;
+    skos:closeMatch byoo:policy .
+ie:public-policy a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "public policy"@en ;
+    skos:scopeNote "What a government or organisation chooses to do. In byoo that sense belongs to governance, as goals and the revisions it adopts; byoo's policy is a player's way of choosing."@en ;
+    dct:source "common usage" ;
+    skos:relatedMatch byoo:goals , byoo:revision .

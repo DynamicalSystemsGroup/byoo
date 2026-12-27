@@ -1,6 +1,6 @@
 # byoo glossary
 
-Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there; section 9 was extended by his ruling at 15:47. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Approved by the chief engineer on 27 Dec 2026 at 15:25, as byoo's vocabulary from Mission 3 on (`work-packages/MISSION-2-decisions.md`). It changes only by his ruling, recorded there; section 9 was extended by his ruling at 15:47, and *policy* added by his ruling at 16:25. Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -77,6 +77,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **listing** | a list | The actions a player may take now, with what it needs to see to choose | narrower |
 | **query** | a question put to a database | A read: looking something up inside the game, in the state of play, the ledger or the listing. It never leaves the game; a question the game cannot answer from inside goes to an oracle | narrower |
 | **playbook** | a set of plays for given situations | The game's guidance for a situation: a markdown file saying what to do, once the state of play, role and stage have narrowed the choices. A person, an assistant or an agent can read it. It is guidance, not rules: the machinery enforces the rules, and the choice stays the player's | narrower |
+| **policy** | a course of action adopted by an organisation | A player's way of choosing: a mapping from what the player sees (the listing and features of the state of play) to a move. The rules say what is allowed; a policy chooses within them. It may be written by hand, follow a playbook, or be learned: a pipeline of classifiers or regressors can be one. The game supplies none; a policy belongs to a player, though a designer may write one for an agent | narrower |
 | **SOP** | a standard operating procedure | What players meet in a situation: the machinery, which enforces the rules through the calls they make, and the playbook, where there is one, which guides their choice | narrower |
 | **machinery** | the working parts | The procedures that turn a player's choice into a resolved move, and an actuation where there is one. Players meet it, with the game's playbooks where it has them, as SOPs. Without it, a game is only a description | narrower |
 
@@ -157,7 +158,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | Word | Why it misleads | Say instead |
 |---|---|---|
 | cause, effect | They are about the world, which byoo does not suppose it can truly know; outside direct actuation, cause is only the mirror of effect | laws of motion, for the game's understanding; actuation, then observation, for what happened |
-| policy | It means different things in public policy, control, AI and software | rules, role, coupling |
+| policy, for the rules or for governance's decisions | In public policy and access control it means what is allowed or what was decided; byoo keeps it for a player's way of choosing | rules, role; goals, revision |
 | ontology | A specialist word, with other senses in philosophy | world model, rules. Kept in the name and in *the ontology the user brings*, in Gruber's broad sense (see *The name*). Its narrower semantic-web sense, an ontology written in RDF Schema or OWL, appears only where a component uses those standards |
 | protocol | It means MCP here, and rules elsewhere | MCP; rules |
 | control (on its own) | It suggests command and control | governance; actuation; controllability |
