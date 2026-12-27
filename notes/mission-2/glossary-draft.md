@@ -53,9 +53,10 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **governance** | Sets the goals, provides resources and authority, adopts revisions, and is accountable for the game in play. Who holds it, and how they decide, is for the user | | command |
 | **game designer** | Writes the game (its world model, rules and measures) and reads the data of play to propose revisions | Works in the game layer | game provider |
 | **custodian** | Provides and secures the game's material side (infrastructure, hookups and security), releases adopted versions, and keeps the event log | | deployer, operator of the system |
-| **player** | Anyone who plays a game through a role. byoo does not prescribe which kind of player one is | Ruled 27 Dec | operator |
+| **player** | Anyone who plays a game through a role: an operator, or an agent acting for its principal. byoo does not prescribe which kind of player one is | Ruled 27 Dec | operator |
 | **operator** | A human player | | |
-| **agent** | A machine player | A game may separate what operators and agents can do through its roles | |
+| **agent** | A machine player. Every agent has a principal | A game may separate what operators and agents can do through its roles | |
+| **principal** | Who an agent acts for, and who is accountable for what it does. Either the organisation as a whole, in which case the custodian provides the agent and is its **handler**, or an operator who brings the agent, such as an AI assistant | The principal-agent pair is the atom of play. Most operators are expected to play with an assistant | |
 | **mandate** | Governance's versioned goals, resources and authorities, given to the game designer and the custodian | Ostrom's constitutional level, set outside byoo | |
 | **reporting** | What the game designer gives governance: read-only, rolled-up views of play | | reporting pipeline |
 
