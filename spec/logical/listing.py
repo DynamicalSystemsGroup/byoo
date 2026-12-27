@@ -18,12 +18,14 @@ parameters unknown (G-11), and the step's own check of a proposal still refuses 
 
 from __future__ import annotations
 
-from collections.abc import Mapping
+import copy
+from collections.abc import Callable, Mapping
 
 from functional import base as ex
 from functional.base import PERMIT, Act, Shock
 from functional.evaluate import Evaluator
 
+from logical import binding as bound
 from logical import components
 from logical.components import Row, Rows
 from logical.declarations import A_Y, SIGMA
@@ -44,6 +46,26 @@ def _value(
     if k == SIGMA:
         return dict(positions) if case is None else positions[case]
     return held.y if k == "y" else seen.get((case, k))
+
+
+def _reading(observe: Callable) -> Callable:
+    """The filling of observe that a listing reads through, leaving every sensor's memory as it is (I-5).
+
+    A look at a sensor is not free: it consumes the news (W-53), a clock counts its reads, a fault keeps what it
+    froze or draws from its generator. The simulator's observe is :func:`logical.binding.observe` over its
+    sensors, so the listing reads through that same filling over copies of them, which share the plant they
+    read and keep their memory apart: the originals are never looked at. A filling not made by it (a real
+    source's) is the caller's own, and is read as given.
+    """
+    code, cells = getattr(observe, "__code__", None), getattr(observe, "__closure__", None)
+    if code is None or cells is None or code.co_filename != bound.observe.__code__.co_filename:
+        return observe
+    kept = dict(zip(code.co_freevars, (c.cell_contents for c in cells), strict=True))
+    if not {"decl", "sensors", "afforded"} <= kept.keys():
+        return observe
+    shared = {id(s.plant): s.plant for s in kept["sensors"] if getattr(s, "plant", None)}
+    apart = tuple(copy.deepcopy(s, dict(shared)) for s in kept["sensors"])
+    return bound.observe(kept["decl"], apart, kept["afforded"])
 
 
 def evaluate(binding: components.Declared, state: Mapping[str, object], credential: str) -> Rows:
@@ -69,7 +91,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     if who["verdict"].status != "permit":
         return Rows(None, held.n, ())
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
-    observe, rows = binding.binds["observe"], []
+    observe, rows = _reading(binding.binds["observe"]), []
     for case in sorted(held.sigma):
         at = held.sigma[case]
         stage = at.stage if at else None
