@@ -1,0 +1,150 @@
+"""A listing's rows carry the verdict, the warnings and the estimate of their action (WP14d-U26; spec 4.10, FA-1 item 2).
+
+A row is computed by the act's own blocks, intake to rule check, and stops before decide (spec 4.10). Rows are
+for the actor's parameters unknown (G-11), so a row's verdict is the step's decision on the action proposed with no
+parameter values, on the same state; its estimate is the one the step's loss blocks give for it. Twenty rows, drawn
+at random over letters, eligibility, the game and tuning, are each compared with the real step run on that
+proposal.
+"""
+
+from __future__ import annotations
+
+import random
+from dataclasses import fields
+
+from functional.base import PERMIT, Act, Estimated, Permit, Refusal, Shock
+from functional.evaluate import Evaluator
+from functional.examples import eligibility as fe
+from functional.examples import game as fg
+from logical import listing, processors
+from logical.components import BASE
+from logical.examples import eligibility as le
+from test_logical_example_eligibility import AMEND as E_AMEND
+from test_logical_example_eligibility import SAME
+from test_logical_example_eligibility import ask as e_ask
+from test_logical_example_game import Reduced
+from test_logical_example_game import ask as g_ask
+from test_logical_fa1_crew_loop import TOKEN as TUNING_TOKEN
+from test_logical_fa1_crew_loop import Run as TuningRun
+from test_logical_fa1_crew_loop import world as tuning_world
+from test_logical_fa1_invariants import TO_DRAFTING, machine, play
+
+
+def letters():
+    x = play(TO_DRAFTING)
+    return [(machine()[1], x, who) for who in ("rae", "dov", "sol")]
+
+
+def eligibility():
+    new = fe.Board()
+    binding = le.board(new, le.eligibility())
+    x, _ = Evaluator(binding, **BASE).step(fe.initial(), e_ask(*E_AMEND))
+    noop, _ = Evaluator(binding, **BASE).step(
+        fe.initial(), e_ask("ivy", "amend", "p1", {"draft": SAME})
+    )
+    rows = [(binding, x, who) for who in ("ivy", "oto")]
+    return [
+        *rows,
+        (binding, fe.initial(), "ivy"),
+        (binding, noop, "ivy"),
+    ]  # the no-op amendment warns
+
+
+def game():
+    binding = Reduced().binding()
+    ev, x = Evaluator(binding, **BASE), fg.x0()
+    for move in [("ana", "take", "c1"), ("ana", "fix", "c1", {"defects": 0}), ("bo", "take", "c2")]:
+        x, _ = ev.step(x, g_ask(*move))
+    return [(binding, x, who) for who in ("ana", "bo", "cy")]
+
+
+def tuning():
+    run = TuningRun(tuning_world())
+    run.interval()
+    run.adjust(3.0)
+    return [(run.binding, run.x, TUNING_TOKEN)]
+
+
+SCENARIOS = {"letters": letters, "eligibility": eligibility, "game": game, "tuning": tuning}
+
+
+def listed():
+    """Every (scenario, binding, state, credential, row) the four classes' states give."""
+    out = []
+    for name, make in SCENARIOS.items():
+        for binding, x, who in make():
+            cred = who if who.startswith("tok-") else f"tok-{who}"
+            out += [(name, binding, x, cred, r) for r in listing.evaluate(binding, x, cred).rows]
+    return out
+
+
+ROWS = listed()
+
+
+def proposed(binding, x, cred, row):
+    """The step's decision on the row's action proposed with no parameter values, on the same state."""
+    given = {
+        "request": {"credential": cred, "draft": Act(row.action, row.case, {})},
+        "disturbance input": {"disturbance": Shock()},
+    }
+    _, v = Evaluator(binding, **BASE).step(x, given)
+    return v
+
+
+def test_a_row_carries_a_verdict_warnings_and_an_estimate():
+    assert [f.name for f in fields(listing.Row)][-3:] == ["verdict", "warnings", "estimate"]
+
+
+def test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows():
+    kinds = {type(r.verdict) for *_, r in ROWS}
+    assert kinds == {Permit, Refusal}
+    assert any(r.warnings for *_, r in ROWS)
+    assert any(isinstance(r.estimate, Estimated) for *_, r in ROWS)
+
+
+def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_proposed():
+    pick = random.Random(26).sample(ROWS, 20)
+    for name, binding, x, cred, row in pick:
+        v = proposed(binding, x, cred, row)
+        step_says = v["decide.decision"]
+        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+            continue  # the proposal with no values is malformed for the step's intake; the row has no values to check
+        assert row.verdict == step_says, (name, row.action, row.case)
+        assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
+        if isinstance(row.verdict, Refusal):
+            assert row.verdict.refusals, (name, row.action)  # the reasons
+        est = v["loss evaluation.estimate"]
+        assert row.estimate == (est if isinstance(est, Estimated) else None), (name, row.action)
+
+
+def test_every_row_the_step_does_not_refuse_at_intake_gives_the_steps_decision():
+    checked = 0
+    for name, binding, x, cred, row in ROWS:
+        step_says = proposed(binding, x, cred, row)["decide.decision"]
+        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+            continue
+        assert row.verdict == step_says, (name, row.action, row.case)
+        checked += 1
+    assert checked >= 20
+
+
+def test_an_estimate_equals_the_value_of_the_processors_queries_and_estimate():
+    seen = 0
+    for _, binding, x, cred, row in ROWS:
+        if row.estimate is None:
+            continue
+        d, u = binding.decl, Act(row.action, row.case, {})
+        sensed = listing._reading(binding.binds["observe"])(
+            {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}
+        )
+        q = processors.queries_for(d, sensed["positions"], sensed["observation"], u)
+        raw = binding.binds["oracle calls"]({"queries": q})["raw"]
+        assert row.estimate == processors.estimate(d, raw.now, raw.as_if, raw.reads)
+        seen += 1
+    assert seen
+
+
+def test_an_action_not_granted_to_the_actor_is_still_absent_from_the_listing():
+    binding, x, _ = letters()[0]
+    rae = {(r.action, r.case) for r in listing.evaluate(binding, x, "tok-rae").rows}
+    assert not any(a in ("sign", "finish", "write") for a, _ in rae)

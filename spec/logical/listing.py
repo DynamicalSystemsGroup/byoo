@@ -68,6 +68,54 @@ def _reading(observe: Callable) -> Callable:
     return bound.observe(kept["decl"], apart, kept["afforded"])
 
 
+def _checked(
+    binding: components.Declared,
+    u: Act,
+    who: Mapping[str, object],
+    roles: object,
+    sensed: Mapping[str, object],
+) -> tuple[ex.Permit | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None]:
+    """The step's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
+
+    Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
+    check, then for a write with a rule the loss inputs, the oracle calls, the loss evaluation and the rule check.
+    An execute is not run, since a run is the processor's. The measurement's losses go to the decision, as in the step. The proposal has no
+    parameter values (G-11), so intake, which checks them, is not run; the step's intake still checks a real one.
+    """
+    fills, d = binding.filling.fills, binding.decl
+
+    def run(block: str, given: Mapping[str, object], null: Mapping[str, object]) -> Mapping:
+        fill = fills[block]
+        return fill(given) if callable(fill) else null
+
+    ins = {"proposal": u, "positions": sensed["positions"], "roles": roles}
+    role = run("role check", ins, {"verdict": PERMIT})["verdict"]
+    state = run("state check", {**sensed, "proposal": u}, {"verdict": PERMIT})["verdict"]
+    after = ex.ended(role, state) or PERMIT
+    a = d.action(u.action)
+    estimate = rule = losses = None
+    if u.action == A_Y or (a is not None and a.kind == "write" and a.rule):
+        q = run("loss inputs", {**ins, "after": after, **sensed}, {"queries": None})["queries"]
+        raw = binding.binds["oracle calls"]({"queries": q})["raw"]
+        out = run("loss evaluation", {"raw": raw}, {"estimate": None, "losses": None})
+        estimate, losses = out["estimate"], out["losses"]
+        if u.action != A_Y:
+            rule = run("rule check", {"proposal": u, "estimate": estimate}, {"verdict": PERMIT})
+            rule = rule["verdict"]
+    decided = components.BASE["base"]["decide"](
+        {
+            "proposal": u,
+            "intake": PERMIT,
+            "identity": who["verdict"],
+            "role": role,
+            "state": state,
+            "rule": PERMIT if rule is None else rule,
+            "losses": losses,
+        }
+    )["decision"]
+    return decided, state.warnings, estimate if isinstance(estimate, ex.Estimated) else None
+
+
 def evaluate(binding: components.Declared, state: Mapping[str, object], credential: str) -> Rows:
     """The listing of the actor holding ``credential``, on the state carried in: listing evaluation.
 
@@ -103,10 +151,17 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
             )
             seen = sensed["observation"] or {}
             vals = {k: _value(k, case, held.sigma, held, seen) for k in sorted(d.rel(a.name))}
-            rows.append(Row(a.name, case, tuple(sorted(a.params)), vals))
+            u = Act(a.name, case)
+            verdict, warnings, estimate = _checked(binding, u, who, roles, sensed)
+            rows.append(
+                Row(a.name, case, tuple(sorted(a.params)), vals, verdict, warnings, estimate)
+            )
     if d.metric is not None and d.holds(roles, A_Y, None):
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
-        rows.append(Row(A_Y, None, (), vals))
+        u = Act(A_Y, None)
+        sensed = observe({"proposal": u, "after": PERMIT, "held": held, "world": world})
+        verdict, warnings, estimate = _checked(binding, u, who, roles, sensed)
+        rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate))
     return Rows(who["actor"], held.n, tuple(rows))
 
 
