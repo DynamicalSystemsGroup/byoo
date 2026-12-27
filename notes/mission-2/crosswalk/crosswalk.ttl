@@ -124,7 +124,7 @@ byoo:permissionless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabe
 byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "memoryless"@en ;
     skos:definition "A game that keeps no ledger: records exist, but none is reduced to a record of its trajectory."@en .
 byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "unquantified"@en ;
-    skos:definition "A game whose goals are not rolled up into metrics; so not a potential game, sometimes by choice."@en .
+    skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game, sometimes by choice."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
     skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
 
@@ -263,7 +263,7 @@ ce:control a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "control"@e
     dct:source "Wiener, N. (1948). Cybernetics: Or Control and Communication in the Animal and the Machine. MIT Press and Wiley" ;
     skos:relatedMatch byoo:actuation , byoo:governance .
 ce:potential-game a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "potential game"@en ;
-    skos:scopeNote "A game whose players' incentives align with one shared function. byoo's games are designed to be potential games, whatever the players intend."@en ;
+    skos:scopeNote "A game whose players' incentives align with one shared function. byoo's metrics make a game interpretable as a potential game, whatever the players intend."@en ;
     dct:source "Marden, J. R. and Shamma, J. S. (2018). Game Theory and Control. Annual Review of Control, Robotics, and Autonomous Systems 1: 105-134. doi:10.1146/annurev-control-060117-105102" ;
     skos:broadMatch byoo:game .
 
