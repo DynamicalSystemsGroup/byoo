@@ -200,7 +200,8 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | proposal | move |
 | permit | admissible and permissible |
 | finding | the fault a refusal names |
-| plant | the fieldsite; in test support, an emulated hookup |
-| seat, knob | the listing, and what a player sees with it |
-| surface | the MCP and command-line adapter |
+| plant | the world; in test support, the emulated world behind emulated hookups |
+| seat | a role at a stage, whose view is the listing |
+| knob | action |
+| surface, for the MCP and command-line adapter | the MCP and command-line adapter; *governance surface* is unaffected |
 | tier, waiver | none: a guard's strength (MUST, SHOULD) and a warning |

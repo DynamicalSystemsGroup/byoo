@@ -1,6 +1,6 @@
 # Code inventory against the draft Mission 3
 
-Read-only inventory of 27 Dec 2026, 15:41, at `a7d64bc4` on `dev`, against the draft `MISSION-3.md` (G1 to G9, D-1 to D-11, R-1 to R-17). It feeds the pruning list (D-1, R-1) and R-16: each unit that builds the base starts from what is listed here. Nothing here is approved.
+Read-only inventory of 27 Dec 2026, 15:41, at `a7d64bc4` on `dev`, against the draft `MISSION-3.md` (G1 to G9, D-1 to D-11, R-1 to R-17). It feeds the pruning list (D-1, R-1) and R-16: each unit that builds the base starts from what is listed here. Nothing here is approved. Its phase numbers and its list of retired names predate the 15:47 revision of the draft: the contract changes it places in phase 2 are now phase 3's, and glossary section 9 has since gained the code's own names.
 
 **How to read it.**
 - **Lines** are newline counts (`wc -l`) of non-test `.py` files, unless a row says otherwise. Test lines are in section 4 only.

@@ -19,7 +19,7 @@ Every game is a dynamic game. A game fills slots with components that meet each 
 
 The base supplies the machinery that resolves moves, the slot contracts, and the hookup contracts through which a game takes readings from the world and actuates it. The user brings the rest. Governance gives a game its purpose, and the custodian gives it its facilities; the designer builds the game, and players, people and agents, play it.
 
-Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on mission, the context of use is carved out of the design, and the records and specification take the glossary's words (his ruling of 27 Dec). The first mission's engine is deleted in that pruning: referenced, not retained (his rulings of 27 Dec). This is not a blank sheet: two missions have iterated quickly towards this deliverable, and Mission 3 learns from that code and reuses what fits. The new base is built from the specification, taking working code from the engine and the specification wherever it meets the corrected contracts, tested against games played in test, and documented for its four audiences.
+Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on mission, the context of use is carved out of the design, and the records and specification take the glossary's words (his ruling of 27 Dec). The first mission's engine is deleted in that pruning: referenced, not retained (his rulings of 27 Dec). This is not a blank sheet: two missions have iterated quickly towards this deliverable. The new base is built from the specification, taking working code from the engine and the specification wherever it meets the corrected contracts, tested against games played in test, and documented for its four audiences.
 
 ## Stakeholders
 
@@ -55,10 +55,10 @@ A designer writes a game in a folder outside byoo, from the glossary and the gui
 - **G4. Slots behind contracts.** Each slot's contract is stated once, assumes no representation, and is met by any component that conforms. Only an ill-formed game is refused, naming the slot and the fault.
 - **G5. Machinery that resolves moves.** Queries, writes and executes; typed results (refused, stale, applied, applied and actuated, each with any warning); readings that carry their source; actuations that are qualified and return a receipt.
 - **G6. Contracts tested by play.** Games played in test find where the slot and hookup contracts are wrong before the base is built, and the contracts are corrected first.
-- **G7. A thin core.** The core, which is the base without its MCP and command-line adapter, imports no library of a representation, a surface or a standard tool; such tools are components' own dependencies.
+- **G7. A thin core.** The core, which is the base without its MCP and command-line adapter, imports no library of a representation, an adapter (MCP or command line) or a standard tool; such tools are components' own dependencies.
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
-- **G10. A lean stack, chosen by study.** Existing tools are used where they fit, as components' dependencies, and kept out of the core; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
+- **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
 
 ## Non-goals
 
@@ -76,15 +76,15 @@ As in Mission 2: the chief engineer is product owner; the ACE holds package scop
 | Phase | Work | Output | Gate |
 |---|---|---|---|
 | 0. Opening | Pruning (the closing plan's WP18), the engine with it; the carve-back (WP19); the vocabulary applied to records and specification (WP20); the documentation site's scope (WP21) | D-1 to D-4 | ACE; **M6**, his merge |
-| 1. Research sprint | Existing tools and standards for each slot and hookup, and for what the code inventory found missing (receipts, playbooks, the result kinds, the logging hookup, the documentation build, the image); what the inventory says to reuse | D-12 | ACE |
+| 1. Research sprint | Existing tools and standards for each slot and hookup, and for what the code inventory found missing (receipts, playbooks, the logs' interface, the image); what the inventory says to reuse | D-12 | ACE |
 | 2. Games in test | Games played in test against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
-| 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
+| 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
 | 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
-| 5. Examples | A short research and design sprint, then the examples (G8) | D-8 | ACE |
-| 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 | ACE |
+| 5. Examples | A short research and design sprint, then the examples (G8) | D-8 | ACE accepts the sprint's design, then the phase |
+| 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 | ACE accepts the sprint's design, then the phase |
 | 7. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
 
-No phase jumps to code: research and design come first, and code starts only once its phase's design is accepted (R-18). Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
+No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and the opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
 
 ## Deliverables
 
@@ -95,13 +95,13 @@ No phase jumps to code: research and design come first, and code starts only onc
 | D-3 | **The vocabulary applied** to records and specification, with a check that fails on any retired name | G3 |
 | D-4 | **The documentation site's scope**: its information architecture by audience and what is generated | G9 |
 | D-5 | **Games-in-test record**: the games played, and each place a contract proved wrong | G6 |
-| D-6 | **Design record**: the corrected contracts, each slot's and hookup's, with invariants and version; the component trade studies | G4, G5, G6, G10 |
-| D-7 | **The base**, implementing D-6 and serving each game through MCP and a command line, with an image definition | G4, G5, G7 |
+| D-6 | **Design record**: the corrected contracts, each slot's and hookup's, with invariants and version; the component trade studies; and the designs of phases 5 and 6's opening sprints | G4, G5, G6, G10 |
+| D-7 | **The base**, implementing D-6 and serving each game through MCP and a command line, with an image definition | G3, G4, G5, G7 |
 | D-8 | **Examples** covering every slot, the named game profiles, the three actions and couplings | G8 |
-| D-9 | **The documentation site**, with its generated API reference, glossary and crosswalk | G9 |
+| D-9 | **The documentation site**, with its generated API reference, glossary and crosswalk | G3, G9 |
 | D-10 | **Simplicity record**: the base against the first mission's engine | G7 |
 | D-11 | **Front doors**: `README.md` and `AGENTS.md`, short and current | G9 |
-| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each | G6, G10 |
+| D-12 | **Research record**: the existing tools and standards for each slot and hookup, and for each gap, with what byoo takes from each; and the research of phases 5 and 6's opening sprints | G6, G10 |
 
 ## Requirements
 
@@ -109,21 +109,21 @@ No phase jumps to code: research and design come first, and code starts only onc
 |---|---|---|
 | R-1 | The paths in the closing plan's section 3 (its repository paragraph), `src/byoo`, `packages/byoo-surface` and the tests that go with them are gone; the deletions are listed with their commits; CI is green after the pruning | A path check against that list; CI |
 | R-2 | byoo has one binding, with no mode, seal or flag that tells a test from a fieldsite; emulated hookups exist only under test support and the examples | An import-graph test; a search for mode flags |
-| R-3 | Code, records, specification and documentation use the glossary's words: no retired name from its section 9 and no word from its avoid list (section 8) remains, outside history and the decisions files | A check that fails on the plain names and avoided words; a fresh vocabulary review at each gate for the names retired in one sense only (answer, oracle, query) |
+| R-3 | Code, records, specification and documentation use the glossary's words: no retired name from its section 9 and no word from its avoid list (section 8) remains, outside history and the decisions files | A check that fails on the retired code identifiers (such as `step`, `land`, `observe`, `Outcome`, `ClassDecl`, `Plant`, `.logging`); a fresh vocabulary review at each gate for the avoided words and for every name retired in one sense only (answer, outcome, oracle, query, class, instance, logging, loss, surface, permit, finding, plant, proposal, tier) |
 | R-4 | A game is assembled from components in slots: a world model and rules required; roles, metrics, a ledger, playbooks and couplings optional; only an ill-formed game is refused, naming the slot and the fault | Contract tests; one example for each of a bare game, a permissionless, an unquantified and a memoryless game, and a full game |
-| R-5 | Every move resolves to a typed result: refused, stale, applied, or applied and actuated, each with any warning; a query changes nothing, and returns the listing with the playbook's guidance where there is one | Contract tests planting each result; a listing on a full example |
+| R-5 | Every move resolves to a typed result: refused, stale, applied, or applied and actuated, each with any warning; a query changes nothing; a query of the listing returns it, with the playbook's guidance where there is one | Contract tests planting each result; a listing on a full example |
 | R-6 | Readings carry their source and time; an actuation carries the move and player it serves, what was asked and when, and returns a receipt; only an applied write that is not stale can actuate | Tests with emulated hookups |
 | R-7 | Couplings are three-valued, with schemas; a fact that cannot be determined never counts as false | Tests planting each value |
-| R-8 | Where a game has metrics, each has an acceptable range, the envelope can be checked against each acceptable range, and the potential is computable; a game without metrics runs, with no envelope | Tests on an unquantified and a full example |
+| R-8 | Where a game has metrics, each has an acceptable range, whether play is within the envelope can be checked, metric by metric, and the potential is computable; a game without metrics runs, with no envelope | Tests on an unquantified and a full example |
 | R-9 | Where a game has a ledger, it records each move, by whom and why, its result and any actuation; with the version of the game in force, it proves which rules applied to each move | A test reconstructing the version in force for each move |
 | R-10 | The roles slot holds players' identity, or identity is inherited from the tools the game acts on; a permissionless game checks admissibility only | Tests for each case |
 | R-11 | Each game is served through MCP and a command line over the same interface, from an image definition built locally | Each example served and built in CI |
-| R-12 | The core imports no library of a representation, a surface or a standard tool; it has fewer lines than the first mission's engine at M3 (14,998 in `src/byoo` at `5dc1b1a0`) and no more runtime dependencies | An import-graph test; the count script |
+| R-12 | The core imports no library of a representation, an adapter or a standard tool; it has fewer lines than the first mission's engine at M3 (14,998 in `src/byoo` at `5dc1b1a0`) and no more runtime dependencies | An import-graph test; the count script |
 | R-13 | A designer writes a game outside the repository with no change to byoo; any game runs as two deployments side by side, with separate state, and ledgers where kept | A game in a temporary folder; two deployments of one example |
 | R-14 | The package follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API; the site builds strictly with MkDocs, Material and mkdocstrings, and the examples in it run as tests | Docstring lint; a strict build in CI; the guides' tests |
 | R-15 | From phase 3 on, each change to a slot or hookup contract goes to the chief engineer | `git log` of the contracts against the decisions file |
 | R-16 | Each unit that builds the base, the games in test or the examples starts from what exists: its brief names what it reuses or learns from the first mission's engine (at the reference commits) and from the specification, or says why nothing fits | The briefs, at each gate |
-| R-17 | The base emits its logs to the custodian's tooling through a hookup, and keeps no log store of its own *(default)* | A test with an emulated logging hookup |
+| R-17 | The base emits its logs to the custodian's tooling, and keeps no log store of its own *(default)* | A test with an emulated log sink |
 | R-18 | No code for the base, the examples or the documentation site starts before its phase's design is accepted; each new runtime dependency comes from a recorded trade study naming the alternatives, its upkeep, and why a lighter tool or own code would not do | First code commits against the design acceptances in the decisions file; the trade studies in D-6 |
 
 ## Definitions
@@ -140,7 +140,7 @@ No phase jumps to code: research and design come first, and code starts only onc
 - Mission 3's decisions go in `work-packages/MISSION-3-decisions.md`; Mission 2's file stays as its record.
 - The approved glossary moves from `notes/mission-2/` to the documentation source in phase 0, with its crosswalk; the first mission's `glossary.yaml` goes in the pruning.
 - The closing plan's examples (E1 to E11), recast in the glossary's words, are the starting list for D-8, cut to those that each show something the others do not.
-- The emulated hookups, their faults and the seat views of Mission 2's design move to test support, the examples and a documentation generator, as the closing plan proposes.
+- The emulated hookups, their faults and the listing views (`seats.py`) of Mission 2's design move to test support, the examples and a documentation generator, as the closing plan proposes.
 - Interface standards (RDF and SHACL, statecharts, scikit-learn metrics, CloudEvents, Casbin, OpenTelemetry) are components' dependencies, never the core's.
 - The non-goals marked *(default)*.
 
