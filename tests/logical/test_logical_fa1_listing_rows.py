@@ -10,7 +10,7 @@ proposal.
 from __future__ import annotations
 
 import random
-from dataclasses import fields
+from dataclasses import fields, replace
 
 from functional.base import PERMIT, Act, Estimated, Permit, Refusal, Shock
 from functional.evaluate import Evaluator
@@ -91,6 +91,21 @@ def proposed(binding, x, cred, row):
     return v
 
 
+def without_the_rule(v, row):
+    """The step's decision on the proposal with the rule held out: the grant, the identity and the guards alone."""
+    return BASE["base"]["decide"](
+        {
+            "proposal": Act(row.action, row.case, {}),
+            "intake": PERMIT,
+            "identity": v["identify.verdict"],
+            "role": v["role check.verdict"],
+            "state": v["state check.verdict"],
+            "rule": PERMIT,
+            "losses": None,
+        }
+    )["decision"]
+
+
 def has_values(binding, row):
     """Whether the action's declared write values come from its parameters, which a row has none of."""
     a = binding.decl.action(row.action)
@@ -143,6 +158,10 @@ def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_
         step_says = v["decide.decision"]
         if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
             continue  # the proposal with no values is malformed for the step's intake; the row has no values to check
+        if has_values(
+            binding, row
+        ):  # a row's values come from parameters: the rule is not evaluated
+            step_says = without_the_rule(v, row)
         assert row.verdict == step_says, (name, row.action, row.case)
         assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
         if isinstance(row.verdict, Refusal):
@@ -157,9 +176,14 @@ def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_
 def test_every_row_the_step_does_not_refuse_at_intake_gives_the_steps_decision():
     checked = 0
     for name, binding, x, cred, row in ROWS:
-        step_says = proposed(binding, x, cred, row)["decide.decision"]
+        v = proposed(binding, x, cred, row)
+        step_says = v["decide.decision"]
         if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
             continue
+        if has_values(
+            binding, row
+        ):  # the rule is not evaluated for a row whose values come from parameters
+            step_says = without_the_rule(v, row)
         assert row.verdict == step_says, (name, row.action, row.case)
         checked += 1
     assert checked >= 20
@@ -186,3 +210,30 @@ def test_an_action_not_granted_to_the_actor_is_still_absent_from_the_listing():
     binding, x, _ = letters()[0]
     rae = {(r.action, r.case) for r in listing.evaluate(binding, x, "tok-rae").rows}
     assert not any(a in ("sign", "finish", "write") for a, _ in rae)
+
+
+def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_by_grant_and_guards():
+    """The game's ``fix c1`` row: the rule is not run (so no Permit is claimed from it), nor are its loss inputs."""
+    binding, x, who = next(t for t in game() if t[2] == "ana")
+    fills, spied = dict(binding.filling.fills), []
+
+    def spy(block):
+        real = fills[block]
+        fills[block] = lambda given: (spied.append((block, given["proposal"].action)), real(given))[
+            1
+        ]
+
+    for block in ("rule check", "loss inputs"):
+        spy(block)
+    spied_binding = replace(binding, filling=replace(binding.filling, fills=fills))
+    rows = listing.evaluate(spied_binding, x, f"tok-{who}").rows
+    fix = next(r for r in rows if r.action == "fix" and r.case == "c1")
+    assert fix.action == "fix" and fix.estimate is None
+    assert ("rule check", "take") in spied  # the spy sees the rows that do have a rule to run
+    assert not [b for b in spied if b[1] == "fix"]  # nothing of the rule's chain ran for fix
+    v = proposed(binding, x, f"tok-{who}", fix)
+    assert fix.verdict == without_the_rule(
+        v, fix
+    )  # grant and guards alone, as the step's checks give them
+    if isinstance(fix.verdict, Refusal):
+        assert all(src != "rule" for src, *_ in fix.verdict.refusals)
