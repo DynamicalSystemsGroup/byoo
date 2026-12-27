@@ -2,6 +2,15 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Sun 27 Dec 2026, 17:38: U0, U1, U2 and U3a reviewed PASS; waiting on U3a's Linux CI
+
+- **U3a** (delete `tests/close/`, c3e80250): fresh review PASS (one deleted file; collected tests 29,367 to 29,358, the 9 of the file; shards coverage and the checks tier pass). CI run on `ci/WP18-U3a` in progress; it merges on green, then `dev` must be green.
+- **U1** (db8cf897): re-review PASS after the push-back (mutation now caught in whole-file and directory runs).
+- **U0** (55fee8f3): review PASS (22 tests, checks bite on planted false rows, baseline ids equal a fresh collection at P, 1,879 ids).
+- **U2** (0c6d407c count script, 906df5b5 vocabulary check): review PASS for both, with 12 mutations all caught. The vocabulary commit fails 6 tests in `tests/records` and `tests/surface/test_vocabulary.py` (groups U3 deletes), so it merges with U3.
+- **Merge order after U3a is green:** U0, U1, U2's count-script commit, each from a scratch merge on a `ci/` branch; then U3 branched from the result, folding in 906df5b5, and restoring the count-script cross-check in the component-map test (ACE's call).
+- Blockers: none. Rework: U1 once. Deferrals: none.
+
 ## Sun 27 Dec 2026, 17:32: U1 pushed back; U2 reported; merge order changed
 
 - **ACE call:** `dev` is red on the three `tests/close` tests, so nothing merges until it is green. New unit **U3a** (delete `tests/close/`, ahead of U3) is running; then it gets a fresh review and a `ci/` run, merges, and then U0 to U2 merge each on green.
