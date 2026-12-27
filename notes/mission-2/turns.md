@@ -58,8 +58,26 @@ Revised proposal, from the session down:
 
 So *move* becomes the game's unit for both the request and its resolution. In code, `step` would become something like `resolve(move)` at the terminology refactor.
 
-## 5. For his decision
+## 5. Inside the model, and onto the world (his direction)
+
+byoo is a control system, however it is described. The words must keep apart what happens inside the game's model and what acts on the world outside it.
+
+| Direction | Word | What it is | In code today |
+|---|---|---|---|
+| inside the game | **move** | A player's action, resolved by the game. It changes only the **state of play**, the game's model of the world | the request, check and decide |
+| game to world | **actuation** | The game acting on the world through an actuator: code shipped, money moved. Only a carried-out write move actuates, and only if the stale test passes | land |
+| world to game | **observation** | The world reaching the game through a sensor, whether the change was caused by an actuation, a person outside the game, or the world itself | observe |
+
+Four consequences:
+1. **The state of play is not the world.** It is the game's model of the world, kept true by observation. A move changes the model. Only an actuation changes the world, and only an observation shows the result.
+2. **Reads and executes never act on the world.** In the code an execute writes nothing to the world and moves no case (`spec/logical/processors.py`). An oracle answers questions; it does not act.
+3. **The stale test guards the boundary.** Before actuating, the game checks that the facts the move relied on have not changed since they were observed. If they have, it does not actuate.
+4. ***Effect* is dropped.** Actuation is the act; what it changes in the world is known only through observation. The ledger records each move and each actuation, and the observations that came back.
+
+*Actuation* is a control word. It is kept because *actuator* is already a hookup, and the pair sensor and observation, actuator and actuation, reads plainly. Guides gloss it once as "the game acting on the world".
+
+## 6. For his decision
 
 1. Superseded by §4: *move* as the game's unit, which the game *resolves*; *turn* left to its AI sense.
-2. *Effect* for what a carried-out move changes at the fieldsite.
+2. Superseded by §5: *actuation* for the game acting on the world, and *observation* for the world reaching the game; *effect* dropped.
 3. *Outcome* for how a turn ends, with the four kinds in plain words.
