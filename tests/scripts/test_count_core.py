@@ -1,8 +1,10 @@
-"""count_core.py reproduces the M3 simplicity figures and runs on the tree and on a ref."""
+"""count_core.py counts the core and states R-12's limit; it runs on the tree and on a ref, with or without a core.
+
+The first mission's entry-package figures (process modules, per-package lines) are no longer read (WP18 R-7).
+"""
 
 from __future__ import annotations
 
-import importlib.util
 import json
 import os
 import subprocess
@@ -14,14 +16,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "scripts" / "count_core.py"
 M3 = "5dc1b1a0"
-
-
-def _process_modules() -> dict[str, str]:
-    """The script's one table of process modules, read from the script itself."""
-    spec = importlib.util.spec_from_file_location("count_core", SCRIPT)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.PROCESS_MODULES
+LIMIT = 14998  # R-12: the lines in src/byoo at 5dc1b1a0
 
 
 def _has_ref(ref: str) -> bool:
@@ -57,15 +52,8 @@ def test_m3_figures_in_json():
     data = json.loads(done.stdout)
     assert data["core_lines"] == 14998
     assert sorted(data["dependencies"]) == ["pyshacl", "rdflib"]
-    assert {k: v["lines"] for k, v in data["process_modules"].items()} == {
-        "agentic": 258,
-        "light": 255,
-        "heavy": 358,
-    }
-    assert data["process_modules"]["heavy"]["path"] == (
-        "packages/scat-tools/src/scat_tools/process/instance.py"
-    )
-    assert set(data["packages"]) >= {"agentic-entry", "ant-entry", "scat-tools"}
+    assert data["limit_lines"] == LIMIT
+    assert data["core_present"] is True
 
 
 @needs_m3
@@ -75,9 +63,7 @@ def test_m3_figures_in_plain_lines():
     lines = done.stdout.splitlines()
     assert "core_lines 14998" in lines
     assert "dependencies pyshacl rdflib" in lines
-    assert any(l.startswith("process agentic 258 ") for l in lines)
-    assert any(l.startswith("process light 255 ") for l in lines)
-    assert any(l.startswith("process heavy 358 ") for l in lines)
+    assert f"limit_lines {LIMIT}" in lines
 
 
 def test_working_tree_by_default():
@@ -85,8 +71,11 @@ def test_working_tree_by_default():
     assert done.returncode == 0, done.stderr
     data = json.loads(done.stdout)
     assert data["ref"] is None
-    assert data["core_lines"] > 0
-    assert "pyshacl" in data["dependencies"]
+    has_core = any((ROOT / "src/byoo").rglob("*.py"))
+    assert data["core_present"] == has_core
+    assert (data["core_lines"] > 0) == has_core
+    assert data["limit_lines"] == LIMIT
+    assert isinstance(data["dependencies"], list)
 
 
 def test_missing_ref_fails_with_message():
@@ -110,7 +99,6 @@ def test_ref_counts_only_py_files(tmp_path):
         "pyproject.toml": '[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n',
         "src/byoo/core.py": "a = 1\nb = 2\nc = 3\n",
         "src/byoo/shapes.ttl": "one\ntwo\nthree\nfour\nfive\n",
-        **{path: "x = 1\n" for path in _process_modules().values()},
     }
     for path, text in files.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
@@ -123,7 +111,8 @@ def test_ref_counts_only_py_files(tmp_path):
     assert json.loads(done.stdout)["core_lines"] == 3
 
 
-def test_repo_without_packages_fails_with_message(tmp_path):
+def test_repo_without_packages_is_counted(tmp_path):
+    """packages/ is not read: a repo with none is counted, exit 0 (it failed 'not found: packages' before R-7)."""
     repo = tmp_path / "repo"
     files = {
         "pyproject.toml": '[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n',
@@ -132,17 +121,15 @@ def test_repo_without_packages_fails_with_message(tmp_path):
     for path, text in files.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
         (repo / path).write_text(text)
-    done = _run("--repo", str(repo))
-    assert "Traceback" not in done.stderr
-    assert done.stderr == "count_core: not found: packages\n"
-    assert done.returncode == 1
+    done = _run("--repo", str(repo), "--json")
+    assert done.returncode == 0, done.stderr
+    assert json.loads(done.stdout)["core_lines"] == 1
 
 
 def _bare_repo(repo: Path, pyproject: str) -> None:
-    """A folder with a pyproject.toml, a one-line core and an empty packages/."""
+    """A folder with a pyproject.toml and a one-line core."""
     (repo / "src/byoo").mkdir(parents=True)
     (repo / "src/byoo/core.py").write_text("a = 1\n")
-    (repo / "packages").mkdir()
     (repo / "pyproject.toml").write_text(pyproject)
 
 
@@ -217,12 +204,6 @@ def _symlink_loop(tmp: Path, locked: list[Path]) -> list[str]:
     return ["--repo", str(tmp / "loop")]
 
 
-def _package_loop(tmp: Path, locked: list[Path]) -> list[str]:
-    _bare_repo(tmp / "repo", _DEPS.format('["rdflib"]'))
-    os.symlink("loopy", tmp / "repo/packages/loopy")
-    return ["--repo", str(tmp / "repo")]
-
-
 def _pyproject(text: str):
     def setup(tmp: Path, locked: list[Path]) -> list[str]:
         _bare_repo(tmp / "repo", text)
@@ -238,7 +219,6 @@ UNREADABLE = [
     ("repo-too-long", lambda t, _: ["--repo", str(t / "/".join(["d" * 200] * 30))], "--repo"),
     ("repo-long-component", lambda t, _: ["--repo", str(t / ("c" * 300))], "--repo"),
     ("repo-symlink-loop", _symlink_loop, "--repo"),
-    ("package-symlink-loop", _package_loop, "packages"),
     ("deps-string", _pyproject(_DEPS.format('"foo bar"')), "pyproject.toml"),
     ("deps-empty-name", _pyproject(_DEPS.format('[""]')), "pyproject.toml"),
     ("deps-no-name", _pyproject(_DEPS.format('[">=1"]')), "pyproject.toml"),
@@ -271,20 +251,18 @@ def test_unreadable_input_fails_with_one_line(tmp_path, locked, setup, part):
 
 
 def _full_repo(repo: Path) -> None:
-    """A folder the script counts with exit 0: a core, the process modules and one more package."""
+    """A folder the script counts with exit 0: a core of two files, one of them below a folder."""
     files = {
         "pyproject.toml": '[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n',
         "src/byoo/core.py": "a = 1\n",
         "src/byoo/inner/deep.py": "b = 2\n",
-        "packages/other/src/other/mod.py": "c = 3\n",
-        **{path: "x = 1\n" for path in _process_modules().values()},
     }
     for path, text in files.items():
         (repo / path).parent.mkdir(parents=True, exist_ok=True)
         (repo / path).write_text(text)
 
 
-UNLISTABLE = ["src/byoo", "src/byoo/inner", "packages/other/src", "packages/other/src/other"]
+UNLISTABLE = ["src/byoo", "src/byoo/inner"]
 
 
 @pytest.mark.parametrize("folder", UNLISTABLE)
@@ -352,8 +330,7 @@ def test_ref_with_unenterable_repo_names_repo(tmp_path, locked, mode):
 
 
 DENIED = [
-    ("packages/other", 0o000),
-    ("packages/other", 0o644),
+    ("src/byoo/inner", 0o000),
     ("src/byoo/inner", 0o644),
 ]
 
@@ -376,10 +353,10 @@ def test_unenterable_folder_fails_with_one_line(tmp_path, locked, folder, mode):
     assert done.returncode == 1
 
 
-def test_dangling_py_link_in_a_package_fails_with_one_line(tmp_path):
+def test_dangling_py_link_in_the_core_fails_with_one_line(tmp_path):
     repo = tmp_path / "repo"
     _full_repo(repo)
-    link = "packages/other/src/other/dangling.py"
+    link = "src/byoo/inner/dangling.py"
     os.symlink("no-such-target.py", repo / link)
     done = _run("--repo", str(repo))
     assert "Traceback" not in done.stderr
@@ -390,38 +367,6 @@ def test_dangling_py_link_in_a_package_fails_with_one_line(tmp_path):
     assert done.returncode == 1
 
 
-SRC_WITHOUT_PY = [
-    ("empty-src-tree", {}, []),
-    ("non-py-src-tree", {"notes.txt": "one\ntwo\n"}, []),
-    ("non-py-src-ref", {"notes.txt": "one\ntwo\n"}, ["--ref", "HEAD"]),
-]
-
-
-@pytest.mark.parametrize(
-    ("files", "ref"), [c[1:] for c in SRC_WITHOUT_PY], ids=[c[0] for c in SRC_WITHOUT_PY]
-)
-def test_package_whose_src_holds_no_py_is_not_reported(tmp_path, files, ref):
-    """A package is reported only when its src holds a `.py` file, in the tree and at a ref alike."""
-    repo = tmp_path / "repo"
-    _full_repo(repo)
-    src = repo / "packages/bare/src"
-    src.mkdir(parents=True)
-    for name, text in files.items():
-        (src / name).write_text(text)
-    if ref:
-        _git(repo, "init", "-q")
-        _git(repo, "add", "-A")
-        _git(repo, "commit", "-q", "-m", "fixture")
-    expected = {"other", "scat-tools", "agentic-entry", "ant-entry"}
-    plain = _run("--repo", str(repo), *ref)
-    assert plain.returncode == 0, plain.stderr
-    named = {l.split()[1] for l in plain.stdout.splitlines() if l.startswith("package ")}
-    assert named == expected
-    done = _run("--repo", str(repo), *ref, "--json")
-    assert done.returncode == 0, done.stderr
-    assert set(json.loads(done.stdout)["packages"]) == expected
-
-
 CORE_WITHOUT_PY = [
     ("empty-core-tree", {}, []),
     ("non-py-core-tree", {"shapes.ttl": "one\ntwo\n"}, []),
@@ -430,12 +375,11 @@ CORE_WITHOUT_PY = [
 ]
 
 
-@pytest.mark.parametrize("output", [[], ["--json"]], ids=["text", "json"])
 @pytest.mark.parametrize(
     ("files", "ref"), [c[1:] for c in CORE_WITHOUT_PY], ids=[c[0] for c in CORE_WITHOUT_PY]
 )
-def test_core_that_holds_no_py_is_not_found(tmp_path, files, ref, output):
-    """A core with no `.py` under it cannot be measured: not found, in the tree and at a ref alike."""
+def test_core_that_holds_no_py_is_no_core_yet(tmp_path, files, ref):
+    """A core with no `.py` under it is no core: reported as such, counted zero, exit 0, tree and ref alike."""
     repo = tmp_path / "repo"
     _full_repo(repo)
     (repo / "src/byoo/core.py").unlink()
@@ -447,39 +391,43 @@ def test_core_that_holds_no_py_is_not_found(tmp_path, files, ref, output):
         _git(repo, "init", "-q")
         _git(repo, "add", "-A")
         _git(repo, "commit", "-q", "-m", "fixture")
-    done = _run("--repo", str(repo), *ref, *output)
-    assert "Traceback" not in done.stderr
-    assert done.stdout == ""
-    assert done.stderr == "count_core: not found: src/byoo" + (" at HEAD" if ref else "") + "\n"
-    assert done.returncode == 1
+    done = _run("--repo", str(repo), *ref)
+    assert done.returncode == 0, done.stderr
+    assert done.stderr == ""
+    assert "core_lines 0" in done.stdout.splitlines()
+    assert "no core yet" in done.stdout
+    data = json.loads(_run("--repo", str(repo), *ref, "--json").stdout)
+    assert data["core_lines"] == 0 and data["core_present"] is False
 
 
 def _link_to_folder(repo: Path) -> str:
-    (repo / "packages/bare/notes").mkdir(parents=True)
-    (repo / "packages/bare/notes/readme.txt").write_text("one\n")
-    (repo / "packages/bare/src").mkdir()
-    os.symlink("../notes", repo / "packages/bare/src/sd.py")
-    return "packages/bare/src/sd.py"
+    (repo / "notes").mkdir()
+    (repo / "notes/readme.txt").write_text("one\n")
+    os.symlink("../../notes", repo / "src/byoo/sd.py")
+    return "src/byoo/sd.py"
 
 
 def _live_py_link(repo: Path) -> str:
-    os.symlink("mod.py", repo / "packages/other/src/other/alias.py")
-    return "packages/other/src/other/alias.py"
+    os.symlink("core.py", repo / "src/byoo/inner/alias.py")
+    return "src/byoo/inner/alias.py"
 
 
 def _dangling_py_link(repo: Path) -> str:
-    os.symlink("no-such-target.py", repo / "packages/other/src/other/dangling.py")
-    return "packages/other/src/other/dangling.py"
+    os.symlink("no-such-target.py", repo / "src/byoo/inner/dangling.py")
+    return "src/byoo/inner/dangling.py"
 
 
-def _src_is_a_link(repo: Path) -> str:
-    (repo / "packages/bare/real").mkdir(parents=True)
-    (repo / "packages/bare/real/mod.py").write_text("d = 4\n")
-    os.symlink("real", repo / "packages/bare/src")
-    return "packages/bare/src"
+def _core_is_a_link(repo: Path) -> str:
+    (repo / "real").mkdir()
+    (repo / "src/byoo/core.py").rename(repo / "real/core.py")
+    (repo / "src/byoo/inner/deep.py").rename(repo / "real/deep.py")
+    (repo / "src/byoo/inner").rmdir()
+    (repo / "src/byoo").rmdir()
+    os.symlink("../real", repo / "src/byoo")
+    return "src/byoo"
 
 
-def _core_link(repo: Path) -> str:
+def _core_py_link(repo: Path) -> str:
     os.symlink("core.py", repo / "src/byoo/alias.py")
     return "src/byoo/alias.py"
 
@@ -488,8 +436,8 @@ LINKS = [
     ("link-to-folder-named-py", _link_to_folder),
     ("live-py-link", _live_py_link),
     ("dangling-py-link", _dangling_py_link),
-    ("src-is-a-link", _src_is_a_link),
-    ("core-py-link", _core_link),
+    ("core-is-a-link", _core_is_a_link),
+    ("core-py-link", _core_py_link),
 ]
 
 
@@ -512,3 +460,67 @@ def test_symlink_in_a_counted_folder_is_refused(tmp_path, setup, ref):
     assert link in done.stderr
     assert str(repo / link) not in done.stderr
     assert done.returncode == 1
+
+
+def _bare_tree(repo: Path) -> None:
+    """The tree after the pruning: a pyproject.toml and nothing else (no src/, packages/ or docs/)."""
+    repo.mkdir()
+    (repo / "pyproject.toml").write_text('[project]\nname = "x"\ndependencies = ["rdflib>=7"]\n')
+
+
+@pytest.mark.parametrize("ref", [[], ["--ref", "HEAD"]], ids=["tree", "ref"])
+def test_tree_without_a_core_reports_no_core_yet_and_exits_0(tmp_path, ref):
+    repo = tmp_path / "repo"
+    _bare_tree(repo)
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    for absent in ("src", "packages", "docs"):
+        assert not (repo / absent).exists()
+    done = _run("--repo", str(repo), *ref)
+    assert done.returncode == 0, done.stderr
+    assert done.stderr == ""
+    lines = done.stdout.splitlines()
+    assert "core_lines 0" in lines
+    assert "dependencies rdflib" in lines
+    assert f"limit_lines {LIMIT}" in lines
+    assert any("no core yet" in line for line in lines)
+    data = json.loads(_run("--repo", str(repo), *ref, "--json").stdout)
+    assert data["core_lines"] == 0 and data["core_present"] is False
+    assert data["limit_lines"] == LIMIT
+
+
+def test_a_present_core_is_counted_and_not_reported_as_missing(tmp_path):
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    done = _run("--repo", str(repo))
+    assert done.returncode == 0, done.stderr
+    assert "core_lines 2" in done.stdout.splitlines()
+    assert "no core yet" not in done.stdout
+    assert json.loads(_run("--repo", str(repo), "--json").stdout)["core_present"] is True
+
+
+@pytest.mark.parametrize("ref", [[], ["--ref", "HEAD"]], ids=["tree", "ref"])
+def test_no_entry_package_figure_is_read_or_reported(tmp_path, ref):
+    """packages/ is not read, so a package under it is neither counted nor able to break the count."""
+    repo = tmp_path / "repo"
+    _full_repo(repo)
+    for path in (
+        "packages/scat-tools/src/scat_tools/process/instance.py",
+        "packages/other/src/other/mod.py",
+    ):
+        (repo / path).parent.mkdir(parents=True, exist_ok=True)
+        (repo / path).write_text("x = 1\n")
+    os.symlink("loopy", repo / "packages/loopy")
+    if ref:
+        _git(repo, "init", "-q")
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-q", "-m", "fixture")
+    done = _run("--repo", str(repo), *ref, "--json")
+    assert done.returncode == 0, done.stderr
+    data = json.loads(done.stdout)
+    assert not {"packages", "process_modules"} & set(data)
+    plain = _run("--repo", str(repo), *ref)
+    assert not [l for l in plain.stdout.splitlines() if l.startswith(("package ", "process "))]
+    assert "PROCESS_MODULES" not in SCRIPT.read_text()
