@@ -35,9 +35,6 @@ package = false
 # check.sh and CI run the battery and the crosswalk check.
 default-groups = ["dev", "spec", "records"]
 
-[tool.uv.workspace]
-members = ["packages/*"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # The folders the tests share, put on the path once for the whole run (tests/ is not a package): no test module
@@ -53,9 +50,7 @@ line-length = 100
 target-version = "py312"
 # notes/ holds input material (e.g. notes/inputs/trade_study_scoring.py), not project code; it is not
 # linted. Accepted by the reviewer.
-# packages/scat-tools is imported unchanged (WP4) and is linted under its own configuration by
-# scripts/check.sh --full.
-extend-exclude = ["notes", "packages/scat-tools"]
+extend-exclude = ["notes"]
 
 [tool.ruff.lint.isort]
 # `byoo` is this project's own name and the base returns under it (Mission 3); with src/byoo gone ruff would
