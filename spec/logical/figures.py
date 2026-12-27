@@ -99,7 +99,6 @@ CLASSES = {
 }
 OPEN = {"soldered": ('["', '"]'), "component": ('("', '")'), "slot": ('{{"', '"}}')}
 IDS = {b.name: f"b{i}" for i, b in enumerate(STEP.blocks)}
-WIRE_ID = {w: k for k, w in WIRES.items()}
 
 
 def _boundary(name: str) -> str | None:
@@ -242,7 +241,7 @@ def loop() -> str:
     lines.append("end")
     # Inside the step and across its boundaries.
     lines += [
-        'req -- "credential: Credential (W-1)" --> ident',
+        'req -- "credential: Credential<br/>(W-1)" --> ident',
         'req -- "draft: Draft (W-2)" --> intake',
         'intake -- "verdict, proposal" --> ident',
         'ident -- "verdict, actor" --> obs',
@@ -268,14 +267,18 @@ def loop() -> str:
         if '["' in line and line.strip().startswith("p"):
             stub[line.split("[")[0].strip()] = line.split('"')[1].split("<br/>")[0]
     stub_of = {name: s for s, name in stub.items()}
-    end = cross.index("end")
-    cross.insert(end, f'    p{len(stub)}["reply<br/>previous step"]')
+    # The reply stub is the source of CL-4 alone, from an earlier step: its own frame, so that CL-1, CL-2 and
+    # the held and world edges of the previous step are not routed through it.
+    lines.append('subgraph earlier ["an earlier step"]')
+    lines.append(f'    p{len(stub)}["reply<br/>earlier step"]')
+    lines.append("end")
     lines += cross
     lines.append(f"class p{len(stub)} previous")
+    lines.append("style earlier fill:#fafafa,stroke:#999999,stroke-dasharray:4 2")
+    lines.append(f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier step" .-> req')
     lines += [
         f'{stub_of["advance"]} -. "CL-1: held → held: Held, from n′ − 1" .-> le',
         f'{stub_of["land"]} -. "CL-2: world → world: World, from n′ − 1" .-> le',
-        f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier step" .-> req',
     ]
     lines += [
         "classDef world fill:#fff7e0,stroke:#97652b",

@@ -6,8 +6,9 @@ body instead of declaring what the base components compute from:
 
 - no function or lambda takes a parameter named ``i`` (the input mapping of a block's fill), of any kind
   (positional-only, positional, keyword-only, ``*args``, ``**kwargs``), and nothing subscripts a name ``i``;
-- no import of ``functional.model``, ``functional.byoo`` or ``logical.step`` (in any form, aliased or by
-  ``from functional import model``), and none of ``importlib`` or ``__import__``;
+- every import is on an allow-list taken from what the nine examples use (below); any other import, plain,
+  aliased, relative or of a name the list does not give, is a finding, which closes ``operator``, ``sys``,
+  ``inspect``, ``typing``, ``enum``, ``importlib``, ``builtins`` and every helper module at once;
 - no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
   (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Step``, ``Filling``, ``Binding``) as a name
   or an attribute, nor the modules ``model``, ``byoo`` and ``step`` reached as attributes;
@@ -26,13 +27,39 @@ body instead of declaring what the base components compute from:
   call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
   tuple, list or set of names), or is an assembly function, one that itself calls ``ClassDecl`` or ``board``.
   A function that is none of these is a block body, or a helper a block body might hide behind.
+
+The allow-list (``ALLOWED_MODULES``, ``ALLOWED_NAMES``): ``__future__``, ``collections.abc``,
+``functional.base`` (never a structural name), ``functional.examples.*`` and ``logical.components``,
+``logical.declarations``, ``logical.processors`` as modules; from ``datetime`` the names ``datetime`` and
+``timedelta``, from ``functools`` ``partial``, from ``types`` ``SimpleNamespace``, from ``functional`` the module
+``base`` and from ``logical`` the modules ``components``, ``declarations`` and ``processors``.
+
+Limit: a block body passed as a Condition or tau function is placed and passes: semantics cannot be checked
+syntactically. What the check closes is the other ways in: structure, reflection and imports.
 """
 
 from __future__ import annotations
 
 import ast
 
-BANNED_MODULES = ("functional.model", "functional.byoo", "logical.step", "importlib", "builtins")
+ALLOWED_MODULES = frozenset(
+    {
+        "__future__",
+        "collections.abc",
+        "functional.base",
+        "logical.components",
+        "logical.declarations",
+        "logical.processors",
+    }
+)
+ALLOWED_PREFIXES = ("functional.examples.",)
+ALLOWED_NAMES = {
+    "datetime": frozenset({"datetime", "timedelta"}),
+    "functools": frozenset({"partial"}),
+    "types": frozenset({"SimpleNamespace"}),
+    "functional": frozenset({"base"}),
+    "logical": frozenset({"components", "declarations", "processors"}),
+}
 BANNED_NAMES = frozenset(
     {"Block", "Wire", "CrossWire", "DataType", "Port", "Step", "Filling", "Binding"}
 )
@@ -55,31 +82,26 @@ def _called(node: ast.Call) -> str | None:
     return f.id if isinstance(f, ast.Name) else f.attr if isinstance(f, ast.Attribute) else None
 
 
-def _banned_module(name: str) -> bool:
-    return any(name == m or name.startswith(m + ".") for m in BANNED_MODULES)
+def _module_ok(name: str) -> bool:
+    return name in ALLOWED_MODULES or name.startswith(ALLOWED_PREFIXES)
 
 
 def _imports(node: ast.AST) -> list[str]:
-    """The banned imports of one node: a banned module, a banned name, or an alias of a declaring name."""
+    """The disallowed imports of one node: off the allow-list, relative, structural, or an alias of a declaring name."""
     names = BANNED_NAMES | BANNED_ATTRS | BANNED_CALLS
     out = []
-    if isinstance(node, ast.Import | ast.ImportFrom):
-        mod = node.module or "" if isinstance(node, ast.ImportFrom) else ""
+    if isinstance(node, ast.Import):
         for a in node.names:
-            full = a.name if isinstance(node, ast.Import) else f"{mod}.{a.name}"
-            last = a.name.rsplit(".", 1)[-1]
-            text = (
-                f"import {a.name}"
-                if isinstance(node, ast.Import)
-                else f"from {mod} import {a.name}"
-            )
-            if (
-                _banned_module(full)
-                or (isinstance(node, ast.ImportFrom) and _banned_module(mod))
-                or last in names
-            ):
+            if not _module_ok(a.name):
+                out.append(f"import {a.name}")
+    elif isinstance(node, ast.ImportFrom):
+        mod = node.module or ""
+        for a in node.names:
+            text = f"from {'.' * node.level}{mod} import {a.name}"
+            ok = node.level == 0 and (_module_ok(mod) or a.name in ALLOWED_NAMES.get(mod, ()))
+            if not ok or a.name in names:
                 out.append(text)
-            elif a.asname and last in DECLARING | BINDING | ASSEMBLING:
+            elif a.asname and a.name in DECLARING | BINDING | ASSEMBLING:
                 out.append(f"{text} as {a.asname}")
     return out
 
@@ -154,7 +176,7 @@ def fills_only_slots(source: str) -> list[str]:
 
     for node in ast.walk(tree):
         for imp in _imports(node):
-            at(node, f"banned import: {imp}")
+            at(node, f"import off the allow-list: {imp}")
         for p in _params(node):
             if p.arg == "i":
                 at(p, "a function takes the block input mapping `i`")
