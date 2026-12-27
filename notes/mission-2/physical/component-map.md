@@ -406,6 +406,7 @@ component_map:
     - K-4
     - P-4
     - 7.3-row-6
+    - 7.3-row-11
   - id: s-world-state
     logical: world_state
     basis: store
