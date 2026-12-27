@@ -508,3 +508,14 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **CI:** green on ec24afda, 00a6a3a7 (53m46s) and the driver-log head; running on 6a78af2e, U17 queued. No red.
 - **Stale state:** one worktree; branches dev and main only; scratch 207 MB (figures and logs, kept until the review). The PM has run about 2 h with delegated units; asked to keep the board re-entry-ready and to call for rotation at a quiet point.
 - **Strategy:** holds. This record is committed locally and rides the PM's next push, so as not to cancel the running CI.
+
+## Step-back, Sun 27 Dec 2026, 01:23 (ACE)
+
+- **Merged to main:** none. **On dev, two hours:** 10 commits; WP14d U18 to U24 (review-round fixes, the D-8 trace, D-9 review, the whole-package review's major) reached good enough at f576c5cc (00:12).
+- **The extra review round (his 23:27 instruction)** at f576c5cc: 1 blocker (listing evaluation consumed the sensors' change detection), 4 majors, about 14 minors (WP14d-decisions, 00:2x). Fix units U25 to U32 are open in eight worktrees with an integration branch `WP14d-int`; none merged yet. **Rounds:** no unit at a third round.
+- **Gate cycle:** WP14d good enough to its extra review's report about 30 min; the fixes since about 60 min so far.
+- **CI:** green on fa77bb7a (1h24m), confirming the worker-cap fix; red on 6a78af2e and 1baf9a88 from that one guard, before the fix. Running on f576c5cc, which the fixes will supersede.
+- **Remaining work:** down in content (D-1 to D-11 exist), but WP14d's gate moved back by the blocker; WP15's scope is approved and waits on it. Not flat.
+- **Stale state:** nine worktrees, all live fix units; ten local branches matching them; scratch 217 MB (review evidence, kept until the gate). The PM's full check on f576c5cc is now superseded; the PM is told to stop it by its own PID and run one on the post-fix head.
+- **PM context:** the PM has run about 4 h. Rotation is set for the WP14d to WP15 boundary: the board and handover are current (14f80140), and WP15 starts with a fresh PM.
+- **Strategy:** holds. The extra round earned its place: the blocker broke FA-1's first invariant and no earlier review caught it.
