@@ -37,6 +37,10 @@ ct:scheme a skos:ConceptScheme ; skos:prefLabel "constitutional theory"@en .
 
 # ---------------------------------------------------------------- byoo's concepts
 
+byoo:slot a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "slot"@en ;
+    skos:definition "A part of a game with a fixed job and a contract; a component fills it."@en .
+byoo:component a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "component"@en ;
+    skos:definition "What fills a slot; supplied by the designer, built any way that meets the slot's contract."@en .
 byoo:game a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game"@en ;
     skos:definition "A world model and rules, usually with roles, metrics, a ledger and playbooks, that players play to coordinate real work."@en .
 byoo:player a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "player"@en ;
