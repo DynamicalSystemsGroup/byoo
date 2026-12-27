@@ -303,12 +303,12 @@ Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (ro
 
 | Value | Meaning | Fields |
 |---|---|---|
-| `Row` | one row of a listing: an action afforded and granted, its parameters' names, its $\mathrm{Rel}_a$ values | `action`, `case`, `params`, `rel` |
+| `Row` | one row of a listing: an action afforded and granted, its parameters' names, its $\mathrm{Rel}_a$ values, the step's verdict on it, its warnings and its estimate | `action` (str), `case` (str or none), `params` (tuple of str), `rel` (map of variable to value), `verdict` (Permit or Refusal), `warnings` (tuple of (kind, guard name) pairs), `estimate` (Estimated or none) |
 | `Rows` | Listing's value: the actor's rows at index $n$, the actor none where unverified | `actor`, `n`, `rows` |
 | `Finding` | one item's result: its candidate (none for another execute), its case, the value and the ruling | `act`, `case`, `value`, `ruling` |
 | `ProcessedResult` | Processed's value: an execute's interpreted result, one finding per item | `action`, `findings` |
 
-Each field is the one named by FA-1's and the specification's types: `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last measurement with its index; `value` is an estimate for the expected-loss execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
+Each field is the one named by FA-1's and the specification's types: `verdict` is the step's decision on the action proposed with no parameter values (G-11), a permit or a refusal with its reasons, reflecting Aff_S, which observe computes for that proposal and the state check reads; `warnings` are the state check's, as (kind, guard name) pairs; `estimate` is the rule's estimate (`Estimated`) where the action has a rule and the check reached it, else none, and none for a write whose declared values come from its parameters (tuning's `adjust`, the game's `fix`, the letters' `write`), because a row has no parameter values and would forecast nothing written (the parameterised listing form is the physical refinement of row 3); `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last measurement with its index; `value` is an estimate for the expected-loss execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
 
 **Listed for the physical level** (the reviews' findings; each is a limit of the logical run, not a defect of it).
 

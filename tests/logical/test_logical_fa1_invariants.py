@@ -22,7 +22,7 @@ from logical import components, listing, processors, step
 from logical.components import BASE
 from logical.declarations import A_Y, Action, ClassDecl, EventKind, LogRule, Rule
 from logical.examples import letters as lx
-from test_logical_fa1_listing_state import memory, sensing_case, sensors_of
+from logical_listing_helpers import memory, sensing_case
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -388,8 +388,7 @@ def test_logical_fa1_listing_evaluation_writes_nothing_and_leaves_the_state_as_g
     listing.evaluate(binding, x, "tok-sol")
     assert (dict(x["world"]), dict(x["held"].sigma), x["held"].y, x["held"].n) == before
     # nor does it change a sensor's memory: its news is the step's (W-53), not the listing's
-    bound, held, credential = sensing_case()
-    sensors = sensors_of(bound)
+    bound, held, credential, sensors = sensing_case()
     kept = [memory(s) for s in sensors]
     listing.evaluate(bound, held, credential)
     assert [memory(s) for s in sensors] == kept

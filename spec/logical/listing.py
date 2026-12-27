@@ -12,20 +12,20 @@ writes nothing. :func:`run_with_listing` is one slice of the loop, the step with
 drives one read through it. A read is an action like any other: its role check, state check and refusals are
 the step's, and a refusal returns no listing (I-3).
 
-A row's Aff_S, which observe computes from a proposal's parameter values, is not read: rows are for the actor's
-parameters unknown (G-11), and the step's own check of a proposal still refuses what Aff_S does not afford.
+Rows are for the actor's parameters unknown (G-11): a row is the step's check of the action proposed with no
+parameter values. Aff_S, which observe computes for that proposal, feeds its state check, so a row's verdict
+reflects it. An action whose write values come from its parameters has no estimate on a row (the row has no
+values to forecast), and the step's own check of a real proposal still decides.
 """
 
 from __future__ import annotations
 
-import copy
 from collections.abc import Callable, Mapping
 
 from functional import base as ex
 from functional.base import PERMIT, Act, Shock
 from functional.evaluate import Evaluator
 
-from logical import binding as bound
 from logical import components
 from logical.components import Row, Rows
 from logical.declarations import A_Y, SIGMA
@@ -52,20 +52,13 @@ def _reading(observe: Callable) -> Callable:
     """The filling of observe that a listing reads through, leaving every sensor's memory as it is (I-5).
 
     A look at a sensor is not free: it consumes the news (W-53), a clock counts its reads, a fault keeps what it
-    froze or draws from its generator. The simulator's observe is :func:`logical.binding.observe` over its
-    sensors, so the listing reads through that same filling over copies of them, which share the plant they
-    read and keep their memory apart: the originals are never looked at. A filling not made by it (a real
-    source's) is the caller's own, and is read as given.
+    froze or draws from its generator. The simulator's observe (:func:`logical.binding.observe`) offers ``apart``:
+    an equivalent filling over copies of its sensors, which share the plant they read and keep their memory
+    apart, so the originals are never looked at. A filling with no ``apart`` (a flight binding's own, over a real
+    source) is the caller's and is read as given.
     """
-    code, cells = getattr(observe, "__code__", None), getattr(observe, "__closure__", None)
-    if code is None or cells is None or code.co_filename != bound.observe.__code__.co_filename:
-        return observe
-    kept = dict(zip(code.co_freevars, (c.cell_contents for c in cells), strict=True))
-    if not {"decl", "sensors", "afforded"} <= kept.keys():
-        return observe
-    shared = {id(s.plant): s.plant for s in kept["sensors"] if getattr(s, "plant", None)}
-    apart = tuple(copy.deepcopy(s, dict(shared)) for s in kept["sensors"])
-    return bound.observe(kept["decl"], apart, kept["afforded"])
+    apart = getattr(observe, "apart", None)
+    return apart() if callable(apart) else observe
 
 
 def _checked(
@@ -113,6 +106,8 @@ def _checked(
             "losses": losses,
         }
     )["decision"]
+    if a is not None and a.kind == "write" and a.values:
+        estimate = None  # the values come from parameters a row has none of: a forecast of nothing written misleads
     return decided, state.warnings, estimate if isinstance(estimate, ex.Estimated) else None
 
 

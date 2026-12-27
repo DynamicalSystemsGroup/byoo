@@ -47,7 +47,8 @@ class Row:
     ``verdict`` is the step's decision on the action proposed with no parameter values (G-11), on the same state:
     a permit, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
     row's included. ``estimate`` is the rule's estimate where the action has a rule and the check reached it, else
-    None.
+    None; it is also None for a write whose declared values come from its parameters, since a row has none and
+    would forecast nothing written (the parameterised listing form is the physical refinement of boundaries row 3).
     """
 
     action: str

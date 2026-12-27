@@ -91,6 +91,12 @@ def proposed(binding, x, cred, row):
     return v
 
 
+def has_values(binding, row):
+    """Whether the action's declared write values come from its parameters, which a row has none of."""
+    a = binding.decl.action(row.action)
+    return bool(a and a.kind == "write" and a.values)
+
+
 def test_a_row_carries_a_verdict_warnings_and_an_estimate():
     assert [f.name for f in fields(listing.Row)][-3:] == ["verdict", "warnings", "estimate"]
 
@@ -100,6 +106,34 @@ def test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows():
     assert kinds == {Permit, Refusal}
     assert any(r.warnings for *_, r in ROWS)
     assert any(isinstance(r.estimate, Estimated) for *_, r in ROWS)
+
+
+def test_a_write_whose_values_come_from_its_parameters_has_no_estimate_on_its_row():
+    """Nothing is declared written with no parameter values, and a delta of zero would mislead a seat."""
+    parameterised = {(n, r.action) for n, b, _, _, r in ROWS if has_values(b, r)}
+    assert {("tuning", "adjust"), ("game", "fix"), ("letters", "write")} <= parameterised
+    for n, b, x, cred, r in ROWS:
+        if has_values(b, r):
+            assert r.estimate is None, (n, r.action)
+    adjust = next(r for n, _, _, _, r in ROWS if (n, r.action) == ("tuning", "adjust"))
+    assert adjust.estimate is None
+
+
+def test_a_write_whose_values_are_not_the_parameters_keeps_its_exact_estimate():
+    """Game take and submit, letters finish: the estimate is the step's, to the value."""
+    exact = [
+        (n, b, x, cred, r)
+        for n, b, x, cred, r in ROWS
+        if (n, r.action) in {("game", "take"), ("game", "submit"), ("letters", "finish")}
+    ]
+    assert {(n, r.action) for n, *_, r in exact} == {
+        ("game", "take"),
+        ("game", "submit"),
+        ("letters", "finish"),
+    }
+    for n, b, x, cred, r in exact:
+        est = proposed(b, x, cred, r)["loss evaluation.estimate"]
+        assert isinstance(r.estimate, Estimated) and r.estimate == est, (n, r.action, r.case)
 
 
 def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_proposed():
@@ -114,7 +148,10 @@ def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_
         if isinstance(row.verdict, Refusal):
             assert row.verdict.refusals, (name, row.action)  # the reasons
         est = v["loss evaluation.estimate"]
-        assert row.estimate == (est if isinstance(est, Estimated) else None), (name, row.action)
+        if has_values(binding, row):
+            assert row.estimate is None, (name, row.action)
+        else:
+            assert row.estimate == (est if isinstance(est, Estimated) else None), (name, row.action)
 
 
 def test_every_row_the_step_does_not_refuse_at_intake_gives_the_steps_decision():
@@ -133,6 +170,7 @@ def test_an_estimate_equals_the_value_of_the_processors_queries_and_estimate():
     for _, binding, x, cred, row in ROWS:
         if row.estimate is None:
             continue
+        assert not has_values(binding, row)
         d, u = binding.decl, Act(row.action, row.case, {})
         sensed = listing._reading(binding.binds["observe"])(
             {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}

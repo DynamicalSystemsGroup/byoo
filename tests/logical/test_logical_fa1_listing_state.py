@@ -7,61 +7,28 @@ logging rules on them. The listing reads the records and leaves every sensor's m
 
 from __future__ import annotations
 
-from random import Random
+import threading
+from dataclasses import replace
 
 import pytest
-from functional.base import HeldState, Pos
 from functional.evaluate import Evaluator
 from logical import binding as bd
 from logical import listing
 from logical.components import BASE
-from test_logical_binding import JUMP, ask, sensing_parts
-from test_logical_fa1_crew_loop import TOKEN as TUNING_TOKEN
-from test_logical_fa1_crew_loop import Run as TuningRun
-from test_logical_fa1_crew_loop import world as tuning_world
+from logical_listing_helpers import memory, sensing_case, sensing_to_flag, tuning_kept
+from test_logical_binding import ask
 from test_logical_time import Run as TankRun
-
-
-def memory(sensor) -> dict:
-    """Everything a sensor keeps between looks: its tokens seen, its count, and its fault's state."""
-    mem = {"seen": dict(getattr(sensor, "seen", {})), "count": getattr(sensor, "count", None)}
-    fault = getattr(sensor, "fault", None)
-    if fault is not None:
-        mem["fault"] = {
-            k: v.getstate() if isinstance(v, Random) else repr(v) for k, v in vars(fault).items()
-        }
-    return mem
-
-
-def sensors_of(binding):
-    """The sensors the binding's observe is filled over."""
-    cells = dict(
-        zip(
-            binding.binds["observe"].__code__.co_freevars,
-            (c.cell_contents for c in binding.binds["observe"].__closure__),
-            strict=True,
-        )
-    )
-    return cells["sensors"]
 
 
 def events(v):
     return [e.kind for e in v["raise events.events"]]
 
 
-def sensing_to_flag():
-    plant, _, binding = sensing_parts()
-    ev = Evaluator(binding, **BASE)
-    x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
-    x, _ = ev.step(x, ask("accept", plant.disturbance(outside=JUMP)))
-    return plant, binding, ev, x
-
-
 def test_the_listing_fed_step_raises_the_same_events_as_the_step_alone():
     """The probe: an outside change reported (W-53) is not swallowed when CL-5 is fed."""
-    _, _, ev, x = sensing_to_flag()
+    _, _, ev, x, _ = sensing_to_flag()
     _, alone = ev.step(x, ask("flag"))
-    _, binding, _, x2 = sensing_to_flag()
+    _, binding, _, x2, _ = sensing_to_flag()
     i = ask("flag")
     _, fed = listing.run_with_listing(
         binding,
@@ -79,31 +46,86 @@ def tank_case():
     run = TankRun()
     run.start()
     run.elapse(30)
-    return run.binding, run.x, "tok-ops"
+    return run.binding, run.x, "tok-ops", [run.clock]
 
 
 def tuning_case():
-    run = TuningRun(tuning_world(seed=3))
-    return run.binding, run.x, TUNING_TOKEN
+    binding, x, token, sensors = tuning_kept(lambda plant: bd.Sensor("rig gauge", plant))
+    return binding, x, token, sensors
 
 
-def sensing_case():
-    plant, binding, _, x = sensing_to_flag()
-    plant.put(("c1", "level"), 99.0)  # news the sensors have not yet looked at
-    return binding, x, "tok-wes"
+def faulted(fault):
+    def case():
+        return tuning_kept(lambda plant: bd.Sensor("rig gauge", plant).faulted(fault()))
+
+    return case
 
 
-@pytest.mark.parametrize("case", [sensing_case, tank_case, tuning_case])
+FAULTS = {
+    "stuck": lambda: bd.Stuck(),
+    "stuck at": lambda: bd.Stuck(at=9.0),
+    "bias": lambda: bd.Bias(1.5),
+    "dropout seeded": lambda: bd.Dropout(rate=0.5, seed=4),
+    "noise seeded": lambda: bd.Noise(0.3, seed=11),
+}
+CASES = [sensing_case, tank_case, tuning_case, *(faulted(f) for f in FAULTS.values())]
+
+
+@pytest.mark.parametrize("case", CASES, ids=lambda c: getattr(c, "__name__", "faulted"))
 def test_listing_evaluation_leaves_every_sensors_memory_as_it_found_it(case):
-    binding, x, credential = case()
-    sensors = sensors_of(binding)
-    assert sensors
+    binding, x, credential, sensors = case()
     before = [memory(s) for s in sensors]
     shown = listing.evaluate(binding, x, credential)
     assert shown.rows
     assert [memory(s) for s in sensors] == before
 
 
+@pytest.mark.parametrize("fault", FAULTS.values(), ids=list(FAULTS))
+def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_through_it(fault):
+    """The fault's memory (a freeze, a generator) is the step's: evaluating twice gives one answer, no draw consumed."""
+    binding, x, credential, _ = tuning_kept(
+        lambda plant: bd.Sensor("rig gauge", plant).faulted(fault())
+    )
+    first = listing.evaluate(binding, x, credential)
+    assert listing.evaluate(binding, x, credential) == first
+    plain = tuning_kept(lambda plant: bd.Sensor("rig gauge", plant).faulted(fault()))
+    # the step after a listing observes what a step with no listing before it observes
+    _, a = Evaluator(binding, **BASE).step(x, ask("inspect", case="rig", who="operator"))
+    _, b = Evaluator(plain[0], **BASE).step(plain[1], ask("inspect", case="rig", who="operator"))
+    assert a["observe.observation"] == b["observe.observation"]
+
+
 def test_the_sensing_case_has_news_pending_so_the_memory_check_is_not_vacuous():
-    binding, x, _ = sensing_case()
-    assert any(s.news(x["held"].n) for s in sensors_of(binding) if isinstance(s, bd.Sensor))
+    _, x, _, sensors = sensing_case()
+    assert any(s.news(x["held"].n) for s in sensors if isinstance(s, bd.Sensor))
+
+
+def test_a_clock_whose_source_holds_a_lock_is_listed_without_error():
+    """A source is the caller's: a bound method of an object holding a lock cannot be deep-copied, nor need it be."""
+    run = TankRun()
+    run.start()
+    run.elapse(30)
+    run.world.lock = threading.Lock()
+    assert run.clock.source.__self__ is run.world
+    before = memory(run.clock)
+    shown = listing.evaluate(run.binding, run.x, "tok-ops")
+    assert shown.rows
+    assert memory(run.clock) == before and run.clock.count == before[1]["count"]
+
+
+def test_an_observe_fill_without_apart_is_read_as_given():
+    """A flight binding's own fill has no copy to read through: the listing reads it as it is, and so looks at it."""
+    binding, x, credential, _ = tuning_case()
+    seen = []
+    inner = binding.binds["observe"]
+
+    def wrapper(i):
+        seen.append(i["proposal"])
+        return inner(i)
+
+    assert not hasattr(wrapper, "apart")
+    flight = replace(binding, binds={**binding.binds, "observe": wrapper})
+    shown = listing.evaluate(flight, x, credential)
+    assert shown.rows and len(seen) >= len(shown.rows)
+    plain = listing.evaluate(binding, x, credential)
+    assert [(r.action, r.case) for r in shown.rows] == [(r.action, r.case) for r in plain.rows]
