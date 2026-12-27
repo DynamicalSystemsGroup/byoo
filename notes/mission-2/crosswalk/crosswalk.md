@@ -18,11 +18,11 @@ Generated from `crosswalk.ttl` by `build.py`; edit the graph, not this file. Eac
 | **metric** |   |   | *Lyapunov function* (related, not the same): A function of state that does not increase along the dynamics. byoo's metrics, taken together as the potential, play this part. |
 | **move** |   | *action* (related, not the same): What an agent emits at each step. To byoo, an agent's action becomes a move only when it calls the game.<br>*turn* (related, not the same): One exchange in a conversation, or one pass of an agent loop; it may hold many calls to a game. byoo does not use the word. |   |
 | **observability** |   |   | *observability* (byoo's is broader): Whether the state can be determined from the outputs. byoo uses the plain sense: what the game can and cannot know. |
-| **observation** |   |   | *measurement* (close) |
 | **participant** | *participant* (byoo's is broader): Whoever holds a position in an action situation, human or not. byoo keeps the word for people. |   |   |
 | **pattern** | *institution* (related, not the same): Contested: rules (North), or enduring regularities of behaviour (Crawford and Ostrom). byoo splits it into guarantee and pattern, and avoids the word.<br>*rules-in-use* (related, not the same): How people actually behave. byoo never encodes them; the ledger shows them as patterns. |   |   |
 | **player** | *players* (related, not the same): North's players are organisations and the people in them, who also make rules. byoo's players only play; making rules is revision. | *policy* (related, not the same): In reinforcement learning, a mapping from states to actions: how an agent chooses. In byoo that belongs to the player, never to the game. |   |
 | **principal** | *principal* (close): The party that delegates to an agent, whose agent may be a person. byoo's agents are AI, and accountability follows the principal's authority. |   |   |
+| **reading** |   |   | *measurement* (close): The sensor's output. byoo says reading, and keeps measure for quantities computed from the state of play. |
 | **recovery** |   |   | *robustness* (close)<br>*stability* (related, not the same): Behaviour kept within bounds despite disturbances. byoo says guarantee for what the rules ensure, and recovery for return after a disturbance. |
 | **revision** | *collective-choice rules* (close): Rules about who may change the operational rules, and how. |   |   |
 | **role** | *position* (close) |   |   |

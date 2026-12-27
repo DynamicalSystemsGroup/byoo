@@ -69,17 +69,18 @@ A game is a control system. These words keep apart what happens inside its model
 | **world model** | in AI, a model of how the world works | The game's local, simplified model of the world it plays in: the facts it tracks, and its laws of motion. Good enough for play, not a model of everything, and judged by whether it serves play, not by whether it is true (Clarke and Primo, *A Model Discipline*, 2012) | narrower |
 | **state of play** | where a game stands | The current values of the world model's facts. It is the game's picture of the world, not the world | same |
 | **laws of motion** | physics | How the facts change: when a move is applied, and on their own as the world changes | defined |
-| **observation** | seeing something | The world reaching the game through a sensor, whatever caused the change | same |
+| **reading** | what an instrument shows | What a sensor returns from the world: a value, and when it was taken | same |
+| **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whatever caused the change | same |
 | **actuation** | making something move | The game acting on the world through an actuator: code shipped, money moved. Only an applied write can actuate, and only if the facts it relied on have not changed since they were observed | defined |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
 | **controllability** | how much can be steered | What the game can change in the world through its actuators, and so what it cannot | narrower |
-| **hookup** | a connection | How a game reaches its fieldsite: a **sensor** observes, an **actuator** actuates, and an **oracle** answers a question the game cannot work out itself. An oracle never acts on the world | same |
+| **hookup** | a connection | How a game reaches its fieldsite: a **sensor** takes readings, an **actuator** actuates, and an **oracle** answers a question the game cannot work out itself. An oracle never acts on the world | same |
 
 ## 5. Measuring and recording
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **measure** | how something is quantified | A quantity read from the state of play | same |
+| **measure** | how something is quantified | A quantity computed from the state of play. A reading is about the world; a measure is about the game's picture of it | same |
 | **metric** | a number used to judge performance | A measure conditioned to be comparable with the others and used in the game's potential. Each has a level that counts as good enough. Conditioning is the designer's engineering work; most people need to know it was done legitimately, not how | narrower |
 | **ledger** | a book of accounts | The history of play: each move, by whom and why, its outcome, and any actuation. A legible audit trail from the participants' side, used to validate behaviour | same |
 | **logs** | low-level system records | The custodian's detailed record of every session and call, used to verify the implementation. The designer may read them too | same |
@@ -124,6 +125,7 @@ These words appear when someone asks whether a game can be trusted. The theory b
 | control (on its own) | It suggests command and control | governance; actuation; controllability |
 | institution | Contested, and too abstract | guarantee, pattern |
 | operator | It suggests a system operator, the custodian's job | participant, player |
+| measurement | In control engineering it is a sensor's output, too close to *measure* | reading |
 | model (on its own) | It could mean several models | world model; the designer's analysis |
 | cooperative | It suggests the game trusts everyone | shared goals; and state the harm bound |
 | optimise, maximise | Goals are balanced and met well enough | balance, meet, satisfy |
@@ -137,7 +139,7 @@ These words appear when someone asks whether a game can be trusted. The theory b
 |---|---|
 | `step` | resolving a move |
 | `land` | actuation |
-| `observe` | observation |
+| `observe` | reading, then observation |
 | answer | outcome |
 | domain ontology | world model |
 | process ontology | rules |

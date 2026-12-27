@@ -61,6 +61,8 @@ byoo:world-model a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "
     skos:definition "The game's local, simplified model of the world: the facts it tracks and their laws of motion."@en .
 byoo:state-of-play a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "state of play"@en ;
     skos:definition "The current values of the world model's facts: the game's picture of the world, not the world."@en .
+byoo:reading a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "reading"@en ;
+    skos:definition "What a sensor returns from the world: a value, and when it was taken."@en .
 byoo:observation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "observation"@en ;
     skos:definition "The world reaching the game through a sensor."@en .
 byoo:actuation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "actuation"@en ;
@@ -188,8 +190,9 @@ ce:control-input a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "cont
     dct:source "Sontag (1998)" ;
     skos:closeMatch byoo:actuation .
 ce:measurement a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "measurement"@en ;
+    skos:scopeNote "The sensor's output. byoo says reading, and keeps measure for quantities computed from the state of play."@en ;
     dct:source "Sontag (1998)" ;
-    skos:closeMatch byoo:observation .
+    skos:closeMatch byoo:reading .
 ce:observability a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "observability"@en ;
     skos:scopeNote "Whether the state can be determined from the outputs. byoo uses the plain sense: what the game can and cannot know."@en ;
     dct:source "Sontag (1998)" ;
