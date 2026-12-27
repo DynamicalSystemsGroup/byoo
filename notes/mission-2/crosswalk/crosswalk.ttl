@@ -306,6 +306,10 @@ sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "proc
     dct:source "Leveson (2011)" ;
     skos:closeMatch byoo:world-model , byoo:state-of-play .
 ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"@en ;
-    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: the game's world model and rules, to which players commit at the game's interface. byoo's world model adds laws of motion."@en ;
+    skos:scopeNote "A designed specification of the vocabulary for modelling a domain (classes, attributes, relationships), with their meanings and the constraints on their consistent use, independent of implementation. Any form, from a glossary to a logical theory. Committing to one constrains what a party asserts at its interface, not its internal encoding. The sense in byoo's name: the game's world model and rules, to which players commit at the game's interface. byoo's world model adds laws of motion."@en ;
     dct:source "Gruber (2009), Ontology, in Encyclopedia of Database Systems" ;
+    skos:relatedMatch byoo:world-model , byoo:rules .
+ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology (semantic web)"@en ;
+    skos:scopeNote "An ontology written in RDF and OWL, as classes and properties with formal semantics. A narrower sense than Gruber's, and only one way to write the world model and rules a user brings."@en ;
+    dct:source "W3C, OWL 2 Web Ontology Language (2012)" ;
     skos:relatedMatch byoo:world-model , byoo:rules .
