@@ -1,6 +1,6 @@
 # Game profiles: which optional slots a game fills
 
-An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISSION-2-decisions.md`). A game must have a world model and rules. It should have three more parts, each optional: roles (permissions and identity), metrics (goals with acceptable ranges), and the ledger. Leaving any of them out gives a different **game profile** (his ruling). Every byoo game is a dynamic game; its profile says which optional slots it fills.
+An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISSION-2-decisions.md`). A game must have a world model and rules. It should have four more parts, each optional: roles (permissions and identity), metrics (goals with acceptable ranges), the ledger, and playbooks. Leaving any of them out gives a different **game profile** (his ruling). Every byoo game is a dynamic game; its profile says which optional slots it fills.
 
 ## Each slot: why, what, and what its absence means
 
@@ -13,6 +13,7 @@ An investigation for the chief engineer's call (27 Dec 2026, `work-packages/MISS
 | **Roles** | should | Some actions should depend on who takes them, not only on the state | Participants' identity, the roles they hold, and the actions each role permits | **Permissionless:** everyone is equal; admissibility alone decides what anyone can do, and players need no distinguishing identity |
 | **Metrics** | should | Quantifying the objectives makes them comparable, makes gradients computable, and gives reporting something to report against | Governance's goals quantified as metrics, each with an acceptable range; together they form the potential and the envelope. Metrics are surrogates for real-world goals, not facts | **Unquantified:** to keep the goals unquantified. Readings and measures still exist, but nothing rolls them up into metrics, so it is not interpretable as a potential game. Some games fit their situation better this way, since quantification can create its own problems |
 | **Ledger** | should | Procedural legitimacy needs evidence that the rules were followed, and governance needs behaviour explained | The record of the trajectory: the state of play and the actions taken over time, by whom and why, so that movements in the goals can be explained on drill-down | **Memoryless:** to keep no record of the trajectory. Records still exist, such as the custodian's logs and the systems' own histories, but no record-keeping policy reduces them to a ledger, so procedural legitimacy cannot be shown and behaviour is hard to explain |
+| **Playbooks** | should | Once the rules have narrowed a situation, the choice left to the player can still be guided | Markdown guidance for each situation, for a person, an assistant or an agent: guidance, not rules | To leave the player's choice unguided: the machinery still enforces the rules, but nothing says what to do within them |
 | **Couplings** | may | Some rules depend on facts from more than one part | Boolean circuits over boolean facts from the parts: oracles computing booleans from booleans | To let the parts stand independent: no rule depends on facts from more than one of them |
 
 The custodian's low-level logs are not a slot: they come with the tooling, as part of the facilities.
@@ -27,9 +28,9 @@ The custodian's low-level logs are not a slot: they come with the tooling, as pa
 
 ## Options
 
-1. **Adjectives, not names** *(recommended; his words)*. Each absence is a property that composes: a game can be *permissionless*, *unquantified* or *memoryless*, in any combination, so eight variants need three words, not eight names. Two extremes get a name of their own:
+1. **Adjectives, not names** *(recommended; his words)*. Each absence is a property that composes: a game can be *permissionless*, *unquantified* or *memoryless*, in any combination, so the variants need three words and "playbooks or none", not a name each. Two extremes get a name of their own:
    - a **bare game** has only the two required slots: permissionless, unquantified and memoryless;
-   - a **full game** has all five.
+   - a **full game** has every slot it should: roles, metrics, a ledger and playbooks.
 2. **One name per variant.** This precisely names the eight combinations, but it adds five words nobody will remember, and it breaks the principle of as simple as possible.
 3. **Name only the bare game.** This is the smallest change, but it leaves "a game with roles but no metrics" without words, and that is a common early stage of adopting byoo.
 
