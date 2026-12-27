@@ -15,13 +15,17 @@ the considering result, and it does for a control that considers and then choose
 
 Drift moves a record between a step's observation and its landing, so a permit that relied on it goes stale (spec 4.2).
 The interval therefore passes in a read, whose permit relies on no record; a test shows the landing that does not.
+Drift acts between rounds in this run, never on the landing's own step: an inform-only rule's estimate reads enter the
+permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
+index would stale every landing, a livelock of the actuator path. The physical level owns that remedy (a staleness
+tolerance for continuous variables, or estimate reads kept out of the stale test for inform-only).
 """
 
 from __future__ import annotations
 
 import itertools
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pytest
@@ -355,6 +359,25 @@ def test_a_landing_on_a_drifting_step_is_stale_so_the_interval_passes_in_a_read(
     assert run.plant.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet step the same landing goes through
     assert run.actuator.answers[-1] == "landed" and run.plant.values()[KEY] == 5.0
+
+
+def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
+    """MAJOR 4: with no rule the landing on a drifting step goes through; under inform only it goes stale."""
+    ruled = Run(world(depart=False))
+    v = ruled.adjust(5.0, tick=True)
+    assert v["decide.decision"].reads["tokens"] == {
+        KEY: 1
+    }  # the estimate reads the setting's record
+    assert ruled.actuator.answers[-1] == "stale"
+    bare = tu.tuning()
+    bare = replace(
+        bare,
+        actions=tuple(replace(a, rule=None) if a.name == "adjust" else a for a in bare.actions),
+    )
+    open_ = Run(world(depart=False), bare)
+    v = open_.adjust(5.0, tick=True)
+    assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
+    assert open_.actuator.answers[-1] == "landed"
 
 
 # The measured loss follows the choice.

@@ -1,6 +1,8 @@
 """The tank class, in which time is salient (WP14d-U11, R-17): declarations and slot content only.
 
-A tank fills and drains in the emulated world. The class declares time and the rates as domain variables and
+A tank fills and drains in the emulated world: it fills at ``inflow``, and the operator's ``open_valve`` writes the
+``outflow`` (a declared write, the parameter of that name), so the loss responds to the control action. Given no
+outflow the action writes nothing. The class declares time and the rates as domain variables and
 holds no clock of its own: byoo bakes in no temporal concept, and the ontologies declare what they need.
 
 ========== ============================================ =====================================================
@@ -56,8 +58,14 @@ T_REQUIRED = 300.0
 """The seconds of margin the process requires before the threshold would be reached."""
 PLANT_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
 """The variables the gauge gives; ``now`` is the clock sensor's."""
-SCOPE = {"filling": {"entered_at", "deadline", "interval"}, "inspected": set(), "draining": set()}
-"""The write scope of each stage: the stage entry writes its time, its deadline and its interval."""
+SCOPE = {
+    "filling": {"entered_at", "deadline", "interval", "outflow"},
+    "inspected": {"outflow"},
+    "draining": set(),
+}
+"""The write scope of each stage (the stage the write is taken at; ``start`` is taken at none and enters ``filling``):
+the stage entry writes its time, its deadline and its interval, and the valve, opened at ``filling`` or ``inspected``,
+writes the outflow."""
 MOVES = {"start": "filling", "check_up": "inspected", "open_valve": "draining"}
 AT = {"start": (None,), "check_up": ("filling",), "open_valve": ("filling", "inspected")}
 """Aff_P: the stage each action is afforded at, and tau's target in :data:`MOVES`."""
@@ -123,7 +131,13 @@ def tank() -> ClassDecl:
             wr=frozenset({"entered_at", "deadline", "interval"}),
         ),
         Action("check_up", at=AT["check_up"], guards=(("MUST", "check_up_due"),)),
-        Action("open_valve", at=AT["open_valve"], guards=(("MUST NOT", "past_deadline"),)),
+        Action(
+            "open_valve",
+            frozenset({"outflow"}),
+            AT["open_valve"],
+            declares("outflow"),
+            guards=(("MUST NOT", "past_deadline"),),
+        ),
     )
     return ClassDecl(
         "tank",

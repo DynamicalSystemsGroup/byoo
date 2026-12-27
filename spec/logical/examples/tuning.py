@@ -10,8 +10,10 @@ afforded at both and leads to ``adjusting`` (a self loop at ``adjusting``: the r
 
 **Rule.** ``adjust`` carries a rule that reads Delta, the expected-loss impact of the adjustment. The default form is
 *inform only*: the crew are the controller, so the forecast reaches the decision through the operator, who reads
-the considering result and chooses (18:37), and the class puts no gate between the operator and the plant. A refused
-adjustment would also hide, in a test, what a choice that ignores the forecast costs. ``tuning(gated=True)`` declares
+the considering result and chooses (18:37), and the class refuses nothing on the forecast. It is not free of the
+plant's drift: the estimate's reads enter the permit (spec 4.9, DEP-11), so under per-step drift of the records the
+estimate reads an ``adjust`` goes stale, where with no rule it would land. A refused adjustment would also hide, in a
+test, what a choice that ignores the forecast costs. ``tuning(gated=True)`` declares
 the *directional* form with the weights nu instead, which refuses an adjustment whose nu^T Delta is positive.
 
 **Roles.** One role, ``operator``, holds the read, the execute, the write, the stand-down ``hold`` and the
