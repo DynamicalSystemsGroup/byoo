@@ -200,7 +200,7 @@ row(
     "core",
     "PD-5",
     library="sqlite3 (standard library)",
-    range="SQLite 3.8.8 or later",
+    range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
     reason="Conditional write is one SQL statement, which the stale test of land needs (S5: 4.35 against 4.20 and 3.40)",
     lines=120,
@@ -239,7 +239,7 @@ row(
     "core",
     "PD-5",
     library="sqlite3 (standard library)",
-    range="SQLite 3.8.8 or later",
+    range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
     reason="A separate `jobs.db`: the processor's data has its own lifecycle (S5)",
     lines=35,
@@ -416,8 +416,9 @@ row(
     licence="MIT (the package's own metadata, not re-verified here)",
     reason="`TypeAdapter` derives the envelope's one schema from the same dataclasses; pydantic is present with the SDK anyway",
     why_not_import="The lines are the schema builder around `TypeAdapter`; the codec itself is wire_codec",
-    surface_lines=15,
+    note="The surface imports pydantic directly but declares it only as transitive via mcp (deliberately, since the SDK pins it); whether the surface's pyproject should declare it is a call for the surface package, flagged and not made here",
     dependency=["pydantic"],
+    surface_lines=15,
     serves=["LR-25"],
 )
 row(
@@ -428,7 +429,7 @@ row(
     "core",
     "PD-3",
     lines=55,
-    why_not_import="`rfc8785` is pure Python and could be imported, but it would be a third core runtime dependency against R-12; the serialiser is 45 lines and `hashlib` is the import",
+    why_not_import="`rfc8785` is pure Python and could be imported, but it would be one new core runtime dependency (after PD-8 the core has none; the R-12 limit is two); the saving is about 45 lines against a new core dependency, a minimal-dependencies call (PD-3); `hashlib` is the import for the digest",
     reason="SHA-256 over a JCS-style serialisation of the tagged tree under the domain tag `byoo.entry/1`",
     serves=["7.3-row-5"],
 )
@@ -465,7 +466,7 @@ row(
     "core",
     "PD-6",
     library="sqlite3 (standard library)",
-    range="SQLite 3.8.8 or later",
+    range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
     reason="The world adapter for a system owner's SQLite file; two connections, the reader `mode=ro`",
     lines=100,
@@ -480,8 +481,8 @@ row(
     "core",
     "PD-6",
     library="urllib.request, json (standard library)",
-    range="OMG Systems Modeling API 1.0",
-    licence="PSF (module)",
+    range="API version 1.0",
+    licence="spec: OMG Systems Modeling API 1.0; code: standard library, PSF",
     reason="A client over the standard library against the OMG API's OpenAPI (S6 sub-study)",
     lines=400,
     why_not_import="No maintained Python client for the OMG API with users beyond its author: flexo-sysml, sysml2kit, mbse4u-sysmlv2-helpers and the reference client were declined (PD-6, RS1)",
@@ -671,7 +672,7 @@ deps = [
     ),
     dict(
         name="sqlite3",
-        range="SQLite 3.8.8 or later",
+        range="SQLite minimum 3.8.8",
         licence="public domain (SQLite)",
         scope="stdlib",
         status="stdlib",
@@ -882,6 +883,14 @@ met = [
     for n in net_figures
     if n["gap_to_limit"] <= 0
 ]
+firm_c = next(n for n in net_figures if n["tier"] == "firm" and n["reading"] == "extras_counted")
+firm_x = next(n for n in net_figures if n["tier"] == "firm" and n["reading"] == "extras_excluded")
+firm_sentence = (
+    f"**On the firm basis the net is over the limit in both readings** (firm only: {GAP(firm_c['gap_to_limit'])} lines extras counted, {GAP(firm_x['gap_to_limit'])} extras excluded). "
+    "Any reading that meets the limit does so only by counting possible removals."
+    if firm_c["gap_to_limit"] > 0 and firm_x["gap_to_limit"] > 0
+    else "On the firm basis the net meets the limit in at least one reading."
+)
 n_met_on_possible = sum(1 for n in net_figures if n["gap_to_limit"] <= 0 and n["tier"] == "all")
 claimed_lines = sum(m["lines"] for e in replaces for m in e["modules"])
 kept_lines = sum(k["lines"] for k in kept_unreplaced)
@@ -895,7 +904,17 @@ candidates = sorted(
         if m["certainty"] == "possible"
     ]
     + [
-        (k["lines"], k["path"], f"unreplaced, audit: {k['audit_verdict']}") for k in kept_unreplaced
+        (
+            k["lines"],
+            k["path"],
+            f"unreplaced, audit: {k['audit_verdict']}"
+            + (
+                "; unquantified (a partial removal no record sizes, counted as 0)"
+                if k.get("unquantified")
+                else ""
+            ),
+        )
+        for k in kept_unreplaced
     ],
     reverse=True,
 )[:10]
@@ -951,12 +970,16 @@ In neither reading does the core meet the limit. The core rows' estimates on the
 
 Section 3 adds the decisions' lines to today's core. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's {f(BASE)}, which is measured, and each module's lines, which are newline counts that the test checks against the files.
 
-Certainty: **firm** means a record states the replacement; **likely** means the audit's disposition and a record's function agree but no record names the module; **possible** means the function may have moved, but no record says this module goes. Moved lines (PD-8's {f(moved)}) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm {f(removed_cert["firm"])}, likely {f(removed_cert["likely"])}, possible {f(removed_cert["possible"])}.
+Certainty: **firm** means a record states the replacement; **likely** means a decision record itself states that the function is removed or replaced, without naming the module (after WP15-Uf's review no module meets that test, so likely is {f(removed_cert["likely"])} lines and the "firm and likely" rows equal the "firm only" rows); **possible** means the concept audit's disposition and a record's function point the same way but no decision record removes the module (the audit's disposition alone, or a kept module importing it, is not a basis for more); Moved lines (PD-8's {f(moved)}) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm {f(removed_cert["firm"])}, likely {f(removed_cert["likely"])}, possible {f(removed_cert["possible"])}.
 
 | Reading | Certainty counted | Arithmetic | Total | Gap to {f(LIM)} | Limit |
 |---|---|---|---|---|---|
 {net_rows}
 The gap is the total less the limit: `+` is over, `\u2212` is under. **The limit is met in {n_met} of the six cases and not in {6 - n_met}.** The cases that do not meet it: {"; ".join(not_met) if not_met else "none"}. The cases that meet it: {"; ".join(met) if met else "none"}. {n_met_on_possible} of the {n_met} cases that meet it count possible removals, which are a guess about modules no record names; none of the cases that meet it is firm only.
+
+{firm_sentence}
+
+`step/state.py` ({f(next(k["lines"] for k in kept_unreplaced if k["path"] == "step/state.py"))} lines) is **unquantified**: the audit says part of it moves to the domain adapters and most of it is hardening that stays, no record sizes the part, so none of it is counted in any figure and it is listed in the cutting candidates below. `records/reconcile.py` is kept (audit CN-62, block).
 
 The first-mission modules that no record replaces ({f(kept_lines)} lines in {len(kept_unreplaced)} files, the `kept_unreplaced` list; the replaced modules are {f(claimed_lines)} lines in {sum(len(e["modules"]) for e in replaces)} files, and the two sums make the {f(BASE)}) are assumed to be rewritten at today's size, because no record estimates them: the twenty blocks' own code has no estimate (finding 1). A phase 4 rewrite that is smaller would lower every figure above and one that is larger would raise it; neither is claimed. Spec code under `spec/` is not in `src/byoo` and, if phase 4 lifts it into the core, is new core lines no record estimates. Nothing is claimed "far below" the limit: every total is a sum of estimates against a measured baseline that was already over it.
 

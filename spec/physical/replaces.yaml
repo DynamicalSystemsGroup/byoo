@@ -10,24 +10,29 @@ replaces:
       CN-58 ''default log store behind the store interface'', Turtle form leaves it'
   - path: records/batch.py
     lines: 39
-    certainty: likely
-    why: 'Docstring: all-or-nothing append of several records to the store; CN-58 groups it with store.py; PD-4 appends one JSON line per O_APPEND write and has no multi-record batch'
+    certainty: possible
+    why: 'Docstring: all-or-nothing append of several records to the store; CN-58 groups it with store.py; PD-4 appends one JSON line per O_APPEND write and has no multi-record batch; downgraded from likely
+      (WP15-Uf): PD-4 does not mention a multi-record batch at all (no PD names or states it), so the removal rests on CN-58 grouping it with store.py'
   - path: tiers/ledger.py
     lines: 40
-    certainty: likely
-    why: 'notes/mission-2/research/concept-audit.md CN-44 ''removed'': a deviation is a logged event through the one store interface (R-8, R-9); PD-4 is that store'
+    certainty: possible
+    why: 'notes/mission-2/research/concept-audit.md CN-44 ''removed'': a deviation is a logged event through the one store interface (R-8, R-9); PD-4 is that store; downgraded from likely (WP15-Uf): no
+      PD mentions waivers or the ledger; the removal rests only on CN-44; the module is imported by kept tiers/route.py, tiers/waiver.py and tiers/__init__.py'
   - path: tiers/memory.py
     lines: 46
-    certainty: likely
-    why: CN-44 removed (in-memory stand-in of the waiver ledger); same reason as tiers/ledger.py
+    certainty: possible
+    why: 'CN-44 removed (in-memory stand-in of the waiver ledger); same reason as tiers/ledger.py; downgraded from likely (WP15-Uf): no PD mentions waivers; rests only on CN-44; its ledger interface is
+      used by kept tiers modules'
   - path: records/ledger.py
     lines: 81
-    certainty: likely
-    why: CN-44 removed (adapter from the Waiver kind to the ledger interface); same reason
+    certainty: possible
+    why: 'CN-44 removed (adapter from the Waiver kind to the ledger interface); same reason; downgraded from likely (WP15-Uf): no PD mentions waivers; rests only on CN-44; imported by kept tiers/route.py,
+      tiers/waiver.py, tiers/__init__.py and records/__init__.py'
   - path: step/records_port.py
     lines: 380
-    certainty: likely
-    why: 'CN-55 ''removed'': ''glues a state port to a log store, which G1 separates; domain adapters and a log store replace it''; the log-store half is PD-4 (the adapters'' half is PD-6)'
+    certainty: possible
+    why: 'CN-55 ''removed'': ''glues a state port to a log store, which G1 separates; domain adapters and a log store replace it''; the log-store half is PD-4 (the adapters'' half is PD-6); downgraded from
+      likely (WP15-Uf): PD-8 (line 11) lists it among the modules step/__init__.py imports and keeps, checked in the same pass; CN-55 ''removed'' is an audit disposition and no PD removes it'
 - component: s-held-state
   pd: PD-5
   adds_core: 120
@@ -50,9 +55,10 @@ replaces:
   modules:
   - path: process/permission.py
     lines: 141
-    certainty: likely
+    certainty: possible
     why: 'Docstring: ''may a role take an action'' (role, action, stage/status query, allow/deny); notes/mission-2/research/concept-audit.md CN-28 ''moved out'' to the role-process coupling, status/stage
-      keys dropped; PD-7 builds that role check directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module'
+      keys dropped; PD-7 builds that role check directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module; downgraded from likely (WP15-Uf): CN-28 says ''moved
+      out'', not removed; kept process/status.py and tiers/waiver.py import it; PD-7''s 50-line role policy is not a drop-in'
 - component: wire_codec
   pd: PD-2
   adds_core: 130
@@ -67,17 +73,8 @@ replaces:
 - component: adapter_flight
   pd: PD-6
   adds_core: 330
-  modules:
-  - path: step/state.py
-    lines: 748
-    certainty: possible
-    why: 'notes/mission-2/research/concept-audit.md CN-54: state port and in-memory reference implementation ''moved out'' to ''the domain adapters'' implementations''; PD-6 adapters (flight observe/land
-      over a handle) are those adapters, but no PD record names step/state.py. The audit also says most of its lines are plain-copy hardening of the CN-67/68 kind, which stays; a partial removal at best'
-  - path: records/reconcile.py
-    lines: 293
-    certainty: possible
-    why: 'CN-62 ''block'': outside-change detection (pages vs records disagree); PD-6''s adapter contract takes outside-change detection through `changed` and tokens (PD-6 contract clauses 2-8), but reconcile
-      compares a vault''s pages with records, a SCAT-class function PD-6 does not mention'
+  modules: []
+  note: step/state.py (748) is not claimed; it is in kept_unreplaced as an unquantified partial removal (CN-54), and records/reconcile.py is kept (CN-62 'block').
 - component: adapter_sqlite
   pd: PD-6
   adds_core: 100
@@ -340,6 +337,11 @@ kept_unreplaced:
   lines: 107
   audit_verdict: removed
   why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-61 disposition 'removed' (logical-level removal, no physical component takes over the function)
+- path: records/reconcile.py
+  lines: 293
+  audit_verdict: block
+  why: 'Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-62 disposition ''block'' (outside-change detection, pages against records; kept). Moved here from the claimed list
+    (WP15-Uf): PD-6''s adapter contract does not take over this function'
 - path: shown.py
   lines: 568
   audit_verdict: block
@@ -361,6 +363,12 @@ kept_unreplaced:
   audit_verdict: moved out (domain part)
   why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-38 disposition 'moved out (domain part)' (logical-level move to a part/representation/surface; destination inside or
     outside src/byoo not fixed by the audit)
+- path: step/state.py
+  lines: 748
+  audit_verdict: moved out (partly; the hardening stays)
+  unquantified: true
+  why: notes/mission-2/research/concept-audit.md CN-54 gives the state port's implementations to the domain adapters (PD-6), but CN-54 and CN-67/68 say most of its lines are plain-copy hardening that stays;
+    no record sizes the part that goes, so none is counted. Moved here from the claimed list (WP15-Uf)
 - path: step/step.py
   lines: 941
   audit_verdict: kept
@@ -389,27 +397,27 @@ summary:
   moved_to_extra: 1045
   removed_lines_by_certainty:
     firm: 404
-    likely: 727
-    possible: 1688
+    likely: 0
+    possible: 1374
   note_removed: removed lines exclude the 1,045 moved lines (moved, not removed; they appear only in the extras-excluded reading)
   net_firm_only:
     extras_counted: 16580
     extras_excluded: 15245
   net_firm_plus_likely:
-    extras_counted: 15853
-    extras_excluded: 14518
+    extras_counted: 16580
+    extras_excluded: 15245
   net_all:
-    extras_counted: 14165
-    extras_excluded: 12830
+    extras_counted: 15206
+    extras_excluded: 13871
   over_limit_firm_only:
     extras_counted: 1582
     extras_excluded: 247
   over_limit_firm_plus_likely:
-    extras_counted: 855
-    extras_excluded: -480
+    extras_counted: 1582
+    extras_excluded: 247
   over_limit_all:
-    extras_counted: -833
-    extras_excluded: -2168
+    extras_counted: 208
+    extras_excluded: -1127
   logical_exits_not_attributable_to_a_pd:
     removed_by_audit_no_pd_takes_over:
     - - records/port.py
@@ -419,21 +427,21 @@ summary:
     removed_total: 233
     note: 'Informational and NOT in the three nets: concept-audit.md removes these modules at the logical level (CN-66, CN-61); a phase-4 rewrite that honours the audit would drop them, but no physical
       component does. They are uncontroversial removals if the audit''s dispositions (proposed for D-2) stand.'
-  audit_moved_out_lines_in_kept_unreplaced: 1488
-  audit_kept_or_block_lines_in_kept_unreplaced: 9166
+  audit_moved_out_lines_in_kept_unreplaced: 2236
+  audit_kept_or_block_lines_in_kept_unreplaced: 9459
   net_firm_plus_likely_plus_audit_removed:
-    extras_counted: 15620
-    extras_excluded: 14285
+    extras_counted: 16347
+    extras_excluded: 15012
   uncertainty_notes:
-  - 'The map adds only: no decision estimates the twenty blocks'' own code, so kept/block modules (about 9,000 lines) are assumed to be rewritten at today''s size; any phase-4 rewrite shrinkage or growth
+  - 'The map adds only: no decision estimates the twenty blocks'' own code, so kept/block modules (about 9,500 lines) are assumed to be rewritten at today''s size; any phase-4 rewrite shrinkage or growth
     is outside every figure here.'
-  - '''moved out'' rows of the concept audit (1,488 lines remain in kept_unreplaced; the audit''s other moved-out modules are claimed here as likely or possible) leave src/byoo only where the destination
+  - '''moved out'' rows of the concept audit (2,236 lines remain in kept_unreplaced, step/state.py''s 748 among them as an unquantified partial removal; the audit''s other moved-out modules are claimed here as possible) leave src/byoo only where the destination
     is outside it; the audit leaves most destinations (parts, contracts) open, so they are not counted.'
   - Spec code (spec/functional, spec/logical, 9,304 lines) is not under src/byoo; if phase 4 lifts it into the core it is new core lines no record estimates.
 verification:
-  sum_claimed: 4142
-  sum_kept: 10887
+  sum_claimed: 3101
+  sum_kept: 11928
   total: 15029
   files: 67
-  claimed_files: 18
-  kept_files: 49
+  claimed_files: 16
+  kept_files: 51
