@@ -10,8 +10,15 @@ row traces to a logical item and a decision record, or to a default with a parag
 
 from __future__ import annotations
 
+import builtins
+import functools
 import importlib.util
+import io
+import os
 import re
+import shutil
+import subprocess
+import sys
 import tomllib
 from collections import Counter
 from pathlib import Path
@@ -24,7 +31,8 @@ LOGICAL = ROOT / "notes" / "mission-2" / "logical"
 PHYSICAL = ROOT / "notes" / "mission-2" / "physical"
 DOC = PHYSICAL / "component-map.md"
 REPLACES = ROOT / "spec" / "physical" / "replaces.yaml"
-CORE_SRC = ROOT / "src" / "byoo"
+REFERENCE = "b19acf7a"  # the M5 merge: the last state of the first mission's engine (WP18 R-6)
+CORE_SRC = "src/byoo"
 DECISIONS = {"-".join(p.name.split("-", 2)[:2]): p for p in PHYSICAL.glob("decisions/PD-*.md")}
 LOCATIONS = {"core", "surface", "extra:rdf", "extra:mongo", "test", "image"}
 KINDS = {"import", "stdlib", "thin", "via"}
@@ -34,16 +42,42 @@ LIMIT = 14998
 BASELINE = 15029
 
 
-def _wc_l(path: Path) -> int:
+def _wc_l(data: bytes) -> int:
     """Newlines, as ``wc -l`` counts them."""
-    return path.read_bytes().count(b"\n")
+    return data.count(b"\n")
+
+
+def _git(*args: str) -> bytes:
+    return subprocess.run(["git", *args], cwd=ROOT, check=True, capture_output=True).stdout
+
+
+@functools.cache
+def _engine() -> dict[str, bytes]:
+    """The first mission's core at the reference commit: each ``.py`` under ``src/byoo``, by its path under it.
+
+    Read from git (``git ls-tree``, ``git show``), so the checks need neither ``src/`` nor ``packages/`` on disk.
+    """
+    names = (
+        _git("ls-tree", "-r", "-z", "--name-only", REFERENCE, "--", CORE_SRC).decode().split("\0")
+    )
+    return {
+        n.removeprefix(CORE_SRC + "/"): _git("show", f"{REFERENCE}:{n}")
+        for n in names
+        if n.endswith(".py")
+    }
+
+
+def _core_lines() -> int:
+    """The core's ``.py`` lines at the reference commit: this file's own sum of the files it reads from git."""
+    return sum(_wc_l(data) for data in _engine().values())
 
 
 def _core_lines_by_script() -> int:
+    """The same figure as ``scripts/count_core.py`` reports it for ``--ref`` the reference commit."""
     spec = importlib.util.spec_from_file_location("count_core", ROOT / "scripts" / "count_core.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    return mod.count(mod.Tree(None))["core_lines"]
+    return mod.count(mod.Tree(REFERENCE))["core_lines"]
 
 
 def _yaml_blocks(path: Path) -> list:
@@ -376,7 +410,9 @@ def test_the_mcp_sdk_is_in_the_surface_not_the_core(table):
 
 
 def test_todays_core_dependencies_are_accounted_for(table):
-    pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text())
+    # the first mission's core dependencies: the root pyproject.toml at the reference commit (WP18: the working
+    # tree's no longer lists them)
+    pyproject = tomllib.loads(_git("show", f"{REFERENCE}:pyproject.toml").decode())
     today = {re.split(r"[<>=!~ ]", d, maxsplit=1)[0] for d in pyproject["project"]["dependencies"]}
     assert today == {"rdflib", "pyshacl"}
     by_name = {d["name"]: d for d in table["dependencies"]}
@@ -419,12 +455,11 @@ def _modules(replaces: dict):
 
 def test_replaces_data_names_real_files_with_real_line_counts(replaces):
     for entry, m in _modules(replaces):
-        path = CORE_SRC / m["path"]
-        assert path.is_file(), f"{m['path']}: not under src/byoo"
-        assert m["lines"] == _wc_l(path), f"{m['path']}: stale line count"
+        assert m["path"] in _engine(), f"{m['path']}: not under src/byoo at {REFERENCE}"
+        assert m["lines"] == _wc_l(_engine()[m["path"]]), f"{m['path']}: stale line count"
         assert m["certainty"] in TIERS["all"], f"{m['path']}: certainty {m['certainty']!r}"
     for k in replaces["kept_unreplaced"]:
-        assert k["lines"] == _wc_l(CORE_SRC / k["path"]), f"{k['path']}: stale line count"
+        assert k["lines"] == _wc_l(_engine()[k["path"]]), f"{k['path']}: stale line count"
 
 
 def test_no_module_is_claimed_twice(replaces):
@@ -438,14 +473,16 @@ def test_no_module_is_claimed_twice(replaces):
 def test_replaced_plus_kept_is_the_core_as_the_script_counts_it(replaces):
     replaced = sum(m["lines"] for _, m in _modules(replaces))
     kept = sum(k["lines"] for k in replaces["kept_unreplaced"])
-    assert replaced + kept == _core_lines_by_script() == BASELINE
+    assert replaced + kept == _core_lines() == _core_lines_by_script() == BASELINE
     assert kept == replaces["verification"]["sum_kept"]
     assert replaced == replaces["verification"]["sum_claimed"]
-    on_disk = {str(p.relative_to(CORE_SRC)) for p in CORE_SRC.rglob("*.py")}
+    in_engine = set(_engine())
     listed = {m["path"] for _, m in _modules(replaces)} | {
         k["path"] for k in replaces["kept_unreplaced"]
     }
-    assert listed == on_disk, "every .py under src/byoo is claimed or kept exactly once"
+    assert listed == in_engine, (
+        f"every .py under src/byoo at {REFERENCE} is claimed or kept exactly once"
+    )
 
 
 def test_every_replaces_component_is_a_row_of_the_map(replaces, rows):
@@ -605,3 +642,72 @@ def test_the_sysml_licence_cell_separates_the_specification_from_the_code_licenc
     r = next(r for r in rows if r["id"] == "adapter_sysml")
     assert "OMG Systems Modeling API 1.0, PSF" not in r["licence"]
     assert "spec: OMG Systems Modeling API 1.0" in r["licence"] and "PSF" in r["licence"]
+
+
+# ---- WP18-U1: the engine is read at the reference commit, not from the working tree ------------------------------
+
+
+class _WorkingTreeRead(AssertionError):
+    """Raised when a check reads ``src/`` or ``packages/`` from disk."""
+
+
+@pytest.fixture
+def no_engine_on_disk(monkeypatch):
+    """Make ``src/`` and ``packages/`` of the working tree unreadable for the test (nothing is moved or deleted)."""
+    blocked = tuple(str(ROOT / d) for d in ("src", "packages"))
+
+    def guard(real):
+        def wrapper(path, *args, **kw):
+            if isinstance(path, (str, bytes, os.PathLike)):
+                p = os.path.abspath(os.fsdecode(path))
+                if any(p == b or p.startswith(b + os.sep) for b in blocked):
+                    raise _WorkingTreeRead(f"read from the working tree: {p}")
+            return real(path, *args, **kw)
+
+        return wrapper
+
+    for owner, name in (
+        (os, "stat"),
+        (os, "lstat"),
+        (os, "scandir"),
+        (os, "listdir"),
+        (builtins, "open"),
+        (io, "open"),
+    ):
+        monkeypatch.setattr(owner, name, guard(getattr(owner, name)))
+
+
+def test_the_engine_checks_hold_with_the_working_tree_engine_unreadable(
+    replaces, no_engine_on_disk
+):
+    _engine.cache_clear()  # an earlier test may have filled the cache; the guard must see the read itself
+    test_replaces_data_names_real_files_with_real_line_counts(replaces)
+    test_no_module_is_claimed_twice(replaces)
+    test_replaced_plus_kept_is_the_core_as_the_script_counts_it(replaces)
+    _engine()  # put the engine back in the cache for the tests that follow
+
+
+def test_the_generator_needs_neither_src_nor_packages(tmp_path):
+    """Generated in a root that holds only the specification and the records, the map is the committed one."""
+    shutil.copytree(
+        ROOT / "spec" / "physical",
+        tmp_path / "spec" / "physical",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
+    shutil.copytree(
+        PHYSICAL,
+        tmp_path / "notes" / "mission-2" / "physical",
+        ignore=shutil.ignore_patterns("component-map.md"),
+    )
+    assert not (tmp_path / "src").exists() and not (tmp_path / "packages").exists()
+    done = subprocess.run(
+        [sys.executable, "-m", "physical.component_map"],
+        check=False,
+        cwd=tmp_path,
+        env={**os.environ, "PYTHONPATH": str(tmp_path / "spec")},
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stderr
+    generated = tmp_path / "notes" / "mission-2" / "physical" / "component-map.md"
+    assert generated.read_bytes() == DOC.read_bytes()
