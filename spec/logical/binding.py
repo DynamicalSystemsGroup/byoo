@@ -27,6 +27,7 @@ The stale test is spec 4.2's land, written out here: the functional examples kee
 
 from __future__ import annotations
 
+import copy
 from collections.abc import Callable, Collection, Iterable, Mapping
 from dataclasses import dataclass, field, replace
 from typing import Final
@@ -308,7 +309,10 @@ class Actuator:
     def _stale(self, reads: Mapping, held: HeldState) -> bool:
         index = None if held.y is None else held.y[1]
         token = lambda k: (r := self.plant.record(self._key(*k))) and r[1] or 0
-        # a clock is no record of the world: its token counts reads, so it takes no part in the stale test
+        # a clock is no record of the world: its token counts reads, so it takes no part in the stale test.
+        # So a permit whose guard reads a clock is outside Proposition 3: time of check is not time of use at
+        # landing. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
+        # past_deadline is unsafe). See boundaries.md section 7.
         tokens = {k: t for k, t in reads.get("tokens", {}).items() if k[1] not in self.clocks}
         return (
             any(held.sigma.get(c) != at for c, at in reads.get("positions", {}).items())
@@ -366,8 +370,9 @@ class Bound(components.Declared):
 
     mode: str = "simulator"
     real_source: RealSource | None = None
-    seal: object = field(default=None, repr=False, compare=False)
-    """The mark only :func:`bind` puts on a simulator binding; a copy made by hand has none."""
+    seal: object = field(default=None, init=False, repr=False, compare=False)
+    """The mark only :func:`bind` puts on a simulator binding: no init field, so a constructor or
+    :func:`dataclasses.replace` (fillings swapped, say) yields a binding with none."""
 
 
 MODES = ("simulator", "flight")
@@ -381,7 +386,8 @@ def assert_simulator(binding: object) -> None:
     """Raise AssertionError unless :func:`bind` made the binding as a simulator, with no real source.
 
     A :class:`Bound` built by hand, a copy of one with its mode changed, and any other object are all refused:
-    the mode is a label, and the seal is what :func:`bind` alone puts on a simulator.
+    the mode is a label, and the seal is what :func:`bind` alone puts on a simulator. The seal is no init field,
+    so a replace (of the fillings, say) drops it; ``land`` of a sealed binding is the kit's own, as bind checked.
     """
     if not (
         type(binding) is Bound
@@ -451,8 +457,9 @@ def bind(
     """The class's declarations bound to a world: the board with its sensors, actuators and custodian, marked.
 
     In ``simulator`` (the default, and every battery binding) ``sensors`` are :class:`Sensor` or
-    :class:`ClockSensor` objects (exactly those) and ``actuators`` an :class:`Actuator` (a subclass that
-    wraps its land, to count, is one), all of the one ``plant`` (an :func:`emulated_world` serves); ``afforded`` is
+    :class:`ClockSensor` objects (exactly those) and ``actuators`` an :class:`Actuator` whose ``land`` is
+    the kit's own (a subclass that overrides it could write to a real plant, so it is refused; count outcomes
+    by wrapping the bound filling), all of the one ``plant`` (an :func:`emulated_world` serves); ``afforded`` is
     the systems' Aff_S, which observe reports. In ``flight``, which needs ``mode="flight"`` and a ``real_source``
     marker, there is no plant and ``sensors`` and ``actuators`` are the real fillings of observe and land.
 
@@ -478,6 +485,8 @@ def bind(
             raise ValueError(
                 "a simulator binds emulated sensors and an actuator, not real fillings"
             )
+        if type(actuators).land is not Actuator.land:
+            raise ValueError("a simulator binds the kit's own land: an overridden land is refused")
         sensors = tuple(sensors)
         if not all(type(s) in (Sensor, ClockSensor) for s in sensors):
             raise ValueError("a simulator binds Sensor or ClockSensor objects, not other sensors")
@@ -485,6 +494,7 @@ def bind(
             raise ValueError(
                 "a simulator's sensors and actuator read and write one plant, not another plant"
             )
+        actuators = copy.copy(actuators)  # the caller's actuator keeps its own clocks
         actuators.clocks = frozenset().union(
             *(s.claims for s in sensors if isinstance(s, ClockSensor))
         )
@@ -492,7 +502,7 @@ def bind(
     b = components.board(
         decl, sensors=observing, actuators=landing, processors=processors, custodian=custodian
     )
-    seal = _SEAL if mode == "simulator" else None
-    return Bound(
-        b.filling, b.by, b.binds, decl=b.decl, mode=mode, real_source=real_source, seal=seal
-    )
+    bound = Bound(b.filling, b.by, b.binds, decl=b.decl, mode=mode, real_source=real_source)
+    if mode == "simulator":
+        object.__setattr__(bound, "seal", _SEAL)
+    return bound

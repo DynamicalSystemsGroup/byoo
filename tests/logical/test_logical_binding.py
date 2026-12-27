@@ -9,6 +9,7 @@ and the custodian's clock sensor stamps each log envelope's time.
 
 from __future__ import annotations
 
+import copy
 import re
 from dataclasses import fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta, timezone
@@ -231,7 +232,8 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     clock = bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC))
     act = bd.Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
     reading = bd.Sensor("plant", plant, {"reading_a": "reading_a"})
-    bd.bind(ls.watch(), plant, [reading, clock], act, CUSTODIAN())
+    bound = bd.bind(ls.watch(), plant, [reading, clock], act, CUSTODIAN())
+    act = bound.binds["land"].__self__  # bind works on its own copy, the one that knows the clocks
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
@@ -428,6 +430,12 @@ def test_every_battery_binding_is_marked_simulator():
         )
 
 
+def sealed_subclass(sim):
+    b = type("B", (bd.Bound,), {})(sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator")
+    object.__setattr__(b, "seal", sim.seal)
+    return b
+
+
 def forged_candidates():
     _, _, sim = sensing_parts()
     flown = bd.bind(
@@ -449,9 +457,7 @@ def forged_candidates():
         "a namespace with the seal": SimpleNamespace(
             mode="simulator", real_source=None, seal=sim.seal
         ),
-        "a copy that copies the seal into a subclass": type("B", (bd.Bound,), {})(
-            sim.filling, sim.by, sim.binds, decl=sim.decl, mode="simulator", seal=sim.seal
-        ),
+        "a copy that copies the seal into a subclass": sealed_subclass(sim),
         "none": None,
     }
 
@@ -468,14 +474,54 @@ def test_a_simulator_binding_the_caller_marked_with_a_real_source_is_refused():
     marked = replace(
         sim, real_source=bd.RealSource("tank 7")
     )  # a simulator-mode binding, with a source
-    assert marked.mode == "simulator" and marked.seal is sim.seal
+    assert marked.mode == "simulator" and marked.seal is None
     with pytest.raises(AssertionError):
         bd.assert_simulator(marked)
+
+
+def test_the_seal_is_no_init_field_and_no_part_of_equality():
+    _, _, sim = sensing_parts()
+    seal = next(f for f in fields(bd.Bound) if f.name == "seal")
+    assert not seal.init and not seal.compare and not seal.repr
+    with pytest.raises(TypeError):  # a constructor cannot carry it
+        bd.Bound(sim.filling, sim.by, sim.binds, decl=sim.decl, seal=sim.seal)
     assert (
-        replace(sim, seal=None) != sim or True
-    )  # the seal is no part of equality, only of the mark
+        replace(sim).seal is None and replace(sim) == sim
+    )  # a replace drops it, equality ignores it
+
+
+def test_a_simulator_with_its_fillings_replaced_is_refused():
+    _, _, sim = sensing_parts()
+    real = lambda i: {"real": True}
+    swapped = replace(sim, binds={**sim.binds, "observe": real, "land": real})
+    assert swapped.mode == "simulator" and swapped.real_source is None
     with pytest.raises(AssertionError):
-        bd.assert_simulator(replace(sim, seal=object()))
+        bd.assert_simulator(swapped)
+    bd.assert_simulator(copy.copy(sim))  # the same content: still the binding bind made
+
+
+def test_a_simulator_refuses_an_actuator_whose_land_is_overridden():
+    plant = bd.Plant({("c1", "level"): 1.0})
+
+    class Real(bd.Actuator):
+        def land(self, i):
+            return {"answer": None, "world": {}}
+
+    with pytest.raises(ValueError, match="land"):
+        bd.bind(ls.watch(), plant, [], Real(ls.watch(), plant), CUSTODIAN())
+
+
+def test_bind_leaves_the_callers_actuator_alone_and_each_bind_keeps_its_own_clocks():
+    plant = bd.Plant({("c1", "level"): 1.0})
+    decl = ls.watch()
+    act = bd.Actuator(decl, plant)
+    now = lambda: datetime(2026, 1, 1, tzinfo=UTC)
+    c1, c2 = bd.ClockSensor(now, "t1"), bd.ClockSensor(now, "t2")
+    b1 = bd.bind(decl, plant, [c1], act, CUSTODIAN())
+    b2 = bd.bind(decl, plant, [c2], act, CUSTODIAN())
+    assert act.clocks == frozenset()
+    assert b1.binds["land"].__self__.clocks == {"t1"}
+    assert b2.binds["land"].__self__.clocks == {"t2"}
 
 
 def test_a_simulator_takes_only_sensor_objects_of_the_kit():
@@ -794,3 +840,26 @@ def test_the_binding_module_defines_no_clock_of_its_own():
     for name in ("binding.py", "faults.py", "clock.py"):
         text = (spec / name).read_text(encoding="utf-8")
         assert "datetime.now" not in text and "time.time" not in text and "utcnow" not in text, name
+
+
+def test_the_loop_binding_reduce_agrees_with_the_functional_one_but_for_the_loop_fed_ports(
+    monkeypatch,
+):
+    from functional.model import UnfedInputError
+    from logical import step
+
+    ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
+    office = fx.Office().binding()  # functional's own binding: no loop-fed port in it
+    mine = step.LoopBinding(office.filling, office.by, office.binds)
+    old, new = office.reduce(), mine.reduce()
+    assert {ends(w) for w in old.wires} == {ends(w) for w in new.wires}
+    assert [b.name for b in old.blocks] == [b.name for b in new.blocks]
+    # the one difference is the loop-fed test: functional refuses the full class, and so does the loop's
+    # once LOOP_FED is emptied, with the same message
+    full = step.full()
+    with pytest.raises(UnfedInputError) as functional:
+        super(step.LoopBinding, full).reduce()
+    monkeypatch.setattr(step, "LOOP_FED", frozenset())
+    with pytest.raises(UnfedInputError) as loop:
+        full.reduce()
+    assert str(functional.value) == str(loop.value) and "reply.listing" in str(loop.value)

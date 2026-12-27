@@ -185,6 +185,8 @@ LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
 
 
 # LoopBinding overrides reduce for FR-48's third case: an input fed only from the closed loop (CL-5) is not an error.
+# The body duplicates functional's Binding.reduce, differing only in the LOOP_FED test, and deliberately: functional
+# is not edited at this level. A test reduces both and holds them to agree but for the loop-fed ports.
 class LoopBinding(Binding):
     """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the step alone null-fills them."""
 
