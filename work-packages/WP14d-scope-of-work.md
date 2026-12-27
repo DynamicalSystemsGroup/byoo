@@ -73,7 +73,7 @@ Records in `notes/mission-2/logical/` *(default)*; code in units of about 600 li
 | D-8 | `README.md`: the case | G7 |
 | D-9 | `work-packages/WP14d-review.md`: review, recommendation, proposed record revisions, among them the free reads (C-B5.1, C-B5.3, C-B5.5, C-K1.7, LB13, F-B21, F-B26) and the loss-only oracle contract (C-B2) | all |
 | D-10 | `notes/mission-2/functional/amendments/FA-1.md`: FA-1 against each section and FR it amends | G3 |
-| D-11 | `placement.md`: common policies, each placed in its slot, either a part (domain, process, role, logging, metric) or a coupling (C-K1 to C-K6), with the declarations that express it. Among them: who verifies and who validates, separation of concerns, four eyes, deadlines and check-ups, corroborating a surprise, budgets, quality targets, audit trails and quarantine with re-entry (19:45) | G1 |
+| D-11 | `placement.md`: for each common policy, can it be expressed, and if so how. Each is natural to declare and none is required: a class that declares none is still valid. Each expressible policy is placed in its slot, either a part (domain, process, role, logging, metric) or a coupling (C-K1 to C-K6), with the declarations that express it. Among them: who verifies and who validates, separation of concerns, four eyes, deadlines and check-ups, corroborating a surprise, budgets, quality targets, audit trails and quarantine with re-entry (19:45) | G1 |
 
 ## Requirements
 
