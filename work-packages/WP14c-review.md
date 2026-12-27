@@ -287,7 +287,7 @@ The corpus audit (`MISSION-2-decisions.md`, rows 18:41 and 19:00) found approved
 - *Tenet.* The metrics are Lyapunov-like losses that trade off, with zero desirable but not expected to stick (`notes/inputs/next-mission-directions.md` §15 and §17).
 
 **A-13. "Machines verify, humans validate" is a class's choice, not byoo's principle.**
-- *Text.* `MISSION-2-prior-art.md`, the governed-compute entry: its principles, "machines verify, humans validate" among them, "are byoo's too".
+- *Text.* `MISSION-2-prior-art.md`, the compute-governance entry: its principles, "machines verify, humans validate" among them, "are byoo's too".
 - *Change.* "Its principles (integrate, do not invent; compliance by construction; machines verify, humans validate) are ones byoo makes easy to declare; which roles verify and which validate is each class's role policy."
 - *Reason.* Taken as a base principle, it fixes a human approval gate in every class. Agents are operators too, and the role policy is optional.
 - *Tenet.* Operators, human and machine, are part of the control system (`WP14c-decisions.md`, 18:37); optional parts and no forcing (10:43).
