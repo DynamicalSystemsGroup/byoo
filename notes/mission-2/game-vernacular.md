@@ -77,7 +77,7 @@ The thread and the middle layer then share a word. That is a fair reading: the t
 | interface contract, standards level, type level | (none) | strains: these are the designer's engineering words, used only in the game layer's detailed pages |
 | fact type | (none) | strains: keep the term |
 
-Of 40 concepts, 31 fit, 9 strain, and none collide outright. The strained ones are all engineering words for the custodian's equipment or the designer's build, and they belong in the game layer's detail, not on the surface.
+Of the 37 concepts inventoried (the planes are retired), 28 fit, 9 strain, and none collide outright. The strained ones are all engineering words for the custodian's equipment or the designer's build, and they belong in the game layer's detail, not on the surface.
 
 ## 4. Collisions to manage
 
