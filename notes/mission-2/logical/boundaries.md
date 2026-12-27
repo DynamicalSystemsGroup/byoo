@@ -108,7 +108,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 - *Identity.* The authority that verifies a credential and returns the actor with claims (`identify`; state: `authority_state`).
 - *Storage.* The adapters for the held state $(\sigma, y, n)$, `S_chi` and the logging policy's stores `S`; each holds its partition (row 7).
 - *Hosted processors.* The oracles $\ell_i$ and the execute processors (`oracle calls`); a long-running processor holds its job, and a later execute asks it (18:35; `processor_jobs`). byoo stores no job result.
-- *The clock sensor.* Available to every class, bound by the custodian (19:31). It stamps the log envelope's time, ISO 8601 by default, and any class may bind it as a sensor read through observe, so time enters through the ontologies and byoo has no clock of its own (19:26, 19:28). It is a fitting, not a block, port or store.
+- *The clock sensor.* Available to every class, bound by the custodian (19:31). A class may declare several clocks, each a sensor with its own source; none is universal, and the custodian's clock stamps only the log (19:23, 19:28). It stamps the log envelope's time, ISO 8601 by default, and any class may bind it as a sensor read through observe, so time enters through the ontologies and byoo has no clock of its own (19:26, 19:28). It is a fitting, not a block, port or store.
 
 **Basic affordances.**
 
@@ -310,7 +310,12 @@ Count: fourteen rows of spec 7.3, fourteen dispositions: twelve settled here (ro
 
 Each field is the one named by FA-1's and the specification's types: `rel` maps each variable of $\mathrm{Rel}_a$ to its record, with token, source and time (a variable of $K$), to the position, or to the last measurement with its index; `value` is an estimate for the expected-loss execute; `ruling` is the rule's verdict on the change, or the refusal the item met.
 
-**Jobs of the hosted processors.** *Physical level:* for the hosted processors' jobs, tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
+**Listed for the physical level** (the reviews' findings; each is a limit of the logical run, not a defect of it).
+
+- **P-1. Clock-reading guards and the stale test.** The actuator leaves clock-claimed variables out of its stale test (the clock is no record of the world; see placement.md section 4), so a permit whose guard reads a clock is outside Proposition 3 of the functional specification: the time of check is not the time of use at landing. A guard monotone in time is safe in one direction only: `MUST check_up_due` is safe, `MUST NOT past_deadline` is unsafe (the tank's `open_valve` permit formed at 119 s lands at 129 s as `no write`, while a serial check at 129 s refuses it). *Remedy, for WP15:* re-check clock-reading guards at landing, or declare a staleness bound on clock reads.
+- **P-2. Tolerance-based staleness for continuous variables.** An inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every step an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record; the logical run applies drift between rounds, on the interval's read (the drift condition is stated in crew-stations.md section 9, item 13). *Remedy, for WP15:* a staleness tolerance for continuous variables, or estimate reads outside the stale test for inform-only.
+- **P-3. Listing reads of a stateful source.** A real-mode observe over a source that keeps state is read once more per listing: listing evaluation reads through copies of the simulator's sensors, and a flight source cannot be copied. *For WP15:* the sensor fitting's contract for a read that starts nothing.
+- **P-4. Jobs of the hosted processors.** Tickets are unguessable (not a counter), bound to the case, and bound to the actor where jobs are private. The specification binds a job to the case it was started for (a later ask for it from another case answers as an unknown job); the rest is the physical level's.
 
 ## 8. Flagged
 
@@ -323,3 +328,5 @@ Items for the chief engineer or the ACE, not settled by a default here.
 5. **Command's views** read the stores and positions through readers (spec 2.4). The stores are the custodian's; the reader, which no block fills, is not specified here, as the narrow cut of 19:13 requires. The access path (a read action by a command role, or a reporting pipeline on the stores) is open to the physical level.
 6. **`land.world` names two ports** (an input and an output) in `byoo.py`; the yaml has one item for the two, and a later test that counts ports by name must treat it so (the check above counts 27 names).
 7. **The clock sensor** is neither a block, a port nor a store; it is listed as a fitting and not in the yaml. FA-1's additions list does not name a port for it: it is bound through observe like any sensor.
+8. **The clock-guard exception (P-1).** A permit whose guard reads a clock is outside the staleness proposition, so a clock-guarded write may land that a serial check would refuse. Recorded here and in placement.md section 4; the remedy is the physical level's.
+9. **Tolerance staleness (P-2).** Whether continuous variables take a staleness tolerance (or inform-only estimate reads leave the stale test) decides whether a write under drift at every step can land; the physical level owns the choice.

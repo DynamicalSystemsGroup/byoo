@@ -98,30 +98,10 @@ def test_nodes() -> set[str]:
 
 
 def fa1_test_names(path: Path = FA1) -> list[str]:
-    """The FA-1 tests of section 2, ``test_logical_fa1_*``, each once, in order."""
-    return list(
-        dict.fromkeys(re.findall(r"`(test_logical_fa1_\w+)`", path.read_text(encoding="utf-8")))
-    )
-
-
-FA1_IMPLEMENTED = {
-    "test_logical_fa1_an_execute_never_writes_y_or_the_domain": (
-        "test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters",
-        "test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example",
-    ),
-    "test_logical_fa1_the_estimate_is_computed_for_any_considered_action": (
-        "test_logical_fa1_considering_one_candidate_returns_its_estimate_alone",
-        "test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_order",
-    ),
-    "test_logical_fa1_the_loop_closes_through_the_crew": (
-        "test_each_cycle_shows_the_order_interval_read_consider_land_measure",
-        "test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back",
-    ),
-}
-"""FA-1 section 2's tests that exist under other names: the intended name, to the tests that carry it out.
-
-A requirement that names one of the carrying tests names the FA-1 test. The records of FA-1 keep the intended
-names until a later revision of FA-1.md renames them; then this table is empty."""
+    """The tests FA-1's section 2 names, each once, in order (a test is ``test_*`` in backquotes)."""
+    text = path.read_text(encoding="utf-8")
+    section = text.split("\n## 2. ", 1)[1].split("\n## 3. ", 1)[0]
+    return list(dict.fromkeys(re.findall(r"`(test_\w+)`", section)))
 
 
 def tests_of(fr: dict) -> list[str]:
@@ -209,7 +189,6 @@ def check(data: dict) -> list[str]:
         f"{r}: served by no requirement and not excused" for r in scope if r not in served | excused
     ]
     named = {t.split("::")[-1] for fr in frs for t in tests_of(fr)}
-    named |= {k for k, carried in FA1_IMPLEMENTED.items() if set(carried) <= named}
     problems += [
         f"FA-1 test {t}: no requirement names it" for t in fa1_test_names() if t not in named
     ]
