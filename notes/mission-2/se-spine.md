@@ -60,6 +60,21 @@ That dynamical decomposition is byoo's dynamics layer. For users it needs a plai
 5. **"Organisation" is avoided.** It collides with the user's own company or team, which is part of the environment.
 6. **The two orders become two time scales:** **play** is fast and **revision** is slow. Configuration management is how a revision happens, as the chapter says of merging updated code into production.
 
+## 3a. Ostrom's levels, attributed by source
+
+Ostrom is a key source, used selectively. Her writings are not one consistent theory, so each idea is attributed to the published work it comes from:
+- working rules, and rules nested in rules that say how the first may change: *Governing the Commons* (1990);
+- rules-in-form and rules-in-use: Ostrom, Gardner and Walker, *Rules, Games, and Common-Pool Resources* (1994);
+- the grammar of rules, norms and shared strategies: Crawford and Ostrom, "A Grammar of Institutions" (1995);
+- the action situation and its rule types: *Understanding Institutional Diversity* (2005).
+
+Her levels frame "who makes the rules" in the spine:
+- **operational** rules govern play, and are the game's rules;
+- **collective-choice** rules govern revision: the designer writes, governance adopts, and the custodian releases;
+- **constitutional** rules govern who may revise, and how: governance's own charter, set outside byoo.
+
+Each attribution is checked against the source before the documentation relies on it.
+
 ## 4. The layers again
 
 With the spine in place, the layers are views of the game in play:
