@@ -12,11 +12,11 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 
 | Layer | The game as | Anchor | Who needs it |
 |---|---|---|---|
-| **Mission** | played by a team of humans and agents, toward goals, in an environment | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
+| **Mission** | played by a team of humans and agents, toward goals, in an fieldsite | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
 | **Game** | built and run, across the whole V | AI engineering: MCP servers, harnesses, executable specifications | the game designer and the custodian, with working competency, not deep expertise |
-| **Dynamics** | analysed: a dynamic game with a potential, and what its rules guarantee when players cooperate, when some do not, and when the environment pushes back | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
+| **Dynamics** | analysed: a dynamic game with a potential, and what its rules guarantee when players cooperate, when some do not, and when the fieldsite pushes back | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
 
-**Not only cooperative play.** The theory is called cooperative control, but byoo's guarantees do not depend on players cooperating. A guarantee holds for every allowed action, whoever takes it and whatever they intend. The rules bound the harm any player can do while staying within them, and the game is built to recover from shocks and attacks from its environment. The documentation says this in plain words, never assuming the reader knows control theory.
+**Not only cooperative play.** The theory is called cooperative control, but byoo's guarantees do not depend on players cooperating. A guarantee holds for every allowed action, whoever takes it and whatever they intend. The rules bound the harm any player can do while staying within them, and the game is built to recover from shocks and attacks from its fieldsite. The documentation says this in plain words, never assuming the reader knows control theory.
 
 **Who it is for.** The ideal user is an organisation with a governance use case and little AI engineering competency. Its game designer needs to work in the game layer. The cases come first, and the theory defines them and interprets their results.
 
@@ -32,14 +32,14 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 |---|---|---|---|
 | **game** | A set of rules, a world model and measures, put together by a game designer, adopted by governance, and run on a custodian's provision. Each adopted version is a **game version** | `Game` in code. The thread of the documentation | configured design, concrete class |
 | **game in play** | A game together with its players. What is governed is its behaviour over time | The system of interest | organisation (in its arena sense) |
-| **environment** | The broader situation a game in play is deployed into: the organisation, the work, and the world. A game touches it only through hookups | The operational environment | world |
-| **goals** | What governance wants the game in play to achieve in its environment | | objectives (at this layer) |
+| **fieldsite** | The real setting a game in play is overlaid on: the organisation, its people and practices, the work, and the world. It is surveyed before the game is designed, and the game touches it only through hookups | Closer to Ostrom's field studies; the systems engineering word is *operational environment* | environment, world |
+| **goals** | What governance wants the game in play to achieve in its fieldsite | | objectives (at this layer) |
 | **stakeholder** | Anyone the game in play affects. The four roles are stakeholders, and so are those affected by its outcomes | | |
 | **play** | The moves players make and the changes they cause, step by step. Fast | | interaction, behaviour |
 | **revision** | A change to a game, written, adopted and released through configuration management. It produces a new game version. Slow | Ostrom's collective-choice level (*Governing the Commons*, 1990) | rule change, governance action |
 | **regularity** | A pattern that the tracked data of play shows holding over time | Observed; compare *guarantee* | institution (observed) |
 | **rules-in-use** | How players actually behave: norms, workarounds and habits beyond what the game's rules require | Ostrom, Gardner and Walker (1994). byoo never encodes them | shared strategies, norms |
-| **validation** | Judging whether the game in play serves its goals in its environment. Done by people | Compare *verification* | |
+| **validation** | Judging whether the game in play serves its goals in its fieldsite. Done by people | Compare *verification* | |
 
 ## Roles
 
@@ -60,8 +60,8 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 |---|---|---|---|
 | **socket** | A part of every game, with a fixed function and an interface contract. The game designer supplies a component for each | | slot, part |
 | **component** | What the game designer supplies for a socket. It may be built in any way that meets the contract | | concrete class, filling |
-| **world model** | The game's local model of the world it plays in: the state it tracks, the types of its facts, and its **laws of motion**. It is an approximation, good enough for effective play, not a model of the whole environment. Required | The state-space model of the plant | domain ontology |
-| **laws of motion** | How the state of play changes: in response to an action, and on its own as the environment moves | Part of the world model. The plant's dynamics | (lost) |
+| **world model** | The game's local model of the world it plays in: the state it tracks, the types of its facts, and its **laws of motion**. It is an approximation, good enough for effective play, not a model of the whole fieldsite. Required | The state-space model of the plant | domain ontology |
+| **laws of motion** | How the state of play changes: in response to an action, and on its own as the fieldsite moves | Part of the world model. The plant's dynamics | (lost) |
 | **rules** | Which actions are allowed, by whom, at which stage of play, and under what conditions: stages, actions, transitions and guards. Required | Rules-in-form. In the dynamics layer, the allowed actions | process ontology |
 | **roles** | Which positions players can take, and how a player's claims map to them | The socket where operators and agents may be separated | |
 | **metrics** | Named measures over the state of play. Each is a loss, lower is better, and together they are the game's potential | Measures of performance | losses |
@@ -88,7 +88,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 |---|---|---|---|
 | **provision** | What the custodian provides for a game to run: infrastructure, hookups and security | The enabling system | |
 | **deployment** | A game version running on a provision, with its hookups connected | | instance |
-| **hookup** | A connection between a game and its environment: a **sensor** (reads facts), an **actuator** (carries out actions) or an **oracle** (answers questions the game cannot compute itself) | | |
+| **hookup** | A connection between a game and its fieldsite: a **sensor** (reads facts), an **actuator** (carries out actions) or an **oracle** (answers questions the game cannot compute itself) | | |
 | **event log** | The custodian's stamped, versioned record of every step | | log |
 | **tracking entry** | One record the game's tracking writes | | log entry |
 
@@ -109,7 +109,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **guarantee** | A property the rules keep, whatever allowed action a player takes: here, that the potential does not rise | Designed; compare *regularity*. A Lyapunov argument | institution (designed) |
 | **adversarial player** | A player who acts against the goals while staying within the rules | The guarantees cover such players, because they hold for every allowed action | |
 | **harm bound** | A limit on how far any allowed action, or any run of them, can worsen the metrics, whoever takes it | Where the guarantee is weaker than strict descent (directional or inform only), the bound says how much harm remains possible | |
-| **disturbance** | A change from the environment, accidental or hostile, that pushes the state of play off course: a failure, a shock, an attack | Plain word for a perturbation | perturbation |
+| **disturbance** | A change from the fieldsite, accidental or hostile, that pushes the state of play off course: a failure, a shock, an attack | Plain word for a perturbation | perturbation |
 | **recovery** | How play brings the metrics back after a disturbance, and how quickly | Plain word for stability under disturbance | robustness, stability (to a general audience) |
 | **convergence** | Play settling toward states where the potential is low, under weak assumptions about how players choose | *From Nash to Lyapunov* | |
 
@@ -123,13 +123,13 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | agent | a machine player | player (both kinds) |
 | control | the dynamics layer | governance, decision rights, rules |
 | goal | the mission layer | metrics (game layer), potential (dynamics layer) |
-| situation | only in *action situation* | environment, state of play |
+| situation | only in *action situation* | fieldsite, state of play |
 | institution | not used | guarantee, regularity |
 | cooperative | the dynamics layer, with *harm bound* in reach | shared measures; players working toward the same goals |
 | stability, Lyapunov, equilibrium | the dynamics layer | recovery, guarantee, where play settles |
 | model | only in *world model* | game, component |
 | win, score, gamify | not used | metrics, how play is judged |
-| organisation | the user's own organisation only | game in play, environment |
+| organisation | the user's own organisation only | game in play, fieldsite |
 
 ## Open for his review
 

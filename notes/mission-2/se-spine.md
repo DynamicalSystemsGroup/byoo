@@ -28,7 +28,7 @@ That dynamical decomposition is byoo's dynamics layer. For users it needs a plai
 | Systems engineering | byoo's term | What it is | The chapter's term | The canon's word, untangled |
 |---|---|---|---|---|
 | system of interest | **the game in play** | the game together with its players. What is governed is its behaviour over time | organisation (implemented protocols and the physical world, with its actors) | "organisation", in its sense of the arena |
-| operational environment | **the environment** | the broader situation the game is deployed into: the organisation, the work, the world the game reads and acts on. The game touches it only through hookups | (implicit: the physical world, and pressures from outside) | "the physical world"; "the situation", in its broad sense |
+| operational environment | **the fieldsite** (ruled 27 Dec) | the broader situation the game is deployed into: the organisation, the work, the world the game reads and acts on. The game touches it only through hookups | (implicit: the physical world, and pressures from outside) | "the physical world"; "the situation", in its broad sense |
 | enabling system | **the custodian's provision** | the infrastructure, equipment and hookups the custodian provides: the game's material side | the physical world, as implemented | (no word; it was folded into "organisation") |
 | stakeholders | **the four roles**, and those the game affects | governance, game designer, custodian, players, plus people affected by outcomes | actors, and stakeholders by group | "players", in North's sense, who also make rules |
 | mission, or need | **goals** | what governance wants the game in play to achieve, in the environment | desired patterns of behaviour | "purpose" |
