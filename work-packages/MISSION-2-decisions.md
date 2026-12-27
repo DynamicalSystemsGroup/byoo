@@ -305,3 +305,11 @@ Put to him: whether the envelope should also hold for unquantified games, as the
 | Sun 27 Dec 2026, 16:05 | **"Examples", not "games in test" (his direction)** | "just call it examples. \"games in test\" is confusing" | Applied throughout Mission 3's draft: phase 2 is "Examples against the contracts", D-5 the examples record, R-16 and R-20 speak of the examples. The glossary's sense of a game played in a test, as against at a fieldsite, is unchanged. |
 | Sun 27 Dec 2026, 16:06 | **CI/CD serves the custodian; CA/CP is the others' common operating picture (his direction)** | "CI/CD serves custodian but CA/CP serves the other stakeholders: provides \"common operating picture\"" | Applied to Mission 3's intent, G11 and the stakeholder needs: the custodian needs CI/CD that hands it adopted versions; governance, designers and players need CA/CP as their common operating picture of how play is going. |
 | Sun 27 Dec 2026, 16:07 | **CI/CD is verification; CA/CP supports validation (his direction)** | "CA/CP supports validation, whereas CI/CD is essentually verification" | Applied to Mission 3's intent and G11, in the glossary's senses: CI/CD checks that the game is as adopted and runs as written; CA/CP supports people's judgement of whether the game is fit for its purpose at the fieldsite. |
+| Sun 27 Dec 2026, 16:10 | **Mission 3: fourth fresh review fixed** | (at his request: "run a fresh review of mission 3") | Six items, all fixed:
+- *reach* is no longer used against its glossary sense;
+- phase 5 names the template game, as D-13 does;
+- one sentence says how phase 2's examples, played against the contracts in the specification, lead to phase 5's, built on the base;
+- R-14 says the code in the guides runs as tests;
+- the scope row includes the hookup contracts;
+- the decisions list is in time order, with "examples" added.
+G11's "its" is made clear. |

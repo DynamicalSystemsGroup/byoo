@@ -21,7 +21,7 @@ The base supplies the machinery that resolves moves, the slot contracts, and the
 
 A game is a live application, not software that shipped once. It needs CI/CD, to test each revision of its code and hand the adopted version to the custodian's deployment, and CA/CP, to monitor how it behaves in play and assess whether it is achieving governance's goals. CI/CD serves the custodian, and is essentially verification: the game is as adopted and runs as written. CA/CP serves the other stakeholders, as their common operating picture, and supports validation: their judgement of whether the game is fit for its purpose at the fieldsite.
 
-**The spine is a balance.** byoo offers tools that make a game easy to build and govern: the slots, the machinery, CI/CD and CA/CP (G4, G5, G11). It preserves expressivity: it stays unopinionated about the world model and the rules, keeps the stack lean (G7, G10), and proves its reach on diverse games (G8, R-20). Each design choice in this mission is judged against both.
+**The spine is a balance.** byoo offers tools that make a game easy to build and govern: the slots, the machinery, CI/CD and CA/CP (G4, G5, G11). It preserves expressivity: it stays unopinionated about the world model and the rules, keeps the stack lean (G7, G10), and is proved on diverse games (G8, R-20). Each design choice in this mission is judged against both.
 
 Mission 3 opens with the work Mission 2 left: the tree is pruned to what is on mission, the context of use is carved out of the design, and the records and specification take the glossary's words. The first mission's engine is deleted in that pruning: referenced, not retained. This is not a blank sheet: two missions have iterated quickly towards this deliverable. The new base is built from the specification, taking working code from the engine and the specification wherever it meets the corrected contracts, tested against examples, and documented for its four audiences.
 
@@ -46,7 +46,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 |---|---|
 | Pruning the tree to what is on mission, the first mission's engine included | Keeping off-mission material in the tree: it is referenced at named commits, and what fits is reused from there |
 | The base: the slot contracts, the machinery, the hookup contracts, MCP and a command line, an image definition | The fieldsite's own tools and stores, and administering them; the custodian's facilities |
-| Examples played against the slot contracts, to find where the contracts are wrong | The logs' stores and their analysis: the custodian's tooling |
+| Examples played against the slot and hookup contracts, to find where the contracts are wrong | The logs' stores and their analysis: the custodian's tooling |
 | The examples, one per game profile at least | Organisations' own games; writing oracles for them |
 | The documentation site, built locally and strictly, by audience | Changing a game's purpose: governance's |
 | The vocabulary applied to code, records, specification and documentation | Changing the glossary, except by his ruling |
@@ -64,7 +64,7 @@ byoo is a dependency of each game: it organises the game and makes it easy to de
 - **G8. Examples that test and teach.** Each example is a test fixture and a demonstration, and together they are diverse in subject (their world models) and in their rules of play, and cover every slot, the named game profiles (bare, permissionless, unquantified, memoryless and full), the three actions, and couplings.
 - **G9. Documentation by audience.** Tutorials, how-to guides, explanation and reference, organised for designers, players, governance and the custodian, with the glossary and crosswalk in the site.
 - **G10. A lean stack, chosen by study.** Existing tools are used where they fit; each is chosen by a recorded trade study that weighs reuse against its upkeep, so the stack stays lean and maintainable.
-- **G11. Games as live applications.** CI/CD, for the custodian and essentially verification, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players and in support of validation, is their common operating picture: it monitors its behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
+- **G11. Games as live applications.** CI/CD, for the custodian and essentially verification, tests each revision of a game and hands the adopted version to the custodian's deployment; CA/CP, for governance, designers and players and in support of validation, is their common operating picture: it monitors the game's behaviour in play and assesses whether it is achieving governance's goals, from the metrics, the envelope, the ledger and reporting, with outcomes left to adjudication.
 
 ## Non-goals
 
@@ -86,11 +86,11 @@ As in Mission 2: the chief engineer is product owner; the ACE holds package scop
 | 2. Examples against the contracts | Examples played against the slot and hookup contracts, to find where they are wrong (the closing plan's WP16, recast) | D-5 | ACE |
 | 3. Design sprint | Detailed design of each slot and hookup, correcting the contracts by what phase 2 found, the result kinds among them (WP17, recast); component trade studies, choosing an existing tool or own code for each part | D-6 | **His review** of each contract change; the ACE accepts the design |
 | 4. The base | The base built from the specification, reusing the engine's and the specification's code where it meets the contracts, with its contract suite | D-7 | ACE; **M7**, his merge |
-| 5. Examples | A short research and design sprint, then the examples (G8), and a game repository with its CI/CD and CA/CP (G11) | D-8, D-13 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
+| 5. Examples | A short research and design sprint, then the examples (G8), and a template game with its CI/CD and CA/CP (G11) | D-8, D-13 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 6. Documentation | A short research and design sprint, then the documentation site, built | D-9 (D-6 and D-12 extended) | ACE accepts the sprint's design, then the phase |
 | 7. Close | Simplicity record; front doors; fresh acceptance review | D-10, D-11 | His acceptance; **M8**, his merge |
 
-No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and each phase's own opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
+Phase 2 plays examples against the contracts in the specification, before the base exists; phase 5 builds the examples on the base, as tests and demonstrations, starting from phase 2's. No code for the base, the examples or the documentation site starts before its design is accepted (R-18): phase 3's for the base, and each phase's own opening sprint's for phases 5 and 6. Phase 0's packages are scoped one at a time after this mission is approved; later phases are broken down when the phase before them is accepted *(default)*.
 
 ## Deliverables
 
@@ -127,7 +127,7 @@ No code for the base, the examples or the documentation site starts before its d
 | R-11 | Each game is served through MCP and a command line over the same interface, from an image definition built locally | Each example served and built in CI |
 | R-12 | The core imports no library of a representation, an adapter or a standard tool; it has fewer lines than the first mission's engine at M3 (14,998 in `src/byoo` at `5dc1b1a0`) and no more runtime dependencies | An import-graph test; the count script |
 | R-13 | A designer writes a game outside the repository with no change to byoo; any game runs as two deployments side by side, with separate state, and ledgers where kept | A game in a temporary folder; two deployments of one example |
-| R-14 | The package follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API; the site builds strictly with MkDocs, Material and mkdocstrings, and the examples in it run as tests | Docstring lint; a strict build in CI; the guides' tests |
+| R-14 | The package follows the Scientific Python Development Guide, with NumPy-style docstrings on the public API; the site builds strictly with MkDocs, Material and mkdocstrings, and the code in its guides runs as tests | Docstring lint; a strict build in CI; the guides' tests |
 | R-15 | From phase 3 on, each change to a slot or hookup contract goes to the chief engineer | `git log` of the contracts against the decisions file |
 | R-16 | Each unit that builds the base or the examples starts from what exists: its brief names what it reuses or learns from the first mission's engine (at the reference commits) and from the specification, or says why nothing fits | The briefs, at each gate |
 | R-17 | The base emits its logs to the custodian's tooling, and keeps no log store of its own *(default)* | A test with an emulated log sink |
@@ -166,7 +166,8 @@ No code for the base, the examples or the documentation site starts before its d
 - **Who owns what** (15:56): designers maintain deployed games and own the algorithms; the custodian owns the infrastructure; governance owns the goals and outcomes, and adjudicates (stakeholders).
 - **Games are live applications** (15:58): CI/CD for deploying code, and CA/CP for monitoring behaviour and assessing whether goals are achieved (G11, D-13, R-19).
 - **byoo is a dependency that organises a game** (16:01), unopinionated about its world model and rules (success).
+- **Diverse games** (16:03): the examples differ in subject (world models) and in rules of play (G8, R-20).
 - **The spine** (16:03): balance tools that make a game easy to build and govern against preserving expressivity (intent).
+- **Examples** (16:05): the word for the games byoo is shown and tested on; "games in test" was confusing (phases 2 and 5).
 - **Whom CI/CD and CA/CP serve** (16:06): CI/CD serves the custodian; CA/CP serves the other stakeholders as a common operating picture (G11, stakeholders).
 - **Verification and validation** (16:07): CI/CD is essentially verification; CA/CP supports validation (intent, G11).
-- **Diverse games** (16:02): the examples differ in subject (world models) and in rules of play (G8, R-20).
