@@ -15,67 +15,67 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 
 ## 2. The map
 
-| Id | Logical item | Realisation | Where | Record |
-|---|---|---|---|---|
-| `b-request` | request | via `surface_seam` | surface | PD-1 |
-| `b-disturbance-input` | disturbance input | via `adapter_flight` | core | PD-6 |
-| `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-identify` | identify | via `role_policy_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |
-| `b-role-assignment` | role assignment | via `role_policy_core` | core | PD-7 |
-| `b-observe` | observe | via `adapter_flight` | core | PD-6 |
-| `b-role-check` | role check | via `role_policy_core` | core | PD-7 |
-| `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-oracle-calls` | oracle calls | via `s-processor-jobs` | core | PD-5 |
-| `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-land` | land | via `adapter_flight`, `staleness_recheck` | core | PD-6 |
-| `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-verbose-persistence` | verbose persistence | via `s-logging-stores` | core | PD-4 |
-| `b-logging-rules` | logging rules | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `b-logging-pipeline` | logging pipeline | via `s-logging-stores` | core | PD-4 |
-| `b-reply` | reply | thin code, not estimated (kept core) | core | default (board.md 4) |
-| `l-listing-evaluation` | listing evaluation | via `surface_seam` | surface | PD-1 |
-| `s-verbose-store` | verbose_store | via `s-logging-stores` | core | PD-4 |
-| `s-logging-stores` | logging_stores | thin code, 265 lines | core | PD-4 |
-| `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 120 lines | core | PD-5 |
-| `s-world-state` | world_state | via `adapter_flight` | core | PD-6 |
-| `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 |
-| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 35 lines | core | PD-5 |
-| `f-clock-sensor` | clock sensor | via `adapter_flight`, `staleness_recheck` | core | PD-6 |
-| `a-w54` | W-54 | via `surface_seam` | surface | PD-1 |
-| `a-w55` | W-55 | thin code, not estimated (kept core) | core | default (FA-1.md 4) |
-| `a-cl5` | CL-5 | via `surface_seam` | surface | PD-1 |
-| `a-w25-w26` | W-25, W-26 (existing) | thin code, not estimated (kept core) | core | default (FA-1.md 4) |
-| `a-processed` | Processed | via `wire_codec` | core | PD-2 |
-| `a-listing` | Listing | via `wire_codec` | core | PD-2 |
-| `a-oracleinputs` | OracleInputs, widened | via `wire_codec` | core | PD-2 |
-| `a-rawlosses` | RawLosses, widened | via `wire_codec` | core | PD-2 |
-| `a-listing-rows` | Listing's rows, widened | via `wire_codec` | core | PD-2 |
-| `a-result` | Result, widened | via `wire_codec`, `surface_seam` | core | PD-2 |
-| `a-rel` | $\mathrm{Rel}_a$ | via `canonical_hash` | core | PD-3 |
-| `a-action-kind` | each action's kind | via `canonical_hash` | core | PD-3 |
-| `a-execute-hooks` | each execute's hooks | via `canonical_hash` | core | PD-3 |
-| `surface_seam` | LR-7 | import `mcp` >=2.4.1,<3, MIT; wrapper 550 lines | surface | PD-1 |
-| `wire_codec` | LR-2 | thin code, 130 lines | core | PD-2 |
-| `wire_schema_builder` | LR-25 | import `pydantic` as locked with mcp (2.x); not a byoo pin, MIT (the package's own metadata, not re-verified here); wrapper 15 lines | surface | PD-2 |
-| `canonical_hash` | 7.3-row-5 | thin code, 55 lines | core | PD-3 |
-| `hash_oracle_test` | 7.3-row-5 | import `rfc8785` 0.1.4, Apache-2.0 (per its README) | test | PD-3 |
-| `adapter_flight` | LB12 | thin code, 330 lines | core | PD-6 |
-| `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 100 lines | core | PD-6 |
-| `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` OMG Systems Modeling API 1.0, PSF (module); wrapper 400 lines | core | PD-6 |
-| `adapter_rdf` | LB12 | import `rdflib` >=7.6,<8, BSD-3-Clause; wrapper 170 lines | extra:rdf | PD-6 |
-| `adapter_mongo` | LB12 | import `pymongo` >=4.20,<5, Apache-2.0; wrapper 120 lines | extra:mongo | PD-6 |
-| `role_policy_core` | LR-9 | thin code, 50 lines | core | PD-7 |
-| `authority_http_wrapper` | LR-16 | thin code, 80 lines | surface | PD-7 |
-| `core_import_split` | LB12 | thin code, 65 lines | core | PD-8 |
-| `rdf_representation` | CN-34 | thin code, moved 1045 lines | extra:rdf | PD-8 |
-| `image_definition` | OB5 | thin code, 0 counted lines | image | PD-9 |
-| `staleness_recheck` | LR-42 | thin code, 65 lines | core | PD-10 |
+| Id | Logical item | Realisation | Where | Record | Replaces |
+|---|---|---|---|---|---|
+| `b-request` | request | via `surface_seam` | surface | PD-1 |  |
+| `b-disturbance-input` | disturbance input | via `adapter_flight` | core | PD-6 |  |
+| `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-identify` | identify | via `role_policy_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
+| `b-role-assignment` | role assignment | via `role_policy_core` | core | PD-7 |  |
+| `b-observe` | observe | via `adapter_flight` | core | PD-6 |  |
+| `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
+| `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-oracle-calls` | oracle calls | via `s-processor-jobs` | core | PD-5 |  |
+| `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-land` | land | via `adapter_flight`, `staleness_recheck` | core | PD-6 |  |
+| `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-verbose-persistence` | verbose persistence | via `s-logging-stores` | core | PD-4 |  |
+| `b-logging-rules` | logging rules | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-logging-pipeline` | logging pipeline | via `s-logging-stores` | core | PD-4 |  |
+| `b-reply` | reply | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `l-listing-evaluation` | listing evaluation | via `surface_seam` | surface | PD-1 |  |
+| `s-verbose-store` | verbose_store | via `s-logging-stores` | core | PD-4 |  |
+| `s-logging-stores` | logging_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (likely); `tiers/ledger.py` 40 (likely); `tiers/memory.py` 46 (likely); `records/ledger.py` 81 (likely); `step/records_port.py` 380 (likely) |
+| `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 120 lines | core | PD-5 | none |
+| `s-world-state` | world_state | via `adapter_flight` | core | PD-6 |  |
+| `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 | none |
+| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 35 lines | core | PD-5 | none |
+| `f-clock-sensor` | clock sensor | via `adapter_flight`, `staleness_recheck` | core | PD-6 |  |
+| `a-w54` | W-54 | via `surface_seam` | surface | PD-1 |  |
+| `a-w55` | W-55 | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
+| `a-cl5` | CL-5 | via `surface_seam` | surface | PD-1 |  |
+| `a-w25-w26` | W-25, W-26 (existing) | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
+| `a-processed` | Processed | via `wire_codec` | core | PD-2 |  |
+| `a-listing` | Listing | via `wire_codec` | core | PD-2 |  |
+| `a-oracleinputs` | OracleInputs, widened | via `wire_codec` | core | PD-2 |  |
+| `a-rawlosses` | RawLosses, widened | via `wire_codec` | core | PD-2 |  |
+| `a-listing-rows` | Listing's rows, widened | via `wire_codec` | core | PD-2 |  |
+| `a-result` | Result, widened | via `wire_codec`, `surface_seam` | core | PD-2 |  |
+| `a-rel` | $\mathrm{Rel}_a$ | via `canonical_hash` | core | PD-3 |  |
+| `a-action-kind` | each action's kind | via `canonical_hash` | core | PD-3 |  |
+| `a-execute-hooks` | each execute's hooks | via `canonical_hash` | core | PD-3 |  |
+| `surface_seam` | LR-7 | import `mcp` >=2.4.1,<3, MIT; wrapper 550 lines | surface | PD-1 | `records/command.py` 640 (possible); `records/__main__.py` 7 (possible) |
+| `wire_codec` | LR-2 | thin code, 130 lines | core | PD-2 | none |
+| `wire_schema_builder` | LR-25 | import `pydantic` as locked with mcp (2.x); not a byoo pin, MIT (the package's own metadata, not re-verified here); wrapper 15 lines | surface | PD-2 |  |
+| `canonical_hash` | 7.3-row-5 | thin code, 55 lines | core | PD-3 | none |
+| `hash_oracle_test` | 7.3-row-5 | import `rfc8785` 0.1.4, Apache-2.0 (per its README) | test | PD-3 |  |
+| `adapter_flight` | LB12 | thin code, 330 lines | core | PD-6 | `step/state.py` 748 (possible); `records/reconcile.py` 293 (possible) |
+| `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite 3.8.8 or later, public domain (SQLite); PSF (module); wrapper 100 lines | core | PD-6 | none |
+| `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` OMG Systems Modeling API 1.0, PSF (module); wrapper 400 lines | core | PD-6 | none |
+| `adapter_rdf` | LB12 | import `rdflib` >=7.6,<8, BSD-3-Clause; wrapper 170 lines | extra:rdf | PD-6 | none |
+| `adapter_mongo` | LB12 | import `pymongo` >=4.20,<5, Apache-2.0; wrapper 120 lines | extra:mongo | PD-6 | none |
+| `role_policy_core` | LR-9 | thin code, 50 lines | core | PD-7 | `process/permission.py` 141 (likely) |
+| `authority_http_wrapper` | LR-16 | thin code, 80 lines | surface | PD-7 | none |
+| `core_import_split` | LB12 | thin code, 65 lines | core | PD-8 | none |
+| `rdf_representation` | CN-34 | thin code, moved 1045 lines | extra:rdf | PD-8 | `domain/conform.py` 158 (firm); `domain/region.py` 196 (firm); `domain/neighbourhood.py` 45 (firm); `records/serialize.py` 139 (firm); `records/view.py` 182 (firm); `domain/loader.py` 305 (firm); `step/judge.py` 298 (firm); moved to the extra, not removed (1,045 lines) |
+| `image_definition` | OB5 | thin code, 0 counted lines | image | PD-9 |  |
+| `staleness_recheck` | LR-42 | thin code, 65 lines | core | PD-10 | none |
 
-The machine-readable table, with each row's library, range, licence, reason and `why_not_import`, is in section 5.
+The machine-readable table, with each row's library, range, licence, reason and `why_not_import`, is in section 6.
 
 ## 3. Summary
 
@@ -104,7 +104,43 @@ The core is already over the limit before any decision adds a line: today it cou
 
 In neither reading does the core meet the limit. The core rows' estimates on their own sum to 1,665, which is below 14,998 (R-3 read alone), but they are additions to a baseline that has already passed it; the figure that bears on R-12 is the total. The SQLite and SysML adapters (500 lines) and the flight fillings (330) are core in both readings. Closing the gap is carried to D-8 as the chief engineer's call: a count rule, a net reduction in phase 4, or a change of the limit. This record does not resolve it.
 
-## 4. Findings of this derivation
+## 4. R-12 net core size
+
+Section 3 adds the decisions' lines to today's core. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's 15,029, which is measured, and each module's lines, which are newline counts that the test checks against the files.
+
+Certainty: **firm** means a record states the replacement; **likely** means the audit's disposition and a record's function agree but no record names the module; **possible** means the function may have moved, but no record says this module goes. Moved lines (PD-8's 1,045) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm 404, likely 727, possible 1,688.
+
+| Reading | Certainty counted | Arithmetic | Total | Gap to 14,998 | Limit |
+|---|---|---|---|---|---|
+| Extras counted | firm only | 15,029 + 1,665 + 290 - 404 | 16,580 | +1,582 | over |
+| Extras excluded | firm only | 15,029 + 1,665 - 1,045 - 404 | 15,245 | +247 | over |
+| Extras counted | firm and likely | 15,029 + 1,665 + 290 - 1,131 | 15,853 | +855 | over |
+| Extras excluded | firm and likely | 15,029 + 1,665 - 1,045 - 1,131 | 14,518 | −480 | meets |
+| Extras counted | all (firm, likely and possible) | 15,029 + 1,665 + 290 - 2,819 | 14,165 | −833 | meets |
+| Extras excluded | all (firm, likely and possible) | 15,029 + 1,665 - 1,045 - 2,819 | 12,830 | −2,168 | meets |
+
+The gap is the total less the limit: `+` is over, `−` is under. **The limit is met in 3 of the six cases and not in 3.** The cases that do not meet it: extras counted, firm only (+1,582); extras excluded, firm only (+247); extras counted, firm and likely (+855). The cases that meet it: extras excluded, firm and likely (−480); extras counted, all (firm, likely and possible) (−833); extras excluded, all (firm, likely and possible) (−2,168). 2 of the 3 cases that meet it count possible removals, which are a guess about modules no record names; none of the cases that meet it is firm only.
+
+The first-mission modules that no record replaces (10,887 lines in 49 files, the `kept_unreplaced` list; the replaced modules are 4,142 lines in 18 files, and the two sums make the 15,029) are assumed to be rewritten at today's size, because no record estimates them: the twenty blocks' own code has no estimate (finding 1). A phase 4 rewrite that is smaller would lower every figure above and one that is larger would raise it; neither is claimed. Spec code under `spec/` is not in `src/byoo` and, if phase 4 lifts it into the core, is new core lines no record estimates. Nothing is claimed "far below" the limit: every total is a sum of estimates against a measured baseline that was already over it.
+
+For the chief engineer: the candidates for cutting, if the limit is to be met on figures that do not rest on possible removals. They are the biggest modules that are either possible removals or in no record at all. The audit's own disposition of each is shown; whether any leaves `src/byoo` is the chief engineer's call (D-8).
+
+| Module | Lines | Status |
+|---|---|---|
+| `step/step.py` | 941 | unreplaced, audit: kept |
+| `domain/registry.py` | 761 | unreplaced, audit: block |
+| `step/state.py` | 748 | possible |
+| `records/command.py` | 640 | possible |
+| `bounded.py` | 582 | unreplaced, audit: block |
+| `process/assembly.py` | 571 | unreplaced, audit: kept |
+| `shown.py` | 568 | unreplaced, audit: block |
+| `assembly/domain.py` | 533 | unreplaced, audit: kept |
+| `records/kinds.py` | 526 | unreplaced, audit: block |
+| `assembly/pair.py` | 444 | unreplaced, audit: kept (36 lines moved out) |
+
+The audit marks `records/port.py` and `shown_registry.py` (233 lines) as removed at the logical level while no physical component takes the function over; they are in the unreplaced sum and in no figure above as a removal.
+
+## 5. Findings of this derivation
 
 1. **The twenty blocks' own code has no estimate.** No decision sizes the base's engine blocks (intake, state check, decide and the rest): those rows are `default`, with 0 lines. The sums therefore count only what the decisions add or move, against the measured baseline.
 2. **The decisions' yaml names no dependencies.** The yaml carries only `core_runtime_deps_added`; libraries are named in each record's prose. The test reads the named record's text for each dependency.
@@ -112,7 +148,7 @@ In neither reading does the core meet the limit. The core rows' estimates on the
 4. **Odd `serves` entries.** PD-8's and PD-9's yaml `serves` hold free-text references (for example `"WP15 scope"`), not ids. They are copied verbatim on the rows so the trace holds; the test cannot check them as ids.
 5. **Handed-on ids.** `WP13-D3` and `WP13-D4` are WP13's deliverables D-3 and D-4 (`work-packages/WP13-scope-of-work.md`); `K-n` and `C-B4.6` are the contracts' ids, carried in `serves` and not verified as ids by the test.
 
-## 5. Machine-readable table
+## 6. Machine-readable table
 
 ```yaml
 component_map:
@@ -891,4 +927,489 @@ component_map:
     extra:rdf: 2
     extra:mongo: 1
     image: 1
+  net_size:
+    removed_by_certainty:
+      firm: 404
+      likely: 727
+      possible: 1688
+    figures:
+    - reading: extras_counted
+      tier: firm
+      removed: 404
+      total: 16580
+      gap_to_limit: 1582
+    - reading: extras_excluded
+      tier: firm
+      removed: 404
+      total: 15245
+      gap_to_limit: 247
+    - reading: extras_counted
+      tier: firm_plus_likely
+      removed: 1131
+      total: 15853
+      gap_to_limit: 855
+    - reading: extras_excluded
+      tier: firm_plus_likely
+      removed: 1131
+      total: 14518
+      gap_to_limit: -480
+    - reading: extras_counted
+      tier: all
+      removed: 2819
+      total: 14165
+      gap_to_limit: -833
+    - reading: extras_excluded
+      tier: all
+      removed: 2819
+      total: 12830
+      gap_to_limit: -2168
+  replaces:
+  - component: s-logging-stores
+    pd: PD-4
+    adds_core: 265
+    modules:
+    - path: records/store.py
+      lines: 404
+      certainty: firm
+      why: 'PD-8 prerequisite (physical/decisions/PD-8, line 10): ''PD-4''s JSON Lines store replaces it first'';
+        docstring: one .ttl file per record, the append-only store; notes/mission-2/research/concept-audit.md CN-58
+        ''default log store behind the store interface'', Turtle form leaves it'
+    - path: records/batch.py
+      lines: 39
+      certainty: likely
+      why: 'Docstring: all-or-nothing append of several records to the store; CN-58 groups it with store.py; PD-4
+        appends one JSON line per O_APPEND write and has no multi-record batch'
+    - path: tiers/ledger.py
+      lines: 40
+      certainty: likely
+      why: 'notes/mission-2/research/concept-audit.md CN-44 ''removed'': a deviation is a logged event through the
+        one store interface (R-8, R-9); PD-4 is that store'
+    - path: tiers/memory.py
+      lines: 46
+      certainty: likely
+      why: CN-44 removed (in-memory stand-in of the waiver ledger); same reason as tiers/ledger.py
+    - path: records/ledger.py
+      lines: 81
+      certainty: likely
+      why: CN-44 removed (adapter from the Waiver kind to the ledger interface); same reason
+    - path: step/records_port.py
+      lines: 380
+      certainty: likely
+      why: 'CN-55 ''removed'': ''glues a state port to a log store, which G1 separates; domain adapters and a log
+        store replace it''; the log-store half is PD-4 (the adapters'' half is PD-6)'
+  - component: s-held-state
+    pd: PD-5
+    adds_core: 120
+    modules: []
+    note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_flight
+      (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held store).
+  - component: s-processor-jobs
+    pd: PD-5
+    adds_core: 35
+    modules: []
+    note: Oracle jobs and tickets have no first-mission counterpart in src/byoo (new, PD-5 'jobs table, ticket issue').
+  - component: s-authority-state
+    pd: PD-7
+    adds_core: 50
+    modules: []
+    note: File stand-in of verified claim sets; the first mission's oidc.py is in packages/byoo-surface (outside
+      src/byoo) and PD-7 says it is not carried.
+  - component: role_policy_core
+    pd: PD-7
+    adds_core: 50
+    modules:
+    - path: process/permission.py
+      lines: 141
+      certainty: likely
+      why: 'Docstring: ''may a role take an action'' (role, action, stage/status query, allow/deny); notes/mission-2/research/concept-audit.md
+        CN-28 ''moved out'' to the role-process coupling, status/stage keys dropped; PD-7 builds that role check
+        directly as a set lookup over stage grants (PD-7 Call, first bullet). PD-7 does not name the module'
+  - component: wire_codec
+    pd: PD-2
+    adds_core: 130
+    modules: []
+    note: 'PD-2 ''No import: the logical dataclasses are the data standard''; the only first-mission codec is records/serialize.py
+      (Turtle), which PD-8 moves to the rdf extra rather than PD-2 replacing it.'
+  - component: canonical_hash
+    pd: PD-3
+    adds_core: 55
+    modules: []
+    note: PD-3 edits spec/functional/base.py canonical (PD-3 line 100), not src/byoo/step/canonical.py (plain-copy
+      hardening of action parameters, CN-68 'block'). It supersedes only the Record.id hash expression inside records/kinds.py
+      (sprints/S3 'Research reused'), a few lines of a 526-line module.
+  - component: adapter_flight
+    pd: PD-6
+    adds_core: 330
+    modules:
+    - path: step/state.py
+      lines: 748
+      certainty: possible
+      why: 'notes/mission-2/research/concept-audit.md CN-54: state port and in-memory reference implementation ''moved
+        out'' to ''the domain adapters'' implementations''; PD-6 adapters (flight observe/land over a handle) are
+        those adapters, but no PD record names step/state.py. The audit also says most of its lines are plain-copy
+        hardening of the CN-67/68 kind, which stays; a partial removal at best'
+    - path: records/reconcile.py
+      lines: 293
+      certainty: possible
+      why: 'CN-62 ''block'': outside-change detection (pages vs records disagree); PD-6''s adapter contract takes
+        outside-change detection through `changed` and tokens (PD-6 contract clauses 2-8), but reconcile compares
+        a vault''s pages with records, a SCAT-class function PD-6 does not mention'
+  - component: adapter_sqlite
+    pd: PD-6
+    adds_core: 100
+    modules: []
+    note: New adapter; no first-mission SQLite code in src/byoo.
+  - component: adapter_sysml
+    pd: PD-6
+    adds_core: 400
+    modules: []
+    note: New adapter (urllib + json); no first-mission SysML code in src/byoo.
+  - component: adapter_rdf
+    pd: PD-6
+    adds_core: 0
+    extra_lines: 170
+    modules: []
+    note: New (170 extra lines). The first mission's RDF code is claimed under rdf_representation.
+  - component: adapter_mongo
+    pd: PD-6
+    adds_core: 0
+    extra_lines: 120
+    modules: []
+    note: New (120 extra lines); nothing to replace.
+  - component: core_import_split
+    pd: PD-8
+    adds_core: 65
+    modules: []
+    note: Edits domain/__init__.py, records/__init__.py, step/__init__.py, step/judge.py imports (PD-8 Prerequisite);
+      rewrites, not replacements, so those files stay in kept_unreplaced (judge.py is under rdf_representation for
+      its RegionJudge).
+  - component: rdf_representation
+    pd: PD-8
+    adds_core: 0
+    moved: 1045
+    modules:
+    - path: domain/conform.py
+      lines: 158
+      certainty: firm
+      why: 'PD-8 six files, 1,025 lines moved to extra rdf; docstring: the one place the base calls its constraint
+        engine (pyshacl); CN-35 moved out to the RDF package'
+      moves_lines: 158
+    - path: domain/region.py
+      lines: 196
+      certainty: firm
+      why: PD-8 moved set; imports rdflib, graph-bound checked region; CN-36
+      moves_lines: 196
+    - path: domain/neighbourhood.py
+      lines: 45
+      certainty: firm
+      why: PD-8 moved set; hops in an rdflib graph; CN-36
+      moves_lines: 45
+    - path: records/serialize.py
+      lines: 139
+      certainty: firm
+      why: 'PD-8 moved set; docstring: one record as Turtle via rdflib; CN-59'
+      moves_lines: 139
+    - path: records/view.py
+      lines: 182
+      certainty: firm
+      why: 'PD-8 moved set; docstring: the joined graph (rdflib); CN-59'
+      moves_lines: 182
+    - path: domain/loader.py
+      lines: 305
+      certainty: firm
+      why: 'PD-8: about 110 of its 305 lines (the graph-free model) stay in core, so 195 move; CN-33'
+      moves_lines: 195
+    - path: step/judge.py
+      lines: 298
+      certainty: firm
+      why: 'PD-8: RegionJudge (130 lines of the 298) moves to the extra; the rest stays; CN-50'
+      moves_lines: 130
+    note: 'Moved, not removed: in the extras-counted reading these lines still count (ruling R-K); in the extras-excluded
+      reading they leave. 158+196+45+139+182+195+130 = 1,045 = the map''s moved figure.'
+  - component: staleness_recheck
+    pd: PD-10
+    adds_core: 65
+    modules: []
+    note: PD-10 adds permit data and a landing re-check; the first mission's stale test (step/step.py STATE_CHANGED,
+      TrialPort.version, CN-52 'kept') stays.
+  - component: surface_seam
+    pd: PD-1
+    adds_core: 0
+    surface_lines: 550
+    modules:
+    - path: records/command.py
+      lines: 640
+      certainty: possible
+      why: notes/mission-2/research/concept-audit.md CN-63 'moved out' to the surface (the command line adapter,
+        R-2); PD-1's seam is the surface and its Call says the command line is an adapter over the same interface,
+        but PD-1 does not name the records command, a vault CLI (init, check, one subcommand per kind) that may
+        instead leave with the SCAT class
+    - path: records/__main__.py
+      lines: 7
+      certainty: possible
+      why: 'Docstring: `python -m byoo.records`, thin command over the Python API; same row CN-63'
+  - component: authority_http_wrapper
+    pd: PD-7
+    adds_core: 0
+    surface_lines: 80
+    modules: []
+    note: Surface wrapper; new.
+  kept_unreplaced:
+  - path: __init__.py
+    lines: 21
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-77 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: assembly/__init__.py
+    lines: 276
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-02 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: assembly/attributes.py
+    lines: 147
+    audit_verdict: moved out (process ontology part)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-09 disposition 'moved out
+      (process ontology part)' (logical-level move to a part/representation/surface; destination inside or outside
+      src/byoo not fixed by the audit)
+  - path: assembly/domain.py
+    lines: 533
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-06 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: assembly/kinds.py
+    lines: 197
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-67 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: assembly/names.py
+    lines: 42
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-05 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: assembly/pair.py
+    lines: 444
+    audit_verdict: kept (36 lines moved out)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-07/07a disposition 'kept
+      (36 lines moved out)' (rewritten or kept in phase 4; no estimate in the map)
+  - path: assembly/reason.py
+    lines: 22
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-02 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: assembly/tiers.py
+    lines: 230
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-08 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: bounded.py
+    lines: 582
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-65 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: coupling/__init__.py
+    lines: 46
+    audit_verdict: moved out (coupling policies)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-46 disposition 'moved out
+      (coupling policies)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: coupling/aggregate.py
+    lines: 31
+    audit_verdict: moved out (domain part)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-47 disposition 'moved out
+      (domain part)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: coupling/declaration.py
+    lines: 115
+    audit_verdict: moved out (coupling policies)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-46 disposition 'moved out
+      (coupling policies)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: coupling/evaluate.py
+    lines: 144
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-46a disposition 'block'
+      (rewritten or kept in phase 4; no estimate in the map)
+  - path: coupling/facts.py
+    lines: 102
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-67 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: coupling/hypothetical.py
+    lines: 45
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-23 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: coupling/validate.py
+    lines: 258
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-46a disposition 'block'
+      (rewritten or kept in phase 4; no estimate in the map)
+  - path: domain/__init__.py
+    lines: 61
+    audit_verdict: moved out (contract stays)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-32 disposition 'moved out
+      (contract stays)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: domain/completeness.py
+    lines: 177
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-34 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: domain/guidance.py
+    lines: 54
+    audit_verdict: moved out (domain part)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-37 disposition 'moved out
+      (domain part)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: domain/registry.py
+    lines: 761
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-34 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: kinds_of.py
+    lines: 126
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-67 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/__init__.py
+    lines: 100
+    audit_verdict: moved out (process ontology part)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-10 disposition 'moved out
+      (process ontology part)' (logical-level move to a part/representation/surface; destination inside or outside
+      src/byoo not fixed by the audit)
+  - path: process/admissibility.py
+    lines: 173
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-20 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/assembly.py
+    lines: 571
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-05 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/attachments.py
+    lines: 236
+    audit_verdict: block (39 lines kept)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-18/17a disposition 'block
+      (39 lines kept)' (rewritten or kept in phase 4; no estimate in the map)
+  - path: process/detect.py
+    lines: 48
+    audit_verdict: moved out (coupling)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-12 disposition 'moved out
+      (coupling)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo not
+      fixed by the audit)
+  - path: process/guard.py
+    lines: 51
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-22 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/kinds.py
+    lines: 347
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-67 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/ontology.py
+    lines: 326
+    audit_verdict: moved out (process ontology part)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-10 disposition 'moved out
+      (process ontology part)' (logical-level move to a part/representation/surface; destination inside or outside
+      src/byoo not fixed by the audit)
+  - path: process/port.py
+    lines: 56
+    audit_verdict: moved out (contract stays)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-54 disposition 'moved out
+      (contract stays)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: process/refusal.py
+    lines: 123
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-26 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/stage.py
+    lines: 247
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-11 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: process/status.py
+    lines: 131
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-15 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: records/__init__.py
+    lines: 128
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-57 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: records/history.py
+    lines: 177
+    audit_verdict: moved out (SCAT vault class)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-60 disposition 'moved out
+      (SCAT vault class)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: records/hooks.py
+    lines: 45
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-57 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: records/kinds.py
+    lines: 526
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-57 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: records/port.py
+    lines: 107
+    audit_verdict: removed
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-61 disposition 'removed'
+      (logical-level removal, no physical component takes over the function)
+  - path: shown.py
+    lines: 568
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-65 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: shown_registry.py
+    lines: 126
+    audit_verdict: removed
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-66 disposition 'removed'
+      (logical-level removal, no physical component takes over the function)
+  - path: step/__init__.py
+    lines: 77
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-48 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: step/canonical.py
+    lines: 377
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-68 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: step/scopes.py
+    lines: 327
+    audit_verdict: moved out (domain part)
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-38 disposition 'moved out
+      (domain part)' (logical-level move to a part/representation/surface; destination inside or outside src/byoo
+      not fixed by the audit)
+  - path: step/step.py
+    lines: 941
+    audit_verdict: kept
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-48 disposition 'kept' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: tiers/__init__.py
+    lines: 33
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-42 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: tiers/route.py
+    lines: 285
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-43 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: tiers/tierset.py
+    lines: 87
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-42 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
+  - path: tiers/waiver.py
+    lines: 260
+    audit_verdict: block
+    why: Not replaced by any PD component; notes/mission-2/research/concept-audit.md CN-43 disposition 'block' (rewritten
+      or kept in phase 4; no estimate in the map)
 ```
