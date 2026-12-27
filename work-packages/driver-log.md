@@ -537,3 +537,11 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **Rounds:** no third failed round in either package; no re-cut. **PM rotation:** done at 03:0x; the WP14d PM retired after its report.
 - **Stale state:** one worktree (main); branches dev and main. Scratch holds the review evidence for the brief.
 - **Strategy:** holds. Phase 2's logical and phase 3's physical architecture are drafted; what remains overnight is CI on cf96c961, the PM's final report, and the ACE's brief for him.
+
+## Step-back, Sun 27 Dec 2026, 07:23 (ACE)
+
+- **Two hours:** WP15 merged and pushed (cf96c961; full check 29,693 passed, 5 skipped, 6 strict xfails, exit 0; CI green, 37m14s); R-9 recorded (575ece96); the ACE's morning brief (`briefs/morning-2026-12-27.md`, 2b951f38). No units open; no rounds.
+- **CI:** a records-only run on 2b951f38 queued 38 min with no jobs while GitHub reported Actions operational; cancelled and re-run by the ACE, then it started (8 jobs).
+- **Remaining work:** flat since 06:15 by design. WP16 and WP17 depend on his rulings (WP15's R-K, the R-12 overrun, PD-8, the surface name, the CLI against single-writer stores, the deployment gaps, the WP17 fold), and WP14d's acceptance is his. Flat here is waiting on the gate, not failure.
+- **Stale state:** one worktree; branches dev and main; no PM running (both retired after their reports); scratch 2xx MB kept as the brief's evidence until he has reviewed.
+- **Strategy:** hold at the gate; brief him on his return.
