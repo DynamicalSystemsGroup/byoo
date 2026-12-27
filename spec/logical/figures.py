@@ -275,7 +275,9 @@ def loop() -> str:
     lines += cross
     lines.append(f"class p{len(stub)} previous")
     lines.append("style earlier fill:#fafafa,stroke:#999999,stroke-dasharray:4 2")
-    lines.append(f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier step" .-> req')
+    lines.append(
+        f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier step" -..-> req'
+    )
     lines += [
         f'{stub_of["advance"]} -. "CL-1: held → held: Held, from n′ − 1" .-> le',
         f'{stub_of["land"]} -. "CL-2: world → world: World, from n′ − 1" .-> le',

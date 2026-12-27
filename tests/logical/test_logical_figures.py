@@ -220,3 +220,7 @@ def test_the_loop_labels_break_before_the_id_and_the_reply_stub_has_its_own_fram
     assert 'subgraph earlier ["an earlier step"]' in loop
     prev = loop.split('subgraph prev ["step n−1"]')[1].split("\n    end")[0]
     assert "reply" not in prev
+
+
+def test_the_cl4_link_is_long_so_its_label_clears_the_operators_title():
+    assert 'Result, from an earlier step" -..-> req' in TEXT["loop.mmd"]

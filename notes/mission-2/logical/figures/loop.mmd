@@ -53,7 +53,7 @@ flowchart LR
     class p0,p1 previous
     class p2 previous
     style earlier fill:#fafafa,stroke:#999999,stroke-dasharray:4 2
-    p2 -. "CL-4: result → result_α: Result, from an earlier step" .-> req
+    p2 -. "CL-4: result → result_α: Result, from an earlier step" -..-> req
     p1 -. "CL-1: held → held: Held, from n′ − 1" .-> le
     p0 -. "CL-2: world → world: World, from n′ − 1" .-> le
     classDef world fill:#fff7e0,stroke:#97652b

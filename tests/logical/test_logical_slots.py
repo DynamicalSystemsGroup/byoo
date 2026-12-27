@@ -128,6 +128,16 @@ BYPASSES = {
     "a relative import": "from . import helper\n",
     "a name not on the allow-list from an allowed module": "from functools import reduce\n",
     "a plain import of a name-limited module": "import functools\n",
+    "a star import of functional.base": "from functional.base import *\n",
+    "a star import of components": "from logical.components import *\n",
+    "a module reached by attribute of base": "from functional import base\nm = base.b\n",
+    "a module reached through components": "from logical import components\nm = components.ex.b\n",
+    "sys through components": "from logical import components\nm = components.sys\n",
+    "json through base": "from functional import base\nm = base.json\n",
+    "NullFill through components": "from logical import components\nm = components.NullFill\n",
+    "a star import of an example": "from functional.examples.minimal import *\n",
+    "a star import of collections.abc": "from collections.abc import *\n",
+    "a non-listed name of functional.base": "from functional.base import b\n",
 }
 
 
