@@ -100,9 +100,9 @@ For game designers and custodians.
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **socket** | where something plugs in | A part every game has, with a fixed job and a contract: the world model, the rules, the roles, the metrics, and the ledger's tracking | same |
-| **component** | a part | What a designer supplies for a socket. It may be built any way that meets the contract | same |
-| **coupling** | a link between two parts | A rule where two sockets meet, such as which roles may take which actions. Six in all, each with a default | narrower |
+| **slot** | a place where something fits | A part every game has, with a fixed job and a contract, where a component drops in: the world model, the rules, the roles, the metrics, and the ledger's tracking | same |
+| **component** | a part | What a designer supplies for a slot. It may be built any way that meets the contract | same |
+| **coupling** | a link between two parts | A rule where two slots meet, such as which roles may take which actions. Six in all, each with a default | narrower |
 | **deployment** | putting something into use | A game version running on the custodian's facilities, connected to its fieldsite | same |
 | **integration** | putting parts together so they work as one | Connecting a game to its fieldsite: its hookups, the identity of its participants, and the tools they already use. The assembled whole is then verified. Done by the custodian with the designer, again whenever a hookup changes | same |
 | **calibration** | adjusting an instrument so it reads true | Keeping readings true, actuations as asked, and metrics comparable. The custodian calibrates hookups. The designer calibrates metrics, which is the conditioning that turns a measure into a metric. It is ongoing, not a one-off | same |
@@ -141,6 +141,7 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | control (on its own) | It suggests command and control | governance; actuation; controllability |
 | institution | Contested, and too abstract | guarantee, pattern |
 | operator | It suggests a system operator, the custodian's job | participant, player |
+| socket, port | Socket suggests web sockets; in byoo's code a port is an interface to a store, and to most readers a network port | slot |
 | measurement | In control engineering it is a sensor's output, too close to *measure* | reading |
 | model (on its own) | It could mean several models | world model; the designer's analysis |
 | cooperative | It suggests the game trusts everyone | shared goals; and state the harm bound |
