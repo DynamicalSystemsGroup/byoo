@@ -32,7 +32,7 @@ The code paths are `src packages spec tests scripts deploy docs spikes baselines
 
 ## Deleted groups
 
-Rows are added by the unit that deletes the group. Files and lines are counted at P, as the header says. The rows of unit U3 (the engine, the packages it ships, the deployment, their tests and the gate scripts) are below.
+Rows are added by the unit that deletes the group. Files and lines are counted at P, as the header says. The rows of unit U3 (the engine, the packages it ships, the deployment, their tests and the gate scripts) and of unit U4 (the imported SCAT tools, their baseline and import check) are below.
 
 | Group | Paths | Files | Lines | Removing commit | Disposition and reason | Read at P |
 |---|---|---|---|---|---|---|
@@ -57,6 +57,8 @@ Rows are added by the unit that deletes the group. Files and lines are counted a
 | The guide to the deleted test harness | `tests/README.md` | 1 | 112 | `18030c7e8494d5f90aaf9aec0f1c544768e6275f` | delete (the scope's default 3): the guide to the harness above | `git ls-tree -r --name-only f2d8fcec7685 -- tests/README.md` |
 | The sharded gate | `scripts/gate-ok.sh`; `scripts/gate-shards.sh`; `scripts/gate-lock-path`; `scripts/shards.py` | 4 | 345 | `18030c7e8494d5f90aaf9aec0f1c544768e6275f` | delete (inventory section 5): a gate for a 166k-line suite; CI's matrix read `shards.py` | `git ls-tree -r --name-only f2d8fcec7685 -- scripts/gate-ok.sh` |
 | The first mission's user-test harness | `scripts/usertest/` | 6 | 2,266 | `18030c7e8494d5f90aaf9aec0f1c544768e6275f` | delete (inventory section 5): off mission | `git ls-tree -r --name-only f2d8fcec7685 -- scripts/usertest/` |
+| The imported SCAT tools | `packages/scat-tools/` | 792 | 96,571 | `845cba32d8f21832d0023773d9384ec44a7c9787` | delete (inventory section 2): closing plan section 3; ends SCAT's regression check in byoo. The `packages/` folder and the `[tool.uv.workspace]` table go with it (it was the last member). Kept in mind for later: scat is a good candidate for one of the out-of-the-box examples (MISSION-3 G8, R-21), but it needs an intermediate set of component classes before it can be built on byoo; read it at P (`git show f2d8fcec7685:packages/scat-tools/<path>`) or upstream at `ae1ba7d` (read only). A note, not a requirement of WP18 | `git ls-tree -r --name-only f2d8fcec7685 -- packages/scat-tools/` |
+| The SCAT baseline and its import check | `baselines/`; `scripts/check-scat-import.sh` | 2 | 327 | `845cba32d8f21832d0023773d9384ec44a7c9787` | delete (inventory section 5): with scat-tools. `baselines/scat-tools.md` (192 lines) was the pass-count baseline `check.sh --scat` judged against; `check-scat-import.sh` (135 lines) checked the import. Both existed only to check the package | `git ls-tree -r --name-only f2d8fcec7685 -- baselines/` |
 
 ## Kept because a kept file reads it
 
