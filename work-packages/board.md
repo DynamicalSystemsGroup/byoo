@@ -638,3 +638,11 @@ All four phase-1 scopes approved (WP11 at 161912c4). Merged into dev (records, n
 | WP15-U2 test design D-5, physical tests D-6 | test engineers; fresh reviewers | WP15-int | done | | tests/physical: 327 passed, 6 strict xfails (PD-10 remedy) |
 | WP15-U3 deployment.md D-4, component-map.md D-1 (with R-12 net), trace.md D-7, generators in spec/physical | writers with tests; fresh reviewers | WP15-int | done | | reviews fixed forward; both generators `--check` clean |
 | WP15-U4 WP15-review.md D-8 and morning brief | technical writer | WP15-int | done | | brief 373 words |
+| WP18 | PM10 (ACE accepts) | dev | active | U0 to U6 | scope approved by the ACE 27 Dec 2026, 16:35 (`WP18-decisions.md`) |
+| WP18-U0 | test engineer | WP18-U0 | todo | | P recorded, kept-battery baseline, pruning list skeleton and its checker |
+| WP18-U1 | Python developer | WP18-U1 | todo | | R-6: component map reads the engine from git at b19acf7a |
+| WP18-U2 | Python developer | WP18-U2 | todo | | R-7, R-11: count script and vocabulary check run without the deleted paths |
+| WP18-U3 | Python developer | WP18-U3 | todo | U0, U1, U2 | engine, surface, entries, registry, their tests, deploy and gate scripts deleted; pyproject, uv.lock, check.sh, CI |
+| WP18-U4 | Python developer | WP18-U4 | todo | U3 | scat-tools, baselines, --scat, SCAT job, NOTICE |
+| WP18-U5 | technical writer | WP18-U5 | todo | U3 | docs (but images), spikes, MISSION.md, glossary.yaml, amendments; check.sh steps that read docs |
+| WP18-U6 | technical writer | WP18-U6 | todo | U3, U4, U5 | first-mission work-package records and briefs; pointers; INDEX; list totals; R-12 search |
