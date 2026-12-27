@@ -30,7 +30,7 @@ That dynamical decomposition is byoo's dynamics layer. For users it needs a plai
 | system of interest | **the game in play** | the game together with its players. What is governed is its behaviour over time | organisation (implemented protocols and the physical world, with its actors) | "organisation", in its sense of the arena |
 | operational environment | **the environment** | the broader situation the game is deployed into: the organisation, the work, the world the game reads and acts on. The game touches it only through hookups | (implicit: the physical world, and pressures from outside) | "the physical world"; "the situation", in its broad sense |
 | enabling system | **the custodian's provision** | the infrastructure, equipment and hookups the custodian provides: the game's material side | the physical world, as implemented | (no word; it was folded into "organisation") |
-| stakeholders | **the four roles**, and those the game affects | governance, game designer, custodian, operators, plus people affected by outcomes | actors, and stakeholders by group | "players", in North's sense, who also make rules |
+| stakeholders | **the four roles**, and those the game affects | governance, game designer, custodian, players, plus people affected by outcomes | actors, and stakeholders by group | "players", in North's sense, who also make rules |
 | mission, or need | **goals** | what governance wants the game in play to achieve, in the environment | desired patterns of behaviour | "purpose" |
 | system element: the rules | **the rules** | the state-dependent set of allowed actions: the process ontology, roles, grants and guards. They are rules-in-form, as written | protocol (admissible actions) | "rules", "institutions", in North's and early Ostrom's sense |
 | system element: the state | **the state of play** | what the game records as true now: the domain ontology's facts | situation (the state) | "situation", in the narrow sense |
@@ -59,6 +59,14 @@ That dynamical decomposition is byoo's dynamics layer. For users it needs a plai
 4. **"World" folds into the environment.** Sensors, actuators and oracles are the custodian's hookups to it.
 5. **"Organisation" is avoided.** It collides with the user's own company or team, which is part of the environment.
 6. **The two orders become two time scales:** **play** is fast and **revision** is slow. Configuration management is how a revision happens, as the chapter says of merging updated code into production.
+
+## 3b. Players (ruled 27 Dec)
+
+The fourth role is **player**, which replaces "operator". Players are of two kinds:
+- **operators** are human players;
+- **agents** are machine players.
+
+byoo does not prescribe which kind a player is. A game may separate what each kind can do through its roles socket, mapping the kind recorded in a player's claims to roles.
 
 ## 3a. Ostrom's levels, attributed by source
 

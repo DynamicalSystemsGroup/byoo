@@ -25,7 +25,7 @@ What it changes in this proposal:
 | 1 | The person who builds and tunes a game | **game designer** | The data scientist or ML engineer who brings a component for each socket, wires them, and keeps the game integrated, validated and calibrated. | class author |
 | 2 | Who sets the goals | **command** | Provides authority, goals and resources, and is accountable for the operators' actions, human or agentic. Reads reporting. | (kept) |
 | 3 | Who runs the system | **custodian** | Provides the software, hookups, infrastructure and security. Keeps the event log. | (kept) |
-| 4 | Who plays | **operator** (*player* in prose) | A human or an agent who plays the game through a role. A player, never part of the rules. | (kept) |
+| 4 | Who plays | **player** (ruled 27 Dec: of two kinds, *operators*, humans, and *agents*, machines; byoo does not prescribe the kind) | A human or an agent who plays the game through a role. A player, never part of the rules. | (kept) |
 
 ## The reference architecture
 
