@@ -22,6 +22,8 @@ FORMS = ("elementwise", "directional", "inform only")
 """The rule's three forms (spec 2.3)."""
 KINDS = ("write", "read", "execute")
 """The three kinds of action (FA-1 item 2)."""
+COSTS = ("immediate", "later")
+"""When an execute's result comes (FA-1 item 2): at once, or through a later execute that asks the processor."""
 SIGMA = "σ"
 """The positions, a member of Rel_a beside the variables of K and ``y``."""
 _PROBE = object()
@@ -57,6 +59,32 @@ class Rule:
 
 
 @dataclass(frozen=True)
+class Hooks:
+    """An execute's hooks, the processor pattern of FA-1 item 3, and the cost it declares.
+
+    *when* is the action's own ``at``, ``guards`` and grants (the existing checks). ``scope`` is
+    ``(decl, context) -> Scoped``: what the processor is given, from the domain and the process state
+    (:class:`logical.processors.Context`), read through loss inputs. ``interpret`` is
+    ``(decl, raw) -> Processed result``: the processor's output in that context, computed by loss evaluation.
+    *process*, the oracle call, is bound: the instance's processors (:func:`logical.components.oracle_calls`).
+
+    ``cost`` is ``"immediate"``, or ``"later"`` for a long-running processor, which holds its job in the
+    custodian-hosted processor so that a later execute asks it (byoo stores no job results). ``metric`` says the
+    scope reads the metric part's variables; ``reads`` names other variables of K it reads.
+    """
+
+    scope: Callable[[ClassDecl, object], object]
+    interpret: Callable[[ClassDecl, object], object]
+    cost: str = "immediate"
+    metric: bool = False
+    reads: frozenset[str] = frozenset()
+
+    def __post_init__(self) -> None:
+        if self.cost not in COSTS:
+            raise ValueError(f"cost {self.cost!r} is not one of {COSTS}")
+
+
+@dataclass(frozen=True)
 class Action:
     """An action a: its parameters P_a, where it is afforded, what it writes, its guards and its rule.
 
@@ -68,7 +96,8 @@ class Action:
 
     ``kind`` is one of :data:`KINDS` (FA-1): ``"write"`` (the default) is today's action; ``"read"`` is a
     lookup of what is held, which writes nothing and moves no case (I-2), so it declares no values, no ``wr``
-    and no rule. ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
+    and no rule. ``"execute"`` kicks off a processor's run: it declares ``hooks`` and no write either (I-2).
+    ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
     relevant to taking the action; None takes the default (:meth:`ClassDecl.rel`), and a declared one
     replaces it whole.
     """
@@ -83,20 +112,23 @@ class Action:
     rule: Rule | None = None
     kind: str = "write"
     rel: frozenset[str] | None = None
+    hooks: Hooks | None = None
 
     def __post_init__(self) -> None:
         if self.kind not in KINDS:
             raise ValueError(f"action {self.name!r}: kind {self.kind!r} is not one of {KINDS}")
-        if self.kind == "read" and (self.values or self.wr is not None or self.rule):
-            raise ValueError(f"action {self.name!r}: a read writes nothing and has no rule")
+        if self.kind != "write" and (self.values or self.wr is not None or self.rule):
+            raise ValueError(f"action {self.name!r}: a {self.kind} writes nothing and has no rule")
+        if (self.kind == "execute") != (self.hooks is not None):
+            raise ValueError(f"action {self.name!r}: exactly an execute declares hooks")
 
     def declared(self, p: Mapping[str, object]) -> dict[str, object]:
-        """The declared write values for the parameters ``p``: none for a read."""
-        return dict(self.values(p)) if self.values and self.kind != "read" else {}
+        """The declared write values for the parameters ``p``: none for a read or an execute."""
+        return dict(self.values(p)) if self.values and self.kind == "write" else {}
 
     def written(self, p: Mapping[str, object]) -> frozenset[str]:
-        """Wr(a, p), the variables the action writes: none for a read."""
-        if self.kind == "read":
+        """Wr(a, p), the variables the action writes: none for a read or an execute."""
+        if self.kind != "write":
             return frozenset()
         return self.wr if self.wr is not None else frozenset(self.declared(p))
 
@@ -253,6 +285,13 @@ class ClassDecl:
     role_reads: bool = True
     rule_reads: bool = True
 
+    def __post_init__(self) -> None:
+        for a in self.actions:
+            if a.hooks and a.hooks.metric and self.metric is None:
+                raise ValueError(
+                    f"action {a.name!r}: its hooks read the metric part, which is null"
+                )
+
     @property
     def coupled(self) -> bool:
         """Whether C-K2 is present: conditions read variables, writes are declared and scoped."""
@@ -285,10 +324,16 @@ class ClassDecl:
             raise KeyError(f"{self.name!r} declares no action {name!r}")
         if a.rel is not None:
             return a.rel
-        out = {SIGMA} | set(self.phi_reads(a)) | set(self._wr(a))
+        out = {SIGMA} | set(self.phi_reads(a)) | set(self._wr(a)) | self.scope_reads(a)
         if any(self.condition(n).y for _, n in a.guards):
             out.add("y")
         return frozenset(out)
+
+    def scope_reads(self, a: Action | None) -> set[str]:
+        """The variables of K an execute's scope reads: its hooks' own, and the metric's for the metric's hooks."""
+        if a is None or a.hooks is None:
+            return set()
+        return set(a.hooks.reads) | (set(self.metric.variables) if a.hooks.metric else set())
 
     def _wr(self, a: Action) -> frozenset[str]:
         """Wr(a) with the parameters unknown: the fixed ``wr``, else the variables its values name."""
@@ -320,6 +365,11 @@ class ClassDecl:
         if self.metric is not None and self.holds({role}, A_Y, None):
             names.append(A_Y)
         return frozenset().union(*(self.rel(n) for n in names))
+
+    @property
+    def has_executes(self) -> bool:
+        """Whether the class declares an execute action: the loss blocks are then filled by the hooks (FR-12)."""
+        return any(a.kind == "execute" for a in self.actions)
 
     @property
     def has_reads(self) -> bool:
@@ -383,6 +433,7 @@ class ClassDecl:
         out = {k for a in acts for k in self.phi_reads(a)}
         if self.metric and (action == A_Y or (one and one.rule)):
             out |= set(self.metric.variables)
+        out |= {k for a in acts for k in self.scope_reads(a)}
         if action is None:
             out |= {k for r in self.logging or () for k in r.observed}
         else:
@@ -409,10 +460,15 @@ class ClassDecl:
             if self.metric and (action == A_Y or (one and one.rule))
             else set()
         )
-        near = set(self.phi_reads(one)) if one else set()
+        if one and one.hooks and one.hooks.metric and self.metric:
+            loss |= set(self.metric.variables)
+        near = set(self.phi_reads(one)) | self.scope_reads(one) if one else set()
         near |= self._observed(one, params) - loss
         near |= self.rel_reads(one) if one else set()
-        return sorted({(case, k) for k in near} | {(c, k) for c in cases for k in loss})
+        near_case = (
+            {(case, k) for k in near} if case is not None else set()
+        )  # no case, no record of it
+        return sorted(near_case | {(c, k) for c in cases for k in loss})
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
         """The declared write values (for a system's effect); none with C-K2 null or for no action."""

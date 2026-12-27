@@ -4,7 +4,8 @@
 reads it), its writes and the positions, and for the measurement y and the positions. A declared Rel_a replaces
 the default whole. ``ClassDecl.panel(role, stage)`` is the union of Rel_a over the actions the role is granted
 there (the measurement through its stage-free grant). The three reduced examples with roles give the derivation
-of ``notes/mission-2/logical/crew-stations.md`` section 7.1.
+of ``notes/mission-2/logical/crew-stations.md`` section 7.1. The execute's tests (T-14 and T-15, WP14d-U8b) are at
+the end.
 """
 
 from __future__ import annotations
@@ -12,9 +13,20 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from logical.declarations import A_Y, Action, ClassDecl, Condition, Roles
+from functional import byoo
+from functional.base import Act, HeldState, Shock
+from functional.evaluate import Evaluator
+from functional.examples import game as game_fx
+from functional.examples import minimal as desk_fx
+from functional.model import Tier
+from logical import board as board_of
+from logical import components, processors, step
+from logical.components import BASE
+from logical.declarations import A_Y, Action, ClassDecl, Condition, Hooks, Roles
 from logical.examples import eligibility as eligibility_ex
+from logical.examples import game as game_ex
 from logical.examples import letters as letters_ex
+from logical.examples import minimal as minimal_ex
 from logical.examples import traceability as traceability_ex
 
 S = "σ"
@@ -158,3 +170,119 @@ def test_logical_fa1_a_condition_reading_y_puts_y_into_the_default_rel():
     )
     assert d.rel("g") == {"k", "y", S}
     assert d.rel("h") == {S}
+
+
+# Executes (WP14d-U8b): T-14 and T-15.
+
+PEEK = processors.execute("peek", at=(None,))
+WIRES = ("W-25", "W-26", "W-54", "W-55")
+
+
+def desk_with(executes: bool):
+    """The minimal example, a class with no metric part, with ``peek`` declared or not."""
+    decl = minimal_ex.review()
+    if executes:
+        decl = replace(decl, actions=(*decl.actions, PEEK))
+    binding = minimal_ex.board(desk_fx.Desk(decl))
+    if executes:
+        process = {"peek": lambda sc: tuple("seen" for _ in sc.items)}
+        oracles = components.oracle_calls((), process)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+    return decl, binding
+
+
+def present(binding) -> set[str]:
+    reduced = binding.reduce()
+    return {k for k in WIRES if step.WIRES[k] in reduced.wires}
+
+
+def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
+    decl, with_execute = desk_with(True)
+    assert present(with_execute) == set(WIRES)  # even with C-K3 and C-K4 null: W-25 and W-26 stay
+    assert {"C-K3", "C-K4"} <= with_execute.filling.off
+    blocks = {b.name for b in with_execute.reduce().blocks}
+    assert {
+        "loss inputs",
+        "oracle calls",
+        "loss evaluation",
+    } <= blocks  # filled by the hooks, not folded
+    assert with_execute.filling.folded == {"role assignment", "role check", "rule check"}
+    assert decl.metric is None and decl.has_executes
+    _, without = desk_with(False)
+    assert present(without) == set()  # the minimal class: no W-25, W-26, W-54, W-55
+    assert not {"loss inputs", "oracle calls", "loss evaluation"} & {
+        b.name for b in without.reduce().blocks
+    }
+    assert without.filling.folded == {"loss inputs", "loss evaluation", "role assignment", "role check", "rule check"}  # fmt: skip
+
+
+def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
+    decl = replace(game_ex.work_queue(), actions=(*game_ex.work_queue().actions, processors.consider(at=(None,))))  # fmt: skip
+    binding = components.board(decl, sensors=lambda i: {}, actuators=lambda i: {}, custodian=components.Custodian(lambda i: {}))  # fmt: skip
+    assert present(binding) == set(WIRES)
+    assert binding.filling.nulls == frozenset({"logging rules"})  # the loss blocks are filled
+    assert binding.filling.folded == frozenset() and decl.metric is not None
+
+
+def test_logical_fa1_a_class_with_no_execute_carries_no_result_on_w54_or_w55():
+    """Flagged (F-12): with a metric and no execute the two wires remain, as loss evaluation does; they carry none."""
+    binding = game_ex.board(desk_game_floor(), game_ex.work_queue())
+    assert present(binding) == set(WIRES)  # step.py gives W-54 and W-55 no coupling to cut
+    ev, x = Evaluator(binding, **BASE), game_fx.x0()
+    for who, action, case in (("ana", "take", "c1"), ("cy", "a_y", None), ("ana", "submit", "c1")):
+        x, v = ev.step(x, game_fx.ask(who, Act(action, case)))
+        assert v["loss evaluation.processed"] is None
+        assert getattr(v["reply.result"], "processed", None) is None
+
+
+def desk_game_floor():
+    return game_fx.Floor()
+
+
+# T-15
+
+
+def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check():
+    assert step.Processed.tier is Tier.ABSTRACT and step.Listing.tier is Tier.ABSTRACT
+    assert step.ProcessorInputs.tier is byoo.OracleInputs.tier is Tier.ABSTRACT
+    assert step.ProcessorOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
+    assert step.ReplyResult.tier is byoo.Result.tier is Tier.ABSTRACT
+    for b in step.BLOCKS:  # a block uses no type of a tier farther out than its own
+        for p in (*b.inputs, *b.outputs):
+            assert p.type.tier.rank >= b.tier.rank, (b.name, p.name)
+    by = {b.name: b for b in step.BLOCKS}
+    assert by["reply"].tier is Tier.ABSTRACT
+    assert {p.type for p in by["reply"].inputs} >= {step.Processed, step.Listing}
+    assert by["loss evaluation"].tier is Tier.CONCRETE
+    assert by["oracle calls"].tier is Tier.BOUND
+
+
+def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound():
+    act = processors.consider(at=(None,))
+    assert isinstance(act.hooks, Hooks) and callable(act.hooks.scope) and callable(act.hooks.interpret)  # fmt: skip
+    # scope is computed by loss inputs and interpret by loss evaluation: concrete blocks; process is oracle calls
+    entries = board_of.BOARD
+    assert (entries["loss inputs"].tier, entries["loss evaluation"].tier) == (
+        "concrete",
+        "concrete",
+    )
+    assert entries["oracle calls"].tier == "bound"
+    by = {b.name: b for b in step.BLOCKS}
+    assert (by["loss inputs"].tier, by["loss evaluation"].tier) == (Tier.CONCRETE, Tier.CONCRETE)
+    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's processor
+    # and the cost is part of the declaration, one of two
+    assert processors.consider(at=(None,), cost="later").hooks.cost == "later"
+    with pytest.raises(ValueError, match="cost"):
+        processors.consider(at=(None,), cost="sometime")
+    # the declarations build and run: every port's type is checked per tier by the evaluator on the first step
+    _, binding = desk_with(True)
+    ev = Evaluator(binding, **BASE)
+    x = {"world": {}, "held": HeldState({"c1": None})}
+    _, v = ev.step(
+        x,
+        {
+            "request": {"credential": "tok-ana", "draft": Act("peek")},
+            "disturbance input": {"disturbance": Shock()},
+        },
+    )
+    assert v["loss evaluation.processed"].findings[0].value == "seen"

@@ -5,7 +5,8 @@ on a permit, filtered to the permit's proposal (I-3); the listing is the actor's
 runs listing evaluation, so a granted read returns its rows with the values of Rel_a, and only section 4's step
 alone null-fills ``reply.listing`` (I-5). The class is the letters example (``logical.examples.letters``) with a
 read added by ``dataclasses.replace``: ``view`` (afforded at every stage a case has) and ``overview`` (no case).
-The tests of T-1 to T-4, T-6 and T-16 (executes) are WP14d-U8b's, added to this file.
+The tests of T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9 (executes) are WP14d-U8b's,
+added at the end of this file; the game's execute tests are in ``test_logical_fa1_expected_loss.py``.
 """
 
 from __future__ import annotations
@@ -13,13 +14,13 @@ from __future__ import annotations
 from dataclasses import replace
 
 import pytest
-from functional.base import Act, HeldState, Outcome, Permit, Pos, Read, Refusal, Shock
+from functional.base import Act, HeldState, Outcome, Permit, Pos, Read, Refusal, Ruling, Shock
 from functional.evaluate import Evaluator
 from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
-from logical import components, listing, step
+from logical import components, listing, processors, step
 from logical.components import BASE
-from logical.declarations import A_Y, Action, ClassDecl, LogRule
+from logical.declarations import A_Y, Action, ClassDecl, EventKind, LogRule, Rule
 from logical.examples import letters as lx
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
@@ -370,3 +371,364 @@ def test_logical_fa1_a_class_declaring_no_read_returns_the_plain_reply_on_every_
         x, v = ev.step(x, ask(who, action, case, *rest))
         assert type(v["reply.result"]).__name__ == "Reply"
     assert components.LANDED == ("landed", "no write")
+
+
+# Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
+# The class is letters with ``consider`` (the expected-loss execute) and ``peek``, an execute of no case whose process
+# hook the instance binds.
+
+CONSIDER_GRANTS = frozenset(
+    {(r, a, "*") for r in ("drafter", "signer") for a in ("consider", "peek")}
+)
+FINISH_ACT = Act("finish", "c1")
+WRITE_ACT = Act("write", "c1", {"draft": FULL})
+PEEK = processors.execute("peek", at=(None, *STAGES), params=frozenset({"q"}))
+PROCESSES = {"peek": lambda sc: tuple(("seen", dict(it.now)) for it in sc.items)}
+
+
+def thinking(logging=None, events=()) -> ClassDecl:
+    """Letters with the executes ``consider`` and ``peek`` granted to drafters and signers."""
+    base = lx.letters(grants=lx.GRANTS | CONSIDER_GRANTS)
+    acts = (*base.actions, processors.consider(at=(None, *STAGES)), PEEK)
+    return replace(
+        base,
+        actions=acts,
+        logging=base.logging if logging is None else logging,
+        events=(*base.events, *events),
+    )
+
+
+def thinker(decl=None, verbose=True):
+    """A fresh office and the board of ``decl`` over it, with the process hook of ``peek`` bound."""
+    office = Office(verbose=verbose)
+    binding = lx.board(office, decl or thinking())
+    oracles = components.oracle_calls(office.oracles, PROCESSES)
+    return office, replace(binding, binds={**binding.binds, "oracle calls": oracles})
+
+
+def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None, verbose=True):
+    """One execute through the step (CL-5 not fed): the office, the next state and every port."""
+    office, binding = thinker(decl, verbose)
+    given = {"candidates": (FINISH_ACT,)} if params is None else params
+    nxt, values = Evaluator(binding, **BASE).step(x, ask(who, name, case, given))
+    return office, nxt, values
+
+
+def processed_of(values):
+    return getattr(result(values), "processed", None)
+
+
+# T-1
+
+
+def test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance():
+    from functional import byoo
+
+    built = {
+        "full": step.full().reduce(),
+        "minimal with an execute": step.minimal(execute=True).reduce(),
+        "letters with executes": thinker()[1].reduce(),
+    }
+    for name, reduced in built.items():
+        for w in (*reduced.wires, *reduced.cross):
+            carried = w.source_type
+            if issubclass(carried, step.Processed):
+                assert w.target.name in ("reply", "raise events"), (name, w)
+            if issubclass(carried, byoo.Estimate):
+                assert w.target.name in ("rule check", "raise events"), (name, w)
+            if w.target.name in ("decide", "land", "advance"):
+                assert not issubclass(carried, step.Processed | byoo.Estimate), (name, w)
+    # and the step has no other way in: the three blocks' ports are not of those types
+    blocks = {b.name: b for b in step.BLOCKS}
+    for n in ("decide", "land", "advance"):
+        assert not any(
+            issubclass(p.type, step.Processed | byoo.Estimate) for p in blocks[n].inputs
+        ), n
+
+
+# T-2
+
+
+def strip(x):
+    """The state but for the step index: the world, the positions and the values of y."""
+    y = x["held"].y
+    return x["world"], dict(x["held"].sigma), None if y is None else y[0]
+
+
+def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters():
+    script = [*TO_DRAFTING, ("dov", "a_y", None), FINISH]
+    calls = [
+        ("dov", "consider", "c1", {"candidates": (FINISH_ACT, WRITE_ACT)}),
+        ("sol", "consider", None, {"candidates": (Act("sign", "c1", {"signature": "S"}),)}),
+        ("dov", "peek", None, {"q": 1}),
+    ]
+    _, binding = thinker()
+    ev = Evaluator(binding, **BASE)
+    plain = quiet = X0
+    for move in script:
+        quiet, _ = ev.step(quiet, ask(*move))
+        plain, _ = ev.step(plain, ask(*move))
+        for call in calls:  # any number of executes between the writes
+            before = plain
+            plain, v = ev.step(plain, ask(*call))
+            assert isinstance(v["decide.decision"], Permit), call
+            assert strip(plain) == strip(before)
+            assert plain["held"].n == before["held"].n + 1  # only the index and the record move
+        assert strip(plain) == strip(quiet)
+
+
+def _with_peek(decl, who_role, grants_role):
+    """``decl`` with the execute ``peek`` declared and granted to ``grants_role`` (a null mu: the role none)."""
+    grants = decl.roles.grants | {(grants_role, "peek", "*")} if decl.roles else None
+    roles = replace(decl.roles, grants=grants) if decl.roles else None
+    return replace(decl, actions=(*decl.actions, PEEK), roles=roles)
+
+
+def _example(name):
+    """(binding with ``peek`` bound, the initial state, a script of writes, the actor who peeks)."""
+    from functional.examples import eligibility as efx
+    from functional.examples import minimal as mfx
+    from functional.examples import traceability as tfx
+    from logical.examples import eligibility as ex_el
+    from logical.examples import minimal as ex_min
+    from logical.examples import traceability as ex_tr
+
+    def bind(binding, oracles=()):
+        calls = components.oracle_calls(oracles, PROCESSES)
+        return replace(binding, binds={**binding.binds, "oracle calls": calls})
+
+    if name == "minimal":
+        decl = replace(ex_min.review(), actions=(*ex_min.review().actions, PEEK))
+        board = bind(ex_min.board(mfx.Desk(decl)))
+        write = {"text": "A first draft"}
+        script = [("ana", "write", "c1", write), ("ana", "write", "c1", {**write, "submit": True})]
+        script += [("ben", "decide", "c1", {"verdict": "accept", "note": "Fine"})]
+        return board, X0, script, "ana"
+    if name == "eligibility":
+        office, decl = efx.Board(), ex_el.eligibility()
+        board = ex_el.board(office, _with_peek(decl, "none", "none"))
+        v2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
+        script = [("ivy", "amend", "p1", {"draft": v2}), ("ivy", "submit", "p1")]
+        script += [("ivy", "review", "p1", {"verdict": "pass"}), ("oto", "a_y", None)]
+        script += [("ivy", "release", "p1")]
+        return bind(board, (office.oracle,)), efx.initial(), script, "ivy"
+    office, decl = tfx.Office(), ex_tr.trace()
+    reqs = {"R1": tfx.Req(0.9, 1), "R2": tfx.Req(5.0, 1)}
+    ev = {"R1": tfx.Ev("ev-1", 0.97, 1), "R2": tfx.Ev("ev-2", 4.0, 1)}
+    x0 = {"world": {("c1", "requirements"): (reqs, 1)}, "held": HeldState({"c1": None})}
+    script = [("ash", "open", "c1"), ("ash", "record", "c1", {"evidence": ev})]
+    script += [("ash", "submit", "c1"), ("ivy", "pass", "c1"), ("eli", "a_y", None)]
+    script += [("eli", "attest", "c1", {"attestation": "Meets intent"})]
+    board = ex_tr.board(office, _with_peek(decl, "operator", "operator"))
+    return bind(board, office.oracles), x0, script, "ash"
+
+
+@pytest.mark.parametrize("name", ["minimal", "eligibility", "traceability"])
+def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example(name):
+    binding, x0, script, peeker = _example(name)
+    ev = Evaluator(binding, **BASE)
+    plain = quiet = x0
+    for who, action, case, *rest in script:
+        quiet, a = ev.step(quiet, ask(who, action, case, *rest))
+        plain, _ = ev.step(plain, ask(who, action, case, *rest))
+        for k in range(2):  # any number of executes between the steps
+            before = plain
+            plain, v = ev.step(plain, ask(peeker, "peek", None, {"q": k}))
+            assert isinstance(v["decide.decision"], Permit), (name, action)
+            assert v["land.answer"] == Outcome("no write", ())
+            assert strip(plain) == strip(before)
+            assert plain["held"].n == before["held"].n + 1
+        assert strip(plain) == strip(quiet), (name, action)
+        assert a["decide.decision"] is not None
+
+
+# T-3
+
+
+def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check():
+    """The same considering, then the same write: only a declared rule reading Delta changes the verdict."""
+    x = play(TO_DRAFTING)
+    bad = Act(
+        "write", "c1", {"draft": {"purpose": "Why"}}
+    )  # fewer parts than before: Delta is positive
+    for rules, verdict in (({"write": "directional"}, Refusal), ({}, Permit)):
+        decl = thinking()
+        decl = replace(
+            decl,
+            actions=tuple(
+                replace(a, rule=Rule(rules["write"], (1.0, 1.0)) if rules else None)
+                if a.name == "write"
+                else a
+                for a in decl.actions
+            ),
+        )
+        _, binding = thinker(decl)
+        ev = Evaluator(binding, **BASE)
+        _, alone = ev.step(x, ask("dov", "write", "c1", bad.params))
+        after, shown = ev.step(x, ask("dov", "consider", "c1", {"candidates": (bad,)}))
+        _, then = ev.step(after, ask("dov", "write", "c1", bad.params))
+        assert isinstance(alone["decide.decision"], verdict)  # the rule's check, or none
+        assert isinstance(then["decide.decision"], verdict)  # the same with the result in hand
+        # the result is in hand, and says what the rule will: Delta is positive either way
+        assert processed_of_step(shown).findings[0].value.delta[0] > 0
+        assert then["rule check.verdict"] == alone["rule check.verdict"]
+        assert then["loss evaluation.estimate"] == alone["loss evaluation.estimate"]
+
+
+def processed_of_step(values):
+    return values["loss evaluation.processed"]
+
+
+# T-4
+
+
+def test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose():
+    x = play(TO_DRAFTING)
+    named = (LogRule("decision", "case log", ("proposal", "processed")),)
+    office, _, v = run_execute(x, decl=thinking(logging=named), verbose=False)
+    (z,) = office.stores["case log"]  # the decision's entry, under the declared kind alone
+    assert z.env.kind == "decision" and z.payload["processed"] == processed_of_step(v)
+    assert z.payload["processed"].findings[0].act == FINISH_ACT
+    assert office.store == []
+    # without the field the decision is recorded and the result is not
+    unnamed = (LogRule("decision", "case log", ("proposal", "estimate")),)
+    office, _, v = run_execute(x, decl=thinking(logging=unnamed), verbose=False)
+    (z,) = office.stores["case log"]
+    assert set(z.payload) == {"proposal", "estimate"} and processed_of_step(v) is not None
+    # the verbose mode records it whole in the decision's event, and in no other
+    office, _, v = run_execute(x, decl=thinking(logging=()), verbose=True)
+    kinds = {z.env.kind: z.payload for z in office.store}
+    assert kinds["decision"]["processed"] == processed_of_step(v)
+    assert all("processed" not in p for k, p in kinds.items() if k != "decision")
+    # neither a rule nor the verbose mode: nothing is persisted
+    other = (LogRule("stage entered", "case log", ("stage",)),)
+    office, _, v = run_execute(x, decl=thinking(logging=other), verbose=False)
+    assert office.store == [] and not any(office.stores.values())
+    assert processed_of_step(v) is not None  # it was computed, and returned
+    # a logging rule may also name the decision's kind for a write: the result is none there
+    office, *_ = run_execute(
+        x, "dov", "write", "c1", {"draft": FULL}, decl=thinking(logging=named), verbose=False
+    )
+    assert office.stores["case log"][0].payload["processed"] is None
+
+
+def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kind_only():
+    x = play(TO_DRAFTING)
+    asked = EventKind("considered", action="consider", fields=("processed",))
+    rule = (LogRule("considered", "case log"),)
+    office, _, v = run_execute(x, decl=thinking(logging=rule, events=(asked,)), verbose=False)
+    (z,) = office.stores["case log"]
+    assert z.env.kind == "considered" and z.payload["processed"] == processed_of_step(v)
+    office, *_ = run_execute(
+        x,
+        name="peek",
+        case=None,
+        params={"q": 1},
+        verbose=False,
+        decl=thinking(logging=rule, events=(asked,)),
+    )
+    assert not any(office.stores.values())  # another execute raises no such event
+
+
+# T-6, T-7 (execute half)
+
+
+def test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case():
+    x = play([*TO_SIGNING, SIGN, MEASURE])
+    for who, name, case, params in (
+        ("sol", "consider", "c1", {"candidates": (Act("send", "c1"),)}),
+        ("dov", "consider", None, {"candidates": (FINISH_ACT, WRITE_ACT)}),
+        ("dov", "peek", None, {"q": 2}),
+        ("sol", "peek", "c1", {}),
+    ):
+        _, nxt, v = run_execute(x, who, name, case, params)
+        assert isinstance(v["decide.decision"], Permit), name
+        assert v["land.answer"] == Outcome("no write", ())
+        assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
+        assert nxt["held"].sigma == x["held"].sigma  # no case moved
+        assert nxt["held"].y == x["held"].y  # y is held
+        assert nxt["held"].n == x["held"].n + 1  # the base processed an action
+
+
+def test_logical_fa1_a_rule_naming_the_landing_kind_records_an_executes_landing():
+    x = play(TO_SIGNING)
+    named = (LogRule("landing", "case log", ("answer", "position")),)
+    office, *_ = run_execute(x, "sol", decl=thinking(logging=named), verbose=False)
+    (z,) = office.stores["case log"]
+    assert z.env.kind == "landing" and z.payload["answer"] == Outcome("no write", ())
+    assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
+    assert office.store == []
+    other = (LogRule("stage entered", "case log", ("stage",)),)
+    for rules in ((), other):  # a rule naming another kind, or none, and the verbose mode off
+        office, *_ = run_execute(x, "sol", decl=thinking(logging=rules), verbose=False)
+        assert office.store == [] and not any(office.stores.values())
+    office, *_ = run_execute(x, "sol", decl=thinking(logging=()), verbose=True)
+    assert [z.env.kind for z in office.store] == [
+        "decision",
+        "landing",
+    ]  # the verbose mode records both
+
+
+# T-9 (considering half)
+
+FAMILY = (
+    processors.Finding(FINISH_ACT, "c1", "kept", None),
+    processors.Finding(
+        WRITE_ACT, "c1", "kept too", Ruling("refused", ("improvement rule broken",))
+    ),
+    processors.Finding(Act("sign", "c1", {"signature": "S"}), "c1", "another", Ruling("permit")),
+    processors.Finding(Act("write", "c2"), "c2", "the other case's", None),
+)
+
+
+def family_execute():
+    """An execute whose processor holds a family of results, beyond what a call asks for."""
+    return processors.execute(
+        "family",
+        at=(None, *STAGES),
+        params=frozenset({"candidates"}),
+        interpret=lambda d, raw: processors.ProcessedResult(raw.action, FAMILY),
+    )
+
+
+def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal():
+    base = thinking()
+    decl = replace(
+        base,
+        actions=(*base.actions, family_execute()),
+        roles=replace(base.roles, grants=base.roles.grants | {("drafter", "family", "*")}),
+    )
+    _, binding = thinker(decl)
+    binding = replace(
+        binding,
+        binds={
+            **binding.binds,
+            "oracle calls": components.oracle_calls((), {"family": lambda s: (None,)}),
+        },
+    )
+    ev, x = Evaluator(binding, **BASE), play(TO_DRAFTING)
+    asked = (FINISH_ACT, Act("sign", "c1", {"signature": "S"}))
+    _, v = ev.step(x, ask("dov", "family", "c1", {"candidates": asked}))
+    assert processed_of_step(v).findings == FAMILY  # the processor held four
+    shown = processed_of(v)
+    assert [f.act for f in shown.findings] == list(asked)  # the permit's proposal names two
+    assert [f.ruling for f in shown.findings] == [None, Ruling("permit")]
+    both = (FINISH_ACT, WRITE_ACT)  # a ruling is returned on the same terms, for the rows kept only
+    _, w = ev.step(x, ask("dov", "family", "c1", {"candidates": both}))
+    assert [f.ruling for f in processed_of(w).findings] == [None, FAMILY[1].ruling]
+    # a refused proposal returns no result at all (I-3)
+    _, r = ev.step(x, ask("rae", "family", "c1", {"candidates": asked}))
+    assert isinstance(r["decide.decision"], Refusal) and processed_of(r) is None
+
+
+def test_logical_fa1_a_result_not_naming_candidates_is_filtered_to_the_proposals_case():
+    done = processors.ProcessedResult(
+        "x",
+        (
+            processors.Finding(None, "c1", 1),
+            processors.Finding(None, "c2", 2),
+            processors.Finding(None, None, 3),
+        ),
+    )
+    assert [f.value for f in done.filtered(Act("x", "c1")).findings] == [1, 3]
+    assert [f.value for f in done.filtered(Act("x", None)).findings] == [3]

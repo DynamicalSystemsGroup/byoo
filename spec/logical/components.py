@@ -17,7 +17,7 @@ from functional import base as ex
 from functional.base import PERMIT, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
-from logical import step
+from logical import processors, step
 from logical.declarations import A_Y, ClassDecl, EventKind
 
 LoopBinding = step.LoopBinding
@@ -70,18 +70,22 @@ class Replied(ex.Reply):
     """Reply's result on a permit with a listing: the decision with the answer and the proposal's rows (I-3)."""
 
     listing: Rows | None = None
+    processed: processors.ProcessedResult | None = None
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:
-    """The base's reply, with the listing: returned only on a permit, filtered to the permit's proposal.
+    """The base's reply, with the listing and an execute's result: returned only on a permit, filtered to its proposal.
 
     ``listing`` is fed by CL-5 in the closed loop and absent in section 4's step alone (FR-48), where reply
-    gives the decision with the answer only.
+    gives the decision with the answer only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
     """
     dec, answer, shown = i["decision"], i["answer"], i.get("listing")
-    if shown is None or not isinstance(dec, ex.Permit):
+    done = i.get("processed")
+    if not isinstance(dec, ex.Permit) or (shown is None and done is None):
         return {"result": ex.Reply(dec, answer)}
-    return {"result": Replied(dec, answer, shown.filtered(dec.proposal))}
+    rows = None if shown is None else shown.filtered(dec.proposal)
+    result = None if done is None else done.filtered(dec.proposal)
+    return {"result": Replied(dec, answer, rows, result)}
 
 
 BASE = {
@@ -104,12 +108,26 @@ class Raw(NamedTuple):
     reads: Mapping
 
 
-def oracle_calls(oracles: tuple[Callable[[Mapping], object], ...]) -> Fill:
-    """The processors' filling for oracles ell_i, each on its loss's input values."""
+def oracle_calls(
+    oracles: tuple[Callable[[Mapping], object], ...],
+    processes: Mapping[str, Callable[[processors.Scoped], tuple]] | None = None,
+) -> Fill:
+    """The processors' filling: oracles ell_i, each on its loss's input values, and the execute's process hooks.
+
+    ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
+    (the hosted processor, FA-1 item 3). An execute with none runs the metric's oracles on each item.
+    """
 
     def fill(i: Mapping) -> dict:
         if (q := i["queries"]) is None:
             return {"raw": None}
+        if isinstance(q, processors.Scoped):
+            run = (processes or {}).get(q.action) or (
+                oracles and processors.metric_process(oracles)
+            )
+            if not run:
+                raise LookupError(f"no process hook is bound for the execute {q.action!r}")
+            return {"raw": processors.ProcessorRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
             return tuple(f(v) for f, v in zip(oracles, inputs, strict=True))
@@ -131,7 +149,7 @@ def intake(d: ClassDecl) -> Fill:
             found = [("undeclared action", dr.action)]
         elif not set(dr.params) <= a.params or (a.valid and not a.valid(dr.params)):
             found = [("malformed draft", dr.action)]
-        elif dr.case not in i["held"].sigma and not (a.kind == "read" and dr.case is None):
+        elif dr.case not in i["held"].sigma and not (a.kind != "write" and dr.case is None):
             found = [("case not held", dr.action)]
         verdict = ex.refused(found) if found else PERMIT
         return {"proposal": None if found else dr, "verdict": verdict}
@@ -185,9 +203,9 @@ def state_check(d: ClassDecl) -> Fill:
         if not a.afforded_at(at) or not i["afforded"]:
             found.append(("not afforded", u.action))
         wr = a.written(u.params) if d.coupled else frozenset()
-        scope = (  # a read writes nothing and has no tau: it needs no scope
+        scope = (  # a read or an execute writes nothing and has no tau: it needs no scope
             set(d.scope.get((at or d.tau(u.action, None, u.params)).stage, ()))
-            if d.coupled and a.kind != "read"
+            if d.coupled and a.kind == "write"
             else set()
         )
         found += [("not permitted", k) for k in sorted(wr - scope)]
@@ -216,71 +234,49 @@ def state_check(d: ClassDecl) -> Fill:
     return fill
 
 
-def _inputs(d: ClassDecl, positions: Mapping, values: Mapping) -> tuple:
-    """Each loss's input values, by case: its bound variables, or the position for ``σ``."""
-
-    def one(c: str, k: str) -> object:
-        return positions[c] if k == "σ" else values.get((c, k))
-
-    return tuple(
-        {c: {k: one(c, k) for k in loss.beta} for c in positions} for loss in d.metric.losses
-    )
-
-
 def loss_inputs(d: ClassDecl) -> Fill:
-    """beta_i on the belief and, for a rule's action, on the as-if belief (tau_a and the declared values)."""
+    """beta_i on the belief and, for a rule's action, on the as-if belief (tau_a and the declared values).
+
+    For an execute it is the scope hook's: what the processor is given (FA-1 item 3), computed after the first
+    stage as the estimate is (W-24).
+    """
 
     def fill(i: Mapping) -> dict:
         u, after, positions = i["proposal"], i["after"], i["positions"]
         a = u and d.action(u.action)
-        if u is None or after.status != "permit" or not (u.action == A_Y or (a and a.rule)):
+        if u is None or after.status != "permit":
+            return {"queries": None}  # W-24: stage 5 runs only after the first stage permits
+        if a and a.kind == "execute":
+            ctx = processors.Context(u, positions, i["observation"])
+            return {"queries": a.hooks.scope(d, ctx)}
+        if d.metric is None or not (u.action == A_Y or (a and a.rule)):
             return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
-        obs, names = i["observation"], d.metric.variables
-        tokens = {
-            (c, k): r.token if (r := obs.get((c, k))) else 0 for c in positions for k in names
-        }
-        now, as_if = {key: r.value for key, r in obs.items()}, None
-        if u.action != A_Y:
-            moved = {**positions, u.case: d.tau(u.action, positions[u.case], u.params)}
-            declared = {(u.case, k): v for k, v in a.declared(u.params).items()}
-            as_if = _inputs(d, moved, now | declared)
-        reads = {"tokens": tokens} | (
-            {"positions": dict(positions)} if d.metric.reads_sigma else {}
-        )
-        return {"queries": ex.Queries(_inputs(d, positions, now), as_if, reads)}
+        return {"queries": processors.queries_for(d, positions, i["observation"], u)}
 
     return fill
 
 
-def _cond(d: ClassDecl, raw: tuple) -> tuple | ex.Ruling:
-    vals = [loss.cond(v) for loss, v in zip(d.metric.losses, raw, strict=True)]
-    bad = [
-        ("malformed oracle output", loss.name)
-        for loss, v in zip(d.metric.losses, vals, strict=True)
-        if v is None
-    ]
-    return ex.refused(bad) if bad else tuple(vals)
-
-
 def loss_evaluation(d: ClassDecl) -> Fill:
-    """cond_i and epsilon: the measurement L(x) with each loss against its tolerance, or the estimate and its delta."""
-    eps = tuple(loss.eps for loss in d.metric.losses)
+    """cond_i and epsilon: the measurement L(x) with each loss against its tolerance, or the estimate and its delta.
+
+    For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
+    ``estimate`` nor ``losses`` (I-1: a processor result is neither the rule's estimate nor a measurement).
+    """
+    eps = tuple(loss.eps for loss in d.metric.losses) if d.metric else ()
 
     def fill(i: Mapping) -> dict:
         none = {"estimate": None, "losses": None, "processed": None}
         if (raw := i["raw"]) is None:
             return none
-        now = _cond(d, raw.now)
+        if isinstance(raw, processors.ProcessorRaw):
+            return none | {"processed": d.action(raw.action).hooks.interpret(d, raw)}
+        now = processors.losses_of(d, raw.now)
         if raw.as_if is None:  # the measurement: L(x), or the refusal, on losses
             if isinstance(now, ex.Ruling):
                 return none | {"losses": now}
             within = tuple(v <= e for v, e in zip(now, eps, strict=True))
             return none | {"losses": ex.Measurement(now, within, raw.reads)}
-        l_hat = _cond(d, raw.as_if)
-        if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
-            return none | {"estimate": failed}  # the refusal, on estimate
-        delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return none | {"estimate": ex.Estimated(l_hat, delta, raw.reads)}
+        return none | {"estimate": processors.estimate(d, raw.now, raw.as_if, raw.reads)}
 
     return fill
 
@@ -298,17 +294,7 @@ def rule_check(d: ClassDecl) -> Fill:
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
             return {"verdict": ex.Ruling("not evaluated", (d.not_evaluated,))}
-        r = a.rule
-        if r.form == "elementwise":
-            holds = all(x <= 0 for x in est.delta)
-        elif r.form == "directional":
-            holds = sum(n * x for n, x in zip(r.nu, est.delta, strict=True)) <= 0
-        else:
-            holds = True  # inform only: always, with the estimate shown
-        if holds:
-            return {"verdict": ex.Ruling("permit", reads=est.reads)}
-        reads = est.reads if d.rule_reads else {}
-        return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=reads)}
+        return {"verdict": processors.rule_verdict(d, a, est)}
 
     return fill
 
@@ -323,7 +309,7 @@ def advance(d: ClassDecl) -> Fill:
             u = dec.proposal
             if u.action == A_Y:
                 y = (dec.losses.values, held.n)  # y+ = (L(x), n)
-            elif d.action(u.action).kind != "read":  # a read moves no case (I-2)
+            elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
 
@@ -348,14 +334,21 @@ def raise_events(d: ClassDecl) -> Fill:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = dec.proposal
         case = u.case if u else None
-        events = [Event("decision", case, *who, {"decision": dec, "estimate": i["estimate"]})]
+        made = i.get(
+            "processed"
+        )  # W-55: an execute's result, recorded only by a rule or the verbose mode
+        payload = {"decision": dec, "estimate": i["estimate"]} | (
+            {} if made is None else {"processed": made}
+        )
+        events = [Event("decision", case, *who, payload)]
         if o is not None and o.kind in LANDED and d.metric and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
         elif o is not None and o.kind in LANDED:
-            read = d.action(u.action).kind == "read"
+            read = d.action(u.action).kind != "write"
             now = after.sigma.get(case)  # a read of no case has none
             events.append(Event("landing", case, *who, {"answer": o, "position": now}))
             ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "answer": o}
+            ctx["processed"] = made
             ctx |= {"position": now, "stage": now.stage if now else None}
             for k in d.events:
                 if _fires(k, u, o, dec.reads["positions"].get(case), now, read):
@@ -371,6 +364,11 @@ def raise_events(d: ClassDecl) -> Fill:
     return fill
 
 
+def _field(ctx: Mapping, name: str) -> object:
+    """A log rule's field: ``processed`` is none for a decision that came with no result (W-55)."""
+    return ctx.get(name) if name == "processed" else ctx[name]
+
+
 def logging_rules(d: ClassDecl) -> Fill:
     """T(e) and Log: for each event of a named kind, its payload and store."""
     rules = {r.kind: r for r in d.logging or ()}
@@ -381,7 +379,7 @@ def logging_rules(d: ClassDecl) -> Fill:
             r, ctx = rules[e.kind], dict(e.payload)
             if "decision" in ctx:
                 ctx["proposal"] = ctx["decision"].proposal
-            payload = ctx if r.fields is None else {f: ctx[f] for f in r.fields}
+            payload = ctx if r.fields is None else {f: _field(ctx, f) for f in r.fields}
             if r.sigma:  # Log reads sigma before the step (C-K5)
                 payload["from"] = positions.get(e.case)
             for k in r.observed:  # Log reads the observation (C-K6)
@@ -410,19 +408,28 @@ def filling(d: ClassDecl) -> Filling:
     fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit")}
+    hooked = (
+        d.has_executes
+    )  # with an execute the loss blocks are filled by the hooks, not null-filled (FR-12)
     null = [
         p
         for p, part in (("role", d.roles), ("metric", d.metric), ("logging", d.logging))
-        if part is None
+        if part is None and not (p == "metric" and hooked)
     ]
+    cut = d.off
+    if (
+        d.metric is None and hooked
+    ):  # a class with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
+        cut = (*d.off, *(c for c in ("C-K3", "C-K4") if c not in d.off))
     if d.roles:
         fills |= {"role assignment": role_assignment(d), "role check": role_check(d)}
-    if d.metric:
+    if d.metric or hooked:
         fills |= {"loss inputs": loss_inputs(d), "loss evaluation": loss_evaluation(d)}
+    if d.metric:
         fills |= {"rule check": rule_check(d)}
     if d.logging is not None:
         fills["logging rules"] = logging_rules(d)
-    return Filling(step.STEP, d.name, fills, tuple(null), d.off)
+    return Filling(step.STEP, d.name, fills, tuple(null), cut)
 
 
 def board(
@@ -462,6 +469,8 @@ def board(
         "disturbance input": "the world and the systems",
     }
     binds |= {"identify": custodian.identify, "observe": sensors, "land": actuators}
-    binds["oracle calls"] = processors or NullFill("the empty family")
+    binds["oracle calls"] = processors or (
+        oracle_calls(()) if d.has_executes else NullFill("the empty family")
+    )
     binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}
     return Declared(filling(d), f"{d.name} instance", binds, d)
