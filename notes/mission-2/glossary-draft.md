@@ -1,12 +1,12 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 14:24. It accounts for the chief engineer's rulings and directions of that day, through 14:24 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 14:29. It accounts for the chief engineer's rulings and directions of that day, through 14:29 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
 **byoo is a framework for importing an ontology, specifying a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
 
-Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures players actually use to play, and, through its metrics and ledger, a means to evaluate outcomes. The game becomes a means of governing an organisation populated by participants within the fieldsite.
+Under the hood, the *game* is a dynamic game overlaid onto the fieldsite; where it has metrics, they make it interpretable as a potential game. This overlay is practically useful only if it brings working machinery, the procedures players actually use to play, and, through its metrics and ledger, a means to evaluate results. The game becomes a means of governing an organisation populated by participants within the fieldsite.
 
 **Seen from above:** governance gives a game its purpose, and the custodian gives it its facilities. Between them, the designer builds the game and the players play it.
 
@@ -63,7 +63,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **situation** | the circumstances someone is in | What one player faces at one moment: what it can see, which actions it can take, the machinery that resolves its choice, and the playbook, where there is one, that guides it | narrower |
 | **action** | something someone does | A kind of thing a player can do in its situation: **read** (query: look something up inside the game), **write** (change the state of play) or **execute** (ask an oracle to work something out) | narrower |
 | **move** | something a player does in a game | One write or execute a player takes, now; a read is a query, not a move. The game **resolves** a move: checks it, applies it to the state of play, and, where there is a ledger, enters it there | narrower |
-| **outcome** | how something ended | How a move was resolved: refused, stale (the state of play changed since the player looked), applied, or applied and actuated. A warning can come with any of them. An outcome is in the game; an outcome in the world is a different phenomenon, known only through observation | narrower |
+| **result** | what something came to | How a move was resolved: refused, stale (the state of play changed since the player looked), applied, or applied and actuated. A warning can come with any of them. A result is in the game; it never stands in for an outcome | narrower |
 | **case** | one instance of something to handle | One item moving through the stages of play, such as one order or one request | same |
 | **stage** | a step in a process | One of the named steps a case moves through, as the rules lay them out. The stage decides which actions are available, and each stage limits what may be written | same |
 | **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). Admissibility depends only on the state of play, never on who is moving; permissibility depends on who is moving, through the roles; in a permissionless game every admissible move is permissible. The rules also lay out the stages each case moves through | narrower |
@@ -86,6 +86,7 @@ A game is a control system. These words keep apart what happens inside its world
 | **oracle** | a source of authoritative answers | A hookup: a machine outside the game's own machinery, provided to answer a question the game cannot answer by querying itself. Its contract is a question in and an answer out, each interpretable through a declared schema or data dictionary that says what it means; whatever sits behind it, such as an AI model, a solver, a service or a lookup elsewhere, is free and hidden. Executes are answered by oracles, and a coupling is an oracle in a slot. An oracle never acts on the world, and what it returns is an answer, not a reading: outside data about the world arrives through a sensor | narrower |
 | **reading** | what an instrument shows | What a sensor returns from the world: a value, with which sensor took it, how, and when. A reading never arrives unqualified. Its source is what lets a game resist spoofing, keep its sensors calibrated, and drop or replace a sensor that is hacked, attacked or no longer useful | narrower |
 | **observation** | seeing something | A reading taken into the state of play: the world reaching the game, whether or not an actuation came first | narrower |
+| **outcome** | how things turned out | What happens in the world, as participants experience it. The game knows outcomes only through observation, and its results and metrics never replace them | narrower |
 | **actuation** | making something move | The game acting on the world through a named actuator, for a resolved move: code shipped, money moved. An actuation never goes out unqualified. It carries which move and player it serves, what was asked, and when. The actuator returns a receipt, and only a later reading confirms what changed. Only an applied write can actuate, and only if the facts it relied on have not changed since they were observed | narrower |
 | **receipt** | proof that something was done | An actuator's own report of what it did for an actuation, or that it failed. It says what the actuator did, not what changed in the world; only a later reading confirms that | narrower |
 | **observability** | how much can be seen | What the game can know about the world through its sensors, and so what it cannot | narrower |
@@ -98,7 +99,7 @@ A game is a control system. These words keep apart what happens inside its world
 | **measure** | how something is quantified | A quantity computed from the state of play. A reading is about the world; a measure is about the game's picture of it | narrower |
 | **metric** | a number used to judge performance | A measure conditioned to be comparable with the others. Together the metrics make the game interpretable as a potential game: a quantified surrogate for governance's goals, not a fact about the world. Each has an acceptable range. Once a measure becomes a metric, play steers toward it and it drifts from what it stood for, so governance can change the metrics | narrower |
 | **potential** | what something could become | One function, built from the metrics, that improves when any player improves its own standing within the rules. Through it, the game is interpretable as a *potential game*, and coordination follows from each player pursuing its own aims | defined |
-| **ledger** | a book of accounts | The record of the trajectory of play: each move, by whom and why, its outcome, and any actuation. It shows that the rules were followed (procedural legitimacy) and explains movements in the metrics on drill-down; it serves validation | narrower |
+| **ledger** | a book of accounts | The record of the trajectory of play: each move, by whom and why, its result, and any actuation. It shows that the rules were followed (procedural legitimacy) and explains movements in the metrics on drill-down; it serves validation | narrower |
 | **logs** | low-level system records | The custodian's detailed record of every session and call, used to verify the implementation. The designer may read them too. They come with the tooling, as part of the facilities, so every game has them; they are not a slot | same |
 | **reporting** | summaries for decision-makers | Rolled-up views of the ledger and the metrics for governance | same |
 
@@ -177,7 +178,8 @@ These words appear when someone asks whether a game can be trusted, or what coul
 | `step` | resolving a move |
 | `land` | actuation |
 | `observe` | reading, then observation |
-| answer, for a move's result | outcome; *answer* is kept for an oracle's reply |
+| answer, for a move's result | result; *answer* is kept for an oracle's reply |
+| `Outcome`, for a move's result | result; *outcome* is kept for the world |
 | domain ontology | world model |
 | process ontology | rules |
 | tracking | the ledger, or the state of each case |

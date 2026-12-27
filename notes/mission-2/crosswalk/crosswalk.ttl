@@ -149,8 +149,12 @@ byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@e
     skos:definition "The custodian's low-level record of what ran, from the tooling."@en .
 byoo:potential a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "potential"@en ;
     skos:definition "One function, built from the metrics, that improves when any player improves its own standing within the rules."@en .
+byoo:result a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "result"@en ;
+    skos:definition "How a move was resolved, in the game; it never stands in for an outcome."@en .
+byoo:outcome a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "outcome"@en ;
+    skos:definition "What happens in the world, as participants experience it; known to the game only through observation."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
-    skos:definition "The history of play: each move, by whom and why, its outcome and any actuation."@en .
+    skos:definition "The history of play: each move, by whom and why, its result and any actuation."@en .
 
 # ---------------------------------------------------------------- institutional economics
 
@@ -459,7 +463,7 @@ ce:memoryless a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "memoryl
     dct:source "common usage in control and probability" ;
     skos:narrowMatch byoo:memoryless .
 ie:game-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "game form"@en ;
-    skos:scopeNote "In mechanism design, a game without payoffs: players, their strategies and the outcome each profile yields. byoo's unquantified game is close: rules and outcomes, with no metrics rolled up into a potential."@en ;
+    skos:scopeNote "In mechanism design, a game without payoffs: players, their strategies and the outcome each profile yields. byoo's unquantified game is close: rules and results, with no metrics rolled up into a potential."@en ;
     dct:source "Gibbard, A. (1973). Manipulation of Voting Schemes: A General Result. Econometrica 41(4): 587-601. doi:10.2307/1914083" ;
     skos:closeMatch byoo:unquantified ;
     skos:relatedMatch byoo:game-profile .
@@ -510,7 +514,7 @@ ct:secondary-rules a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "se
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
     skos:narrowMatch byoo:rules-of-change .
 ct:rules-of-change a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "rules of change"@en ;
-    skos:scopeNote "The secondary rules that empower some to introduce new primary rules and remove old ones. byoo takes the term, and its rules of change also name the adjudicator. Contested substance is settled through them, and their procedural legitimacy lets a disputed outcome stand."@en ;
+    skos:scopeNote "The secondary rules that empower some to introduce new primary rules and remove old ones. byoo takes the term, and its rules of change also name the adjudicator. Contested substance is settled through them, and their procedural legitimacy lets a disputed decision stand."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
     skos:broadMatch byoo:rules-of-change .
 ct:rule-of-recognition a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "rule of recognition"@en ;
@@ -591,6 +595,6 @@ ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "m
     dct:source "Clarke, K. A. and Primo, D. M. (2012). A Model Discipline: Political Science and the Logic of Representations. Oxford University Press" ;
     skos:relatedMatch byoo:world-model .
 ie:goodharts-law a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "Goodhart's law"@en ;
-    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Outcomes in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface."@en ;
+    skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Results in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface."@en ;
     dct:source "Strathern, M. (1997). 'Improving Ratings': Audit in the British University System. European Review 5(3): 305-321. doi:10.1002/(SICI)1234-981X(199707)5:3<305::AID-EURO184>3.0.CO;2-4" ;
     skos:relatedMatch byoo:metric , byoo:governance-surface .
