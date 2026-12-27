@@ -5,7 +5,7 @@ with its basis, so he can audit them at any time. His own words are quoted in th
 
 ## Re-entry (the ACE reads this first, after any compaction or restart)
 
-0. **Mission 3** (approved 27 Dec 2026 at 16:27): `MISSION-3.md`, written in the approved glossary (`notes/mission-2/glossary-draft.md`); calls in `work-packages/MISSION-3-decisions.md`. Mission 2 closed at phase 3 by A-14. Phase 0 is open: its packages (WP18 pruning, WP19 carve-back, WP20 vocabulary, WP21 documentation site scope) are scoped one at a time, the pruning first. No PM is running; PM7 and earlier PM sessions are idle and stale. Items 1 to 3 below describe Mission 2's run and are history.
+0. **Mission 3** (approved 27 Dec 2026 at 16:27): `MISSION-3.md`, written in the approved glossary (`notes/mission-2/glossary-draft.md`); calls in `work-packages/MISSION-3-decisions.md`. Mission 2 closed at phase 3 by A-14. Phase 0 is open: its packages (WP18 pruning, WP19 carve-back, WP20 vocabulary, WP21 documentation site scope) are scoped one at a time, the pruning first. No PM is running; PM7 and earlier PM sessions are idle and stale. Items 1 to 3 below describe Mission 2's run and are history. **For phase 1's research sprint brief:** include `notes/mission-3/coupling-oracle-patterns.md` (his direction, 27 Dec).
 1. Read this file to the end, then `board.md` (every row not `merged`), then the last ten rows of the decisions
    files of the open packages (`WP6f-decisions.md`, `WP6b-1-decisions.md`, `WP8-decisions.md`).
 2. `git log --oneline -20 origin/dev` and `git worktree list` give the latest state. The decisions rows give the why.

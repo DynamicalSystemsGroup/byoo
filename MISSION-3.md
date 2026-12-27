@@ -6,7 +6,7 @@
 | **Supervisor (accountable)** | mzargham |
 | **Records** | Acceptance: his merge of the closing milestone PR (M8) |
 | **Home** | `DynamicalSystemsGroup/byoo` (public), on `dev`, merged to `main` by him at each milestone |
-| **Inputs** | The approved glossary (`notes/mission-2/glossary-draft.md`), its crosswalk and game profiles; Mission 2's architecture and executable specification (`spec/`); the closing plan (`work-packages/MISSION-2-closing-plan.md`); his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`) |
+| **Inputs** | The approved glossary (`notes/mission-2/glossary-draft.md`), its crosswalk and game profiles; Mission 2's architecture and executable specification (`spec/`); the closing plan (`work-packages/MISSION-2-closing-plan.md`); his rulings of 27 Dec 2026 (`work-packages/MISSION-2-decisions.md`); the code inventory (`notes/mission-3/code-inventory.md`); patterns for couplings as typed oracles, from his earlier policy-engine prototype (`notes/mission-3/coupling-oracle-patterns.md`) |
 
 ## Intent
 
