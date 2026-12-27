@@ -120,9 +120,9 @@ S5c = dict(
     sqlite_two_files=dict(
         crash_safe_durable=5,
         conditional_write=5,
-        thin_code=4,
+        thin_code=3,
         change_detection=5,
-        ownership_separation=5,
+        ownership_separation=4,
         swappable=4,
     ),
     json_file_snapshot=dict(

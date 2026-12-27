@@ -105,7 +105,7 @@ These are judgement changes on newer evidence, not new measurement; a seam spike
 ```
 { "outcome": "permitted" | "refused" | "cannot_be_determined",
   "result":    <the Result, a decision or a typed refusal: checks, kinds, declared names>,
-  "entries":   <the step's own Entries, with each append's outcome>,
+  "entries":   <the step's own Entries, each one PD-4's stored line, with each append's outcome>,
   "listing":   <Rows, for a read, else absent>,
   "processed": <ProcessedResult, for an execute, else absent>,
   "ticket":    <an opaque string, for a deferred execute, else absent> }
@@ -114,7 +114,9 @@ These are judgement changes on newer evidence, not new measurement; a seam spike
 - Outcomes, by what happened:
   - `permitted`, `isError: false`: the action landed. This holds when a store declined an append: the cannot-be-determined is in `entries`, naming the store (boundaries.md section 7, row 6).
   - `refused`, `isError: true`: the step's typed refusal, and also a permit that landed `stale` (the landing refused it, the result naming the stale kind), and a failure of a class's own callable (a guard, interpret or oracle that raised or returned malformed output), which the seam catches and returns as `refused` with the kind `code failure`. Only byoo's own faults are protocol errors.
-  - top-level `cannot_be_determined` (the glossary's term; `isError: true`): an authority that cannot be reached, a state check that cannot be determined, or a landing whose answer is cannot-be-determined (an unreachable system, PD-6). It is distinct from the declined append above. A refusal is a tool-execution error, so a model may read and correct; a defect (an unknown tool, a malformed request, a byoo fault) is a JSON-RPC protocol error. A conformance finding is never a bug.
+  - top-level `cannot_be_determined` (`isError: true`): an authority that cannot be reached; a state check that cannot be determined; a landing whose answer is cannot-be-determined (an unreachable system, PD-6); PD-5's held-state divergence answer (the log ahead of the held index at open); a held-state or log read that fails on a locked database. The spec's words are "cannot be determined"; the underscore token is new on the wire, and the glossary has no entry for it. It is distinct from the declined append above.
+- **Entries on the wire.** Every Entry in `entries` is PD-4's stored line: a CloudEvents-shaped object whose `byooschema` field is `byoo.entry/1` (PD-3's domain tag). A message carries entries as lines, so `byooschema` rides on each line and not on the envelope; the envelope has no schema field of its own.
+- **Step lock.** The kind of lock that serialises a step (asyncio or thread) is PD-5's carry. PD-1 does not decide it; by default it is an asyncio lock when the surface is async. A refusal is a tool-execution error, so a model may read and correct; a defect (an unknown tool, a malformed request, a byoo fault) is a JSON-RPC protocol error. A conformance finding is never a bug.
 - Tool inputs are validated by byoo, not the SDK (its input check is off), and an invalid input is a typed refusal. Rate limiting is not in the core: it sits in the surface (a one-call-at-a-time gate as in the first mission, and the proxy in front of an HTTP deployment).
 - No `outputSchema` is declared per tool; the one envelope schema is published with the catalogue instead, because a declared `outputSchema` must be satisfied by every result and the refusal body differs from the success body. (If a later study wants per-tool schemas, it reopens this.)
 - The credential is in no field of the envelope (LR-8, K-3). `listing` and `processed` are present only on a permit and filtered to the proposal (LR-23); an unauthorised actor's tool is absent from the list and a direct call is refused as not permitted to the role.

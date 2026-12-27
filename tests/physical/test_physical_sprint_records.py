@@ -4,7 +4,7 @@ Sprint records (``notes/mission-2/physical/sprints/S*.md``) carry the required s
 machine-readable yaml blocks, which are recomputed here: weights sum to 100, at most three candidates, integer scores
 1 to 5 over exactly the criteria, and the winner is a weighted maximum. Decision records
 (``decisions/PD-*.md``) carry their sections and block; every ``serves`` id appears in Traces; every sprint has a
-decision; and the core takes no runtime dependency beyond the MCP SDK.
+decision; and no decision adds a core runtime dependency.
 """
 
 from __future__ import annotations
@@ -40,7 +40,8 @@ DECISION_SECTIONS = [
     "Dependency effect",
     "Code estimate",
 ]
-ALLOWED_CORE_DEPS = {"mcp"}
+# PD-1: the core imports nothing from the SDK; PD-8: no core runtime dependency is added.
+ALLOWED_CORE_DEPS: set[str] = set()
 YAML_BLOCK = re.compile(r"^```yaml\n(.*?)^```", re.DOTALL | re.MULTILINE)
 
 
@@ -136,7 +137,7 @@ def check_decision(text: str) -> list[str]:
     if not isinstance(deps, list):
         problems.append("core_runtime_deps_added is not a list")
     elif set(deps) - ALLOWED_CORE_DEPS:
-        problems.append(f"core runtime deps beyond mcp: {sorted(set(deps) - ALLOWED_CORE_DEPS)}")
+        problems.append(f"core runtime deps added: {sorted(set(deps) - ALLOWED_CORE_DEPS)}")
     lines = block.get("thin_code_lines")
     if not isinstance(lines, int) or isinstance(lines, bool):
         problems.append("thin_code_lines is not an int")
@@ -209,7 +210,7 @@ def test_record_uses_no_retired_name(path):
     assert [n for n in RETIRED_NAMES if n in text] == []
 
 
-def test_decisions_add_no_core_runtime_dependency_beyond_the_sdk():
+def test_decisions_add_no_core_runtime_dependency():
     added = set()
     for path in DECISIONS:
         for block in yaml_blocks(path.read_text(), "decision"):
@@ -327,7 +328,7 @@ def test_serves_id_absent_from_traces_is_caught():
 
 def test_forbidden_core_dependency_is_caught():
     assert any("pydantic" in p for p in check_decision(make_decision(deps="[pydantic]")))
-    assert check_decision(make_decision(deps="[mcp]")) == []
+    assert any("mcp" in p for p in check_decision(make_decision(deps="[mcp]")))
 
 
 def test_empty_serves_and_non_int_lines_are_caught():

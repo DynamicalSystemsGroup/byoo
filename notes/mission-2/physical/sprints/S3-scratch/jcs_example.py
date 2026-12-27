@@ -177,8 +177,7 @@ def verify(line):
         ("kind", line["type"]),
         ("provenance", line["provenance"]),
     ]
-    if "time" in line:
-        pairs.append(("time", line["time"]))
+    pairs.append(("time", line["time"]))  # PD-4 refuses an entry without time
     tree = ["seq", [["seq", [["seq", [k, v]] for k, v in pairs]], line["data"]]]
     body = emit(tree).encode("utf-8")
     return body, hashlib.sha256(line["byooschema"].encode() + b"\n" + body).hexdigest()

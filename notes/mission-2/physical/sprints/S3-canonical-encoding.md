@@ -73,7 +73,7 @@ S3 {'pin_current': 4.2, 'jcs_handrolled': 4.35, 'cbor_cbor2': 3.25} winner jcs_h
 S3 with outside_recompute of B at 3: {'pin_current': 4.2, 'jcs_handrolled': 4.15, 'cbor_cbor2': 3.25}
 ```
 
-This is a close call: B leads A by 0.15, and it rests on outside_recompute: at 3 for B (the last line of the output) A leads 4.20 to 4.15. The PM may take that reading, and then the call is A. A leads if fidelity is weighted above 26, thin_core above 21, or outside_recompute or cross_platform_stability at 0 (deps_r12 at 0 hands the lead to CBOR); one point off B on deps_r12, outside_recompute or stability alone hands A the lead, and on fidelity or thin_core alone it ties. The standard-text advantage is real only if a verifier outside Python exists; the cost of B is small now (no entry is stored) and larger later, which is why the call is taken now. C is out on the dependency at the base weights; at weight 0 on deps_r12 it leads.
+This is a close call to flag in the morning brief: B leads A by 0.15, and outside_recompute is the decisive score: at 3 for B (the last line of the output) A leads 4.20 to 4.15. The PM may take that reading, and then the call is A. A leads if fidelity is weighted above 26, thin_core above 21, or outside_recompute or cross_platform_stability at 0 (deps_r12 at 0 hands the lead to CBOR); one point off B on deps_r12, outside_recompute or stability alone hands A the lead, and on fidelity or thin_core alone it ties. The standard-text advantage is real only if a verifier outside Python exists; the cost of B is small now (no entry is stored) and larger later, which is why the call is taken now. C is out on the dependency at the base weights; at weight 0 on deps_r12 it leads.
 
 ## Recommendation
 

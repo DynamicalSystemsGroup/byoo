@@ -4,7 +4,7 @@ Proposed 27 Dec 2026, from S3 (`sprints/S3-canonical-encoding.md`).
 
 ## Call
 
-byoo writes, in the core, the entry hash as `SHA-256(schema + "\n" + body)` with `hashlib`, where `schema` is the string `byoo.entry/1` and `body` is the UTF-8 of the type-tagged tree below, serialised by RFC 8785's text rules (RFC 8785 is Informational; no whitespace; raw UTF-8 with only the required escapes; numbers by the ECMAScript algorithm). About 55 core lines: the serialiser 45, the edits to `canonical` about 10. `rfc8785` 0.1.4 (pure Python, Apache-2.0 per its README, last released 27 Sep 2024, 15 months before this record) is a test-group oracle, not a dependency of the core. The id stays `z-` plus the first 16 hex digits of H. The stored line is PD-4's CloudEvents-shaped line and carries `byooschema: "byoo.entry/1"` (the PM's ruling R-A: CloudEvents extension names are `[a-z0-9]`); a verifier chooses its hash rule by it, and a new byte form is a new string while old lines verify under theirs. The declarations' fingerprint is the same function under `byoo.decls/1` over the tagged tree of the data part: `ClassDecl`, `Condition`, `Rule`, `Hooks`, `Action`, `Roles`, `Loss`, `Metric`, `EventKind` and `LogRule` are in the type registry, a callable is the tag `["ref", "module:qualname"]` (a tag rather than a bare string, so a function and a string of the same text differ), frozensets are ordered by the rule below, so the digest does not depend on `PYTHONHASHSEED`.
+byoo writes, in the core, the entry hash as `SHA-256(schema + "\n" + body)` with `hashlib`, where `schema` is the string `byoo.entry/1` and `body` is the UTF-8 of the type-tagged tree below, serialised by RFC 8785's text rules (RFC 8785 is Informational; no whitespace; raw UTF-8 with only the required escapes; numbers by the ECMAScript algorithm). About 55 core lines: the serialiser 45, the edits to `canonical` about 10. `rfc8785` 0.1.4 (pure Python, Apache-2.0 per its README, last released 27 Sep 2024, 27 months before this record) is a test-group oracle, not a dependency of the core. The id stays `z-` plus the first 16 hex digits of H. The stored line is PD-4's CloudEvents-shaped line and carries `byooschema: "byoo.entry/1"` (the PM's ruling R-A: CloudEvents extension names are `[a-z0-9]`); a verifier chooses its hash rule by it, and a new byte form is a new string while old lines verify under theirs. The declarations' fingerprint is the same function under `byoo.decls/1` over the tagged tree of the data part: `ClassDecl`, `Condition`, `Rule`, `Hooks`, `Action`, `Roles`, `Loss`, `Metric`, `EventKind` and `LogRule` are in the type registry, a callable is the tag `["ref", "module:qualname"]` (a tag rather than a bare string, so a function and a string of the same text differ), frozensets are ordered by the rule below, so the digest does not depend on `PYTHONHASHSEED`.
 
 **The tree's construction (published rule).** The tree is `functional.base.canonical`'s, with these changes:
 
@@ -29,13 +29,13 @@ byoo writes, in the core, the entry hash as `SHA-256(schema + "\n" + body)` with
 | Pair | Value tree, from the line | Absent on the line |
 |---|---|---|
 | `case` | the `subject` string | `null` |
-| `n` | the integer `n` (on the line a decimal string when beyond 2^53-1, then `["int", "<decimal>"]`) | never absent |
+| `n` | the integer `n` (on the line a decimal string when beyond 2^53-1, a rule PD-4's line states, then `["int", "<decimal>"]`) | never absent |
 | `actor` | `["dc", "Who", [["subject", s], ["claims", ["seq", [c1, c2, ...]]]]]` from the `actor` object; `claims` keep their order | `null` |
 | `roles` | `["set", [...]]` of the `roles` array, ordered by the rule above | `null` (an empty set is `["set", []]`, present on the line as `[]`) |
 | `versions` | `["map", [[k, v], ...]]` of the `versions` object, pairs ordered by the rule | `["map", []]` |
 | `kind` | the `type` string | never absent |
 | `provenance` | the `provenance` string | never absent |
-| `time` | the `time` string; a pair only when the line has `time` (a `TimedEnvelope`) | the pair is omitted |
+| `time` | the `time` string | never absent (PD-4 refuses an entry without time) |
 
 `SHA-256(byooschema + "\n" + UTF-8(serialisation of the tree))` is the line's `hash`, and `id` is `z-` plus its first 16 hex digits. The `specversion`, `source` and `datacontenttype` keys are not hashed. A verifier needs this table and RFC 8785's text rules; `verify` in the scratch is 20 lines.
 
@@ -51,6 +51,8 @@ The present form is deterministic but its rules are Python's: floats by `repr` (
 - Deterministic CBOR via `cbor2` 6.3.0: a new core dependency (R-12), compiled with platform wheels only, and the stored line is JSON, so verification converts first.
 - Importing `rfc8785` into the core: a third core runtime dependency for about 45 lines; excluded by R-12, not scored.
 - BLAKE2 or SHA-3 in place of SHA-256 were not scored: SHA-256 is in the standard library, is what RFC 6962 trees use (RS4 finding 9; RFC 9162 obsoletes it, cited as the pattern only), and the `byooschema` string names the function, so a later function is a new schema, not a migration.
+
+The call is a close one and should be flagged in the morning brief: B's `outside_recompute` of 4 is the decisive score, and at 3 the pinned form A leads 4.20 to 4.15.
 
 ## What reopens it
 
@@ -97,7 +99,7 @@ agrees with rfc8785 on 14 numbers, 8 strings and one nested array
 
 - `spec/functional/base.py`: `canonical` (the new tags and order), `entry`'s docstring and Raises (`UnicodeEncodeError`, the large-int tag), and the spec's `intact` tests change in phase 4. `spec/logical/clock.py` calls `ex._h` and needs no edit. This record edits none of them.
 - `-0.0` and `0.0` collide (above); say so in the port or tag negative zero.
-- PD-4's line is the stored form; PD-4 owns its shape and the line-to-`Entry` projection (about 40 lines, in its estimate), PD-2 the codec.
+- PD-4's line is the stored form; PD-4 owns its shape and the line-to-`Entry` projection (about 50 lines, both directions, in its estimate; the inverse yields a `TimedEnvelope` always, since a line has `time`), PD-2 the codec.
 - The tag table is part of the verifier's contract; it is versioned by `byooschema`.
 
 ## Traces
@@ -113,7 +115,7 @@ Core runtime: none. Test group: `rfc8785` (0.1.4) as the oracle for the serialis
 
 ## Code estimate
 
-About 55 core lines (serialiser 45, edits to `canonical` about 10). No import does the job without a third core dependency; `rfc8785` is pure Python and could be imported, but the core's runtime limit is two. The scratch sketch is not core code and is not counted.
+About 55 core lines (serialiser 45, edits to `canonical` about 10). No import does the job without a third core dependency; `rfc8785` is pure Python and could be imported, but the core's runtime limit is two (two today, none after PD-8; the core counts 15,029 lines today against a limit of 14,998 by `scripts/count_core.py`, extras counting until the chief engineer rules otherwise, R-K). The scratch sketch is not core code and is not counted.
 
 ```yaml
 decision: PD-3

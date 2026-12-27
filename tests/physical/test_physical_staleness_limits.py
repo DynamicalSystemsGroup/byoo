@@ -51,11 +51,11 @@ DEADLINE, CHECK, LATE = 120, 119, 129
 class Tank:
     """The tank class bound to an emulated world whose clock the test moves."""
 
-    def __init__(self):
+    def __init__(self, decl=None):
         self.at = datetime.fromisoformat(START)
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
         self.plant = bd.Plant(state)
-        self.decl = tk.tank()
+        self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(lambda: self.at, "now")
         gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
         self.land = bd.Actuator(
@@ -312,12 +312,79 @@ def test_guard_p2_an_estimate_input_missing_at_landing_does_not_let_the_write_la
     assert isinstance(permit, Permit)
     rig.plant._rec.pop(KEY)  # the record is gone at landing: no serial check could estimate
     out = rig.binding.binds["land"]({"decision": permit, "held": held, "disturbance": Shock()})
-    assert out["answer"].kind not in ("landed", "no write")
+    assert (
+        out["answer"].kind == "stale"
+    )  # a missing record is stale, as PD-10 defines it, now and after
 
 
 @PHASE_4
-def test_remedy_p1_a_clock_that_cannot_be_read_at_landing_makes_a_clock_guarded_permit_stale():
+def test_remedy_p1_a_clock_that_cannot_be_read_at_landing_makes_a_clock_guarded_permit_cannot_be_determined():
     rig, permit, held = permit_formed_at(CHECK)
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
     out = land_of(rig)({"decision": permit, "held": held, "disturbance": Shock()})
-    assert out["answer"].kind == "stale"
+    assert (
+        out["answer"].kind == "cannot be determined"
+    )  # as land answers for a source it cannot reach
+
+
+# The kind of a guard changing between check and landing (PD-10's clause: any change of kind, warnings included).
+
+
+def tank_guarded(kind, fn=None):
+    """The tank with ``open_valve`` guarded ``(kind, past_deadline)``, and ``past_deadline`` as ``fn`` if given."""
+    decl = tk.tank()
+    conds = tuple(
+        replace(c, fn=fn) if fn and c.name == "past_deadline" else c for c in decl.conditions
+    )
+    acts = tuple(
+        replace(a, guards=((kind, "past_deadline"),)) if a.name == "open_valve" else a
+        for a in decl.actions
+    )
+    return replace(decl, conditions=conds, actions=acts)
+
+
+def landing_after(decl, seconds):
+    """A permit formed at 119 s, delivered at ``seconds``, with the permit and a serial check's warnings."""
+    rig = Tank(decl)
+    rig.start()
+    rig.to(CHECK)
+    before = rig.x["held"]
+    permit = rig.do("open_valve")["decide.decision"]
+    assert isinstance(permit, Permit)
+    rig.to(seconds)
+    out = land_of(rig)({"decision": permit, "held": before, "disturbance": rig.plant.disturbance()})
+    serial = Tank(decl)
+    serial.start()
+    serial.to(seconds)
+    again = serial.do("open_valve")["decide.decision"]
+    return out["answer"].kind, permit, again
+
+
+@PHASE_4
+def test_remedy_p1_a_should_not_warning_that_appears_by_landing_makes_the_permit_stale():
+    kind, formed, serial = landing_after(tank_guarded("SHOULD NOT"), LATE)
+    assert formed.warnings == () and serial.warnings == (("not met", "past_deadline"),)
+    assert kind == "stale"
+
+
+@PHASE_4
+def test_remedy_p1_a_should_warning_that_disappears_by_landing_makes_the_permit_stale():
+    kind, formed, serial = landing_after(tank_guarded("SHOULD"), LATE)
+    assert formed.warnings == (("not met", "past_deadline"),) and serial.warnings == ()
+    assert kind == "stale"
+
+
+@PHASE_4
+def test_remedy_p1_a_guard_that_goes_undetermined_by_landing_makes_the_permit_stale():
+    def fn(x):
+        r = x.observation.get((x.case, "now"))
+        late = datetime.fromisoformat(r.value) - datetime.fromisoformat(START) > timedelta(
+            seconds=125
+        )
+        return None if late else False
+
+    kind, _, serial = landing_after(tank_guarded("MUST NOT", fn), LATE)
+    assert not isinstance(
+        serial, Permit
+    )  # a serial check refuses: an undetermined guard is refused
+    assert kind == "stale"

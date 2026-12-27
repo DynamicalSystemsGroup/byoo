@@ -94,37 +94,125 @@ New since RS7, checked live: the MCP authorization page (the version showing exa
 
 Recomputed by the snippet below (weights varied one at a time with the rest rescaled to sum 100; random weights from a flat draw; each cell shifted by -1, 0 or +1 with equal chance, clipped 1 to 5, base weights; 20,000 draws, seed 20261227).
 
-**S7a.** direct 450, pycasbin 305, policy_server 205. direct holds under every single weight except headroom from 40 (base 10) and maintained from 74 (base 10). Random weights: direct 19,469 of 20,000; cell shifts: direct 19,977. Robust. (direct's `maintained` is a neutral 3, not a free 5.)
+**S7a.** direct 450, pycasbin 305, policy_server 205. direct holds under every single weight except headroom from about 39 (base 10; the first integer weight that flips is 40) and maintained from 74 (base 10). Random weights: direct 19,469 of 20,000; cell shifts: direct 19,977. Robust. (direct's `maintained` is a neutral 3, not a free 5.)
 
 **S7b.** contract_only 400, pyjwt_verifier 360, authlib_verifier 330. After review the earlier near-tie (395 to 390 for the verifier) reversed: contract_only's `mcp_fit` is 5 (the surface sets the audience check for every option), and the carry's real cost (imports, group extraction, a defined unreachable case) lowers pyjwt_verifier's `thin_code` to 2 and `turnkey_http` to 4. The winner flips to pyjwt_verifier only if turnkey_http weighs 34 or more (base 20) or thin_code weighs 1 or less (base 15); no other single weight flips it. Random weights: contract_only 18,127 of 20,000; cell shifts: contract_only 13,362, pyjwt_verifier 5,117, authlib_verifier 1,521. (An earlier printout line "three_refusals flips at (100, 100)" was vacuous, one criterion alone at weight 100; it no longer appears.) The margin of 40 is moderate, not large.
 
 ```python
 import random
-def tot(w,c): return {k:sum(w[x]*v[x] for x in w) for k,v in c.items()}
-S={}
-S['S7a']=({'dependency':30,'thin_core':15,'check_independence':20,'one_policy_format':15,'headroom':10,'maintained':10},
-{'direct':{'dependency':5,'thin_core':5,'check_independence':5,'one_policy_format':5,'headroom':2,'maintained':3},
- 'pycasbin':{'dependency':3,'thin_core':3,'check_independence':3,'one_policy_format':2,'headroom':5,'maintained':3},
- 'policy_server':{'dependency':1,'thin_core':2,'check_independence':2,'one_policy_format':1,'headroom':5,'maintained':4}})
-S['S7b']=({'no_core_dep':20,'three_refusals':20,'swappable':15,'mcp_fit':10,'thin_code':15,'turnkey_http':20},
-{'contract_only':{'no_core_dep':5,'three_refusals':3,'swappable':5,'mcp_fit':5,'thin_code':5,'turnkey_http':2},
- 'pyjwt_verifier':{'no_core_dep':4,'three_refusals':3,'swappable':4,'mcp_fit':5,'thin_code':2,'turnkey_http':4},
- 'authlib_verifier':{'no_core_dep':3,'three_refusals':3,'swappable':4,'mcp_fit':4,'thin_code':2,'turnkey_http':4}})
-for n,(w,c) in S.items():
-    assert sum(w.values())==100
-    t=tot(w,c); print(n,t,max(t,key=t.get))
-    base=max(t,key=t.get)
+
+
+def tot(w, c):
+    return {k: sum(w[x] * v[x] for x in w) for k, v in c.items()}
+
+
+S = {}
+S["S7a"] = (
+    {
+        "dependency": 30,
+        "thin_core": 15,
+        "check_independence": 20,
+        "one_policy_format": 15,
+        "headroom": 10,
+        "maintained": 10,
+    },
+    {
+        "direct": {
+            "dependency": 5,
+            "thin_core": 5,
+            "check_independence": 5,
+            "one_policy_format": 5,
+            "headroom": 2,
+            "maintained": 3,
+        },
+        "pycasbin": {
+            "dependency": 3,
+            "thin_core": 3,
+            "check_independence": 3,
+            "one_policy_format": 2,
+            "headroom": 5,
+            "maintained": 3,
+        },
+        "policy_server": {
+            "dependency": 1,
+            "thin_core": 2,
+            "check_independence": 2,
+            "one_policy_format": 1,
+            "headroom": 5,
+            "maintained": 4,
+        },
+    },
+)
+S["S7b"] = (
+    {
+        "no_core_dep": 20,
+        "three_refusals": 20,
+        "swappable": 15,
+        "mcp_fit": 10,
+        "thin_code": 15,
+        "turnkey_http": 20,
+    },
+    {
+        "contract_only": {
+            "no_core_dep": 5,
+            "three_refusals": 3,
+            "swappable": 5,
+            "mcp_fit": 5,
+            "thin_code": 5,
+            "turnkey_http": 2,
+        },
+        "pyjwt_verifier": {
+            "no_core_dep": 4,
+            "three_refusals": 3,
+            "swappable": 4,
+            "mcp_fit": 5,
+            "thin_code": 2,
+            "turnkey_http": 4,
+        },
+        "authlib_verifier": {
+            "no_core_dep": 3,
+            "three_refusals": 3,
+            "swappable": 4,
+            "mcp_fit": 4,
+            "thin_code": 2,
+            "turnkey_http": 4,
+        },
+    },
+)
+for n, (w, c) in S.items():
+    assert sum(w.values()) == 100
+    t = tot(w, c)
+    print(n, t, max(t, key=t.get))
+    base = max(t, key=t.get)
     for k in w:
-        flips=[x for x in range(0,101) if (lambda ww:(lambda tt:max(tt,key=tt.get)!=base)(tot(ww,c)))({**{j:w[j]*(100-x)/(100-w[k]) for j in w if j!=k},k:x})]
-        print(' ',k,'flips at',(min(flips),max(flips)) if flips else None)
-    random.seed(20261227);wins={};
+        flips = [
+            x
+            for x in range(0, 101)
+            if (lambda ww: (lambda tt: max(tt, key=tt.get) != base)(tot(ww, c)))(
+                {**{j: w[j] * (100 - x) / (100 - w[k]) for j in w if j != k}, k: x}
+            )
+        ]
+        print(" ", k, "flips at", (min(flips), max(flips)) if flips else None)
+    random.seed(20261227)
+    wins = {}
     for _ in range(20000):
-        r=[random.random() for _ in w];s=sum(r);ww={k:100*x/s for k,x in zip(w,r)};tt=tot(ww,c);m=max(tt,key=tt.get);wins[m]=wins.get(m,0)+1
-    print(' random weights',wins)
-    wins={}
+        r = [random.random() for _ in w]
+        s = sum(r)
+        ww = {k: 100 * x / s for k, x in zip(w, r)}
+        tt = tot(ww, c)
+        m = max(tt, key=tt.get)
+        wins[m] = wins.get(m, 0) + 1
+    print(" random weights", wins)
+    wins = {}
     for _ in range(20000):
-        cc={k:{x:min(5,max(1,v[x]+random.choice((-1,0,1)))) for x in w} for k,v in c.items()};tt=tot(w,cc);m=max(tt,key=tt.get);wins[m]=wins.get(m,0)+1
-    print(' cell shifts',wins)
+        cc = {
+            k: {x: min(5, max(1, v[x] + random.choice((-1, 0, 1)))) for x in w}
+            for k, v in c.items()
+        }
+        tt = tot(w, cc)
+        m = max(tt, key=tt.get)
+        wins[m] = wins.get(m, 0) + 1
+    print(" cell shifts", wins)
 ```
 
 Output of that run (pasted):

@@ -26,6 +26,8 @@ handed-on: RS5 "Options for D-2 and D-4"
 handed-on: WP15 scope D-4
 handed-on: WP15 scope, "Agent's defaults", the image's base
 
+**Test-design cases that change** (routed to test-design): UT-18 (`tests/physical/test_phys_unit_image_definition.py`: "uid 10001" becomes uid 65532, and the definition's two stages, exec entrypoint, no git or uv in the final stage stand) and SC-6 (`test_phys_scenario_image.py`: "runs read-only as uid 10001" becomes uid 65532, with named volumes at the two paths and an init). Both are `planned`.
+
 **Phase-4 unit.** The image definition and `tests/surface/test_deploy.py` are replaced together (the test asserts `git` installed at lines 1163 to 1167 and `--no-dev` in every sync at 1167 and 2306, which this call fails); the uid (10001 to 65532), the volume layout (`/var/lib/byoo-surface` to the two paths) and the environment variable change with them.
 
 **Dependency effect.** Core runtime: none. Extras: none. Test groups: none; the image is built by hand or by the example-case runner (mission R-2). Build-time only: the `uv` binary in the builder.
@@ -37,6 +39,6 @@ decision: PD-9
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 0
-surface_lines: 0
+extra_lines: 0
 serves: ["OB5", "mcp-image.md P1", "RS5 \"Options for D-2 and D-4\"", "WP15 scope D-4", "the image's base"]
 ```
