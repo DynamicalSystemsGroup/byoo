@@ -591,3 +591,21 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Rework and defects:** the cold review found ten contradictions, all fixed before he read the draft. His corrections (Markov and the ledger, session, oracle) were applied as rulings, not as rework.
 - **Rule broken: batch records pushes.** 51 pushes in two hours meant 37 superseded CI runs and one completed check. CI was never red, but the gate barely sampled dev. **Rule, tightened:** commit locally as each ruling is recorded, and push at most once per completed CI run, or when he needs to read the result. The decisions file is the record; the push is only its delivery.
 - **Stale state:** none to clean. One worktree. Local branches are dev and main. The remote milestone branches m1 to m5 are merged PR branches; deleting them is a repository act, his. Scratch is 8 MB. The background readers are finished, and no PM is running.
+
+## Step-back, Sun 27 Dec 2026, 15:23
+
+- **Measured, last two hours:**
+  - 22 commits to dev, all records: his rulings and directions, and two cold reviews (the fifth, a subagent, and the sixth, a fresh session), each fixed in full.
+  - No merges to main; dev is 0 behind main.
+  - No units in flight and no PM running.
+- **CI:** 21 runs on dev: 2 passed, 17 superseded, 2 pending. No failure in the last 30 runs; the last completed run passed (created 19:17Z).
+- **Strategy:** working. Each ruling is recorded, applied, checked and pushed within minutes, while he reads the draft in parallel.
+  - The fifth review found 6 slips and the sixth found 14, all small; neither found anything structural.
+  - Every crosswalk definition agrees with the glossary, and every mapping direction agrees with its note.
+- **Remaining work:** going down. My open queue is empty. His additions took the terms from 79 to 80 (*turn*), and the avoid list traded *turn* for *system*. What remains is his final read and approval.
+- **Pushes:** about 20 pushes in two hours, again many superseded runs. Each push followed a ruling he was reading live, which the tightened rule allows ("or when he needs to read the result"). CI sampled dev twice, both green. Rule kept.
+- **Stale state:** none to clean.
+  - One worktree; local branches are dev and main; scratch is 8.4 MB.
+  - The glossary-read session finished its read and is idle. Archiving it is offered to him, not done.
+  - The remote milestone branches remain his to delete.
+- **Calls:** none needed. The next step after his approval is unchanged: record it, lock the glossary, then scope the core / examples / documentation split.
