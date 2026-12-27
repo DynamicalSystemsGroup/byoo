@@ -15,7 +15,7 @@ the step's, and a refusal returns no listing (I-3).
 Rows are for the actor's parameters unknown (G-11): a row is the step's check of the action proposed with no
 parameter values. Aff_S, which observe computes for that proposal, feeds its state check, so a row's verdict
 reflects it. For a write whose values come from its parameters the rule is not evaluated: the row has no
-values to forecast, so it has no estimate, and its verdict covers the grant and the guards only (the
+values to forecast, so it has no estimate, its ``unevaluated`` names the rule check, and its verdict covers the grant and the guards only (the
 parameterised listing form, boundaries row 3, is physical); the step's own check of a real proposal still decides.
 """
 
@@ -69,13 +69,16 @@ def _checked(
     who: Mapping[str, object],
     roles: object,
     sensed: Mapping[str, object],
-) -> tuple[ex.Permit | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None]:
+) -> tuple[
+    ex.Permit | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None, tuple[str, ...]
+]:
     """The step's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
 
     Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
     check, then for a write with a rule the loss inputs, the oracle calls, the loss evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
-    verdict covers the grant, the identity and the guards) and no loss block is run. An execute is not run, since a run is the processor's. The measurement's losses go to the decision, as in the step. The proposal has no
+    verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no loss block is run. An execute is not run, since a
+    run is the processor's. The measurement's losses go to the decision, as in the step. The proposal has no
     parameter values (G-11), so intake, which checks them, is not run; the step's intake still checks a real one.
     """
     fills, d = binding.filling.fills, binding.decl
@@ -110,7 +113,13 @@ def _checked(
             "losses": losses,
         }
     )["decision"]
-    return decided, state.warnings, estimate if isinstance(estimate, ex.Estimated) else None
+    unevaluated = ("rule check",) if parameterised else ()
+    return (
+        decided,
+        state.warnings,
+        estimate if isinstance(estimate, ex.Estimated) else None,
+        unevaluated,
+    )
 
 
 def evaluate(binding: components.Declared, state: Mapping[str, object], credential: str) -> Rows:
@@ -149,16 +158,17 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
             seen = sensed["observation"] or {}
             vals = {k: _value(k, case, held.sigma, held, seen) for k in sorted(d.rel(a.name))}
             u = Act(a.name, case)
-            verdict, warnings, estimate = _checked(binding, u, who, roles, sensed)
-            rows.append(
-                Row(a.name, case, tuple(sorted(a.params)), vals, verdict, warnings, estimate)
+            verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
+            row = Row(
+                a.name, case, tuple(sorted(a.params)), vals, verdict, warnings, estimate, skipped
             )
+            rows.append(row)
     if d.metric is not None and d.holds(roles, A_Y, None):
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
         u = Act(A_Y, None)
         sensed = _reading(observe)({"proposal": u, "after": PERMIT, "held": held, "world": world})
-        verdict, warnings, estimate = _checked(binding, u, who, roles, sensed)
-        rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate))
+        verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
+        rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped))
     return Rows(who["actor"], held.n, tuple(rows))
 
 

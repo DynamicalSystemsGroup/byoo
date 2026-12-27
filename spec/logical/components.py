@@ -49,7 +49,9 @@ class Row:
     row's included. ``estimate`` is the rule's estimate where the action has a rule and the check reached it, else
     None; it is also None for a write whose declared values come from its parameters, since a row has none and
     would forecast nothing written (the parameterised listing form is the physical refinement of boundaries row 3).
-    For such a write the rule is not evaluated: the row's verdict covers the grant and the guards, not the rule.
+    For such a write the rule is not evaluated: the row's verdict covers the grant, the identity and the guards,
+    not the rule, and ``unevaluated`` says so. ``unevaluated`` names the checks the verdict did not evaluate:
+    ``("rule check",)`` for that write, empty otherwise.
     """
 
     action: str
@@ -59,6 +61,7 @@ class Row:
     verdict: ex.Permit | ex.Refusal
     warnings: tuple[tuple[str, str], ...]
     estimate: ex.Estimated | None
+    unevaluated: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)

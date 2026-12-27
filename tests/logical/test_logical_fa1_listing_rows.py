@@ -112,8 +112,23 @@ def has_values(binding, row):
     return bool(a and a.kind == "write" and a.values)
 
 
-def test_a_row_carries_a_verdict_warnings_and_an_estimate():
-    assert [f.name for f in fields(listing.Row)][-3:] == ["verdict", "warnings", "estimate"]
+def test_a_row_carries_a_verdict_warnings_an_estimate_and_the_checks_it_did_not_evaluate():
+    assert [f.name for f in fields(listing.Row)][-4:] == [
+        "verdict",
+        "warnings",
+        "estimate",
+        "unevaluated",
+    ]
+
+
+def test_a_row_names_the_rule_check_as_unevaluated_exactly_when_its_write_values_come_from_parameters():
+    """A seat can tell a verdict that covers the grant and guards only from one the rule also decided."""
+    assert {"fix", "adjust", "write"} <= {r.action for *_, r in ROWS if r.unevaluated}
+    for n, b, _, _, r in ROWS:
+        assert r.unevaluated == (("rule check",) if has_values(b, r) else ()), (n, r.action)
+    game_rows = {(r.action, r.case): r for n, _, _, _, r in ROWS if n == "game"}
+    assert game_rows["fix", "c1"].unevaluated == ("rule check",)
+    assert all(r.unevaluated == () for (a, _), r in game_rows.items() if a in ("take", "submit"))
 
 
 def test_the_rows_drawn_cover_refused_permitted_warned_and_estimated_rows():
@@ -163,6 +178,7 @@ def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_
         ):  # a row's values come from parameters: the rule is not evaluated
             step_says = without_the_rule(v, row)
         assert row.verdict == step_says, (name, row.action, row.case)
+        assert row.unevaluated == (("rule check",) if has_values(binding, row) else ())
         assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
         if isinstance(row.verdict, Refusal):
             assert row.verdict.refusals, (name, row.action)  # the reasons

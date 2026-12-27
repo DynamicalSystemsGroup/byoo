@@ -525,6 +525,10 @@ def test_the_rule_is_not_evaluated_for_a_parameterised_write_row_and_the_records
     said = "the rule is not evaluated"
     row9 = next(d for n, _, d in dispositions() if n == 9)
     assert said in norm_text(row9) and said in norm_text(components.Row.__doc__)
+    assert "unevaluated" in norm_text(components.Row.__doc__)
+    assert "`unevaluated`" in sections()[
+        "7"
+    ] and "the grant, the identity and the guards" in norm_text(sections()["7"])
     assert said in norm_text(__import__("logical.listing", fromlist=["x"]).__doc__)
 
 

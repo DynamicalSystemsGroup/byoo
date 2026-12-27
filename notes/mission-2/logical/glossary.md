@@ -5,7 +5,7 @@ The terms the logical level adds to the functional glossary, whose terms and sym
 clash with none. A term that contains, or is contained in, a functional term says in *Overlaps* whether it
 specialises that term or is distinct from it.
 
-49 terms.
+50 terms.
 
 ## FA-1: read, write and execute
 
@@ -15,6 +15,7 @@ specialises that term or is distinct from it.
 | action kind |  | What an action is expected to do: write, read or execute. Each is a tool call, afforded by stage, granted by role and checked like any other; the kinds set expectations. | kind of an action | specialises action | FA-1.md 1.2, 19:39 |
 | write action |  | An action that changes the state: today's actions, which land and write within their scope. |  | specialises action | FA-1.md 1.2 |
 | read action |  | A lookup of what is held: starts nothing, returns at once, writes nothing. The listing is its query form, and its rows carry the values of the relevant information. | read | specialises action | FA-1.md 1.2, 18:17, 19:39 |
+| unevaluated |  | A listing row's list of the checks its verdict did not evaluate: the rule check for a write whose values come from its parameters, empty otherwise. |  |  | boundaries.md 7, FA-1.md 1.2 |
 | execute action |  | An action that kicks off a processor's run; its result comes at once or later, at a latency the class declares, and it writes nothing to the domain. | execute | specialises action | FA-1.md 1.2, 18:20, 19:39 |
 | considering |  | An execute over one candidate action or several, returning each one's result to inform the choice; the exercise of an affordance, writing nothing and moving no case. | consider |  | FA-1.md 1.2, 18:38 |
 | processor |  | The bound code a processor pattern runs, hosted by the custodian: any oracle, such as a query, a data pipeline, a statistical analysis or a trade study. The user fills it. | oracle (in the logical sense) |  | FA-1.md 1.3, 18:25, 18:31 |
