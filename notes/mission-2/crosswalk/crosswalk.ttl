@@ -38,15 +38,15 @@ ct:scheme a skos:ConceptScheme ; skos:prefLabel "constitutional theory"@en .
 # ---------------------------------------------------------------- byoo's concepts
 
 byoo:game a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game"@en ;
-    skos:definition "A world model, rules, roles and metrics that players play to coordinate real work."@en .
+    skos:definition "A world model and rules, usually with roles, metrics, a ledger and playbooks, that players play to coordinate real work."@en .
 byoo:player a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "player"@en ;
-    skos:definition "Whoever makes moves inside the game, never saying whether a person, an assistant or an agent."@en .
+    skos:definition "Whoever makes moves inside the game: a person, directly or with an assistant, or an agent. Players are in the game; participants in the world."@en .
 byoo:participant a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "participant"@en ;
-    skos:definition "Any person involved with a game, in any role."@en .
+    skos:definition "A person in the world around a game, always human; may take part in its governance and experiences outcomes in the world."@en .
 byoo:agent a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "agent"@en ;
-    skos:definition "An AI agent acting for a principal; inside the game, a player."@en .
+    skos:definition "An AI agent acting for a principal; inside the game, a player with a known human principal."@en .
 byoo:principal a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "principal"@en ;
-    skos:definition "The participant or organisation an agent acts for, which provides it, bounds it and answers for it."@en .
+    skos:definition "The participant an agent acts for, who bounds it and answers for it; when an organisation provides the agent, the custodian provisions it."@en .
 byoo:governance a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "governance"@en ;
     skos:definition "Whoever sets the goals, provides resources and authority, adopts revisions, and answers for the game."@en .
 byoo:role a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "role"@en ;
@@ -56,11 +56,11 @@ byoo:rules a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules"
 byoo:action a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "action"@en ;
     skos:definition "A kind of thing a player can do: read, write or execute."@en .
 byoo:move a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "move"@en ;
-    skos:definition "One action a player takes, now, which the game resolves."@en .
+    skos:definition "One write or execute a player takes, now, which the game resolves; a read is a query, not a move."@en .
 byoo:session a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "session"@en ;
     skos:definition "A bounded sequence of related activity by one player in the game, started and ended."@en .
 byoo:call a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "call"@en ;
-    skos:definition "One request to the game: a look at the listing, or a move."@en .
+    skos:definition "One request to the game: a query or a move."@en .
 byoo:situation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "situation"@en ;
     skos:definition "What one player faces at one moment: what it can see, what it can do, and the machinery that resolves its choice."@en .
 byoo:fieldsite a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "fieldsite"@en ;
@@ -84,9 +84,9 @@ byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLab
 byoo:metric a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "metric"@en ;
     skos:definition "A measure conditioned to be comparable and used in the game's potential."@en .
 byoo:envelope a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "envelope"@en ;
-    skos:definition "The range of play that counts as acceptable: every metric at a good-enough level."@en .
+    skos:definition "The range of play that counts as acceptable: every metric within its acceptable range."@en .
 byoo:guarantee a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "guarantee"@en ;
-    skos:definition "What the rules ensure, whatever permitted moves players make: play stays within the envelope, and tends to return to it after a disturbance."@en .
+    skos:definition "What the rules are written to ensure, whatever permitted moves players make: play the game mediates stays within the envelope, and tends to return to it after a disturbance."@en .
 byoo:reach a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "reach"@en ;
     skos:definition "Every state of play the rules allow from here, whatever players choose."@en .
 byoo:sensitivity a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "sensitivity"@en ;
@@ -128,7 +128,7 @@ byoo:memoryless a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "m
 byoo:unquantified a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "unquantified"@en ;
     skos:definition "A game whose goals are not rolled up into metrics; so not interpretable as a potential game, sometimes by choice."@en .
 byoo:game-profile a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "game profile"@en ;
-    skos:definition "Which optional slots a game fills: roles, metrics, a ledger, couplings."@en .
+    skos:definition "Which optional slots a game fills: roles, metrics, a ledger, playbooks and couplings."@en .
 byoo:playbook a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "playbook"@en ;
     skos:definition "The game's normative guidance for a situation, in markdown, for a person, an assistant or an agent: guidance, not rules."@en .
 byoo:oracle a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "oracle"@en ;
@@ -142,7 +142,7 @@ byoo:governance-surface a skos:Concept ; skos:inScheme byoo:glossary ; skos:pref
 byoo:adjudication a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "adjudication"@en ;
     skos:definition "Settling, after the fact, a dispute the rules did not settle in advance, by whoever the rules of change name."@en .
 byoo:legitimacy a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "legitimacy"@en ;
-    skos:definition "Whether a game and its changes are accepted as rightful: substantively and procedurally by its participants, and externally by other systems."@en .
+    skos:definition "Whether a game and its changes are accepted as rightful: substantively and procedurally (internal), and externally by other systems."@en .
 byoo:rules-of-change a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "rules of change"@en ;
     skos:definition "The rules by which a game's own rules change."@en .
 byoo:logs a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "logs"@en ;
@@ -180,17 +180,13 @@ ie:rules-in-use a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "rules
     skos:scopeNote "The rules participants actually know, follow and enforce, as against rules-in-form that may not affect behaviour. byoo encodes rules-in-form; the ledger shows how far play follows them, as patterns."@en ;
     dct:source "Ostrom, E., Gardner, R. and Walker, J. (1994). Rules, Games, and Common-Pool Resources. University of Michigan Press. doi:10.3998/mpub.9739" ;
     skos:relatedMatch byoo:pattern .
-ie:collective-choice a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "collective-choice rules"@en ;
-    skos:scopeNote "Rules about who may change the operational rules, and how."@en ;
-    dct:source "Ostrom, E. (1990). Governing the Commons. Cambridge University Press. doi:10.1017/CBO9780511807763" ;
-    skos:relatedMatch byoo:revision , byoo:rules-of-change .
 ie:institution a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "institution"@en ;
     skos:scopeNote "Contested: the rules of the game (North), or enduring regularities of human action in situations structured by rules, norms, shared strategies and the physical world (Crawford and Ostrom). byoo splits it into guarantee and pattern, and avoids the word."@en ;
     dct:source "Crawford, S. E. S. and Ostrom, E. (1995). A Grammar of Institutions. American Political Science Review 89(3): 582-600. doi:10.2307/2082975" ;
     skos:relatedMatch byoo:guarantee , byoo:pattern .
 ie:governance a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "governance"@en ;
     skos:scopeNote "Collective decision about the rules. byoo's governance sets the goals and adopts revisions; who holds it is the user's."@en ;
-    dct:source "Ostrom, E. (1990). Governing the Commons. Cambridge University Press. doi:10.1017/CBO9780511807763" ;
+    dct:source "common usage in institutional analysis" ;
     skos:closeMatch byoo:governance .
 ie:protocol a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "protocol"@en ;
     skos:scopeNote "Rules, norms and shared strategies that pattern behaviour. byoo says rules; norms and shared strategies are playbooks; it keeps protocol for MCP."@en ;
@@ -223,7 +219,7 @@ ai:world-model a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "world 
     dct:source "common usage in model-based reinforcement learning" ;
     skos:relatedMatch byoo:world-model .
 ai:environment a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "environment"@en ;
-    skos:scopeNote "What an agent acts in and observes. To an agent playing byoo, the environment is the game."@en ;
+    skos:scopeNote "What an agent acts in and observes. To an agent playing a byoo game, the environment is the game."@en ;
     dct:source "Sutton, R. S. and Barto, A. G. (2018). Reinforcement Learning: An Introduction, 2nd ed. MIT Press" ;
     skos:relatedMatch byoo:game .
 ai:protocol a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "protocol"@en ;
@@ -274,7 +270,7 @@ ce:admissible-actions a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel 
 ce:lyapunov-function a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "Lyapunov function"@en ;
     skos:scopeNote "A function of state that does not increase along the dynamics. byoo's metrics, taken together as the potential, play this part."@en ;
     dct:source "Khalil, H. K. (2002). Nonlinear Systems, 3rd ed. Prentice Hall" ;
-    skos:relatedMatch byoo:metric .
+    skos:relatedMatch byoo:metric , byoo:potential .
 ce:stability a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "stability"@en ;
     skos:scopeNote "Behaviour kept within bounds despite disturbances. byoo says guarantee for what the rules ensure, and recovery for return after a disturbance."@en ;
     dct:source "Khalil, H. K. (2002). Nonlinear Systems, 3rd ed. Prentice Hall" ;
@@ -291,7 +287,7 @@ ce:potential-game a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "pot
     skos:scopeNote "A game whose players' incentives align with one shared function. Where a byoo game has metrics, they build its potential, and the game is interpretable as a potential game, whatever the players intend."@en ;
     dct:source "Marden, J. R. and Shamma, J. S. (2018). Game Theory and Control. Annual Review of Control, Robotics, and Autonomous Systems 1: 105-134. doi:10.1146/annurev-control-060117-105102" ;
     skos:broadMatch byoo:game ;
-    skos:closeMatch byoo:potential .
+    skos:relatedMatch byoo:potential .
 
 # ---------------------------------------------------------------- additions
 
@@ -315,7 +311,7 @@ ai:tool-result a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "tool r
 # ---------------------------------------------------------------- control engineering: envelopes and reach
 
 ce:invariant-set a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "invariant set"@en ;
-    skos:scopeNote "A set of states the dynamics never leave; with a Lyapunov function, the error ball. byoo's envelope, with its guarantee that mediated play stays inside."@en ;
+    skos:scopeNote "A set of states the dynamics never leave; with a Lyapunov function, a level set bounding it (the error ball). byoo's envelope, with its guarantee that mediated play stays inside."@en ;
     dct:source "Khalil, H. K. (2002). Nonlinear Systems, 3rd ed. Prentice Hall" ;
     skos:closeMatch byoo:envelope .
 ce:flight-envelope a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "flight envelope"@en ;
@@ -342,7 +338,7 @@ sf:hazard a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "hazard"@en 
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:closeMatch byoo:hazard .
 sf:loss a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "loss"@en ;
-    skos:scopeNote "Harm to something stakeholders value. Not byoo's metric (a loss in the machine-learning sense); byoo speaks of harm at the fieldsite."@en ;
+    skos:scopeNote "Harm to something stakeholders value. Not a loss in the machine-learning sense, and not byoo's metric; byoo speaks of harm at the fieldsite."@en ;
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:relatedMatch byoo:hazard , byoo:metric .
 sf:safety-constraint a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "safety constraint"@en ;
@@ -354,7 +350,7 @@ sf:unsafe-control-action a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLab
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:relatedMatch byoo:actuation .
 sf:control-structure a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "control structure"@en ;
-    skos:scopeNote "The hierarchy of controllers, from governance down to the physical process, with their control actions and feedback. governance, designer, custodian and players, the game and its hookups form one, without assuming the hierarchy is a chain of command."@en ;
+    skos:scopeNote "The hierarchy of controllers, from governance down to the physical process, with their control actions and feedback. Governance, the designer, the custodian and the players, the game and its hookups form one, without assuming the hierarchy is a chain of command."@en ;
     dct:source "Leveson, N. G. (2011). Engineering a Safer World. MIT Press. doi:10.7551/mitpress/8179.001.0001; Leveson, N. G. and Thomas, J. P. (2018). STPA Handbook" ;
     skos:relatedMatch byoo:game , byoo:governance .
 sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "process model"@en ;
@@ -366,7 +362,7 @@ ai:ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology"
     dct:source "Gruber, T. (2009). Ontology. In Liu, L. and Ozsu, M. T. (eds), Encyclopedia of Database Systems, pp. 1963-1965. Springer. doi:10.1007/978-0-387-39940-9_1318" ;
     skos:relatedMatch byoo:world-model , byoo:rules .
 ai:owl-ontology a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "ontology (semantic web)"@en ;
-    skos:scopeNote "An ontology written in OWL, as classes and properties with formal semantics; RDF/XML is its required exchange syntax, others exist. A narrower sense than Gruber's, and only one way to write the world model and rules a user brings."@en ;
+    skos:scopeNote "An ontology written in OWL (or RDF Schema), as classes and properties with formal semantics; RDF/XML is its required exchange syntax, others exist. A narrower sense than Gruber's, and only one way to write the world model and rules a user brings."@en ;
     dct:source "W3C (2012). OWL 2 Web Ontology Language Document Overview, 2nd ed. W3C Recommendation. https://www.w3.org/TR/owl2-overview/" ;
     skos:broader ai:ontology ;
     skos:relatedMatch byoo:world-model , byoo:rules .
@@ -459,7 +455,7 @@ di:permissionless a skos:Concept ; skos:inScheme di:scheme ; skos:prefLabel "per
     dct:source "common usage in blockchain networks" ;
     skos:narrowMatch byoo:permissionless .
 ce:memoryless a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "memoryless (Markov)"@en ;
-    skos:scopeNote "A system or process whose next state depends only on its current state, not its history. A memoryless byoo game is Markov in its state of play. With a ledger, couplings can read history, so play is Markov only in the state augmented with the ledger. A ledgered game whose couplings never read it is Markov too, so this sense is broader."@en ;
+    skos:scopeNote "A system or process whose next state depends only on its current state, not its history. A memoryless byoo game is Markov in its state of play. With a ledger, couplings can read history, so play is Markov only in the state augmented with the ledger. A ledgered game whose couplings never read it is Markov too, so the Markov sense is broader."@en ;
     dct:source "common usage in control and probability" ;
     skos:narrowMatch byoo:memoryless .
 ie:game-form a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "game form"@en ;
@@ -498,19 +494,19 @@ ai:database-query a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "que
     skos:scopeNote "A request to retrieve data from a store. byoo's query is the same idea, scoped to what the game itself holds."@en ;
     dct:source "common usage in databases" ;
     skos:narrowMatch byoo:query .
-ce:kleene-logic a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "three-valued logic (Kleene) A coupling over a few facts can be read whole as a three-valued truth table, its glass-box view."@en ;
-    skos:scopeNote "Logic with true, false and unknown, where unknown propagates unless the other operand settles the result (false and unknown is false; true or unknown is true). byoo's couplings and the checks that resolve a move use it, so that cannot be determined is never read as false."@en ;
+ce:kleene-logic a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "three-valued logic (Kleene)"@en ;
+    skos:scopeNote "Logic with true, false and unknown, where unknown propagates unless the other operand settles the result (false and unknown is false; true or unknown is true). byoo's couplings and the checks that resolve a move use it, so that cannot be determined is never read as false. A coupling over a few facts can be read whole as a three-valued truth table, its glass-box view."@en ;
     dct:source "Kleene, S. C. (1952). Introduction to Metamathematics. North-Holland" ;
     skos:relatedMatch byoo:coupling .
 
 # ---------------------------------------------------------------- constitutional theory (light)
 
 ct:primary-rules a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "primary rules"@en ;
-    skos:scopeNote "Rules that require or forbid conduct. byoo's rules of the game, which also hold the rules of change."@en ;
+    skos:scopeNote "Rules that require or forbid conduct. byoo's rules hold both these and the rules of change (Hart's secondary rules)."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
     skos:relatedMatch byoo:rules .
 ct:secondary-rules a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "secondary rules"@en ;
-    skos:scopeNote "Rules about the primary rules: of recognition, of change and of adjudication."@en ;
+    skos:scopeNote "Rules about the primary rules: of recognition, of change and of adjudication. byoo's rules of change are one kind, which also names the adjudicator."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
     skos:narrowMatch byoo:rules-of-change .
 ct:rules-of-change a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "rules of change"@en ;
@@ -524,7 +520,7 @@ ct:rule-of-recognition a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel
 ct:rules-of-adjudication a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "rules of adjudication"@en ;
     skos:scopeNote "The secondary rules that say who settles whether a rule was broken. byoo's adjudication is the settling; its rules of change name the adjudicator."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
-    skos:closeMatch byoo:adjudication .
+    skos:relatedMatch byoo:adjudication , byoo:rules-of-change .
 ct:points-of-view a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "internal and external points of view"@en ;
     skos:scopeNote "Rules seen by those who accept them as guides to conduct, and by observers who only record regularities. An echo of byoo's internal and external legitimacy, not the same distinction."@en ;
     dct:source "Hart, H. L. A. (1961). The Concept of Law. Oxford: Clarendon Press" ;
@@ -532,7 +528,8 @@ ct:points-of-view a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "int
 ct:collective-choice-rules a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "collective-choice rules"@en ;
     skos:scopeNote "In Ostrom's levels (operational, collective-choice, constitutional), the rules that govern how operational rules are made. Close to byoo's rules of change; constitutional rules, which govern how those are made, sit above byoo's single level."@en ;
     dct:source "Ostrom, E. (2005). Understanding Institutional Diversity. Princeton University Press. doi:10.1515/9781400831739" ;
-    skos:closeMatch byoo:rules-of-change .
+    skos:closeMatch byoo:rules-of-change ;
+    skos:relatedMatch byoo:revision .
 ct:constitutional-choice a skos:Concept ; skos:inScheme ct:scheme ; skos:prefLabel "constitutional choice"@en ;
     skos:scopeNote "Choosing the rules, as against choosing within them (Buchanan and Tullock's sense, not Ostrom's constitutional level). Governance on its surface makes constitutional choices; players choose within the rules."@en ;
     dct:source "Buchanan, J. M. and Tullock, G. (1962). The Calculus of Consent: Logical Foundations of Constitutional Democracy. University of Michigan Press" ;
@@ -581,7 +578,7 @@ ce:viable-system-model a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel
     skos:scopeNote "Five co-regulating systems on progressively slower time scales: primary activity, coordination, rules and software, strategy, and governance. In byoo, players, machinery and rules (with the rules of change) below; governance's decisions above."@en ;
     dct:source "Beer, S. (1972). Brain of the Firm: A Development in Management Cybernetics. Herder and Herder" ;
     skos:relatedMatch byoo:governance-surface , byoo:governance .
-ce:resilience-robustness a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "resilience and robustness"@en ;
+ie:resilience-robustness a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "resilience and robustness"@en ;
     skos:scopeNote "Resilience is bouncing back by adapting; robustness is staying unchanged under disturbance. A larger governance surface buys resilience, a smaller one robustness."@en ;
     dct:source "Capano, G. and Woo, J. J. (2017). Resilience and Robustness in Policy Design: A Critical Appraisal. Policy Sciences 50(3): 399-426. doi:10.1007/s11077-016-9273-x" ;
     skos:relatedMatch byoo:governance-surface , byoo:recovery .
@@ -593,7 +590,7 @@ ce:model-discipline a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "m
     skos:scopeNote "A model is judged by whether it serves its purpose, not by whether it is true. byoo's world model is judged by whether it serves play. Its laws of motion encode the game's understanding of cause and effect as interpretable parts of the ontology; cause and effect themselves are about the world, and byoo does not suppose it can truly know them."@en ;
     dct:source "Clarke, K. A. and Primo, D. M. (2012). A Model Discipline: Political Science and the Logic of Representations. Oxford University Press" ;
     skos:relatedMatch byoo:world-model .
-ce:goodharts-law a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "Goodhart's law"@en ;
+ie:goodharts-law a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "Goodhart's law"@en ;
     skos:scopeNote "When a measure becomes a target, it ceases to be a good measure (Strathern's phrasing of Goodhart, 1975). Outcomes in the game and outcomes in the world are different phenomena: a metric steers play, and play drifts from the world the measure stood for. byoo counteracts it by stepping up into governance, which can change the metrics on its surface."@en ;
     dct:source "Strathern, M. (1997). 'Improving Ratings': Audit in the British University System. European Review 5(3): 305-321. doi:10.1002/(SICI)1234-981X(199707)5:3<305::AID-EURO184>3.0.CO;2-4" ;
     skos:relatedMatch byoo:metric , byoo:governance-surface .
