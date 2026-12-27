@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Sun 27 Dec 2026, 17:32: U1 pushed back; U2 reported; merge order changed
+
+- **ACE call:** `dev` is red on the three `tests/close` tests, so nothing merges until it is green. New unit **U3a** (delete `tests/close/`, ahead of U3) is running; then it gets a fresh review and a `ci/` run, merges, and then U0 to U2 merge each on green.
+- **U1 pushed back** (first time): the fresh reviewer found the guard test passes vacuously in a normal run (cached helper already filled by earlier tests; mutation not caught). Builder asked for a new commit with `cache_clear()` and a mutation shown caught in a full-file run. Everything else in U1 passed.
+- **U2 reported** (branch WP18-U2: 0c6d407c count script, 906df5b5 vocabulary check). 110 tests pass in `tests/scripts` and `tests/test_check_vocabulary.py`; red and green runs pasted; both scripts run on a bare tree. A fresh reviewer is running now. **Problem found by the builder:** the vocabulary commit makes six tests fail in `tests/records` and `tests/surface/test_vocabulary.py`, which expect the old SCAT/ANT/agentic word lists. Those groups are deleted by U3. **Call (PM):** the count-script commit (0c6d407c) merges alone; the vocabulary commit (906df5b5) merges together with U3, whose branch will include it, so no merge to `dev` goes red. Recorded here for the ACE; no scope change.
+- U0 still running. Blockers: none. Rework: U1 once. Deferrals: none.
+
 ## Sun 27 Dec 2026, 17:29: U1 built, in fresh review; dev's tests/close red until U3
 
 - **U1** (R-6) reported at 269bb52d (branch only). Finding: the generator already read no engine path from disk; the whole dependence was in `tests/physical/test_physical_component_map.py`, now reading the engine at `b19acf7a` from git, with two new tests. Red and green runs pasted; 329 passed, 6 xfailed in `tests/physical`; the map regenerates byte-equal with `src/` and `packages/` removed in a clone. A fresh reviewer is running the checks now.
