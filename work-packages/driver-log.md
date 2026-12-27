@@ -455,3 +455,23 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
   - wt-final stays until the full check ends.
   - PM sessions PM to PM9 are idle; none is in use while the ACE drives.
 - Rule: a review record states only what a named check or test verified. An inference is labelled as one, or replaced by a check before the gate.
+
+## Step-back, Sat 26 Dec 2026, 19:23
+
+- **Measured, last two hours:** 52 commits on dev, none merged to main. All were records or drafts:
+  - the corpus audit;
+  - the body-of-work review (read-only; nothing in the repository changed);
+  - WP14c's audit wording;
+  - WP14d scope rounds;
+  - the records of his context.
+- **Accepted packages: 7 of 12, flat for two hours.** WP14c is at gate preparation, and WP14d's scope has converged as a draft (convergence check: no blocker or major).
+- **Rounds:** WP14d's draft has had six review passes: four rounds, a final check, the audit re-check, then convergence. Its last two passes found no blocker. No re-cut is needed.
+- **CI: no completed run on dev in two hours.** Five runs were cancelled, each by the next record push. Rule: record calls are committed locally and pushed in batches. A push goes out only when a call must reach him or a gate needs CI. After the audit batch, pushes are held until a run completes on the final head.
+- **Rule: his conversation is context unless he instructs** ("watercooler", and "do not take my tangents as directives"). Asides shape drafts only as marked proposals. Rows that called an aside "his direction" are corrected by the 19:0x framing row in MISSION-2-decisions.
+- **Clean-up:**
+  - the local branches milestone/m1 and m2 deleted, both merged to main;
+  - the remote milestone branches left (his);
+  - scratch copies `head` and `e4fr_mut` removed, leaving 86 MB.
+
+  One worktree, the main checkout. The PM sessions are idle, and none is in use while the ACE drives, so there is no rotation.
+- **Strategy:** it holds. The functional candidate goes to his acceptance as it stands, with FA-1 carried in WP14d (his ruling). WP14d goes to him as a DRAFT, with every item traced to its source.

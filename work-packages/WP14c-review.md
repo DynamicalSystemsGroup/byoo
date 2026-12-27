@@ -51,7 +51,7 @@ Checks run for this report on 862f3aab (26 Dec, 18:37), in a clean checkout: `uv
 |---|---|---|
 | D-1 to D-10 exist | met | Above |
 | R-1 to R-15 hold on a fresh reviewer's report and the battery | met but R-15, pending | Above; the full review's two halves (14:33 to 14:53) |
-| Every finding fixed, or ruled out of scope with a reason | met but the clean-up review's re-check, pending | Section "Reviews and rework"; nothing ruled out of scope |
+| Every finding fixed, or ruled out of scope with a reason | met | Section "Reviews and rework"; nothing ruled out of scope |
 | The ACE recommends acceptance in D-10 | met, conditional on R-15 | Section "Recommendation" |
 
 ## Non-goals and scope
@@ -208,7 +208,7 @@ Readings he may want to revisit. Each is stated in the package and points to its
 6. **The corrected provenance call.** An adapter's report of outside change persists as "observed", not "reported": in the records, "reported" is an operator's report of an act in the world, with evidence (C-B3.2, F-B34, mission R-8). Row 13:54 (M1) corrects the call of 13:34. See also row 13:57 and spec 2.4, item 4.
 7. **His 12:09 and 12:29 rulings, as realised.**
    - 12:09 (bad games are admitted): CON-31; DEP-17; spec 4.7, last paragraph; the 6.5 data and 6.7 conditions are diagnostics, never admission rules. Tests: `test_byoo_step.py::test_a_bad_game_builds_and_verifies`, each example's bad-game test, and `test_game_instance.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium`.
-   - 12:29 (gates on measured values, as a coupling): DEP-6; spec 2.3 and 4.3, rule 5; FR-31. W-20 carries the type Measured, so no new wire or port was needed, contrary to the 12:29 row's expectation (row 12:31). Tests: `test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero`, `test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance`, and `test_functional_requirements.py::test_no_measured_loss_value_reaches_a_check`.
+   - 12:29 (gates on measured values, as a coupling): DEP-6; spec 2.3 and 4.3, rule 5; FR-31. W-20 carries the type Measured, so no new wire or port was needed, contrary to the 12:29 row's expectation (row 12:31). Tests: `test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero`, `test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance`, and `test_functional_requirements.py::test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read`.
    - Two limits follow from 12:29 (spec 2.3). $y$ is one vector for the system, so a per-case gate needs a loss component per case. "Measured since the case entered its stage" is not expressible, since the state holds no stage-entry index.
 8. **Separation of duty has no slot.** The grants read roles, stages and action names, never the actor, so "the author may not review" cannot be declared at the role check; Eligibility's author may review and release their own amendment (`test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment`). This follows 09:50 (attribution to the actor, permission by role). Trial C raised it; the term was dropped from the docstring (E4h).
 9. **Units accepted over the 600-line guide.** S1 at about 2,400 lines, the glossary's YAML data being the bulk (row 11:14); E1 at 867 against an 800 guide, for the docstrings the review asked for (11:23); E2 at 834 against a 700 target, for the transcription tables (12:10). E4d, at 731, was also accepted, the excess being real checks (13:22).
@@ -219,6 +219,15 @@ Readings he may want to revisit. Each is stated in the package and points to its
 14. **FA-1 will amend this architecture.** His directions of 18:16 to 18:26 (instruments as views the process ontology declares; reads as actions; read, write and execute; sensors, actuators and processors; the estimate as one processor) are carried by WP14d as the named amendment FA-1, put to him with that scope's approval. WP14c stands as built.
 15. **Forecasts affect decisions.** At 18:37 he challenged the ACE's statement that predictions never reach decide, land or advance. The ACE had overstated it. His 10:27 ruling keeps a prediction from being written as a measured value. FR-28's wiring implements that split, and forecasts do affect decisions: through the rule check's verdict, and through the actor's listing. Spec 4.6 now says so, and WP14d's I-1 is restated. At 18:38 he added that considering an action, or a set of alternatives, is itself an affordance (WP14d).
 
+16. **Provenance: items resting on your conversation or on the ACE.** Every item was traced to its source (`work-packages/WP14-source-trace.md`). Of 30 items, 23 rest on your instructions. Keep or strike these:
+    - **CON-32** (surprise is the ontologies' to handle, 17:54): a design statement in conversation. "Add it now" (17:56) covered the sensing example, not the statement.
+    - **CON-34** (one actor to command, distributed within, 18:44): a design statement. It adds no structure and is realised at the logical level.
+    - **A-13** ("machines verify, humans validate" is a class's choice): the ACE's proposal.
+
+    CON-33 also rests on conversation (18:37, 18:40), and now cites the approved mission text (Intent, G2 and G4) and the 10:27 ruling beside it.
+17. **The corpus audit, as fixed.** Five auditors read the corpus against a frame drawn from your words only. Root cause R1, labelling the operators' loop "the analysis's", is fixed in the spec (4.3, 5.2, 6.5, the tier rule), the glossary and the docstrings. R2: the common operating picture informs operators' proposals, and only checks, decide and the update never read it (spec 2.4, FR-68). R4: the model's dynamics are the model's assumption of outside change, never the world's law (spec 1.3 and 1.4, FR-3, the glossary). All wording; no block, wire, symbol or type changed. One test was renamed (FR-31). Dispositions are in MISSION-2-decisions, 19:00.
+18. **Time.** byoo assumes no universal clock. Each subsystem of the world keeps its own temporality, declared in the domain ontology, and an observation carries its source's own time (spec 1.1). This is your design statement of 19:23, already true of CON-24; it changed one table cell.
+
 ## Gaps and dispositions
 
 | Gap | Disposition | Reason or follow-up |
@@ -228,12 +237,12 @@ Readings he may want to revisit. Each is stated in the package and points to its
 | CON-26 and CON-29 untraced (R-8's reading, 12:28) | Accept as is | One is the method and the other the physical level; neither is a statement of function |
 | Separation of duty has no slot (trial C) | Accept as is, noted for him | Item 8 of "For his attention" |
 | The items left to the logical level (spec 7.3) | Follow-up work package | The logical part of M5, re-planned after acceptance |
-| The amendments A-1 to A-8 | His decision | Proposed above, not made |
+| The amendments A-1 to A-13 | His decision | Proposed above, not made; A-9 to A-13 come from the corpus audit |
 | Known duplication: each example hand-writes near-identical bodies for the seven concrete blocks (intake, role assignment, role check, state check, advance, raise events, logging rules), with small drift between copies (18:08) | Deferred to WP14d | His decision of 18:13: pre-soldering the concrete blocks, driven by the class's declarations, is the logical level's deliverable |
 | E4m not written test first | Accept as is, noted for him | Planted faults made up for it; item 12 of "For his attention" |
 | Spec 2.3 said the estimate is shown "in the reply" | Fixed (2cf15d8b) | Item 13 of "For his attention" |
-| FA-1: read, write and execute; instruments; processors (18:16 to 18:26) | Follow-up work package | WP14d amends the functional architecture; item 14 of "For his attention" |
-| The clean-up review's re-check | Pending | Its fixes are records-only; a fresh re-check confirms them before he is asked to accept |
+| FA-1: read, write and execute; instruments; processors (18:16 to 18:26) | Follow-up work package, by his ruling | He chose to carry FA-1 in WP14d (WP14d-decisions); WP14c is accepted as it stands; item 14 of "For his attention" |
+| The clean-up review's re-check, and the audit's | Done | The clean-up re-check converged at 70854706. The audit batch's re-check found 1 major and 6 minors, all fixed; the convergence check then found no blocker or major, and its 3 small items were fixed |
 
 ## Recommendation
 
@@ -248,3 +257,37 @@ Readings he may want to revisit. Each is stated in the package and points to its
 The condition is R-15: `scripts/check.sh --full` must pass, and Linux CI must be green, on the final head of `dev`, which includes D-10. *ACE to complete: R-15 confirmed at head ____, with ____ (check output) and ____ (CI run).*
 
 Acceptance is the chief engineer's act, recorded in `WP14c-decisions.md`. This report does not accept the work.
+
+## Mission amendments proposed by the corpus audit
+
+The corpus audit (`MISSION-2-decisions.md`, rows 18:41 and 19:00) found approved text in `MISSION-2.md`, and in the primer and prior-art index approved with it, that predates his later rulings. Like A-1 to A-8, these are proposals for his approval, and none is made. Each gives the text, the change, the reason, and the tenet with the source of his words. Each tenet comes from the audit's frame, which draws on his words only.
+
+**A-9. The logging and role policies may be null too (widens A-4).**
+- *Text.* `MISSION-2.md` R-1's parenthesis (the metric vector may be empty, the role policy may hold one role), R-9 (each class's logging policy states its triggers) and G5 (each class states what triggers a log); and the design rule in `MISSION-2-prior-art.md` that each part says whether it may be empty, "the metric vector may".
+- *Change.* A-4 reads across R-1, R-9 and G5: only the domain and process ontologies are required; the metric, logging and role policies may each be null, and a class with no logging policy states no triggers. The prior-art rule becomes: each part of a concrete class says whether it may be empty; only the domain and process ontologies may not.
+- *Reason.* A-4 named R-1 and R-9 only. G5 and the prior-art rule still make logging compulsory and name the metric as the one part that may be empty, which reads as a mandatory framework.
+- *Tenet.* Optional parts and no forcing: only the domain and process ontologies are required, and the architecture works with the rest null (`WP14c-decisions.md`, 10:43).
+
+**A-10. What command needs: a mandate in, the unit's rolled-up outcomes out.**
+- *Text.* `MISSION-2.md`, Stakeholders, command's needs ("Declarations byoo enforces; a record it can trust"); What success looks like ("the record is one command can trust"); Definitions, Good ("command trusts the record").
+- *Change.* Command's needs become: declarations byoo enforces (the mandate: goals, authorities and losses); the unit's rolled-up outcomes against its goals (losses against tolerance, convergence, stability), seen at arm's length; a record it can trust. Success and Good gain the same outward view: command judges, from outside the unit, whether its outcomes converge on the goals it set.
+- *Reason.* As written, command's only view is a trusted record. His later rulings make the unit one actor to command, with the mandate going in and rolled-up outcomes coming back, and keep command out of the process. WP14d carries this at the logical level (G2, D-2); the mission's own text should say it.
+- *Tenet.* One actor to command and distributed within (`MISSION-2-decisions.md`, 18:44); four boundaries, with the rolled-up reporting on convergence and stability given to command (17:27) and command at arm's length (17:30).
+
+**A-11. The primer's operator row: they choose among admissible actions.**
+- *Text.* `MISSION-2-primer.md`, the parties table, the operator's row: byoo "shows them their next actions and records what they did".
+- *Change.* "byoo shows them the admissible actions, with guidance and each action's estimated effect on the losses; they choose, and byoo logs what its policy names."
+- *Reason.* The row reads as a task queue handed down to people who carry out assigned steps. It drops the forecast that informs their choice, and "records what they did" implies a log of every act whatever the logging policy says.
+- *Tenet.* Operators, human and machine, are controllers in the loop, and forecasts and analysis affect their decisions (`WP14c-decisions.md`, 18:37); byoo logs what the policy names (`notes/inputs/next-mission-directions.md` §28).
+
+**A-12. The prior-art catalogue's metrics written as losses.**
+- *Text.* `MISSION-2-prior-art.md`, the catalogue's "Social media engagement" row ("V: engagement worth, time spent") and "Games and education" row ("V: mission progress").
+- *Change.* "V: engagement short of worth, time over budget"; "V: distance from the mission's objective".
+- *Reason.* Both write gains, bigger-is-better, where byoo's metrics are non-negative losses. These outlines seed the examples, so the slip would carry into them.
+- *Tenet.* The metrics are Lyapunov-like losses that trade off, with zero desirable but not expected to stick (`notes/inputs/next-mission-directions.md` §15 and §17).
+
+**A-13. "Machines verify, humans validate" is a class's choice, not byoo's principle.**
+- *Text.* `MISSION-2-prior-art.md`, the governed-compute entry: its principles, "machines verify, humans validate" among them, "are byoo's too".
+- *Change.* "Its principles (integrate, do not invent; compliance by construction; machines verify, humans validate) are ones byoo makes easy to declare; which roles verify and which validate is each class's role policy."
+- *Reason.* Taken as a base principle, it fixes a human approval gate in every class. Agents are operators too, and the role policy is optional.
+- *Tenet.* Operators, human and machine, are part of the control system (`WP14c-decisions.md`, 18:37); optional parts and no forcing (10:43).
