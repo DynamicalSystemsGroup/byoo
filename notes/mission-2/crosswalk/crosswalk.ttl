@@ -67,6 +67,8 @@ byoo:observation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "
     skos:definition "The world reaching the game through a sensor."@en .
 byoo:actuation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "actuation"@en ;
     skos:definition "The game acting on the world through a named actuator, for a resolved move; qualified like a reading, and confirmed only by a later reading."@en .
+byoo:receipt a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "receipt"@en ;
+    skos:definition "An actuator's own report of what it did for an actuation, or that it failed; not a confirmation of the world."@en .
 byoo:observability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "observability"@en ;
     skos:definition "What the game can know about the world through its sensors, and so what it cannot."@en .
 byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "controllability"@en ;
@@ -239,3 +241,7 @@ ie:situation-pi a skos:Concept ; skos:inScheme ie:scheme ; skos:prefLabel "situa
     skos:scopeNote "In Protocols and Institutions, the state of the whole organisation at a given time. byoo calls that the state of play, and keeps situation for one player's view."@en ;
     dct:source "Zargham and Ben-Meir, Protocols and Institutions" ;
     skos:relatedMatch byoo:state-of-play .
+ai:tool-result a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "tool result"@en ;
+    skos:scopeNote "What a tool returns to the agent that called it. Like a receipt, it reports what the tool did, not whether the world changed as intended."@en ;
+    dct:source "Model Context Protocol specification" ;
+    skos:relatedMatch byoo:receipt .

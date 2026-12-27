@@ -23,6 +23,7 @@ Generated from `crosswalk.ttl` by `build.py`; edit the graph, not this file. Eac
 | **player** | *players* (related, not the same): North's players are organisations and the people in them, who also make rules. byoo's players only play; making rules is revision. | *policy* (related, not the same): In reinforcement learning, a mapping from states to actions: how an agent chooses. In byoo that belongs to the player, never to the game. |   |
 | **principal** | *principal* (close): The party that delegates to an agent, whose agent may be a person. byoo's agents are AI, and accountability follows the principal's authority. |   |   |
 | **reading** |   |   | *measurement* (close): The sensor's output. byoo says reading, and keeps measure for quantities computed from the state of play. |
+| **receipt** |   | *tool result* (related, not the same): What a tool returns to the agent that called it. Like a receipt, it reports what the tool did, not whether the world changed as intended. |   |
 | **recovery** |   |   | *robustness* (close)<br>*stability* (related, not the same): Behaviour kept within bounds despite disturbances. byoo says guarantee for what the rules ensure, and recovery for return after a disturbance. |
 | **revision** | *collective-choice rules* (close): Rules about who may change the operational rules, and how. |   |   |
 | **role** | *position* (close) |   |   |
