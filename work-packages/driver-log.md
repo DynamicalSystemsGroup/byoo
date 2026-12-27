@@ -519,3 +519,13 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 - **Stale state:** nine worktrees, all live fix units; ten local branches matching them; scratch 217 MB (review evidence, kept until the gate). The PM's full check on f576c5cc is now superseded; the PM is told to stop it by its own PID and run one on the post-fix head.
 - **PM context:** the PM has run about 4 h. Rotation is set for the WP14d to WP15 boundary: the board and handover are current (14f80140), and WP15 starts with a fresh PM.
 - **Strategy:** holds. The extra round earned its place: the blocker broke FA-1's first invariant and no earlier review caught it.
+
+## Step-back, Sun 27 Dec 2026, 03:23 (ACE)
+
+- **Merged to main:** none. **dev:** 7 commits in two hours, WP14d's extra-round fixes (U25 to U33) ending at b964d757; **WP15-int:** 25 commits, not yet on dev (it waits on WP14d's full check, running from the main checkout).
+- **WP14d:** the extra round's blocker and 4 majors fixed; the math re-check CONVERGED at 9a1bd504 and its new minor fixed in U33. CI green on b964d757 (40m50s); the full check there is near its end. Gate cycle from the extra round's report (00:2x) to green CI about 2 h.
+- **WP15:** started 01:52 from base b964d757. S1 to S9, PD-1 to PD-10 through three review rounds (round 3 a verification pass; no re-cut); 65 cases designed, 21 executable; tests/physical 266 passed, 6 strict xfails (PD-10's remedy); deployment, component map, trace written. **Open finding for him:** core lines already 15,029 against R-12's 14,998, and the PDs add about 1,665; the net estimate (what each component replaces) is being added.
+- **PM rotation:** the first WP15 PM drained at 81266267 for context size (03:0x); a fresh PM resumed from `pm-handover.md`. The WP14d PM retires after its full check and report.
+- **Stale state:** worktrees: main, WP15, WP15-Uf (live); branches dev, main, WP15-int, WP15-Uf (live). No stray process of mine. Scratch kept for the morning brief's evidence.
+- **Remaining work:** down; WP14d at its last check, WP15's deliverables all drafted.
+- **Strategy:** holds. Rule kept: a PM is rotated when it reports a heavy context, at a committed quiet point, from a current handover.
