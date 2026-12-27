@@ -410,3 +410,112 @@ def test_the_envelope_carries_what_it_is_given_and_not_a_version_of_its_own():
     e = ex.Event("landing", "c1", 0, None, None, {}, False)
     assert ex.entry(e, versions={"p": "2"}).env.versions == {"p": "2"}
     assert ex.entry(e).env.versions == {}
+
+
+# --- The records' own consistency (WP14d-U30) -----------------------------------------------------------
+
+FA1_MD = LOGICAL / "FA-1.md"
+BOARD_MD = LOGICAL / "board.md"
+README_MD = LOGICAL / "README.md"
+MARK = re.compile(r"\((?:resolved|ruled|open)\b")
+
+
+def flagged_items(path, heading_pattern):
+    """The bullets of a record's Flagged section: id to the bold title of the bullet."""
+    body = re.split(heading_pattern, path.read_text(encoding="utf-8"), flags=re.MULTILINE)[1]
+    body = re.split(r"^## ", body, flags=re.MULTILINE)[0]
+    return {
+        m[1]: m[2] for m in re.finditer(r"^- \*\*(F-\d+)\. (.+?)\*\*", body, flags=re.MULTILINE)
+    }
+
+
+def test_each_flagged_item_of_fa1_and_of_the_board_carries_a_mark_of_its_state():
+    for path, pattern, last in (
+        (FA1_MD, r"^## 6\. Flagged\n", 11),
+        (BOARD_MD, r"^## 6\. Flagged\n", 8),
+    ):
+        items = flagged_items(path, pattern)
+        assert list(items) == [f"F-{n}" for n in range(1, last + 1)], path.name
+        unmarked = [i for i, title in items.items() if not MARK.search(title)]
+        assert unmarked == [], (path.name, unmarked)
+
+
+def headings(path):
+    """The section numbers a record's headings carry, such as 2, 2.4 or 7."""
+    return set(
+        re.findall(
+            r"^#{2,4} (\d+(?:\.\d+)?)\.? ", path.read_text(encoding="utf-8"), flags=re.MULTILINE
+        )
+    )
+
+
+def section_body(path, number):
+    text = path.read_text(encoding="utf-8")
+    m = re.search(
+        rf"^#{{2,4}} {re.escape(number)}\.? .*?(?=^#{{2,4}} \d|\Z)", text, re.MULTILINE | re.DOTALL
+    )
+    return m[0] if m else ""
+
+
+def readme_rows():
+    for line in README_MD.read_text(encoding="utf-8").splitlines():
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if re.fullmatch(r"\d\d:\d\d.*", cells[0]) and len(cells) >= 3:
+            yield cells[0], cells[1], cells[2]
+
+
+def cited_sections(stated):
+    """(file, section number) for each 'file.md section(s) a, b to c' in a Stated cell."""
+    for m in re.finditer(
+        r"`([\w-]+\.md)` sections? ([\d., a-z]+?)(?= \(|;|$|,? and \w+\.md|\))", stated
+    ):
+        for n in re.findall(r"\d+(?:\.\d+)?", m[2]):
+            yield m[1], n
+
+
+def test_each_section_the_readme_stated_column_cites_exists_in_the_cited_record():
+    cites = [(t, f, n) for t, _, st in readme_rows() for f, n in cited_sections(st)]
+    assert len(cites) > 45, len(cites)
+    missing = [
+        (t, f, n)
+        for t, f, n in cites
+        if (LOGICAL / f).is_file() and n not in headings(LOGICAL / f) and f != "spec.md"
+    ]
+    assert missing == []
+
+
+def test_the_readme_rows_on_time_cite_sections_that_speak_of_a_clock_or_of_time():
+    rows = [(t, d, st) for t, d, st in readme_rows() if re.match(r"19:(2[3-9]|31)", t)]
+    assert len(rows) == 6, [t for t, _, _ in rows]
+    for t, _, st in rows:
+        cited = [(f, n) for f, n in cited_sections(st) if (LOGICAL / f).is_file()]
+        if t == "19:26":  # cites the scope and the tank example, no record's section
+            continue
+        assert cited, t
+        for f, n in cited:
+            assert re.search(r"clock|time|temporal", section_body(LOGICAL / f, n), re.IGNORECASE), (
+                t,
+                f,
+                n,
+            )
+        assert {f for f, _ in cited} == set(re.findall(r"`([\w-]+\.md)`", st)), (
+            t,
+            "a file with no section",
+        )
+
+
+def test_the_physical_level_items_are_listed_by_id_in_section_7_and_flagged_in_section_8():
+    secs = sections()
+    listed = dict(re.findall(r"^- \*\*(P-\d+)\.\s*(.+?)\*\*", secs["7"], flags=re.MULTILINE))
+    assert list(listed) == ["P-1", "P-2", "P-3", "P-4"], listed
+    body = secs["7"]
+    clock = re.search(r"^- \*\*P-1\..*", body, flags=re.MULTILINE).group()
+    assert re.search(r"clock", clock) and "stale test" in clock and "past_deadline" in clock
+    assert "check_up_due" in clock and "re-check" in clock and "staleness bound" in clock
+    tol = re.search(r"^- \*\*P-2\..*", body, flags=re.MULTILINE).group()
+    assert "tolerance" in tol and "inform-only" in tol and "crew-stations.md" in tol
+    assert "unguessable" in re.search(r"^- \*\*P-4\..*", body, flags=re.MULTILINE).group()
+    assert "per row" in re.search(r"^- \*\*P-3\..*", body, flags=re.MULTILINE).group()
+    flagged = secs["8"]
+    for pid in ("P-1", "P-2", "P-3"):
+        assert pid in flagged, pid

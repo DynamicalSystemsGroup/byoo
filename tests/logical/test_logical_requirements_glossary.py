@@ -180,10 +180,15 @@ def test_every_scope_requirement_is_served_or_excused_with_a_reason(data):
 
 def test_every_fa1_test_of_the_records_is_named_by_a_requirement(data):
     names = rq.fa1_test_names()
-    assert len(names) == 17, names
+    assert len(names) == 21, names
     named = {t.split("::")[-1] for fr in data["requirements"] for t in rq.tests_of(fr)}
-    named |= {k for k, carried in rq.FA1_IMPLEMENTED.items() if set(carried) <= named}
     assert [n for n in names if n not in named] == []
+
+
+def test_every_test_that_fa1_names_in_any_section_exists():
+    nodes = {n.split("::")[-1] for n in rq.test_nodes()}
+    assert len(rq.fa1_test_names(whole=True)) >= len(rq.fa1_test_names())
+    assert [n for n in rq.fa1_test_names(whole=True) if n not in nodes] == []
 
 
 def test_a_statement_that_names_a_tool_or_has_no_shall_is_found(data):
@@ -337,14 +342,6 @@ def test_the_new_terms_of_fa1_section_7_and_the_option_names_are_defined(terms):
     assert "`records`" in option["meaning"] and "`sensed_for`" in option["meaning"]
     latency = next(t for t in terms["terms"] if t["term"] == "latency")
     assert "Hooks.latency" in latency["meaning"] and "cost" not in latency["term"]
-
-
-def test_every_fa1_test_that_exists_under_another_name_is_carried_by_tests_that_exist(data):
-    nodes = {n.split("::")[-1] for n in rq.test_nodes()}
-    for intended, carried in rq.FA1_IMPLEMENTED.items():
-        assert intended not in nodes and set(carried) <= nodes, intended
-    named = {t.split("::")[-1] for fr in data["requirements"] for t in rq.tests_of(fr)}
-    assert all(set(carried) <= named for carried in rq.FA1_IMPLEMENTED.values())
 
 
 def test_the_glossary_markdown_equals_the_generated_text(terms):

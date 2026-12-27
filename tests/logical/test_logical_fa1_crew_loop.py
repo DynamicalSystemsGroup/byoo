@@ -15,13 +15,17 @@ the considering result, and it does for a control that considers and then choose
 
 Drift moves a record between a step's observation and its landing, so a permit that relied on it goes stale (spec 4.2).
 The interval therefore passes in a read, whose permit relies on no record; a test shows the landing that does not.
+Drift acts between rounds in this run, never on the landing's own step: an inform-only rule's estimate reads enter the
+permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
+index would stale every landing, a livelock of the actuator path. The physical level owns that remedy (a staleness
+tolerance for continuous variables, or estimate reads kept out of the stale test for inform-only).
 """
 
 from __future__ import annotations
 
 import itertools
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 
 import pytest
@@ -55,19 +59,6 @@ class Rig:
         return {"actor": who, "verdict": PERMIT if who else refused}
 
 
-class CountingActuator(bd.Actuator):
-    """land, bound to the plant, counting the outcomes it answers."""
-
-    def __init__(self, *a, **kw):
-        super().__init__(*a, **kw)
-        self.answers = []
-
-    def land(self, i):
-        out = super().land(i)
-        self.answers.append(out["answer"] and out["answer"].kind)
-        return out
-
-
 def world(*, drift=True, depart=True, seed=7, state=None):
     return bd.emulated_world(
         {KEY: START} if state is None else state,
@@ -91,7 +82,8 @@ class Run:
     def __init__(self, plant, decl=None, monkeypatch=None):
         self.plant = plant
         self.decl = decl or tu.tuning()
-        self.actuator = CountingActuator(self.decl, plant)
+        self.actuator = bd.Actuator(self.decl, plant)
+        self.answers = []
         self.binding = bd.bind(
             self.decl,
             plant,
@@ -124,6 +116,8 @@ class Run:
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         self.steps.append((draft, v))
+        out = v["land.answer"]
+        self.answers.append(out and out.kind)  # the outcomes land answers, read off the step's port
         return v
 
     # the operator's instruments and knobs
@@ -316,7 +310,7 @@ def test_the_run_is_simulator_bound_and_landed_writes_depart_from_the_declared_o
     run, strategy = play(3)
     bd.assert_simulator(run.binding)
     assert run.binding.mode == "simulator" and run.binding.real_source is None
-    landed = [a for a in run.actuator.answers if a == "landed"]
+    landed = [a for a in run.answers if a == "landed"]
     assert landed  # the strategy did land adjustments
     assert any(c is not None for c in strategy.chosen)
     # the plant took the declared setting only within the bound: re-run the last landing alone
@@ -350,11 +344,30 @@ def test_a_landing_on_a_drifting_step_is_stale_so_the_interval_passes_in_a_read(
     run = Run(world(depart=False))
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very step that lands
-    assert run.actuator.answers[-1] == "stale"
+    assert run.answers[-1] == "stale"
     assert isinstance(v["decide.decision"], Permit)
     assert run.plant.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet step the same landing goes through
-    assert run.actuator.answers[-1] == "landed" and run.plant.values()[KEY] == 5.0
+    assert run.answers[-1] == "landed" and run.plant.values()[KEY] == 5.0
+
+
+def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
+    """MAJOR 4: with no rule the landing on a drifting step goes through; under inform only it goes stale."""
+    ruled = Run(world(depart=False))
+    v = ruled.adjust(5.0, tick=True)
+    assert v["decide.decision"].reads["tokens"] == {
+        KEY: 1
+    }  # the estimate reads the setting's record
+    assert ruled.answers[-1] == "stale"
+    bare = tu.tuning()
+    bare = replace(
+        bare,
+        actions=tuple(replace(a, rule=None) if a.name == "adjust" else a for a in bare.actions),
+    )
+    open_ = Run(world(depart=False), bare)
+    v = open_.adjust(5.0, tick=True)
+    assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
+    assert open_.answers[-1] == "landed"
 
 
 # The measured loss follows the choice.
@@ -444,9 +457,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert sum(getattr(v["reply.result"], "processed", None) is not None for _, v in steps) == 5
     # the landed action and the measurement fed back
     adjusted = sum(c is not None for c in mine.chosen)
-    assert (
-        run.actuator.answers.count("landed") == adjusted + 5
-    )  # the adjustments, and each measurement
+    assert run.answers.count("landed") == adjusted + 5  # the adjustments, and each measurement
     measures = [n for n, (d, _) in enumerate(steps) if d.action == A_Y]
     assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
     assert run.x["held"].y[0] is not None

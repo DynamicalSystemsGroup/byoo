@@ -18,7 +18,7 @@ flowchart LR
         plant(("plant<br/>systems, sensors, actuators"))
         dist{{"disturbance input<br/>slot · unassigned<br/>boundary: world"}}
     end
-    req -- "credential: Credential (W-1)" --> ident
+    req -- "credential: Credential<br/>(W-1)" --> ident
     req -- "draft: Draft (W-2)" --> intake
     intake -- "verdict, proposal" --> ident
     ident -- "verdict, actor" --> obs
@@ -35,10 +35,12 @@ flowchart LR
     land -- "permitted writes" --> plant
     plant -- "observation, reports" --> obs
     dist -- "disturbance: Disturbance (W-37)" --> land
+    subgraph earlier ["an earlier step"]
+        p2["reply<br/>earlier step"]
+    end
     subgraph prev ["step n−1"]
         p0["land<br/>previous step"]
         p1["advance<br/>previous step"]
-        p2["reply<br/>previous step"]
     end
     p0 -. "world: world → world: World" .-> obs
     p0 -. "world: world → world: World" .-> land
@@ -50,9 +52,10 @@ flowchart LR
     classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
     class p0,p1 previous
     class p2 previous
+    style earlier fill:#fafafa,stroke:#999999,stroke-dasharray:4 2
+    p2 -. "CL-4: result → result_α: Result, from an earlier step" -..-> req
     p1 -. "CL-1: held → held: Held, from n′ − 1" .-> le
     p0 -. "CL-2: world → world: World, from n′ − 1" .-> le
-    p2 -. "CL-4: result → result_α: Result, from an earlier step" .-> req
     classDef world fill:#fff7e0,stroke:#97652b
     class plant world
     style operators fill:#f4f4fb,stroke:#7777aa

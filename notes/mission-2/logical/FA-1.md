@@ -4,7 +4,7 @@
 |---|---|
 | **Status** | WP14d, deliverable D-10 (`work-packages/WP14d-scope-of-work.md`, section "Functional amendment FA-1"). Draft until WP14d is accepted |
 | **What it is** | The functional amendment FA-1: the changes to `notes/mission-2/functional/spec.md` and `requirements.yaml` that read, write and execute make, recorded beside WP14c's records, which stay untouched (19:18) |
-| **Source of truth** | The scope's FA-1 section (three items, invariants I-1 to I-5, the additions list) and the rulings of 18:16 to 18:41, 19:18 and 19:39 in `work-packages/WP14d-decisions.md`. Nothing here goes beyond the additions list; what might is under Flagged (section 6) |
+| **Source of truth** | The scope's FA-1 section (three items, invariants I-1 to I-5, the additions list) and the rulings of 18:16 to 18:31 in `work-packages/WP14c-decisions.md` and of 18:32 to 18:41, 19:18 and 19:39 in `work-packages/WP14d-decisions.md`. Nothing here goes beyond the additions list; what might is under Flagged (section 6) |
 | **Encoded by** | `spec/logical/` (the subtypes) and `tests/logical/` (the `test_logical_fa1_*` list of section 2) |
 | **Symbols** | Those of `notes/mission-2/functional/glossary.yaml`; the new terms are in section 5, for D-7 |
 
@@ -38,7 +38,7 @@ Each is a tool call, afforded by stage ($\mathrm{Aff}_P$), granted by role ($\Ga
 |---|---|---|---|---|
 | **Write** | today's actions (spec 1.4) | a landing | the decision with the answer | $\mathrm{Wr}(a, p)$, within the scope |
 | **Read** | a lookup of what is held | nothing | at once | nothing |
-| **Execute** | kicks off a processor's run | a processor's run | at once or later, at a cost the class declares | nothing to the domain (I-2) |
+| **Execute** | kicks off a processor's run | a processor's run | at once or later, at a latency the class declares (the scope's "cost"; `Hooks.latency`) | nothing to the domain (I-2) |
 
 - A read may be of positions, versions, $y$, or the listing. It is $\Lambda$'s query form (spec 4.10), which closes gap G-11. Its rows gain $\mathrm{Rel}_a$'s values: the seat's panel.
 - An execute may read what a read may. A long-running processor holds its job; the result comes back through a later execute that asks that processor, via W-54. byoo stores no job results (18:35). The processors are hosted by the custodian (scope G1).
@@ -63,14 +63,14 @@ The row "read as" is the amendment's mapping of hooks to blocks; the additions l
 
 ## 2. Invariants, and the check that holds each
 
-Each check is a test in `tests/logical/`, named `test_logical_fa1_*`. The units that write them follow this list. Tests T-1 to T-17 are numbered once; a test may serve one invariant and one requirement (R-8, R-9, R-16) of the scope.
+Each check is a test in `tests/logical/`, named `test_logical_fa1_*`. The units that write them follow this list. Tests T-1 to T-17 are numbered once (T-2, T-16 and T-17 are each carried by more than one test); a test may serve one invariant and one requirement (R-8, R-9, R-16) of the scope.
 
 ### I-1. Forecasts and analysis affect decisions; only their values are held apart from the measured (10:27, 18:37)
 
 No processor result is written as a measurement or observation, and only $a_y$ writes $y$. Results reach decisions through declared checks (as the rule reads $\Delta$) and the operators (listing, execute results, CL-4); W-55 records them.
 
 - T-1 `test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance`: on the built step, no wire typed Processed or Estimate targets decide, land or advance (structural, as FR-28's wiring).
-- T-2 `test_logical_fa1_an_execute_never_writes_y_or_the_domain`: after any execute or considering, in each reduced example, $y$, $\xi$ and $\sigma$ are those of a run with no such call, except the step index and the record.
+- T-2 `test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters` and `test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example`: after any execute or considering, in each reduced example, $y$, $\xi$ and $\sigma$ are those of a run with no such call, except the step index and the record.
 - T-3 `test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check`: a declared rule that reads $\Delta$ changes decide's verdict; with no such rule, the same execute changes no verdict.
 - T-4 `test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose`: a logging rule naming the decision kind, or the verbose mode, persists the Processed that informed the action (CON-20); neither, nothing is persisted.
 
@@ -99,8 +99,8 @@ No processor result is written as a measurement or observation, and only $a_y$ w
 - T-13 `test_logical_fa1_the_panel_is_the_union_of_rel_over_granted_actions`: per role and stage; an override of $\mathrm{Rel}_a$ replaces the default (R-7); the default is guards' reads (with $y$ where a condition reads it), writes and positions, and for $a_y$ it includes $y$.
 - T-14 `test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute`: W-54 and W-55 are present in every class with a metric part or an execute, and absent only when both are null; W-25 and W-26 present with an execute even where C-K4's binding and C-K3 are null, and absent in the minimal class.
 - T-15 `test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check`: Processed and Listing abstract; the widened OracleInputs, RawLosses, listing rows and Result keep their tiers; a block uses no type of a tier farther out.
-- T-16 `test_logical_fa1_the_estimate_is_computed_for_any_considered_action`: considering one or several candidates returns $\hat L$ and $\Delta$ as the step computes them under a rule, and by spec 2.3's formula otherwise (R-9), and reaches reply on W-54, and raise events on W-55 and W-31.
-- T-17 `test_logical_fa1_the_loop_closes_through_the_crew`: a scripted operator reads, considers, chooses and lands over a simulator-bound run; the measured loss follows (R-16). The execute's results move no state except through the operator's landed proposals.
+- T-16 `test_logical_fa1_considering_one_candidate_returns_its_estimate_alone` and `test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_order`: considering one or several candidates returns $\hat L$ and $\Delta$ as the step computes them under a rule, and by spec 2.3's formula otherwise (R-9), and reaches reply on W-54, and raise events on W-55 and W-31 (`test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55` and `test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose`).
+- T-17 `test_each_cycle_shows_the_order_interval_read_consider_land_measure` and `test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back` (both in `tests/logical/test_logical_fa1_crew_loop.py`): a scripted operator reads, considers, chooses and lands over a simulator-bound run; the measured loss follows (R-16). The execute's results move no state except through the operator's landed proposals.
 
 ## 3. What FA-1 amends
 
@@ -176,7 +176,7 @@ The tier of a wire is that of its type, by spec 4.2's tier rule (a block uses on
 
 The additions list adds no block. The count of blocks stays twenty (FR-46).
 
-The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Condition.y`, `Action.valid` and the `derive` callables (`EventKind.derive`, `LogRule.derive`) are parts of the hooks pattern and of the functional declarations, not additions to FA-1's list. The other public fields of the declaration classes are the functional declarations' own: `Action.params` is $P_a$, `Condition.fn` is the condition's map $\varphi$, `Loss.beta` and `Loss.eps` are a loss's input names and its tolerance, and `Action.valid` checks the parameters' values ($X_k$).
+The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Condition.y` and the `derive` callables (`EventKind.derive`, `LogRule.derive`) are parts of the hooks pattern and of the functional declarations, not additions to FA-1's list. The other public fields of the declaration classes are the functional declarations' own: `Action.params` is $P_a$, `Condition.fn` is the condition's map $\varphi$, `Loss.beta` and `Loss.eps` are a loss's input names and its tolerance, and `Action.valid` checks the parameters' values ($X_k$).
 
 ## 5. New terms, for the glossary (D-7)
 
@@ -187,7 +187,7 @@ The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Conditio
 | action kind | | write, read or execute: what an action is expected to do; each is a tool call |
 | write action | | an action that changes the state: today's actions |
 | read action | | a lookup of what is held; starts nothing, returns at once, writes nothing; the listing is its query form |
-| execute action | | an action that kicks off a processor's run; its result comes at once or later, at a cost the class declares; writes nothing to the domain |
+| execute action | | an action that kicks off a processor's run; its result comes at once or later, at a latency the class declares (the scope's "cost"; `Hooks.latency`); writes nothing to the domain |
 | considering | | an execute over one candidate action or several, returning each one's result to inform the choice |
 | processor | | the bound code a processor pattern runs, hosted by the custodian; any oracle |
 | processor pattern | | a processor named by its hooks, with generic types; the metric is one filling |
@@ -207,18 +207,19 @@ The declaration fields `Hooks.metric`, `Hooks.reads`, `Hooks.latency`, `Conditio
 
 ## 6. Flagged
 
-Nothing below is added. Each needs a ruling or a decision at the logical level.
+Nothing below is added. Each carries its state: resolved or ruled (with the ruling), or open.
 
-- **F-1. The cost of an execute.** FA-1 item 2 says an execute's result comes at once or later at a cost the class declares. The additions list has no declaration for that cost. Either it is part of the execute's hooks, or it is not declared in FA-1.
-- **F-2. Where a candidate set is declared.** Considering takes one candidate or several; which declaration carries the set is not on the additions list. Reading it as the execute's parameters $P_a$ needs a parameter value that is a set of proposals; the widened types name OracleInputs, RawLosses, the listing's rows and Result, not Draft or Proposal.
-- **F-3. The hooks' blocks.** The additions list names no block for when, scope, process and interpret. Section 1.3's mapping (the existing checks; loss inputs; oracle calls; loss evaluation) is this amendment's reading, from "the metric blocks are its components"; whether `processed` is a port of loss evaluation or of a distinct block is open. A new block is not proposed.
-- **F-4. W-25 and W-26 in a minimal class with an execute.** The amendment makes them present with an execute, which conflicts with wiring rule 2 and with the minimal class's removal of them. The rule's amendment is stated in 3.1 but not added to the additions list's sections beyond 4.3; the wire count of FR-46 ("47") becomes conditional.
-- **F-5. Node for `processed`.** Section 5.3 has no node for Processed. This record puts it on N-15 widened; a distinct node is the alternative, and the node count of 5.1 (26 templates) changes with it.
-- **F-6. Where read and execute events belong.** A read and an execute name a case or not: a lookup of positions, or of the listing, names no case, like the measurement (DEP-20), and its landing event's partition is open, as is a refused one's.
-- **F-7. Default $\mathrm{Rel}_a$ and $y$ (ruled).** The default includes $y$ where a guard's condition reads it under C-K4, and for $a_y$ (PM default of 26 Dec, last row of `work-packages/WP14d-decisions.md`). What remains open: a declared $\mathrm{Rel}_a$ that names $y$ with no condition reading it is not a check, so W-20 is absent, and whether such a read passes through observe's `last` or by another path is not fixed by the list.
-- **F-8. Name of the new subsection.** The scope says "a subsection beside 4.6"; "4.6a" is a working name here, and spec 4.6 itself is unchanged.
-- **F-9. Name clash.** `spec.md` 7.1 speaks of "the mission's amendments (D-10)" meaning WP14c's D-10; WP14d's D-10 is this record. No change is proposed; D-9 may rename one.
-- **F-10. Execute's landing without a case.** An execute of no case or of a placeless proposal at $\varnothing$ reads the stage $\varnothing$ for its grants, as the measurement does; the list gives no rule for this.
+- **F-1. The cost of an execute (resolved: `Hooks.latency`, 26 Dec 23:30 (3)).** FA-1 item 2 says an execute's result comes at once or later at a latency the class declares (the scope's "cost"; `Hooks.latency`). The additions list has no declaration for that cost. Either it is part of the execute's hooks, or it is not declared in FA-1.
+- **F-2. Where a candidate set is declared (resolved: the execute's parameters, 26 Dec 21:35 (2)).** Considering takes one candidate or several; which declaration carries the set is not on the additions list. Reading it as the execute's parameters $P_a$ needs a parameter value that is a set of proposals; the widened types name OracleInputs, RawLosses, the listing's rows and Result, not Draft or Proposal.
+- **F-3. The hooks' blocks (resolved: section 1.3's mapping, 26 Dec 21:35 (3)).** The additions list names no block for when, scope, process and interpret. Section 1.3's mapping (the existing checks; loss inputs; oracle calls; loss evaluation) is this amendment's reading, from "the metric blocks are its components"; settled: `processed` is a port of loss evaluation (21:35 (3)). A new block is not proposed.
+- **F-4. W-25 and W-26 in a minimal class with an execute (resolved: present, `step.minimal(execute=True)`, section 7).** The amendment makes them present with an execute, which conflicts with wiring rule 2 and with the minimal class's removal of them. The rule's amendment is stated in 3.1 but not added to the additions list's sections beyond 4.3; the wire count of FR-46 ("47") becomes conditional.
+- **F-5. Node for `processed` (open: N-15 widened, no new node).** Section 5.3 has no node for Processed. This record puts it on N-15 widened; a distinct node is the alternative, and the node count of 5.1 (26 templates) changes with it.
+- **F-6. Where read and execute events belong (resolved: the existing landing event, no partition without a case; 26 Dec 22:29).** A read and an execute name a case or not: a lookup of positions, or of the listing, names no case, like the measurement (DEP-20), and its landing event's partition is open, as is a refused one's.
+- **F-7. Default $\mathrm{Rel}_a$ and $y$ (ruled for the default; the declared-$\mathrm{Rel}_a$ case is open).** The default includes $y$ where a guard's condition reads it under C-K4, and for $a_y$ (PM default of 26 Dec 21:35 (5), `work-packages/WP14d-decisions.md`). What remains open: a declared $\mathrm{Rel}_a$ that names $y$ with no condition reading it is not a check, so W-20 is absent, and whether such a read passes through observe's `last` or by another path is not fixed by the list.
+- **F-8. Name of the new subsection (open: "4.6a" is a working name).** The scope says "a subsection beside 4.6"; "4.6a" is a working name here, and spec 4.6 itself is unchanged.
+- **F-9. Name clash (open).** `spec.md` 7.1 speaks of "the mission's amendments (D-10)" meaning WP14c's D-10; WP14d's D-10 is this record. No change is proposed; D-9 may rename one.
+- **F-10. Execute's landing without a case (resolved: section 7, "No case"; 26 Dec 21:35 (4)).** An execute of no case or of a placeless proposal at $\varnothing$ reads the stage $\varnothing$ for its grants, as the measurement does; the list gives no rule for this.
+- **F-11. Considering reveals the estimate for candidates beyond the actor's grants (ruled in section 7, accepted by the PM).** Because the expected-loss execute checks neither a candidate's affordance nor its grant (section 7), the actor's information set exceeds $\mathrm{Panel}(\alpha, s)$, which is $\mathrm{Rel}_a$ over the *granted* actions: a worker who considers `approve` learns its $\Delta$. This is an information-structure consequence, accepted. The actor's loss estimate of an ungranted candidate is its own view of the state and writes nothing (I-2, I-4); granting is unchanged. A seat that wants candidates filtered to its grants chooses them itself.
 
 ## 7. Decisions taken in implementation
 
@@ -228,7 +229,7 @@ Taken by WP14d-U8a (reads, `spec/logical/listing.py`); each is inside the additi
 - **A read takes the existing outcome that writes nothing.** The systems answer `no write` (already in `LANDED`), so the landing event is the step's existing `landing` event, recorded by a rule naming `landing` or by the verbose mode and otherwise not. Advance applies no tau to a read, so no case moves and `y` is held; `n` still counts the action. Only an action-triggered E_P event can name a read: no stage changes and no variable lands.
 - **A read may name no case** (default 4 of the PM row): intake does not require the case held, the role check reads the empty position, and the state check needs no scope or tau. Its listing is whole; a read of a case is filtered to that case's rows and the rows of no case (the measurement's).
 - **Observe reads Rel_a for a class that declares a read.** The sensors' reads (`ClassDecl.reads`, `records`) gain the K variables of Rel_a only then, so a class with no read keeps the reads it had and the reduced examples still equal the functional ones port for port.
-- **Listing evaluation is `logical.listing.evaluate(binding, state, credential)`.** It reads the bound `identify` and `observe` slots, so `board` returns a `Declared` binding (a `LoopBinding` that keeps its declarations). A row is for each case's action that Aff_P affords and the actor's roles hold, with the parameters' names and the Rel_a values; Aff_S is not read, since it depends on parameter values (G-11). `reply` is the base's, extended: with `listing` fed and a permit it returns the rows filtered to the proposal; otherwise the plain decision with the answer. `run_with_listing` and `run_read` are one slice of the loop, with CL-5 fed.
+- **Listing evaluation is `logical.listing.evaluate(binding, state, credential)`.** It reads the bound `identify` and `observe` slots, so `board` returns a `Declared` binding (a `LoopBinding` that keeps its declarations). A row is for each case's action that Aff_P affords and the actor's roles hold, with the parameters' names and the Rel_a values; a row is the step's check of the action proposed with no parameter values (G-11), so its verdict reflects Aff_S, which observe computes for that proposal, and its warnings and estimate are the state check's and the rule's (none where the write values come from parameters). `reply` is the base's, extended: with `listing` fed and a permit it returns the rows filtered to the proposal; otherwise the plain decision with the answer. `run_with_listing` and `run_read` are one slice of the loop, with CL-5 fed.
 - **Not covered by U8a:** T-1 to T-4, T-6, T-14 to T-17 (executes, processors, W-54 and W-55), and the considering half of T-9 and the execute half of T-7: U8b, below. T-17 (the crew loop) is a later unit's.
 
 Taken by WP14d-U8b (executes, `spec/logical/processors.py`); each is inside the additions list and the PM defaults of 26 Dec, and none adds a block, wire, type or tier.
@@ -249,4 +250,4 @@ Taken by WP14d-U8c2 (review findings); each is inside the additions list, and no
 - **Board configuration options, not additions.** `ClassDecl.rule_reads`, `role_reads`, `token_reads`, `not_evaluated`, `measurement_case`, `records`, `sensed_for` and `sigma_reads` are board configuration options for behaviours of the base components, each with the base behaviour as its default. They are outside FA-1's additions list, and they are not blocks, wires, types or tiers. They exist because R-2 holds the reduced examples to the functional examples' exact outputs, so each example's departure from the base behaviour is a declared option and not a different component. They are glossary terms (D-7) and are listed in D-9 as the price of R-2 (PM ruling, 26 Dec 23:30). `sigma_reads` is `"all"` or `"case"`: which positions the checks' permits read, every held position or the proposal's case only; the base behaviour is `"all"` (PM ruling, 27 Dec 00:10).
 - **`Hooks.latency`, not `cost`.** An execute's declared latency is `"immediate"` or `"later"`; it was first named `cost`, which clashes with the functional glossary's alias `cost` of the loss, and is renamed (PM ruling, 26 Dec 23:30). It resolves F-1 above.
 - **The listing rides on any permit, on the state before the step.** Listing evaluation reads the state before the step. A permitted write returns the rows as they stood before its landing, and a permit that does not land (the systems' answer is not a landing) still returns the rows. A measurement proposal, which names no case, gets the whole listing. Each statement has one pinning test in `test_logical_fa1_invariants.py`.
-- **F-11 (ruled, accepted by the PM).** A candidate's affordance and guards are not checked by the expected-loss execute: the estimate follows the formula for any write action on a held case.
+- **F-11 (ruled, accepted by the PM; resolves section 6's F-11).** A candidate's affordance and guards are not checked by the expected-loss execute: the estimate follows the formula for any write action on a held case. Its information-structure consequence, an actor's estimate of candidates beyond its grants, is recorded in section 6.

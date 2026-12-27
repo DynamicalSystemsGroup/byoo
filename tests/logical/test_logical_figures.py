@@ -185,9 +185,7 @@ def test_the_loop_shows_the_operators_the_step_and_the_world():
 
 def test_the_gds_figure_is_gds_viz_of_the_verified_spec():
     spec, _ = build(STEP)
-    assert TEXT["gds-spec.mmd"].endswith(gds_viz.spec_to_mermaid(spec) + "\n") or (
-        gds_viz.spec_to_mermaid(spec) in TEXT["gds-spec.mmd"]
-    )
+    assert TEXT["gds-spec.mmd"].endswith(gds_viz.spec_to_mermaid(spec) + "\n")
 
 
 def test_the_translation_keeps_every_block_and_wire():
@@ -214,3 +212,15 @@ def test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal
     ]
     for n in names:
         assert TEXT[n].startswith("---\ntitle:") and "flowchart LR" in TEXT[n]
+
+
+def test_the_loop_labels_break_before_the_id_and_the_reply_stub_has_its_own_frame():
+    loop = TEXT["loop.mmd"]
+    assert "credential: Credential<br/>(W-1)" in loop
+    assert 'subgraph earlier ["an earlier step"]' in loop
+    prev = loop.split('subgraph prev ["step n−1"]')[1].split("\n    end")[0]
+    assert "reply" not in prev
+
+
+def test_the_cl4_link_is_long_so_its_label_clears_the_operators_title():
+    assert 'Result, from an earlier step" -..-> req' in TEXT["loop.mmd"]
