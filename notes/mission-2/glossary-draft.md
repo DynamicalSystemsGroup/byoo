@@ -10,13 +10,13 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 
 **Two principles for every game.**
 1. **Make the right way the easy way.** What is right comes from governance. The game makes it the path of least resistance for players.
-2. **As simple as possible, but no simpler.** The goal is the behaviour that results, not the model. The simplest world model that produces the desired behaviour is the one to build, and the model's fidelity is not itself an objective. A legible, interpretable game is easier to govern, and so more legitimate.
+2. **As simple as possible, but no simpler.** The goal is the regularity of aggregate behaviour that results, not the model. The simplest world model that produces the desired behaviour is the one to build, and the model's fidelity is not itself an objective. A legible, interpretable game is easier to govern, and so more legitimate.
 
 **Three layers, three anchors.** Each term belongs to the layer whose readers use it. The theory grounds the software and the guidance, but no user has to learn it:
 
 | Layer | The game as | Anchor | Who needs it |
 |---|---|---|---|
-| **Mission** | played by a team of humans and agents, toward goals, at a fieldsite | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
+| **Mission** | played by a team of humans and agents at a fieldsite, toward several goals that compete and are met well enough, not maximised: often a constraint satisfaction problem | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
 | **Game** | built and run, across the whole V | AI engineering: MCP servers, harnesses, executable specifications | the game designer and the custodian, with working competency, not deep expertise |
 | **Dynamics** | analysed: a dynamic game with a potential, and what its rules guarantee when players cooperate, when some do not, and when the fieldsite pushes back | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
 
@@ -37,7 +37,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **game** | A set of rules, a world model and measures, put together by a game designer, adopted by governance, and run on a custodian's provision. Each adopted version is a **game version** | `Game` in code. The thread of the documentation | configured design, concrete class |
 | **game in play** | A game together with its players. What is governed is its behaviour over time | The system of interest | organisation (in its arena sense) |
 | **fieldsite** | The real setting a game in play is overlaid on: the organisation, its people and practices, the work, and the world. It is surveyed before the game is designed, and the game touches it only through hookups | Closer to Ostrom's field studies; the systems engineering word is *operational environment* | environment, world |
-| **goals** | What governance wants the game in play to achieve in its fieldsite | | objectives (at this layer) |
+| **goals** | What governance wants the game in play to achieve at its fieldsite. There are usually several, and they compete. They are balanced and **satisficed** (met well enough, within limits), not one of them maximised | Often a constraint satisfaction problem | objectives (at this layer) |
 | **stakeholder** | Anyone the game in play affects. The four roles are stakeholders, and so are those affected by its outcomes | | |
 | **play** | The moves players make and the changes they cause, step by step. Fast | | interaction, behaviour |
 | **revision** | A change to a game, written, adopted and released through configuration management. It produces a new game version. Slow | Ostrom's collective-choice level (*Governing the Commons*, 1990) | rule change, governance action |
@@ -69,7 +69,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 | **laws of motion** | How the state of play changes: in response to an action, and on its own as the fieldsite moves | Part of the world model. The plant's dynamics | (lost) |
 | **rules** | Which actions are allowed, by whom, at which stage of play, and under what conditions: stages, actions, transitions and guards. Required | Rules-in-form. In the dynamics layer, the allowed actions | process ontology |
 | **roles** | Which positions players can take, and how a player's claims map to them | The socket where operators and agents may be separated | |
-| **metrics** | Named measures over the state of play. Each is a loss, lower is better, and together they are the game's potential | Measures of performance | losses |
+| **metrics** | Named measures over the state of play. Each is a loss (lower is better), usually with a level that counts as good enough. Together they are the game's potential | Measures of performance | losses |
 | **tracking** | What the game records about its own play: which events, with which fields | | logging policy |
 | **coupling** | A rule where two sockets meet. Six, each with a default: **grants** (roles and rules), **condition reads** (rules and world model: what each guard reads and each action writes; required), **metric bindings** (world model and metrics), the **descent rule** (rules and metrics), **rule tracking** and **world tracking** (tracking with rules or world model) | | secondary socket, coupling policy, C-K1 to C-K6 |
 | **descent rule** | How an action must move the metrics: elementwise (no metric may rise), directional, or inform only | Where a guarantee comes from | |
@@ -110,7 +110,7 @@ Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his 
 
 | Term | Definition | Notes | Replaces |
 |---|---|---|---|
-| **potential** | The metrics taken together, as one quantity that play should not increase | Marden and Shamma | |
+| **potential** | The metrics taken together, as one quantity that play should not increase. Low enough is the aim, not a single optimum | Marden and Shamma | |
 | **allowed actions** | The actions the rules permit in a given state of play | *Protocols and Institutions*: admissible actions | |
 | **guarantee** | A property the rules keep, whatever allowed action a player takes: here, that the potential does not rise | Designed; compare *regularity*. A Lyapunov argument | institution (designed) |
 | **adversarial player** | A player who acts against the goals while staying within the rules | The guarantees cover such players, because they hold for every allowed action | |
