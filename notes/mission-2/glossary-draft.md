@@ -4,7 +4,9 @@ Fresh draft, 27 Dec 2026, 11:14. It accounts for the chief engineer's rulings an
 
 ## What byoo does
 
-**byoo overlays a potential game onto a fieldsite to coordinate behaviour.** An overlay holds only if it brings working machinery: the procedures participants actually use. The game becomes a governance surface for the fieldsite.
+**byoo is a framework for building an ontology as a game, and putting it into operation, so that participants at a fieldsite take purposive, coordinated action.**
+
+The game is a potential game overlaid onto the fieldsite. An overlay holds only if it brings working machinery: the procedures participants actually use. The game becomes a governance surface for the fieldsite.
 
 Underneath, a game is a distributed control system. It sees the world only through a world model that respects can be observed, and what can be acted upon. A game respects limits of this representation and works effectively and legitimately within those limits.
 
