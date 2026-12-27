@@ -105,14 +105,18 @@ For game designers and custodians.
 
 ## 7. What the rules guarantee
 
-These words appear when someone asks whether a game can be trusted. The theory behind them is available, not required.
+These words appear when someone asks whether a game can be trusted, or what could go wrong. They are plain words for ideas from control and safety engineering, which the crosswalk maps; the theory is available, not required.
 
 | Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **guarantee** | a promise | Something the rules ensure whatever permitted move a player makes, such as that no move worsens the metrics | narrower |
-| **harm bound** | (none) | A limit on how far any player can worsen the metrics while keeping to the rules, whatever it intends | defined |
+| **envelope** | the limits within which something operates safely | The range of play that counts as acceptable: every metric at a good-enough level. Set by governance's goals, encoded by the designer | narrower |
+| **guarantee** | a promise | What the rules ensure, whatever permitted moves players make: that play the game mediates stays within the envelope, and that it tends to return to the envelope if a disturbance knocks it out | narrower |
+| **reach** | what could happen | Every state of play the rules allow from here, whatever players choose. What lies outside the reach cannot happen through play | narrower |
+| **harm bound** | (none) | How far outside the envelope any player can push play while keeping to the rules, whatever it intends: the edge of the reach, measured against the envelope | defined |
+| **sensitivity** | how strongly something responds | How much play changes when something small changes: a reading, a setting of the game, one player's move. A game with low sensitivity is harder to manipulate and easier to trust | same |
+| **hazard** | a source of danger | A state of play outside the envelope that could lead to harm at the fieldsite. The rules are written to keep play away from hazards (Leveson, *Engineering a Safer World*, 2011) | same |
 | **disturbance** | an upset | A failure, shock or attack from the world that pushes play off course | same |
-| **recovery** | getting back to normal | How play brings the metrics back after a disturbance, and how quickly | same |
+| **recovery** | getting back to normal | How play returns to the envelope after a disturbance, and how quickly | same |
 | **pattern** | something that keeps happening | A regularity the ledger shows holding over time | same |
 
 ## 8. Words to avoid

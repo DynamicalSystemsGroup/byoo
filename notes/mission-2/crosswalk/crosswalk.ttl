@@ -19,6 +19,7 @@
 @prefix ie:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/institutional-economics#> .
 @prefix ai:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/ai-engineering#> .
 @prefix ce:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/control-engineering#> .
+@prefix sf:   <https://github.com/DynamicalSystemsGroup/byoo/crosswalk/safety-engineering#> .
 
 # ---------------------------------------------------------------- schemes
 
@@ -26,6 +27,7 @@ byoo:glossary a skos:ConceptScheme ; skos:prefLabel "byoo"@en .
 ie:scheme a skos:ConceptScheme ; skos:prefLabel "institutional economics"@en .
 ai:scheme a skos:ConceptScheme ; skos:prefLabel "AI engineering"@en .
 ce:scheme a skos:ConceptScheme ; skos:prefLabel "control engineering"@en .
+sf:scheme a skos:ConceptScheme ; skos:prefLabel "safety engineering"@en .
 
 # ---------------------------------------------------------------- byoo's concepts
 
@@ -75,14 +77,22 @@ byoo:controllability a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLab
     skos:definition "What the game can change in the world through its actuators, and so what it cannot."@en .
 byoo:metric a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "metric"@en ;
     skos:definition "A measure conditioned to be comparable and used in the game's potential."@en .
+byoo:envelope a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "envelope"@en ;
+    skos:definition "The range of play that counts as acceptable: every metric at a good-enough level."@en .
 byoo:guarantee a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "guarantee"@en ;
-    skos:definition "Something the rules ensure whatever permitted move a player makes."@en .
+    skos:definition "What the rules ensure, whatever permitted moves players make: play stays within the envelope, and tends to return to it after a disturbance."@en .
+byoo:reach a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "reach"@en ;
+    skos:definition "Every state of play the rules allow from here, whatever players choose."@en .
+byoo:sensitivity a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "sensitivity"@en ;
+    skos:definition "How much play changes when something small changes."@en .
+byoo:hazard a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "hazard"@en ;
+    skos:definition "A state of play outside the envelope that could lead to harm at the fieldsite."@en .
 byoo:pattern a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "pattern"@en ;
     skos:definition "A regularity the ledger shows holding over time."@en .
 byoo:harm-bound a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "harm bound"@en ;
-    skos:definition "A limit on how far any player can worsen the metrics while keeping to the rules."@en .
+    skos:definition "How far outside the envelope any player can push play while keeping to the rules."@en .
 byoo:recovery a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "recovery"@en ;
-    skos:definition "How play brings the metrics back after a disturbance, and how quickly."@en .
+    skos:definition "How play returns to the envelope after a disturbance, and how quickly."@en .
 byoo:revision a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "revision"@en ;
     skos:definition "A change to a game, written, adopted and put into use."@en .
 byoo:ledger a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "ledger"@en ;
@@ -245,3 +255,53 @@ ai:tool-result a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "tool r
     skos:scopeNote "What a tool returns to the agent that called it. Like a receipt, it reports what the tool did, not whether the world changed as intended."@en ;
     dct:source "Model Context Protocol specification" ;
     skos:relatedMatch byoo:receipt .
+
+# ---------------------------------------------------------------- control engineering: envelopes and reach
+
+ce:invariant-set a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "invariant set"@en ;
+    skos:scopeNote "A set of states the dynamics never leave; with a Lyapunov function, the error ball. byoo's envelope, with its guarantee that mediated play stays inside."@en ;
+    dct:source "Khalil (2002), Nonlinear Systems" ;
+    skos:closeMatch byoo:envelope .
+ce:flight-envelope a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "flight envelope"@en ;
+    skos:scopeNote "The operating limits within which an aircraft is safe to fly: the everyday source of byoo's word."@en ;
+    dct:source "aerospace usage" ;
+    skos:closeMatch byoo:envelope .
+ce:attractivity a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "attractivity"@en ;
+    skos:scopeNote "States near a set tend toward it. byoo says the game tends to return to the envelope, and calls the return recovery."@en ;
+    dct:source "Khalil (2002)" ;
+    skos:closeMatch byoo:recovery .
+ce:reachable-set a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "reachable set"@en ;
+    skos:scopeNote "Every state reachable from a start under the admissible inputs. byoo's reach, taken over all permitted moves."@en ;
+    dct:source "Zargham and Shorish (2022), Generalized Dynamical Systems: Foundations" ;
+    skos:exactMatch byoo:reach .
+ce:sensitivity a skos:Concept ; skos:inScheme ce:scheme ; skos:prefLabel "sensitivity"@en ;
+    skos:scopeNote "How outputs respond to changes in inputs or parameters, as derivatives or gains. byoo uses the plain sense."@en ;
+    dct:source "Khalil (2002)" ;
+    skos:broadMatch byoo:sensitivity .
+
+# ---------------------------------------------------------------- safety engineering (STAMP and STPA)
+
+sf:hazard a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "hazard"@en ;
+    skos:scopeNote "A system state that, with worst-case environmental conditions, leads to a loss."@en ;
+    dct:source "Leveson (2011), Engineering a Safer World" ;
+    skos:exactMatch byoo:hazard .
+sf:loss a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "loss"@en ;
+    skos:scopeNote "Harm to something stakeholders value. Not byoo's metric (a loss in the machine-learning sense); byoo speaks of harm at the fieldsite."@en ;
+    dct:source "Leveson (2011)" ;
+    skos:relatedMatch byoo:hazard , byoo:metric .
+sf:safety-constraint a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "safety constraint"@en ;
+    skos:scopeNote "A constraint on behaviour that keeps the system out of hazards. In byoo, encoded as rules and guards; the envelope says what they protect."@en ;
+    dct:source "Leveson (2011)" ;
+    skos:closeMatch byoo:rules .
+sf:unsafe-control-action a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "unsafe control action"@en ;
+    skos:scopeNote "A control action that leads to a hazard in some context: given when it should not be, not given, too early or too late, or for too long. byoo's stale test refuses one kind: an actuation whose context changed since it was observed."@en ;
+    dct:source "Leveson (2011)" ;
+    skos:relatedMatch byoo:actuation .
+sf:control-structure a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "control structure"@en ;
+    skos:scopeNote "The hierarchy of controllers, from governance down to the physical process, with their control actions and feedback. byoo's four roles, the game and its hookups form one, without assuming the hierarchy is a chain of command."@en ;
+    dct:source "Leveson (2011)" ;
+    skos:relatedMatch byoo:game , byoo:governance .
+sf:process-model a skos:Concept ; skos:inScheme sf:scheme ; skos:prefLabel "process model"@en ;
+    skos:scopeNote "A controller's model of the process it controls; accidents often follow when it is wrong. byoo's world model and state of play, kept true by readings."@en ;
+    dct:source "Leveson (2011)" ;
+    skos:closeMatch byoo:world-model , byoo:state-of-play .
