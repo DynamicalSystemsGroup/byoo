@@ -1,6 +1,6 @@
 # byoo glossary: draft for review
 
-Revised draft, 27 Dec 2026, 15:17. It accounts for the chief engineer's rulings and directions of that day, through 15:17 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
+Revised draft, 27 Dec 2026, 15:19. It accounts for the chief engineer's rulings and directions of that day, through 15:19 (`work-packages/MISSION-2-decisions.md`). Earlier drafts are in git history. Each entry starts from the word people will use anyway, and byoo's sense stays close enough to the everyday sense that the glossary clarifies rather than corrects.
 
 ## What byoo does
 
@@ -71,6 +71,7 @@ The theory behind byoo comes from three places: Ostrom's work on rules, at the t
 | **rules** | what is allowed and what is not | What a player may do, at which stage, and under what conditions. A move must be both **admissible** (the world model allows it) and **permissible** (the player's role allows it). Admissibility depends only on the state of play, never on who is moving; permissibility depends on who is moving, through the roles; in a permissionless game every admissible move is permissible. The rules also lay out the stages each case moves through | narrower |
 | **role** | a part someone plays; a job | A position in the game. It sets which actions are permissible for the player who holds it, so permission attaches to players through roles. A game with no role differentiation has one role, held by every player. The roles slot also holds players' identity: who each one is, and which roles they hold. If it does not define identity, identity is inherited from the systems the game acts on. A game with no roles slot at all is *permissionless* | narrower |
 | **session** | a period of use | A bounded sequence of related activity by one player in the game: it is started and ended, and what happens in it belongs together | narrower |
+| **turn** | a player's go | One pass by a player within a session: for an agent, one pass of its loop; for a person or an assistant, one exchange. It may hold many calls, so many moves | broader |
 | **call** | a request | One request to the game: a query or a move | narrower |
 | **listing** | a list | The actions a player may take now, with what it needs to see to choose | narrower |
 | **query** | a question put to a database | A read: looking something up inside the game, in the state of play, the ledger or the listing. It never leaves the game; a question the game cannot answer from inside goes to an oracle | narrower |
@@ -154,7 +155,6 @@ These words appear when someone asks whether a game can be trusted, or what coul
 
 | Word | Why it misleads | Say instead |
 |---|---|---|
-| turn | In AI engineering it is one exchange in a conversation or one pass of an agent loop, which may hold many calls | move; session |
 | cause, effect | They are about the world, which byoo does not suppose it can truly know; outside direct actuation, cause is only the mirror of effect | laws of motion, for the game's understanding; actuation, then observation, for what happened |
 | policy | It means different things in public policy, control, AI and software | rules, role, coupling |
 | ontology | A specialist word, with other senses in philosophy | world model, rules. Kept in the name and in *the ontology the user brings*, in Gruber's broad sense (see *The name*). Its narrower semantic-web sense, an ontology written in RDF Schema or OWL, appears only where a component uses those standards |

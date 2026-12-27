@@ -59,6 +59,8 @@ byoo:move a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "move"@e
     skos:definition "One write or execute a player takes, now, which the game resolves; a read is a query, not a move."@en .
 byoo:session a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "session"@en ;
     skos:definition "A bounded sequence of related activity by one player in the game, started and ended."@en .
+byoo:turn a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "turn"@en ;
+    skos:definition "One pass by a player within a session: one pass of an agent's loop, or one exchange; it may hold many calls."@en .
 byoo:call a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "call"@en ;
     skos:definition "One request to the game: a query or a move."@en .
 byoo:situation a skos:Concept ; skos:inScheme byoo:glossary ; skos:prefLabel "situation"@en ;
@@ -204,8 +206,9 @@ ai:agent a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "agent"@en ;
     dct:source "BlockScience (2025, 10 June). A Systems Engineering Perspective on Artificial Intelligence (AI) Agents. https://blog.block.science/systems-engineering-perspective-ai-agents/" ;
     skos:closeMatch byoo:agent .
 ai:turn a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "turn"@en ;
-    skos:scopeNote "One exchange in a conversation, or one pass of an agent loop; it may hold many calls to a game. byoo does not use the word."@en ;
+    skos:scopeNote "One exchange in a conversation, or one pass of an agent loop; it may hold many calls to a game. byoo uses the word in this sense, inside a session."@en ;
     dct:source "common usage in agent frameworks" ;
+    skos:exactMatch byoo:turn ;
     skos:relatedMatch byoo:move .
 ai:session a skos:Concept ; skos:inScheme ai:scheme ; skos:prefLabel "session"@en ;
     skos:scopeNote "A conversation's lifetime. MCP itself is stateless from version 2026-07-28 (earlier versions opened a session with a handshake); byoo's session is a bounded sequence of related activity, naturally implemented as a conversation or agent run, but not defined as one."@en ;
