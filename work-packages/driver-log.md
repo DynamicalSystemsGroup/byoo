@@ -475,3 +475,17 @@ The chief engineer asked for a graceful pause of a few hours, with a candidate f
 
   One worktree, the main checkout. The PM sessions are idle, and none is in use while the ACE drives, so there is no rotation.
 - **Strategy:** it holds. The functional candidate goes to his acceptance as it stands, with FA-1 carried in WP14d (his ruling). WP14d goes to him as a DRAFT, with every item traced to its source.
+
+## Overnight plan, Sat 26 Dec 2026, 21:22 (ACE)
+
+**Re-entry:** WP14c was accepted and WP14d's scope approved by the chief engineer at 21:21 (decisions files). WP14d executes autonomously under `work-execution`, to good enough, and stops at his acceptance. Nothing goes to him before then except an amendment (scope-of-work section 6).
+
+- **Order (units of about 600 lines, each reviewed fresh, fixes forward):**
+  1. records: apply A-1 to A-13 to `MISSION-2.md`; cite the full check on 229400ba in WP14c-review R-15;
+  2. D-10 `FA-1.md` and D-7 terms; then the board (D-1), the four boundaries (D-2), crew stations (D-3);
+  3. FA-1 in `spec/functional/` with I-1 to I-5 tests (R-8, R-9);
+  4. reductions of the examples to slots (R-2, R-3), rebinding (R-10), crew in the loop (R-16);
+  5. the time-salient example (R-17) and the placement guide D-11 with its tests (R-18);
+  6. figures D-6 with the cross-step wire fix (R-11, R-12), looked at once rendered;
+  7. D-8 trace, D-9 review, R-15 on the final head.
+- **Rules held:** batch pushes (one per finished unit), CI green before the gate, record times from `date`, stage named files only, no amend, the read-only repositories untouched, nothing private committed.
