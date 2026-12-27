@@ -1,146 +1,93 @@
 # byoo glossary: draft for review
 
-Draft of 27 Dec 2026, for the chief engineer's review and edits. It follows his rulings and directions of that morning (`work-packages/MISSION-2-decisions.md`), the systems engineering spine (`se-spine.md`) and the game vernacular inventory (`game-vernacular.md`). Once agreed, it replaces the first mission's `glossary.yaml` for Mission 2 and is what WP20 enforces.
+Rebuilt on 27 Dec 2026 at 10:50, following the chief engineer's direction (`work-packages/MISSION-2-decisions.md`). The earlier draft is in git history. This one starts from the words people will use anyway, and keeps each formal sense close to the everyday one, so the glossary clarifies rather than corrects.
 
-## Preamble
+**What byoo does:** it overlays a potential game onto a fieldsite to coordinate behaviour. An overlay holds only if it brings the game's working machinery. When the people being coordinated build that machinery themselves, that is terraforming: the game is made by you.
 
-**What byoo does, in one sentence: it overlays a potential game onto a fieldsite to coordinate behaviour.** The game is laid over existing practice and does not replace it. The site is surveyed before the game is designed. An overlay gives the potential only if it brings the game's **machinery**, the procedures players actually use. When the players build and revise that machinery themselves, it is **terraforming**: the game made by you.
+**Two principles for every game:**
+1. Make the right way the easy way. What is right comes from governance.
+2. As simple as possible, but no simpler. The behaviour that results is the goal. Build the simplest world model that produces it, because a legible game is easier to govern, and so more legitimate.
 
-**One thread: the game.** Every term is about a game: how it is played, how it is built, and what its rules guarantee. A game is designed by a game designer, adopted by governance, provisioned by a custodian, and played by players.
+**How to read the glossary.** Each entry gives the everyday sense, byoo's sense, and the gap between them:
+- **same:** use the word as people already do;
+- **narrower:** byoo means one part of the everyday sense, and says so once;
+- **defined:** a word people will not know, which byoo has to define.
 
-**Two principles for every game.**
-1. **Make the right way the easy way.** What is right comes from governance. The game makes it the path of least resistance for players.
-2. **As simple as possible, but no simpler.** The goal is the regularity of aggregate behaviour that results, not the model. The simplest world model that produces the desired behaviour is the one to build, and the model's fidelity is not itself an objective. A legible, interpretable game is easier to govern, and so more legitimate.
+Words whose everyday sense would mislead are listed under *Words to avoid*, with what to say instead. The theory behind byoo is grounded in Ostrom's work on rules, AI engineering, and cooperative control. It sits under the software and the guides, and a reader never needs it to use byoo.
 
-**Three layers, three anchors.** Each term belongs to the layer whose readers use it. The theory grounds the software and the guidance, but no user has to learn it:
+## 1. Words everyone will use
 
-| Layer | The game as | Anchor | Who needs it |
+| Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **Mission** | played by a team of humans and agents at a fieldsite, toward several goals that compete and are met well enough, not maximised: often a constraint satisfaction problem | Ostrom, each idea attributed to its published source | everyone; governance and players live here |
-| **Game** | built and run, across the whole V | AI engineering: MCP servers, harnesses, executable specifications | the game designer and the custodian, with working competency, not deep expertise |
-| **Dynamics** | analysed: a dynamic game with a potential, and what its rules guarantee when players cooperate, when some do not, and when the fieldsite pushes back | cooperative control and potential games (Marden and Shamma); *From Nash to Lyapunov*; *Protocols and Institutions* | no one has to. It is built into the software and the guidance, for anyone who wants the details |
+| **game** | an activity with rules and players; also a trivial pastime | A set of rules, a world model and measures that a team plays to coordinate its work. Each adopted version is a *game version* | narrower. Say once that the game is serious work |
+| **player** | someone who takes part in a game | Anyone who plays a game through a role: a person, or an AI agent | same |
+| **agent** | an AI agent, which acts for someone | An AI agent that plays for a principal. byoo never uses *agent* for a person | same |
+| **principal** | who an agent acts for | Who an agent plays for: who provides it, bounds what it may do, and answers for what it does. A person who brings an AI assistant is its principal. When the organisation is the principal, the custodian provides and handles the agent | same |
+| **assistant** | an AI that helps a person | An AI that helps a player. It is a tool while it only advises, and an agent once it makes moves itself | same |
+| **role** | a part someone plays; a job | A position in the game: which moves it may make, and when | narrower |
+| **rules** | what is allowed and what is not | What moves are allowed, by whom, at which stage, and under what conditions. These are the written rules; how people actually behave can differ | same |
+| **move** | something a player does in a game | One action a player takes: a change, a lookup, or a request for outside work | same |
+| **turn** | one go | One move taken through the game: checked, carried out and recorded | same |
+| **goals** | what we are trying to achieve | What governance wants the game to achieve at its fieldsite. There are usually several, and they compete, so they are balanced and met well enough rather than maximised | same |
+| **measures** | how something is judged | The game's own measures of how play is going. Each has a level that counts as good enough | same |
+| **record** | a written account | What the game keeps about its own play, and the custodian's full log of every turn | same |
+| **governance** | who decides, and how | Whoever sets the goals, provides the resources and authority, adopts changes to the game, and answers for it. byoo does not say who that is or how they decide | same |
+| **game designer** | someone who designs games | Writes the game, reads the record of play, and proposes changes | same |
+| **custodian** | a caretaker of something held in trust | Provides, runs and secures what the game runs on, puts adopted versions into use, and keeps the log | same |
+| **fieldsite** | a real place studied in the field | The real setting a game is laid over: the organisation, its people and practices, the work, and the world. It is studied before the game is designed | narrower |
+| **SOP** | a standard operating procedure | A game's machinery, as players meet it: the procedures they actually use, served to them by byoo | same |
 
-**Not only cooperative play.** The theory is called cooperative control, but byoo's guarantees do not depend on players cooperating. A guarantee holds for every allowed action, whoever takes it and whatever they intend. The rules bound the harm any player can do while staying within them, and the game is built to recover from shocks and attacks from its fieldsite. The documentation says this in plain words, never assuming the reader knows control theory.
+## 2. Words byoo defines
 
-**Who it is for.** The ideal user is an organisation with a governance use case and little AI engineering competency. Its game designer needs to work in the game layer. The cases come first, and the theory defines them and interprets their results.
+These are for game designers and custodians. Players and governance seldom need them.
 
-**Rules for the glossary.**
-1. One object, one name.
-2. A word that means different things in different fields is reserved for one sense (see *Restricted words*).
-3. Standard terms are assumed from their source, not redefined.
-4. A term no page uses is removed.
-
-## The game and its setting (mission layer)
-
-| Term | Definition | Notes | Replaces |
+| Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **game** | A set of rules, a world model and measures, put together by a game designer, adopted by governance, and run on a custodian's provision. Each adopted version is a **game version** | `Game` in code. The thread of the documentation | configured design, concrete class |
-| **game in play** | A game together with its players. What is governed is its behaviour over time | The system of interest | organisation (in its arena sense) |
-| **fieldsite** | The real setting a game in play is overlaid on: the organisation, its people and practices, the work, and the world. It is surveyed before the game is designed, and the game touches it only through hookups | Closer to Ostrom's field studies; the systems engineering word is *operational environment* | environment, world |
-| **goals** | What governance wants the game in play to achieve at its fieldsite. There are usually several, and they compete. They are balanced and **satisficed** (met well enough, within limits), not one of them maximised | Often a constraint satisfaction problem | objectives (at this layer) |
-| **stakeholder** | Anyone the game in play affects. The four roles are stakeholders, and so are those affected by its outcomes | | |
-| **play** | The moves players make and the changes they cause, step by step. Fast | | interaction, behaviour |
-| **revision** | A change to a game, written, adopted and released through configuration management. It produces a new game version. Slow | Ostrom's collective-choice level (*Governing the Commons*, 1990) | rule change, governance action |
-| **terraforming** | Revision done by the players themselves: the people whose behaviour the game coordinates build and revise its machinery | Rennie, ethnography of SourceCred (*Digital Culture & Society*, 2024). The "by you" in byoo | self-governance (in this sense) |
-| **regularity** | A pattern that the tracked data of play shows holding over time | Observed; compare *guarantee* | institution (observed) |
-| **rules-in-use** | How players actually behave: norms, workarounds and habits beyond what the game's rules require | Ostrom, Gardner and Walker (1994). byoo never encodes them | shared strategies, norms |
-| **validation** | Judging whether the game in play serves its goals in its fieldsite. Done by people | Compare *verification* | |
+| **world model** | in AI, a model of how the world works | The game's local, simplified model of the world it plays in: the facts it tracks, and its laws of motion. It is good enough for play, not a model of everything | narrower |
+| **laws of motion** | physics | How the facts change: when a move is made, and on their own as the fieldsite changes | defined |
+| **state of play** | where a game stands | The current values of the world model's facts | same |
+| **action situation** | (none) | What one player faces at one moment: what it can see, what moves it can make, and the machinery that carries out its choice | defined (Ostrom, *Understanding Institutional Diversity*, 2005) |
+| **machinery** | the working parts | The procedures that turn a player's choice into a carried-out move. Without it, a game is only a description | same |
+| **socket** | where something plugs in | A part every game has, with a fixed job and a contract: the world model, the rules, the roles, the measures, and the record | same |
+| **component** | a part | What a designer supplies for a socket. It may be built any way that meets the contract | same |
+| **hookup** | a connection | How a game reaches its fieldsite: a *sensor* reads facts, an *actuator* carries out moves, and an *oracle* answers questions the game cannot work out itself | same |
+| **coupling** | a link between two parts | A rule where two sockets meet, such as which roles may make which moves. Six in all, each with a default | narrower |
+| **deployment** | putting something into use | A game version running on the custodian's infrastructure, connected to its fieldsite | same |
+| **revision** | a change | A change to a game: written, adopted and put into use. It produces a new game version | same |
+| **terraforming** | reshaping a world to live in | Revision by the players themselves | narrower (Rennie, SourceCred ethnography, 2024) |
+| **verification** and **validation** | checking | Verification: the game is as adopted and runs as written. Validation: it serves its goals at the fieldsite, as people judge | narrower |
 
-## Roles
+## 3. What the rules guarantee
 
-| Term | Definition | Notes | Replaces |
+These words appear when someone asks whether a game can be trusted, in plain senses. The theory behind them is available, but not required.
+
+| Word | Everyday sense | byoo's sense | Gap |
 |---|---|---|---|
-| **governance** | Sets the goals, provides resources and authority, adopts revisions, and is accountable for the game in play. Who holds it, and how they decide, is for the user | | command |
-| **game designer** | Writes the game (its world model, rules and measures) and reads the data of play to propose revisions | Works in the game layer | game provider |
-| **custodian** | Provides and secures the game's material side (infrastructure, hookups and security), releases adopted versions, and keeps the event log | | deployer, operator of the system |
-| **player** | Anyone who plays a game through a role: a participant, or an agent acting for its principal. byoo does not prescribe which kind of player one is | Ruled 27 Dec | operator |
-| **participant** | A human player (proposed, replacing *operator*) | Ostrom's word for whoever holds a position in an action situation, here kept to humans. Avoids the "system operator" reading, which belongs to the custodian | operator |
-| **agent** | A machine player that makes moves for a principal, within the constraints its role sets. An assistant that only advises, while a participant makes the move, is a tool, not a player | byoo keeps *agent* for machines. In the wider principal-agent sense a participant may also act for the organisation; the glossary says *acts for* there (BlockScience, "A Systems Engineering Perspective on AI Agents", 2025). A game may separate what participants and agents can do through its roles | |
-| **principal** | Who an agent acts for: it sets the agent's purpose, provides it, bounds what it may do, and answers for what it does, because accountability follows authority. Either the organisation as a whole, in which case the custodian provides the agent and is its **handler**, or a participant who brings the agent, such as an AI assistant | The principal-agent pair is the atom of play. Most participants are expected to play with an assistant | |
-| **mandate** | Governance's versioned goals, resources and authorities, given to the game designer and the custodian | Ostrom's constitutional level, set outside byoo | |
-| **reporting** | What the game designer gives governance: read-only, rolled-up views of play | | reporting pipeline |
+| **guarantee** | a promise | Something the rules ensure whatever allowed move a player makes, such as that no move makes the measures worse | narrower |
+| **harm bound** | (none) | A limit on how much damage any player can do while keeping to the rules, whatever they intend | defined |
+| **disturbance** | an upset | A failure, shock or attack from the fieldsite that pushes play off course | same |
+| **recovery** | getting back to normal | How play brings the measures back after a disturbance, and how quickly | same |
+| **pattern** | something that keeps happening | A regularity the record of play shows holding over time | same |
 
-## The parts of a game (game layer)
+## 4. Words to avoid
 
-| Term | Definition | Notes | Replaces |
-|---|---|---|---|
-| **socket** | A part of every game, with a fixed function and an interface contract. The game designer supplies a component for each | | slot, part |
-| **component** | What the game designer supplies for a socket. It may be built in any way that meets the contract | | concrete class, filling |
-| **world model** | The game's local model of the world it plays in: the state it tracks, the types of its facts, and its **laws of motion**. It is an approximation, good enough for effective play, not a model of the whole fieldsite. Required | The state-space model of the plant | domain ontology |
-| **laws of motion** | How the state of play changes: in response to an action, and on its own as the fieldsite moves | Part of the world model. The plant's dynamics | (lost) |
-| **rules** | Which actions are allowed, by whom, at which stage of play, and under what conditions: stages, actions, transitions and guards. Required | Rules-in-form. In the dynamics layer, the allowed actions | process ontology |
-| **roles** | Which positions players can take, and how a player's claims map to them | The socket where participants and agents may be separated | |
-| **metrics** | Named measures over the state of play. Each is a loss (lower is better), usually with a level that counts as good enough. Together they are the game's potential | Measures of performance | losses |
-| **tracking** | What the game records about its own play: which events, with which fields | | logging policy |
-| **coupling** | A rule where two sockets meet. Six, each with a default: **grants** (roles and rules), **condition reads** (rules and world model: what each guard reads and each action writes; required), **metric bindings** (world model and metrics), the **descent rule** (rules and metrics), **rule tracking** and **world tracking** (tracking with rules or world model) | | secondary socket, coupling policy, C-K1 to C-K6 |
-| **descent rule** | How an action must move the metrics: elementwise (no metric may rise), directional, or inform only | Where a guarantee comes from | |
-| **default** | What a socket or coupling does when the designer supplies nothing | | empty-socket default |
-
-## Playing (game layer)
-
-| Term | Definition | Notes | Replaces |
-|---|---|---|---|
-| **state of play** | What the game records as true now: the current values in its world model | | state, situation (narrow) |
-| **action** | A move a player can make: **write** (changes the state of play), **read** (looks something up), or **execute** (calls on an oracle to do work) | | |
-| **action situation** | What one player faces at one moment: what it can see, what it can do now, and the machinery that turns its choice into a carried-out move | Ostrom's term (*Understanding Institutional Diversity*, 2005), made precise per player | situation (local) |
-| **listing** | The actions a player may take now, each with its relevant information | What the player sees of its action situation | |
-| **relevant information** | What an action declares it needs read, shown or computed before a player chooses | | |
-| **machinery** | The working procedures of a game that turn a player's choice into a carried-out move: the step, the hookups and their checks, served to players as executable SOPs (an MCP server) | Without it, an overlay is a description, and the potential does not hold | SOP (in prose) |
-| **step** | One turn of play: a player's request checked, decided, applied and tracked | | |
-| **case** | One item moving through the stages of play, such as one order or one ticket | | |
-
-## The custodian's provision (game layer)
-
-| Term | Definition | Notes | Replaces |
-|---|---|---|---|
-| **provision** | What the custodian provides for a game to run: infrastructure, hookups and security | The enabling system | |
-| **deployment** | A game version running on a provision, with its hookups connected | | instance |
-| **hookup** | A connection between a game and its fieldsite: a **sensor** (reads facts), an **actuator** (carries out actions) or an **oracle** (answers questions the game cannot compute itself) | | |
-| **event log** | The custodian's stamped, versioned record of every step | | log |
-| **tracking entry** | One record the game's tracking writes | | log entry |
-
-## Building and checking (game layer)
-
-| Term | Definition | Notes | Replaces |
-|---|---|---|---|
-| **interface contract** | What a component must meet to fill a socket, at two levels: the **standards level** (an external standard, such as RDF or SCXML) and the **type level** (the Python protocol byoo checks) | | |
-| **ontology** | Used only at the standards level, for a world model or rules written in a standard ontology language such as RDF or OWL | The name keeps it: bring your own ontology | (overused) |
-| **verification** | Checking that a game is as adopted and runs as written. Done by byoo's checks and the designer's tests | Compare *validation* | |
-
-## What the rules guarantee (dynamics layer)
-
-| Term | Definition | Notes | Replaces |
-|---|---|---|---|
-| **potential** | The metrics taken together, as one quantity that play should not increase. Low enough is the aim, not a single optimum | Marden and Shamma | |
-| **allowed actions** | The actions the rules permit in a given state of play | *Protocols and Institutions*: admissible actions | |
-| **guarantee** | A property the rules keep, whatever allowed action a player takes: here, that the potential does not rise | Designed; compare *regularity*. A Lyapunov argument | institution (designed) |
-| **adversarial player** | A player who acts against the goals while staying within the rules | The guarantees cover such players, because they hold for every allowed action | |
-| **harm bound** | A limit on how far any allowed action, or any run of them, can worsen the metrics, whoever takes it | Where the guarantee is weaker than strict descent (directional or inform only), the bound says how much harm remains possible | |
-| **disturbance** | A change from the fieldsite, accidental or hostile, that pushes the state of play off course: a failure, a shock, an attack | Plain word for a perturbation | perturbation |
-| **recovery** | How play brings the metrics back after a disturbance, and how quickly | Plain word for stability under disturbance | robustness, stability (to a general audience) |
-| **convergence** | Play settling toward states where the potential is low, under weak assumptions about how players choose | *From Nash to Lyapunov* | |
-
-## Restricted words
-
-| Word | Use only for | Otherwise say |
+| Word | Why it misleads | Say instead |
 |---|---|---|
-| policy | not used as a term | rules, coupling, grants, the descent rule; for an agent's behaviour, *how it plays* |
-| ontology | the standards level | world model, rules |
-| protocol | MCP, the wire protocol | rules |
-| agent | a machine player | player (both kinds) |
-| control | the dynamics layer | governance, decision rights, rules |
-| goal | the mission layer | metrics (game layer), potential (dynamics layer) |
-| situation | only in *action situation* | fieldsite, state of play |
-| institution | not used | guarantee, regularity |
-| cooperative | the dynamics layer, with *harm bound* in reach | shared measures; players working toward the same goals |
-| stability, Lyapunov, equilibrium | the dynamics layer | recovery, guarantee, where play settles |
-| model | only in *world model* | game, component |
-| win, score, gamify | not used | metrics, how play is judged |
-| organisation | the user's own organisation only | game in play, fieldsite |
+| policy | It means something different in public policy, control, AI and software | rules, role, coupling |
+| ontology | A specialist word | world model, rules. Keep it for the standards a component may be written in (RDF, OWL), and in the name |
+| protocol | It means MCP here, and rules elsewhere | MCP; rules |
+| control | It suggests command and control | governance, rules |
+| institution | Contested, and too abstract | guarantee, pattern |
+| operator | It suggests a system operator, the custodian's job | player, person |
+| cooperative | It suggests the game trusts everyone | shared goals; and state the harm bound |
+| optimise, maximise | Goals are balanced and met well enough | balance, meet, satisfy |
+| win, score, gamify | They trivialise the game, and nobody wins a shared game | measures, how play is going |
+| autonomous | It suggests no one is accountable | agent, with its principal |
+| simulation mode, production mode | byoo cannot tell the two apart, and does not need to | a game played at a fieldsite, or in a test |
 
-## Open for his review
+## 5. For his reading
 
-1. Whether *rules* is the right name for the socket that was the process ontology. It reads well, but it is broader than the socket alone, since roles and couplings are rules too.
-2. *Provision* for the custodian's side, or another word.
-3. Whether *mandate* and *reporting* stay as terms or become plain prose.
-4. *Rule tracking* and *world tracking* for C-K5 and C-K6.
+1. A person who plays has no special term: *player* covers people and agents, and *person* or *human player* is used where needed. The alternative is a word such as *participant*.
+2. *Measures* in prose, with `metrics` kept as the socket's name in code.
+3. *Turn* in prose, with `step` kept in code.
+4. *Record* for both the game's own tracking and the custodian's log, distinguished only where it matters.
