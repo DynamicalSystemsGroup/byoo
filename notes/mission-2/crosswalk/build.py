@@ -30,6 +30,7 @@ FIELDS = (
     "control engineering",
     "safety engineering",
     "systems engineering",
+    "digital identity",
 )
 
 
