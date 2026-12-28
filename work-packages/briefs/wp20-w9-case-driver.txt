@@ -1,3 +1,13 @@
+RECORD OF THE UNIT'S TWO RUNS (the file is a record, not a script of the repository: it changes none).
+
+RUN 1 (commits 4bfa328b and 3e13c947): the driver below, which chose `world` or `emulated` for the lower-case `plant` BY FILE.
+RUN 2, THE DELTA (the ACE's call: a variable, an attribute or a parameter holding an `EmulatedWorld` is `world` everywhere;
+`emulated` only where the scope already has a `world` in another sense, or a name that differs only by case): the per-file
+choice of run 1 is replaced by a choice PER SCOPE, made by the second script at the end of this file, which reads the tree as
+run 1 left it and renames the `emulated` identifier tokens. What changed in this file: `lower_for` now raises for a path it
+does not know (it returned `world` silently); the run-1 sets WORLD_FILES and EMULATED_SPEC are kept as what run 1 used, and
+are no longer the rule; the second script is added.
+
 """WP20-W9 driver: the stock renamer, row generator and body proof, with one added rule: the case of `plant`.
 
 The stock tools read a name as lower-case words, so `Plant` and `plant` are one term. The rename table has two
@@ -40,7 +50,7 @@ BARE = ("plant",)
 
 def lower_for(path: str | None) -> str:
     if path is None:
-        return "world"
+        raise ValueError("lower_for: the file of the name being renamed is unknown")  # run 1 returned "world" here
     if path in EMULATED_SPEC:
         return "emulated"
     if path.startswith("spec/") or path in WORLD_FILES:
@@ -129,3 +139,91 @@ if __name__ == "__main__":
     if mode == "proof":
         raise SystemExit(ce.main(sys.argv[2:]))
     raise SystemExit(ri.main(sys.argv[2:]) if hasattr(ri, "main") else 2)
+
+
+================================================================================================================
+RUN 2: the per-scope choice (reads the tree in the current folder; `--apply` edits, without it prints the table).
+Its rule: a Name or a parameter takes `world` unless the OUTERMOST function that holds it (a local, a parameter, a def,
+an attribute read, or a name that differs only by case: `World`) has another `world`; an attribute (`x.emulated`, a
+class's field or a method) is decided by the class that owns it, never by the function that reads it. The files and
+classes that keep `emulated` are the two sets at the top (STAY_FILES, STAY_CLASSES). The proof of the run: the stock
+`check_rename_equivalence.py` with `--map emulated=world --map "emulated bind=emulated bind" --map "emulated world=emulated world"`
+between the tree of c4a7ed24 and the tree after the run; the 14 units that differ are the scopes that keep `emulated`
+(and `Emulated` of the clock stand-in, which the stock map reads as `World`), every differing line a `world`/`emulated`
+or `World`/`Emulated` pair.
+================================================================================================================
+
+"""Delta driver for the per-scope choice: `emulated` -> `world` where the scope has no other `world`.
+Reads the tree in the current directory; with --apply edits files, else prints the table."""
+import ast, sys
+from pathlib import Path
+CONF={"world","World"}
+FN=(ast.FunctionDef,ast.AsyncFunctionDef,ast.Lambda)
+STAY_FILES={"tests/logical/test_logical_time.py"}        # class World, Run.world, **world
+STAY_CLASSES={("tests/support/world.py","Actuator")}      # actuate's own local `world`
+
+def conflicts(sub):
+    out=set()
+    for n in ast.walk(sub):
+        if isinstance(n,ast.Name) and n.id in CONF: out.add((n.id,type(n.ctx).__name__,n.lineno))
+        elif isinstance(n,ast.arg) and n.arg in CONF: out.add((n.arg,"param",n.lineno))
+        elif isinstance(n,(ast.FunctionDef,ast.ClassDef)) and n.name in CONF: out.add((n.name,"def",n.lineno))
+        elif isinstance(n,ast.Attribute) and n.attr in CONF: out.add(("."+n.attr,type(n.ctx).__name__,n.lineno))
+        elif isinstance(n,ast.alias) and (n.asname or n.name) in CONF: out.add((n.asname or n.name,"import",0))
+    return out
+
+def tokens(path):
+    t=ast.parse(Path(path).read_text())
+    par={}
+    for n in ast.walk(t):
+        for c in ast.iter_child_nodes(n): par[c]=n
+    for n in ast.walk(t):
+        pos=None;kind=None
+        if isinstance(n,ast.Name) and n.id=="emulated": pos=(n.lineno,n.col_offset);kind="Name"
+        elif isinstance(n,ast.arg) and n.arg=="emulated": pos=(n.lineno,n.col_offset);kind="arg"
+        elif isinstance(n,ast.Attribute) and n.attr=="emulated": pos=(n.end_lineno,n.end_col_offset-8);kind="Attr"
+        elif isinstance(n,(ast.FunctionDef,)) and n.name=="emulated": pos=(n.lineno,n.col_offset+4);kind="def"
+        if not pos: continue
+        chain=[];p=par.get(n)
+        while p is not None:
+            if isinstance(p,(ast.FunctionDef,ast.AsyncFunctionDef,ast.ClassDef,ast.Lambda)): chain.append(p)
+            p=par.get(p)
+        yield kind,pos,chain,t
+
+def decide(path,kind,pos,chain):
+    if path in STAY_FILES: return "emulated","time.py: class World, Run.world and **world"
+    cls=[c for c in chain if isinstance(c,ast.ClassDef)]
+    for c in cls:
+        if (path,c.name) in STAY_CLASSES: return "emulated",f"class {c.name}: a local `world` in actuate"
+    if kind in ("Attr","def"):  # an attribute is the owning class's: no function scope decides it
+        return "world","attribute of a class with no other world"
+    funcs=[c for c in chain if isinstance(c,FN)]
+    if funcs:
+        outer=funcs[-1]
+        cf=conflicts(outer)
+        if cf: return "emulated",f"{getattr(outer,'name','<lambda>')}: other world {sorted(cf)[:3]}"
+        return "world","no other world in "+getattr(outer,'name','<lambda>')
+    if cls:
+        cf=conflicts(cls[-1])
+        if cf: return "emulated",f"class {cls[-1].name}: {sorted(cf)[:3]}"
+        return "world",f"class {cls[-1].name}: no other world"
+    return "world","module level"
+
+if __name__=="__main__":
+    apply="--apply" in sys.argv
+    files=[a for a in sys.argv[1:] if not a.startswith("--")]
+    for f in files:
+        edits=[];summary={}
+        for kind,pos,chain,t in tokens(f):
+            word,why=decide(f,kind,pos,chain)
+            scope=".".join(getattr(c,"name","<lambda>") for c in reversed(chain)) or "<module>"
+            summary.setdefault((scope,word,why),0); summary[(scope,word,why)]+=1
+            if word=="world": edits.append(pos)
+        for (scope,word,why),n in summary.items(): print(f"{f}: {scope}: {word} x{n}: {why}"[:260])
+        if apply and edits:
+            lines=Path(f).read_text().split("\n")
+            for ln,col in sorted(edits,reverse=True):
+                b=lines[ln-1].encode()
+                assert b[col:col+8]==b"emulated",(f,ln,col,b)
+                lines[ln-1]=(b[:col]+b"world"+b[col+8:]).decode()
+            Path(f).write_text("\n".join(lines))
