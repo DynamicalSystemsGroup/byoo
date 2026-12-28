@@ -115,16 +115,12 @@ DEBT: dict[str, frozenset[str]] = {
     "spec/functional/examples/minimal.py": frozenset({".verbose", "verbose:"}),
     "spec/functional/examples/sensing.py": frozenset({".verbose", "verbose:"}),
     "spec/functional/examples/traceability.py": frozenset({".verbose", "verbose:"}),
-    "spec/logical/binding.py": frozenset({"Actuator", "Plant", "Sensor", "emulated_world"}),
     "spec/logical/examples/eligibility.py": frozenset({".verbose"}),
     "spec/logical/examples/game.py": frozenset({".verbose"}),
     "spec/logical/examples/letters.py": frozenset({".verbose"}),
     "spec/logical/examples/minimal.py": frozenset({".verbose"}),
     "spec/logical/examples/sensing.py": frozenset({".verbose"}),
     "spec/logical/examples/traceability.py": frozenset({".verbose"}),
-    "spec/logical/faults.py": frozenset(
-        {"Bias", "Dropout", "Fault", "Noise", "Stuck", "departing", "drifting"}
-    ),
     "spec/logical/step.py": frozenset({"verbose:"}),
     "tests/functional/test_byoo_step.py": frozenset({"verbose="}),
     "tests/functional/test_derivation_trials.py": frozenset({"verbose="}),
@@ -410,6 +406,16 @@ def test_the_emulated_world_may_be_defined_under_support_and_in_the_examples_onl
         "spec/logical/faults.py": {"drifting"},
         "tests/physical/phys_kit.py": {"Actuator"},
     }
+
+
+def test_a_class_named_plant_is_no_offence_under_support_and_an_offence_in_the_specification(
+    tmp_path,
+):
+    write(tmp_path, "tests/support/world.py", "class Plant:\n    pass\n")
+    assert scan(tmp_path, {}) == {}
+    write(tmp_path, "spec/logical/world.py", "class Plant:\n    pass\n")
+    assert scan(tmp_path, {}) == {"spec/logical/world.py": {"Plant"}}
+    assert any("spec/logical/world.py" in text for text in problems(tmp_path, {}, {}))
 
 
 def test_a_nested_definition_and_an_async_one_are_found_too(tmp_path):

@@ -666,9 +666,17 @@ def test_a_stamper_bound_to_a_clock_with_another_offset_stamps_that_offset():
 
 def test_the_binding_module_defines_no_clock_of_its_own():
     spec = Path(bd.__file__).parent
-    for name in ("binding.py", "faults.py", "clock.py"):
-        text = (spec / name).read_text(encoding="utf-8")
-        assert "datetime.now" not in text and "time.time" not in text and "utcnow" not in text, name
+    support = Path(__file__).resolve().parents[1] / "support"
+    for path in (
+        spec / "binding.py",
+        spec / "clock.py",
+        support / "faults.py",
+        support / "world.py",
+    ):
+        text = path.read_text(encoding="utf-8")
+        assert "datetime.now" not in text and "time.time" not in text and "utcnow" not in text, (
+            path.name
+        )
 
 
 def _reduced(binding):

@@ -483,8 +483,14 @@ def test_byoos_components_and_declarations_import_neither_time_nor_datetime():
 
 
 def test_byoos_binding_takes_its_clock_source_from_its_caller():
-    for name in ("binding.py", "faults.py", "clock.py"):
-        text = (SPEC / name).read_text(encoding="utf-8")
+    support = Path(__file__).resolve().parents[1] / "support"
+    for path in (
+        SPEC / "binding.py",
+        SPEC / "clock.py",
+        support / "faults.py",
+        support / "world.py",
+    ):
+        text = path.read_text(encoding="utf-8")
         assert not re.search(
             r"datetime\.(now|utcnow|today)|time\.(time|monotonic)|date\.today", text
         )
