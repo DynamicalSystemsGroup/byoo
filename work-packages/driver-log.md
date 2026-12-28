@@ -666,3 +666,14 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Remaining work:** going down. WP19: 13 of 15 units merged (C5e, C6 left; the C-units grew from 11 to 15 by re-cuts, not by scope). Then WP20, WP21, M6.
 - **Stale state:** none. Two worktrees (main and C5e, live). No processes of mine.
 - **PM rotation:** not due; next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 03:13
+
+- **Measured, last two hours:** 40 commits and 3 merges to dev (WP19's C5e, C6, C7). **WP19 accepted** (burn-down sent). WP20 and WP21 scopes approved; in flight: WP20-W0 (rename table, terms file, baseline), WP20-W0a (WP19's closed id check frozen at acceptance), WP21-U0 (the documentation scope record and its test).
+- **CI:** of the last 20 runs on dev, 15 passed and 5 were cancelled by newer pushes; none failed.
+- **Rework:** C6 (ids in source) and C7 (seven test names the final search missed); C0b's size accepted after the fact. A closed package's checker blocked new test files; frozen at acceptance rather than filtered, since WP20's renames would break a filtered check too.
+- **Strategy:** on track. Phase 0 is half done (WP18, WP19 accepted); no base code; the specification shrank (13,718 to 12,792 lines). WP20 renames to the glossary's words with every test traced; WP21 records the site's structure and moves the glossary last.
+- **Remaining work:** going down. Phase 0: 2 of 4 packages accepted; WP20 about 14 units, WP21 a few; then M6.
+- **Stale state:** none; three live unit worktrees. No processes of mine.
+- **PM rotation:** not at a quiet point (three units in flight); next boundary M6.
+- **For the chief engineer, later:** WP20's proposal of a `binding` term for the approved glossary; the M6 PR.
