@@ -30,7 +30,22 @@ QUADRANTS = ("tutorial", "how-to", "explanation", "reference")
 WRITTEN = ("phase 5", "phase 6", "phase 7")
 FIRST = ("yes", "later")
 PHASES = range(1, 7)  # a source or generator that does not exist yet is written in one of these
-REQUIRED = ("D-9", "R-11", "R-14", "R-21")  # the mission requirements a first release must cover
+# What each mission requirement needs of the first release: the pages that must all be named in its coverage row,
+# and pages of which at least one must be. The names are those of the page table: a name the table lacks is a fault.
+API, GLOSSARY, CROSSWALK = (
+    "Reference: the API",
+    "Reference: the glossary",
+    "Reference: the crosswalk",
+)
+TURNS = ("How to take a turn through MCP", "How to take a turn from the command line")
+GAMES = tuple(f"Guide: preconfigured game {letter}" for letter in "ABC")
+Need = tuple[tuple[str, ...], tuple[str, ...]]  # (all of these, at least one of these)
+REQUIRED: dict[str, Need] = {
+    "D-9": ((API, GLOSSARY, CROSSWALK), ()),
+    "R-11": (("The examples gallery and the table of their games",), TURNS),
+    "R-14": ((API,), ("Tutorial 1: your first game", GAMES[0])),
+    "R-21": (GAMES, ()),
+}
 COVERAGE = ["requirement", "what it asks", "pages"]
 
 # Section headings are found by a word they hold, so that a heading's number or wording may move.
@@ -231,8 +246,10 @@ def audience_problems(pages: list[Page], where: str) -> list[str]:
     return found
 
 
-def coverage_problems(doc: Doc, pages: list[Page]) -> list[str]:
-    """The coverage table has a row for each required requirement, naming first-release pages that are rows."""
+def coverage_problems(
+    doc: Doc, pages: list[Page], required: dict[str, Need] = REQUIRED
+) -> list[str]:
+    """The coverage table names, for each requirement, the first-release pages that meet it."""
     lines = section(doc, RELEASE)
     if lines is None:
         return [f"missing section: the {RELEASE}"]
@@ -250,11 +267,24 @@ def coverage_problems(doc: Doc, pages: list[Page]) -> list[str]:
         if requirement in covered:
             found.append(f"{requirement}: the coverage table lists it twice")
         covered[requirement] = [n.strip().strip("`") for n in cells[2].split(";") if n.strip()]
-    for requirement in REQUIRED:
+    for requirement, (needed, one_of_these) in required.items():
         if requirement not in covered:
             found.append(f"{requirement}: the coverage table has no row for it")
-        elif not covered[requirement]:
+            continue
+        if not covered[requirement]:
             found.append(f"{requirement}: its coverage row names no page")
+        found += [
+            f"{requirement}: required page '{n}' is not a row of the page table"
+            for n in (*needed, *one_of_these)
+            if n not in by_name
+        ]
+        found += [
+            f"{requirement}: the coverage row does not name '{n}'"
+            for n in needed
+            if n in by_name and n not in covered[requirement]
+        ]
+        if one_of_these and not set(one_of_these) & set(covered[requirement]):
+            found.append(f"{requirement}: the coverage row names none of {'; '.join(one_of_these)}")
     for requirement, names in covered.items():
         for name in names:
             if name not in by_name:
@@ -288,7 +318,7 @@ def release_list_problems(doc: Doc, pages: list[Page]) -> list[str]:
     return same_names("the first release", listed_names(lines), marked, "marked yes in the table")
 
 
-def problems(text: str, repo: Path) -> list[str]:
+def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> list[str]:
     """Everything wrong with a record's text, read against a repository."""
     doc = parse(text)
     pages, found = read_pages(doc)
@@ -302,7 +332,7 @@ def problems(text: str, repo: Path) -> list[str]:
         *duplicate_problems(pages),
         *audience_problems(pages, "the table"),
         *audience_problems(first, "the first release"),
-        *coverage_problems(doc, pages),
+        *coverage_problems(doc, pages, required),
         *tree_problems(doc, pages),
         *release_list_problems(doc, pages),
     ]
@@ -373,6 +403,24 @@ def test_the_tree_and_the_release_list_agree_with_the_table(doc, pages):
     assert release_list_problems(doc, pages) == []
 
 
+@pytest.mark.parametrize(
+    ("requirement", "pages", "expected"),
+    [
+        ("R-21", "Home", f"R-21: the coverage row does not name '{GAMES[1]}'"),
+        ("D-9", "Home", f"D-9: the coverage row does not name '{API}'"),
+        ("R-11", API, "R-11: the coverage row names none of"),
+        ("R-14", GAMES[0], f"R-14: the coverage row does not name '{API}'"),
+    ],
+)
+def test_the_real_record_fails_when_a_requirement_row_names_other_pages(
+    requirement, pages, expected
+):
+    text = RECORD.read_text(encoding="utf-8")
+    row = next(line for line in text.splitlines() if line.startswith(f"| {requirement} |"))
+    changed_text = text.replace(row, f"| {requirement} | what it asks | {pages} |")
+    assert any(expected in t for t in problems(changed_text, ROOT))
+
+
 # --- each check fails on its fault ------------------------------------------------------------------
 
 # A small good record: a how-to or tutorial and an explanation for each of the four audiences, the pages the four
@@ -393,41 +441,55 @@ GOOD = [
     ["API", "designer", "reference", "phase 4", GEN, "phase 6", "yes"],
     ["Later page", "designer", "how-to", "`a/source.md`", "-", "phase 6", "later"],
 ]
+LATER = 10  # the row of GOOD that no list, tree rule or coverage row depends on
 COVERAGE_ROWS = [
     ["D-9", "the generated reference", "API; Home"],
     ["R-11", "a served example", "Take a turn; Deploy it"],
     ["R-14", "a strict build, tested guides", "API; Learn it"],
-    ["R-21", "a guide for each game", "Learn it"],
+    ["R-21", "a guide for each game", "Learn it; Slots"],
 ]
+SMALL: dict[str, Need] = {
+    "D-9": (("API", "Home"), ()),
+    "R-11": (("Take a turn",), ("Deploy it", "Later page")),
+    "R-14": (("API",), ("Learn it", "Slots")),
+    "R-21": (("Learn it", "Slots"), ()),
+}
 HEAD = ["Page", "Audience", "Quadrant", "Fed by", "Generated", "Written in", "First release"]
+COVERAGE_HEAD = ["Requirement", "What it asks", "Pages"]
 
 
 def row_text(cells: list[str]) -> str:
     return "| " + " | ".join(cells) + " |"
 
 
-def record_text(rows=None, header=None, tree=None, listed=None, coverage=None) -> str:
+def record_text(rows=None, header=None, tree=None, listed=None, coverage=None, cover_head=None):
     """A record of the shape the checks read; each argument replaces one part of the good one."""
     rows = GOOD if rows is None else rows
     tree = [row[0] for row in rows] if tree is None else tree
     listed = [row[0] for row in rows if row[-1] == "yes"] if listed is None else listed
     coverage = COVERAGE_ROWS if coverage is None else coverage
-    head = HEAD if header is None else header
+    head, cover_head = header or HEAD, cover_head or COVERAGE_HEAD
     lines = ["# Record", "", "## 3. The tree", "", "```text", "Home"]
     lines += [f"  - {name}" for name in tree] + ["```", "", "## 4. The page table", ""]
     lines += [row_text(head), row_text(["---"] * len(head))] + [row_text(row) for row in rows]
     lines += ["", "## 6. The first release", ""] + [f"- {name}" for name in listed] + [""]
-    lines += [row_text(["Requirement", "What it asks", "Pages"]), row_text(["---"] * 3)]
-    lines += [row_text(row) for row in coverage]
+    lines += [row_text(cover_head), row_text(["---"] * 3)] + [row_text(r) for r in coverage]
     return "\n".join(lines) + "\n"
 
 
 @pytest.fixture
 def small(tmp_path) -> Path:
+    """A repository holding FILES, beside a file outside it that `../outside.md` would reach."""
+    repo = tmp_path / "repo"
     for name in FILES:
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        (tmp_path / name).write_text("x\n", encoding="utf-8")
-    return tmp_path
+        (repo / name).parent.mkdir(parents=True, exist_ok=True)
+        (repo / name).write_text("x\n", encoding="utf-8")
+    (tmp_path / "outside.md").write_text("x\n", encoding="utf-8")
+    return repo
+
+
+def found(text: str, repo: Path, required: dict[str, Need] = SMALL) -> list[str]:
+    return problems(text, repo, required)
 
 
 def changed(index: int, column: str, value: str) -> list[list[str]]:
@@ -443,23 +505,25 @@ def swap(requirement: str, pages: str) -> list[list[str]]:
 
 
 def test_the_small_record_is_clean(small):
-    assert problems(record_text(), small) == []
+    assert found(record_text(), small) == []
 
 
 @pytest.mark.parametrize(
-    ("column", "value", "expected"),
+    ("column", "value"),
     [
-        ("audience", "operator", "audience"),
-        ("audience", "", "audience"),
-        ("quadrant", "guide", "quadrant"),
-        ("written in", "phase 4", "written in"),
-        ("written in", "later", "written in"),
-        ("first release", "maybe", "first release"),
-        ("first release", "", "first release"),
+        ("audience", "operator"),
+        ("audience", ""),
+        ("quadrant", "guide"),
+        ("written in", "phase 4"),
+        ("written in", "later"),
+        ("first release", "maybe"),
+        ("first release", ""),
     ],
 )
-def test_a_cell_outside_its_set_is_found(small, column, value, expected):
-    assert any(expected in t for t in problems(record_text(changed(1, column, value)), small))
+def test_a_cell_outside_its_set_is_found_with_no_other_fault(small, column, value):
+    result = found(record_text(changed(LATER, column, value)), small)
+    assert len(result) == 1
+    assert result[0].startswith(f"Later page: {column} '{value}' is not one of ")
 
 
 @pytest.mark.parametrize(
@@ -472,12 +536,18 @@ def test_a_cell_outside_its_set_is_found(small, column, value, expected):
         ("phase 0", "outside 1 to 6"),
         ("phase 7", "outside 1 to 6"),
         ("`a/source.md`; `a/gone.md`", "does not exist"),
-        ("`/etc/hosts`", "not a repository path"),
-        ("`../outside.md`", "not a repository path"),
     ],
 )
 def test_a_fed_by_that_is_not_an_existing_path_or_a_phase_is_found(small, value, expected):
-    assert any(expected in t for t in problems(record_text(changed(1, "fed by", value)), small))
+    assert any(expected in t for t in found(record_text(changed(1, "fed by", value)), small))
+
+
+@pytest.mark.parametrize("kind", ["climbs out", "absolute"])
+def test_a_path_outside_the_repository_is_found_though_it_exists(small, kind):
+    path = "../outside.md" if kind == "climbs out" else str(small.parent / "outside.md")
+    assert (small / path).exists()
+    result = found(record_text(changed(1, "fed by", f"`{path}`")), small)
+    assert any("is not a repository path" in t for t in result)
 
 
 @pytest.mark.parametrize(
@@ -494,7 +564,7 @@ def test_a_fed_by_that_is_not_an_existing_path_or_a_phase_is_found(small, value,
     ],
 )
 def test_a_generated_page_without_its_generator_or_check_is_found(small, value, expected):
-    assert any(expected in t for t in problems(record_text(changed(9, "generated", value)), small))
+    assert any(expected in t for t in found(record_text(changed(9, "generated", value)), small))
 
 
 @pytest.mark.parametrize(
@@ -509,77 +579,125 @@ def test_a_generated_page_without_its_generator_or_check_is_found(small, value, 
 def test_paths_and_phases_in_one_cell_and_a_generator_that_exists_are_clean(
     small, index, column, value
 ):
-    assert problems(record_text(changed(index, column, value)), small) == []
+    assert found(record_text(changed(index, column, value)), small) == []
 
 
 @pytest.mark.parametrize(
-    ("index", "column", "value", "expected"),
+    ("index", "column", "value", "message", "in_table"),
     [
-        (5, "quadrant", "reference", "governance has no tutorial or how-to"),
-        (8, "quadrant", "reference", "custodian has no explanation"),
-        (3, "audience", "all", "player has no tutorial or how-to"),  # `all` stands in for none
-        (5, "first release", "later", "first release: governance has no tutorial or how-to"),
-        (6, "first release", "later", "first release: governance has no explanation"),
+        (5, "quadrant", "reference", "governance has no tutorial or how-to page", True),
+        (8, "quadrant", "reference", "custodian has no explanation page", True),
+        (
+            3,
+            "audience",
+            "all",
+            "player has no tutorial or how-to page",
+            True,
+        ),  # `all` is no stand-in
+        (5, "first release", "later", "governance has no tutorial or how-to page", False),
+        (6, "first release", "later", "governance has no explanation page", False),
     ],
 )
-def test_an_audience_without_a_tutorial_or_how_to_or_an_explanation_is_found(
-    small, index, column, value, expected
+def test_an_audience_without_a_how_to_or_an_explanation_is_found_where_it_lacks_it(
+    small, index, column, value, message, in_table
 ):
-    assert any(expected in t for t in problems(record_text(changed(index, column, value)), small))
+    result = found(record_text(changed(index, column, value)), small)
+    assert (message in result) == in_table  # the table's own check, with no prefix
+    assert "the first release: " + message in result  # the first release lacks it either way
 
 
 def test_a_duplicate_page_name_is_found(small):
-    rows = [*GOOD, list(GOOD[2])]
-    assert any("Slots" in t and "twice" in t for t in problems(record_text(rows), small))
+    result = found(record_text([*GOOD, list(GOOD[2])]), small)
+    assert "Slots: the page name is used twice" in result
 
 
 @pytest.mark.parametrize(
     ("coverage", "expected"),
     [
-        ([r for r in COVERAGE_ROWS if r[0] != "D-9"], "D-9: the coverage table has no row"),
-        ([r for r in COVERAGE_ROWS if r[0] != "R-11"], "R-11: the coverage table has no row"),
-        ([r for r in COVERAGE_ROWS if r[0] != "R-14"], "R-14: the coverage table has no row"),
-        ([r for r in COVERAGE_ROWS if r[0] != "R-21"], "R-21: the coverage table has no row"),
+        ([r for r in COVERAGE_ROWS if r[0] != gone], f"{gone}: the coverage table has no row")
+        for gone in ("D-9", "R-11", "R-14", "R-21")
+    ]
+    + [
         (swap("R-21", ""), "R-21: its coverage row names no page"),
         (swap("R-11", "Take a turn; Nowhere"), "R-11: 'Nowhere' is not a row"),
         (swap("R-21", "Later page"), "R-21: 'Later page' is not a first-release page"),
         ([*COVERAGE_ROWS, COVERAGE_ROWS[0]], "D-9: the coverage table lists it twice"),
+        (swap("R-21", "Home"), "R-21: the coverage row does not name 'Learn it'"),
+        (swap("D-9", "Home"), "D-9: the coverage row does not name 'API'"),
+        (swap("R-11", "Take a turn; Home"), "R-11: the coverage row names none of Deploy it"),
+        (swap("R-14", "API"), "R-14: the coverage row names none of Learn it; Slots"),
+        ([COVERAGE_ROWS[0][:2], *COVERAGE_ROWS[1:]], "coverage row 'D-9': 2 cells, 3 expected"),
     ],
 )
-def test_a_coverage_table_that_misses_a_requirement_is_found(small, coverage, expected):
-    assert any(expected in t for t in problems(record_text(coverage=coverage), small))
+def test_a_coverage_table_that_misses_a_requirement_or_its_pages_is_found(
+    small, coverage, expected
+):
+    assert any(expected in t for t in found(record_text(coverage=coverage), small))
+
+
+def test_a_required_page_the_table_lacks_is_found(small):
+    required = {**SMALL, "D-9": (("Nowhere page",), ())}
+    result = found(record_text(), small, required)
+    assert "D-9: required page 'Nowhere page' is not a row of the page table" in result
+
+
+def test_a_coverage_table_with_other_columns_is_found(small):
+    result = found(record_text(cover_head=["Requirement", "Asks", "Pages"]), small)
+    assert (
+        "the coverage table must have exactly the columns requirement | what it asks | pages"
+        in result
+    )
 
 
 def test_a_page_in_the_tree_that_is_not_a_row_is_found(small):
-    result = problems(record_text(tree=[*(row[0] for row in GOOD), "Invented"]), small)
+    result = found(record_text(tree=[*(row[0] for row in GOOD), "Invented"]), small)
     assert any("the tree names 'Invented'" in t for t in result)
 
 
 def test_a_row_the_tree_leaves_out_is_found(small):
     names = [row[0] for row in GOOD if row[0] != "Facilities"]
-    result = problems(record_text(tree=names), small)
-    assert any("the tree leaves out 'Facilities'" in t for t in result)
+    assert any(
+        "the tree leaves out 'Facilities'" in t for t in found(record_text(tree=names), small)
+    )
+
+
+@pytest.mark.parametrize("fence", ["a missing fence", "a missing section"])
+def test_a_missing_tree_is_found(small, fence):
+    text = record_text()
+    text = (
+        text.replace("```text", "").replace("```", "")
+        if fence == "a missing fence"
+        else text.replace("## 3. The tree", "## 3. x")
+    )
+    assert any(t.startswith("missing the tree") for t in found(text, small))
 
 
 def test_a_release_list_that_differs_from_the_marked_rows_is_found(small):
     marked = [row[0] for row in GOOD if row[-1] == "yes"]
-    extra = problems(record_text(listed=[*marked, "Later page"]), small)
+    extra = found(record_text(listed=[*marked, "Later page"]), small)
     assert any("the first release names 'Later page'" in t for t in extra)
-    short = problems(record_text(listed=marked[1:]), small)
+    short = found(record_text(listed=marked[1:]), small)
     assert any(f"the first release leaves out '{marked[0]}'" in t for t in short)
 
 
 def test_a_table_with_other_columns_or_a_short_row_is_found(small):
-    wrong = [HEAD[0], "Who", *HEAD[2:]]
-    assert any("exactly the columns" in t for t in problems(record_text(header=wrong), small))
-    short = [GOOD[0][:6], *GOOD[1:]]
-    assert any("6 cells, 7 expected" in t for t in problems(record_text(short), small))
+    result = found(record_text(header=[HEAD[0], "Who", *HEAD[2:]]), small)
+    assert any("exactly the columns" in t for t in result)
+    result = found(record_text([GOOD[0][:6], *GOOD[1:]]), small)
+    assert any("6 cells, 7 expected" in t for t in result)
 
 
 @pytest.mark.parametrize(
-    ("heading", "expected"),
-    [("## 4. The page table", "page table"), ("## 6. The first release", "first release")],
+    ("heading", "expected", "times"),
+    [
+        ("## 4. The page table", "missing section: the page table", 1),
+        (
+            "## 6. The first release",
+            "missing section: the first release",
+            2,
+        ),  # the list and the table
+    ],
 )
-def test_a_missing_page_table_or_first_release_section_is_found(small, heading, expected):
+def test_a_missing_page_table_or_first_release_section_is_found(small, heading, expected, times):
     text = record_text().replace(heading, heading[:5] + "x")
-    assert any(expected in t for t in problems(text, small))
+    assert found(text, small).count(expected) == times
