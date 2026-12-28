@@ -23,59 +23,33 @@ spec/functional/examples/letters.py|attribute: logging|1|transitional: rename of
 spec/functional/examples/sensing.py|attribute: logging|2|transitional: rename of logging
 spec/functional/examples/sensing.py|tolerance|2|transitional: rename of tolerance
 spec/functional/examples/traceability.py|attribute: logging|1|transitional: rename of logging
-spec/logical/binding.py|processor|3|transitional: rename of processor
 spec/logical/clock.py|plant|1|transitional: rename of plant
 spec/logical/components.py|attribute: logging|5|transitional: rename of logging
-spec/logical/components.py|processor|16|transitional: rename of processor
 spec/logical/declarations.py|attribute: logging|2|transitional: rename of logging
-spec/logical/examples/eligibility.py|processor|1|transitional: rename of processor
 spec/logical/examples/eligibility.py|tolerance|5|transitional: rename of tolerance
-spec/logical/examples/game.py|processor|1|transitional: rename of processor
 spec/logical/examples/letters.py|attribute: logging|1|transitional: rename of logging
-spec/logical/examples/letters.py|processor|1|transitional: rename of processor
 spec/logical/examples/sensing.py|attribute: logging|1|transitional: rename of logging
 spec/logical/examples/sensing.py|tolerance|3|transitional: rename of tolerance
 spec/logical/examples/tank.py|plant|1|transitional: rename of plant
 spec/logical/examples/traceability.py|attribute: logging|1|transitional: rename of logging
-spec/logical/examples/traceability.py|processor|1|transitional: rename of processor
-spec/logical/examples/tuning.py|processor|2|transitional: rename of processor
-spec/logical/processors.py|processor|6|transitional: rename of processor
-spec/logical/resolution.py|processor|6|transitional: rename of processor
 tests/functional/test_example_eligibility.py|tolerance|1|transitional: rename of tolerance
 tests/functional/test_game_instance.py|plant|6|transitional: rename of plant
 tests/logical/logical_listing_helpers.py|attribute: logging|1|transitional: rename of logging
 tests/logical/logical_listing_helpers.py|plant|18|transitional: rename of plant
-tests/logical/logical_listing_helpers.py|processor|1|transitional: rename of processor
 tests/logical/test_logical_binding.py|attribute: logging|6|transitional: rename of logging
 tests/logical/test_logical_binding.py|plant|95|transitional: rename of plant
-tests/logical/test_logical_binding.py|processor|3|transitional: rename of processor
-tests/logical/test_logical_components.py|processor|2|transitional: rename of processor
-tests/logical/test_logical_core.py|processor|1|transitional: rename of processor
-tests/logical/test_logical_example_sensing.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_fa1_crew_loop.py|plant|17|transitional: rename of plant
-tests/logical/test_logical_fa1_crew_loop.py|processor|1|transitional: rename of processor
 tests/logical/test_logical_fa1_crew_loop.py|tolerance|3|transitional: rename of tolerance
-tests/logical/test_logical_fa1_expected_loss.py|processor|23|transitional: rename of processor
 tests/logical/test_logical_fa1_invariants.py|attribute: logging|2|transitional: rename of logging
-tests/logical/test_logical_fa1_invariants.py|processor|13|transitional: rename of processor
-tests/logical/test_logical_fa1_listing_rows.py|processor|4|transitional: rename of processor
 tests/logical/test_logical_fa1_listing_state.py|plant|10|transitional: rename of plant
-tests/logical/test_logical_fa1_panel_and_types.py|processor|8|transitional: rename of processor
 tests/logical/test_logical_one_binding.py|plant|1|transitional: rename of plant
 tests/logical/test_logical_one_binding.py|verbose|8|quotation: the one-binding check's own table of retired names; its constants and tests name the retired switch (its subject)
 tests/logical/test_logical_placement.py|attribute: logging|6|transitional: rename of logging
 tests/logical/test_logical_placement.py|plant|20|transitional: rename of plant
-tests/logical/test_logical_placement.py|processor|3|transitional: rename of processor
-tests/logical/test_logical_reads.py|processor|2|transitional: rename of processor
-tests/logical/test_logical_records.py|processor|3|transitional: rename of processor
-tests/logical/test_logical_roles_metric_logging.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_roles_metric_logging.py|tolerance|1|transitional: rename of tolerance
-tests/logical/test_logical_scoped_context.py|processor|11|transitional: rename of processor
 tests/logical/test_logical_time.py|attribute: logging|1|transitional: rename of logging
 tests/logical/test_logical_time.py|plant|20|transitional: rename of plant
-tests/logical/test_logical_time.py|processor|1|transitional: rename of processor
 tests/physical/phys_kit.py|plant|9|transitional: rename of plant
-tests/physical/phys_kit.py|processor|1|transitional: rename of processor
 tests/physical/test_phys_contract_adapter_base.py|plant|8|transitional: rename of plant
 tests/physical/test_phys_contract_command.py|plant|2|transitional: rename of plant
 tests/physical/test_phys_contract_custodian.py|plant|18|transitional: rename of plant
@@ -84,7 +58,6 @@ tests/physical/test_phys_contract_world.py|plant|24|transitional: rename of plan
 tests/physical/test_phys_example_eligibility.py|plant|11|transitional: rename of plant
 tests/physical/test_phys_example_game.py|plant|6|transitional: rename of plant
 tests/physical/test_phys_example_jobdesk.py|plant|8|transitional: rename of plant
-tests/physical/test_phys_example_jobdesk.py|processor|7|transitional: rename of processor
 tests/physical/test_phys_example_minimal.py|attribute: logging|1|transitional: rename of logging
 tests/physical/test_phys_example_minimal.py|plant|15|transitional: rename of plant
 tests/physical/test_phys_example_sensing.py|event log|1|transitional: rename of event log
@@ -94,7 +67,6 @@ tests/physical/test_phys_example_tuning.py|plant|8|transitional: rename of plant
 tests/physical/test_phys_unit_emulated_bind.py|attribute: logging|1|transitional: rename of logging
 tests/physical/test_phys_unit_emulated_bind.py|plant|7|transitional: rename of plant
 tests/physical/test_physical_staleness_limits.py|plant|21|transitional: rename of plant
-tests/physical/test_physical_staleness_limits.py|processor|2|transitional: rename of processor
 tests/support/test_support_faults.py|plant|20|transitional: rename of plant
 tests/support/test_support_world.py|plant|64|transitional: rename of plant
 tests/support/world.py|plant|22|transitional: rename of plant
