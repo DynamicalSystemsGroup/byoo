@@ -8,7 +8,7 @@ Hook     Fixes                                              Computed by
 ======== ================================================== =========================================
 when     the stage, affordance, grants and guards           the existing checks (``at``, ``guards``, Gamma)
 scope    what the processor is given                        loss inputs: :class:`Context` to :class:`Scoped`
-process  the oracle's run                                   oracle calls: a bound slot, ``Scoped`` to output
+process  the oracle's run                                   measure calls: a bound slot, ``Scoped`` to output
 interpret the output in context                             loss evaluation: :class:`ProcessorRaw` to ``processed``
 ======== ================================================== =========================================
 
@@ -47,7 +47,7 @@ class Context(NamedTuple):
 class Item(NamedTuple):
     """One thing the processor is asked: a candidate (``act``) or the call's own parameters.
 
-    ``now`` is the oracle inputs on the belief (or the parameters the process is given) and ``as_if`` those on the
+    ``now`` is the measure inputs on the belief (or the parameters the process is given) and ``as_if`` those on the
     belief as if the candidate had actuated. ``refusal`` is set where the scope could not form the item.
     """
 
@@ -59,7 +59,7 @@ class Item(NamedTuple):
 
 
 class Scoped(NamedTuple):
-    """OracleInputs of an execute: the items for the process hook, with the reads the permit relies on."""
+    """MeasureInputs of an execute: the items for the process hook, with the reads the permit relies on."""
 
     action: str
     items: tuple[Item, ...]
@@ -156,11 +156,11 @@ def queries_for(d: GameDeclaration, positions: Mapping, observation: Mapping, u:
 
 
 def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
-    """cond_i on each oracle's output: the losses, or the refusal of a malformed one."""
+    """cond_i on each measure's output: the losses, or the refusal of a malformed one."""
     assert d.metric is not None
     vals = [loss.cond(v) for loss, v in zip(d.metric.losses, raw, strict=True)]
     bad = [
-        ("malformed oracle output", loss.name)
+        ("malformed measure output", loss.name)
         for loss, v in zip(d.metric.losses, vals, strict=True)
         if v is None
     ]
@@ -170,7 +170,7 @@ def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
 def estimate(
     d: GameDeclaration, now: tuple, as_if: tuple, reads: Mapping
 ) -> ex.Estimated | ex.Ruling:
-    """L-hat and Delta from the oracles' outputs on the belief and the as-if belief, or the refusal."""
+    """L-hat and Delta from the measures' outputs on the belief and the as-if belief, or the refusal."""
     l_now = losses_of(d, now)
     l_hat = losses_of(d, as_if)
     if isinstance(failed := l_now if isinstance(l_now, ex.Ruling) else l_hat, ex.Ruling):
@@ -223,7 +223,7 @@ def candidates(p: Act) -> tuple:
 
 
 def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
-    """scope: for each candidate, the oracle inputs on the belief and on the as-if belief (loss inputs)."""
+    """scope: for each candidate, the measure inputs on the belief and on the as-if belief (loss inputs)."""
     items = []
     for c in candidates(ctx.proposal):
         if why := _unfit(d, ctx.positions, c):
@@ -238,7 +238,7 @@ def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
 
 
 def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
-    """process: the metric's oracles ell_i on each item's inputs, now and as if (oracle calls)."""
+    """process: the metric's measures ell_i on each item's inputs, now and as if (measure calls)."""
 
     def ell(given: tuple) -> tuple:
         return tuple(f(v) for f, v in zip(measures, given, strict=True))
@@ -281,15 +281,15 @@ def expected_loss(
     """The expected-loss execute: L-hat and Delta of one candidate action or several.
 
     For an action under a rule the values are those the resolution computes; for any other (and for every candidate
-    independently of its affordance) they follow spec 2.3's formula: the oracles on the belief with the
+    independently of its affordance) they follow spec 2.3's formula: the measures on the belief with the
     candidate's declared writes and tau_a applied, and the difference to the current losses. Nothing is written.
 
     Parameters
     ----------
     d
         A game declaration with a metric part.
-    oracles
-        The instance's oracles ell_i, as :func:`metric_process` takes them.
+    measures
+        The instance's measures ell_i, as :func:`metric_process` takes them.
     positions, observation
         The belief: every case's position, and the observation's records.
     proposals
@@ -392,7 +392,7 @@ def execute(
     """An execute of a class's own: its hooks (scope and interpret) and its latency, declared with it.
 
     The process hook is bound: the instance's ``processes`` entry for ``name`` in
-    :func:`logical.components.oracle_calls`.
+    :func:`logical.components.measure_calls`.
     """
     return Action(
         name,

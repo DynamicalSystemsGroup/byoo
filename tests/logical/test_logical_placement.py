@@ -34,7 +34,7 @@ CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
 
 class Rig:
-    """A class bound over the emulated world: people with claims, one plant, and optional oracles, supply, sensors."""
+    """A class bound over the emulated world: people with claims, one plant, and optional measures, supply, sensors."""
 
     def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
         self.decl, self.plant, self.stores = decl, Plant(state), {}
@@ -89,7 +89,7 @@ class Rig:
 
 
 def total(cases):
-    """The instance's oracle: the first bound variable's value, summed over the held cases."""
+    """The instance's measure: the first bound variable's value, summed over the held cases."""
     return sum(next(iter(v.values())) for v in cases.values())
 
 

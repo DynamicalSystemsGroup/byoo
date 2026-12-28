@@ -75,7 +75,7 @@ def _checked(
     """The resolution's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
 
     Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
-    check, then for a write with a rule the loss inputs, the oracle calls, the loss evaluation and the rule check,
+    check, then for a write with a rule the loss inputs, the measure calls, the loss evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
     verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no loss block is run. An execute is not run, since a
     run is the processor's. The measurement's losses go to the decision, as in the resolution. The proposal has no
@@ -96,7 +96,7 @@ def _checked(
     parameterised = a is not None and a.kind == "write" and bool(a.values)
     if u.action == A_Y or (a is not None and a.kind == "write" and a.rule and not parameterised):
         q = run("loss inputs", {**ins, "after": after, **sensed}, {"queries": None})["queries"]
-        raw = binding.binds["oracle calls"]({"queries": q})["raw"]
+        raw = binding.binds["measure calls"]({"queries": q})["raw"]
         out = run("loss evaluation", {"raw": raw}, {"estimate": None, "losses": None})
         estimate, losses = out["estimate"], out["losses"]
         if u.action != A_Y:

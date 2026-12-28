@@ -187,7 +187,7 @@ def desk_with(executes: bool):
     if executes:
         process = {"peek": lambda sc: tuple("seen" for _ in sc.items)}
         measure_calls = components.measure_calls((), process)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
+        binding = replace(binding, binds={**binding.binds, "measure calls": measure_calls})
     return decl, binding
 
 
@@ -207,14 +207,14 @@ def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
     blocks = {b.name for b in with_execute.reduce().blocks}
     assert {
         "loss inputs",
-        "oracle calls",
+        "measure calls",
         "loss evaluation",
     } <= blocks  # filled by the hooks, not folded
     assert with_execute.filling.folded == {"role assignment", "role check", "rule check"}
     assert decl.metric is None and decl.has_executes
     _, without = desk_with(False)
     assert present(without) == set()  # the minimal class: no W-25, W-26, W-54, W-55
-    assert not {"loss inputs", "oracle calls", "loss evaluation"} & {
+    assert not {"loss inputs", "measure calls", "loss evaluation"} & {
         b.name for b in without.reduce().blocks
     }
     assert without.filling.folded == {"loss inputs", "loss evaluation", "role assignment", "role check", "rule check"}  # fmt: skip
@@ -258,22 +258,22 @@ def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_chec
     assert by["reply"].tier is Tier.ABSTRACT
     assert {p.type for p in by["reply"].inputs} >= {resolution.Processed, resolution.Listing}
     assert by["loss evaluation"].tier is Tier.CONCRETE
-    assert by["oracle calls"].tier is Tier.BOUND
+    assert by["measure calls"].tier is Tier.BOUND
 
 
 def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound():
     act = processors.consider(at=(None,))
     assert isinstance(act.hooks, Hooks) and callable(act.hooks.scope) and callable(act.hooks.interpret)  # fmt: skip
-    # scope is computed by loss inputs and interpret by loss evaluation: concrete blocks; process is oracle calls
+    # scope is computed by loss inputs and interpret by loss evaluation: concrete blocks; process is measure calls
     entries = board_of.BOARD
     assert (entries["loss inputs"].tier, entries["loss evaluation"].tier) == (
         "concrete",
         "concrete",
     )
-    assert entries["oracle calls"].tier == "bound"
+    assert entries["measure calls"].tier == "bound"
     by = {b.name: b for b in resolution.BLOCKS}
     assert (by["loss inputs"].tier, by["loss evaluation"].tier) == (Tier.CONCRETE, Tier.CONCRETE)
-    assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's processor
+    assert by["measure calls"].tier is Tier.BOUND  # the process hook: the instance's processor
     # and the latency is part of the declaration, one of two
     assert processors.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):

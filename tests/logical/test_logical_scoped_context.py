@@ -2,7 +2,7 @@
 
 An execute is named by its hooks (FA-1 item 3). The board's loss inputs run the scope hook on the context the resolution
 holds (the proposal, the positions and the observation) and hand the processor the scoped items alone; the user's
-processor returns plain output, one entry per item; the board's oracle calls wrap that output with the scoped
+processor returns plain output, one entry per item; the board's measure calls wrap that output with the scoped
 items it was given, and loss evaluation runs the interpret hook on the two together. The processor never takes the
 context and never returns it.
 """
@@ -58,7 +58,7 @@ def rig():
     floor = QueueFloor()
     binding = lx.board(floor, decl)
     measure_calls = components.measure_calls(lx.MEASURES, {PROBE: process})
-    binding = replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
+    binding = replace(binding, binds={**binding.binds, "measure calls": measure_calls})
     return seen, Evaluator(binding, **BASE)
 
 

@@ -44,7 +44,7 @@ class Listing(DataType):
 
 
 class ProcessorInputs(byoo.MeasureInputs):
-    """The pattern's generic input to the process hook, with the scoped context (widens OracleInputs)."""
+    """The pattern's generic input to the process hook, with the scoped context (widens MeasureInputs)."""
 
 
 class ProcessorOutput(byoo.RawLosses):
@@ -264,6 +264,6 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
         parts, cut = ("role", "logging"), ("C-K3", "C-K4", *null_couplings)
     else:
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
-        binds["oracle calls"] = NullFill("the empty family")
+        binds["measure calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "logging"), null_couplings
     return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal instance", binds)

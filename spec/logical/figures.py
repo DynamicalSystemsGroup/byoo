@@ -58,7 +58,7 @@ STAGES = {
     2: ("identify", "role assignment"),
     3: ("observation",),
     4: ("role check", "state check"),
-    5: ("loss inputs", "oracle calls", "loss evaluation", "rule check"),
+    5: ("loss inputs", "measure calls", "loss evaluation", "rule check"),
     6: ("decide",),
     7: ("actuate", "advance"),
     8: ("raise events", "verbose persistence", "logging rules", "logging pipeline", "reply"),
@@ -222,7 +222,7 @@ def loop() -> str:
     lines.append("    " + node(by_name["observation"], ids["observation"]))
     lines.append(
         '    checks["checks, stages 4 and 5<br/>role check · state check · loss inputs<br/>'
-        'oracle calls · loss evaluation · rule check"]'
+        'measure calls · loss evaluation · rule check"]'
     )
     lines.append("    " + node(by_name["decide"], ids["decide"]))
     lines.append("    " + node(by_name["actuate"], ids["actuate"]))

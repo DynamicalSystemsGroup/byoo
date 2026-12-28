@@ -49,7 +49,7 @@ The instance, :class:`Post`, binds:
   - observation reads what K_φ names for the proposal's case, and each reported reading for Log;
   - Aff_S: the systems afford every action, and observation reports that;
   - actuate stale-tests the positions and tokens read, then applies δ;
-- oracle calls, null-filled with the empty family;
+- measure calls, null-filled with the empty family;
 - the watch log;
 - verbose persistence, its hookup left unbound by default.
 
@@ -288,7 +288,7 @@ class Post:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": NullFill("the empty family")}
+        binds |= {"measure calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None
         return Binding(self.watch.filling(), "post", binds)

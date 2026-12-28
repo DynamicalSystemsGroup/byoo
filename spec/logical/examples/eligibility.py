@@ -5,7 +5,7 @@ Here the class declares the same domain and process and nothing else: the four a
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
 the systems' delta) and their guards; the stages' write scopes; the position map tau; the two named conditions;
 the empty role policy with its grants; the one loss and its tolerance; the rule on ``amend``; E_P's one kind.
-No logging part is declared, so none is built. The instance's slots (authority, adapters, systems, oracle,
+No logging part is declared, so none is built. The instance's slots (authority, adapters, systems, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
 

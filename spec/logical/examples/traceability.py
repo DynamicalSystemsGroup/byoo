@@ -6,7 +6,7 @@ afforded positions, declared writes, guards and the two inform-only rules; the s
 position map tau; the two named conditions; the role map and grants; the two losses with their tolerances;
 E_P's ``attested`` kind; and the three logging rules, with the one class function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
-them, and :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, oracles,
+them, and :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, measures,
 stores) are the functional example's :class:`~functional.examples.traceability.Office`, which are bound slots.
 """
 

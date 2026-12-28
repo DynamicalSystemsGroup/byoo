@@ -88,7 +88,7 @@ def backlog(cases):
 
 
 SEEN: list[str] = []
-"""The oracles' calls, to show none is made for a refused proposal."""
+"""The measures' calls, to show none is made for a refused proposal."""
 
 
 def ticket_desk(grants=GRANTS, mu=MU):
@@ -142,7 +142,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
 
 
 class Desk:
-    """The tests' own slots: authority, adapters, systems, oracles and stores in memory."""
+    """The tests' own slots: authority, adapters, systems, measures and stores in memory."""
 
     def __init__(self, decl, reports=(), afforded=True):
         self.decl, self.reports, self.afforded = decl, reports, afforded
@@ -487,7 +487,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_measure_output():
     x = {"world": {}, "held": HeldState({"c1": None})}
     x, v = ev.resolve(x, ask(*OPEN))
     x, v = ev.resolve(x, ask(*HOLD))
-    assert refused(v) == [("rule check", ("malformed oracle output",), ("severity",))]
+    assert refused(v) == [("rule check", ("malformed measure output",), ("severity",))]
     assert x["held"].sigma["c1"] == Pos("new")  # nothing actuated
 
 

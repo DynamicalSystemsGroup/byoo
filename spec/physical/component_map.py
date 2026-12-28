@@ -101,8 +101,8 @@ engine(
 )
 engine("b-loss-inputs", "loss inputs")
 row(
-    "b-oracle-calls",
-    "oracle calls",
+    "b-measure-calls",
+    "measure calls",
     "block",
     "via",
     "core",
@@ -309,8 +309,8 @@ row(
 row("a-processed", "Processed", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row("a-listing", "Listing", "fa1", "via", "core", "PD-2", realised_by=["wire_codec"])
 row(
-    "a-oracleinputs",
-    "OracleInputs, widened",
+    "a-measureinputs",
+    "MeasureInputs, widened",
     "fa1",
     "via",
     "core",

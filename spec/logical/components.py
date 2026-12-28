@@ -114,7 +114,7 @@ BASE = {
 
 
 class Raw(NamedTuple):
-    """RawLosses: each oracle's output on the belief and, for an estimate, on the as-if belief; the reads."""
+    """RawLosses: each measure's output on the belief and, for an estimate, on the as-if belief; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -125,10 +125,10 @@ def measure_calls(
     measures: tuple[Callable[[Mapping], object], ...],
     processes: Mapping[str, Callable[[processors.Scoped], tuple]] | None = None,
 ) -> Fill:
-    """The processors' filling: oracles ell_i, each on its loss's input values, and the execute's process hooks.
+    """The processors' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
 
     ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
-    (the hosted processor, FA-1 item 3). An execute with none runs the metric's oracles on each item.
+    (the hosted processor, FA-1 item 3). An execute with none runs the metric's measures on each item.
     """
 
     def fill(i: Mapping) -> dict:
@@ -303,7 +303,7 @@ def rule_check(d: GameDeclaration) -> Fill:
             return {"verdict": ex.SKIPPED}
         if (a := d.action(u.action)) is None or a.rule is None:
             return {"verdict": PERMIT}
-        if isinstance(est, ex.Ruling):  # a malformed oracle output: the rule check's own refusal
+        if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed
             return {"verdict": ex.Ruling("not evaluated", (d.not_evaluated,))}
@@ -467,7 +467,7 @@ def board(
     sensors, actuators
         observation's and actuate's fillings.
     processors
-        Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
+        Measure calls' filling (see :func:`measure_calls`); none with the metric part null.
     custodian
         The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
 
@@ -487,7 +487,7 @@ def board(
         "disturbance input": "the world and the systems",
     }
     binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
-    binds["oracle calls"] = processors or (
+    binds["measure calls"] = processors or (
         measure_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}

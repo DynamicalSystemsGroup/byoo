@@ -66,8 +66,8 @@ BYPASSES = {
         "sensors=desk.observation, actuators=sneaky", SNEAKY
     ),
     "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.actuate"),
-    "an inline lambda in oracle_calls": bound(
-        f"{SLOTS}, processors=components.oracle_calls((lambda c: 1,))"
+    "an inline lambda in measure_calls": bound(
+        f"{SLOTS}, processors=components.measure_calls((lambda c: 1,))"
     ),
     "a lambda inside partial in board": bound(
         "sensors=partial(lambda m: m, desk), actuators=desk.actuate"
@@ -172,15 +172,15 @@ def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
 
 
 def test_slots_of_the_instance_and_its_imports_are_clean():
-    ok = bound(f"{SLOTS}, processors=components.oracle_calls((desk.oracle,))")
+    ok = bound(f"{SLOTS}, processors=components.measure_calls((desk.measure,))")
     assert fills_only_slots(BASE + ok) == []
     ok = bound("sensors=partial(Desk.observation, desk), actuators=desk.actuate")
     assert fills_only_slots(BASE + ok) == []
 
 
 def test_the_measures_alone_take_the_examples_own_functions():
-    own = "def count(c):\n    return 1\n\n\nORACLES = (count,)\n"
-    ok = bound(f"{SLOTS}, processors=components.oracle_calls(ORACLES)", own)
+    own = "def count(c):\n    return 1\n\n\nMEASURES = (count,)\n"
+    ok = bound(f"{SLOTS}, processors=components.measure_calls(MEASURES)", own)
     assert fills_only_slots(BASE + ok) == []
 
 

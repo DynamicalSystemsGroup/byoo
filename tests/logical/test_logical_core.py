@@ -156,7 +156,7 @@ def test_the_new_ports_are_those_of_fa1_and_no_others():
     }
     assert {b for b, _, _ in gained} == {
         "loss inputs",
-        "oracle calls",
+        "measure calls",
         "loss evaluation",
         "raise events",
         "reply",
@@ -255,7 +255,7 @@ BLOCK_BOUNDARY = {
     "observation": "world",
     "actuate": "world",
     "identify": "custodian",
-    "oracle calls": "custodian",
+    "measure calls": "custodian",
     "verbose persistence": "custodian",
     "logging pipeline": "custodian",
 }
@@ -264,7 +264,7 @@ BOUND_KINDS = {
     "disturbance input": "unassigned",
     "observation": "sensor",
     "actuate": "actuator",
-    "oracle calls": "processor",
+    "measure calls": "processor",
     "identify": "custodian",
     "verbose persistence": "custodian",
     "logging pipeline": "custodian",
@@ -361,7 +361,7 @@ def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_a
     assert not [
         w
         for w in RESOLUTION.wires
-        if w.source.name in {"loss evaluation", "oracle calls"}
+        if w.source.name in {"loss evaluation", "measure calls"}
         and w.target.name in {"observation", "actuate"}
     ]
     assert {w.target.name for w in out_of("loss evaluation")} == {

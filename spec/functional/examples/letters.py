@@ -62,7 +62,7 @@ The instance, :class:`Office`, binds:
   - Aff_S: the systems do not afford an ``open`` with an empty request, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions, tokens and measurement index read;
-- the two oracles;
+- the two measures;
 - the logging pipeline's stores;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Entries carry no versions in force.
@@ -162,7 +162,7 @@ LOG = {"decision": "justifications", "stage entered": "case log", "draft written
 
 
 class Raw(NamedTuple):
-    """RawLosses: each oracle's output on x̂ and, for an estimate, on x̃; the reads."""
+    """RawLosses: each measure's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -172,7 +172,7 @@ class Raw(NamedTuple):
 def _cond(raw: tuple) -> tuple | ex.Ruling:
     """cond_i: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
-    bad = [("malformed oracle output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
+    bad = [("malformed measure output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
     return ex.refused(bad) if bad else tuple(float(v) for v in raw)
 
 
@@ -293,7 +293,7 @@ class Letters:
             return {"verdict": ex.SKIPPED}
         if (form := self.rules.get(u.action)) is None:
             return {"verdict": PERMIT}
-        if isinstance(est, ex.Ruling):  # a malformed oracle output: the rule check's own refusal
+        if isinstance(est, ex.Ruling):  # a malformed measure output: the rule check's own refusal
             return {"verdict": est}
         if est is None:  # the state check refused, so no estimate was computed (W-24)
             return {"verdict": ex.Ruling("not evaluated", ("an earlier check refused",))}
@@ -403,7 +403,7 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The instance: an authority, adapters, systems, oracles and stores in memory, and the persisting hookup."""
+    """The instance: an authority, adapters, systems, measures and stores in memory, and the persisting hookup."""
 
     letters: Letters = field(default_factory=Letters)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -478,6 +478,6 @@ class Office:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.measure_calls, "logging pipeline": self.logging_pipeline}
+        binds |= {"measure calls": self.measure_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

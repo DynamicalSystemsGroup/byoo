@@ -68,7 +68,7 @@ class Hooks:
     ``(decl, context) -> Scoped``: what the processor is given, from the domain and the process state
     (:class:`logical.processors.Context`), read through loss inputs. ``interpret`` is
     ``(decl, raw) -> Processed result``: the processor's output in that context, computed by loss evaluation.
-    *process*, the oracle call, is bound: the instance's processors (:func:`logical.components.oracle_calls`).
+    *process*, the oracle call, is bound: the instance's processors (:func:`logical.components.measure_calls`).
 
     ``latency`` is ``"immediate"``, or ``"later"`` for a long-running processor, which holds its job in the
     custodian-hosted processor so that a later execute asks it (byoo stores no job results). ``metric`` says the

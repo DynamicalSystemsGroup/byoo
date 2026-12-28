@@ -80,7 +80,7 @@ class MeasureInputs(DataType):
 
 
 class RawLosses(DataType):
-    """Each oracle's raw output, in the domain of cond_i: its form is the class's."""
+    """Each measure's raw output, in the domain of cond_i: its form is the class's."""
 
     tier = Tier.CONCRETE
 
@@ -166,7 +166,7 @@ state check | Policy | concrete | proposal positions observation last afforded |
     | CON-9 CON-10 C-P2 C-K2 C-B5.9 C-B5.12 |
 loss inputs | Policy | concrete | proposal after positions observation | queries
     | CON-15 CON-16 C-K3 C-K4 | fill metric
-oracle calls | Policy | bound | queries | raw | CON-15 C-B2 | fill metric
+measure calls | Policy | bound | queries | raw | CON-15 C-B2 | fill metric
 loss evaluation | Policy | concrete | raw | estimate losses | CON-15 CON-16 C-P3.3 F-B29 | fill metric
 rule check | Policy | concrete | proposal estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
 decide | Policy | abstract | proposal intake identity role state rule losses | decision
@@ -229,8 +229,8 @@ _INSIDE = (
     ("state check.verdict", "loss inputs.after"),
     ("observation.positions", "loss inputs.positions", "C-K4:binding"),
     ("observation.observation", "loss inputs.observation", "C-K3"),
-    ("loss inputs.queries", "oracle calls.queries"),
-    ("oracle calls.raw", "loss evaluation.raw"),
+    ("loss inputs.queries", "measure calls.queries"),
+    ("measure calls.raw", "loss evaluation.raw"),
     ("loss evaluation.estimate", "rule check.estimate", "C-K4:rule"),
     ("loss evaluation.losses", "decide.losses"),
     ("loss evaluation.estimate", "raise events.estimate"),
@@ -324,7 +324,7 @@ _INSTANCE = {
     "disturbance input": "the world and the systems",
     "identify": "the authority",
     "observation": "the adapters",
-    "oracle calls": "the oracles",
+    "measure calls": "the measures",
     "actuate": "the systems",
     "verbose persistence": "S_chi",
     "logging pipeline": "the stores",
@@ -362,6 +362,6 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     fills = {**_CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "logging rules": None}
-    binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "logging pipeline": None}
+    binds = {**_INSTANCE, "measure calls": NullFill("the empty family"), "logging pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "logging"), null_couplings)
     return Binding(filling, "minimal instance", binds)

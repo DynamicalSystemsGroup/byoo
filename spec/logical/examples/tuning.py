@@ -84,7 +84,7 @@ def wear(cases: Mapping[str, Mapping[str, object]]) -> float:
 
 
 MEASURES = (speed_shortfall, wear)
-"""The instance's oracles on each loss's inputs by case."""
+"""The instance's measures on each loss's inputs by case."""
 
 
 def tuning(*, gated: bool = False) -> GameDeclaration:

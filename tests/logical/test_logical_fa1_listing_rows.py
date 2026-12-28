@@ -225,7 +225,7 @@ def test_an_estimate_equals_the_value_of_the_processors_queries_and_estimate():
             {"proposal": u, "after": PERMIT, "held": x["held"], "world": x["world"]}
         )
         q = processors.queries_for(d, sensed["positions"], sensed["observation"], u)
-        raw = binding.binds["oracle calls"]({"queries": q})["raw"]
+        raw = binding.binds["measure calls"]({"queries": q})["raw"]
         assert row.estimate == processors.estimate(d, raw.now, raw.as_if, raw.reads)
         seen += 1
     assert seen

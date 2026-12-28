@@ -88,8 +88,8 @@ class Run:
         The held cases' first positions, by case.
     actuator
         The actuate slot; by default the kit's, over ``decl`` and ``plant``.
-    oracles, processes
-        The instance's oracles and its processor hooks (:func:`logical.components.oracle_calls`).
+    measures, processes
+        The instance's measures and its processor hooks (:func:`logical.components.measure_calls`).
     persist, log
         Whether the custodian persists every event, and whether it runs the logging pipeline.
     afforded

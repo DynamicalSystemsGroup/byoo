@@ -97,7 +97,7 @@ class Belief:
 
 
 class Queries(NamedTuple):
-    """OracleInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
+    """MeasureInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
 
     now: object
     as_if: object | None

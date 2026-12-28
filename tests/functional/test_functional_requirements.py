@@ -221,8 +221,8 @@ def test_three_verdict_only_wires_fix_the_order_of_the_checks():  # section 4.1
     }.items():
         w = byoo.WIRES[wid]
         assert (w.source.name, w.target.name, w.source_type) == (src, tgt, byoo.Verdict), wid
-    assert {"observation", "state check", "loss inputs", "oracle calls"} <= _reach("identify")
-    assert "oracle calls" in _reach("state check")
+    assert {"observation", "state check", "loss inputs", "measure calls"} <= _reach("identify")
+    assert "measure calls" in _reach("state check")
 
 
 def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
@@ -262,7 +262,7 @@ def test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on()
 
 
 def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses():  # FR-27
-    assert _feeds("oracle calls") == {"loss evaluation"}
+    assert _feeds("measure calls") == {"loss evaluation"}
     assert _feeds("loss evaluation", "estimate") == {"rule check", "raise events"}
     assert _feeds("loss evaluation", "losses") == {"decide"}
 

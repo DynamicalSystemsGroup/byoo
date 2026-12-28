@@ -51,7 +51,7 @@ def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
     binding = lx.board(floor, decl)
     if hosted:
         measure_calls = components.measure_calls(lx.MEASURES, hosted)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
+        binding = replace(binding, binds={**binding.binds, "measure calls": measure_calls})
     return floor, decl, binding, Evaluator(binding, **BASE)
 
 
@@ -70,7 +70,7 @@ def processed(values):
 
 
 def cases(x):
-    """The game oracles' inputs on a state, built apart from the components (the spec's own reading)."""
+    """The game measures' inputs on a state, built apart from the components (the spec's own reading)."""
     return {
         c: {"σ": x["held"].sigma[c], "defects": x["world"][(c, "defects")][0]}
         for c in x["held"].sigma
@@ -78,7 +78,7 @@ def cases(x):
 
 
 def formula(x, act, nu=None):
-    """L-hat and Delta by spec 2.3: the oracles on the belief as if ``act`` had actuated, less the oracles now."""
+    """L-hat and Delta by spec 2.3: the measures on the belief as if ``act`` had actuated, less the measures now."""
     now = cases(x)
     then = {c: dict(v) for c, v in now.items()}
     then[act.case]["σ"] = lx.tau(act.action, now[act.case]["σ"], act.params)
