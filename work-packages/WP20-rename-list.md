@@ -267,7 +267,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 
 | Unit | File | Term | Count | Reason |
 |---|---|---|---|---|
-| W3 | `spec/functional/base.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step; and the field `aicc_step` (the AICC step of a stage: an outside standard's own word, in a name) |
+| W3 | `spec/functional/base.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step; and the field `aicc_step` (the AICC step of a stage: an outside standard's own word, in a name); and the field `aicc_step` (the AICC step of a stage: an outside standard's own word, in a name) |
 | W3 | `spec/functional/examples/eligibility.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/functional/examples/game.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage) and each step of the work |
 | W3 | `spec/functional/examples/letters.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
@@ -485,7 +485,8 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | K | `tests/physical/test_physical_staleness_limits.py` | `oracle` | 2 | the new sense, kept under the row `oracle`: a machine outside the game's own machinery that answers an execute (the glossary's *oracle* and *hookup* rows), the module `oracles`, the slot kind `oracle`, and the block `oracle calls` that calls the game's oracles |
 | K | `spec/logical/board.py` | `surface` | 1 | the board key `fa1_surface`, the verb 'ports that surface' read from the records' boundaries (the equal-sided map of the unit that renamed the adapter kept it), not the adapter |
 | K | `tests/scripts/test_rename_list.py` | `surface` | 10 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| K | `tests/scripts/test_rename_tools.py` | `surface` | 35 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| K | `tests/scripts/test_rename_tools.py` | `surface` | 38 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| K | `tests/scripts/test_rename_tools.py` | `answer` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 
 ## Census at Q2
 
