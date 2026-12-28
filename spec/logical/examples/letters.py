@@ -7,7 +7,7 @@ the two named conditions; the roles with mu and the grants; the two losses with 
 the event kinds E_P and E_D; the log rules. The base components compute every block from them, and
 :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, oracles, stores) are
 the functional example's :class:`~functional.examples.letters.Office`, which are bound slots; the adapter's
-reads come from the declarations (:meth:`~logical.declarations.ClassDecl.records`), not from the functional class.
+reads come from the declarations (:meth:`~logical.declarations.GameDeclaration.records`), not from the functional class.
 """
 
 from __future__ import annotations
@@ -24,10 +24,10 @@ from logical import components
 from logical.declarations import (
     A_Y,
     Action,
-    ClassDecl,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,
@@ -81,7 +81,7 @@ def draft_sections(ctx: Mapping[str, object]) -> dict[str, object]:
 
 def letters(
     grants: frozenset = GRANTS, rules: Mapping[str, str] | None = None, nu: tuple[float, ...] = NU
-) -> ClassDecl:
+) -> GameDeclaration:
     """The class's declarations; its grants, rules (by action: a form) and weights may be varied."""
     rules = RULES if rules is None else rules
 
@@ -116,7 +116,7 @@ def letters(
             rule=rule.get("send"),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "letters of support",
         actions,
         tau,
@@ -146,7 +146,7 @@ def letters(
     )
 
 
-def board(office: Office, decl: ClassDecl) -> components.LoopBinding:
+def board(office: Office, decl: GameDeclaration) -> components.LoopBinding:
     """The office's slots on the board of the declarations ``decl``; its adapter reads what they name."""
     own = SimpleNamespace(letters=DeclaredReads(decl))
     return components.board(

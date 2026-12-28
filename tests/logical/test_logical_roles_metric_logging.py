@@ -19,9 +19,9 @@ from logical import components
 from logical.components import BASE
 from logical.declarations import (
     Action,
-    ClassDecl,
     Condition,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,
@@ -119,7 +119,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
             rule=Rule("directional", (1.0, 3.0)),
         ),
     )
-    return ClassDecl(
+    return GameDeclaration(
         "ticket desk",
         actions,
         tau,

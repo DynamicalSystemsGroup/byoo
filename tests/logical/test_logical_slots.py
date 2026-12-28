@@ -111,7 +111,7 @@ BYPASSES = {
     "a structural import, aliased": "from functional.base import Wire as W\n",
     "a structural import of a module": "import functional.base.Block\n",
     "a decorated function": "def deco(f):\n    return f\n\n\n@deco\ndef body(x):\n    return x\n",
-    "an aliased declaration": "from logical.declarations import ClassDecl as CD\n",
+    "an aliased declaration": "from logical.declarations import GameDeclaration as CD\n",
     "attrgetter with a string-built name": "import operator\nfrom functional import base as fb\nW = operator.attrgetter('Wi' + 're')(fb)\n",
     "sys.modules": "import sys\nm = sys.modules['functional.model']\n",
     "inspect.getmembers": "import inspect\nfrom functional import base as fb\nW = dict(inspect.getmembers(fb))['Wire']\n",
@@ -153,8 +153,8 @@ def test_each_way_round_the_rule_is_caught(name):
 
 def test_a_resolve_called_in_a_slot_is_a_structural_attribute():
     planted = (
-        "from logical.declarations import Action, ClassDecl\n"
-        "def make():\n    return ClassDecl('c', (Action('a', values=lambda s: s.resolve()),), None)\n"
+        "from logical.declarations import Action, GameDeclaration\n"
+        "def make():\n    return GameDeclaration('c', (Action('a', values=lambda s: s.resolve()),), None)\n"
     )
     found = fills_only_slots(BASE + "\n" + planted)
     assert any("structural attribute: resolve" in f for f in map(str, found)), found
@@ -162,11 +162,11 @@ def test_a_resolve_called_in_a_slot_is_a_structural_attribute():
 
 def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
     ok = (
-        "from logical.declarations import Action, ClassDecl\n"
+        "from logical.declarations import Action, GameDeclaration\n"
         "def vals(p):\n    return {}\n"
         "def phi(x):\n    return True\n"
         "TABLE = {'a': (('MUST', phi),)}\n"
-        "def make():\n    return ClassDecl('c', (Action('a', values=vals),), None)\n"
+        "def make():\n    return GameDeclaration('c', (Action('a', values=vals),), None)\n"
     )
     assert fills_only_slots(ok) == []
 

@@ -10,7 +10,7 @@ from __future__ import annotations
 import pytest
 from functional.base import Act, Pos, Who
 from logical import components
-from logical.declarations import Action, ClassDecl, Roles
+from logical.declarations import Action, GameDeclaration, Roles
 
 MU = {"staff": {"agent"}, "lead": {"approver"}, "both": {"agent", "approver"}}
 GRANTS = frozenset(
@@ -26,17 +26,17 @@ def tau(action, at, p):
     return Pos("new")
 
 
-def decl(mu=MU, grants=GRANTS) -> ClassDecl:
+def decl(mu=MU, grants=GRANTS) -> GameDeclaration:
     actions = tuple(Action(n, at=("new", "triaged")) for n in ("triage", "close", "open"))
-    return ClassDecl("policy desk", actions, tau, roles=Roles(mu, frozenset(grants)))
+    return GameDeclaration("policy desk", actions, tau, roles=Roles(mu, frozenset(grants)))
 
 
-def roles_of(*claims: str, d: ClassDecl | None = None):
+def roles_of(*claims: str, d: GameDeclaration | None = None):
     who = Who("ann", claims)
     return components.role_assignment(d or decl())({"actor": who})["roles"]
 
 
-def check(action: str, roles, stage: str | None, d: ClassDecl | None = None):
+def check(action: str, roles, stage: str | None, d: GameDeclaration | None = None):
     at = None if stage is None else Pos(stage)
     i = {"proposal": Act(action, "c1"), "roles": roles, "positions": {"c1": at}}
     return components.role_check(d or decl())(i)["verdict"]

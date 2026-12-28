@@ -1,6 +1,6 @@
 """What a class declares, in the forms the board fixes (WP14d, D-1, G1).
 
-A class supplies one frozen :class:`ClassDecl` and wires nothing: :mod:`logical.components` computes the
+A class supplies one frozen :class:`GameDeclaration` and wires nothing: :mod:`logical.components` computes the
 blocks of the board from it alone. Each declaration is a table, a binding of names, a list of kinds, a choice
 among the spec's forms, or the content of a policy slot: a named condition, a position map, a conditioning
 map. A part left ``None`` is null, and its blocks take their null fillings (spec 2.1, 4.8).
@@ -75,8 +75,8 @@ class Hooks:
     scope reads the metric part's variables; ``reads`` names other variables of K it reads.
     """
 
-    scope: Callable[[ClassDecl, object], object]
-    interpret: Callable[[ClassDecl, object], object]
+    scope: Callable[[GameDeclaration, object], object]
+    interpret: Callable[[GameDeclaration, object], object]
     latency: str = "immediate"
     metric: bool = False
     reads: frozenset[str] = frozenset()
@@ -100,7 +100,7 @@ class Action:
     lookup of what is held, which writes nothing and moves no case (I-2), so it declares no values, no ``wr``
     and no rule. ``"execute"`` kicks off a processor's run: it declares ``hooks`` and no write either (I-2).
     ``rel`` is the declared Rel_a, the variables of K, the positions (:data:`SIGMA`) and ``y``
-    relevant to taking the action; None takes the default (:meth:`ClassDecl.rel`), and a declared one
+    relevant to taking the action; None takes the default (:meth:`GameDeclaration.rel`), and a declared one
     replaces it whole.
     """
 
@@ -228,7 +228,7 @@ class LogRule:
 
 
 @dataclass(frozen=True)
-class ClassDecl:
+class GameDeclaration:
     """A class's declarations: the process and domain, and the optional parts.
 
     Attributes
@@ -499,13 +499,13 @@ def declares(*names: str) -> Callable[[Mapping[str, object]], dict[str, object]]
 
 @dataclass(frozen=True)
 class DeclaredReads:
-    """An adapter's reads, taken from a class's declarations (:meth:`ClassDecl.records`), not its own tables.
+    """An adapter's reads, taken from a class's declarations (:meth:`GameDeclaration.records`), not its own tables.
 
     It stands in for an instance's class object where the instance's sensor asks it what to read: ``reads`` gives
     the records of a proposal, whatever its action (a read or an execute included).
     """
 
-    decl: ClassDecl
+    decl: GameDeclaration
 
     def reads(self, u: ex.Act, cases: Collection[str] = ()) -> list[tuple[str, str]]:
         """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the losses'."""
@@ -513,7 +513,7 @@ class DeclaredReads:
 
 
 def with_declared_reads(
-    observation: Callable[[Mapping], dict], decl: ClassDecl, source: str
+    observation: Callable[[Mapping], dict], decl: GameDeclaration, source: str
 ) -> Callable[[Mapping], dict]:
     """A sensor that also reads what the declarations name: the instance's ``observation`` plus ``decl.records``.
 

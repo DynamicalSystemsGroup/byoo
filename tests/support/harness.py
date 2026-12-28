@@ -17,13 +17,13 @@ from collections.abc import Collection
 from functional.base import Act, HeldState, Permit, Pos, Shock
 from logical import binding as bd
 from logical import components
-from logical.declarations import ClassDecl
+from logical.declarations import GameDeclaration
 
 from support.world import Actuator, Sensor
 
 
 def emulated_bind(
-    decl: ClassDecl,
+    decl: GameDeclaration,
     sensors: Collection[object],
     actuators: object,
     custodian: components.Custodian,

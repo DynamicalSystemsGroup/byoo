@@ -23,10 +23,10 @@ from functional.examples.traceability import Office, changed
 from logical import components
 from logical.declarations import (
     Action,
-    ClassDecl,
     Condition,
     DeclaredReads,
     EventKind,
+    GameDeclaration,
     LogRule,
     Loss,
     Metric,
@@ -106,7 +106,7 @@ def trace(
     grants: Collection[tuple[str, str, str | None]] = GRANTS,
     guards: Mapping = GUARDS,
     rules: Mapping[str, str] = RULES,
-) -> ClassDecl:
+) -> GameDeclaration:
     """The class's declarations; the grants, guards and rules may be varied."""
     conditions = tuple(
         Condition(phi.__name__, phi, K_PHI[phi.__name__])
@@ -123,7 +123,7 @@ def trace(
         )
         for name, at in AT.items()
     )
-    return ClassDecl(
+    return GameDeclaration(
         "traceability",
         actions,
         tau,
@@ -141,7 +141,7 @@ def trace(
     )
 
 
-def board(office: Office, decl: ClassDecl | None = None) -> components.LoopBinding:
+def board(office: Office, decl: GameDeclaration | None = None) -> components.LoopBinding:
     """The office's slots on the board of the declarations in :func:`trace` (or of ``decl``, a variation)."""
     decl = decl or trace()
     own = SimpleNamespace(trace=DeclaredReads(decl), seen=office.seen)

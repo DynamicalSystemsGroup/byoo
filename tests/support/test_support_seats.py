@@ -1,6 +1,6 @@
 """The seat views, generated from declarations (WP14d-U10; LR-33, LR-35 to LR-37; D-3 sections 7 and 9).
 
-``support.seats.seat_view`` derives, from one ``ClassDecl`` and nothing else, each role's knobs (with their
+``support.seats.seat_view`` derives, from one ``GameDeclaration`` and nothing else, each role's knobs (with their
 kind), live knobs, procedures, panel and executes at each position. The tables it renders equal the two tables
 of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no seat sees a
 variable outside the Rel_a of the actions it holds; and the view does not change with the instance that fills
@@ -17,7 +17,7 @@ from pathlib import Path
 from functional import base as fx
 from functional.examples import game as game_fx
 from functional.examples.letters import Office
-from logical.declarations import A_Y, SIGMA, Action, ClassDecl, Roles
+from logical.declarations import A_Y, SIGMA, Action, GameDeclaration, Roles
 from logical.examples import eligibility, game, letters, sensing, traceability
 
 from support import seat_figures, seats
@@ -45,7 +45,7 @@ def table_rows(head: str) -> list[str]:
     return rows
 
 
-def with_rel(decl: ClassDecl, name: str, rel: frozenset[str] | None) -> ClassDecl:
+def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> GameDeclaration:
     return replace(
         decl, actions=tuple(replace(a, rel=rel) if a.name == name else a for a in decl.actions)
     )
@@ -147,7 +147,7 @@ def test_the_view_reads_the_class_alone():
 # LR-35: the closed set
 
 
-def declared_names(decl: ClassDecl) -> set[str]:
+def declared_names(decl: GameDeclaration) -> set[str]:
     """K: what the class's conditions, scopes, parameters and losses name."""
     k = {v for c in decl.conditions for v in c.reads} | {v for s in decl.scope.values() for v in s}
     k |= {p for a in decl.actions for p in a.params if p != "candidates"}

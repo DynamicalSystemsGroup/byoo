@@ -31,7 +31,7 @@ from typing import NamedTuple
 from functional import base as ex
 from functional.base import Act
 
-from logical.declarations import A_Y, Action, ClassDecl, Hooks, Rule
+from logical.declarations import A_Y, Action, GameDeclaration, Hooks, Rule
 
 # What flows between the hooks.
 
@@ -113,7 +113,7 @@ class ProcessedResult:
 # The metric's computations, shared with the resolution's loss blocks.
 
 
-def inputs(d: ClassDecl, positions: Mapping, values: Mapping) -> tuple:
+def inputs(d: GameDeclaration, positions: Mapping, values: Mapping) -> tuple:
     """Each loss's input values, by case: its bound variables, or the position for ``σ``."""
 
     def one(c: str, k: str) -> object:
@@ -125,7 +125,7 @@ def inputs(d: ClassDecl, positions: Mapping, values: Mapping) -> tuple:
     )
 
 
-def base_reads(d: ClassDecl, positions: Mapping, observation: Mapping) -> dict:
+def base_reads(d: GameDeclaration, positions: Mapping, observation: Mapping) -> dict:
     """The reads an evaluation of the losses relies on: each record's token, and the positions if a loss reads them."""
     assert d.metric is not None
     tokens = {
@@ -136,7 +136,7 @@ def base_reads(d: ClassDecl, positions: Mapping, observation: Mapping) -> dict:
     return {"tokens": tokens} | ({"positions": dict(positions)} if d.metric.reads_sigma else {})
 
 
-def queries_for(d: ClassDecl, positions: Mapping, observation: Mapping, u: Act) -> ex.Queries:
+def queries_for(d: GameDeclaration, positions: Mapping, observation: Mapping, u: Act) -> ex.Queries:
     """beta_i on the belief and, but for ``a_y``, on the as-if belief: tau_a and the declared write values.
 
     An action that is not a write (a read or an execute) moves no case and writes nothing, so its as-if belief
@@ -155,7 +155,7 @@ def queries_for(d: ClassDecl, positions: Mapping, observation: Mapping, u: Act) 
     return ex.Queries(inputs(d, positions, now), as_if, base_reads(d, positions, observation))
 
 
-def losses_of(d: ClassDecl, raw: tuple) -> tuple | ex.Ruling:
+def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
     """cond_i on each oracle's output: the losses, or the refusal of a malformed one."""
     assert d.metric is not None
     vals = [loss.cond(v) for loss, v in zip(d.metric.losses, raw, strict=True)]
@@ -167,7 +167,9 @@ def losses_of(d: ClassDecl, raw: tuple) -> tuple | ex.Ruling:
     return ex.refused(bad) if bad else tuple(vals)
 
 
-def estimate(d: ClassDecl, now: tuple, as_if: tuple, reads: Mapping) -> ex.Estimated | ex.Ruling:
+def estimate(
+    d: GameDeclaration, now: tuple, as_if: tuple, reads: Mapping
+) -> ex.Estimated | ex.Ruling:
     """L-hat and Delta from the oracles' outputs on the belief and the as-if belief, or the refusal."""
     l_now = losses_of(d, now)
     l_hat = losses_of(d, as_if)
@@ -185,7 +187,7 @@ def rule_holds(rule: Rule, delta: tuple) -> bool:
     return True
 
 
-def rule_verdict(d: ClassDecl, a: Action, est: ex.Estimated) -> ex.Ruling:
+def rule_verdict(d: GameDeclaration, a: Action, est: ex.Estimated) -> ex.Ruling:
     """The rule check's verdict on an action's estimate: permit, or the rule broken."""
     assert a.rule is not None
     if rule_holds(a.rule, est.delta):
@@ -197,7 +199,7 @@ def rule_verdict(d: ClassDecl, a: Action, est: ex.Estimated) -> ex.Ruling:
 # The expected-loss execute.
 
 
-def _unfit(d: ClassDecl, positions: Mapping, c: object) -> tuple[str, str] | None:
+def _unfit(d: GameDeclaration, positions: Mapping, c: object) -> tuple[str, str] | None:
     """Why a candidate has no estimate: the kind and name of the refusal, or None."""
     if not isinstance(c, Act):
         return ("malformed draft", "candidate")
@@ -220,7 +222,7 @@ def candidates(p: Act) -> tuple:
     return (c,) if isinstance(c, Act) else tuple(c)
 
 
-def expected_loss_scope(d: ClassDecl, ctx: Context) -> Scoped:
+def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     """scope: for each candidate, the oracle inputs on the belief and on the as-if belief (loss inputs)."""
     items = []
     for c in candidates(ctx.proposal):
@@ -250,7 +252,7 @@ def metric_process(oracles: Collection[Callable[[Mapping], object]]) -> Callable
     return run
 
 
-def expected_loss_interpret(d: ClassDecl, raw: ProcessorRaw) -> ProcessedResult:
+def expected_loss_interpret(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedResult:
     """interpret: cond_i and epsilon on each item's outputs, giving its L-hat and Delta, and its ruling.
 
     The ruling is the rule's verdict on Delta where a rule is declared for the candidate's action.
@@ -270,7 +272,7 @@ def expected_loss_interpret(d: ClassDecl, raw: ProcessorRaw) -> ProcessedResult:
 
 
 def expected_loss(
-    d: ClassDecl,
+    d: GameDeclaration,
     oracles: Collection[Callable[[Mapping], object]],
     positions: Mapping,
     observation: Mapping,
@@ -285,7 +287,7 @@ def expected_loss(
     Parameters
     ----------
     d
-        A class declaration with a metric part.
+        A game declaration with a metric part.
     oracles
         The instance's oracles ell_i, as :func:`metric_process` takes them.
     positions, observation
@@ -345,13 +347,13 @@ def consider(
     )
 
 
-def params_scope(d: ClassDecl, ctx: Context) -> Scoped:
+def params_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     """scope: the call's own parameters, as the one item the process is given."""
     p = ctx.proposal
     return Scoped(p.action, (Item(None, p.case, dict(p.params)),), {})
 
 
-def passthrough(d: ClassDecl, raw: ProcessorRaw) -> ProcessedResult:
+def passthrough(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedResult:
     """interpret: each item's output, as a finding of its own."""
     return ProcessedResult(
         raw.action,
@@ -381,8 +383,8 @@ def execute(
     params: frozenset[str] = frozenset(),
     guards: tuple[tuple[str, str], ...] = (),
     latency: str = "immediate",
-    scope: Callable[[ClassDecl, Context], Scoped] = params_scope,
-    interpret: Callable[[ClassDecl, ProcessorRaw], object] = passthrough,
+    scope: Callable[[GameDeclaration, Context], Scoped] = params_scope,
+    interpret: Callable[[GameDeclaration, ProcessorRaw], object] = passthrough,
     reads: frozenset[str] = frozenset(),
     rel: frozenset[str] | None = None,
     valid: Callable[[Mapping[str, object]], bool] | None = None,

@@ -20,7 +20,7 @@ from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
 from logical import components, listing, processors, resolution
 from logical.components import BASE
-from logical.declarations import A_Y, Action, ClassDecl, EventKind, LogRule, Rule
+from logical.declarations import A_Y, Action, EventKind, GameDeclaration, LogRule, Rule
 from logical.examples import letters as lx
 from logical_listing_helpers import memory, sensing_case
 from support.hookup import drop, keep
@@ -41,7 +41,7 @@ READ_GRANTS |= {("drafter", "overview", None), ("signer", "overview", None)}
 STAGES = ("intake", "drafting", "signing", "sent")
 
 
-def reading(rel: frozenset[str] | None = None, logging=None) -> ClassDecl:
+def reading(rel: frozenset[str] | None = None, logging=None) -> GameDeclaration:
     """Letters with two reads: ``view`` of a case (its Rel_a declared or default) and ``overview`` of none."""
     base = lx.letters(grants=lx.GRANTS | READ_GRANTS)
     view = Action("view", frozenset(), STAGES, kind="read", rel=rel)
@@ -53,7 +53,7 @@ def reading(rel: frozenset[str] | None = None, logging=None) -> ClassDecl:
     )
 
 
-def machine(decl: ClassDecl | None = None, bind=keep):
+def machine(decl: GameDeclaration | None = None, bind=keep):
     """A fresh office and the board of ``decl`` over it, bound by ``bind`` (its persisting hookup as it is, or not)."""
     office = Office()
     return office, bind(lx.board(office, decl or reading()), office)
@@ -444,7 +444,7 @@ PEEK = processors.execute("peek", at=(None, *STAGES), params=frozenset({"q"}))
 PROCESSES = {"peek": lambda sc: tuple(("seen", dict(it.now)) for it in sc.items)}
 
 
-def thinking(logging=None, events=()) -> ClassDecl:
+def thinking(logging=None, events=()) -> GameDeclaration:
     """Letters with the executes ``consider`` and ``peek`` granted to drafters and signers."""
     base = lx.letters(grants=lx.GRANTS | CONSIDER_GRANTS)
     acts = (*base.actions, processors.consider(at=(None, *STAGES)), PEEK)

@@ -26,7 +26,7 @@ from dataclasses import dataclass, field, replace
 
 from functional import base as ex
 from functional.base import HeldState, MoveResult, Permit, Read, Shock
-from logical.declarations import A_Y, ClassDecl, Key
+from logical.declarations import A_Y, GameDeclaration, Key
 
 from support.faults import Fault, departing, drifting
 
@@ -257,7 +257,7 @@ class Actuator:
 
     def __init__(
         self,
-        decl: ClassDecl,
+        decl: GameDeclaration,
         plant: Plant,
         *,
         alias: Mapping[str, str] | None = None,
