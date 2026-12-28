@@ -48,4 +48,6 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W9 | Python developer | WP20-W9 | merged | done | Plant and plant to EmulatedWorld / world; the slot checker's attribute-table coverage; `b52875c2` |
 | WP20-W9b | Python developer | WP20-W9b | merged | done | the slot checker's sibling tables: every entry guards something (test-only); `1cc4579a` |
 | WP20-W10 | Python developer | WP20-W10 | merged | done | the tail: `.logging`, `tolerance`, `pairing`, the measurement move; `921fc31e` |
-| WP20-W10b | Python developer | WP20-W10b | active | build | the ledger part's name and the ledger slot's two blocks |
+| WP20-W10b | Python developer | WP20-W10b | merged | done | the ledger part's name and the ledger slot's two blocks; `9febe6d8` |
+| WP20-W9c | Python developer | WP20-W9c | merged | done | the slot checker's last leftovers; `b75cd848` |
+| WP20-W11 | Python developer | WP20-W11 | active | census | phase A: query, loss, surface by sense (no edits) |

@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 18:05: W10b and W9c merged; the slot-checker thread is closed; W11 phase A running
+
+- **Merged:** W10b `9febe6d8` (the ledger part's name and the ledger slot's two blocks: `ledger rules`, `ledger pipeline`, their fillings, wires, figures, couplings, the store family `ledger_stores`; the retired block names are read through the frozen-trials table; fresh review PASS, `ci/` green). W9c `b75cd848` (the slot checker's last leftovers: plants for four live clauses, two dead allowances cut with an identical-findings proof over about 1,600 sources, the bare-`type` bypass closed (ACE call: a bypass is fixed, not handed over), the assembling-use check guarded; fresh review PASS, two delta reviews PASS, `ci/` green).
+- **Hand-over candidates (the ACE's call; not WP20 scope):** `type` read in an annotation or in an `isinstance` union is a finding (a false positive, no file the checker reads has one; the checker errs strict); `desk.isinstance(0, type)` stays clean (`_called` returns an attribute name; nothing real can use it). Records edited by script in W10b whose lines no test or generator guards (`spec.md:341`, `boundaries.md:168`): the records units must pick up the old words there by search, not by a failing check.
+- **In flight:** W11 phase A (census and sense tables for `query`/`queries`, `loss`, `surface`; no edits). **Queue:** W11 phase B, W12 to W17, then the records units by folder in parallel.
+- **Rework:** W9 (3 delta commits), W10 (1), W9c (2 added commits by ACE calls). **Blockers:** none. **Deferrals:** none; the hand-over candidates above are the ACE's.
+
 ## Mon 28 Dec 2026, 16:10: W9b and W10 merged; W10b building
 
 - **Merged:** W9b `1cc4579a`: every entry of the slot checker's sibling tables guards something (a planted source per forbidding entry; one dead allowance cut; permit sides of `DECLARING` and `BINDING` stay whole by the ACE's call). W10 `921fc31e` (the tail): `.logging` is `ledger`, `tolerance` is `acceptable_range`, `pairing` is spelt out, the measurement move is `take_reading`; all 25 transitional allow rows are gone. One fresh review (FAIL on two small defects: a left-over move-sense local and a clobbered header line), one fix commit, a fresh delta review PASS; `ci/` green; hand-edited about 130 lines.
