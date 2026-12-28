@@ -645,3 +645,14 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Remaining work:** going down. Phase 0: WP18 accepted; WP19 3 of about 8 units merged; WP20 and WP21 to scope.
 - **Stale state:** none. Two worktrees (main and C2a, live). No processes of mine. Scratch unchanged.
 - **PM rotation:** not due; PM10 is working well and the next boundary is M6.
+
+## Step-back, Sun 27 Dec 2026, 23:13
+
+- **Measured, last two hours:** 37 commits and 5 merges to dev (WP19's C2a, C2b, C3a, C3b and C4a). No package accepted in the window. In flight: C4b (the requirements' wording, the 65 test-id labels re-labelled, the stale analysis datum fixed).
+- **CI:** the last 20 runs on dev all passed.
+- **Rework:** three fix rounds, each closed within its unit: C2b (requirements could not cite `tests/support`), C3b (a record named a moved test), C4a (the helper taken back out of `spec/`). Three proposed deferrals turned into fixes by ACE calls (the seat figures' header, the 65 labels, the stale datum). Nothing deferred outside the package.
+- **Strategy:** on track. The carve keeps `spec/` from growing: the one addition proposed (a hookup helper) was refused as phase 3's interface, and the one-binding check's debt set is empty. Design before code holds: no base code in phase 0.
+- **Remaining work:** going down. WP19: 8 of 10 units merged (C4b, C5 and C6 left, C5 the records); then WP20 and WP21, then M6.
+- **Stale state:** none. Two worktrees (main and C4b, live). No processes of mine.
+- **PM rotation:** not due; next boundary M6.
+- **Chief engineer:** told before he went to bed that nothing needed him overnight; the M6 PR waits for his merge when phase 0 is done, and phase 1's scoping proceeds on dev meanwhile.
