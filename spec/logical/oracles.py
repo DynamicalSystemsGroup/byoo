@@ -90,13 +90,13 @@ class Answer:
 
 @dataclass(frozen=True)
 class ProcessedResult:
-    """A value of Processed: an execute's interpreted result, one finding per item."""
+    """A value of Processed: an execute's interpreted result, one answer per item."""
 
     action: str
     answers: tuple[Answer, ...] = ()
 
     def filtered(self, proposal: Act) -> ProcessedResult:
-        """The findings of the proposal (I-3): its candidates, or else those of its case and of no case."""
+        """The answers of the proposal (I-3): its candidates, or else those of its case and of no case."""
         named = proposal.params.get("candidates")
         if named is not None:
             named = (named,) if isinstance(named, Act) else tuple(named)
@@ -298,7 +298,7 @@ def expected_loss(
     Returns
     -------
     ProcessedResult
-        One finding per candidate, in order: its estimate and, where a rule is declared, its ruling; or a refusal
+        One answer per candidate, in order: its estimate and, where a rule is declared, its ruling; or a refusal
         in the row of a candidate that has no estimate (undeclared, the measurement, a read or an execute,
         malformed, or of a case not held).
     """
@@ -354,7 +354,7 @@ def params_scope(d: GameDeclaration, ctx: Context) -> Scoped:
 
 
 def passthrough(d: GameDeclaration, raw: OracleRaw) -> ProcessedResult:
-    """interpret: each item's output, as a finding of its own."""
+    """interpret: each item's output, as an answer of its own."""
     return ProcessedResult(
         raw.action,
         tuple(

@@ -396,7 +396,7 @@ def test_logical_fa1_a_case_less_job_is_collected_only_case_less_and_a_cased_job
 
 
 def collected(ev, x, params):
-    """What the public resolution answers a collect: the refusal, or the one finding's value (never an exception)."""
+    """What the public resolution answers a collect: the refusal, or the one answer's value (never an exception)."""
     _, v = ev.resolve(x, g.ask("ana", Act("collect", None, params)))
     reply = v["reply.result"]
     if getattr(reply, "processed", None) is None:
