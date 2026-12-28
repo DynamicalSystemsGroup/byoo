@@ -338,7 +338,7 @@ def id_problems(doc: Doc, baseline: list[str], collected: list[str]) -> list[str
             seen_old.add(row.old)
         if row.new is not None:
             if row.new not in now and row.disposition != "removed":
-                problems.append(f"{row.disposition}: {row.new} is not collected now")
+                problems.append(f"{row.disposition}: {row.new} is not in the final ids")
             if row.new in seen_new:
                 problems.append(f"{row.new} is listed twice as an id at head")
             seen_new.add(row.new)
@@ -824,7 +824,7 @@ def test_a_moved_id_must_be_in_the_baseline_and_collected_at_its_new_place(small
     row = f"| `{BASELINE_IDS[0]}` | moved | `{new}` | Item A |"
     assert id_problems(id_doc(small, row), BASELINE_IDS, [*BASELINE_IDS[1:], new]) == []
     missing = id_problems(id_doc(small, row), BASELINE_IDS, BASELINE_IDS[1:])
-    assert missing == [f"moved: {new} is not collected now"]
+    assert missing == [f"moved: {new} is not in the final ids"]
     unknown = f"| `tests/logical/test_a.py::test_x` | moved | `{new}` | Item A |"
     problems = id_problems(id_doc(small, unknown), BASELINE_IDS, [*BASELINE_IDS, new])
     assert problems == ["moved: tests/logical/test_a.py::test_x is not in the baseline"]
@@ -833,7 +833,7 @@ def test_a_moved_id_must_be_in_the_baseline_and_collected_at_its_new_place(small
 def test_an_added_id_must_be_collected_now(small):
     row = "| - | added | `tests/logical/test_b.py::test_new` | Item A |"
     assert id_problems(id_doc(small, row), BASELINE_IDS, BASELINE_IDS) == [
-        "added: tests/logical/test_b.py::test_new is not collected now"
+        "added: tests/logical/test_b.py::test_new is not in the final ids"
     ]
     collected = [*BASELINE_IDS, "tests/logical/test_b.py::test_new"]
     assert id_problems(id_doc(small, row), BASELINE_IDS, collected) == []
