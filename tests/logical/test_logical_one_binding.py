@@ -1,4 +1,4 @@
-"""One binding (WP19 R-2, R-3, R-5; D-3): no mode, no seal, no emulated world in the specification, no verbose setting.
+"""One binding (the carve's R-2, R-3 and R-5, and its D-3): no mode, no seal, no emulated world in the specification, no verbose setting.
 
 A game's declarations are the same whatever it is bound to, so the specification holds no name that tells a
 test from a fieldsite, and no module of it reaches into the tests' emulated world. This file is the check:
