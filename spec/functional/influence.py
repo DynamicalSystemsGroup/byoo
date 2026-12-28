@@ -191,8 +191,8 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-21": Node(r"$(\sigma_{n+1}, y_{n+1})$", D, "advance", ("held",)),
     "N-22": Node(r"$\mathcal E_n$", D, "raise events", ("events",)),
     "N-23": Node("the verbose entries", D, "verbose persistence", ("entries",)),
-    "N-24": Node("the log payloads", D, "logging rules", ("payloads",)),
-    "N-25": Node(r"the log entries $z_e$", D, "logging pipeline", ("entries",)),
+    "N-24": Node("the log payloads", D, "ledger rules", ("payloads",)),
+    "N-25": Node(r"the log entries $z_e$", D, "ledger pipeline", ("entries",)),
     "N-26": Node("the result", D, "reply", ("result",)),
     "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("losses",), "loss", lead=1),
 })  # fmt: skip

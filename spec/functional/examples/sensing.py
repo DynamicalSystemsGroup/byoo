@@ -33,7 +33,7 @@ The class, :class:`Watch`, declares:
   E_D kind;
 - E_B, as spec 2.4 lists them: decisions, refusals, actuations and the measurement (none here).
   Raise events raises decision, actuation and refusal events, each check's verdict and reads inside d;
-- logging, every named kind to the watch log:
+- the ledger, every named kind to the watch log:
   - decision (N_B), with its proposal;
   - flagged (N_P; Log reads σ before the resolution, C-K5);
   - reading reported (N_D; Log reads ξ̂, C-K6), with each read's value, source and time;
@@ -115,7 +115,7 @@ LOG = dict.fromkeys(("decision", "flagged", "reading reported"), "watch log")
 
 @dataclass(frozen=True)
 class Watch:
-    """The class: the domain, the process, the roles and the logging policy; the metric null."""
+    """The class: the domain, the process, the roles and the ledger policy; the metric null."""
 
     def reads(self, u: ex.Act) -> list[tuple[str, str]]:
         """The variables K_φ names for the proposal's case."""
@@ -181,7 +181,7 @@ class Watch:
             events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         return {"events": (*events, *ex.reported(i["reports"], after.n - 1))}  # E_D, from W-53
 
-    def logging_rules(self, i: Mapping) -> dict:
+    def ledger_rules(self, i: Mapping) -> dict:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
         for e in (e for e in i["events"] if e.kind in LOG):
             if e.kind == "decision":
@@ -198,7 +198,7 @@ class Watch:
         """The class's filling of byoo's resolution: the metric part null."""
         names = ("intake", "role assignment", "role check", "state check", "advance")
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
-        fills |= {"logging rules": self.logging_rules, "loss inputs": NullFill("no query")}
+        fills |= {"ledger rules": self.ledger_rules, "loss inputs": NullFill("no query")}
         fills |= {"loss evaluation": NullFill("none"), "rule check": NullFill("permit")}
         return Filling(b.RESOLUTION, "sensing", fills, ("metric",))
 
@@ -272,7 +272,7 @@ class Post:
         self.store.extend(z)
         return {"entries": z}
 
-    def logging_pipeline(self, i: Mapping) -> dict:
+    def ledger_pipeline(self, i: Mapping) -> dict:
         entries = []
         for e, payload, stores in i["payloads"]:
             entries.append(z := ex.entry(e, payload, versions=VERSION))
@@ -289,6 +289,6 @@ class Post:
             "actuate": self.actuate,
         }
         binds |= {"oracle calls": NullFill("the empty family")}
-        binds |= {"logging pipeline": self.logging_pipeline}
+        binds |= {"ledger pipeline": self.ledger_pipeline}
         binds["verbose persistence"] = None
         return Binding(self.watch.filling(), "post", binds)

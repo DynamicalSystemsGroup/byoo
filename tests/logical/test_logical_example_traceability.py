@@ -3,7 +3,7 @@
 The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
 the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
 at every resolution, the same value on every port the functional resolution has: decisions, writes (the world), events,
-persisted entries, replies, and the logging stores.
+persisted entries, replies, and the ledger stores.
 """
 
 from __future__ import annotations
@@ -97,7 +97,7 @@ SCRIPTS = {
         ("ash", "a_y", None, {"x": 1}),
         ("ash", "open", "c1"),
     ],
-    "logging with refusals": [
+    "ledger with refusals": [
         *STALE_ATTEST,
         REOPEN,
         ("ivy", "submit", "c1"),

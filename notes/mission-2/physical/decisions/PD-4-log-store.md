@@ -10,7 +10,7 @@
 
 **Traces.**
 logical: verbose_store
-logical: logging_stores
+logical: ledger_stores
 logical: K-2
 handed-on: 7.3-row-4
 handed-on: 7.3-row-7
@@ -27,5 +27,5 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 265
 surface_lines: 0
-serves: [verbose_store, logging_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
+serves: [verbose_store, ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
 ```

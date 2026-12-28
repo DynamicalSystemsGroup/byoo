@@ -165,11 +165,11 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | verbose persistence | block | custodian | the storage fitting, the persisting hookup |
 | verbose persistence.events | port | custodian | the raw events |
 | verbose persistence.entries | port | custodian | the append outcome |
-| logging pipeline | block | custodian | the storage fitting, logging policy |
-| logging pipeline.payloads | port | custodian | the triggered events' payloads |
-| logging pipeline.entries | port | custodian | the append outcome |
+| ledger pipeline | block | custodian | the storage fitting, logging policy |
+| ledger pipeline.payloads | port | custodian | the triggered events' payloads |
+| ledger pipeline.entries | port | custodian | the append outcome |
 | verbose_store | store | custodian | $\mathcal S_\chi$ |
-| logging_stores | store | custodian | $\mathcal S$ |
+| ledger_stores | store | custodian | $\mathcal S$ |
 | held_state | store | custodian | $(\sigma, y, n)$ as the instance holds it |
 | world_state | store | world | $\xi$ as the systems hold it |
 | authority_state | store | custodian | the identity fitting's own state |
@@ -217,11 +217,11 @@ items:
   - {item: verbose persistence, kind: block, boundary: custodian}
   - {item: verbose persistence.events, kind: port, boundary: custodian}
   - {item: verbose persistence.entries, kind: port, boundary: custodian}
-  - {item: logging pipeline, kind: block, boundary: custodian}
-  - {item: logging pipeline.payloads, kind: port, boundary: custodian}
-  - {item: logging pipeline.entries, kind: port, boundary: custodian}
+  - {item: ledger pipeline, kind: block, boundary: custodian}
+  - {item: ledger pipeline.payloads, kind: port, boundary: custodian}
+  - {item: ledger pipeline.entries, kind: port, boundary: custodian}
   - {item: verbose_store, kind: store, boundary: custodian}
-  - {item: logging_stores, kind: store, boundary: custodian}
+  - {item: ledger_stores, kind: store, boundary: custodian}
   - {item: held_state, kind: store, boundary: custodian}
   - {item: world_state, kind: store, boundary: world}
   - {item: authority_state, kind: store, boundary: custodian}

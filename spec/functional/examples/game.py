@@ -36,9 +36,9 @@ The class, :class:`WorkQueue`, declares:
 - E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
   events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
-- no logging part: logging rules and the logging pipeline are dropped, so N_B = N_P = N_D = ∅;
+- no ledger part: ledger rules and the ledger pipeline are dropped, so N_B = N_P = N_D = ∅;
 - couplings: C-K1, C-K2, C-K3, and C-K4's rule and binding. C-K4's condition read is null, and C-K5
-  and C-K6 go with the logging part.
+  and C-K6 go with the ledger part.
 
 The instance, :class:`Floor`, binds:
 
@@ -247,8 +247,8 @@ class WorkQueue:
         fills |= {"role check": self.role_check, "state check": self.state_check}
         fills |= {"loss inputs": self.loss_inputs, "loss evaluation": self.loss_evaluation}
         fills |= {"rule check": self.rule_check, "advance": self.advance}
-        fills |= {"raise events": self.raise_events, "logging rules": None}
-        return Filling(b.RESOLUTION, "work queue", fills, ("logging",), ("C-K4:condition",))
+        fills |= {"raise events": self.raise_events, "ledger rules": None}
+        return Filling(b.RESOLUTION, "work queue", fills, ("ledger",), ("C-K4:condition",))
 
 
 ACTORS = ("ana", "bo", "cy")
@@ -377,7 +377,7 @@ class Floor:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
+        binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 

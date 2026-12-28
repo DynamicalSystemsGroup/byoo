@@ -2,7 +2,7 @@
 
 :func:`board` takes a :class:`~logical.declarations.GameDeclaration` and the bound slots' fillings and returns
 the binding, so that a class wires nothing. Seven blocks are components (intake, role assignment, role
-check, loss inputs, rule check, raise events, logging rules); three are policy slots whose body here is
+check, loss inputs, rule check, raise events, ledger rules); three are policy slots whose body here is
 the base's fixed glue around the class's content (state check over the named conditions, advance over
 tau, loss evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
 """
@@ -388,7 +388,7 @@ def _field(ctx: Mapping, name: str) -> object:
     return ctx.get(name) if name == "processed" else ctx[name]
 
 
-def logging_rules(d: GameDeclaration) -> Fill:
+def ledger_rules(d: GameDeclaration) -> Fill:
     """T(e) and Log: for each event of a named kind, its payload and store."""
     rules = {r.kind: r for r in d.ledger or ()}
 
@@ -423,7 +423,7 @@ def filling(d: GameDeclaration) -> Filling:
     fills: dict[str, object] = {
         n: f(d) for n, f in (("intake", intake), ("state check", state_check))
     }
-    fills |= {"advance": advance(d), "raise events": raise_events(d), "logging rules": None}
+    fills |= {"advance": advance(d), "raise events": raise_events(d), "ledger rules": None}
     fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit")}
@@ -432,7 +432,7 @@ def filling(d: GameDeclaration) -> Filling:
     )  # with an execute the loss blocks are filled by the hooks, not null-filled (FR-12)
     null = [
         p
-        for p, part in (("role", d.roles), ("metric", d.metric), ("logging", d.ledger))
+        for p, part in (("role", d.roles), ("metric", d.metric), ("ledger", d.ledger))
         if part is None and not (p == "metric" and hooked)
     ]
     cut = d.off
@@ -447,7 +447,7 @@ def filling(d: GameDeclaration) -> Filling:
     if d.metric:
         fills |= {"rule check": rule_check(d)}
     if d.ledger is not None:
-        fills["logging rules"] = logging_rules(d)
+        fills["ledger rules"] = ledger_rules(d)
     return Filling(resolution.RESOLUTION, d.name, fills, tuple(null), cut)
 
 
@@ -478,10 +478,10 @@ def board(
         The binding (a :class:`LoopBinding`), whose reduced resolution is the class's; it keeps ``decl``.
     """
     if d.ledger is not None and custodian.pipeline is None:
-        raise ValueError(f"{d.name!r} declares logging: the custodian needs a pipeline")
+        raise ValueError(f"{d.name!r} declares a ledger: the custodian needs a pipeline")
     if d.ledger is None and custodian.pipeline is not None:
         raise ValueError(
-            f"{d.name!r} declares no logging: a bound logging pipeline has nothing to run (drop it, or declare logging rules)"
+            f"{d.name!r} declares no ledger: a bound ledger pipeline has nothing to run (drop it, or declare ledger rules)"
         )
     binds: dict[str, object] = {
         "request": "the agent",
@@ -491,5 +491,5 @@ def board(
     binds["oracle calls"] = oracle_calls or (
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
-    binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}
+    binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
     return Declared(filling(d), f"{d.name} instance", binds, d)

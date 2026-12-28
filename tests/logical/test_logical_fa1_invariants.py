@@ -663,7 +663,7 @@ def test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting
     office, _, v = run_execute(x, decl=thinking(ledger=other), bind=drop)
     assert office.store == [] and not any(office.stores.values())
     assert processed_of_resolution(v) is not None  # it was computed, and returned
-    # a logging rule may also name the decision's kind for a write: the result is none there
+    # a ledger rule may also name the decision's kind for a write: the result is none there
     office, *_ = run_execute(
         x, "dov", "write", "c1", {"draft": FULL}, decl=thinking(ledger=named), bind=drop
     )

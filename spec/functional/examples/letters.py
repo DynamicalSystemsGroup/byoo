@@ -45,7 +45,7 @@ The class, :class:`Letters`, declares:
 - E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
   events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
-- logging, with three named kinds:
+- the ledger, with three named kinds:
   - decision (N_B), with its proposal and estimate, to the justifications store;
   - stage entered (N_P; Log reads σ, C-K5), to the case log;
   - draft written (N_D; Log reads the request from the observation, C-K6), to the case log;
@@ -63,7 +63,7 @@ The instance, :class:`Office`, binds:
   - the adapters report no outside change;
   - actuate stale-tests the positions, tokens and measurement index read;
 - the two measures;
-- the logging pipeline's stores;
+- the ledger pipeline's stores;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Entries carry no versions in force.
 
@@ -337,7 +337,7 @@ class Letters:
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
-    def logging_rules(self, i: Mapping) -> dict:
+    def ledger_rules(self, i: Mapping) -> dict:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
         for e in (e for e in i["events"] if e.kind in LOG):  # T(e)
             if e.kind == "decision":  # with the estimate, as the justification (10:28)
@@ -411,7 +411,7 @@ class Office:
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
-    """The logging policy's stores."""
+    """The ledger policy's stores."""
 
     def identify(self, i: Mapping) -> dict:
         if stop := ex.ended(i["after"]):
@@ -462,7 +462,7 @@ class Office:
         self.store.extend(z)
         return {"entries": z}
 
-    def logging_pipeline(self, i: Mapping) -> dict:
+    def ledger_pipeline(self, i: Mapping) -> dict:
         entries = []
         for e, payload, stores in i["payloads"]:
             entries.append(z := ex.entry(e, payload))  # z_e = (Env(e), Log's payload)
@@ -478,6 +478,6 @@ class Office:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
+        binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": self.ledger_pipeline}
         binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

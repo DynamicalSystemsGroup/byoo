@@ -232,7 +232,7 @@ def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_r
     measured = {k: w for k, w in byoo.WIRES.items() if w.source_type is byoo.Measured}
     assert list(measured) == ["W-20"] and measured["W-20"].coupling == "C-K4:condition"
     assert measured["W-20"].target.name == "state check"
-    checks = {"role check", "state check", "rule check", "loss inputs", "logging rules"}
+    checks = {"role check", "state check", "rule check", "loss inputs", "ledger rules"}
     assert not {w.target.name for w in every if w.source_type is byoo.Losses} & checks
 
 
@@ -269,14 +269,14 @@ def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_
 
 def test_reply_runs_beside_the_persisting_blocks():  # FR-39
     assert _fed_by("reply") == {"decision": "decide", "move_result": "actuate"}
-    assert _feeds("verbose persistence") == _feeds("logging pipeline") == set()
+    assert _feeds("verbose persistence") == _feeds("ledger pipeline") == set()
 
 
 def test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains():  # FR-33
     fed = _fed_by("raise events")
     assert (fed["actor"], fed["roles"]) == ("identify", "role assignment")
     assert fed["reports"] == "observation"  # E_D, from the outside changes the adapters report
-    assert _feeds("raise events") == {"verbose persistence", "logging rules"}
+    assert _feeds("raise events") == {"verbose persistence", "ledger rules"}
 
 
 def test_intake_feeds_every_check_and_decide():  # FR-53
@@ -293,7 +293,7 @@ def test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log():
         "role check",
         "state check",
         "loss inputs",
-        "logging rules",
+        "ledger rules",
     } | {
         "raise events"  # the outside changes the adapters report, on W-53
     }

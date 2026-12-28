@@ -258,7 +258,7 @@ def test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_b
 def test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
     """O-7: the persisting blocks' only outputs are the resolution's own entries; no block takes Entries, Events or
     Payloads from a store, and reply's result carries none of them."""
-    for name in ("verbose persistence", "logging pipeline"):
+    for name in ("verbose persistence", "ledger pipeline"):
         block = next(b for b in RESOLUTION.blocks if b.name == name)
         assert [(p.name, p.type) for p in block.outputs] == [("entries", byoo.Entries)]
         assert not out_of(name)

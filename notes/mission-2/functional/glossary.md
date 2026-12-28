@@ -254,8 +254,8 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | advance |  | block: Mechanism, concrete | concrete | Moves the case's position at a landing, and writes the measured losses when the measurement lands. |  | C-B5.16, CON-16 |
 | raise events |  | block: ControlAction, concrete | concrete | Raises the step's raw events on every path, whatever the class declares, the domain's among them from the outside changes observe reports. | raw event log (WP14b (math-spec.md)) | C-B3, CON-18, CON-20 |
 | verbose persistence |  | block: ControlAction, bound | bound | Persists every raw event whole to the verbose store while a persisting hookup is bound. |  | CON-21, 10:47, 10:48 |
-| logging rules |  | block: ControlAction, concrete | concrete | Applies the trigger and the log map to the raw events, passing each triggered event with its payload. | logging policy (WP14b (math-spec.md)) | C-P4, C-K5, C-K6, CON-19 |
-| logging pipeline |  | block: ControlAction, bound | bound | Forms each entry with its envelope and hash and appends it to the instance's stores. | logging pipeline (WP14b (math-spec.md)) | C-B3, CON-19 |
+| ledger rules |  | block: ControlAction, concrete | concrete | Applies the trigger and the log map to the raw events, passing each triggered event with its payload. | logging policy (WP14b (math-spec.md)) | C-P4, C-K5, C-K6, CON-19 |
+| ledger pipeline |  | block: ControlAction, bound | bound | Forms each entry with its envelope and hash and appends it to the instance's stores. | logging pipeline (WP14b (math-spec.md)) | C-B3, CON-19 |
 | reply |  | block: ControlAction, abstract | abstract | Forms the typed result or refusal returned to the caller. | typed result (byoo records (contracts)) | C-B5.11, C-B5.18, CON-8 |
 
 ## 4.3 The data types and the wires

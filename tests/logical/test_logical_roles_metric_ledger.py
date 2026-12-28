@@ -1,10 +1,10 @@
-"""The base components for roles, the metric, the rule forms, events and logging, on a second small class (WP14d-U6d).
+"""The base components for roles, the metric, the rule forms, events and the ledger, on a second small class.
 
 The class is the tests' own (a ticket desk), made of declarations and test-only slots: no functional example
 is reduced here. What it fixes is a behavioural specification: each scripted request has its decision, its
 refusals, writes, events and entries asserted explicitly, so that the roles (union of claims, the role none,
 grants by stage), the rules (elementwise, directional, inform only), the measurement, E_D reports, ``valid``,
-a condition reading y, the logging rules (sigma, observation_variables) and the sensor's reads are each held in place.
+a condition reading y, the ledger rules (sigma, observation_variables) and the sensor's reads are each held in place.
 """
 
 from __future__ import annotations
@@ -492,7 +492,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_measure_output():
     assert x["held"].sigma["c1"] == Pos("new")  # nothing actuated
 
 
-# Events and logging.
+# Events and the ledger.
 
 
 def kinds(v):
@@ -545,7 +545,7 @@ def test_a_reported_outside_change_is_an_event_without_actor_or_roles():
 def test_the_log_rules_give_their_fields_the_prior_position_and_the_reading():
     desk = fresh()
     out, _ = play(desk, [OPEN, LOWER, TAKE_READING, CLOSE])
-    pay = [{e.kind: p for e, p, _ in v["logging rules.payloads"]} for v in out]
+    pay = [{e.kind: p for e, p, _ in v["ledger rules.payloads"]} for v in out]
     assert set(pay[0]) == {
         "decision",
         "stage entered",

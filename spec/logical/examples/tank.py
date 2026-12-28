@@ -129,7 +129,7 @@ MEASURES = (time_short,)
 
 
 def tank() -> GameDeclaration:
-    """The class's declarations: the process, the role, the loss on the time to overflow and the logging policy."""
+    """The class's declarations: the process, the role, the loss on the time to overflow and the ledger policy."""
     actions = (
         Action(
             "start",

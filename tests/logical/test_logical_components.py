@@ -159,7 +159,7 @@ def test_a_part_left_null_takes_its_null_filling():
         "loss evaluation",
         "rule check",
     } <= nb.folded
-    assert {"logging rules", "logging pipeline"} <= nb.nulls
+    assert {"ledger rules", "ledger pipeline"} <= nb.nulls
 
 
 # R-3: the reduced example fills only slots (the checker is tested in test_logical_slots).
@@ -356,10 +356,10 @@ def test_a_cond_keeps_the_type_of_what_it_is_given_and_nonneg_does_not_coerce_an
     assert isinstance(nonneg(2.5), float) and nonneg(-1) is None and nonneg(True) is None
 
 
-def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message():
+def test_a_pipeline_bound_while_ledger_is_null_is_refused_with_a_clear_message():
     desk = fx.Desk(lx.review())
     cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
-    with pytest.raises(ValueError, match="declares no logging: a bound logging pipeline"):
+    with pytest.raises(ValueError, match="declares no ledger: a bound ledger pipeline"):
         components.board(
             desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust
         )

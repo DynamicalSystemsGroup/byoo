@@ -61,7 +61,7 @@ def sensing_kept():
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
-    custodian = components.Custodian(post.identify, None, post.logging_pipeline)
+    custodian = components.Custodian(post.identify, None, post.ledger_pipeline)
     sensors = [a, b, record]
     return world, emulated_bind(decl, sensors, act, custodian), sensors
 

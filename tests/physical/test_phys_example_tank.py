@@ -96,7 +96,7 @@ def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_i
 
 
 @kit.covers(
-    "part_metric", "part_logging", "c_k3", "c_k5", "kind_write", "emulated_bound", "time_salient"
+    "part_metric", "part_ledger", "c_k3", "c_k5", "kind_write", "emulated_bound", "time_salient"
 )
 def test_the_time_to_threshold_loss_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)

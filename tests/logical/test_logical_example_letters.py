@@ -3,7 +3,7 @@
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
 every resolution every port the functional resolution has must hold the same value; so must the world, the held state, the
-persisted entries and the logging stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
+persisted entries and the ledger stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
 rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale actuation.
 """
 
@@ -79,7 +79,7 @@ SCRIPTS = {
     ],
     "write at intake, no estimate": [TO_SIGNING[0], TO_SIGNING[2]],
     "empty request": [("rae", "open", "c1", {"request": ""})],
-    "logging kinds and a stranger": [*TO_SIGNING, SIGN, TAKE_READING, SEND, OTHER],
+    "ledger kinds and a stranger": [*TO_SIGNING, SIGN, TAKE_READING, SEND, OTHER],
     "a letter on a second case": [OPEN, OTHER, ("rae", "open", "c2", {"request": "y"})]
     + [("rae", "submit", "c2"), TAKE_READING, ("dov", "write", "c2", {"draft": FULL})],
     "intake refusals": [

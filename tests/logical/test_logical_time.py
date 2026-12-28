@@ -64,7 +64,7 @@ class Yard:
         self.store.extend(z)
         return {"entries": z}
 
-    def logging_pipeline(self, i):
+    def ledger_pipeline(self, i):
         out = []
         for e, payload, stores in i["payloads"]:
             out.append(z := self.entry(e, payload))
@@ -122,7 +122,7 @@ class Run:
                 self.emulated,
                 supply=lambda emulated, case, action, params: {"entered_at": self.clock.instant()},
             ),
-            components.Custodian(self.yard.identify, self.yard.persist, self.yard.logging_pipeline),
+            components.Custodian(self.yard.identify, self.yard.persist, self.yard.ledger_pipeline),
             oracle_calls=components.oracle_calls(self.yard.measures),
         )
         self.ev = Evaluator(self.binding, **BASE)
@@ -295,7 +295,7 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
     run.start()
     run.elapse(60)
     v = run.do("check_up")
-    entries = (*v["verbose persistence.entries"], *v["logging pipeline.entries"])
+    entries = (*v["verbose persistence.entries"], *v["ledger pipeline.entries"])
     assert entries and run.yard.store and run.yard.stores["tank log"]
     for z in stored(run):  # what reaches the store, not a copy of it
         assert datetime.fromisoformat(z.env.time).utcoffset() is not None

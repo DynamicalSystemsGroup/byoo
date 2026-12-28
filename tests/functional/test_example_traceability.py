@@ -248,7 +248,7 @@ def test_the_measurement_actuates_y_over_every_case():
     ) == ["stale"]
 
 
-def test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound():
+def test_ledger_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound():
     office = Office()
     moves = [*stale_attest(), REOPEN, ("ivy", "submit", "c1"), ("zed", "open", "c2")]
     play(office, moves)

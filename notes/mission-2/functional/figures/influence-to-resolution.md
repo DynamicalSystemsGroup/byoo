@@ -30,8 +30,8 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic |  | advance | n | held |
 | N-22 | $\mathcal E_n$ | deterministic |  | raise events | n | events |
 | N-23 | the verbose entries | deterministic |  | verbose persistence | n | entries |
-| N-24 | the log payloads | deterministic |  | logging rules | n | payloads |
-| N-25 | the log entries $z_e$ | deterministic |  | logging pipeline | n | entries |
+| N-24 | the log payloads | deterministic |  | ledger rules | n | payloads |
+| N-25 | the log entries $z_e$ | deterministic |  | ledger pipeline | n | entries |
 | N-26 | the result | deterministic |  | reply | n | result |
 | N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility | loss | loss evaluation | n+1 | losses |
 

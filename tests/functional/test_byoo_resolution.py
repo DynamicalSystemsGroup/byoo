@@ -238,14 +238,14 @@ def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
     minimal = byoo.minimal()
     fills = {**minimal.filling.fills, "role check": None}
     with pytest.raises(m.UnfilledSlotError, match="concrete slot 'role check'"):
-        m.Filling(byoo.RESOLUTION, "bad", fills, ("role", "metric", "logging"))
+        m.Filling(byoo.RESOLUTION, "bad", fills, ("role", "metric", "ledger"))
     with pytest.raises(m.DeclarationError, match="'state check' cannot take a null filling"):
         filling({"state check": NullFill("permit")})
     binds = {**minimal.binds, "verbose persistence": NullFill("nothing")}
     with pytest.raises(m.DeclarationError, match="'verbose persistence' cannot take a null"):
         m.Binding(minimal.filling, "bad", binds)
     with pytest.raises(m.DeclarationError, match="dropped block takes no null filling"):
-        replace(BY_NAME["logging rules"], null_filling=True)
+        replace(BY_NAME["ledger rules"], null_filling=True)
     with pytest.raises(m.DeclarationError, match="nullable or null-filled"):
         replace(BY_NAME["decide"], null_filling=True)
     with pytest.raises(m.DeclarationError, match="never null has no owner"):
@@ -305,7 +305,7 @@ def test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refus
     assert gone == {"W-29", "W-9", "W-32"}  # the rule's wire, and those of the folded rule check
     no_w18 = replace(byoo.RESOLUTION, wires=tuple(w for k, w in byoo.WIRES.items() if k != "W-18"))
     minimal = byoo.minimal()
-    bad = m.Filling(no_w18, "minimal", minimal.filling.fills, ("role", "metric", "logging"))
+    bad = m.Filling(no_w18, "minimal", minimal.filling.fills, ("role", "metric", "ledger"))
     with pytest.raises(m.UnfedInputError, match="state check.positions"):
         m.Binding(bad, "demo", minimal.binds).reduce()
 

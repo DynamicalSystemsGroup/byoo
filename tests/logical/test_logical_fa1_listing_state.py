@@ -2,7 +2,7 @@
 
 The listing is evaluated before the resolution on CL-5, so a read of the sensors that consumed their news (W-53) or
 advanced any other memory of theirs would take from the resolution what its observation takes in: the outside-change events and the
-logging rules on them. The listing reads the records and leaves every sensor's memory as it found it.
+ledger rules on them. The listing reads the records and leaves every sensor's memory as it found it.
 """
 
 from __future__ import annotations
