@@ -449,4 +449,4 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
     best = min(findings, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
     assert run.plant.values()[KEY] == START  # considering writes nothing to the world
-    assert run.x["held"].y is None  # and no processor result is written as a measurement (I-1)
+    assert run.x["held"].y is None  # and no oracle result is written as a measurement (I-1)

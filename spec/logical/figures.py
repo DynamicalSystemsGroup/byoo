@@ -87,7 +87,7 @@ CLASSES = {
     "slot_policy": "fill:#f6eedd,stroke:#97652b,stroke-width:2px",
     "slot_sensor": "fill:#e2f3e2,stroke:#2b7a2b,stroke-width:2px",
     "slot_actuator": "fill:#f9e0e0,stroke:#a33,stroke-width:2px",
-    "slot_processor": "fill:#efe2f6,stroke:#7a2b97,stroke-width:2px",
+    "slot_oracle": "fill:#efe2f6,stroke:#7a2b97,stroke-width:2px",
     "slot_custodian": "fill:#e0f1f1,stroke:#2b7a7a,stroke-width:2px",
     "slot_unassigned": "fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2",
 }

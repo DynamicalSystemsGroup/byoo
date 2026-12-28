@@ -1,15 +1,15 @@
 """The expected-loss execute (WP14d-U8b; T-16 and R-9 of ``notes/mission-2/logical/FA-1.md``).
 
-``logical.processors.expected_loss`` is the base processor of FA-1 item 3, filled by the metric: for one
+``logical.oracles.expected_loss`` is the base oracle of FA-1 item 3, filled by the metric: for one
 candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolution computes
 them where a rule is declared for the action and by spec 2.3's formula otherwise. A class declares the execute
-``consider`` (``processors.consider``) and the hooks default to it. The class is the reduced work queue
+``consider`` (``oracles.consider``) and the hooks default to it. The class is the reduced work queue
 (``logical.examples.game``) with the execute added by ``dataclasses.replace``; the instance is the functional
 example's floor, whose effect is told that an execute declares no write.
 
 The worked what-if is that of ``notes/mission-2/logical/crew-stations.md`` section 5; the battery (R-9) runs the
 game's simulation through an execute that returns analysis data at once and through a long-running one, whose job
-the hosted processor holds and a later execute asks (18:35).
+the hosted oracle holds and a later execute asks (18:35).
 """
 
 from __future__ import annotations
@@ -293,7 +293,7 @@ def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
         assert isinstance(v["decide.decision"], Refusal), (who, params)
         assert getattr(v["reply.result"], "processed", None) is None
         assert v["loss evaluation.processed"] is None
-    assert len(ran) == 1  # only the permitted execute ran the processor
+    assert len(ran) == 1  # only the permitted execute ran the oracle
 
 
 # the battery: runs bound over an emulated world, returning analysis data directly and through a later execute
@@ -360,9 +360,9 @@ def test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_ask
         (started,) = processed(v).findings
         tickets[seed] = started.value
         assert not isinstance(started.value, dict)  # the ticket, not the result
-    assert len(jobs.held) == 2  # the hosted processor holds the jobs; the state holds none
+    assert len(jobs.held) == 2  # the hosted oracle holds the jobs; the state holds none
     for seed in (0, 1):
-        x, v = run(ev, x, "collect", job=tickets[seed])  # execute 2 asks that processor
+        x, v = run(ev, x, "collect", job=tickets[seed])  # execute 2 asks that oracle
         (done,) = processed(v).findings
         assert done.value == analysis(seed)
     x, v = run(ev, x, "collect", job="job-none")

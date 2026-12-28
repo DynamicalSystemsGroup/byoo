@@ -125,10 +125,10 @@ def measure_calls(
     measures: tuple[Callable[[Mapping], object], ...],
     processes: Mapping[str, Callable[[oracles.Scoped], tuple]] | None = None,
 ) -> Fill:
-    """The processors' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
+    """The measure calls' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
 
     ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
-    (the hosted processor, FA-1 item 3). An execute with none runs the metric's measures on each item.
+    (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
     """
 
     def fill(i: Mapping) -> dict:
@@ -248,7 +248,7 @@ def state_check(d: GameDeclaration) -> Fill:
 def loss_inputs(d: GameDeclaration) -> Fill:
     """beta_i on the belief and, for a rule's action, on the as-if belief (tau_a and the declared values).
 
-    For an execute it is the scope hook's: what the processor is given (FA-1 item 3), computed after the first
+    For an execute it is the scope hook's: what the oracle is given (FA-1 item 3), computed after the first
     stage as the estimate is (W-24).
     """
 
@@ -271,7 +271,7 @@ def loss_evaluation(d: GameDeclaration) -> Fill:
     """cond_i and epsilon: the measurement L(x) with each loss against its tolerance, or the estimate and its delta.
 
     For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
-    ``estimate`` nor ``losses`` (I-1: a processor result is neither the rule's estimate nor a measurement).
+    ``estimate`` nor ``losses`` (I-1: an oracle result is neither the rule's estimate nor a measurement).
     """
     eps = tuple(loss.eps for loss in d.metric.losses) if d.metric else ()
 
@@ -464,7 +464,7 @@ def board(
         The class's declarations.
     sensors, actuators
         observation's and actuate's fillings.
-    processors
+    oracles
         Measure calls' filling (see :func:`measure_calls`); none with the metric part null.
     custodian
         The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.

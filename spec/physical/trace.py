@@ -156,7 +156,7 @@ H = {
         ),
     ),
     "P-4": (
-        "boundaries.md section 7, P-4: jobs of the hosted processors (tickets)",
+        "boundaries.md section 7, P-4: jobs of the hosted oracles (tickets)",
         S(
             "PD-5",
             "`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side",

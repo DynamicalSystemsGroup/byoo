@@ -16,7 +16,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 RECORDS = ROOT / "notes" / "mission-2" / "logical"
 
-KINDS = ("policy", "sensor", "actuator", "processor", "custodian", "unassigned")
+KINDS = ("policy", "sensor", "actuator", "oracle", "custodian", "unassigned")
 """The kinds of slot, as board.md names them."""
 
 CLASSIFICATIONS = ("soldered", "component", "slot")

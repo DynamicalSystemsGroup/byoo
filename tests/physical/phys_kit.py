@@ -89,7 +89,7 @@ class Run:
     actuator
         The actuate slot; by default the kit's, over ``decl`` and ``plant``.
     measures, processes
-        The instance's measures and its processor hooks (:func:`logical.components.measure_calls`).
+        The instance's measures and its oracle hooks (:func:`logical.components.measure_calls`).
     persist, log
         Whether the custodian persists every event, and whether it runs the logging pipeline.
     afforded

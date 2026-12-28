@@ -150,7 +150,7 @@ NEVER: dict[str, list[str]] = {
         CORE
         + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
         EXPECTED
-        + "test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_asks_it",
+        + "test_logical_fa1_a_long_running_oracle_holds_its_job_and_a_later_execute_asks_it",
     ],
     "K-5": [
         HERE + "test_k3_k5_k6_the_logical_modules_hold_no_store_of_credentials_or_policy_versions",

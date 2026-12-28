@@ -738,7 +738,7 @@ FAMILY = (
 
 
 def family_execute():
-    """An execute whose processor holds a family of results, beyond what a call asks for."""
+    """An execute whose oracle holds a family of results, beyond what a call asks for."""
     return oracles.execute(
         "family",
         at=(None, *STAGES),
@@ -766,7 +766,7 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
     ev, x = Evaluator(binding, **BASE), play(TO_DRAFTING)
     asked = (FINISH_ACT, Act("sign", "c1", {"signature": "S"}))
     _, v = ev.resolve(x, ask("dov", "family", "c1", {"candidates": asked}))
-    assert processed_of_resolution(v).findings == FAMILY  # the processor held four
+    assert processed_of_resolution(v).findings == FAMILY  # the oracle held four
     shown = processed_of(v)
     assert [f.act for f in shown.findings] == list(asked)  # the permit's proposal names two
     assert [f.ruling for f in shown.findings] == [None, Ruling("permit")]

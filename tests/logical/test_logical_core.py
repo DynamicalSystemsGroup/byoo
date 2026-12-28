@@ -217,7 +217,7 @@ def test_each_classification_is_consistent_with_the_blocks_tier():
 
 
 def test_the_kinds_are_the_boards_six():
-    assert board.KINDS == ("policy", "sensor", "actuator", "processor", "custodian", "unassigned")
+    assert board.KINDS == ("policy", "sensor", "actuator", "oracle", "custodian", "unassigned")
     assert Counter(e.classification for e in board.BOARD.values()) == {
         "slot": 11,
         "component": 7,
@@ -264,7 +264,7 @@ BOUND_KINDS = {
     "disturbance input": "unassigned",
     "observation": "sensor",
     "actuate": "actuator",
-    "measure calls": "processor",
+    "measure calls": "oracle",
     "identify": "custodian",
     "verbose persistence": "custodian",
     "logging pipeline": "custodian",

@@ -1,19 +1,19 @@
-"""The processor pattern and the expected-loss execute (WP14d-U8b, FA-1 item 3, I-1).
+"""The oracle pattern and the expected-loss execute (WP14d-U8b, FA-1 item 3, I-1).
 
-An execute is a tool call that kicks off a processor's run, writes nothing to the domain and moves no case
+An execute is a tool call that kicks off an oracle's run, writes nothing to the domain and moves no case
 (I-2). Its four hooks are read in the board's existing blocks, so no block is added:
 
 ======== ================================================== =========================================
 Hook     Fixes                                              Computed by
 ======== ================================================== =========================================
 when     the stage, affordance, grants and guards           the existing checks (``at``, ``guards``, Gamma)
-scope    what the processor is given                        loss inputs: :class:`Context` to :class:`Scoped`
+scope    what the oracle is given                        loss inputs: :class:`Context` to :class:`Scoped`
 process  the oracle's run                                   measure calls: a bound slot, ``Scoped`` to output
-interpret the output in context                             loss evaluation: :class:`ProcessorRaw` to ``processed``
+interpret the output in context                             loss evaluation: :class:`OracleRaw` to ``processed``
 ======== ================================================== =========================================
 
 ``processed`` (type :class:`logical.resolution.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
-events on W-55 and no other block: no processor result is written as a measurement or an observation, and only
+events on W-55 and no other block: no oracle result is written as a measurement or an observation, and only
 ``a_y`` writes ``y`` (I-1).
 
 The metric is one filling of the pattern, and :func:`expected_loss` is the first example: for each candidate
@@ -45,7 +45,7 @@ class Context(NamedTuple):
 
 
 class Item(NamedTuple):
-    """One thing the processor is asked: a candidate (``act``) or the call's own parameters.
+    """One thing the oracle is asked: a candidate (``act``) or the call's own parameters.
 
     ``now`` is the measure inputs on the belief (or the parameters the process is given) and ``as_if`` those on the
     belief as if the candidate had actuated. ``refusal`` is set where the scope could not form the item.
@@ -410,9 +410,9 @@ _UNKNOWN = object()
 
 
 class Jobs:
-    """The custodian-hosted processor of a long-running run: it holds each job, and a later execute asks it.
+    """The custodian-hosted oracle of a long-running run: it holds each job, and a later execute asks it.
 
-    ``run`` is the processor's work on the parameters it was started with. :meth:`start` and :meth:`ask` are
+    ``run`` is the oracle's work on the parameters it was started with. :meth:`start` and :meth:`ask` are
     ``process`` hooks (they take the :class:`Scoped` items); byoo's state holds no job and no job result (18:35).
     """
 
@@ -429,7 +429,7 @@ class Jobs:
         return tuple(tickets)
 
     def ask(self, s: Scoped) -> tuple:
-        """Execute 2: ask the processor for each item's job (``job`` is the ticket) or say it is unknown.
+        """Execute 2: ask the oracle for each item's job (``job`` is the ticket) or say it is unknown.
 
         A job is bound to the case it was started for (``None`` for a case-less item): collecting it is a read and
         stays inside the asker's scope. A ticket of another case answers as a ticket that does not exist.

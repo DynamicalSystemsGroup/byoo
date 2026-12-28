@@ -78,7 +78,7 @@ def _checked(
     check, then for a write with a rule the loss inputs, the measure calls, the loss evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
     verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no loss block is run. An execute is not run, since a
-    run is the processor's. The measurement's losses go to the decision, as in the resolution. The proposal has no
+    run is the oracle's. The measurement's losses go to the decision, as in the resolution. The proposal has no
     parameter values (G-11), so intake, which checks them, is not run; the resolution's intake still checks a real one.
     """
     fills, d = binding.filling.fills, binding.decl

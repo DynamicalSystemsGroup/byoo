@@ -2,7 +2,7 @@
 
 It is built from :mod:`functional.byoo` without editing it. The twenty blocks keep their names and tiers.
 FA-1 adds no block. It adds the types :class:`Processed` and :class:`Listing`, widens three types by subtype
-(:class:`ProcessorInputs`, :class:`ProcessorOutput`, :class:`ReplyResult`, swapped on the ports that carried the
+(:class:`OracleInputs`, :class:`OracleOutput`, :class:`ReplyResult`, swapped on the ports that carried the
 functional types), and adds the wires W-54 and W-55. W-25 and W-26 lose their coupling: with an execute they
 exist even where C-K3 and C-K4's binding are null. CL-5 joins ``listing evaluation``, a block of the closed loop
 and not of the resolution, to ``reply``: it is a :class:`~functional.influence.Link` (:data:`LINKS`), as CL-3 and CL-4
@@ -36,7 +36,7 @@ from functional.model import (
 
 
 class Processed(DataType):
-    """An interpreted result, a ruling, or none (FA-1): the processor pattern's output."""
+    """An interpreted result, a ruling, or none (FA-1): the oracle pattern's output."""
 
 
 class Listing(DataType):

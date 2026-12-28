@@ -53,8 +53,8 @@ BYPASSES = {
     "the resolution module as an attribute": "from logical import components\nx = components.resolution.RESOLUTION\n",
     "a helper that is never passed": "def helper(x):\n    return x\n",
     "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
-    "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"
-    "    return components.board(desk.review, sensors=desk.observation, actuators=desk.actuate, processors=body)\n",
+    "a nested function passed as oracles": "def board2(desk):\n    def body(m):\n        return {}\n"
+    "    return components.board(desk.review, sensors=desk.observation, actuators=desk.actuate, oracles=body)\n",
     "a nested function with a parameter not named i": "def make(desk):\n    def body(m):\n        return m\n    return 1\n",
     "a module lambda assigned, then passed as sensors": bound(
         "sensors=body, actuators=desk.actuate", "body = lambda m: {}\n"
@@ -67,7 +67,7 @@ BYPASSES = {
     ),
     "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.actuate"),
     "an inline lambda in measure_calls": bound(
-        f"{SLOTS}, processors=components.measure_calls((lambda c: 1,))"
+        f"{SLOTS}, oracles=components.measure_calls((lambda c: 1,))"
     ),
     "a lambda inside partial in board": bound(
         "sensors=partial(lambda m: m, desk), actuators=desk.actuate"
@@ -172,7 +172,7 @@ def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
 
 
 def test_slots_of_the_instance_and_its_imports_are_clean():
-    ok = bound(f"{SLOTS}, processors=components.measure_calls((desk.measure,))")
+    ok = bound(f"{SLOTS}, oracles=components.measure_calls((desk.measure,))")
     assert fills_only_slots(BASE + ok) == []
     ok = bound("sensors=partial(Desk.observation, desk), actuators=desk.actuate")
     assert fills_only_slots(BASE + ok) == []
@@ -180,7 +180,7 @@ def test_slots_of_the_instance_and_its_imports_are_clean():
 
 def test_the_measures_alone_take_the_examples_own_functions():
     own = "def count(c):\n    return 1\n\n\nMEASURES = (count,)\n"
-    ok = bound(f"{SLOTS}, processors=components.measure_calls(MEASURES)", own)
+    ok = bound(f"{SLOTS}, oracles=components.measure_calls(MEASURES)", own)
     assert fills_only_slots(BASE + ok) == []
 
 

@@ -273,7 +273,7 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
     assert entries["measure calls"].tier == "bound"
     by = {b.name: b for b in resolution.BLOCKS}
     assert (by["loss inputs"].tier, by["loss evaluation"].tier) == (Tier.CONCRETE, Tier.CONCRETE)
-    assert by["measure calls"].tier is Tier.BOUND  # the process hook: the instance's processor
+    assert by["measure calls"].tier is Tier.BOUND  # the process hook: the instance's oracle
     # and the latency is part of the declaration, one of two
     assert oracles.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):

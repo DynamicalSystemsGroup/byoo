@@ -1,9 +1,9 @@
-"""LR-30 (WP14d-U20): the board attaches the scoped context, and the user's processor does not.
+"""LR-30 (WP14d-U20): the board attaches the scoped context, and the user's oracle does not.
 
 An execute is named by its hooks (FA-1 item 3). The board's loss inputs run the scope hook on the context the resolution
-holds (the proposal, the positions and the observation) and hand the processor the scoped items alone; the user's
-processor returns plain output, one entry per item; the board's measure calls wrap that output with the scoped
-items it was given, and loss evaluation runs the interpret hook on the two together. The processor never takes the
+holds (the proposal, the positions and the observation) and hand the oracle the scoped items alone; the user's
+oracle returns plain output, one entry per item; the board's measure calls wrap that output with the scoped
+items it was given, and loss evaluation runs the interpret hook on the two together. The oracle never takes the
 context and never returns it.
 """
 
@@ -43,7 +43,7 @@ def rig():
 
     def process(scoped):
         seen["process"].append(scoped)
-        return PLAIN  # the user's processor: one plain output per item, no context
+        return PLAIN  # the user's oracle: one plain output per item, no context
 
     def interpret(d, raw):
         seen["interpret"].append(raw)
@@ -75,7 +75,7 @@ def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
     assert ctx.proposal == Act(PROBE, None, {"seed": 3})
     assert dict(ctx.positions) == dict(x["held"].sigma)
     assert set(ctx.observation) <= {(c, k) for c in x["held"].sigma for k in ("defects",)}
-    # the processor was given the scoped items, and not the context
+    # the oracle was given the scoped items, and not the context
     assert isinstance(given, oracles.Scoped) and not isinstance(given, oracles.Context)
     assert given.items[0].now == {"seed": 3}
     # it returned plain output; the board attached the scoped items it had been given

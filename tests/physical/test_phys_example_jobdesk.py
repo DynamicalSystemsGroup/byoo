@@ -1,8 +1,8 @@
 """EX-7 (test design 5.2): the job desk, a long-running execute.
 
-The one new example case, built here from :func:`logical.processors.execute` and :class:`logical.processors.Jobs`: a
+The one new example case, built here from :func:`logical.oracles.execute` and :class:`logical.oracles.Jobs`: a
 requester opens a case, starts a job (an execute with latency ``later``) and is given a ticket; a second execute
-collects the result by the ticket. The hosted processor holds each job: byoo's held state, world and entries hold
+collects the result by the ticket. The hosted oracle holds each job: byoo's held state, world and entries hold
 neither a job nor its result, before or after. A ticket of another case, an unknown one and a malformed one answer
 ``unknown job`` or are refused, never a crash, and a refused collect carries no result.
 
@@ -58,7 +58,7 @@ CASES = {"j1": Pos("queued"), "j2": Pos("queued"), "j3": None}
 
 
 def work(params: Mapping[str, object]) -> tuple[str, int]:
-    """The processor's long-running work, on the parameters a job was started with."""
+    """The oracle's long-running work, on the parameters a job was started with."""
     return ("analysis", 7 * params["size"])
 
 
@@ -134,7 +134,7 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     started = run.resolve("rae", "start_job", "j1", {"size": 3})
     ticket = finding(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
-    assert len(jobs.held) == 1  # the hosted processor holds the job
+    assert len(jobs.held) == 1  # the hosted oracle holds the job
     assert kit.actuated(started) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
     collected = run.resolve("rae", "collect", "j1", {"job": ticket})
