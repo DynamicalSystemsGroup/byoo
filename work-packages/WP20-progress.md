@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 14:05: W9 (Plant) merged; W9b (the slot checker's sibling tables) building
+
+- **Merged:** W9 `b52875c2`: `Plant` is `EmulatedWorld`; a variable, attribute or parameter holding one is `world` everywhere, and `emulated` only where that scope already has a `world` in another sense or a name that differs only by case (ACE rule; the rename table's cell corrected to it); a local holding a snapshot of the world's state is `world_state`; `plant dynamics` is `world dynamics`. The unit's first commit covers the slot checker's attribute table (a planted source per entry, red with the entry removed; it found that two entries guarded nothing). Two fresh reviews (mechanics PASS; senses PASS with one defect), then three delta commits (the ACE's rule applied per scope, the Actuator edge, three snapshot locals) with a fresh delta review PASS; size accepted; `ci/` and dev green. The case-blind renamer was driven by a scratch case-aware driver kept as a record (`work-packages/briefs/wp20-w9-case-driver.txt`); no script changed.
+- **In flight:** W9b (test-only): the 25 entries of the slot checker's sibling tables that guard nothing: each forbidding entry gets a planted source red with the entry removed; each permitting entry is kept only if a real source needs it (shown by the false finding its removal gives) or cut with the cut listed (ACE call). One fresh review.
+- **Then:** W10 the tail (`.logging`, `tolerance`, `verbose`, `pairing`, the last `step` and `event log`; the measurement move `MEASURE` to `TAKE_READING`); the records by folder, glossaries and status lines; the last unit.
+- **Rework:** W9 (3 delta commits). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 12:20: W8 merged; W9 (Plant) building
 
 - **Merged:** W8 `eefb68ea`: `processor` is `oracle` (module `oracles.py`), the old `oracle` (a loss function) is `measure`, `Finding` is `Answer`; the block stays `oracle calls` (ACE call: the glossary's sense), its filling and keyword are `oracle_calls` at the 20 sites (module alias in `components.board` so the parameter shadows nothing); `MeasureInputs` (functional, loss-function inputs) and `OracleInputs` (logical, the process hook's input) each say what they are. Reviews: mechanics PASS (four proofs reproduced, 40 id rows exact, 485 then 507 kept hits), senses FAIL on five small fixes, fixed in a delta round that had its own fresh delta review PASS; size accepted by the ACE; `ci/` and dev green.
