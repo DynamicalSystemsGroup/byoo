@@ -962,19 +962,36 @@ HIT_CASES = {
     "its words apart in prose": ("# a class decl\n", "ClassDecl", 1),
     "two hits on one line count once": ("loss = Loss(loss_inputs, LOSS)\n", "loss", 1),
     "two lines count twice": ("loss = 1\nLoss = 2\n", "loss", 2),
+    # the last word of a term is also read in the forms the identifier check reads
+    "the plural of a term": ("steps = 1\n", "step", 1),
+    "the plural in a name": ("RawLosses = 1\n", "loss", 1),
+    "the plural in capitals": ("LOSSES = 1\n", "loss", 1),
+    "the plural in title case": ("# Losses are counted\n", "loss", 1),
+    "an inflected form in a snake name": ("steps_taken = 1\n", "step", 1),
+    "a multi-word term with a plural last word, snake": ("event_logs = 1\n", "event log", 1),
+    "a multi-word term with a plural last word, camel": ("x = EventLogs\n", "event log", 1),
+    "a multi-word term with a plural last word, in prose": ("# the event logs\n", "event log", 1),
+    "the plural of a word that ends in s": ("classes = 1\n", "class", 1),
+    "the plural of a word that ends in ss": ("addresses = 1\n", "address", 1),
+    "a plural in a longer snake name": ("def ports_of(x):\n    pass\n", "port", 1),
+    "a past form": ("ported = 1\n", "port", 1),
+    "a present participle": ("processing = 1\n", "process", 1),
+    "a participle of a word that ends in e": ("losing = 1\nlosed = 2\n", "lose", 2),
+    "the plural of a word that ends in e": ("instances = 1\n", "instance", 1),
+    "a term already in the plural": ("losses = 1\n", "losses", 1),
 }
 NON_HITS = {
     "a longer word": ("glossary = 1\n", "loss"),
-    "a past participle": ("lost = 1\n", "loss"),
+    "a past participle of another word": ("lost = 1\n", "loss"),
     "a longer word with the letters inside": ("closure = 1\n", "loss"),
-    "the plural of a term": ("steps = 1\n", "step"),
-    "the plural in a name": ("RawLosses = 1\n", "loss"),
+    "an adjective made of the word": ("lossy = 1\n", "loss"),
     "the singular of a plural term": ("loss = 1\n", "losses"),
-    "an inflected form in a snake name": ("steps_taken = 1\n", "step"),
     "a multi-word term split by a comma": ("# event, log\n", "event log"),
-    "a multi-word term with a plural word": ("event_logs = 1\n", "event log"),
+    "an inner word of a multi-word term in the plural": ("events_log = 1\n", "event log"),
     "a word that runs on": ("stepwise = 1\n", "step"),
+    "a doubled final letter, which the rule does not read": ("stepping = 1\n", "step"),
     "the words in the other order": ("log_event = 1\n", "event log"),
+    "another word that starts with the word": ("portal = 1\nreport = 2\n", "port"),
 }
 
 
@@ -986,8 +1003,85 @@ def test_a_term_hits_a_line_by_the_words_of_a_name_and_by_whole_words_in_any_cas
 
 
 @pytest.mark.parametrize(("source", "term"), NON_HITS.values(), ids=list(NON_HITS))
-def test_a_longer_word_a_plural_and_a_split_term_are_not_hits(tmp_path, source, term):
+def test_a_longer_word_another_word_and_a_split_term_are_not_hits(tmp_path, source, term):
     assert hits_in(tmp_path, source, term) == 0
+
+
+NAMES = [
+    "step",
+    "steps",
+    "stepped",
+    "stepping",
+    "stepwise",
+    "steps_taken",
+    "StepsTaken",
+    "STEPS",
+    "taken_steps",
+    "loss",
+    "Loss",
+    "LOSS",
+    "losses",
+    "Losses",
+    "LOSSES",
+    "RawLosses",
+    "lost",
+    "lossy",
+    "glossary",
+    "closure",
+    "loss2",
+    "event_log",
+    "event_logs",
+    "EventLog",
+    "EventLogs",
+    "events_log",
+    "log_event",
+    "EVENT_LOGS",
+    "class",
+    "classes",
+    "ClassDecl",
+    "class_decls",
+    "process",
+    "processes",
+    "processing",
+    "address",
+    "addresses",
+    "lose",
+    "loses",
+    "losing",
+    "losed",
+    "port",
+    "ports",
+    "ported",
+    "porting",
+    "portal",
+    "instance",
+    "instances",
+]
+TERMS = [
+    "step",
+    "loss",
+    "losses",
+    "lose",
+    "event log",
+    "event_log",
+    "class",
+    "class decl",
+    "process",
+    "address",
+    "port",
+    "instance",
+]
+
+
+@pytest.mark.parametrize("term", TERMS)
+def test_the_search_and_the_identifier_check_read_every_name_alike(term):
+    """The two checks share one rule for a name's words and for the forms of a term's last word: fed
+    the same names they cannot answer differently."""
+    vocab = rl.VOCABULARY
+    assert rl.inflects is vocab._inflects
+    for name in NAMES:
+        in_check = bool(vocab.terms_in(name, [" ".join(vocab.name_words(term))]))
+        assert rl.hits_term(name, rl.words(term)) == in_check, (name, term)
 
 
 def test_a_hit_is_found_in_a_data_file_of_the_tree_and_not_outside_spec_and_tests(tmp_path):

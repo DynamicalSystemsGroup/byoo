@@ -6,23 +6,28 @@ recomputed here from the tree at Q2 by git; nothing is taken from the code that 
 
 Reading a name: an identifier is split into words at underscores, digits and case changes
 (`ClassDecl` and `class_decl` are the words class, decl), lower-cased, and a term hits it when the
-term's words are a run of its words. A term is read the same way (`event log`, `event_log` and `EventLog`
-are one term; `SURFACE` and `surface` are one term), and plural or inflected forms are other terms.
+term's words are a run of its words, the last of them in any form the identifier check reads (the term's
+word, or with `s`, `es`, `ed` or `ing`: `step` is hit by `steps`, `event log` by `event_logs`). The rule
+is the identifier check's own, `check_vocabulary.name_words` and `_inflects`, read from the checkout and
+not copied. A term is read the same way (`event log`, `event_log` and `EventLog` are one term; `SURFACE`
+and `surface` are one term).
 
 The census counts a line by `git grep -c -w -F -I`, case-sensitive, as it counted at Q2. The kept hits
 count by the words: a line of a tracked text file of `spec/` and `tests/` is a hit of a term when, on
 the line, each token (a maximal run of letters, digits and underscores) is read as a name, and the
 term's words are a run of the words of one token, or of tokens that only spaces or tabs separate
-(prose: `the Event Log`), in any case. `RawLosses`, `LOSSES`, `loss_inputs` and `class Loss:` hit `loss`
-or `losses` as the words say (`RawLosses` is a hit of `losses` only); `glossary`, `lost` and `closure`
-are no hits of `loss`, `steps` none of `step`, and `event, log` none of `event log`. A line with two
-hits counts once, and a term's rows are one term's whatever the case they are written in (a second row
-of the same file is a fault).
+(prose: `the Event Log`), in any case, its last word in the forms above. `RawLosses`, `LOSSES`,
+`loss_inputs` and `class Loss:` hit `loss` (and `RawLosses` hits `losses`, a term in the plural, as
+itself); `glossary`, `lost`, `lossy` and `closure` are no hits of `loss`, `stepwise` and `stepping` none
+of `step`, `events_log` none of `event log` (only the last word is inflected), and `event, log` none
+either. A line with two hits counts once, and a term's rows are one term's whatever the case they are
+written in (a second row of the same file is a fault).
 """
 
 from __future__ import annotations
 
 import ast
+import importlib.util
 import io
 import os
 import re
@@ -45,7 +50,6 @@ NEW_CELL = re.compile(rf"{ITEM}(?:; {ITEM})*")
 NEW_NAME = re.compile(r"`([a-z][a-z0-9_]*)`(?: \([^)]*\))?")
 DECIDED = re.compile(r"DECIDED (\w{3} \d{1,2} \w{3} \d{4}, \d\d:\d\d) \(`[^`]+`")
 CALL = re.compile(r"\d+[a-z]?")
-WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|\d+")
 NO_FORM = re.compile(r"^Avoid-list words with no code form at Q2:([^.]*)\.", re.MULTILINE)
 
 TABLE = "Rename table"
@@ -413,13 +417,32 @@ def group_of(path: str, rules: list[Rule]) -> str:
 # --- the census ---------------------------------------------------------------------------------
 
 
+def _vocabulary():
+    """The identifier check's module, read from the checkout: its way of reading a name and of inflecting a
+    word are used here as they are, so that the search and the check cannot read a name differently."""
+    path = Path(__file__).resolve().parents[2] / "scripts" / "check_vocabulary.py"
+    spec = importlib.util.spec_from_file_location("check_vocabulary", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+VOCABULARY = _vocabulary()
+inflects = VOCABULARY._inflects
+
+
 def words(text: str) -> tuple[str, ...]:
-    return tuple(w.lower() for w in WORD.findall(text))
+    return tuple(VOCABULARY.name_words(text))
 
 
-def has_run(found: tuple[str, ...], wanted: tuple[str, ...]) -> bool:
+def has_run(found: tuple[str, ...], wanted: tuple[str, ...], inflect: bool = False) -> bool:
+    """Whether `wanted` is a run of `found`; with `inflect`, its last word may be an inflection (`inflects`)."""
     n = len(wanted)
-    return bool(wanted) and any(found[i : i + n] == wanted for i in range(len(found) - n + 1))
+    return bool(wanted) and any(
+        found[i : i + n - 1] == wanted[:-1]
+        and (inflects(found[i + n - 1], wanted[-1]) if inflect else found[i + n - 1] == wanted[-1])
+        for i in range(len(found) - n + 1)
+    )
 
 
 def lines_by_group(repo: Path, q: str, term: str, rules: list[Rule]) -> Counter:
@@ -789,7 +812,15 @@ def segments(line: str) -> list[tuple[str, ...]]:
 
 
 def hits_term(line: str, term: tuple[str, ...]) -> bool:
-    return any(has_run(run, term) for run in segments(line))
+    """Whether the term's words are a run of the words of a name or of the prose on the line, its last word
+    in any of the forms the identifier check reads (`inflects`: `s`, `es`, `ed`, `ing`)."""
+    return any(has_run(run, term, True) for run in segments(line))
+
+
+def stem(term: tuple[str, ...]) -> tuple[str, ...]:
+    """The words a line must hold, in order, for the term to hit it: the last word's `e` is not kept."""
+    last = term[-1].removesuffix("e") if term and len(term[-1]) > 1 else ""
+    return (*term[:-1], last) if term and last else term
 
 
 def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
@@ -802,7 +833,8 @@ def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
     found: dict[str, dict[str, int]] = {term: {} for term in terms}
     if not terms:
         return found
-    patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, w)))]
+    # the last word of a term ending in `e` loses it in `-ed` and `-ing`: the prefilter takes the stem
+    patterns = [arg for w in wanted.values() for arg in ("-e", ".*".join(map(re.escape, stem(w))))]
     done = git(repo, "grep", "-z", "-I", "-i", "-E", *patterns, "--", "spec", "tests")
     assert done.returncode in (0, 1), done.stderr
     text = done.stdout
