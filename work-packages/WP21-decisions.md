@@ -1,0 +1,8 @@
+# WP21: decisions
+
+Approvals and calls for WP21, the documentation site's scope (`WP21-scope-of-work.md`), with the time (New York). The ACE approves the scope and accepts the package under the chief engineer's mandate (`MISSION-3.md`).
+
+| Time | Item | Record |
+|---|---|---|
+| Mon 28 Dec 2026, 01:54 | **OD1 decided: (a), the glossary's move is WP21's last unit (ACE)** | The mission's defaults move the approved glossary and its crosswalk to the documentation source in phase 0, and no package owned it. **Call: (a).** Phase 0 keeps the mission's four packages; the move belongs with the record that places the glossary and crosswalk in the site (mission G9), and it waits for WP20's acceptance, since WP20's terms file and tests read the old paths. |
+| Mon 28 Dec 2026, 01:54 | **Scope approved, with its defaults (ACE)** | The scope as pushed, after two fresh reviews (15 items, then a pass with three small fixes), checked against `MISSION-3.md`: D-1 carries mission D-4 (the site's information architecture by audience, designers, players, governance and the custodian, by Diátaxis quadrant, and what is generated), with the closing plan's 18 concepts and WP19's hand-over rows mapped to pages; the first release covers D-9; no site, `mkdocs.yml` or generator is written (phase 6). The two departures from the closing plan's 'writes no code' (the record's test, and `check.sh`'s path edit in the move) are accepted: the mission governs, and a record with no check would drift. The destinations avoid the paths WP18's list keeps deleted. The record's questions go to phase 6's opening sprint. |
