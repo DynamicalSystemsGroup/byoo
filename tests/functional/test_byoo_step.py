@@ -179,8 +179,8 @@ def test_the_full_class_keeps_the_whole_step():
 
 
 REDUCED = re.search(
-    r"gives the reduced step: (.+?), with verbose persistence while it is on\. Its wires are "
-    r"(.+?), W-42 while verbose persistence is on, and the six cross-step wires\.",
+    r"gives the reduced step: (.+?), with verbose persistence while a persisting hookup is bound\. "
+    r"Its wires are (.+?), W-42 while a persisting hookup is bound, and the six cross-step wires\.",
     SPEC,
 )
 POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", SPEC)
