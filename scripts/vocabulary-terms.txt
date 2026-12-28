@@ -6,6 +6,13 @@
 # and `StepKind`; `class decl` is `ClassDecl` (and `class_decl`). Case does not matter, so `plant` is both
 # `plant` and `Plant`, and `outcome` is also the lower-case word.
 #
+# The last word of a term also matches its inflections: `s`, `es`, `ed`, `ing`, and with a final `e` dropped `ed`
+# and `ing` (`step` holds `steps`; `processor` holds `processors`; `land` holds `landed`, `landing`; `observe`
+# holds `observed`, `observing`; `pairing` holds `pairings`). Another word that only begins with a term is not a
+# hit (`landscape`, `steppe`, `Stepford`, `stepwise`, `landlord`), and a term of several words is a run of words, so
+# `classdecl` and `DOMAINONTOLOGY` (one word each) are not `class decl` and `domain ontology`: write
+# `ClassDecl` and `DOMAIN_ONTOLOGY` and they are.
+#
 # In (the Kind `every sense` rows, one term each):
 #   step -> resolve              land -> actuate             observe -> observation or reading
 #   ClassDecl -> game_declaration (written `class decl`)     pairing -> world_model_and_rules
@@ -39,7 +46,8 @@
 # search covers them.
 #
 # [allowed] lists names, as words in sequence, that hold a term and are allowed whole: the block that persists
-# the verbose store keeps its names. A name that holds one of these and the bare term elsewhere is still a hit.
+# the verbose store keeps its names, and `planted` and `planting` are the ordinary verb (a planted fault in a test's
+# name), which the inflection rule would take for the retired noun `plant`. A name that holds one of these and the bare term elsewhere is still a hit.
 
 step
 land
@@ -61,3 +69,5 @@ attribute: logging
 [allowed]
 verbose store
 verbose persistence
+planted
+planting

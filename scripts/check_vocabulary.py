@@ -35,7 +35,10 @@ modules, names and aliases; global and nonlocal names; match captures and rests;
 docstrings, f-strings and comments are data and are not read (the sorted search and the review read prose).
 A name is split into lower-case words at underscores, capitals, digits and any other character, and a term hits
 a name when its words are a run of the name's words (`land_step` holds `land` and `step`; `class decl` is
-`ClassDecl`). The terms file's `[allowed]` group lists names, as words in sequence, that hold a term and are
+`ClassDecl`), the term's last word standing for itself and for `s`, `es`, `ed` and `ing` forms of it, and for `ed`
+and `ing` with a final `e` dropped (`step` holds `steps`; `land` holds `landed`; `observe` holds `observing`);
+`landscape`, `steppe`, `Stepford` and `landlord` are other words. A term of several words is a run of words, so
+`classdecl` (one word) is not `class decl`. The terms file's `[allowed]` group lists names, as words in sequence, that hold a term and are
 allowed whole (`verbose store`); a name that holds one and the bare term elsewhere is still a hit. A term
 written `kind: words` (`attribute: logging`, one of the kinds above) is a hit in names of that kind only: the
 ledger slot's attribute is retired, while the standard library's `logging` (an import, a name) is not.
@@ -445,9 +448,23 @@ def read_identifier_terms(path: Path) -> tuple[list[str], list[str]]:
     )
 
 
-def _runs(words: list[str], phrase: list[str]) -> list[range]:
+def _inflects(word: str, base: str) -> bool:
+    """Whether `word` is `base`, or `base` with `s`, `es`, `ed` or `ing`, or (a final `e` dropped) `ed` or `ing`."""
+    forms = {base, base + "s", base + "es", base + "ed", base + "ing"}
+    if base.endswith("e"):
+        forms |= {base[:-1] + "ed", base[:-1] + "ing"}
+    return word in forms
+
+
+def _runs(words: list[str], phrase: list[str], inflect: bool = False) -> list[range]:
+    """The places a phrase is a run of the words; with `inflect`, its last word may be an inflection."""
     n = len(phrase)
-    return [range(i, i + n) for i in range(len(words) - n + 1) if words[i : i + n] == phrase]
+    return [
+        range(i, i + n)
+        for i in range(len(words) - n + 1)
+        if words[i : i + n - 1] == phrase[:-1]
+        and (_inflects(words[i + n - 1], phrase[-1]) if inflect else words[i + n - 1] == phrase[-1])
+    ]
 
 
 def terms_in(name: str, terms: list[str], allowed: list[str] = (), kind: str = "") -> list[str]:
@@ -462,19 +479,19 @@ def terms_in(name: str, terms: list[str], allowed: list[str] = (), kind: str = "
         only, colon, body = term.partition(": ")
         if colon and only != kind:
             continue
-        if any(set(r) <= free for r in _runs(words, (body if colon else term).split())):
+        if any(set(r) <= free for r in _runs(words, (body if colon else term).split(), True)):
             found.append(term)
     return found
 
 
 def _roots_files(roots: list[Path]) -> tuple[list[Path], list[Path]]:
-    """The files and folders under the roots, not the compiled or hidden ones, sorted."""
+    """The files and folders under the roots, not the compiled ones, sorted."""
     files: list[Path] = []
     dirs: list[Path] = []
     for root in roots:
         for path in sorted(root.rglob("*")):
             rel = path.relative_to(root).parts
-            if any(p == "__pycache__" or p.startswith(".") for p in rel) or path.suffix in {
+            if "__pycache__" in rel or path.suffix in {
                 ".pyc",
                 ".pyo",
             }:

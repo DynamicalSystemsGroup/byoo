@@ -715,7 +715,7 @@ def test_a_file_whose_subject_is_the_retired_words_is_not_read_only_when_it_is_l
     assert scan(tmp_path, {}, listed) == {"tests/scripts/other.py": {"verbose:"}}
 
 
-def test_the_rename_lists_checker_and_helper_are_listed_with_their_reason():
+def test_the_files_whose_subject_is_the_retired_words_are_listed_with_their_reason():
     both = {
         "tests/scripts/test_rename_list.py",
         "tests/scripts/rename_list_checks.py",

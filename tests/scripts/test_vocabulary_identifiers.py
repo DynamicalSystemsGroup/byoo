@@ -216,6 +216,51 @@ def test_a_term_with_a_kind_is_not_a_hit_in_another_kind(tmp_path, text):
     assert got.returncode == 0, got.stdout + got.stderr
 
 
+WORDS = "step\nland\nobserve\nprocessor\npairing\nevent log\nclass decl\ndomain ontology\n"
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "landscape",
+        "steppe",
+        "Stepford",
+        "stepwise",
+        "landlord",
+        "events_log",
+        "classdecl",
+        "DOMAINONTOLOGY",
+    ],
+)
+def test_a_name_that_only_holds_a_term_inside_a_longer_word_is_not_a_hit(tmp_path, name):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, WORDS)
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
+@pytest.mark.parametrize(
+    ("name", "term"),
+    [
+        ("step_count", "step"),
+        ("StepCount", "step"),
+        ("STEP", "step"),
+        ("steps", "step"),
+        ("CANDIDATE_STEPS", "step"),
+        ("processors", "processor"),
+        ("landed", "land"),
+        ("landing", "land"),
+        ("lands", "land"),
+        ("observed", "observe"),
+        ("observing", "observe"),
+        ("pairings", "pairing"),
+        ("event_logs", "event log"),
+    ],
+)
+def test_a_term_hits_a_whole_word_of_a_name_and_its_inflections(tmp_path, name, term):
+    got = check(tmp_path, {"spec/a.py": f"{name} = 1\n"}, None, WORDS)
+    assert got.returncode == 1, got.stdout + got.stderr
+    assert f"'{term}' (identifier) in name: {name}" in got.stdout
+
+
 def test_a_clean_planted_tree_passes(tmp_path):
     got = check(tmp_path, {"spec/a.py": "def run(): pass\n", "spec/a.yaml": "ok: 1\n"})
     assert got.returncode == 0, got.stdout + got.stderr
@@ -371,6 +416,6 @@ def test_the_terms_file_holds_the_retired_names_and_the_allowed_names():
         "verbose",
         "attribute: logging",
     } <= set(terms)
-    assert allowed == ["verbose store", "verbose persistence"]
+    assert allowed == ["verbose store", "verbose persistence", "planted", "planting"]
     assert "port" not in terms and "tier" not in terms and "answer" not in terms
     assert "logging" not in terms  # the standard library's own name is not a hit
