@@ -42,13 +42,20 @@ with more `@PATH[::UNIT]` to name more places. OLD and NEW are each one name, ca
 `take_reading`); PATH is a file path as the tools print it (`tests/logical/test_logical_time.py`) or a glob
 (`tests/logical/*.py`, where `*` also crosses `/`); UNIT is a unit as the proof lists them, `function` or
 `Class` or `Class.method` (a unit covers what is inside it: a class covers its methods; what a function nests is the
-function's; a yaml file has no unit, so only a PATH limits it). Everywhere else the same name is left alone, and
-the entry is not an error where it matches nothing. A name is renamed or kept by one entry only: two limited entries
-that both cover a name where it stands, a limited entry beside a words entry (`measure=...`) that also renames the
-name, and a limited entry beside the exact keep of the same name, are `overlapping entries` (exit 2, nothing
-written); the same name with the same place twice is `a term is mapped twice`. The row generator reads an id's file
-and each name's unit (`t/a.py::Run::measure` is the unit `Run.measure` of `t/a.py`) the same way, and the proof reads
-the unit it is comparing, all through `parse_maps` and `Namer.at`.
+function's; a yaml file has no unit, so only a PATH limits it). `OLD=OLD@PATH` keeps the name there. A limit that
+matches nothing is not an error.
+
+The most specific entry wins. For a name where it stands, the entries that cover it are ranked: the unlimited ones
+(a words entry such as `measure=...`, the exact keep `NAME=NAME`, or no entry) are the default and lowest; then a
+glob; then a path (a PATH without `*`, `?` or `[`); and a unit beats a file, whatever the file's kind: `PATH::Class`
+beats `PATH`, `PATH::Class.method` beats `PATH::Class` (the deeper the unit the more specific), and between two
+units of one depth a path beats a glob. So an unlimited `plant=world` with `plant=emulated@tests/a.py` (a file
+exception) and `plant=world@tests/a.py::Run` (a unit exception in it) and `NAME=X@FILE::Class` with
+`NAME=Y@FILE::Class.method` all work. Two limited entries of the same rank for one name (two globs that both match the
+file; two globs of one class) are `overlapping entries` (exit 2, nothing written); the same name with the same path
+and unit twice is `a term is mapped twice` (exit 2, at parse time). The row generator reads an id's file and each
+name's unit (`t/a.py::Run::measure` is the unit `Run.measure` of `t/a.py`) the same way, and the proof reads the
+unit it is comparing, all through `parse_maps` and `Namer.at`.
 
 What it leaves alone, by a rule that a reviewer can state. A name bound by an import of a module that is not in
 the scanned tree (the standard library, a third party: the module's top-level name is no file or folder under
@@ -119,6 +126,7 @@ class Rule:
 
 
 NAME = re.compile(r"[A-Za-z_]\w*")
+GLOB = re.compile(r"[*?\[]")
 DEFS = (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
 
 
@@ -130,12 +138,17 @@ class Scoped:
     new: str
     scopes: tuple[tuple[str, str | None], ...]  # (a path or glob, a unit's qualified name or None)
 
-    def covers(self, path: str, qual: str) -> bool:
-        return any(
-            fnmatch.fnmatchcase(path, glob)
-            and (unit is None or qual == unit or qual.startswith(unit + "."))
+    def rank(self, path: str, qual: str) -> tuple[int, int] | None:
+        """How specific the entry is for a name read in this file and unit, or None where it does not cover it:
+        (the unit's depth: 0 for none, 1 for `Class` or `function`, 2 for `Class.method`...; the file's: 1 for a glob,
+        2 for a path). A unit inside a file beats the file; a path beats a glob; the unlimited default is below all."""
+        found = [
+            (0 if unit is None else 1 + unit.count("."), 1 if GLOB.search(glob) else 2)
             for glob, unit in self.scopes
-        )
+            if fnmatch.fnmatchcase(path, glob)
+            and (unit is None or qual == unit or qual.startswith(unit + "."))
+        ]
+        return max(found, default=None)
 
 
 EXACT = re.compile(
@@ -174,17 +187,9 @@ def parse_maps(specs: list[str]) -> tuple[list[Rule | Scoped], frozenset]:
     scoped = [r for r in rules if isinstance(r, Scoped)]
     for i, one in enumerate(scoped):
         for two in scoped[i + 1 :]:
-            if one.old == two.old and any(
-                a[0] == b[0] and (a[1] is None or b[1] is None or _nested(a[1], b[1]))
-                for a in one.scopes
-                for b in two.scopes
-            ):
+            if one.old == two.old and set(one.scopes) & set(two.scopes):
                 die("a term is mapped twice: run one sense at a time")
     return rules, frozenset(keeps)
-
-
-def _nested(a: str, b: str) -> bool:
-    return a == b or a.startswith(b + ".") or b.startswith(a + ".")
 
 
 def _scoped(spec: str, old: str, rest: str) -> Scoped:
@@ -253,15 +258,21 @@ class Namer:
         return self._seen[text, ctx]
 
     def _limited(self, text: str, ctx: tuple[str, str]) -> tuple[str, list[str]]:
-        hits = [r for r in self.scoped if r.old == text and r.covers(*ctx)]
-        if not hits:
+        """The most specific entry for the name where it stands wins: a unit beats a file, a path beats a glob, a
+        glob beats the unlimited default (a words entry, an exact keep, or no entry); two limited entries of the
+        same specificity are `overlapping entries`."""
+        ranked = [(r.rank(*ctx), r) for r in self.scoped if r.old == text]
+        ranked = [(k, r) for k, r in ranked if k is not None]
+        if not ranked:
             return self._rename(text)
-        if len(hits) > 1 or text in self.exact or self._rename(text) != (text, []):
+        best = max(k for k, _ in ranked)
+        tied = [r for k, r in ranked if k == best]
+        if len(tied) > 1:
             die(
                 f"overlapping entries for {text!r} in {ctx[0]}"
-                f"{'::' + ctx[1] if ctx[1] else ''}: a name is renamed or kept by one entry only"
+                f"{'::' + ctx[1] if ctx[1] else ''}: {len(tied)} entries of one specificity"
             )
-        return hits[0].new, []
+        return tied[0].new, []
 
     def _rename(self, text: str) -> tuple[str, list[str]]:
         if (text.startswith("__") and text.endswith("__")) or text in self.exact:

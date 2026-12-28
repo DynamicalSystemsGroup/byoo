@@ -833,24 +833,26 @@ def test_a_scoped_rename_beside_the_words_rename_and_the_exact_keep_of_other_nam
 
 
 OVERLAPS = {
-    "two limits that both cover a name": (
-        ("measure=a@src/*.py", "measure=b@src/a.py::other"),
+    "two globs that both match the file": (
+        ("measure=a@src/*.py", "measure=b@src/a*.py"),
         "overlapping",
     ),
-    "a limit beside the words rename of the same name": (
-        ("measure=a", "measure=b@src/a.py"),
-        "overlapping",
-    ),
-    "a limit beside the exact keep of the same name": (
-        ("MEASURE=MEASURE", "MEASURE=b@src/a.py"),
+    "two globs of a class that both match": (
+        ("measure=a@src/*.py::Run", "measure=b@src/a*.py::Run"),
         "overlapping",
     ),
     "the same limit twice": (("measure=a@src/a.py", "measure=b@src/a.py"), "mapped twice"),
+    "the same class twice": (
+        ("measure=a@src/a.py::Run", "measure=b@src/a.py::Run"),
+        "mapped twice",
+    ),
 }
 
 
 @pytest.mark.parametrize(("maps", "message"), OVERLAPS.values(), ids=list(OVERLAPS))
-def test_overlapping_limits_are_an_error_in_both_tools(tmp_path, maps, message):
+def test_two_entries_of_one_specificity_for_one_name_are_an_error_in_both_tools(
+    tmp_path, maps, message
+):
     source = SCOPED_OLD + "MEASURE = 3\n"
     res, tree = rename(tmp_path, {"a.py": source}, *maps)
     assert res.returncode == 2
@@ -860,6 +862,105 @@ def test_overlapping_limits_are_an_error_in_both_tools(tmp_path, maps, message):
     res = proof(tmp_path / "b", both, both, *(f"--map={m.replace('src/', 'tests/')}" for m in maps))
     assert res.returncode == 2
     assert message in res.stderr
+
+
+def named(text: str, **by: str) -> str:
+    """`SCOPED_OLD` with `measure` renamed in the head and in the function `other`, by name."""
+    head, _, tail = text.partition("def other()")
+    return head.replace("measure", by["head"]) + "def other()" + tail.replace("measure", by["tail"])
+
+
+def cls_named(cls: str, method: str) -> str:
+    """`SCOPED_OLD` with `measure` renamed inside the class `Run` only; its first method takes `method`."""
+    head, _, rest = SCOPED_OLD.partition("class Run:")
+    body, _, tail = rest.partition("def other()")
+    first, _, again = body.partition("    def again")
+    return (
+        head
+        + "class Run:"
+        + first.replace("measure", method)
+        + "    def again"
+        + again.replace("measure", cls)
+        + "def other()"
+        + tail
+    )
+
+
+PRECEDENCE = {
+    "an unlimited default and a file": (
+        ("measure=dflt", "measure=exc@src/a.py"),
+        SCOPED_OLD.replace("measure", "exc"),
+        SCOPED_OLD.replace("measure", "dflt"),
+    ),
+    "a glob and a file": (
+        ("measure=g@src/*.py", "measure=p@src/a.py"),
+        SCOPED_OLD.replace("measure", "p"),
+        SCOPED_OLD.replace("measure", "g"),
+    ),
+    "a file and a function": (
+        ("measure=filed@src/a.py", "measure=local@src/a.py::other"),
+        named(SCOPED_OLD, head="filed", tail="local"),
+        SCOPED_OLD,
+    ),
+    "a file and the keep of a name in a function": (
+        ("measure=filed@src/a.py", "measure=measure@src/a.py::other"),
+        named(SCOPED_OLD, head="filed", tail="measure"),
+        SCOPED_OLD,
+    ),
+    "a class and a method": (
+        ("measure=cls@src/a.py::Run", "measure=meth@src/a.py::Run.measure"),
+        cls_named("cls", "meth"),
+        SCOPED_OLD,
+    ),
+    "a file and a function of every file by a glob": (
+        ("measure=p@src/a.py", "measure=u@src/*.py::other"),
+        named(SCOPED_OLD, head="p", tail="u"),
+        named(SCOPED_OLD, head="measure", tail="u"),
+    ),
+}
+
+
+@pytest.mark.parametrize(("maps", "in_a", "in_b"), PRECEDENCE.values(), ids=list(PRECEDENCE))
+def test_the_renamer_takes_the_most_specific_entry_for_a_name(tmp_path, maps, in_a, in_b):
+    res, tree = rename(tmp_path, {"a.py": SCOPED_OLD, "b.py": SCOPED_OLD}, *maps)
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == in_a
+    assert (tree / "src/b.py").read_text() == in_b
+
+
+@pytest.mark.parametrize(("maps", "in_a", "in_b"), PRECEDENCE.values(), ids=list(PRECEDENCE))
+def test_the_proof_compares_each_name_with_the_entry_that_is_most_specific_for_it(
+    tmp_path, maps, in_a, in_b
+):
+    flags = [f"--map={m.replace('src/', 'tests/')}" for m in maps]
+    old = {"tests/a.py": SCOPED_OLD, "tests/b.py": SCOPED_OLD}
+    res = proof(tmp_path, old, {"tests/a.py": in_a, "tests/b.py": in_b}, *flags)
+    assert res.returncode == 0, res.stdout + res.stderr
+    assert "differ: 0" in res.stdout
+    # a new tree that took the other file's answer: an exception not honoured, or one honoured in the wrong place
+    res = proof(tmp_path / "b", old, {"tests/a.py": in_b, "tests/b.py": in_a}, *flags)
+    assert res.returncode == 1
+    assert "differ: " in res.stdout
+    assert "differ: 0" not in res.stdout
+
+
+def test_an_exception_that_the_new_tree_does_not_honour_differs(tmp_path):
+    maps = ("--map=measure=filed@tests/a.py", "--map=measure=local@tests/a.py::other")
+    old = {"tests/a.py": SCOPED_OLD}
+    broad = {"tests/a.py": SCOPED_OLD.replace("measure", "filed")}
+    res = proof(tmp_path, old, broad, *maps)
+    assert res.returncode == 1
+    assert "differs: tests/a.py::other" in res.stdout
+    assert "differs: tests/a.py::Run" not in res.stdout
+
+
+def test_a_limited_rename_wins_over_the_exact_keep_of_the_same_name_in_its_place(tmp_path):
+    source = "SURFACE = 1\n\n\ndef f():\n    return SURFACE\n"
+    maps = ("SURFACE=SURFACE", "SURFACE=ADAPTER@src/a.py::f")
+    res, tree = rename(tmp_path, {"a.py": source, "b.py": source}, *maps)
+    assert res.returncode == 0, res.stderr
+    assert (tree / "src/a.py").read_text() == "SURFACE = 1\n\n\ndef f():\n    return ADAPTER\n"
+    assert (tree / "src/b.py").read_text() == source
 
 
 def test_a_limit_that_matches_nothing_is_not_an_error(tmp_path):

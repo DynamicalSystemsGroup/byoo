@@ -27,7 +27,8 @@ The maps are the renamer's, read by its `parse_maps`: an exact name kept beside 
 `SURFACE` is equivalent and one that renamed `SURFACE` too differs; a real double mapping is exit 2. A limited
 entry (`--map MEASURE=TAKE_READING@tests/logical/test_logical_time.py::Run`: the renamer's docstring gives the
 syntax) is read in the unit being compared, so a name renamed where it is named and left elsewhere is equivalent,
-and one renamed outside the place differs; overlapping entries are exit 2.
+and one renamed outside the place differs; where entries overlap the most specific wins (the renamer's docstring gives
+the order), and two of one specificity are exit 2.
 
 The names the renamer leaves alone (those an outside import binds, and their attributes)
 are left alone here by the renamer's own analysis, so an outside attribute renamed in the new tree is a difference.
