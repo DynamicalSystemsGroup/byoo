@@ -415,6 +415,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W9 | `tests/test_check_vocabulary.py` | `plant` | 23 | ordinary English: the verb to plant (put a fault or a word into a tree), like the allowed `planted` and `planting`: the helper `plant` that puts a fault into a synthetic tree, its calls, and the local `plant_text` (a line that keeps an identifier under the allow table is a hit too) |
 | W9 | `tests/scripts/rename_list_checks.py` | `Plant` | 1 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W9 | `tests/scripts/test_rename_list.py` | `Plant` | 18 | planted as test data: the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W9b | `tests/logical/test_logical_slots.py` | `finding` | 3 | ordinary English: a finding of the slot checker, a violation it reports: the planted sources' comment, the expected message and its test's loop |
 
 ## Census at Q2
 
@@ -1292,6 +1293,41 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W9 | added | - | `tests/logical/test_logical_slots.py::test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught[logical.components]` |
 | W9 | added | - | `tests/logical/test_logical_slots.py::test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught[logical.declarations]` |
 | W9 | added | - | `tests/logical/test_logical_slots.py::test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught[logical.oracles]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_has_a_planted_source` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name Block]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name Wire]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name CrossWire]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name DataType]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name Port]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name Resolution]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name Filling]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[name Binding]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute model]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute byoo]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute resolution]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute resolve]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute new_class]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute FunctionType]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[attribute CodeType]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection exec]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection eval]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection compile]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection getattr]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection setattr]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection delattr]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection globals]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection locals]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[reflection vars]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[call type]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[call make_dataclass]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[call __import__]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[call new_class]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias Rule]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias Metric]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias Roles]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[Custodian takes no module function]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[the declarations module is not importable]` |
+| W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[oracle_calls takes no splat]` |
 
 ## Hand-over
 
