@@ -625,3 +625,13 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Pushes:** records pushes again cancelled most dev runs. CI is green where it completed, but the gate samples dev sparsely; WP18's merges will each wait on a completed run.
 - **Stale state:** none of mine to clean. The three worktrees are PM10's live units, and no processes of my own are running. PM7 and the earlier PM sessions are idle and stale, offered to him for archiving, not done. Scratch is 8.7 MB.
 - **PM rotation:** not due. PM10 started at the phase boundary.
+
+## Step-back, Sun 27 Dec 2026, 19:13
+
+- **Measured, last two hours:** 49 commits and 10 merges to dev. WP18 (the pruning) accepted: 2,196 files and 385,040 lines deleted, tracked files 2,603 to 417. No unit in flight; WP19's draft scope is in PM10's fresh review, committed locally, not yet sent.
+- **CI:** of the last 30 runs on dev, 7 passed, 2 failed, 21 were cancelled by newer pushes. The 2 failures were one cause, now fixed: a first-mission close test that listed every decisions file, broken by the new Mission 3 and WP18 decisions files. It was fixed forward by deleting the test early (U3a), not by merging on red. Dev has been green since. CI now takes about 50 seconds against 45 minutes before the pruning, so superseded runs cost little.
+- **Rework:** U1 went back once, for a vacuous guard test; U6 took two fix-forward commits (the ACE's three calls, then three slips the package review found). Nothing was merged with a known defect.
+- **Strategy:** on track. Phase 0 has added no code; R-18 (design before code) first applies in phase 1. WP18 made the stack leaner (`pyshacl` gone, `rdflib` only for the crosswalk, two CI jobs). His reminder to mine his policy-engine prototype is captured as a phase 1 input (`notes/mission-3/coupling-oracle-patterns.md`).
+- **Remaining work:** going down. Phase 0 has 1 of 4 packages accepted; WP19 is being scoped, then WP20 and WP21, then M6.
+- **Stale state:** cleared ignored caches the deleted code left in the main checkout. One worktree; local branches dev and main. The remote milestone branches are his to delete. Scratch is 8.7 MB. No processes of mine running.
+- **PM rotation:** not due; PM10's context is still workable, and the next boundary is M6.
