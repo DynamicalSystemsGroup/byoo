@@ -1,15 +1,15 @@
 """CT-CU-1 and CT-CU-2 (test design 3.1): the custodian's boundary, as the spec can run it today.
 
-* CT-CU-1 (7.3 row 6, K-1): a store that declines an append changes no decision. The result says the write landed, the
+* CT-CU-1 (7.3 row 6, K-1): a store that declines an append changes no decision. The result says the write actuated, the
   decision, the answer, the world and the held state are those of a store that accepts, and the entries are what the
   store kept. The other half of the case (the decline told as ``cannot be determined`` on the entries, naming the store)
   needs the append's outcome as a value, which the spec's ``Entries`` port cannot hold: it is a phase-4 case.
 * CT-CU-2 (identify): an unverified credential gives the refusal "credential not verified"; observe reads nothing and
-  land writes nothing for it, the verdict alone reaching observe (LR-10), however valid the draft.
+  actuate writes nothing for it, the verdict alone reaching observe (LR-10), however valid the draft.
 
 The refusal itself ("credential not verified") is produced by the test kit's own ``authority()`` (:mod:`phys_kit`),
 not by spec code, which has no identify: that half of CT-CU-2 guards future bindings (the adapters, the surface) and
-binds to the real authority in phase 4. Its downstream half (observe reads nothing, land writes nothing) does
+binds to the real authority in phase 4. Its downstream half (observe reads nothing, actuate writes nothing) does
 exercise spec code.
 """
 
@@ -53,13 +53,13 @@ def test_a_store_that_declines_every_append_changes_no_decision_answer_world_or_
     for a, b in zip(resolutions, other, strict=True):
         for port in (
             "decide.decision",
-            "land.answer",
-            "land.world",
+            "actuate.answer",
+            "actuate.world",
             "advance.held",
             "reply.result",
         ):
             assert a[port] == b[port], port
-    assert [kit.actuated(v) for v in other] == ["landed", "no write", "landed", None]
+    assert [kit.actuated(v) for v in other] == ["actuated", "no write", "actuated", None]
     assert declining.plant.values() == kept.plant.values() and declining.held == kept.held
     assert declining.position(CASE) == Pos("accepted", status="closed")
 
@@ -75,7 +75,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
     )  # every event was offered to the store
     assert v["verbose persistence.entries"] == () and run.store.entries == []
     reply = v["reply.result"]
-    assert reply.answer.kind == "landed" and reply.decision == v["decide.decision"]
+    assert reply.answer.kind == "actuated" and reply.decision == v["decide.decision"]
     assert run.plant.values()[(CASE, "text")] == "a line"
 
 
@@ -83,7 +83,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
 
 
 def looked(reads: list):
-    """A sensor view that lists every record the sensor looks up (land and the snapshot read the plant apart)."""
+    """A sensor view that lists every record the sensor looks up (actuate and the snapshot read the plant apart)."""
 
     def view(plant, key):
         reads.append(key)
@@ -110,7 +110,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
         v[f"observe.{p}"] for p in ("positions", "observation", "last", "afforded", "reports")
     ] == [None] * 5
     assert reads == []  # no sensor looked at the world
-    assert v["land.answer"] is None and kit.actuated(v) is None
+    assert v["actuate.answer"] is None and kit.actuated(v) is None
     assert plant.values() == {
         **{k: x for k, (x, _) in before.items()},
         (CASE, "note"): "theirs",
@@ -121,7 +121,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
 def test_the_same_draft_under_a_verified_credential_is_observed_and_actuates():
     run, _, reads = watched()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
-    assert kit.actuated(v) == "landed" and v["observe.observation"] and (CASE, "text") in reads
+    assert kit.actuated(v) == "actuated" and v["observe.observation"] and (CASE, "text") in reads
 
 
 @pytest.mark.parametrize(
@@ -139,4 +139,4 @@ def test_every_draft_under_an_unverified_credential_is_refused_at_identify_whate
         assert first[0] == "intake"
     else:
         assert first[:2] == ("identify", ("credential not verified",))
-    assert v["observe.observation"] is None and v["land.answer"] is None
+    assert v["observe.observation"] is None and v["actuate.answer"] is None

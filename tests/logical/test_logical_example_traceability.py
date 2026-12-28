@@ -229,14 +229,14 @@ def test_late_actuations_give_the_same_values():
         e.resolve(s, ask("ivy", "redirect", "c1"), late=lt)
         for e, s, lt in zip(ev, x, later, strict=True)
     ]
-    assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "stale"
+    assert got[0][1]["actuate.answer"].kind == got[1][1]["actuate.answer"].kind == "stale"
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
     other = [e.resolve(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
     got = [
         e.resolve(s, ask("ivy", "redirect", "c1"), late=o)
         for e, s, o in zip(ev, x, other, strict=True)
     ]
-    assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "no write"
+    assert got[0][1]["actuate.answer"].kind == got[1][1]["actuate.answer"].kind == "no write"
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
 
 
@@ -268,7 +268,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     nxt, v = ev.resolve(x, ask("eli", "view", "c1"))
     seen = v["observe.observation"]
     assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
-    assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]
+    assert v["actuate.answer"].kind == "no write" and nxt["world"] == x["world"]
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

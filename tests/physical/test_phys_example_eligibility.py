@@ -2,7 +2,7 @@
 
 ``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_tolerance`` that reads the
 last measurement ``y``, so the release permit reads the measurement index. Bound over an emulated world, the rule refuses an
-amendment whose forecast raises the loss, and a release whose measurement has since been replaced lands as stale.
+amendment whose forecast raises the loss, and a release whose measurement has since been replaced actuates as stale.
 """
 
 from __future__ import annotations
@@ -36,7 +36,13 @@ def desk(rules=None):
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
     actuate = Actuator(decl, plant, supply=release)
     return kit.Run(
-        decl, plant, None, fx.TOKENS, {CASE: None}, actuator=actuate, oracles=(fx.unexpected_changes,)
+        decl,
+        plant,
+        None,
+        fx.TOKENS,
+        {CASE: None},
+        actuator=actuate,
+        oracles=(fx.unexpected_changes,),
     )
 
 
@@ -67,10 +73,10 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_pe
     assert accepted["loss evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.actuated(accepted) == "landed" and run.plant.values()[(CASE, "draft")] == GOOD
+    assert kit.actuated(accepted) == "actuated" and run.plant.values()[(CASE, "draft")] == GOOD
     assert run.plant.values()[(CASE, "changed")] == frozenset(
         {"a4"}
-    )  # the systems derived it behind land
+    )  # the systems derived it behind actuate
     # the metric's reads are the loss's own variables: the permit relies on their records
     assert set(accepted["decide.decision"].reads["tokens"]) == {(CASE, v) for v in fx.BETA}
 
@@ -104,17 +110,17 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     )
     measured = run.x
     permitted = run.resolve("ivy", "release", CASE)
-    assert kit.actuated(permitted) == "landed" and run.position(CASE).stage == "released"
+    assert kit.actuated(permitted) == "actuated" and run.position(CASE).stage == "released"
     index = permitted["decide.decision"].reads[
         "index"
     ]  # the permit names the measurement it relied on
     assert index == {"y": measured["held"].y[1]}
-    # the same release, its landing meeting a state in which the measurement has been taken again
+    # the same release, its actuation meeting a state in which the measurement has been taken again
     run.x = measured
-    run.plant.put((CASE, "released"), fx.V1)  # the world as it stood before the release landed
+    run.plant.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
     run.resolve("oto", "a_y")
     later = run.x
     run.x = measured
     stale = run.resolve("ivy", "release", CASE, late=later)
     assert kit.permitted(stale) and kit.actuated(stale) == "stale"
-    assert run.plant.values()[(CASE, "released")] == fx.V1  # a stale landing writes nothing
+    assert run.plant.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing

@@ -24,7 +24,7 @@ The class, :class:`Letters`, declares:
 - the guards:
   - ``finish`` MUST ``has_draft``, that the observed draft is not empty (C-K2);
   - ``send`` MUST ``measured_complete``, that y's last missing parts are zero (C-K4's condition
-    read). It also reads idx(y), which land stale-tests. The component covers every requested
+    read). It also reads idx(y), which actuate stale-tests. The component covers every requested
     letter, so one case's gate would need a component of its own (spec 2.3);
 - the roles requester, drafter and signer, with μ mapping the claims requesters, drafters and
   signers to them. The grants name a stage (C-K1):
@@ -39,11 +39,11 @@ The class, :class:`Letters`, declares:
     binding);
 - the tolerances, rules and weights: ε = (0, 0). Rules (C-K4): directional on ``write`` with
   ν = (1, 1), elementwise on ``finish``, inform only on ``sign``;
-- E_P: ``stage entered``, raised when a landing changes the case's stage;
-- E_D: ``draft written``, raised by a landed write of ``draft`` (by ``write``) and logged to the
+- E_P: ``stage entered``, raised when an actuation changes the case's stage;
+- E_D: ``draft written``, raised by an actuated write of ``draft`` (by ``write``) and logged to the
   case log. An outside change the adapters reported would raise one event, but they report none;
-- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
-  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
+  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - logging, with three named kinds:
   - decision (N_B), with its proposal and estimate, to the justifications store;
@@ -56,12 +56,12 @@ The instance, :class:`Office`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
   (signers);
-- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - observe reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
     variables;
   - Aff_S: the systems do not afford an ``open`` with an empty request, and observe reports that;
   - the adapters report no outside change;
-  - land stale-tests the positions, tokens and measurement index read;
+  - actuate stale-tests the positions, tokens and measurement index read;
 - the two oracles;
 - the logging pipeline's stores;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -308,7 +308,7 @@ class Letters:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["answer"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             if u.action == A_Y:
                 y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
@@ -322,11 +322,11 @@ class Letters:
         u = d.proposal
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("landed", "no write") and u.action == A_Y:
+        if o is not None and o.kind in ("actuated", "no write") and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
-        elif o is not None and o.kind in ("landed", "no write"):
+        elif o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
-            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
+            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
             if "draft" in o.written:  # E_D
@@ -454,7 +454,7 @@ class Office:
         u = d.proposal
         for k, value in (writes := effect(u.action, u.params)).items():
             _put(world, (u.case, k), value)
-        kind = "landed" if writes or u.action == A_Y else "no write"
+        kind = "actuated" if writes or u.action == A_Y else "no write"
         return {"answer": Outcome(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:
@@ -473,7 +473,7 @@ class Office:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.actuate}
+        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

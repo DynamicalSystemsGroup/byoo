@@ -87,7 +87,7 @@ def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_
         assert leaks(run, secret) == []
     kinds = [z.env.kind for z in run.store.entries]
     assert (
-        kinds.count("decision") == 3 and "landing" in kinds
+        kinds.count("decision") == 3 and "actuation" in kinds
     )  # every resolution persisted: the scan is not vacuous
     assert text_of(run.resolutions[1][1]["reply.result"]) != ""
     assert "tok-" not in text_of(run.resolutions[0][1]["reply.result"].decision)

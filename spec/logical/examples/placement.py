@@ -241,7 +241,7 @@ def quality() -> ClassDecl:
 
 
 def audit_trail() -> ClassDecl:
-    """An audit trail: log rules name the kinds that persist; 'landing' and 'noted' are raised and not named."""
+    """An audit trail: log rules name the kinds that persist; 'actuation' and 'noted' are raised and not named."""
     return ClassDecl(
         "audit trail",
         (

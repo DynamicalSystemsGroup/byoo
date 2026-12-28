@@ -66,12 +66,12 @@ class Rig:
         return {"entries": tuple(out)}
 
     def resolve(self, who, action, case="c1", params=None, outside=None):
-        """One resolution; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
+        """One resolution; returns the decision as ``"permit"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.plant.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
         self.x, v = self.ev.resolve(self.x, inputs)
-        d, answer = v["decide.decision"], v["land.answer"]
+        d, answer = v["decide.decision"], v["actuate.answer"]
         refusals = () if isinstance(d, Permit) else d.refusals
         verdict = (
             "permit"
@@ -98,7 +98,7 @@ GUARD = ("state check", "not permitted")
 UNDECIDED = ("state check", "cannot be determined")
 NOT_AFFORDED = ("state check", "not afforded")
 OK = ("permit", "no write")
-ACTUATED = ("permit", "landed")
+ACTUATED = ("permit", "actuated")
 
 # Who verifies and who validates.
 
@@ -305,8 +305,8 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
         "decision",
         "stage entered",
     ]
-    raised = {"decision", "refusal", "landing", "stage entered", "noted"}
-    assert raised - set(kinds) == {"landing", "noted"}  # raised, never named, never persisted
+    raised = {"decision", "refusal", "actuation", "stage entered", "noted"}
+    assert raised - set(kinds) == {"actuation", "noted"}  # raised, never named, never persisted
     assert {z.env.actor.subject for z in rig.stores["audit"]} == {"ann"}
     entered = [z.payload for z in rig.stores["audit"] if z.env.kind == "stage entered"]
     assert entered == [

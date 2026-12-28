@@ -191,7 +191,7 @@ def test_each_cross_resolution_wire_appears_once_from_a_previous_resolution_node
 def test_the_loop_shows_the_operators_the_resolution_and_the_world():
     loop = TEXT["loop.mmd"]
     for needle in ("operators", "listing evaluation", "request", "resolution n", "world", "plant",
-                   "CL-3", "CL-5", "disturbance input", "land", "observe"):  # fmt: skip
+                   "CL-3", "CL-5", "disturbance input", "actuate", "observe"):  # fmt: skip
         assert needle in loop, needle
 
 

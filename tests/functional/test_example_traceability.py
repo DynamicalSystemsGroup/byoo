@@ -63,7 +63,7 @@ def answers(r):
 
 
 def stale_attest():
-    """Up to the attest stage, then an attestation whose requirement changes before it lands."""
+    """Up to the attest stage, then an attestation whose requirement changes before it actuates."""
     return [*TO_ATTEST, ask(*ATTEST, shock=Shock({("c1", "requirements"): REVISED}))]
 
 
@@ -92,7 +92,7 @@ def test_a_requirement_set_moves_from_analysis_to_closed():
         None, Pos("analyse"), Pos("analyse"), Pos("review"), Pos("attest"),
         Pos("closed", status="closed"), Pos("closed", status="closed"),
     ]  # fmt: skip
-    assert answers(r) == ["no write", "landed", "no write", "no write", "landed", "landed"]
+    assert answers(r) == ["no write", "actuated", "no write", "no write", "actuated", "actuated"]
     world = {k: v for k, (v, _) in r.trajectory[-1]["world"].items()}
     assert world == {
         ("c1", "requirements"): REQS,
@@ -111,9 +111,9 @@ def test_only_the_engineer_attests_and_only_at_the_attest_stage():
     assert NO_ROLE in refusals(early.outputs[-1])  # the engineer's grant names the attest stage
     assert isinstance(decision(play(Office(), [*TO_ATTEST, ATTEST]).outputs[-1]), Permit)
     assert refusals(play(Office(), [("ash", "a_y", None)]).outputs[0])[0][0] == "role check"
-    assert answers(play(Office(), [("ivy", "a_y", None)])) == ["landed"]  # the reviewer measures
+    assert answers(play(Office(), [("ivy", "a_y", None)])) == ["actuated"]  # the reviewer measures
     engineer = [TO_ATTEST[0], ("eli", *TO_ATTEST[1][1:]), ("eli", "submit", "c1")]
-    assert answers(play(Office(), engineer)) == ["no write", "landed", "no write"]
+    assert answers(play(Office(), engineer)) == ["no write", "actuated", "no write"]
     operator = play(Office(), [*stale_attest(), ("ash", "reopen", "c1")])
     assert operator.trajectory[-1]["held"].sigma["c1"] == Pos("analyse")
     unheld = play(Office(), [("ash", "open", "c9")])
@@ -154,14 +154,14 @@ def test_an_outside_change_makes_an_attestation_stale_and_is_kept():
     unchanged = play(Office(), [*TO_ATTEST, ATTEST, REOPEN])  # re-entry needs a change
     assert refusals(unchanged.outputs[-1]) == outdated
     ev, x = Evaluator(Office().binding(), **BASE), play(Office(), TO_ATTEST[:3]).trajectory[-1]
-    later, _ = ev.resolve(x, ask(*TO_ATTEST[3]))  # the case moves between the checks and landing
+    later, _ = ev.resolve(x, ask(*TO_ATTEST[3]))  # the case moves between the checks and actuation
     _, values = ev.resolve(x, ask("ivy", "redirect", "c1"), late=later)
-    assert values["land.answer"].kind == "stale"  # the positions read are stale-tested
+    assert values["actuate.answer"].kind == "stale"  # the positions read are stale-tested
     other, _ = ev.resolve(
         x, ask("ash", "open", "c2")
     )  # another case moves: c1's action is not stale
     _, values = ev.resolve(x, ask("ivy", "redirect", "c1"), late=other)
-    assert values["land.answer"].kind == "no write"
+    assert values["actuate.answer"].kind == "no write"
 
 
 def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record():
@@ -221,12 +221,14 @@ def test_the_measurement_actuates_y_over_every_case():
     assert r.trajectory[-1]["held"].y == ((1.0, 1.0), 7)  # R1's evidence outdated, and not counted
     assert r.trajectory[-1]["world"] == r.trajectory[-2]["world"]
     kinds = [(z.env.kind, z.env.provenance) for z in office.store if z.env.kind == "measurement"]
-    assert kinds == [("measurement", "landed")] * 3 and "tok-" not in repr(office.store)
+    assert kinds == [("measurement", "actuated")] * 3 and "tok-" not in repr(office.store)
     assert all(z.env.versions == VERSION for z in office.store)
-    moved = Shock({("c1", "requirements"): REVISED})  # a read record changes before landing
+    moved = Shock({("c1", "requirements"): REVISED})  # a read record changes before actuation
     stale = play(Office(), [ask(*MEASURE, shock=moved)], x0=r.trajectory[6])
     assert answers(stale) == ["stale"] and stale.trajectory[-1]["held"].y == ((0.0, 1.0), 5)
-    new = Shock({("c2", "requirements"): REQS})  # a record absent when read, created before landing
+    new = Shock(
+        {("c2", "requirements"): REQS}
+    )  # a record absent when read, created before actuation
     assert answers(play(Office(), [ask(*MEASURE, shock=new)], x0=r.trajectory[6])) == ["stale"]
 
 

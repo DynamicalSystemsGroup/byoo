@@ -49,7 +49,7 @@ TITLES = {
     4: "4 · Checks",
     5: "5 · Estimate",
     6: "6 · Decide",
-    7: "7 · Land",
+    7: "7 · Actuate",
     8: "8 · Record",
 }
 STAGES = {
@@ -60,7 +60,7 @@ STAGES = {
     4: ("role check", "state check"),
     5: ("loss inputs", "oracle calls", "loss evaluation", "rule check"),
     6: ("decide",),
-    7: ("land", "advance"),
+    7: ("actuate", "advance"),
     8: ("raise events", "verbose persistence", "logging rules", "logging pipeline", "reply"),
 }
 """Spec 4.1's stages and the blocks each holds. Request and disturbance input are the resolution's two inputs from
@@ -186,7 +186,7 @@ LOOP_IDS = {
     "intake": "intake",
     "observe": "obs",
     "decide": "dec",
-    "land": "land",
+    "actuate": "actuate",
     "advance": "adv",
     "reply": "rep",
     "disturbance input": "dist",
@@ -225,7 +225,7 @@ def loop() -> str:
         'oracle calls · loss evaluation · rule check"]'
     )
     lines.append("    " + node(by_name["decide"], ids["decide"]))
-    lines.append("    " + node(by_name["land"], ids["land"]))
+    lines.append("    " + node(by_name["actuate"], ids["actuate"]))
     lines.append("    " + node(by_name["advance"], ids["advance"]))
     lines.append("    " + node(by_name["reply"], ids["reply"]))
     lines.append("end")
@@ -241,17 +241,17 @@ def loop() -> str:
         'ident -- "verdict, actor" --> obs',
         'obs -- "positions, observation" --> checks',
         'checks -- "verdicts, losses" --> dec',
-        'dec -- "decision: Decision (W-33)" --> land',
+        'dec -- "decision: Decision (W-33)" --> actuate',
         'dec -- "decision (W-34)" --> adv',
-        'land -- "answer (W-38)" --> adv',
+        'actuate -- "answer (W-38)" --> adv',
         'dec -- "decision" --> rep',
-        'land -- "answer (W-40)" --> rep',
+        'actuate -- "answer (W-40)" --> rep',
         'checks -- "processed (W-54)" --> rep',
         'le -- "CL-3: listing, from n′ ≤ n" --> req',
         'le -- "CL-5: listing, same index" --> rep',
-        'land -- "permitted writes" --> plant',
+        'actuate -- "permitted writes" --> plant',
         'plant -- "observation, reports" --> obs',
-        'dist -- "disturbance: Disturbance (W-37)" --> land',
+        'dist -- "disturbance: Disturbance (W-37)" --> actuate',
     ]
     # Wires across resolutions, all from the previous resolution: the resolution's own six, then CL-1, CL-2 and CL-4.
     ids_cross = {b.name: ids.get(b.name) for b in RESOLUTION.blocks if b.name in ids}
@@ -274,7 +274,7 @@ def loop() -> str:
     )
     lines += [
         f'{stub_of["advance"]} -. "CL-1: held → held: Held, from n′ − 1" .-> le',
-        f'{stub_of["land"]} -. "CL-2: world → world: World, from n′ − 1" .-> le',
+        f'{stub_of["actuate"]} -. "CL-2: world → world: World, from n′ − 1" .-> le',
     ]
     lines += [
         "classDef world fill:#fff7e0,stroke:#97652b",
@@ -300,7 +300,7 @@ def gds_spec() -> str:
     -------
     str
         gds-viz's Mermaid for the spec: blocks by GDS role, one edge per pair of joined blocks.
-        The bridge's temporal wiring is included by gds-viz as plain edges (a self-loop for land and advance).
+        The bridge's temporal wiring is included by gds-viz as plain edges (a self-loop for actuate and advance).
     """
     spec, _ = build(RESOLUTION)
     return gds_viz.spec_to_mermaid(spec) + "\n"

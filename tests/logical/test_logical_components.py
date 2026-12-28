@@ -91,7 +91,7 @@ def test_a_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
     x3, _ = ev.resolve(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
     _, values = ev.resolve(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
     assert values["decide.decision"].reads["positions"] == x2["held"].sigma  # every position read
-    assert values["land.answer"].kind == "stale"
+    assert values["actuate.answer"].kind == "stale"
 
 
 def pair(bind=keep, **kw):
@@ -182,10 +182,10 @@ def grow_shrink():
 def measured(decl):
     desk = fx.Desk(decl)
 
-    def actuate(i):  # the systems' answer to the measurement: it lands and writes nothing
+    def actuate(i):  # the systems' answer to the measurement: it actuates and writes nothing
         d = i["decision"]
         if isinstance(d, Permit) and d.proposal.action == "a_y":
-            return {"answer": Outcome("landed"), "world": i["world"]}
+            return {"answer": Outcome("actuated"), "world": i["world"]}
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the losses' variables of every held case
@@ -251,7 +251,7 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
         x, _ = ev.resolve(x, ask(*m))
     _, v = ev.resolve(x, ask("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS["stale"]))
     assert v["state check.verdict"].reads["tokens"] == {("c1", "text"): 2}
-    assert v["land.answer"].kind == "stale"
+    assert v["actuate.answer"].kind == "stale"
 
 
 # C-K6: a log rule's observed variables are read by the sensor.
@@ -275,11 +275,11 @@ def test_a_sensor_reads_the_variables_a_log_rule_observes_for_the_actions_that_r
     assert "request" in d.reads("write")  # without parameters Wr is unknown: read it
     assert "request" in d.reads()  # every action's
     stage = replace(d, logging=(LogRule("stage entered", "l", observed=("note",)),))
-    assert "note" in stage.reads("decide")  # a stage trigger can fire on any landing
+    assert "note" in stage.reads("decide")  # a stage trigger can fire on any actuation
     action = EventKind("closed", action="decide", fields=("position",))
     by_action = replace(d, events=(action,), logging=(LogRule("closed", "l", observed=("n",)),))
     assert "n" in by_action.reads("decide") and "n" not in by_action.reads("write")
-    base = replace(d, logging=(LogRule("landing", "l", observed=("m",)),))
+    base = replace(d, logging=(LogRule("actuation", "l", observed=("m",)),))
     assert "m" in base.reads("write")  # an E_B kind is raised by any action
 
 

@@ -176,7 +176,7 @@ class Desk:
         writes = self.decl.writes(u.action, u.params)
         for k, value in writes.items():
             world[(u.case, k)] = (value, world.get((u.case, k), (None, 0))[1] + 1)
-        kind = "landed" if writes or u.action == "a_y" else "no write"
+        kind = "actuated" if writes or u.action == "a_y" else "no write"
         return {"answer": Outcome(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i):
@@ -488,7 +488,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
     x, v = ev.resolve(x, ask(*OPEN))
     x, v = ev.resolve(x, ask(*HOLD))
     assert refused(v) == [("rule check", ("malformed oracle output",), ("severity",))]
-    assert x["held"].sigma["c1"] == Pos("new")  # nothing landed
+    assert x["held"].sigma["c1"] == Pos("new")  # nothing actuated
 
 
 # Events and logging.
@@ -500,18 +500,18 @@ def kinds(v):
 
 def test_events_follow_their_triggers_a_variable_only_when_it_was_written():
     out, _ = play(fresh(), [OPEN, HOLD, MEASURE, CLOSE])
-    assert kinds(out[0]) == ["decision", "landing", "stage entered", "severity set"]
-    assert kinds(out[1]) == ["decision", "landing", "stage entered", "severity set"]
+    assert kinds(out[0]) == ["decision", "actuation", "stage entered", "severity set"]
+    assert kinds(out[1]) == ["decision", "actuation", "stage entered", "severity set"]
     assert kinds(out[3]) == [
         "decision",
-        "landing",
+        "actuation",
         "stage entered",
         "closed out",
     ]  # close writes nothing
     esc, _ = play(fresh(), [OPEN, HOLD, ("ana", "escalate", "c1")])
     assert kinds(esc[2]) == [
         "decision",
-        "landing",
+        "actuation",
         "severity set",
     ]  # triaged to triaged: no stage entered
     refusal, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
@@ -534,7 +534,7 @@ def test_a_reported_outside_change_is_an_event_without_actor_or_roles():
     assert e.payload == {"severity": 2} and e.n == 0
     assert kinds(out[0]) == [
         "decision",
-        "landing",
+        "actuation",
         "stage entered",
         "severity set",
         "severity moved",
@@ -549,7 +549,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_val
         "decision",
         "stage entered",
         "severity set",
-    }  # no landing rule, no closed out
+    }  # no actuation rule, no closed out
     assert set(pay[0]["decision"]) == {"proposal", "estimate"}
     assert pay[0]["stage entered"] == {"stage": "new", "from": None}  # sigma before the resolution
     assert pay[1]["stage entered"] == {"stage": "triaged", "from": Pos("new")}
@@ -571,7 +571,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_val
     assert [z.env.kind for z in desk.stores["decisions"]] == ["decision"] * 4
     assert [z.env.kind for z in desk.store][:4] == [
         "decision",
-        "landing",
+        "actuation",
         "stage entered",
         "severity set",
     ]

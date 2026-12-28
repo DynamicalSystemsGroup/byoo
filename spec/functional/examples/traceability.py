@@ -45,11 +45,11 @@ The class, :class:`Trace`, declares:
   - shortfall: how far current evidence falls below each floor, summed;
 - the tolerances and rules: ε = (0, 0.5). Inform-only rules on ``record`` and ``attest``, so their
   estimates are shown and never gate; there is no ν;
-- E_P: ``attested``, raised on attest's landing, with the attestation and its estimate;
+- E_P: ``attested``, raised on attest's actuation, with the attestation and its estimate;
 - E_D: ``changed outside``, raised by the adapters' report of a change to a requirements record
   (W-53), one event per report, and logged to the re-run records. No write raises an E_D kind;
-- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
-  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
+  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - logging, with three named kinds:
   - attested (N_P; Log reads σ before the resolution, C-K5), to the attestations store;
@@ -64,14 +64,14 @@ The instance, :class:`Office`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: assistant-1 (operators), ivy (reviewers)
   and eli (engineers);
-- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the adapters remember each requirements record's token, and report a change as
     ``changed outside`` the first time they see it. For Log they read that case's requirements and
     evidence;
   - Aff_S: the systems do not afford an ``attest`` with an empty attestation, and observe reports
     that;
   - an absent record is observed as none with token 0;
-  - land stale-tests the positions and tokens read;
+  - actuate stale-tests the positions and tokens read;
 - the two oracles;
 - the logging pipeline's stores;
 - verbose persistence, its hookup left unbound by default. Each entry's versions in force map
@@ -328,7 +328,7 @@ class Trace:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["answer"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             if u.action == A_Y:
                 y = (d.losses.values, held.n)
@@ -342,12 +342,12 @@ class Trace:
         u = d.proposal
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("landed", "no write"):
+        if o is not None and o.kind in ("actuated", "no write"):
             if u.action == A_Y:
                 events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
             else:
                 at = after.sigma[case]
-                events.append(Event("landing", case, *who, {"answer": o, "position": at}))
+                events.append(Event("actuation", case, *who, {"answer": o, "position": at}))
             if u.action == "attest":  # E_P, with the estimate as its justification
                 payload = {"attestation": u.params["attestation"], "estimate": i["estimate"]}
                 events.append(Event("attested", case, *who, payload))
@@ -474,7 +474,7 @@ class Office:
         u = d.proposal
         for k, value in (writes := effect(u.action, u.params)).items():
             _put(world, (u.case, k), value)
-        kind = "landed" if writes or u.action == A_Y else "no write"
+        kind = "actuated" if writes or u.action == A_Y else "no write"
         return {"answer": Outcome(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:
@@ -493,7 +493,7 @@ class Office:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.actuate}
+        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None
         return Binding(self.trace.filling(), "office", binds)

@@ -4,7 +4,7 @@
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
 every resolution every port the functional resolution has must hold the same value; so must the world, the held state, the
 persisted entries and the logging stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
-rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale landing.
+rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale actuation.
 """
 
 from __future__ import annotations
@@ -190,7 +190,7 @@ def test_malformed_oracle_outputs_refuse_the_same_way(name):
 
 
 def late(ob, nb, x, move, other):
-    """A resolution whose checks run on ``x`` and whose landing sees ``other`` (a landing in between)."""
+    """A resolution whose checks run on ``x`` and whose actuation sees ``other`` (an actuation in between)."""
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     _, vx = a.resolve(x, ask(*move), late=other)
     _, vy = b.resolve(x, ask(*move), late=other)
@@ -204,7 +204,7 @@ def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_sta
     a = Evaluator(ob, **BASE_OLD)
     other, _ = a.resolve(x, ask(*MEASURE))
     values = late(ob, nb, x, SEND, other)
-    assert values["land.answer"].kind == "stale"
+    assert values["actuate.answer"].kind == "stale"
 
 
 def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both():
@@ -214,7 +214,7 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
     other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
     # a late state in which the request changed: the measurement read it
     values = late(ob, nb, x, MEASURE, other)
-    assert values["land.answer"].kind == "stale"
+    assert values["actuate.answer"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

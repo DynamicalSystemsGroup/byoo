@@ -18,7 +18,7 @@ PAYLOAD = {"text": "héllo", "n": 3, "ratio": 0.5, "tags": ("a", "b")}
 
 
 def made(**changes) -> Entry:
-    event = Event("landing", "c1", 4, ANN, frozenset({"agent", "lead"}), PAYLOAD)
+    event = Event("actuation", "c1", 4, ANN, frozenset({"agent", "lead"}), PAYLOAD)
     return ex.entry(replace(event, **changes), versions=VERSIONS)
 
 

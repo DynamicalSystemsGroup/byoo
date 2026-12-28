@@ -4,18 +4,18 @@ A test aid, bound like any other filling (:func:`logical.binding.bind` checks no
 
 - a :class:`Plant`: it holds the true state of the domain's variables (each with a token), advances by a declared
   dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
-  :class:`~functional.base.Shock`) to the disturbance input, and applies landed writes as declared, or, by option,
+  :class:`~functional.base.Shock`) to the disturbance input, and applies actuated writes as declared, or, by option,
   departs from them;
 - :class:`Sensor` objects, bound apart from the plant: each reads the plant through a view and returns the
   records observe asks for. A fault (:mod:`support.faults`) is put on one sensor alone; the others keep reading
   the truth. Two sensors may read one plant variable from different sources;
-- an :class:`Actuator`: land, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
+- an :class:`Actuator`: actuate, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
 
-:class:`Plant` itself is exact (still, and landing writes as declared), as the R-2 equivalence runs need it.
+:class:`Plant` itself is exact (still, and actuating writes as declared), as the R-2 equivalence runs need it.
 :func:`emulated_world` is the emulated world of the battery: a plant that drifts (a seeded dynamics) and whose
-landed writes depart from the declared ones (a seeded, bounded deviation), both ON by default (D-4).
+actuated writes depart from the declared ones (a seeded, bounded deviation), both ON by default (D-4).
 
-The stale test is spec 4.2's land, written out here: the functional examples keep theirs private.
+The stale test is spec 4.2's actuate, written out here: the functional examples keep theirs private.
 """
 
 from __future__ import annotations
@@ -48,7 +48,7 @@ class Plant:
         (drift); none by default, so the plant is still unless a test supplies it.
     deviation
         ``deviation(key, declared, current) -> value``: what the plant takes of a declared write, or
-        :data:`NOT_WRITTEN`; none by default, so landed writes are applied as declared.
+        :data:`NOT_WRITTEN`; none by default, so actuated writes are applied as declared.
 
     A subclass is another representation of the same world: it replaces :meth:`record`, :meth:`put` and
     :meth:`held`, and nothing else.
@@ -92,7 +92,7 @@ class Plant:
         """The resolution's disturbance: the dynamics' drift and the test's outside change w, and the systems' disposition.
 
         The outside change overrides the drift where both name a record. Nothing is applied: the actuator's
-        land applies the change (w is never overwritten by byoo's write).
+        actuate applies the change (w is never overwritten by byoo's write).
         """
         self.t += 1
         drift = dict(self.dynamics(self.values(), self.t)) if self.dynamics else {}
@@ -104,7 +104,7 @@ class Plant:
             self.put(key, value)
 
     def write(self, case: str, writes: Mapping[str, object]) -> None:
-        """Apply landed writes to the case's variables: as declared, or as the deviation departs from them."""
+        """Apply actuated writes to the case's variables: as declared, or as the deviation departs from them."""
         for var, declared in writes.items():
             key = (case, var)
             got = self.record(key)
@@ -127,7 +127,7 @@ def emulated_world(
     """The emulated world as a test should have it by default: drifting, and departing from declared writes (D-4).
 
     Both options are ON unless turned off (``drift=False``, ``depart=False``), or replaced by a dynamics or a
-    deviation of the caller's own. ``Plant()`` itself stays exact: still, and landing writes as declared. The
+    deviation of the caller's own. ``Plant()`` itself stays exact: still, and actuating writes as declared. The
     drift and the departure draw on generators seeded from ``seed`` (apart, so one does not move the other's).
     """
     dynamics = drifting(rates, noise=noise, seed=seed, lo=lo) if drift is True else drift or None
@@ -236,11 +236,11 @@ class Sensor:
         return sorted(out)
 
 
-# Land, bound to the plant.
+# Actuate, bound to the plant.
 
 
 class Actuator:
-    """Land bound to the plant: stale test by tokens, then the declared writes (spec 4.2, 4.9).
+    """Actuate bound to the plant: stale test by tokens, then the declared writes (spec 4.2, 4.9).
 
     Parameters
     ----------
@@ -277,7 +277,7 @@ class Actuator:
         token = lambda k: (r := self.plant.record(self._key(*k))) and r[1] or 0
         # a clock is no record of the world: its token counts reads, so it takes no part in the stale test.
         # So a permit whose guard reads a clock is outside Proposition 3: time of check is not time of use at
-        # landing. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
+        # actuation. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
         # past_deadline is unsafe). Recorded in boundaries.md section 7 (physical-level list).
         tokens = {k: t for k, t in reads.get("tokens", {}).items() if k[1] not in self.clocks}
         return (
@@ -287,7 +287,7 @@ class Actuator:
         )
 
     def actuate(self, i: Mapping[str, object]) -> dict:
-        """Apply the outside change, then, on a permit, answer: cannot be determined, stale, or landed."""
+        """Apply the outside change, then, on a permit, answer: cannot be determined, stale, or actuated."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.plant.apply(shock)  # w: outside change, never overwritten
         world = {"world": self.plant.snapshot()}
@@ -312,7 +312,7 @@ class Actuator:
                     )
                 values |= {k: supplied[k] for k in missing}
             self.plant.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
-        kind = "landed" if names or u.action == A_Y else "no write"
+        kind = "actuated" if names or u.action == A_Y else "no write"
         return {"answer": Outcome(kind, tuple(sorted(names))), "world": self.plant.snapshot()}
 
     def _written(self, u: ex.Act) -> frozenset[str]:

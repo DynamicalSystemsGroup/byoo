@@ -27,7 +27,7 @@ def play(post, x, *resolutions):
 
 def actuated(out):
     answer = out["reply.result"].answer
-    return answer is not None and answer.kind in ("landed", "no write")
+    return answer is not None and answer.kind in ("actuated", "no write")
 
 
 def refused(out):
@@ -98,7 +98,7 @@ def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last
 
 def test_reports_are_logged_observed_with_each_source_and_never_move_a_position():
     post, jump = Post(), Shock({("c1", "reading_a"): 31.0, ("c1", "reading_b"): 12.0})
-    r = play(post, x0(a=30.0, b=11.0), ask("flag", jump), "flag")  # the jump lands with a flag
+    r = play(post, x0(a=30.0, b=11.0), ask("flag", jump), "flag")  # the jump arrives with a flag
     assert r.outputs[0]["reply.result"].answer.kind == "stale"
     assert r.trajectory[1]["held"].sigma["c1"] == Pos("monitoring")  # the jump moved nothing
     assert r.trajectory[1]["world"][("c1", "reading_a")] == (31.0, 2)  # kept, never overwritten
@@ -108,6 +108,6 @@ def test_reports_are_logged_observed_with_each_source_and_never_move_a_position(
         {"reading_a": (31.0, "sensor a", 1)},
         {"reading_b": (12.0, "sensor b", 1)},
     ]  # reported at the next look, each read with its source and time
-    assert at(r) == Pos("corroborating")  # only the second flag's landing moved it
+    assert at(r) == Pos("corroborating")  # only the second flag's actuation moved it
     kinds = [z.env.kind for z in post.stores["watch log"]]
     assert kinds.count("flagged") == 1 and kinds.count("decision") == 2

@@ -30,7 +30,7 @@ class Declared(LoopBinding):
     decl: ClassDecl | None = None
 
 
-ACTUATED = ("landed", "no write")
+ACTUATED = ("actuated", "no write")
 Fill = Callable[[Mapping[str, object]], dict]
 STRONG = {"MUST": False, "MUST NOT": True, "SHOULD": False, "SHOULD NOT": True}
 """Each strength's negation flag: a NOT condition fails when it holds."""
@@ -313,7 +313,7 @@ def rule_check(d: ClassDecl) -> Fill:
 
 
 def advance(d: ClassDecl) -> Fill:
-    """Applies tau_a at a landing (or y at the measurement's) and increments n."""
+    """Applies tau_a at an actuation (or y at the measurement's) and increments n."""
 
     def fill(i: Mapping) -> dict:
         dec, o, held = i["decision"], i["answer"], i["held"]
@@ -340,7 +340,7 @@ def _fires(
 
 
 def raise_events(d: ClassDecl) -> Fill:
-    """E_B always, E_P from a landing, E_D from declared landed writes and from observe's reports."""
+    """E_B always, E_P from an actuation, E_D from declared actuated writes and from observe's reports."""
 
     def fill(i: Mapping) -> dict:
         dec, o, after = i["decision"], i["answer"], i["held_after"]
@@ -359,7 +359,7 @@ def raise_events(d: ClassDecl) -> Fill:
         elif o is not None and o.kind in ACTUATED:
             read = d.action(u.action).kind != "write"
             now = after.sigma.get(case)  # a read of no case has none
-            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
+            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
             ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "answer": o}
             ctx["processed"] = made
             ctx |= {"position": now, "stage": now.stage if now else None}
@@ -460,7 +460,7 @@ def board(
     d
         The class's declarations.
     sensors, actuators
-        observe's and land's fillings.
+        observe's and actuate's fillings.
     processors
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
@@ -481,7 +481,7 @@ def board(
         "request": "the agent",
         "disturbance input": "the world and the systems",
     }
-    binds |= {"identify": custodian.identify, "observe": sensors, "land": actuators}
+    binds |= {"identify": custodian.identify, "observe": sensors, "actuate": actuators}
     binds["oracle calls"] = processors or (
         oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )

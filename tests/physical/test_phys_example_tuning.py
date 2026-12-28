@@ -42,7 +42,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     world, held = run.plant.snapshot(), run.held
     read = run.resolve("operator", "inspect", CASE)
     assert kit.permitted(read) and kit.actuated(read) == "no write"
-    assert read["land.answer"].written == ()
+    assert read["actuate.answer"].written == ()
     assert run.plant.snapshot() == world  # not a record, not a token moved
     assert run.held.sigma == held.sigma and run.held.y is None
     (row,) = [r for r in run.rows("operator").rows if r.action == "inspect"]
@@ -89,7 +89,7 @@ def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directiona
     assert sum(n * d for n, d in zip(tu.NU, finding.value.delta, strict=True)) > 0
     assert finding.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
     actuated = run.resolve("operator", "adjust", CASE, {"setting": worse})
-    assert kit.permitted(actuated) and kit.actuated(actuated) == "landed"
+    assert kit.permitted(actuated) and kit.actuated(actuated) == "actuated"
     assert run.plant.values()[(CASE, "setting")] == worse
     gated = rig(gated=True)
     refused = gated.resolve("operator", "adjust", CASE, {"setting": worse})

@@ -4,7 +4,7 @@ The kit gives the cases what they need and nothing more:
 
 * :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
 * :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one resolution at a time
-  (a draft by an actor, an outside change, the systems' disposition, a later state for the landing);
+  (a draft by an actor, an outside change, the systems' disposition, a later state for the actuation);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
 
@@ -87,7 +87,7 @@ class Run:
     cases
         The held cases' first positions, by case.
     actuator
-        The land slot; by default the kit's, over ``decl`` and ``plant``.
+        The actuate slot; by default the kit's, over ``decl`` and ``plant``.
     oracles, processes
         The instance's oracles and its processor hooks (:func:`logical.components.oracle_calls`).
     persist, log
@@ -171,7 +171,7 @@ class Run:
         late: Mapping[str, object] | None = None,
         **world: object,
     ) -> dict[str, object]:
-        """One resolution; the state moves on, and every port's value is returned. ``late`` is the landing's later state."""
+        """One resolution; the state moves on, and every port's value is returned. ``late`` is the actuation's later state."""
         given = self.request(who, action, case, params, **world)  # type: ignore[arg-type]
         self.x, v = self.ev.resolve(self.x, given, late=late)
         self.resolutions.append((given["request"]["draft"], v))
@@ -200,8 +200,8 @@ def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple
 
 
 def actuated(v: Mapping[str, object]) -> str | None:
-    """The kind of land's answer (``landed``, ``no write``, ``stale``, ...), none when nothing reached land."""
-    out = v["land.answer"]
+    """The kind of actuate's answer (``actuated``, ``no write``, ``stale``, ...), none when nothing reached actuate."""
+    out = v["actuate.answer"]
     return out and out.kind
 
 

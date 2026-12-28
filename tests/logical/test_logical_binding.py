@@ -55,15 +55,17 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     act = Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
     reading = Sensor("plant", plant, {"reading_a": "reading_a"})
     bound = bd.bind(ls.watch(), [reading, clock], act, CUSTODIAN())
-    act = bound.binds["land"].__self__  # bind works on its own copy, the one that knows the clocks
+    act = bound.binds[
+        "actuate"
+    ].__self__  # bind works on its own copy, the one that knows the clocks
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
-    assert actuate(act, permit(tokens=held))["answer"] == Outcome("landed", ("accepted",))
+    assert actuate(act, permit(tokens=held))["answer"] == Outcome("actuated", ("accepted",))
     plant.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
     assert actuate(act, permit(tokens=held))["answer"] == Outcome("stale")
     only_clock = {("c1", "clock"): clock.count}
-    assert actuate(act, permit(tokens=only_clock))["answer"] == Outcome("landed", ("accepted",))
+    assert actuate(act, permit(tokens=only_clock))["answer"] == Outcome("actuated", ("accepted",))
 
 
 # The seam.
@@ -122,20 +124,24 @@ def kinds(v):
 def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
     plant, _, b = sensing_parts()
     x, vs = run(b, plant, ANOMALY)
-    assert vs[0]["land.answer"].kind == "stale"  # the jump arrives while accept is landing
-    assert vs[1]["land.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
-    assert vs[2]["land.answer"] == Outcome("landed", ("accepted",))
+    assert vs[0]["actuate.answer"].kind == "stale"  # the jump arrives while accept is actuating
+    assert (
+        vs[1]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
+    )
+    assert vs[2]["actuate.answer"] == Outcome("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 30.0
 
 
 def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_confirm():
     plant, _, b = sensing_parts(bias=3.0)
     x, vs = run(b, plant, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
-    assert vs[1]["land.answer"].kind == "no write"
+    assert vs[1]["actuate.answer"].kind == "no write"
     assert vs[2]["decide.decision"].refusals[0][1] == ("not permitted",)
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
-    assert vs[2]["land.answer"] is None and plant.values()[("c1", "accepted")] == 10.0
-    assert vs[3]["land.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
+    assert vs[2]["actuate.answer"] is None and plant.values()[("c1", "accepted")] == 10.0
+    assert (
+        vs[3]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
+    )
     assert isinstance(vs[3]["decide.decision"], Permit)
     seen = vs[2]["observe.observation"]
     assert seen[("c1", "reading_a")].value == 30.0  # sensor a kept reading the truth
@@ -149,8 +155,8 @@ def test_a_stuck_sensor_alone_contradicts_the_other_and_reject_is_what_the_class
     x, vs = run(b, plant, [*ANOMALY[:2], ("confirm", None), ("reject", None)])
     assert vs[2]["decide.decision"].refusals[0][2] == ("corroborated",)
     # reject is permitted on the contradiction, but the stuck sensor's record keeps its old token, so the
-    # systems' stale test refuses the landing: the case waits at corroborating
-    assert isinstance(vs[3]["decide.decision"], Permit) and vs[3]["land.answer"].kind == "stale"
+    # systems' stale test refuses the actuation: the case waits at corroborating
+    assert isinstance(vs[3]["decide.decision"], Permit) and vs[3]["actuate.answer"].kind == "stale"
     assert x["held"].sigma["c1"].stage == "corroborating"
 
 
@@ -184,8 +190,8 @@ def test_bind_leaves_the_callers_actuator_alone_and_each_bind_keeps_its_own_cloc
     b1 = bd.bind(decl, [c1], act, CUSTODIAN())
     b2 = bd.bind(decl, [c2], act, CUSTODIAN())
     assert act.clocks == frozenset()
-    assert b1.binds["land"].__self__.clocks == {"t1"}
-    assert b2.binds["land"].__self__.clocks == {"t2"}
+    assert b1.binds["actuate"].__self__.clocks == {"t1"}
+    assert b2.binds["actuate"].__self__.clocks == {"t2"}
 
 
 def test_an_emulated_world_is_bound_through_the_harness_as_any_plant(emulated_bind):
@@ -259,7 +265,10 @@ SCRIPTS = {
     "to sent": [*TO_SIGNING, SIGN, MEASURE, ("sol", "send", "c1")],
     "send blocked until measured": [*TO_SIGNING, ("sol", "send", "c1"), SIGN, MEASURE],
     "outside change": [*TO_SIGNING, MEASURE, (*MEASURE, {}, Shock({("c1", "request"): "Amended"}))],
-    "a stale landing": [*TO_SIGNING[:3], ("dov", "finish", "c1", {}, Shock({("c1", "draft"): {}}))],
+    "a stale actuation": [
+        *TO_SIGNING[:3],
+        ("dov", "finish", "c1", {}, Shock({("c1", "draft"): {}})),
+    ],
     "silent systems": [OPEN, ("rae", "submit", "c1", {}, Shock(disposition="no answer")), OPEN],
     "refusals": [
         ("rae", "open", "c9", {"request": "R"}),
@@ -351,7 +360,7 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_cl
         assert [e.kind for e in vx["raise events.events"]] == [
             e.kind for e in vy["raise events.events"]
         ]
-        assert vx["land.answer"] == vy["land.answer"]
+        assert vx["actuate.answer"] == vy["actuate.answer"]
     assert len(office.store) == len(ref.store) and len(office.store) > 0
     assert [untoken(z.payload) for z in office.store] == [untoken(z.payload) for z in ref.store]
     assert [z.env.kind for z in office.store] == [z.env.kind for z in ref.store]
@@ -695,7 +704,7 @@ def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_move
     assert _memory(sensors) == before
 
 
-# One binding: any filling that offers what observe and land use.
+# One binding: any filling that offers what observe and actuate use.
 
 
 class DictWorld:
@@ -742,7 +751,7 @@ class DictSensorApart(DictSensor):
 
 
 class DictActuator:
-    """A hand-written actuator: it offers ``land`` alone (no ``clocks``, no plant)."""
+    """A hand-written actuator: it offers ``actuate`` alone (no ``clocks``, no plant)."""
 
     def __init__(self, decl, world):
         self.decl, self.world = decl, world
@@ -759,7 +768,7 @@ class DictActuator:
         values = dict(self.decl.writes(u.action, u.params))
         for name in sorted(names):
             self.world.put((u.case, name), values[name])
-        kind = "landed" if names or u.action == A_Y else "no write"
+        kind = "actuated" if names or u.action == A_Y else "no write"
         return {"answer": Outcome(kind, tuple(sorted(names))), "world": self.world.snapshot()}
 
 
@@ -793,10 +802,10 @@ def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_list
     assert not issubclass(sensor_class, Sensor | bd.ClockSensor)
     world, _, binding = standin_letters(sensor_class)
     x, v = opened(binding)
-    assert v["land.answer"] == Outcome("landed", ("request",))
+    assert v["actuate.answer"] == Outcome("actuated", ("request",))
     assert (
         world.records[("c1", "request")][0] == "A letter for a grant"
-    )  # the declared write landed
+    )  # the declared write actuated
     shown = listing.evaluate(binding, x, "tok-rae")
     assert ("submit", "c1") in {(r.action, r.case) for r in shown.rows}  # what rae may do next
     _, _, kit_binding = letters_binding(Plant({}))
@@ -863,7 +872,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
         def read(self, key, n):
             return Read(99.0, 1, "faking", n)
 
-    class Overriding(Actuator):  # an overridden land: not refused
+    class Overriding(Actuator):  # an overridden actuate: not refused
         def actuate(self, i):
             return {"answer": None, "world": {}}
 
@@ -875,8 +884,10 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_act
     )
     actuator = SimpleNamespace(actuate=lambda i: {"answer": None, "world": {}})
     bound = bd.bind(decl, (foreign,), actuator, CUSTODIAN())
-    assert bound.binds["land"] is actuator.actuate
-    assert bd.bind(decl, [], actuator, CUSTODIAN()).binds["land"] is actuator.actuate  # none, even
+    assert bound.binds["actuate"] is actuator.actuate
+    assert (
+        bd.bind(decl, [], actuator, CUSTODIAN()).binds["actuate"] is actuator.actuate
+    )  # none, even
 
 
 def test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal():
@@ -889,12 +900,12 @@ def test_the_clock_exclusion_is_set_on_a_copy_only_for_an_actuator_that_has_cloc
     decl, plant = ls.watch(), Plant({("c1", "level"): 1.0})
     clock = bd.ClockSensor(lambda: datetime(2026, 1, 1, tzinfo=UTC), "t1")
     kit = Actuator(decl, plant)
-    actuated_by = bd.bind(decl, [clock], kit, CUSTODIAN()).binds["land"].__self__
+    actuated_by = bd.bind(decl, [clock], kit, CUSTODIAN()).binds["actuate"].__self__
     assert actuated_by is not kit and actuated_by.clocks == {"t1"} and kit.clocks == frozenset()
     plain = DictActuator(decl, DictWorld())
     assert not hasattr(plain, "clocks")
     bound = bd.bind(decl, [clock], plain, CUSTODIAN())
-    assert bound.binds["land"].__self__ is plain  # a general actuator is never copied or touched
+    assert bound.binds["actuate"].__self__ is plain  # a general actuator is never copied or touched
     assert not hasattr(plain, "clocks")
 
 
@@ -919,7 +930,7 @@ def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
         ([DictSensor(world)], kit_actuator),  # a sensor that is not the kit's
         ([Faking("s", plant)], kit_actuator),  # a subclass of the kit's sensor
         ([kit_sensor], DictActuator(decl, world)),  # an actuator that is not the kit's
-        ([kit_sensor], Overriding(decl, plant)),  # a land that is not the kit's
+        ([kit_sensor], Overriding(decl, plant)),  # an actuate method that is not the kit's
         ([kit_sensor], kit_actuator.actuate),  # a function is no actuator
     ]
     for sensors, actuator in refused:

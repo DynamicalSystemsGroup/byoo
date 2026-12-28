@@ -42,7 +42,7 @@ def post(fault=None):
 def to_corroborating(run):
     run.resolve(
         "wes", "accept", CASE, outside=JUMP
-    )  # the level jumps as the acceptance lands: stale
+    )  # the level jumps as the acceptance actuates: stale
     run.resolve("wes", "flag", CASE)
     assert run.position(CASE).stage == "corroborating"
     return {r.action: r.verdict for r in run.rows("wes").rows}
@@ -87,7 +87,7 @@ def test_a_changed_reading_is_reported_once_and_logged_and_the_flagged_event_log
     jumped = run.resolve("wes", "accept", CASE, outside=JUMP)
     assert (
         reported(jumped) == 0
-    )  # the change arrives as the resolution lands: the sensors look at it next
+    )  # the change arrives as the resolution actuates: the sensors look at it next
     after = run.resolve("wes", "flag", CASE)
     assert reported(after) == 2  # sensor a and sensor b each see the new level, once
     assert after["raise events.events"][-1].kind == "reading reported"

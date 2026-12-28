@@ -94,4 +94,4 @@ def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_
     assert run.plant.snapshot() == before and kit.actuated(worse) is None
     better = run.resolve("ana", "fix", "c2", {"defects": 0})  # none lowers it
     assert sum(n * d for n, d in zip(nu, better["loss evaluation.estimate"].delta, strict=True)) < 0
-    assert kit.actuated(better) == "landed" and run.plant.values()[("c2", "defects")] == 0
+    assert kit.actuated(better) == "actuated" and run.plant.values()[("c2", "defects")] == 0

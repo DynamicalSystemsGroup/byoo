@@ -7,17 +7,17 @@ declared writes. Each round the strategy
 1. lets an interval pass (a read that carries the world's drift),
 2. reads: the listing of its seat, which is its panel's values (CL-5, CL-3),
 3. considers several alternative adjustments: the expected-loss execute, whose result returns on reply (W-54, CL-4),
-4. chooses the one whose forecast nu^T Delta is least, and lands it as a write,
-5. measures: ``a_y`` writes y, the loss after the landing.
+4. chooses the one whose forecast nu^T Delta is least, and actuates it as a write,
+5. measures: ``a_y`` writes y, the loss after the actuation.
 
 The measured potential J = nu^T L follows the choice: it does not rise over the rounds for the strategy that follows
 the considering result, and it does for a control that considers and then chooses at random, with a fixed seed.
 
-Drift moves a record between a resolution's observation and its landing, so a permit that relied on it goes stale (spec 4.2).
-The interval therefore passes in a read, whose permit relies on no record; a test shows the landing that does not.
-Drift acts between rounds in this run, never on the landing's own resolution: an inform-only rule's estimate reads enter the
+Drift moves a record between a resolution's observation and its actuation, so a permit that relied on it goes stale (spec 4.2).
+The interval therefore passes in a read, whose permit relies on no record; a test shows the actuation that does not.
+Drift acts between rounds in this run, never on the actuation's own resolution: an inform-only rule's estimate reads enter the
 permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
-index would stale every landing, a livelock of the actuator path. The physical level owns that remedy (a staleness
+index would stale every actuation, a livelock of the actuator path. The physical level owns that remedy (a staleness
 tolerance for continuous variables, or estimate reads kept out of the stale test for inform-only).
 """
 
@@ -115,10 +115,10 @@ class Run:
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         self.resolutions.append((draft, v))
-        out = v["land.answer"]
+        out = v["actuate.answer"]
         self.answers.append(
             out and out.kind
-        )  # the outcomes land answers, read off the resolution's port
+        )  # the outcomes are actuate's answers, read off the resolution's port
         return v
 
     # the operator's instruments and knobs
@@ -158,7 +158,7 @@ def forecast(finding):
 
 @dataclass
 class Strategy:
-    """A scripted operator strategy: round after round, read, consider, choose, land, measure."""
+    """A scripted operator strategy: round after round, read, consider, choose, actuate, measure."""
 
     follow: bool = True
     seed: int = 0
@@ -185,7 +185,7 @@ class Strategy:
             choice = self.rng.choice(settings)
         self.chosen.append(choice)
         if choice is not None:
-            run.adjust(choice)  # (d) land
+            run.adjust(choice)  # (d) actuate
         self.measured.append(potential(run.measure()))  # (e) the loss after it
         self.left.append(run.plant.values()[KEY])
 
@@ -257,10 +257,10 @@ def test_the_stand_down_hold_is_afforded_only_while_adjusting():
 
 def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
-    actuated = [a for a in run.answers if a == "landed"]
-    assert actuated  # the strategy did land adjustments
+    actuated = [a for a in run.answers if a == "actuated"]
+    assert actuated  # the strategy did actuate adjustments
     assert any(c is not None for c in strategy.chosen)
-    # the plant took the declared setting only within the bound: re-run the last landing alone
+    # the plant took the declared setting only within the bound: re-run the last actuation alone
     plant = world(seed=11, drift=False)
     solo = Run(plant)
     solo.adjust(5.0)
@@ -290,16 +290,16 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
 def test_a_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_in_a_read():
     run = Run(world(depart=False))
     run.consider([5.0])
-    v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that lands
+    v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that actuates
     assert run.answers[-1] == "stale"
     assert isinstance(v["decide.decision"], Permit)
     assert run.plant.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
-    run.adjust(5.0)  # on a quiet resolution the same landing goes through
-    assert run.answers[-1] == "landed" and run.plant.values()[KEY] == 5.0
+    run.adjust(5.0)  # on a quiet resolution the same actuation goes through
+    assert run.answers[-1] == "actuated" and run.plant.values()[KEY] == 5.0
 
 
 def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
-    """MAJOR 4: with no rule the landing on a drifting resolution goes through; under inform only it goes stale."""
+    """MAJOR 4: with no rule the actuation on a drifting resolution goes through; under inform only it goes stale."""
     ruled = Run(world(depart=False))
     v = ruled.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {
@@ -314,7 +314,7 @@ def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_p
     open_ = Run(world(depart=False), bare)
     v = open_.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {}  # no rule, no estimate reads
-    assert open_.answers[-1] == "landed"
+    assert open_.answers[-1] == "actuated"
 
 
 # The measured loss follows the choice.
@@ -335,7 +335,9 @@ def test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_cons
         - 0.8
     )
     assert max(j) - min(j) < 1.0 and abs(j[-1] - 7.5) < 0.1  # it settles at the optimum's potential
-    assert all(f < 0 for f in mine.forecasts[:1])  # it began by landing what the forecast promised
+    assert all(
+        f < 0 for f in mine.forecasts[:1]
+    )  # it began by actuating what the forecast promised
     assert mine.chosen[0] is not None and mine.chosen[0] > START
     # the drift is visible between rounds: each round reads a setting other than the one the last left
     assert all(r != left for r, left in zip(mine.reads[1:], mine.left, strict=False))
@@ -365,7 +367,7 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
     ungated = play(ROUNDS, follow=False, seed=1)[1].measured
     assert sum(j) < sum(
         ungated
-    )  # the same choices, less loss: the gate stopped the harmful landings
+    )  # the same choices, less loss: the gate stopped the harmful actuations
 
 
 # CL-3 to CL-5 are exercised.
@@ -406,9 +408,9 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert (
         sum(getattr(v["reply.result"], "processed", None) is not None for _, v in resolutions) == 5
     )
-    # the landed action and the measurement fed back
+    # the actuated action and the measurement fed back
     adjusted = sum(c is not None for c in mine.chosen)
-    assert run.answers.count("landed") == adjusted + 5  # the adjustments, and each measurement
+    assert run.answers.count("actuated") == adjusted + 5  # the adjustments, and each measurement
     measures = [n for n, (d, _) in enumerate(resolutions) if d.action == A_Y]
     assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
     assert run.x["held"].y[0] is not None
@@ -422,7 +424,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert (
         seen.value,
         seen.token,
-    ) == before  # the setting the landing left, as the sensor reads it
+    ) == before  # the setting the actuation left, as the sensor reads it
     assert (
         run.listings[-1].n == len(resolutions) - 1
         and run.x["held"].sigma[tu.CASE].stage == "adjusting"

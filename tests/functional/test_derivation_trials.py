@@ -21,6 +21,15 @@ ALL = {**byoo.WIRES, **byoo.CROSS}
 NAME = {id(w): k for k, w in ALL.items()}
 CROSS = set(byoo.CROSS)
 BLOCKS = {b.name: b for b in byoo.BLOCKS}
+RETIRED = {
+    "land": "actuate"
+}  # the frozen trial records are not edited: they name the block as it was called
+
+
+def current(name: str) -> str:
+    """A block name, or a ``block.port`` end, as a frozen trial wrote it, in the code's words."""
+    block, dot, port = name.partition(".")
+    return RETIRED.get(block, block) + dot + port
 
 
 def bound(instance):
@@ -107,7 +116,7 @@ def misread(rows) -> list[str]:
                 issues.append(f"{i}: mark {cells[3]!r}")
         if len(ids) == 1 and "→" in cells[1]:
             w, ends = ALL[ids[0]], cells[1].replace("(next step)", "").split("→")
-            if [e.strip() for e in ends] != [f"{w.source.name}.{w.source_port}",
+            if [current(e.strip()) for e in ends] != [f"{w.source.name}.{w.source_port}",
                                              f"{w.target.name}.{w.target_port}"]:  # fmt: skip
                 issues.append(f"{ids[0]}: ends {cells[1]!r}")
     return issues
@@ -193,8 +202,8 @@ def test_each_trial_s_block_tables_give_the_code_s_roles_tiers_order_and_statuse
     for line in [*text(trial).splitlines(), ""]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         cells = cells[1:] if cells[0].isdigit() else cells
-        if line.startswith("|") and cells[0] in BLOCKS and len(cells) > 3:
-            cur.append(cells)
+        if line.startswith("|") and current(cells[0]) in BLOCKS and len(cells) > 3:
+            cur.append([current(cells[0]), *cells[1:]])
         elif cur:
             found, cur = [*found, cur], []
     assert len(found) == len(BLOCK_TABLES[trial])

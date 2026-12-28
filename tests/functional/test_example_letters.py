@@ -78,7 +78,15 @@ def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
     ]  # fmt: skip
     assert all(isinstance(decision(o), Permit) for o in r.outputs)
     kinds = [o["reply.result"].answer.kind for o in r.outputs]
-    assert kinds == ["landed", "no write", "landed", "no write", "landed", "landed", "no write"]
+    assert kinds == [
+        "actuated",
+        "no write",
+        "actuated",
+        "no write",
+        "actuated",
+        "actuated",
+        "no write",
+    ]
     assert {k: v for k, (v, _) in r.trajectory[-1]["world"].items()} == {
         ("c1", "request"): "A letter for a grant",
         ("c1", "draft"): FULL,
@@ -117,7 +125,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     r = play(office, [*TO_SIGNING, MEASURE])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
     assert isinstance(out.decision, Permit) and out.decision.losses.values == (1.0, 5.0)
-    assert out.answer.kind == "landed" and out.answer.written == ()
+    assert out.answer.kind == "actuated" and out.answer.written == ()
     assert after["held"].y == ((1.0, 5.0), 4) and before["held"].y is None
     assert after["world"] == before["world"] and after["held"].sigma == before["held"].sigma
     assert out.decision.losses.within == (False, False)
@@ -144,9 +152,11 @@ def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zer
     ev, x = Evaluator(office.binding(), **BASE), r.trajectory[9]
     later, _ = ev.resolve(
         x, ask(*MEASURE)
-    )  # a new measurement lands between the checks and landing
+    )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*SEND), late=later)
-    assert isinstance(values["decide.decision"], Permit) and values["land.answer"].kind == "stale"
+    assert (
+        isinstance(values["decide.decision"], Permit) and values["actuate.answer"].kind == "stale"
+    )
 
 
 def test_the_inform_only_estimate_is_logged_as_justification_and_never_written():
@@ -223,9 +233,9 @@ def test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_ho
         "sections": ("commitment", "evidence", "purpose"),
         "request": "A letter for a grant",  # ξ̂ read through C-K6, with no rule's read
     }
-    kinds = {"decision", "landing", "stage entered", "draft written", "measurement", "refusal"}
+    kinds = {"decision", "actuation", "stage entered", "draft written", "measurement", "refusal"}
     assert {z.env.kind for z in loud.store} == kinds
-    assert [z.env.kind for z in loud.store].count("landing") == 6
+    assert [z.env.kind for z in loud.store].count("actuation") == 6
 
 
 def test_events_carry_the_actor_and_its_roles():

@@ -148,7 +148,7 @@ replaces:
   pd: PD-10
   adds_core: 65
   modules: []
-  note: PD-10 adds permit data and a landing re-check; the first mission's stale test (step/step.py STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
+  note: PD-10 adds permit data and an actuation re-check; the first mission's stale test (step/step.py STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
 - component: surface_seam
   pd: PD-1
   adds_core: 0

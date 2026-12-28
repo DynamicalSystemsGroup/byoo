@@ -186,8 +186,8 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-16": Node(r"the losses $L(\hat x_n)$, for the measurement", D, LE, ("losses",)),
     "N-17": Node("the rule verdict", D, "rule check", ("verdict",)),
     "N-18": Node(r"$d_n$", D, "decide", ("decision",)),
-    "N-19": Node(r"$o_n$", D, "land", ("answer",)),
-    "N-20": Node(r"$\xi_{n+1}$", D, "land", ("world",)),
+    "N-19": Node(r"$o_n$", D, "actuate", ("answer",)),
+    "N-20": Node(r"$\xi_{n+1}$", D, "actuate", ("world",)),
     "N-21": Node(r"$(\sigma_{n+1}, y_{n+1})$", D, "advance", ("held",)),
     "N-22": Node(r"$\mathcal E_n$", D, "raise events", ("events",)),
     "N-23": Node("the verbose entries", D, "verbose persistence", ("entries",)),
@@ -254,7 +254,7 @@ LOOP_BLOCKS = ("listing evaluation", "initial condition")
 
 LOOP: Mapping[str, Link] = MappingProxyType({
     "CL-1": Link("advance", "held", "listing evaluation", "held", "Held", BEFORE),
-    "CL-2": Link("land", "world", "listing evaluation", "world", "World", BEFORE),
+    "CL-2": Link("actuate", "world", "listing evaluation", "world", "World", BEFORE),
     "CL-3": Link("listing evaluation", "listing", "request", "listing_α", "Listing", Lag(0, True)),
     "CL-4": Link("reply", "result", "request", "result_α", "Result", Lag(1, True)),
 })  # fmt: skip

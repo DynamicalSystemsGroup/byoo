@@ -144,8 +144,8 @@ def test_each_input_is_fed_exactly_once_and_the_resolution_is_acyclic():
         for b in resolution.blocks
     }
     order = list(graphlib.TopologicalSorter(before).static_order())
-    assert [order.index(n) for n in ("decide", "land", "advance", "raise events")] == sorted(
-        order.index(n) for n in ("decide", "land", "advance", "raise events")
+    assert [order.index(n) for n in ("decide", "actuate", "advance", "raise events")] == sorted(
+        order.index(n) for n in ("decide", "actuate", "advance", "raise events")
     )
 
 
@@ -163,11 +163,11 @@ def test_the_wiring_rules_hold():
     assert {t for t, _ in carrying(byoo.Losses)} == {"decide"}
     assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every class
     assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
-    assert carrying(byoo.Disturbance) == {("land", "disturbance")}  # rule 7
+    assert carrying(byoo.Disturbance) == {("actuate", "disturbance")}  # rule 7
     world = {
         (w.target.name, w.target.tier) for w in resolution.cross if w.source_type is byoo.World
     }
-    assert world == {("observe", Tier.BOUND), ("land", Tier.BOUND)}
+    assert world == {("observe", Tier.BOUND), ("actuate", Tier.BOUND)}
     assert all(w.target.role is Role.CONTROL for w in wires if w.source.role is Role.CONTROL)  # 8
 
 
@@ -320,7 +320,7 @@ def test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy():  
     quiet = m.Resolution("quiet", (untagged, push), (Wire(untagged, "disturbance", push, "d"),))
     assert verify(*build(quiet)).ok  # without the tag the check cannot see it
     with pytest.raises(m.DeclarationError, match="only a BoundaryAction"):
-        replace(BY_NAME["land"], disturbance=True)
+        replace(BY_NAME["actuate"], disturbance=True)
 
 
 def test_a_bad_game_builds_and_verifies():

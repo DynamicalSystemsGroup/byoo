@@ -1,6 +1,6 @@
 """CT-WO-1 and CT-WO-2 (test design 3.1): the world's boundary.
 
-* CT-WO-1 (WB-3, affordance 2): a write permitted on a record whose token an outside change has since moved lands as
+* CT-WO-1 (WB-3, affordance 2): a write permitted on a record whose token an outside change has since moved actuates as
   stale, writes nothing, and the outside change stands: byoo never overwrites an outside change. A record the permit
   did not rely on does not stale it.
 * CT-WO-2 (P-3 of PD-6): a listing evaluation is a read that starts nothing. Repeated, it returns the same rows, values
@@ -36,7 +36,7 @@ def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_s
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     assert kit.permitted(v)  # the check at the time of check permits
-    assert kit.actuated(v) == "stale" and v["land.answer"].written == ()
+    assert kit.actuated(v) == "stale" and v["actuate.answer"].written == ()
     assert run.plant.values() == {
         (D1, "text"): "theirs",
         (D1, "note"): "n0",
@@ -46,20 +46,20 @@ def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_s
     assert kit.event_kinds(v) == [
         "decision",
         "refusal",
-    ]  # stale is told as a refusal, not a landing
+    ]  # stale is told as a refusal, not an actuation
 
 
 def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_never_before():
     run = desk()
     run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     retried = run.resolve("ana", "write", D1, {"text": "mine"})
-    assert kit.actuated(retried) == "landed" and run.plant.values()[(D1, "text")] == "mine"
+    assert kit.actuated(retried) == "actuated" and run.plant.values()[(D1, "text")] == "mine"
 
 
 def test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
-    assert kit.actuated(v) == "landed"
+    assert kit.actuated(v) == "actuated"
     assert run.plant.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
 
 
@@ -87,7 +87,13 @@ def watch() -> tuple[kit.Run, Sensor, Sensor]:
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     run = kit.Run(
-        decl, plant, [a, b, record], fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuate, log=True
+        decl,
+        plant,
+        [a, b, record],
+        fx.TOKENS,
+        {CASE: Pos("monitoring")},
+        actuator=actuate,
+        log=True,
     )
     return run, a, b
 

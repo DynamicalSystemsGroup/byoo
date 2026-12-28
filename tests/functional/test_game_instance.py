@@ -154,7 +154,7 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     gains = set()
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
         _, out = ev.resolve(x, g.ask("ana", u))
-        if out["land.answer"] and out["land.answer"].kind in g.ACTUATED:
+        if out["actuate.answer"] and out["actuate.answer"].kind in g.ACTUATED:
             gains.add(g.potential(out["loss evaluation.estimate"][1]))
             assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
@@ -168,16 +168,16 @@ def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stal
     assert set(losses.reads["tokens"]) == set(x["world"])  # the measurement read every record
     for key, value in losses.reads.items():  # DEP-11: the permit carries them, so they persist
         assert value.items() <= d.reads[key].items()
-    key = next(iter(x["world"]))  # an outside change to one record it read, before landing
+    key = next(iter(x["world"]))  # an outside change to one record it read, before actuation
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
-    assert out["land.answer"].kind == "stale"
+    assert out["actuate.answer"].kind == "stale"
 
 
 def test_a_actuation_event_carries_the_answer_and_the_case_s_new_position():
     x, out = Evaluator(g.Floor().binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
-    actuation = [e for e in out["raise events.events"] if e.kind == "landing"]
+    actuation = [e for e in out["raise events.events"] if e.kind == "actuation"]
     assert [e.payload for e in actuation] == [
-        {"answer": out["land.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
+        {"answer": out["actuate.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
     ]
     assert x["held"].sigma["c1"].stage == "doing"
 

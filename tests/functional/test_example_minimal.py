@@ -69,7 +69,7 @@ def test_a_case_moves_through_its_stages_and_actuates_its_writes():
         ("c1", "text"): "A first draft",
         ("c1", "note"): "Fine",
     }
-    assert [o["reply.result"].answer.kind for o in r.outputs] == ["landed"] * 3
+    assert [o["reply.result"].answer.kind for o in r.outputs] == ["actuated"] * 3
     assert all(x["held"].sigma["c2"] is None for x in r.trajectory)  # no other case moves
 
 
@@ -80,7 +80,7 @@ def test_a_stage_is_re_entered_and_a_should_not_guard_only_warns():
     assert decision(r.outputs[0]).warnings == (("cannot be determined", "too_long"),)
     assert r.trajectory[3]["held"].sigma["c1"] == Pos("drafting")  # re-entered
     assert decision(r.outputs[-1]).warnings == (("not met", "too_long"),)
-    assert r.outputs[-1]["reply.result"].answer.kind == "no write"  # the warned proposal landed
+    assert r.outputs[-1]["reply.result"].answer.kind == "no write"  # the warned proposal actuated
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("review")
 
 
@@ -156,9 +156,11 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
     x3 = run(desk.binding(), x2, [ben], **BASE).trajectory[-1]
     ev = Evaluator(desk.binding(), **BASE)
     ana = ask("ana", "decide", "c1", {"verdict": "revise"})
-    x4, values = ev.resolve(x2, ana, late=x3)  # ana's checks read x2; her landing meets x3 (DEP-11)
+    x4, values = ev.resolve(
+        x2, ana, late=x3
+    )  # ana's checks read x2; her actuation meets x3 (DEP-11)
     assert isinstance(values["decide.decision"], Permit)
-    assert values["land.answer"].kind == "stale" and same(x4, x3)  # as the serial run of ben's
+    assert values["actuate.answer"].kind == "stale" and same(x4, x3)  # as the serial run of ben's
     _, serial = ev.resolve(x3, ana)  # the same proposal on the current state: its own checks refuse
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
@@ -175,10 +177,10 @@ def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_ac
     xr, r = ev.resolve(xa, refused)
     xb, b = ev.resolve(
         x, ben, late=xr
-    )  # ben's checks read x, before ana landed; his landing meets xr
-    assert a["land.answer"].kind == b["land.answer"].kind == "landed"
+    )  # ben's checks read x, before ana actuated; his actuation meets xr
+    assert a["actuate.answer"].kind == b["actuate.answer"].kind == "actuated"
     assert isinstance(r["decide.decision"], Refusal)
-    serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the landed, in order
+    serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the actuated, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
     assert xb["held"].y == serial["held"].y
     assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused resolution
@@ -195,7 +197,7 @@ def test_a_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
     x3, _ = ev.resolve(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
     _, values = ev.resolve(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
     assert values["decide.decision"].reads["positions"] == x2["held"].sigma  # every position read
-    assert values["land.answer"].kind == "stale"
+    assert values["actuate.answer"].kind == "stale"
 
 
 def test_the_measurement_does_not_exist_with_a_null_metric():
@@ -219,8 +221,8 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persi
     assert [z.payload for z in desk.store] == [e.payload for e in raised]  # every event, whole
     assert all(intact(z) and z.env.versions == {"document review": "1"} for z in desk.store)
     store = [z.env for z in desk.store]  # each envelope names the kind, index, actor and roles
-    actuated = sum(v["land.answer"] is not None for v in outs)
-    assert [e.kind for e in store].count("landing") == actuated == 2
+    actuated = sum(v["actuate.answer"] is not None for v in outs)
+    assert [e.kind for e in store].count("actuation") == actuated == 2
     assert [e.n for e in store if e.kind == "decision"] == [0, 1, 2]
     verified = [e for e in store if e.actor]
     assert {e.actor.subject for e in verified} == {"ana"}

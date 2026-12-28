@@ -72,7 +72,7 @@ H = {
         "spec 7.3 row 6: the refusal type for a store that declines an append",
         S(
             "PD-4",
-            "no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-landing case",
+            "no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case",
         ),
     ),
     "7.3-row-7": (
@@ -97,7 +97,7 @@ H = {
         "spec 7.3 row 10: the form of World, a handle",
         S(
             "PD-6",
-            "the adapters are the handle; the read contract keeps the dereference to observe and land",
+            "the adapters are the handle; the read contract keeps the dereference to observe and actuate",
         ),
     ),
     "7.3-row-11": (
@@ -138,7 +138,7 @@ H = {
         "boundaries.md section 7, P-1: clock-reading guards and the stale test",
         S(
             "PD-10",
-            "re-check clock-reading guards at landing; the permit carries their names and the values they read (see d8-permit-clock-data)",
+            "re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data)",
         ),
     ),
     "P-2": (
@@ -211,7 +211,7 @@ H = {
         ),
     ),
     "flag-6": (
-        "boundaries.md section 8, flag 6: `land.world` names two ports",
+        "boundaries.md section 8, flag 6: `actuate.world` names two ports",
         SL("a counting convention for a logical test; no physical content"),
     ),
     "flag-7": (
@@ -446,7 +446,7 @@ D8 = [
         "d8-staleness-propositions",
         ["PD-10"],
         "Proposition",
-        "spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at landing and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck",
+        "spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck",
     ),
     (
         "d8-issuer-in-who",
@@ -496,7 +496,7 @@ D8 = [
 # What a decision's Traces cite as handed on but its yaml `serves` omits: kept in table B, and flagged.
 EXTRA_TRACES: dict[str, list[tuple[str, str]]] = {}
 # Map rows whose `logical` id their decision does not serve: the links the decision does serve (the adapters read
-# and land a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
+# and actuate a world's state, rows 10 and 11). No row needs it today: PD-6 serves LB12, which the adapters cite.
 MAP_LINKS = {
     f"adapter_{n}": ["7.3-row-10", "7.3-row-11"]
     for n in ("protocol", "sqlite", "sysml", "rdf", "mongo")
