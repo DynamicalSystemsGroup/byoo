@@ -3,6 +3,8 @@
     uv run python scripts/check_vocabulary.py             both checks
     uv run python scripts/check_vocabulary.py --words     the vocabulary only
     uv run python scripts/check_vocabulary.py --imports   the import rule only
+    uv run python scripts/check_vocabulary.py --identifiers --terms FILE --allow FILE
+                                                          the identifier check only (see below)
     options: --base DIR (default src/byoo), --terms FILE (the words to scan for, default none)
 
 The vocabulary. The first mission's word lists (SCAT's, ANT's, the agentic process's and the glossary's, read
@@ -22,6 +24,24 @@ The repository's licence text. A file byte-identical to the root `LICENSE` (the 
 carries as its licence file) is not scanned: it is legal text, not the scanned package's vocabulary. An edited
 copy, or any other file of any name (a `NOTICE`), is scanned like the rest.
 
+The identifier check. The terms file names the code names retired in every sense (`scripts/vocabulary-terms.txt`);
+this check reads names, not prose. It reads each `.py` file under the roots (`--roots`, default `spec/` and
+`tests/`; the documentation's paths are added to `SCANNED` when the documentation is written) by its syntax tree
+and each `.yaml` file by a safe loader walk, and yields (file, line, kind, name) for: module, file and folder
+names; classes, functions and test names; parameters of every kind (lambdas too); keyword arguments at calls;
+attributes; names (variables, constants, except-handler names); class fields (annotated names); imported
+modules, names and aliases; global and nonlocal names; match captures and rests; type parameters; the ids of
+`parametrize(ids=[...])` and `pytest.param(id=...)` given as string constants; and yaml keys. String values,
+docstrings, f-strings and comments are data and are not read (the sorted search and the review read prose).
+A name is split into lower-case words at underscores, capitals, digits and any other character, and a term hits
+a name when its words are a run of the name's words (`land_step` holds `land` and `step`; `class decl` is
+`ClassDecl`). The terms file's `[allowed]` group lists names, as words in sequence, that hold a term and are
+allowed whole (`verbose store`); a name that holds one and the bare term elsewhere is still a hit.
+The allow table (`--allow`, `scripts/vocabulary-allow.txt`) has one row per file and term, `path|term|count|reason`.
+A hit no row covers fails with file, line, term and kind; so does a file whose count passes its row's, and a row
+that the tree no longer meets in full (stale). `--seed-allow` prints a table, every row transitional, for the
+tree as it is. Exit 1 on a problem, 2 on a file that cannot be read or a table that is not well formed.
+
 The import rule. `src/byoo/` imports nothing from a pairing or an entry package (`PAIRING_PACKAGES`), and
 `byoo.process` imports nothing from `byoo.domain` (the process side is checked on its own, PH-1).
 
@@ -40,6 +60,8 @@ import re
 import sys
 import tokenize
 from pathlib import Path
+
+import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BASE = ROOT / "src" / "byoo"
@@ -72,13 +94,13 @@ def build_terms(extra: Path | None = None) -> tuple[dict[str, str], frozenset[st
     return {w: "term file" for w in words}, ordinary
 
 
-def _term_file(path: Path) -> tuple[list[str], frozenset[str]]:
-    """The words of an extra term file: (every word, the ordinary ones).
+def _term_groups(path: Path) -> dict[str, list[str]]:
+    """The words of a term file by group: `distinctive`, `ordinary` and `allowed`.
 
     One term per line, `#` starts a comment; a `[ordinary]` line starts the ordinary English words (scanned in
-    code only), a `[distinctive]` line returns to the others (scanned everywhere). A term may be several words."""
-    got: list[str] = []
-    ordinary: set[str] = set()
+    code only), `[distinctive]` returns to the others (scanned everywhere), and `[allowed]` starts names that
+    hold a term and are allowed whole (read by the identifier check only). A term may be several words."""
+    groups: dict[str, list[str]] = {"distinctive": [], "ordinary": [], "allowed": []}
     group = "distinctive"
     for raw in path.read_text().splitlines():
         word = " ".join(raw.split("#", 1)[0].split())
@@ -86,15 +108,19 @@ def _term_file(path: Path) -> tuple[list[str], frozenset[str]]:
             continue
         if word.startswith("[") and word.endswith("]"):
             group = word[1:-1].strip().lower()
-            if group not in {"distinctive", "ordinary"}:
+            if group not in groups:
                 raise SystemExit(
-                    f"{path}: unknown group {word!r} (use [distinctive] or [ordinary])"
+                    f"{path}: unknown group {word!r} (use [distinctive], [ordinary] or [allowed])"
                 )
             continue
-        got.append(word.lower())
-        if group == "ordinary":
-            ordinary.add(word.lower())
-    return got, frozenset(ordinary)
+        groups[group].append(word.lower())
+    return groups
+
+
+def _term_file(path: Path) -> tuple[list[str], frozenset[str]]:
+    """The words of an extra term file: (every word, the ordinary ones); the `[allowed]` names are not words."""
+    groups = _term_groups(path)
+    return groups["distinctive"] + groups["ordinary"], frozenset(groups["ordinary"])
 
 
 # ---- the scan ----
@@ -268,15 +294,285 @@ def scan_imports(base: Path) -> list[str]:
     return problems
 
 
+# ---- the identifiers ----
+
+_WORD = re.compile(r"[A-Z]+(?![a-z])|[A-Z]?[a-z]+|[0-9]+")
+SCANNED = ("spec", "tests")
+"""The roots the identifier check reads by default; the documentation's paths are added when they exist."""
+
+
+def name_words(name: str) -> list[str]:
+    """A name as lower-case words, split at underscores, capitals, digits and any other character."""
+    return [w.lower() for w in _WORD.findall(name)]
+
+
+def _strings(node: ast.AST) -> list[str]:
+    """The string constants of a list or tuple (a parametrised case's ids), else none."""
+    if not isinstance(node, ast.List | ast.Tuple):
+        return []
+    return [e.value for e in node.elts if isinstance(e, ast.Constant) and isinstance(e.value, str)]
+
+
+def python_identifiers(text: str) -> list[tuple[int, str, str]]:
+    """Every name a module's syntax tree holds, as (line, kind, name): see the module note for the kinds.
+
+    String values, docstrings, comments and f-strings are not read, except a parametrised case's ids."""
+    tree = ast.parse(text)
+    fields = {
+        id(st.target)
+        for cls in ast.walk(tree)
+        if isinstance(cls, ast.ClassDef)
+        for st in cls.body
+        if isinstance(st, ast.AnnAssign) and isinstance(st.target, ast.Name)
+    }
+    got: list[tuple[int, str, str]] = []
+
+    def add(node: ast.AST, kind: str, name: str | None) -> None:
+        if name:
+            got.append((node.lineno, kind, name))
+
+    for node in ast.walk(tree):
+        match node:
+            case ast.FunctionDef() | ast.AsyncFunctionDef():
+                add(node, "test name" if node.name.startswith("test_") else "function", node.name)
+            case ast.ClassDef():
+                add(node, "class", node.name)
+            case ast.arg():
+                add(node, "parameter", node.arg)
+            case ast.keyword():
+                add(node, "keyword argument", node.arg)
+            case ast.Attribute():
+                add(node, "attribute", node.attr)
+            case ast.Name():
+                add(node, "field" if id(node) in fields else "name", node.id)
+            case ast.ExceptHandler():
+                add(node, "name", node.name)
+            case ast.Import():
+                for al in node.names:
+                    add(node, "imported name", al.name)
+                    add(node, "import alias", al.asname)
+            case ast.ImportFrom():
+                add(node, "import module", node.module)
+                for al in node.names:
+                    add(node, "imported name", al.name)
+                    add(node, "import alias", al.asname)
+            case ast.Global() | ast.Nonlocal():
+                for n in node.names:
+                    add(node, "global name", n)
+            case ast.MatchAs() | ast.MatchStar():
+                add(node, "match capture", node.name)
+            case ast.MatchMapping():
+                add(node, "match capture", node.rest)
+            case ast.MatchClass():
+                for n in node.kwd_attrs:
+                    add(node, "attribute", n)
+            case ast.TypeVar() | ast.ParamSpec() | ast.TypeVarTuple():
+                add(node, "type parameter", node.name)
+            case ast.Call():
+                callee = node.func
+                called = (
+                    callee.attr if isinstance(callee, ast.Attribute) else getattr(callee, "id", "")
+                )
+                for kw in node.keywords:
+                    if called == "parametrize" and kw.arg == "ids":
+                        labels = _strings(kw.value)
+                    elif called == "param" and kw.arg == "id":
+                        labels = _strings(ast.Tuple(elts=[kw.value]))
+                    else:
+                        continue
+                    for label in labels:
+                        add(kw.value, "test id", label)
+    return sorted(got)
+
+
+def yaml_keys(text: str) -> list[tuple[int, str, str]]:
+    """Every mapping key of a yaml text (every document, any depth), as (line, "yaml key", key)."""
+    got: list[tuple[int, str, str]] = []
+    seen: set[int] = set()
+
+    def walk(node: yaml.Node) -> None:
+        if id(node) in seen:
+            return
+        seen.add(id(node))
+        if isinstance(node, yaml.MappingNode):
+            for key, value in node.value:
+                if isinstance(key, yaml.ScalarNode):
+                    got.append((key.start_mark.line + 1, "yaml key", str(key.value)))
+                walk(key)
+                walk(value)
+        elif isinstance(node, yaml.SequenceNode):
+            for item in node.value:
+                walk(item)
+
+    for doc in yaml.compose_all(text, Loader=yaml.SafeLoader):
+        walk(doc)
+    return sorted(got)
+
+
+def file_identifiers(path: Path, rel: Path) -> list[tuple[int, str, str]]:
+    """The names of a file as (line, kind, name): its own name (line 0) and those its content holds."""
+    got = [(0, "module name" if path.suffix == ".py" else "file name", path.stem)]
+    try:
+        if path.suffix == ".py":
+            got += python_identifiers(path.read_text())
+        elif path.suffix in {".yaml", ".yml"}:
+            got += yaml_keys(path.read_text())
+    except (SyntaxError, yaml.YAMLError, UnicodeDecodeError) as exc:
+        raise SystemExit(f"cannot read the names of {rel}: {exc}") from None
+    return got
+
+
+def read_identifier_terms(path: Path) -> tuple[list[str], list[str]]:
+    """The terms of the file and its `[allowed]` names, each as lower-case words joined by a space."""
+    groups = _term_groups(path)
+    return (
+        [" ".join(name_words(t)) for t in groups["distinctive"] + groups["ordinary"]],
+        [" ".join(name_words(t)) for t in groups["allowed"]],
+    )
+
+
+def _runs(words: list[str], phrase: list[str]) -> list[range]:
+    n = len(phrase)
+    return [range(i, i + n) for i in range(len(words) - n + 1) if words[i : i + n] == phrase]
+
+
+def terms_in(name: str, terms: list[str], allowed: list[str] = ()) -> list[str]:
+    """The terms a name holds as a run of its words, outside the allowed names it sits in."""
+    words = name_words(name)
+    free = set(range(len(words)))
+    for phrase in allowed:
+        for run in _runs(words, phrase.split()):
+            free -= set(run)
+    return [t for t in terms if any(set(r) <= free for r in _runs(words, t.split()))]
+
+
+def _roots_files(roots: list[Path]) -> tuple[list[Path], list[Path]]:
+    """The files and folders under the roots, not the compiled or hidden ones, sorted."""
+    files: list[Path] = []
+    dirs: list[Path] = []
+    for root in roots:
+        for path in sorted(root.rglob("*")):
+            rel = path.relative_to(root).parts
+            if any(p == "__pycache__" or p.startswith(".") for p in rel) or path.suffix in {
+                ".pyc",
+                ".pyo",
+            }:
+                continue
+            (files if path.is_file() else dirs if path.is_dir() else []).append(path)
+    return files, dirs
+
+
+def scan_identifiers(
+    roots: list[Path], rel_to: Path, terms: list[str], allowed: list[str] = ()
+) -> list[Hit]:
+    """A hit for each name under the roots that holds a term (the path in a hit is relative to `rel_to`)."""
+    files, dirs = _roots_files(roots)
+    named = [(d, [(0, "directory name", d.name)]) for d in dirs]
+    named += [(f, file_identifiers(f, f.relative_to(rel_to))) for f in files]
+    hits: list[Hit] = []
+    for path, names in named:
+        for line, kind, name in names:
+            for term in terms_in(name, terms, allowed):
+                hits.append(Hit(path.relative_to(rel_to), line, term, "identifier", kind, name))
+    return hits
+
+
+def read_allow(path: Path) -> dict[tuple[str, str], tuple[int, str]]:
+    """The allow table: `path|term|count|reason` per row, `#` lines and blank lines aside."""
+    table: dict[tuple[str, str], tuple[int, str]] = {}
+    for n, raw in enumerate(path.read_text().splitlines(), 1):
+        if not raw.strip() or raw.startswith("#"):
+            continue
+        cells = [c.strip() for c in raw.split("|", 3)]
+        where = f"the allow table {path}:{n}"
+        if len(cells) != 4 or not all(cells) or not cells[2].isdigit():
+            raise SystemExit(f"{where}: want path|term|count|reason, got {raw!r}")
+        key = (cells[0], cells[1])
+        if key in table:
+            raise SystemExit(f"{where}: {key[0]} and {key[1]!r} twice")
+        table[key] = (int(cells[2]), cells[3])
+    return table
+
+
+def check_allow(hits: list[Hit], allow: dict[tuple[str, str], tuple[int, str]]) -> list[str]:
+    """What the hits and the allow table disagree on: an uncovered hit, a count over its entry's, a stale entry."""
+    by_key: dict[tuple[str, str], list[Hit]] = {}
+    for h in hits:
+        by_key.setdefault((h.path.as_posix(), h.term), []).append(h)
+    problems: list[str] = []
+    for key, found in sorted(by_key.items()):
+        cap = allow.get(key, (0, ""))[0]
+        if cap == 0:
+            problems += [str(h) for h in found]
+        elif len(found) > cap:
+            problems.append(
+                f"{key[0]}: {key[1]!r}: {len(found)} hit(s), the allow table caps it at {cap}"
+            )
+            problems += [str(h) for h in found]
+    for key, (cap, _reason) in sorted(allow.items()):
+        got = len(by_key.get(key, []))
+        if got < cap:
+            problems.append(
+                f"{key[0]}: {key[1]!r}: stale allow entry, {got} hit(s) in the tree and the table says {cap}"
+            )
+    return problems
+
+
+def seed_allow(hits: list[Hit]) -> list[str]:
+    """Allow rows for every (file, term) the hits hold, each transitional: a table to start from."""
+    counts: dict[tuple[str, str], int] = {}
+    for h in hits:
+        key = (h.path.as_posix(), h.term)
+        counts[key] = counts.get(key, 0) + 1
+    return [f"{p}|{t}|{n}|transitional: rename of {t}" for (p, t), n in sorted(counts.items())]
+
+
+def identifiers_main(args: argparse.Namespace) -> int:
+    for option in (args.terms, args.allow):
+        if option is not None and not option.is_file():
+            print(f"cannot read {option}", file=sys.stderr)
+            return 2
+    if args.terms is None:
+        print("--identifiers needs --terms", file=sys.stderr)
+        return 2
+    roots = args.roots or [ROOT / name for name in SCANNED]
+    terms, allowed = read_identifier_terms(args.terms)
+    try:
+        hits = scan_identifiers(roots, args.relative_to, terms, allowed)
+        allow = read_allow(args.allow) if args.allow else {}
+    except SystemExit as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    if args.seed_allow:
+        print("\n".join(seed_allow(hits)))
+        return 0
+    problems = check_allow(hits, allow)
+    for problem in problems:
+        print(problem)
+    where = ", ".join(str(r) for r in roots)
+    if problems:
+        print(f"identifiers: {len(problems)} problem(s) in {where}", file=sys.stderr)
+        return 1
+    print(f"identifiers: no retired name in {where} ({len(terms)} terms, {len(hits)} allowed hits)")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--base", type=Path, default=DEFAULT_BASE)
     ap.add_argument("--terms", type=Path, default=None, help="the words to scan for, one per line")
     ap.add_argument("--words", action="store_true", help="the vocabulary check only")
     ap.add_argument("--imports", action="store_true", help="the import rule only")
+    ap.add_argument("--identifiers", action="store_true", help="the identifier check only")
+    ap.add_argument("--allow", type=Path, default=None, help="the identifier check's allow table")
+    ap.add_argument("--roots", type=Path, nargs="+", default=None, help="default: spec/ and tests/")
+    ap.add_argument("--relative-to", type=Path, default=ROOT, help="the paths of hits start here")
+    ap.add_argument("--seed-allow", action="store_true", help="print an allow table for the hits")
     args = ap.parse_args(argv)
-    both = not (args.words or args.imports)
+    both = not (args.words or args.imports or args.identifiers)
     failed = False
+    if args.identifiers:
+        return identifiers_main(args)
     if args.words or both:
         if args.terms is not None and not args.terms.is_file():
             print(f"cannot read the term file {args.terms}", file=sys.stderr)

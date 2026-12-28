@@ -1,0 +1,53 @@
+# The code names retired in every sense (the identifier check: scripts/check_vocabulary.py --identifiers).
+#
+# Made from the rename table of work-packages/WP20-rename-list.md: the rows whose Kind is `every sense`, and the
+# `verbose` row (Kind `verbose`). A name is read as lower-case words split at underscores, capitals, digits and
+# anything else, and a term hits a name when its words are a run of the name's words: `step` holds `land_step`
+# and `StepKind`; `class decl` is `ClassDecl` (and `class_decl`). Case does not matter, so `plant` is both
+# `plant` and `Plant`, and `outcome` is also the lower-case word.
+#
+# In (the Kind `every sense` rows, one term each):
+#   step -> resolve              land -> actuate             observe -> observation or reading
+#   ClassDecl -> game_declaration (written `class decl`)     pairing -> world_model_and_rules
+#   waiver -> warning            tolerance -> acceptable_range   processor -> oracle
+#   tracking -> ledger or case_state     plant and Plant -> world or emulated, emulated_world (one term)
+#   Outcome -> move_result (also catches the lower-case `outcome`, which the one-sense row below keeps in
+#   some senses: the allow table says which)
+#   domain ontology -> world_model       process ontology -> rules      event log -> logs
+# In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).
+#
+# Out, with the reason (R-1 limits this file to the names retired in every sense; the rest is the sorted
+# search's and the review's, because a word kept in another sense is ordinary and a script cannot tell):
+#   answer, outcome (the one-sense row: the world's outcome is kept), oracle, query, queries, class, instance,
+#   logging, loss, surface, permit, finding, proposal: Kind `one sense`. `.logging` is the one-sense row
+#   `logging` in the table (the standard library's `logging` is an outside interface's name), so it is not here
+#   although G3 lists it with the retired names.
+#   tier: Kind `one sense`; kept as a level of abstraction.
+#   seat, knob, panel, instrument, interlock: Kind `picture`; `crew-stations.md` keeps them as its rows and the
+#   renaming of the code is the picture's unit; they are searched and reviewed, not entries of this check.
+#   Port, port: Kind `avoid`; `Port` is kept as a block's typed connection point (call 1).
+#   operator, measurement, cause, effect, policy, protocol, control, model, system, score: Kind `avoid`;
+#   several say-instead words by sense, each kept where the glossary or an outside interface keeps it.
+#
+# [allowed] lists names, as words in sequence, that hold a term and are allowed whole: the block that persists
+# the verbose store keeps its names. A name that holds one of these and the bare term elsewhere is still a hit.
+
+step
+land
+observe
+class decl
+pairing
+waiver
+tolerance
+processor
+tracking
+plant
+outcome
+domain ontology
+process ontology
+event log
+verbose
+
+[allowed]
+verbose store
+verbose persistence
