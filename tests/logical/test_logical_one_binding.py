@@ -310,6 +310,48 @@ def test_a_planted_parameter_or_field_named_mode_is_found_with_any_annotation_or
     assert scan(tmp_path, {}) == {"spec/logical/m.py": {"mode"}}
 
 
+@pytest.mark.parametrize(
+    ("source", "found"),
+    [
+        ("def f(x, verbose):\n    return x\n", {"verbose:"}),
+        ("def f(verbose, x):\n    return x\n", {"verbose:"}),
+        ("def f(\n    x,\n    verbose,\n):\n    return x\n", {"verbose:"}),
+        ("def f(x, verbose: bool):\n    return x\n", {"verbose:"}),
+        ("def f(x, verbose: bool = True):\n    return x\n", {"verbose:"}),
+        ("class Floor:\n    verbose: bool = True\n", {"verbose:"}),
+        ("class Floor:\n    verbose: bool\n", {"verbose:"}),
+        ("verbose = True\n", {"verbose="}),
+        ("def f(x, verbose=True):\n    return x\n", {"verbose="}),
+        ("on = lambda verbose: verbose\n", {"verbose:"}),
+        ("kw.pop('verbose', True)\n", {"verbose:"}),
+        ("table = {'quiet': {'verbose': False}}\n", {"verbose:"}),
+        ("@pytest.mark.parametrize('verbose', [True, False])\n", {"verbose:"}),
+        ("office.verbose\n", {".verbose"}),
+    ],
+    ids=[
+        "bare last parameter",
+        "bare first parameter",
+        "bare parameter on its own line",
+        "annotated parameter",
+        "annotated parameter with a default",
+        "annotated field with a default",
+        "annotated field",
+        "assignment",
+        "keyword default",
+        "lambda parameter",
+        "quoted keyword name",
+        "quoted key",
+        "quoted parameter name",
+        "attribute",
+    ],
+)
+def test_a_planted_parameter_or_field_named_verbose_is_found_with_any_annotation_or_none(
+    tmp_path, source, found
+):
+    write(tmp_path, "spec/logical/v.py", source)
+    assert scan(tmp_path, {}) == {"spec/logical/v.py": found}
+
+
 def test_a_planted_emulated_world_class_in_the_specification_is_found(tmp_path):
     write(tmp_path, "spec/logical/w.py", "class Plant:\n    pass\n")
     assert scan(tmp_path, {}) == {"spec/logical/w.py": {"Plant"}}
