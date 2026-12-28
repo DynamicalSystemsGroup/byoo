@@ -26,9 +26,9 @@ flowchart LR
     checks -- "verdicts, losses" --> dec
     dec -- "decision: Decision (W-33)" --> actuate
     dec -- "decision (W-34)" --> adv
-    actuate -- "answer (W-38)" --> adv
+    actuate -- "move_result (W-38)" --> adv
     dec -- "decision" --> rep
-    actuate -- "answer (W-40)" --> rep
+    actuate -- "move_result (W-40)" --> rep
     checks -- "processed (W-54)" --> rep
     le -- "CL-3: listing, from n′ ≤ n" --> req
     le -- "CL-5: listing, same index" --> rep

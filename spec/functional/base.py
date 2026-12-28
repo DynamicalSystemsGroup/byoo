@@ -157,8 +157,8 @@ class HeldState:
 
 
 @dataclass(frozen=True)
-class Outcome:
-    """The systems' answer: actuated, no write, stale or cannot be determined; the variables written."""
+class MoveResult:
+    """A move's result: actuated, no write, stale or cannot be determined; the variables written."""
 
     kind: str
     written: tuple[str, ...] = ()
@@ -166,10 +166,10 @@ class Outcome:
 
 @dataclass(frozen=True)
 class Reply:
-    """Reply's result: the decision with the answer."""
+    """Reply's result: the decision with the move result."""
 
     decision: Permit | Refusal
-    answer: Outcome | None
+    move_result: MoveResult | None
 
 
 @dataclass(frozen=True)
@@ -350,7 +350,7 @@ CONFORMS = {
     b.OracleInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),
     b.Estimate: _refusal_or(tuple), b.Losses: _refusal_or(tuple),
     b.Decision: _is(Permit, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),
-    b.Held: _is(HeldState), b.Answer: _is(Outcome, none=True), b.Result: _is(Reply),
+    b.Held: _is(HeldState), b.MoveResult: _is(MoveResult, none=True), b.Result: _is(Reply),
     b.Events: _all(Event), b.Payloads: _is(tuple), b.Entries: _all(Entry),
 }  # fmt: skip
 """A predicate per data type of byoo's resolution."""
@@ -393,8 +393,8 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
 
 
 def reply(i: Mapping[str, object]) -> dict[str, object]:
-    """The base's reply: the decision with the answer."""
-    return {"result": Reply(i["decision"], i["answer"])}
+    """The base's reply: the decision with the move result."""
+    return {"result": Reply(i["decision"], i["move_result"])}
 
 
 BASE = {"base": {"decide": decide, "reply": reply}, "constants": CONSTANTS, "conforms": CONFORMS}

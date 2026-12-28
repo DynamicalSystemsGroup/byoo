@@ -26,8 +26,8 @@ def play(post, x, *resolutions):
 
 
 def actuated(out):
-    answer = out["reply.result"].answer
-    return answer is not None and answer.kind in ("actuated", "no write")
+    move_result = out["reply.result"].move_result
+    return move_result is not None and move_result.kind in ("actuated", "no write")
 
 
 def refused(out):
@@ -85,21 +85,21 @@ def test_with_sensor_b_never_read_the_case_waits_at_corroborating():
 
 def test_a_change_to_sensor_b_before_confirm_actuates_makes_confirm_stale():
     r = play(Post(), x0(a=30.0, b=29.5), "flag", ask("confirm", Shock({("c1", "reading_b"): 29.0})))
-    assert r.outputs[1]["reply.result"].answer.kind == "stale"
+    assert r.outputs[1]["reply.result"].move_result.kind == "stale"
     assert accepted(r) == 10.0 and at(r) == Pos("corroborating")
 
 
 def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last_value():
     r = play(Post(), x0(a=30.0, b=10.0), "flag", "confirm", "reject")
     assert refused(r.outputs[1]) == (("state check", ("not permitted",), ("corroborated",)),)
-    assert actuated(r.outputs[2]) and r.outputs[2]["reply.result"].answer.kind == "no write"
+    assert actuated(r.outputs[2]) and r.outputs[2]["reply.result"].move_result.kind == "no write"
     assert accepted(r) == 10.0 and at(r) == Pos("monitoring")
 
 
 def test_reports_are_logged_with_the_adapter_provenance_and_each_source_and_never_move_a_position():
     post, jump = Post(), Shock({("c1", "reading_a"): 31.0, ("c1", "reading_b"): 12.0})
     r = play(post, x0(a=30.0, b=11.0), ask("flag", jump), "flag")  # the jump arrives with a flag
-    assert r.outputs[0]["reply.result"].answer.kind == "stale"
+    assert r.outputs[0]["reply.result"].move_result.kind == "stale"
     assert r.trajectory[1]["held"].sigma["c1"] == Pos("monitoring")  # the jump moved nothing
     assert r.trajectory[1]["world"][("c1", "reading_a")] == (31.0, 2)  # kept, never overwritten
     log = [z for z in post.stores["watch log"] if z.env.kind == "reading reported"]

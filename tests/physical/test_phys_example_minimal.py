@@ -2,7 +2,7 @@
 
 ``logical.examples.minimal`` declares the domain and the process and nothing else, so every other part is null,
 yet the class runs over the emulated world (R-1). The same declarations, bound over a second source of another
-representation (an append-only ledger in place of the plant's table), give the same verdicts and answers (R-10).
+representation (an append-only ledger in place of the plant's table), give the same verdicts and move results (R-10).
 """
 
 from __future__ import annotations
@@ -77,7 +77,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
 
 
 @kit.covers("emulated_bound", "rebound")
-def test_the_same_drafts_give_the_same_verdicts_and_answers_over_a_second_source_with_the_class_unchanged():
+def test_the_same_drafts_give_the_same_verdicts_and_move_results_over_a_second_source_with_the_class_unchanged():
     decl = minimal.review()
     one, two = run_on(Plant(START), decl), run_on(LedgerPlant(START), decl)
     assert one.decl is two.decl is decl and type(two.plant) is not type(one.plant)

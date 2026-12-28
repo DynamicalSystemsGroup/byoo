@@ -25,7 +25,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic |  | loss evaluation | n | losses |
 | N-17 | the rule verdict | deterministic |  | rule check | n | verdict |
 | N-18 | $d_n$ | deterministic |  | decide | n | decision |
-| N-19 | $o_n$ | deterministic |  | actuate | n | answer |
+| N-19 | $o_n$ | deterministic |  | actuate | n | move_result |
 | N-20 | $\xi_{n+1}$ | deterministic |  | actuate | n | world |
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic |  | advance | n | held |
 | N-22 | $\mathcal E_n$ | deterministic |  | raise events | n | events |

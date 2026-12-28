@@ -110,8 +110,8 @@ class Held(DataType):
     holds them."""
 
 
-class Answer(DataType):
-    """An adapter's answer o."""
+class MoveResult(DataType):
+    """An adapter's move result o."""
 
 
 class Result(DataType):
@@ -134,7 +134,7 @@ class Entries(DataType):
 
 TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
 TYPES += (Measured, Affordance, Reports, OracleInputs, RawLosses, Estimate, Losses, Decision)
-TYPES += (Disturbance, World, Held, Answer, Result, Events, Payloads, Entries)
+TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
 # Section 4.2: the blocks. Each port's type is fixed by its name; the last column is "disturbance",
@@ -146,7 +146,7 @@ _PORT_TYPES = {
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
     "afforded": Affordance, "reports": Reports, "queries": OracleInputs, "raw": RawLosses, "estimate": Estimate,
     "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
-    "held": Held, "held_after": Held, "answer": Answer, "result": Result, "events": Events,
+    "held": Held, "held_after": Held, "move_result": MoveResult, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,
 }  # fmt: skip
 _PORT_TYPES |= dict.fromkeys(
@@ -171,16 +171,16 @@ loss evaluation | Policy | concrete | raw | estimate losses | CON-15 CON-16 C-P3
 rule check | Policy | concrete | proposal estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
 decide | Policy | abstract | proposal intake identity role state rule losses | decision
     | CON-25 C-B5.11 |
-actuate | Mechanism | bound | decision disturbance held world | answer world
+actuate | Mechanism | bound | decision disturbance held world | move_result world
     | CON-5 CON-10 C-B5.14 C-B1.7 |
-advance | Mechanism | concrete | decision answer held | held | CON-9 CON-16 C-B5.16 |
-raise events | ControlAction | concrete | decision actor roles estimate answer held_after reports
+advance | Mechanism | concrete | decision move_result held | held | CON-9 CON-16 C-B5.16 |
+raise events | ControlAction | concrete | decision actor roles estimate move_result held_after reports
     | events | CON-18 CON-20 C-B3 |
 verbose persistence | ControlAction | bound | events | entries | CON-21 | drop
 logging rules | ControlAction | concrete | events positions observation | payloads
     | CON-19 CON-20 C-P4 C-K5 C-K6 | drop logging
 logging pipeline | ControlAction | bound | payloads | entries | CON-19 C-B3 | drop logging
-reply | ControlAction | abstract | decision answer | result | CON-8 C-B5.11 |
+reply | ControlAction | abstract | decision move_result | result | CON-8 C-B5.11 |
 """
 
 
@@ -240,9 +240,9 @@ _INSIDE = (
     ("decide.decision", "raise events.decision"),
     ("decide.decision", "reply.decision"),
     ("disturbance input.disturbance", "actuate.disturbance"),
-    ("actuate.answer", "advance.answer"),
-    ("actuate.answer", "raise events.answer"),
-    ("actuate.answer", "reply.answer"),
+    ("actuate.move_result", "advance.move_result"),
+    ("actuate.move_result", "raise events.move_result"),
+    ("actuate.move_result", "reply.move_result"),
     ("advance.held", "raise events.held_after"),
     ("raise events.events", "verbose persistence.events"),
     ("raise events.events", "logging rules.events"),

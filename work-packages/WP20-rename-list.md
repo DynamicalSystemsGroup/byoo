@@ -42,8 +42,8 @@ One row per name that section 9 changes and per word of section 8 that has a cod
 | `domain ontology` | `world_model` | 9: domain ontology is 'world model' | every sense | - | - |
 | `process ontology` | `rules` | 9: process ontology is 'rules' | every sense | - | - |
 | `event log` | `logs` | 9: event log is 'logs' | every sense | - | - |
-| `answer` | `move_result` | 9: answer, for a move's result, is 'result'; *answer* is kept for an oracle's reply | one sense | an oracle's reply: the glossary's *oracle* row ('a question in and an answer out'); the oracle's per-item value `Finding` becomes an `answer` (row `finding`) | 5a, 5f |
-| `outcome` | `move_result` | 9: `Outcome`, for a move's result, is 'result'; *outcome* is kept for the world | one sense | what happens in the world as participants experience it: the glossary's *outcome* row | 5a |
+| `answer` | `move_result` | 9: answer, for a move's result, is 'result'; *answer* is kept for an oracle's reply | one sense | an oracle's reply: the glossary's *oracle* row ('a question in and an answer out'); the oracle's per-item value `Finding` becomes an `answer` (row `finding`); the disposition value `answer`, the ordinary verb (whether the systems answer) | 5a, 5f |
+| `outcome` | `move_result` | 9: `Outcome`, for a move's result, is 'result'; *outcome* is kept for the world | one sense | what happens in the world as participants experience it: the glossary's *outcome* row; the custodian's own word, the key `outcome` of PD-1's JSON envelope and the append's outcome | 5a |
 | `oracle` | `measure` | 9: oracle, for a metric's loss functions, is 'measure, computed from the state of play' | one sense | machines outside the game's own machinery: the glossary's *oracle* and *hookup* rows | - |
 | `query` | `question` | 9: queries, for an oracle's inputs, are 'an oracle's question' | one sense | looking something up inside the game: the glossary's *query* and *action* rows | - |
 | `queries` | `questions` | 9: the same row, in the plural | one sense | the same: a read is a query, inside the game | - |
@@ -303,6 +303,50 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W5 | `tests/scripts/test_rename_list.py` | `observe` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W5 | `tests/scripts/test_rename_tools.py` | `observe` | 4 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W5 | `tests/scripts/test_vocabulary_identifiers.py` | `observe` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `spec/functional/base.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `spec/functional/examples/eligibility.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `spec/functional/examples/game.py` | `answer` | 4 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `spec/functional/examples/letters.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `spec/functional/examples/minimal.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `spec/functional/examples/sensing.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `spec/functional/examples/traceability.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/functional/test_derivation_trials.py` | `answer` | 1 | the retired port name quoted as the subject: the frozen trial records name the port by it, read as data |
+| W6 | `tests/functional/test_example_minimal.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/functional/test_game_instance.py` | `answer` | 2 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_binding.py` | `answer` | 2 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_components.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_example_game.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_example_letters.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_example_sensing.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_example_traceability.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/logical/test_logical_fa1_listing_state.py` | `answer` | 1 | ordinary English in prose: an answer in the everyday sense (one answer of an evaluation, a known answer of a scanned text) |
+| W6 | `tests/logical/test_logical_time.py` | `answer` | 1 | ordinary English in prose: an answer in the everyday sense (one answer of an evaluation, a known answer of a scanned text) |
+| W6 | `tests/physical/phys_kit.py` | `answer` | 1 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/physical/test_phys_example_jobdesk.py` | `answer` | 1 | ordinary English in prose: a processor answers (the verb) that a job is unknown |
+| W6 | `tests/scripts/rename_list_checks.py` | `answer` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/test_rename_list.py` | `answer` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/test_vocabulary_identifiers.py` | `answer` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/support/test_support_world.py` | `answer` | 4 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/support/world.py` | `answer` | 2 | the disposition value `answer` (whether the systems answer): the ordinary verb, data that other code compares, not a move's result |
+| W6 | `tests/test_no_state_at_import.py` | `answer` | 1 | ordinary English in prose: an answer in the everyday sense (one answer of an evaluation, a known answer of a scanned text) |
+| W6 | `spec/functional/byoo.py` | `outcome` | 1 | the custodian's own word: the append's outcome, which the spec's Entries port cannot hold (the physical record's subject) |
+| W6 | `spec/functional/examples/eligibility.py` | `outcome` | 1 | the world's outcome (the glossary's *outcome*): a write's refused-confirm outcome, which the example's consistency scope does not model |
+| W6 | `spec/functional/examples/game.py` | `outcome` | 1 | the world's outcome (the glossary's *outcome*): a write's refused-confirm outcome, which the example's consistency scope does not model |
+| W6 | `spec/functional/examples/letters.py` | `outcome` | 1 | the world's outcome (the glossary's *outcome*): a write's refused-confirm outcome, which the example's consistency scope does not model |
+| W6 | `spec/functional/examples/minimal.py` | `outcome` | 1 | the world's outcome (the glossary's *outcome*): a write's refused-confirm outcome, which the example's consistency scope does not model |
+| W6 | `spec/functional/examples/sensing.py` | `outcome` | 1 | the world's outcome (the glossary's *outcome*): a write's refused-confirm outcome, which the example's consistency scope does not model |
+| W6 | `spec/functional/examples/traceability.py` | `outcome` | 1 | the world's outcome (the glossary's *outcome*): a write's refused-confirm outcome, which the example's consistency scope does not model |
+| W6 | `spec/physical/component_map.py` | `outcome` | 2 | the custodian's own word: the key `outcome` of PD-1's JSON envelope and the append's outcome, data of the physical record |
+| W6 | `spec/physical/trace.py` | `outcome` | 2 | the custodian's own word: the key `outcome` of PD-1's JSON envelope and the append's outcome, data of the physical record |
+| W6 | `tests/physical/phys_kit.py` | `outcome` | 1 | the custodian's own word: the append's outcome, which the spec's Entries port cannot hold (the physical record's subject) |
+| W6 | `tests/physical/test_phys_contract_custodian.py` | `outcome` | 1 | the custodian's own word: the append's outcome, which the spec's Entries port cannot hold (the physical record's subject) |
+| W6 | `tests/physical/test_physical_deployment.py` | `outcome` | 1 | text read from a record's prose (PD-6, `outcome stale`), quoted as read: the records unit renames it with the record |
+| W6 | `tests/scripts/rename_list_checks.py` | `outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/test_rename_list.py` | `outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/test_vocabulary_identifiers.py` | `outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/rename_list_checks.py` | `Outcome` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/scripts/test_rename_list.py` | `Outcome` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W6 | `tests/functional/test_derivation_trials.py` | `Answer` | 1 | the retired type name quoted as the subject: the frozen trial records name the type by it, read as data |
 
 ## Census at Q2
 
@@ -1048,7 +1092,7 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W4 | re-id'd | `tests/functional/test_functional_requirements.py::test_land_reads_the_permit_the_disturbance_and_the_state_it_lands_on` | `tests/functional/test_functional_requirements.py::test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on` |
 | W4 | re-id'd | `tests/functional/test_game_instance.py::test_the_expected_reduction_counts_only_the_estimates_of_landed_actions` | `tests/functional/test_game_instance.py::test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions` |
 | W4 | re-id'd | `tests/functional/test_game_instance.py::test_a_measurement_s_permit_carries_the_measurement_s_reads_and_land_stale_tests_them` | `tests/functional/test_game_instance.py::test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them` |
-| W4 | re-id'd | `tests/functional/test_game_instance.py::test_a_landing_event_carries_the_answer_and_the_case_s_new_position` | `tests/functional/test_game_instance.py::test_an_actuation_event_carries_the_answer_and_the_case_s_new_position` |
+| W4, W6 | re-id'd | `tests/functional/test_game_instance.py::test_a_landing_event_carries_the_answer_and_the_case_s_new_position` | `tests/functional/test_game_instance.py::test_an_actuation_event_carries_the_move_result_and_the_case_s_new_position` |
 | W4 | re-id'd | `tests/logical/test_logical_binding.py::test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_lands` | `tests/logical/test_logical_binding.py::test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates` |
 | W4 | re-id'd | `tests/logical/test_logical_binding.py::test_the_default_plant_gives_the_functional_instances_every_value[a stale landing]` | `tests/logical/test_logical_binding.py::test_the_default_plant_gives_the_functional_instances_every_value[a stale actuation]` |
 | W4 | re-id'd | `tests/logical/test_logical_binding.py::test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged[a stale landing]` | `tests/logical/test_logical_binding.py::test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged[a stale actuation]` |
@@ -1113,6 +1157,11 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W5 | re-id'd | `tests/logical/test_logical_time.py::test_clocks_are_read_through_observe_like_any_sensor_in_iso_8601_canonical_form` | `tests/logical/test_logical_time.py::test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form` |
 | W5 | re-id'd | `tests/logical/test_logical_time.py::test_the_loss_oracle_is_a_pure_function_over_observed_values` | `tests/logical/test_logical_time.py::test_the_loss_oracle_is_a_pure_function_over_readings` |
 | W5 | re-id'd | `tests/physical/test_phys_example_tank.py::test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_declares_none` | `tests/physical/test_phys_example_tank.py::test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_class_declares_none` |
+| W6 | re-id'd | `tests/physical/test_phys_contract_adapter_base.py::TestReferencePlant::test_cannot_say_re_read_is_an_accepted_answer_and_writes_nothing` | `tests/physical/test_phys_contract_adapter_base.py::TestReferencePlant::test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing` |
+| W6 | re-id'd | `tests/physical/test_phys_contract_adapter_base.py::TestLedger::test_cannot_say_re_read_is_an_accepted_answer_and_writes_nothing` | `tests/physical/test_phys_contract_adapter_base.py::TestLedger::test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing` |
+| W6 | re-id'd | `tests/physical/test_phys_contract_custodian.py::test_a_store_that_declines_every_append_changes_no_decision_answer_world_or_held_state` | `tests/physical/test_phys_contract_custodian.py::test_a_store_that_declines_every_append_changes_no_decision_move_result_world_or_held_state` |
+| W6 | re-id'd | `tests/physical/test_phys_example_minimal.py::test_the_same_drafts_give_the_same_verdicts_and_answers_over_a_second_source_with_the_class_unchanged` | `tests/physical/test_phys_example_minimal.py::test_the_same_drafts_give_the_same_verdicts_and_move_results_over_a_second_source_with_the_class_unchanged` |
+| W6 | re-id'd | `tests/physical/test_physical_deployment.py::test_world_and_custodian_failure_answers_are_the_records` | `tests/physical/test_physical_deployment.py::test_world_and_custodian_failure_move_results_are_the_records` |
 
 ## Hand-over
 

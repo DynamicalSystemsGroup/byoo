@@ -149,7 +149,7 @@ def test_http_failure_pair_is_pd7s(deployment):
     )
 
 
-def test_world_and_custodian_failure_answers_are_the_records(deployment):
+def test_world_and_custodian_failure_move_results_are_the_records(deployment):
     world = next(b for b in deployment["boundaries"] if b["id"] == "world")["fails"]
     assert world == {"refused": "stale", "unreachable": "cannot_be_determined"}
     assert "`Refused(current_token)`" in _pd(6) or "Refused(current_token)" in _pd(6)

@@ -189,7 +189,7 @@ class EventKind:
 
     Exactly one trigger: ``stage`` (an actuation changes the case's stage), ``action`` (that action
     actuated) or ``variable`` (an actuated write of that variable). ``fields`` select the payload from the
-    context: ``decision``, ``estimate``, ``answer``, ``position``, ``stage`` and the action's parameters.
+    context: ``decision``, ``estimate``, ``move_result``, ``position``, ``stage`` and the action's parameters.
     ``derive`` is an optional class function from the context to more payload (flagged: F-3).
     ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observation variables
     whether or not a write actuates (a variable trigger's conservative read); the default is none, and the

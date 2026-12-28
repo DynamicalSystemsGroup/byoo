@@ -76,7 +76,7 @@ def test_an_amendment_moves_through_review_and_a_measurement_to_release():
         Pos("released", status="closed"),
     ]  # fmt: skip
     assert refusals(r.outputs[3]) == (UNDETERMINED,)  # no measurement yet
-    kinds = [o and o.kind for o in (out["reply.result"].answer for out in r.outputs)]
+    kinds = [o and o.kind for o in (out["reply.result"].move_result for out in r.outputs)]
     assert kinds == ["actuated", "no write", "no write", None, "actuated", "actuated"]
     assert r.trajectory[5]["held"].y == ((0.0,), 4)
     last = r.trajectory[-1]
@@ -144,7 +144,8 @@ def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tole
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert (
-        isinstance(values["decide.decision"], Permit) and values["actuate.answer"].kind == "stale"
+        isinstance(values["decide.decision"], Permit)
+        and values["actuate.move_result"].kind == "stale"
     )
 
 
@@ -177,11 +178,11 @@ def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submi
     board = Board()
     r = play(board, [AMEND, ("ivy", "amend", "p1", {"draft": SAME})])
     assert [z.env.kind for z in board.store if z.env.n == 1] == ["decision", "actuation"]
-    assert [o["reply.result"].answer.written for o in r.outputs] == [("draft",)] * 2
+    assert [o["reply.result"].move_result.written for o in r.outputs] == [("draft",)] * 2
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
     _, values = ev.resolve(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
     assert values["decide.decision"].reads["tokens"] == {("p1", "changed"): 2}
-    assert values["actuate.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 @pytest.mark.parametrize(
@@ -204,7 +205,7 @@ def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_i
     later, _ = ev.resolve(x, ask(*AMEND))  # an amendment actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*MEASURE), late=later)
     assert ("p1", "draft") in values["decide.decision"].reads["tokens"]  # the loss's reads, merged
-    assert values["actuate.answer"].kind == "stale" and values["advance.held"].y is None
+    assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
 
 def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():

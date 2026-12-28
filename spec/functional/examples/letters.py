@@ -78,7 +78,7 @@ from typing import NamedTuple
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import PERMIT, Event, HeldState, Outcome, Permit, Pos, Read
+from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, Read
 from functional.model import Binding, Filling, Tier
 
 A_Y = "a_y"
@@ -306,7 +306,7 @@ class Letters:
         return {"verdict": ex.refused([("improvement rule broken", u.action)], reads=est.reads)}
 
     def advance(self, i: Mapping) -> dict:
-        d, o, held = i["decision"], i["answer"], i["held"]
+        d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
@@ -317,23 +317,23 @@ class Letters:
         return {"held": HeldState(sigma, y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
-        d, o, after = i["decision"], i["answer"], i["held_after"]
+        d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         u = d.proposal
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("actuated", "no write") and u.action == A_Y:
-            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+            events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
         elif o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
-            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
+            events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
             if "draft" in o.written:  # E_D
                 sections = tuple(sorted(u.params["draft"]))
                 events.append(Event("draft written", case, *who, {"sections": sections}))
         elif isinstance(d, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
@@ -446,16 +446,16 @@ class Office:
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
         if not isinstance(d, Permit):
-            return {"answer": None, "world": world}
+            return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("cannot be determined"), "world": world}
         if _stale(d.reads, held, world):  # decide merged the losses' reads into d's
-            return {"answer": Outcome("stale"), "world": world}
+            return {"move_result": MoveResult("stale"), "world": world}
         u = d.proposal
         for k, value in (writes := effect(u.action, u.params)).items():
             _put(world, (u.case, k), value)
         kind = "actuated" if writes or u.action == A_Y else "no write"
-        return {"answer": Outcome(kind, tuple(sorted(writes))), "world": world}
+        return {"move_result": MoveResult(kind, tuple(sorted(writes))), "world": world}
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e) for e in i["events"])  # every event whole

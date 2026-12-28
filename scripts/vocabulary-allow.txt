@@ -16,26 +16,18 @@
 # scripts/vocabulary-terms.txt --seed-allow` (every row transitional), with the one quotation row below.
 # A term with a kind (`attribute: logging`) is written with its kind in the term column.
 
-spec/functional/base.py|outcome|3|transitional: rename of outcome
 spec/functional/base.py|step|1|kept sense: the AICC lifecycle step, a glossary sense the position carries
-spec/functional/examples/eligibility.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/eligibility.py|tolerance|2|transitional: rename of tolerance
-spec/functional/examples/game.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/game.py|plant|3|transitional: rename of plant
 spec/functional/examples/letters.py|attribute: logging|1|transitional: rename of logging
-spec/functional/examples/letters.py|outcome|4|transitional: rename of outcome
-spec/functional/examples/minimal.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/sensing.py|attribute: logging|2|transitional: rename of logging
-spec/functional/examples/sensing.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/sensing.py|tolerance|2|transitional: rename of tolerance
 spec/functional/examples/traceability.py|attribute: logging|1|transitional: rename of logging
-spec/functional/examples/traceability.py|outcome|4|transitional: rename of outcome
 spec/logical/binding.py|class decl|3|transitional: rename of class decl
 spec/logical/binding.py|processor|3|transitional: rename of processor
 spec/logical/clock.py|plant|1|transitional: rename of plant
 spec/logical/components.py|attribute: logging|5|transitional: rename of logging
 spec/logical/components.py|class decl|14|transitional: rename of class decl
-spec/logical/components.py|outcome|1|transitional: rename of outcome
 spec/logical/components.py|processor|16|transitional: rename of processor
 spec/logical/declarations.py|attribute: logging|2|transitional: rename of logging
 spec/logical/declarations.py|class decl|5|transitional: rename of class decl
@@ -68,22 +60,18 @@ tests/logical/logical_listing_helpers.py|attribute: logging|1|transitional: rena
 tests/logical/logical_listing_helpers.py|plant|18|transitional: rename of plant
 tests/logical/logical_listing_helpers.py|processor|1|transitional: rename of processor
 tests/logical/test_logical_binding.py|attribute: logging|6|transitional: rename of logging
-tests/logical/test_logical_binding.py|outcome|7|transitional: rename of outcome
 tests/logical/test_logical_binding.py|plant|95|transitional: rename of plant
 tests/logical/test_logical_binding.py|processor|3|transitional: rename of processor
 tests/logical/test_logical_components.py|class decl|2|transitional: rename of class decl
-tests/logical/test_logical_components.py|outcome|2|transitional: rename of outcome
 tests/logical/test_logical_components.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_core.py|processor|1|transitional: rename of processor
 tests/logical/test_logical_example_sensing.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_fa1_crew_loop.py|plant|17|transitional: rename of plant
 tests/logical/test_logical_fa1_crew_loop.py|processor|1|transitional: rename of processor
 tests/logical/test_logical_fa1_crew_loop.py|tolerance|3|transitional: rename of tolerance
-tests/logical/test_logical_fa1_expected_loss.py|outcome|1|transitional: rename of outcome
 tests/logical/test_logical_fa1_expected_loss.py|processor|23|transitional: rename of processor
 tests/logical/test_logical_fa1_invariants.py|attribute: logging|2|transitional: rename of logging
 tests/logical/test_logical_fa1_invariants.py|class decl|4|transitional: rename of class decl
-tests/logical/test_logical_fa1_invariants.py|outcome|6|transitional: rename of outcome
 tests/logical/test_logical_fa1_invariants.py|processor|13|transitional: rename of processor
 tests/logical/test_logical_fa1_listing_rows.py|processor|4|transitional: rename of processor
 tests/logical/test_logical_fa1_listing_state.py|plant|10|transitional: rename of plant
@@ -98,7 +86,6 @@ tests/logical/test_logical_reads.py|class decl|4|transitional: rename of class d
 tests/logical/test_logical_reads.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_records.py|processor|3|transitional: rename of processor
 tests/logical/test_logical_roles_metric_logging.py|class decl|2|transitional: rename of class decl
-tests/logical/test_logical_roles_metric_logging.py|outcome|2|transitional: rename of outcome
 tests/logical/test_logical_roles_metric_logging.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_roles_metric_logging.py|tolerance|1|transitional: rename of tolerance
 tests/logical/test_logical_scoped_context.py|processor|11|transitional: rename of processor
@@ -133,10 +120,8 @@ tests/support/harness.py|class decl|2|transitional: rename of class decl
 tests/support/seats.py|class decl|14|transitional: rename of class decl
 tests/support/test_support_faults.py|plant|20|transitional: rename of plant
 tests/support/test_support_seats.py|class decl|4|transitional: rename of class decl
-tests/support/test_support_world.py|outcome|9|transitional: rename of outcome
 tests/support/test_support_world.py|plant|64|transitional: rename of plant
 tests/support/world.py|class decl|2|transitional: rename of class decl
-tests/support/world.py|outcome|4|transitional: rename of outcome
 tests/support/world.py|plant|22|transitional: rename of plant
 tests/test_check_vocabulary.py|pairing|2|transitional: rename of pairing
 tests/test_check_vocabulary.py|plant|26|transitional: rename of plant

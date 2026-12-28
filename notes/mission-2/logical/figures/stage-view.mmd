@@ -66,12 +66,12 @@ flowchart TB
     b12 -- "Decision" --> b13
     b12 -- "Decision" --> b14
     b1 -- "Disturbance" --> b13
-    b13 -- "Answer" --> b14
+    b13 -- "MoveResult" --> b14
     b3 -- "Actor" --> s8
     b4 -- "RoleSet" --> s8
     b10 -- "Estimate, Processed" --> s8
     b12 -- "Decision" --> s8
-    b13 -- "Answer" --> s8
+    b13 -- "MoveResult" --> s8
     b14 -- "Held" --> s8
     b5 -- "Positions, Observation, Reports" --> s8
     subgraph prev ["resolution n−1"]

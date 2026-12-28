@@ -77,7 +77,7 @@ def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
         Pos("signing"), Pos("sent", status="closed"),
     ]  # fmt: skip
     assert all(isinstance(decision(o), Permit) for o in r.outputs)
-    kinds = [o["reply.result"].answer.kind for o in r.outputs]
+    kinds = [o["reply.result"].move_result.kind for o in r.outputs]
     assert kinds == [
         "actuated",
         "no write",
@@ -125,7 +125,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     r = play(office, [*TO_SIGNING, MEASURE])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
     assert isinstance(out.decision, Permit) and out.decision.losses.values == (1.0, 5.0)
-    assert out.answer.kind == "actuated" and out.answer.written == ()
+    assert out.move_result.kind == "actuated" and out.move_result.written == ()
     assert after["held"].y == ((1.0, 5.0), 4) and before["held"].y is None
     assert after["world"] == before["world"] and after["held"].sigma == before["held"].sigma
     assert out.decision.losses.within == (False, False)
@@ -136,7 +136,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     assert isinstance(decision(by_drafter.outputs[0]), Permit)
     amend = Shock({("c1", "request"): "An amended request"})  # outside change to a read input
     stale = run(Office().binding(), before, [ask(*MEASURE, shock=amend)], **BASE)
-    assert stale.outputs[0]["reply.result"].answer.kind == "stale"
+    assert stale.outputs[0]["reply.result"].move_result.kind == "stale"
     assert stale.trajectory[-1]["held"].y is None
 
 
@@ -155,7 +155,8 @@ def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zer
     )  # a new measurement actuates between the checks and actuation
     _, values = ev.resolve(x, ask(*SEND), late=later)
     assert (
-        isinstance(values["decide.decision"], Permit) and values["actuate.answer"].kind == "stale"
+        isinstance(values["decide.decision"], Permit)
+        and values["actuate.move_result"].kind == "stale"
     )
 
 

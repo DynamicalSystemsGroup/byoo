@@ -204,7 +204,7 @@ def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_sta
     a = Evaluator(ob, **BASE_OLD)
     other, _ = a.resolve(x, ask(*MEASURE))
     values = late(ob, nb, x, SEND, other)
-    assert values["actuate.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both():
@@ -214,7 +214,7 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
     other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
     # a late state in which the request changed: the measurement read it
     values = late(ob, nb, x, MEASURE, other)
-    assert values["actuate.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():

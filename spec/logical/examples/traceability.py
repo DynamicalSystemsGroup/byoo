@@ -133,7 +133,7 @@ def trace(
         metric=Metric(tuple(Loss(n, BETA, as_real, e) for n, e in EPS.items())),
         logging=(
             LogRule("attested", STORES["attested"], sigma=True),
-            LogRule("refusal", STORES["refusal"], fields=("decision", "answer")),
+            LogRule("refusal", STORES["refusal"], fields=("decision", "move_result")),
             LogRule("changed outside", STORES["changed outside"], fields=(), derive=rerun),
         ),
         events=(EventKind("attested", action="attest", fields=("attestation", "estimate")),),

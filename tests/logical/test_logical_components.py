@@ -12,7 +12,7 @@ from pathlib import Path
 
 import pytest
 from functional.base import BASE as BASE_OLD
-from functional.base import Act, HeldState, Outcome, Permit, Read, Shock
+from functional.base import Act, HeldState, MoveResult, Permit, Read, Shock
 from functional.evaluate import Evaluator
 from functional.examples import minimal as fx
 from logical import components
@@ -91,7 +91,7 @@ def test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
     x3, _ = ev.resolve(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
     _, values = ev.resolve(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
     assert values["decide.decision"].reads["positions"] == x2["held"].sigma  # every position read
-    assert values["actuate.answer"].kind == "stale"
+    assert values["actuate.move_result"].kind == "stale"
 
 
 def pair(bind=keep, **kw):
@@ -182,10 +182,10 @@ def grow_shrink():
 def measured(decl):
     desk = fx.Desk(decl)
 
-    def actuate(i):  # the systems' answer to the measurement: it actuates and writes nothing
+    def actuate(i):  # the systems' move result for the measurement: it actuates and writes nothing
         d = i["decision"]
         if isinstance(d, Permit) and d.proposal.action == "a_y":
-            return {"answer": Outcome("actuated"), "world": i["world"]}
+            return {"move_result": MoveResult("actuated"), "world": i["world"]}
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the losses' variables of every held case
@@ -251,7 +251,7 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
         x, _ = ev.resolve(x, ask(*m))
     _, v = ev.resolve(x, ask("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS["stale"]))
     assert v["state check.verdict"].reads["tokens"] == {("c1", "text"): 2}
-    assert v["actuate.answer"].kind == "stale"
+    assert v["actuate.move_result"].kind == "stale"
 
 
 # C-K6: a log rule's observation variables are read by the sensor.

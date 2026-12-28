@@ -268,7 +268,7 @@ def test_oracle_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_l
 
 
 def test_reply_runs_beside_the_persisting_blocks():  # FR-39
-    assert _fed_by("reply") == {"decision": "decide", "answer": "actuate"}
+    assert _fed_by("reply") == {"decision": "decide", "move_result": "actuate"}
     assert _feeds("verbose persistence") == _feeds("logging pipeline") == set()
 
 

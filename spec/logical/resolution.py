@@ -52,7 +52,7 @@ class ProcessorOutput(byoo.RawLosses):
 
 
 class ReplyResult(byoo.Result):
-    """The decision with the answer and, on a permit, the listing or `processed`, filtered (widens Result)."""
+    """The decision with the move result and, on a permit, the listing or `processed`, filtered (widens Result)."""
 
 
 NEW_TYPES = (Processed, Listing, ProcessorInputs, ProcessorOutput, ReplyResult)

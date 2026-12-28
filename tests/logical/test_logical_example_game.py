@@ -210,7 +210,7 @@ def test_an_outside_change_between_the_checks_and_actuation_makes_the_move_stale
     _, vx = a.resolve(x, ask(*move), late=other)
     _, vy = b.resolve(x, ask(*move), late=other)
     same(vx, vy, move)
-    assert vy["actuate.answer"].kind == "stale"
+    assert vy["actuate.move_result"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
@@ -294,7 +294,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     gains = set()
     for u in menu[:-3]:
         _, out = b.resolve(x, g.ask("ana", u))
-        if out["actuate.answer"] and out["actuate.answer"].kind in g.ACTUATED:
+        if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
             gains.add(g.potential(out["loss evaluation.estimate"].delta))
     assert gains == {-2, -1, 0}
 

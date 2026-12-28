@@ -75,7 +75,18 @@ from itertools import pairwise
 
 from functional import base as ex
 from functional import byoo as b
-from functional.base import BASE, PERMIT, Act, Event, HeldState, Outcome, Permit, Pos, Read, Shock
+from functional.base import (
+    BASE,
+    PERMIT,
+    Act,
+    Event,
+    HeldState,
+    MoveResult,
+    Permit,
+    Pos,
+    Read,
+    Shock,
+)
 from functional.evaluate import Evaluator
 from functional.model import Binding, Filling
 
@@ -204,7 +215,7 @@ class WorkQueue:
         return {"verdict": ex.refused([("improvement rule broken", u.action)])}
 
     def advance(self, i: Mapping) -> dict:
-        d, o, held = i["decision"], i["answer"], i["held"]
+        d, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
         if isinstance(d, Permit) and o is not None and o.kind in ACTUATED:
             if d.proposal.action == A_Y:
@@ -215,18 +226,18 @@ class WorkQueue:
         return {"held": HeldState(sigma, y, held.n + 1)}
 
     def raise_events(self, i: Mapping) -> dict:
-        d, o, after = i["decision"], i["answer"], i["held_after"]
+        d, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.proposal) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ACTUATED and u.action == A_Y:  # the measurement's actuation
-            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
-        elif o is not None and o.kind in ACTUATED:  # σ⁺_c with the answer (spec 2.4)
+            events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
+        elif o is not None and o.kind in ACTUATED:  # σ⁺_c with the move result (spec 2.4)
             events.append(
-                Event("actuation", case, *who, {"answer": o, "position": after.sigma[case]})
+                Event("actuation", case, *who, {"move_result": o, "position": after.sigma[case]})
             )
         elif isinstance(d, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": d, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": d, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 
@@ -333,23 +344,23 @@ class Floor:
         return {"raw": (tuple(o(here) for o in ORACLES), then, reads)}
 
     def actuate(self, i: Mapping) -> dict:
-        """The systems: outside change, the stale test, then δ_{a,p} and the answer ans."""
+        """The systems: outside change, the stale test, then δ_{a,p} and the move result ans."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         world = outside(i["world"], shock)  # never overwritten by the actuation
         if not isinstance(d, Permit):
-            return {"answer": None, "world": world}
+            return {"move_result": None, "world": world}
         if shock.disposition != "answer":
-            return {"answer": Outcome("cannot be determined"), "world": world}
+            return {"move_result": MoveResult("cannot be determined"), "world": world}
         moved = d.reads.get("positions", {})  # the checks' and the measurement's (DEP-11)
         tokens = d.reads.get("tokens", {})
         moved = any(held.sigma.get(c) != at for c, at in moved.items())
         if moved or any(world.get(k, (None, 0))[1] != t for k, t in tokens.items()):
-            return {"answer": Outcome("stale"), "world": world}
+            return {"move_result": MoveResult("stale"), "world": world}
         u, writes = d.proposal, self.effect(d.proposal)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
         actuated = writes or u.action == A_Y  # the measurement actuates, writing nothing (1.4)
         return {
-            "answer": Outcome("actuated" if actuated else "no write", tuple(writes)),
+            "move_result": MoveResult("actuated" if actuated else "no write", tuple(writes)),
             "world": world,
         }
 
@@ -378,7 +389,7 @@ class Floor:
         left unbound in it. The default is the instance's own, ``self.binding()``.
         """
         plant = {"outside change": self.law, "K_ext": K, "effects": self.effect}
-        plant |= {"answers": self.actuate, "dispositions": self.disposition}
+        plant |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
         data += (plant, LAMBDA, ORACLES, psi, x0(), self.observation, self.down)
@@ -505,7 +516,7 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
             actor, u, age = "cy", Act(A_Y), 0
         shock = floor.law(x["world"], rng_w)
         nxt, values = ev.resolve(x, ask(actor, u, shock))
-        o = values["actuate.answer"]
+        o = values["actuate.move_result"]
         (fresh.discard if o and o.kind in ACTUATED else fresh.add)(actor)
         traj.append(nxt), resolutions.append(values), shocks.append(shock), ages.append(age)
     return Play(floor, quiet, tuple(traj), tuple(resolutions), tuple(shocks), tuple(ages))
@@ -535,7 +546,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     """The same, from the replies to the measurements, each at the index its resolution processed."""
     out = []
     for x, v in zip(p.trajectory, p.resolutions):
-        d, o = v["reply.result"].decision, v["reply.result"].answer
+        d, o = v["reply.result"].decision, v["reply.result"].move_result
         if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in ACTUATED:
             out.append((d.losses.values, x["held"].n))
     return out
@@ -586,7 +597,9 @@ def diagnose(p: Play) -> Diagnosis:
     pots = [potential(ex_losses(x)) for x in p.trajectory]
     hit = [potential(ex_losses({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
     actuated = {
-        k for k, v in enumerate(p.resolutions) if (o := v["actuate.answer"]) and o.kind in ACTUATED
+        k
+        for k, v in enumerate(p.resolutions)
+        if (o := v["actuate.move_result"]) and o.kind in ACTUATED
     }
     moves = {
         k: a

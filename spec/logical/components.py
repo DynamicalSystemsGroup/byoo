@@ -80,7 +80,7 @@ class Rows:
 
 @dataclass(frozen=True)
 class Replied(ex.Reply):
-    """Reply's result on a permit with a listing: the decision with the answer and the proposal's rows (I-3)."""
+    """Reply's result on a permit with a listing: the decision with the move result and the proposal's rows (I-3)."""
 
     listing: Rows | None = None
     processed: processors.ProcessedResult | None = None
@@ -90,15 +90,15 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
     """The base's reply, with the listing and an execute's result: returned only on a permit, filtered to its proposal.
 
     ``listing`` is fed by CL-5 in the closed loop and absent in section 4's resolution alone (FR-48), where reply
-    gives the decision with the answer only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
+    gives the decision with the move result only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
     """
-    dec, answer, shown = i["decision"], i["answer"], i.get("listing")
+    dec, move_result, shown = i["decision"], i["move_result"], i.get("listing")
     done = i.get("processed")
     if not isinstance(dec, ex.Permit) or (shown is None and done is None):
-        return {"result": ex.Reply(dec, answer)}
+        return {"result": ex.Reply(dec, move_result)}
     rows = None if shown is None else shown.filtered(dec.proposal)
     result = None if done is None else done.filtered(dec.proposal)
-    return {"result": Replied(dec, answer, rows, result)}
+    return {"result": Replied(dec, move_result, rows, result)}
 
 
 BASE = {
@@ -316,7 +316,7 @@ def advance(d: ClassDecl) -> Fill:
     """Applies tau_a at an actuation (or y at the measurement's) and increments n."""
 
     def fill(i: Mapping) -> dict:
-        dec, o, held = i["decision"], i["answer"], i["held"]
+        dec, o, held = i["decision"], i["move_result"], i["held"]
         sigma, y = dict(held.sigma), held.y
         if isinstance(dec, ex.Permit) and o is not None and o.kind in ACTUATED:
             u = dec.proposal
@@ -330,7 +330,12 @@ def advance(d: ClassDecl) -> Fill:
 
 
 def _fires(
-    k: EventKind, u: ex.Act, o: ex.Outcome, before: Pos | None, now: Pos | None, read: bool = False
+    k: EventKind,
+    u: ex.Act,
+    o: ex.MoveResult,
+    before: Pos | None,
+    now: Pos | None,
+    read: bool = False,
 ) -> bool:
     if read:  # a read moves no case and writes no variable: only an action trigger can name it
         return k.action == u.action
@@ -343,7 +348,7 @@ def raise_events(d: ClassDecl) -> Fill:
     """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
-        dec, o, after = i["decision"], i["answer"], i["held_after"]
+        dec, o, after = i["decision"], i["move_result"], i["held_after"]
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         u = dec.proposal
         case = u.case if u else None
@@ -355,12 +360,12 @@ def raise_events(d: ClassDecl) -> Fill:
         )
         events = [Event("decision", case, *who, payload)]
         if o is not None and o.kind in ACTUATED and d.metric and u.action == A_Y:
-            events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
+            events.append(Event("measurement", None, *who, {"move_result": o, "y": after.y}))
         elif o is not None and o.kind in ACTUATED:
             read = d.action(u.action).kind != "write"
             now = after.sigma.get(case)  # a read of no case has none
-            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
-            ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "answer": o}
+            events.append(Event("actuation", case, *who, {"move_result": o, "position": now}))
+            ctx = {**u.params, "decision": dec, "estimate": i["estimate"], "move_result": o}
             ctx["processed"] = made
             ctx |= {"position": now, "stage": now.stage if now else None}
             for k in d.events:
@@ -370,7 +375,7 @@ def raise_events(d: ClassDecl) -> Fill:
                     )
                     events.append(Event(k.kind, case, *who, payload))
         elif isinstance(dec, ex.Refusal) or o is not None:
-            events.append(Event("refusal", case, *who, {"decision": dec, "answer": o}))
+            events.append(Event("refusal", case, *who, {"decision": dec, "move_result": o}))
         events += ex.reported(i["reports"], after.n - 1)  # E_D, from W-53
         return {"events": tuple(events)}
 

@@ -36,7 +36,7 @@ def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_s
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     assert kit.permitted(v)  # the check at the time of check permits
-    assert kit.actuated(v) == "stale" and v["actuate.answer"].written == ()
+    assert kit.actuated(v) == "stale" and v["actuate.move_result"].written == ()
     assert run.plant.values() == {
         (D1, "text"): "theirs",
         (D1, "note"): "n0",

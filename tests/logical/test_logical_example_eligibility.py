@@ -176,13 +176,13 @@ def test_a_late_change_makes_the_permit_stale_on_both():
         _, vx = a.resolve(x, ask(*move), late=later)
         _, vy = b.resolve(x, ask(*move), late=later)
         same(vx, vy, f"late {move}")
-        assert vy["actuate.answer"].kind == "stale"
+        assert vy["actuate.move_result"].kind == "stale"
     y = drive(ob, nb, [SUBMIT, PASS, MEASURE], x)
     later, _ = a.resolve(y, ask(*MEASURE))
     _, vx = a.resolve(y, ask(*RELEASE), late=later)
     _, vy = b.resolve(y, ask(*RELEASE), late=later)
     same(vx, vy, "late release")
-    assert vy["actuate.answer"].kind == "stale"
+    assert vy["actuate.move_result"].kind == "stale"
 
 
 def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
@@ -215,7 +215,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     seen = v["observation.observation"]
     assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
     assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]
-    assert v["actuate.answer"].kind == "no write" and nxt["world"] == x["world"]
+    assert v["actuate.move_result"].kind == "no write" and nxt["world"] == x["world"]
     assert nxt["held"].sigma == x["held"].sigma
 
 

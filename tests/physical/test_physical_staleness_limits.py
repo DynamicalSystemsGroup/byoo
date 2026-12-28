@@ -124,13 +124,13 @@ def actuate_of(rig):
     return rig.binding.binds["actuate"]
 
 
-def late_answer(seconds):
+def late_move_result_kind(seconds):
     rig, permit, held = permit_formed_at(CHECK)
     rig.to(seconds)
     out = actuate_of(rig)(
         {"decision": permit, "held": held, "disturbance": rig.plant.disturbance()}
     )
-    return out["answer"].kind
+    return out["move_result"].kind
 
 
 def serial_refusal(seconds):
@@ -145,25 +145,27 @@ def serial_refusal(seconds):
 
 
 def test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
-    assert late_answer(LATE) == "no write"  # the limit: the permit actuates, past the deadline
+    assert (
+        late_move_result_kind(LATE) == "no write"
+    )  # the limit: the permit actuates, past the deadline
     assert serial_refusal(LATE) == (("past_deadline",),)  # the serial check at 129 s refuses it
 
 
 def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
     assert (
-        late_answer(10_000) == "no write"
+        late_move_result_kind(10_000) == "no write"
     )  # a delay of hours changes nothing: no bound on a clock read
 
 
 @PHASE_4
 def test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
-    assert late_answer(LATE) == "stale"
+    assert late_move_result_kind(LATE) == "stale"
 
 
 def test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates():
     assert (
-        late_answer(DEADLINE) == "no write"
+        late_move_result_kind(DEADLINE) == "no write"
     )  # the deadline itself is not late; the remedy keeps it
 
 
@@ -179,7 +181,7 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
     out = actuate_of(rig)(
         {"decision": permit, "held": before, "disturbance": rig.plant.disturbance()}
     )
-    assert out["answer"].kind == "no write"
+    assert out["move_result"].kind == "no write"
 
 
 # P-2.
@@ -219,7 +221,7 @@ class Rig:
         shock = self.plant.disturbance() if drifting else Shock()
         draft = Act("adjust", tu.CASE, {"setting": setting})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
-        return v["actuate.answer"].kind
+        return v["actuate.move_result"].kind
 
 
 def under_drift(rounds=ROUNDS, **kw):
@@ -228,8 +230,8 @@ def under_drift(rounds=ROUNDS, **kw):
 
 
 def test_current_p2_under_drift_at_every_resolution_no_write_ever_actuates():
-    answers, rig = under_drift()
-    assert answers == ["stale"] * ROUNDS  # the livelock: every actuation is stale
+    move_result_kinds, rig = under_drift()
+    assert move_result_kinds == ["stale"] * ROUNDS  # the livelock: every actuation is stale
     assert rig.plant.values()[KEY] != 5.0  # only the drift moved the world
 
 
@@ -248,15 +250,15 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
 
 @PHASE_4
 def test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_actuates():
-    answers, rig = under_drift()
-    assert answers == ["actuated"] * ROUNDS
+    move_result_kinds, rig = under_drift()
+    assert move_result_kinds == ["actuated"] * ROUNDS
     assert rig.plant.values()[KEY] == 5.0
 
 
 def test_guard_p2_a_directional_rule_s_estimate_still_decides_so_its_read_still_stales():
     """The remedy leaves the estimate in the stale test where the rule refuses on it."""
-    answers, _ = under_drift(rounds=3, gated=True)
-    assert answers == ["stale"] * 3
+    move_result_kinds, _ = under_drift(rounds=3, gated=True)
+    assert move_result_kinds == ["stale"] * 3
 
 
 def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_changes_after_the_check():
@@ -270,7 +272,7 @@ def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_cha
         (CASE, "deadline"), "2026-12-26T10:00:00-05:00"
     )  # an outside change after the check
     out = actuate_of(rig)({"decision": permit, "held": before, "disturbance": Shock()})
-    assert out["answer"].kind == "stale"
+    assert out["move_result"].kind == "stale"
 
 
 # More guards of the remedy's edges (B2, B6).
@@ -306,7 +308,7 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
     assert isinstance(permit, Permit)
     rig.plant.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
     out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
-    assert out["answer"].kind == "stale"
+    assert out["move_result"].kind == "stale"
 
 
 def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_actuate():
@@ -317,7 +319,7 @@ def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_
     rig.plant._rec.pop(KEY)  # the record is gone at actuation: no serial check could estimate
     out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
-        out["answer"].kind == "stale"
+        out["move_result"].kind == "stale"
     )  # a missing record is stale, as PD-10 defines it, now and after
 
 
@@ -327,7 +329,7 @@ def test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarde
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
     out = actuate_of(rig)({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
-        out["answer"].kind == "cannot be determined"
+        out["move_result"].kind == "cannot be determined"
     )  # as actuate answers for a source it cannot reach
 
 
@@ -363,7 +365,7 @@ def actuation_after(decl, seconds):
     serial.start()
     serial.to(seconds)
     again = serial.do("open_valve")["decide.decision"]
-    return out["answer"].kind, permit, again
+    return out["move_result"].kind, permit, again
 
 
 @PHASE_4

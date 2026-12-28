@@ -9,7 +9,7 @@ world's drift and departure by default). No test here binds, takes an observatio
 from __future__ import annotations
 
 from functional import base as ex
-from functional.base import HeldState, Outcome, Pos, Read, Shock
+from functional.base import HeldState, MoveResult, Pos, Read, Shock
 from logical.examples import sensing as ls
 from logical.examples import tuning as tu
 
@@ -121,17 +121,19 @@ def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_wri
     plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
     ok = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
-    assert ok["answer"] == Outcome("actuated", ("accepted",))
+    assert ok["move_result"] == MoveResult("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 12.0
     stale = actuate(act, permit(tokens={("c1", "reading_a"): 9}))
-    assert stale["answer"] == Outcome("stale")
+    assert stale["move_result"] == MoveResult("stale")
     moved = actuate(act, permit(positions={"c1": Pos("corroborating")}))
-    assert moved["answer"] == Outcome("stale")
+    assert moved["move_result"] == MoveResult("stale")
     indexed = actuate(
         act, permit(index={"y": 3}), held=HeldState({"c1": Pos("monitoring")}, None, 5)
     )
-    assert indexed["answer"] == Outcome("stale")
-    assert actuate(act, permit("flag"))["answer"] == Outcome("no write")  # flag writes nothing
+    assert indexed["move_result"] == MoveResult("stale")
+    assert actuate(act, permit("flag"))["move_result"] == MoveResult(
+        "no write"
+    )  # flag writes nothing
 
 
 def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world():
@@ -140,14 +142,16 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
     out = actuate(
         act, permit(tokens={("c1", "reading_a"): 1}), shock=Shock({("c1", "reading_a"): 40.0})
     )
-    assert out["answer"] == Outcome("stale")  # the change moved the token the permit relied on
+    assert out["move_result"] == MoveResult(
+        "stale"
+    )  # the change moved the token the permit relied on
     assert out["world"] == plant.snapshot() and plant.values()[("c1", "reading_a")] == 40.0
     nope = actuate(act, permit(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
-    assert nope["answer"] == Outcome("cannot be determined")
+    assert nope["move_result"] == MoveResult("cannot be determined")
     assert (
         plant.values()[("c1", "accepted")] == 1.0
     )  # outside change arrives even when the systems are silent
-    assert actuate(act, ex.Refusal(None, ()))["answer"] is None
+    assert actuate(act, ex.Refusal(None, ()))["move_result"] is None
 
 
 def test_the_actuator_reports_actuated_while_a_departing_plant_holds_another_value():
@@ -157,7 +161,7 @@ def test_the_actuator_reports_actuated_while_a_departing_plant_holds_another_val
     )
     act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
     out = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
-    assert out["answer"] == Outcome("actuated", ("accepted",))
+    assert out["move_result"] == MoveResult("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
 
 

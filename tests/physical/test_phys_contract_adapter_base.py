@@ -9,7 +9,7 @@ contract and binds ``make`` to its store.
 * CT-AD-1 (P-3): a sensor's ``read``, repeated with no outside change, returns the same value and token; it writes
   nothing and moves nothing, and its token comes from the store, never from a count of reads.
 * CT-AD-2 (outside change): an outside change moves the record's token, a rewrite of the same value included; a write
-  through a stale token is refused and leaves the record; "cannot say, re-read" is an accepted answer where the store
+  through a stale token is refused and leaves the record; "cannot say, re-read" is an accepted move result where the store
   gives no signal, and it too writes nothing.
 """
 
@@ -23,7 +23,7 @@ from support.world import Actuator, Plant, Sensor
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
 ACCEPTED = {"actuated", "stale", "cannot be determined", "no write"}
-"""The answers a world may give a write (:class:`functional.base.Outcome`'s kinds)."""
+"""The move results a world may give a write (:class:`functional.base.MoveResult`'s kinds)."""
 
 
 class AdapterContract:
@@ -42,13 +42,13 @@ class AdapterContract:
 
     @staticmethod
     def write(world: Plant, token: int, text: str = "mine", **shock: object) -> str:
-        """Actuate a permit for a write of ``text`` that relied on ``token``; the answer's kind."""
+        """Actuate a permit for a write of ``text`` that relied on ``token``; the move result's kind."""
         decl = minimal.review()
         permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
         out = Actuator(decl, world).actuate(
             {"decision": permit, "held": HeldState({CASE: None}), "disturbance": Shock(**shock)}
         )
-        return out["answer"].kind
+        return out["move_result"].kind
 
     # CT-AD-1
 
@@ -106,11 +106,11 @@ class AdapterContract:
         assert self.write(world, token) == "actuated"
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
 
-    def test_cannot_say_re_read_is_an_accepted_answer_and_writes_nothing(self, world):
+    def test_cannot_say_re_read_is_an_accepted_move_result_and_writes_nothing(self, world):
         token = self.sensor(world).read(TEXT, 0).token
         before = world.snapshot()
-        answer = self.write(world, token, disposition="cannot say")
-        assert answer == "cannot be determined" and answer in ACCEPTED
+        move_result_kind = self.write(world, token, disposition="cannot say")
+        assert move_result_kind == "cannot be determined" and move_result_kind in ACCEPTED
         assert world.snapshot() == before
         assert (
             self.write(world, self.sensor(world).read(TEXT, 1).token) == "actuated"
