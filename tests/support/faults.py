@@ -30,12 +30,12 @@ def drifting(
     seed: int = 0,
     lo: float | None = None,
 ) -> Callable[[Mapping[Key, object], int], dict[Key, object]]:
-    """A dynamics that moves domain values each time the world is stepped: a rate and seeded noise.
+    """A dynamics that moves domain values each time the world is advanced: a rate and seeded noise.
 
     Parameters
     ----------
     rates
-        The change per resolution by ``(case, variable)``; or one rate for every numeric record held.
+        The change per advance of the world by ``(case, variable)``; or one rate for every numeric record held.
     noise
         The standard deviation of a Gaussian added to each moved value, from a generator seeded by ``seed``.
     lo

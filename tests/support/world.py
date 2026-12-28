@@ -2,7 +2,7 @@
 
 A test aid, bound like any other filling (:func:`logical.binding.bind` checks no filling's type or origin):
 
-- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), resolves by a declared
+- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), advances by a declared
   dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
   :class:`~functional.base.Shock`) to the disturbance input, and applies landed writes as declared, or, by option,
   departs from them;

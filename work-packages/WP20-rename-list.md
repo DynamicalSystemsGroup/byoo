@@ -268,14 +268,14 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | Unit | File | Term | Count | Reason |
 |---|---|---|---|---|
 | W3 | `spec/functional/base.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
-| W3 | `spec/functional/evaluate.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/functional/examples/eligibility.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
-| W3 | `spec/functional/examples/game.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/functional/examples/game.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage) and each step of the work |
 | W3 | `spec/functional/examples/letters.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/functional/examples/minimal.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/functional/examples/sensing.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/functional/examples/traceability.py` | `step` | 2 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/logical/examples/eligibility.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
+| W3 | `spec/logical/examples/game.py` | `step` | 1 | ordinary English in prose: each step of the work |
 | W3 | `spec/logical/examples/letters.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/logical/examples/minimal.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
 | W3 | `spec/logical/examples/sensing.py` | `step` | 1 | ordinary English in prose: a step of a lifecycle (the AICC step of a stage), or evaluated step by step |
@@ -289,7 +289,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W3 | `tests/physical/test_physical_component_map.py` | `step` | 5 | a first-mission module path, quoted as the record's subject: `step/state.py` and `step/records_port.py`, read against the component map |
 | W3 | `tests/scripts/rename_list_checks.py` | `step` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_rename_list.py` | `step` | 58 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
-| W3 | `tests/scripts/test_rename_tools.py` | `step` | 73 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W3 | `tests/scripts/test_rename_tools.py` | `step` | 75 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W3 | `tests/scripts/test_vocabulary_identifiers.py` | `step` | 36 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 
 ## Census at Q2
@@ -1014,11 +1014,10 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W3 | re-id'd | `tests/logical/test_logical_slots.py::test_each_way_round_the_rule_is_caught[logical.step as a module]` | `tests/logical/test_logical_slots.py::test_each_way_round_the_rule_is_caught[logical.resolve as a module]` |
 | W3 | re-id'd | `tests/logical/test_logical_slots.py::test_each_way_round_the_rule_is_caught[the step module as an attribute]` | `tests/logical/test_logical_slots.py::test_each_way_round_the_rule_is_caught[the resolution module as an attribute]` |
 | W3 | re-id'd | `tests/physical/test_phys_contract_world.py::test_the_news_of_an_outside_change_is_the_steps_alone_and_a_step_consumes_it_once` | `tests/physical/test_phys_contract_world.py::test_the_news_of_an_outside_change_is_the_resolutions_alone_and_a_resolution_consumes_it_once` |
-| W3 | re-id'd | `tests/physical/test_phys_unit_import_graph.py::test_no_spec_module_imports_the_mcp_sdk_or_a_representation_library[logical/slots.py]` | `tests/physical/test_phys_unit_import_graph.py::test_no_spec_module_imports_the_mcp_sdk_or_a_representation_library[logical/resolve.py]` |
-| W3 | re-id'd | `tests/physical/test_phys_unit_import_graph.py::test_no_spec_module_imports_the_mcp_sdk_or_a_representation_library[logical/step.py]` | `tests/physical/test_phys_unit_import_graph.py::test_no_spec_module_imports_the_mcp_sdk_or_a_representation_library[logical/slots.py]` |
+| W3 | re-id'd | `tests/physical/test_phys_unit_import_graph.py::test_no_spec_module_imports_the_mcp_sdk_or_a_representation_library[logical/step.py]` | `tests/physical/test_phys_unit_import_graph.py::test_no_spec_module_imports_the_mcp_sdk_or_a_representation_library[logical/resolve.py]` |
 | W3 | re-id'd | `tests/physical/test_physical_staleness_limits.py::test_current_p2_under_drift_at_every_step_no_write_ever_lands` | `tests/physical/test_physical_staleness_limits.py::test_current_p2_under_drift_at_every_resolution_no_write_ever_lands` |
 | W3 | re-id'd | `tests/physical/test_physical_staleness_limits.py::test_remedy_p2_under_drift_at_every_step_an_inform_only_write_lands` | `tests/physical/test_physical_staleness_limits.py::test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_lands` |
-| W3 | re-id'd | `tests/support/test_support_world.py::test_the_plant_steps_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift` | `tests/support/test_support_world.py::test_the_plant_resolves_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift` |
+| W3 | re-id'd | `tests/support/test_support_world.py::test_the_plant_steps_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift` | `tests/support/test_support_world.py::test_the_plant_advances_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift` |
 
 ## Hand-over
 

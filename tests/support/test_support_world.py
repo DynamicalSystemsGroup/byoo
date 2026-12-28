@@ -45,7 +45,7 @@ def test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift():
     assert plant.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
 
 
-def test_the_plant_resolves_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
+def test_the_plant_advances_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
     seen = []
 
     def drift(values, t):
@@ -100,7 +100,7 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
     for _ in range(4):
         world.apply(world.disturbance())  # no outside change: only the world's own drift
         values.append(world.values()[("c1", "level")])
-    assert len(set(values)) == len(values)  # it moved between resolutions, with nothing written
+    assert len(set(values)) == len(values)  # it moved at each advance, with nothing written
     assert world.values()[("c1", "mark")] == "five"  # a record that is not a number does not move
     truth = values[-1]
     assert a.read(("c1", "reading_a"), 0).value == truth  # the others keep the truth

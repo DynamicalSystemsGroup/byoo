@@ -43,7 +43,7 @@ KEY = (tu.CASE, "setting")
 TOKEN = "tok-operator"
 START = 2.0
 DRIFT = -0.6
-CANDIDATE_RESOLUTIONS = (-2.0, -1.0, -0.5, 0.5, 1.0, 2.0)
+CANDIDATE_INCREMENTS = (-2.0, -1.0, -0.5, 0.5, 1.0, 2.0)
 TOLERANCE = 0.05
 """How far a round's measured J may exceed the last round's: the departure's bound (5%) at the optimum, and the drift."""
 
@@ -175,7 +175,7 @@ class Strategy:
         run.interval()
         setting = run.read_setting()
         self.reads.append(setting)
-        settings = [max(0.0, setting + d) for d in CANDIDATE_RESOLUTIONS]
+        settings = [max(0.0, setting + d) for d in CANDIDATE_INCREMENTS]
         findings = run.consider(settings)
         if self.follow:
             best = min(findings, key=forecast)  # (c) choose by the result
@@ -402,7 +402,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     # CL-4: the considering result came back on reply's processed port, on the permit only
     considered = [i for i in run.replies if i.get("processed") is not None]
     assert len(considered) == sum(d.action == "consider" for d, _ in resolutions) == 5
-    assert all(len(i["processed"].findings) == len(CANDIDATE_RESOLUTIONS) for i in considered)
+    assert all(len(i["processed"].findings) == len(CANDIDATE_INCREMENTS) for i in considered)
     assert (
         sum(getattr(v["reply.result"], "processed", None) is not None for _, v in resolutions) == 5
     )

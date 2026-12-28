@@ -67,7 +67,7 @@ class Run:
 
 @dataclass(frozen=True, eq=False)
 class Evaluator:
-    """One binding, checked once for evaluation, then evaluated step by step.
+    """One binding, checked once for evaluation, then evaluated one resolution at a time.
 
     Parameters
     ----------

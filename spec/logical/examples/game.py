@@ -42,7 +42,7 @@ GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer",
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """mu: claims to roles."""
 LAMBDA = (2, 1, 2)
-"""The weights lambda of the analysis: each resolution of the work lowers J = lambda^T L."""
+"""The weights lambda of the analysis: each step of the work lowers J = lambda^T L."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
 """The stages each stage still has to pass, for ell_remaining."""
 GUARDED = ("submit", "approve")
