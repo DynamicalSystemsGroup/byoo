@@ -13,11 +13,12 @@ from dataclasses import replace
 import pytest
 from functional.base import Refusal
 from functional.evaluate import Evaluator
-from logical import binding as bd
 from logical import listing
 from logical.components import BASE
 from logical.declarations import SIGMA
 from logical_listing_helpers import memory, sensing_case, sensing_to_flag, tuning_kept
+from support.faults import Bias, Dropout, Noise, Stuck
+from support.world import Sensor
 from test_logical_binding import ask
 from test_logical_time import Run as TankRun
 
@@ -52,23 +53,23 @@ def tank_case():
 
 
 def tuning_case():
-    binding, x, token, sensors = tuning_kept(lambda plant: bd.Sensor("rig gauge", plant))
+    binding, x, token, sensors = tuning_kept(lambda plant: Sensor("rig gauge", plant))
     return binding, x, token, sensors
 
 
 def faulted(fault):
     def case():
-        return tuning_kept(lambda plant: bd.Sensor("rig gauge", plant).faulted(fault()))
+        return tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
 
     return case
 
 
 FAULTS = {
-    "stuck": lambda: bd.Stuck(),
-    "stuck at": lambda: bd.Stuck(at=9.0),
-    "bias": lambda: bd.Bias(1.5),
-    "dropout seeded": lambda: bd.Dropout(rate=0.5, seed=4),
-    "noise seeded": lambda: bd.Noise(0.3, seed=11),
+    "stuck": lambda: Stuck(),
+    "stuck at": lambda: Stuck(at=9.0),
+    "bias": lambda: Bias(1.5),
+    "dropout seeded": lambda: Dropout(rate=0.5, seed=4),
+    "noise seeded": lambda: Noise(0.3, seed=11),
 }
 CASES = [sensing_case, tank_case, tuning_case, *(faulted(f) for f in FAULTS.values())]
 
@@ -86,11 +87,11 @@ def test_listing_evaluation_leaves_every_sensors_memory_as_it_found_it(case):
 def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_through_it(fault):
     """The fault's memory (a freeze, a generator) is the step's: evaluating twice gives one answer, no draw consumed."""
     binding, x, credential, _ = tuning_kept(
-        lambda plant: bd.Sensor("rig gauge", plant).faulted(fault())
+        lambda plant: Sensor("rig gauge", plant).faulted(fault())
     )
     first = listing.evaluate(binding, x, credential)
     assert listing.evaluate(binding, x, credential) == first
-    plain = tuning_kept(lambda plant: bd.Sensor("rig gauge", plant).faulted(fault()))
+    plain = tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
     # the step after a listing observes what a step with no listing before it observes
     _, a = Evaluator(binding, **BASE).step(x, ask("inspect", case="rig", who="operator"))
     _, b = Evaluator(plain[0], **BASE).step(plain[1], ask("inspect", case="rig", who="operator"))
@@ -107,7 +108,7 @@ def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it
     """Each row starts from the sensors' original state: its rel and verdict are the step's on that proposal."""
 
     def twin():
-        return tuning_kept(lambda plant: bd.Sensor("rig gauge", plant).faulted(fault()))
+        return tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
 
     binding, x, credential, _ = twin()
     rows = listing.evaluate(binding, x, credential).rows
@@ -128,7 +129,7 @@ def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it
 
 def test_the_sensing_case_has_news_pending_so_the_memory_check_is_not_vacuous():
     _, x, _, sensors = sensing_case()
-    assert any(s.news(x["held"].n) for s in sensors if isinstance(s, bd.Sensor))
+    assert any(s.news(x["held"].n) for s in sensors if isinstance(s, Sensor))
 
 
 def test_a_clock_whose_source_holds_a_lock_is_listed_without_error():

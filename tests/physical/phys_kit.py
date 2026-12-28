@@ -26,6 +26,7 @@ from logical import binding as bd
 from logical import components, listing
 from logical.components import BASE
 from logical.declarations import ClassDecl
+from support.world import Actuator, Plant, Sensor
 
 PHYSICAL = Path(__file__).resolve().parent
 DESIGN = PHYSICAL.parents[1] / "notes" / "mission-2" / "physical" / "test-design.md"
@@ -50,11 +51,11 @@ def emulated_bind(
         ``Actuator`` whose ``land`` is the kit's own.
     """
     sensors = tuple(sensors)
-    if not all(type(s) in (bd.Sensor, bd.ClockSensor) for s in sensors):
+    if not all(type(s) in (Sensor, bd.ClockSensor) for s in sensors):
         raise AssertionError(
             "a case binds the kit's Sensor or ClockSensor objects, not other sensors"
         )
-    if not isinstance(actuators, bd.Actuator) or type(actuators).land is not bd.Actuator.land:
+    if not isinstance(actuators, Actuator) or type(actuators).land is not Actuator.land:
         raise AssertionError(
             "a case binds the kit's Actuator with its own land, not another actuator"
         )
@@ -106,7 +107,7 @@ class Run:
     decl
         The class's declarations.
     plant
-        The world (a :class:`logical.binding.Plant` or a subclass of it).
+        The world (a :class:`support.world.Plant` or a subclass of it).
     sensors
         The sensors; none reads every record of the plant through one sensor named ``world``.
     tokens
@@ -126,12 +127,12 @@ class Run:
     def __init__(
         self,
         decl: ClassDecl,
-        plant: bd.Plant,
+        plant: Plant,
         sensors: Collection[object] | None,
         tokens: Mapping[str, Who],
         cases: Mapping[str, ex.Pos | None],
         *,
-        actuator: bd.Actuator | None = None,
+        actuator: Actuator | None = None,
         oracles: tuple = (),
         processes: Mapping[str, Callable] | None = None,
         persist: bool = True,
@@ -139,11 +140,11 @@ class Run:
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
         self.decl, self.plant, self.store = decl, plant, Store()
-        self.sensors = [bd.Sensor("world", plant)] if sensors is None else list(sensors)
+        self.sensors = [Sensor("world", plant)] if sensors is None else list(sensors)
         self.binding = emulated_bind(
             decl,
             self.sensors,
-            actuator or bd.Actuator(decl, plant),
+            actuator or Actuator(decl, plant),
             components.Custodian(
                 authority(tokens),
                 self.store.persist if persist else None,

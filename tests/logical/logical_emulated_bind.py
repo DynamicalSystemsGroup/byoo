@@ -10,6 +10,7 @@ run) imports it from here.
 from __future__ import annotations
 
 from logical import binding as bd
+from support.world import Actuator, Sensor
 
 
 def emulated_bind(decl, sensors, actuators, custodian, **kwargs) -> bd.Bound:
@@ -22,11 +23,11 @@ def emulated_bind(decl, sensors, actuators, custodian, **kwargs) -> bd.Bound:
         ``Actuator`` whose ``land`` is the kit's own (a subclass that overrides it could write to a real world).
     """
     sensors = tuple(sensors)
-    if not all(type(s) in (bd.Sensor, bd.ClockSensor) for s in sensors):
+    if not all(type(s) in (Sensor, bd.ClockSensor) for s in sensors):
         raise AssertionError(
             "the battery binds the kit's Sensor or ClockSensor objects, not other sensors"
         )
-    if not isinstance(actuators, bd.Actuator) or type(actuators).land is not bd.Actuator.land:
+    if not isinstance(actuators, Actuator) or type(actuators).land is not Actuator.land:
         raise AssertionError(
             "the battery binds the kit's Actuator with its own land, not another actuator"
         )

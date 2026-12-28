@@ -33,6 +33,7 @@ from logical import components, listing
 from logical.components import BASE
 from logical.examples import tank as tk
 from logical.examples import tuning as tu
+from support.world import Actuator, Plant, Sensor, emulated_world
 
 PHASE_4 = pytest.mark.xfail(
     strict=True, raises=AssertionError, reason="phase 4: PD-10 remedy not built"
@@ -55,11 +56,11 @@ class Tank:
     def __init__(self, decl=None):
         self.at = datetime.fromisoformat(START)
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
-        self.plant = bd.Plant(state)
+        self.plant = Plant(state)
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(lambda: self.at, "now")
-        gauge = bd.Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
-        self.land = bd.Actuator(
+        gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
+        self.land = Actuator(
             self.decl, self.plant, supply=lambda *_: {"entered_at": self.clock.instant()}
         )
         self.binding = kit.emulated_bind(
@@ -188,14 +189,14 @@ class Rig:
     """The tuning rig in an emulated world that drifts the setting at every step (no departure, to keep the writes exact)."""
 
     def __init__(self, *, gated=False, drift=True, decl=None):
-        self.plant = bd.emulated_world(
+        self.plant = emulated_world(
             {KEY: 2.0}, drift=drift, depart=False, rates={KEY: -0.6}, noise=0.2, seed=7, lo=0.0
         )
         self.decl = decl or tu.tuning(gated=gated)
         self.binding = kit.emulated_bind(
             self.decl,
-            [bd.Sensor("rig gauge", self.plant)],
-            bd.Actuator(self.decl, self.plant),
+            [Sensor("rig gauge", self.plant)],
+            Actuator(self.decl, self.plant),
             components.Custodian(self._identify),
             processors=components.oracle_calls(tu.ORACLES),
         )

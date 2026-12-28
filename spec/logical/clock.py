@@ -22,7 +22,7 @@ from functional import base as ex
 from functional.base import Read
 
 from logical import components
-from logical.faults import Key
+from logical.declarations import Key
 
 Fill = Callable[[Mapping[str, object]], dict]
 

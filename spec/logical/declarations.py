@@ -18,6 +18,8 @@ from functional.base import Pos
 
 A_Y = "a_y"
 """The measurement, which the base supplies with the metric part."""
+Key = tuple[str, str]
+"""A record's key: the case and the variable."""
 FORMS = ("elementwise", "directional", "inform only")
 """The rule's three forms (spec 2.3)."""
 KINDS = ("write", "read", "execute")
