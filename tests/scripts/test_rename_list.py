@@ -852,7 +852,7 @@ def kept(
     return f"| {unit} | `{file}` | `{term}` | {count} | {reason} |"
 
 
-KEPT_ROWS = (kept("spec/a.py", "step", 1), kept("tests/test_a.py", "step", 2))
+KEPT_ROWS = (kept("spec/a.py", "step", 1), kept("tests/test_a.py", "step", 3))
 
 
 def kept_doc(mini, *rows: str) -> rl.Doc:
@@ -865,7 +865,7 @@ def test_the_hits_of_a_term_are_the_whole_word_lines_of_the_tracked_files_of_spe
     commit(repo, "a tracked binary file that holds the term")
     found = rl.tree_hits(repo, ["step", "Plant", "nothing"])
     assert found == {
-        "step": {"spec/a.py": 1, "tests/test_a.py": 2},
+        "step": {"spec/a.py": 1, "tests/test_a.py": 3},
         "Plant": {"spec/a.py": 2},
         "nothing": {},
     }
@@ -874,14 +874,14 @@ def test_the_hits_of_a_term_are_the_whole_word_lines_of_the_tracked_files_of_spe
 def test_kept_rows_that_are_the_tree_s_hits_have_no_problem(mini):
     doc = kept_doc(mini, *KEPT_ROWS)
     assert rl.kept_hit_problems(doc, rl.tree_hits(repo_of(mini), ["step"])) == []
-    assert rl.kept_hits(doc, repo_of(mini)) == (3, [])
+    assert rl.kept_hits(doc, repo_of(mini)) == (4, [])
 
 
 def test_a_hit_with_no_row_a_wrong_count_and_a_row_with_no_hit_are_each_found(mini):
     hits = rl.tree_hits(repo_of(mini), ["step"])
     only(rl.kept_hit_problems(kept_doc(mini, KEPT_ROWS[0]), hits), "tests/test_a.py", "no row")
     wrong = kept_doc(mini, KEPT_ROWS[0], kept("tests/test_a.py", "step", 5))
-    only(rl.kept_hit_problems(wrong, hits), "the row says 5", "the tree has 2")
+    only(rl.kept_hit_problems(wrong, hits), "the row says 5", "the tree has 3")
     extra = kept_doc(mini, *KEPT_ROWS, kept("README.md", "step", 1))
     only(rl.kept_hit_problems(extra, hits), "README.md", "a row, and no hit")
 
@@ -919,7 +919,7 @@ def test_the_entry_prints_the_count_and_exits_clean_or_names_the_problems(mini, 
     assert capsys.readouterr().out.strip() == "0 hits, every one a kept row"
     write(root, "work-packages/WP20-rename-list.md", kept_text(mini, *KEPT_ROWS))
     assert rl.main(root) == 0
-    assert capsys.readouterr().out.strip() == "3 hits, every one a kept row"
+    assert capsys.readouterr().out.strip() == "4 hits, every one a kept row"
     write(root, "work-packages/WP20-rename-list.md", kept_text(mini, KEPT_ROWS[0]))
     assert rl.main(root) == 1
     assert "tests/test_a.py" in capsys.readouterr().out
@@ -927,3 +927,103 @@ def test_the_entry_prints_the_count_and_exits_clean_or_names_the_problems(mini, 
 
 def kept_text(mini, *rows: str) -> str:
     return list_text(mini, tables={rl.KEPT: rows})
+
+
+# The search reads a name by its words and a line by its whole words, in any case.
+
+
+def hits_in(tmp_path: Path, source: str, term: str, name: str = "spec/x.py") -> int:
+    """The lines of one planted file that hit `term`."""
+    repo = tmp_path / "plant"
+    repo.mkdir(parents=True, exist_ok=True)
+    assert rl.git(repo, "init", "-q").returncode == 0
+    write(repo, name, source)
+    commit(repo, "x")
+    return rl.tree_hits(repo, [term])[term].get(name, 0)
+
+
+HIT_PLANTS = {
+    "an upper-case constant": ("LOSSES = 1\n", "losses", 1),
+    "a title-case class": ("class Loss:\n    pass\n", "loss", 1),
+    "a part of a snake-case name": ("def loss_inputs():\n    pass\n", "loss", 1),
+    "a part of a camel-case name": ("x = RawLosses\n", "losses", 1),
+    "an upper-case part of a constant": ("SURFACE_CONFTEST = 1\n", "surface", 1),
+    "the other part of that constant": ("SURFACE_CONFTEST = 1\n", "conftest", 1),
+    "a word in capitals in a comment": ("# the LOSS of it\n", "loss", 1),
+    "a word in capitals in a docstring": ('"""LOSS."""\n', "loss", 1),
+    "a title-case word in prose": ("# Loss is a number\n", "loss", 1),
+    "a multi-word term in a snake name": ("event_log = 1\n", "event log", 1),
+    "a multi-word term in a camel name": ("class EventLog:\n    pass\n", "event log", 1),
+    "a multi-word term in prose, in capitals": ("# the EVENT LOG\n", "event log", 1),
+    "a term written with an underscore": ("# the event log\n", "event_log", 1),
+    "a name with a digit between": ("loss2 = 1\nstep7 = 1\n", "loss", 1),
+    "a name of a longer run": ("domain_ontology_of_x = 1\n", "domain ontology", 1),
+    "a title-case term in a name": ("class ClassDecl:\n    pass\n", "ClassDecl", 1),
+    "its words apart in prose": ("# a class decl\n", "ClassDecl", 1),
+    "two hits on one line count once": ("loss = Loss(loss_inputs, LOSS)\n", "loss", 1),
+    "two lines count twice": ("loss = 1\nLoss = 2\n", "loss", 2),
+}
+NON_HITS = {
+    "a longer word": ("glossary = 1\n", "loss"),
+    "a past participle": ("lost = 1\n", "loss"),
+    "a longer word with the letters inside": ("closure = 1\n", "loss"),
+    "the plural of a term": ("steps = 1\n", "step"),
+    "the plural in a name": ("RawLosses = 1\n", "loss"),
+    "the singular of a plural term": ("loss = 1\n", "losses"),
+    "an inflected form in a snake name": ("steps_taken = 1\n", "step"),
+    "a multi-word term split by a comma": ("# event, log\n", "event log"),
+    "a multi-word term with a plural word": ("event_logs = 1\n", "event log"),
+    "a word that runs on": ("stepwise = 1\n", "step"),
+    "the words in the other order": ("log_event = 1\n", "event log"),
+}
+
+
+@pytest.mark.parametrize(("source", "term", "lines"), HIT_PLANTS.values(), ids=list(HIT_PLANTS))
+def test_a_term_hits_a_line_by_the_words_of_a_name_and_by_whole_words_in_any_case(
+    tmp_path, source, term, lines
+):
+    assert hits_in(tmp_path, source, term) == lines
+
+
+@pytest.mark.parametrize(("source", "term"), NON_HITS.values(), ids=list(NON_HITS))
+def test_a_longer_word_a_plural_and_a_split_term_are_not_hits(tmp_path, source, term):
+    assert hits_in(tmp_path, source, term) == 0
+
+
+def test_a_hit_is_found_in_a_data_file_of_the_tree_and_not_outside_spec_and_tests(tmp_path):
+    assert hits_in(tmp_path, "SURFACE: 1\n", "surface", "tests/data.yaml") == 1
+    assert hits_in(tmp_path / "b", "SURFACE: 1\n", "surface", "notes/x.md") == 0
+
+
+def test_the_row_of_a_term_is_one_row_whatever_the_case_the_tree_spells_it_in(mini):
+    repo = repo_of(mini)
+    write(repo, "tests/test_s.py", "surface = 1\nSURFACE = 2\nx = 3\n")
+    commit(repo, "s")
+    hits = rl.tree_hits(repo, ["surface"])
+    assert rl.kept_hit_problems(kept_doc(mini, kept("tests/test_s.py", "surface", 2)), hits) == []
+    # the row of the upper-case spelling is gone: the lines it held are still the term's, found
+    one = kept_doc(mini, kept("tests/test_s.py", "surface", 1))
+    only(rl.kept_hit_problems(one, hits), "the row says 1", "the tree has 2")
+    # a row spelt in capitals is the same term's row; a second row of the same file is a second row
+    caps = kept_doc(mini, kept("tests/test_s.py", "SURFACE", 2))
+    assert rl.kept_hit_problems(caps, hits) == []
+    both = kept_doc(
+        mini, kept("tests/test_s.py", "surface", 1), kept("tests/test_s.py", "SURFACE", 1)
+    )
+    only(rl.kept_hits(both, repo)[1], "two rows")
+
+
+def test_a_new_hit_by_a_name_and_a_stale_row_are_each_found_with_the_words_read(mini):
+    repo = repo_of(mini)
+    write(repo, "tests/test_s.py", "class RawStep:\n    pass\n")
+    commit(repo, "s")
+    only(
+        rl.kept_hits(kept_doc(mini, *KEPT_ROWS), repo)[1],
+        "tests/test_s.py has 1 lines of it, no row",
+    )
+    covered = kept_doc(mini, *KEPT_ROWS, kept("tests/test_s.py", "step", 1))
+    assert rl.kept_hits(covered, repo) == (5, [])
+    stale = kept_doc(
+        mini, *KEPT_ROWS, kept("tests/test_s.py", "step", 1), kept("spec/b.py", "step", 1)
+    )
+    only(rl.kept_hits(stale, repo)[1], "spec/b.py has a row, and no hit in the tree")
