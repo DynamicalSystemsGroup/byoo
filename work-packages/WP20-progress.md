@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 04:24: W0 merged; W1 (the vocabulary check) building
+
+- **Merged:** W0 `6caad23b`: Q2 `5637f533`, the baseline (2,191 ids), the rename table (47 rows, every New decided by the ACE's 14 calls, with `certainty` for the component map's certainty tier), the census (106 terms), the 121 file rules over 460 files, the collisions the applying units will meet, and the rename list's checker (67 tests; stubbing each of its 11 checks fails a test). The one-binding check names the checker's two files as files whose subject is the retired words and still reads every identifier in them (a planted `verbose=True` fails it). Reviews: FAIL narrowly, PASS, PASS; each doubt settled by the ACE. Size accepted (about 1,430 lines).
+- **W1** (the check: identifier extractor, terms file, allow table seeded with every unrenamed place by file, term and count, the `check.sh` step) is building. The by-name rename units follow.
+- **Rework:** W0 (3 rounds). **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 03:37: W0 in its fix round; W0a merged
 
 - **Merged:** W0a `a3423ddf`: the carve list's end-state id check is frozen at WP19's acceptance (`WP19-final-ids.txt`, 2,051 ids reproduced byte for byte at `7c6aaec2` by the reviewer), so the new and renamed tests of WP20 and WP21 no longer fail it. A fault test for each of an unnamed id, a wrong row and a removed row's id; review PASS; `ci/` green.
