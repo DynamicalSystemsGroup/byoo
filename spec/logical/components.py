@@ -132,7 +132,7 @@ def oracle_calls(
     """
 
     def fill(i: Mapping) -> dict:
-        if (q := i["queries"]) is None:
+        if (q := i["questions"]) is None:
             return {"raw": None}
         if isinstance(q, oracles.Scoped):
             run = (processes or {}).get(q.action) or (measures and oracles.metric_process(measures))
@@ -259,13 +259,13 @@ def loss_inputs(d: GameDeclaration) -> Fill:
         u, after, positions = i["proposal"], i["after"], i["positions"]
         a = u and d.action(u.action)
         if u is None or after.status != "permit":
-            return {"queries": None}  # W-24: stage 5 runs only after the first stage permits
+            return {"questions": None}  # W-24: stage 5 runs only after the first stage permits
         if a and a.kind == "execute":
             ctx = oracles.Context(u, positions, i["observation"])
-            return {"queries": a.hooks.scope(d, ctx)}
+            return {"questions": a.hooks.scope(d, ctx)}
         if d.metric is None or not (u.action == A_Y or (a and a.rule)):
-            return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
-        return {"queries": oracles.queries_for(d, positions, i["observation"], u)}
+            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
+        return {"questions": oracles.questions_for(d, positions, i["observation"], u)}
 
     return fill
 
@@ -425,7 +425,7 @@ def filling(d: GameDeclaration) -> Filling:
     }
     fills |= {"advance": advance(d), "raise events": raise_events(d), "ledger rules": None}
     fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
+    fills |= {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit")}
     hooked = (
         d.has_executes

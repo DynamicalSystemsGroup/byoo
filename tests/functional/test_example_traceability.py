@@ -289,7 +289,7 @@ def test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused():
 
 @pytest.mark.parametrize(
     ("block", "out"),
-    [("state check", {"verdict": "permit"}), ("loss inputs", {"queries": [0]})],
+    [("state check", {"verdict": "permit"}), ("loss inputs", {"questions": [0]})],
 )
 def test_a_fill_giving_a_value_of_the_wrong_type_is_refused_at_its_port(block, out):
     f = Trace().filling()

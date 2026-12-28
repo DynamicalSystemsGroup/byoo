@@ -95,8 +95,8 @@ def _checked(
     estimate = rule = losses = None
     parameterised = a is not None and a.kind == "write" and bool(a.values)
     if u.action == A_Y or (a is not None and a.kind == "write" and a.rule and not parameterised):
-        q = run("loss inputs", {**ins, "after": after, **sensed}, {"queries": None})["queries"]
-        raw = binding.binds["oracle calls"]({"queries": q})["raw"]
+        q = run("loss inputs", {**ins, "after": after, **sensed}, {"questions": None})["questions"]
+        raw = binding.binds["oracle calls"]({"questions": q})["raw"]
         out = run("loss evaluation", {"raw": raw}, {"estimate": None, "losses": None})
         estimate, losses = out["estimate"], out["losses"]
         if u.action != A_Y:

@@ -35,6 +35,6 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 0
 hookup_lines: 155
-surface_lines: 0
+adapter_lines: 0
 serves: [held_state, oracle_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11]
 ```

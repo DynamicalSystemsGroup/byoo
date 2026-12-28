@@ -507,7 +507,7 @@ def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so
     oracle_calls = components.oracle_calls((), {})
     q = oracles.Scoped("peek", (oracles.Item(None, None, {}),), {})
     with pytest.raises(LookupError, match="peek"):
-        oracle_calls({"queries": q})
+        oracle_calls({"questions": q})
 
 
 def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_carries_no_rule():
@@ -517,9 +517,9 @@ def test_logical_fa1_a_read_or_an_execute_has_its_as_if_equal_to_its_belief_and_
     view = Action("view", frozenset(), (None,), kind="read", rel=frozenset({"defects"}))
     d = replace(decl, actions=(*decl.actions, view))
     for name in ("consider", "view"):
-        q = oracles.queries_for(d, x["held"].sigma, obs, Act(name, "c2", {"candidates": ()}))
+        q = oracles.questions_for(d, x["held"].sigma, obs, Act(name, "c2", {"candidates": ()}))
         assert q.as_if == q.now  # no case moves and nothing is written (I-2)
-    write = oracles.queries_for(d, x["held"].sigma, obs, Act("take", "c2"))
+    write = oracles.questions_for(d, x["held"].sigma, obs, Act("take", "c2"))
     assert write.as_if != write.now  # the contrast: a write moves the case
     for kind in ("read", "execute"):  # and a rule cannot be carried by either
         with pytest.raises(ValueError, match="no rule"):

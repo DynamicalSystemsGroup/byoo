@@ -18,7 +18,7 @@ events on W-55 and no other block: no oracle result is written as a measurement 
 
 The metric is one filling of the pattern, and :func:`expected_loss` is the first example: for each candidate
 action it returns L-hat and Delta (spec 2.3). The resolution computes the same numbers for an action under a rule, with
-this module's functions (:func:`queries_for`, :func:`estimate`, :func:`rule_verdict`), so the two cannot differ.
+this module's functions (:func:`questions_for`, :func:`estimate`, :func:`rule_verdict`), so the two cannot differ.
 Any class with a metric declares the execute by :func:`consider`, whose hooks default to it.
 """
 
@@ -136,7 +136,9 @@ def base_reads(d: GameDeclaration, positions: Mapping, observation: Mapping) -> 
     return {"tokens": tokens} | ({"positions": dict(positions)} if d.metric.reads_sigma else {})
 
 
-def queries_for(d: GameDeclaration, positions: Mapping, observation: Mapping, u: Act) -> ex.Queries:
+def questions_for(
+    d: GameDeclaration, positions: Mapping, observation: Mapping, u: Act
+) -> ex.Questions:
     """beta_i on the belief and, but for ``a_y``, on the as-if belief: tau_a and the declared write values.
 
     An action that is not a write (a read or an execute) moves no case and writes nothing, so its as-if belief
@@ -152,7 +154,7 @@ def queries_for(d: GameDeclaration, positions: Mapping, observation: Mapping, u:
             as_if = inputs(d, moved, now | declared)
         else:
             as_if = inputs(d, positions, now)
-    return ex.Queries(inputs(d, positions, now), as_if, base_reads(d, positions, observation))
+    return ex.Questions(inputs(d, positions, now), as_if, base_reads(d, positions, observation))
 
 
 def losses_of(d: GameDeclaration, raw: tuple) -> tuple | ex.Ruling:
@@ -231,7 +233,7 @@ def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
                 Item(c if isinstance(c, Act) else None, None, None, None, ex.refused([why]))
             )
             continue
-        q = queries_for(d, ctx.positions, ctx.observation, c)
+        q = questions_for(d, ctx.positions, ctx.observation, c)
         items.append(Item(c, c.case, q.now, q.as_if))
     reads = base_reads(d, ctx.positions, ctx.observation)
     return Scoped(ctx.proposal.action, tuple(items), reads)

@@ -198,7 +198,7 @@ class Watch:
         """The class's filling of byoo's resolution: the metric part null."""
         names = ("intake", "role assignment", "role check", "state check", "advance")
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
-        fills |= {"ledger rules": self.ledger_rules, "loss inputs": NullFill("no query")}
+        fills |= {"ledger rules": self.ledger_rules, "loss inputs": NullFill("no question")}
         fills |= {"loss evaluation": NullFill("none"), "rule check": NullFill("permit")}
         return Filling(b.RESOLUTION, "sensing", fills, ("metric",))
 

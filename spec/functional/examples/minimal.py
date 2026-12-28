@@ -195,7 +195,7 @@ class Review:
         fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "ledger rules": None}
         fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-        fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
+        fills |= {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
         fills |= {"rule check": NullFill("permit")}
         null = ("role", "metric", "ledger")
         return Filling(

@@ -26,6 +26,6 @@ decision: PD-4
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 265
-surface_lines: 0
+adapter_lines: 0
 serves: [verbose_store, ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
 ```

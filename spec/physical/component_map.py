@@ -55,9 +55,9 @@ row(
     "request",
     "block",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="The agent's credential and draft arrive as MCP tool calls (stdio, Streamable HTTP) or the command line",
 )
 row(
@@ -150,7 +150,7 @@ row(
 engine(
     "b-reply",
     "reply",
-    note="The base's reply; the envelope that carries it to a caller is the surface's (surface_seam)",
+    note="The base's reply; the envelope that carries it to a caller is the adapter's (adapter_seam)",
 )
 
 # ---- listing evaluation, stores, the clock fitting ----
@@ -159,9 +159,9 @@ row(
     "listing evaluation",
     "listing",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="Rows reach the caller as the catalogue and the envelope's `listing`; the rows' computation is the core's operations interface (LB13), which no decision estimates",
 )
 row(
@@ -268,9 +268,9 @@ row(
     "W-54",
     "fa1",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="`loss evaluation.processed` to `reply.processed`: the envelope's `processed`",
 )
 row(
@@ -290,9 +290,9 @@ row(
     "CL-5",
     "fa1",
     "via",
-    "surface",
+    "adapter",
     "PD-1",
-    realised_by=["surface_seam"],
+    realised_by=["adapter_seam"],
     note="`listing evaluation.listing` to `reply.listing`: the envelope's `listing`",
 )
 row(
@@ -334,7 +334,7 @@ row(
     "via",
     "core",
     "PD-2",
-    realised_by=["wire_codec", "surface_seam"],
+    realised_by=["wire_codec", "adapter_seam"],
 )
 row(
     "a-rel",
@@ -368,18 +368,18 @@ row(
 
 # ---- physical items with no board id: they trace to a requirement or a handed-on item ----
 row(
-    "surface_seam",
+    "adapter_seam",
     "LR-7",
     "cross",
     "import",
-    "surface",
+    "adapter",
     "PD-1",
     library="mcp",
     range=">=2.4.1,<3",
     licence="MIT",
     reason="2.x speaks the current stateless revision and is the actively released line; 1.x is in maintenance (S1: 3.90 against 2.75 and 2.40)",
     why_not_import="The SDK serves a tool list, but not byoo's catalogue from declarations, the envelope or the outcome mapping; one seam file holds every `mcp` import",
-    surface_lines=550,
+    adapter_lines=550,
     dependency=["mcp", "starlette", "uvicorn"],
     serves=[
         "LR-7",
@@ -413,16 +413,16 @@ row(
     "LR-25",
     "cross",
     "import",
-    "surface",
+    "adapter",
     "PD-2",
     library="pydantic",
     range="as locked with mcp (2.x); not a byoo pin",
     licence="MIT (the package's own metadata, not re-verified here)",
     reason="`TypeAdapter` derives the envelope's one schema from the same dataclasses; pydantic is present with the SDK anyway",
     why_not_import="The lines are the schema builder around `TypeAdapter`; the codec itself is wire_codec",
-    note="The surface imports pydantic directly but declares it only as transitive via mcp (deliberately, since the SDK pins it); whether the surface's pyproject should declare it is a call for the surface package, flagged and not made here",
+    note="The adapter imports pydantic directly but declares it only as transitive via mcp (deliberately, since the SDK pins it); whether the adapter's pyproject should declare it is a call for the adapter package, flagged and not made here",
     dependency=["pydantic"],
-    surface_lines=15,
+    adapter_lines=15,
     serves=["LR-25"],
 )
 row(
@@ -541,10 +541,10 @@ row(
     "LR-16",
     "cross",
     "thin",
-    "surface",
+    "adapter",
     "PD-7",
-    surface_lines=80,
-    why_not_import="The SDK's `TokenVerifier` is only a protocol and stock middleware answers only 401; the surface needs its own `BearerAuthBackend` subclass and an `on_error` for 503",
+    adapter_lines=80,
+    why_not_import="The SDK's `TokenVerifier` is only a protocol and stock middleware answers only 401; the adapter needs its own `BearerAuthBackend` subclass and an `on_error` for 503",
     reason="HTTP path of identify: 401 not verified, 503 authority unreachable (ruling R-J)",
     dependency=["mcp", "starlette"],
 )
@@ -610,7 +610,7 @@ deps = [
         name="mcp",
         range=">=2.4.1,<3",
         licence="MIT",
-        scope="surface",
+        scope="adapter",
         status="added",
         pd="PD-1",
         also_pd=["PD-7"],
@@ -620,7 +620,7 @@ deps = [
         name="starlette",
         range="transitive of mcp",
         licence="BSD-3-Clause (package metadata, not re-verified here)",
-        scope="surface",
+        scope="adapter",
         status="transitive",
         pd="PD-1",
         also_pd=["PD-7"],
@@ -629,7 +629,7 @@ deps = [
         name="uvicorn",
         range="transitive of mcp",
         licence="BSD-3-Clause (package metadata, not re-verified here)",
-        scope="surface",
+        scope="adapter",
         status="transitive",
         pd="PD-1",
     ),
@@ -637,7 +637,7 @@ deps = [
         name="pydantic",
         range="transitive of mcp",
         licence="MIT (package metadata, not re-verified here)",
-        scope="surface",
+        scope="adapter",
         status="transitive",
         pd="PD-2",
     ),
@@ -714,7 +714,7 @@ decisions = {
 }
 core = sum(y["thin_code_lines"] for y in decisions.values())
 hookups = sum(y.get("hookup_lines", 0) for y in decisions.values())
-surface = sum(y.get("surface_lines", 0) for y in decisions.values())
+adapter = sum(y.get("adapter_lines", 0) for y in decisions.values())
 extra = sum(y.get("extra_lines", 0) for y in decisions.values())
 moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
 new_extra = extra - moved
@@ -727,7 +727,7 @@ arith = dict(
     baseline_over_limit=BASE - LIM,
     core_lines_added=core,
     hookup_lines=hookups,
-    surface_lines=surface,
+    adapter_lines=adapter,
     extra_lines_new=new_extra,
     extra_lines_moved=moved,
     extras_counted_total=counted,
@@ -789,7 +789,7 @@ order = [
     "reason",
     "why_not_import",
     "lines",
-    "surface_lines",
+    "adapter_lines",
     "extra_lines",
     "hookup_lines",
     "moved",
@@ -825,7 +825,7 @@ def _n(r):
     return (
         r.get("lines", 0)
         or r.get("hookup_lines", 0)
-        or r.get("surface_lines", 0)
+        or r.get("adapter_lines", 0)
         or r.get("extra_lines", 0)
     )
 
@@ -943,16 +943,16 @@ n_core_rows = sum(1 for r in rows if r.get("lines"))
 n_hookup_rows = sum(1 for r in rows if r.get("hookup_lines"))
 doc = f"""# Component map (WP15-D1)
 
-This file is generated by `spec/physical/component_map.py` (`PYTHONPATH=spec uv run python -m physical.component_map`; `--check` compares) and is never edited by hand; its test is `tests/physical/test_physical_generators.py`.\n\nEvery physical item of byoo's core, surface and extras, derived from the logical records and the decision records PD-1 to PD-10. Nothing here is decided: each figure is taken from a decision's yaml or prose, and a row without a record is a finding. The test `tests/physical/test_physical_component_map.py` checks this file against `notes/mission-2/logical/board.md`, `boundaries.md` section 6, `FA-1.md` section 4, the decisions' yaml and `pyproject.toml` (requirements R-1, R-2, R-3, R-6).
+This file is generated by `spec/physical/component_map.py` (`PYTHONPATH=spec uv run python -m physical.component_map`; `--check` compares) and is never edited by hand; its test is `tests/physical/test_physical_generators.py`.\n\nEvery physical item of byoo's core, adapter and extras, derived from the logical records and the decision records PD-1 to PD-10. Nothing here is decided: each figure is taken from a decision's yaml or prose, and a row without a record is a finding. The test `tests/physical/test_physical_component_map.py` checks this file against `notes/mission-2/logical/board.md`, `boundaries.md` section 6, `FA-1.md` section 4, the decisions' yaml and `pyproject.toml` (requirements R-1, R-2, R-3, R-6).
 
 ## 1. How to read it
 
 - **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor fitting, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `fitting`, `fa1`). Each appears once.
 - **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the role policy and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
-- **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `surface` is `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
+- **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; the ruling of 28 Dec 2026); `adapter` is `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
 - **Record.** The decision, or `default` with its paragraph. A default row is a block whose code no decision estimates: its lines are the kept core or phase 4's rewrite, inside the baseline.
-- **Lines** are estimated code lines (ruling R-O), not measured, and are exactly the decisions' yaml figures: `thin_code_lines` (core), `hookup_lines` (hookups), `surface_lines`, `extra_lines`.
+- **Lines** are estimated code lines (ruling R-O), not measured, and are exactly the decisions' yaml figures: `thin_code_lines` (core), `hookup_lines` (hookups), `adapter_lines`, `extra_lines`.
 
 ## 2. The map
 
@@ -963,7 +963,7 @@ The machine-readable table, with each row's library, range, licence, reason and 
 
 **Rows.** {len(rows)} in all, by location: {", ".join(f"{k} {v}" for k, v in sorted(loc.items()))}. By kind: {", ".join(f"{k} {v}" for k, v in sorted(kinds.items()))}. Rows carrying core lines: {n_core_rows}.
 
-**Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The surface package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
+**Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The adapter package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
 
 **R-12, stated once, per rulings R-O and R-K.** The baseline is the first mission's engine, read at `b19acf7a` (the last state of that engine, before the pruning deleted it), counted by `scripts/count_core.py` at {f(BASE)} lines; the limit is mission R-12's {f(LIM)} lines in `src/byoo` at `5dc1b1a0`. The script counts every `.py` under `src/byoo` (the base, the hookups' modules and the extras' modules alike). All figures are estimated code lines, except the baseline, which is measured. MISSION-3.md R-12 says the core imports no library of a representation, an adapter or a standard tool, so the four hookup rows are not core here (the ACE's call of 28 Dec 2026): the core, the hookups and the extras are shown apart. What the count script counts toward R-12 is the chief engineer's open item; this record states what the script counts and does not rule.
 
@@ -978,7 +978,7 @@ The first mission's engine is already over the limit before any decision adds a 
 | Hookup lines, outside the base (sum of yaml `hookup_lines`: the SQLite and SysML adapters 500, PD-6; the SQLite held state and job stores 155, PD-5) | {f(hookups)} |
 | New extra lines: RDF adapter 170 and MongoDB adapter 120 (PD-6) | {f(new_extra)} |
 | Moved lines, core to the extra `rdf` (PD-8) | {f(moved)} |
-| Surface lines, outside the count (`surface_lines`: PD-1 550, PD-2 15, PD-7 80) | {f(surface)} |
+| Adapter lines, outside the count (`adapter_lines`: PD-1 550, PD-2 15, PD-7 80) | {f(adapter)} |
 
 Each part against the limit, apart (the estimates as the decisions state them; each part alone is below the limit, and the next table adds them to a baseline that has already passed it):
 

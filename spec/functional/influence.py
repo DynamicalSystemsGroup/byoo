@@ -180,7 +180,7 @@ NODES: Mapping[str, Node] = MappingProxyType({
                  ("positions", "observation", "last", "afforded", "reports")),
     "N-11": Node("the role verdict", D, "role check", ("verdict",)),
     "N-12": Node(r"the first stage's verdict, with $\mathrm{Warn}$", D, "state check", ("verdict",)),
-    "N-13": Node("the measure queries", D, "loss inputs", ("queries",)),
+    "N-13": Node("the measure questions", D, "loss inputs", ("questions",)),
     "N-14": Node("the raw measure outputs", D, "oracle calls", ("raw",)),
     "N-15": Node(r"the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$", D, LE, ("estimate",)),
     "N-16": Node(r"the losses $L(\hat x_n)$, for the measurement", D, LE, ("losses",)),

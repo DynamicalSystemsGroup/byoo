@@ -42,7 +42,7 @@ decision: PD-7
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 100
-surface_lines: 80
+adapter_lines: 80
 extra_lines: 0
 serves: [LR-9, LR-10, LR-16, K-3, C-B4.6, WP13-D3, authority_state, identify.credential, identify.actor, identify.verdict]
 ```

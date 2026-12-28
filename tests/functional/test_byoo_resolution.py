@@ -274,7 +274,7 @@ def test_an_owned_slot_is_null_exactly_when_its_owner_is():  # M1, the probe's o
         filling(role_null)
     with pytest.raises(m.NullPartError, match="'role check' is filled, its owner 'C-K1' null"):
         filling(role_null, parts=("role",))
-    metric_null = {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
+    metric_null = {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
     with pytest.raises(m.NullPartError, match="'loss inputs' is null, its owner 'metric' present"):
         filling(metric_null)
     with pytest.raises(m.NullPartError, match="'rule check' is filled, its owner 'C-K4:rule' null"):

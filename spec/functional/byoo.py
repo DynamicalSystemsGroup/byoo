@@ -144,7 +144,7 @@ TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entrie
 _PORT_TYPES = {
     "credential": Credential, "draft": Draft, "proposal": Proposal, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
-    "afforded": Affordance, "reports": Reports, "queries": MeasureInputs, "raw": RawLosses, "estimate": Estimate,
+    "afforded": Affordance, "reports": Reports, "questions": MeasureInputs, "raw": RawLosses, "estimate": Estimate,
     "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
     "held": Held, "held_after": Held, "move_result": MoveResult, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,
@@ -164,9 +164,9 @@ role check | Policy | concrete | proposal roles positions | verdict
     | CON-11 CON-13 CON-14 C-K1 C-B5.8 | fill C-K1
 state check | Policy | concrete | proposal positions observation last afforded | verdict
     | CON-9 CON-10 C-P2 C-K2 C-B5.9 C-B5.12 |
-loss inputs | Policy | concrete | proposal after positions observation | queries
+loss inputs | Policy | concrete | proposal after positions observation | questions
     | CON-15 CON-16 C-K3 C-K4 | fill metric
-oracle calls | Policy | bound | queries | raw | CON-15 C-B2 | fill metric
+oracle calls | Policy | bound | questions | raw | CON-15 C-B2 | fill metric
 loss evaluation | Policy | concrete | raw | estimate losses | CON-15 CON-16 C-P3.3 F-B29 | fill metric
 rule check | Policy | concrete | proposal estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
 decide | Policy | abstract | proposal intake identity role state rule losses | decision
@@ -229,7 +229,7 @@ _INSIDE = (
     ("state check.verdict", "loss inputs.after"),
     ("observation.positions", "loss inputs.positions", "C-K4:binding"),
     ("observation.observation", "loss inputs.observation", "C-K3"),
-    ("loss inputs.queries", "oracle calls.queries"),
+    ("loss inputs.questions", "oracle calls.questions"),
     ("oracle calls.raw", "loss evaluation.raw"),
     ("loss evaluation.estimate", "rule check.estimate", "C-K4:rule"),
     ("loss evaluation.losses", "decide.losses"),
@@ -360,7 +360,7 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
         Its binding, with the role, metric and ledger parts null-filled or dropped.
     """
     fills = {**_CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
+    fills |= {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "ledger rules": None}
     binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)

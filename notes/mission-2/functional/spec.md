@@ -412,8 +412,8 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | observation | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: the constant permit for every verified actor, so $U_R(\alpha, \sigma) = \mathcal U$, even when $\rho(\alpha) = \varnothing$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
 | state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
-| loss inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `queries: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no query | CON-15, CON-16; C-K3; C-K4 |
-| oracle calls | Policy | bound | `queries: MeasureInputs` | `raw: RawLosses` | the instance's oracles $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
+| loss inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `questions: MeasureInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no question | CON-15, CON-16; C-K3; C-K4 |
+| oracle calls | Policy | bound | `questions: MeasureInputs` | `raw: RawLosses` | the instance's oracles $\ell_i$ | null filling: the empty family | CON-15; C-B2 |
 | loss evaluation | Policy | concrete | `raw: RawLosses` | `estimate: Estimate`; `losses: Losses` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each loss reported against its $\varepsilon_i$; `losses` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
 | rule check | Policy | concrete | `proposal: Proposal`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it permits | CON-16; C-K4.3; C-P3.5 |
 | decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `losses: Losses` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
@@ -505,7 +505,7 @@ The wiring rules:
 | W-24 | `state check.verdict` | `loss inputs.after` | Verdict | always |
 | W-25 | `observation.positions` | `loss inputs.positions` | Positions | C-K4, a binding to $\sigma$ |
 | W-26 | `observation.observation` | `loss inputs.observation` | Observation | C-K3 |
-| W-27 | `loss inputs.queries` | `oracle calls.queries` | MeasureInputs | always |
+| W-27 | `loss inputs.questions` | `oracle calls.questions` | MeasureInputs | always |
 | W-28 | `oracle calls.raw` | `loss evaluation.raw` | RawLosses | always |
 | W-29 | `loss evaluation.estimate` | `rule check.estimate` | Estimate | C-K4, a rule |
 | W-30 | `loss evaluation.losses` | `decide.losses` | Losses | always |
@@ -665,7 +665,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observation | `positions`; `observation`; `last`; `afforded`; `reports` |
 | N-11 | the role verdict | deterministic | | role check | `verdict` |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
-| N-13 | the measure queries | deterministic | | loss inputs | `queries` |
+| N-13 | the measure questions | deterministic | | loss inputs | `questions` |
 | N-14 | the raw measure outputs | deterministic; chance if an oracle is not a function of its inputs | | oracle calls | `raw` |
 | N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic | | loss evaluation | `estimate` |
 | N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic | | loss evaluation | `losses` |

@@ -44,6 +44,6 @@ decision: PD-1
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 0
-surface_lines: 550
+adapter_lines: 550
 serves: [LR-7, LR-8, LR-23, LR-26, LR-30, LR-33, 7.3-row-9, 7.3-row-14, WP13-D4, 7.3-row-8, P-4]
 ```

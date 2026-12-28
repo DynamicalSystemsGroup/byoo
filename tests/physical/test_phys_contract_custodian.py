@@ -8,7 +8,7 @@
   actuate writes nothing for it, the verdict alone reaching observation (LR-10), however valid the draft.
 
 The refusal itself ("credential not verified") is produced by the test kit's own ``authority()`` (:mod:`phys_kit`),
-not by spec code, which has no identify: that half of CT-CU-2 guards future bindings (the adapters, the surface) and
+not by spec code, which has no identify: that half of CT-CU-2 guards future bindings (the world adapters, the MCP and command-line adapter) and
 binds to the real authority in phase 4. Its downstream half (observation reads nothing, actuate writes nothing) does
 exercise spec code.
 """
