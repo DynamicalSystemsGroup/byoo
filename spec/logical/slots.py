@@ -31,7 +31,7 @@ body instead of declaring what the base components compute from:
 The allow-list (``ALLOWED_MODULES``, ``ALLOWED_NAMES``): ``__future__``, ``collections.abc``,
 ``functional.examples.*`` as modules; from ``datetime`` the names ``datetime`` and
 ``timedelta``, from ``functools`` ``partial``, from ``types`` ``SimpleNamespace``, from ``functional`` the module
-``base`` and from ``logical`` the modules ``components``, ``declarations`` and ``oracles``, from ``functional.base``
+``base`` and from ``logical`` the modules ``components`` and ``oracles``, from ``functional.base``
 ``Pos`` and from ``logical.declarations`` the declaration constructors and helpers the examples import. A star
 import is a finding. An attribute read off an imported allowed module must be one the examples use
 (``MODULE_ATTRS``), which closes ``components.sys``, ``base.b`` and the like.
@@ -51,7 +51,7 @@ ALLOWED_NAMES = {
     "functools": frozenset({"partial"}),
     "types": frozenset({"SimpleNamespace"}),
     "functional": frozenset({"base"}),
-    "logical": frozenset({"components", "declarations", "oracles"}),
+    "logical": frozenset({"components", "oracles"}),
     "functional.base": frozenset({"Pos"}),
     "logical.declarations": frozenset(
         {"A_Y", "Action", "GameDeclaration", "Condition", "DeclaredReads", "EventKind", "LogRule"}

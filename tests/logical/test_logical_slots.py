@@ -237,3 +237,68 @@ def test_each_module_attribute_entry_has_a_planted_source():
 def test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught(module):
     found = fills_only_slots(BASE + "\n" + MODULE_ATTR_SOURCES[module])
     assert any(f"an attribute of {module} no example uses: Jobs" in f for f in found), found
+
+
+# One planted source per entry of the tables that forbid something: it is a finding of its own kind, and
+# the entry alone makes it one. An attribute read is not a call, so `new_class` is caught by each table apart.
+STRUCTURAL = ("Block", "Wire", "CrossWire", "DataType", "Port", "Resolution", "Filling", "Binding")
+ATTRS = ("model", "byoo", "resolution", "resolve", "new_class", "FunctionType", "CodeType")
+REFLECTING = (
+    "exec",
+    "eval",
+    "compile",
+    "getattr",
+    "setattr",
+    "delattr",
+    "globals",
+    "locals",
+    "vars",
+)
+BUILDING = ("type", "make_dataclass", "__import__", "new_class")
+CALL = "builds a type, reflects or imports dynamically: "
+BANS = {
+    **{f"name {n}": (f"x = {n}\n", f"structural name: {n}") for n in STRUCTURAL},
+    **{f"attribute {a}": (f"x = desk.{a}\n", f"structural attribute: {a}") for a in ATTRS},
+    **{f"reflection {r}": (f"x = {r}()\n", CALL + r) for r in REFLECTING},
+    **{f"call {c}": (f"x = {c}()\n", CALL + c) for c in BUILDING},
+    "alias Rule": (
+        "from logical.declarations import Rule as R\n",
+        "import off the allow-list: from logical.declarations import Rule as R",
+    ),
+    "alias Metric": (
+        "from logical.declarations import Metric as M\n",
+        "import off the allow-list: from logical.declarations import Metric as M",
+    ),
+    "alias Roles": (
+        "from logical.declarations import Roles as P\n",
+        "import off the allow-list: from logical.declarations import Roles as P",
+    ),
+    "Custodian takes no module function": (
+        SNEAKY + "x = components.Custodian(sneaky, None)\n",
+        "sneaky, of the module, is bound to a slot of Custodian",
+    ),
+    "the declarations module is not importable": (
+        "from logical import declarations\n",
+        "import off the allow-list: from logical import declarations",
+    ),
+    "oracle_calls takes no splat": (
+        "x = components.oracle_calls(*desk.measures)\n",
+        "a * splat into oracle_calls",
+    ),
+}
+
+
+def test_each_forbidding_entry_has_a_planted_source():
+    from logical import slots
+
+    assert set(STRUCTURAL) == slots.BANNED_NAMES
+    assert set(ATTRS) == slots.BANNED_ATTRS - slots.BANNED_NAMES
+    assert set(REFLECTING) == slots.REFLECTION
+    assert set(BUILDING) == slots.BANNED_CALLS - slots.REFLECTION
+
+
+@pytest.mark.parametrize("entry", BANS)
+def test_each_forbidding_entry_makes_its_planted_source_a_finding(entry):
+    source, finding = BANS[entry]
+    found = fills_only_slots(BASE + "\n" + source)
+    assert any(finding in f for f in found), found
