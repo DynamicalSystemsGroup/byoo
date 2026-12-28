@@ -122,7 +122,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `PD-8` | LB12, LB3, CN-34, logical.md section 5.1, MISSION-2.md R-12, WP15 scope |
 | `PD-9` | OB5, mcp-image.md P1, RS5 "Options for D-2 and D-4", WP15 scope D-4, the image's base |
 | `PD-10` | LR-42, LR-43, P-1, P-2 |
-| `deployment:instance_process` | PD-1, PD-7, PD-9 |
+| `deployment:deployment_process` | PD-1, PD-7, PD-9 |
 | `deployment:cli_adapter` | PD-1 |
 | `deployment:image_build` | PD-9 |
 | `map:b-request` | request |
@@ -694,7 +694,7 @@ trace:
     - LR-43
     - P-1
     - P-2
-  - id: deployment:instance_process
+  - id: deployment:deployment_process
     traces:
     - PD-1
     - PD-7

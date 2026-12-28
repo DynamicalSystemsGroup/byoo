@@ -153,7 +153,7 @@ Lives behind the image and the volumes: authority, storage, processor host, cloc
 ```yaml
 deployment:
   processes:
-    - id: instance_process
+    - id: deployment_process
       pd: [PD-1, PD-7, PD-9]
       transports: [stdio, http]
       user: 65532
@@ -191,8 +191,8 @@ deployment:
     - {id: rdf, pd: [PD-6, PD-8], brings: [rdflib, pyshacl]}
     - {id: mongo, pd: [PD-6], brings: [pymongo, dnspython]}
   boundaries:
-    - {id: operators, pd: [PD-1, PD-7], hosted_by: [instance_process, cli_adapter], fails: {http_unverified: 401, http_authority_unreachable: 503}}
-    - {id: world, pd: [PD-6], hosted_by: [instance_process], fails: {refused: stale, unreachable: cannot_be_determined}}
+    - {id: operators, pd: [PD-1, PD-7], hosted_by: [deployment_process, cli_adapter], fails: {http_unverified: 401, http_authority_unreachable: 503}}
+    - {id: world, pd: [PD-6], hosted_by: [deployment_process], fails: {refused: stale, unreachable: cannot_be_determined}}
     - {id: command, pd: [PD-1], hosted_by: [image_build], fails: {}}
-    - {id: custodian, pd: [PD-4, PD-5, PD-7, PD-9], hosted_by: [instance_process, state_volume, log_volume, image_build], fails: {divergence: cannot_be_determined}}
+    - {id: custodian, pd: [PD-4, PD-5, PD-7, PD-9], hosted_by: [deployment_process, state_volume, log_volume, image_build], fails: {divergence: cannot_be_determined}}
 ```

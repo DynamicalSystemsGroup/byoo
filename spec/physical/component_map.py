@@ -582,7 +582,7 @@ row(
     "PD-9",
     lines=0,
     why_not_import="A container file of about 40 lines under `deploy/`, not Python and not counted; no import exists for it",
-    reason="Distroless final stage from a slim Python builder, one process per instance (S9: 4.25 against 4.05 and 3.45)",
+    reason="Distroless final stage from a slim Python builder, one process per deployment (S9: 4.25 against 4.05 and 3.45)",
     dependency=["uv"],
     serves=[
         "OB5",

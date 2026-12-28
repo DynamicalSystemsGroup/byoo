@@ -338,7 +338,7 @@ def test_the_not_evaluated_reason_and_the_measurement_case_refusal_default_to_th
     assert with_params.kinds == ("malformed draft",)
 
 
-def test_a_game_declares_the_game_examples_wording_of_both():
+def test_a_game_declares_its_own_not_evaluated_and_measurement_case_wording():
     d = replace(
         lx.review(),
         not_evaluated="the first stage refused the action",

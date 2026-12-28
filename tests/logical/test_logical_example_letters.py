@@ -146,12 +146,12 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="hookup bound", **inst):
+def pair(variant="hookup bound", **settings):
     """The functional office and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
-    old = fx.Office(fx.Letters(**kw), **inst)
-    new = fx.Office(**inst)
+    old = fx.Office(fx.Letters(**kw), **settings)
+    new = fx.Office(**settings)
     return old, bind(old.binding()), new, bind(lx.board(new, lx.letters(**kw)))
 
 
