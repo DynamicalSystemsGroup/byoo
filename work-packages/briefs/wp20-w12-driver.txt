@@ -1,0 +1,259 @@
+RECORD OF THE UNIT'S PHASE A (WP20-W12: `class`, `instance`; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 16:46:35 EST 2026.
+
+Old tree: 7100f85d (dev). Phase A only: no edit of spec/, tests/, the rename list or the records. The scratch files are in scratchpad/w12/ (census.py, tag.py, proto_search.py, maps_draft.txt, dry1.txt, dry2.txt, census.json).
+The census reads the tree TOKEN BY TOKEN (tokenize for .py files; lines for .yaml): a NAME token `class` is the keyword (a NAME token never holds anything else) and is counted out; every other hit is a name, a string, a docstring line, a comment or data.
+The line count of the kept-hits search is the same list read by lines: 783 lines in 106 files under today's rule (the keyword lines included); 213 of them in 48 files hold only the keyword; 570 lines in 99 files hold the word.
+
+================================================================================================================
+1. CENSUS (lines; a line with two hits counts once; the keyword counted out for `class`)
+================================================================================================================
+class:    570 lines in 99 files (spec 227, tests 343), and the keyword alone on 213 more lines in 48 files (spec 133, tests 80).
+  by node kind (tokens: 593 hits on the 570 lines, a line with two tokens of two kinds counts under each; docstring = a hit inside a docstring):
+    docstring 291, string 155, def (a function or test name) 59, name (a variable, a constant, a call's name) 46, comment 26, attribute 8, import 2 (`ClassVar`), param 3, data (yaml) 3.
+instance: 195 lines in 60 files (spec 85, tests 110). docstring 83, string 39, name 44, comment 11, def 14, param 6, attribute 5 (202 tokens on 195 lines). (`isinstance` and `issubclass` are single words and are no hit; no `__class__` or `cls` hit exists in spec/ or tests/.)
+By file and kind: the table at the end of this record (census_table).
+
+================================================================================================================
+2. SENSE TABLES
+================================================================================================================
+CLASS  (rename row: `class` -> `game`; kept: a class of things in the ontology the user brings (Gruber), Python's own `class`)
+  RETIRED, a game as declared -> `game`:  350 lines (spec 148, tests 202) in 81 files. docstring 221, test and function names 53, names 28, strings 24, comments 22, attribute 2.
+     Shapes: 'the class's declarations', 'the full class', 'the minimal class', 'the eligibility class', 'a reduced class', 'class and instance', 'every class with a metric part', 'class function' (the example module's function that builds the declarations),
+     the constants `_CLASS` (functional/byoo.py: the fills of the full class; read as `byoo._CLASS` by logical/resolution.py and 0 tests), `CLASS` (tests/physical/test_phys_contract_command.py: the game's name, 15 lines), `CLASSES` (a dict of games in test_functional_base.py and
+     test_influence_map.py), `ledger_class()` (a helper that returns a GameDeclaration), the declared VALUE `token_reads="class"` ('class-wide', read by components.py, declarations.py, three examples and test_logical_components.py: the value becomes `"game"`), and 53 test names.
+  KEPT, by sense (220 lines in 51 files; the new search would hold one row per file):
+     a. the docstring role `:class:` (Sphinx cross-reference syntax), nothing else on the line: 54 lines (spec 38, tests 16) in 38 files.                                           -> D1
+     b. an outside name: `ClassVar` (typing: spec/functional/model.py, tests/functional/test_functional_base.py), `ast.ClassDef` (6 sites), `new_class`, 'first-class' (spec/physical/trace.py:455): 32 lines.
+     c. Mermaid's own word `class`/`classDef` in the figures' generated text and the names that hold it (spec/functional/diagram.py, figures.py; spec/logical/figures.py `CLASSES`, `_classes`, tests/functional/test_diagram.py, tests/support/seats.py, a regex in test_logical_figures.py): 23 lines.   -> D2
+     d. Python source quoted as text: planted cases of the checkers (tests/logical/test_logical_one_binding.py 24 lines, test_logical_slots.py 9, tests/test_check_vocabulary.py 5, tests/test_no_state_at_import.py 1, ...): 74 lines of strings, and the parametrised ids built from them (31 ids: `[class Sensors:...]`, `[a class]`, `[type() class]`).
+     e. the rename tooling's own quotations and the carve list's classification (tests/scripts/*: `carve_classes`, `CLASSES`, the table header 'Class', `classed`, `IN_CLASS`, the term lists): 13 lines besides the planted strings.   -> D4
+     f. a Python class in prose or in a name: spec/functional/model.py:73,75,99 ('named by its class', 'a subclass', 'gds-core names its classes'); spec/logical/slots.py:12,13,147,245 (the checker bans a class definition; the class an isinstance tests against; the finding 'defines a class:'); `sensor_class` (the parameter that holds
+        a Sensor type, 8 lines of test_logical_binding.py); tests/logical/test_logical_one_binding.py:42,78,436,598 (a class defined in a syntax tree; 'the marker class'; two test names about a planted `class EmulatedWorld`); test_logical_requirements_glossary.py:436 ('the declaration classes' are Python dataclasses);
+        logical_listing_helpers.py:29; test_no_state_at_import.py:10; test_logical_slots.py:47,50: 21 lines.
+     g. spec/physical/replaces.yaml: 3 lines, 'SCAT vault class' (a quoted old audit verdict): kept as quoted.
+  No line is the Gruber sense (a class of things in the user's ontology): none found in spec/ or tests/ (the glossary's *The name* is a record).
+  'a class of faults'-type ordinary English: none found. The words 'class-wide' and 'classed' are the only inflected forms besides 'classes' and the typo `classs` (two test names: 'the classs reading', 'the classs version map', which mean 'the class's').
+
+INSTANCE  (rename row: `instance` -> `deployment`; kept: the glossary's *case* row 'one instance of something to handle', Python's `isinstance`)
+  RETIRED, a game as run (the glossary's *deployment*) -> `deployment`: 168 lines (spec 75, tests 93) in 54 files. docstring 81, names 35, strings 19, test names 13, comments 11, params 5, attributes 4.
+     Shapes: 'the instance's binding', 'The instance, :class:`Board`, binds', 'the functional instance', 'the same instance slots', 'one process per ...' NOT among them (see kept), `_INSTANCE` (functional/byoo.py, read by logical/resolution.py and 2 tests), `INSTANCES`, `instance` (the local that holds one deployment, tests/functional/test_persisting_hookup.py,
+     test_derivation_trials.py, test_logical_persisting_hookup.py, tests/support/hookup.py params), `instance_only` (spec/logical/slots.py: the checker's function), the Binding names `"full instance"`, `"minimal instance"`, `f"{d.name} instance"`, `"instance"` (data; no test or record reads them), the file tests/functional/test_game_instance.py, and 13 test names.
+  KEPT (27 lines in 10 files):
+     a. spec/functional/influence.py `Instance = tuple[str, int, int | None]`, a node of the unrolled influence graph, and the parameter `instance` of `blk` (6 lines): an instance of a node in a graph, ordinary English, not a game's deployment.   -> D3
+     b. spec/functional/evaluate.py:215 'a running instance in which the policies read one state' (1): ordinary English.
+     c. the physical level's process (6 strings `instance_process` of tests/physical/test_physical_deployment.py, 'one process per instance', 'two instances', the test name; spec/physical/component_map.py:585 and trace.py:388,391, 4 lines): a running copy of the service (replicas: 1), and a frozen record's words (MISSION-2.md says 'two instances').   -> D3
+     d. outside: scat-tools' module path `process/instance.py` (tests/scripts/test_count_core.py), `from scat_tools.process import instance` (tests/test_check_vocabulary.py): 2 lines.
+     e. quoted as the subject: the planted data of the kept-hits search (tests/scripts/test_rename_list.py 4 lines), the term list of tests/scripts/rename_list_checks.py (1), the possessive-typo pattern `the instances (?:authority|measures|stores)` of tests/functional/test_functional_glossary.py:86, which guards the records' text until the records units rename it (1).   -> D5
+
+THE SENSE OF 'class' AND 'instance' IS ONE PAIR: in the specification a game is declared by a CLASS (what a game declares: domain, process, roles, metric) and run as an INSTANCE (what binds the slots: authority, adapters, systems, stores). The glossary's table says `class` -> game, `instance` -> deployment, and the row of the
+rename list adds nothing else; every retired-sense line was read, and none has a third sense.
+
+================================================================================================================
+3. THE KEYWORD AND THE WORD (the design of the search; the plants are Phase B's, red first)
+================================================================================================================
+Where: tests/scripts/rename_list_checks.py, `tree_hits` (the one search that the kept-hits table and the vocabulary-side checks read; scripts/check_vocabulary.py is untouched: it reads names from the syntax tree and never sees the keyword).
+How: `git grep` today lists lines (prefilter) and `hits_term` reads each line. The change: `git grep -n` (the line numbers), and for a `.py` file the tokens are read once (`tokenize.generate_tokens` over the working-tree text, cached by path): every NAME token whose string is `class` (`keyword.iskeyword`: a NAME token `class` is
+always the statement's keyword, since `class` is no identifier, and a string, a comment or a docstring is not a NAME token) is blanked in its line (spaces of its length, by its start and end column) BEFORE `segments` reads the line. The word is then read as before, so:
+   `class Foo:`                        -> no hit of `class` (the keyword is blanked; `Foo` holds no term).
+   `class Foo:  # a class of states`    -> a hit (the comment's word).            `class ClassDecl:` -> a hit, by the name `ClassDecl` (and no longer a second reading across the blanked keyword: `class Decl:` is not the run `class decl`).
+   a docstring line `class. Each data type` or `    class declares the same domain` -> a hit (a STRING token: only NAME tokens are blanked), including a docstring line that starts with the word.
+   `x = "class"`, `# the class`, `"classDef a b"` -> hits (string, comment).     `ClassVar`, `ast.ClassDef`, `class_decls`, `classes`, `new_class`, `sensor_class` -> hits (names; the words are class + var, class + def ...).
+   `isinstance(x, Foo)`, `issubclass(a, b)`  -> no hit of `instance` or `class`: one word each (the identifier check's own rule).        `__class__` -> a hit (the words of a dunder are the words; none exists in spec/ or tests/ today: a kept row if one appears), `cls` -> none.
+   a multi-line string that holds the keyword text (planted source `"class Foo:\n pass"`) -> a hit: the keyword inside a string is a STRING token.
+   .yaml, .md and any file that is not .py: read as text, whole lines (no keyword exists there). A .py file that does not tokenise (an error before its last token): its lines are read whole, as today (a fallback; no file in spec/ or tests/ needs it today).
+   an f-string's braces (3.12 tokenises them as NAME tokens): a NAME token `class` cannot occur there (a syntax error), so the rule holds.
+Prototype (scratchpad/w12/proto_search.py): the lines it counts equal the census: class 570 lines in 99 files, instance 195 lines in 60 files; the 213 keyword-only lines drop out, and none of them also holds the word (no line holds both).
+Plants for Phase B (red first against the line-only search): the keyword alone is not a hit; the keyword with a word in a comment, a docstring, a string and a name is; `class Decl:` is not `class decl`; a file that does not tokenise is read whole; a .yaml line with the word hits; `isinstance`/`issubclass` are no hits; `__class__` is a hit;
+the kept-hits count of a planted repository (keyword lines only) is 0 where it was 1 per line.
+The identifier allow table and the terms file: `class` and `instance` are Kind `one sense`: NOT among the 16 terms of scripts/vocabulary-terms.txt (the list is the Kind `every sense` rows and `verbose`), they have no transitional row in scripts/vocabulary-allow.txt (grep: none), and they are checked only by the kept-hits table (they are in rename_list_checks.ONE).
+So: no change to vocabulary-terms.txt or the allow table, except the re-keying of other terms' rows by path where a file moves (see 4); the unit adds the kept rows of `class` and `instance` to the list's 'Kept hits', and from then on the search guards both.
+
+================================================================================================================
+4. COLLISIONS, MOVES, READERS (the renamer's dry run: scratchpad/w12/dry2.txt, the draft maps below)
+================================================================================================================
+Dry run (`sh scratchpad/w12/dry2.sh`): 38 files changed of 142, 142 name tokens, 1 file move, 0 collisions, 0 inflected forms without an entry; strings holding a renamed term, left to the caller: 186 (docstrings 215 lines).
+Names in the tree already: `game` (the example modules `logical.examples.game`, `functional.examples.game`, imported as `game` in tests: 47 tokens; none a local of a scope that gets a `game` from this rename), `GAMES` (tests/scripts/test_documentation_scope.py only), `deployment` (the dict of tests/physical/test_physical_deployment.py, 38 tokens; `DEPLOYMENT` 3 in test_physical_trace.py).
+No new name clashes with them in its own file (the renamer's collision check is per file: 0). A name that the renamer would write wrongly and the maps fix: `ClassDef` (read as an inflected form: `ClassDef=ClassDef`), `an instance` (`an_deployment`: the entry `an instance=a deployment`), the typo `classs` (`classs=games`),
+`sensor_class`, `carve_classes`, `CLASSES` (two files), `_classes`, `IN_CLASS`, `classed`, the two test names of the planted `class EmulatedWorld`, `Instance` and `instance` of influence.py, the two-instance test: kept by exact entries; and one whole name: 'the letters, eligibility and game classes' would read 'game games'.
+MOVED FILE: tests/functional/test_game_instance.py -> tests/functional/test_game_deployment.py (19 tests). Pointers to it: notes/mission-2/functional/requirements.yaml (16 lines of `verified_by` ids), notes/mission-2/functional/README.md (7 lines: `test_game_instance`), the rename list's kept row (`answer`, W6) and 3 id rows (re-key), the allow table: none.
+READERS OF NAMES THAT ARE DATA: `token_reads="class"` (the value): spec/logical/components.py:236, declarations.py:256 (docstring), logical/examples/game.py, minimal.py, tuning.py, tests/logical/test_logical_components.py (251, 374, 385): no record reads the value (the records name the field only).
+  `_CLASS`/`_INSTANCE`: spec/functional/byoo.py, spec/logical/resolution.py (attribute `byoo._CLASS`), tests/functional/test_persisting_hookup.py and test_logical_persisting_hookup.py (`byoo._INSTANCE`): no record.
+  the Binding names `"full instance"`, `"minimal instance"`, `f"{d.name} instance"`, `"instance"`: spec/functional/byoo.py, logical/resolution.py, components.py, tests/functional/test_influence_map.py: no test and no record reads them as strings.
+  renamed test names (61 names, 5 kept by D-entries: 56 renamed) read as strings elsewhere: notes/mission-2/functional/requirements.yaml (10 lines) and .md (generated, 10), notes/mission-2/logical/requirements.yaml (9) and .md (generated, 9), notes/mission-2/logical/README.md (3), notes/mission-2/functional/README.md (2);
+  history, not edited: work-packages/WP20-baseline-ids.txt (49), WP19-final-ids.txt (47), WP19-baseline-ids.txt (36), WP18-kept-battery-ids.txt (36), WP19-carve-list.md (23), two briefs, WP14c/WP14d reviews.
+  generated files that follow a spec string: spec/functional/requirements.py:55 and glossary.py:67 hold the prose 'declared by a class ... supplied by an instance': the generated notes/mission-2/functional/requirements.md and glossary.md are regenerated by their own commands; spec/physical/trace.py (4 class strings) -> notes/mission-2/physical/trace.md regenerated.
+  ids of tests: 19 of the moved file + 604 ids of the 56 renamed tests (parametrised: the reduced-game tests carry the variants); 31 parametrised ids hold the words only in a planted case (kept). The rows are generated.
+RECORDS THAT NAME THE TERMS (prose; the records units' work; counts of lines, `git grep -c -w -i`): class: functional/spec.md 50, architecture/functional.md 31, math-spec.md 30, logical.md 28, functional/glossary.yaml 25, logical/board.md 20, functional/glossary.md 20, couplings.md 19, concept-audit.md 17, test-design.md 17, FA-1.md 15, terms.md 15, ...;
+  instance: functional/spec.md 54, glossary.yaml 26, glossary.md 24, physical/deployment.md 18, architecture/functional.md 16, concept-audit.md 14, board.md 13, requirements.yaml 11, logical.md 11, contracts/surface.md 11, ...
+
+================================================================================================================
+5. THE DRAFT MAPS (persisted: scratchpad/w12/maps_draft.txt; Phase B replays them, with the calls' answers)
+================================================================================================================
+--map "class=game" --map "classes=games" --map "classs=games"
+--map "instance=deployment" --map "instances=deployments" --map "an instance=a deployment"
+--map "ClassDef=ClassDef"
+--map "Instance=Instance" --map "instance=instance@spec/functional/influence.py"
+--map "sensor_class=sensor_class@tests/logical/test_logical_binding.py"
+--map "classed=classed"
+--map "carve_classes=carve_classes@tests/scripts/rename_list_checks.py"
+--map "CLASSES=CLASSES@tests/scripts/test_carve_list.py" --map "CLASSES=CLASSES@spec/logical/figures.py" --map "_classes=_classes@spec/logical/figures.py"
+--map "IN_CLASS=IN_CLASS@tests/scripts/test_rename_tools.py"
+--map "test_a_planted_emulated_world_class_in_the_specification_is_found=test_a_planted_emulated_world_class_in_the_specification_is_found@tests/logical/test_logical_one_binding.py"
+--map "test_a_class_named_emulated_world_is_no_offence_under_support_and_an_offence_in_the_specification=test_a_class_named_emulated_world_is_no_offence_under_support_and_an_offence_in_the_specification@tests/logical/test_logical_one_binding.py"
+--map "test_the_two_instance_rule_and_clock_source_have_gaps=test_the_two_instance_rule_and_clock_source_have_gaps@tests/physical/test_physical_deployment.py"
+--map "test_the_letters_eligibility_and_game_classes_resolutions_pass_gds_core_verification=test_the_letters_eligibility_and_game_examples_resolutions_pass_gds_core_verification@tests/functional/test_byoo_resolution.py"
+  One list for the renamer, the rows and the proof. The most specific entry wins: the words entries are the default; the equal-sided exact names (a capital) and the limited keeps are the exceptions (`CLASSES` and `_classes` kept in spec/logical/figures.py and test_carve_list.py, renamed elsewhere).
+  Result of the dry run: 142 tokens, 38 files, 1 move, 0 collisions. The proof (Phase B) takes the same list plus `--string-map` entries for the mechanical string changes.
+
+================================================================================================================
+6. THE CALLS FOR THE ACE (each with options and the builder's lean)
+================================================================================================================
+D1. The docstring role `:class:` (54 lines in 38 files: a Sphinx cross-reference to a Python class). Is it a hit?
+    (a) YES: the search counts it as a word in a docstring (it is not the keyword), and each file gets one kept row 'the docstring role :class:, cross-reference syntax' (38 rows of one reason).            (b) NO: the search also blanks a `:class:`...`` role, a second syntax exception beside the keyword (about 20 lines, plants for it), and the rows are fewer.
+    (c) change the roles to another form: not for this unit (the docs unit, R-15, decides the docstring style; mkdocstrings takes `[Foo][]`, not roles).
+    LEAN (a): the ACE's rule is only the keyword (syntax); the role is prose in a docstring that the docs unit may rewrite, and a row per file says exactly where it is.
+D2. Mermaid's `class`/`classDef` and the names that hold it (`CLASSES`, `_classes` of spec/logical/figures.py; the generated text of four figure modules; 23 lines): the outside tool's own word.
+    (a) KEEP names and text, kept rows (reason: the Mermaid diagram language's statement).            (b) keep the generated text, rename the two names to `STYLES` and `_styles` (they hold style groups, not games).            (c) rename the names to `KINDS`/`_kinds` (the glossary's word for what code calls a class), text kept.
+    LEAN (a): the names are the Mermaid statements' own words and read beside the literal `classDef` text; `class` in it is not the retired sense, and a rename adds a name the glossary does not decide.
+D3. Two groups of `instance` that are not a game's deployment: (i) `Instance` (a node of the unrolled influence graph, spec/functional/influence.py, 6 lines) and 'a running instance' (evaluate.py:215); (ii) the physical level's process: `instance_process` (tests/physical/test_physical_deployment.py 6 strings; the id is also in
+    notes/mission-2/physical/deployment.md and trace.md as machine-read yaml), 'one process per instance' (the test reads PD-9's prose), 'two instances' (the test reads the FROZEN MISSION-2.md), spec/physical/component_map.py:585 and trace.py:388,391.
+    (a) KEEP both (i) and (ii): ordinary English (an occurrence of a node; a running copy of the service, replicas 1); kept rows with the reasons; the records units decide the prose of deployment.md, and the id `instance_process` stays until they do.
+    (b) KEEP (i); RENAME (ii) `instance_process` -> `deployment_process` (the id by script in deployment.md and trace.md, the test, the strings), keeping only the frozen MISSION-2.md quotation 'two instances'.            (c) rename both: (i) `Instance` -> `Deployment` would be wrong (a node is not a game running): a name by what it holds (`Unrolled`), not decided by the glossary.
+    LEAN (a): the glossary's deployment is 'a game version running on the custodian's facilities'; a container instance is a copy of the service, not that, and a rename of a machine-read id in the physical records belongs to their unit.
+D4. The carve list's classification (tests/scripts: `carve_classes`, `CLASSES`, `classed` in two test names, the table header 'Class' of the history record work-packages/WP19-carve-list.md that the tests read): ordinary English for 'which class a record belongs to'.
+    (a) KEEP: kept rows 'the carve list's own column Class (a history record)'.            (b) rename the code names to `kind` (the PM's rule for new prose) and keep reading the record's header 'Class' (the header cannot change: history).            (c) rename to `game`: wrong.
+    LEAN (a): the names follow a frozen record's column; a rename would hold both words in one function.
+D5. The possessive-typo pattern of tests/functional/test_functional_glossary.py:86, `the instances (?:authority|measures|stores)` (guards the records' text, which still says 'the instance's authority' until the records units): (a) KEEP the pattern until the records units (a kept row, 'the retired word quoted as the subject; the pattern guards records that are not yet renamed');
+    (b) change it to `the deployments ...` now (it then guards nothing in the records today, and the records units must remember the old pattern).            LEAN (a).  Also: `Section 4.8's minimal class` and the like in docstrings quote a records heading ('4.8 The minimal class'): (a) rename them now (the records units rename the heading; for a while the docstring and the heading differ) or (b) keep until then. LEAN (a): the unit renames by sense and the records follow; nothing reads the heading.
+D6. The file tests/functional/test_game_instance.py -> test_game_deployment.py (a move: 19 test ids, 16+7 pointer lines in the records' machine-read yaml and README, the rows re-keyed): (a) MOVE (the file name holds the retired word; W11b moved its `loss` file), (b) keep the name and say it in a kept row (a file name is a name). LEAN (a).
+JUDGEMENT CALLS (the builder's, listed so they are not missed; not for the ACE unless he asks): the value `token_reads="class"` becomes `"game"`, its readers and test names follow; `"full instance"`, `"minimal instance"`, `"instance"`, `f"{d.name} instance"` become `... deployment`;
+  the test name 'the letters, eligibility and game classes' becomes 'the letters, eligibility and game examples' (a whole-name entry, `game games` being no English); the typo `classs` becomes `games` in two names (the possessive reads 'the game's'); 'the class function' (an example module's function that builds its declarations) becomes 'the game function';
+  'class-wide' becomes 'game-wide'; `ledger_class` -> `ledger_game`; `instance_only` -> `deployment_only`; the planted case descriptions that say 'the verbose attribute of an instance' become '... of a deployment'.
+
+================================================================================================================
+7. SIZE AND ORDER OF THE PASSES (Phase B)
+================================================================================================================
+SIZE (the ACE accepted a unit over about 600 lines in advance): by the renamer 142 name tokens in 38 files and 1 move (counted by the tool); by the rule table, by sense, on the strings, docstrings and comments: about 520 lines (class 350 + instance 168 retired-sense lines, of which about 60 are lines the renamer also edits, so about 460 lines of text)
+  in about 85 files; by hand: about 40 lines (a/an, the whole-name test, the possessives, the two docstring sentences that read 'game game' or 'the game's game'); the search change in tests/scripts/rename_list_checks.py about 35 lines and its plants about 90 lines of tests/scripts/test_rename_list.py (these are code and test lines);
+  the records read by a test or a generator, by script: notes/mission-2/functional/requirements.yaml (10 test names, 16 pointers to the moved file), logical/requirements.yaml (9), the two READMEs (about 12 lines), and the generated files regenerated (functional requirements.md and glossary.md, physical trace.md; the logical requirements.md and the figures if their input moves);
+  the rename list: the kept rows (class about 51 rows, instance 10 rows; D1..D5 change the counts), the id rows (about 623 rows generated, chained into earlier rows where an id was renamed before), the re-keyed rows of the moved file. Hand-written lines in all: about 170; script-edited: about 560. The ACE's advance acceptance covers it.
+ORDER: (1) RED: the plants of the keyword-skipping search in tests/scripts/test_rename_list.py, run red against the line-only search (the failures pasted); the recorded count of the old search (783 lines) and of the word (570, 195). (2) the search change, GREEN (the 1,320-hit table of today stays equal: the keyword rule changes no existing row; run `rename_list_checks.py`).
+  (3) the renamer with the maps (the exact-name entries, `@` limits); apply once, report kept. (4) the rule table by sense on strings, docstrings and comments: the protected patterns first (`:class:` and the Mermaid, Python-source, `ClassVar`, `ClassDef`, `new_class` text of the files that quote them, by file and by line for the 21 Python-class prose lines), then `class`->`game`, `classes`->`games`,
+  `class-wide`->`game-wide`, `an instance`->`a deployment`, `instance`->`deployment`, `instances`->`deployments` on the rest, the excluded files named (tests/scripts/*, tests/test_check_vocabulary.py, tests/test_no_state_at_import.py, the planted strings of the two checker tests, the physical process strings, the influence graph's `Instance`); (5) the hand edits (listed);
+  (6) the records by script and the generated files by their own commands, each `--check` exit 0; (7) rows (--collect on the old tree and on the new; --rows with every map), the kept rows by the new search (one row per file and term, a reason each), re-key rows of the moved file; (8) the proof from the repository (run 1 and run 2: the exact deviations: the files with hand edits listed as `@FILE::FUNCTION` entries or the old-tree file replaced), `scripts/check.sh --full` and `--checks`.
+  Each by sense; no retired-sense hit hidden by a kept row; the glossary's words in new prose (the game's declaration, a deployment; not 'class', 'instance').
+R-16: nothing in the first mission's engine (b19acf7a) bears on these renames.
+
+================================================================================================================
+CENSUS TABLE (lines by file; class: KW = the keyword alone (not counted), doc = docstring, str = string, com = comment, def = function or test name, name, attr, par, imp, data)
+================================================================================================================
+file | class: kind=lines ... | instance: kind=lines ...
+spec/functional/base.py | KW=19 doc=2 | -
+spec/functional/byoo.py | KW=24 doc=5 name=3 | doc=3 name=3 str=2
+spec/functional/diagram.py | doc=1 str=4 | -
+spec/functional/evaluate.py | KW=7 doc=3 | doc=2
+spec/functional/examples/eligibility.py | KW=3 doc=7 str=2 | doc=4
+spec/functional/examples/game.py | KW=5 doc=8 | com=1 doc=4 str=1
+spec/functional/examples/letters.py | KW=3 doc=6 | doc=3
+spec/functional/examples/minimal.py | KW=2 doc=6 str=1 | doc=3
+spec/functional/examples/sensing.py | KW=2 doc=7 str=1 | doc=3
+spec/functional/examples/traceability.py | KW=5 doc=8 str=1 | doc=3
+spec/functional/figures.py | doc=1 str=4 | -
+spec/functional/gds_bridge.py | KW=1 doc=1 | -
+spec/functional/glossary.py | str=1 | str=1
+spec/functional/influence.py | KW=6 doc=1 | doc=2 name=5 par=1
+spec/functional/model.py | KW=21 doc=13 imp=1 name=1 str=4 | doc=5 str=2
+spec/functional/requirements.py | str=1 | str=1
+spec/logical/binding.py | KW=1 doc=6 | -
+spec/logical/board.py | KW=1 | -
+spec/logical/clock.py | KW=3 doc=5 | -
+spec/logical/components.py | KW=6 com=1 doc=8 str=1 | doc=2 str=1
+spec/logical/declarations.py | KW=11 doc=18 | doc=4
+spec/logical/examples/eligibility.py | doc=4 str=1 | doc=1
+spec/logical/examples/game.py | doc=4 str=1 | doc=1 str=1
+spec/logical/examples/letters.py | doc=5 | doc=1
+spec/logical/examples/minimal.py | doc=4 str=1 | doc=1
+spec/logical/examples/placement.py | doc=4 | -
+spec/logical/examples/sensing.py | doc=5 | com=1 doc=1
+spec/logical/examples/tank.py | doc=6 | doc=2 str=1
+spec/logical/examples/traceability.py | doc=5 | com=1 doc=1
+spec/logical/examples/tuning.py | doc=4 str=1 | doc=1 str=1
+spec/logical/figures.py | def=1 doc=1 name=5 str=8 | -
+spec/logical/listing.py | doc=1 | doc=1
+spec/logical/oracles.py | KW=7 doc=9 | doc=2
+spec/logical/resolution.py | KW=6 attr=2 doc=7 | attr=2 doc=1 str=2
+spec/logical/slots.py | attr=2 doc=6 str=3 | def=1 doc=2 name=2
+spec/physical/component_map.py | - | str=2
+spec/physical/replaces.yaml | data=3 | -
+spec/physical/trace.py | str=4 | str=3
+tests/functional/test_byoo_resolution.py | com=1 def=3 doc=2 | str=1
+tests/functional/test_derivation_trials.py | def=1 doc=2 | doc=2 name=2 par=2
+tests/functional/test_diagram.py | KW=2 str=8 | -
+tests/functional/test_evaluate_resolution.py | KW=2 com=1 | -
+tests/functional/test_example_eligibility.py | def=4 doc=1 | -
+tests/functional/test_example_letters.py | def=1 doc=1 | -
+tests/functional/test_example_minimal.py | doc=1 | -
+tests/functional/test_example_sensing.py | def=1 doc=1 | -
+tests/functional/test_example_traceability.py | def=1 doc=1 | -
+tests/functional/test_functional_base.py | KW=2 def=3 doc=1 imp=1 name=6 | doc=1 name=6
+tests/functional/test_functional_glossary.py | - | str=1
+tests/functional/test_game_instance.py | com=1 doc=1 | def=1 doc=1
+tests/functional/test_gds_bridge.py | KW=5 | -
+tests/functional/test_influence_map.py | doc=2 name=5 | str=1
+tests/functional/test_model.py | KW=5 def=1 | def=1
+tests/functional/test_persisting_hookup.py | def=1 doc=1 | attr=2 com=1 def=3 doc=1 name=12
+tests/logical/logical_listing_helpers.py | doc=2 | -
+tests/logical/test_logical_binding.py | KW=13 com=2 def=5 doc=4 name=4 par=3 str=1 | com=2 def=1 doc=1
+tests/logical/test_logical_components.py | com=2 def=4 doc=3 name=1 str=3 | doc=1
+tests/logical/test_logical_core.py | def=1 | -
+tests/logical/test_logical_example_eligibility.py | def=2 doc=3 | doc=1
+tests/logical/test_logical_example_game.py | KW=2 def=3 doc=1 | def=3 doc=2
+tests/logical/test_logical_example_letters.py | def=1 doc=2 | doc=1
+tests/logical/test_logical_example_sensing.py | def=1 doc=2 | -
+tests/logical/test_logical_example_traceability.py | def=1 doc=3 | doc=1
+tests/logical/test_logical_fa1_crew_loop.py | KW=3 com=1 def=1 doc=2 | doc=1
+tests/logical/test_logical_fa1_expected_metric.py | KW=1 doc=2 | doc=1
+tests/logical/test_logical_fa1_invariants.py | com=1 def=1 doc=1 | com=1
+tests/logical/test_logical_fa1_listing_rows.py | doc=1 | -
+tests/logical/test_logical_fa1_panel_and_types.py | com=1 def=1 doc=2 | com=1
+tests/logical/test_logical_figures.py | str=1 | -
+tests/logical/test_logical_one_binding.py | KW=1 attr=1 com=1 def=3 str=24 | def=1 name=3 str=2
+tests/logical/test_logical_persisting_hookup.py | def=1 | attr=1 com=1 def=1 doc=1 name=7
+tests/logical/test_logical_placement.py | KW=2 com=3 def=4 doc=11 | com=1 doc=1
+tests/logical/test_logical_reads.py | com=1 | -
+tests/logical/test_logical_records.py | attr=1 def=2 str=2 | -
+tests/logical/test_logical_requirements_glossary.py | attr=1 doc=1 | -
+tests/logical/test_logical_roles_metric_ledger.py | KW=1 doc=2 | -
+tests/logical/test_logical_scoped_context.py | KW=1 | -
+tests/logical/test_logical_slots.py | com=1 str=6 | def=1
+tests/logical/test_logical_time.py | KW=3 com=2 def=1 doc=3 | doc=2
+tests/physical/phys_kit.py | KW=4 doc=10 | doc=2
+tests/physical/test_phys_contract_adapter_base.py | KW=4 doc=2 str=1 | -
+tests/physical/test_phys_contract_command.py | com=1 def=1 doc=2 name=14 | -
+tests/physical/test_phys_contract_world.py | doc=1 | -
+tests/physical/test_phys_example_eligibility.py | KW=1 doc=1 | -
+tests/physical/test_phys_example_jobdesk.py | def=1 doc=2 | -
+tests/physical/test_phys_example_matrix.py | com=1 | -
+tests/physical/test_phys_example_minimal.py | KW=1 def=2 doc=2 | -
+tests/physical/test_phys_example_sensing.py | def=1 doc=2 | -
+tests/physical/test_phys_example_tank.py | KW=1 com=1 def=1 | -
+tests/physical/test_phys_unit_emulated_bind.py | KW=2 | -
+tests/physical/test_physical_component_map.py | KW=1 | -
+tests/physical/test_physical_deployment.py | com=1 | def=1 str=8
+tests/physical/test_physical_staleness_limits.py | KW=2 doc=1 | -
+tests/scripts/rename_list_checks.py | KW=4 attr=1 def=1 doc=3 name=1 str=2 | str=1
+tests/scripts/test_carve_list.py | KW=2 def=2 name=3 str=3 | -
+tests/scripts/test_count_core.py | - | str=1
+tests/scripts/test_documentation_scope.py | KW=2 | -
+tests/scripts/test_pruning_list.py | KW=1 | -
+tests/scripts/test_rename_list.py | str=17 | str=4
+tests/scripts/test_rename_tools.py | com=2 doc=1 name=2 str=12 | -
+tests/scripts/test_vocabulary_identifiers.py | str=8 | -
+tests/support/faults.py | KW=5 doc=2 | -
+tests/support/hookup.py | doc=1 | doc=6 name=1 par=3
+tests/support/seat_figures.py | doc=1 | -
+tests/support/seats.py | KW=4 doc=19 str=4 | doc=1
+tests/support/test_support_seats.py | com=1 def=1 doc=3 | com=1 doc=3
+tests/support/world.py | KW=3 doc=7 | -
+tests/test_check_vocabulary.py | str=5 | str=1
+tests/test_no_state_at_import.py | doc=1 str=1 | -
