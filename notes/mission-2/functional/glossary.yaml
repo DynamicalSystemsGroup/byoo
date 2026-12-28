@@ -15,7 +15,7 @@ sections:
   '2.1': '2.1 The parts'
   '2.2': '2.2 Couplings and cross terms'
   '2.3': '2.3 The losses, the estimate and the measurement'
-  '2.4': '2.4 The raw event log, the verbose mode and the logging rules'
+  '2.4': '2.4 The raw event log, verbose persistence and the logging rules'
   '2.5': '2.5 Roles, permission assignment and attribution'
   '3': '3. Couplings and the interconnection matrix'
   '4': '4. The state transition map'
@@ -1239,7 +1239,7 @@ terms:
     aka: []
     sources: ['C-P3.5']
 
-  # 2.4 The raw event log, the verbose mode and the logging rules
+  # 2.4 The raw event log, verbose persistence and the logging rules
   - id: 'event-kinds'
     term: 'event kinds'
     symbol: 'E'
@@ -1313,19 +1313,19 @@ terms:
     aka: [{name: 'raw event logs (09:53)', in: 'chief engineer''s rulings'}, {name: 'controller event stream', in: 'control theory'}, {name: 'Events', in: 'executable specification (spec/functional)'}]
     sources: ['CON-19', '09:53']
   - id: 'verbose-mode'
-    term: 'verbose mode'
-    symbol: '\chi'
+    term: 'persisting hookup bound'
+    symbol: ''
     type: '$\mathbb B$'
-    meaning: 'When on, every raw event is persisted whole. Set by the instance, on unless turned off; may run in production.'
+    meaning: 'Whether the custodian''s persisting hookup is bound in the instance''s binding, read off the binding and set by no instance. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
     tier: 'bound'
     section: '2.4'
-    aka: [{name: 'debug mode (10:47), renamed verbose (10:48)', in: 'chief engineer''s rulings'}]
+    aka: [{name: 'verbose mode (10:48); debug mode (10:47)', in: 'chief engineer''s rulings'}]
     sources: ['CON-21', '10:47', '10:48']
   - id: 'verbose-store'
     term: 'verbose store'
     symbol: '\mathcal S_\chi'
     type: 'store'
-    meaning: 'Where the verbose mode persists every raw event whole, bound by the instance.'
+    meaning: 'Where verbose persistence persists every raw event whole, bound by the instance: the custodian''s event log.'
     tier: 'bound'
     section: '2.4'
     aka: []
@@ -1334,7 +1334,7 @@ terms:
     term: 'event-triggered recording'
     symbol: 'T'
     type: '$\mathfrak E \to \mathbb B$'
-    meaning: 'The logging rules'' trigger, whether an event''s kind is named. Independent of the verbose mode.'
+    meaning: 'The logging rules'' trigger, whether an event''s kind is named. Independent of verbose persistence.'
     tier: 'abstract'
     section: '2.4'
     aka: [{name: 'logging rules (10:43)', in: 'chief engineer''s rulings'}, {name: 'trigger; logging policy', in: 'byoo records (contracts)'}, {name: 'event-triggered sampling', in: 'control theory'}]
@@ -1716,7 +1716,7 @@ terms:
     term: 'verbose persistence'
     symbol: ''
     type: 'block: ControlAction, bound'
-    meaning: 'Persists every raw event whole to the verbose store while the verbose mode is on.'
+    meaning: 'Persists every raw event whole to the verbose store while a persisting hookup is bound.'
     tier: 'bound'
     section: '4.2'
     aka: []
@@ -1965,7 +1965,7 @@ terms:
     term: 'closed loop'
     symbol: ''
     type: 'concept'
-    meaning: 'The operators'' loop across steps, drawn with request filled by the strategies and reading listings and results, so that information arcs have wires. byoo holds no strategy: real operators close the loop in operation, modelled strategies in simulator mode and in the analysis. Section 4''s step is unchanged.'
+    meaning: 'The operators'' loop across steps, drawn with request filled by the strategies and reading listings and results, so that information arcs have wires. byoo holds no strategy: real operators close the loop in operation, modelled strategies in the analysis and in the examples'' runs. Section 4''s step is unchanged.'
     tier: 'n/a'
     section: '5.2'
     aka: [{name: 'agents as Policy blocks', in: 'WP14b (math-spec.md)'}, {name: 'closed loop', in: 'control theory'}]
@@ -2025,7 +2025,7 @@ terms:
     term: 'strategy'
     symbol: '\pi'
     type: 'histories of listings and results to $\mathcal U \cup \{\varnothing\}$'
-    meaning: 'An actor''s policy, from its history of listings and results to a proposal or none. The operators hold their strategies and byoo never holds one; simulator mode and the analysis model them.'
+    meaning: 'An actor''s policy, from its history of listings and results to a proposal or none. The operators hold their strategies and byoo never holds one; the analysis and the examples'' runs model them.'
     tier: 'n/a'
     section: '6.2'
     aka: [{name: 'strategy', in: 'game theory'}, {name: 'decision rule', in: 'influence diagrams'}, {name: 'agent policy', in: 'control theory'}]

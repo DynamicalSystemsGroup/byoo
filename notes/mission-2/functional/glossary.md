@@ -174,7 +174,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | descent condition | $\mathrm{rule}$ | partial map $A \to \mathcal R$ | concrete | Which actions need an estimate, and the rule their estimate must pass. | improvement rule; process–metric coupling (byoo records (contracts)) | C-K4.3 |
 | weighting | $\nu$ | $\mathbb R_{\ge 0}^{m}$ | concrete | The weights of a directional rule, declared with each action's rule. |  | C-P3.5 |
 
-## 2.4 The raw event log, the verbose mode and the logging rules
+## 2.4 The raw event log, verbose persistence and the logging rules
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
@@ -186,9 +186,9 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | event | $e$ | $\mathfrak E$ | bound | One event. |  | C-B3 |
 | event kind of | $\mathrm{kind}$ | $\mathfrak E \to E$ | abstract | An event's kind. |  | C-B3 |
 | raw event log | $\mathcal E$ | for each $n$, a finite subset of $\mathfrak E$ | bound | E_n is every event step n raises, byoo's record of its own behaviour before any filter. Always raised. | raw event logs (09:53) (chief engineer's rulings); controller event stream (control theory); Events (executable specification (spec/functional)) | CON-19, 09:53 |
-| verbose mode | $\chi$ | $\mathbb B$ | bound | When on, every raw event is persisted whole. Set by the instance, on unless turned off; may run in production. | debug mode (10:47), renamed verbose (10:48) (chief engineer's rulings) | CON-21, 10:47, 10:48 |
-| verbose store | $\mathcal S_\chi$ | store | bound | Where the verbose mode persists every raw event whole, bound by the instance. |  | CON-21, 10:47 |
-| event-triggered recording | $T$ | $\mathfrak E \to \mathbb B$ | abstract | The logging rules' trigger, whether an event's kind is named. Independent of the verbose mode. | logging rules (10:43) (chief engineer's rulings); trigger; logging policy (byoo records (contracts)); event-triggered sampling (control theory) | C-P4.1, CON-19 |
+| persisting hookup bound |  | $\mathbb B$ | bound | Whether the custodian's persisting hookup is bound in the instance's binding, read off the binding and set by no instance. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production. | verbose mode (10:48); debug mode (10:47) (chief engineer's rulings) | CON-21, 10:47, 10:48 |
+| verbose store | $\mathcal S_\chi$ | store | bound | Where verbose persistence persists every raw event whole, bound by the instance: the custodian's event log. |  | CON-21, 10:47 |
+| event-triggered recording | $T$ | $\mathfrak E \to \mathbb B$ | abstract | The logging rules' trigger, whether an event's kind is named. Independent of verbose persistence. | logging rules (10:43) (chief engineer's rulings); trigger; logging policy (byoo records (contracts)); event-triggered sampling (control theory) | C-P4.1, CON-19 |
 | process triggering kinds | $N_P$ | subset of $E_P$ | concrete | The process event kinds the logging rules name, through the process–logging coupling. | triggers through C-K5 (byoo records (contracts)) | C-P4.2, C-K5 |
 | domain triggering kinds | $N_D$ | subset of $E_D$ | concrete | The domain event kinds the logging rules name, through the domain–logging coupling. | triggers through C-K6 (byoo records (contracts)) | C-P4.2, C-K6 |
 | base triggering kinds | $N_B$ | subset of $E_B$ | concrete | The base's own event kinds the logging policy names directly. | base events named by the policy (byoo records (contracts)) | C-P4.2, CA 2.4 |
@@ -253,7 +253,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | land |  | block: Mechanism, bound | bound | On a permit, the stale test and the writes the systems apply; on every path, outside change. Gives the answer and the next domain state. | landing (byoo records (contracts)) | C-B5.14, C-B1.7, CON-5 |
 | advance |  | block: Mechanism, concrete | concrete | Moves the case's position at a landing, and writes the measured losses when the measurement lands. |  | C-B5.16, CON-16 |
 | raise events |  | block: ControlAction, concrete | concrete | Raises the step's raw events on every path, whatever the class declares, the domain's among them from the outside changes observe reports. | raw event log (WP14b (math-spec.md)) | C-B3, CON-18, CON-20 |
-| verbose persistence |  | block: ControlAction, bound | bound | Persists every raw event whole to the verbose store while the verbose mode is on. |  | CON-21, 10:47, 10:48 |
+| verbose persistence |  | block: ControlAction, bound | bound | Persists every raw event whole to the verbose store while a persisting hookup is bound. |  | CON-21, 10:47, 10:48 |
 | logging rules |  | block: ControlAction, concrete | concrete | Applies the trigger and the log map to the raw events, passing each triggered event with its payload. | logging policy (WP14b (math-spec.md)) | C-P4, C-K5, C-K6, CON-19 |
 | logging pipeline |  | block: ControlAction, bound | bound | Forms each entry with its envelope and hash and appends it to the instance's stores. | logging pipeline (WP14b (math-spec.md)) | C-B3, CON-19 |
 | reply |  | block: ControlAction, abstract | abstract | Forms the typed result or refusal returned to the caller. | typed result (byoo records (contracts)) | C-B5.11, C-B5.18, CON-8 |
@@ -328,7 +328,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
 | information arc |  | concept | n/a | An arc into a decision node: what its owner knows when it chooses. Here from the actor's listings, of the same or earlier indices, and from the results of its own earlier proposals. | information arc (influence diagrams); information structure (game theory) | CON-8, 09:40 |
-| closed loop |  | concept | n/a | The operators' loop across steps, drawn with request filled by the strategies and reading listings and results, so that information arcs have wires. byoo holds no strategy: real operators close the loop in operation, modelled strategies in simulator mode and in the analysis. Section 4's step is unchanged. | agents as Policy blocks (WP14b (math-spec.md)); closed loop (control theory) | CON-2, 09:05 |
+| closed loop |  | concept | n/a | The operators' loop across steps, drawn with request filled by the strategies and reading listings and results, so that information arcs have wires. byoo holds no strategy: real operators close the loop in operation, modelled strategies in the analysis and in the examples' runs. Section 4's step is unchanged. | agents as Policy blocks (WP14b (math-spec.md)); closed loop (control theory) | CON-2, 09:05 |
 | listing evaluation |  | Policy block, on the actor plate | bound | The act's blocks intake to rule check, run for every candidate row on the state carried in and stopping before decide. Outputs a Listing carrying the actor's information set. | listing operation (byoo records (contracts)) | C-B5.3, C-B5.4 |
 | initial condition |  | source of the closed-loop DAG | n/a | Carries the initial state into step 0 on the world and held carries. | initial state (control theory) | CON-24 |
 | closed-loop DAG | $\mathcal H$ | directed acyclic graph of blocks and wires | n/a | Section 4's step unrolled along the cross-step wires, with the initial condition, listing evaluation and the closed-loop wires CL-1 to CL-4. |  | CON-25, 09:05 |
@@ -349,7 +349,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 
 | Term | Symbol | Type | Tier | Meaning | Also known as | Sources |
 |---|---|---|---|---|---|---|
-| strategy | $\pi$ | histories of listings and results to $\mathcal U \cup \{\varnothing\}$ | n/a | An actor's policy, from its history of listings and results to a proposal or none. The operators hold their strategies and byoo never holds one; simulator mode and the analysis model them. | strategy (game theory); decision rule (influence diagrams); agent policy (control theory) | CON-2, CON-8, 09:40 |
+| strategy | $\pi$ | histories of listings and results to $\mathcal U \cup \{\varnothing\}$ | n/a | An actor's policy, from its history of listings and results to a proposal or none. The operators hold their strategies and byoo never holds one; the analysis and the examples' runs model them. | strategy (game theory); decision rule (influence diagrams); agent policy (control theory) | CON-2, CON-8, 09:40 |
 
 ## 6.3 The potential function
 
