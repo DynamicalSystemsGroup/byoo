@@ -1375,6 +1375,14 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[Custodian takes no module function]` |
 | W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[the declarations module is not importable]` |
 | W9b | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[oracle_calls takes no splat]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[a structural name read as an attribute]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[a bare name of a banned call]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[a structural name from an allowed module]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias board from an allowed module]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias Custodian from an allowed module]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_forbidding_entry_makes_its_planted_source_a_finding[alias oracle_calls from an allowed module]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_bare_type_is_not_a_structural_name` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_a_measure_passed_straight_to_oracle_calls_is_placed` |
 | W10 | re-id'd | `tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance` | `tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range` |
 | W10 | re-id'd | `tests/test_check_vocabulary.py::test_imports_of_a_pairing_or_of_the_domain_from_the_process_are_hits` | `tests/test_check_vocabulary.py::test_imports_of_a_world_model_and_rules_or_of_the_domain_from_the_process_are_hits` |
 | W10 | re-id'd | `tests/test_check_vocabulary.py::test_the_base_imports_none_of_the_pairings_or_entries[scat_tools]` | `tests/test_check_vocabulary.py::test_the_base_imports_none_of_the_world_models_and_rules_or_entries[scat_tools]` |

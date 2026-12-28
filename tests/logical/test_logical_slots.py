@@ -240,7 +240,7 @@ def test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught(modul
 
 
 # One planted source per entry of the tables that forbid something: it is a finding of its own kind, and
-# the entry alone makes it one. An attribute read is not a call, so `new_class` is caught by each table apart.
+# the entry alone makes it one. An attribute read is not a call, so `new_class` is caught by each table separately.
 STRUCTURAL = ("Block", "Wire", "CrossWire", "DataType", "Port", "Resolution", "Filling", "Binding")
 ATTRS = ("model", "byoo", "resolution", "resolve", "new_class", "FunctionType", "CodeType")
 REFLECTING = (
@@ -259,6 +259,19 @@ CALL = "builds a type, reflects or imports dynamically: "
 BANS = {
     **{f"name {n}": (f"x = {n}\n", f"structural name: {n}") for n in STRUCTURAL},
     **{f"attribute {a}": (f"x = desk.{a}\n", f"structural attribute: {a}") for a in ATTRS},
+    "a structural name read as an attribute": ("x = desk.Wire\n", "structural attribute: Wire"),
+    "a bare name of a banned call": ("f = getattr\n", "structural name: getattr"),
+    "a structural name from an allowed module": (
+        "from functional.examples.minimal import Block\n",
+        "import off the allow-list: from functional.examples.minimal import Block",
+    ),
+    **{
+        f"alias {n} from an allowed module": (
+            f"from functional.examples.minimal import {n} as b\n",
+            f"import off the allow-list: from functional.examples.minimal import {n} as b",
+        )
+        for n in ("board", "Custodian", "oracle_calls")
+    },
     **{f"reflection {r}": (f"x = {r}()\n", CALL + r) for r in REFLECTING},
     **{f"call {c}": (f"x = {c}()\n", CALL + c) for c in BUILDING},
     "alias Rule": (
@@ -302,3 +315,12 @@ def test_each_forbidding_entry_makes_its_planted_source_a_finding(entry):
     source, finding = BANS[entry]
     found = fills_only_slots(BASE + "\n" + source)
     assert any(finding in f for f in found), found
+
+
+def test_a_bare_type_is_not_a_structural_name():
+    assert fills_only_slots(BASE + "\nx = type\n") == []
+
+
+def test_a_measure_passed_straight_to_oracle_calls_is_placed():
+    ok = "def count(c):\n    return 1\n\n\nx = components.oracle_calls(count)\n"
+    assert fills_only_slots(BASE + "\n" + ok) == []
