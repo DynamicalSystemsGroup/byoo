@@ -460,8 +460,8 @@ def thinker(decl=None, bind=keep):
     """A fresh office and the board of ``decl`` over it, with the process hook of ``peek`` bound."""
     office = Office()
     binding = bind(lx.board(office, decl or thinking()), office)
-    oracles = components.oracle_calls(office.oracles, PROCESSES)
-    return office, replace(binding, binds={**binding.binds, "oracle calls": oracles})
+    oracle_calls = components.oracle_calls(office.oracles, PROCESSES)
+    return office, replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
 
 
 def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None, bind=keep):

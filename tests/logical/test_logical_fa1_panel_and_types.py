@@ -186,8 +186,8 @@ def desk_with(executes: bool):
     binding = minimal_ex.board(desk_fx.Desk(decl))
     if executes:
         process = {"peek": lambda sc: tuple("seen" for _ in sc.items)}
-        oracles = components.oracle_calls((), process)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+        oracle_calls = components.oracle_calls((), process)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     return decl, binding
 
 

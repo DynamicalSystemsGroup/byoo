@@ -50,8 +50,8 @@ def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
     decl = declared(nu, extra)
     binding = lx.board(floor, decl)
     if hosted:
-        oracles = components.oracle_calls(lx.ORACLES, hosted)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+        oracle_calls = components.oracle_calls(lx.ORACLES, hosted)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     return floor, decl, binding, Evaluator(binding, **BASE)
 
 
@@ -276,7 +276,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     assert v["actuate.move_result"] == fx.MoveResult("no write", ())
 
 
-def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
+def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_processor():
     ran, by_metric = [], processors.metric_process(lx.ORACLES)
     _, _, _, ev = machine(hosted={"consider": lambda s: ran.append(s) or by_metric(s)})
     x = at_what_if(ev)

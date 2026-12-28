@@ -166,8 +166,8 @@ def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_t
     post = Post()
     binding = lx.board(post, reading(consider))
     process = {"consider": lambda scoped: tuple(("seen", it.now) for it in scoped.items)}
-    oracles = components.oracle_calls((), process)
-    binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
+    oracle_calls = components.oracle_calls((), process)
+    binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     ev = Evaluator(binding, **BASE)
     x = x0(a=30.0)
     for before in (x, ev.resolve(x, ask("flag"))[0]):
