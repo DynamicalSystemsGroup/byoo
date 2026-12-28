@@ -365,7 +365,7 @@ terms:
   - id: 'seat-view'
     term: 'seat view'
     symbol: '\mathrm{View}'
-    meaning: 'A seat''s knobs, live knobs, procedures and panel at a stage, a function of the class alone; an actor holding several roles has the union of its roles'' views.'
+    meaning: 'A seat''s knobs, live knobs, procedures and panel at a stage, a function of the class alone; an actor holding several roles has the union of its roles'' views. It is documentation, not a part of the architecture: a generator in `tests/support/` makes it.'
     aka: []
     sources: ['crew-stations.md 2.2', 'R-7']
     overlaps: [{with: 'role', how: 'specialises'}]
@@ -382,7 +382,7 @@ terms:
   - id: 'simulator-binding'
     term: 'simulator binding'
     symbol: ''
-    meaning: 'A binding of the slots to an emulated world: the plant supplying the disturbance, apart from the sensors, so that a sensor can be faulted alone. Every battery binding is marked simulator.'
+    meaning: 'Retired. There is one binding, `bind` (see fitting), whatever fills the slots: over a real system the class and the binding are the same, and only the filling differs, so a binding carries neither a mode nor a seal. An emulated world is test support, a tool of the tests and the examples (see emulated world).'
     aka: ['simulator mode']
     sources: ['crew-stations.md 8', '17:46', '18:13']
     overlaps: []
@@ -398,7 +398,7 @@ terms:
   - id: 'emulated-world'
     term: 'emulated world'
     symbol: ''
-    meaning: 'The plant a test binds in place of the real systems: the true state with a token per record, supplying the outside change apart from the sensors. The battery''s emulated world (`emulated_world`) drifts and departs from the declared writes by default; the plain plant is exact.'
+    meaning: 'A tool of the tests and of the examples (`tests/support/` and each example''s own), not a component of byoo: the true state of the world with a token per record, supplying sensors and actuators with dynamics and faults, and the outside change apart from the sensors. It fills the binding''s slots like any other filling. The test support''s `emulated_world` drifts and departs from the declared writes by default; with neither it is exact.'
     aka: []
     sources: ['crew-stations.md 8', '18:13', '23:30']
     overlaps: [{with: 'world', how: 'specialises'}]
@@ -406,7 +406,7 @@ terms:
   - id: 'battery'
     term: 'battery'
     symbol: ''
-    meaning: 'A set of simulator-bound runs of one class over an emulated world, each returning analysis data, directly or through a later execute; the crew-in-the-loop battery uses the drifting, departing emulated world.'
+    meaning: 'A set of runs of one class bound over an emulated world, each returning analysis data, directly or through a later execute; the crew-in-the-loop battery uses the drifting, departing emulated world.'
     aka: []
     sources: ['FA-1.md 1.3', 'crew-stations.md 8', '18:20']
     overlaps: []
