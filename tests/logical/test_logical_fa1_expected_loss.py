@@ -50,8 +50,8 @@ def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
     decl = declared(nu, extra)
     binding = lx.board(floor, decl)
     if hosted:
-        measure_calls = components.measure_calls(lx.MEASURES, hosted)
-        binding = replace(binding, binds={**binding.binds, "measure calls": measure_calls})
+        oracle_calls = components.oracle_calls(lx.MEASURES, hosted)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     return floor, decl, binding, Evaluator(binding, **BASE)
 
 
@@ -502,7 +502,7 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in
 
 
 def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so():
-    ask_it = components.measure_calls((), {})
+    ask_it = components.oracle_calls((), {})
     q = oracles.Scoped("peek", (oracles.Item(None, None, {}),), {})
     with pytest.raises(LookupError, match="peek"):
         ask_it({"queries": q})

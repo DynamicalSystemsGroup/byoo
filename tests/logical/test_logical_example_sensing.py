@@ -111,7 +111,7 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
     _, ob, _, nb = pair(keep)
     assert {b.name for b in ob.reduce().blocks} <= {b.name for b in nb.reduce().blocks}
     assert nb.nulls == ob.nulls
-    assert {"loss inputs", "measure calls", "loss evaluation", "rule check"} <= nb.folded
+    assert {"loss inputs", "oracle calls", "loss evaluation", "rule check"} <= nb.folded
 
 
 def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
@@ -166,8 +166,8 @@ def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_t
     post = Post()
     binding = lx.board(post, reading(consider))
     process = {"consider": lambda scoped: tuple(("seen", it.now) for it in scoped.items)}
-    measure_calls = components.measure_calls((), process)
-    binding = replace(binding, binds={**binding.binds, "measure calls": measure_calls})
+    oracle_calls = components.oracle_calls((), process)
+    binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
     ev = Evaluator(binding, **BASE)
     x = x0(a=30.0)
     for before in (x, ev.resolve(x, ask("flag"))[0]):

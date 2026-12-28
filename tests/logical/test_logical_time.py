@@ -123,7 +123,7 @@ class Run:
                 supply=lambda plant, case, action, params: {"entered_at": self.clock.instant()},
             ),
             components.Custodian(self.yard.identify, self.yard.persist, self.yard.logging_pipeline),
-            oracles=components.measure_calls(self.yard.measures),
+            oracle_calls=components.oracle_calls(self.yard.measures),
         )
         self.ev = Evaluator(self.binding, **BASE)
         self.x = {"world": {}, "held": HeldState({CASE: None})}

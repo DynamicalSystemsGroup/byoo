@@ -210,7 +210,7 @@ def measured(decl):
         decl,
         sensors=sense,
         actuators=actuate,
-        oracles=components.measure_calls((shortfall,)),
+        oracle_calls=components.oracle_calls((shortfall,)),
         custodian=components.Custodian(desk.identify, desk.persist),
     )
 
@@ -311,7 +311,7 @@ def metric_board(decl):
             decl,
             sensors=desk.observation,
             actuators=desk.actuate,
-            oracles=components.measure_calls((shortfall,)),
+            oracle_calls=components.oracle_calls((shortfall,)),
             custodian=components.Custodian(desk.identify, desk.persist),
         ),
         **BASE,

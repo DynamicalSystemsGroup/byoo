@@ -196,7 +196,7 @@ def test_the_reduced_queries_carry_the_base_form_and_the_same_measure_values():
     assert now[0]["c1"]["σ"].stage == "queued" and as_if[0]["c1"]["σ"].stage == "doing"
     assert now[2]["c3"] == {"defects": 1}
     assert (
-        tuple(v["measure calls.raw"].now) == (9, 0, 2)
+        tuple(v["oracle calls.raw"].now) == (9, 0, 2)
         and reads == v["loss evaluation.estimate"].reads
     )
 

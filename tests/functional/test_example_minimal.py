@@ -206,7 +206,7 @@ def test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
 
 def test_the_measurement_does_not_exist_with_a_null_metric():
     binding = Desk().binding()
-    assert {"loss inputs", "measure calls", "loss evaluation", "rule check"} <= binding.folded
+    assert {"loss inputs", "oracle calls", "loss evaluation", "rule check"} <= binding.folded
     resolution = binding.reduce()
     assert byoo.WIRES["W-20"] not in resolution.wires and byoo.WIRES["W-30"] not in resolution.wires
     r = play(Desk(), [("ana", "a_y", None, {})])

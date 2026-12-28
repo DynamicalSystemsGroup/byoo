@@ -45,8 +45,8 @@ class Rig:
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, None, pipe)
         custodian = self.stamper.custodian(custodian) if pipe else custodian
-        oracles = components.measure_calls(tuple(measures)) if decl.metric else None
-        self.binding = emulated_bind(decl, sensing, act, custodian, oracles=oracles)
+        oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
+        self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)
         self.ev = Evaluator(self.binding, **BASE)
         self.x = {"world": self.plant.snapshot(), "held": HeldState({"c1": Pos(stage)})}
 

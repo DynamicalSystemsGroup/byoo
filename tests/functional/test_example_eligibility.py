@@ -245,7 +245,7 @@ def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class():
     ("block", "out"),
     [
         ("role assignment", {"roles": {"none"}}),  # a set, not a frozenset
-        ("measure calls", {"raw": [0]}),
+        ("oracle calls", {"raw": [0]}),
     ],
 )
 def test_a_fill_giving_a_wrong_type_is_refused_at_its_port_for_the_eligibility_class(block, out):

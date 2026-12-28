@@ -24,7 +24,6 @@ BLOCKS = {b.name: b for b in byoo.BLOCKS}
 RETIRED = {
     "land": "actuate",
     "observe": "observation",
-    "oracle calls": "measure calls",
 }  # the frozen trial records are not edited: they name the block as it was called
 RETIRED_PORTS = {"answer": "move_result"}  # a port, and a type, as the trials called them
 RETIRED_TYPES = {"Answer": "MoveResult", "OracleInputs": "MeasureInputs"}

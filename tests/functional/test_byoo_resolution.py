@@ -254,7 +254,7 @@ def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
         "role assignment",
         "role check",
         "loss inputs",
-        "measure calls",
+        "oracle calls",
         "loss evaluation",
         "rule check",
     }
@@ -282,7 +282,7 @@ def test_an_owned_slot_is_null_exactly_when_its_owner_is():  # M1, the probe's o
     with pytest.raises(m.NullPartError, match="'role check' is filled, its owner 'C-K1' null"):
         filling(couplings=("C-K1",))
     metric = filling(metric_null | {"rule check": NullFill("permit")}, parts=("metric",))
-    with pytest.raises(m.NullPartError, match="'measure calls' is filled, its owner 'metric' null"):
+    with pytest.raises(m.NullPartError, match="'oracle calls' is filled, its owner 'metric' null"):
         m.Binding(metric, "bad", byoo.full().binds)
     with pytest.raises(m.DeclarationError, match="null parts and couplings must be collections"):
         filling(couplings="C-K2")
