@@ -156,12 +156,12 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | oracle calls | block | custodian | the hosted processors |
 | oracle calls.queries | port | custodian | the inputs to the oracles |
 | oracle calls.raw | port | custodian | each oracle's raw output |
-| land | block | world | the actuators |
-| land.decision | port | world | the permit |
-| land.disturbance | port | world | the disturbance, which only land takes |
-| land.held | port | world | positions for the stale test |
-| land.world | port | world | the systems' state in and out, by handle |
-| land.answer | port | world | the actuators' answer |
+| actuate | block | world | the actuators |
+| actuate.decision | port | world | the permit |
+| actuate.disturbance | port | world | the disturbance, which only land takes |
+| actuate.held | port | world | positions for the stale test |
+| actuate.world | port | world | the systems' state in and out, by handle |
+| actuate.answer | port | world | the actuators' answer |
 | verbose persistence | block | custodian | the storage fitting, the persisting hookup |
 | verbose persistence.events | port | custodian | the raw events |
 | verbose persistence.entries | port | custodian | the append outcome |
@@ -208,12 +208,12 @@ items:
   - {item: oracle calls, kind: block, boundary: custodian}
   - {item: oracle calls.queries, kind: port, boundary: custodian}
   - {item: oracle calls.raw, kind: port, boundary: custodian}
-  - {item: land, kind: block, boundary: world}
-  - {item: land.decision, kind: port, boundary: world}
-  - {item: land.disturbance, kind: port, boundary: world}
-  - {item: land.held, kind: port, boundary: world}
-  - {item: land.world, kind: port, boundary: world}
-  - {item: land.answer, kind: port, boundary: world}
+  - {item: actuate, kind: block, boundary: world}
+  - {item: actuate.decision, kind: port, boundary: world}
+  - {item: actuate.disturbance, kind: port, boundary: world}
+  - {item: actuate.held, kind: port, boundary: world}
+  - {item: actuate.world, kind: port, boundary: world}
+  - {item: actuate.answer, kind: port, boundary: world}
   - {item: verbose persistence, kind: block, boundary: custodian}
   - {item: verbose persistence.events, kind: port, boundary: custodian}
   - {item: verbose persistence.entries, kind: port, boundary: custodian}

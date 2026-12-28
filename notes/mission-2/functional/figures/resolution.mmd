@@ -13,7 +13,7 @@ flowchart LR
     b10["loss evaluation<br/>Policy · concrete"]
     b11["rule check<br/>Policy · concrete"]
     b12["decide<br/>Policy · abstract"]
-    b13[["land<br/>Mechanism · bound"]]
+    b13[["actuate<br/>Mechanism · bound"]]
     b14[["advance<br/>Mechanism · concrete"]]
     b15{{"raise events<br/>ControlAction · concrete"}}
     b16{{"verbose persistence<br/>ControlAction · bound · nullable"}}
@@ -68,7 +68,7 @@ flowchart LR
     b17 -- "payloads → payloads: Payloads" --> b18
     b5 -- "reports → reports: Reports" --> b15
     subgraph prev ["resolution n−1"]
-        p0["land<br/>previous resolution"]
+        p0["actuate<br/>previous resolution"]
         p1["advance<br/>previous resolution"]
     end
     p0 -. "world: world → world: World" .-> b5

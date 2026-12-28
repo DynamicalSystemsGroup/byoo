@@ -207,8 +207,8 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
-      - tests/logical/test_logical_core.py::test_w3_land_is_reached_by_a_decision_from_decide_alone
-      - tests/logical/test_logical_records.py::test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_observe_by_its_verdict_alone
+      - tests/logical/test_logical_core.py::test_w3_actuate_is_reached_by_a_decision_from_decide_alone
+      - tests/logical/test_logical_records.py::test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone
     status: tested
   - id: LR-11
     statement: >-
@@ -218,7 +218,7 @@ requirements:
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_w1_only_observe_and_land_have_a_world_port
+      - tests/logical/test_logical_core.py::test_w1_only_observe_and_actuate_have_a_world_port
     status: tested
   - id: LR-12
     statement: >-
@@ -228,7 +228,7 @@ requirements:
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_w2_the_disturbance_enters_land_alone
+      - tests/logical/test_logical_core.py::test_w2_the_disturbance_enters_actuate_alone
     status: tested
   - id: LR-13
     statement: >-
@@ -327,8 +327,8 @@ requirements:
     serves: [R-8]
     records: [FA-1.md, boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance
+      - tests/logical/test_logical_core.py::test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_no_processed_wire_reaches_decide_actuate_or_advance
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters
       - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example
       - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_the_game
@@ -354,9 +354,9 @@ requirements:
     serves: [R-8]
     records: [FA-1.md, crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_read_lands_writing_nothing_and_moving_no_case
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_rule_naming_the_landing_kind_records_it
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_a_rule_naming_the_actuation_kind_records_it
     status: tested
   - id: LR-23
     statement: >-
@@ -490,7 +490,7 @@ requirements:
     records: [FA-1.md, crew-stations.md]
     verified_by:
       - tests/logical/test_logical_fa1_expected_loss.py::test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_order
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case
     status: tested
   # The crew stations (D-3; R-7, R-16)
   - id: LR-33
@@ -561,7 +561,7 @@ requirements:
     serves: [R-16]
     records: [crew-stations.md, FA-1.md]
     verified_by:
-      - tests/logical/test_logical_fa1_crew_loop.py::test_each_cycle_shows_the_order_interval_read_consider_land_measure
+      - tests/logical/test_logical_fa1_crew_loop.py::test_each_cycle_shows_the_order_interval_read_consider_actuate_measure
       - tests/logical/test_logical_fa1_crew_loop.py::test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back
       - tests/logical/test_logical_fa1_crew_loop.py::test_a_strategy_that_ignores_the_considering_result_does_worse_than_one_that_follows
       - tests/logical/test_logical_fa1_crew_loop.py::test_the_measured_potential_does_not_rise_when_the_strategy_follows_the_considering_result
@@ -590,7 +590,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_binding.py::test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_class_unchanged
       - tests/logical/test_logical_binding.py::test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_listing_reads
-      - tests/logical/test_logical_binding.py::test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_land_as_land
+      - tests/logical/test_logical_binding.py::test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_actuate
       - tests/logical/test_logical_binding.py::test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal
     status: tested
   - id: LR-41

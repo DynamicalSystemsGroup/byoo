@@ -30,7 +30,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-land` | land | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
+| `b-actuate` | actuate | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
 | `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-verbose-persistence` | verbose persistence | via `s-logging-stores` | core | PD-4 |  |
@@ -250,7 +250,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-    note: PD-10's permit data and landing re-check are their own row (staleness_recheck)
+    note: PD-10's permit data and actuation re-check are their own row (staleness_recheck)
   - id: b-loss-inputs
     logical: loss inputs
     basis: block
@@ -302,8 +302,8 @@ component_map:
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
     note: 'PD-10 adds the permit''s clock-guard data, counted in '
-  - id: b-land
-    logical: land
+  - id: b-actuate
+    logical: actuate
     basis: block
     kind: via
     location: core
@@ -414,8 +414,8 @@ component_map:
     library: sqlite3 (standard library)
     range: SQLite minimum 3.8.8
     licence: public domain (SQLite); PSF (module)
-    reason: 'Conditional write is one SQL statement, which the stale test of land needs (S5: 4.35 against 4.20 and
-      3.40)'
+    reason: 'Conditional write is one SQL statement, which the stale test of actuate needs (S5: 4.35 against 4.20
+      and 3.40)'
     why_not_import: The import is the standard library's; the lines are the shared helper (50, counted once, here),
       the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)
     hookup_lines: 120
@@ -440,7 +440,7 @@ component_map:
     pd: PD-6
     realised_by:
     - adapter_protocol
-    note: byoo carries no copy of the systems' state; only observe and land dereference the handle
+    note: byoo carries no copy of the systems' state; only observe and actuate dereference the handle
   - id: s-authority-state
     logical: authority_state
     basis: store
@@ -486,7 +486,7 @@ component_map:
     - adapter_protocol
     - staleness_recheck
     note: 'A fitting bound through observe: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6),
-      and the landing re-read (PD-10)'
+      and the actuation re-read (PD-10)'
   - id: a-w54
     logical: W-54
     basis: fa1
@@ -696,10 +696,10 @@ component_map:
     logical: LB12
     basis: cross
     kind: thin
-    reason: The adapter protocol and the sensor and actuator fillings (sense, land) that an adapter binds by the
-      one `bind`, under `byoo.adapters`; estimate not revisited by the carve
+    reason: The adapter protocol and the sensor and actuator fillings (sense, actuate) that an adapter binds by
+      the one `bind`, under `byoo.adapters`; estimate not revisited by the carve
     why_not_import: 'No library supplies what stays an adapter''s beyond the protocol: the claims, name and key
-      map, `sense` and `news`, `land` (the stale test by token, the refused and unreachable outcomes, the `world`
+      map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable outcomes, the `world`
       answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit''s copying cannot
       be reused (S6). `bind` supplies `observe`''s body and the clock sensor''s entry, so the adapter keeps neither.
       The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one
@@ -857,7 +857,7 @@ component_map:
     logical: LR-42
     basis: cross
     kind: thin
-    reason: Permit data for clock-reading guards, the re-check at landing, and the compared/uncompared split of
+    reason: Permit data for clock-reading guards, the re-check at actuation, and the compared/uncompared split of
       reads
     why_not_import: The stale test, the conditions and the permit are byoo's own and the clock is the instance's
       sensor; nothing to import
@@ -1173,7 +1173,7 @@ component_map:
     pd: PD-10
     adds_core: 65
     modules: []
-    note: PD-10 adds permit data and a landing re-check; the first mission's stale test (step/step.py STATE_CHANGED,
+    note: PD-10 adds permit data and an actuation re-check; the first mission's stale test (step/step.py STATE_CHANGED,
       TrialPort.version, CN-52 'kept') stays.
   - component: surface_seam
     pd: PD-1

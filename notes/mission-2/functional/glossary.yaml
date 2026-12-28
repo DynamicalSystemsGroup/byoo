@@ -1685,8 +1685,8 @@ terms:
     section: '4.2'
     aka: [{name: 'decide', in: 'byoo records (contracts)'}]
     sources: ['C-B5.11', 'CON-25']
-  - id: 'block-land'
-    term: 'land'
+  - id: 'block-actuate'
+    term: 'actuate'
     symbol: ''
     type: 'block: Mechanism, bound'
     meaning: 'On a permit, the stale test and the writes the systems apply; on every path, outside change. Gives the answer and the next domain state.'

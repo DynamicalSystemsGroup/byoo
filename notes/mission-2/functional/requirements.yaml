@@ -24,12 +24,12 @@ requirements:
     traces_to: [CON-6, CON-23]
     realised_by:
       sections: ["1.2", "4.4"]
-      blocks: [land, advance]
+      blocks: [actuate, advance]
       wires: [W-47 to W-52]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_counts_are_the_spec_s
       - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
-      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
     dep: [DEP-1]
     tier: abstract
   - id: FR-1b
@@ -54,7 +54,7 @@ requirements:
     traces_to: [CON-5, CON-6, CON-8, mission R-6]
     realised_by:
       sections: ["1.1", "1.2", "4.3"]
-      blocks: [observe, land]
+      blocks: [observe, actuate]
       wires: [W-47, W-48]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -74,12 +74,12 @@ requirements:
     traces_to: [CON-7, mission R-6]
     realised_by:
       sections: ["1.3"]
-      blocks: [disturbance input, land]
+      blocks: [disturbance input, actuate]
       wires: [W-37]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
-      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
@@ -94,7 +94,7 @@ requirements:
     traces_to: [CON-5, CON-7]
     realised_by:
       sections: ["1.4", "4.3"]
-      blocks: [disturbance input, land]
+      blocks: [disturbance input, actuate]
       wires: [W-37]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
@@ -114,7 +114,7 @@ requirements:
       blocks: [intake, state check, advance]
       wires: [W-2, W-7]
     verified_by:
-      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_lands_its_writes
+      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_actuates_its_writes
       - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
       - "inspection: spec.md 1.4, the process's declarations and their tiers in the object table; a list of declarations, which the tests use but do not enumerate"
     dep: []
@@ -128,14 +128,14 @@ requirements:
     traces_to: [CON-9, CON-25, mission R-6]
     realised_by:
       sections: ["1.4", "4.7"]
-      blocks: [land, advance]
+      blocks: [actuate, advance]
       wires: [W-33, W-34, W-38, W-51, W-52]
     verified_by:
-      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_lands_its_writes
+      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_actuates_its_writes
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
-      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
-      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
-      - tests/functional/test_example_minimal.py::test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
+      - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
       - "inspection: spec.md 1.4, the update table, for the declared outcomes (deferred, staged, compensated), which no worked example declares"
     dep: []
     tier: abstract
@@ -149,7 +149,7 @@ requirements:
     traces_to: [CON-10, mission R-4]
     realised_by:
       sections: ["1.5"]
-      blocks: [role check, state check, land]
+      blocks: [role check, state check, actuate]
       wires: [W-21, W-22, W-23]
     verified_by:
       - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
@@ -198,17 +198,17 @@ requirements:
     traces_to: [CON-8, CON-10, mission R-5]
     realised_by:
       sections: ["4.7", "4.9"]
-      blocks: [land]
+      blocks: [actuate]
       wires: [W-33, W-48, W-51]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_land_reads_the_permit_the_disturbance_and_the_state_it_lands_on
-      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
-      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent
-      - tests/functional/test_example_minimal.py::test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale
+      - tests/functional/test_functional_requirements.py::test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on
+      - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent
+      - tests/functional/test_example_minimal.py::test_a_actuation_on_another_case_a_guard_read_makes_the_permit_stale
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
-      - tests/functional/test_example_eligibility.py::test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_lands
+      - tests/functional/test_example_eligibility.py::test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
-      - tests/functional/test_example_minimal.py::test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
+      - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
     dep: [DEP-11]
     tier: null
   - id: FR-10b
@@ -222,7 +222,7 @@ requirements:
     traces_to: [CON-8, CON-24]
     realised_by:
       sections: ["4.9"]
-      blocks: [land, advance]
+      blocks: [actuate, advance]
       wires: [W-47, W-51]
     verified_by:
       - tests/functional/test_example_minimal.py::test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_the_serial_run
@@ -240,7 +240,7 @@ requirements:
     traces_to: [CON-3, CON-23, mission R-1]
     realised_by:
       sections: ["2.1", "4.8"]
-      blocks: [request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events, verbose persistence, reply]
+      blocks: [request, disturbance input, intake, identify, observe, state check, decide, actuate, advance, raise events, verbose persistence, reply]
       wires: [W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-42, W-47 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
@@ -419,7 +419,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_eligibility.py::test_the_loss_reads_every_held_case_not_only_the_proposal_s
-      - tests/functional/test_example_traceability.py::test_the_measurement_lands_y_over_every_case
+      - tests/functional/test_example_traceability.py::test_the_measurement_actuates_y_over_every_case
       - "inspection: spec.md 2.3, the loss and its object table, for a loss with neither binding"
     dep: [DEP-5]
     tier: concrete
@@ -477,7 +477,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_each_rule_form_gates_a_mixed_sign_estimate_as_declared
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
       - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
-      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
       - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss
       - tests/functional/test_example_traceability.py::test_inform_only_rules_never_refuse_a_rising_estimate
     dep: []
@@ -493,12 +493,12 @@ requirements:
     traces_to: [CON-16, mission R-7]
     realised_by:
       sections: ["2.3", "4.6"]
-      blocks: [intake, role check, observe, loss inputs, oracle calls, loss evaluation, decide, land, advance, raise events]
+      blocks: [intake, role check, observe, loss inputs, oracle calls, loss evaluation, decide, actuate, advance, raise events]
       wires: [W-30, W-34, W-41]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
-      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
-      - tests/functional/test_example_traceability.py::test_the_measurement_lands_y_over_every_case
+      - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_traceability.py::test_the_measurement_actuates_y_over_every_case
       - tests/functional/test_example_traceability.py::test_only_the_engineer_attests_and_only_at_the_attest_stage
       - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
     dep: [DEP-8]
@@ -541,7 +541,7 @@ requirements:
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
       - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
-      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - "inspection: spec.md 2.4, item 1, for the list of the base's kinds"
@@ -576,7 +576,7 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_byoo_resolution.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
-      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted
       - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
       - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
     dep: [DEP-9]
@@ -661,7 +661,7 @@ requirements:
       wires: [W-12]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
-      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
+      - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
       - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound
     dep: []
@@ -726,7 +726,7 @@ requirements:
     traces_to: [CON-24, CON-25]
     realised_by:
       sections: ["4", "4.2", "4.3", "4.4"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
@@ -743,7 +743,7 @@ requirements:
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:
       sections: ["4.2", "4.3"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: []
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_types_and_their_tiers_are_the_spec_s_table
@@ -787,7 +787,7 @@ requirements:
     traces_to: [CON-24, CON-25]
     realised_by:
       sections: ["4.3", "4.4", "4.9"]
-      blocks: [intake, observe, land, advance]
+      blocks: [intake, observe, actuate, advance]
       wires: [W-47 to W-52]
     verified_by:
       - tests/functional/test_model.py::test_a_cycle_inside_a_resolution_is_refused
@@ -841,15 +841,15 @@ requirements:
     traces_to: [CON-10, CON-12, mission R-5, mission R-16]
     realised_by:
       sections: ["4.7"]
-      blocks: [intake, identify, role check, state check, loss evaluation, rule check, land]
+      blocks: [intake, identify, role check, state check, loss evaluation, rule check, actuate]
       wires: [W-4, W-14, W-22, W-23, W-32]
     verified_by:
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
-      - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
+      - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
       - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
-      - tests/functional/test_example_minimal.py::test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
+      - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
       - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the instance cannot establish, and loss evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []
     tier: abstract
@@ -900,7 +900,7 @@ requirements:
       - tests/functional/test_functional_requirements.py::test_intake_feeds_every_check_and_decide
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_eligibility.py::test_intake_refuses_a_draft_value_outside_x_draft_as_malformed
-      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
       - "inspection: spec.md 4.3, wiring rule 5, for intake reading of the held state only which cases are held"
     dep: []
     tier: concrete
@@ -937,8 +937,8 @@ requirements:
     verified_by:
       - tests/functional/test_functional_requirements.py::test_decide_reads_every_verdict_and_feeds_the_update_and_the_record
       - tests/functional/test_functional_base.py::test_decide_merges_the_losses_and_the_estimate_s_reads_into_the_permit
-      - tests/functional/test_example_minimal.py::test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale
-      - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
+      - tests/functional/test_example_minimal.py::test_a_actuation_on_another_case_a_guard_read_makes_the_permit_stale
+      - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
     dep: []
@@ -1049,7 +1049,7 @@ requirements:
     realised_by:
       sections: ["6.5"]
       blocks:
-        [request, disturbance input, identify, role assignment, observe, oracle calls, land,
+        [request, disturbance input, identify, role assignment, observe, oracle calls, actuate,
          verbose persistence, logging rules]
       wires: [W-37]
     verified_by:
@@ -1071,7 +1071,7 @@ requirements:
       wires: [W-31, W-35, W-41, W-42, W-43]
     verified_by:
       - tests/functional/test_game_instance.py::test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_the_potential_falls
-      - tests/functional/test_game_instance.py::test_the_expected_reduction_counts_only_the_estimates_of_landed_actions
+      - tests/functional/test_game_instance.py::test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions
       - tests/functional/test_game_instance.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
       - "inspection: spec.md 6.6, for the residual's sources and the record the expected reduction needs"
     dep: []
@@ -1085,7 +1085,7 @@ requirements:
     traces_to: [CON-25, CON-27]
     realised_by:
       sections: ["5", "5.1", "5.3"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_influence_map.py::test_proposition_4a_blk_is_a_homomorphism_into_the_closed_loop_dag_s_reachability
@@ -1103,11 +1103,11 @@ requirements:
     traces_to: [CON-24]
     realised_by:
       sections: ["4", "4.9", "6.2"]
-      blocks: [request, land]
+      blocks: [request, actuate]
       wires: [W-1, W-2, W-33]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_one_request_brings_the_only_credential_and_draft
-      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_lands_its_writes
+      - tests/functional/test_example_minimal.py::test_a_case_moves_through_its_stages_and_actuates_its_writes
       - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
       - "inspection: spec.md 4.9, 6.2 and the reading note on n before section 1"
     dep: []
@@ -1120,7 +1120,7 @@ requirements:
     traces_to: [CON-27]
     realised_by:
       sections: ["4"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification
@@ -1172,10 +1172,10 @@ requirements:
     traces_to: [CON-5, CON-6, mission R-6]
     realised_by:
       sections: ["1.1", "3", "5"]
-      blocks: [land]
+      blocks: [actuate]
       wires: [W-33, W-48]
     verified_by:
-      - tests/functional/test_example_eligibility.py::test_the_calculation_is_a_derived_fact_computed_behind_land_and_never_written
+      - tests/functional/test_example_eligibility.py::test_the_calculation_is_a_derived_fact_computed_behind_actuate_and_never_written
       - tests/functional/test_example_eligibility.py::test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submit_stale
     dep: []
     tier: concrete
