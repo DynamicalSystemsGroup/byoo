@@ -90,3 +90,19 @@ FIX ROUND (after the fresh review of eaf5f19c; one commit on top)
   (b) tests/physical/test_phys_unit_import_graph.py docstring: "representation-free and free of the MCP and command-line adapter" (rewrapped to the line limit).
   Proof, old tree = eaf5f19c (git archive into scratchpad/w11a/old3): exit 0, compared 2906, differ 0, docstrings changed 1, unmapped string changes 1: the two wording edits above, no identifier.
   Kept rows: unchanged (rename_list_checks: 805 hits, every one a kept row).
+
+================================================================================================================
+REPRODUCED WITH THE STOCK TOOL (added by the unit that gave the tools an exact-name keep, Mon Dec 28 2026; the record above is unchanged)
+================================================================================================================
+The proof of this unit needed a scratch driver only because the stock tools read a name as lower-case words, so the exact names `SURFACE` and `SURFACE_CONFTEST` (the first mission's quoted
+stand-ins) could not be kept beside `surface=adapter` ('a term is mapped twice'). The tools now read an entry whose two sides are one and the same name with a capital (`SURFACE=SURFACE`) as the
+exact name kept, whole and as written; the renamer, the row generator and the proof read maps through the same `parse_maps`. The proof of this unit now runs from the repository, no driver.
+Trees (scratch): the old tree `git archive 3ec2a5a0 | tar -x -C OLD`; the new tree `git archive 8a574aeb | tar -x -C NEW` (dev at this unit's merge); OLD2 is a copy of OLD with
+tests/functional/test_derivation_trials.py replaced by NEW's file.
+    MAPS = --map queries=questions --map query=question --map surface=adapter --map "fa1 surface=fa1 surface" --map SURFACE=SURFACE --map SURFACE_CONFTEST=SURFACE_CONFTEST
+    uv run --frozen python scripts/check_rename_equivalence.py --old-tree OLD  --new-tree NEW MAPS
+       exit 1: compared 2906, differ 1 (tests/functional/test_derivation_trials.py::<module>: the added RETIRED_PORTS entry), missing 0, added 0, docstrings changed 8, unmapped string changes 91.
+    uv run --frozen python scripts/check_rename_equivalence.py --old-tree OLD2 --new-tree NEW MAPS
+       exit 0: compared 2906, differ 0, missing 0, added 0, docstrings changed 8, unmapped string changes 91.
+The old tree may also be the revision (`--old-tree 3ec2a5a0`, run in a checkout that holds it): the same result (compared 2906, differ 1).
+Both runs agree with the figures recorded above.
