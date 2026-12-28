@@ -352,10 +352,10 @@ class Letters:
         return {"payloads": tuple(out)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's step: a method per concrete block, nothing null."""
-        slots = [s.name for s in b.STEP.of_tier(Tier.CONCRETE)]
+        """The class's filling of byoo's resolution: a method per concrete block, nothing null."""
+        slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE)]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
-        return Filling(b.STEP, "letters of support", fills)
+        return Filling(b.RESOLUTION, "letters of support", fills)
 
 
 def missing_parts(cases: Mapping) -> int:

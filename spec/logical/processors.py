@@ -12,12 +12,12 @@ process  the oracle's run                                   oracle calls: a boun
 interpret the output in context                             loss evaluation: :class:`ProcessorRaw` to ``processed``
 ======== ================================================== =========================================
 
-``processed`` (type :class:`logical.step.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
+``processed`` (type :class:`logical.resolution.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
 events on W-55 and no other block: no processor result is written as a measurement or an observation, and only
 ``a_y`` writes ``y`` (I-1).
 
 The metric is one filling of the pattern, and :func:`expected_loss` is the first example: for each candidate
-action it returns L-hat and Delta (spec 2.3). The step computes the same numbers for an action under a rule, with
+action it returns L-hat and Delta (spec 2.3). The resolution computes the same numbers for an action under a rule, with
 this module's functions (:func:`queries_for`, :func:`estimate`, :func:`rule_verdict`), so the two cannot differ.
 Any class with a metric declares the execute by :func:`consider`, whose hooks default to it.
 """
@@ -110,7 +110,7 @@ class ProcessedResult:
         return replace(self, findings=keep)
 
 
-# The metric's computations, shared with the step's loss blocks.
+# The metric's computations, shared with the resolution's loss blocks.
 
 
 def inputs(d: ClassDecl, positions: Mapping, values: Mapping) -> tuple:
@@ -278,7 +278,7 @@ def expected_loss(
 ) -> ProcessedResult:
     """The expected-loss execute: L-hat and Delta of one candidate action or several.
 
-    For an action under a rule the values are those the step computes; for any other (and for every candidate
+    For an action under a rule the values are those the resolution computes; for any other (and for every candidate
     independently of its affordance) they follow spec 2.3's formula: the oracles on the belief with the
     candidate's declared writes and tau_a applied, and the difference to the current losses. Nothing is written.
 

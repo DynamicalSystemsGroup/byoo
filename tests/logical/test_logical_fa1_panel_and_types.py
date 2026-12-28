@@ -20,7 +20,7 @@ from functional.examples import game as game_fx
 from functional.examples import minimal as desk_fx
 from functional.model import Tier
 from logical import board as board_of
-from logical import components, processors, step
+from logical import components, processors, resolution
 from logical.components import BASE
 from logical.declarations import A_Y, Action, ClassDecl, Condition, Hooks, Roles
 from logical.examples import eligibility as eligibility_ex
@@ -193,7 +193,7 @@ def desk_with(executes: bool):
 
 def present(binding) -> set[str]:
     reduced = binding.reduce()
-    return {k for k in WIRES if step.WIRES[k] in reduced.wires}
+    return {k for k in WIRES if resolution.WIRES[k] in reduced.wires}
 
 
 def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
@@ -231,10 +231,10 @@ def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
 def test_logical_fa1_a_class_with_no_execute_carries_no_result_on_w54_or_w55():
     """F-12, accepted: with a metric and no execute the two wires remain, uncoupled; they carry none (FR-48's third case)."""
     binding = game_ex.board(desk_game_floor(), game_ex.work_queue())
-    assert present(binding) == set(WIRES)  # step.py gives W-54 and W-55 no coupling to cut
+    assert present(binding) == set(WIRES)  # resolution.py gives W-54 and W-55 no coupling to cut
     ev, x = Evaluator(binding, **BASE), game_fx.x0()
     for who, action, case in (("ana", "take", "c1"), ("cy", "a_y", None), ("ana", "submit", "c1")):
-        x, v = ev.step(x, game_fx.ask(who, Act(action, case)))
+        x, v = ev.resolve(x, game_fx.ask(who, Act(action, case)))
         assert v["loss evaluation.processed"] is None
         assert getattr(v["reply.result"], "processed", None) is None
 
@@ -247,16 +247,16 @@ def desk_game_floor():
 
 
 def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check():
-    assert step.Processed.tier is Tier.ABSTRACT and step.Listing.tier is Tier.ABSTRACT
-    assert step.ProcessorInputs.tier is byoo.OracleInputs.tier is Tier.ABSTRACT
-    assert step.ProcessorOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
-    assert step.ReplyResult.tier is byoo.Result.tier is Tier.ABSTRACT
-    for b in step.BLOCKS:  # a block uses no type of a tier farther out than its own
+    assert resolution.Processed.tier is Tier.ABSTRACT and resolution.Listing.tier is Tier.ABSTRACT
+    assert resolution.ProcessorInputs.tier is byoo.OracleInputs.tier is Tier.ABSTRACT
+    assert resolution.ProcessorOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
+    assert resolution.ReplyResult.tier is byoo.Result.tier is Tier.ABSTRACT
+    for b in resolution.BLOCKS:  # a block uses no type of a tier farther out than its own
         for p in (*b.inputs, *b.outputs):
             assert p.type.tier.rank >= b.tier.rank, (b.name, p.name)
-    by = {b.name: b for b in step.BLOCKS}
+    by = {b.name: b for b in resolution.BLOCKS}
     assert by["reply"].tier is Tier.ABSTRACT
-    assert {p.type for p in by["reply"].inputs} >= {step.Processed, step.Listing}
+    assert {p.type for p in by["reply"].inputs} >= {resolution.Processed, resolution.Listing}
     assert by["loss evaluation"].tier is Tier.CONCRETE
     assert by["oracle calls"].tier is Tier.BOUND
 
@@ -271,18 +271,18 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
         "concrete",
     )
     assert entries["oracle calls"].tier == "bound"
-    by = {b.name: b for b in step.BLOCKS}
+    by = {b.name: b for b in resolution.BLOCKS}
     assert (by["loss inputs"].tier, by["loss evaluation"].tier) == (Tier.CONCRETE, Tier.CONCRETE)
     assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's processor
     # and the latency is part of the declaration, one of two
     assert processors.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):
         processors.consider(at=(None,), latency="sometime")
-    # the declarations build and run: every port's type is checked per tier by the evaluator on the first step
+    # the declarations build and run: every port's type is checked per tier by the evaluator on the first resolution
     _, binding = desk_with(True)
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None})}
-    _, v = ev.step(
+    _, v = ev.resolve(
         x,
         {
             "request": {"credential": "tok-ana", "draft": Act("peek")},

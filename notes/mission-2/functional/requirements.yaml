@@ -27,7 +27,7 @@ requirements:
       blocks: [land, advance]
       wires: [W-47 to W-52]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_counts_are_the_spec_s
+      - tests/functional/test_byoo_resolution.py::test_the_counts_are_the_spec_s
       - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
       - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
     dep: [DEP-1]
@@ -42,7 +42,7 @@ requirements:
       blocks: [advance]
       wires: [W-49 to W-52]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - "inspection: spec.md 1.4, the paragraph after the update table"
     dep: []
     tier: null
@@ -57,7 +57,7 @@ requirements:
       blocks: [observe, land]
       wires: [W-47, W-48]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
       - tests/functional/test_functional_base.py::test_every_class_s_reads_carry_their_token_source_and_time
       - tests/functional/test_functional_base.py::test_the_observation_port_takes_only_reads
@@ -77,8 +77,8 @@ requirements:
       blocks: [disturbance input, land]
       wires: [W-37]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - tests/functional/test_byoo_step.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
       - tests/functional/test_example_minimal.py::test_land_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
@@ -97,9 +97,9 @@ requirements:
       blocks: [disturbance input, land]
       wires: [W-37]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
-      - tests/functional/test_byoo_step.py::test_the_step_translates_and_passes_gds_core_verification
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy
+      - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
     dep: []
     tier: bound
   - id: FR-5
@@ -243,9 +243,9 @@ requirements:
       blocks: [request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events, verbose persistence, reply]
       wires: [W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-42, W-47 to W-53]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
-      - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
-      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
+      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution
     dep: [DEP-3]
     tier: concrete
   - id: FR-12
@@ -261,13 +261,13 @@ requirements:
       blocks: [role assignment, role check, loss inputs, oracle calls, loss evaluation, rule check, verbose persistence, logging rules, logging pipeline]
       wires: [W-27, W-28]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
-      - tests/functional/test_byoo_step.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
+      - tests/functional/test_byoo_resolution.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
+      - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
       - tests/functional/test_model.py::test_a_null_part_feeding_a_part_that_is_not_null_is_refused
       - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
       - tests/functional/test_example_traceability.py::test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused
-      - tests/functional/test_evaluate_step.py::test_a_null_filling_gives_its_constant_and_a_callable_fill_is_evaluated
+      - tests/functional/test_evaluate_resolution.py::test_a_null_filling_gives_its_constant_and_a_callable_fill_is_evaluated
     dep: []
     tier: abstract
   - id: FR-14
@@ -283,8 +283,8 @@ requirements:
       blocks: [role assignment, role check]
       wires: [W-11, W-15, W-17]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
-      - tests/functional/test_byoo_step.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
       - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
       - tests/functional/test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment
       - "inspection: spec.md 2.5 and 3, for roles declared with the role–process coupling null, which no worked example runs"
@@ -301,7 +301,7 @@ requirements:
       blocks: [verbose persistence, logging rules, logging pipeline]
       wires: [W-42 to W-46]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
       - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
@@ -320,10 +320,10 @@ requirements:
       blocks: [role check, state check, loss inputs, rule check, logging rules]
       wires: [W-17, W-19, W-20, W-25, W-26, W-29, W-44, W-45]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_couplings_are_the_spec_s_table
-      - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - tests/functional/test_byoo_step.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
-      - tests/functional/test_evaluate_step.py::test_a_null_coupling_s_input_is_left_out_and_a_constant_may_differ_by_port
+      - tests/functional/test_byoo_resolution.py::test_the_couplings_are_the_spec_s_table
+      - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
+      - tests/functional/test_byoo_resolution.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
+      - tests/functional/test_evaluate_resolution.py::test_a_null_coupling_s_input_is_left_out_and_a_constant_may_differ_by_port
     dep: []
     tier: concrete
   - id: FR-18
@@ -336,9 +336,9 @@ requirements:
       blocks: [state check, observe]
       wires: [W-19]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_a_coupling_that_touches_a_null_part_is_null
-      - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
-      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step
+      - tests/functional/test_byoo_resolution.py::test_a_coupling_that_touches_a_null_part_is_null
+      - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
+      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
       - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-7]
@@ -356,7 +356,7 @@ requirements:
       blocks: [role check, logging rules]
       wires: [W-17, W-44, W-45]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_couplings_are_the_spec_s_table
+      - tests/functional/test_byoo_resolution.py::test_the_couplings_are_the_spec_s_table
     dep: []
     tier: abstract
   - id: FR-21
@@ -372,7 +372,7 @@ requirements:
       blocks: [observe, state check]
       wires: [W-19]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
+      - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_example_minimal.py::test_the_positions_only_variant_runs_and_no_action_writes
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
@@ -392,8 +392,8 @@ requirements:
       blocks: [state check, loss inputs, rule check]
       wires: [W-20, W-25, W-29]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
-      - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
+      - tests/functional/test_byoo_resolution.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
+      - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
@@ -415,7 +415,7 @@ requirements:
       blocks: [observe, loss inputs, oracle calls, loss evaluation]
       wires: [W-25, W-26, W-27, W-28]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
+      - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_letters.py::test_a_malformed_oracle_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_eligibility.py::test_the_loss_reads_every_held_case_not_only_the_proposal_s
@@ -456,7 +456,7 @@ requirements:
       blocks: [loss inputs, oracle calls, loss evaluation, rule check, raise events]
       wires: [W-8, W-27, W-28, W-29, W-31]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
       - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss
@@ -496,7 +496,7 @@ requirements:
       blocks: [intake, role check, observe, loss inputs, oracle calls, loss evaluation, decide, land, advance, raise events]
       wires: [W-30, W-34, W-41]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
       - tests/functional/test_example_traceability.py::test_the_measurement_lands_y_over_every_case
       - tests/functional/test_example_traceability.py::test_only_the_engineer_attests_and_only_at_the_attest_stage
@@ -537,7 +537,7 @@ requirements:
       wires: [W-12, W-16, W-35, W-39, W-41, W-53]
     verified_by:
       - tests/functional/test_example_sensing.py::test_reports_are_logged_observed_with_each_source_and_never_move_a_position
-      - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
+      - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
       - tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
@@ -558,8 +558,8 @@ requirements:
       blocks: [raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-42, W-43, W-46]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
-      - tests/functional/test_byoo_step.py::test_the_counts_are_the_spec_s
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_counts_are_the_spec_s
     dep: []
     tier: abstract
   - id: FR-35
@@ -574,8 +574,8 @@ requirements:
       blocks: [verbose persistence]
       wires: [W-42]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
-      - tests/functional/test_byoo_step.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
       - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
       - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
       - tests/functional/test_example_eligibility.py::test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
@@ -595,7 +595,7 @@ requirements:
       blocks: [observe, logging rules, logging pipeline]
       wires: [W-43, W-44, W-45, W-46]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
+      - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest
       - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
@@ -615,7 +615,7 @@ requirements:
       blocks: [loss evaluation, raise events, logging rules]
       wires: [W-31, W-43]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
       - tests/functional/test_example_traceability.py::test_inform_only_rules_never_refuse_a_rising_estimate
     dep: []
@@ -648,7 +648,7 @@ requirements:
       blocks: [request, identify]
       wires: [W-1]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
     dep: []
     tier: bound
   - id: FR-40b
@@ -660,7 +660,7 @@ requirements:
       blocks: [identify, raise events]
       wires: [W-12]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
       - tests/functional/test_example_traceability.py::test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound
@@ -677,7 +677,7 @@ requirements:
       blocks: [identify, role assignment]
       wires: [W-11, W-12]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
       - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
       - "inspection: spec.md 2.5, ρ(α) as the union of μ over the claims, for an actor with several claims"
@@ -696,7 +696,7 @@ requirements:
       blocks: [observe, role assignment, role check]
       wires: [W-6, W-15, W-17, W-22]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
       - tests/functional/test_example_traceability.py::test_only_the_engineer_attests_and_only_at_the_attest_stage
       - "inspection: spec.md 3, Proposition 1, for every actor's reach"
@@ -729,10 +729,10 @@ requirements:
       blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
-      - tests/functional/test_byoo_step.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - tests/functional/test_byoo_step.py::test_the_counts_are_the_spec_s
-      - tests/functional/test_byoo_step.py::test_the_full_class_keeps_the_whole_step
+      - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
+      - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
+      - tests/functional/test_byoo_resolution.py::test_the_counts_are_the_spec_s
+      - tests/functional/test_byoo_resolution.py::test_the_full_class_keeps_the_whole_resolution
     dep: []
     tier: null
   - id: FR-47
@@ -746,19 +746,19 @@ requirements:
       blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: []
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_types_and_their_tiers_are_the_spec_s_table
+      - tests/functional/test_byoo_resolution.py::test_the_types_and_their_tiers_are_the_spec_s_table
       - tests/functional/test_model.py::test_a_block_using_a_type_of_a_lower_tier_is_refused
       - tests/functional/test_model.py::test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one
       - tests/functional/test_model.py::test_a_concrete_or_bound_slot_left_empty_is_refused
       - tests/functional/test_model.py::test_a_fill_of_the_wrong_tier_is_refused
-      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step
+      - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution
       - tests/functional/test_example_letters.py::test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block
       - tests/functional/test_example_letters.py::test_a_fill_of_the_wrong_tier_is_refused
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
       - tests/functional/test_example_eligibility.py::test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class
       - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
       - tests/functional/test_example_traceability.py::test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused
-      - tests/functional/test_evaluate_step.py::test_the_base_fills_only_abstract_blocks
+      - tests/functional/test_evaluate_resolution.py::test_the_base_fills_only_abstract_blocks
     dep: []
     tier: null
   - id: FR-48
@@ -776,8 +776,8 @@ requirements:
       - tests/functional/test_model.py::test_a_wire_whose_types_differ_is_refused_when_built
       - tests/functional/test_model.py::test_a_wire_may_narrow_its_type_but_not_widen_it
       - tests/functional/test_model.py::test_two_wires_into_one_input_port_are_refused
-      - tests/functional/test_byoo_step.py::test_each_input_is_fed_exactly_once_and_the_step_is_acyclic
-      - tests/functional/test_byoo_step.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
+      - tests/functional/test_byoo_resolution.py::test_each_input_is_fed_exactly_once_and_the_resolution_is_acyclic
+      - tests/functional/test_byoo_resolution.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
     dep: []
     tier: abstract
   - id: FR-49
@@ -790,9 +790,9 @@ requirements:
       blocks: [intake, observe, land, advance]
       wires: [W-47 to W-52]
     verified_by:
-      - tests/functional/test_model.py::test_a_cycle_inside_a_step_is_refused
-      - tests/functional/test_model.py::test_only_a_declared_cross_step_wire_may_close_the_loop
-      - tests/functional/test_byoo_step.py::test_each_input_is_fed_exactly_once_and_the_step_is_acyclic
+      - tests/functional/test_model.py::test_a_cycle_inside_a_resolution_is_refused
+      - tests/functional/test_model.py::test_only_a_declared_cross_resolution_wire_may_close_the_loop
+      - tests/functional/test_byoo_resolution.py::test_each_input_is_fed_exactly_once_and_the_resolution_is_acyclic
     dep: []
     tier: abstract
   - id: FR-50
@@ -939,7 +939,7 @@ requirements:
       - tests/functional/test_functional_base.py::test_decide_merges_the_losses_and_the_estimate_s_reads_into_the_permit
       - tests/functional/test_example_minimal.py::test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale
       - tests/functional/test_example_letters.py::test_the_measurement_lands_writes_y_and_its_event_carries_y_plus
-      - tests/functional/test_byoo_step.py::test_the_blocks_are_the_spec_s_table
+      - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
     dep: []
     tier: abstract
@@ -957,10 +957,10 @@ requirements:
       blocks: [role assignment, role check, state check, loss evaluation]
       wires: []
     verified_by:
-      - tests/functional/test_byoo_step.py::test_a_bad_game_builds_and_verifies
+      - tests/functional/test_byoo_resolution.py::test_a_bad_game_builds_and_verifies
       - tests/functional/test_model.py::test_a_wire_whose_types_differ_is_refused_when_built
-      - tests/functional/test_model.py::test_a_cycle_inside_a_step_is_refused
-      - tests/functional/test_byoo_step.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
+      - tests/functional/test_model.py::test_a_cycle_inside_a_resolution_is_refused
+      - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
       - tests/functional/test_example_minimal.py::test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept
       - tests/functional/test_example_letters.py::test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs
       - tests/functional/test_example_traceability.py::test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs
@@ -983,7 +983,7 @@ requirements:
       blocks: [request, role assignment, role check, loss evaluation]
       wires: [W-15]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_wiring_rules_hold
+      - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
       - tests/functional/test_game_instance.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
       - "inspection: spec.md 6.1, the table of game elements and Proposition 5"
@@ -1123,13 +1123,13 @@ requirements:
       blocks: [request, disturbance input, intake, identify, role assignment, observe, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, land, advance, raise events, verbose persistence, logging rules, logging pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
-      - tests/functional/test_byoo_step.py::test_the_step_translates_and_passes_gds_core_verification
-      - tests/functional/test_byoo_step.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_step
-      - tests/functional/test_byoo_step.py::test_the_positions_only_variant_also_removes_w19
-      - tests/functional/test_byoo_step.py::test_a_bad_game_builds_and_verifies
-      - tests/functional/test_gds_bridge.py::test_a_well_formed_step_passes_every_gds_check
+      - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
+      - tests/functional/test_byoo_resolution.py::test_a_bad_game_builds_and_verifies
+      - tests/functional/test_gds_bridge.py::test_a_well_formed_resolution_passes_every_gds_check
       - tests/functional/test_gds_bridge.py::test_the_translation_keeps_roles_tiers_traces_and_wires
-      - tests/functional/test_diagram.py::test_a_step_renders_as_mermaid_with_roles_tiers_ports_and_cross_step_wires
+      - tests/functional/test_diagram.py::test_a_resolution_renders_as_mermaid_with_roles_tiers_ports_and_cross_resolution_wires
       - tests/functional/test_functional_figures.py::test_the_figures_regenerate_with_no_difference
       - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: []

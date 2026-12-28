@@ -3,7 +3,7 @@
 `requirements.yaml` states what the functional architecture must do or guarantee; `requirements.md` is
 generated from it. Every requirement traces to a conceptual statement and is realised by a block or a
 wire; every conceptual statement, block and wire is covered by a requirement, or listed with a reason.
-The last tests are structural checks of the step that the requirements cite as their verification.
+The last tests are structural checks of the resolution that the requirements cite as their verification.
 """
 
 from __future__ import annotations
@@ -88,7 +88,7 @@ def test_every_con_is_traced_or_listed_untraced_with_a_reason(data):  # R-8
 
 def test_every_block_and_wire_is_realised_beyond_the_group_requirements(data):  # R-8
     groups = rq.groups(data)
-    assert groups, "the step's composition is a group requirement"
+    assert groups, "the resolution's composition is a group requirement"
     specific = [fr for fr in data["requirements"] if fr["id"] not in groups]
     blocks = {b for fr in specific for b in fr["realised_by"]["blocks"]}
     wires = {w for fr in specific for w in rq.expand(fr["realised_by"]["wires"])}
@@ -133,7 +133,7 @@ def test_check_mode_compares_with_the_file_on_disk(data, tmp_path):
     ("field", "value", "problem"),
     [
         ("traces_to", ["CON-999"], "CON-999"),
-        ("statement", "The step moves.", "no 'shall'"),
+        ("statement", "The resolution moves.", "no 'shall'"),
         ("verified_by", ["tests/functional/test_x.py::test_none"], "test_none"),
         ("dep", ["DEP-99"], "DEP-99"),
         ("tier", "concrete-ish", "tier"),
@@ -190,11 +190,11 @@ def test_the_module_runs_as_a_script_path():
     assert run.returncode == 0, run.stderr
 
 
-# Structural checks of the step that the requirements cite.
+# Structural checks of the resolution that the requirements cite.
 
 
 def _reach(source: str) -> set[str]:
-    """The blocks downstream of ``source`` inside one step."""
+    """The blocks downstream of ``source`` inside one resolution."""
     after: dict[str, set[str]] = {}
     for w in byoo.WIRES.values():
         after.setdefault(w.source.name, set()).add(w.target.name)
@@ -237,7 +237,7 @@ def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_r
 
 
 def _feeds(block: str, port: str | None = None) -> set[str]:
-    """The blocks a block's output (or one output port) feeds, inside the step and across it."""
+    """The blocks a block's output (or one output port) feeds, inside the resolution and across it."""
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     return {
         w.target.name

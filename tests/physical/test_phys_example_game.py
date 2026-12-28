@@ -43,12 +43,12 @@ def test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_re
         assert shown == live, who  # the listing is the seat table's live knobs, case by case
     assert {a for a, _ in live_of(run, "ana")} == {"take", "fix", "submit"}
     assert {a for a, _ in live_of(run, "cy")} == {"approve"}
-    refused = run.step(
+    refused = run.resolve(
         "ana", "approve", "c3"
     )  # a worker is not granted approve, though c3 is at review
     assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
     assert run.position("c3") == Pos("review")
-    approved = run.step("cy", "approve", "c3")
+    approved = run.resolve("cy", "approve", "c3")
     assert kit.permitted(approved) and run.position("c3") == Pos("done", status="closed")
 
 
@@ -59,19 +59,19 @@ def live_of(run, who):
 @kit.covers("part_domain", "part_process", "c_k1", "c_k2", "kind_write", "emulated_bound")
 def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
     run = floor()
-    run.step("ana", "take", "c1")
+    run.resolve("ana", "take", "c1")
     assert {c: p.stage for c, p in run.held.sigma.items()} == {
         "c1": "doing",
         "c2": "doing",
         "c3": "review",
     }
-    run.step("ana", "fix", "c2", {"defects": 0})
+    run.resolve("ana", "fix", "c2", {"defects": 0})
     assert run.plant.values() == {
         **DEFECTS,
         ("c2", "defects"): 0,
     }  # the write reached its own case's record
-    run.step("ana", "submit", "c2")
-    run.step("cy", "approve", "c3")
+    run.resolve("ana", "submit", "c2")
+    run.resolve("cy", "approve", "c3")
     assert {c: p.stage for c, p in run.held.sigma.items()} == {
         "c1": "doing",
         "c2": "review",
@@ -84,12 +84,14 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
 def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
     run = floor()
     before = run.plant.snapshot()
-    worse = run.step("ana", "fix", "c2", {"defects": 5})  # c2 has one: five defects raise the loss
+    worse = run.resolve(
+        "ana", "fix", "c2", {"defects": 5}
+    )  # c2 has one: five defects raise the loss
     assert kit.refusals(worse) == (("rule check", ("improvement rule broken",), ("fix",)),)
     nu = lg.LAMBDA
     delta = worse["loss evaluation.estimate"].delta
     assert sum(n * d for n, d in zip(nu, delta, strict=True)) > 0  # the weighted loss the rule read
     assert run.plant.snapshot() == before and kit.landed(worse) is None
-    better = run.step("ana", "fix", "c2", {"defects": 0})  # none lowers it
+    better = run.resolve("ana", "fix", "c2", {"defects": 0})  # none lowers it
     assert sum(n * d for n, d in zip(nu, better["loss evaluation.estimate"].delta, strict=True)) < 0
     assert kit.landed(better) == "landed" and run.plant.values()[("c2", "defects")] == 0

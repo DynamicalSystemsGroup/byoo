@@ -39,18 +39,18 @@ SCRIPT = [
 
 
 def play(run: kit.Run) -> list[dict]:
-    return [run.step("ana", a, CASE, p) for a, p in SCRIPT]
+    return [run.resolve("ana", a, CASE, p) for a, p in SCRIPT]
 
 
 def test_a_store_that_declines_every_append_changes_no_decision_answer_world_or_held_state(
     monkeypatch,
 ):
     kept = desk()
-    steps = play(kept)
+    resolutions = play(kept)
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
     declining = desk()
     other = play(declining)
-    for a, b in zip(steps, other, strict=True):
+    for a, b in zip(resolutions, other, strict=True):
         for port in (
             "decide.decision",
             "land.answer",
@@ -69,7 +69,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
 ):
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
     run = desk()
-    v = run.step("ana", "write", CASE, {"text": "a line"})
+    v = run.resolve("ana", "write", CASE, {"text": "a line"})
     assert (
         run.store.declined == len(v["raise events.events"]) > 0
     )  # every event was offered to the store
@@ -103,7 +103,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
     run, plant, reads = watched()
     before = plant.snapshot()
     reads.clear()
-    v = run.step("eve", "write", CASE, {"text": "a line"}, outside={(CASE, "note"): "theirs"})
+    v = run.resolve("eve", "write", CASE, {"text": "a line"}, outside={(CASE, "note"): "theirs"})
     assert kit.refusals(v) == (("identify", ("credential not verified",), ("credential",)),)
     assert v["identify.actor"] is None
     assert [
@@ -120,7 +120,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
 
 def test_the_same_draft_under_a_verified_credential_is_observed_and_lands():
     run, _, reads = watched()
-    v = run.step("ana", "write", CASE, {"text": "a line"})
+    v = run.resolve("ana", "write", CASE, {"text": "a line"})
     assert kit.landed(v) == "landed" and v["observe.observation"] and (CASE, "text") in reads
 
 
@@ -131,7 +131,7 @@ def test_every_draft_under_an_unverified_credential_is_refused_at_identify_whate
     draft,
 ):
     run = desk()
-    v = run.step("eve", draft[0], CASE, draft[1])
+    v = run.resolve("eve", draft[0], CASE, draft[1])
     first = kit.refusals(v)[0]
     if (
         draft[0] == "nothing"

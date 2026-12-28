@@ -38,9 +38,9 @@ BYPASSES = {
     "import functional.model": "import functional.model\nW = functional.model.CrossWire\n",
     "aliased from-import": "from functional.model import Wire as W2\n",
     "import ... as": "import functional.model as fm\nz = fm.Block\n",
-    "functional.byoo": "from functional import byoo\nB = byoo.STEP\n",
-    "logical.step": "from logical.step import LoopBinding\n",
-    "logical.step as a module": "from logical import step\n",
+    "functional.byoo": "from functional import byoo\nB = byoo.RESOLUTION\n",
+    "logical.resolution": "from logical.resolution import LoopBinding\n",
+    "logical.resolution as a module": "from logical import resolution\n",
     "importlib": "import importlib\nm = importlib.import_module('functional.model')\n",
     "from importlib": "from importlib import import_module\n",
     "__import__": "m = __import__('functional.model')\n",
@@ -49,8 +49,8 @@ BYPASSES = {
     "from dataclasses import make_dataclass": "from dataclasses import make_dataclass\nT = make_dataclass('P', ['a'])\n",
     "a class": "class Thing:\n    pass\n",
     "a structural name": "x = Block\n",
-    "a structural attribute": "from logical import components\nx = components.Step\n",
-    "the step module as an attribute": "from logical import components\nx = components.step.STEP\n",
+    "a structural attribute": "from logical import components\nx = components.Resolution\n",
+    "the resolution module as an attribute": "from logical import components\nx = components.resolution.RESOLUTION\n",
     "a helper that is never passed": "def helper(x):\n    return x\n",
     "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
     "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"
@@ -149,6 +149,15 @@ def test_the_reduced_example_is_clean():
 def test_each_way_round_the_rule_is_caught(name):
     found = fills_only_slots(BASE + "\n" + BYPASSES[name])
     assert found, f"not caught: {name}"
+
+
+def test_a_resolve_called_in_a_slot_is_a_structural_attribute():
+    planted = (
+        "from logical.declarations import Action, ClassDecl\n"
+        "def make():\n    return ClassDecl('c', (Action('a', values=lambda s: s.resolve()),), None)\n"
+    )
+    found = fills_only_slots(BASE + "\n" + planted)
+    assert any("structural attribute: resolve" in f for f in map(str, found)), found
 
 
 def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():

@@ -191,14 +191,16 @@ class Review:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's step."""
+        """The class's filling of byoo's resolution."""
         fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "logging rules": None}
         fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
         fills |= {"rule check": NullFill("permit")}
         null = ("role", "metric", "logging")
-        return Filling(b.STEP, "document review", fills, null, () if self.coupled else ("C-K2",))
+        return Filling(
+            b.RESOLUTION, "document review", fills, null, () if self.coupled else ("C-K2",)
+        )
 
 
 def _token(world: Mapping, key: tuple[str, str]) -> int:

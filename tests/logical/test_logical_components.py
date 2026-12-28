@@ -1,8 +1,8 @@
 """The board's base components, proved on the minimal example (WP14d-U6b): R-2 and R-3 on that example.
 
 The reduced class (``logical.examples.minimal``) is declarations and slot content only. Driven through the same
-scripted requests as ``functional.examples.minimal`` it gives, at every step, the same value on every port
-the functional step has: decisions, writes, events and persisted entries.
+scripted requests as ``functional.examples.minimal`` it gives, at every resolution, the same value on every port
+the functional resolution has: decisions, writes, events and persisted entries.
 """
 
 from __future__ import annotations
@@ -87,9 +87,9 @@ def test_a_landing_on_another_case_a_condition_read_makes_the_permit_stale():
     ev = Evaluator(lx.board(desk), **BASE)
     x2 = X0
     for m in TO_REVIEW:
-        x2, _ = ev.step(x2, ask(*m))
-    x3, _ = ev.step(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
-    _, values = ev.step(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
+        x2, _ = ev.resolve(x2, ask(*m))
+    x3, _ = ev.resolve(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
+    _, values = ev.resolve(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
     assert values["decide.decision"].reads["positions"] == x2["held"].sigma  # every position read
     assert values["land.answer"].kind == "stale"
 
@@ -102,7 +102,7 @@ def pair(bind=keep, **kw):
 
 
 def drive(old_binding, new_binding, moves):
-    """Both evaluators over the same moves; every port the functional step has is compared."""
+    """Both evaluators over the same moves; every port the functional resolution has is compared."""
     a = Evaluator(old_binding, **BASE_OLD)
     b = Evaluator(new_binding, **BASE)
     x = y = X0
@@ -110,15 +110,15 @@ def drive(old_binding, new_binding, moves):
         shock = None
         if isinstance(move[-1], Shock):
             *move, shock = move
-        x, vx = a.step(x, ask(*move, shock=shock))
-        y, vy = b.step(y, ask(*move, shock=shock))
+        x, vx = a.resolve(x, ask(*move, shock=shock))
+        y, vy = b.resolve(y, ask(*move, shock=shock))
         assert x == y
         assert {k: vy[k] for k in vx} == vx
 
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old, ob, new, nb = pair(bind, **kw)
@@ -212,7 +212,7 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
     moves = [("ana", "write", "c1", {"text": "abcd"}), ("ana", "a_y", None, {})]
     moves += [("ana", "write", "c1", {"text": "ab"}), ("ana", "write", "c1", {"text": "abcdefgh"})]
     for m in moves:
-        x, v = ev.step(x, ask(*m))
+        x, v = ev.resolve(x, ask(*m))
         out.append(v)
     kinds = [type(v["decide.decision"]).__name__ for v in out]
     assert kinds == ["Permit", "Permit", "Refusal", "Permit"]
@@ -248,8 +248,8 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
     drive(ob, nb, moves)
     ev, x = Evaluator(nb, **BASE), X0
     for m in TO_REVIEW:
-        x, _ = ev.step(x, ask(*m))
-    _, v = ev.step(x, ask("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS["stale"]))
+        x, _ = ev.resolve(x, ask(*m))
+    _, v = ev.resolve(x, ask("ben", "decide", "c1", {"verdict": "accept"}, SHOCKS["stale"]))
     assert v["state check.verdict"].reads["tokens"] == {("c1", "text"): 2}
     assert v["land.answer"].kind == "stale"
 
@@ -311,10 +311,10 @@ def run_refusals(decl):
     """The not-evaluated rule verdict (write after submission) and the two measurement intake refusals."""
     ev, x = metric_board(decl), X0
     for m in TO_REVIEW:
-        x, _ = ev.step(x, ask(*m))
-    _, v = ev.step(x, ask("ana", "write", "c1", {"text": "more"}))  # not afforded at review
-    _, with_case = ev.step(x, ask("ana", "a_y", "c1"))
-    _, with_params = ev.step(x, ask("ana", "a_y", None, {"x": 1}))
+        x, _ = ev.resolve(x, ask(*m))
+    _, v = ev.resolve(x, ask("ana", "write", "c1", {"text": "more"}))  # not afforded at review
+    _, with_case = ev.resolve(x, ask("ana", "a_y", "c1"))
+    _, with_params = ev.resolve(x, ask("ana", "a_y", None, {"x": 1}))
     return v["rule check.verdict"], with_case["intake.verdict"], with_params["intake.verdict"]
 
 
@@ -356,7 +356,7 @@ def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message(
 
 def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_read():
     guards = {"write": fx.GUARDS["write"]}  # only write is guarded, on the text
-    steps = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "revise"})]
+    resolutions = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "revise"})]
     tokens = {}
     for how in ("action", "class"):
         ev, x = (
@@ -365,8 +365,8 @@ def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_
             ),
             X0,
         )
-        for m in steps[:-1]:
-            x, _ = ev.step(x, ask(*m))
-        _, v = ev.step(x, ask(*steps[-1]))
+        for m in resolutions[:-1]:
+            x, _ = ev.resolve(x, ask(*m))
+        _, v = ev.resolve(x, ask(*resolutions[-1]))
         tokens[how] = v["state check.verdict"].reads["tokens"]
     assert tokens == {"action": {}, "class": {("c1", "text"): 2}}

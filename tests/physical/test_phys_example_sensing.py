@@ -40,8 +40,10 @@ def post(fault=None):
 
 
 def to_corroborating(run):
-    run.step("wes", "accept", CASE, outside=JUMP)  # the level jumps as the acceptance lands: stale
-    run.step("wes", "flag", CASE)
+    run.resolve(
+        "wes", "accept", CASE, outside=JUMP
+    )  # the level jumps as the acceptance lands: stale
+    run.resolve("wes", "flag", CASE)
     assert run.position(CASE).stage == "corroborating"
     return {r.action: r.verdict for r in run.rows("wes").rows}
 
@@ -59,7 +61,7 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
         run = post(fault)
         verdicts = to_corroborating(run)
         seen[name] = {a: type(v).__name__ for a, v in verdicts.items()}
-        reads = run.steps[-1][1]["observe.observation"]
+        reads = run.resolutions[-1][1]["observe.observation"]
         assert (
             reads[(CASE, "reading_a")].value == 30.0
         )  # the sensor that is not faulted keeps the truth
@@ -82,14 +84,14 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
 def test_a_changed_reading_is_reported_once_and_logged_and_the_flagged_event_logs_its_position():
     run = post()
     reported = lambda v: kit.event_kinds(v).count("reading reported")
-    jumped = run.step("wes", "accept", CASE, outside=JUMP)
+    jumped = run.resolve("wes", "accept", CASE, outside=JUMP)
     assert (
         reported(jumped) == 0
-    )  # the change arrives as the step lands: the sensors look at it next
-    after = run.step("wes", "flag", CASE)
+    )  # the change arrives as the resolution lands: the sensors look at it next
+    after = run.resolve("wes", "flag", CASE)
     assert reported(after) == 2  # sensor a and sensor b each see the new level, once
     assert after["raise events.events"][-1].kind == "reading reported"
-    quiet = run.step("wes", "confirm", CASE)
+    quiet = run.resolve("wes", "confirm", CASE)
     assert reported(quiet) == 0  # no change since: nothing more is reported
     log = run.store.logs["watch log"]
     reads = [z for z in log if z.env.kind == "reading reported"]

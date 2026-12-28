@@ -1,6 +1,6 @@
 # Turns, moves and effects: the game's discrete events
 
-A proposal for the chief engineer (27 Dec 2026), following his ruling of 11:06 (`work-packages/MISSION-2-decisions.md`). It examines what happens, event by event, when a game is played, and proposes the words. It is grounded in what the logical architecture already does: `spec/logical/step.py`, `components.py`, `binding.py` and `listing.py`.
+A proposal for the chief engineer (27 Dec 2026), following his ruling of 11:06 (`work-packages/MISSION-2-decisions.md`). It examines what happens, event by event, when a game is played, and proposes the words. It is grounded in what the logical architecture already does: `spec/logical/resolution.py`, `components.py`, `binding.py` and `listing.py`.
 
 ## 1. What the architecture does today
 

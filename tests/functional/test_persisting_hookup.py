@@ -1,6 +1,6 @@
 """The persisting hookup is bound or not: no setting turns it on or off in the functional specification.
 
-``verbose persistence`` is a droppable block of the step, and its binding is optional (a callable, or None:
+``verbose persistence`` is a droppable block of the resolution, and its binding is optional (a callable, or None:
 no persisting hookup bound). A caller binds the hookup or leaves it unbound with
 :func:`support.hookup.with_persisting_hookup`. Each example's default is what it was. That no instance has a
 field, and no class constructor an argument, for the old setting is the check of one binding's
@@ -27,13 +27,13 @@ INSTANCES = {
 }
 
 
-def names(step):
-    return {b.name for b in step.blocks}
+def names(resolution):
+    return {b.name for b in resolution.blocks}
 
 
-def wires(step):
+def wires(resolution):
     named = {**byoo.WIRES, **byoo.CROSS}
-    return {k for k, w in named.items() if w in (*step.wires, *step.cross)}
+    return {k for k, w in named.items() if w in (*resolution.wires, *resolution.cross)}
 
 
 @pytest.mark.parametrize("name", INSTANCES)

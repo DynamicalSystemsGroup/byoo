@@ -114,7 +114,7 @@ H = {
         ),
     ),
     "7.3-row-13": (
-        "spec 7.3 row 13: the reduced step is the class with its instance's settings",
+        "spec 7.3 row 13: the reduced resolution is the class with its instance's settings",
         SL("the class with the binding's settings; no physical content"),
     ),
     "7.3-row-14": (

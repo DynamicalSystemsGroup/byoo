@@ -1,4 +1,4 @@
-"""The influence diagram maps onto the step DAG: section 5 of the spec and its Proposition 4 (R-9).
+"""The influence diagram maps onto the resolution DAG: section 5 of the spec and its Proposition 4 (R-9).
 
 The node, arc and closed-loop tables are read from ``spec.md`` and compared row by row with
 ``functional.influence``, so a transcription slip fails. Each clause of Proposition 4 has a test,
@@ -23,7 +23,7 @@ from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 TOKEN = re.compile(r"((?:W|CL)-\d+)(?: \[(C-K\d(?::\w+)?)\])?")
-STEP_WIRES = {**byoo.WIRES, **byoo.CROSS}
+RESOLUTION_WIRES = {**byoo.WIRES, **byoo.CROSS}
 
 
 def table(header: str) -> list[list[str]]:
@@ -80,7 +80,7 @@ def test_the_arcs_are_the_spec_s_table():
     assert spec_arcs() == list(inf.ARCS)
 
 
-def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_step_unchanged():
+def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unchanged():
     rows = table("| Id | Source port | Target port | Type |")
     assert [r[0] for r in rows] == list(inf.LOOP)
     for cid, source, target, kind in rows:
@@ -88,13 +88,13 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_step_unchanged
         ends = re.findall(r"`([^`]+)\.(\w+)`", source + target)
         assert ends == [(link.source, link.source_port), (link.target, link.target_port)], cid
         assert link.type == kind, cid
-    by_name = {b.name: b for b in byoo.STEP.blocks}
+    by_name = {b.name: b for b in byoo.RESOLUTION.blocks}
     sources = {(x.source, x.source_port, x.type) for x in inf.LOOP.values() if x.source in by_name}
     assert {(b, p, by_name[b].port("output", p).type.__name__) for b, p, _ in sources} == sources
     assert sources == {("advance", "held", "Held"), ("land", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
-    assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(STEP_WIRES)
-    assert (len(byoo.STEP.blocks), len(byoo.STEP.wires)) == (20, 47)
+    assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLUTION_WIRES)
+    assert (len(byoo.RESOLUTION.blocks), len(byoo.RESOLUTION.wires)) == (20, 47)
 
 
 def test_the_counts_are_the_spec_s():
@@ -133,10 +133,10 @@ def _without(*couplings: str) -> Binding:
     """The full class with couplings or declarations null, and the blocks they own null-filled."""
     full = byoo.full()
     fills = dict(full.filling.fills)
-    for b in byoo.STEP.of_tier(Tier.CONCRETE):
+    for b in byoo.RESOLUTION.of_tier(Tier.CONCRETE):
         if b.owner and {b.owner, b.owner.split(":")[0]} & set(couplings):
             fills[b.name] = NullFill("constant")
-    filling = Filling(byoo.STEP, f"no {', '.join(couplings)}", fills, (), couplings)
+    filling = Filling(byoo.RESOLUTION, f"no {', '.join(couplings)}", fills, (), couplings)
     return Binding(filling, "instance", full.binds)
 
 
@@ -151,16 +151,16 @@ CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
 
 
 def _kept(binding: Binding) -> set[str]:
-    """The ids of the step's wires that survive a class's reduction."""
-    step = binding.reduce()
-    return {k for k, w in STEP_WIRES.items() if w in (*step.wires, *step.cross)}
+    """The ids of the resolution's wires that survive a class's reduction."""
+    resolution = binding.reduce()
+    return {k for k, w in RESOLUTION_WIRES.items() if w in (*resolution.wires, *resolution.cross)}
 
 
 @pytest.mark.parametrize("name", CLASSES)
 def test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_reduction(name):
     binding = CLASSES[name]
-    step, off = binding.reduce(), binding.filling.off
-    blocks = {b.name for b in step.blocks} | set(inf.LOOP_BLOCKS)
+    resolution, off = binding.reduce(), binding.filling.off
+    blocks = {b.name for b in resolution.blocks} | set(inf.LOOP_BLOCKS)
     wires = _kept(binding)
     wires |= {k for k, w in inf.LOOP.items() if {w.source, w.target} <= blocks}
     for a in inf.ARCS:
@@ -181,15 +181,15 @@ def test_an_or_arc_vanishes_only_when_both_of_its_alternatives_go():
 
 def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
     images = {n.block for n in inf.NODES.values()}
-    assert images == {b.name for b in byoo.STEP.blocks} | set(inf.LOOP_BLOCKS)
+    assert images == {b.name for b in byoo.RESOLUTION.blocks} | set(inf.LOOP_BLOCKS)
     on_paths = {w for a in inf.ARCS for p in a.paths for w in p.wires}
     assert on_paths == {f"W-{i}" for i in range(1, 54)} | set(inf.LOOP)
 
 
-def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_step():
+def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_resolution():
     for a in inf.ARCS:
         wires = {w for p in a.paths for w in p.wires}
-        assert (wires <= set(STEP_WIRES)) == (a.target not in ("N-5", "N-6")), a
+        assert (wires <= set(RESOLUTION_WIRES)) == (a.target not in ("N-5", "N-6")), a
 
 
 def test_proposition_4e_the_diagram_and_the_closed_loop_dag_are_acyclic():
@@ -274,9 +274,9 @@ def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
         for w, x in inf.WIRING.items():
             if x.source != at or w in path or (not path and x.source_port not in source.ports):
                 continue
-            if (span := inf.total([lag, x.lag])).steps == 1 and x.target == inf.LE:
+            if (span := inf.total([lag, x.lag])).resolutions == 1 and x.target == inf.LE:
                 found.add((*path, w))
-            elif span.steps <= 1 and len(path) < 5:
+            elif span.resolutions <= 1 and len(path) < 5:
                 go((*path, w), x.target, span)
 
     go((), source.block, inf.SAME)

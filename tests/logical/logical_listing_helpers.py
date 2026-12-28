@@ -70,7 +70,7 @@ def sensing_to_flag():
     plant, binding, sensors = sensing_kept()
     ev = Evaluator(binding, **BASE)
     x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
-    x, _ = ev.step(x, ask("accept", plant.disturbance(outside=JUMP)))
+    x, _ = ev.resolve(x, ask("accept", plant.disturbance(outside=JUMP)))
     return plant, binding, ev, x, sensors
 
 

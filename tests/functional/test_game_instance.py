@@ -38,7 +38,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     assert data["interleaving"] == {"psi": g.uniform, "lag": 0, "every": 4, "seed": 0}
     assert data["initial state"] == g.x0() and g.potential(g.ex_losses(g.x0())) == 22
     assert data["persistence"] == {"persisting hookup bound": True, "N_B": ()}
-    _, out = Evaluator(floor.binding(), **BASE).step(g.x0(), g.ask("ana", Act("take", "c1")))
+    _, out = Evaluator(floor.binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     seen = {k: (r.value, r.token) for k, r in out["observe.observation"].items()}
     assert data["observer's fidelity"] == floor.observe and seen == g.x0()["world"]  # exact
     assert out["observe.afforded"] is True
@@ -80,7 +80,7 @@ def test_the_expected_reduction_counts_only_the_estimates_of_landed_actions():
         ("ana", Act("fix", "c2", {"defects": 2})),
     ]
     for actor, u in [*moves, ("bo", Act("submit", "c2")), ("cy", Act(g.A_Y))]:
-        x, _ = ev.step(x, g.ask(actor, u))
+        x, _ = ev.resolve(x, g.ask(actor, u))
     rule_refused = [z for z in floor.store if z.env.kind == "refusal" and z.env.n == 2]
     assert rule_refused and rule_refused[0].payload["decision"].refusals[0][0] == "rule check"
     (w,) = g.windows(floor.store)  # the refused fix's estimate (+2 defects) is left out
@@ -95,7 +95,7 @@ def test_finite_improvement_held_and_better_replies_reached_an_admissible_equili
     assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving proposal
     assert g.improving(p.floor, p.trajectory[-1]) == []  # an admissible-local minimiser of J
     assert len(p.floor.store) == sum(
-        len(v["raise events.events"]) for v in p.steps
+        len(v["raise events.events"]) for v in p.resolutions
     )  # listings: none
     assert g.potential(g.ex_losses(p.trajectory[-1])) == 0  # here also global; not claimed
 
@@ -111,7 +111,7 @@ def test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_
 
 def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates():
     p = g.play(g.Floor(outside=0.5))
-    assert any(s.change for s in p.shocks) and len(p.steps) == len(p.trajectory) - 1
+    assert any(s.change for s in p.shocks) and len(p.resolutions) == len(p.trajectory) - 1
     assert any(w.residual != ZERO for w in g.windows(p.floor.store))
     measured = [g.potential(L) for L, _ in g.measured(p.floor.store)]
     assert any(b > a for a, b in pairwise(measured))  # the measured potential rose
@@ -123,7 +123,7 @@ def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_ru
 def test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears():
     p = g.play(g.Floor(lag=2))
     assert max(p.ages) == 2 and 0 in p.ages[3:]  # stale listings, and fresh ones after a refusal
-    assert any(not isinstance(v["decide.decision"], Permit) for v in p.steps)
+    assert any(not isinstance(v["decide.decision"], Permit) for v in p.resolutions)
     d = g.diagnose(p)
     assert d.failed == () and d.weakened["wasted moves"] > 0  # 6.7's weakening, not a failure
     assert d.followed["admissible equilibrium"]
@@ -140,7 +140,7 @@ def test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_und
 
 def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     ev = Evaluator(g.Floor().binding(), **BASE)
-    x, _ = ev.step(g.x0(), g.ask("ana", Act("take", "c2")))
+    x, _ = ev.resolve(g.x0(), g.ask("ana", Act("take", "c2")))
     menu = [*g.menu(WORKER, x, g.WorkQueue().grants), Act("approve", "c2"), Act(g.A_Y), None]
     phi = [g.phi(ev, x, "ana", u) for u in menu]
     utility = {(b, k): g.utility(ev, x, "ana", u, b) for b in g.ACTORS for k, u in enumerate(menu)}
@@ -153,7 +153,7 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     assert phi[-2] == phi[-1]  # (b) the measurement is neutral
     gains = set()
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
-        _, out = ev.step(x, g.ask("ana", u))
+        _, out = ev.resolve(x, g.ask("ana", u))
         if out["land.answer"] and out["land.answer"].kind in g.LANDED:
             gains.add(g.potential(out["loss evaluation.estimate"][1]))
             assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
@@ -162,19 +162,19 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
 
 def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_land_stale_tests_them():
     ev, x = Evaluator(g.Floor().binding(), **BASE), g.x0()
-    _, out = ev.step(x, g.ask("cy", Act(g.A_Y)))
+    _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y)))
     d, losses = out["decide.decision"], out["loss evaluation.losses"]
     assert isinstance(d, Permit) and losses.within == (False, True, False)  # none waits: ε = 0
     assert set(losses.reads["tokens"]) == set(x["world"])  # the measurement read every record
     for key, value in losses.reads.items():  # DEP-11: the permit carries them, so they persist
         assert value.items() <= d.reads[key].items()
     key = next(iter(x["world"]))  # an outside change to one record it read, before landing
-    _, out = ev.step(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
+    _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y), g.Shock({key: x["world"][key][0] + 1})))
     assert out["land.answer"].kind == "stale"
 
 
 def test_a_landing_event_carries_the_answer_and_the_case_s_new_position():
-    x, out = Evaluator(g.Floor().binding(), **BASE).step(g.x0(), g.ask("ana", Act("take", "c1")))
+    x, out = Evaluator(g.Floor().binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     landing = [e for e in out["raise events.events"] if e.kind == "landing"]
     assert [e.payload for e in landing] == [
         {"answer": out["land.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
@@ -186,7 +186,7 @@ def test_a_grant_of_the_measurement_at_no_case_lets_only_that_role_measure():
     grants = {t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)}  # a_y at ∅
     ev = Evaluator(g.Floor(queue=g.WorkQueue(grants=frozenset(grants))).binding(), **BASE)
     for actor, ok in [("cy", True), ("ana", False)]:  # cy reviews; ana works
-        _, out = ev.step(g.x0(), g.ask(actor, Act(g.A_Y)))
+        _, out = ev.resolve(g.x0(), g.ask(actor, Act(g.A_Y)))
         assert isinstance(out["decide.decision"], Permit) is ok, actor
         assert (out["role check.verdict"].status == "permit") is ok
 

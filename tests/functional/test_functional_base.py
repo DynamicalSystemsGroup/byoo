@@ -150,18 +150,22 @@ AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
 
 
 def _amend(office, binding=None):
-    steps = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
+    resolutions = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
               "disturbance input": {"disturbance": (s or [Shock()])[0]}}
              for w, a, c, p, *s in AMEND]  # fmt: skip
     x0 = {"world": {}, "held": HeldState({"c1": None})}
-    return run(binding or office.binding(), x0, steps, **BASE)
+    return run(binding or office.binding(), x0, resolutions, **BASE)
 
 
 def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
     loud = Reporting()
     _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
-    assert loud.sent == [(), (), (report,)]  # observe reports it on W-53 the step after it landed
+    assert loud.sent == [
+        (),
+        (),
+        (report,),
+    ]  # observe reports it on W-53 the resolution after it landed
     (z,) = [
         z for z in loud.store if z.env.kind == report.kind
     ]  # the persisting hookup keeps it whole
@@ -219,11 +223,13 @@ def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_en
 
     reporting = Binding(binding.filling, binding.by, {**binding.binds, "observe": observe})
     ev = Evaluator(reporting, **BASE)
-    _, out = ev.step(x0, given)
+    _, out = ev.resolve(x0, given)
     assert out["observe.reports"] == (report,)
     assert [e for e in out["raise events.events"] if e.reported] == list(ex.reported((report,), 0))
     unknown = {**given, "request": {**given["request"], "credential": "tok-nobody"}}
-    _, out = ev.step(x0, unknown)  # identify refuses, so observe reads nothing and reports nothing
+    _, out = ev.resolve(
+        x0, unknown
+    )  # identify refuses, so observe reads nothing and reports nothing
     assert out["observe.reports"] is None
     assert not any(e.reported for e in out["raise events.events"])
 
@@ -239,7 +245,7 @@ MEASURERS = {
 @pytest.mark.parametrize("name", MEASURERS)
 def test_every_class_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
     instance, x0, who = MEASURERS[name]
-    after, out = Evaluator(instance().binding(), **BASE).step(x0, _ask(who, "a_y", None))
+    after, out = Evaluator(instance().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
     events, o = out["raise events.events"], out["land.answer"]
     assert [e.kind for e in events] == ["decision", "measurement"]  # no landing event (spec 2.4)
     (m,) = events[1:]
@@ -261,9 +267,9 @@ def test_the_reports_port_takes_only_a_tuple_of_reports_or_none(value, ok):
 def test_every_class_s_reads_carry_their_token_source_and_time(name):
     instance, x0, given = CLASSES[name]
     ev = Evaluator(instance().binding(), **BASE)
-    x1, _ = ev.step(x0, given)
+    x1, _ = ev.resolve(x0, given)
     again = _ask("tok-dov", "write", "c1", {"draft": {}}) if name == "letters" else given
-    _, out = ev.step(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂
+    _, out = ev.resolve(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂
     reads = out["observe.observation"].values()
     assert reads and all(r.source and r.time == x1["held"].n == 1 for r in reads)
     with pytest.raises(TypeError):  # planted: a read with no source or time

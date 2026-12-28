@@ -1,8 +1,8 @@
-"""The framework of the executable specification (WP14c, D-5): typed blocks, wires, tiers and steps.
+"""The framework of the executable specification (WP14c, D-5): typed blocks, wires, tiers and resolutions.
 
 Every check runs when an object is built, so an ill-formed specification cannot be constructed: a
 mistyped wire (R-4), a wrong or missing fill or a type of too low a tier (R-5), and a cycle inside a
-step or an undeclared cross-step wire (R-6) each raise a :class:`SpecError`. A binding reduces the step
+resolution or an undeclared wire across resolutions (R-6) each raise a :class:`SpecError`. A binding reduces the resolution
 for its class and instance (:meth:`Binding.reduce`), and refuses an input left unfed.
 """
 
@@ -21,7 +21,7 @@ class SpecError(Exception):
 
 
 class DeclarationError(SpecError):
-    """A type, port, block or step is ill-declared, or a name refers to nothing."""
+    """A type, port, block or resolution is ill-declared, or a name refers to nothing."""
 
 
 class WireTypeError(SpecError, TypeError):
@@ -41,7 +41,7 @@ class NullFeedError(SpecError):
 
 
 class UnfedInputError(SpecError):
-    """A reduced step leaves a block's input fed by no wire and folded to no constant."""
+    """A reduced resolution leaves a block's input fed by no wire and folded to no constant."""
 
 
 class NullPartError(SpecError):
@@ -49,11 +49,11 @@ class NullPartError(SpecError):
 
 
 class CycleError(SpecError):
-    """The wires inside one step form a cycle."""
+    """The wires inside one resolution form a cycle."""
 
 
 class UndeclaredCrossWireError(SpecError):
-    """A cross-step wire's name is not among those the step declares."""
+    """The name of a wire across resolutions is not among those the resolution declares."""
 
 
 class Tier(StrEnum):
@@ -233,18 +233,18 @@ class Wire:
 
 @dataclass(frozen=True)
 class CrossWire(Wire):
-    """A named wire from a block's output in one step to a block's input in the next."""
+    """A named wire from a block's output in one resolution to a block's input in the next."""
 
     name: str = field(kw_only=True)
 
 
 @dataclass(frozen=True)
-class Step:
-    """One state update: blocks, the wires between them, and the cross-step wires it declares.
+class Resolution:
+    """One state update: blocks, the wires between them, and the wires across resolutions it declares.
 
-    Each input port is fed by at most one wire, a cross-step wire included. Inside a step the wires
-    must be acyclic. Only cross-step wires may close a loop, and each must be
-    named in ``declared``; with every step acyclic, the unrolled trajectory is acyclic too.
+    Each input port is fed by at most one wire, a wire across resolutions included. Inside a resolution the wires
+    must be acyclic. Only wires across resolutions may close a loop, and each must be
+    named in ``declared``; with every resolution acyclic, the unrolled trajectory is acyclic too.
     ``couplings`` names each coupling with the two parts it joins; a wire's coupling and a block's
     owner must name one of them, or a part.
     """
@@ -258,40 +258,46 @@ class Step:
 
     def __post_init__(self) -> None:
         if isinstance(self.declared, str):
-            raise DeclarationError(f"step {self.name!r}: declared must be a collection of names")
+            raise DeclarationError(
+                f"resolution {self.name!r}: declared must be a collection of names"
+            )
         object.__setattr__(self, "declared", frozenset(self.declared))
         object.__setattr__(self, "couplings", MappingProxyType(dict(self.couplings)))
         parts = {p for pair in self.couplings.values() for p in pair}
         named = [w.coupling for w in (*self.wires, *self.cross)] + [b.owner for b in self.blocks]
         for name in filter(None, named):
             if name.split(":")[0] not in {*self.couplings, *parts}:
-                raise DeclarationError(f"step {self.name!r} declares no coupling {name!r}")
+                raise DeclarationError(f"resolution {self.name!r} declares no coupling {name!r}")
         if not self.blocks:
-            raise DeclarationError(f"step {self.name!r} has no blocks")
+            raise DeclarationError(f"resolution {self.name!r} has no blocks")
         if dup := _duplicates([b.name for b in self.blocks]):
-            raise DeclarationError(f"step {self.name!r}: two blocks named {dup[0]!r}")
+            raise DeclarationError(f"resolution {self.name!r}: two blocks named {dup[0]!r}")
         for w in self.cross:
             if not isinstance(w, CrossWire):
                 where = f"{w.source.name}.{w.source_port} -> {w.target.name}.{w.target_port}"
-                raise DeclarationError(f"step {self.name!r}: {where} is not a CrossWire")
+                raise DeclarationError(f"resolution {self.name!r}: {where} is not a CrossWire")
         for w in (*self.wires, *self.cross):
             for b in (w.source, w.target):
                 if not any(b is s for s in self.blocks):
-                    raise DeclarationError(f"{b.name!r} is not a block of step {self.name!r}")
+                    raise DeclarationError(f"{b.name!r} is not a block of resolution {self.name!r}")
         fed = [(id(w.target), w.target.name, w.target_port) for w in (*self.wires, *self.cross)]
         for key in fed:
             if fed.count(key) > 1:
-                raise DeclarationError(f"step {self.name!r}: two wires feed {key[1]}.{key[2]}")
+                raise DeclarationError(
+                    f"resolution {self.name!r}: two wires feed {key[1]}.{key[2]}"
+                )
         if undeclared := [c.name for c in self.cross if c.name not in self.declared]:
-            raise UndeclaredCrossWireError(f"step {self.name!r}: undeclared {undeclared}")
+            raise UndeclaredCrossWireError(f"resolution {self.name!r}: undeclared {undeclared}")
         before = {b.name: [w.source.name for w in self.wires if w.target is b] for b in self.blocks}
         try:
             graphlib.TopologicalSorter(before).prepare()
         except graphlib.CycleError as e:
-            raise CycleError(f"step {self.name!r}: " + " -> ".join(reversed(e.args[1]))) from None
+            raise CycleError(
+                f"resolution {self.name!r}: " + " -> ".join(reversed(e.args[1]))
+            ) from None
 
     def of_tier(self, tier: Tier) -> list[Block]:
-        """The blocks of a tier, in step order."""
+        """The blocks of a tier, in resolution order."""
         return [b for b in self.blocks if b.tier is tier]
 
 
@@ -308,17 +314,19 @@ class NullFill:
     constant: str
 
 
-def _supply(step: Step, who: str, given: Mapping[str, object], tier: Tier) -> frozenset[str]:
+def _supply(
+    resolution: Resolution, who: str, given: Mapping[str, object], tier: Tier
+) -> frozenset[str]:
     """Check a filling or binding and return the names of the slots it leaves null."""
-    by_name = {b.name: b for b in step.blocks}
+    by_name = {b.name: b for b in resolution.blocks}
     for name in given:
         if name not in by_name:
-            raise DeclarationError(f"{who!r}: step {step.name!r} has no block {name!r}")
+            raise DeclarationError(f"{who!r}: resolution {resolution.name!r} has no block {name!r}")
         if (t := by_name[name].tier) is not tier:
             raise WrongTierError(f"{who!r}: block {name!r} is {t}, not {tier}")
         if isinstance(given[name], NullFill) and not by_name[name].null_filling:
             raise DeclarationError(f"{who!r}: block {name!r} cannot take a null filling")
-    nulls = frozenset(b.name for b in step.of_tier(tier) if given.get(b.name) is None)
+    nulls = frozenset(b.name for b in resolution.of_tier(tier) if given.get(b.name) is None)
     for name in sorted(nulls):
         if not by_name[name].nullable:
             raise UnfilledSlotError(f"{who!r} leaves {tier} slot {name!r} empty")
@@ -326,10 +334,10 @@ def _supply(step: Step, who: str, given: Mapping[str, object], tier: Tier) -> fr
 
 
 def _owned(
-    step: Step, who: str, given: Mapping[str, object], off: frozenset[str], tier: Tier
+    resolution: Resolution, who: str, given: Mapping[str, object], off: frozenset[str], tier: Tier
 ) -> None:
     """Refuse an owned slot that is null while its owner is present, or filled while it is null."""
-    for b in step.of_tier(tier):
+    for b in resolution.of_tier(tier):
         null = given.get(b.name) is None or isinstance(given[b.name], NullFill)
         if b.owner and null != bool(_with_coupling(b.owner) & off):
             state = ("null", "present") if null else ("filled", "null")
@@ -338,26 +346,28 @@ def _owned(
             )
 
 
-def _no_null_feeds(step: Step, who: str, nulls: frozenset[str], decided: set[Tier]) -> None:
+def _no_null_feeds(
+    resolution: Resolution, who: str, nulls: frozenset[str], decided: set[Tier]
+) -> None:
     """Refuse a wire from a null block into a block that is not null, once the target is decided."""
-    for w in (*step.wires, *step.cross):
+    for w in (*resolution.wires, *resolution.cross):
         if w.source.name in nulls and w.target.name not in nulls and w.target.tier in decided:
             raise NullFeedError(f"{who!r}: null {w.source.name!r} feeds {w.target.name!r}")
 
 
 @dataclass(frozen=True)
 class Filling:
-    """A concrete class's filling of a base step: every concrete slot filled, nothing else.
+    """A concrete class's filling of a base resolution: every concrete slot filled, nothing else.
 
     A nullable slot may be left out or given ``None``: the null part, dropped. A null part must not feed
     an abstract or concrete block that is not null; feeds into bound blocks are checked by the binding.
     A null-filling slot given a :class:`NullFill` is folded to its constant. The class names its null
-    parts and null couplings (or coupling declarations) from the step's; a coupling that touches a null
-    part is null too. The wires of a null coupling leave the step, and an owned slot is null exactly
+    parts and null couplings (or coupling declarations) from the resolution's; a coupling that touches a null
+    part is null too. The wires of a null coupling leave the resolution, and an owned slot is null exactly
     when its owner is.
     """
 
-    base: Step
+    base: Resolution
     by: str
     fills: Mapping[str, object]
     null_parts: Collection[str] = frozenset()
@@ -379,7 +389,9 @@ class Filling:
         parts, cut = {p for pair in couplings.values() for p in pair}, set(self.null_couplings)
         for given, known, what in ((self.null_parts, parts, "part"), (cut, names, "coupling")):
             if unknown := sorted(set(given) - known):
-                raise DeclarationError(f"{by!r}: step {base.name!r} has no {what} {unknown[0]!r}")
+                raise DeclarationError(
+                    f"{by!r}: resolution {base.name!r} has no {what} {unknown[0]!r}"
+                )
         touched = {c for c, pair in couplings.items() if set(pair) & set(self.null_parts)}
         off = frozenset({*self.null_parts, *cut, *touched})
         nulls = _supply(base, by, self.fills, Tier.CONCRETE)
@@ -413,13 +425,13 @@ class Binding:
         object.__setattr__(self, "nulls", nulls)
         object.__setattr__(self, "folded", self.filling.folded | _folded(self.binds))
 
-    def reduce(self) -> Step:
-        """The reduced step: dropped and null-filled blocks out, with their wires and null couplings'.
+    def reduce(self) -> Resolution:
+        """The reduced resolution: dropped and null-filled blocks out, with their wires and null couplings'.
 
         Returns
         -------
-        Step
-            The base step without the dropped and the folded blocks, the wires into or out of them,
+        Resolution
+            The base resolution without the dropped and the folded blocks, the wires into or out of them,
             and the wires of null couplings.
 
         Raises
@@ -445,7 +457,9 @@ class Binding:
                     raise UnfedInputError(f"{self.by!r}: {b.name}.{p.name} is fed by nothing")
         inside = tuple(w for w in kept if not isinstance(w, CrossWire))
         cross = tuple(w for w in kept if isinstance(w, CrossWire))
-        return Step(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
+        return Resolution(
+            f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings
+        )
 
 
 def _folded(given: Mapping[str, object]) -> frozenset[str]:

@@ -46,12 +46,12 @@ def same(x, y):
         (Desk(Review(coupled=False)), True, ("C-K2",)),
     ],
 )
-def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step(desk, hooked, null):
+def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, hooked, null):
     binding, spec = desk.binding(), byoo.minimal(null_couplings=null)
     if not hooked:
         binding = with_persisting_hookup(binding, None)
         spec = with_persisting_hookup(spec, None)
-    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
     assert set(binding.binds) == tiers[Tier.BOUND]
     ours, theirs = binding.reduce(), spec.reduce()
@@ -156,10 +156,10 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
     x3 = run(desk.binding(), x2, [ben], **BASE).trajectory[-1]
     ev = Evaluator(desk.binding(), **BASE)
     ana = ask("ana", "decide", "c1", {"verdict": "revise"})
-    x4, values = ev.step(x2, ana, late=x3)  # ana's checks read x2; her landing meets x3 (DEP-11)
+    x4, values = ev.resolve(x2, ana, late=x3)  # ana's checks read x2; her landing meets x3 (DEP-11)
     assert isinstance(values["decide.decision"], Permit)
     assert values["land.answer"].kind == "stale" and same(x4, x3)  # as the serial run of ben's
-    _, serial = ev.step(x3, ana)  # the same proposal on the current state: its own checks refuse
+    _, serial = ev.resolve(x3, ana)  # the same proposal on the current state: its own checks refuse
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
 
@@ -171,15 +171,17 @@ def test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_land
     refused = ask("ben", "decide", "c1", {"verdict": "accept"})  # not afforded at drafting
     ben = ask("ben", "write", "c2", {"text": "Two, revised"}, Shock({("c2", "note"): "outside"}))
     ev = Evaluator(desk.binding(), **BASE)
-    xa, a = ev.step(x, ana)
-    xr, r = ev.step(xa, refused)
-    xb, b = ev.step(x, ben, late=xr)  # ben's checks read x, before ana landed; his landing meets xr
+    xa, a = ev.resolve(x, ana)
+    xr, r = ev.resolve(xa, refused)
+    xb, b = ev.resolve(
+        x, ben, late=xr
+    )  # ben's checks read x, before ana landed; his landing meets xr
     assert a["land.answer"].kind == b["land.answer"].kind == "landed"
     assert isinstance(r["decide.decision"], Refusal)
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the landed, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
     assert xb["held"].y == serial["held"].y
-    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused step
+    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused resolution
 
 
 def c2_unstarted(x):
@@ -190,8 +192,8 @@ def test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale():
     desk = Desk(Review(guards={**GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(desk.binding(), **BASE)
     x2 = play(desk, TO_REVIEW).trajectory[-1]
-    x3, _ = ev.step(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
-    _, values = ev.step(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
+    x3, _ = ev.resolve(x2, ask("ana", "write", "c2", {"text": "Another"}))  # c2 starts
+    _, values = ev.resolve(x2, ask("ben", "decide", "c1", {"verdict": "accept"}), late=x3)
     assert values["decide.decision"].reads["positions"] == x2["held"].sigma  # every position read
     assert values["land.answer"].kind == "stale"
 
@@ -199,8 +201,8 @@ def test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale():
 def test_the_measurement_does_not_exist_with_a_null_metric():
     binding = Desk().binding()
     assert {"loss inputs", "oracle calls", "loss evaluation", "rule check"} <= binding.folded
-    step = binding.reduce()
-    assert byoo.WIRES["W-20"] not in step.wires and byoo.WIRES["W-30"] not in step.wires
+    resolution = binding.reduce()
+    assert byoo.WIRES["W-20"] not in resolution.wires and byoo.WIRES["W-30"] not in resolution.wires
     r = play(Desk(), [("ana", "a_y", None, {})])
     assert decision(r.outputs[0]).refusals == (("intake", ("undeclared action",), ("a_y",)),)
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}
@@ -210,7 +212,7 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persist
     desk = Desk()
     ev, x, raised, outs = Evaluator(desk.binding(), **BASE), X0, [], []
     for move in [*TO_REVIEW, ("zed", "write", "c1", {})]:
-        x, values = ev.step(x, ask(*move))
+        x, values = ev.resolve(x, ask(*move))
         raised += values["raise events.events"]
         outs.append(values)
     assert desk.store == [z for v in outs for z in v["verbose persistence.entries"]]

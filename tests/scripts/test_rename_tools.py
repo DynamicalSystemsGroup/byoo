@@ -359,7 +359,7 @@ def test_the_row_generator_fails_when_the_file_mapping_is_not_one_to_one(tmp_pat
 
 def test_the_row_generator_needs_the_maps_and_fails_on_a_misaligned_collection(tmp_path):
     old = "tests/test_s_c.py::t1\ntests/test_step_b.py::t2\n"
-    new = "tests/test_resolve_b.py::t2\ntests/test_s_c.py::t1\n"  # the rename reordered the collection
+    new = "tests/test_resolve_b.py::t3\ntests/test_s_c.py::t1\n"  # t2 is no longer collected: misaligned
     res = rows(tmp_path, old, new, maps=())
     assert res.returncode == 2
     assert "--map" in res.stderr
@@ -367,6 +367,71 @@ def test_the_row_generator_needs_the_maps_and_fails_on_a_misaligned_collection(t
     res = rows(tmp_path, old, new)
     assert res.returncode == 1
     assert "misaligned" in res.stderr
+
+
+def test_a_parametrised_id_list_that_the_rename_reorders_still_gives_the_one_row(tmp_path):
+    old = "tests/t.py::test_x[a/slots.py]\ntests/t.py::test_x[a/step.py]\ntests/t.py::test_y\n"
+    new = "tests/t.py::test_x[a/resolve.py]\ntests/t.py::test_x[a/slots.py]\ntests/t.py::test_y\n"
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `tests/t.py::test_x[a/step.py]` | `tests/t.py::test_x[a/resolve.py]` |"
+    ]
+
+
+def test_a_test_renamed_by_hand_is_refused_unless_a_pairs_file_gives_it(tmp_path):
+    old = "tests/t.py::test_step_one\ntests/t.py::test_alpha\n"
+    new = "tests/t.py::test_resolve_one\ntests/t.py::test_beta\n"
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "misaligned: tests/t.py::test_alpha" in res.stderr
+    assert res.stdout == ""
+    write(tmp_path, {"pairs.txt": "tests/t.py::test_alpha\ttests/t.py::test_beta\n"})
+    res = rows(tmp_path, old, new, "--pairs", "pairs.txt")
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `tests/t.py::test_step_one` | `tests/t.py::test_resolve_one` |",
+        "| U1 | re-id'd | `tests/t.py::test_alpha` | `tests/t.py::test_beta` |",
+    ]
+
+
+def test_two_ids_that_map_to_the_same_new_id_are_refused_as_misaligned_even_when_the_counts_agree(
+    tmp_path,
+):
+    old = "tests/t.py::test_step_one\ntests/t.py::test_step_two\n"
+    new = "tests/t.py::test_resolve_one\ntests/t.py::test_resolve_one\n"
+    res = rows(tmp_path, old, new)
+    assert res.returncode == 1
+    assert "misaligned" in res.stderr
+    assert res.stdout == ""
+
+
+def test_renamed_parameters_of_a_reordered_list_pair_by_the_maps_not_by_position(tmp_path):
+    old = "t.py::x[step-file]\nt.py::x[step-generated]\n"
+    new = "t.py::x[resolution-generated]\nt.py::x[resolution-file]\n"
+    res = rows(tmp_path, old, new, maps=("--map", "step=resolution"))
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `t.py::x[step-file]` | `t.py::x[resolution-file]` |",
+        "| U1 | re-id'd | `t.py::x[step-generated]` | `t.py::x[resolution-generated]` |",
+    ]
+
+
+def test_parameters_renamed_by_a_multi_word_entry_pair_by_the_maps_in_a_reordered_list(tmp_path):
+    old = "t.py::x[the step-a]\nt.py::x[plant steps-b]\nt.py::x[the step-c]\n"
+    new = "t.py::x[plant advances-b]\nt.py::x[the resolution-c]\nt.py::x[the resolution-a]\n"
+    res = rows(
+        tmp_path,
+        old,
+        new,
+        maps=("--map", "step=resolution", "--map", "plant steps=plant advances"),
+    )
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `t.py::x[the step-a]` | `t.py::x[the resolution-a]` |",
+        "| U1 | re-id'd | `t.py::x[plant steps-b]` | `t.py::x[plant advances-b]` |",
+        "| U1 | re-id'd | `t.py::x[the step-c]` | `t.py::x[the resolution-c]` |",
+    ]
 
 
 def test_the_collector_writes_the_collected_ids_less_the_packages_own(tmp_path):
@@ -458,6 +523,58 @@ def test_the_proof_fails_on_a_changed_body(tmp_path, old, new):
     assert res.returncode == 1
     assert "differ: 1" in res.stdout
     assert "differs: tests/t.py::" in res.stdout
+
+
+IMPORT_OLD = (
+    "import os, sys\nfrom pkg import step, zeta as z, alpha\n\n\n"
+    "def use():\n    return step, z, alpha, os, sys\n"
+)
+IMPORT_NEW = IMPORT_OLD.replace("step", "resolve")
+PKG_OLD = "def step():\n    return 0\n\n\nzeta = 1\nalpha = 2\nbeta = 3\ngamma = 4\n"
+PKG_NEW = PKG_OLD.replace(
+    "step", "resolve"
+)  # the imported module is in the tree, so its names are renamed
+
+
+def import_proof(tmp_path: Path, new_source: str):
+    return proof(
+        tmp_path,
+        {"spec/pkg.py": PKG_OLD, "spec/t.py": IMPORT_OLD},
+        {"spec/pkg.py": PKG_NEW, "spec/t.py": new_source},
+    )
+
+
+def test_the_proof_passes_when_only_the_order_of_the_names_in_an_import_differs(tmp_path):
+    new = IMPORT_NEW.replace("resolve, zeta as z, alpha", "alpha, resolve, zeta as z").replace(
+        "import os, sys", "import sys, os"
+    )
+    res = import_proof(tmp_path, new)
+    assert res.returncode == 0, res.stdout
+    assert "differ: 0" in res.stdout
+
+
+IMPORT_CHANGES = {
+    "a different imported name": ("resolve, zeta as z, alpha", "resolve, zeta as z, beta"),
+    "a different module": ("from pkg import", "from other import"),
+    "a different asname": ("zeta as z", "zeta as y"),
+    "an added alias": ("alpha\n", "alpha, gamma\n"),
+    "a removed alias": ("resolve, zeta as z, alpha", "resolve, zeta as z"),
+    "a removed asname": ("zeta as z", "zeta"),
+    "a changed level": ("from pkg import", "from .pkg import"),
+    "a moved statement": (
+        "import os, sys\nfrom pkg import resolve, zeta as z, alpha\n",
+        "from pkg import resolve, zeta as z, alpha\nimport os, sys\n",
+    ),
+    "an added statement": ("import os, sys\n", "import os, sys\nimport re\n"),
+}
+
+
+@pytest.mark.parametrize(("old", "new"), IMPORT_CHANGES.values(), ids=list(IMPORT_CHANGES))
+def test_the_proof_still_fails_on_any_other_change_to_an_import(tmp_path, old, new):
+    assert old in IMPORT_NEW
+    res = import_proof(tmp_path, IMPORT_NEW.replace(old, new))
+    assert res.returncode == 1, res.stdout
+    assert "differs: spec/t.py::" in res.stdout
 
 
 def test_the_proof_fails_on_a_changed_body_under_the_default_root_spec(tmp_path):

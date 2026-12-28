@@ -2,7 +2,7 @@
 
 The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
 the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
-at every step, the same value on every port the functional step has: decisions, writes (the world), events,
+at every resolution, the same value on every port the functional resolution has: decisions, writes (the world), events,
 persisted entries, replies, and the logging stores.
 """
 
@@ -81,9 +81,9 @@ SCRIPTS = {
         ATTEST,
     ],
     "no change, then measurement": [*TO_ATTEST, ATTEST, MEASURE],
-    "reported once over two steps": [*STALE_ATTEST, ATTEST, REOPEN],
-    "unverified request ends the step": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
-    "reported on a step about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
+    "reported once over two resolutions": [*STALE_ATTEST, ATTEST, REOPEN],
+    "unverified request ends the resolution": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
+    "reported on a resolution about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
     "measurements": [MEASURE, *TO_ATTEST, MEASURE, (*ATTEST, MOVED), MEASURE],
     "measurement stale on a changed record": [
         *TO_ATTEST,
@@ -172,12 +172,12 @@ def pair(bind=own, oracles=None, **kw):
     return old, bind(old.binding(), old), new, bind(reduced, new)
 
 
-def step_both(a, b, x, y, move):
+def resolution_both(a, b, x, y, move):
     shock = None
     if isinstance(move[-1], Shock):
         *move, shock = move
-    x, vx = a.step(x, ask(*move, shock=shock))
-    y, vy = b.step(y, ask(*move, shock=shock))
+    x, vx = a.resolve(x, ask(*move, shock=shock))
+    y, vy = b.resolve(y, ask(*move, shock=shock))
     assert x == y
     assert {k: vy[k] for k in vx} == vx
     return x, y
@@ -187,7 +187,7 @@ def drive(old_binding, new_binding, moves, x0=X0):
     a, b = Evaluator(old_binding, **BASE_OLD), Evaluator(new_binding, **BASE)
     x = y = x0
     for move in moves:
-        x, y = step_both(a, b, x, y, move)
+        x, y = resolution_both(a, b, x, y, move)
 
 
 def same_stores(old, new):
@@ -199,7 +199,7 @@ def same_stores(old, new):
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(
     hooked, variant, script
 ):
     old, ob, new, nb = pair(own if hooked else keep, **VARIANTS[variant])
@@ -221,19 +221,19 @@ def test_late_landings_give_the_same_values():
     """The functional test's checks of the positions read being stale-tested, on both bindings."""
     _, ob, _, nb = pair()
     ev = [Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)]
-    x = [e.step(X0, ask(*TO_ATTEST[0]))[0] for e in ev]
+    x = [e.resolve(X0, ask(*TO_ATTEST[0]))[0] for e in ev]
     for m in TO_ATTEST[1:3]:
-        x = [e.step(s, ask(*m))[0] for e, s in zip(ev, x, strict=True)]
-    later = [e.step(s, ask(*TO_ATTEST[3]))[0] for e, s in zip(ev, x, strict=True)]
+        x = [e.resolve(s, ask(*m))[0] for e, s in zip(ev, x, strict=True)]
+    later = [e.resolve(s, ask(*TO_ATTEST[3]))[0] for e, s in zip(ev, x, strict=True)]
     got = [
-        e.step(s, ask("ivy", "redirect", "c1"), late=lt)
+        e.resolve(s, ask("ivy", "redirect", "c1"), late=lt)
         for e, s, lt in zip(ev, x, later, strict=True)
     ]
     assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "stale"
     assert {k: got[1][1][k] for k in got[0][1]} == got[0][1]
-    other = [e.step(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
+    other = [e.resolve(s, ask("ash", "open", "c2"))[0] for e, s in zip(ev, x, strict=True)]
     got = [
-        e.step(s, ask("ivy", "redirect", "c1"), late=o)
+        e.resolve(s, ask("ivy", "redirect", "c1"), late=o)
         for e, s, o in zip(ev, x, other, strict=True)
     ]
     assert got[0][1]["land.answer"].kind == got[1][1]["land.answer"].kind == "no write"
@@ -245,8 +245,8 @@ def test_a_rule_refusal_reads_the_same_on_both_bindings():
     _, ob, _, nb = pair(rules={"record": "elementwise"})
     drive(ob, nb, TO_ATTEST[:2])
     ev = Evaluator(nb, **BASE)
-    x, _ = ev.step(X0, ask(*TO_ATTEST[0]))
-    _, values = ev.step(x, ask(*TO_ATTEST[1]))
+    x, _ = ev.resolve(X0, ask(*TO_ATTEST[0]))
+    _, values = ev.resolve(x, ask(*TO_ATTEST[1]))
     assert values["decide.decision"].refusals == (
         ("rule check", ("improvement rule broken",), ("record",)),
     )
@@ -264,8 +264,8 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(Office(), decl), **BASE)
     x = X0
     for move in TO_ATTEST[:2]:
-        x, _ = ev.step(x, ask(*move))
-    nxt, v = ev.step(x, ask("eli", "view", "c1"))
+        x, _ = ev.resolve(x, ask(*move))
+    nxt, v = ev.resolve(x, ask("eli", "view", "c1"))
     seen = v["observe.observation"]
     assert seen[("c1", "requirements")].value == REQS and seen[("c1", "evidence")].value == EVIDENCE
     assert v["land.answer"].kind == "no write" and nxt["world"] == x["world"]

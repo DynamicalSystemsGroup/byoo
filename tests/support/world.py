@@ -2,7 +2,7 @@
 
 A test aid, bound like any other filling (:func:`logical.binding.bind` checks no filling's type or origin):
 
-- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), steps by a declared
+- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), advances by a declared
   dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
   :class:`~functional.base.Shock`) to the disturbance input, and applies landed writes as declared, or, by option,
   departs from them;
@@ -89,7 +89,7 @@ class Plant:
     def disturbance(
         self, outside: Mapping[Key, object] | None = None, disposition: str = "answer"
     ) -> Shock:
-        """The step's disturbance: the dynamics' drift and the test's outside change w, and the systems' disposition.
+        """The resolution's disturbance: the dynamics' drift and the test's outside change w, and the systems' disposition.
 
         The outside change overrides the drift where both name a record. Nothing is applied: the actuator's
         land applies the change (w is never overwritten by byoo's write).
@@ -184,7 +184,7 @@ class Sensor:
         return None if self.reads is None else frozenset(self.reads)
 
     def read(self, key: Key, n: int) -> Read | None:
-        """The record of ``(case, declared variable)`` at step ``n``, or none: not its variable, not held, dropped."""
+        """The record of ``(case, declared variable)`` at resolution ``n``, or none: not its variable, not held, dropped."""
         case, var = key
         if self.reads is not None and var not in self.reads:
             return None

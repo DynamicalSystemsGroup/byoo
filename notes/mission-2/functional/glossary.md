@@ -2,7 +2,7 @@
 
 Generated from `glossary.yaml` by `spec/functional/glossary.py`; do not edit by hand. Each term is bound to
 one symbol and one interpretation (WP14c, D-3). Tiers: abstract (fixed by the base), concrete (declared by
-a class), bound (supplied by an instance, or a value that exists only at run time), n/a (outside the step and not held by byoo, such as the strategies, or analysis only).
+a class), bound (supplied by an instance, or a value that exists only at run time), n/a (outside the resolution and not held by byoo, such as the strategies, or analysis only).
 
 ## What byoo is, and the levels
 

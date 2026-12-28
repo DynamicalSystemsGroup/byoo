@@ -18,13 +18,13 @@ from functional.base import Act, HeldState
 from functional.evaluate import Evaluator
 from functional.examples import letters as fl
 from functional.examples import minimal as fm
-from logical import board, components, processors, step
+from logical import board, components, processors, resolution
 from logical import requirements as rq
 from logical.components import BASE
 from logical.examples import letters as ll
 from logical.examples import minimal as lm
 
-STEP = step.STEP
+RESOLUTION = resolution.RESOLUTION
 LOGICAL = rq.LOGICAL
 SPEC = rq.ROOT / "notes" / "mission-2" / "functional" / "spec.md"
 BOUNDARIES = LOGICAL / "boundaries.md"
@@ -89,7 +89,7 @@ NEVER: dict[str, list[str]] = {
         CORE
         + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check",
         HERE
-        + "test_o7_the_raw_log_the_operators_see_is_the_steps_own_entries_and_nothing_takes_entries_in",
+        + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
     "WB-1": [CORE + "test_w1_only_observe_and_land_have_a_world_port"],
     "WB-2": [CORE + "test_w2_the_disturbance_enters_land_alone"],
@@ -108,18 +108,22 @@ NEVER: dict[str, list[str]] = {
     ],
     "C-1": [
         CORE + "test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify",
-        HERE + "test_c1_c6_nothing_in_the_step_is_a_command_port_and_no_mandate_enters_a_step",
+        HERE
+        + "test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution",
     ],
     "C-2": [
         CORE
         + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"
     ],
-    "C-3": [HERE + "test_c1_c6_nothing_in_the_step_is_a_command_port_and_no_mandate_enters_a_step"],
+    "C-3": [
+        HERE
+        + "test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution"
+    ],
     "C-4": [
         CORE
         + "test_o1_k3_only_request_and_identify_have_a_credential_port_and_nothing_carries_one_out",
         HERE
-        + "test_o7_the_raw_log_the_operators_see_is_the_steps_own_entries_and_nothing_takes_entries_in",
+        + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
     "C-5": [
         HERE
@@ -127,7 +131,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "C-6": [
         (
-            "by inspection: a version is the custodian's (K-5); the step holds no declaration to replace, "
+            "by inspection: a version is the custodian's (K-5); the resolution holds no declaration to replace, "
             "and the test of the physical level is the custodian's refusal of an undeclared version"
         )
     ],
@@ -195,16 +199,16 @@ def test_each_never_crosses_statement_names_its_boundary_and_a_structural_fact()
     }  # the two that rest on inspection alone, with their reason
 
 
-def step_types() -> set[type]:
-    return {p.type for b in STEP.blocks for p in (*b.inputs, *b.outputs)}
+def resolution_types() -> set[type]:
+    return {p.type for b in RESOLUTION.blocks for p in (*b.inputs, *b.outputs)}
 
 
 def into(name):
-    return [w for w in STEP.wires if w.target.name == name]
+    return [w for w in RESOLUTION.wires if w.target.name == name]
 
 
 def out_of(name):
-    return [w for w in (*STEP.wires, *STEP.cross) if w.source.name == name]
+    return [w for w in (*RESOLUTION.wires, *RESOLUTION.cross) if w.source.name == name]
 
 
 def test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_observe_by_its_verdict_alone():
@@ -215,47 +219,49 @@ def test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_obser
     assert (verdict.source_port, verdict.target_port) == ("verdict", "after")
     assert issubclass(verdict.source_type, byoo.Verdict)
     assert not issubclass(verdict.source_type, (byoo.Actor, byoo.Credential))
-    observe = next(b for b in STEP.blocks if b.name == "observe")
+    observe = next(b for b in RESOLUTION.blocks if b.name == "observe")
     assert {
         p.name for p in observe.inputs if issubclass(p.type, (byoo.Actor, byoo.Credential))
     } == set()
 
 
-def test_c1_c6_nothing_in_the_step_is_a_command_port_and_no_mandate_enters_a_step():
-    """LR-14: no block, port, store or type of the board names command; the step's only entries are request and the
-    disturbance input, so no declaration is applied inside a step (C-3) and no view or mandate has a wire (C-1)."""
-    names = [b.name for b in STEP.blocks]
-    names += [f"{b.name}.{p.name}" for b in STEP.blocks for p in (*b.inputs, *b.outputs)]
-    names += [i["item"] for i in board.ITEMS] + [t.__name__ for t in step_types()]
+def test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution():
+    """LR-14: no block, port, store or type of the board names command; the resolution's only entries are request and the
+    disturbance input, so no declaration is applied inside a resolution (C-3) and no view or mandate has a wire (C-1)."""
+    names = [b.name for b in RESOLUTION.blocks]
+    names += [f"{b.name}.{p.name}" for b in RESOLUTION.blocks for p in (*b.inputs, *b.outputs)]
+    names += [i["item"] for i in board.ITEMS] + [t.__name__ for t in resolution_types()]
     assert [n for n in names if "command" in n.lower()] == []
     assert {i["boundary"] for i in board.ITEMS} == set(board.BOUNDARIES) - {"command"}
-    assert {b.name for b in STEP.blocks if not b.inputs} == {"request", "disturbance input"}
+    assert {b.name for b in RESOLUTION.blocks if not b.inputs} == {"request", "disturbance input"}
     assert not [
-        w for w in (*STEP.wires, *STEP.cross) if w.target.name in {"request", "disturbance input"}
+        w
+        for w in (*RESOLUTION.wires, *RESOLUTION.cross)
+        if w.target.name in {"request", "disturbance input"}
     ]
-    # a view of command (the log's entries, the positions, the series) has no port that takes it into the step
-    assert not [b.name for b in STEP.blocks if any(p.type is byoo.Entries for p in b.inputs)]
+    # a view of command (the log's entries, the positions, the series) has no port that takes it into the resolution
+    assert not [b.name for b in RESOLUTION.blocks if any(p.type is byoo.Entries for p in b.inputs)]
 
 
 def test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_by_a_role():
     assert {
-        b.name for b in STEP.blocks if any(issubclass(p.type, byoo.Actor) for p in b.outputs)
+        b.name for b in RESOLUTION.blocks if any(issubclass(p.type, byoo.Actor) for p in b.outputs)
     } == {"identify"}
-    assert {w.source.name for w in STEP.wires if issubclass(w.source_type, byoo.Actor)} == {
+    assert {w.source.name for w in RESOLUTION.wires if issubclass(w.source_type, byoo.Actor)} == {
         "identify"
     }
     # the request enters through identify and the intake, and the role check reads roles, never the actor (O-2)
     assert {w.target.name for w in out_of("request")} == {"identify", "intake"}
 
 
-def test_o7_the_raw_log_the_operators_see_is_the_steps_own_entries_and_nothing_takes_entries_in():
-    """O-7: the persisting blocks' only outputs are the step's own entries; no block takes Entries, Events or
+def test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
+    """O-7: the persisting blocks' only outputs are the resolution's own entries; no block takes Entries, Events or
     Payloads from a store, and reply's result carries none of them."""
     for name in ("verbose persistence", "logging pipeline"):
-        block = next(b for b in STEP.blocks if b.name == name)
+        block = next(b for b in RESOLUTION.blocks if b.name == name)
         assert [(p.name, p.type) for p in block.outputs] == [("entries", byoo.Entries)]
         assert not out_of(name)
-    reply = next(b for b in STEP.blocks if b.name == "reply")
+    reply = next(b for b in RESOLUTION.blocks if b.name == "reply")
     assert not [p for p in reply.inputs if p.type in (byoo.Entries, byoo.Events, byoo.Payloads)]
     result = {f.name for f in dataclasses.fields(components.Replied)}
     assert not result & {"entries", "events", "payloads", "log", "store"}
@@ -370,7 +376,7 @@ X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 def entries_of(ev, moves):
     x, out = X0, []
     for move in moves:
-        x, v = ev.step(x, ask(*move))
+        x, v = ev.resolve(x, ask(*move))
         out += list(v["verbose persistence.entries"] or ())
     return out
 

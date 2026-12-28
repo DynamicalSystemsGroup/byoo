@@ -105,7 +105,7 @@ def run(binding, plant, script):
     x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
     out = []
     for action, outside in script:
-        x, v = ev.step(x, ask(action, plant.disturbance(outside=outside)))
+        x, v = ev.resolve(x, ask(action, plant.disturbance(outside=outside)))
         out.append(v)
     return x, out
 
@@ -307,22 +307,22 @@ def untoken(v):
 
 
 def drive(script, reference, plant, binding):
-    """The functional-instance board and the plant-bound one, side by side: each step's every port."""
+    """The functional-instance board and the plant-bound one, side by side: each resolution's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
-    steps = []
+    resolutions = []
     for move in script:
         move, shock = (
             (list(move[:-1]), move[-1]) if isinstance(move[-1], Shock) else (list(move), None)
         )
-        x, vx = a.step(x, lask(*move, shock=shock))
+        x, vx = a.resolve(x, lask(*move, shock=shock))
         sent = plant.disturbance(
             outside=shock and shock.change, disposition=shock.disposition if shock else "answer"
         )
-        y, vy = b.step(y, lask(*move, shock=sent))
-        steps.append((x, vx, y, vy))
+        y, vy = b.resolve(y, lask(*move, shock=sent))
+        resolutions.append((x, vx, y, vy))
         assert {k: v[0] for k, v in x["world"].items()} == plant.values()
-    return steps
+    return resolutions
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
@@ -345,8 +345,8 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_cl
     plant = LedgerPlant()
     office, same_decl, binding = letters_binding(plant, decl)
     assert same_decl is decl and binding.decl is decl
-    steps = drive(SCRIPTS[name], ll.board(ref, decl), plant, binding)
-    for x, vx, y, vy in steps:
+    resolutions = drive(SCRIPTS[name], ll.board(ref, decl), plant, binding)
+    for x, vx, y, vy in resolutions:
         assert untoken(vx) == untoken(vy)
         assert [e.kind for e in vx["raise events.events"]] == [
             e.kind for e in vy["raise events.events"]
@@ -421,7 +421,7 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     )
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
-    x, v = ev.step(x, lask("rae", "open", "c1", {"request": "R"}, plant.disturbance()))
+    x, v = ev.resolve(x, lask("rae", "open", "c1", {"request": "R"}, plant.disturbance()))
     persisted, logged = v["verbose persistence.entries"], v["logging pipeline.entries"]
     assert persisted and logged
     times = [z.env.time for z in (*persisted, *logged)]
@@ -475,13 +475,13 @@ def _reduced(binding):
     """What a reduction gives, or the error it raises: blocks, wire ends, cross wire ends."""
     ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
     try:
-        step = binding.reduce()
+        resolution = binding.reduce()
     except UnfedInputError as err:
         return "unfed", str(err)
     return (
-        [b.name for b in step.blocks],
-        sorted(ends(w) for w in step.wires),
-        sorted(ends(w) for w in step.cross),
+        [b.name for b in resolution.blocks],
+        sorted(ends(w) for w in resolution.wires),
+        sorted(ends(w) for w in resolution.cross),
     )
 
 
@@ -495,7 +495,7 @@ def _functional_bindings():
 
     minimal = byoo.minimal()
     held = m.Filling(
-        byoo.STEP,
+        byoo.RESOLUTION,
         "held",
         byoo.full().filling.fills | {"rule check": m.NullFill("permit")},
         (),
@@ -503,9 +503,11 @@ def _functional_bindings():
     )
 
     def without(wires):
-        step = rep(byoo.STEP, wires=tuple(w for k, w in byoo.WIRES.items() if k not in wires))
+        resolution = rep(
+            byoo.RESOLUTION, wires=tuple(w for k, w in byoo.WIRES.items() if k not in wires)
+        )
         return m.Binding(
-            m.Filling(step, "cut", minimal.filling.fills, ("role", "metric", "logging")),
+            m.Filling(resolution, "cut", minimal.filling.fills, ("role", "metric", "logging")),
             "cut",
             minimal.binds,
         )
@@ -534,10 +536,10 @@ def _functional_bindings():
 def test_the_loop_binding_reduce_agrees_with_the_functional_one_on_nulls_folds_and_unfed_inputs(
     name,
 ):
-    from logical import step
+    from logical import resolution
 
     old = _functional_bindings()[name]
-    mine = step.LoopBinding(old.filling, old.by, old.binds)
+    mine = resolution.LoopBinding(old.filling, old.by, old.binds)
     assert _reduced(mine) == _reduced(old)
     if name.endswith("unfed"):
         assert _reduced(old)[0] == "unfed"
@@ -546,20 +548,20 @@ def test_the_loop_binding_reduce_agrees_with_the_functional_one_on_nulls_folds_a
 def test_the_loop_binding_reduce_agrees_with_the_functional_one_but_for_the_loop_fed_ports(
     monkeypatch,
 ):
-    from logical import step
+    from logical import resolution
 
     ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
     office = fx.Office().binding()  # functional's own binding: no loop-fed port in it
-    mine = step.LoopBinding(office.filling, office.by, office.binds)
+    mine = resolution.LoopBinding(office.filling, office.by, office.binds)
     old, new = office.reduce(), mine.reduce()
     assert {ends(w) for w in old.wires} == {ends(w) for w in new.wires}
     assert [b.name for b in old.blocks] == [b.name for b in new.blocks]
     # the one difference is the loop-fed test: functional refuses the full class, and so does the loop's
     # once LOOP_FED is emptied, with the same message
-    full = step.full()
+    full = resolution.full()
     with pytest.raises(UnfedInputError) as functional:
-        super(step.LoopBinding, full).reduce()
-    monkeypatch.setattr(step, "LOOP_FED", frozenset())
+        super(resolution.LoopBinding, full).reduce()
+    monkeypatch.setattr(resolution, "LOOP_FED", frozenset())
     with pytest.raises(UnfedInputError) as loop:
         full.reduce()
     assert str(functional.value) == str(loop.value) and "reply.listing" in str(loop.value)
@@ -777,10 +779,10 @@ def standin_letters(sensor_class):
 
 
 def opened(binding):
-    """The state and values after the letters class's first step: rae opens case c1."""
+    """The state and values after the letters class's first resolution: rae opens case c1."""
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
-    return ev.step(x, lask("rae", "open", "c1", {"request": "A letter for a grant"}, Shock()))
+    return ev.resolve(x, lask("rae", "open", "c1", {"request": "A letter for a grant"}, Shock()))
 
 
 @pytest.mark.parametrize("sensor_class", [DictSensor, DictSensorApart])

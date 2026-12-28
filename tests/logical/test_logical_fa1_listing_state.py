@@ -1,7 +1,7 @@
 """Listing evaluation changes no state (FA-1, I-5; WP14d-U25).
 
-The listing is evaluated before the step on CL-5, so a read of the sensors that consumed their news (W-53) or
-advanced any other memory of theirs would take from the step what it observes: the outside-change events and the
+The listing is evaluated before the resolution on CL-5, so a read of the sensors that consumed their news (W-53) or
+advanced any other memory of theirs would take from the resolution what it observes: the outside-change events and the
 logging rules on them. The listing reads the records and leaves every sensor's memory as it found it.
 """
 
@@ -27,10 +27,10 @@ def events(v):
     return [e.kind for e in v["raise events.events"]]
 
 
-def test_the_listing_fed_step_raises_the_same_events_as_the_step_alone():
+def test_the_listing_fed_resolution_raises_the_same_events_as_the_resolution_alone():
     """The probe: an outside change reported (W-53) is not swallowed when CL-5 is fed."""
     _, _, ev, x, _ = sensing_to_flag()
-    _, alone = ev.step(x, ask("flag"))
+    _, alone = ev.resolve(x, ask("flag"))
     _, binding, _, x2, _ = sensing_to_flag()
     i = ask("flag")
     _, fed = listing.run_with_listing(
@@ -85,16 +85,16 @@ def test_listing_evaluation_leaves_every_sensors_memory_as_it_found_it(case):
 
 @pytest.mark.parametrize("fault", FAULTS.values(), ids=list(FAULTS))
 def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_through_it(fault):
-    """The fault's memory (a freeze, a generator) is the step's: evaluating twice gives one answer, no draw consumed."""
+    """The fault's memory (a freeze, a generator) is the resolution's: evaluating twice gives one answer, no draw consumed."""
     binding, x, credential, _ = tuning_kept(
         lambda plant: Sensor("rig gauge", plant).faulted(fault())
     )
     first = listing.evaluate(binding, x, credential)
     assert listing.evaluate(binding, x, credential) == first
     plain = tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
-    # the step after a listing observes what a step with no listing before it observes
-    _, a = Evaluator(binding, **BASE).step(x, ask("inspect", case="rig", who="operator"))
-    _, b = Evaluator(plain[0], **BASE).step(plain[1], ask("inspect", case="rig", who="operator"))
+    # the resolution after a listing observes what a resolution with no listing before it observes
+    _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
+    _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
     assert a["observe.observation"] == b["observe.observation"]
 
 
@@ -102,10 +102,10 @@ STOCHASTIC = {k: FAULTS[k] for k in ("dropout seeded", "noise seeded")}
 
 
 @pytest.mark.parametrize("fault", STOCHASTIC.values(), ids=list(STOCHASTIC))
-def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it(
+def test_every_row_reads_as_the_resolution_s_own_look_does_whatever_the_rows_before_it(
     fault,
 ):
-    """Each row starts from the sensors' original state: its rel and verdict are the step's on that proposal."""
+    """Each row starts from the sensors' original state: its rel and verdict are the resolution's on that proposal."""
 
     def twin():
         return tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
@@ -116,11 +116,11 @@ def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it
     for row in rows:
         b, x2, _, _ = twin()
         given = ask(row.action, case=row.case, who="operator")
-        _, v = Evaluator(b, **BASE).step(x2, given)
-        step_says = v["decide.decision"]
-        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+        _, v = Evaluator(b, **BASE).resolve(x2, given)
+        resolution_says = v["decide.decision"]
+        if isinstance(resolution_says, Refusal) and resolution_says.refusals[0][0] == "intake":
             continue
-        assert row.verdict == step_says, (row.action, row.case)
+        assert row.verdict == resolution_says, (row.action, row.case)
         seen = v["observe.observation"] or {}
         for k, got in row.rel.items():
             if k not in ("y", SIGMA):

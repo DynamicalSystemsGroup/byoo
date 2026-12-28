@@ -1,8 +1,8 @@
 """R-13's derivation trials checked against the code, not by report.
 
-Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the step of one or
+Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the resolution of one or
 two classes from the documents. Here every `| W-` row of their wire tables, and every row of their block
-tables, is compared with the step the code builds for that class with `Binding.reduce()`.
+tables, is compared with the resolution the code builds for that class with `Binding.reduce()`.
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def inside(binding) -> set[str]:
 
 
 def unfolded(binding) -> set[str]:
-    """The step before folding: the wires less those of a null coupling or to a dropped block."""
+    """The resolution before folding: the wires less those of a null coupling or to a dropped block."""
     off, gone = binding.filling.off, binding.nulls
     return {
         k
@@ -120,7 +120,7 @@ def column(rows, col: int, hooked: bool = True) -> set[str]:
     return {i for ids, cells in rows for i in ids if cells[col].startswith(yes)}
 
 
-# Per trial: each wire table's columns of presence, the case each reads, and the step it is compared
+# Per trial: each wire table's columns of presence, the case each reads, and the resolution it is compared
 # with (reduced, or unfolded). Trial A's tables have no presence column: see the tests below.
 COLUMNS = {
     "B": [(0, 4, "minimal", unfolded), (0, 4, "minimal, χ off", unfolded),
@@ -141,10 +141,10 @@ def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_
 
 @pytest.mark.parametrize(("trial", "spec"), [(t, s) for t, ss in COLUMNS.items() for s in ss])
 def test_each_trial_s_wire_set_is_the_code_s_for_each_class_it_derived(trial, spec):
-    table, col, case, step = spec
+    table, col, case, wires_of = spec
     rows, binding = tables(trial)[table], CASES[case]()
     hooked = "verbose persistence" not in binding.nulls  # the trials' χ mark: the hookup is bound
-    assert column(rows, col, hooked) - CROSS == step(binding), case
+    assert column(rows, col, hooked) - CROSS == wires_of(binding), case
     assert column(rows, col, hooked) & CROSS == CROSS
 
 

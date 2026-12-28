@@ -30,12 +30,12 @@ def drifting(
     seed: int = 0,
     lo: float | None = None,
 ) -> Callable[[Mapping[Key, object], int], dict[Key, object]]:
-    """A dynamics that moves domain values each time the world is stepped: a rate and seeded noise.
+    """A dynamics that moves domain values each time the world is advanced: a rate and seeded noise.
 
     Parameters
     ----------
     rates
-        The change per step by ``(case, variable)``; or one rate for every numeric record held.
+        The change per advance of the world by ``(case, variable)``; or one rate for every numeric record held.
     noise
         The standard deviation of a Gaussian added to each moved value, from a generator seeded by ``seed``.
     lo
@@ -113,7 +113,7 @@ class Stuck:
     """The sensor freezes at its first look: it keeps the first record it read (with its token), or ``at`` there.
 
     The freeze is of the first look at each record, not of a time: what the world does afterwards no longer
-    reaches the sensor (the read keeps only its step's ``time``).
+    reaches the sensor (the read keeps only its resolution's ``time``).
     """
 
     at: object = None

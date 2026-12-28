@@ -44,10 +44,13 @@ that exists) is reported and the run refuses (exit 1) unless the pair is named w
 docstrings that hold a renamed term, which the caller edits by sense and lists.
 
 The rows. `--rows` reads two files of collected ids, in collection order, and prints the `Test ids` rows of the
-rename list for each id that differs. It needs every `--map` of the unit (exit 2 without one: ids paired by
-position can be wrong when a renamed file reorders the collection). It fails when the lists differ in length, when
-an id's file is not mapped to one file and one file only (and back), and when an old id with the maps applied is
-not the new id (before its parameters).
+rename list for each id that differs. It needs every `--map` of the unit (exit 2 without one). Each old id is paired
+with the new id its path and names map to (the maps applied part by part), inside the group of new ids that share
+that path and those names: the parameters pair by text, then by the maps applied to the text, then by position among
+those left, so a rename that reorders the collection (sorted parameters) gives the right rows. It fails (exit 1,
+every fault named) when the lists differ in length, when an old id's mapped path and names are not collected
+(`misaligned`), when a new id is left unpaired, and when a file is not mapped to one file and one file only (and
+back). `--pairs FILE` (lines `old<TAB>new`) gives the pairs of tests renamed by hand, which the maps do not reach.
 `--collect` writes the ids that `pytest --collect-only -q tests` collects in a tree, less the ids of this
 package's own checkers (`--exclude`, repeatable, replaces the default prefixes).
 
@@ -495,22 +498,82 @@ def summary(plan: Plan) -> tuple[str, str]:
 # ---- the rows and the collector ----
 
 
-def id_rows(old: list[str], new: list[str], unit: str, namer: Namer | None = None) -> list[str]:
-    """The rows for the ids that differ; the lists' faults are all named, and no row is given."""
+def _split_id(test_id: str) -> tuple[str, str]:
+    """An id as (path and names, the parameters in their brackets or the empty string)."""
+    head, bracket, params = test_id.partition("[")
+    return head, bracket + params
+
+
+def map_id(namer: Namer, test_id: str) -> str:
+    """An id's path and names with the maps applied part by part (the parameters are left to the pairing)."""
+    head, params = _split_id(test_id)
+    path, sep, names = head.partition("::")
+    mapped = "/".join(namer(part) for part in path.split("/"))
+    return mapped + sep + "::".join(namer(part) for part in names.split("::")) + params
+
+
+def id_rows(
+    old: list[str],
+    new: list[str],
+    unit: str,
+    namer: Namer | None = None,
+    pairs: dict[str, str] | None = None,
+) -> list[str]:
+    """The rows for the ids that differ, each old id paired with the new id its path and names map to.
+
+    With the maps, an old id is paired within the group of new ids that share its mapped path and names (never by
+    position over the whole list, which a rename that reorders the collection shifts): the parameters pair by text,
+    then by the maps applied to the text, then by position among those left. `pairs` gives an old id and its new id
+    for a test whose name the maps do not reach. Every fault is named and no row is given.
+    """
     if len(old) != len(new):
         die(f"{len(old)} old ids, {len(new)} new ids: the lists must be the same length", 1)
-    problems, forward, back = [], {}, {}
-    for o, n in zip(old, new, strict=True):
+    pairs = dict(pairs or {})
+    problems: list[str] = []
+    taken = set(pairs.values())
+    groups: dict[str, list[str]] = {}
+    for n in new:
+        if n not in taken:
+            groups.setdefault(_split_id(n)[0], []).append(n)
+    matched: dict[str, str] = dict(pairs)
+    by_group: dict[str, list[str]] = {}
+    for o in old:
+        if o in pairs:
+            continue
+        mapped = map_id(namer, o) if namer else o
+        by_group.setdefault(_split_id(mapped)[0], []).append(o)
+    for key, olds in by_group.items():
+        news = list(groups.pop(key, []))
+        if not news:
+            problems += [
+                f"misaligned: {o} with the maps is not collected (expected {key})" for o in olds
+            ]
+            continue
+        left = []
+        for o in olds:
+            params = _split_id(o)[1]
+            want = [params, namer(params) if namer else params]
+            hit = next((n for w in want for n in news if _split_id(n)[1] == w), None)
+            if hit is None:
+                left.append(o)
+            else:
+                news.remove(hit)
+                matched[o] = hit
+        if len(left) != len(news):
+            problems += [f"misaligned: {o} has no new id under {key}" for o in left]
+            problems += [f"unpaired new id: {n}" for n in news]
+            continue
+        matched.update(zip(left, news, strict=True))
+    left_old = [o for o in old if o not in matched]
+    left_new = [n for n in new if n not in matched.values()]
+    forward, back = {}, {}
+    for o, n in [*matched.items(), *zip(left_old, left_new, strict=False)]:
         of, nf = o.split("::", 1)[0], n.split("::", 1)[0]
         if forward.setdefault(of, nf) != nf or back.setdefault(nf, of) != of:
             problems.append(f"the file mapping is not one to one: {of} -> {nf}")
-        if namer and namer(o.split("[", 1)[0]) != n.split("[", 1)[0]:
-            problems.append(f"misaligned: {o} with the maps is not {n}")
     if problems:
         die("\n".join(dict.fromkeys(problems)), 1)
-    return [
-        f"| {unit} | re-id'd | `{o}` | `{n}` |" for o, n in zip(old, new, strict=True) if o != n
-    ]
+    return [f"| {unit} | re-id'd | `{o}` | `{matched[o]}` |" for o in old if matched[o] != o]
 
 
 def collect(tree: Path, out: Path, exclude: tuple[str, ...]) -> None:
@@ -545,6 +608,7 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--report", type=Path)
     ap.add_argument("--allow-collision", action="append", default=[], metavar="FILE:NAME")
     ap.add_argument("--rows", nargs=3, metavar=("OLDIDS", "NEWIDS", "UNIT"))
+    ap.add_argument("--pairs", type=Path, metavar="FILE")
     ap.add_argument("--collect", nargs=2, type=Path, metavar=("DIR", "OUT"))
     ap.add_argument("--exclude", action="append", metavar="PREFIX")
     args = ap.parse_args(argv)
@@ -558,7 +622,8 @@ def main(argv: list[str] | None = None) -> int:
         if not rules:
             die("--rows needs every --map of the unit: ids paired by position alone can be wrong")
         old, new = read_ids(args.rows[0]), read_ids(args.rows[1])
-        for row in id_rows(old, new, args.rows[2], namer):
+        pairs = dict(x.split("\t", 1) for x in read_ids(args.pairs)) if args.pairs else {}
+        for row in id_rows(old, new, args.rows[2], namer, pairs):
             print(row)
         return 0
     if not rules or not all(r.exists() for r in args.roots):

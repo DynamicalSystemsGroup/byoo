@@ -17,7 +17,7 @@ def with_persisting_hookup[B](binding: B, hookup: Callable | None) -> B:
     """The binding with its persisting hookup bound to ``hookup``, or unbound when ``hookup`` is None.
 
     While no persisting hookup is bound, the block ``verbose persistence`` and its wire W-42 leave the reduced
-    step. Nothing else of the binding changes.
+    resolution. Nothing else of the binding changes.
 
     Parameters
     ----------

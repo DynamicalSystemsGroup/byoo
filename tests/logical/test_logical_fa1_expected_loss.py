@@ -1,7 +1,7 @@
 """The expected-loss execute (WP14d-U8b; T-16 and R-9 of ``notes/mission-2/logical/FA-1.md``).
 
 ``logical.processors.expected_loss`` is the base processor of FA-1 item 3, filled by the metric: for one
-candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the step computes
+candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolution computes
 them where a rule is declared for the action and by spec 2.3's formula otherwise. A class declares the execute
 ``consider`` (``processors.consider``) and the hooks default to it. The class is the reduced work queue
 (``logical.examples.game``) with the execute added by ``dataclasses.replace``; the instance is the functional
@@ -57,12 +57,12 @@ def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
 
 def at_what_if(ev):
     """Case c1 at doing with no defects, c2 at queued: L = (5, 0, 0) (crew-stations section 5)."""
-    x, _ = ev.step(g.x0({"c1": 0, "c2": 0}), g.ask("ana", Act("take", "c1")))
+    x, _ = ev.resolve(g.x0({"c1": 0, "c2": 0}), g.ask("ana", Act("take", "c1")))
     return x
 
 
 def consider(ev, x, *candidates, who="ana"):
-    return ev.step(x, g.ask(who, Act("consider", None, {"candidates": tuple(candidates)})))
+    return ev.resolve(x, g.ask(who, Act("consider", None, {"candidates": tuple(candidates)})))
 
 
 def processed(values):
@@ -129,32 +129,32 @@ def test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_or
 def test_logical_fa1_a_single_act_as_the_candidates_is_one_candidate():
     _, _, _, ev = machine()
     x = at_what_if(ev)
-    _, v = ev.step(x, g.ask("ana", Act("consider", None, {"candidates": SUBMIT_C1})))
+    _, v = ev.resolve(x, g.ask("ana", Act("consider", None, {"candidates": SUBMIT_C1})))
     assert [f.act for f in processed(v).findings] == [SUBMIT_C1]
 
 
-# equal to the step's own estimate where a rule is declared
+# equal to the resolution's own estimate where a rule is declared
 
 
 @pytest.mark.parametrize("act", [SUBMIT_C1, TAKE_C2, FIX_C1, Act("fix", "c1", {"defects": 0})])
-def test_logical_fa1_the_estimate_equals_the_steps_own_when_a_rule_is_declared(act):
+def test_logical_fa1_the_estimate_equals_the_resolutions_own_when_a_rule_is_declared(act):
     _, _, _, ev = machine()
     x = at_what_if(ev)
-    _, own = ev.step(x, g.ask("ana", act))  # the write driven through the evaluator
-    step_estimate = own["loss evaluation.estimate"]
-    assert step_estimate is not None  # a rule is declared for it
+    _, own = ev.resolve(x, g.ask("ana", act))  # the write driven through the evaluator
+    resolution_estimate = own["loss evaluation.estimate"]
+    assert resolution_estimate is not None  # a rule is declared for it
     _, v = consider(ev, x, act)
     (found,) = processed(v).findings
-    assert found.value == step_estimate  # L-hat, Delta and the reads: the step's, whole
-    # and the ruling is the rule check's: permit where the step permitted, the refusal's kind otherwise
+    assert found.value == resolution_estimate  # L-hat, Delta and the reads: the resolution's, whole
+    # and the ruling is the rule check's: permit where the resolution permitted, the refusal's kind otherwise
     verdict = own["rule check.verdict"]
     assert (found.ruling.status, found.ruling.kinds) == (verdict.status, verdict.kinds)
 
 
-def test_logical_fa1_the_estimate_equals_the_steps_own_on_a_state_with_outside_change():
+def test_logical_fa1_the_estimate_equals_the_resolutions_own_on_a_state_with_outside_change():
     _, _, _, ev = machine()
     x = at_what_if(ev)
-    # the outside change: the world edited directly (not by a step), c1 gets defects and a bumped token
+    # the outside change: the world edited directly (not by a resolution), c1 gets defects and a bumped token
     world = dict(x["world"])
     _, token = world[("c1", "defects")]
     world[("c1", "defects")] = (3, token + 1)
@@ -163,12 +163,12 @@ def test_logical_fa1_the_estimate_equals_the_steps_own_on_a_state_with_outside_c
     before = at_what_if(ev)
     moved = 0
     for act in (Act("take", "c2"), Act("fix", "c1", {"defects": 0})):
-        _, own = ev.step(x, g.ask("ana", act))
-        step_estimate = own["loss evaluation.estimate"]
-        assert step_estimate is not None  # a rule is declared and the act is not refused
+        _, own = ev.resolve(x, g.ask("ana", act))
+        resolution_estimate = own["loss evaluation.estimate"]
+        assert resolution_estimate is not None  # a rule is declared and the act is not refused
         _, v = consider(ev, x, act)
-        assert processed(v).findings[0].value == step_estimate
-        moved += processed(consider(ev, before, act)[1]).findings[0].value != step_estimate
+        assert processed(v).findings[0].value == resolution_estimate
+        moved += processed(consider(ev, before, act)[1]).findings[0].value != resolution_estimate
     assert moved  # the outside change shows in at least one estimate: the test is not vacuous
 
 
@@ -179,10 +179,10 @@ def test_logical_fa1_without_a_rule_the_estimate_follows_the_formula_of_spec_2_3
     _, decl, _, ev = machine(nu={})
     assert all(a.rule is None for a in decl.actions)
     x = at_what_if(ev)
-    _, own = ev.step(x, g.ask("ana", SUBMIT_C1))
+    _, own = ev.resolve(x, g.ask("ana", SUBMIT_C1))
     assert (
         own["loss evaluation.estimate"] is None
-    )  # the step computes none for an action under no rule
+    )  # the resolution computes none for an action under no rule
     asked = (SUBMIT_C1, TAKE_C2, FIX_C1)
     _, v = consider(ev, x, *asked)
     for found, act in zip(processed(v).findings, asked, strict=True):
@@ -264,7 +264,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     assert processed(v) == v["loss evaluation.processed"]  # W-54: the value reaches reply
     assert (
         v["loss evaluation.estimate"] is None
-    )  # no estimate on W-24's port: the step computes none
+    )  # no estimate on W-24's port: the resolution computes none
     assert v["loss evaluation.losses"] is None
     (decision,) = [z for z in floor.store if z.env.kind == "decision"]
     assert decision.payload["processed"] == processed(
@@ -286,7 +286,7 @@ def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
         ("ana", "consider", {"colour": "red"}),  # malformed draft
         ("ana", "consider", {"candidates": ()}),  # no candidate
     ):
-        _, v = ev.step(x, g.ask(who, Act(name, None, params)))
+        _, v = ev.resolve(x, g.ask(who, Act(name, None, params)))
         if who == "cy":
             assert isinstance(v["decide.decision"], Permit)
             continue
@@ -306,7 +306,7 @@ def analysis(seed: int) -> dict[str, object]:
     diagnosis = g.diagnose(run)
     return {
         "seed": seed,
-        "steps": len(run.steps),
+        "resolutions": len(run.resolutions),
         "measured": tuple(g.measured(floor.store)),
         "residuals": tuple(w.residual for w in g.windows(floor.store)),
         "failed": diagnosis.failed,
@@ -336,7 +336,7 @@ def battery():
 
 
 def run(ev, x, name, **params):
-    return ev.step(x, g.ask("ana", Act(name, None, params)))
+    return ev.resolve(x, g.ask("ana", Act(name, None, params)))
 
 
 def test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_directly():
@@ -346,7 +346,7 @@ def test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_di
         _, v = run(ev, g.x0(), "simulate", seed=seed)
         (found,) = processed(v).findings
         assert found.value == analysis(seed)
-        assert found.value["measured"] and found.value["steps"] > 1
+        assert found.value["measured"] and found.value["resolutions"] > 1
     assert analysis(0) != analysis(1)  # the two seeds are two runs
 
 
@@ -396,8 +396,8 @@ def test_logical_fa1_a_case_less_job_is_collected_only_case_less_and_a_cased_job
 
 
 def collected(ev, x, params):
-    """What the public step answers a collect: the refusal, or the one finding's value (never an exception)."""
-    _, v = ev.step(x, g.ask("ana", Act("collect", None, params)))
+    """What the public resolution answers a collect: the refusal, or the one finding's value (never an exception)."""
+    _, v = ev.resolve(x, g.ask("ana", Act("collect", None, params)))
     reply = v["reply.result"]
     if getattr(reply, "processed", None) is None:
         assert isinstance(reply.decision, Refusal)
@@ -450,7 +450,7 @@ def test_logical_fa1_the_battery_is_the_same_direct_or_through_a_later_execute()
 
 
 def strip(x):
-    """The state but for the step index: the world, the positions and the values of y."""
+    """The state but for the resolution index: the world, the positions and the values of y."""
     y = x["held"].y
     return x["world"], dict(x["held"].sigma), None if y is None else y[0]
 
@@ -472,11 +472,11 @@ def test_logical_fa1_considering_and_simulating_never_write_y_or_the_domain_in_t
     ]
     plain = quiet = g.x0()
     for who, move in script:
-        quiet, _ = ev.step(quiet, g.ask(who, move))
-        plain, _ = ev.step(plain, g.ask(who, move))
+        quiet, _ = ev.resolve(quiet, g.ask(who, move))
+        plain, _ = ev.resolve(plain, g.ask(who, move))
         for who2, call in calls:
             before = plain
-            plain, v = ev.step(plain, g.ask(who2, call))
+            plain, v = ev.resolve(plain, g.ask(who2, call))
             assert isinstance(v["decide.decision"], Permit)
             assert strip(plain) == strip(before) and plain["held"].n == before["held"].n + 1
         assert strip(plain) == strip(quiet), move
@@ -490,9 +490,9 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in
     for label, nu in (("rule", lx.NU), ("no rule", {})):
         _, _, _, ev = machine(nu=nu)
         x = at_what_if(ev)
-        _, alone = ev.step(x, g.ask("ana", FIX_C1))
+        _, alone = ev.resolve(x, g.ask("ana", FIX_C1))
         after, shown = consider(ev, x, FIX_C1)  # the result says Delta is (0, 0, 2) in both
-        _, then = ev.step(after, g.ask("ana", FIX_C1))
+        _, then = ev.resolve(after, g.ask("ana", FIX_C1))
         assert processed(shown).findings[0].value.delta == (0, 0, 2)
         verdicts[label] = (alone["decide.decision"], then["decide.decision"])
         assert (

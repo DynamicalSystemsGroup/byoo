@@ -71,7 +71,7 @@ Reference
 | How-to: custodian (4) | Hosting, log stores, identity, backup; K | `guide/operator.md`, `release/runbook.md`, `physical/deployment.md` | No |
 | How-to: operator (2) | Admissible actions, guidance, acting; O | `guide/user.md` | No |
 | Explanation: planes, sockets, levels | Reference architecture; two-level contracts; base, class, instance; D, C, K | MISSION-2, primer, `architecture-practice.md` | Figures |
-| Explanation: potential games | The control and game theory behind the step and metrics; D | primer, `functional/spec.md`, `step.mmd` | Mermaid |
+| Explanation: potential games | The control and game theory behind the step and metrics; D | primer, `functional/spec.md`, `resolution.mmd` | Mermaid |
 | Explanation: contexts of use | Simulation, training, agentic operators, accountability; no mode in code; all | 27 Dec decisions | No |
 | Examples | One page per example case, its features and use mode; D | example cases list | Yes |
 | Reference: API | Every public module of `byoo`; D, K | docstrings | mkdocstrings |
