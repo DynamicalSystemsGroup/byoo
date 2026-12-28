@@ -47,7 +47,7 @@ class Yard:
         return self
 
 
-@kit.covers("part_domain", "part_process", "c_k2", "kind_write", "sim_bound", "time_salient")
+@kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound", "time_salient")
 def test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_declares_none():
     yard = Yard().started()
     yard.at(100)
@@ -81,7 +81,7 @@ def test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_de
     "c_k1",
     "c_k2",
     "kind_write",
-    "sim_bound",
+    "emulated_bound",
     "time_salient",
 )
 def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after():
@@ -96,7 +96,7 @@ def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_i
 
 
 @kit.covers(
-    "part_metric", "part_logging", "c_k3", "c_k5", "kind_write", "sim_bound", "time_salient"
+    "part_metric", "part_logging", "c_k3", "c_k5", "kind_write", "emulated_bound", "time_salient"
 )
 def test_the_time_to_threshold_loss_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)

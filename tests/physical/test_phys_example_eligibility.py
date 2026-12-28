@@ -41,7 +41,14 @@ def desk(rules=None):
 
 
 @kit.covers(
-    "part_domain", "part_process", "part_metric", "c_k2", "c_k3", "c_k4", "kind_write", "sim_bound"
+    "part_domain",
+    "part_process",
+    "part_metric",
+    "c_k2",
+    "c_k3",
+    "c_k4",
+    "kind_write",
+    "emulated_bound",
 )
 def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_permits_one_that_does_not():
     run = desk()
@@ -79,7 +86,14 @@ def released_after_measuring(run):
 
 
 @kit.covers(
-    "part_domain", "part_process", "part_metric", "c_k2", "c_k3", "c_k4", "kind_write", "sim_bound"
+    "part_domain",
+    "part_process",
+    "part_metric",
+    "c_k2",
+    "c_k3",
+    "c_k4",
+    "kind_write",
+    "emulated_bound",
 )
 def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_measurement_replaces_it():
     run = desk()

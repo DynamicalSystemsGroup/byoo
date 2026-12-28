@@ -46,7 +46,9 @@ def to_corroborating(run):
     return {r.action: r.verdict for r in run.rows("wes").rows}
 
 
-@kit.covers("part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "sim_bound")
+@kit.covers(
+    "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
+)
 def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_affords():
     seen = {}
     for name, fault in {
@@ -75,7 +77,7 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
     "c_k5",
     "c_k6",
     "kind_write",
-    "sim_bound",
+    "emulated_bound",
 )
 def test_a_changed_reading_is_reported_once_and_logged_and_the_flagged_event_logs_its_position():
     run = post()

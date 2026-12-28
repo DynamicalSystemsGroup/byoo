@@ -51,7 +51,7 @@ def play(run):
     return [run.step(who, action, CASE, params) for who, action, params in SCRIPT]
 
 
-@kit.covers("part_domain", "part_process", "c_k2", "kind_write", "sim_bound")
+@kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound")
 def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_simulator():
     decl = minimal.review()
     assert (decl.roles, decl.metric, decl.logging) == (None, None, None)  # every other part is null
@@ -74,7 +74,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_si
     assert {"has_text"} <= {n for _, _, names in kit.refusals(refused) for n in names}
 
 
-@kit.covers("sim_bound", "rebound")
+@kit.covers("emulated_bound", "rebound")
 def test_the_same_drafts_give_the_same_verdicts_and_answers_over_a_second_source_with_the_class_unchanged():
     decl = minimal.review()
     one, two = run_on(Plant(START), decl), run_on(LedgerPlant(START), decl)

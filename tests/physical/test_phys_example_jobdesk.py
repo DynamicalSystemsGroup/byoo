@@ -94,7 +94,9 @@ def processed(v):
     return getattr(v["reply.result"], "processed", None)
 
 
-@kit.covers("part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "sim_bound")
+@kit.covers(
+    "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
+)
 def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat():
     run = desk()[1]
     shape = kit.declared_shape(run.decl)
@@ -125,7 +127,7 @@ def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_
     "kind_write",
     "kind_execute",
     "kind_job",
-    "sim_bound",
+    "emulated_bound",
 )
 def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_result():
     jobs, run = desk()
@@ -146,7 +148,7 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
 
 
 @kit.covers(
-    "part_domain", "part_process", "part_role", "c_k1", "kind_execute", "kind_job", "sim_bound"
+    "part_domain", "part_process", "part_role", "c_k1", "kind_execute", "kind_job", "emulated_bound"
 )
 def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malformed_one_is_refused():
     jobs, run = desk()
@@ -176,7 +178,7 @@ def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malfor
 
 
 @kit.covers(
-    "part_domain", "part_process", "part_role", "c_k1", "kind_execute", "kind_job", "sim_bound"
+    "part_domain", "part_process", "part_role", "c_k1", "kind_execute", "kind_job", "emulated_bound"
 )
 @pytest.mark.parametrize("bad", [["job-0"], {"job": "job-0"}, ("job-0",)])
 def test_ask_itself_answers_unknown_job_to_an_unhashable_ticket_instead_of_crashing(bad):

@@ -32,7 +32,7 @@ def floor():
     "c_k1",
     "c_k2",
     "kind_write",
-    "sim_bound",
+    "emulated_bound",
 )
 def test_each_role_sees_the_actions_of_its_seat_and_the_other_roles_action_is_refused_it():
     run = floor()
@@ -56,7 +56,7 @@ def live_of(run, who):
     return {(r.action, r.case) for r in run.rows(who).rows if r.case}
 
 
-@kit.covers("part_domain", "part_process", "c_k1", "c_k2", "kind_write", "sim_bound")
+@kit.covers("part_domain", "part_process", "c_k1", "c_k2", "kind_write", "emulated_bound")
 def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
     run = floor()
     run.step("ana", "take", "c1")
@@ -80,7 +80,7 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
     assert run.held.n == 4  # four actions processed; each was one case's alone
 
 
-@kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "sim_bound")
+@kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "emulated_bound")
 def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
     run = floor()
     before = run.plant.snapshot()
