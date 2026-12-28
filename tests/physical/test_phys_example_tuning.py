@@ -39,11 +39,11 @@ def candidates(*settings):
 )
 def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     run = rig()
-    world, held = run.world.snapshot(), run.held
+    world_state, held = run.world.snapshot(), run.held
     read = run.resolve("operator", "inspect", CASE)
     assert kit.permitted(read) and kit.actuated(read) == "no write"
     assert read["actuate.move_result"].written == ()
-    assert run.world.snapshot() == world  # not a record, not a token moved
+    assert run.world.snapshot() == world_state  # not a record, not a token moved
     assert run.held.sigma == held.sigma and run.held.y is None
     (row,) = [r for r in run.rows("operator").rows if r.action == "inspect"]
     assert row.rel[SIGMA] == Pos("holding")
@@ -65,7 +65,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
 )
 def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain():
     run = rig()
-    world, held = run.world.snapshot(), run.held
+    world_state, held = run.world.snapshot(), run.held
     asked = candidates(5.0, 9.0)
     considered = run.resolve("operator", "consider", None, {"candidates": asked})
     assert kit.permitted(considered) and kit.actuated(considered) == "no write"
@@ -75,7 +75,7 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     assert [answer.value.l_hat for answer in answers] == [(5.0, 2.5), (1.0, 8.1)]
     assert answers[0].value.delta == (-3.0, 2.1)
     assert (
-        run.world.snapshot() == world and run.held.sigma == held.sigma
+        run.world.snapshot() == world_state and run.held.sigma == held.sigma
     )  # nothing written, no case moved
     assert run.held.y is None  # a considered result is not a measurement (I-1)
 

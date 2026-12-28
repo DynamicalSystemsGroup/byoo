@@ -130,16 +130,16 @@ def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_
 def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_result():
     jobs, run = desk()
     assert run.decl.action("start_job").hooks.latency == "later"
-    world = run.world.snapshot()
+    world_state = run.world.snapshot()
     started = run.resolve("rae", "start_job", "j1", {"size": 3})
     ticket = answer(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
     assert len(jobs.held) == 1  # the hosted oracle holds the job
-    assert kit.actuated(started) == "no write" and run.world.snapshot() == world
+    assert kit.actuated(started) == "no write" and run.world.snapshot() == world_state
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
     collected = run.resolve("rae", "collect", "j1", {"job": ticket})
     assert answer(collected) == work({"size": 3})  # the result is on the reply to the asker
-    assert kit.actuated(collected) == "no write" and run.world.snapshot() == world
+    assert kit.actuated(collected) == "no write" and run.world.snapshot() == world_state
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
     assert kit.permitted(accepted) and run.position("j1") == Pos("done", status="closed")

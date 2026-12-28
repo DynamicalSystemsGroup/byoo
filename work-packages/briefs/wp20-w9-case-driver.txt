@@ -10,6 +10,11 @@ are no longer the rule; the second script is added.
 RUN 3 (a further ACE call, on top of run 2): class Actuator takes `world`, as Sensor does, so STAY_CLASSES is empty; the
 local of `Actuator.actuate`, `world = {"world": ...}` (a snapshot of the world's state, another sense), is renamed by its sense
 to `world_state` by hand (the three `**world` uses with it; the dict key "world" is the resolution input's port and stays).
+RUN 4 (a further ACE call): the same ruling for the locals `world = run.world.snapshot()` of the physical tests that read the
+attribute `run.world` in the same scope; renamed by hand to `world_state`, with their uses: test_phys_example_jobdesk.py::
+test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_result, and test_phys_example_tuning.py::
+test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case and ::test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain.
+A search of spec/ and tests/ for any other local `world` holding a state dict in a scope that reads a `.world` attribute found none.
 The run-2 script below is printed as run 3 left it. The crew loop's `Run.world` and test_logical_time.py stay as run 2 built them.
 
 """WP20-W9 driver: the stock renamer, row generator and body proof, with one added rule: the case of `plant`.
