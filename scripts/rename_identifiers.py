@@ -42,7 +42,8 @@ with more `@PATH[::UNIT]` to name more places. OLD and NEW are each one name, ca
 `take_reading`); PATH is a file path as the tools print it (`tests/logical/test_logical_time.py`) or a glob
 (`tests/logical/*.py`, where `*` also crosses `/`); UNIT is a unit as the proof lists them, `function` or
 `Class` or `Class.method` (a unit covers what is inside it: a class covers its methods; what a function nests is the
-function's; a yaml file has no unit, so only a PATH limits it). `OLD=OLD@PATH` keeps the name there. A limit that
+function's; a yaml file has no unit, so only a PATH limits it). A limit names a module-level function, a class or a
+method; an inner (nested) function is reached through its enclosing unit. `OLD=OLD@PATH` keeps the name there. A limit that
 matches nothing is not an error.
 
 The most specific entry wins. For a name where it stands, the entries that cover it are ranked: the unlimited ones

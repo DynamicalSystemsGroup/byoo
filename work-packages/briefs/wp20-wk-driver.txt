@@ -219,3 +219,4 @@ PLANTS (tests/scripts/test_rename_tools.py), RED first (14 failed, 99 passed), G
 W9 REPRODUCED WITH THE STOCK TOOL (wp20-w9-case-driver.txt, the exact 22 maps there): OLD2 = `git archive eefb68ea` with tests/logical/test_logical_slots.py replaced, NEW = `git archive b52875c2`: exit 0, compared 2897, differ 0, docstrings changed 29, unmapped string changes 24. Without the replacement: compared 2895, differ 1 and added 2, all in that file.
    The maps are the words default `plant=world`, 13 exact names `@*`, and 8 limited entries (the 3 `emulated` scopes, the kept verb file, the `world_state` file and 3 functions). The renamer's dry reading renames 467 tokens (the 467 that differ).
    The W11a, W10 and W10b reproductions hold unchanged under the new rule (compared 2906/2899/2899, differ 0 where stated).
+ FLAG (accepted by the ACE): A limit names a module-level function, a class or a method; an inner (nested) function is reached through its enclosing unit.
