@@ -8,6 +8,12 @@ release); on a first release whose coverage table leaves out one of the mission'
 that is not a first-release row; and on a duplicate page name. They also fail when the tree of section 3 or the list
 of section 6 names a page that the table does not, or the table has a page they leave out.
 
+Three more tables are read against the page table and two source files. The concept map (section 5) holds each of the
+closing plan's 18 concepts and each of the carve list's four hand-off rows, by number and name, each with pages that
+are rows of the table or a reason. The generated table (section 7) equals the table's generated rows, with its
+`Exists now` cell true to the checkout. The table of sources that move (section 9) lists exactly the table's rows that
+name a path the move takes, with its destination and the pages that name it.
+
 The checks are functions of a text and a repository, so that the last block of tests runs each on a small text and a
 small repository and shows that it fails on the fault it is for. The real tests run them on this checkout.
 """
@@ -52,6 +58,21 @@ COVERAGE = ["requirement", "what it asks", "pages"]
 TABLE = "page table"
 TREE = "the tree"
 RELEASE = "first release"
+MAP = "concept map"
+GENERATED = "what is generated"
+MOVE = "sources that move"
+
+CLOSING = ROOT / "work-packages" / "MISSION-2-closing-plan.md"
+CARVE = ROOT / "work-packages" / "WP19-carve-list.md"
+MAP_COLUMNS = ["concept", "source", "page(s)", "reason it is not documentation"]
+SOURCES = {"C": "closing plan section 1", "H": "carve list hand-off"}
+GENERATED_COLUMNS = ["page", "source", "generator", "check", "exists now"]
+MOVE_COLUMNS = ["moves from", "moves to", "rows of this record that name the old path"]
+# What the move unit moves, by the scope's D-3: the glossary file and the whole crosswalk folder.
+MOVED = (
+    ("notes/mission-2/glossary-draft.md", "docs/vocabulary/glossary.md"),
+    ("notes/mission-2/crosswalk/", "docs/vocabulary/crosswalk/"),
+)
 
 PATH_IN_TEXT = re.compile(r"[\w.\-]+(?:/[\w.\-]+)+\.(?:py|md|yaml|sh|ttl)")
 GENERATOR = re.compile(r"^generator:\s*(?P<gen>.+?);\s*check:\s*(?P<check>\S.*)$")
@@ -338,12 +359,162 @@ def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> lis
     ]
 
 
+def read_table(
+    doc: Doc, key: str, columns: list[str], label: str
+) -> tuple[list[list[str]], list[str]]:
+    """The body rows of the table of the section holding `key`, and what is wrong with its shape."""
+    lines = section(doc, key)
+    if lines is None:
+        return [], [f"missing section: the {label}"]
+    rows = table_lines(lines)
+    if not rows or [cell.lower() for cell in rows[0]] != columns:
+        return [], [f"the {label} must have exactly the columns {' | '.join(columns)}"]
+    body = rows[2:]
+    short = [
+        f"{row[0]}: {len(row)} cells, {len(columns)} expected"
+        for row in body
+        if len(row) != len(columns)
+    ]
+    return [row for row in body if len(row) == len(columns)], short
+
+
+def plan_names(text: str) -> dict[int, str]:
+    """The closing plan's concepts, by number: the bold name of each row of its section 1's table."""
+    names: dict[int, str] = {}
+    for line in section(parse(text), "user concepts") or []:
+        match = re.match(r"\|\s*(\d+)\s*\|\s*\*\*(.+?)\*\*", line)
+        if match:
+            names[int(match[1])] = match[2].rstrip(":.")
+    return names
+
+
+def handoff_names(text: str) -> list[str]:
+    """The carve list's hand-off rows, in table order: the name before the colon of each row's first cell."""
+    lines = section(parse(text), "hand-off to the documentation") or []
+    matches = (re.match(r"\|\s*\d+\.\s*([^:|]+):", line) for line in lines)
+    return [match[1].strip() for match in matches if match]
+
+
+def map_problems(doc: Doc, pages: list[Page], closing: str, carve: str) -> list[str]:
+    """Every concept of the closing plan (C) and of the hand-off (H) is a row with pages or a reason."""
+    rows, found = read_table(doc, MAP, MAP_COLUMNS, MAP)
+    wanted = {f"C{n}": (name, SOURCES["C"]) for n, name in plan_names(closing).items()}
+    wanted |= {f"H{i}": (n, SOURCES["H"]) for i, n in enumerate(handoff_names(carve), 1)}
+    if not wanted:
+        found.append("no concepts read from the closing plan or the hand-off table")
+    names = {page.name for page in pages}
+    seen: set[str] = set()
+    for concept, source, where, reason in rows:
+        key, _, name = concept.partition(" ")
+        if key in seen:
+            found.append(f"{key}: the concept map lists it twice")
+        seen.add(key)
+        if key not in wanted:
+            found.append(f"{concept}: is not a concept of the closing plan or the hand-off")
+        elif (name, source) != wanted[key]:
+            want = wanted[key]
+            found.append(f"{key}: expected '{want[0]}' from {want[1]}, read '{name}' from {source}")
+        listed = [] if where in ("", "-") else [n.strip() for n in where.split(";")]
+        found += [
+            f"{key}: page '{n}' is not a row of the page table" for n in listed if n not in names
+        ]
+        if not listed and reason in ("", "-"):
+            found.append(f"{key}: names no page and gives no reason")
+        if listed and reason != "-":
+            found.append(f"{key}: names pages, so its reason must be -")
+    return found + [
+        f"{key} {name}: the concept map leaves it out"
+        for key, (name, _) in wanted.items()
+        if key not in seen
+    ]
+
+
+def exists_now(generator: str, repo: Path) -> str:
+    """`yes` when every generator path exists; `no (phase N)` when one is still to be written."""
+    items = [item.strip().strip("`") for item in generator.split(",")]
+    phases = [item for item in items if re.fullmatch(r"phase \d+", item)]
+    if phases:
+        return f"no ({phases[0]})"
+    return "yes" if all(exists(repo, item) for item in items) else "no"
+
+
+def generated_table_problems(doc: Doc, pages: list[Page], repo: Path) -> list[str]:
+    """The generated table is the page table's generated rows: source, generator, check and what exists."""
+    rows, found = read_table(doc, GENERATED, GENERATED_COLUMNS, "generated table")
+    wanted: dict[str, list[str]] = {}
+    for page in pages:
+        match = GENERATOR.match(page.generated)
+        if match:
+            gen = match["gen"].strip()
+            wanted[page.name] = [page.fed_by, gen, match["check"].strip(), exists_now(gen, repo)]
+    seen: set[str] = set()
+    for name, *cells in rows:
+        if name in seen:
+            found.append(f"{name}: the generated table lists it twice")
+        seen.add(name)
+        if name not in wanted:
+            found.append(
+                f"the generated table names '{name}', which is not a generated row of the page table"
+            )
+            continue
+        for label, got, want in zip(GENERATED_COLUMNS[1:], cells, wanted[name]):
+            if got != want:
+                found.append(
+                    f"{name}: {label} reads '{got}', the page table and the repository give '{want}'"
+                )
+    return found + [
+        f"the generated table leaves out '{name}', a generated row of the page table"
+        for name in wanted
+        if name not in seen
+    ]
+
+
+def moved_to(path: str, moved=MOVED) -> str | None:
+    """Where `path` goes at the move, or None when it stays."""
+    for old, new in moved:
+        if path == old or (old.endswith("/") and path.startswith(old)):
+            return new + path[len(old) :]
+    return None
+
+
+def moved_problems(doc: Doc, pages: list[Page], moved=MOVED) -> list[str]:
+    """The sources that move are the paths of the page table that the move takes, with the rows naming each."""
+    rows, found = read_table(doc, MOVE, MOVE_COLUMNS, "sources that move")
+    named: dict[str, list[str]] = {}
+    for page in pages:
+        paths = re.findall(r"`([^`]+)`", page.fed_by) + PATH_IN_TEXT.findall(
+            page.generated.replace("`", "")
+        )
+        for path in dict.fromkeys(paths):
+            if moved_to(path, moved):
+                named.setdefault(path, []).append(page.name)
+    seen: set[str] = set()
+    for old, new, where in rows:
+        old, new = old.strip("`"), new.strip("`")
+        if old in seen:
+            found.append(f"'{old}' is listed twice")
+        seen.add(old)
+        if old not in named:
+            found.append(f"'{old}' is not a moved source: no row of the page table names it")
+            continue
+        if new != moved_to(old, moved):
+            found.append(f"'{old}' moves to {moved_to(old, moved)}, not {new}")
+        listed = [] if where == "-" else [n.strip() for n in where.split(";")]
+        found += [f"'{old}': the page table names '{n}' too" for n in named[old] if n not in listed]
+        found += [f"'{old}': '{n}' does not name it" for n in listed if n not in named[old]]
+    return found + [
+        f"the sources that move leaves out '{path}', named by {'; '.join(names)}"
+        for path, names in named.items()
+        if path not in seen
+    ]
+
+
 # --- the real record --------------------------------------------------------------------------------
 
 
 def test_the_record_has_the_sections_this_unit_writes():
     doc = parse(RECORD.read_text(encoding="utf-8"))
-    for number in ("1.", "2.", "3.", "4.", "6."):
+    for number in ("1.", "2.", "3.", "4.", "5.", "6.", "7.", "9."):
         assert any(head.startswith(number) for head in doc.sections), number
     audiences = " ".join(section(doc, "audiences") or []).lower()
     for name in AUDIENCES:
@@ -358,6 +529,33 @@ def test_the_record_passes_every_check():
     assert pages
     assert any(page.generated != "-" for page in pages)
     assert any(page.first_release == "yes" for page in pages)
+
+
+def real_parts() -> tuple[Doc, list[Page]]:
+    doc = parse(RECORD.read_text(encoding="utf-8"))
+    return doc, read_pages(doc)[0]
+
+
+def test_the_concept_map_holds_the_closing_plans_18_concepts_and_the_four_hand_off_rows():
+    closing, carve = (path.read_text(encoding="utf-8") for path in (CLOSING, CARVE))
+    assert sorted(plan_names(closing)) == list(range(1, 19))
+    assert len(handoff_names(carve)) == 4
+    doc, pages = real_parts()
+    assert map_problems(doc, pages, closing, carve) == []
+    rows = table_lines(section(doc, MAP) or [])[2:]
+    assert sorted(row[0].split()[0] for row in rows) == sorted(
+        [f"C{n}" for n in range(1, 19)] + [f"H{n}" for n in range(1, 5)]
+    )
+
+
+def test_the_generated_table_and_the_sources_that_move_pass_on_this_checkout():
+    doc, pages = real_parts()
+    assert generated_table_problems(doc, pages, ROOT) == []
+    assert moved_problems(doc, pages) == []
+    generated = [page.name for page in pages if page.generated != "-"]
+    assert len(generated) == len(table_lines(section(doc, GENERATED) or [])) - 2 > 0
+    moved = table_lines(section(doc, MOVE) or [])[2:]
+    assert len(moved) == 4
 
 
 @pytest.mark.parametrize(
@@ -662,3 +860,197 @@ def test_a_table_with_other_columns_or_a_short_row_is_found(small):
 def test_a_missing_page_table_or_first_release_section_is_found(small, heading, expected, times):
     text = record_text().replace(heading, heading[:5] + "x")
     assert found(text, small).count(expected) == times
+
+
+# --- the concept map, what is generated and the sources that move ------------------------------------
+
+PLAN = "## 1. User concepts\n\n| # | Concept |\n|---|---|\n| 1 | **Alpha one:** a | b |\n| 2 | **Beta.** c | d |\n"
+CARVE_TEXT = (
+    "## Hand-off to the documentation\n\n| Concept | Record |\n|---|---|\n| 1. Alpha one: a | r |\n"
+)
+C, H = SOURCES["C"], SOURCES["H"]
+MAP_GOOD = [
+    ["C1 Alpha one", C, "Home; Slots", "-"],
+    ["C2 Beta", C, "-", "the examples' and tests' business"],
+    ["H1 Alpha one", H, "Learn it", "-"],
+]
+GEN_GOOD = [["API", "phase 4", "`gen/make.py`", "`gen/test_make.py`", "yes"]]
+SMALL_MOVED = (("a/source.md", "docs/new/source.md"), ("gen/", "docs/gen/"))
+MOVE_GOOD = [
+    ["`a/source.md`", "`docs/new/source.md`", "Home; Learn it; What a player is; Later page"],
+    ["`gen/make.py`", "`docs/gen/make.py`", "API"],
+    ["`gen/test_make.py`", "`docs/gen/test_make.py`", "API"],
+]
+
+
+def with_tables(rows=None, map_rows=MAP_GOOD, gen_rows=GEN_GOOD, move_rows=MOVE_GOOD, heads=None):
+    """A small record with a concept map, a generated table and a move table; `heads` replaces headers."""
+    heads = {
+        "map": ["Concept", "Source", "Page(s)", "Reason it is not documentation"],
+        "gen": ["Page", "Source", "Generator", "Check", "Exists now"],
+        "move": ["Moves from", "Moves to", "Rows of this record that name the old path"],
+        **(heads or {}),
+    }
+    lines = [record_text(rows)]
+    for title, key, body in (
+        ("5. The concept map", "map", map_rows),
+        ("7. What is generated and from what", "gen", gen_rows),
+        ("9. The sources that move", "move", move_rows),
+    ):
+        lines += ["", f"## {title}", "", row_text(heads[key]), row_text(["---"] * len(heads[key]))]
+        lines += [row_text(row) for row in body]
+    doc = parse("\n".join(lines))
+    return doc, read_pages(doc)[0]
+
+
+def test_the_small_concept_map_generated_table_and_move_table_are_clean(small):
+    doc, pages = with_tables()
+    assert map_problems(doc, pages, PLAN, CARVE_TEXT) == []
+    assert generated_table_problems(doc, pages, small) == []
+    assert moved_problems(doc, pages, SMALL_MOVED) == []
+
+
+def test_the_closing_plans_and_the_carve_lists_concepts_are_read_by_number_and_name():
+    assert plan_names(PLAN) == {1: "Alpha one", 2: "Beta"}
+    assert handoff_names(CARVE_TEXT) == ["Alpha one"]
+
+
+def mapped(index: int, column: int, value: str) -> list[list[str]]:
+    """MAP_GOOD with one cell replaced."""
+    rows = [list(row) for row in MAP_GOOD]
+    rows[index][column] = value
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        (MAP_GOOD[1:], "C1 Alpha one: the concept map leaves it out"),
+        (MAP_GOOD[:2], "H1 Alpha one: the concept map leaves it out"),
+        ([*MAP_GOOD, ["C3 Gamma", C, "Home", "-"]], "C3 Gamma: is not a concept of"),
+        ([*MAP_GOOD, MAP_GOOD[0]], "C1: the concept map lists it twice"),
+        (mapped(0, 0, "C1 Alpha"), "C1: expected 'Alpha one'"),
+        (mapped(2, 1, C), "H1: expected 'Alpha one' from carve list hand-off"),
+        (mapped(0, 2, "Home; Nowhere"), "C1: page 'Nowhere' is not a row of the page table"),
+        (mapped(1, 3, "-"), "C2: names no page and gives no reason"),
+        (mapped(1, 3, ""), "C2: names no page and gives no reason"),
+        (mapped(0, 3, "not needed"), "C1: names pages, so its reason must be -"),
+        (mapped(0, 2, ""), "C1: names no page and gives no reason"),
+    ],
+)
+def test_a_concept_map_that_misses_a_concept_or_its_page_or_reason_is_found(rows, expected):
+    doc, pages = with_tables(map_rows=rows)
+    assert any(expected in t for t in map_problems(doc, pages, PLAN, CARVE_TEXT))
+
+
+def test_a_concept_map_with_no_concepts_to_read_is_found():
+    doc, pages = with_tables()
+    assert any("no concepts" in t for t in map_problems(doc, pages, "", ""))
+
+
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        ([], "leaves out 'API', a generated row of the page table"),
+        ([*GEN_GOOD, ["Home", "x", "y", "z", "yes"]], "names 'Home', which is not a generated"),
+        ([*GEN_GOOD, GEN_GOOD[0]], "API: the generated table lists it twice"),
+        ([["API", "`a/source.md`", *GEN_GOOD[0][2:]]], "API: source reads"),
+        (
+            [["API", "phase 4", "`gen/other.py`", "`gen/test_make.py`", "yes"]],
+            "API: generator reads",
+        ),
+        ([["API", "phase 4", "`gen/make.py`", "a test", "yes"]], "API: check reads"),
+        (
+            [["API", "phase 4", "`gen/make.py`", "`gen/test_make.py`", "no (phase 6)"]],
+            "API: exists now reads 'no (phase 6)'",
+        ),
+        (
+            [["API", "phase 4", "`gen/make.py`", "`gen/test_make.py`", "no"]],
+            "API: exists now reads 'no'",
+        ),
+    ],
+)
+def test_a_generated_table_that_differs_from_the_page_tables_generated_rows_is_found(
+    small, rows, expected
+):
+    doc, pages = with_tables(gen_rows=rows)
+    assert any(expected in t for t in generated_table_problems(doc, pages, small))
+
+
+@pytest.mark.parametrize(
+    ("generated", "now"),
+    [
+        ("generator: phase 6; check: a test", "no (phase 6)"),
+        ("generator: `gen/make.py`, phase 5; check: a test", "no (phase 5)"),
+        ("generator: `gen/absent.py`; check: a test", "no"),
+        ("generator: `gen/make.py`, `a/more.md`; check: a test", "yes"),
+    ],
+)
+def test_exists_now_is_yes_only_when_every_generator_path_exists(small, generated, now):
+    gen = generated.split(";")[0].removeprefix("generator: ")
+    row = [["API", "phase 4", gen, "a test", now]]
+    doc, pages = with_tables(rows=changed(9, "generated", generated), gen_rows=row)
+    assert generated_table_problems(doc, pages, small) == []
+    other = "yes" if now != "yes" else "no (phase 6)"
+    doc, pages = with_tables(
+        rows=changed(9, "generated", generated), gen_rows=[[*row[0][:4], other]]
+    )
+    assert any("exists now reads" in t for t in generated_table_problems(doc, pages, small))
+
+
+def moves(index: int, column: int, value: str) -> list[list[str]]:
+    rows = [list(row) for row in MOVE_GOOD]
+    rows[index][column] = value
+    return rows
+
+
+@pytest.mark.parametrize(
+    ("rows", "expected"),
+    [
+        (MOVE_GOOD[1:], "leaves out 'a/source.md', named by Home; Learn it"),
+        (MOVE_GOOD[:1], "leaves out 'gen/make.py', named by API"),
+        (
+            [*MOVE_GOOD, ["`a/more.md`", "`docs/more.md`", "Slots"]],
+            "'a/more.md' is not a moved source",
+        ),
+        (
+            [*MOVE_GOOD, ["`gen/gone.py`", "`docs/gen/gone.py`", "API"]],
+            "'gen/gone.py' is not a moved source",
+        ),
+        ([*MOVE_GOOD, MOVE_GOOD[0]], "'a/source.md' is listed twice"),
+        (moves(0, 1, "`docs/elsewhere.md`"), "'a/source.md' moves to docs/new/source.md"),
+        (moves(1, 1, "`docs/make.py`"), "'gen/make.py' moves to docs/gen/make.py"),
+        (moves(0, 2, "Home; Learn it; Later page"), "names 'What a player is' too"),
+        (
+            moves(0, 2, "Home; Learn it; What a player is; Later page; Slots"),
+            "'Slots' does not name",
+        ),
+        (moves(0, 2, "-"), "names 'Home'"),
+    ],
+)
+def test_a_move_table_that_differs_from_the_rows_naming_a_moved_path_is_found(rows, expected):
+    doc, pages = with_tables(move_rows=rows)
+    assert any(expected in t for t in moved_problems(doc, pages, SMALL_MOVED))
+
+
+@pytest.mark.parametrize(
+    ("key", "heading", "label"),
+    [
+        ("map", "5. The concept map", "concept map"),
+        ("gen", "7. What is generated and from what", "generated table"),
+        ("move", "9. The sources that move", "sources that move"),
+    ],
+)
+def test_a_table_with_other_columns_or_no_section_is_found(small, key, heading, label):
+    def run(doc, pages):
+        return [
+            *map_problems(doc, pages, PLAN, CARVE_TEXT),
+            *generated_table_problems(doc, pages, small),
+            *moved_problems(doc, pages, SMALL_MOVED),
+        ]
+
+    doc, pages = with_tables(heads={key: ["Wrong"]})
+    assert any(f"the {label} must have exactly the columns" in t for t in run(doc, pages))
+    doc, pages = with_tables()
+    doc.sections.pop(heading)
+    assert f"missing section: the {label}" in run(doc, pages)
