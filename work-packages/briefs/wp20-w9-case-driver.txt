@@ -1,0 +1,131 @@
+"""WP20-W9 driver: the stock renamer, row generator and body proof, with one added rule: the case of `plant`.
+
+The stock tools read a name as lower-case words, so `Plant` and `plant` are one term. The rename table has two
+rows: `Plant` -> `EmulatedWorld` (the class in test support) and `plant` -> `world` or `emulated`, by file. This
+module changes no script: it sets `ri.Namer` (and, for the proof and the rows, tells the namer which file it is
+reading) before calling the stock `main`.
+
+    uv run python CASE_DRIVER rename|proof|rows  <the stock tool's arguments, with --map entries>
+
+A name with a title-case `Plant` word (`Plant`, `LedgerPlant`, `TestReferencePlant`) takes the entry `plant=emulated world`;
+any other name takes the entries and the file's own word for the bare lower-case `plant` (`EMULATED_FILES` take
+`emulated`, every other file `world`). Multi-word `--map` entries (`plant variables=world variables`, `the plant=the
+emulated world`) win by the stock rule (the longest run) in every file. The bare `--map plant=...` is the stock
+tool's required map; the driver replaces it with the two above.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+import sys
+from pathlib import Path
+
+WT = Path(os.environ.get("W9_TREE", "."))
+sys.path.insert(0, str(WT / "scripts"))
+import check_rename_equivalence as ce
+import rename_identifiers as ri
+
+Real = ri.Namer
+
+WORLD_FILES = {  # the files whose lower-case `plant` takes `world` (every other file takes `emulated`)
+    "tests/logical/test_logical_placement.py",
+    "tests/functional/test_game_instance.py",
+    "tests/support/test_support_faults.py",
+}
+EMULATED_SPEC = {"spec/logical/clock.py"}  # a sensor-shaped field that mirrors the kit sensor's own attribute
+UNRENAMED = {"tests/test_check_vocabulary.py"}  # the helper `plant` is the verb: kept, left out of the run and of the proof
+BARE = ("plant",)
+
+
+def lower_for(path: str | None) -> str:
+    if path is None:
+        return "world"
+    if path in EMULATED_SPEC:
+        return "emulated"
+    if path.startswith("spec/") or path in WORLD_FILES:
+        return "world"
+    return "emulated"
+
+
+class CaseNamer(Real):
+    current: str | None = None
+
+    def __init__(self, rules, allowed=(), keeps=frozenset()):
+        entries = [r for r in rules if r.old != BARE]
+        mk = lambda new: Real([*entries, ri.Rule(BARE, tuple(new.split()))], allowed, keeps)  # noqa: E731
+        self.title = mk("emulated world")
+        self.low = {"world": mk("world"), "emulated": mk("emulated")}
+        super().__init__(rules, allowed, keeps)
+
+    def _pick(self, text: str) -> ri.Namer:
+        return self.title if re.search(r"Plant", text) else self.low[lower_for(CaseNamer.current)]
+
+    def get(self, text):
+        return self._pick(text).get(text)
+
+    def _rename(self, text):
+        return self._pick(text).get(text)
+
+    def __call__(self, text):
+        out, refused = self.get(text)
+        if refused:
+            self.refusals[text] = refused
+        return out
+
+
+def install(tracking: str) -> None:
+    made = []
+
+    def factory(rules, allowed=(), keeps=frozenset()):
+        made.append(1)
+        if len(made) == 1 and any(r.old == BARE for r in rules):
+            return CaseNamer(rules, allowed, keeps)
+        return Real(rules, allowed, keeps)
+
+    ri.Namer = factory
+    if tracking == "rename":
+        texts = {}
+        for root in ("spec", "tests"):
+            for p in Path(root).rglob("*.py"):
+                texts.setdefault(p.read_text(), p.as_posix())
+        real = ri.rewrite_python
+
+        def rewrite(text, namer, inside):
+            CaseNamer.current = texts.get(text)
+            return real(text, namer, inside)
+
+        ri.rewrite_python = rewrite
+    elif tracking == "proof":
+        real_read = ce.read_tree
+        seen = {}
+
+        def read(where, roots, repo):
+            got = {p: t for p, t in real_read(where, roots, repo).items() if p not in UNRENAMED}
+            seen.setdefault("old", {t: p for p, t in got.items()})
+            return got
+
+        ce.read_tree = read
+        real_an = ri.analyse
+
+        def analyse(text, tree, inside):
+            CaseNamer.current = seen["old"].get(text)
+            return real_an(text, tree, inside)
+
+        ri.analyse = analyse
+    elif tracking == "rows":
+        real_map = ri.map_id
+
+        def map_id(namer, test_id):
+            CaseNamer.current = test_id.split("::", 1)[0]
+            return real_map(namer, test_id)
+
+        ri.map_id = map_id
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    install(mode)
+    if mode == "proof":
+        raise SystemExit(ce.main(sys.argv[2:]))
+    raise SystemExit(ri.main(sys.argv[2:]) if hasattr(ri, "main") else 2)
