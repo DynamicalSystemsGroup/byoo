@@ -1080,6 +1080,7 @@ def test_the_search_and_the_identifier_check_read_every_name_alike(term):
     vocab = rl.VOCABULARY
     assert rl.inflects is vocab._inflects
     for name in NAMES:
+        assert rl.words(name) == tuple(vocab.name_words(name)), name
         in_check = bool(vocab.terms_in(name, [" ".join(vocab.name_words(term))]))
         assert rl.hits_term(name, rl.words(term)) == in_check, (name, term)
 

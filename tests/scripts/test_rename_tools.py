@@ -912,6 +912,11 @@ PRECEDENCE = {
         cls_named("cls", "meth"),
         SCOPED_OLD,
     ),
+    "one entry with a glob and a unit of a path, beside a file entry": (
+        ("measure=e1@src/*.py@src/a.py::other", "measure=e2@src/a.py"),
+        named(SCOPED_OLD, head="e2", tail="e1"),
+        SCOPED_OLD.replace("measure", "e1"),
+    ),
     "a file and a function of every file by a glob": (
         ("measure=p@src/a.py", "measure=u@src/*.py::other"),
         named(SCOPED_OLD, head="p", tail="u"),
