@@ -20,7 +20,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-11 | the role verdict | deterministic |  | role check | n | verdict |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic |  | state check | n | verdict |
 | N-13 | the measure queries | deterministic |  | loss inputs | n | queries |
-| N-14 | the raw measure outputs | deterministic |  | measure calls | n | raw |
+| N-14 | the raw measure outputs | deterministic |  | oracle calls | n | raw |
 | N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic |  | loss evaluation | n | estimate |
 | N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic |  | loss evaluation | n | losses |
 | N-17 | the rule verdict | deterministic |  | rule check | n | verdict |

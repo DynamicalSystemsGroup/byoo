@@ -134,7 +134,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-role-check` | role check |
 | `map:b-state-check` | state check |
 | `map:b-loss-inputs` | loss inputs |
-| `map:b-measure-calls` | measure calls |
+| `map:b-oracle-calls` | oracle calls |
 | `map:b-loss-evaluation` | loss evaluation |
 | `map:b-rule-check` | rule check |
 | `map:b-decide` | decide |
@@ -753,11 +753,11 @@ trace:
     traces:
     - loss inputs
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-measure-calls
+  - id: map:b-oracle-calls
     pd: PD-5
-    logical: measure calls
+    logical: oracle calls
     traces:
-    - measure calls
+    - oracle calls
   - id: map:b-loss-evaluation
     pd: default
     logical: loss evaluation

@@ -23,7 +23,7 @@ flowchart TD
         role_check[role check]:::policy
         state_check[state check]:::policy
         loss_inputs[loss inputs]:::policy
-        measure_calls[measure calls]:::policy
+        oracle_calls[oracle calls]:::policy
         loss_evaluation[loss evaluation]:::policy
         rule_check[rule check]:::policy
         decide[decide]:::policy
@@ -62,8 +62,8 @@ flowchart TD
     role_check --> decide
     state_check --> decide
     state_check --> loss_inputs
-    loss_inputs --> measure_calls
-    measure_calls --> loss_evaluation
+    loss_inputs --> oracle_calls
+    oracle_calls --> loss_evaluation
     loss_evaluation --> decide
     loss_evaluation --> raise_events
     loss_evaluation --> reply

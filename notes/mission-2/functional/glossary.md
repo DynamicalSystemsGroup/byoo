@@ -246,7 +246,7 @@ a class), bound (supplied by an instance, or a value that exists only at run tim
 | role check |  | block: Policy, concrete | concrete | Computes the role factor from the roles, the name and the stage. | the role check (byoo records (contracts)) | C-K1, C-B5.8, CON-13 |
 | state check |  | block: Policy, concrete | concrete | Computes the process factor's first stage, with its warnings. | the state check, first stage (byoo records (contracts)) | C-P2, C-K2, C-B5.9 |
 | loss inputs |  | block: Policy, concrete | concrete | Binds each loss's input names to the belief, and to the predicted belief for an estimate, as oracle queries. |  | C-K3, C-K4, CON-16 |
-| measure calls |  | block: Policy, bound | bound | The instance's oracles, answering each query with a raw output. | oracle (byoo records (contracts)) | C-B2, CON-15 |
+| oracle calls |  | block: Policy, bound | bound | The instance's oracles, answering each query with a raw output. | oracle (byoo records (contracts)) | C-B2, CON-15 |
 | loss evaluation |  | block: Policy, concrete | concrete | Conditions the raw outputs into the losses on the belief, and the estimate and predicted change where asked. | the estimate (in part) (byoo records (contracts)) | C-P3.3, F-B29, CON-16 |
 | rule check |  | block: Policy, concrete | concrete | Applies the descent condition to the predicted change, the process factor's second stage. | the estimate, second stage (byoo records (contracts)) | C-K4.3, C-P3.5, C-B5.10 |
 | decide |  | block: Policy, abstract | abstract | Combines the verdicts into a permit or a set of refusals. | decide (byoo records (contracts)) | C-B5.11, CON-25 |

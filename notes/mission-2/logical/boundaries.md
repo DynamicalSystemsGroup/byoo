@@ -62,7 +62,7 @@ Sources: spec 2.4, 2.5, 4.2 to 4.5, 5.2; FA-1 (WP14d scope); the rulings 17:27 t
 - WB-1. No block other than `observation` and `land` has a port of type World (spec 4.3, rule 7); no check or decide reads $\xi$.
 - WB-2. The disturbance enters `land` alone: the only wire out of `disturbance input` is W-37 (DST-001).
 - WB-3. An actuator is reached only by a Decision that permits: `land`'s only upstream decision wire is W-33.
-- WB-4. No Estimate, Processed or Losses value is written to the world as observation: no wire from `loss evaluation` or `measure calls` reaches `observation` or `land`.
+- WB-4. No Estimate, Processed or Losses value is written to the world as observation: no wire from `loss evaluation` or `oracle calls` reaches `observation` or `land`.
 - WB-5. A sensor's value is never written to $y$: `observation.last` carries $\mathrm{idx}(y)$ and held values only; only `advance` writes $y$.
 - WB-6. The world never sees the credential, the actor or the roles: no wire from `request` or `identify` reaches `land`.
 
@@ -99,7 +99,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 | Direction | What crosses (Type, version, owner) | Through |
 |---|---|---|
 | In | Policies: a class's declarations as versioned executable code, fingerprinted; owner: command's mandate, kept by the custodian | the instance's binding |
-| Out | Bound fittings (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, measure calls, verbose persistence, logging pipeline |
+| Out | Bound fittings (below), each a binding of a slot: sensors and actuators belong to the world's boundary; the custodian owns identity, storage and hosting | identify, oracle calls, verbose persistence, logging pipeline |
 | Out | The persisting hookup's entries to the verbose store, `S_chi`, while a persisting hookup is bound; whether one is bound is read off the instance's binding (row 13) | `verbose persistence` |
 | Out | Versions in force, in each envelope | `logging pipeline`, `verbose persistence` |
 
@@ -107,7 +107,7 @@ FA-1's declarations, $\mathrm{Rel}_a$, each action's kind and each execute's hoo
 
 - *Identity.* The authority that verifies a credential and returns the actor with claims (`identify`; state: `authority_state`).
 - *Storage.* The adapters for the held state $(\sigma, y, n)$, `S_chi` and the logging policy's stores `S`; each holds its partition (row 7).
-- *Hosted processors.* The oracles $\ell_i$ and the execute processors (`measure calls`); a long-running processor holds its job, and a later execute asks it (18:35; `oracle_jobs`). byoo stores no job result.
+- *Hosted processors.* The oracles $\ell_i$ and the execute processors (`oracle calls`); a long-running processor holds its job, and a later execute asks it (18:35; `oracle_jobs`). byoo stores no job result.
 - *The clock sensor.* Available to every class, bound by the custodian (19:31). A class may declare several clocks, each a sensor with its own source; none is universal, and the custodian's clock stamps only the log (19:23, 19:28). It stamps the log envelope's time, ISO 8601 by default, and any class may bind it as a sensor read through observe, so time enters through the ontologies and byoo has no clock of its own (19:26, 19:28). It is a fitting, not a block, port or store.
 
 **Basic affordances.**
@@ -153,9 +153,9 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | observation.last | port | world | $\mathrm{idx}(y)$ and held values |
 | observation.afforded | port | world | the system affordance |
 | observation.reports | port | world | outside changes reported |
-| measure calls | block | custodian | the hosted processors |
-| measure calls.queries | port | custodian | the inputs to the oracles |
-| measure calls.raw | port | custodian | each oracle's raw output |
+| oracle calls | block | custodian | the hosted processors |
+| oracle calls.queries | port | custodian | the inputs to the oracles |
+| oracle calls.raw | port | custodian | each oracle's raw output |
 | actuate | block | world | the actuators |
 | actuate.decision | port | world | the permit |
 | actuate.disturbance | port | world | the disturbance, which only land takes |
@@ -205,9 +205,9 @@ items:
   - {item: observation.last, kind: port, boundary: world}
   - {item: observation.afforded, kind: port, boundary: world}
   - {item: observation.reports, kind: port, boundary: world}
-  - {item: measure calls, kind: block, boundary: custodian}
-  - {item: measure calls.queries, kind: port, boundary: custodian}
-  - {item: measure calls.raw, kind: port, boundary: custodian}
+  - {item: oracle calls, kind: block, boundary: custodian}
+  - {item: oracle calls.queries, kind: port, boundary: custodian}
+  - {item: oracle calls.raw, kind: port, boundary: custodian}
   - {item: actuate, kind: block, boundary: world}
   - {item: actuate.decision, kind: port, boundary: world}
   - {item: actuate.disturbance, kind: port, boundary: world}

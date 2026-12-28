@@ -112,7 +112,7 @@ The estimate of step 2 and the measurement of step 5 never feed each other: no p
 |---|---|---|
 | when | stage, affordance, grants, guards: the execute is an action | the seat holds the execute at the stage; the class declares its guards, if any |
 | scope | the domain and process state the question is put on; the board attaches it (the scope's default), not the user's processor | for each candidate $u$, the as-if belief $\tilde x(\hat x, u)$ and the oracle inputs $\beta_i$ names (loss inputs, spec 2.3) |
-| process | the processor, any oracle; the custodian hosts it (18:31) | the metric's oracles $\ell_i$ (measure calls); a long-running processor holds its job, and a later execute asks it (18:35) |
+| process | the processor, any oracle; the custodian hosts it (18:31) | the metric's oracles $\ell_i$ (oracle calls); a long-running processor holds its job, and a later execute asks it (18:35) |
 | interpret | the result in context, given both states | $\mathrm{cond}_i$ and $\varepsilon$: $\hat L(\hat x, u)$ and $\Delta(\hat x, u)$ (loss evaluation), with a ruling where a rule is declared: whether $\mathrm{rule}(a)$ holds on $\Delta$ |
 
 For a candidate whose action is under a rule the values are those the step computes (R-9); otherwise they follow spec 2.3's formula, so the estimate is available for any considered action (FR-28 as amended), not only the actions in $\operatorname{dom}(\mathrm{rule})$. The several results come back together, one per candidate, on W-54 to reply and then, as the actor's own result, to its next request on CL-4. They may be recorded as the justification of the choice through W-55 and a logging rule or verbose persistence, a persisting hookup bound (CON-20; 18:35).

@@ -26,7 +26,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-measure-calls` | measure calls | via `s-oracle-jobs` | core | PD-5 |  |
+| `b-oracle-calls` | oracle calls | via `s-oracle-jobs` | core | PD-5 |  |
 | `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
@@ -261,8 +261,8 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: b-measure-calls
-    logical: measure calls
+  - id: b-oracle-calls
+    logical: oracle calls
     basis: block
     kind: via
     location: core

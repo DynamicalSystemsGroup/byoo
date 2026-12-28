@@ -1649,8 +1649,8 @@ terms:
     section: '4.2'
     aka: []
     sources: ['C-K3', 'C-K4', 'CON-16']
-  - id: 'block-measure-calls'
-    term: 'measure calls'
+  - id: 'block-oracle-calls'
+    term: 'oracle calls'
     symbol: ''
     type: 'block: Policy, bound'
     meaning: 'The instance''s oracles, answering each query with a raw output.'
