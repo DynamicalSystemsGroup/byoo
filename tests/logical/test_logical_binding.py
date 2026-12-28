@@ -873,6 +873,34 @@ def test_a_sensor_whose_fault_cannot_be_deep_copied_is_refused_when_it_is_copied
         bd.observe(ls.watch(), [sensor], None).apart()
 
 
+def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_moves_no_memory():
+    """The refusal is at the listing's first read, not at ``bind``: the binding is made, the listing is not."""
+    import threading
+
+    class Locked:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def apply(self, key, record):
+            return record
+
+    plant = Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
+    sensors = [
+        Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported").faulted(
+            Locked()
+        ),
+        Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported"),
+        Sensor("watch record", plant, {"accepted": "accepted"}),
+    ]
+    decl = ls.watch()
+    binding = bd.bind(decl, sensors, Actuator(decl, plant), CUSTODIAN())  # no refusal here
+    x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
+    before = _memory(sensors)
+    with pytest.raises(ValueError, match="cannot be deep-copied"):
+        listing.evaluate(binding, x, "tok-wes")
+    assert _memory(sensors) == before
+
+
 # One binding: any filling that offers what observe and land use.
 
 
