@@ -145,7 +145,7 @@ def test_a_clock_whose_source_holds_a_lock_is_listed_without_error():
     assert memory(run.clock) == before and run.clock.count == before[1]["count"]
 
 
-def test_an_observe_fill_without_apart_is_read_as_given():
+def test_an_observation_fill_without_apart_is_read_as_given():
     """A binding's own fill, with no ``apart``, has no copy to read through: the listing reads it as it is, and so looks at it."""
     binding, x, credential, _ = tuning_case()
     seen = []

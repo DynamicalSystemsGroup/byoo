@@ -407,7 +407,7 @@ class Board:
         verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         """The reads K_φ and β name; an absent record is read as none with token 0."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
@@ -456,7 +456,7 @@ class Board:
     def binding(self) -> Binding:
         """The instance's binding: no logging pipeline, since the class has no logging part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

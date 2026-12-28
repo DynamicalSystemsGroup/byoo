@@ -155,7 +155,7 @@ class Desk:
         verdict = ex.PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i):
+    def observation(self, i):
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -197,7 +197,7 @@ class Desk:
         return Evaluator(
             components.board(
                 self.decl,
-                sensors=self.observe,
+                sensors=self.observation,
                 actuators=self.actuate,
                 processors=components.oracle_calls((total_severity, backlog)),
                 custodian=cust,
@@ -477,7 +477,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
     ev = Evaluator(
         components.board(
             desk.decl,
-            sensors=desk.observe,
+            sensors=desk.observation,
             actuators=desk.actuate,
             processors=components.oracle_calls((lambda cases: -1, backlog)),
             custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),

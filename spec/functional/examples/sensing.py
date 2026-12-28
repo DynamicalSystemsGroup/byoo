@@ -235,7 +235,7 @@ class Post:
         verdict = PERMIT if who else ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": verdict}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
@@ -280,7 +280,7 @@ class Post:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None

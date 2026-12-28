@@ -264,7 +264,7 @@ def test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs():
 def test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused():
     f, binds = Trace().filling(), Office().binding().binds
     with pytest.raises(WrongTierError, match="'observe' is bound, not concrete"):
-        Filling(f.base, f.by, {**f.fills, "observe": Office().observe})
+        Filling(f.base, f.by, {**f.fills, "observe": Office().observation})
     with pytest.raises(WrongTierError, match="'rule check' is concrete, not bound"):
         Binding(f, "office", {**binds, "rule check": Trace().rule_check})
     with pytest.raises(NullPartError, match="'rule check' is filled"):

@@ -133,8 +133,8 @@ class Reporting(Office):
     seen: dict = field(default_factory=dict)
     sent: list = field(default_factory=list)
 
-    def observe(self, i):
-        out, world = super().observe(i), i["world"]
+    def observation(self, i):
+        out, world = super().observation(i), i["world"]
         if out["reports"] is None:  # the action ended: no system is read (W-13); report next time
             return out
         changed = [k for k, (_, t) in world.items() if k[1] in K_EXT and self.seen.get(k, t) != t]
@@ -157,7 +157,7 @@ def _amend(office, binding=None):
     return run(binding or office.binding(), x0, resolutions, **BASE)
 
 
-def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
+def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
     loud = Reporting()
     _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
@@ -221,11 +221,11 @@ def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_en
     binding = instance().binding()
     report = ex.Report("outside change", None, {"note": "planted"})
 
-    def observe(i):
+    def observation(i):
         out = binding.binds["observe"](i)
         return out if out["reports"] is None else out | {"reports": (report,)}
 
-    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observe": observe})
+    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observe": observation})
     ev = Evaluator(reporting, **BASE)
     _, out = ev.resolve(x0, given)
     assert out["observe.reports"] == (report,)

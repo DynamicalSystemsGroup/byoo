@@ -49,7 +49,7 @@ def _value(
     return held.y if k == "y" else seen.get((case, k))
 
 
-def _reading(observe: Callable) -> Callable:
+def _reading(observation: Callable) -> Callable:
     """The filling of observe that a listing reads through, leaving every sensor's memory as it is (I-5).
 
     A look at a sensor is not free: it consumes the news (W-53), a clock counts its reads, a fault keeps what it
@@ -59,8 +59,8 @@ def _reading(observe: Callable) -> Callable:
     reading, so each starts from the sensors' state the resolution finds (a seeded generator is not advanced by the row
     before). A filling with no ``apart`` (one whose sensors offer no copy) is the caller's and is read as given.
     """
-    apart = getattr(observe, "apart", None)
-    return apart() if callable(apart) else observe
+    apart = getattr(observation, "apart", None)
+    return apart() if callable(apart) else observation
 
 
 def _checked(
@@ -145,14 +145,14 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     if who["verdict"].status != "permit":
         return Rows(None, held.n, ())
     roles = components.role_assignment(d)({"actor": who["actor"]})["roles"]
-    observe, rows = binding.binds["observe"], []
+    observation, rows = binding.binds["observe"], []
     for case in sorted(held.sigma):
         at = held.sigma[case]
         stage = at.stage if at else None
         for a in d.actions:
             if not (d.holds(roles, a.name, stage) and a.afforded_at(at)):
                 continue
-            sensed = _reading(observe)(
+            sensed = _reading(observation)(
                 {"proposal": Act(a.name, case), "after": PERMIT, "held": held, "world": world}
             )
             seen = sensed["observation"] or {}
@@ -166,7 +166,7 @@ def evaluate(binding: components.Declared, state: Mapping[str, object], credenti
     if d.metric is not None and d.holds(roles, A_Y, None):
         vals = {k: _value(k, None, held.sigma, held, {}) for k in sorted(d.rel(A_Y))}
         u = Act(A_Y, None)
-        sensed = _reading(observe)({"proposal": u, "after": PERMIT, "held": held, "world": world})
+        sensed = _reading(observation)({"proposal": u, "after": PERMIT, "held": held, "world": world})
         verdict, warnings, estimate, skipped = _checked(binding, u, who, roles, sensed)
         rows.append(Row(A_Y, None, (), vals, verdict, warnings, estimate, skipped))
     return Rows(who["actor"], held.n, tuple(rows))

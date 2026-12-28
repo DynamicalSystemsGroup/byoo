@@ -151,7 +151,7 @@ def board(office: Office, decl: ClassDecl) -> components.LoopBinding:
     own = SimpleNamespace(letters=DeclaredReads(decl))
     return components.board(
         decl,
-        sensors=partial(Office.observe, own),
+        sensors=partial(Office.observation, own),
         actuators=office.actuate,
         processors=components.oracle_calls(office.oracles),
         custodian=components.Custodian(office.identify, office.persist, office.logging_pipeline),

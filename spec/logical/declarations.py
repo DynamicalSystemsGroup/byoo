@@ -511,7 +511,7 @@ class DeclaredReads:
 
 
 def with_declared_reads(
-    observe: Callable[[Mapping], dict], decl: ClassDecl, source: str
+    observation: Callable[[Mapping], dict], decl: ClassDecl, source: str
 ) -> Callable[[Mapping], dict]:
     """A sensor that also reads what the declarations name: the instance's ``observe`` plus ``decl.records``.
 
@@ -520,7 +520,7 @@ def with_declared_reads(
     """
 
     def sense(i: Mapping) -> dict:
-        out = observe(i)
+        out = observation(i)
         if out["observation"] is None:
             return out
         u, held, world = i["proposal"], i["held"], i["world"]

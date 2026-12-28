@@ -58,7 +58,7 @@ class Bound(components.Declared):
     """A declared binding: the board of a class's declarations with its sensors, actuators and custodian filled."""
 
 
-def observe(
+def observation(
     decl: ClassDecl, sensors: Collection, afforded: Callable[[ex.Act], bool] | None
 ) -> Fill:
     """observe's filling over the sensors: each record of ``decl.records`` from the sensor that claims its variable."""
@@ -81,7 +81,7 @@ def observe(
 
     def apart() -> Fill:
         """An equivalent observe fill over copies of the sensors: reading it changes no memory of the originals."""
-        return observe(decl, [s.apart() for s in sensors], afforded)
+        return observation(decl, [s.apart() for s in sensors], afforded)
 
     def fill(i: Mapping[str, object]) -> dict:
         u, held = i["proposal"], i["held"]
@@ -139,7 +139,7 @@ def bind(
         )
     b = components.board(
         decl,
-        sensors=observe(decl, sensors, afforded),
+        sensors=observation(decl, sensors, afforded),
         actuators=actuators.actuate,  # type: ignore[attr-defined]
         processors=processors,
         custodian=custodian,

@@ -48,7 +48,7 @@ class Yard:
 
 
 @kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound", "time_salient")
-def test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_declares_none():
+def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_class_declares_none():
     yard = Yard().started()
     yard.at(100)
     probe = yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})

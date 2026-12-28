@@ -372,7 +372,7 @@ def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_a
     }
 
 
-def test_w1_only_observe_and_actuate_have_a_world_port():
+def test_w1_only_observation_and_actuate_have_a_world_port():
     assert holders(byoo.World) == {"observe", "actuate"}
 
 
@@ -393,7 +393,7 @@ def test_w3_actuate_is_reached_by_a_decision_from_decide_alone():
     ] == ["decide"]
 
 
-def test_w5_only_advance_outputs_the_held_state_and_observe_last_feeds_only_a_check():
+def test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check():
     assert {
         b.name for b in RESOLUTION.blocks for p in b.outputs if issubclass(p.type, byoo.Held)
     } == {"advance"}

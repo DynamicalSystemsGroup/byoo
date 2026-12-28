@@ -142,7 +142,7 @@ def board(office: Board, decl: ClassDecl) -> components.LoopBinding:
     shim = SimpleNamespace(eligibility=SimpleNamespace(rules=named))
     return components.board(
         decl,
-        sensors=with_declared_reads(partial(Board.observe, shim), decl, "policies"),
+        sensors=with_declared_reads(partial(Board.observation, shim), decl, "policies"),
         actuators=office.actuate,
         processors=components.oracle_calls((office.oracle,)),
         custodian=components.Custodian(office.identify, office.persist),

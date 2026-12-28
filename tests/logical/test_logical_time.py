@@ -255,7 +255,7 @@ def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
 # The clock is a sensor: the class declares none.
 
 
-def test_clocks_are_read_through_observe_like_any_sensor_in_iso_8601_canonical_form():
+def test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form():
     run = Run()
     run.start()
     reads = []

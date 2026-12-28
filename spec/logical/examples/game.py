@@ -134,7 +134,7 @@ def board(floor: Floor, decl: ClassDecl) -> components.LoopBinding:
     """The floor's slots on the board of the declarations ``decl``."""
     return components.board(
         decl,
-        sensors=floor.observe,
+        sensors=floor.observation,
         actuators=floor.actuate,
         processors=components.oracle_calls(ORACLES),
         custodian=components.Custodian(floor.identify, floor.persist),

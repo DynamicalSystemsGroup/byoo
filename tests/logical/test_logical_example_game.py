@@ -315,7 +315,7 @@ def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
     data = new.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA and data["initial state"] == g.x0()
     assert (
-        data["observer's fidelity"] == new.observe
+        data["observer's fidelity"] == new.observation
         and data["persistence"]["persisting hookup bound"] is True
     )
 

@@ -233,7 +233,7 @@ def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_a
 def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class():
     f, binds = Eligibility().filling(), Board().binding().binds
     with pytest.raises(WrongTierError, match="'observe' is bound, not concrete"):
-        Filling(f.base, f.by, {**f.fills, "observe": Board().observe}, f.null_parts)
+        Filling(f.base, f.by, {**f.fills, "observe": Board().observation}, f.null_parts)
     with pytest.raises(WrongTierError, match="'reply' is abstract, not concrete"):
         Filling(f.base, f.by, {**f.fills, "reply": Eligibility().advance}, f.null_parts)
     with pytest.raises(WrongTierError, match="'role check' is concrete, not bound"):

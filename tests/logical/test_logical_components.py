@@ -189,7 +189,7 @@ def measured(decl):
         return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the losses' variables of every held case
-        out, u, held = desk.observe(i), i["proposal"], i["held"]
+        out, u, held = desk.observation(i), i["proposal"], i["held"]
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
             out["observation"] |= {
@@ -298,7 +298,7 @@ def metric_board(decl):
     return Evaluator(
         components.board(
             decl,
-            sensors=desk.observe,
+            sensors=desk.observation,
             actuators=desk.actuate,
             processors=components.oracle_calls((shortfall,)),
             custodian=components.Custodian(desk.identify, desk.persist),
@@ -351,7 +351,7 @@ def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message(
     desk = fx.Desk(lx.review())
     cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no logging: a bound logging pipeline"):
-        components.board(desk.review, sensors=desk.observe, actuators=desk.actuate, custodian=cust)
+        components.board(desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust)
 
 
 def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_read():

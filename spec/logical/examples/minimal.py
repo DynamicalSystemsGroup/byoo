@@ -98,7 +98,7 @@ def board(desk: Desk) -> components.LoopBinding:
     """The desk's slots on the board of the declarations in ``desk.review``."""
     return components.board(
         desk.review,
-        sensors=desk.observe,
+        sensors=desk.observation,
         actuators=desk.actuate,
         custodian=components.Custodian(desk.identify, desk.persist),
     )

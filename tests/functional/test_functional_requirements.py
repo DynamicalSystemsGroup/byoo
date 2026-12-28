@@ -286,9 +286,9 @@ def test_intake_feeds_every_check_and_decide():  # FR-53
     assert _feeds("intake", "verdict") == {"identify", "decide"}
 
 
-def test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
-    observe = next(b for b in byoo.BLOCKS if b.name == "observe")
-    assert byoo.Verdict not in {p.type for p in observe.outputs}
+def test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log():  # FR-54
+    observation = next(b for b in byoo.BLOCKS if b.name == "observe")
+    assert byoo.Verdict not in {p.type for p in observation.outputs}
     assert _feeds("observe") == {"role check", "state check", "loss inputs", "logging rules"} | {
         "raise events"  # the outside changes the adapters report, on W-53
     }

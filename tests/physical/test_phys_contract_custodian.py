@@ -99,7 +99,7 @@ def watched() -> tuple[kit.Run, Plant, list]:
     return kit.Run(minimal.review(), plant, sensors, ANA, {CASE: None}), plant, reads
 
 
-def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_and_actuate_writes_nothing():
+def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothing_and_actuate_writes_nothing():
     run, plant, reads = watched()
     before = plant.snapshot()
     reads.clear()

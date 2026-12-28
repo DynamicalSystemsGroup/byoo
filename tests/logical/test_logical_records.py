@@ -211,7 +211,7 @@ def out_of(name):
     return [w for w in (*RESOLUTION.wires, *RESOLUTION.cross) if w.source.name == name]
 
 
-def test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone():
+def test_nothing_from_request_reaches_actuate_or_observation_and_identify_reaches_observation_by_its_verdict_alone():
     """LR-10: request joins neither; identify joins observe only by the verdict, which orders and carries no value."""
     assert not [w for w in out_of("request") if w.target.name in {"actuate", "observe"}]
     assert not [w for w in out_of("identify") if w.target.name == "actuate"]
@@ -219,9 +219,9 @@ def test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_ob
     assert (verdict.source_port, verdict.target_port) == ("verdict", "after")
     assert issubclass(verdict.source_type, byoo.Verdict)
     assert not issubclass(verdict.source_type, (byoo.Actor, byoo.Credential))
-    observe = next(b for b in RESOLUTION.blocks if b.name == "observe")
+    observation = next(b for b in RESOLUTION.blocks if b.name == "observe")
     assert {
-        p.name for p in observe.inputs if issubclass(p.type, (byoo.Actor, byoo.Credential))
+        p.name for p in observation.inputs if issubclass(p.type, (byoo.Actor, byoo.Credential))
     } == set()
 
 

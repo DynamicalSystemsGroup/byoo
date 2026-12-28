@@ -311,7 +311,7 @@ class Floor:
         no = ex.refused([("credential not verified", "credential")])
         return {"actor": who, "verdict": PERMIT if who else no}
 
-    def observe(self, i: Mapping) -> dict:
+    def observation(self, i: Mapping) -> dict:
         """The adapters, exact: each record's value and token as the systems hold it, its source, now."""
         u, held, world = i["proposal"], i["held"], i["world"]
         if u is None or ex.ended(i["after"]):
@@ -361,7 +361,7 @@ class Floor:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agents", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
+        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
@@ -377,7 +377,7 @@ class Floor:
         plant |= {"answers": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observe, self.down)
+        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observation, self.down)
         used = self.binding() if binding is None else binding
         bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)

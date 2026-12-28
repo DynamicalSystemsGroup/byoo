@@ -40,7 +40,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     assert data["persistence"] == {"persisting hookup bound": True, "N_B": ()}
     _, out = Evaluator(floor.binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
     seen = {k: (r.value, r.token) for k, r in out["observe.observation"].items()}
-    assert data["observer's fidelity"] == floor.observe and seen == g.x0()["world"]  # exact
+    assert data["observer's fidelity"] == floor.observation and seen == g.x0()["world"]  # exact
     assert out["observe.afforded"] is True
 
 
