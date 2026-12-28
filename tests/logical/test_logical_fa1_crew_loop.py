@@ -35,9 +35,8 @@ from logical import components, listing
 from logical.declarations import A_Y
 from logical.examples import tuning as tu
 from logical.slots import fills_only_slots
-from logical_emulated_bind import emulated_bind
-from support.faults import departing, drifting
-from support.world import Actuator, Plant, Sensor, emulated_world
+from support.harness import emulated_bind
+from support.world import Actuator, Sensor, emulated_world
 
 SOURCE = Path(tu.__file__)
 KEY = (tu.CASE, "setting")
@@ -251,62 +250,10 @@ def test_the_stand_down_hold_is_afforded_only_while_adjusting():
     assert decl.action("adjust").afforded_at(Pos("holding"))  # the others are afforded at both
 
 
-def test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact():
-    plant = emulated_world({KEY: 5.0})  # defaults: both on
-    assert plant.dynamics is not None and plant.deviation is not None
-    quiet = Plant({KEY: 5.0})
-    assert quiet.dynamics is None and quiet.deviation is None
-    assert quiet.disturbance().change == {}
-    quiet.write(tu.CASE, {"setting": 6.0})
-    assert quiet.values()[KEY] == 6.0  # exact, as before
-    assert emulated_world({KEY: 5.0}, drift=False).dynamics is None
-    assert emulated_world({KEY: 5.0}, depart=False).deviation is None
-    moved = plant.disturbance().change[KEY]
-    assert moved != 5.0  # the default drift is visible
-    plant.write(tu.CASE, {"setting": 6.0})
-    assert plant.values()[KEY] != 6.0 and abs(plant.values()[KEY] - 6.0) <= 0.05 * 6.0
-
-
-def test_drifting_is_seeded_moves_numbers_by_rate_and_noise_and_respects_the_floor():
-    a, b = (drifting({KEY: -1.0}, noise=0.3, seed=4) for _ in range(2))
-    values = {
-        KEY: 5.0,
-        (tu.CASE, "label"): "text",
-        (tu.CASE, "flag"): True,
-        (tu.CASE, "other"): 1.0,
-    }
-    one = a(values, 1)
-    assert one == b(values, 1) and set(one) == {KEY}  # seeded; only the named numeric record moves
-    assert one != drifting({KEY: -1.0}, noise=0.3, seed=5)(values, 1)
-    assert a(values, 2) != one  # a new draw each step
-    assert drifting({KEY: -1.0}, noise=0.0)(values, 1) == {KEY: 4.0}
-    assert drifting({KEY: -9.0}, noise=0.0, lo=0.0)(values, 1) == {KEY: 0.0}
-    every = drifting(0.5, noise=0.0)(values, 1)
-    assert set(every) == {KEY, (tu.CASE, "other")} and every[KEY] == 5.5  # one rate, every number
-
-
-def test_departing_is_bounded_seeded_and_leaves_what_is_not_a_number_as_declared():
-    dev = departing(0.1, seed=3)
-    got = [dev(KEY, 10.0, None) for _ in range(200)]
-    assert (
-        all(9.0 <= g <= 11.0 for g in got)
-        and len(set(got)) > 100
-        and min(got) < 9.5
-        and max(got) > 10.5
-    )
-    again = departing(0.1, seed=3)
-    assert got[:5] == [again(KEY, 10.0, None) for _ in range(5)]  # seeded
-    assert dev(KEY, "text", None) == "text" and dev(KEY, True, None) is True
-    only = departing(0.5, variables={"other"})
-    assert only(KEY, 10.0, None) == 10.0
-    with pytest.raises(ValueError):
-        departing(-0.1)
-
-
 # The run.
 
 
-def test_the_run_is_simulator_bound_and_landed_writes_depart_from_the_declared_ones():
+def test_the_run_is_bound_over_the_emulated_world_and_landed_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
     landed = [a for a in run.answers if a == "landed"]
     assert landed  # the strategy did land adjustments

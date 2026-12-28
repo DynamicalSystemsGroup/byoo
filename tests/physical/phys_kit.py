@@ -1,9 +1,8 @@
 """The kit of the physical level's cases: a class, a binding over the emulated world and a run (test design section 8, flag 1).
 
-``tests/logical/logical_emulated_bind.py``'s ``emulated_bind`` cannot be imported from here, and a second ``conftest`` copy is not
-wanted, so the kit gives the cases what they need and nothing more:
+The kit gives the cases what they need and nothing more:
 
-* :func:`emulated_bind`, which binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
+* :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
 * :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one step at a time
   (a draft by an actor, an outside change, the systems' disposition, a later state for the landing);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
@@ -22,10 +21,10 @@ from pathlib import Path
 from functional import base as ex
 from functional.base import Act, HeldState, Who
 from functional.evaluate import Evaluator
-from logical import binding as bd
 from logical import components, listing
 from logical.components import BASE
 from logical.declarations import ClassDecl
+from support.harness import emulated_bind
 from support.world import Actuator, Plant, Sensor
 
 PHYSICAL = Path(__file__).resolve().parent
@@ -33,33 +32,6 @@ DESIGN = PHYSICAL.parents[1] / "notes" / "mission-2" / "physical" / "test-design
 SPEC_EXAMPLES = PHYSICAL.parents[1] / "spec" / "logical" / "examples"
 
 # Binding.
-
-
-def emulated_bind(
-    decl: ClassDecl,
-    sensors: Collection[object],
-    actuators: object,
-    custodian: components.Custodian,
-    **kwargs: object,
-) -> bd.Bound:
-    """``bind`` for a case, over the kit's own fillings: any other sensor or actuator is refused.
-
-    Raises
-    ------
-    AssertionError
-        For a sensor that is not exactly a kit ``Sensor`` or ``ClockSensor``, and for an actuator that is not a kit
-        ``Actuator`` whose ``land`` is the kit's own.
-    """
-    sensors = tuple(sensors)
-    if not all(type(s) in (Sensor, bd.ClockSensor) for s in sensors):
-        raise AssertionError(
-            "a case binds the kit's Sensor or ClockSensor objects, not other sensors"
-        )
-    if not isinstance(actuators, Actuator) or type(actuators).land is not Actuator.land:
-        raise AssertionError(
-            "a case binds the kit's Actuator with its own land, not another actuator"
-        )
-    return bd.bind(decl, sensors, actuators, custodian, **kwargs)  # type: ignore[arg-type]
 
 
 def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dict]:

@@ -599,16 +599,15 @@ requirements:
     serves: [R-10]
     records: [crew-stations.md]
     verified_by:
-      - tests/logical/test_logical_binding.py::test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth
-      - tests/logical/test_logical_binding.py::test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift
-      - tests/logical/test_logical_fa1_crew_loop.py::test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact
+      - tests/logical/test_logical_binding.py::test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_confirm
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves
+      - tests/logical/test_logical_fa1_crew_loop.py::test_the_run_is_bound_over_the_emulated_world_and_landed_writes_depart_from_the_declared_ones
     status: tested
   - id: LR-42
     statement: >-
-      Time shall be salient in one example: an emulated physical process with time and rates as
-      declared domain variables read by sensors, a deadline guard, a loss on time-to-threshold, and
-      a process rule that affords a check-up a set time after a stage-entry time written as a
-      declared domain write.
+      Time shall be salient in one example: its domain variables include time and rates, read by
+      sensors, with a deadline guard, a loss on time-to-threshold, and a process rule that affords a
+      check-up a set time after a stage-entry time written as a declared domain write.
     traces_to: [FR-5, FR-65, "19:23", "19:26", "19:28"]
     serves: [R-17]
     records: [boundaries.md]
