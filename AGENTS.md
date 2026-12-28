@@ -1,6 +1,6 @@
 # byoo: instructions for agents
 
-[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 3. byoo's vocabulary is the approved glossary, `notes/mission-2/glossary-draft.md`; `glossary.yaml` holds the first mission's terms until Mission 3's vocabulary package retires it.
+[`README.md`](README.md) says what byoo is, where it stands and how to try it; this file is for agents working on it. The current work is Mission 3. byoo's vocabulary is the approved glossary, `notes/mission-2/glossary-draft.md`.
 
 ## Read first
 
@@ -33,7 +33,6 @@
 - **Record times** come from `TZ=America/New_York date`, never typed by hand.
 - **The shared checkout**: no `--amend`, no reset, and no killing a process except by its PID.
 - **Outward acts are the supervisor's**: merges to `main`, tags, releases, publishing, and repository settings.
-- **`packages/scat-tools/`** is the imported scat-tools. Its `MISSION.md`, `GLOSSARY.md` and other records are SCAT's history, kept while its tests read them; they are not instructions for byoo's agents.
 
 ## Tooling
 
@@ -52,4 +51,4 @@
 | Package status | `work-packages/INDEX.md` |
 | Mission 2's research and design records | `notes/mission-2/` (research index: `notes/mission-2/research/README.md`) |
 | Future directions | `notes/directions/` |
-| The first mission | `MISSION.md`, `work-packages/MISSION-decisions.md` |
+| The first mission | `work-packages/MISSION-decisions.md`; its engine, packages, documents and work-package records were deleted by WP18 and are read at the commit before it, as `work-packages/WP18-pruning-list.md` says |
