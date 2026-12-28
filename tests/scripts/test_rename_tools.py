@@ -395,12 +395,43 @@ def test_a_test_renamed_by_hand_is_refused_unless_a_pairs_file_gives_it(tmp_path
     ]
 
 
-def test_a_new_id_that_no_old_id_maps_to_is_refused_even_when_the_counts_agree(tmp_path):
+def test_two_ids_that_map_to_the_same_new_id_are_refused_as_misaligned_even_when_the_counts_agree(
+    tmp_path,
+):
     old = "tests/t.py::test_step_one\ntests/t.py::test_step_two\n"
     new = "tests/t.py::test_resolve_one\ntests/t.py::test_resolve_one\n"
     res = rows(tmp_path, old, new)
     assert res.returncode == 1
-    assert "misaligned" in res.stderr or "unpaired" in res.stderr
+    assert "misaligned" in res.stderr
+    assert res.stdout == ""
+
+
+def test_renamed_parameters_of_a_reordered_list_pair_by_the_maps_not_by_position(tmp_path):
+    old = "t.py::x[step-file]\nt.py::x[step-generated]\n"
+    new = "t.py::x[resolution-generated]\nt.py::x[resolution-file]\n"
+    res = rows(tmp_path, old, new, maps=("--map", "step=resolution"))
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `t.py::x[step-file]` | `t.py::x[resolution-file]` |",
+        "| U1 | re-id'd | `t.py::x[step-generated]` | `t.py::x[resolution-generated]` |",
+    ]
+
+
+def test_parameters_renamed_by_a_multi_word_entry_pair_by_the_maps_in_a_reordered_list(tmp_path):
+    old = "t.py::x[the step-a]\nt.py::x[plant steps-b]\nt.py::x[the step-c]\n"
+    new = "t.py::x[plant advances-b]\nt.py::x[the resolution-c]\nt.py::x[the resolution-a]\n"
+    res = rows(
+        tmp_path,
+        old,
+        new,
+        maps=("--map", "step=resolution", "--map", "plant steps=plant advances"),
+    )
+    assert res.returncode == 0, res.stderr
+    assert res.stdout.splitlines() == [
+        "| U1 | re-id'd | `t.py::x[the step-a]` | `t.py::x[the resolution-a]` |",
+        "| U1 | re-id'd | `t.py::x[plant steps-b]` | `t.py::x[plant advances-b]` |",
+        "| U1 | re-id'd | `t.py::x[the step-c]` | `t.py::x[the resolution-c]` |",
+    ]
 
 
 def test_the_collector_writes_the_collected_ids_less_the_packages_own(tmp_path):

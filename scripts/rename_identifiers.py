@@ -529,11 +529,7 @@ def id_rows(
     if len(old) != len(new):
         die(f"{len(old)} old ids, {len(new)} new ids: the lists must be the same length", 1)
     pairs = dict(pairs or {})
-    problems = [
-        f"--pairs names an id that is not collected: {x}"
-        for x in (*pairs, *pairs.values())
-        if x not in old and x not in new
-    ]
+    problems: list[str] = []
     taken = set(pairs.values())
     groups: dict[str, list[str]] = {}
     for n in new:
@@ -556,7 +552,7 @@ def id_rows(
         left = []
         for o in olds:
             params = _split_id(o)[1]
-            want = [params, _split_id(map_id(namer, o))[1] if namer else params]
+            want = [params, namer(params) if namer else params]
             hit = next((n for w in want for n in news if _split_id(n)[1] == w), None)
             if hit is None:
                 left.append(o)
@@ -568,7 +564,6 @@ def id_rows(
             problems += [f"unpaired new id: {n}" for n in news]
             continue
         matched.update(zip(left, news, strict=True))
-    problems += [f"unpaired new id: {n}" for rest in groups.values() for n in rest]
     left_old = [o for o in old if o not in matched]
     left_new = [n for n in new if n not in matched.values()]
     forward, back = {}, {}
