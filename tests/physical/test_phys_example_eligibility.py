@@ -34,14 +34,14 @@ def desk(rules=None):
     plant = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
-    actuate = Actuator(decl, plant, supply=release)
+    actuator = Actuator(decl, plant, supply=release)
     return kit.Run(
         decl,
         plant,
         None,
         fx.TOKENS,
         {CASE: None},
-        actuator=actuate,
+        actuator=actuator,
         oracles=(fx.unexpected_changes,),
     )
 

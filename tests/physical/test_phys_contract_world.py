@@ -80,7 +80,7 @@ def watch() -> tuple[kit.Run, Sensor, Sensor]:
     b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
     record = Sensor("watch record", plant, {"accepted": "accepted"})
     decl = sensing.watch()
-    actuate = Actuator(
+    actuator = Actuator(
         decl,
         plant,
         alias={"reading_a": "level", "reading_b": "level"},
@@ -92,7 +92,7 @@ def watch() -> tuple[kit.Run, Sensor, Sensor]:
         [a, b, record],
         fx.TOKENS,
         {CASE: Pos("monitoring")},
-        actuator=actuate,
+        actuator=actuator,
         log=True,
     )
     return run, a, b

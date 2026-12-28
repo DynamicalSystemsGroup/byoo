@@ -81,7 +81,7 @@ VARIANTS = {
 }
 
 
-def test_a_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
+def test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
     """As the functional example's test: a condition reading another case's position, run on the reduced class."""
     desk = fx.Desk(lx.review(guards={**fx.GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(lx.board(desk), **BASE)

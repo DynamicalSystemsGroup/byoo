@@ -27,7 +27,7 @@ def post(fault=None):
     b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
     record = Sensor("watch record", plant, {"accepted": "accepted"})
     decl = ls.watch()
-    actuate = Actuator(
+    actuator = Actuator(
         decl,
         plant,
         alias=ALIAS,
@@ -35,7 +35,7 @@ def post(fault=None):
     )
     sensors = [a, b.faulted(fault) if fault else b, record]
     return kit.Run(
-        decl, plant, sensors, fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuate, log=True
+        decl, plant, sensors, fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuator, log=True
     )
 
 

@@ -287,7 +287,7 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
     assert still.plant.values()[KEY] == START  # with the drift off the world holds
 
 
-def test_a_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_in_a_read():
+def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_in_a_read():
     run = Run(world(depart=False))
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that actuates

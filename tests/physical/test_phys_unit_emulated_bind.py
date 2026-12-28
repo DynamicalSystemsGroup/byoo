@@ -44,11 +44,11 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
         def actuate(self, i):
             return {"answer": None, "world": {}}
 
-    for sensors, actuate in (
+    for sensors, filling in (
         ([stand_in_sensor], actuator),
         ([sensor], stand_in_actuator),
         ([Faking("s", plant)], actuator),  # a subclass of the kit's sensor
         ([sensor], Overriding(decl, plant)),  # an actuate method that is not the kit's
     ):
         with pytest.raises(AssertionError):
-            kit.emulated_bind(decl, sensors, actuate, _custodian())
+            kit.emulated_bind(decl, sensors, filling, _custodian())

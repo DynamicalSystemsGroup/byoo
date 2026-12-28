@@ -60,13 +60,13 @@ class Tank:
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(lambda: self.at, "now")
         gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
-        self.actuate = Actuator(
+        self.actuator = Actuator(
             self.decl, self.plant, supply=lambda *_: {"entered_at": self.clock.instant()}
         )
         self.binding = kit.emulated_bind(
             self.decl,
             [gauge, self.clock],
-            self.actuate,
+            self.actuator,
             components.Custodian(self._identify, self._persist, self._pipeline),
             processors=components.oracle_calls(tk.ORACLES),
         )

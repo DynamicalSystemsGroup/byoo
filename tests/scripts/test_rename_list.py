@@ -154,13 +154,31 @@ def test_every_test_id_row_is_true():
 
 
 def test_the_ids_collected_equal_the_baseline_as_the_list_maps_it():
-    doc = load()
-    if rl.in_progress(doc):
-        pytest.skip(
-            f"the list is marked {rl.MARKER}: the last unit removes it and starts this check"
-        )
     needs_history()
-    assert rl.coverage_problems(doc, baseline_ids(), list(collected_now())) == []
+    assert rl.coverage_problems(load(), baseline_ids(), list(collected_now())) == []
+
+
+def without_a_row(disposition: str) -> tuple[rl.Doc, str, str | None]:
+    """The live list less its first row of the disposition (in memory only), with that row's new and old ids."""
+    text = LIST.read_text(encoding="utf-8")
+    row = next(r for r in rl.id_rows(rl.parse(text))[0] if r.disposition == disposition)
+    line = next(ln for ln in text.splitlines() if f"`{row.new}`" in ln and ln.startswith("| "))
+    return rl.parse(text.replace(line + "\n", "", 1)), row.new, row.old
+
+
+def test_a_live_re_id_row_taken_away_is_found_on_the_real_collection():
+    needs_history()
+    doc, new, old = without_a_row("re-id'd")
+    problems = rl.coverage_problems(doc, baseline_ids(), list(collected_now()))
+    assert f"expected by the list, not collected: {old}" in problems
+    assert f"collected, not named by the list: {new}" in problems
+
+
+def test_a_live_added_row_taken_away_is_found_on_the_real_collection():
+    needs_history()
+    doc, new, _ = without_a_row("added")
+    problems = rl.coverage_problems(doc, baseline_ids(), list(collected_now()))
+    assert problems == [f"collected, not named by the list: {new}"]
 
 
 def test_the_exemption_table_names_whole_files_that_are_new_since_q2():

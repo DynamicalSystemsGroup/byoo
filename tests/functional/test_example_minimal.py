@@ -190,7 +190,7 @@ def c2_unstarted(x):
     return x.positions.get("c2") is None
 
 
-def test_a_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
+def test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
     desk = Desk(Review(guards={**GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(desk.binding(), **BASE)
     x2 = play(desk, TO_REVIEW).trajectory[-1]

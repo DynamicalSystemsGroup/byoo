@@ -224,3 +224,9 @@ def test_a_planted_wrong_row_is_caught():
     assert misread(rows) == ["W-19: type 'Positions'", "W-19: mark 'C-K3'",
                              "W-25: mark 'C-K4 rule'", "W-25: ends 'observe.positions → loss inputs.after'"]  # fmt: skip
     assert column([(["W-16"], ["W-16", "", "", "", "c"])], 4) == set()  # D's c is absent
+
+
+def test_each_retired_name_is_still_read_in_the_frozen_trials_and_is_no_block_of_the_code():
+    for old, new in RETIRED.items():
+        assert any(re.search(rf"\| {old} \|", text(t)) for t in "ABCD"), f"{old}: a stale entry"
+        assert old not in BLOCKS and new in BLOCKS, old
