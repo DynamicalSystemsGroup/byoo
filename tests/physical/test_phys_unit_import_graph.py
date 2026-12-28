@@ -1,9 +1,9 @@
 """UT-17 (test design 2): PD-1, PD-8, R-2, the import graph, as far as it runs against the spec.
 
 No module of ``spec/logical/`` or ``spec/functional/`` imports ``mcp``, ``rdflib`` or ``pyshacl`` (the spec is
-representation-free and adapter-free, so a physical binding is added to it, never built into it). The scan reads the
-syntax tree, so an import inside a function or under ``TYPE_CHECKING``, and a dynamic ``import_module`` or
-``__import__`` of one of them by a constant name, are found as well as a top-level statement.
+representation-free and free of the MCP and command-line adapter, so a physical binding is added to it, never built
+into it). The scan reads the syntax tree, so an import inside a function or under ``TYPE_CHECKING``, and a dynamic
+``import_module`` or ``__import__`` of one of them by a constant name, are found as well as a top-level statement.
 
 Phase 4 extends the case to ``src/byoo`` (one seam file of the adapter imports ``mcp``; ``import byoo`` loads none of
 the three; ``byoo/stores/_sqlite.py`` is defined once and imported by the held-state store and the SQLite adapter).

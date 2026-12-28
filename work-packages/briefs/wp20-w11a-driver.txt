@@ -82,3 +82,11 @@ TARGETS = {  # file: the line numbers (1-based, at the old tree) whose port, nul
     F + "logical/boundaries.md": {157: PORT, 209: PORT},
     F + "logical/FA-1.md": {169: PORT},
 }
+
+FIX ROUND (after the fresh review of eaf5f19c; one commit on top)
+  D1: the key named in live prose of three decision records: PD-1 line 40 (`surface_lines: 550` -> `adapter_lines: 550`), PD-4 line 22 and PD-5 line 30 (`surface_lines` is 0 -> `adapter_lines` is 0).
+      A grep of notes/, docs/, README*, MISSION*.md, AGENTS.md, scripts/, spec/ and tests/ for `surface_lines` and `surface_seam` finds no other live prose (history records stay: the work-packages' rulings, carve list, rename list, briefs).
+  (a) spec/physical/component_map.py, the generated 'Where.' bullet: "`adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1)"; component-map.md and trace.md regenerated (both `--check` exit 0).
+  (b) tests/physical/test_phys_unit_import_graph.py docstring: "representation-free and free of the MCP and command-line adapter" (rewrapped to the line limit).
+  Proof, old tree = eaf5f19c (git archive into scratchpad/w11a/old3): exit 0, compared 2906, differ 0, docstrings changed 1, unmapped string changes 1: the two wording edits above, no identifier.
+  Kept rows: unchanged (rename_list_checks: 805 hits, every one a kept row).
