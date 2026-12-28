@@ -72,8 +72,8 @@ def c2_unstarted(belief):
 
 
 VARIANTS = {
-    "verbose on": {},
-    "verbose off": {"bind": drop},
+    "hookup bound": {},
+    "hookup unbound": {"bind": drop},
     "uncoupled": {"coupled": False},
     "uncoupled, guards kept": {"coupled": False, "guards": fx.GUARDS},
     "a guard on write only": {"guards": {"write": fx.GUARDS["write"]}},

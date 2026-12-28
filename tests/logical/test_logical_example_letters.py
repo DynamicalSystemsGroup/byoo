@@ -92,8 +92,8 @@ SHOCKS = {
     "silent": Shock(disposition="no answer"),
 }
 VARIANTS = {
-    "verbose on": {},
-    "verbose off": {"bind": drop},
+    "hookup bound": {},
+    "hookup unbound": {"bind": drop},
     "no rules, quiet": {"rules": {}, "bind": drop},
     "no rules": {"rules": {}},
     "a stage-free grant": {
@@ -125,7 +125,7 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="verbose on", **inst):
+def pair(variant="hookup bound", **inst):
     """The functional office and the reduced one: the same instance slots, over the two classes."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
@@ -171,7 +171,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(vari
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)
-    assert bool(old.store) == (variant not in ("verbose off", "no rules, quiet"))
+    assert bool(old.store) == (variant not in ("hookup unbound", "no rules, quiet"))
 
 
 @pytest.mark.parametrize("name", SHOCKS)
@@ -218,7 +218,7 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for variant in ("verbose on", "verbose off"):
+    for variant in ("hookup bound", "hookup unbound"):
         _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded

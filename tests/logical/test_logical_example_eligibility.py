@@ -70,8 +70,8 @@ MALFORMED = [
     {**V2, "intended": ["a4"]},  # a list, not a tuple
 ]
 VARIANTS = {
-    "verbose on": {},
-    "verbose off": {"bind": drop},
+    "hookup bound": {},
+    "hookup unbound": {"bind": drop},
     "inform only": {"rules": {"amend": "inform only"}},
     "inform only, quiet": {"rules": {"amend": "inform only"}, "bind": drop},
     "no rules": {"rules": {}},
@@ -94,7 +94,7 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="verbose on", **inst):
+def pair(variant="hookup bound", **inst):
     """The functional board and the reduced one: the same instance slots, over the two classes."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
@@ -127,7 +127,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(vari
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
-    assert bool(old.store) == (variant not in ("verbose off", "inform only, quiet"))
+    assert bool(old.store) == (variant not in ("hookup unbound", "inform only, quiet"))
 
 
 @pytest.mark.parametrize("draft", MALFORMED)
@@ -191,7 +191,7 @@ def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for variant in ("verbose on", "verbose off"):
+    for variant in ("hookup bound", "hookup unbound"):
         _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded

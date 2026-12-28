@@ -209,8 +209,8 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
 def test_the_measurement_lands_y_over_every_case():
     office = Office()
     moves = [MEASURE, *TO_ATTEST, MEASURE, *stale_attest()[4:], MEASURE]
-    hooked = with_persisting_hookup(office.binding(), office.persist)
-    r = run(hooked, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
+    bound = with_persisting_hookup(office.binding(), office.persist)
+    r = run(bound, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
     assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
     assert r.trajectory[6]["held"].y == ((0.0, 1.0), 5)
     assert decision(r.outputs[5]).losses.within == (True, False)  # against ε = (0, 0.5)
