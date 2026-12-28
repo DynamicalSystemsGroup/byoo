@@ -7,6 +7,10 @@ choice of run 1 is replaced by a choice PER SCOPE, made by the second script at 
 run 1 left it and renames the `emulated` identifier tokens. What changed in this file: `lower_for` now raises for a path it
 does not know (it returned `world` silently); the run-1 sets WORLD_FILES and EMULATED_SPEC are kept as what run 1 used, and
 are no longer the rule; the second script is added.
+RUN 3 (a further ACE call, on top of run 2): class Actuator takes `world`, as Sensor does, so STAY_CLASSES is empty; the
+local of `Actuator.actuate`, `world = {"world": ...}` (a snapshot of the world's state, another sense), is renamed by its sense
+to `world_state` by hand (the three `**world` uses with it; the dict key "world" is the resolution input's port and stays).
+The run-2 script below is printed as run 3 left it. The crew loop's `Run.world` and test_logical_time.py stay as run 2 built them.
 
 """WP20-W9 driver: the stock renamer, row generator and body proof, with one added rule: the case of `plant`.
 
@@ -160,7 +164,7 @@ from pathlib import Path
 CONF={"world","World"}
 FN=(ast.FunctionDef,ast.AsyncFunctionDef,ast.Lambda)
 STAY_FILES={"tests/logical/test_logical_time.py"}        # class World, Run.world, **world
-STAY_CLASSES={("tests/support/world.py","Actuator")}      # actuate's own local `world`
+STAY_CLASSES=set()      # run 2 held ("tests/support/world.py", "Actuator") here; run 3 empties it (see the header)
 
 def conflicts(sub):
     out=set()

@@ -246,27 +246,27 @@ class Actuator:
     ----------
     decl
         The class's declarations, which say what each action writes (Wr and the declared values).
-    emulated
+    world
         The emulated world it writes.
     alias
         The variable of the emulated world that each declared variable reads, where they differ; identity by default.
     supply
-        ``supply(emulated, case, action, params) -> values``: the values of the variables an action writes where the
+        ``supply(world, case, action, params) -> values``: the values of the variables an action writes where the
         systems, not the parameters, supply them (the declarations name the variables, not the values).
     """
 
     def __init__(
         self,
         decl: GameDeclaration,
-        emulated: EmulatedWorld,
+        world: EmulatedWorld,
         *,
         alias: Mapping[str, str] | None = None,
         supply: Callable[[EmulatedWorld, str, str, Mapping[str, object]], Mapping[str, object]]
         | None = None,
     ) -> None:
-        self.decl, self.emulated, self.alias, self.supply = (
+        self.decl, self.world, self.alias, self.supply = (
             decl,
-            emulated,
+            world,
             dict(alias or {}),
             supply,
         )
@@ -279,7 +279,7 @@ class Actuator:
 
     def _stale(self, reads: Mapping, held: HeldState) -> bool:
         index = None if held.y is None else held.y[1]
-        token = lambda k: (r := self.emulated.record(self._key(*k))) and r[1] or 0
+        token = lambda k: (r := self.world.record(self._key(*k))) and r[1] or 0
         # a clock is no record of the world: its token counts reads, so it takes no part in the stale test.
         # So a permit whose guard reads a clock is outside Proposition 3: time of check is not time of use at
         # actuation. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
@@ -294,14 +294,14 @@ class Actuator:
     def actuate(self, i: Mapping[str, object]) -> dict:
         """Apply the outside change, then, on a permit, give the move result: cannot be determined, stale, or actuated."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
-        self.emulated.apply(shock)  # w: outside change, never overwritten
-        world = {"world": self.emulated.snapshot()}
+        self.world.apply(shock)  # w: outside change, never overwritten
+        world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permit):
-            return {"move_result": None, **world}
+            return {"move_result": None, **world_state}
         if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), **world}
+            return {"move_result": MoveResult("cannot be determined"), **world_state}
         if self._stale(d.reads, held):
-            return {"move_result": MoveResult("stale"), **world}
+            return {"move_result": MoveResult("stale"), **world_state}
         u = d.proposal
         names = self._written(u)
         if names:
@@ -309,18 +309,18 @@ class Actuator:
             missing = names - values.keys()
             if missing:
                 supplied = (
-                    self.supply(self.emulated, u.case, u.action, u.params) if self.supply else {}
+                    self.supply(self.world, u.case, u.action, u.params) if self.supply else {}
                 )
                 if lacking := missing - supplied.keys():
                     raise LookupError(
                         f"nothing supplies the value of {sorted(lacking)} for {u.action!r}"
                     )
                 values |= {k: supplied[k] for k in missing}
-            self.emulated.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
+            self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
         kind = "actuated" if names or u.action == A_Y else "no write"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names))),
-            "world": self.emulated.snapshot(),
+            "world": self.world.snapshot(),
         }
 
     def _written(self, u: ex.Act) -> frozenset[str]:
