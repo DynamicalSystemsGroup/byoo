@@ -16,7 +16,7 @@ The class, :class:`WorkQueue`, declares:
   - ``submit``, at doing: to review;
   - ``approve``, at review: to (done, closed);
 - the write scopes: doing {defects}; every other stage ∅;
-- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's observed defects are
+- the guards: ``submit`` and ``approve`` MUST ``no_defects``, that the case's defects, as read, are
   zero (C-K2);
 - the roles worker and reviewer; μ maps the claim of each name to it. The grants name a stage, or
   every stage (C-K1):
@@ -567,7 +567,7 @@ def windows(store: list[ex.Entry]) -> list[Window]:
 
 @dataclass(frozen=True)
 class Diagnosis:
-    """Section 6.7's conditions observed on one run, what followed, and what weakened the reading.
+    """Section 6.7's conditions as they held on one run, what followed, and what weakened the reading.
 
     A diagnostic, never a guarantee of the class and never an admission rule.
     """

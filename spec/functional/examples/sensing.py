@@ -17,13 +17,13 @@ The class, :class:`Watch`, declares:
   - ``confirm``, at corroborating: to monitoring. It writes ``accepted``, which δ sets to reading_a;
   - ``reject``, at corroborating: to monitoring, writing nothing, so the last accepted value stands;
 - the write scopes: monitoring and corroborating, {accepted};
-- the conditions, on the case's observed records (C-K2):
+- the conditions, on the case's records in the observation (C-K2):
   - ``anomalous``: reading_a differs from accepted by more than the plausible change, 5;
   - ``corroborated``: reading_b lies within 1 of reading_a;
   - ``contradicted``: reading_b does not;
 - the guards: ``accept`` MUST NOT anomalous; ``flag`` MUST anomalous; ``confirm`` MUST corroborated;
   ``reject`` MUST contradicted. A surprising reading thus refuses acceptance and affords
-  corroboration, and the position moves only when an action actuates. Until sensor b is observed,
+  corroboration, and the position moves only when an action actuates. Until sensor b gives a reading,
   confirm and reject cannot be determined, and the case waits at corroborating;
 - the role watch officer, with μ mapping the claim ``watch`` to it, granted every action at every
   stage (C-K1);

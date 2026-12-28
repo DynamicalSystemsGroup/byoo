@@ -361,7 +361,9 @@ def test_logical_fa1_a_declared_rel_is_what_the_row_returns_and_y_is_exact_after
     assert by["view"].rel["request"].value == REQUEST
     assert by["view"].rel["y"] == x["held"].y and by["view"].rel["y"][1] == 3  # (values, idx)
     obs = v["observation.observation"]
-    assert by["view"].rel["draft"] == obs[("c1", "draft")]  # the read observed its own Rel_a
+    assert (
+        by["view"].rel["draft"] == obs[("c1", "draft")]
+    )  # the read's observation held its own Rel_a
 
 
 def test_logical_fa1_a_row_exists_only_for_an_action_afforded_and_granted_to_the_actor():

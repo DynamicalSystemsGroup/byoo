@@ -63,7 +63,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def has_draft(x: ex.Belief) -> bool | None:
-    """The case's draft is not empty; cannot be determined if it was not observed."""
+    """The case's draft is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "draft"))
     return None if r is None else bool(r.value)
 

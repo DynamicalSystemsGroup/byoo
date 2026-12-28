@@ -70,7 +70,7 @@ The instance, :class:`Office`, binds:
     evidence;
   - Aff_S: the systems do not afford an ``attest`` with an empty attestation, and observation reports
     that;
-  - an absent record is observed as none with token 0;
+  - an absent record is read as none with token 0;
   - actuate stale-tests the positions and tokens read;
 - the two oracles;
 - the logging pipeline's stores;
@@ -208,7 +208,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
 
 
 def _inputs(values: Mapping) -> tuple:
-    """Each loss's input values, by case, for every case observed (no position is read)."""
+    """Each loss's input values, by case, for every case in the observation (no position is read)."""
     cases = sorted({c for c, _ in values})
     return tuple({c: {k: values.get((c, k)) for k in BETA[n]} for c in cases} for n in LOSSES)
 
@@ -442,7 +442,7 @@ class Office:
         reports = tuple(ex.Report("changed outside", c, {k: world[c, k][0]}) for c, k in news)
         keys = {*self.trace.reads(u, held.sigma)}  # with Log's reads for each reported case
         keys |= {(r.case, k) for r in reports for k in ("requirements", "evidence")}
-        # The adapters report an absent record as observed absent: no value, token 0.
+        # The adapters report an absent record as read absent: no value, token 0.
         obs = {
             key: Read(*world.get(key, (None, 0)), "requirements", held.n) for key in sorted(keys)
         }

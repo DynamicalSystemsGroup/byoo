@@ -22,7 +22,7 @@ The class, :class:`Letters`, declares:
     - send goes to (sent, closed);
 - the write scopes: intake {request}, drafting {draft}, signing {signature}, sent ∅;
 - the guards:
-  - ``finish`` MUST ``has_draft``, that the observed draft is not empty (C-K2);
+  - ``finish`` MUST ``has_draft``, that the draft, as read, is not empty (C-K2);
   - ``send`` MUST ``measured_complete``, that y's last missing parts are zero (C-K4's condition
     read). It also reads idx(y), which actuate stale-tests. The component covers every requested
     letter, so one case's gate would need a component of its own (spec 2.3);
@@ -48,7 +48,7 @@ The class, :class:`Letters`, declares:
 - logging, with three named kinds:
   - decision (N_B), with its proposal and estimate, to the justifications store;
   - stage entered (N_P; Log reads σ, C-K5), to the case log;
-  - draft written (N_D; Log reads the observed request, C-K6), to the case log;
+  - draft written (N_D; Log reads the request from the observation, C-K6), to the case log;
 - couplings: all of them, C-K1 to C-K6, with C-K4's rule, binding and condition read.
 
 The instance, :class:`Office`, binds:
@@ -121,7 +121,7 @@ def upsilon(before: Mapping, after: Mapping) -> bool:
 
 
 def has_draft(x: ex.Belief) -> bool | None:
-    """The case's draft is not empty; cannot be determined if it was not observed."""
+    """The case's draft is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "draft"))
     return None if r is None else bool(r.value)
 
@@ -177,7 +177,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
 
 
 def _inputs(positions: Mapping, values: Mapping) -> tuple:
-    """Each loss's input values, by case, from the positions and the observed values."""
+    """Each loss's input values, by case, from the positions and the readings."""
 
     def one(c: str, k: str) -> object:
         return positions[c] if k == "σ" else values.get((c, k))

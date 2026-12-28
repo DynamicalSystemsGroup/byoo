@@ -26,7 +26,7 @@ The class, :class:`Eligibility`, declares:
     to the draft's value;
 - the write scopes: amend {draft}, review {released}, released ∅;
 - the guards:
-  - ``submit`` SHOULD ``changes_something``, that the observed ``changed`` is not empty (C-K2);
+  - ``submit`` SHOULD ``changes_something``, that the ``changed`` reading is not empty (C-K2);
   - ``release`` MUST ``within_tolerance``, that y's last loss is within ε (C-K4's condition read,
     the ruling of 12:29). It also reads idx(y);
 - the role part, present with an empty role policy (Δ-2):
@@ -151,7 +151,7 @@ def unexpected_changes(by_case: Mapping) -> int:
 
 
 def changes_something(x: ex.Belief) -> bool | None:
-    """The amendment changes some result; cannot be determined if ``changed`` was not observed."""
+    """The amendment changes some result; cannot be determined if ``changed`` was not read."""
     r = x.observation.get((x.case, "changed"))
     return None if r is None or r.value is None else bool(r.value)
 

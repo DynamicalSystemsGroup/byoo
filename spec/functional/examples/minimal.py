@@ -16,9 +16,9 @@ The class, :class:`Review`, declares:
   - ``decide`` (verdict, note, edit), at review. On ``verdict = "accept"`` it goes to (accepted,
     closed), and to drafting otherwise. It writes ``note``, and ``text`` to the value of ``edit``;
 - the write scopes: drafting {text}, review {note}, accepted ∅. An edit at review is refused;
-- the guards, each reading the case's observed ``text`` (C-K2):
+- the guards, each reading the case's ``text`` from the observation (C-K2):
   - ``decide`` MUST ``has_text``, that the text is not empty;
-  - ``write`` SHOULD NOT ``too_long``, that the text observed before the write is over 280 chars;
+  - ``write`` SHOULD NOT ``too_long``, that the text read before the write is over 280 chars;
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one; an outside change the adapters reported would raise one event, but they
   report none. No E_D kind is logged;
@@ -88,7 +88,7 @@ def effect(action: str, p: Mapping[str, object]) -> dict[str, object]:
 
 
 def has_text(x: ex.Belief) -> bool | None:
-    """The case's text is not empty; cannot be determined if it was not observed."""
+    """The case's text is not empty; cannot be determined if it was not read."""
     r = x.observation.get((x.case, "text"))
     return None if r is None else bool(r.value)
 

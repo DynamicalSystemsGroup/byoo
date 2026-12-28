@@ -1,7 +1,7 @@
 """Listing evaluation changes no state (FA-1, I-5; WP14d-U25).
 
 The listing is evaluated before the resolution on CL-5, so a read of the sensors that consumed their news (W-53) or
-advanced any other memory of theirs would take from the resolution what it observes: the outside-change events and the
+advanced any other memory of theirs would take from the resolution what its observation takes in: the outside-change events and the
 logging rules on them. The listing reads the records and leaves every sensor's memory as it found it.
 """
 
@@ -92,7 +92,7 @@ def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_th
     first = listing.evaluate(binding, x, credential)
     assert listing.evaluate(binding, x, credential) == first
     plain = tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
-    # the resolution after a listing observes what a resolution with no listing before it observes
+    # the resolution after a listing takes the same observation as a resolution with no listing before it
     _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
     _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
     assert a["observation.observation"] == b["observation.observation"]
