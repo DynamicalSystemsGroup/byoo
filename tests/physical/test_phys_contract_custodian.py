@@ -59,12 +59,12 @@ def test_a_store_that_declines_every_append_changes_no_decision_answer_world_or_
             "reply.result",
         ):
             assert a[port] == b[port], port
-    assert [kit.landed(v) for v in other] == ["landed", "no write", "landed", None]
+    assert [kit.actuated(v) for v in other] == ["landed", "no write", "landed", None]
     assert declining.plant.values() == kept.plant.values() and declining.held == kept.held
     assert declining.position(CASE) == Pos("accepted", status="closed")
 
 
-def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_the_write_landed(
+def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_the_write_actuated(
     monkeypatch,
 ):
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
@@ -99,7 +99,7 @@ def watched() -> tuple[kit.Run, Plant, list]:
     return kit.Run(minimal.review(), plant, sensors, ANA, {CASE: None}), plant, reads
 
 
-def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_and_land_writes_nothing():
+def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_and_actuate_writes_nothing():
     run, plant, reads = watched()
     before = plant.snapshot()
     reads.clear()
@@ -110,7 +110,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
         v[f"observe.{p}"] for p in ("positions", "observation", "last", "afforded", "reports")
     ] == [None] * 5
     assert reads == []  # no sensor looked at the world
-    assert v["land.answer"] is None and kit.landed(v) is None
+    assert v["land.answer"] is None and kit.actuated(v) is None
     assert plant.values() == {
         **{k: x for k, (x, _) in before.items()},
         (CASE, "note"): "theirs",
@@ -118,10 +118,10 @@ def test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_an
     assert run.position(CASE) is None
 
 
-def test_the_same_draft_under_a_verified_credential_is_observed_and_lands():
+def test_the_same_draft_under_a_verified_credential_is_observed_and_actuates():
     run, _, reads = watched()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
-    assert kit.landed(v) == "landed" and v["observe.observation"] and (CASE, "text") in reads
+    assert kit.actuated(v) == "landed" and v["observe.observation"] and (CASE, "text") in reads
 
 
 @pytest.mark.parametrize(

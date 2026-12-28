@@ -255,10 +255,10 @@ def test_the_stand_down_hold_is_afforded_only_while_adjusting():
 # The run.
 
 
-def test_the_run_is_bound_over_the_emulated_world_and_landed_writes_depart_from_the_declared_ones():
+def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_from_the_declared_ones():
     run, strategy = play(3)
-    landed = [a for a in run.answers if a == "landed"]
-    assert landed  # the strategy did land adjustments
+    actuated = [a for a in run.answers if a == "landed"]
+    assert actuated  # the strategy did land adjustments
     assert any(c is not None for c in strategy.chosen)
     # the plant took the declared setting only within the bound: re-run the last landing alone
     plant = world(seed=11, drift=False)
@@ -287,7 +287,7 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
     assert still.plant.values()[KEY] == START  # with the drift off the world holds
 
 
-def test_a_landing_on_a_drifting_resolution_is_stale_so_the_interval_passes_in_a_read():
+def test_a_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_in_a_read():
     run = Run(world(depart=False))
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that lands
@@ -371,12 +371,12 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
 # CL-3 to CL-5 are exercised.
 
 
-def test_each_cycle_shows_the_order_interval_read_consider_land_measure():
+def test_each_cycle_shows_the_order_interval_read_consider_actuate_measure():
     run, mine = play(4)
     actions = [d.action for d, _ in run.resolutions]
     cycle = ["inspect", "inspect", "consider", "adjust", A_Y]
-    landed = sum(c is not None for c in mine.chosen)
-    assert landed >= 2
+    actuated = sum(c is not None for c in mine.chosen)
+    assert actuated >= 2
     i = 0
     for choice in mine.chosen:
         want = cycle if choice is not None else [a for a in cycle if a != "adjust"]

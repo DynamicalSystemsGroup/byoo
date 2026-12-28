@@ -59,7 +59,7 @@ def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(d
     assert set(ours.wires) == set(theirs.wires) and set(ours.cross) == set(theirs.cross)
 
 
-def test_a_case_moves_through_its_stages_and_lands_its_writes():
+def test_a_case_moves_through_its_stages_and_actuates_its_writes():
     accept = ("ben", "decide", "c1", {"verdict": "accept", "note": "Fine"})
     r = play(Desk(), [*TO_REVIEW, accept])
     stages = [x["held"].sigma["c1"] for x in r.trajectory]
@@ -120,7 +120,7 @@ def test_a_false_guard_refuses_as_not_permitted():
     assert r.trajectory[-1]["held"].sigma["c2"] == Pos("review")
 
 
-def test_land_refuses_as_stale_when_outside_change_moves_a_read_token():
+def test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token():
     edit = Shock({("c1", "text"): "Changed outside"})
     x = play(Desk(), TO_REVIEW).trajectory[-1]
     y = run(Desk().binding(), x, [ask("ben", "decide", "c1", {"verdict": "accept"}, edit)], **BASE)
@@ -130,7 +130,7 @@ def test_land_refuses_as_stale_when_outside_change_moves_a_read_token():
     assert last["world"][("c1", "text")][0] == "Changed outside"  # w(ξ), never overwritten
 
 
-def test_land_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent():
+def test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent():
     create = Shock({("c1", "text"): "Made outside"})
     r = run(Desk().binding(), X0, [ask("ana", "write", "c1", {"text": "Mine"}, create)], **BASE)
     assert decision(r.outputs[0]).reads["tokens"] == {("c1", "text"): 0}
@@ -138,7 +138,7 @@ def test_land_refuses_as_stale_when_outside_change_creates_a_record_read_as_abse
     assert r.trajectory[-1]["world"] == {("c1", "text"): ("Made outside", 1)}
 
 
-def test_land_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves():
+def test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves():
     x = play(Desk(), TO_REVIEW).trajectory[-1]
     silent = Shock(disposition="no answer")
     y = run(
@@ -163,7 +163,7 @@ def test_interleaved_checks_on_a_stale_listing_are_refused_as_stale_and_match_th
     assert "not afforded" in serial["decide.decision"].refusals[0][1]
 
 
-def test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_landed_proposals():
+def test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_proposals():
     desk = Desk()
     drafts = [("ana", "write", c, {"text": t}) for c, t in (("c1", "One"), ("c2", "Two"))]
     x = play(desk, drafts).trajectory[-1]  # both cases at drafting
@@ -188,7 +188,7 @@ def c2_unstarted(x):
     return x.positions.get("c2") is None
 
 
-def test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale():
+def test_a_actuation_on_another_case_a_guard_read_makes_the_permit_stale():
     desk = Desk(Review(guards={**GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(desk.binding(), **BASE)
     x2 = play(desk, TO_REVIEW).trajectory[-1]
@@ -208,7 +208,7 @@ def test_the_measurement_does_not_exist_with_a_null_metric():
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}
 
 
-def test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted():
+def test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted():
     desk = Desk()
     ev, x, raised, outs = Evaluator(desk.binding(), **BASE), X0, [], []
     for move in [*TO_REVIEW, ("zed", "write", "c1", {})]:
@@ -219,8 +219,8 @@ def test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persist
     assert [z.payload for z in desk.store] == [e.payload for e in raised]  # every event, whole
     assert all(intact(z) and z.env.versions == {"document review": "1"} for z in desk.store)
     store = [z.env for z in desk.store]  # each envelope names the kind, index, actor and roles
-    landed = sum(v["land.answer"] is not None for v in outs)
-    assert [e.kind for e in store].count("landing") == landed == 2
+    actuated = sum(v["land.answer"] is not None for v in outs)
+    assert [e.kind for e in store].count("landing") == actuated == 2
     assert [e.n for e in store if e.kind == "decision"] == [0, 1, 2]
     verified = [e for e in store if e.actor]
     assert {e.actor.subject for e in verified} == {"ana"}

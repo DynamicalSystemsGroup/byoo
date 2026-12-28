@@ -133,7 +133,7 @@ def board(post: Post, decl: ClassDecl | None = None) -> components.LoopBinding:
     return components.board(
         decl,
         sensors=partial(Post.observe, own),
-        actuators=post.land,
+        actuators=post.actuate,
         # no persisting hookup is bound by default, as in the functional instance's binding
         custodian=components.Custodian(post.identify, None, post.logging_pipeline),
     )

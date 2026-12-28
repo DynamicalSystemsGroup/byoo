@@ -241,7 +241,7 @@ class Desk:
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": True}
         return out | {"reports": ()}  # the adapters report no outside change
 
-    def land(self, i: Mapping) -> dict:
+    def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
@@ -266,7 +266,7 @@ class Desk:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"identify": self.identify, "observe": self.observe, "land": self.actuate}
         binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

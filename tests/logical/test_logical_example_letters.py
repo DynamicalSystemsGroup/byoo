@@ -198,7 +198,7 @@ def late(ob, nb, x, move, other):
     return vy
 
 
-def test_a_measurement_landing_between_the_checks_and_landing_makes_send_stale_on_both():
+def test_a_measurement_actuation_between_the_checks_and_actuation_makes_send_stale_on_both():
     _, ob, _, nb = pair()
     x = drive(ob, nb, [*TO_SIGNING, SIGN, MEASURE])
     a = Evaluator(ob, **BASE_OLD)

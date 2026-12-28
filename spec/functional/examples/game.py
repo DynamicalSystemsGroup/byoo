@@ -103,7 +103,7 @@ LAMBDA = (2, 1, 2)
 NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
-LANDED = ("landed", "no write")
+ACTUATED = ("landed", "no write")
 ORACLES = (
     lambda q: sum(RANK[s] for s in q["stages"].values()),
     lambda q: sum(s == "review" for s in q["stages"].values()),
@@ -206,7 +206,7 @@ class WorkQueue:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["answer"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in LANDED:
+        if isinstance(d, Permit) and o is not None and o.kind in ACTUATED:
             if d.proposal.action == A_Y:
                 y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
@@ -219,9 +219,9 @@ class WorkQueue:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.proposal) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in LANDED and u.action == A_Y:  # the measurement's landing
+        if o is not None and o.kind in ACTUATED and u.action == A_Y:  # the measurement's landing
             events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
-        elif o is not None and o.kind in LANDED:  # σ⁺_c with the answer (spec 2.4)
+        elif o is not None and o.kind in ACTUATED:  # σ⁺_c with the answer (spec 2.4)
             events.append(
                 Event("landing", case, *who, {"answer": o, "position": after.sigma[case]})
             )
@@ -332,7 +332,7 @@ class Floor:
         then = None if asif is None else tuple(o(asif) for o in ORACLES)
         return {"raw": (tuple(o(here) for o in ORACLES), then, reads)}
 
-    def land(self, i: Mapping) -> dict:
+    def actuate(self, i: Mapping) -> dict:
         """The systems: outside change, the stale test, then δ_{a,p} and the answer ans."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         world = outside(i["world"], shock)  # never overwritten by the landing
@@ -347,9 +347,9 @@ class Floor:
             return {"answer": Outcome("stale"), "world": world}
         u, writes = d.proposal, self.effect(d.proposal)
         world = outside(world, Shock({(u.case, k): v for k, v in writes.items()}))
-        landed = writes or u.action == A_Y  # the measurement lands, writing nothing (1.4)
+        actuated = writes or u.action == A_Y  # the measurement lands, writing nothing (1.4)
         return {
-            "answer": Outcome("landed" if landed else "no write", tuple(writes)),
+            "answer": Outcome("landed" if actuated else "no write", tuple(writes)),
             "world": world,
         }
 
@@ -361,7 +361,7 @@ class Floor:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agents", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"identify": self.identify, "observe": self.observe, "land": self.actuate}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
@@ -374,7 +374,7 @@ class Floor:
         left unbound in it. The default is the instance's own, ``self.binding()``.
         """
         plant = {"outside change": self.law, "K_ext": K, "effects": self.effect}
-        plant |= {"answers": self.land, "dispositions": self.disposition}
+        plant |= {"answers": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
         data += (plant, LAMBDA, ORACLES, psi, x0(), self.observe, self.down)
@@ -502,7 +502,7 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
         shock = floor.law(x["world"], rng_w)
         nxt, values = ev.resolve(x, ask(actor, u, shock))
         o = values["land.answer"]
-        (fresh.discard if o and o.kind in LANDED else fresh.add)(actor)
+        (fresh.discard if o and o.kind in ACTUATED else fresh.add)(actor)
         traj.append(nxt), resolutions.append(values), shocks.append(shock), ages.append(age)
     return Play(floor, quiet, tuple(traj), tuple(resolutions), tuple(shocks), tuple(ages))
 
@@ -532,7 +532,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     out = []
     for x, v in zip(p.trajectory, p.resolutions):
         d, o = v["reply.result"].decision, v["reply.result"].answer
-        if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in LANDED:
+        if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in ACTUATED:
             out.append((d.losses.values, x["held"].n))
     return out
 
@@ -550,11 +550,11 @@ class Window:
 
 def windows(store: list[ex.Entry]) -> list[Window]:
     """Section 6.6's windows, from the persisted record (the persisting hookup bound): estimates of landed actions only."""
-    landed = {z.env.n for z in store if z.env.kind == "landing"}
+    actuated = {z.env.n for z in store if z.env.kind == "landing"}
     decisions = [z for z in store if z.env.kind == "decision" and z.payload["estimate"]]
     est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []
     for (l0, n0), (l1, n1) in pairwise(measured(store)):
-        deltas = [est[n] for n in est if n0 < n < n1 and n in landed]
+        deltas = [est[n] for n in est if n0 < n < n1 and n in actuated]
         expected = tuple(-sum(d[i] for d in deltas) for i in range(len(LOSSES)))
         change = tuple(b - a for a, b in zip(l0, l1))
         out.append(Window(n0, n1, change, expected, tuple(c + e for c, e in zip(change, expected))))
@@ -581,8 +581,8 @@ def diagnose(p: Play) -> Diagnosis:
     """The conditions of finite improvement, better-reply dynamics and the Lyapunov reading."""
     pots = [potential(ex_losses(x)) for x in p.trajectory]
     hit = [potential(ex_losses({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
-    landed = {
-        k for k, v in enumerate(p.resolutions) if (o := v["land.answer"]) and o.kind in LANDED
+    actuated = {
+        k for k, v in enumerate(p.resolutions) if (o := v["land.answer"]) and o.kind in ACTUATED
     }
     moves = {
         k: a
@@ -590,12 +590,12 @@ def diagnose(p: Play) -> Diagnosis:
         if p.resolutions[k]["decide.decision"].proposal.action != A_Y
     }
     ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
-    falls = [pots[k + 1] <= pots[k] for k in landed if not p.shocks[k].change]
+    falls = [pots[k + 1] <= pots[k] for k in actuated if not p.shocks[k].change]
     conditions = {
         "landings that change J∘ex lower it": all(falls),
         "no outside change raises J∘ex": all(h <= j for h, j in zip(hit, pots)),
         "better replies on current listings land": all(
-            k in landed for k, a in moves.items() if not a
+            k in actuated for k, a in moves.items() if not a
         ),
         # Holds by construction (play caps each age at the lag): it records the
         # instance's assumption, not a test of it.
@@ -609,7 +609,7 @@ def diagnose(p: Play) -> Diagnosis:
         "admissible equilibrium": not improving(p.floor, p.trajectory[-1]),
         "rest point under the rule": not offers(p.quiet, p.trajectory[-1]),
     }
-    return Diagnosis(conditions, followed, {"wasted moves": len(set(moves) - landed)})
+    return Diagnosis(conditions, followed, {"wasted moves": len(set(moves) - actuated)})
 
 
 def successor(ev: Evaluator, x: Mapping, actor: str, u: Act | None, w: Law | None = None) -> tuple:

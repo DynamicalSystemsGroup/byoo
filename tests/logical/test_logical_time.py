@@ -232,7 +232,7 @@ def test_the_check_up_interval_and_the_deadline_are_the_runs_to_vary():
     assert short.binding.decl is long.binding.decl is decl  # one class, bound to two clocks
 
 
-def test_entered_at_is_a_declared_domain_write_landed_by_the_stage_entry():
+def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
     decl = tk.tank()
     start = decl.action("start")
     assert "entered_at" in start.written({}) and "entered_at" in decl.scope["filling"]

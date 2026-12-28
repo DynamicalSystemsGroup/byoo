@@ -25,7 +25,7 @@ def play(post, x, *resolutions):
     )
 
 
-def landed(out):
+def actuated(out):
     answer = out["reply.result"].answer
     return answer is not None and answer.kind in ("landed", "no write")
 
@@ -55,13 +55,13 @@ def test_the_sensing_class_fills_every_slot_and_verifies_under_gds_core():
 
 def test_a_plausible_reading_is_accepted():
     r = play(Post(), x0(a=12.0, b=12.0), "accept")
-    assert landed(r.outputs[0]) and accepted(r) == 12.0 and at(r) == Pos("monitoring")
+    assert actuated(r.outputs[0]) and accepted(r) == 12.0 and at(r) == Pos("monitoring")
 
 
 def test_a_jump_refuses_accept_and_flag_moves_the_case_to_corroboration():
     r = play(Post(), x0(a=30.0), "accept", "flag")
     assert refused(r.outputs[0]) == (("state check", ("not permitted",), ("anomalous",)),)
-    assert landed(r.outputs[1]) and at(r) == Pos("corroborating") and accepted(r) == 10.0
+    assert actuated(r.outputs[1]) and at(r) == Pos("corroborating") and accepted(r) == 10.0
 
 
 def test_a_corroborating_second_sensor_lets_confirm_accept_the_new_value():
@@ -70,7 +70,7 @@ def test_a_corroborating_second_sensor_lets_confirm_accept_the_new_value():
     assert "not afforded" in refused(r.outputs[0])[0][1]  # the jump comes as outside change
     assert [z.env.n for z in post.stores["watch log"] if z.env.kind == "reading reported"] == [1, 1]
     assert refused(r.outputs[2]) == (("state check", ("not permitted",), ("contradicted",)),)
-    assert landed(r.outputs[3]) and accepted(r) == 30.0 and at(r) == Pos("monitoring")
+    assert actuated(r.outputs[3]) and accepted(r) == 30.0 and at(r) == Pos("monitoring")
 
 
 def test_with_sensor_b_never_observed_the_case_waits_at_corroborating():
@@ -83,7 +83,7 @@ def test_with_sensor_b_never_observed_the_case_waits_at_corroborating():
     assert at(r) == Pos("corroborating") and accepted(r) == 10.0
 
 
-def test_a_change_to_sensor_b_before_confirm_lands_makes_confirm_stale():
+def test_a_change_to_sensor_b_before_confirm_actuates_makes_confirm_stale():
     r = play(Post(), x0(a=30.0, b=29.5), "flag", ask("confirm", Shock({("c1", "reading_b"): 29.0})))
     assert r.outputs[1]["reply.result"].answer.kind == "stale"
     assert accepted(r) == 10.0 and at(r) == Pos("corroborating")
@@ -92,7 +92,7 @@ def test_a_change_to_sensor_b_before_confirm_lands_makes_confirm_stale():
 def test_a_contradicting_second_sensor_refuses_confirm_and_reject_keeps_the_last_value():
     r = play(Post(), x0(a=30.0, b=10.0), "flag", "confirm", "reject")
     assert refused(r.outputs[1]) == (("state check", ("not permitted",), ("corroborated",)),)
-    assert landed(r.outputs[2]) and r.outputs[2]["reply.result"].answer.kind == "no write"
+    assert actuated(r.outputs[2]) and r.outputs[2]["reply.result"].answer.kind == "no write"
     assert accepted(r) == 10.0 and at(r) == Pos("monitoring")
 
 

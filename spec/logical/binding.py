@@ -140,7 +140,7 @@ def bind(
     b = components.board(
         decl,
         sensors=observe(decl, sensors, afforded),
-        actuators=actuators.land,  # type: ignore[attr-defined]
+        actuators=actuators.actuate,  # type: ignore[attr-defined]
         processors=processors,
         custodian=custodian,
     )

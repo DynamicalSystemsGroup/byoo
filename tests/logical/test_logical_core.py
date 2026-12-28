@@ -354,7 +354,7 @@ def test_o5_reply_processed_is_fed_by_loss_evaluation_alone_and_decide_takes_no_
     assert holders(resolution.Processed) == {"loss evaluation", "raise events", "reply"}
 
 
-def test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement():
+def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement():
     for w in RESOLUTION.wires:
         if issubclass(w.source_type, (byoo.Estimate, resolution.Processed)):
             assert w.target.name not in {"decide", "land", "advance", "observe"}, ends(w)
@@ -372,17 +372,17 @@ def test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a
     }
 
 
-def test_w1_only_observe_and_land_have_a_world_port():
+def test_w1_only_observe_and_actuate_have_a_world_port():
     assert holders(byoo.World) == {"observe", "land"}
 
 
-def test_w2_the_disturbance_enters_land_alone():
+def test_w2_the_disturbance_enters_actuate_alone():
     assert [ends(w)[:4] for w in out_of("disturbance input")] == [
         ("disturbance input", "disturbance", "land", "disturbance")
     ]
 
 
-def test_w3_land_is_reached_by_a_decision_from_decide_alone():
+def test_w3_actuate_is_reached_by_a_decision_from_decide_alone():
     assert [
         (w.source.name, w.source_port) for w in into("land") if w.target_port == "decision"
     ] == [("decide", "decision")]

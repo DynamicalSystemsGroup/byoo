@@ -115,7 +115,7 @@ def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_
     opened = run.resolve(
         "rae", "open", "j3", {"title": "three"}
     )  # C-K2: open writes the title, scoped to a stage
-    assert kit.landed(opened) == "landed" and run.plant.values()[("j3", "title")] == "three"
+    assert kit.actuated(opened) == "landed" and run.plant.values()[("j3", "title")] == "three"
     assert run.position("j3") == Pos("queued")
 
 
@@ -137,11 +137,11 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     ticket = finding(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
     assert len(jobs.held) == 1  # the hosted processor holds the job
-    assert kit.landed(started) == "no write" and run.plant.snapshot() == world
+    assert kit.actuated(started) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
     collected = run.resolve("rae", "collect", "j1", {"job": ticket})
     assert finding(collected) == work({"size": 3})  # the result is on the reply to the asker
-    assert kit.landed(collected) == "no write" and run.plant.snapshot() == world
+    assert kit.actuated(collected) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
     accepted = run.resolve("abe", "accept", "j1")
     assert kit.permitted(accepted) and run.position("j1") == Pos("done", status="closed")

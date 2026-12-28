@@ -81,7 +81,7 @@ VARIANTS = {
 }
 
 
-def test_a_landing_on_another_case_a_condition_read_makes_the_permit_stale():
+def test_a_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
     """As the functional example's test: a condition reading another case's position, run on the reduced class."""
     desk = fx.Desk(lx.review(guards={**fx.GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(lx.board(desk), **BASE)
@@ -182,11 +182,11 @@ def grow_shrink():
 def measured(decl):
     desk = fx.Desk(decl)
 
-    def land(i):  # the systems' answer to the measurement: it lands and writes nothing
+    def actuate(i):  # the systems' answer to the measurement: it lands and writes nothing
         d = i["decision"]
         if isinstance(d, Permit) and d.proposal.action == "a_y":
             return {"answer": Outcome("landed"), "world": i["world"]}
-        return desk.land(i)
+        return desk.actuate(i)
 
     def sense(i):  # the desk's adapters, also reading the losses' variables of every held case
         out, u, held = desk.observe(i), i["proposal"], i["held"]
@@ -200,7 +200,7 @@ def measured(decl):
     return desk, components.board(
         decl,
         sensors=sense,
-        actuators=land,
+        actuators=actuate,
         processors=components.oracle_calls((shortfall,)),
         custodian=components.Custodian(desk.identify, desk.persist),
     )
@@ -299,7 +299,7 @@ def metric_board(decl):
         components.board(
             decl,
             sensors=desk.observe,
-            actuators=desk.land,
+            actuators=desk.actuate,
             processors=components.oracle_calls((shortfall,)),
             custodian=components.Custodian(desk.identify, desk.persist),
         ),
@@ -351,7 +351,7 @@ def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message(
     desk = fx.Desk(lx.review())
     cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no logging: a bound logging pipeline"):
-        components.board(desk.review, sensors=desk.observe, actuators=desk.land, custodian=cust)
+        components.board(desk.review, sensors=desk.observe, actuators=desk.actuate, custodian=cust)
 
 
 def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_read():

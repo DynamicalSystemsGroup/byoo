@@ -34,9 +34,9 @@ def desk(rules=None):
     plant = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
-    land = Actuator(decl, plant, supply=release)
+    actuate = Actuator(decl, plant, supply=release)
     return kit.Run(
-        decl, plant, None, fx.TOKENS, {CASE: None}, actuator=land, oracles=(fx.unexpected_changes,)
+        decl, plant, None, fx.TOKENS, {CASE: None}, actuator=actuate, oracles=(fx.unexpected_changes,)
     )
 
 
@@ -61,13 +61,13 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_pe
         1.0,
     )  # the loss, read from the domain, would rise
     assert (
-        run.plant.snapshot() == before and kit.landed(refused) is None
+        run.plant.snapshot() == before and kit.actuated(refused) is None
     )  # a refused draft writes nothing
     accepted = run.resolve("ivy", "amend", CASE, {"draft": GOOD})
     assert accepted["loss evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.landed(accepted) == "landed" and run.plant.values()[(CASE, "draft")] == GOOD
+    assert kit.actuated(accepted) == "landed" and run.plant.values()[(CASE, "draft")] == GOOD
     assert run.plant.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems derived it behind land
@@ -104,7 +104,7 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     )
     measured = run.x
     permitted = run.resolve("ivy", "release", CASE)
-    assert kit.landed(permitted) == "landed" and run.position(CASE).stage == "released"
+    assert kit.actuated(permitted) == "landed" and run.position(CASE).stage == "released"
     index = permitted["decide.decision"].reads[
         "index"
     ]  # the permit names the measurement it relied on
@@ -116,5 +116,5 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     later = run.x
     run.x = measured
     stale = run.resolve("ivy", "release", CASE, late=later)
-    assert kit.permitted(stale) and kit.landed(stale) == "stale"
+    assert kit.permitted(stale) and kit.actuated(stale) == "stale"
     assert run.plant.values()[(CASE, "released")] == fx.V1  # a stale landing writes nothing

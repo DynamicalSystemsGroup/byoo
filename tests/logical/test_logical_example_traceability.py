@@ -217,7 +217,7 @@ def test_other_oracles_give_the_same_values_on_every_port(oracles, script):
     same_stores(old, new)
 
 
-def test_late_landings_give_the_same_values():
+def test_late_actuations_give_the_same_values():
     """The functional test's checks of the positions read being stale-tested, on both bindings."""
     _, ob, _, nb = pair()
     ev = [Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)]

@@ -211,7 +211,7 @@ def out_of(name):
     return [w for w in (*RESOLUTION.wires, *RESOLUTION.cross) if w.source.name == name]
 
 
-def test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_observe_by_its_verdict_alone():
+def test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone():
     """LR-10: request joins neither; identify joins observe only by the verdict, which orders and carries no value."""
     assert not [w for w in out_of("request") if w.target.name in {"land", "observe"}]
     assert not [w for w in out_of("identify") if w.target.name == "land"]

@@ -286,7 +286,7 @@ class Actuator:
             or any(index != v for v in reads.get("index", {}).values())
         )
 
-    def land(self, i: Mapping[str, object]) -> dict:
+    def actuate(self, i: Mapping[str, object]) -> dict:
         """Apply the outside change, then, on a permit, answer: cannot be determined, stale, or landed."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
         self.plant.apply(shock)  # w: outside change, never overwritten

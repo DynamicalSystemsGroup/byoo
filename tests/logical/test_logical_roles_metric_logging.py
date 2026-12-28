@@ -166,7 +166,7 @@ class Desk:
         out = {"positions": dict(held.sigma), "observation": obs, "reports": self.reports}
         return out | {"afforded": self.afforded or u.action != "reopen", "last": held.y}
 
-    def land(self, i):
+    def actuate(self, i):
         d, shock, world = i["decision"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():
             world[key] = (value, world.get(key, (None, 0))[1] + 1)
@@ -198,7 +198,7 @@ class Desk:
             components.board(
                 self.decl,
                 sensors=self.observe,
-                actuators=self.land,
+                actuators=self.actuate,
                 processors=components.oracle_calls((total_severity, backlog)),
                 custodian=cust,
             ),
@@ -458,7 +458,7 @@ def test_no_oracle_is_called_for_a_proposal_the_state_check_refused_and_the_rule
     assert SEEN == ["severity", "backlog"] * 2  # the belief and the as-if belief, each loss
 
 
-def test_the_measurement_is_within_each_tolerance_inclusive_and_lands_with_its_index():
+def test_the_measurement_is_within_each_tolerance_inclusive_and_actuates_with_its_index():
     out, x = play(fresh(), [OPEN, LOWER, MEASURE])
     m = out[2]["loss evaluation.losses"]
     assert m.values == (2, 1) and m.within == (True, False)  # severity 2 <= 3; backlog 1 > 0
@@ -478,7 +478,7 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
         components.board(
             desk.decl,
             sensors=desk.observe,
-            actuators=desk.land,
+            actuators=desk.actuate,
             processors=components.oracle_calls((lambda cases: -1, backlog)),
             custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),
         ),

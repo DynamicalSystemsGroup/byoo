@@ -148,7 +148,7 @@ def board(office: Office, decl: ClassDecl | None = None) -> components.LoopBindi
     return components.board(
         decl,
         sensors=partial(Office.observe, own),
-        actuators=office.land,
+        actuators=office.actuate,
         processors=components.oracle_calls(office.oracles),
         # no persisting hookup is bound by default, as in the functional instance's binding
         custodian=components.Custodian(office.identify, None, office.logging_pipeline),

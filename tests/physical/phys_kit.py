@@ -199,7 +199,7 @@ def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple
     return d.refusals if isinstance(d, ex.Refusal) else ()
 
 
-def landed(v: Mapping[str, object]) -> str | None:
+def actuated(v: Mapping[str, object]) -> str | None:
     """The kind of land's answer (``landed``, ``no write``, ``stale``, ...), none when nothing reached land."""
     out = v["land.answer"]
     return out and out.kind

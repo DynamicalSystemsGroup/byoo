@@ -27,7 +27,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     assert data["strategies"] is g.better_replies
     plant = data["plant dynamics"]  # each datum is the object that acts in the run
     assert plant["outside change"] == floor.law and plant["K_ext"] == g.K == ("defects",)
-    assert plant["effects"] == floor.effect and plant["answers"] == floor.land
+    assert plant["effects"] == floor.effect and plant["answers"] == floor.actuate
     assert plant["dispositions"] == "answer" and data["affordance"] == frozenset()
     shock = g.Floor(outside=1).law(g.x0()["world"], random.Random(0))
     ((key, value),) = shock.change.items()  # one more defect on one record, within K_ext
@@ -71,7 +71,7 @@ def test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_th
     assert g.measured(p.floor.store) == g.measured_from_replies(p)  # events and replies agree
 
 
-def test_the_expected_reduction_counts_only_the_estimates_of_landed_actions():
+def test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions():
     floor = g.Floor()
     ev, x = Evaluator(floor.binding(), **BASE), g.x0()
     moves = [
@@ -154,13 +154,13 @@ def test_proposition_6_each_player_s_utility_change_is_the_potential_change():
     gains = set()
     for i, u in enumerate(menu[:-3]):  # (c) under exactness, the estimate predicts the deviation
         _, out = ev.resolve(x, g.ask("ana", u))
-        if out["land.answer"] and out["land.answer"].kind in g.LANDED:
+        if out["land.answer"] and out["land.answer"].kind in g.ACTUATED:
             gains.add(g.potential(out["loss evaluation.estimate"][1]))
             assert g.potential(out["loss evaluation.estimate"][1]) == phi[i] - phi[-1]
     assert gains == {-2, -1, 0}  # take, submit (waiting counts), and a fix that changes nothing
 
 
-def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_land_stale_tests_them():
+def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_actuate_stale_tests_them():
     ev, x = Evaluator(g.Floor().binding(), **BASE), g.x0()
     _, out = ev.resolve(x, g.ask("cy", Act(g.A_Y)))
     d, losses = out["decide.decision"], out["loss evaluation.losses"]
@@ -173,10 +173,10 @@ def test_a_measurement_s_permit_carries_the_measurement_s_reads_and_land_stale_t
     assert out["land.answer"].kind == "stale"
 
 
-def test_a_landing_event_carries_the_answer_and_the_case_s_new_position():
+def test_a_actuation_event_carries_the_answer_and_the_case_s_new_position():
     x, out = Evaluator(g.Floor().binding(), **BASE).resolve(g.x0(), g.ask("ana", Act("take", "c1")))
-    landing = [e for e in out["raise events.events"] if e.kind == "landing"]
-    assert [e.payload for e in landing] == [
+    actuation = [e for e in out["raise events.events"] if e.kind == "landing"]
+    assert [e.payload for e in actuation] == [
         {"answer": out["land.answer"], "position": x["held"].sigma["c1"]}  # σ⁺_c (spec 2.4)
     ]
     assert x["held"].sigma["c1"].stage == "doing"

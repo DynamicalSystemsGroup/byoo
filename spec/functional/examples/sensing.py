@@ -173,8 +173,8 @@ class Watch:
         case = (u := d.proposal) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
         if o is not None and o.kind in ("landed", "no write"):
-            landing = {"answer": o, "position": after.sigma[case]}
-            events.append(Event("landing", case, *who, landing))
+            actuation = {"answer": o, "position": after.sigma[case]}
+            events.append(Event("landing", case, *who, actuation))
             if u.action == "flag":  # E_P
                 events.append(Event("flagged", case, *who, {"decision": d}))
         elif isinstance(d, ex.Refusal) or o is not None:
@@ -248,7 +248,7 @@ class Post:
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": True}
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}
 
-    def land(self, i: Mapping) -> dict:
+    def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, never overwritten
             _put(world, key, value)
@@ -280,7 +280,7 @@ class Post:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"identify": self.identify, "observe": self.observe, "land": self.actuate}
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None

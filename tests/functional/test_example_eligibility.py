@@ -85,7 +85,7 @@ def test_an_amendment_moves_through_review_and_a_measurement_to_release():
     assert [x["held"].n for x in r.trajectory] == list(range(7))
 
 
-def test_the_calculation_is_a_derived_fact_computed_behind_land_and_never_written():
+def test_the_calculation_is_a_derived_fact_computed_behind_actuate_and_never_written():
     r = play(Board(), [AMEND, SUBMIT])
     before, after = (x["world"][("p1", "changed")] for x in r.trajectory[:2])
     assert before == (frozenset(), 1) and after == (frozenset({"a4"}), 2)
@@ -119,10 +119,10 @@ def test_the_author_may_review_and_release_their_own_amendment():
     board = Board()
     r = play(board, [AMEND, SUBMIT, PASS, MEASURE, RELEASE])
     assert all(isinstance(decision(o), Permit) for o in r.outputs)
-    landings = [z for z in board.store if z.env.kind == "landing"]
-    landed = {z.payload["position"]: z.env.actor.subject for z in landings}
-    assert landed[Pos("amend")] == landed[Pos("review", status="approved")] == "ivy"
-    assert landed[Pos("released", status="closed")] == "ivy"  # no separation of duty: it runs
+    actuations = [z for z in board.store if z.env.kind == "landing"]
+    actuated = {z.payload["position"]: z.env.actor.subject for z in actuations}
+    assert actuated[Pos("amend")] == actuated[Pos("review", status="approved")] == "ivy"
+    assert actuated[Pos("released", status="closed")] == "ivy"  # no separation of duty: it runs
 
 
 def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance():
@@ -197,7 +197,7 @@ def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
         Eligibility(rules={"amend": "directional"})
 
 
-def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_lands():
+def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates():
     ev, x = Evaluator(Board().binding(), **BASE), initial()
     later, _ = ev.resolve(x, ask(*AMEND))  # an amendment lands between the checks and landing
     _, values = ev.resolve(x, ask(*MEASURE), late=later)

@@ -44,15 +44,15 @@ def emulated_bind(
         raise AssertionError(
             "a test binds the kit's Sensor or ClockSensor objects, not other sensors"
         )
-    if not isinstance(actuators, Actuator) or type(actuators).land is not Actuator.land:
+    if not isinstance(actuators, Actuator) or type(actuators).actuate is not Actuator.actuate:
         raise AssertionError(
             "a test binds the kit's Actuator with its own land, not another actuator"
         )
     return bd.bind(decl, sensors, actuators, custodian, **kwargs)  # type: ignore[arg-type]
 
 
-def land(actuator, decision, held=None, shock=None, world=None):
-    return actuator.land(
+def actuate(actuator, decision, held=None, shock=None, world=None):
+    return actuator.actuate(
         {
             "decision": decision,
             "held": held or HeldState({"c1": Pos("monitoring")}),

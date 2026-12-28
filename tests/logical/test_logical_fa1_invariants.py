@@ -93,7 +93,7 @@ def rows_of(values):
 # I-2
 
 
-def test_logical_fa1_a_read_lands_writing_nothing_and_moving_no_case():
+def test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case():
     x = play([*TO_SIGNING, SIGN, MEASURE])
     for who, action, case in (
         ("sol", "view", "c1"),
@@ -132,11 +132,11 @@ def test_logical_fa1_a_read_of_a_case_not_yet_opened_is_not_afforded_and_changes
 # I-2, recorded exactly when named
 
 
-def landings(entries):
+def actuations(entries):
     return [z for z in entries if z.env.kind == "landing"]
 
 
-def test_logical_fa1_a_rule_naming_the_landing_kind_records_it():
+def test_logical_fa1_a_rule_naming_the_actuation_kind_records_it():
     x = play(TO_SIGNING)
     named = (LogRule("landing", "case log", ("answer", "position")),)
     office, *_ = read(x, "sol", decl=reading(logging=named), bind=drop)
@@ -156,10 +156,10 @@ def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_no_p
         assert not any(office.stores.values())
 
 
-def test_logical_fa1_a_persisting_hookup_records_a_reads_landing_whether_or_not_a_rule_names_it():
+def test_logical_fa1_a_persisting_hookup_records_a_reads_actuation_whether_or_not_a_rule_names_it():
     x = play(TO_SIGNING)
     office, *_ = read(x, "sol", decl=reading(logging=()), bind=keep)
-    assert len(landings(office.store)) == 1
+    assert len(actuations(office.store)) == 1
     assert [z.env.kind for z in office.store] == ["decision", "landing"]
 
 
@@ -321,7 +321,7 @@ def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over
 # The listing is computed on the state before the resolution, and rides on any permit (FA-1 section 7)
 
 
-def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_landing():
+def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_actuation():
     x = play(TO_DRAFTING)
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
@@ -333,7 +333,7 @@ def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its
     assert write.rel["σ"] == Pos("drafting")  # finish moved c1 to signing; the rows do not show it
 
 
-def test_logical_fa1_a_permit_not_landed_still_returns_the_rows():
+def test_logical_fa1_a_permit_not_actuated_still_returns_the_rows():
     x = play(TO_DRAFTING)
     _, binding = machine()
     shock = Shock(disposition="down")
@@ -426,7 +426,7 @@ def test_logical_fa1_a_class_declaring_no_read_returns_the_plain_reply_on_every_
     for who, action, case, *rest in TO_SIGNING:
         x, v = ev.resolve(x, ask(who, action, case, *rest))
         assert type(v["reply.result"]).__name__ == "Reply"
-    assert components.LANDED == ("landed", "no write")
+    assert components.ACTUATED == ("landed", "no write")
 
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
@@ -477,7 +477,7 @@ def processed_of(values):
 # T-1
 
 
-def test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance():
+def test_logical_fa1_no_processed_wire_reaches_decide_actuate_or_advance():
     from functional import byoo
 
     built = {
@@ -689,7 +689,7 @@ def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kin
 # T-6, T-7 (execute half)
 
 
-def test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case():
+def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
     x = play([*TO_SIGNING, SIGN, MEASURE])
     for who, name, case, params in (
         ("sol", "consider", "c1", {"candidates": (Act("send", "c1"),)}),
@@ -706,7 +706,7 @@ def test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case():
         assert nxt["held"].n == x["held"].n + 1  # the base processed an action
 
 
-def test_logical_fa1_a_rule_naming_the_landing_kind_records_an_executes_landing():
+def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuation():
     x = play(TO_SIGNING)
     named = (LogRule("landing", "case log", ("answer", "position")),)
     office, *_ = run_execute(x, "sol", decl=thinking(logging=named), bind=drop)

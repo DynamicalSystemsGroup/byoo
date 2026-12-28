@@ -60,9 +60,9 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
     assert (
         kit.refusals(first)[0][1][0] == "not afforded"
     )  # the process: decide has no draft to decide
-    assert kit.landed(written) == "landed" and run.plant.values()[(CASE, "text")] == "a first line"
+    assert kit.actuated(written) == "landed" and run.plant.values()[(CASE, "text")] == "a first line"
     assert run.position(CASE) == Pos("accepted", status="closed")  # the chain of three landings
-    assert kit.landed(submitted) == "no write" and kit.landed(decided) == "landed"
+    assert kit.actuated(submitted) == "no write" and kit.actuated(decided) == "landed"
     assert kit.event_kinds(decided) == ["decision", "landing", "stage entered"]
     assert {z.env.roles for z in run.store.entries} == {
         frozenset({"none"})

@@ -112,7 +112,7 @@ def test_a_loss_reading_positions_changes_as_the_case_moves():
     assert measured == [(0, 8), (4, 7), (4, 6), (1, 5), (0, 5), (0, 4)]  # (missing parts, to go)
 
 
-def test_the_measurement_lands_writes_y_and_its_event_carries_y_plus():
+def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     office = Office()
     r = play(office, [*TO_SIGNING, MEASURE])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]

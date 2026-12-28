@@ -32,11 +32,11 @@ def desk() -> kit.Run:
     return kit.Run(minimal.review(), plant, None, ANA, {D1: Pos("drafting")})
 
 
-def test_a_permitted_write_on_a_record_an_outside_change_has_moved_lands_as_stale_and_the_outside_change_stands():
+def test_a_permitted_write_on_a_record_an_outside_change_has_moved_actuates_as_stale_and_the_outside_change_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     assert kit.permitted(v)  # the check at the time of check permits
-    assert kit.landed(v) == "stale" and v["land.answer"].written == ()
+    assert kit.actuated(v) == "stale" and v["land.answer"].written == ()
     assert run.plant.values() == {
         (D1, "text"): "theirs",
         (D1, "note"): "n0",
@@ -49,24 +49,24 @@ def test_a_permitted_write_on_a_record_an_outside_change_has_moved_lands_as_stal
     ]  # stale is told as a refusal, not a landing
 
 
-def test_the_same_write_lands_once_the_actor_has_seen_the_outside_change_and_never_before():
+def test_the_same_write_actuates_once_the_actor_has_seen_the_outside_change_and_never_before():
     run = desk()
     run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     retried = run.resolve("ana", "write", D1, {"text": "mine"})
-    assert kit.landed(retried) == "landed" and run.plant.values()[(D1, "text")] == "mine"
+    assert kit.actuated(retried) == "landed" and run.plant.values()[(D1, "text")] == "mine"
 
 
 def test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
-    assert kit.landed(v) == "landed"
+    assert kit.actuated(v) == "landed"
     assert run.plant.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
 
 
 def test_an_outside_rewrite_of_the_same_value_moves_the_token_and_so_stales_the_write():
     run = desk()
     v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "first"})
-    assert kit.landed(v) == "stale" and run.plant.values()[(D1, "text")] == "first"
+    assert kit.actuated(v) == "stale" and run.plant.values()[(D1, "text")] == "first"
 
 
 # CT-WO-2
@@ -80,14 +80,14 @@ def watch() -> tuple[kit.Run, Sensor, Sensor]:
     b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
     record = Sensor("watch record", plant, {"accepted": "accepted"})
     decl = sensing.watch()
-    land = Actuator(
+    actuate = Actuator(
         decl,
         plant,
         alias={"reading_a": "level", "reading_b": "level"},
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     run = kit.Run(
-        decl, plant, [a, b, record], fx.TOKENS, {CASE: Pos("monitoring")}, actuator=land, log=True
+        decl, plant, [a, b, record], fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuate, log=True
     )
     return run, a, b
 

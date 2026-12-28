@@ -252,7 +252,7 @@ def _fed_by(block: str) -> dict[str, str]:
     return {w.target_port: w.source.name for w in every if w.target.name == block}
 
 
-def test_land_reads_the_permit_the_disturbance_and_the_state_it_lands_on():  # FR-10a
+def test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on():  # FR-10a
     assert _fed_by("land") == {
         "decision": "decide",
         "disturbance": "disturbance input",

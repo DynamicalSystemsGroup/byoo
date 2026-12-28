@@ -29,7 +29,7 @@ from logical.declarations import A_Y
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
-from support.harness import land, permit
+from support.harness import actuate, permit
 from support.hookup import drop
 from support.world import Actuator, Plant, Sensor, emulated_world
 
@@ -59,11 +59,11 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     for _ in range(3):
         clock.read(0)  # the count is 3, and the plant holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
-    assert land(act, permit(tokens=held))["answer"] == Outcome("landed", ("accepted",))
+    assert actuate(act, permit(tokens=held))["answer"] == Outcome("landed", ("accepted",))
     plant.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
-    assert land(act, permit(tokens=held))["answer"] == Outcome("stale")
+    assert actuate(act, permit(tokens=held))["answer"] == Outcome("stale")
     only_clock = {("c1", "clock"): clock.count}
-    assert land(act, permit(tokens=only_clock))["answer"] == Outcome("landed", ("accepted",))
+    assert actuate(act, permit(tokens=only_clock))["answer"] == Outcome("landed", ("accepted",))
 
 
 # The seam.
@@ -119,7 +119,7 @@ def kinds(v):
     return d.refusals[0][1] if isinstance(d, ex.Refusal) else ("permit",)
 
 
-def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_lands():
+def test_an_unfaulted_pair_of_sensors_corroborates_and_confirm_actuates():
     plant, _, b = sensing_parts()
     x, vs = run(b, plant, ANOMALY)
     assert vs[0]["land.answer"].kind == "stale"  # the jump arrives while accept is landing
@@ -747,7 +747,7 @@ class DictActuator:
     def __init__(self, decl, world):
         self.decl, self.world = decl, world
 
-    def land(self, i):
+    def actuate(self, i):
         d, shock = i["decision"], i["disturbance"]
         for key, value in shock.change.items():
             self.world.put(key, value)
@@ -856,7 +856,7 @@ def test_observe_offers_apart_only_when_every_sensor_offers_one():
     assert not hasattr(bd.observe(decl, [kit, DictSensor(world, "b", only_b)], None), "apart")
 
 
-def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_land_as_land():
+def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_actuate_as_actuate():
     decl, plant = ls.watch(), Plant({("c1", "level"): 1.0})
 
     class Faking(Sensor):  # a subclass of the kit's: not refused
@@ -864,7 +864,7 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_land_as_land()
             return Read(99.0, 1, "faking", n)
 
     class Overriding(Actuator):  # an overridden land: not refused
-        def land(self, i):
+        def actuate(self, i):
             return {"answer": None, "world": {}}
 
     assert isinstance(
@@ -873,10 +873,10 @@ def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_land_as_land()
     foreign = SimpleNamespace(
         name="foreign", claims=None, reports=None, sense=lambda k, n: None, news=lambda n: []
     )
-    actuator = SimpleNamespace(land=lambda i: {"answer": None, "world": {}})
+    actuator = SimpleNamespace(actuate=lambda i: {"answer": None, "world": {}})
     bound = bd.bind(decl, (foreign,), actuator, CUSTODIAN())
-    assert bound.binds["land"] is actuator.land
-    assert bd.bind(decl, [], actuator, CUSTODIAN()).binds["land"] is actuator.land  # none, even
+    assert bound.binds["land"] is actuator.actuate
+    assert bd.bind(decl, [], actuator, CUSTODIAN()).binds["land"] is actuator.actuate  # none, even
 
 
 def test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal():
@@ -889,8 +889,8 @@ def test_the_clock_exclusion_is_set_on_a_copy_only_for_an_actuator_that_has_cloc
     decl, plant = ls.watch(), Plant({("c1", "level"): 1.0})
     clock = bd.ClockSensor(lambda: datetime(2026, 1, 1, tzinfo=UTC), "t1")
     kit = Actuator(decl, plant)
-    landed_by = bd.bind(decl, [clock], kit, CUSTODIAN()).binds["land"].__self__
-    assert landed_by is not kit and landed_by.clocks == {"t1"} and kit.clocks == frozenset()
+    actuated_by = bd.bind(decl, [clock], kit, CUSTODIAN()).binds["land"].__self__
+    assert actuated_by is not kit and actuated_by.clocks == {"t1"} and kit.clocks == frozenset()
     plain = DictActuator(decl, DictWorld())
     assert not hasattr(plain, "clocks")
     bound = bd.bind(decl, [clock], plain, CUSTODIAN())
@@ -911,7 +911,7 @@ def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
         pass
 
     class Overriding(Actuator):
-        def land(self, i):
+        def actuate(self, i):
             return {"answer": None, "world": {}}
 
     world = DictWorld()
@@ -920,7 +920,7 @@ def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
         ([Faking("s", plant)], kit_actuator),  # a subclass of the kit's sensor
         ([kit_sensor], DictActuator(decl, world)),  # an actuator that is not the kit's
         ([kit_sensor], Overriding(decl, plant)),  # a land that is not the kit's
-        ([kit_sensor], kit_actuator.land),  # a function is no actuator
+        ([kit_sensor], kit_actuator.actuate),  # a function is no actuator
     ]
     for sensors, actuator in refused:
         with pytest.raises(AssertionError):

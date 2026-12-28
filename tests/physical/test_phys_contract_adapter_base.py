@@ -45,7 +45,7 @@ class AdapterContract:
         """Land a permit for a write of ``text`` that relied on ``token``; the answer's kind."""
         decl = minimal.review()
         permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
-        out = Actuator(decl, world).land(
+        out = Actuator(decl, world).actuate(
             {"decision": permit, "held": HeldState({CASE: None}), "disturbance": Shock(**shock)}
         )
         return out["answer"].kind
@@ -101,7 +101,7 @@ class AdapterContract:
         assert self.write(world, token) == "stale"
         assert world.record(TEXT) == record and world.values()[TEXT] == "theirs"
 
-    def test_a_write_through_the_current_token_lands(self, world):
+    def test_a_write_through_the_current_token_actuates(self, world):
         token = self.sensor(world).read(TEXT, 0).token
         assert self.write(world, token) == "landed"
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
