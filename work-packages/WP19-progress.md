@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 00:41: C5a, C5b, C5c merged; C5d (the physical decision records) building
+
+- **Merged, each with a fresh review PASS, a fix round where the review found a defect, a green `ci/` run and a green `dev`:** C5a `74b84d10` (the functional records: a persisting hookup is bound, in words; the spec's regex re-pointed; the ACE's `LoopBinding` datum test), C5b `29da3017` (the logical records but the crew stations and glossary; the glossary's `\chi` symbol removed), C5c `b0f66e37` (the crew-stations record, the logical glossary with `simulator-binding` a retired pointer, the architecture folder read and left, each hit another sense).
+- **Rework:** C5a (a leftover 'switch' the unit's pattern missed, a README count and gloss), C5b (three wording slips), C5c (the pointer entry, by the ACE's call). The search pattern was widened by the ACE's call and every later unit uses it.
+- **Left for C5d and C5e:** the PD premises (PD-6 single bind; PD-1, 5, 8 core against extras), test-design, deployment, the regenerated map and trace (C5d); the generators' own prose, the reckoning restated with the extras apart and the two line-keyed exclusions (C5e); then C6 (the 56 ids of the check file need rows; the totals and hand-off; the marker; the widened search run once over the whole design set).
+- Blockers: none. Deferrals: none. Note for WP20: no `binding` entry exists in either glossary (the pointer cites `fitting` and `emulated world`).
+
 ## Sun 27 Dec 2026, 23:23: C0 to C4 merged; C5 (the design records, PDs, map, reckoning) next
 
 - **Merged, each with a fresh review PASS, a green `ci/` run and a green `dev`:** C2a `fbcc4633` (the emulated world and faults to `tests/support/`), C2b `ecd844ea` (the kit's tests; one `emulated_bind`; requirements may cite `tests/support`), C3a `fd30c797` (the seat views' code and figure generator), C3b `afb33346` (the seat views' tests; LR-6c, 33, 35, 37; the figures' header line; the prose sweep), C4a `072aa9ca` (the verbose setting out of the specifications and tests; the helper kept in test support by the ACE's call), C4b `d588e2d3` (eight requirements, 65 re-labelled ids, the datum follows the binding).
