@@ -37,13 +37,13 @@
 
 **Dependency effect.** Core runtime: none. Surface package: moves `mcp` from `>=1.30,<2` (`packages/byoo-surface/pyproject.toml`) to `>=2.4.1,<3`; the `mcp` extra of `packages/scat-tools` (`mcp>=1.2,<2`, and its dev group line 35) conflicts under one lock and is bumped, or left out of the workspace lock, by the package that builds the surface (flagged in S1). The tree (13 direct required distributions, the same count as 1.x; transitive trees not measured: anyio, httpx2, jsonschema, mcp-types, opentelemetry-api, pydantic, pyjwt, python-multipart, sse-starlette, starlette, typing-extensions, typing-inspection, uvicorn). Test groups: a spike group `s1_mcp` is recommended, not added here.
 
-**Code estimate.** Core: none (the frozen `ClassDecl` is S2's). Surface, reported beside the core (R-12 counts the core only, `MISSION-2.md` line 176): the seam and envelope, an unmeasured estimate of 400 to 700 estimated code lines (R-O: not raw newlines; `surface_lines: 550` is the midpoint on that basis). The first mission's `sdk.py` was 781 lines, but much of that was test clients, `bindable`, `free_port`, readiness and the OIDC hook, and it already delegated Host and Origin to the SDK. No import does the job: the SDK serves a tool list but not byoo's catalogue from declarations, nor its envelope, nor the envelope's outcome mapping.
+**Code estimate.** Core: none (the frozen `ClassDecl` is S2's). Surface, reported beside the core (R-12 counts the core only, `MISSION-2.md` line 176): the seam and envelope, an unmeasured estimate of 400 to 700 estimated code lines (R-O: not raw newlines; `adapter_lines: 550` is the midpoint on that basis). The first mission's `sdk.py` was 781 lines, but much of that was test clients, `bindable`, `free_port`, readiness and the OIDC hook, and it already delegated Host and Origin to the SDK. No import does the job: the SDK serves a tool list but not byoo's catalogue from declarations, nor its envelope, nor the envelope's outcome mapping.
 
 ```yaml
 decision: PD-1
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 0
-surface_lines: 550
+adapter_lines: 550
 serves: [LR-7, LR-8, LR-23, LR-26, LR-30, LR-33, 7.3-row-9, 7.3-row-14, WP13-D4, 7.3-row-8, P-4]
 ```

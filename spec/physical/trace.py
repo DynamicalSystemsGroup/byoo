@@ -118,7 +118,7 @@ H = {
         SL("the class with the binding's settings; no physical content"),
     ),
     "7.3-row-14": (
-        "spec 7.3 row 14: how the surface gathers the result and the entries",
+        "spec 7.3 row 14: how the adapter gathers the result and the entries",
         S("PD-1", "one JSON envelope: `outcome`, `result`, `entries`"),
     ),
     "metric-version-source": (
@@ -159,7 +159,7 @@ H = {
         "boundaries.md section 7, P-4: jobs of the hosted oracles (tickets)",
         S(
             "PD-5",
-            "`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side",
+            "`jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the adapter side",
         ),
     ),
     "K-5": (
@@ -235,7 +235,7 @@ H = {
     ),
     "WP13-D4": (
         "WP13's items left to D-4: the MCP SDK line and the envelope",
-        S("PD-1", "`mcp>=2.4.1,<3` in the surface, none in the core; one JSON envelope"),
+        S("PD-1", "`mcp>=2.4.1,<3` in the adapter, none in the core; one JSON envelope"),
     ),
     "WP13-D3": (
         "WP13's role-policy authority study (trade-studies/role-policy-authority.md), recommendation A",
@@ -282,7 +282,7 @@ H = {
     ),
     "quoted-wp15-d4-image": (
         "WP15 scope D-4: the image",
-        S("PD-9", "the image definition is the surface's"),
+        S("PD-9", "the image definition is the adapter's"),
     ),
     "quoted-wp15-image-base": (
         "WP15 scope, 'Agent's defaults': the image's base",
@@ -311,7 +311,7 @@ H = {
     ),
     "gap-4": (
         "deployment.md gap 4: ports and environment names",
-        C("phase-4", "the surface build fixes them; no choice is open in the architecture"),
+        C("phase-4", "the adapter build fixes them; no choice is open in the architecture"),
     ),
     "gap-5": (
         "deployment.md gap 5: the existing Containerfile against PD-9",
@@ -323,7 +323,7 @@ H = {
     ),
     "gap-7": (
         "deployment.md gap 7: `/healthz` and authentication",
-        C("phase-4", "the route belongs to the surface's Starlette app built there"),
+        C("phase-4", "the route belongs to the adapter's Starlette app built there"),
     ),
     "gap-8": (
         "deployment.md gap 8: the step lock's owner",
@@ -392,7 +392,7 @@ H = {
         ),
     ),
     "gap-20": (
-        "deployment.md gap 20: the surface's git store against the distroless final stage",
+        "deployment.md gap 20: the adapter's git store against the distroless final stage",
         C(
             "WP17",
             "whether `stores/git.py` stays is a design call needed before phase 4; PD-9's reopening says to re-run the spike if it does",

@@ -1,0 +1,92 @@
+RECORD OF THE UNIT'S RUN (WP20-W11a; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 13:55:01 EST 2026.
+
+Old tree: 3ec2a5a0 (dev, W9c merged). The scratch files are named as the run's scratchpad (scratchpad/w11a/...); the old tree was made with `git archive 3ec2a5a0 | tar -x -C scratchpad/w11a/old`
+(and a copy, old2, with tests/functional/test_derivation_trials.py replaced by the new file). The unit is `query`/`queries` and `surface` only; `loss` is W11b (the blocks `loss inputs` and
+`loss evaluation` keep their names, so the wire is `loss inputs.questions`; every line of the records naming both a loss word and a query word changes its query word only).
+MAPS (the same for the renamer, the rows and the proof):
+    --map queries=questions --map query=question --map surface=adapter --map "fa1 surface=fa1 surface"
+The equal-sided map keeps the board key `fa1_surface` (the verb 'ports that surface', read by spec/logical/board.py from boundaries.md). The driver (scratchpad/w11a/driver.py, the stock renamer
+with exact-name entries tried first) holds two equal-sided exact entries, SURFACE=SURFACE and SURFACE_CONFTEST=SURFACE_CONFTEST: the constants SURFACE and SURFACE_CONFTEST of tests/test_module_state_given_back.py (the first mission's deleted
+tests/surface/ stand-ins, quoted) are kept.
+
+0. W9c's merged slot checker (spec/logical/slots.py, tests/logical/test_logical_slots.py): no `Queries`, `queries`, `query` or `surface` in either (its lines name only `Metric` and `Loss`, W11b's). No allow-list line of the checker changes.
+1. RED (a recorded count list; the terms have no transitional rows in scripts/vocabulary-allow.txt, and `query`, `queries` and `surface` are not checked terms). The evidence was made before any run
+   (scratchpad/w11a/census.py over the old tree: a syntax-tree census by node kind): `query`/`queries` 70 name and string tokens in 24 files, all of the sense 'an oracle's inputs' (none a look-up in the game);
+   `surface` 123 tokens in 13 files. Lines of the old tree (git grep -w -F -I, spec/ and tests/): query 10 (10 files), queries 37 (16), Queries 8 (6), surface 72 (10), surface_lines 19 (4), surface_seam 8 (2);
+   156 lines hold the substrings quer or surface (33 files). The failing runs of the tests that read them, before the records and the rows were changed: tests/functional/test_byoo_resolution.py
+   (`loss inputs` outputs ('questions', ...) against the record's `queries`), tests/functional/test_derivation_trials.py (4 cases: W-27 ends 'loss inputs.queries -> oracle calls.queries' in the frozen trials),
+   tests/scripts/test_rename_list.py (3 tests: 5 ids expected by the list, not collected).
+2. THE RENAMER (driver, then the stock tool's report): dry run 30 tokens in 14 files, 0 moves, 0 collisions, 0 inflected forms without an entry; applied the same.
+     W11_TREE=. uv run --frozen python -I scratchpad/w11a/driver.py rename MAPS --dry-run --report scratchpad/w11a/dry.txt
+     W11_TREE=. uv run --frozen python -I scratchpad/w11a/driver.py rename MAPS --report scratchpad/w11a/apply.txt
+   Names: Queries -> Questions (the NamedTuple, 8 lines), queries_for -> questions_for, five test names (listed in the rows), the component_map.py module variable `surface` (the sum of the adapter lines) and its `surface_lines`.
+3. STRINGS, DOCSTRINGS, COMMENTS, DATA: the ordered literal/regex rule table below (edits.py, verbatim; the five test names held as strings come first, from the renamer's report: testnames.tsv), applied to every
+   tracked .py/.yaml of spec/ and tests/ except the excluded files; 111 replacements in 29 files, each rule's count per file printed (edits_out.txt). The by-sense rule is the first one: two docstrings read
+   '(the adapters, the surface)' beside the world adapters, which the glossary's phrase separates: '(the world adapters, the MCP and command-line adapter)'.
+4. ONE HAND EDIT: RETIRED_PORTS of tests/functional/test_derivation_trials.py gained "queries": "questions" (the frozen trials call the port `queries`; the existing guard test covers it). `ruff format` wrapped two files (that
+   line's file and one more; component_map.py's line numbers did not move: tests/logical/test_logical_one_binding.py EXCLUDED, keyed by line, still holds at 475).
+5. RECORDS A TEST OR GENERATOR READS (rec.py, verbatim below; 15 lines in 10 files): the port and the null filling (`queries: MeasureInputs`, `loss inputs.queries`, `oracle calls.queries`, `no query`, the node label N-13 'the measure queries') on
+   lines of functional/spec.md (4 lines), logical/board.md (2), logical/boundaries.md (2), logical/FA-1.md (1); the key `surface_lines` -> `adapter_lines` in the front matter of PD-1, PD-2, PD-3, PD-4, PD-5 and PD-7 (PD-1, PD-2 and PD-7
+   are read by the sums test; the others carry the key for consistency; PD-6 and PD-8 to PD-10 hold none). Then the generated files, each by its own command (regen.sh): spec/functional/requirements.py, spec/functional/glossary.py,
+   spec/logical/requirements.py, spec/logical/glossary.py (these four unchanged), `-m functional.figures` (3 files), `-m logical.figures` (unchanged), `-m physical.component_map` (46 lines), `-m physical.trace` (16 lines); each `--check` exits 0.
+   The frozen trial records (work-packages/WP14c-trials) are not edited. No README pointer names a changed name (no file moved).
+6. ROWS:
+     uv run --frozen python scripts/rename_identifiers.py --collect scratchpad/w11a/old scratchpad/w11a/ids_old.txt
+     uv run --frozen python scripts/rename_identifiers.py --collect . scratchpad/w11a/ids_new.txt
+     uv run --frozen python scripts/rename_identifiers.py --rows scratchpad/w11a/ids_old.txt scratchpad/w11a/ids_new.txt W11a MAPS      (5 rows: 2 chained into W8's rows as 'W8, W11a', 3 new)
+   merge_rows.py (scratch) chains and appends. Kept hits: kept.py (scratch) added 13 rows (counts by git grep -c -w -F -I): the byoo-surface and d8-surface-package-name quotations, the 'part/representation/surface' quotations,
+   the first mission's tests/surface/ stand-ins (`surface` 4 lines, `SURFACE` 2), 'status query', the planted data of tests/scripts/*, and the retired port name quoted in test_derivation_trials.py.
+     uv run --frozen python tests/scripts/rename_list_checks.py      ->  805 hits, every one a kept row
+7. PROOF (two runs):
+     uv run --frozen python -I scratchpad/w11a/driver.py proof --old-tree 3ec2a5a0 --new-tree . MAPS
+       exit 1: compared 2906, differ 1: tests/functional/test_derivation_trials.py::<module> (the added RETIRED_PORTS entry, two string constants): the one listed deviation.
+     uv run --frozen python -I scratchpad/w11a/driver.py proof --old-tree scratchpad/w11a/old2 --new-tree . MAPS
+       exit 0: compared 2906, differ 0, missing 0, added 0, docstrings changed 8, unmapped string changes 91.
+   String pairing (pairs.py, scratch): the table applied to the old string equals the new one for each of the 99 changed string constants (docstrings included), 99 by the table as written, 0 unpaired.
+8. GATE: scripts/check.sh --full (2607 passed, 4 skipped, 6 xfailed) and --checks, ruff check, ruff format --check .: all pass.
+
+EXCLUDED FROM THE RULE TABLE (each by sense)
+  tests/test_module_state_given_back.py: the first mission's deleted tests/surface/ stand-ins (`SURFACE`, `SURFACE_CONFTEST`, the test `test_a_test_under_the_surface_finds_the_state_it_began_with`), kept rows.
+  tests/scripts/*: planted data of the vocabulary and renaming tools' own tests, kept rows.
+  Protected inside the table by lookarounds: `byoo-surface`, `d8-surface-package-name`, 'part/representation/surface'.
+  The prose of notes/mission-2 and the architecture records, and scripts/vocabulary-terms.txt (the tools' own data), are left to the records units.
+
+JUDGMENT CALLS
+  1. `surface_lines`, `surface_seam` and the scope and location value "surface" become adapter_lines, adapter_seam and "adapter" (call 5i): beside the existing hookup components (`adapter_protocol` ...) the location "adapter" and
+     the location "hookup" are two values; the table of locations reads the same.
+  2. The key `fa1_surface` of boundaries.md is kept by the equal-sided map: it is the verb ('ports that surface'), not the adapter.
+  3. Lines naming a loss word and a query word (the block `loss inputs` with `queries`, `oracle calls.queries`): only the query word changes; the loss words are W11b's.
+
+================================================================================================================
+THE RULE TABLE (edits.py, verbatim)
+RULES = [("lit", a, b) for a, b in NAMES] + [
+    # ---- by sense, two docstrings whose 'the surface' sits beside the world adapters
+    ("lit", "(the adapters, the surface)", "(the world adapters, the MCP and command-line adapter)"),
+    # ---- queries are an oracle's question
+    ("lit", "no query", "no question"),
+    ("lit", "queries_for", "questions_for"),
+    ("re", r"\bqueries\b", "questions"),
+    ("re", r"\bQueries\b", "Questions"),
+    # ---- surface is the MCP and command-line adapter (protected: byoo-surface, d8-surface-package-name, 'part/representation/surface')
+    ("lit", "surface_lines", "adapter_lines"),
+    ("lit", "surface_seam", "adapter_seam"),
+    ("re", r"(?<!byoo-)(?<!d8-)(?<!representation/)\bsurface\b(?!-package)", "adapter"),
+    ("re", r"\bSurface\b", "Adapter"),
+]
+
+SCRIPTED RECORD EDITS (rec.py: targets and rules)
+PORT = [(r"\bqueries\b", "questions"), (r"\bno query\b", "no question")]
+TARGETS = {  # file: the line numbers (1-based, at the old tree) whose port, null-filling or node-label words change
+    F + "functional/spec.md": {415: PORT, 416: PORT, 508: PORT, 668: PORT},
+    F + "logical/board.md": {47: PORT, 84: PORT},
+    F + "logical/boundaries.md": {157: PORT, 209: PORT},
+    F + "logical/FA-1.md": {169: PORT},
+}
+
+FIX ROUND (after the fresh review of eaf5f19c; one commit on top)
+  D1: the key named in live prose of three decision records: PD-1 line 40 (`surface_lines: 550` -> `adapter_lines: 550`), PD-4 line 22 and PD-5 line 30 (`surface_lines` is 0 -> `adapter_lines` is 0).
+      A grep of notes/, docs/, README*, MISSION*.md, AGENTS.md, scripts/, spec/ and tests/ for `surface_lines` and `surface_seam` finds no other live prose (history records stay: the work-packages' rulings, carve list, rename list, briefs).
+  (a) spec/physical/component_map.py, the generated 'Where.' bullet: "`adapter` is the MCP and command-line adapter, `packages/byoo-surface` (PD-1)"; component-map.md and trace.md regenerated (both `--check` exit 0).
+  (b) tests/physical/test_phys_unit_import_graph.py docstring: "representation-free and free of the MCP and command-line adapter" (rewrapped to the line limit).
+  Proof, old tree = eaf5f19c (git archive into scratchpad/w11a/old3): exit 0, compared 2906, differ 0, docstrings changed 1, unmapped string changes 1: the two wording edits above, no identifier.
+  Kept rows: unchanged (rename_list_checks: 805 hits, every one a kept row).

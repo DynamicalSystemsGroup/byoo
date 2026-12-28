@@ -19,13 +19,13 @@ handed-on: 7.3-row-6 (a store that declines an append: `cannot_be_determined` on
 
 **Dependency effect.** Core runtime: none. Extras: none. Test groups: none (a temporary directory).
 
-**Code estimate.** 265 lines in the core (`.py` under `src/byoo`, counted as `scripts/count_core.py` counts it): partition names, collision check and validation (35), append with outcome, short-write loop, eviction and directory `fsync` (40), LRU of descriptors and tail repair (40), read by case and range with skip and count (35), `last_n` (15), retention and purge (25), the projection `Entry` to line and its inverse line to `Entry` (50), time, horizon and error handling (25). Counted against the limit: `src/byoo` is 15,029 lines today against 14,998 (ruling R-K), so this record's 265 lines make 15,294 before any other record; the store is core, not an extra, so no exclusion rule applies, and the limit is a carried matter for the chief engineer. No import does it: the standard library's rotating loggers have no case partition, outcome or read. `surface_lines` is 0.
+**Code estimate.** 265 lines in the core (`.py` under `src/byoo`, counted as `scripts/count_core.py` counts it): partition names, collision check and validation (35), append with outcome, short-write loop, eviction and directory `fsync` (40), LRU of descriptors and tail repair (40), read by case and range with skip and count (35), `last_n` (15), retention and purge (25), the projection `Entry` to line and its inverse line to `Entry` (50), time, horizon and error handling (25). Counted against the limit: `src/byoo` is 15,029 lines today against 14,998 (ruling R-K), so this record's 265 lines make 15,294 before any other record; the store is core, not an extra, so no exclusion rule applies, and the limit is a carried matter for the chief engineer. No import does it: the standard library's rotating loggers have no case partition, outcome or read. `adapter_lines` is 0.
 
 ```yaml
 decision: PD-4
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 265
-surface_lines: 0
+adapter_lines: 0
 serves: [verbose_store, ledger_stores, K-2, 7.3-row-4, 7.3-row-7, 7.3-row-6, log-partition]
 ```

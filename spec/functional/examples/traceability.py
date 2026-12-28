@@ -287,13 +287,13 @@ class Trace:
     def loss_inputs(self, i: Mapping) -> dict:
         u, after = i["proposal"], i["after"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
-            return {"queries": None}
+            return {"questions": None}
         obs = i["observation"]
         now = {key: r.value for key, r in obs.items()}
         declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
         as_if = None if u.action == A_Y else _inputs(now | declared)  # x̃; σ is not read
         reads = {"tokens": {key: r.token for key, r in obs.items()}}
-        return {"queries": ex.Queries(_inputs(now), as_if, reads)}
+        return {"questions": ex.Questions(_inputs(now), as_if, reads)}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
@@ -451,7 +451,7 @@ class Office:
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}
 
     def oracle_calls(self, i: Mapping) -> dict:
-        q = i["queries"]
+        q = i["questions"]
         if q is None:
             return {"raw": None}
 

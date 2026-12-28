@@ -261,11 +261,11 @@ class Eligibility:
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
 
     def loss_inputs(self, i: Mapping) -> dict:
-        """The queries: with C-K4's binding null there is no positions input, and the held cases
+        """The questions: with C-K4's binding null there is no positions input, and the held cases
         are those observation read; x̃ takes the declared draft (the loss reads no position)."""
         u, after, obs = i["proposal"], i["after"], i["observation"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
-            return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
+            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
         cases = sorted({c for c, k in obs if k in BETA})
 
         def by_case(values: Mapping) -> tuple:
@@ -276,7 +276,7 @@ class Eligibility:
         if u.action != A_Y:
             as_if = by_case(now | {(u.case, k): v for k, v in declared(u.action, u.params).items()})
         tokens = {key: r.token for key, r in obs.items() if key[1] in BETA}
-        return {"queries": ex.Queries(by_case(now), as_if, {"tokens": tokens})}
+        return {"questions": ex.Questions(by_case(now), as_if, {"tokens": tokens})}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
@@ -424,7 +424,7 @@ class Board:
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
 
     def oracle_calls(self, i: Mapping) -> dict:
-        q = i["queries"]
+        q = i["questions"]
         if q is None:
             return {"raw": None}
         as_if = None if q.as_if is None else (self.measure(q.as_if[0]),)

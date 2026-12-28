@@ -96,7 +96,7 @@ class Belief:
     measured: tuple | None
 
 
-class Queries(NamedTuple):
+class Questions(NamedTuple):
     """MeasureInputs: each loss's input values on x̂ and, for an estimate, on x̃; the reads."""
 
     now: object
@@ -355,7 +355,7 @@ CONFORMS = {
 }  # fmt: skip
 """A predicate per data type of byoo's resolution."""
 
-CONSTANTS = {"{none}": frozenset({"none"}), "permit": PERMIT, "no query": (), "none": None}
+CONSTANTS = {"{none}": frozenset({"none"}), "permit": PERMIT, "no question": (), "none": None}
 CONSTANTS["the empty family"] = ()
 """The value of each null filling's words in :func:`functional.byoo.minimal`."""
 

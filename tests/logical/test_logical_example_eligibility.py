@@ -2,7 +2,7 @@
 
 ``logical.examples.eligibility`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
-at every resolution every port the functional resolution has must hold the same value (the queries and raw values included:
+at every resolution every port the functional resolution has must hold the same value (the questions and raw values included:
 the base's loss-input form is the example's own), and so must the world, the held state and the persisted
 entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed measure outputs.
 """

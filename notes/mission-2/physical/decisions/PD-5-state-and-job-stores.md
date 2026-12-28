@@ -27,7 +27,7 @@ handed-on: 7.3-row-11 (held-state side; the sensor side is PD-6's)
 
 **Dependency effect.** Core runtime: none. Extras: none (the SQLite hookup is code outside the base, not a pip extra: `sqlite3` is in the standard library). Test groups: none.
 
-**Code estimate.** 155 lines of the SQLite hookup, counted under mission R-12's code limit (`.py` under `src/byoo`, as `scripts/count_core.py` counts it): the shared helper (50, counted once here); held read (whole `sigma`), the kept version map, commit and creation (25); the step lock, the order and the startup guard (30); jobs table, ticket issue, lookup, expiry and purge (35); batched read and error mapping (15): the held state's parts are 50 + 25 + 30 + 15 = 120 and the jobs' 35, 155 in all, counted once, with the helper in the held state's. The yaml below gives them as `hookup_lines: 155` and its `thin_code_lines` is 0, because the SQLite hookup is outside the base. `src/byoo` is 15,029 lines today against 14,998 (ruling R-K), so this record's 155 are counted on top, as the reckoning counts them: the SQLite hookup is outside the base, but its modules sit under `src/byoo`, which the count script counts (the reading PD-8 gives the extras' modules). The estimate is not revisited in WP19: the reckoning counts it as stated; this record gives no line estimate for the in-memory default, and does not say how its parts divide between the base and the hookup. No import does it: the standard library's `sqlite3` is the import; the first mission's whole-file store has no conditional write. `surface_lines` is 0.
+**Code estimate.** 155 lines of the SQLite hookup, counted under mission R-12's code limit (`.py` under `src/byoo`, as `scripts/count_core.py` counts it): the shared helper (50, counted once here); held read (whole `sigma`), the kept version map, commit and creation (25); the step lock, the order and the startup guard (30); jobs table, ticket issue, lookup, expiry and purge (35); batched read and error mapping (15): the held state's parts are 50 + 25 + 30 + 15 = 120 and the jobs' 35, 155 in all, counted once, with the helper in the held state's. The yaml below gives them as `hookup_lines: 155` and its `thin_code_lines` is 0, because the SQLite hookup is outside the base. `src/byoo` is 15,029 lines today against 14,998 (ruling R-K), so this record's 155 are counted on top, as the reckoning counts them: the SQLite hookup is outside the base, but its modules sit under `src/byoo`, which the count script counts (the reading PD-8 gives the extras' modules). The estimate is not revisited in WP19: the reckoning counts it as stated; this record gives no line estimate for the in-memory default, and does not say how its parts divide between the base and the hookup. No import does it: the standard library's `sqlite3` is the import; the first mission's whole-file store has no conditional write. `adapter_lines` is 0.
 
 ```yaml
 decision: PD-5
@@ -35,6 +35,6 @@ status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 0
 hookup_lines: 155
-surface_lines: 0
+adapter_lines: 0
 serves: [held_state, oracle_jobs, LR-13, K-4, P-4, 7.3-row-6, 7.3-row-11]
 ```

@@ -6,7 +6,7 @@ mongo, that no process lists a dependency which the decision it cites does not n
 appear, hosted by a declared process.
 
 It also pins the record's claims to the decisions' words: the uid, the replica count, the 401 and 503 pair, the ports and
-the health path, the package names (the surface's name is a carried placeholder, not a settled value), the section
+the health path, the package names (the adapter's name is a carried placeholder, not a settled value), the section
 headings, every ``PD-n`` and ``gap n`` cited, and the numbering of section 9, whose open items are each checked against the
 decision text they come from.
 """
@@ -159,7 +159,7 @@ def test_world_and_custodian_failure_move_results_are_the_records(deployment):
     assert "divergence" in _pd(5) and "cannot_be_determined" in _pd(5)
 
 
-def test_surface_package_name_is_a_carried_placeholder_in_yaml(deployment):
+def test_adapter_package_name_is_a_carried_placeholder_in_yaml(deployment):
     # MISSION-2.md says "No `byoo-surface`"; PD-1 and PD-9 use it; gap 1 is open, so yaml may not settle it.
     yaml_text = TEXT[YAML_START:]
     assert "byoo-surface" not in yaml_text

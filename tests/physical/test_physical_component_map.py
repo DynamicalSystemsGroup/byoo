@@ -34,7 +34,7 @@ REPLACES = ROOT / "spec" / "physical" / "replaces.yaml"
 REFERENCE = "b19acf7a"  # the M5 merge: the last state of the first mission's engine (WP18 R-6)
 CORE_SRC = "src/byoo"
 DECISIONS = {"-".join(p.name.split("-", 2)[:2]): p for p in PHYSICAL.glob("decisions/PD-*.md")}
-LOCATIONS = {"core", "hookup", "surface", "extra:rdf", "extra:mongo", "test", "image"}
+LOCATIONS = {"core", "hookup", "adapter", "extra:rdf", "extra:mongo", "test", "image"}
 # The four rows of the closing plan's concrete hookups: code outside the base that is not a pip extra.
 HOOKUP_ROWS = {
     "adapter_sqlite": 100,
@@ -43,7 +43,7 @@ HOOKUP_ROWS = {
     "s-oracle-jobs": 35,
 }
 KINDS = {"import", "stdlib", "thin", "via"}
-SCOPES = {"core", "surface", "extra:rdf", "extra:mongo", "test", "build", "stdlib"}
+SCOPES = {"core", "adapter", "extra:rdf", "extra:mongo", "test", "build", "stdlib"}
 BASES = {"block", "store", "fitting", "listing", "fa1", "cross"}
 LIMIT = 14998
 BASELINE = 15029
@@ -239,7 +239,7 @@ def test_every_row_has_a_decision_or_a_default(rows):
             assert (ROOT / ref.split("#")[0]).exists(), (
                 f"{r['id']}: default_ref {ref} does not exist"
             )
-            assert r.get("lines", 0) == r.get("surface_lines", 0) == r.get("extra_lines", 0) == 0, (
+            assert r.get("lines", 0) == r.get("adapter_lines", 0) == r.get("extra_lines", 0) == 0, (
                 f"{r['id']}: a default carries no PD estimate"
             )
         else:
@@ -255,7 +255,7 @@ def test_realised_by_names_rows_that_exist(rows):
             assert other in ids and other != r["id"], f"{r['id']}: realised_by {other!r}"
         if r["kind"] == "via":
             assert by, f"{r['id']}: a via row names its realiser"
-            assert not (r.get("lines") or r.get("surface_lines") or r.get("extra_lines"))
+            assert not (r.get("lines") or r.get("adapter_lines") or r.get("extra_lines"))
 
 
 def test_every_row_has_a_valid_location_and_kind(rows):
@@ -296,7 +296,7 @@ def test_realisation_fields(rows):
                 assert r.get(k), f"{r['id']}: an import row gives {k}"
         if (
             r.get("lines")
-            or r.get("surface_lines")
+            or r.get("adapter_lines")
             or r.get("extra_lines")
             or r.get("hookup_lines")
         ):
@@ -310,8 +310,8 @@ def test_sums_equal_the_decisions_yaml(rows, pd_yaml):
     for pd, y in pd_yaml.items():
         mine = [r for r in rows if r["pd"] == pd]
         assert sum(r.get("lines", 0) for r in mine) == y["thin_code_lines"], f"{pd}: core lines"
-        assert sum(r.get("surface_lines", 0) for r in mine) == y.get("surface_lines", 0), (
-            f"{pd}: surface"
+        assert sum(r.get("adapter_lines", 0) for r in mine) == y.get("adapter_lines", 0), (
+            f"{pd}: adapter"
         )
         assert sum(r.get("extra_lines", 0) for r in mine) == y.get("extra_lines", 0), f"{pd}: extra"
         assert sum(r.get("hookup_lines", 0) for r in mine) == y.get("hookup_lines", 0), (
@@ -323,8 +323,8 @@ def test_lines_sit_where_the_row_lives(rows):
     for r in rows:
         if r.get("lines"):
             assert r["location"] == "core", f"{r['id']}: core lines on a {r['location']} row"
-        if r.get("surface_lines"):
-            assert r["location"] in {"surface", "image"}, f"{r['id']}: surface lines elsewhere"
+        if r.get("adapter_lines"):
+            assert r["location"] in {"adapter", "image"}, f"{r['id']}: adapter lines elsewhere"
         if r.get("extra_lines"):
             assert r["location"].startswith("extra:"), f"{r['id']}: extra lines outside an extra"
         if r.get("hookup_lines"):
@@ -370,7 +370,7 @@ def test_the_adapter_protocol_row_has_no_retired_name_in_its_id(rows):
 def test_the_arithmetic_is_recomputed(table, rows, pd_yaml):
     a = table["arithmetic"]
     core = sum(y["thin_code_lines"] for y in pd_yaml.values())
-    surface = sum(y.get("surface_lines", 0) for y in pd_yaml.values())
+    adapter = sum(y.get("adapter_lines", 0) for y in pd_yaml.values())
     extra = sum(y.get("extra_lines", 0) for y in pd_yaml.values())
     hookups = sum(y.get("hookup_lines", 0) for y in pd_yaml.values())
     moved = sum(r.get("extra_lines", 0) for r in rows if r.get("moved"))
@@ -382,7 +382,7 @@ def test_the_arithmetic_is_recomputed(table, rows, pd_yaml):
     assert a["limit_lines"] == LIMIT
     assert a["baseline_over_limit"] == BASELINE - LIMIT == 31
     assert a["core_lines_added"] == core == sum(r.get("lines", 0) for r in rows)
-    assert a["surface_lines"] == surface
+    assert a["adapter_lines"] == adapter
     assert a["extra_lines_new"] == new_extra
     assert a["extra_lines_moved"] == moved
     counted = BASELINE + core + hookups + new_extra
@@ -488,9 +488,9 @@ def test_the_core_runtime_set_is_inside_pd8s_result(table, pd_yaml):
         assert y["core_runtime_deps_added"] == [], f"{pd} adds a core runtime dependency"
 
 
-def test_the_mcp_sdk_is_in_the_surface_not_the_core(table):
+def test_the_mcp_sdk_is_in_the_adapter_not_the_core(table):
     mcp = next(d for d in table["dependencies"] if d["name"] == "mcp")
-    assert mcp["scope"] == "surface" and mcp["pd"] == "PD-1"
+    assert mcp["scope"] == "adapter" and mcp["pd"] == "PD-1"
 
 
 def test_todays_core_dependencies_are_accounted_for(table):
@@ -720,7 +720,7 @@ def test_canonical_hash_names_one_new_core_dependency(rows):
     )
 
 
-def test_the_surface_pydantic_import_is_said_to_be_transitive(rows):
+def test_the_adapter_pydantic_import_is_said_to_be_transitive(rows):
     r = next(r for r in rows if r["id"] == "wire_schema_builder")
     assert "transitive" in r["note"] and "pyproject" in r["note"]
 

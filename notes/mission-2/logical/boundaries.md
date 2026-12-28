@@ -154,7 +154,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | observation.afforded | port | world | the system affordance |
 | observation.reports | port | world | outside changes reported |
 | oracle calls | block | custodian | the hosted processors |
-| oracle calls.queries | port | custodian | the inputs to the oracles |
+| oracle calls.questions | port | custodian | the inputs to the oracles |
 | oracle calls.raw | port | custodian | each oracle's raw output |
 | actuate | block | world | the actuators |
 | actuate.decision | port | world | the permit |
@@ -206,7 +206,7 @@ items:
   - {item: observation.afforded, kind: port, boundary: world}
   - {item: observation.reports, kind: port, boundary: world}
   - {item: oracle calls, kind: block, boundary: custodian}
-  - {item: oracle calls.queries, kind: port, boundary: custodian}
+  - {item: oracle calls.questions, kind: port, boundary: custodian}
   - {item: oracle calls.raw, kind: port, boundary: custodian}
   - {item: actuate, kind: block, boundary: world}
   - {item: actuate.decision, kind: port, boundary: world}

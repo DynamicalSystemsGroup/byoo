@@ -166,7 +166,7 @@ The tier of a wire is that of its type, by spec 4.2's tier rule (a block uses on
 | W-25, W-26 (existing) | wire | `observation.positions` to `loss inputs.positions`; `observation.observation` to `loss inputs.observation`; present with an execute even where C-K4 and C-K3 are null | with an execute, or its coupling | abstract (Positions, Observation) | world, at observation's ports; the wire itself is inside the engine |
 | Processed | type, new | an interpreted result, a ruling, or none | n/a | abstract | operators, at `reply.processed` only; none elsewhere |
 | Listing | type | one actor's listing, rows with $\mathrm{Rel}_a$'s values | n/a | abstract (FA-1 tiers it, spec 4.3) | operators |
-| MeasureInputs, widened | type | the pattern's generic input to the process hook | n/a | abstract | custodian, at `oracle calls.queries` (hosted processors) |
+| MeasureInputs, widened | type | the pattern's generic input to the process hook | n/a | abstract | custodian, at `oracle calls.questions` (hosted processors) |
 | RawLosses, widened | type | the process hook's raw output with the scoped context | n/a | concrete (fixed by the class's interpret hook) | custodian, at `oracle calls.raw` (hosted processors) |
 | Listing's rows, widened | type | rows of the pattern's generic types | n/a | abstract | operators |
 | Result, widened | type | $d$ with the answer, and on a permit the listing or `processed`, filtered | n/a | abstract | operators |

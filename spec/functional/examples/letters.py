@@ -259,7 +259,7 @@ class Letters:
     def loss_inputs(self, i: Mapping) -> dict:
         u, after, positions = i["proposal"], i["after"], i["positions"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
-            return {"queries": None}  # stage 5 runs only for a rule's action and the measurement
+            return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
         obs, keys = i["observation"], [(c, k) for c in positions for k in K]
         tokens = {key: r.token if (r := obs.get(key)) else 0 for key in keys}
         now = {key: r.value for key, r in obs.items()}
@@ -269,7 +269,7 @@ class Letters:
             declared = {(u.case, k): v for k, v in effect(u.action, u.params).items()}
             as_if = _inputs(moved, now | declared)
         reads = {"positions": dict(positions), "tokens": tokens}
-        return {"queries": ex.Queries(_inputs(positions, now), as_if, reads)}
+        return {"questions": ex.Questions(_inputs(positions, now), as_if, reads)}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
@@ -432,7 +432,7 @@ class Office:
         return out | {"last": held.y}  # idx(y) and, under C-K4's condition read, y's values
 
     def oracle_calls(self, i: Mapping) -> dict:
-        q = i["queries"]
+        q = i["questions"]
         if q is None:
             return {"raw": None}
 

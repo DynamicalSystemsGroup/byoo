@@ -149,15 +149,15 @@ replaces:
   adds_core: 65
   modules: []
   note: PD-10 adds permit data and an actuation re-check; the first mission's stale test (step/step.py STATE_CHANGED, TrialPort.version, CN-52 'kept') stays.
-- component: surface_seam
+- component: adapter_seam
   pd: PD-1
   adds_core: 0
-  surface_lines: 550
+  adapter_lines: 550
   modules:
   - path: records/command.py
     lines: 640
     certainty: possible
-    why: notes/mission-2/research/concept-audit.md CN-63 'moved out' to the surface (the command line adapter, R-2); PD-1's seam is the surface and its Call says the command line is an adapter over the
+    why: notes/mission-2/research/concept-audit.md CN-63 'moved out' to the adapter (the command line adapter, R-2); PD-1's seam is the adapter and its Call says the command line is an adapter over the
       same interface, but PD-1 does not name the records command, a vault CLI (init, check, one subcommand per kind) that may instead leave with the SCAT class
   - path: records/__main__.py
     lines: 7
@@ -166,9 +166,9 @@ replaces:
 - component: authority_http_wrapper
   pd: PD-7
   adds_core: 0
-  surface_lines: 80
+  adapter_lines: 80
   modules: []
-  note: Surface wrapper; new.
+  note: Adapter wrapper; new.
 kept_unreplaced:
 - path: __init__.py
   lines: 21

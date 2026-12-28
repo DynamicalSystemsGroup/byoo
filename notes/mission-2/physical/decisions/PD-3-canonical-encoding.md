@@ -122,6 +122,6 @@ decision: PD-3
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 55
-surface_lines: 0
+adapter_lines: 0
 serves: [7.3-row-5]
 ```

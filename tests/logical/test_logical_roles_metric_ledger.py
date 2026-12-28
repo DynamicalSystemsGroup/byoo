@@ -447,7 +447,7 @@ def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rul
     out, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
     assert SEEN == []  # open has no rule; the refused triage asked for no estimate
     v = out[1]
-    assert v["loss inputs.queries"] is None and v["loss evaluation.estimate"] is None
+    assert v["loss inputs.questions"] is None and v["loss evaluation.estimate"] is None
     assert v["rule check.verdict"].status == "not evaluated"
     assert v["rule check.verdict"].kinds == ("an earlier check refused",)
     assert [r[0] for r in refused(v)] == [

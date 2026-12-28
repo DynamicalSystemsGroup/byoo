@@ -43,6 +43,6 @@ decision: PD-2
 status: proposed
 core_runtime_deps_added: []
 thin_code_lines: 130
-surface_lines: 15
+adapter_lines: 15
 serves: [7.3-row-9, 7.3-row-5, 7.3-row-8, LR-2, LR-25]
 ```

@@ -181,16 +181,16 @@ class WorkQueue:
     def loss_inputs(self, i: Mapping) -> dict:
         u, sigma, obs = i["proposal"], i["positions"], i["observation"]
         if u is None or i["after"].status != "permit" or u.action not in {*self.nu, A_Y}:
-            return {"queries": None}  # W-24: no measure for a proposal the first stage refused
+            return {"questions": None}  # W-24: no measure for a proposal the first stage refused
         here = {"stages": {c: p.stage for c, p in sigma.items()}}
         here["defects"] = {c: r.value for (c, _), r in obs.items()}
         reads = {"positions": dict(sigma), "tokens": {k: r.token for k, r in obs.items()}}
         if u.action == A_Y:
-            return {"queries": ex.Queries(here, None, reads)}
+            return {"questions": ex.Questions(here, None, reads)}
         w = self.writes(u)  # x̃: τ_a and the declared write values, not δ_{a,p} (G-3)
         asif = {"stages": {**here["stages"], u.case: TAU[u.action][1]}}
         asif["defects"] = {**here["defects"], **({u.case: w["defects"]} if w else {})}
-        return {"queries": ex.Queries(here, asif, reads)}
+        return {"questions": ex.Questions(here, asif, reads)}
 
     def loss_evaluation(self, i: Mapping) -> dict:
         if i["raw"] is None:
@@ -337,7 +337,7 @@ class Floor:
         return out | {"reports": ()}  # the adapters report no outside change
 
     def oracle_calls(self, i: Mapping) -> dict:
-        if (q := i["queries"]) is None:
+        if (q := i["questions"]) is None:
             return {"raw": None}
         here, asif, reads = q
         then = None if asif is None else tuple(o(asif) for o in MEASURES)

@@ -11,7 +11,7 @@ The cases are written against the kit (:mod:`phys_kit`) alone, so a phase-4 bind
 
 Note on the unverified credential: the refusal "credential not verified" is produced by the test kit's own
 ``authority()`` (:mod:`phys_kit`), not by spec code, which has no identify. These cases do not test the spec there;
-they guard future bindings (the adapters, the surface) and bind to the real authority in phase 4.
+they guard future bindings (the world adapters, the MCP and command-line adapter) and bind to the real authority in phase 4.
 """
 
 from __future__ import annotations
