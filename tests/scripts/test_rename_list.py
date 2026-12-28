@@ -163,6 +163,19 @@ def test_the_ids_collected_equal_the_baseline_as_the_list_maps_it():
     assert rl.coverage_problems(doc, baseline_ids(), list(collected_now())) == []
 
 
+def test_the_exemption_table_names_whole_files_that_are_new_since_q2():
+    assert rl.exempt_problems(rl.EXEMPT, baseline_ids(), ROOT) == []
+    assert {e.path for e in rl.EXEMPT} == {
+        "tests/scripts/test_documentation_scope.py",
+        "tests/scripts/test_vocabulary_identifiers.py",
+        "tests/scripts/test_rename_tools.py",
+    }
+
+
+def test_the_kept_hits_equal_the_tree():
+    assert rl.kept_hits(load(), ROOT)[1] == []
+
+
 def test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2():
     q = needs_history()
     assert rl.handover_problems(load(), ROOT, q) == []
@@ -261,6 +274,7 @@ def list_text(
         rl.TABLE: TABLE_ROWS,
         rl.CALLS: CALL_ROWS,
         rl.FILES: FILE_ROWS,
+        rl.KEPT: (),
         rl.CENSUS: CENSUS_ROWS,
         rl.IDS: (),
         rl.HAND: HAND_ROWS,
@@ -770,3 +784,119 @@ def test_a_status_file_that_does_not_read_draft_at_q2_is_found(mini):
     only(
         rl.handover_problems(doc, repo, q, ("README.md",)), "README.md: the hand-over names no row"
     )
+
+
+# The exemption of the test files that other packages created after Q2.
+
+
+EXEMPT3 = (rl.Exempt("tests/c.py", "a package", "a whole file written after Q2"),)
+
+
+def test_a_collected_id_of_an_exempt_file_is_not_reported(mini):
+    ids = [*IDS3, "tests/c.py::test_x", "tests/c.py::test_y[p]"]
+    assert rl.coverage_problems(id_doc(mini), IDS3, ids, EXEMPT3) == []
+
+
+def test_an_id_of_a_new_file_that_is_not_exempt_or_of_a_q2_file_outside_a_row_is_found(mini):
+    for stray in ("tests/d.py::test_x", "tests/a.py::test_added_to_a_q2_file"):
+        problems = rl.coverage_problems(id_doc(mini), IDS3, [*IDS3, stray], EXEMPT3)
+        assert problems == [f"collected, not named by the list: {stray}"]
+    row = added("tests/a.py::test_added_to_a_q2_file")
+    assert (
+        rl.coverage_problems(
+            id_doc(mini, row), IDS3, [*IDS3, "tests/a.py::test_added_to_a_q2_file"], EXEMPT3
+        )
+        == []
+    )
+
+
+def test_an_exemption_of_a_file_that_is_missing_or_is_a_q2_file_is_a_problem_of_the_table(mini):
+    root = repo_of(mini)
+    write(root, "tests/c.py", "x = 1\n")
+    write(root, "tests/a.py", "x = 1\n")
+    assert rl.exempt_problems(EXEMPT3, IDS3, root) == []
+    gone = (rl.Exempt("tests/gone.py", "p", "r"),)
+    only(rl.exempt_problems(gone, IDS3, root), "tests/gone.py: the file does not exist")
+    old = (rl.Exempt("tests/a.py", "p", "r"),)
+    only(rl.exempt_problems(old, IDS3, root), "tests/a.py: a baseline id has this path")
+    twice = (*EXEMPT3, *EXEMPT3)
+    only(rl.exempt_problems(twice, IDS3, root), "tests/c.py: two rows")
+    bare_row = (rl.Exempt("tests/c.py", "", ""),)
+    only(rl.exempt_problems(bare_row, IDS3, root), "tests/c.py: a package and a reason")
+
+
+# The kept hits.
+
+
+def kept(
+    file: str, term: str, count: int, unit: str = "U1", reason: str = "ordinary English"
+) -> str:
+    return f"| {unit} | `{file}` | `{term}` | {count} | {reason} |"
+
+
+KEPT_ROWS = (kept("spec/a.py", "step", 1), kept("tests/test_a.py", "step", 2))
+
+
+def kept_doc(mini, *rows: str) -> rl.Doc:
+    return small(mini, tables={rl.KEPT: rows})
+
+
+def test_the_hits_of_a_term_are_the_whole_word_lines_of_the_tracked_files_of_spec_and_tests(mini):
+    found = rl.tree_hits(repo_of(mini), ["step", "Plant", "nothing"])
+    assert found == {
+        "step": {"spec/a.py": 1, "tests/test_a.py": 2},
+        "Plant": {"spec/a.py": 2},
+        "nothing": {},
+    }
+
+
+def test_kept_rows_that_are_the_tree_s_hits_have_no_problem(mini):
+    doc = kept_doc(mini, *KEPT_ROWS)
+    assert rl.kept_hit_problems(doc, rl.tree_hits(repo_of(mini), ["step"])) == []
+    assert rl.kept_hits(doc, repo_of(mini)) == (3, [])
+
+
+def test_a_hit_with_no_row_a_wrong_count_and_a_row_with_no_hit_are_each_found(mini):
+    hits = rl.tree_hits(repo_of(mini), ["step"])
+    only(rl.kept_hit_problems(kept_doc(mini, KEPT_ROWS[0]), hits), "tests/test_a.py", "no row")
+    wrong = kept_doc(mini, KEPT_ROWS[0], kept("tests/test_a.py", "step", 5))
+    only(rl.kept_hit_problems(wrong, hits), "the row says 5", "the tree has 2")
+    extra = kept_doc(mini, *KEPT_ROWS, kept("README.md", "step", 1))
+    only(rl.kept_hit_problems(extra, hits), "README.md", "a row, and no hit")
+
+
+def test_a_term_with_no_row_is_not_checked(mini):
+    hits = rl.tree_hits(repo_of(mini), ["step", "Plant"])
+    assert rl.kept_hit_problems(kept_doc(mini, *KEPT_ROWS), hits) == []
+    assert rl.kept_hit_problems(kept_doc(mini), hits) == []
+
+
+def test_a_kept_row_of_the_wrong_form_is_found(mini):
+    hits = {"step": {"spec/a.py": 1}}
+    cases = {
+        "| U1 | `spec/a.py` | `step` | 1 |": "5 cells",
+        kept("spec/a.py", "step", 1, reason=""): "a reason",
+        "| U1 | `spec/a.py` | `step` | many | r |": "not a count",
+        kept("spec/a.py", "step", 1, unit="-"): "a unit",
+    }
+    for row, needle in cases.items():
+        only(rl.kept_hit_problems(kept_doc(mini, row), hits), needle)
+    twice = kept_doc(mini, kept("spec/a.py", "step", 1), kept("spec/a.py", "step", 1))
+    only(rl.kept_hit_problems(twice, hits), "two rows")
+
+
+def test_the_entry_prints_the_count_and_exits_clean_or_names_the_problems(mini, capsys):
+    root = repo_of(mini)
+    write(root, "work-packages/WP20-rename-list.md", list_text(mini))
+    assert rl.main(root) == 0
+    assert capsys.readouterr().out.strip() == "0 hits, every one a kept row"
+    write(root, "work-packages/WP20-rename-list.md", kept_text(mini, *KEPT_ROWS))
+    assert rl.main(root) == 0
+    assert capsys.readouterr().out.strip() == "3 hits, every one a kept row"
+    write(root, "work-packages/WP20-rename-list.md", kept_text(mini, KEPT_ROWS[0]))
+    assert rl.main(root) == 1
+    assert "tests/test_a.py" in capsys.readouterr().out
+
+
+def kept_text(mini, *rows: str) -> str:
+    return list_text(mini, tables={rl.KEPT: rows})

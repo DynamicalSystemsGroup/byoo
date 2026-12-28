@@ -41,6 +41,7 @@ NO_FORM = re.compile(r"^Avoid-list words with no code form at Q2:([^.]*)\.", re.
 TABLE = "Rename table"
 CALLS = "Calls for the ACE"
 FILES = "Files"
+KEPT = "Kept hits"
 CENSUS = "Census at Q2"
 IDS = "Test ids"
 HAND = "Hand-over"
@@ -48,6 +49,7 @@ HEADERS = {
     TABLE: ["old", "new", "glossary row", "kind", "kept senses", "call"],
     CALLS: ["call", "question", "options and their counts at q2 (spec/ tests/ design)", "decision"],
     FILES: ["pattern", "disposition", "reason"],
+    KEPT: ["unit", "file", "term", "count", "reason"],
     CENSUS: [
         "term",
         "role",
@@ -633,10 +635,52 @@ def id_problems(doc: Doc, baseline: list[str], collected: list[str], own: str) -
     return problems
 
 
-def coverage_problems(doc: Doc, baseline: list[str], collected: list[str]) -> list[str]:
-    """The ids collected now against the baseline as the rows map it, exactly: a test is added only by a row."""
+@dataclass(frozen=True)
+class Exempt:
+    """A whole test file that another package created after Q2: it has no Q2 ids to map."""
+
+    path: str
+    package: str
+    reason: str
+
+
+# By whole file only, never a Q2 file: ids added inside a Q2 file are `added` rows of the list. These files
+# still face the vocabulary check, which reads the whole of `tests/`; the baseline is never refreshed.
+NEW_FILE = "a whole file written after Q2: it has no Q2 ids to map, and it still faces the vocabulary check"
+EXEMPT: tuple[Exempt, ...] = (
+    Exempt("tests/scripts/test_documentation_scope.py", "the documentation scope record", NEW_FILE),
+    Exempt(
+        "tests/scripts/test_vocabulary_identifiers.py",
+        "the renaming package's vocabulary check",
+        NEW_FILE,
+    ),
+    Exempt("tests/scripts/test_rename_tools.py", "the renaming package's tools", NEW_FILE),
+)
+
+
+def exempt_problems(exempt: tuple[Exempt, ...], baseline: list[str], root: Path) -> list[str]:
+    """The table is true: each file is in the tree, is no file of the baseline, and is named once."""
+    problems = [f"{p}: two rows" for p, n in Counter(e.path for e in exempt).items() if n > 1]
+    for e in exempt:
+        if not e.package or not e.reason:
+            problems.append(f"{e.path}: a package and a reason are needed")
+        if not (root / e.path).is_file():
+            problems.append(f"{e.path}: the file does not exist")
+        if any(i.startswith(e.path + "::") for i in baseline):
+            problems.append(f"{e.path}: a baseline id has this path (a Q2 file is never exempt)")
+    return problems
+
+
+def coverage_problems(
+    doc: Doc, baseline: list[str], collected: list[str], exempt: tuple[Exempt, ...] = EXEMPT
+) -> list[str]:
+    """The ids collected now against the baseline as the rows map it, exactly: a test is added only by a row.
+
+    The ids of the exempt files (whole new files) are left out."""
     rows, _ = id_rows(doc)
     expected = (set(baseline) - {r.old for r in rows}) | {r.new for r in rows}
+    skipped = {e.path for e in exempt}
+    collected = [i for i in collected if i.split("::", 1)[0] not in skipped]
     now, counts = set(collected), Counter(collected)
     problems = [f"collected twice: {i}" for i in sorted(i for i in counts if counts[i] > 1)]
     problems += [f"expected by the list, not collected: {i}" for i in sorted(expected - now)]
@@ -711,3 +755,91 @@ def require_python(version: tuple[int, ...]) -> None:
         f"the census reads the tree with Python 3.12 or later, not {version[:2]}: an older parser would "
         "stop at the newer syntax or undercount; run it with `uv run`"
     )
+
+
+# --- the kept hits -------------------------------------------------------------------------------
+
+
+def tree_hits(repo: Path, terms: list[str]) -> dict[str, dict[str, int]]:
+    """For each term, the whole-word lines (`git grep -c -w -F -I`, case-sensitive) of each tracked file
+    of `spec/` and `tests/` as the working tree is now."""
+    found: dict[str, dict[str, int]] = {}
+    for term in terms:
+        done = git(repo, "grep", "-c", "-w", "-F", "-I", "-e", term, "--", "spec", "tests")
+        assert done.returncode in (0, 1), done.stderr
+        counts = {}
+        for line in done.stdout.splitlines():
+            path, _, count = line.rpartition(":")
+            counts[path] = int(count)
+        found[term] = counts
+    return found
+
+
+def kept_rows(doc: Doc) -> tuple[dict[str, dict[str, int]], list[str]]:
+    """The rows of 'Kept hits' as term -> file -> count, and the faults of their form."""
+    wanted: dict[str, dict[str, int]] = {}
+    problems: list[str] = []
+    for cells in table_rows(doc.sections.get(KEPT, [])):
+        label = " | ".join(cells)
+        if len(cells) != 5:
+            problems.append(f"a kept row has 5 cells: {label}")
+            continue
+        unit, file, term, count, reason = (
+            cells[0],
+            bare(cells[1]),
+            bare(cells[2]),
+            cells[3],
+            cells[4],
+        )
+        if not unit or unit == "-" or not file or not term:
+            problems.append(f"a kept row needs a unit, a file and a term: {label}")
+        elif not count.isdigit() or int(count) == 0:
+            problems.append(f"{term} in {file}: {count!r} is not a count of one or more lines")
+        elif not reason:
+            problems.append(f"{term} in {file}: a reason is needed")
+        elif file in wanted.get(term, {}):
+            problems.append(f"{term} in {file}: two rows")
+        else:
+            wanted.setdefault(term, {})[file] = int(count)
+    return wanted, problems
+
+
+def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[str]:
+    """For each term that has a row, each file's lines in the tree equal the row's count; a term with no
+    row is not checked (units add the terms one by one; the last checks every term of R-2)."""
+    wanted, problems = kept_rows(doc)
+    for term, rows in wanted.items():
+        tree = files_lines.get(term, {})
+        for file in sorted(rows.keys() | tree.keys()):
+            here, row = tree.get(file, 0), rows.get(file)
+            if row is None:
+                problems.append(f"{term}: {file} has {here} lines of it, no row")
+            elif not here:
+                problems.append(f"{term}: {file} has a row, and no hit in the tree")
+            elif here != row:
+                problems.append(f"{term}: {file}: the row says {row}, the tree has {here}")
+    return problems
+
+
+def kept_hits(doc: Doc, repo: Path) -> tuple[int, list[str]]:
+    """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree."""
+    wanted, problems = kept_rows(doc)
+    problems += kept_hit_problems(doc, tree_hits(repo, sorted(wanted)))
+    return sum(sum(rows.values()) for rows in wanted.values()), problems
+
+
+def main(root: Path | None = None) -> int:
+    """`uv run python tests/scripts/rename_list_checks.py`: prints 'N hits, every one a kept row' for the
+    terms that have rows in the list's 'Kept hits', or each fault and exit status 1."""
+    root = root or Path(__file__).resolve().parents[2]
+    doc = parse((root / "work-packages" / "WP20-rename-list.md").read_text(encoding="utf-8"))
+    n, problems = kept_hits(doc, root)
+    for problem in problems:
+        print(problem)
+    if not problems:
+        print(f"{n} hits, every one a kept row")
+    return 1 if problems else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
