@@ -364,3 +364,24 @@ def test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name(sourc
 def test_a_measure_passed_straight_to_oracle_calls_is_placed():
     ok = "def count(c):\n    return 1\n\n\nx = components.oracle_calls(count)\n"
     assert fills_only_slots(BASE + "\n" + ok) == []
+
+
+# One planted source per entry of the table of calls that make a function an assembling one: the function is
+# only ever called, and placed in a table it is reported.
+ASSEMBLERS = {
+    "GameDeclaration": "def make(desk):\n    return GameDeclaration(desk)\n\n\n",
+    "board": "def make(desk):\n    return board(desk)\n\n\n",
+}
+
+
+def test_each_assembling_entry_has_a_planted_source():
+    from logical import slots
+
+    assert set(ASSEMBLERS) == slots.ASSEMBLING
+
+
+@pytest.mark.parametrize("entry", ASSEMBLERS)
+def test_an_assembling_function_placed_in_a_table_is_caught_and_called_is_clean(entry):
+    assert fills_only_slots(ASSEMBLERS[entry] + "x = make(1)\n") == []
+    found = fills_only_slots(ASSEMBLERS[entry] + "T = (make,)\n")
+    assert found == ["line 5: assembling function make is used other than by calling it"]

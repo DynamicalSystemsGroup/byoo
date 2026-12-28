@@ -1397,6 +1397,9 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[isinstance of a tuple]` |
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name[issubclass]` |
 | W9c | added | - | `tests/logical/test_logical_slots.py::test_a_measure_passed_straight_to_oracle_calls_is_placed` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_each_assembling_entry_has_a_planted_source` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_an_assembling_function_placed_in_a_table_is_caught_and_called_is_clean[GameDeclaration]` |
+| W9c | added | - | `tests/logical/test_logical_slots.py::test_an_assembling_function_placed_in_a_table_is_caught_and_called_is_clean[board]` |
 | W10 | re-id'd | `tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance` | `tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range` |
 | W10 | re-id'd | `tests/test_check_vocabulary.py::test_imports_of_a_pairing_or_of_the_domain_from_the_process_are_hits` | `tests/test_check_vocabulary.py::test_imports_of_a_world_model_and_rules_or_of_the_domain_from_the_process_are_hits` |
 | W10 | re-id'd | `tests/test_check_vocabulary.py::test_the_base_imports_none_of_the_pairings_or_entries[scat_tools]` | `tests/test_check_vocabulary.py::test_the_base_imports_none_of_the_world_models_and_rules_or_entries[scat_tools]` |
