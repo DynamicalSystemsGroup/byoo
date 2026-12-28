@@ -15,19 +15,28 @@
 #   some senses: the allow table says which)
 #   domain ontology -> world_model       process ontology -> rules      event log -> logs
 # In, by the ACE's call: `verbose` (retired; the block's own `verbose store` and `verbose persistence` stay).
+# In, by the ACE's call, for one kind: `attribute: logging`, the ledger slot's attribute (`d.logging`, and so
+# `logging_pipeline` and `logging_rules` as attributes). A term written `kind: words` is a hit in names of that
+# kind only (the kinds are those of the extractor: attribute, function, keyword argument, ...), so the standard
+# library's `logging` (`import logging`, `logging.getLogger`, which are an import and a name) and the custodian's
+# logs are not hits and need no allow row. The ledger slot's other names (`logging_slot`, a `logging=` keyword) are
+# found by the sorted search and the review.
 #
 # Out, with the reason (R-1 limits this file to the names retired in every sense; the rest is the sorted
 # search's and the review's, because a word kept in another sense is ordinary and a script cannot tell):
 #   answer, outcome (the one-sense row: the world's outcome is kept), oracle, query, queries, class, instance,
-#   logging, loss, surface, permit, finding, proposal: Kind `one sense`. `.logging` is the one-sense row
-#   `logging` in the table (the standard library's `logging` is an outside interface's name), so it is not here
-#   although G3 lists it with the retired names.
+#   logging (as any name but the attribute above), loss, surface, permit, finding, proposal: Kind `one sense`.
 #   tier: Kind `one sense`; kept as a level of abstraction.
 #   seat, knob, panel, instrument, interlock: Kind `picture`; `crew-stations.md` keeps them as its rows and the
 #   renaming of the code is the picture's unit; they are searched and reviewed, not entries of this check.
 #   Port, port: Kind `avoid`; `Port` is kept as a block's typed connection point (call 1).
 #   operator, measurement, cause, effect, policy, protocol, control, model, system, score: Kind `avoid`;
 #   several say-instead words by sense, each kept where the glossary or an outside interface keeps it.
+#
+# Not read by this check: the ids of a parametrised test that pytest builds from argvalue strings (31 collected ids
+# at this unit hold a retired word only there, for example `[step-generated]`). Strings are data; each such id is
+# renamed with its data by the unit that renames the data, as a row of the rename list's test ids, and the sorted
+# search covers them.
 #
 # [allowed] lists names, as words in sequence, that hold a term and are allowed whole: the block that persists
 # the verbose store keeps its names. A name that holds one of these and the bare term elsewhere is still a hit.
@@ -47,6 +56,7 @@ domain ontology
 process ontology
 event log
 verbose
+attribute: logging
 
 [allowed]
 verbose store

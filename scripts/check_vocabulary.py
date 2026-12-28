@@ -36,7 +36,9 @@ docstrings, f-strings and comments are data and are not read (the sorted search 
 A name is split into lower-case words at underscores, capitals, digits and any other character, and a term hits
 a name when its words are a run of the name's words (`land_step` holds `land` and `step`; `class decl` is
 `ClassDecl`). The terms file's `[allowed]` group lists names, as words in sequence, that hold a term and are
-allowed whole (`verbose store`); a name that holds one and the bare term elsewhere is still a hit.
+allowed whole (`verbose store`); a name that holds one and the bare term elsewhere is still a hit. A term
+written `kind: words` (`attribute: logging`, one of the kinds above) is a hit in names of that kind only: the
+ledger slot's attribute is retired, while the standard library's `logging` (an import, a name) is not.
 The allow table (`--allow`, `scripts/vocabulary-allow.txt`) has one row per file and term, `path|term|count|reason`.
 A hit no row covers fails with file, line, term and kind; so does a file whose count passes its row's, and a row
 that the tree no longer meets in full (stale). `--seed-allow` prints a table, every row transitional, for the
@@ -423,11 +425,23 @@ def file_identifiers(path: Path, rel: Path) -> list[tuple[int, str, str]]:
 
 
 def read_identifier_terms(path: Path) -> tuple[list[str], list[str]]:
-    """The terms of the file and its `[allowed]` names, each as lower-case words joined by a space."""
+    """The terms of the file and its `[allowed]` names, each as lower-case words joined by a space.
+
+    A term written `kind: words` (`attribute: logging`) applies to names of that kind only; it keeps its
+    prefix, which is how a hit and an allow row name it."""
     groups = _term_groups(path)
+
+    def normal(term: str) -> str:
+        kind, colon, words = term.partition(":")
+        return (
+            f"{kind.strip()}: {' '.join(name_words(words))}"
+            if colon
+            else " ".join(name_words(term))
+        )
+
     return (
-        [" ".join(name_words(t)) for t in groups["distinctive"] + groups["ordinary"]],
-        [" ".join(name_words(t)) for t in groups["allowed"]],
+        [normal(t) for t in groups["distinctive"] + groups["ordinary"]],
+        [normal(t) for t in groups["allowed"]],
     )
 
 
@@ -436,14 +450,21 @@ def _runs(words: list[str], phrase: list[str]) -> list[range]:
     return [range(i, i + n) for i in range(len(words) - n + 1) if words[i : i + n] == phrase]
 
 
-def terms_in(name: str, terms: list[str], allowed: list[str] = ()) -> list[str]:
-    """The terms a name holds as a run of its words, outside the allowed names it sits in."""
+def terms_in(name: str, terms: list[str], allowed: list[str] = (), kind: str = "") -> list[str]:
+    """The terms a name of the given kind holds as a run of its words, outside the allowed names it sits in."""
     words = name_words(name)
     free = set(range(len(words)))
     for phrase in allowed:
         for run in _runs(words, phrase.split()):
             free -= set(run)
-    return [t for t in terms if any(set(r) <= free for r in _runs(words, t.split()))]
+    found = []
+    for term in terms:
+        only, colon, body = term.partition(": ")
+        if colon and only != kind:
+            continue
+        if any(set(r) <= free for r in _runs(words, (body if colon else term).split())):
+            found.append(term)
+    return found
 
 
 def _roots_files(roots: list[Path]) -> tuple[list[Path], list[Path]]:
@@ -472,7 +493,7 @@ def scan_identifiers(
     hits: list[Hit] = []
     for path, names in named:
         for line, kind, name in names:
-            for term in terms_in(name, terms, allowed):
+            for term in terms_in(name, terms, allowed, kind):
                 hits.append(Hit(path.relative_to(rel_to), line, term, "identifier", kind, name))
     return hits
 
@@ -524,7 +545,10 @@ def seed_allow(hits: list[Hit]) -> list[str]:
     for h in hits:
         key = (h.path.as_posix(), h.term)
         counts[key] = counts.get(key, 0) + 1
-    return [f"{p}|{t}|{n}|transitional: rename of {t}" for (p, t), n in sorted(counts.items())]
+    return [
+        f"{p}|{t}|{n}|transitional: rename of {t.split(': ')[-1]}"
+        for (p, t), n in sorted(counts.items())
+    ]
 
 
 def identifiers_main(args: argparse.Namespace) -> int:

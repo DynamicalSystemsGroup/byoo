@@ -25,7 +25,9 @@ ALLOW = ROOT / "scripts" / "vocabulary-allow.txt"
 RENAME_LIST = ROOT / "work-packages" / "WP20-rename-list.md"
 MARKER = "RENAME IN PROGRESS"
 HANG = 60
-PLANTED_TERMS = "step\nclass decl\nverbose\n[allowed]\nverbose store\nverbose persistence\n"
+PLANTED_TERMS = (
+    "step\nclass decl\nverbose\nattribute: logging\n[allowed]\nverbose store\nverbose persistence\n"
+)
 
 
 def load_script():
@@ -190,6 +192,30 @@ def test_a_planted_retired_identifier_of_each_kind_fails_the_check(tmp_path, kin
     assert any(x.startswith(wanted) for x in got.stdout.splitlines()), got.stdout
 
 
+def test_a_term_with_a_kind_is_a_hit_in_that_kind_only(tmp_path):
+    got = check(tmp_path, {"spec/a.py": "x = 1\nx.logging\nx.logging_pipeline\n"})
+    assert got.returncode == 1, got.stdout + got.stderr
+    lines = got.stdout.splitlines()
+    assert "spec/a.py:2: 'attribute: logging' (identifier) in attribute: logging" in lines
+    assert "spec/a.py:3: 'attribute: logging' (identifier) in attribute: logging_pipeline" in lines
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "def logging_slot(): pass",
+        "import logging",
+        "import logging\nlogging.getLogger('a')",
+        "f(logging=None)",
+        "class A:\n    logging: int = 1",
+    ],
+    ids=["a function", "an import", "the library's use", "a keyword argument", "a field"],
+)
+def test_a_term_with_a_kind_is_not_a_hit_in_another_kind(tmp_path, text):
+    got = check(tmp_path, {"spec/a.py": text + "\n"})
+    assert got.returncode == 0, got.stdout + got.stderr
+
+
 def test_a_clean_planted_tree_passes(tmp_path):
     got = check(tmp_path, {"spec/a.py": "def run(): pass\n", "spec/a.yaml": "ok: 1\n"})
     assert got.returncode == 0, got.stdout + got.stderr
@@ -335,6 +361,16 @@ def test_no_transitional_entry_remains_when_the_renaming_is_done():
 
 def test_the_terms_file_holds_the_retired_names_and_the_allowed_names():
     terms, allowed = MOD.read_identifier_terms(TERMS)
-    assert {"step", "land", "observe", "class decl", "plant", "outcome", "verbose"} <= set(terms)
+    assert {
+        "step",
+        "land",
+        "observe",
+        "class decl",
+        "plant",
+        "outcome",
+        "verbose",
+        "attribute: logging",
+    } <= set(terms)
     assert allowed == ["verbose store", "verbose persistence"]
     assert "port" not in terms and "tier" not in terms and "answer" not in terms
+    assert "logging" not in terms  # the standard library's own name is not a hit

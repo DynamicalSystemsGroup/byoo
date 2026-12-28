@@ -14,6 +14,7 @@
 #
 # Seeded from the tree by `uv run --frozen python scripts/check_vocabulary.py --identifiers --terms
 # scripts/vocabulary-terms.txt --seed-allow` (every row transitional), with the one quotation row below.
+# A term with a kind (`attribute: logging`) is written with its kind in the term column.
 
 spec/functional/base.py|outcome|3|transitional: rename of outcome
 spec/functional/base.py|step|1|transitional: rename of step
@@ -30,6 +31,7 @@ spec/functional/examples/game.py|observe|3|transitional: rename of observe
 spec/functional/examples/game.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/game.py|plant|3|transitional: rename of plant
 spec/functional/examples/game.py|step|4|transitional: rename of step
+spec/functional/examples/letters.py|attribute: logging|1|transitional: rename of logging
 spec/functional/examples/letters.py|land|2|transitional: rename of land
 spec/functional/examples/letters.py|observe|2|transitional: rename of observe
 spec/functional/examples/letters.py|outcome|4|transitional: rename of outcome
@@ -38,11 +40,13 @@ spec/functional/examples/minimal.py|land|2|transitional: rename of land
 spec/functional/examples/minimal.py|observe|2|transitional: rename of observe
 spec/functional/examples/minimal.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/minimal.py|step|1|transitional: rename of step
+spec/functional/examples/sensing.py|attribute: logging|2|transitional: rename of logging
 spec/functional/examples/sensing.py|land|2|transitional: rename of land
 spec/functional/examples/sensing.py|observe|2|transitional: rename of observe
 spec/functional/examples/sensing.py|outcome|4|transitional: rename of outcome
 spec/functional/examples/sensing.py|step|1|transitional: rename of step
 spec/functional/examples/sensing.py|tolerance|2|transitional: rename of tolerance
+spec/functional/examples/traceability.py|attribute: logging|1|transitional: rename of logging
 spec/functional/examples/traceability.py|land|2|transitional: rename of land
 spec/functional/examples/traceability.py|observe|2|transitional: rename of observe
 spec/functional/examples/traceability.py|outcome|4|transitional: rename of outcome
@@ -55,10 +59,12 @@ spec/logical/binding.py|class decl|3|transitional: rename of class decl
 spec/logical/binding.py|land|1|transitional: rename of land
 spec/logical/binding.py|observe|3|transitional: rename of observe
 spec/logical/clock.py|plant|1|transitional: rename of plant
+spec/logical/components.py|attribute: logging|5|transitional: rename of logging
 spec/logical/components.py|class decl|14|transitional: rename of class decl
 spec/logical/components.py|outcome|1|transitional: rename of outcome
 spec/logical/components.py|processor|2|transitional: rename of processor
 spec/logical/components.py|step|6|transitional: rename of step
+spec/logical/declarations.py|attribute: logging|2|transitional: rename of logging
 spec/logical/declarations.py|class decl|5|transitional: rename of class decl
 spec/logical/declarations.py|observe|2|transitional: rename of observe
 spec/logical/examples/eligibility.py|class decl|4|transitional: rename of class decl
@@ -68,6 +74,7 @@ spec/logical/examples/eligibility.py|tolerance|5|transitional: rename of toleran
 spec/logical/examples/game.py|class decl|4|transitional: rename of class decl
 spec/logical/examples/game.py|land|1|transitional: rename of land
 spec/logical/examples/game.py|observe|1|transitional: rename of observe
+spec/logical/examples/letters.py|attribute: logging|1|transitional: rename of logging
 spec/logical/examples/letters.py|class decl|4|transitional: rename of class decl
 spec/logical/examples/letters.py|land|1|transitional: rename of land
 spec/logical/examples/letters.py|observe|1|transitional: rename of observe
@@ -75,12 +82,14 @@ spec/logical/examples/minimal.py|class decl|3|transitional: rename of class decl
 spec/logical/examples/minimal.py|land|1|transitional: rename of land
 spec/logical/examples/minimal.py|observe|1|transitional: rename of observe
 spec/logical/examples/placement.py|class decl|19|transitional: rename of class decl
+spec/logical/examples/sensing.py|attribute: logging|1|transitional: rename of logging
 spec/logical/examples/sensing.py|class decl|4|transitional: rename of class decl
 spec/logical/examples/sensing.py|land|1|transitional: rename of land
 spec/logical/examples/sensing.py|observe|1|transitional: rename of observe
 spec/logical/examples/sensing.py|tolerance|3|transitional: rename of tolerance
 spec/logical/examples/tank.py|class decl|3|transitional: rename of class decl
 spec/logical/examples/tank.py|plant|1|transitional: rename of plant
+spec/logical/examples/traceability.py|attribute: logging|1|transitional: rename of logging
 spec/logical/examples/traceability.py|class decl|4|transitional: rename of class decl
 spec/logical/examples/traceability.py|land|1|transitional: rename of land
 spec/logical/examples/traceability.py|observe|1|transitional: rename of observe
@@ -121,8 +130,10 @@ tests/functional/test_gds_bridge.py|step|10|transitional: rename of step
 tests/functional/test_influence_map.py|step|17|transitional: rename of step
 tests/functional/test_model.py|step|27|transitional: rename of step
 tests/functional/test_persisting_hookup.py|step|5|transitional: rename of step
+tests/logical/logical_listing_helpers.py|attribute: logging|1|transitional: rename of logging
 tests/logical/logical_listing_helpers.py|plant|18|transitional: rename of plant
 tests/logical/logical_listing_helpers.py|step|1|transitional: rename of step
+tests/logical/test_logical_binding.py|attribute: logging|6|transitional: rename of logging
 tests/logical/test_logical_binding.py|land|12|transitional: rename of land
 tests/logical/test_logical_binding.py|observe|16|transitional: rename of observe
 tests/logical/test_logical_binding.py|outcome|7|transitional: rename of outcome
@@ -150,6 +161,7 @@ tests/logical/test_logical_fa1_crew_loop.py|tolerance|3|transitional: rename of 
 tests/logical/test_logical_fa1_expected_loss.py|outcome|1|transitional: rename of outcome
 tests/logical/test_logical_fa1_expected_loss.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_fa1_expected_loss.py|step|21|transitional: rename of step
+tests/logical/test_logical_fa1_invariants.py|attribute: logging|2|transitional: rename of logging
 tests/logical/test_logical_fa1_invariants.py|class decl|4|transitional: rename of class decl
 tests/logical/test_logical_fa1_invariants.py|land|1|transitional: rename of land
 tests/logical/test_logical_fa1_invariants.py|outcome|6|transitional: rename of outcome
@@ -166,6 +178,7 @@ tests/logical/test_logical_one_binding.py|plant|1|transitional: rename of plant
 tests/logical/test_logical_one_binding.py|step|2|transitional: rename of step
 tests/logical/test_logical_one_binding.py|verbose|8|quotation: the one-binding check's own table of retired names; its constants and tests name the retired switch (its subject)
 tests/logical/test_logical_persisting_hookup.py|step|2|transitional: rename of step
+tests/logical/test_logical_placement.py|attribute: logging|6|transitional: rename of logging
 tests/logical/test_logical_placement.py|plant|20|transitional: rename of plant
 tests/logical/test_logical_placement.py|step|53|transitional: rename of step
 tests/logical/test_logical_reads.py|class decl|4|transitional: rename of class decl
@@ -181,6 +194,7 @@ tests/logical/test_logical_roles_metric_logging.py|step|3|transitional: rename o
 tests/logical/test_logical_roles_metric_logging.py|tolerance|1|transitional: rename of tolerance
 tests/logical/test_logical_scoped_context.py|processor|2|transitional: rename of processor
 tests/logical/test_logical_scoped_context.py|step|3|transitional: rename of step
+tests/logical/test_logical_time.py|attribute: logging|1|transitional: rename of logging
 tests/logical/test_logical_time.py|observe|4|transitional: rename of observe
 tests/logical/test_logical_time.py|plant|20|transitional: rename of plant
 tests/logical/test_logical_time.py|step|1|transitional: rename of step
@@ -208,6 +222,7 @@ tests/physical/test_phys_example_game.py|step|8|transitional: rename of step
 tests/physical/test_phys_example_jobdesk.py|class decl|3|transitional: rename of class decl
 tests/physical/test_phys_example_jobdesk.py|plant|8|transitional: rename of plant
 tests/physical/test_phys_example_jobdesk.py|step|12|transitional: rename of step
+tests/physical/test_phys_example_minimal.py|attribute: logging|1|transitional: rename of logging
 tests/physical/test_phys_example_minimal.py|plant|15|transitional: rename of plant
 tests/physical/test_phys_example_minimal.py|step|2|transitional: rename of step
 tests/physical/test_phys_example_sensing.py|land|2|transitional: rename of land
@@ -218,6 +233,7 @@ tests/physical/test_phys_example_tank.py|plant|10|transitional: rename of plant
 tests/physical/test_phys_example_tank.py|step|6|transitional: rename of step
 tests/physical/test_phys_example_tuning.py|plant|8|transitional: rename of plant
 tests/physical/test_phys_example_tuning.py|step|6|transitional: rename of step
+tests/physical/test_phys_unit_emulated_bind.py|attribute: logging|1|transitional: rename of logging
 tests/physical/test_phys_unit_emulated_bind.py|land|4|transitional: rename of land
 tests/physical/test_phys_unit_emulated_bind.py|plant|7|transitional: rename of plant
 tests/physical/test_phys_unit_role_policy.py|class decl|5|transitional: rename of class decl
