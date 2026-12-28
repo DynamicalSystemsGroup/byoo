@@ -10,7 +10,7 @@ flowchart LR
         obs{{"observe<br/>slot · sensor<br/>boundary: world"}}
         checks["checks, stages 4 and 5<br/>role check · state check · loss inputs<br/>oracle calls · loss evaluation · rule check"]
         dec["decide<br/>soldered"]
-        land{{"land<br/>slot · actuator<br/>boundary: world"}}
+        actuate{{"actuate<br/>slot · actuator<br/>boundary: world"}}
         adv{{"advance<br/>slot · policy"}}
         rep["reply<br/>soldered<br/>boundary: operators"]
     end
@@ -24,29 +24,29 @@ flowchart LR
     ident -- "verdict, actor" --> obs
     obs -- "positions, observation" --> checks
     checks -- "verdicts, losses" --> dec
-    dec -- "decision: Decision (W-33)" --> land
+    dec -- "decision: Decision (W-33)" --> actuate
     dec -- "decision (W-34)" --> adv
-    land -- "answer (W-38)" --> adv
+    actuate -- "answer (W-38)" --> adv
     dec -- "decision" --> rep
-    land -- "answer (W-40)" --> rep
+    actuate -- "answer (W-40)" --> rep
     checks -- "processed (W-54)" --> rep
     le -- "CL-3: listing, from n′ ≤ n" --> req
     le -- "CL-5: listing, same index" --> rep
-    land -- "permitted writes" --> plant
+    actuate -- "permitted writes" --> plant
     plant -- "observation, reports" --> obs
-    dist -- "disturbance: Disturbance (W-37)" --> land
+    dist -- "disturbance: Disturbance (W-37)" --> actuate
     subgraph earlier ["an earlier resolution"]
         p2["reply<br/>earlier resolution"]
     end
     subgraph prev ["resolution n−1"]
-        p0["land<br/>previous resolution"]
+        p0["actuate<br/>previous resolution"]
         p1["advance<br/>previous resolution"]
     end
     p0 -. "world: world → world: World" .-> obs
-    p0 -. "world: world → world: World" .-> land
+    p0 -. "world: world → world: World" .-> actuate
     p1 -. "held: held → held: Held" .-> intake
     p1 -. "held: held → held: Held" .-> obs
-    p1 -. "held: held → held: Held" .-> land
+    p1 -. "held: held → held: Held" .-> actuate
     p1 -. "held: held → held: Held" .-> adv
     style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
     classDef previous fill:#ffffff,stroke:#999999,stroke-dasharray:3 3
@@ -75,6 +75,6 @@ flowchart LR
     class intake component
     class adv slot_policy
     class obs slot_sensor
-    class land slot_actuator
+    class actuate slot_actuator
     class ident slot_custodian
     class req,dist slot_unassigned

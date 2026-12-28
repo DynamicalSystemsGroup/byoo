@@ -64,7 +64,7 @@ class Observation(DataType):
 
 
 class Measured(DataType):
-    """idx(y), when the last measurement landed or none; and y's values where a C-K4 condition reads them."""
+    """idx(y), when the last measurement actuated or none; and y's values where a C-K4 condition reads them."""
 
 
 class Affordance(DataType):
@@ -171,7 +171,7 @@ loss evaluation | Policy | concrete | raw | estimate losses | CON-15 CON-16 C-P3
 rule check | Policy | concrete | proposal estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
 decide | Policy | abstract | proposal intake identity role state rule losses | decision
     | CON-25 C-B5.11 |
-land | Mechanism | bound | decision disturbance held world | answer world
+actuate | Mechanism | bound | decision disturbance held world | answer world
     | CON-5 CON-10 C-B5.14 C-B1.7 |
 advance | Mechanism | concrete | decision answer held | held | CON-9 CON-16 C-B5.16 |
 raise events | ControlAction | concrete | decision actor roles estimate answer held_after reports
@@ -235,14 +235,14 @@ _INSIDE = (
     ("loss evaluation.losses", "decide.losses"),
     ("loss evaluation.estimate", "raise events.estimate"),
     ("rule check.verdict", "decide.rule"),
-    ("decide.decision", "land.decision"),
+    ("decide.decision", "actuate.decision"),
     ("decide.decision", "advance.decision"),
     ("decide.decision", "raise events.decision"),
     ("decide.decision", "reply.decision"),
-    ("disturbance input.disturbance", "land.disturbance"),
-    ("land.answer", "advance.answer"),
-    ("land.answer", "raise events.answer"),
-    ("land.answer", "reply.answer"),
+    ("disturbance input.disturbance", "actuate.disturbance"),
+    ("actuate.answer", "advance.answer"),
+    ("actuate.answer", "raise events.answer"),
+    ("actuate.answer", "reply.answer"),
     ("advance.held", "raise events.held_after"),
     ("raise events.events", "verbose persistence.events"),
     ("raise events.events", "logging rules.events"),
@@ -253,11 +253,11 @@ _INSIDE = (
 _LATE = (("observe.reports", "raise events.reports"),)
 """The wires inside the resolution added after the wires across resolutions were numbered, from W-53."""
 _CROSS = (
-    ("world", "land.world", "observe.world"),
-    ("world", "land.world", "land.world"),
+    ("world", "actuate.world", "observe.world"),
+    ("world", "actuate.world", "actuate.world"),
     ("held", "advance.held", "intake.held"),
     ("held", "advance.held", "observe.held"),
-    ("held", "advance.held", "land.held"),
+    ("held", "advance.held", "actuate.held"),
     ("held", "advance.held", "advance.held"),
 )
 _BY_NAME = {b.name: b for b in BLOCKS}
@@ -325,7 +325,7 @@ _INSTANCE = {
     "identify": "the authority",
     "observe": "the adapters",
     "oracle calls": "the oracles",
-    "land": "the systems",
+    "actuate": "the systems",
     "verbose persistence": "S_chi",
     "logging pipeline": "the stores",
 }

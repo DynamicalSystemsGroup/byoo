@@ -41,8 +41,8 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     run = rig()
     world, held = run.plant.snapshot(), run.held
     read = run.resolve("operator", "inspect", CASE)
-    assert kit.permitted(read) and kit.landed(read) == "no write"
-    assert read["land.answer"].written == ()
+    assert kit.permitted(read) and kit.actuated(read) == "no write"
+    assert read["actuate.answer"].written == ()
     assert run.plant.snapshot() == world  # not a record, not a token moved
     assert run.held.sigma == held.sigma and run.held.y is None
     (row,) = [r for r in run.rows("operator").rows if r.action == "inspect"]
@@ -68,7 +68,7 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     world, held = run.plant.snapshot(), run.held
     asked = candidates(5.0, 9.0)
     considered = run.resolve("operator", "consider", None, {"candidates": asked})
-    assert kit.permitted(considered) and kit.landed(considered) == "no write"
+    assert kit.permitted(considered) and kit.actuated(considered) == "no write"
     findings = considered["reply.result"].processed.findings
     assert [f.act for f in findings] == list(asked)  # one finding per candidate, in order
     # the loss responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
@@ -88,8 +88,8 @@ def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directiona
     (finding,) = considered["reply.result"].processed.findings
     assert sum(n * d for n, d in zip(tu.NU, finding.value.delta, strict=True)) > 0
     assert finding.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
-    landed = run.resolve("operator", "adjust", CASE, {"setting": worse})
-    assert kit.permitted(landed) and kit.landed(landed) == "landed"
+    actuated = run.resolve("operator", "adjust", CASE, {"setting": worse})
+    assert kit.permitted(actuated) and kit.actuated(actuated) == "actuated"
     assert run.plant.values()[(CASE, "setting")] == worse
     gated = rig(gated=True)
     refused = gated.resolve("operator", "adjust", CASE, {"setting": worse})

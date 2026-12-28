@@ -2,7 +2,7 @@
 
 ``bind`` checks no filling's type or origin, so the guarantee that no case reaches a real system lives in the
 kit's helper: it asserts every sensor is the kit's ``Sensor`` or ``ClockSensor`` and the actuator the kit's
-``Actuator`` with its own ``land``.
+``Actuator`` with its own ``actuate``.
 """
 
 from __future__ import annotations
@@ -35,20 +35,20 @@ def test_the_kits_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own():
         sense=lambda k, n: Read(1, 1, "x", n),
         news=lambda n: [],
     )
-    stand_in_actuator = SimpleNamespace(land=lambda i: {"answer": None, "world": {}})
+    stand_in_actuator = SimpleNamespace(actuate=lambda i: {"answer": None, "world": {}})
 
     class Faking(Sensor):
         pass
 
     class Overriding(Actuator):
-        def land(self, i):
+        def actuate(self, i):
             return {"answer": None, "world": {}}
 
-    for sensors, land in (
+    for sensors, filling in (
         ([stand_in_sensor], actuator),
         ([sensor], stand_in_actuator),
         ([Faking("s", plant)], actuator),  # a subclass of the kit's sensor
-        ([sensor], Overriding(decl, plant)),  # a land that is not the kit's
+        ([sensor], Overriding(decl, plant)),  # an actuate method that is not the kit's
     ):
         with pytest.raises(AssertionError):
-            kit.emulated_bind(decl, sensors, land, _custodian())
+            kit.emulated_bind(decl, sensors, filling, _custodian())

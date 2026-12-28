@@ -478,7 +478,7 @@ SAMPLES = {
     ".verbose": "on = office.verbose\n",
     "verbose:": "def f(verbose: bool = True):\n    return verbose\n",
     "chi": 'data = {"chi": True}\n',
-    "verbose in a name": "def test_with_verbose_on_every_landing():\n    pass\n",
+    "verbose in a name": "def test_with_verbose_on_every_actuation():\n    pass\n",
 }
 
 
@@ -525,12 +525,12 @@ def test_a_word_of_another_form_is_not_a_hit(tmp_path, source):
 @pytest.mark.parametrize(
     "name",
     [
-        "test_with_verbose_on_every_event_and_every_landing_is_persisted",
+        "test_with_verbose_on_every_event_and_every_actuation_is_persisted",
         "test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record",
         "test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off",
         "test_logging_rules_persist_exactly_the_kinds_they_name_and_verbose_adds_the_rest",
         "test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_the_verbose_mode_is_off",
-        "test_logical_fa1_the_verbose_mode_records_a_reads_landing_whether_or_not_a_rule_names_it",
+        "test_logical_fa1_the_verbose_mode_records_a_reads_actuation_whether_or_not_a_rule_names_it",
         "test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose",
         "test_the_verbose_switch_is_read_once",
         "test_the_verbose_setting_reaches_the_log",

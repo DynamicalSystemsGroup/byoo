@@ -2,11 +2,11 @@
 
 A class's declarations are the same whatever they are bound to. :func:`bind` assembles
 :func:`logical.components.board` from the declarations, the sensors, the actuators and the custodian, builds the
-:func:`observe` filling over the sensors and takes the actuator's ``land`` as land's; it checks no filling's type or
+:func:`observe` filling over the sensors and takes the actuator's ``actuate`` as actuate's; it checks no filling's type or
 origin, so any object that offers what the slot's contract asks of it is bound.
 
 A sensor offers ``claims`` (the declared variables it gives, none for every variable), ``name``, ``news(n)``,
-``sense(key, n)`` and ``reports`` (the E_D kind it reports a change as, or none); an actuator offers ``land(i)``.
+``sense(key, n)`` and ``reports`` (the E_D kind it reports a change as, or none); an actuator offers ``actuate(i)``.
 Two capabilities are optional, and a filling without one is bound as it is:
 
 - ``apart()`` on a sensor returns an independent copy of it with its own memory. :func:`observe` offers its own
@@ -118,7 +118,7 @@ def bind(
     """The class's declarations bound to a world: the board with its sensors, actuators and custodian.
 
     ``sensors`` is any collection of objects that offer ``claims``, ``name``, ``news``, ``sense`` and ``reports``
-    (see the module's docstring); ``actuators`` is any object that offers ``land``. No filling's type or origin is
+    (see the module's docstring); ``actuators`` is any object that offers ``actuate``. No filling's type or origin is
     checked: the claim checks of :func:`observe` are about the declarations. ``afforded`` is the systems' Aff_S,
     which observe reports.
 
@@ -140,7 +140,7 @@ def bind(
     b = components.board(
         decl,
         sensors=observe(decl, sensors, afforded),
-        actuators=actuators.land,  # type: ignore[attr-defined]
+        actuators=actuators.actuate,  # type: ignore[attr-defined]
         processors=processors,
         custodian=custodian,
     )

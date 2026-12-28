@@ -228,7 +228,7 @@ def test_three_verdict_only_wires_fix_the_order_of_the_checks():  # section 4.1
 def test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read():  # rules 5 and 6; the ruling of 12:29
     every = (*byoo.WIRES.values(), *byoo.CROSS.values())
     held = {w.target.name for w in every if w.source_type is byoo.Held}
-    assert held == {"intake", "observe", "land", "advance", "raise events"}
+    assert held == {"intake", "observe", "actuate", "advance", "raise events"}
     measured = {k: w for k, w in byoo.WIRES.items() if w.source_type is byoo.Measured}
     assert list(measured) == ["W-20"] and measured["W-20"].coupling == "C-K4:condition"
     assert measured["W-20"].target.name == "state check"
@@ -252,11 +252,11 @@ def _fed_by(block: str) -> dict[str, str]:
     return {w.target_port: w.source.name for w in every if w.target.name == block}
 
 
-def test_land_reads_the_permit_the_disturbance_and_the_state_it_lands_on():  # FR-10a
-    assert _fed_by("land") == {
+def test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on():  # FR-10a
+    assert _fed_by("actuate") == {
         "decision": "decide",
         "disturbance": "disturbance input",
-        "world": "land",
+        "world": "actuate",
         "held": "advance",
     }
 
@@ -268,7 +268,7 @@ def test_oracle_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_l
 
 
 def test_reply_runs_beside_the_persisting_blocks():  # FR-39
-    assert _fed_by("reply") == {"decision": "decide", "answer": "land"}
+    assert _fed_by("reply") == {"decision": "decide", "answer": "actuate"}
     assert _feeds("verbose persistence") == _feeds("logging pipeline") == set()
 
 
@@ -305,7 +305,7 @@ def test_decide_reads_every_verdict_and_feeds_the_update_and_the_record():  # FR
         "rule": "rule check",
         "losses": "loss evaluation",
     }
-    assert _feeds("decide") == {"land", "advance", "raise events", "reply"}
+    assert _feeds("decide") == {"actuate", "advance", "raise events", "reply"}
 
 
 def test_request_has_no_input():  # FR-59

@@ -95,7 +95,7 @@ row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["
 engine(
     "b-state-check",
     "state check",
-    note="PD-10's permit data and landing re-check are their own row (staleness_recheck)",
+    note="PD-10's permit data and actuation re-check are their own row (staleness_recheck)",
 )
 engine("b-loss-inputs", "loss inputs")
 row(
@@ -116,8 +116,8 @@ engine(
 )
 engine("b-decide", "decide", note="PD-10 adds the permit's clock-guard data, counted in ")
 row(
-    "b-land",
-    "land",
+    "b-actuate",
+    "actuate",
     "block",
     "via",
     "core",
@@ -202,7 +202,7 @@ row(
     library="sqlite3 (standard library)",
     range="SQLite minimum 3.8.8",
     licence="public domain (SQLite); PSF (module)",
-    reason="Conditional write is one SQL statement, which the stale test of land needs (S5: 4.35 against 4.20 and 3.40)",
+    reason="Conditional write is one SQL statement, which the stale test of actuate needs (S5: 4.35 against 4.20 and 3.40)",
     hookup_lines=120,
     why_not_import="The import is the standard library's; the lines are the shared helper (50, counted once, here), the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)",
     dependency=["sqlite3"],
@@ -217,7 +217,7 @@ row(
     "core",
     "PD-6",
     realised_by=["adapter_protocol"],
-    note="byoo carries no copy of the systems' state; only observe and land dereference the handle",
+    note="byoo carries no copy of the systems' state; only observe and actuate dereference the handle",
 )
 row(
     "s-authority-state",
@@ -257,7 +257,7 @@ row(
     "core",
     "PD-6",
     realised_by=["adapter_protocol", "staleness_recheck"],
-    note="A fitting bound through observe: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6), and the landing re-read (PD-10)",
+    note="A fitting bound through observe: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6), and the actuation re-read (PD-10)",
 )
 
 # ---- FA-1's additions ----
@@ -456,8 +456,8 @@ row(
     "core",
     "PD-6",
     lines=330,
-    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `land` (the stale test by token, the refused and unreachable outcomes, the `world` answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observe`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
-    reason="The adapter protocol and the sensor and actuator fillings (sense, land) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
+    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable outcomes, the `world` answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observe`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
+    reason="The adapter protocol and the sensor and actuator fillings (sense, actuate) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
     serves=["P-3", "7.3-row-10", "7.3-row-11", "WP13-D4"],
 )
 row(
@@ -599,7 +599,7 @@ row(
     "PD-10",
     lines=65,
     why_not_import="The stale test, the conditions and the permit are byoo's own and the clock is the instance's sensor; nothing to import",
-    reason="Permit data for clock-reading guards, the re-check at landing, and the compared/uncompared split of reads",
+    reason="Permit data for clock-reading guards, the re-check at actuation, and the compared/uncompared split of reads",
     serves=["LR-42", "LR-43", "P-1", "P-2"],
 )
 

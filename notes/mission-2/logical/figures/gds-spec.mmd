@@ -29,7 +29,7 @@ flowchart TD
         decide[decide]:::policy
     end
     subgraph mechanism ["Mechanism (f)"]
-        land[[land]]:::mechanism
+        actuate[[actuate]]:::mechanism
         advance[[advance]]:::mechanism
     end
     subgraph control ["Control"]
@@ -69,19 +69,19 @@ flowchart TD
     loss_evaluation --> reply
     loss_evaluation --> rule_check
     rule_check --> decide
+    decide --> actuate
     decide --> advance
-    decide --> land
     decide --> raise_events
     decide --> reply
-    disturbance_input --> land
-    land --> advance
-    land --> land
-    land --> observe
-    land --> raise_events
-    land --> reply
+    disturbance_input --> actuate
+    actuate --> actuate
+    actuate --> advance
+    actuate --> observe
+    actuate --> raise_events
+    actuate --> reply
+    advance --> actuate
     advance --> advance
     advance --> intake
-    advance --> land
     advance --> observe
     advance --> raise_events
     raise_events --> logging_rules

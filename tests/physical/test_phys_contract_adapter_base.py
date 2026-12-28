@@ -22,7 +22,7 @@ from support.world import Actuator, Plant, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
-ACCEPTED = {"landed", "stale", "cannot be determined", "no write"}
+ACCEPTED = {"actuated", "stale", "cannot be determined", "no write"}
 """The answers a world may give a write (:class:`functional.base.Outcome`'s kinds)."""
 
 
@@ -42,10 +42,10 @@ class AdapterContract:
 
     @staticmethod
     def write(world: Plant, token: int, text: str = "mine", **shock: object) -> str:
-        """Land a permit for a write of ``text`` that relied on ``token``; the answer's kind."""
+        """Actuate a permit for a write of ``text`` that relied on ``token``; the answer's kind."""
         decl = minimal.review()
         permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
-        out = Actuator(decl, world).land(
+        out = Actuator(decl, world).actuate(
             {"decision": permit, "held": HeldState({CASE: None}), "disturbance": Shock(**shock)}
         )
         return out["answer"].kind
@@ -101,9 +101,9 @@ class AdapterContract:
         assert self.write(world, token) == "stale"
         assert world.record(TEXT) == record and world.values()[TEXT] == "theirs"
 
-    def test_a_write_through_the_current_token_lands(self, world):
+    def test_a_write_through_the_current_token_actuates(self, world):
         token = self.sensor(world).read(TEXT, 0).token
-        assert self.write(world, token) == "landed"
+        assert self.write(world, token) == "actuated"
         assert world.values()[TEXT] == "mine" and world.record(TEXT)[1] != token
 
     def test_cannot_say_re_read_is_an_accepted_answer_and_writes_nothing(self, world):
@@ -113,8 +113,8 @@ class AdapterContract:
         assert answer == "cannot be determined" and answer in ACCEPTED
         assert world.snapshot() == before
         assert (
-            self.write(world, self.sensor(world).read(TEXT, 1).token) == "landed"
-        )  # after a re-read it lands
+            self.write(world, self.sensor(world).read(TEXT, 1).token) == "actuated"
+        )  # after a re-read it actuates
 
 
 class TestReferencePlant(AdapterContract):

@@ -143,7 +143,7 @@ def board(office: Board, decl: ClassDecl) -> components.LoopBinding:
     return components.board(
         decl,
         sensors=with_declared_reads(partial(Board.observe, shim), decl, "policies"),
-        actuators=office.land,
+        actuators=office.actuate,
         processors=components.oracle_calls((office.oracle,)),
         custodian=components.Custodian(office.identify, office.persist),
     )

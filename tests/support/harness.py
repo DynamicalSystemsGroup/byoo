@@ -1,12 +1,12 @@
-"""How a test binds and drives the emulated world: the one ``emulated_bind``, and ``land`` and ``permit`` by hand.
+"""How a test binds and drives the emulated world: the one ``emulated_bind``, and ``actuate`` and ``permit`` by hand.
 
 ``logical.binding.bind`` checks no filling's type or origin, so a test that reaches the real world could be written.
 The guarantee that no test does lives here: :func:`emulated_bind` asserts that every sensor is the kit's ``Sensor``
-or ``ClockSensor`` and the actuator the kit's ``Actuator`` with its own ``land``, then binds. The logical folder's
+or ``ClockSensor`` and the actuator the kit's ``Actuator`` with its own ``actuate``, then binds. The logical folder's
 ``conftest.py`` offers it as the fixture of the same name, and the physical folder's kit and the cases that are not
 test functions import it from here.
 
-:func:`land` and :func:`permit` call an actuator's ``land`` on a decision made by hand, for the tests of the actuator
+:func:`actuate` and :func:`permit` call an actuator's ``actuate`` on a decision made by hand, for the tests of the actuator
 and of the clock exclusion in its stale test.
 """
 
@@ -37,22 +37,22 @@ def emulated_bind(
     ------
     AssertionError
         For a sensor that is not exactly a kit ``Sensor`` or ``ClockSensor``, and for an actuator that is not a kit
-        ``Actuator`` whose ``land`` is the kit's own (a subclass that overrides it could write to a real world).
+        ``Actuator`` whose ``actuate`` is the kit's own (a subclass that overrides it could write to a real world).
     """
     sensors = tuple(sensors)
     if not all(type(s) in (Sensor, bd.ClockSensor) for s in sensors):
         raise AssertionError(
             "a test binds the kit's Sensor or ClockSensor objects, not other sensors"
         )
-    if not isinstance(actuators, Actuator) or type(actuators).land is not Actuator.land:
+    if not isinstance(actuators, Actuator) or type(actuators).actuate is not Actuator.actuate:
         raise AssertionError(
-            "a test binds the kit's Actuator with its own land, not another actuator"
+            "a test binds the kit's Actuator with its own actuate, not another actuator"
         )
     return bd.bind(decl, sensors, actuators, custodian, **kwargs)  # type: ignore[arg-type]
 
 
-def land(actuator, decision, held=None, shock=None, world=None):
-    return actuator.land(
+def actuate(actuator, decision, held=None, shock=None, world=None):
+    return actuator.actuate(
         {
             "decision": decision,
             "held": held or HeldState({"c1": Pos("monitoring")}),

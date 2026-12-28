@@ -2,7 +2,7 @@
 
 A fault (:class:`Stuck`, :class:`Bias`, :class:`Dropout`, :class:`Noise`) is put on one sensor alone, so the
 others keep reading the truth. :func:`drifting` is a seeded dynamics for a plant, and :func:`departing` a seeded,
-bounded deviation of landed writes from the declared ones: :func:`support.world.emulated_world` has both on by
+bounded deviation of actuated writes from the declared ones: :func:`support.world.emulated_world` has both on by
 default.
 """
 
@@ -66,10 +66,10 @@ def drifting(
 def departing(
     fraction: float = 0.05, *, seed: int = 0, variables: Collection[str] | None = None
 ) -> Callable[[Key, object, object], object]:
-    """A deviation by which a landed write departs from the declared one by a bounded fraction, seeded.
+    """A deviation by which an actuated write departs from the declared one by a bounded fraction, seeded.
 
-    A declared number ``v`` lands as ``v * (1 + e)`` with ``e`` uniform on ``[-fraction, fraction]``; a value
-    that is not a number, and a variable outside ``variables`` (when given), lands as declared. The plant calls
+    A declared number ``v`` actuates as ``v * (1 + e)`` with ``e`` uniform on ``[-fraction, fraction]``; a value
+    that is not a number, and a variable outside ``variables`` (when given), actuates as declared. The plant calls
     a deviation as ``deviation(key, declared, current)``; this one ignores ``current``, the record's present value.
 
     Raises

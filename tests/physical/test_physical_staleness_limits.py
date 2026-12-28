@@ -1,20 +1,20 @@
 """The staleness limits of the logical stale test, shown against ``spec/logical`` (WP15-P12; PD-10; P-1, P-2).
 
-Two limits of the logical level's land are handed to the physical level (``notes/mission-2/logical/boundaries.md``
+Two limits of the logical level's actuate are handed to the physical level (``notes/mission-2/logical/boundaries.md``
 section 7):
 
 * **P-1, a clock-reading guard escapes the stale test.** The actuator leaves clock-claimed variables out of its stale
   test, so a permit whose guard reads a clock is outside Proposition 3. The tank's ``open_valve`` permit, formed at
-  119 s against a deadline of 120 s, lands at 129 s as ``no write``, while a serial check at 129 s refuses it.
+  119 s against a deadline of 120 s, actuates at 129 s as ``no write``, while a serial check at 129 s refuses it.
 * **P-2, an inform-only estimate read enters the permit.** Under drift at every resolution, an ``adjust`` on the tuning rig
-  is stale at every landing: no write ever lands, a livelock.
+  is stale at every actuation: no write ever actuates, a livelock.
 
 ``test_current_*`` tests assert the behaviour as built, so they pass now and are the reference a phase-4 build must
 change. The ``test_remedy_*`` tests state the same scenarios as the contract of PD-10's remedy; they are
 ``xfail(strict=True)`` until it is built, and a phase-4 build flips them (remove the mark). Two guards, which hold
 before and after the remedy, bound it: the remedy must not loosen the stale test where it is right.
 
-Scenarios are stated at the logical interface alone: the permit and the held state of a resolution, delivered to land after
+Scenarios are stated at the logical interface alone: the permit and the held state of a resolution, delivered to actuate after
 the world has moved. No spec file is edited; ``spec`` is on the test path (``pyproject.toml``).
 """
 
@@ -39,7 +39,7 @@ PHASE_4 = pytest.mark.xfail(
     strict=True, raises=AssertionError, reason="phase 4: PD-10 remedy not built"
 )
 """The remedy's contract tests fail by assertion now. ``raises`` keeps an error of another kind (a remedy that adds a
-port to land, so that these calls of ``binds["land"]`` with ``decision``, ``held`` and ``disturbance`` raise KeyError)
+port to actuate, so that these calls of ``binds["actuate"]`` with ``decision``, ``held`` and ``disturbance`` raise KeyError)
 from passing silently as an expected failure: it shows as a failure."""
 
 # The tank: a permit formed at one time and delivered at another.
@@ -47,7 +47,7 @@ from passing silently as an expected failure: it shows as a failure."""
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
 DEADLINE, CHECK, LATE = 120, 119, 129
-"""The deadline (seconds after entry), the instant a permit is formed, the instant it is delivered to land."""
+"""The deadline (seconds after entry), the instant a permit is formed, the instant it is delivered to actuate."""
 
 
 class Tank:
@@ -60,13 +60,13 @@ class Tank:
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(lambda: self.at, "now")
         gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
-        self.land = Actuator(
+        self.actuator = Actuator(
             self.decl, self.plant, supply=lambda *_: {"entered_at": self.clock.instant()}
         )
         self.binding = kit.emulated_bind(
             self.decl,
             [gauge, self.clock],
-            self.land,
+            self.actuator,
             components.Custodian(self._identify, self._persist, self._pipeline),
             processors=components.oracle_calls(tk.ORACLES),
         )
@@ -119,15 +119,17 @@ def permit_formed_at(seconds):
     return rig, permit, before
 
 
-def land_of(rig):
-    """The binding's own land filling: where a remedy built into the core's landing would show."""
-    return rig.binding.binds["land"]
+def actuate_of(rig):
+    """The binding's own actuate filling: where a remedy built into the core's actuation would show."""
+    return rig.binding.binds["actuate"]
 
 
 def late_answer(seconds):
     rig, permit, held = permit_formed_at(CHECK)
     rig.to(seconds)
-    out = land_of(rig)({"decision": permit, "held": held, "disturbance": rig.plant.disturbance()})
+    out = actuate_of(rig)(
+        {"decision": permit, "held": held, "disturbance": rig.plant.disturbance()}
+    )
     return out["answer"].kind
 
 
@@ -142,8 +144,8 @@ def serial_refusal(seconds):
 # P-1.
 
 
-def test_current_p1_a_clock_guarded_permit_formed_at_119_s_lands_at_129_s_which_a_serial_check_refuses():
-    assert late_answer(LATE) == "no write"  # the limit: the permit lands, past the deadline
+def test_current_p1_a_clock_guarded_permit_formed_at_119_s_actuates_at_129_s_which_a_serial_check_refuses():
+    assert late_answer(LATE) == "no write"  # the limit: the permit actuates, past the deadline
     assert serial_refusal(LATE) == (("past_deadline",),)  # the serial check at 129 s refuses it
 
 
@@ -154,19 +156,19 @@ def test_current_p1_the_clock_is_outside_the_stale_test_whatever_the_delay():
 
 
 @PHASE_4
-def test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_landing():
+def test_remedy_p1_a_clock_guarded_permit_that_a_serial_check_would_refuse_is_stale_at_actuation():
     assert serial_refusal(LATE) == (("past_deadline",),)
     assert late_answer(LATE) == "stale"
 
 
-def test_guard_p1_a_permit_landed_before_its_deadline_still_lands():
+def test_guard_p1_a_permit_actuated_before_its_deadline_still_actuates():
     assert (
         late_answer(DEADLINE) == "no write"
     )  # the deadline itself is not late; the remedy keeps it
 
 
 def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
-    """``MUST check_up_due`` once due stays due: a late landing of the check-up stays what serial gives."""
+    """``MUST check_up_due`` once due stays due: a late actuation of the check-up stays what serial gives."""
     rig = Tank()
     rig.start()
     rig.to(60)
@@ -174,7 +176,9 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
     permit = rig.do("check_up")["decide.decision"]
     assert isinstance(permit, Permit)
     rig.to(600)
-    out = land_of(rig)({"decision": permit, "held": before, "disturbance": rig.plant.disturbance()})
+    out = actuate_of(rig)(
+        {"decision": permit, "held": before, "disturbance": rig.plant.disturbance()}
+    )
     assert out["answer"].kind == "no write"
 
 
@@ -215,7 +219,7 @@ class Rig:
         shock = self.plant.disturbance() if drifting else Shock()
         draft = Act("adjust", tu.CASE, {"setting": setting})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
-        return v["land.answer"].kind
+        return v["actuate.answer"].kind
 
 
 def under_drift(rounds=ROUNDS, **kw):
@@ -223,9 +227,9 @@ def under_drift(rounds=ROUNDS, **kw):
     return [rig.adjust(5.0) for _ in range(rounds)], rig
 
 
-def test_current_p2_under_drift_at_every_resolution_no_write_ever_lands():
+def test_current_p2_under_drift_at_every_resolution_no_write_ever_actuates():
     answers, rig = under_drift()
-    assert answers == ["stale"] * ROUNDS  # the livelock: every landing is stale
+    assert answers == ["stale"] * ROUNDS  # the livelock: every actuation is stale
     assert rig.plant.values()[KEY] != 5.0  # only the drift moved the world
 
 
@@ -239,13 +243,13 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
         tuned,
         actions=tuple(replace(a, rule=None) if a.name == "adjust" else a for a in tuned.actions),
     )
-    assert Rig(decl=bare).adjust(5.0) == "landed"  # with no rule the same landing goes through
+    assert Rig(decl=bare).adjust(5.0) == "actuated"  # with no rule the same actuation goes through
 
 
 @PHASE_4
-def test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_lands():
+def test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_actuates():
     answers, rig = under_drift()
-    assert answers == ["landed"] * ROUNDS
+    assert answers == ["actuated"] * ROUNDS
     assert rig.plant.values()[KEY] == 5.0
 
 
@@ -265,7 +269,7 @@ def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_cha
     rig.plant.put(
         (CASE, "deadline"), "2026-12-26T10:00:00-05:00"
     )  # an outside change after the check
-    out = land_of(rig)({"decision": permit, "held": before, "disturbance": Shock()})
+    out = actuate_of(rig)({"decision": permit, "held": before, "disturbance": Shock()})
     assert out["answer"].kind == "stale"
 
 
@@ -301,33 +305,33 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
     permit, held = permit_for_adjust(rig)
     assert isinstance(permit, Permit)
     rig.plant.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
-    out = rig.binding.binds["land"]({"decision": permit, "held": held, "disturbance": Shock()})
+    out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
     assert out["answer"].kind == "stale"
 
 
-def test_guard_p2_an_estimate_input_missing_at_landing_does_not_let_the_write_land():
-    """B2: the oracle's success may depend on the read value; a serial check at landing would not permit the write."""
+def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_actuate():
+    """B2: the oracle's success may depend on the read value; a serial check at actuation would not permit the write."""
     rig = Rig(drift=False)
     permit, held = permit_for_adjust(rig)
     assert isinstance(permit, Permit)
-    rig.plant._rec.pop(KEY)  # the record is gone at landing: no serial check could estimate
-    out = rig.binding.binds["land"]({"decision": permit, "held": held, "disturbance": Shock()})
+    rig.plant._rec.pop(KEY)  # the record is gone at actuation: no serial check could estimate
+    out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
         out["answer"].kind == "stale"
     )  # a missing record is stale, as PD-10 defines it, now and after
 
 
 @PHASE_4
-def test_remedy_p1_a_clock_that_cannot_be_read_at_landing_makes_a_clock_guarded_permit_cannot_be_determined():
+def test_remedy_p1_a_clock_that_cannot_be_read_at_actuation_makes_a_clock_guarded_permit_cannot_be_determined():
     rig, permit, held = permit_formed_at(CHECK)
     rig.at = datetime(2026, 12, 26, 9, 2)  # no offset: the clock sensor refuses it (not an instant)
-    out = land_of(rig)({"decision": permit, "held": held, "disturbance": Shock()})
+    out = actuate_of(rig)({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
         out["answer"].kind == "cannot be determined"
-    )  # as land answers for a source it cannot reach
+    )  # as actuate answers for a source it cannot reach
 
 
-# The kind of a guard changing between check and landing (PD-10's clause: any change of kind, warnings included).
+# The kind of a guard changing between check and actuation (PD-10's clause: any change of kind, warnings included).
 
 
 def tank_guarded(kind, fn=None):
@@ -343,7 +347,7 @@ def tank_guarded(kind, fn=None):
     return replace(decl, conditions=conds, actions=acts)
 
 
-def landing_after(decl, seconds):
+def actuation_after(decl, seconds):
     """A permit formed at 119 s, delivered at ``seconds``, with the permit and a serial check's warnings."""
     rig = Tank(decl)
     rig.start()
@@ -352,7 +356,9 @@ def landing_after(decl, seconds):
     permit = rig.do("open_valve")["decide.decision"]
     assert isinstance(permit, Permit)
     rig.to(seconds)
-    out = land_of(rig)({"decision": permit, "held": before, "disturbance": rig.plant.disturbance()})
+    out = actuate_of(rig)(
+        {"decision": permit, "held": before, "disturbance": rig.plant.disturbance()}
+    )
     serial = Tank(decl)
     serial.start()
     serial.to(seconds)
@@ -361,21 +367,21 @@ def landing_after(decl, seconds):
 
 
 @PHASE_4
-def test_remedy_p1_a_should_not_warning_that_appears_by_landing_makes_the_permit_stale():
-    kind, formed, serial = landing_after(tank_guarded("SHOULD NOT"), LATE)
+def test_remedy_p1_a_should_not_warning_that_appears_by_actuation_makes_the_permit_stale():
+    kind, formed, serial = actuation_after(tank_guarded("SHOULD NOT"), LATE)
     assert formed.warnings == () and serial.warnings == (("not met", "past_deadline"),)
     assert kind == "stale"
 
 
 @PHASE_4
-def test_remedy_p1_a_should_warning_that_disappears_by_landing_makes_the_permit_stale():
-    kind, formed, serial = landing_after(tank_guarded("SHOULD"), LATE)
+def test_remedy_p1_a_should_warning_that_disappears_by_actuation_makes_the_permit_stale():
+    kind, formed, serial = actuation_after(tank_guarded("SHOULD"), LATE)
     assert formed.warnings == (("not met", "past_deadline"),) and serial.warnings == ()
     assert kind == "stale"
 
 
 @PHASE_4
-def test_remedy_p1_a_guard_that_goes_undetermined_by_landing_makes_the_permit_stale():
+def test_remedy_p1_a_guard_that_goes_undetermined_by_actuation_makes_the_permit_stale():
     def fn(x):
         r = x.observation.get((x.case, "now"))
         late = datetime.fromisoformat(r.value) - datetime.fromisoformat(START) > timedelta(
@@ -383,7 +389,7 @@ def test_remedy_p1_a_guard_that_goes_undetermined_by_landing_makes_the_permit_st
         )
         return None if late else False
 
-    kind, _, serial = landing_after(tank_guarded("MUST NOT", fn), LATE)
+    kind, _, serial = actuation_after(tank_guarded("MUST NOT", fn), LATE)
     assert not isinstance(
         serial, Permit
     )  # a serial check refuses: an undetermined guard is refused

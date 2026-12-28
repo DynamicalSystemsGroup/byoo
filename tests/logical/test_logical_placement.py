@@ -66,12 +66,12 @@ class Rig:
         return {"entries": tuple(out)}
 
     def resolve(self, who, action, case="c1", params=None, outside=None):
-        """One resolution; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
+        """One resolution; returns the decision as ``"permit"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.plant.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
         self.x, v = self.ev.resolve(self.x, inputs)
-        d, answer = v["decide.decision"], v["land.answer"]
+        d, answer = v["decide.decision"], v["actuate.answer"]
         refusals = () if isinstance(d, Permit) else d.refusals
         verdict = (
             "permit"
@@ -98,7 +98,7 @@ GUARD = ("state check", "not permitted")
 UNDECIDED = ("state check", "cannot be determined")
 NOT_AFFORDED = ("state check", "not afforded")
 OK = ("permit", "no write")
-LANDED = ("permit", "landed")
+ACTUATED = ("permit", "actuated")
 
 # Who verifies and who validates.
 
@@ -217,11 +217,11 @@ def test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read():
 
 def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
     rig = clocked()
-    assert rig.resolve("wes", "check up") == LANDED and rig.stage == "open"
+    assert rig.resolve("wes", "check up") == ACTUATED and rig.stage == "open"
     assert rig.value("last_check") == EARLY  # the check-up wrote the instant it read
     assert GUARD in rig.resolve("wes", "check up")[0]
     rig.source.at = datetime.fromisoformat(NEXT_DAY)
-    assert rig.resolve("wes", "check up") == LANDED and rig.value("last_check") == NEXT_DAY
+    assert rig.resolve("wes", "check up") == ACTUATED and rig.value("last_check") == NEXT_DAY
 
 
 # Corroborating a surprise, by the pattern of logical.examples.sensing.
@@ -243,14 +243,14 @@ def test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates
     assert rig.resolve("wes", "flag") == OK and rig.stage == "corroborating"
     assert GUARD in rig.resolve("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
     rig.plant.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
-    assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == LANDED
+    assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == ACTUATED
     assert rig.stage == "monitoring" and rig.value("accepted") == 30.0
 
 
 def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
     rig = corroborating(12.0, 12.0)
     assert GUARD in rig.resolve("wes", "flag")[0]
-    assert rig.resolve("wes", "accept", params={"accepted": 12.0}) == LANDED
+    assert rig.resolve("wes", "accept", params={"accepted": 12.0}) == ACTUATED
     assert rig.value("accepted") == 12.0
 
 
@@ -264,13 +264,13 @@ def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_me
         "spend"
     )  # C-K4: the guard reads the measurement, so a new one stales it
     assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
-    assert rig.resolve("amy", "a_y", case=None) == LANDED  # L = 150, over the cap of 100
+    assert rig.resolve("amy", "a_y", case=None) == ACTUATED  # L = 150, over the cap of 100
     assert GUARD in spend(160.0)[0]
     rig.plant.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
     assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
-    assert rig.resolve("amy", "a_y", case=None) == LANDED
-    assert spend(130.0) == LANDED and rig.value("spent") == 130.0
-    assert rig.resolve("amy", "a_y", case=None) == LANDED
+    assert rig.resolve("amy", "a_y", case=None) == ACTUATED
+    assert spend(130.0) == ACTUATED and rig.value("spent") == 130.0
+    assert rig.resolve("amy", "a_y", case=None) == ACTUATED
     assert GUARD in spend(140.0)[0]  # budget exhausted once measured
 
 
@@ -278,14 +278,14 @@ def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_
     rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, oracles=[total])
     measure = lambda: rig.resolve("qua", "a_y", case=None)
     assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
-    assert measure() == LANDED and GUARD in rig.resolve("qua", "ship")[0]
+    assert measure() == ACTUATED and GUARD in rig.resolve("qua", "ship")[0]
     assert rig.resolve("qua", "rework", params={"defects": 7.0}) == (
         (("rule check", "improvement rule broken"),),
         None,
     )
-    assert rig.resolve("qua", "rework", params={"defects": 1.0}) == LANDED
+    assert rig.resolve("qua", "rework", params={"defects": 1.0}) == ACTUATED
     assert GUARD in rig.resolve("qua", "ship")[0]  # the last measurement still says 5
-    assert measure() == LANDED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
+    assert measure() == ACTUATED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
 
 
 # Audit trails: a logging rule persists exactly the named kinds.
@@ -305,8 +305,8 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
         "decision",
         "stage entered",
     ]
-    raised = {"decision", "refusal", "landing", "stage entered", "noted"}
-    assert raised - set(kinds) == {"landing", "noted"}  # raised, never named, never persisted
+    raised = {"decision", "refusal", "actuation", "stage entered", "noted"}
+    assert raised - set(kinds) == {"actuation", "noted"}  # raised, never named, never persisted
     assert {z.env.actor.subject for z in rig.stores["audit"]} == {"ann"}
     entered = [z.payload for z in rig.stores["audit"] if z.env.kind == "stage entered"]
     assert entered == [
@@ -322,8 +322,8 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
 def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits():
     people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
-    assert rig.resolve("wo", "work", params={"output": "o"}) == LANDED
-    assert rig.resolve("mo", "quarantine", params={"cause": "bad batch"}) == LANDED
+    assert rig.resolve("wo", "work", params={"output": "o"}) == ACTUATED
+    assert rig.resolve("mo", "quarantine", params={"cause": "bad batch"}) == ACTUATED
     assert rig.stage == "quarantined"
     held = [("wo", "work", {"output": "o"}), ("mo", "quarantine", {"cause": "c"})]
     for who, action, params in held:  # granted, but the process affords neither here
@@ -333,7 +333,7 @@ def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cl
     assert GUARD in rig.resolve("re", "release")[0]  # the cause is still held
     rig.plant.put(("c1", "cause"), "")
     assert rig.resolve("re", "release") == OK and rig.stage == "active"
-    assert rig.resolve("wo", "work", params={"output": "p"}) == LANDED
+    assert rig.resolve("wo", "work", params={"output": "p"}) == ACTUATED
 
 
 def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
@@ -341,7 +341,7 @@ def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
     people = {"mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert not [g for a in rig.decl.actions if a.name == "quarantine" for g in a.guards]
-    assert rig.resolve("mo", "quarantine", params={"cause": ""}) == LANDED
+    assert rig.resolve("mo", "quarantine", params={"cause": ""}) == ACTUATED
     assert rig.stage == "quarantined"
     assert (
         rig.resolve("re", "release") == OK and rig.stage == "active"

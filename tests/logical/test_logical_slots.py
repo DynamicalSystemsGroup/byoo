@@ -22,7 +22,7 @@ def bound(args: str, before: str = "") -> str:
 
 
 SNEAKY = "def sneaky(inputs):\n    return {'x': inputs['a']}\n"
-SLOTS = "sensors=desk.observe, actuators=desk.land"
+SLOTS = "sensors=desk.observe, actuators=desk.actuate"
 
 BYPASSES = {
     "block body, parameter i": "def body(i):\n    return {'verdict': None}\n",
@@ -54,43 +54,43 @@ BYPASSES = {
     "a helper that is never passed": "def helper(x):\n    return x\n",
     "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
     "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"
-    "    return components.board(desk.review, sensors=desk.observe, actuators=desk.land, processors=body)\n",
+    "    return components.board(desk.review, sensors=desk.observe, actuators=desk.actuate, processors=body)\n",
     "a nested function with a parameter not named i": "def make(desk):\n    def body(m):\n        return m\n    return 1\n",
     "a module lambda assigned, then passed as sensors": bound(
-        "sensors=body, actuators=desk.land", "body = lambda m: {}\n"
+        "sensors=body, actuators=desk.actuate", "body = lambda m: {}\n"
     ),
     "a module function passed to board as sensors": bound(
-        "sensors=sneaky, actuators=desk.land", SNEAKY
+        "sensors=sneaky, actuators=desk.actuate", SNEAKY
     ),
     "a module function passed to board under another parameter name": bound(
         "sensors=desk.observe, actuators=sneaky", SNEAKY
     ),
-    "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.land"),
+    "an inline lambda in board": bound("sensors=lambda m: m['a'], actuators=desk.actuate"),
     "an inline lambda in oracle_calls": bound(
         f"{SLOTS}, processors=components.oracle_calls((lambda c: 1,))"
     ),
     "a lambda inside partial in board": bound(
-        "sensors=partial(lambda m: m, desk), actuators=desk.land"
+        "sensors=partial(lambda m: m, desk), actuators=desk.actuate"
     ),
     "an alias of a function, passed to board": bound(
-        "sensors=alias, actuators=desk.land", SNEAKY + "alias = sneaky\n"
+        "sensors=alias, actuators=desk.actuate", SNEAKY + "alias = sneaky\n"
     ),
     "an alias of a function": SNEAKY + "alias = sneaky\n",
     "an alias of board": "b = components.board\n",
     "a ** table splat into board": bound(
-        "actuators=desk.land, **TABLE", SNEAKY + "TABLE = {'sensors': sneaky}\n"
+        "actuators=desk.actuate, **TABLE", SNEAKY + "TABLE = {'sensors': sneaky}\n"
     ),
-    "a ** call splat into board": bound("actuators=desk.land, **dict(sensors=desk.observe)"),
+    "a ** call splat into board": bound("actuators=desk.actuate, **dict(sensors=desk.observe)"),
     "a * splat into board": bound("*desk.slots"),
     "a module table passed to board": bound(
-        "sensors=TABLE['s'], actuators=desk.land", SNEAKY + "TABLE = {'s': sneaky}\n"
+        "sensors=TABLE['s'], actuators=desk.actuate", SNEAKY + "TABLE = {'s': sneaky}\n"
     ),
     "an augmented table passed to board": bound(
-        "sensors=TABLE['s'], actuators=desk.land",
+        "sensors=TABLE['s'], actuators=desk.actuate",
         SNEAKY + "TABLE = {}\nTABLE |= {'s': sneaky}\n",
     ),
     "a call of a block-body maker in board": bound(
-        "sensors=make(), actuators=desk.land", "def make():\n    return None\n"
+        "sensors=make(), actuators=desk.actuate", "def make():\n    return None\n"
     ),
     "an augmented table read beside its function": "def cond(x):\n    return True\nT = {}\nT |= {'a': cond}\nok = cond(1)\n",
     "getattr of builtins for type": "import builtins\nK = getattr(builtins, 'ty' + 'pe')('K', (), {})\n",
@@ -120,10 +120,10 @@ BYPASSES = {
     "from typing import NamedTuple": "from typing import NamedTuple\n",
     "enum.Enum": "import enum\nE = enum.Enum('E', 'a b')\n",
     "itemgetter into sensors": bound(
-        "sensors=operator.itemgetter('a'), actuators=desk.land", "import operator\n"
+        "sensors=operator.itemgetter('a'), actuators=desk.actuate", "import operator\n"
     ),
     "a body imported from an unchecked module": bound(
-        "sensors=body, actuators=desk.land", "from scratch_helper import body\n"
+        "sensors=body, actuators=desk.actuate", "from scratch_helper import body\n"
     ),
     "a relative import": "from . import helper\n",
     "a name not on the allow-list from an allowed module": "from functools import reduce\n",
@@ -174,7 +174,7 @@ def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
 def test_slots_of_the_instance_and_its_imports_are_clean():
     ok = bound(f"{SLOTS}, processors=components.oracle_calls((desk.oracle,))")
     assert fills_only_slots(BASE + ok) == []
-    ok = bound("sensors=partial(Desk.observe, desk), actuators=desk.land")
+    ok = bound("sensors=partial(Desk.observe, desk), actuators=desk.actuate")
     assert fills_only_slots(BASE + ok) == []
 
 

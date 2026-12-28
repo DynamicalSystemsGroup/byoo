@@ -66,7 +66,7 @@ def test_a_class_redeclared_between_two_runs_leaves_the_earlier_entries_as_they_
 
 
 def test_the_versions_are_covered_by_the_hash_so_the_same_event_under_the_next_version_is_another_entry():
-    event = ex.Event("landing", CASE, 0, Who("ana", ()), None, {"x": 1})
+    event = ex.Event("actuation", CASE, 0, Who("ana", ()), None, {"x": 1})
     one, two = ex.entry(event, versions={CLASS: "1"}), ex.entry(event, versions={CLASS: "2"})
     assert one.env.hash != two.env.hash and one.env.id != two.env.id
     assert not ex.intact(
@@ -76,6 +76,6 @@ def test_the_versions_are_covered_by_the_hash_so_the_same_event_under_the_next_v
 
 def test_an_entry_does_not_share_the_mapping_of_the_versions_in_force():
     in_force = {CLASS: "1"}
-    z = ex.entry(ex.Event("landing", CASE, 0, None, None, {}), versions=in_force)
+    z = ex.entry(ex.Event("actuation", CASE, 0, None, None, {}), versions=in_force)
     in_force[CLASS] = "2"
     assert z.env.versions == {CLASS: "1"} and ex.intact(z)

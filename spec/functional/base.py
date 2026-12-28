@@ -158,7 +158,7 @@ class HeldState:
 
 @dataclass(frozen=True)
 class Outcome:
-    """The systems' answer: landed, no write, stale or cannot be determined; the variables written."""
+    """The systems' answer: actuated, no write, stale or cannot be determined; the variables written."""
 
     kind: str
     written: tuple[str, ...] = ()
@@ -233,9 +233,9 @@ class Entry:
     payload: Mapping[str, object]
 
 
-PROVENANCES = ("landed", "observed", "reported", "deviation")
+PROVENANCES = ("actuated", "observed", "reported", "deviation")
 """What an entry's provenance may be (C-B3.2)."""
-_PROVENANCE = {"landing": "landed", "measurement": "landed", "deviation": "deviation"}
+_PROVENANCE = {"actuation": "actuated", "measurement": "actuated", "deviation": "deviation"}
 
 
 def canonical(v: object) -> object:
@@ -289,7 +289,7 @@ def entry(
     """Persist an event: its envelope and payload, the event's own payload by default.
 
     The provenance is by default observed for an event raised from an adapter's report (C-B3.2),
-    and otherwise the event kind's: landed for a landing or a measurement's landing, deviation for
+    and otherwise the event kind's: actuated for an actuation or a measurement's actuation, deviation for
     a deviation, observed otherwise. H is SHA-256 (:mod:`hashlib`) over the
     JSON serialisation of :func:`canonical` applied to every envelope field but the id and H, and
     to the payload; the id is ``"z-"`` and H's first 16 hex digits. Both come from content alone,
@@ -370,7 +370,7 @@ def decide(i: Mapping[str, object]) -> dict[str, object]:
     ``losses``, raised by loss evaluation. When intake or identify ends the action, every later
     check is reported not evaluated, a null-filled one included, whatever constant it gives. A
     permit carries the reads of every verdict, the rule check's (and so the estimate's) included,
-    and of the losses where they carry ``reads``, so that land stale-tests them all (DEP-11).
+    and of the losses where they carry ``reads``, so that actuate stale-tests them all (DEP-11).
     """
     rulings = [(check, i[port]) for port, check in _CHECKS.items()]
     if isinstance(losses := i["losses"], Ruling):

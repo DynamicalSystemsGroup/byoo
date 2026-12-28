@@ -1,6 +1,6 @@
 """FA-1's invariants for reads (WP14d-U8a; T-5 and T-7 to T-12 of ``notes/mission-2/logical/FA-1.md``).
 
-A read is a granted tool call that lands, writes nothing and moves no case (I-2); reply returns the listing only
+A read is a granted tool call that actuates, writes nothing and moves no case (I-2); reply returns the listing only
 on a permit, filtered to the permit's proposal (I-3); the listing is the actor's own (I-4); the logical run
 runs listing evaluation, so a granted read returns its rows with the values of Rel_a, and only section 4's resolution
 alone null-fills ``reply.listing`` (I-5). The class is the letters example (``logical.examples.letters``) with a
@@ -93,7 +93,7 @@ def rows_of(values):
 # I-2
 
 
-def test_logical_fa1_a_read_lands_writing_nothing_and_moving_no_case():
+def test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case():
     x = play([*TO_SIGNING, SIGN, MEASURE])
     for who, action, case in (
         ("sol", "view", "c1"),
@@ -102,7 +102,7 @@ def test_logical_fa1_a_read_lands_writing_nothing_and_moving_no_case():
     ):
         _, _, nxt, v = read(x, who, action, case)
         assert isinstance(v["decide.decision"], Permit)
-        assert v["land.answer"] == Outcome(
+        assert v["actuate.answer"] == Outcome(
             "no write", ()
         )  # the existing outcome that writes nothing
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
@@ -132,16 +132,16 @@ def test_logical_fa1_a_read_of_a_case_not_yet_opened_is_not_afforded_and_changes
 # I-2, recorded exactly when named
 
 
-def landings(entries):
-    return [z for z in entries if z.env.kind == "landing"]
+def actuations(entries):
+    return [z for z in entries if z.env.kind == "actuation"]
 
 
-def test_logical_fa1_a_rule_naming_the_landing_kind_records_it():
+def test_logical_fa1_a_rule_naming_the_actuation_kind_records_it():
     x = play(TO_SIGNING)
-    named = (LogRule("landing", "case log", ("answer", "position")),)
+    named = (LogRule("actuation", "case log", ("answer", "position")),)
     office, *_ = read(x, "sol", decl=reading(logging=named), bind=drop)
-    (z,) = office.stores["case log"]  # the read's landing and nothing else
-    assert z.env.kind == "landing" and z.env.provenance == "landed"
+    (z,) = office.stores["case log"]  # the read's actuation and nothing else
+    assert z.env.kind == "actuation" and z.env.provenance == "actuated"
     assert z.payload["answer"] == Outcome("no write", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
     assert office.store == []  # no persisting hookup bound, so nothing else is persisted
@@ -156,11 +156,11 @@ def test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_no_p
         assert not any(office.stores.values())
 
 
-def test_logical_fa1_a_persisting_hookup_records_a_reads_landing_whether_or_not_a_rule_names_it():
+def test_logical_fa1_a_persisting_hookup_records_a_reads_actuation_whether_or_not_a_rule_names_it():
     x = play(TO_SIGNING)
     office, *_ = read(x, "sol", decl=reading(logging=()), bind=keep)
-    assert len(landings(office.store)) == 1
-    assert [z.env.kind for z in office.store] == ["decision", "landing"]
+    assert len(actuations(office.store)) == 1
+    assert [z.env.kind for z in office.store] == ["decision", "actuation"]
 
 
 def test_logical_fa1_a_rule_naming_the_action_kind_of_a_read_records_that_event_alone():
@@ -321,26 +321,26 @@ def test_logical_fa1_a_reads_observation_is_its_own_rel_a_and_not_the_union_over
 # The listing is computed on the state before the resolution, and rides on any permit (FA-1 section 7)
 
 
-def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_landing():
+def test_logical_fa1_a_permitted_write_returns_the_rows_as_they_stood_before_its_actuation():
     x = play(TO_DRAFTING)
     _, binding = machine()
     _, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"))
     assert isinstance(v["decide.decision"], Permit)
-    assert v["land.answer"].kind in ("landed", "no write")
+    assert v["actuate.answer"].kind in ("actuated", "no write")
     shown = rows_of(v)
     assert shown.n == x["held"].n
     write = next(r for r in shown.rows if r.action == "write" and r.case == "c1")
     assert write.rel["σ"] == Pos("drafting")  # finish moved c1 to signing; the rows do not show it
 
 
-def test_logical_fa1_a_permit_not_landed_still_returns_the_rows():
+def test_logical_fa1_a_permit_not_actuated_still_returns_the_rows():
     x = play(TO_DRAFTING)
     _, binding = machine()
     shock = Shock(disposition="down")
     nxt, v = listing.run_with_listing(binding, x, "tok-dov", Act("finish", "c1"), shock)
     assert isinstance(v["decide.decision"], Permit)
-    assert v["land.answer"].kind == "cannot be determined"
-    assert nxt["held"].sigma == x["held"].sigma  # not landed, so no move
+    assert v["actuate.answer"].kind == "cannot be determined"
+    assert nxt["held"].sigma == x["held"].sigma  # not actuated, so no move
     assert rows_of(v) is not None and rows_of(v).rows
 
 
@@ -426,7 +426,7 @@ def test_logical_fa1_a_class_declaring_no_read_returns_the_plain_reply_on_every_
     for who, action, case, *rest in TO_SIGNING:
         x, v = ev.resolve(x, ask(who, action, case, *rest))
         assert type(v["reply.result"]).__name__ == "Reply"
-    assert components.LANDED == ("landed", "no write")
+    assert components.ACTUATED == ("actuated", "no write")
 
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
@@ -477,7 +477,7 @@ def processed_of(values):
 # T-1
 
 
-def test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance():
+def test_logical_fa1_no_processed_wire_reaches_decide_actuate_or_advance():
     from functional import byoo
 
     built = {
@@ -492,11 +492,11 @@ def test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance():
                 assert w.target.name in ("reply", "raise events"), (name, w)
             if issubclass(carried, byoo.Estimate):
                 assert w.target.name in ("rule check", "raise events"), (name, w)
-            if w.target.name in ("decide", "land", "advance"):
+            if w.target.name in ("decide", "actuate", "advance"):
                 assert not issubclass(carried, resolution.Processed | byoo.Estimate), (name, w)
     # and the resolution has no other way in: the three blocks' ports are not of those types
     blocks = {b.name: b for b in resolution.BLOCKS}
-    for n in ("decide", "land", "advance"):
+    for n in ("decide", "actuate", "advance"):
         assert not any(
             issubclass(p.type, resolution.Processed | byoo.Estimate) for p in blocks[n].inputs
         ), n
@@ -591,7 +591,7 @@ def test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_exa
             before = plain
             plain, v = ev.resolve(plain, ask(peeker, "peek", None, {"q": k}))
             assert isinstance(v["decide.decision"], Permit), (name, action)
-            assert v["land.answer"] == Outcome("no write", ())
+            assert v["actuate.answer"] == Outcome("no write", ())
             assert strip(plain) == strip(before)
             assert plain["held"].n == before["held"].n + 1
         assert strip(plain) == strip(quiet), (name, action)
@@ -689,7 +689,7 @@ def test_logical_fa1_an_event_kind_declaring_processed_carries_it_under_that_kin
 # T-6, T-7 (execute half)
 
 
-def test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case():
+def test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case():
     x = play([*TO_SIGNING, SIGN, MEASURE])
     for who, name, case, params in (
         ("sol", "consider", "c1", {"candidates": (Act("send", "c1"),)}),
@@ -699,19 +699,19 @@ def test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case():
     ):
         _, nxt, v = run_execute(x, who, name, case, params)
         assert isinstance(v["decide.decision"], Permit), name
-        assert v["land.answer"] == Outcome("no write", ())
+        assert v["actuate.answer"] == Outcome("no write", ())
         assert nxt["world"] == x["world"]  # xi+ = w(xi): no shock, no write
         assert nxt["held"].sigma == x["held"].sigma  # no case moved
         assert nxt["held"].y == x["held"].y  # y is held
         assert nxt["held"].n == x["held"].n + 1  # the base processed an action
 
 
-def test_logical_fa1_a_rule_naming_the_landing_kind_records_an_executes_landing():
+def test_logical_fa1_a_rule_naming_the_actuation_kind_records_an_executes_actuation():
     x = play(TO_SIGNING)
-    named = (LogRule("landing", "case log", ("answer", "position")),)
+    named = (LogRule("actuation", "case log", ("answer", "position")),)
     office, *_ = run_execute(x, "sol", decl=thinking(logging=named), bind=drop)
     (z,) = office.stores["case log"]
-    assert z.env.kind == "landing" and z.payload["answer"] == Outcome("no write", ())
+    assert z.env.kind == "actuation" and z.payload["answer"] == Outcome("no write", ())
     assert z.payload["position"] == x["held"].sigma["c1"]  # the case did not move
     assert office.store == []
     other = (LogRule("stage entered", "case log", ("stage",)),)
@@ -721,7 +721,7 @@ def test_logical_fa1_a_rule_naming_the_landing_kind_records_an_executes_landing(
     office, *_ = run_execute(x, "sol", decl=thinking(logging=()), bind=keep)
     assert [z.env.kind for z in office.store] == [
         "decision",
-        "landing",
+        "actuation",
     ]  # the persisting hookup records both
 
 

@@ -5,7 +5,7 @@ The custodian's :class:`Stamper` stamps each persisted entry's envelope with tha
 :class:`~functional.base.Envelope` has no time field (its index ``n`` is the time of spec 2.4), so the stamp is a
 copy of the envelope as a :class:`TimedEnvelope` (one more field) whose hash and id are recomputed over it by the
 functional hash; functional is not edited. The stamper gives the adapters an entry factory, :meth:`Stamper.entry`,
-so what lands in a store carries the time.
+so what reaches a store carries the time.
 
 A duration's canonical form is an ISO 8601 duration (``PT45S``): :func:`duration_iso` and :func:`parse_duration`.
 """
@@ -85,7 +85,7 @@ class TimedEnvelope(ex.Envelope):
 class Stamper:
     """The custodian's clock sensor, as a fitting: it stamps each entry's envelope with the time and re-hashes.
 
-    Adapters make their entries with :meth:`entry`, so the entry that lands in a store is the stamped one.
+    Adapters make their entries with :meth:`entry`, so the entry that reaches a store is the stamped one.
     :meth:`stamped` and :meth:`custodian` stamp the entries an adapter made without it (copies: the adapter's
     own store keeps what it stored). An entry already stamped is left as it is.
     """

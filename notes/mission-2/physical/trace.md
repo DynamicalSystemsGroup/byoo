@@ -24,18 +24,18 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-3` | spec 7.3 row 3 / G-11: the parameterised listing form (a row evaluated for named parameters; `unevaluated`) | carried | WP17 | boundaries.md sets the whole-listing form as the default and the parameterised form as physical and future; PD-6 finds it no adapter matter (same reads under its clause 6), so it is a component design, not a library choice |
 | `7.3-row-4` | spec 7.3 row 4: the predecessor link of an entry | settled | PD-4 | no link field is kept; no hash chain; deletion detection reopens it |
 | `7.3-row-5` | spec 7.3 row 5: the schema version and the hash's byte form | settled | PD-3 | `byooschema` `byoo.entry/1` selects the hash rule; the byte form is RFC 8785 text over a type-tagged tree |
-| `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-landing case |
+| `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case |
 | `7.3-row-7` | spec 7.3 row 7: the partition of the measurement's and refusal's events | settled | PD-4 | the `no-case` partition by date, `date=<UTC date>/no-case/` |
 | `7.3-row-8` | spec 7.3 row 8: the transport of a class's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
 | `7.3-row-9` | spec 7.3 row 9: the wire format and encoding of each wire's type | settled | PD-2 | stdlib `json` codec over a tagged layer for the 19 types that cross; PD-1 carries them in the envelope |
-| `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observe and land |
+| `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observe and actuate |
 | `7.3-row-11` | spec 7.3 row 11: observe's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
 | `7.3-row-12` | spec 7.3 row 12: the source of the metric's version | settled-logical | boundaries.md | the metric vector declares its own version; refusing an undeclared one is K-5, traced separately |
 | `7.3-row-13` | spec 7.3 row 13: the reduced resolution is the class with its instance's settings | settled-logical | boundaries.md | the class with the binding's settings; no physical content |
 | `7.3-row-14` | spec 7.3 row 14: how the surface gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
 | `metric-version-source` | boundaries.md section 7, 'The metric version's source' | settled-logical | boundaries.md | settled in the paragraph: declared by the metric vector, fingerprinted with the declarations; the refusal is K-5 |
 | `log-partition` | boundaries.md section 7, 'The log's partition': storage keys, indexes, retention | settled | PD-4 | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; the directory is the index; retention deletes whole date directories |
-| `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at landing; the permit carries their names and the values they read (see d8-permit-clock-data) |
+| `P-1` | boundaries.md section 7, P-1: clock-reading guards and the stale test | settled | PD-10 | re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data) |
 | `P-2` | boundaries.md section 7, P-2: tolerance-based staleness | settled | PD-10 | an inform-only estimate's reads stay in the permit but leave the stale test (see d8-staleness-propositions) |
 | `P-3` | boundaries.md section 7, P-3: listing reads of a stateful source | settled | PD-6 | the sensor read contract: a read starts nothing; a listing consumes nothing; `volatile` is the only exemption |
 | `P-4` | boundaries.md section 7, P-4: jobs of the hosted processors (tickets) | settled | PD-5 | `jobs.db`; `secrets.token_urlsafe(16)` tickets, bound to the case, to the actor where private; PD-1 gives the surface side |
@@ -47,7 +47,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `flag-3` | boundaries.md section 8, flag 3: listing evaluation placed at the operators' boundary | settled-logical | boundaries.md | the ACE's reading of a boundary placement; no physical content |
 | `flag-4` | boundaries.md section 8, flag 4: `held_state` assigned to the custodian's storage fitting | settled | PD-5 | `held.db`, in the custodian's state volume |
 | `flag-5` | boundaries.md section 8, flag 5: command's views and their read path | carried | WP17 | the access path is undecided (deployment.md gap 11); scope D-4 allows read actions only, so the reader is a component design |
-| `flag-6` | boundaries.md section 8, flag 6: `land.world` names two ports | settled-logical | boundaries.md | a counting convention for a logical test; no physical content |
+| `flag-6` | boundaries.md section 8, flag 6: `actuate.world` names two ports | settled-logical | boundaries.md | a counting convention for a logical test; no physical content |
 | `flag-7` | boundaries.md section 8, flag 7: the clock sensor, a fitting not a block | carried | phase-4 | its physical source is carried to phase 4 (deployment.md section 7); PD-4 and PD-5 use the bound clock's `instant()` |
 | `flag-8` | boundaries.md section 8, flag 8: the clock-guard exception (P-1) | settled | PD-10 | as P-1 |
 | `flag-9` | boundaries.md section 8, flag 9: tolerance staleness (P-2) | settled | PD-10 | as P-2 |
@@ -96,7 +96,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | Id | Raised by | Subject | Proposal |
 |---|---|---|---|
 | `d8-permit-clock-data` | PD-10 | clock-reading guards | the permit gains its clock-reading guards' names and the values they read; the permit's hash and log entry change with it |
-| `d8-staleness-propositions` | PD-10 | Proposition | spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at landing and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck |
+| `d8-staleness-propositions` | PD-10 | Proposition | spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck |
 | `d8-issuer-in-who` | PD-7, PD-3 | issuer | the issuer becomes a first-class field of `Who`; today it rides in `Who.subject` as `<iss>#<sub>` |
 | `d8-missing-token-in-trail` | PD-1, PD-7 | 401 | an absent token over HTTP is a bare 401 outside the trail, a gap against C-B5.2 and C-P4.1 |
 | `d8-count-script-exclusion` | PD-6, PD-7, PD-8 | count-script or count_core | `scripts/count_core.py` excludes the modules of an extra from the R-12 count (the chief engineer's call) |
@@ -138,7 +138,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-loss-evaluation` | loss evaluation |
 | `map:b-rule-check` | rule check |
 | `map:b-decide` | decide |
-| `map:b-land` | land |
+| `map:b-actuate` | actuate |
 | `map:b-advance` | advance |
 | `map:b-raise-events` | raise events |
 | `map:b-verbose-persistence` | verbose persistence |
@@ -222,7 +222,7 @@ trace:
     source: 'spec 7.3 row 6: the refusal type for a store that declines an append'
     disposition: settled
     pd: PD-4
-    reason: 'no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-landing case'
+    reason: 'no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case'
   - id: 7.3-row-7
     source: 'spec 7.3 row 7: the partition of the measurement''s and refusal''s events'
     disposition: settled
@@ -242,7 +242,7 @@ trace:
     source: 'spec 7.3 row 10: the form of World, a handle'
     disposition: settled
     pd: PD-6
-    reason: the adapters are the handle; the read contract keeps the dereference to observe and land
+    reason: the adapters are the handle; the read contract keeps the dereference to observe and actuate
   - id: 7.3-row-11
     source: 'spec 7.3 row 11: observe''s read set; batching and caching'
     disposition: settled
@@ -274,7 +274,7 @@ trace:
     source: 'boundaries.md section 7, P-1: clock-reading guards and the stale test'
     disposition: settled
     pd: PD-10
-    reason: re-check clock-reading guards at landing; the permit carries their names and the values they read (see d8-permit-clock-data)
+    reason: re-check clock-reading guards at actuation; the permit carries their names and the values they read (see d8-permit-clock-data)
   - id: P-2
     source: 'boundaries.md section 7, P-2: tolerance-based staleness'
     disposition: settled
@@ -332,7 +332,7 @@ trace:
     to: WP17
     reason: the access path is undecided (deployment.md gap 11); scope D-4 allows read actions only, so the reader is a component design
   - id: flag-6
-    source: 'boundaries.md section 8, flag 6: `land.world` names two ports'
+    source: 'boundaries.md section 8, flag 6: `actuate.world` names two ports'
     disposition: settled-logical
     reason: a counting convention for a logical test; no physical content
   - id: flag-7
@@ -565,7 +565,7 @@ trace:
     origin:
     - PD-10
     subject: Proposition
-    what: spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at landing and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck
+    what: spec 4.9 DEP-11 and Propositions 3 and 7a revised for the re-check at actuation and the inform-only estimate outside the stale test; placement.md section 4 and P-1, P-2 struck
   - id: d8-issuer-in-who
     origin:
     - PD-7
@@ -776,11 +776,11 @@ trace:
     traces:
     - decide
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: map:b-land
+  - id: map:b-actuate
     pd: PD-6
-    logical: land
+    logical: actuate
     traces:
-    - land
+    - actuate
   - id: map:b-advance
     pd: default
     logical: advance

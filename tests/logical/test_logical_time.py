@@ -167,8 +167,8 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     """LR-42, in one run: the clock advances, the level rises, the check-up and the deadline guard bite."""
     run = Run()
     v = run.start(deadline=120, interval=60)
-    assert v["land.answer"].kind == "landed"
-    assert v["land.answer"].written == ("deadline", "entered_at", "interval")
+    assert v["actuate.answer"].kind == "actuated"
+    assert v["actuate.answer"].written == ("deadline", "entered_at", "interval")
     assert run.plant.values()[(CASE, "entered_at")] == START  # the entering action's declared write
     assert run.x["held"].sigma[CASE].stage == "filling"
 
@@ -179,7 +179,7 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert run.x["held"].sigma[CASE].stage == "filling"  # a refusal moves no case
     run.elapse(1)  # exactly the interval: due
     v = run.do("check_up")
-    assert permitted(v) and v["land.answer"].kind == "no write"
+    assert permitted(v) and v["actuate.answer"].kind == "no write"
     assert run.x["held"].sigma[CASE].stage == "inspected"
     # the level rose by the net rate over the minute that passed: 10 + (0.5 - 0.1) * 60
     assert run.plant.values()[(CASE, "level")] == pytest.approx(34.0)
@@ -197,7 +197,7 @@ def test_the_deadline_guard_permits_the_action_before_the_deadline_and_refuses_i
     early.elapse(119)
     late.elapse(121)
     ok, no = early.do("open_valve"), late.do("open_valve")
-    assert permitted(ok) and ok["land.answer"].kind == "no write"
+    assert permitted(ok) and ok["actuate.answer"].kind == "no write"
     assert early.x["held"].sigma[CASE].stage == "draining"
     assert refusal(no) == ((("not permitted",), ("past_deadline",)),)
     assert late.x["held"].sigma[CASE].stage == "filling"
@@ -232,7 +232,7 @@ def test_the_check_up_interval_and_the_deadline_are_the_runs_to_vary():
     assert short.binding.decl is long.binding.decl is decl  # one class, bound to two clocks
 
 
-def test_entered_at_is_a_declared_domain_write_landed_by_the_stage_entry():
+def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
     decl = tk.tank()
     start = decl.action("start")
     assert "entered_at" in start.written({}) and "entered_at" in decl.scope["filling"]
@@ -245,11 +245,11 @@ def test_entered_at_is_a_declared_domain_write_landed_by_the_stage_entry():
     assert before is None
     v = run.start()
     after = run.plant.record((CASE, "entered_at"))
-    assert after[0] == run.iso(5) and "entered_at" in v["land.answer"].written
+    assert after[0] == run.iso(5) and "entered_at" in v["actuate.answer"].written
     assert datetime.fromisoformat(after[0]).utcoffset() == timedelta(hours=-5)
     assert any(
         e.kind == "entry stamped" for e in v["raise events.events"]
-    )  # E_D: a landed write of it
+    )  # E_D: an actuated write of it
 
 
 # The clock is a sensor: the class declares none.
@@ -295,7 +295,7 @@ def test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_int
     v = run.do("check_up")
     entries = (*v["verbose persistence.entries"], *v["logging pipeline.entries"])
     assert entries and run.yard.store and run.yard.stores["tank log"]
-    for z in stored(run):  # what lands in the store, not a copy of it
+    for z in stored(run):  # what reaches the store, not a copy of it
         assert datetime.fromisoformat(z.env.time).utcoffset() is not None
         assert ex.intact(z)
     for z in entries:
@@ -418,8 +418,8 @@ def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_contro
     before = run.measure()
     assert before > 0.0
     v = run.do("open_valve", params={"outflow": 0.9})
-    assert permitted(v) and v["land.answer"].kind == "landed"
-    assert v["land.answer"].written == ("outflow",)
+    assert permitted(v) and v["actuate.answer"].kind == "actuated"
+    assert v["actuate.answer"].written == ("outflow",)
     assert run.plant.values()[(CASE, "outflow")] == 0.9  # the emulated plant honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
     assert run.measure() < before  # the loss changed with the action: the tank is now emptying
@@ -435,14 +435,14 @@ def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad
     assert run.plant.values()[(CASE, "outflow")] == 0.1  # nothing written
     assert run.x["held"].sigma[CASE].stage == "filling"
     ok = run.do("open_valve", params={"outflow": 0.9})
-    assert permitted(ok) and ok["land.answer"].kind == "landed"
+    assert permitted(ok) and ok["actuate.answer"].kind == "actuated"
 
 
 def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
     run = Run()
     run.start(deadline=120)
     v = run.do("open_valve")
-    assert permitted(v) and v["land.answer"].kind == "no write"
+    assert permitted(v) and v["actuate.answer"].kind == "no write"
 
 
 def test_the_loss_oracle_is_a_pure_function_over_observed_values():

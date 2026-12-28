@@ -75,7 +75,7 @@ def measured_complete(x: ex.Belief) -> bool | None:
 
 
 def draft_sections(ctx: Mapping[str, object]) -> dict[str, object]:
-    """The sections a landed draft write names, sorted (E_D's payload)."""
+    """The sections an actuated draft write names, sorted (E_D's payload)."""
     return {"sections": tuple(sorted(ctx["draft"]))}  # type: ignore[call-overload]
 
 
@@ -152,7 +152,7 @@ def board(office: Office, decl: ClassDecl) -> components.LoopBinding:
     return components.board(
         decl,
         sensors=partial(Office.observe, own),
-        actuators=office.land,
+        actuators=office.actuate,
         processors=components.oracle_calls(office.oracles),
         custodian=components.Custodian(office.identify, office.persist, office.logging_pipeline),
     )

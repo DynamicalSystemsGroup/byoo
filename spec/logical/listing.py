@@ -207,6 +207,6 @@ def run_read(
 ) -> tuple[dict[str, object], dict[str, object]]:
     """One read through the resolution with the listing fed: a granted read returns its rows (I-5).
 
-    A read lands and writes nothing and moves no case (I-2); refused, it returns no listing (I-3).
+    A read actuates and writes nothing and moves no case (I-2); refused, it returns no listing (I-3).
     """
     return run_with_listing(binding, state, credential, Act(action, case, params or {}), shock)

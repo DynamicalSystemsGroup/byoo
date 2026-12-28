@@ -253,7 +253,7 @@ BLOCK_BOUNDARY = {
     "request": "operators",
     "disturbance input": "world",
     "observe": "world",
-    "land": "world",
+    "actuate": "world",
     "identify": "custodian",
     "oracle calls": "custodian",
     "verbose persistence": "custodian",
@@ -263,7 +263,7 @@ BOUND_KINDS = {
     "request": "unassigned",
     "disturbance input": "unassigned",
     "observe": "sensor",
-    "land": "actuator",
+    "actuate": "actuator",
     "oracle calls": "processor",
     "identify": "custodian",
     "verbose persistence": "custodian",
@@ -335,7 +335,7 @@ def test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify(
     assert not [
         w
         for w in RESOLUTION.wires
-        if w.source.name in {"request", "identify"} and w.target.name == "land"
+        if w.source.name in {"request", "identify"} and w.target.name == "actuate"
     ]
     world_ports = {
         (w.target.name, w.target_port) for w in RESOLUTION.cross if w.target.name != "intake"
@@ -354,15 +354,15 @@ def test_o5_reply_processed_is_fed_by_loss_evaluation_alone_and_decide_takes_no_
     assert holders(resolution.Processed) == {"loss evaluation", "raise events", "reply"}
 
 
-def test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement():
+def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement():
     for w in RESOLUTION.wires:
         if issubclass(w.source_type, (byoo.Estimate, resolution.Processed)):
-            assert w.target.name not in {"decide", "land", "advance", "observe"}, ends(w)
+            assert w.target.name not in {"decide", "actuate", "advance", "observe"}, ends(w)
     assert not [
         w
         for w in RESOLUTION.wires
         if w.source.name in {"loss evaluation", "oracle calls"}
-        and w.target.name in {"observe", "land"}
+        and w.target.name in {"observe", "actuate"}
     ]
     assert {w.target.name for w in out_of("loss evaluation")} == {
         "rule check",
@@ -372,19 +372,19 @@ def test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a
     }
 
 
-def test_w1_only_observe_and_land_have_a_world_port():
-    assert holders(byoo.World) == {"observe", "land"}
+def test_w1_only_observe_and_actuate_have_a_world_port():
+    assert holders(byoo.World) == {"observe", "actuate"}
 
 
-def test_w2_the_disturbance_enters_land_alone():
+def test_w2_the_disturbance_enters_actuate_alone():
     assert [ends(w)[:4] for w in out_of("disturbance input")] == [
-        ("disturbance input", "disturbance", "land", "disturbance")
+        ("disturbance input", "disturbance", "actuate", "disturbance")
     ]
 
 
-def test_w3_land_is_reached_by_a_decision_from_decide_alone():
+def test_w3_actuate_is_reached_by_a_decision_from_decide_alone():
     assert [
-        (w.source.name, w.source_port) for w in into("land") if w.target_port == "decision"
+        (w.source.name, w.source_port) for w in into("actuate") if w.target_port == "decision"
     ] == [("decide", "decision")]
     assert [
         b.name
@@ -407,7 +407,7 @@ def test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_fe
     for w in (*RESOLUTION.wires, *RESOLUTION.cross):
         if roles[w.source.name] is Role.CONTROL:
             assert roles[w.target.name] is Role.CONTROL, ends(w)
-    assert {w.source.name for w in into("reply")} == {"decide", "land", "loss evaluation"}
+    assert {w.source.name for w in into("reply")} == {"decide", "actuate", "loss evaluation"}
     for b in RESOLUTION.blocks:
         assert not any(p.type is byoo.Entries for p in b.inputs)
 

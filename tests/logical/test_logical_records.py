@@ -82,7 +82,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "O-6": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement",
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
         CORE + "test_w5_only_advance_outputs_the_held_state_and_observe_last_feeds_only_a_check",
     ],
     "O-7": [
@@ -91,12 +91,12 @@ NEVER: dict[str, list[str]] = {
         HERE
         + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
-    "WB-1": [CORE + "test_w1_only_observe_and_land_have_a_world_port"],
-    "WB-2": [CORE + "test_w2_the_disturbance_enters_land_alone"],
-    "WB-3": [CORE + "test_w3_land_is_reached_by_a_decision_from_decide_alone"],
+    "WB-1": [CORE + "test_w1_only_observe_and_actuate_have_a_world_port"],
+    "WB-2": [CORE + "test_w2_the_disturbance_enters_actuate_alone"],
+    "WB-3": [CORE + "test_w3_actuate_is_reached_by_a_decision_from_decide_alone"],
     "WB-4": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement"
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement"
     ],
     "WB-5": [
         CORE + "test_w5_only_advance_outputs_the_held_state_and_observe_last_feeds_only_a_check"
@@ -104,7 +104,7 @@ NEVER: dict[str, list[str]] = {
     "WB-6": [
         CORE + "test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify",
         HERE
-        + "test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_observe_by_its_verdict_alone",
+        + "test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone",
     ],
     "C-1": [
         CORE + "test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify",
@@ -147,7 +147,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "K-4": [
         CORE
-        + "test_o6_w4_k4_no_prediction_reaches_decide_land_or_advance_or_the_world_as_a_measurement",
+        + "test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement",
         EXPECTED
         + "test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_asks_it",
     ],
@@ -211,10 +211,10 @@ def out_of(name):
     return [w for w in (*RESOLUTION.wires, *RESOLUTION.cross) if w.source.name == name]
 
 
-def test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_observe_by_its_verdict_alone():
+def test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone():
     """LR-10: request joins neither; identify joins observe only by the verdict, which orders and carries no value."""
-    assert not [w for w in out_of("request") if w.target.name in {"land", "observe"}]
-    assert not [w for w in out_of("identify") if w.target.name == "land"]
+    assert not [w for w in out_of("request") if w.target.name in {"actuate", "observe"}]
+    assert not [w for w in out_of("identify") if w.target.name == "actuate"]
     (verdict,) = [w for w in out_of("identify") if w.target.name == "observe"]
     assert (verdict.source_port, verdict.target_port) == ("verdict", "after")
     assert issubclass(verdict.source_type, byoo.Verdict)
@@ -413,7 +413,7 @@ def test_each_envelope_names_the_versions_in_force_it_was_given_the_classs_versi
 def test_the_envelope_carries_what_it_is_given_and_not_a_version_of_its_own():
     from functional import base as ex
 
-    e = ex.Event("landing", "c1", 0, None, None, {}, False)
+    e = ex.Event("actuation", "c1", 0, None, None, {}, False)
     assert ex.entry(e, versions={"p": "2"}).env.versions == {"p": "2"}
     assert ex.entry(e).env.versions == {}
 

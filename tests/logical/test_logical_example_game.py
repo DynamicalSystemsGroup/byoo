@@ -202,15 +202,15 @@ def test_the_reduced_queries_carry_the_base_form_and_the_same_oracle_values():
 
 
 @pytest.mark.parametrize("move", [("ana", "take", "c1"), ("cy", "a_y")])
-def test_an_outside_change_between_the_checks_and_landing_makes_the_move_stale_on_both(move):
+def test_an_outside_change_between_the_checks_and_actuation_makes_the_move_stale_on_both(move):
     old, new = make()
     a, b = Evaluator(old.binding(), **BASE_OLD), Evaluator(new.binding(), **BASE)
-    x = g.x0()  # a record the move read changes in the state it lands on
+    x = g.x0()  # a record the move read changes in the state it actuates on
     other, _ = a.resolve(x, ask("cy", "a_y", None, shock=Shock({("c1", "defects"): 5})))
     _, vx = a.resolve(x, ask(*move), late=other)
     _, vy = b.resolve(x, ask(*move), late=other)
     same(vx, vy, move)
-    assert vy["land.answer"].kind == "stale"
+    assert vy["actuate.answer"].kind == "stale"
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
@@ -270,7 +270,7 @@ def test_marden_s_condition_and_the_reachable_states_agree_on_both_bindings(redu
     assert list(g.marden(new, states, law)) == list(g.marden(old, states, law)) != []
 
 
-def test_the_expected_reduction_counts_only_landed_estimates_on_the_reduced_run(reduced):
+def test_the_expected_reduction_counts_only_actuated_estimates_on_the_reduced_run(reduced):
     floor = Reduced()
     ev, x = Evaluator(floor.binding(), **BASE), g.x0()
     for who, action, *rest in [*REDUCTION[:3], ("bo", "submit", "c2"), ("cy", "a_y")]:
@@ -294,7 +294,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     gains = set()
     for u in menu[:-3]:
         _, out = b.resolve(x, g.ask("ana", u))
-        if out["land.answer"] and out["land.answer"].kind in g.LANDED:
+        if out["actuate.answer"] and out["actuate.answer"].kind in g.ACTUATED:
             gains.add(g.potential(out["loss evaluation.estimate"].delta))
     assert gains == {-2, -1, 0}
 

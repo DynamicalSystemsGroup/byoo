@@ -135,7 +135,7 @@ def board(floor: Floor, decl: ClassDecl) -> components.LoopBinding:
     return components.board(
         decl,
         sensors=floor.observe,
-        actuators=floor.land,
+        actuators=floor.actuate,
         processors=components.oracle_calls(ORACLES),
         custodian=components.Custodian(floor.identify, floor.persist),
     )

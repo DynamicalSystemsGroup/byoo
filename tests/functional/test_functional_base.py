@@ -91,7 +91,7 @@ TAMPERS = {
     "actor": ex.Who("ben"),
     "roles": frozenset(),
     "versions": {"metric": "2"},
-    "kind": "landing",
+    "kind": "actuation",
     "provenance": "reported",
 }
 
@@ -120,7 +120,7 @@ def test_h_ignores_dict_and_set_order_and_tells_kinds_apart():
 
 
 def test_the_provenance_follows_the_kind_and_is_one_of_four():
-    assert ex.entry(replace(E, kind="landing")).env.provenance == "landed"
+    assert ex.entry(replace(E, kind="actuation")).env.provenance == "actuated"
     assert ex.entry(E).env.provenance == "observed"
     with pytest.raises(ValueError, match="provenance"):  # planted: an undeclared provenance
         ex.entry(E, provenance="byoo")
@@ -165,7 +165,7 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
         (),
         (),
         (report,),
-    ]  # observe reports it on W-53 the resolution after it landed
+    ]  # observe reports it on W-53 the resolution after it actuated
     (z,) = [
         z for z in loud.store if z.env.kind == report.kind
     ]  # the persisting hookup keeps it whole
@@ -183,12 +183,16 @@ def test_an_event_raised_from_an_adapter_s_report_is_persisted_as_observed():
     (e,) = ex.reported((ex.Report("request amended", "c1", {"request": "r"}),), 3)
     assert ex.entry(e).env.provenance == "observed"  # C-B3.2: an adapter observed it, not R-8's
     assert ex.entry(e, {"request": "r", "seen": 1}).env.provenance == "observed"
-    (clash,) = ex.reported((ex.Report("landing", "c1"),), 3)  # an E_D kind named as a base kind
+    (clash,) = ex.reported((ex.Report("actuation", "c1"),), 3)  # an E_D kind named as a base kind
     assert ex.entry(clash).env.provenance == "observed"
-    same = Event(clash.kind, clash.case, clash.n, None, None, clash.payload)  # the base's landing
-    assert ex.entry(same).env.provenance == "landed" and same != clash
+    same = Event(clash.kind, clash.case, clash.n, None, None, clash.payload)  # the base's actuation
+    assert ex.entry(same).env.provenance == "actuated" and same != clash
     assert ex.entry(e, provenance="reported").env.provenance == "reported"  # an explicit one wins
-    for kind, want in [("landing", "landed"), ("measurement", "landed"), ("decision", "observed")]:
+    for kind, want in [
+        ("actuation", "actuated"),
+        ("measurement", "actuated"),
+        ("decision", "observed"),
+    ]:
         assert ex.entry(replace(E, kind=kind)).env.provenance == want
     assert ex.entry(E) == ex.entry(E, E.payload)  # unchanged for every other event
 
@@ -246,8 +250,8 @@ MEASURERS = {
 def test_every_class_with_a_measurement_raises_its_decision_and_one_measurement_event(name):
     instance, x0, who = MEASURERS[name]
     after, out = Evaluator(instance().binding(), **BASE).resolve(x0, _ask(who, "a_y", None))
-    events, o = out["raise events.events"], out["land.answer"]
-    assert [e.kind for e in events] == ["decision", "measurement"]  # no landing event (spec 2.4)
+    events, o = out["raise events.events"], out["actuate.answer"]
+    assert [e.kind for e in events] == ["decision", "measurement"]  # no actuation event (spec 2.4)
     (m,) = events[1:]
     assert m.case is None and m.payload == {"answer": o, "y": after["held"].y}  # y⁺
 

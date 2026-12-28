@@ -1,7 +1,7 @@
-"""The emulated world as a thing in itself: the plant, its disturbance, a sensor's view, the actuator's land.
+"""The emulated world as a thing in itself: the plant, its disturbance, a sensor's view, the actuator's actuate.
 
 What each test asserts is of ``support.world`` alone (the plant's records and tokens, the disturbance it supplies,
-a sensor reading through a view, ``land`` against the plant, a plant that departs from the declared writes, and the
+a sensor reading through a view, ``actuate`` against the plant, a plant that departs from the declared writes, and the
 world's drift and departure by default). No test here binds, observes or lists: those are the seam's, in
 ``tests/logical/test_logical_binding.py``.
 """
@@ -14,7 +14,7 @@ from logical.examples import sensing as ls
 from logical.examples import tuning as tu
 
 from support.faults import Bias
-from support.harness import land, permit
+from support.harness import actuate, permit
 from support.world import NOT_WRITTEN, Actuator, Plant, Sensor, emulated_world
 
 KEY = (tu.CASE, "setting")
@@ -62,7 +62,7 @@ def test_the_plant_advances_by_the_dynamics_its_test_supplies_and_outside_change
     assert over.change == {("c1", "level"): 50.0}
 
 
-def test_writes_land_as_declared_by_default_and_a_deviation_departs_from_them():
+def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them():
     plant = Plant({("c1", "x"): 1})
     plant.write("c1", {"x": 2, "y": 3})
     assert plant.values() == {("c1", "x"): 2, ("c1", "y"): 3}
@@ -105,7 +105,7 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
     truth = values[-1]
     assert a.read(("c1", "reading_a"), 0).value == truth  # the others keep the truth
     assert b.read(("c1", "reading_b"), 0).value == truth + 2.0  # the faulted one alone is off
-    world.write("c1", {"level": 50.0})  # the declared write: landed as another number
+    world.write("c1", {"level": 50.0})  # the declared write: actuated as another number
     assert world.values()[("c1", "level")] != 50.0
     assert abs(world.values()[("c1", "level")] - 50.0) <= 50.0 * 0.05
     still = Plant({("c1", "level"): 10.0})  # Plant itself stays exact
@@ -114,48 +114,50 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
     assert still.values()[("c1", "level")] == 50.0
 
 
-# The actuator, land bound to the plant.
+# The actuator, actuate bound to the plant.
 
 
-def test_land_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
+def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
     plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
-    ok = land(act, permit(tokens={("c1", "reading_a"): 1}))
-    assert ok["answer"] == Outcome("landed", ("accepted",))
+    ok = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
+    assert ok["answer"] == Outcome("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 12.0
-    stale = land(act, permit(tokens={("c1", "reading_a"): 9}))
+    stale = actuate(act, permit(tokens={("c1", "reading_a"): 9}))
     assert stale["answer"] == Outcome("stale")
-    moved = land(act, permit(positions={"c1": Pos("corroborating")}))
+    moved = actuate(act, permit(positions={"c1": Pos("corroborating")}))
     assert moved["answer"] == Outcome("stale")
-    indexed = land(act, permit(index={"y": 3}), held=HeldState({"c1": Pos("monitoring")}, None, 5))
+    indexed = actuate(
+        act, permit(index={"y": 3}), held=HeldState({"c1": Pos("monitoring")}, None, 5)
+    )
     assert indexed["answer"] == Outcome("stale")
-    assert land(act, permit("flag"))["answer"] == Outcome("no write")  # flag writes nothing
+    assert actuate(act, permit("flag"))["answer"] == Outcome("no write")  # flag writes nothing
 
 
-def test_land_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world():
+def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world():
     plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
-    out = land(
+    out = actuate(
         act, permit(tokens={("c1", "reading_a"): 1}), shock=Shock({("c1", "reading_a"): 40.0})
     )
     assert out["answer"] == Outcome("stale")  # the change moved the token the permit relied on
     assert out["world"] == plant.snapshot() and plant.values()[("c1", "reading_a")] == 40.0
-    nope = land(act, permit(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
+    nope = actuate(act, permit(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
     assert nope["answer"] == Outcome("cannot be determined")
     assert (
         plant.values()[("c1", "accepted")] == 1.0
-    )  # outside change lands even when the systems are silent
-    assert land(act, ex.Refusal(None, ()))["answer"] is None
+    )  # outside change arrives even when the systems are silent
+    assert actuate(act, ex.Refusal(None, ()))["answer"] is None
 
 
-def test_the_actuator_reports_landed_while_a_departing_plant_holds_another_value():
+def test_the_actuator_reports_actuated_while_a_departing_plant_holds_another_value():
     plant = Plant(
         {("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0},
         deviation=lambda key, declared, current: current,  # the plant never takes the write
     )
     act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
-    out = land(act, permit(tokens={("c1", "reading_a"): 1}))
-    assert out["answer"] == Outcome("landed", ("accepted",))
+    out = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
+    assert out["answer"] == Outcome("actuated", ("accepted",))
     assert plant.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
 
 

@@ -32,7 +32,7 @@ HELD_BY = ("worker", "reviewer")
 
 @dataclass
 class QueueFloor(g.Floor):
-    """The functional floor, told that an execute lands no write (its systems have no effect for it)."""
+    """The functional floor, told that an execute actuates no write (its systems have no effect for it)."""
 
     def effect(self, u):
         return {} if u.action in EXECUTES else super().effect(u)
@@ -78,7 +78,7 @@ def cases(x):
 
 
 def formula(x, act, nu=None):
-    """L-hat and Delta by spec 2.3: the oracles on the belief as if ``act`` had landed, less the oracles now."""
+    """L-hat and Delta by spec 2.3: the oracles on the belief as if ``act`` had actuated, less the oracles now."""
     now = cases(x)
     then = {c: dict(v) for c, v in now.items()}
     then[act.case]["σ"] = lx.tau(act.action, now[act.case]["σ"], act.params)
@@ -271,9 +271,9 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
         v
     )  # W-55: the persisting hookup records it whole
     assert decision.payload["estimate"] is None
-    # and no wire takes it to decide, land or advance: the verdict and the world are those of no result
+    # and no wire takes it to decide, actuate or advance: the verdict and the world are those of no result
     assert isinstance(v["decide.decision"], Permit)
-    assert v["land.answer"] == fx.Outcome("no write", ())
+    assert v["actuate.answer"] == fx.Outcome("no write", ())
 
 
 def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
@@ -367,7 +367,7 @@ def test_logical_fa1_a_long_running_processor_holds_its_job_and_a_later_execute_
         assert done.value == analysis(seed)
     x, v = run(ev, x, "collect", job="job-none")
     assert processed(v).findings[0].value == "unknown job"
-    # byoo stores no job result: the state is a function of the landed writes alone
+    # byoo stores no job result: the state is a function of the actuated writes alone
     assert set(x) == {"world", "held"} and x["world"] == g.x0()["world"]
     assert x["held"].sigma == g.x0()["held"].sigma and x["held"].y is None
 

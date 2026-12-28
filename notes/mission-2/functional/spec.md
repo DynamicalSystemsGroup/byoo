@@ -383,7 +383,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 | 4. Two checks, in either order | role check; state check, the first stage | section 4.2 | no | C-B5.7, C-B5.8 |
 | 5. Estimate, the second stage | loss inputs, oracle calls, loss evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
 | 6. Decide | decide | every verdict; the measurement's losses | not a check | C-B5.11 |
-| 7. Land | land, advance | the permit, the disturbances and the state | refuses only as stale or cannot be determined | C-B5.14 to C-B5.16 |
+| 7. Actuate | actuate, advance | the permit, the disturbances and the state | refuses only as stale or cannot be determined | C-B5.14 to C-B5.16 |
 | 8. Record | raise events, verbose persistence, logging rules, logging pipeline, reply | the step's outcome | not a check | section 2.4; DEP-12 |
 
 The order is the wiring's own: each stage reads an output of the stage before it. Three wires carry only a verdict, to fix the order where no data would. W-3 runs identify after intake. W-13 runs observe after identify, so that no system is read before identity passes. W-24 runs the estimate after the first stage, so that no oracle is called for a proposal the first stage refused. No wire joins the role check to the estimate: the estimate need not wait for it (C-B5.10).
@@ -417,7 +417,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | loss evaluation | Policy | concrete | `raw: RawLosses` | `estimate: Estimate`; `losses: Losses` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each loss reported against its $\varepsilon_i$; `losses` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
 | rule check | Policy | concrete | `proposal: Proposal`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it permits | CON-16; C-K4.3; C-P3.5 |
 | decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `losses: Losses` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
-| land | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
+| actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
 | advance | Mechanism | concrete | `decision: Decision`; `answer: Answer`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
 | raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `answer: Answer`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observe's reports | never null | CON-18, CON-20; C-B3 |
 | verbose persistence | ControlAction | bound | `events: Events` | `entries: Entries` | the instance's persisting hookup and $\mathcal S_\chi$ | dropped while no persisting hookup is bound | CON-21 |
@@ -511,14 +511,14 @@ The wiring rules:
 | W-30 | `loss evaluation.losses` | `decide.losses` | Losses | always |
 | W-31 | `loss evaluation.estimate` | `raise events.estimate` | Estimate | always |
 | W-32 | `rule check.verdict` | `decide.rule` | Verdict | always |
-| W-33 | `decide.decision` | `land.decision` | Decision | always |
+| W-33 | `decide.decision` | `actuate.decision` | Decision | always |
 | W-34 | `decide.decision` | `advance.decision` | Decision | always |
 | W-35 | `decide.decision` | `raise events.decision` | Decision | always |
 | W-36 | `decide.decision` | `reply.decision` | Decision | always |
-| W-37 | `disturbance input.disturbance` | `land.disturbance` | Disturbance | always |
-| W-38 | `land.answer` | `advance.answer` | Answer | always |
-| W-39 | `land.answer` | `raise events.answer` | Answer | always |
-| W-40 | `land.answer` | `reply.answer` | Answer | always |
+| W-37 | `disturbance input.disturbance` | `actuate.disturbance` | Disturbance | always |
+| W-38 | `actuate.answer` | `advance.answer` | Answer | always |
+| W-39 | `actuate.answer` | `raise events.answer` | Answer | always |
+| W-40 | `actuate.answer` | `reply.answer` | Answer | always |
 | W-41 | `advance.held` | `raise events.held_after` | Held | always |
 | W-42 | `raise events.events` | `verbose persistence.events` | Events | with its target |
 | W-43 | `raise events.events` | `logging rules.events` | Events | with its target |
@@ -533,11 +533,11 @@ The step has 47 wires inside it: 36 in every class, eight with a coupling (W-17,
 
 | Id | Name | Source port | Target port | Type |
 |---|---|---|---|---|
-| W-47 | world | `land.world` | `observe.world` | World |
-| W-48 | world | `land.world` | `land.world` | World |
+| W-47 | world | `actuate.world` | `observe.world` | World |
+| W-48 | world | `actuate.world` | `actuate.world` | World |
 | W-49 | held | `advance.held` | `intake.held` | Held |
 | W-50 | held | `advance.held` | `observe.held` | Held |
-| W-51 | held | `advance.held` | `land.held` | Held |
+| W-51 | held | `advance.held` | `actuate.held` | Held |
 | W-52 | held | `advance.held` | `advance.held` | Held |
 
 Together they carry $x_{n+1} = (\xi_{n+1}, \sigma_{n+1}, y_{n+1})$, with the held index, into the next step: the temporal loop on $X$. The world loop is the systems', and only bound blocks read it; the held loop is the instance's (section 1.2).
@@ -573,7 +573,7 @@ The measurement $a_y$ is a proposal like any other (section 2.3). It takes the s
 | oracle calls, loss evaluation | $L(\hat x)$ on `losses`, or malformed oracle output, or cannot be determined, which decide reports; none on `estimate` |
 | rule check | permits, since $a_y \notin \operatorname{dom}(\mathrm{rule})$ |
 | decide | the permit carries $L(\hat x)$ and the reads |
-| land | the stale test on those reads; no write, so $\xi^{+} = w(\xi)$; the answer is landed |
+| actuate | the stale test on those reads; no write, so $\xi^{+} = w(\xi)$; the answer is landed |
 | advance | $y^{+} = (L(\hat x), n)$; no position moves |
 | raise events | a measurement event, of a kind in $E_B$, belonging to no case, carrying $y^{+}$ |
 
@@ -591,7 +591,7 @@ Departure DEP-20. Mission R-9, F-B32 and C-B3.7 partition every logged event by 
 | not afforded; not permitted, by a MUST or MUST NOT guard or a write beyond the scope; cannot be determined, including a position the instance cannot establish | state check | no | C-B5.9, C-B5.12, C-B5.16 |
 | improvement rule broken | rule check | no | C-B5.10 |
 | malformed oracle output; cannot be determined; code failure | loss evaluation, from the oracle calls | no | C-B5.10; F-B29 |
-| stale; cannot be determined; writes already landed stand (1.4, 4.9) | land | after the decision | C-B5.14 |
+| stale; cannot be determined; writes already landed stand (1.4, 4.9) | actuate | after the decision | C-B5.14 |
 
 Each check returns a Verdict. Decide permits only if every check that ran permits. Otherwise $d$ is the set of refusals in the fixed order intake, identify, role check, state check, rule check, then the losses' refusal, with each stage that did not run named as not evaluated, with the reason, a folded constant check included, and a rule check whose estimate never arrived because an earlier check refused (C-B5.11). Warnings travel with a permit. A refusal names the check, the kinds and the declared names, never a value or the credential (C-B5.6; C-B4.4). A refusal at land leaves $\sigma$ and $y$ as they were, and $\xi^{+} = w(\xi)$, with any writes already landed standing (sections 1.4 and 4.9). A declared outcome, deferred, staged or compensated, is not a refusal (C-B5.15). The result reply returns is $d$ with the answer.
 
@@ -606,7 +606,7 @@ The minimal class declares only the domain, the process and C-K2 (section 2.1). 
 - null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (permit, for every verified actor); loss inputs, oracle calls and loss evaluation (none, since $m = 0$); rule check (permit);
 - removed: W-17, W-20, W-25, W-26 and W-29, the wires of the null couplings C-K1, C-K3 and C-K4; W-43 to W-46, with the dropped logging blocks; and W-42 while no persisting hookup is bound.
 
-No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, land, advance, raise events and reply, with verbose persistence while a persisting hookup is bound. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-42 while a persisting hookup is bound, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
+No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, actuate, advance, raise events and reply, with verbose persistence while a persisting hookup is bound. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-42 while a persisting hookup is bound, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
 
 ### 4.9 The trajectory and interleaving
 
@@ -620,7 +620,7 @@ Proposition 3. Take an execution in which the checks and landings of several pro
 
 Proof. Order the landed proposals by landing. A proposal lands only if what its checks and estimate read is unchanged at landing. So its checks, evaluated at landing, read the same arguments and give the same verdicts: each check is a function of its input wires alone (Proposition 2's argument). Refused proposals move neither $\sigma$ nor $y$, and change $\xi$ only by outside change, which a declared outcome's change joins by premise. $\square$
 
-The index $n$ is fixed at landing (section 1.4), so the measured losses follow landing order. A run of two interleaved landings against their serial run checks it (`test_example_minimal.py::test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_landed_proposals`).
+The index $n$ is fixed at landing (section 1.4), so the measured losses follow landing order. A run of two interleaved landings against their serial run checks it (`test_example_minimal.py::test_proposition_3_two_interleaved_actuations_match_the_serial_run_of_the_actuated_proposals`).
 
 Departure DEP-11. The stale test of C-B5.14 asks that the case's position and each observed token still hold at landing. Here it asks the same of every position and of the measurement index a check or the estimate read, and compares the tokens after the step's outside change, $w(\xi)$, so that an outside change after the reads refuses the action as stale and is never overwritten (F-B23). A condition or loss may read any case's position (DEP-5, DEP-6; 10:23), and a condition may read $\mathrm{idx}(y)$ (10:26). Without the wider test, Proposition 3 fails for such classes.
 
@@ -671,8 +671,8 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic | | loss evaluation | `losses` |
 | N-17 | the rule verdict | deterministic | | rule check | `verdict` |
 | N-18 | $d_n$ | deterministic | | decide | `decision` |
-| N-19 | $o_n$ | deterministic | | land | `answer` |
-| N-20 | $\xi_{n+1}$ | deterministic | | land | `world` |
+| N-19 | $o_n$ | deterministic | | actuate | `answer` |
+| N-20 | $\xi_{n+1}$ | deterministic | | actuate | `world` |
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic | | advance | `held` |
 | N-22 | $\mathcal E_n$ | deterministic | | raise events | `events` |
 | N-23 | the verbose entries | deterministic | | verbose persistence | `entries` |
@@ -698,7 +698,7 @@ In section 4's step, request is a BoundaryAction with no inputs. The agents are 
 | Id | Source port | Target port | Type |
 |---|---|---|---|
 | CL-1 | `advance.held`, index $n'-1$ | `listing evaluation.held`, index $n'$ | Held |
-| CL-2 | `land.world`, index $n'-1$ | `listing evaluation.world`, index $n'$ | World |
+| CL-2 | `actuate.world`, index $n'-1$ | `listing evaluation.world`, index $n'$ | World |
 | CL-3 | `listing evaluation.listing`, index $n'$, actor $\alpha$ | `request.listing_α`, index $n \ge n'$ | Listing |
 | CL-4 | `reply.result`, index $n''$ with $\psi_{n''} = \alpha$ | `request.result_α`, index $n > n''$ | Result |
 

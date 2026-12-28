@@ -9,7 +9,7 @@ The class, :class:`Eligibility`, declares:
   - ``cases``: a fixed mapping of applicants to their facts, age and income;
   - ``changed``, derived (K^der, with in = {draft, released, cases}): the set of applicants whose
     eligibility differs under the draft and the released version. The systems compute it behind
-    land, and no action writes it.
+    actuate, and no action writes it.
 
   K_ext = ∅; Υ_D undeclared. DW is Wr below, each write to one case's variable, with no
   consistency scope beyond it and no refused-confirm outcome;
@@ -41,11 +41,11 @@ The class, :class:`Eligibility`, declares:
 - the tolerance and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
   raises the loss is refused; there is no ν. Constructing the class with a rule of any form but
   elementwise or inform only raises an error;
-- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: no kind is declared,
+- E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one. An outside change the adapters reported would raise one event, but K_ext
   is empty and they report none;
-- E_B, as spec 2.4 lists them: refusals, decisions, landings and the measurement. Raise
-  events here raises decision, landing, measurement and refusal events. Each check's verdict and
+- E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
+  events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - no logging part: logging rules and the logging pipeline are dropped (spec 4.8);
 - couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
@@ -56,12 +56,12 @@ The instance, :class:`Board`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
   oto, with none;
-- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
-  - the systems recompute ``changed`` behind land;
+- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+  - the systems recompute ``changed`` behind actuate;
   - observe reads what K_φ and β name: for ``a_y`` and ``amend``, every held case. An absent record
     reads as none with token 0;
   - Aff_S: the systems do not afford an ``amend`` without a draft, and observe reports that;
-  - land stale-tests the positions, tokens and measurement index read;
+  - actuate stale-tests the positions, tokens and measurement index read;
 - the oracle;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``), the only record. Each entry's versions in force map ``policy amendment`` to ``1``.
@@ -71,7 +71,7 @@ and no draft.
 
 Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
 stale test does not cover the value δ applies (spec 1.4). The instance assumes the draft is
-unchanged between the checks and landing: K_ext is empty, and amend is not afforded at review.
+unchanged between the checks and actuation: K_ext is empty, and amend is not afforded at review.
 Everything is synthetic.
 """
 
@@ -308,7 +308,7 @@ class Eligibility:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["answer"], i["held"]
         sigma, y = dict(held.sigma), held.y
-        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             if u.action == A_Y:
                 y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
@@ -322,11 +322,11 @@ class Eligibility:
         u = d.proposal
         case = u.case if u else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("landed", "no write") and u.action == A_Y:
+        if o is not None and o.kind in ("actuated", "no write") and u.action == A_Y:
             events.append(Event("measurement", None, *who, {"answer": o, "y": after.y}))
-        elif o is not None and o.kind in ("landed", "no write"):
+        elif o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
-            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
+            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
         elif isinstance(d, ex.Refusal) or o is not None:
@@ -427,7 +427,7 @@ class Board:
         as_if = None if q.as_if is None else (self.oracle(q.as_if[0]),)
         return {"raw": Raw((self.oracle(q.now[0]),), as_if, q.reads)}
 
-    def land(self, i: Mapping) -> dict:
+    def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
@@ -443,9 +443,9 @@ class Board:
             _put(world, (u.case, "draft"), u.params["draft"])
         elif u.action == "release":  # δ: the released marker moves to the draft
             _put(world, (u.case, "released"), world[(u.case, "draft")][0])
-        derive(world)  # the derived variable, behind land
+        derive(world)  # the derived variable, behind actuate
         written = tuple(sorted(WR.get(u.action, ())))
-        kind = "landed" if written or u.action == A_Y else "no write"
+        kind = "actuated" if written or u.action == A_Y else "no write"
         return {"answer": Outcome(kind, written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
@@ -456,7 +456,7 @@ class Board:
     def binding(self) -> Binding:
         """The instance's binding: no logging pipeline, since the class has no logging part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

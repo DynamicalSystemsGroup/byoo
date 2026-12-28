@@ -69,16 +69,16 @@ Each check is a test in `tests/logical/`, named `test_logical_fa1_*`. The units 
 
 No processor result is written as a measurement or observation, and only $a_y$ writes $y$. Results reach decisions through declared checks (as the rule reads $\Delta$) and the operators (listing, execute results, CL-4); W-55 records them.
 
-- T-1 `test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance`: on the built step, no wire typed Processed or Estimate targets decide, land or advance (structural, as FR-28's wiring).
+- T-1 `test_logical_fa1_no_processed_wire_reaches_decide_actuate_or_advance`: on the built step, no wire typed Processed or Estimate targets decide, land or advance (structural, as FR-28's wiring).
 - T-2 `test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_letters` and `test_logical_fa1_an_execute_never_writes_y_or_the_domain_in_each_reduced_example`: after any execute or considering, in each reduced example, $y$, $\xi$ and $\sigma$ are those of a run with no such call, except the step index and the record.
 - T-3 `test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check`: a declared rule that reads $\Delta$ changes decide's verdict; with no such rule, the same execute changes no verdict.
 - T-4 `test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound`: a logging rule naming the decision kind, or verbose persistence (a persisting hookup bound), persists the Processed that informed the action (CON-20); neither, nothing is persisted.
 
 ### I-2. A read, and *(default)* an execute, lands but writes nothing and moves no case; a rule naming its landing's kind records it
 
-- T-5 `test_logical_fa1_a_read_lands_writing_nothing_and_moving_no_case`: a granted read gives answer "no write", $\xi^{+} = w(\xi)$, $\sigma$ and $y$ unchanged.
-- T-6 `test_logical_fa1_an_execute_lands_writing_nothing_and_moving_no_case`: the same for an execute.
-- T-7 `test_logical_fa1_a_rule_naming_the_landing_kind_records_it`: with a logging rule naming the landing kind of a read or execute, its landing event is persisted; without one and with no persisting hookup bound, none (spec 2.4).
+- T-5 `test_logical_fa1_a_read_actuates_writing_nothing_and_moving_no_case`: a granted read gives answer "no write", $\xi^{+} = w(\xi)$, $\sigma$ and $y$ unchanged.
+- T-6 `test_logical_fa1_an_execute_actuates_writing_nothing_and_moving_no_case`: the same for an execute.
+- T-7 `test_logical_fa1_a_rule_naming_the_actuation_kind_records_it`: with a logging rule naming the landing kind of a read or execute, its landing event is persisted; without one and with no persisting hookup bound, none (spec 2.4).
 
 ### I-3. Reply returns a listing or an execute's result, ruling included, only on a permit, filtered to the permit's proposal
 
@@ -100,7 +100,7 @@ No processor result is written as a measurement or observation, and only $a_y$ w
 - T-14 `test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute`: W-54 and W-55 are present in every class with a metric part or an execute, and absent only when both are null; W-25 and W-26 present with an execute even where C-K4's binding and C-K3 are null, and absent in the minimal class.
 - T-15 `test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check`: Processed and Listing abstract; the widened OracleInputs, RawLosses, listing rows and Result keep their tiers; a block uses no type of a tier farther out.
 - T-16 `test_logical_fa1_considering_one_candidate_returns_its_estimate_alone` and `test_logical_fa1_considering_several_returns_one_finding_per_candidate_in_order`: considering one or several candidates returns $\hat L$ and $\Delta$ as the step computes them under a rule, and by spec 2.3's formula otherwise (R-9), and reaches reply on W-54, and raise events on W-55 and W-31 (`test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55` and `test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound`).
-- T-17 `test_each_cycle_shows_the_order_interval_read_consider_land_measure` and `test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back` (both in `tests/logical/test_logical_fa1_crew_loop.py`): a scripted operator reads, considers, chooses and lands over a run bound to an emulated world; the measured loss follows (R-16). The execute's results move no state except through the operator's landed proposals.
+- T-17 `test_each_cycle_shows_the_order_interval_read_consider_actuate_measure` and `test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_and_the_loop_feeds_back` (both in `tests/logical/test_logical_fa1_crew_loop.py`): a scripted operator reads, considers, chooses and lands over a run bound to an emulated world; the measured loss follows (R-16). The execute's results move no state except through the operator's landed proposals.
 
 ## 3. What FA-1 amends
 

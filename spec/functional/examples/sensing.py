@@ -23,16 +23,16 @@ The class, :class:`Watch`, declares:
   - ``contradicted``: reading_b does not;
 - the guards: ``accept`` MUST NOT anomalous; ``flag`` MUST anomalous; ``confirm`` MUST corroborated;
   ``reject`` MUST contradicted. A surprising reading thus refuses acceptance and affords
-  corroboration, and the position moves only when an action lands. Until sensor b is observed,
+  corroboration, and the position moves only when an action actuates. Until sensor b is observed,
   confirm and reject cannot be determined, and the case waits at corroborating;
 - the role watch officer, with μ mapping the claim ``watch`` to it, granted every action at every
   stage (C-K1);
 - the metric part null: no losses, no measurement ``a_y`` and no rules, so C-K3 and C-K4 are null;
-- E_P: ``flagged``, raised on flag's landing. E_D: ``reading reported``, raised by each adapter's
+- E_P: ``flagged``, raised on flag's actuation. E_D: ``reading reported``, raised by each adapter's
   report of a changed reading (W-53), one event per report, provenance observed. No write raises an
   E_D kind;
-- E_B, as spec 2.4 lists them: decisions, refusals, landings and the measurement (none here).
-  Raise events raises decision, landing and refusal events, each check's verdict and reads inside d;
+- E_B, as spec 2.4 lists them: decisions, refusals, actuations and the measurement (none here).
+  Raise events raises decision, actuation and refusal events, each check's verdict and reads inside d;
 - logging, every named kind to the watch log:
   - decision (N_B), with its proposal;
   - flagged (N_P; Log reads σ before the resolution, C-K5);
@@ -43,12 +43,12 @@ The instance, :class:`Post`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: wes (``watch``);
-- observe and land, to an in-memory record of ``(value, token)`` per case and variable:
+- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - sensor a and sensor b are each reading's source. The adapters remember each reading's token,
     and report a change as ``reading reported`` the first time they see it;
   - observe reads what K_φ names for the proposal's case, and each reported reading for Log;
   - Aff_S: the systems afford every action, and observe reports that;
-  - land stale-tests the positions and tokens read, then applies δ;
+  - actuate stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
 - the watch log;
 - verbose persistence, its hookup left unbound by default.
@@ -163,7 +163,7 @@ class Watch:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["answer"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             sigma[d.proposal.case] = Pos(MOVES[d.proposal.action])
         return {"held": HeldState(sigma, held.y, held.n + 1)}
 
@@ -172,9 +172,9 @@ class Watch:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)
         case = (u := d.proposal) and u.case
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("landed", "no write"):
-            landing = {"answer": o, "position": after.sigma[case]}
-            events.append(Event("landing", case, *who, landing))
+        if o is not None and o.kind in ("actuated", "no write"):
+            actuation = {"answer": o, "position": after.sigma[case]}
+            events.append(Event("actuation", case, *who, actuation))
             if u.action == "flag":  # E_P
                 events.append(Event("flagged", case, *who, {"decision": d}))
         elif isinstance(d, ex.Refusal) or o is not None:
@@ -248,7 +248,7 @@ class Post:
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": True}
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}
 
-    def land(self, i: Mapping) -> dict:
+    def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, never overwritten
             _put(world, key, value)
@@ -262,7 +262,7 @@ class Post:
         u, written = d.proposal, tuple(sorted(WR.get(d.proposal.action, ())))
         if written:  # δ: accepted takes reading_a, which the check read and the stale test covers
             _put(world, (u.case, "accepted"), world[(u.case, "reading_a")][0])
-        return {"answer": Outcome("landed" if written else "no write", written), "world": world}
+        return {"answer": Outcome("actuated" if written else "no write", written), "world": world}
 
     def persist(self, i: Mapping) -> dict:
         z = tuple(ex.entry(e, versions=VERSION) for e in i["events"])
@@ -280,7 +280,7 @@ class Post:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None

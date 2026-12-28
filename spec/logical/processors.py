@@ -48,7 +48,7 @@ class Item(NamedTuple):
     """One thing the processor is asked: a candidate (``act``) or the call's own parameters.
 
     ``now`` is the oracle inputs on the belief (or the parameters the process is given) and ``as_if`` those on the
-    belief as if the candidate had landed. ``refusal`` is set where the scope could not form the item.
+    belief as if the candidate had actuated. ``refusal`` is set where the scope could not form the item.
     """
 
     act: Act | None

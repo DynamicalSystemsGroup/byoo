@@ -82,7 +82,7 @@ Each bound block is filled by an instance's systems or settings, not by a declar
 | identify | Policy | custodian (identity) | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | custodian | The instance's authority: verifies the credential and returns the actor with its claims | Never null: verification applies whatever the role policy |
 | observe | Policy | sensor | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The instance's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the class's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
 | oracle calls | Policy | processor | `queries: OracleInputs` | `raw: RawLosses` | custodian (it hosts the processor) | The instance's oracles $\ell_i$, any processor; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
-| land | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | world | The instance's systems: the effect $\delta_{a,p}$ and the answer $\mathrm{ans}$, under the base's stale test; an execute or a read lands but writes nothing (I-2) | Never null |
+| actuate | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | world | The instance's systems: the effect $\delta_{a,p}$ and the answer $\mathrm{ans}$, under the base's stale test; an execute or a read lands but writes nothing (I-2) | Never null |
 | verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The instance's persisting hookup and store $\mathcal S_\chi$ | Dropped while no persisting hookup is bound |
 | logging pipeline | ControlAction | custodian (storage adapter) | `payloads: Payloads` | `entries: Entries` | custodian | The instance's stores $\mathcal S$, bound to backends, under the base's envelope $\mathrm{Env}$ and hash $H$ | Dropped with the logging policy |
 
@@ -114,7 +114,7 @@ The rule: an abstract block is soldered by the base; a concrete block is a base 
 | loss evaluation | concrete | slot | policy | $\mathrm{cond}_i$ is a class's map over a class-formed raw output (2.3; `RawLosses` in `spec/functional/byoo.py`) |
 | rule check | concrete | base component | none | The rule has three base forms and weights $\nu$ (2.3) |
 | decide | abstract | soldered | none | The base alone fills it |
-| land | bound | slot | actuator | It lands (G1) |
+| actuate | bound | slot | actuator | It lands (G1) |
 | advance | concrete | slot | policy | $\tau_a$ is the class's map over the action's parameters (1.4) |
 | raise events | concrete | base component | none | $E_P$ and $E_D$ are kinds with their triggers and payloads (2.4) |
 | verbose persistence | bound | slot | custodian | A storage adapter (G1) |
@@ -213,7 +213,7 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
   tier: abstract
   classification: soldered
   kind: none
-- block: land
+- block: actuate
   tier: bound
   classification: slot
   kind: actuator

@@ -187,12 +187,12 @@ class Metric:
 class EventKind:
     """An event kind of E_P or E_D, with what raises it and its payload.
 
-    Exactly one trigger: ``stage`` (a landing changes the case's stage), ``action`` (that action
-    landed) or ``variable`` (a landed write of that variable). ``fields`` select the payload from the
+    Exactly one trigger: ``stage`` (an actuation changes the case's stage), ``action`` (that action
+    actuated) or ``variable`` (an actuated write of that variable). ``fields`` select the payload from the
     context: ``decision``, ``estimate``, ``answer``, ``position``, ``stage`` and the action's parameters.
     ``derive`` is an optional class function from the context to more payload (flagged: F-3).
     ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observed variables
-    whether or not a write lands (a variable trigger's conservative read); the default is none, and the
+    whether or not a write actuates (a variable trigger's conservative read); the default is none, and the
     read then follows the proposal's Wr.
     """
 
@@ -396,10 +396,10 @@ class ClassDecl:
     def _observed(self, action: Action | None, params: Mapping[str, object] | None) -> set[str]:
         """The variables the log rules observe (C-K6) for events this action can raise.
 
-        A rule's event kind is raised by: an action trigger (that action), a variable trigger (a landed
+        A rule's event kind is raised by: an action trigger (that action), a variable trigger (an actuated
         write of the variable: with ``params`` its Wr, or the fixed ``wr``, or none for an action that
         declares no write values; unknown, so read, when its values need the parameters),
-        a stage trigger (any landing) or no declared kind (an E_B kind, raised by any action).
+        a stage trigger (any actuation) or no declared kind (an E_B kind, raised by any action).
         """
         kinds = {k.kind: k for k in self.events}
         out: set[str] = set()

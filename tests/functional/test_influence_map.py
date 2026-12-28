@@ -91,7 +91,7 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unc
     by_name = {b.name: b for b in byoo.RESOLUTION.blocks}
     sources = {(x.source, x.source_port, x.type) for x in inf.LOOP.values() if x.source in by_name}
     assert {(b, p, by_name[b].port("output", p).type.__name__) for b, p, _ in sources} == sources
-    assert sources == {("advance", "held", "Held"), ("land", "world", "World"),
+    assert sources == {("advance", "held", "Held"), ("actuate", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
     assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLUTION_WIRES)
     assert (len(byoo.RESOLUTION.blocks), len(byoo.RESOLUTION.wires)) == (20, 47)
@@ -303,8 +303,11 @@ def test_n27_s_chains_are_exactly_the_routes_its_rule_by_port_admits(source, exc
 
 
 def test_a_direct_wire_into_the_next_slice_s_loss_evaluation_keeps_the_tables_valid():
-    """A correct change to section 4: land.world wired straight to loss evaluation at lag 1."""
-    links = {**inf.WIRING, "W-99": inf.Link("land", "world", inf.LE, "world", "World", inf.BEFORE)}
+    """A correct change to section 4: actuate.world wired straight to loss evaluation at lag 1."""
+    links = {
+        **inf.WIRING,
+        "W-99": inf.Link("actuate", "world", inf.LE, "world", "World", inf.BEFORE),
+    }
     (n27,) = [a for a in inf.ARCS if (a.source, a.target) == ("N-20", "N-27")]
     arcs = _edit(inf.ARCS, "N-20", "N-27", paths=(*n27.paths, inf.Path(("W-99",))))
     new = [inf.Arc("N-20", t, (inf.Path(("W-99",)),), inf.BEFORE) for t in ("N-15", "N-16")]

@@ -19,11 +19,11 @@ The class, :class:`Review`, declares:
 - the guards, each reading the case's observed ``text`` (C-K2):
   - ``decide`` MUST ``has_text``, that the text is not empty;
   - ``write`` SHOULD NOT ``too_long``, that the text observed before the write is over 280 chars;
-- E_P: ``stage entered``, raised when a landing changes the case's stage. E_D: no kind is declared,
+- E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one; an outside change the adapters reported would raise one event, but they
   report none. No E_D kind is logged;
-- E_B, as spec 2.4 lists them: refusals, decisions and landings, and the measurement where a
-  metric is declared. Raise events here raises decision, landing and refusal events. Each check's
+- E_B, as spec 2.4 lists them: refusals, decisions and actuations, and the measurement where a
+  metric is declared. Raise events here raises decision, actuation and refusal events. Each check's
   verdict and reads travel in the decision's payload d, and no separate check event is raised;
 - null parts:
   - roles: role assignment gives {none}, and role check permits;
@@ -38,12 +38,12 @@ The instance, :class:`Desk`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
-- observe and land, to an in-memory record of ``(value, token)`` per case and variable, standing in
+- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
   for the systems:
   - the adapters read the variables the guards read;
   - Aff_S: the systems afford every action, and observe reports that;
   - the adapters report no outside change;
-  - land stale-tests the positions and tokens read;
+  - actuate stale-tests the positions and tokens read;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Each entry's versions in force map ``document review`` to ``1``.
 
@@ -170,7 +170,7 @@ class Review:
     def advance(self, i: Mapping) -> dict:
         d, o, held = i["decision"], i["answer"], i["held"]
         sigma = dict(held.sigma)
-        if isinstance(d, Permit) and o is not None and o.kind in ("landed", "no write"):
+        if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, held.y, held.n + 1)}  # n counts the actions processed
@@ -180,9 +180,9 @@ class Review:
         who = (after.n - 1, i["actor"], i["roles"] if i["actor"] else None)  # unverified: no roles
         case = d.proposal.case if d.proposal else None
         events = [Event("decision", case, *who, {"decision": d, "estimate": i["estimate"]})]
-        if o is not None and o.kind in ("landed", "no write"):
+        if o is not None and o.kind in ("actuated", "no write"):
             now = after.sigma[case]
-            events.append(Event("landing", case, *who, {"answer": o, "position": now}))
+            events.append(Event("actuation", case, *who, {"answer": o, "position": now}))
             if (d.reads["positions"][case] or Pos("")).stage != now.stage:
                 events.append(Event("stage entered", case, *who, {"stage": now.stage}))  # E_P
         elif isinstance(d, ex.Refusal) or o is not None:
@@ -241,7 +241,7 @@ class Desk:
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": True}
         return out | {"reports": ()}  # the adapters report no outside change
 
-    def land(self, i: Mapping) -> dict:
+    def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
         for key, value in shock.change.items():  # w: outside change, which byoo never overwrites
             _put(world, key, value)
@@ -255,7 +255,7 @@ class Desk:
         u = d.proposal
         for k, value in (writes := self.review.writes(u.action, u.params)).items():
             _put(world, (u.case, k), value)
-        answer = Outcome("landed" if writes else "no write", tuple(sorted(writes)))
+        answer = Outcome("actuated" if writes else "no write", tuple(sorted(writes)))
         return {"answer": answer, "world": world}
 
     def persist(self, i: Mapping) -> dict:
@@ -266,7 +266,7 @@ class Desk:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
+        binds |= {"identify": self.identify, "observe": self.observe, "actuate": self.actuate}
         binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)
