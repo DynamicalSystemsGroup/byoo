@@ -11,8 +11,8 @@ from __future__ import annotations
 import phys_kit as kit
 from functional.base import Pos
 from functional.examples import game as fx
-from logical import seats
 from logical.examples import game as lg
+from support import seats
 from support.world import Plant
 
 HELD = {"c1": Pos("queued"), "c2": Pos("doing"), "c3": Pos("review")}

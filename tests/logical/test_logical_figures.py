@@ -34,6 +34,19 @@ def test_check_mode_exits_non_zero_on_any_difference_or_extra_file(tmp_path):
     assert figures.main(["--check"], target=tmp_path) == 1
 
 
+def test_the_specifications_check_leaves_the_seat_views_to_their_own_generator(tmp_path):
+    assert sorted(TEXT) == ["gds-spec.mmd", "loop.mmd", "stage-view.mmd"]
+    assert figures.main([], target=tmp_path) == 0
+    assert sorted(p.name for p in tmp_path.iterdir()) == sorted(TEXT)  # no seat view is written
+    (tmp_path / "seat-view-x.mmd").write_text("not a figure of this generator\n", encoding="utf-8")
+    assert figures.main(["--check"], target=tmp_path) == 0  # neither stale nor an extra file
+    (tmp_path / "old.mmd").write_text("", encoding="utf-8")
+    assert figures.main(["--check"], target=tmp_path) == 1  # any other extra file is reported
+    (tmp_path / "old.mmd").unlink()
+    (tmp_path / "loop.mmd").unlink()
+    assert figures.main(["--check"], target=tmp_path) == 1  # and a missing figure of its own
+
+
 def test_generation_is_deterministic_across_hash_seeds():
     code = "import logical.figures as f; print(repr(f.render()))"
     env = {**os.environ, "PYTHONPATH": os.pathsep.join(sys.path)}
@@ -199,19 +212,6 @@ def test_the_translation_keeps_every_block_and_wire():
     for a, b in re.findall(r"^ +(\w+) -->(?:\|.*?\|)? (\w+)$", text, re.MULTILINE):
         drawn.add((a, b))
     assert drawn == {(a.replace(" ", "_"), b.replace(" ", "_")) for a, b in pairs}
-
-
-# The seat views (WP14d-U10).
-
-
-def test_a_seat_view_is_drawn_for_each_role_bearing_example_and_none_for_minimal():
-    names = sorted(n for n in TEXT if n.startswith("seat-view-"))
-    assert names == [
-        f"seat-view-{x}.mmd"
-        for x in ("eligibility", "game", "letters", "sensing", "traceability", "tuning")
-    ]
-    for n in names:
-        assert TEXT[n].startswith("---\ntitle:") and "flowchart LR" in TEXT[n]
 
 
 def test_the_loop_labels_break_before_the_id_and_the_reply_stub_has_its_own_frame():
