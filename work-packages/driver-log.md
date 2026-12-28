@@ -695,3 +695,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Stale state:** none. One live worktree (WP20-W3); no merged local branches; no processes of mine.
 - **PM rotation:** not at a quiet point (W3 in a round); next boundary M6.
 - **For the chief engineer, later:** the `binding` and `tier` glossary proposals; the M6 PR.
+
+## Step-back, Mon 28 Dec 2026, 09:13
+
+- **Measured (two hours):** three unit merges to dev: WP20-W3 (`step`), W4 (`land`), W5 (`observe`), about 40 minutes apart once the method settled. No package accepted. CI green on dev at 94ac90a7. In flight: W6 (`Outcome` and `answer` to `move_result`), passed review, small fix round.
+- **Burn-down:** identifier hits left 2,091 (04:49) to 1,194 (W3) to 969 (W4) to 864 (W5); rows 279 to 124. Going down.
+- **Strategy:** on track; design before code holds. Reading rules settled and in the shared procedure: nouns take the noun; a slot's filling, wherever held, takes its slot's key; values and keys by sense, never kept for storage; a rename never weakens a checker; moved files leave no broken path. Every fix round gets a fresh look sized to the delta. The id-coverage check now runs at every merge.
+- **Plan:** after W6, `ClassDecl`, `processor` (with `Finding`), `Plant`, then one tail unit for the small names (WP20-decisions). Then the one-sense words by sense, the picture words, the records by folder, the glossaries and status lines, and the last unit. Estimate given to the chief engineer at 08:28: the M6 PR tomorrow morning; on pace.
+- **Stale state:** none. One live worktree (WP20-W6); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W6 in flight); next boundary M6.
