@@ -77,13 +77,13 @@ Each bound block is filled by an instance's systems or settings, not by a declar
 
 | Block | GDS role | Kind | Takes | Returns | Boundary | The class or the instance supplies | Null filling |
 |---|---|---|---|---|---|---|---|
-| request | BoundaryAction | unassigned (flagged F-1) | none | `credential: Credential`; `draft: Draft` | operators | The agent, once per action: the credential and the draft; in simulator mode the crew or its stand-in | Never null |
-| disturbance input | BoundaryAction | unassigned (flagged F-1) | none | `disturbance: Disturbance` | world | The world's outside change $w$ and the answering systems' dispositions $\omega$; in simulator mode the emulated plant | Never null |
+| request | BoundaryAction | unassigned (flagged F-1) | none | `credential: Credential`; `draft: Draft` | operators | The agent, once per action: the credential and the draft; in a run of an example or a test, a scripted stand-in for the crew | Never null |
+| disturbance input | BoundaryAction | unassigned (flagged F-1) | none | `disturbance: Disturbance` | world | The world's outside change $w$ and the answering systems' dispositions $\omega$; in a run of an example or a test, the emulated world (test support, not a part of byoo) | Never null |
 | identify | Policy | custodian (identity) | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | custodian | The instance's authority: verifies the credential and returns the actor with its claims | Never null: verification applies whatever the role policy |
 | observe | Policy | sensor | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | world | The instance's adapters, reading the variables the declarations name ($K_\varphi$, $\beta_i$, $\mathrm{Log}$; under FA-1 also $\mathrm{Rel}_a$), the affordance $\mathrm{Aff}_S$ and the outside changes they see; the class's declarations reach the adapters through the interface the logical level fixes (7.3) | Never null; with no coupling naming a variable it observes none |
 | oracle calls | Policy | processor | `queries: OracleInputs` | `raw: RawLosses` | custodian (it hosts the processor) | The instance's oracles $\ell_i$, any processor; under FA-1 the pattern's *process* hook, run for an execute | The empty family |
 | land | Mechanism | actuator | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | world | The instance's systems: the effect $\delta_{a,p}$ and the answer $\mathrm{ans}$, under the base's stale test; an execute or a read lands but writes nothing (I-2) | Never null |
-| verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The instance's verbose mode $\chi$ and store $\mathcal S_\chi$ | Dropped while $\chi = \bot$ |
+| verbose persistence | ControlAction | custodian (storage adapter) | `events: Events` | `entries: Entries` | custodian | The instance's persisting hookup and store $\mathcal S_\chi$ | Dropped while no persisting hookup is bound |
 | logging pipeline | ControlAction | custodian (storage adapter) | `payloads: Payloads` | `entries: Entries` | custodian | The instance's stores $\mathcal S$, bound to backends, under the base's envelope $\mathrm{Env}$ and hash $H$ | Dropped with the logging policy |
 
 ## 3. FA-1 on the board
@@ -139,7 +139,7 @@ In the order of the user's workflow: declare the five parts, then fill the three
 7. **Sensors** (observe): adapters that read the variables the declarations name and report outside change; a clock read is a sensor (19:29).
 8. **Actuators** (land): the systems that apply the writes, answer, and decline.
 9. **Processors** (oracle calls): any oracle, hosted by the custodian, one per loss and any others an execute calls.
-10. **The custodian's fittings**: the authority (identify), the stores and the verbose mode (verbose persistence, logging pipeline), and the clock sensor (19:31), which is a fitting and no block.
+10. **The custodian's fittings**: the authority (identify), the stores and the persisting hookup (verbose persistence, logging pipeline), and the clock sensor (19:31), which is a fitting and no block.
 
 The policy kind, in the board's sense, is items 1 to 5's declarations and the three class-written maps among them. An instance fills 7 to 10 and, with the agent and the world, request and disturbance input (F-1).
 

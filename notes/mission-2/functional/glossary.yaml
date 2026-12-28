@@ -1314,7 +1314,7 @@ terms:
     sources: ['CON-19', '09:53']
   - id: 'verbose-mode'
     term: 'persisting hookup bound'
-    symbol: '\chi'  # kept for the logical records that still write it (board.md, boundaries.md); spec.md writes the words
+    symbol: ''
     type: '$\mathbb B$'
     meaning: 'Whether the custodian''s persisting hookup is bound in the instance''s binding, read off the binding and set by no instance. While it is, verbose persistence persists every raw event whole; with none bound it is off, which is how CON-21 reads: verbose persistence can be turned off. May run in production.'
     tier: 'bound'
