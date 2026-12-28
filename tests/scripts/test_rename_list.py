@@ -99,7 +99,7 @@ TABLE_ONLY = {
     "panel": "a picture word of the scope's kinds table; the glossary gives it no replacement",
     "instrument": "a picture word of the scope's kinds table; the glossary gives it no replacement",
     "interlock": "a picture word of the scope's kinds table; the glossary gives it no replacement",
-    "verbose": "the retired switch: the ACE's call, and WP19's acceptance row",
+    "verbose": "the retired switch: the ACE's call and acceptance recorded in the decisions files",
     "Port": "a block's `Port`: the scope's call 1, beside section 8's 'socket, port'",
 }
 GLOSSARY_ONLY = {
