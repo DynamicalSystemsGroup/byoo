@@ -254,7 +254,7 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
     assert v["actuate.answer"].kind == "stale"
 
 
-# C-K6: a log rule's observed variables are read by the sensor.
+# C-K6: a log rule's observation variables are read by the sensor.
 
 
 def logging_class():
@@ -277,7 +277,9 @@ def test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_rais
     stage = replace(d, logging=(LogRule("stage entered", "l", observation_variables=("note",)),))
     assert "note" in stage.reads("decide")  # a stage trigger can fire on any actuation
     action = EventKind("closed", action="decide", fields=("position",))
-    by_action = replace(d, events=(action,), logging=(LogRule("closed", "l", observation_variables=("n",)),))
+    by_action = replace(
+        d, events=(action,), logging=(LogRule("closed", "l", observation_variables=("n",)),)
+    )
     assert "n" in by_action.reads("decide") and "n" not in by_action.reads("write")
     base = replace(d, logging=(LogRule("actuation", "l", observation_variables=("m",)),))
     assert "m" in base.reads("write")  # an E_B kind is raised by any action
@@ -351,7 +353,9 @@ def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message(
     desk = fx.Desk(lx.review())
     cust = components.Custodian(desk.identify, desk.persist, lambda i: {"entries": ()})
     with pytest.raises(ValueError, match="declares no logging: a bound logging pipeline"):
-        components.board(desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust)
+        components.board(
+            desk.review, sensors=desk.observation, actuators=desk.actuate, custodian=cust
+        )
 
 
 def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_read():

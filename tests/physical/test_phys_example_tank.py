@@ -1,7 +1,7 @@
 """EX-6 (test design 5.2): the tank, in which time is salient.
 
 ``logical.examples.tank`` declares time as domain variables and holds no clock of its own: the clock is a sensor read
-through observe, in ISO 8601, over a source the world injects. The deadline guard permits ``open_valve`` before the
+through observation, in ISO 8601, over a source the world injects. The deadline guard permits ``open_valve`` before the
 deadline and refuses it after; the time-to-threshold loss responds to the written ``outflow``.
 """
 
@@ -52,7 +52,7 @@ def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_clas
     yard = Yard().started()
     yard.at(100)
     probe = yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
-    now = probe["observe.observation"][(CASE, "now")]
+    now = probe["observation.observation"][(CASE, "now")]
     assert now.source == "clock" and datetime.fromisoformat(now.value) == START + timedelta(
         seconds=100
     )

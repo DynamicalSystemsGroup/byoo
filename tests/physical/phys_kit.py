@@ -93,7 +93,7 @@ class Run:
     persist, log
         Whether the custodian persists every event, and whether it runs the logging pipeline.
     afforded
-        The systems' Aff_S, which observe reports.
+        The systems' Aff_S, which observation reports.
     """
 
     def __init__(

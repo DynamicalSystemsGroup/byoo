@@ -32,7 +32,7 @@ class ClockSensor:
     """A clock read as a sensor: the instant, ISO 8601 with its offset, from a source the caller injects.
 
     byoo has no clock: ``source`` is the ontologies' (a test's emulated clock, operation's real one). A class
-    binds it through observe like any sensor, reading the variable ``variable`` of any case.
+    binds it through observation like any sensor, reading the variable ``variable`` of any case.
     """
 
     source: Callable[[], datetime]
@@ -59,7 +59,7 @@ class ClockSensor:
         return Read(self.instant(), self.count, self.name, n)
 
     def sense(self, key: Key, n: int) -> Read | None:
-        """As a sensor of observe: the clock for the declared variable, of any case."""
+        """As a sensor of observation: the clock for the declared variable, of any case."""
         return self.read(n) if key[1] == self.variable else None
 
     def news(self, n: int) -> list[Key]:

@@ -1,5 +1,5 @@
 """byoo's base at run time: decide on the losses and their reads, the persisted entry (E4e), and the
-domain events raised from observe's reports (S5)."""
+domain events raised from observation's reports (S5)."""
 
 from dataclasses import dataclass, field, replace
 from typing import ClassVar
@@ -157,7 +157,9 @@ def _amend(office, binding=None):
     return run(binding or office.binding(), x0, resolutions, **BASE)
 
 
-def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
+def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists(
+    monkeypatch,
+):
     loud = Reporting()
     _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
@@ -165,7 +167,7 @@ def test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_p
         (),
         (),
         (report,),
-    ]  # observe reports it on W-53 the resolution after it actuated
+    ]  # observation reports it on W-53 the resolution after it actuated
     (z,) = [
         z for z in loud.store if z.env.kind == report.kind
     ]  # the persisting hookup keeps it whole
@@ -222,19 +224,19 @@ def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_en
     report = ex.Report("outside change", None, {"note": "planted"})
 
     def observation(i):
-        out = binding.binds["observe"](i)
+        out = binding.binds["observation"](i)
         return out if out["reports"] is None else out | {"reports": (report,)}
 
-    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observe": observation})
+    reporting = Binding(binding.filling, binding.by, {**binding.binds, "observation": observation})
     ev = Evaluator(reporting, **BASE)
     _, out = ev.resolve(x0, given)
-    assert out["observe.reports"] == (report,)
+    assert out["observation.reports"] == (report,)
     assert [e for e in out["raise events.events"] if e.reported] == list(ex.reported((report,), 0))
     unknown = {**given, "request": {**given["request"], "credential": "tok-nobody"}}
     _, out = ev.resolve(
         x0, unknown
-    )  # identify refuses, so observe reads nothing and reports nothing
-    assert out["observe.reports"] is None
+    )  # identify refuses, so observation reads nothing and reports nothing
+    assert out["observation.reports"] is None
     assert not any(e.reported for e in out["raise events.events"])
 
 
@@ -274,7 +276,7 @@ def test_every_class_s_reads_carry_their_token_source_and_time(name):
     x1, _ = ev.resolve(x0, given)
     again = _ask("tok-dov", "write", "c1", {"draft": {}}) if name == "letters" else given
     _, out = ev.resolve(x1, again)  # read at index 1, so a time left at 0 shows; the write reads ξ̂
-    reads = out["observe.observation"].values()
+    reads = out["observation.observation"].values()
     assert reads and all(r.source and r.time == x1["held"].n == 1 for r in reads)
     with pytest.raises(TypeError):  # planted: a read with no source or time
         ex.Read(None, 0)

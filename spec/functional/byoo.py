@@ -158,7 +158,7 @@ disturbance input | BoundaryAction | bound | | disturbance | CON-5 CON-7 F-B23 C
 intake | Policy | concrete | draft held | proposal verdict | CON-4 CON-9 C-B5.6 |
 identify | Policy | bound | credential after | actor verdict | CON-12 CON-14 C-B4 C-B5.2 |
 role assignment | Policy | concrete | actor | roles | CON-11 CON-14 C-P5.2 | fill role
-observe | Policy | bound | proposal after held world
+observation | Policy | bound | proposal after held world
     | positions observation last afforded reports | CON-6 CON-8 C-B1 C-B5.16 |
 role check | Policy | concrete | proposal roles positions | verdict
     | CON-11 CON-13 CON-14 C-K1 C-B5.8 | fill C-K1
@@ -207,7 +207,7 @@ _INSIDE = (
     ("request.draft", "intake.draft"),
     ("intake.verdict", "identify.after"),
     ("intake.verdict", "decide.intake"),
-    ("intake.proposal", "observe.proposal"),
+    ("intake.proposal", "observation.proposal"),
     ("intake.proposal", "role check.proposal"),
     ("intake.proposal", "state check.proposal"),
     ("intake.proposal", "loss inputs.proposal"),
@@ -215,20 +215,20 @@ _INSIDE = (
     ("intake.proposal", "decide.proposal"),
     ("identify.actor", "role assignment.actor"),
     ("identify.actor", "raise events.actor"),
-    ("identify.verdict", "observe.after"),
+    ("identify.verdict", "observation.after"),
     ("identify.verdict", "decide.identity"),
     ("role assignment.roles", "role check.roles"),
     ("role assignment.roles", "raise events.roles"),
-    ("observe.positions", "role check.positions", "C-K1"),
-    ("observe.positions", "state check.positions"),
-    ("observe.observation", "state check.observation", "C-K2"),
-    ("observe.last", "state check.last", "C-K4:condition"),
-    ("observe.afforded", "state check.afforded"),
+    ("observation.positions", "role check.positions", "C-K1"),
+    ("observation.positions", "state check.positions"),
+    ("observation.observation", "state check.observation", "C-K2"),
+    ("observation.last", "state check.last", "C-K4:condition"),
+    ("observation.afforded", "state check.afforded"),
     ("role check.verdict", "decide.role"),
     ("state check.verdict", "decide.state"),
     ("state check.verdict", "loss inputs.after"),
-    ("observe.positions", "loss inputs.positions", "C-K4:binding"),
-    ("observe.observation", "loss inputs.observation", "C-K3"),
+    ("observation.positions", "loss inputs.positions", "C-K4:binding"),
+    ("observation.observation", "loss inputs.observation", "C-K3"),
     ("loss inputs.queries", "oracle calls.queries"),
     ("oracle calls.raw", "loss evaluation.raw"),
     ("loss evaluation.estimate", "rule check.estimate", "C-K4:rule"),
@@ -246,17 +246,17 @@ _INSIDE = (
     ("advance.held", "raise events.held_after"),
     ("raise events.events", "verbose persistence.events"),
     ("raise events.events", "logging rules.events"),
-    ("observe.positions", "logging rules.positions", "C-K5"),
-    ("observe.observation", "logging rules.observation", "C-K6"),
+    ("observation.positions", "logging rules.positions", "C-K5"),
+    ("observation.observation", "logging rules.observation", "C-K6"),
     ("logging rules.payloads", "logging pipeline.payloads"),
 )
-_LATE = (("observe.reports", "raise events.reports"),)
+_LATE = (("observation.reports", "raise events.reports"),)
 """The wires inside the resolution added after the wires across resolutions were numbered, from W-53."""
 _CROSS = (
-    ("world", "actuate.world", "observe.world"),
+    ("world", "actuate.world", "observation.world"),
     ("world", "actuate.world", "actuate.world"),
     ("held", "advance.held", "intake.held"),
-    ("held", "advance.held", "observe.held"),
+    ("held", "advance.held", "observation.held"),
     ("held", "advance.held", "actuate.held"),
     ("held", "advance.held", "advance.held"),
 )
@@ -323,7 +323,7 @@ _INSTANCE = {
     "request": "the agent",
     "disturbance input": "the world and the systems",
     "identify": "the authority",
-    "observe": "the adapters",
+    "observation": "the adapters",
     "oracle calls": "the oracles",
     "actuate": "the systems",
     "verbose persistence": "S_chi",

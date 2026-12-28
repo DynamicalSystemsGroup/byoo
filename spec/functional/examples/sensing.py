@@ -43,11 +43,11 @@ The instance, :class:`Post`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: wes (``watch``);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - sensor a and sensor b are each reading's source. The adapters remember each reading's token,
     and report a change as ``reading reported`` the first time they see it;
-  - observe reads what K_φ names for the proposal's case, and each reported reading for Log;
-  - Aff_S: the systems afford every action, and observe reports that;
+  - observation reads what K_φ names for the proposal's case, and each reported reading for Log;
+  - Aff_S: the systems afford every action, and observation reports that;
   - actuate stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
 - the watch log;
@@ -280,7 +280,11 @@ class Post:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None

@@ -38,10 +38,10 @@ The instance, :class:`Desk`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable, standing in
   for the systems:
   - the adapters read the variables the guards read;
-  - Aff_S: the systems afford every action, and observe reports that;
+  - Aff_S: the systems afford every action, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions and tokens read;
 - verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
@@ -126,7 +126,7 @@ class Review:
         return effect(action, p) if self.coupled else {}
 
     def reads(self) -> set[str]:
-        """The variables the conditions read, which observe reads; none with C-K2 null."""
+        """The variables the conditions read, which observation reads; none with C-K2 null."""
         named = {phi.__name__ for g in self.guards.values() for _, phi in g}
         return {k for n in named for k in K_PHI.get(n, ())} if self.coupled else set()
 
@@ -266,7 +266,11 @@ class Desk:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

@@ -56,10 +56,10 @@ The instance, :class:`Office`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: rae (requesters), dov (drafters) and sol
   (signers);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
-  - observe reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+  - observation reads what K_φ, β and Log name: for ``a_y`` and the rules' actions, every held case's
     variables;
-  - Aff_S: the systems do not afford an ``open`` with an empty request, and observe reports that;
+  - Aff_S: the systems do not afford an ``open`` with an empty request, and observation reports that;
   - the adapters report no outside change;
   - actuate stale-tests the positions, tokens and measurement index read;
 - the two oracles;
@@ -194,7 +194,7 @@ class Letters:
     nu: tuple[float, ...] = NU
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
-        """The variables observe reads for a proposal: those K_φ, β_i and Log name."""
+        """The variables observation reads for a proposal: those K_φ, β_i and Log name."""
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
         if u.action == A_Y or u.action in self.rules:  # the losses read every held case
             keys |= {(c, k) for c in cases for k in K}
@@ -473,7 +473,11 @@ class Office:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

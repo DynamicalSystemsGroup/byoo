@@ -45,7 +45,7 @@ TITLES = {
     0: "0 · Inputs (outside spec 4.1's stages)",
     1: "1 · Intake",
     2: "2 · Identify",
-    3: "3 · Observe",
+    3: "3 · Observation",
     4: "4 · Checks",
     5: "5 · Estimate",
     6: "6 · Decide",
@@ -56,7 +56,7 @@ STAGES = {
     0: ("request", "disturbance input"),
     1: ("intake",),
     2: ("identify", "role assignment"),
-    3: ("observe",),
+    3: ("observation",),
     4: ("role check", "state check"),
     5: ("loss inputs", "oracle calls", "loss evaluation", "rule check"),
     6: ("decide",),
@@ -184,7 +184,7 @@ LOOP_IDS = {
     "request": "req",
     "identify": "ident",
     "intake": "intake",
-    "observe": "obs",
+    "observation": "obs",
     "decide": "dec",
     "actuate": "actuate",
     "advance": "adv",
@@ -219,7 +219,7 @@ def loop() -> str:
     lines.append('subgraph resolution_n ["resolution n"]')
     lines.append("    " + node(by_name["intake"], ids["intake"]))
     lines.append("    " + node(by_name["identify"], ids["identify"]))
-    lines.append("    " + node(by_name["observe"], ids["observe"]))
+    lines.append("    " + node(by_name["observation"], ids["observation"]))
     lines.append(
         '    checks["checks, stages 4 and 5<br/>role check · state check · loss inputs<br/>'
         'oracle calls · loss evaluation · rule check"]'

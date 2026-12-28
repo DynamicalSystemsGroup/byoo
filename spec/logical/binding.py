@@ -2,14 +2,14 @@
 
 A class's declarations are the same whatever they are bound to. :func:`bind` assembles
 :func:`logical.components.board` from the declarations, the sensors, the actuators and the custodian, builds the
-:func:`observe` filling over the sensors and takes the actuator's ``actuate`` as actuate's; it checks no filling's type or
+:func:`observation` filling over the sensors and takes the actuator's ``actuate`` as actuate's; it checks no filling's type or
 origin, so any object that offers what the slot's contract asks of it is bound.
 
 A sensor offers ``claims`` (the declared variables it gives, none for every variable), ``name``, ``news(n)``,
 ``sense(key, n)`` and ``reports`` (the E_D kind it reports a change as, or none); an actuator offers ``actuate(i)``.
 Two capabilities are optional, and a filling without one is bound as it is:
 
-- ``apart()`` on a sensor returns an independent copy of it with its own memory. :func:`observe` offers its own
+- ``apart()`` on a sensor returns an independent copy of it with its own memory. :func:`observation` offers its own
   ``apart`` when every sensor does, and the listing then reads through it, so that looking leaves every memory
   as it was; with no ``apart`` the listing reads the filling as given (:mod:`logical.listing`).
 - ``clocks`` on an actuator names the variables whose tokens count reads and so take no part in its stale test:
@@ -45,7 +45,7 @@ __all__ = [
     "bind",
     "clock_sensor",
     "duration_iso",
-    "observe",
+    "observation",
     "parse_duration",
 ]
 
@@ -61,7 +61,7 @@ class Bound(components.Declared):
 def observation(
     decl: ClassDecl, sensors: Collection, afforded: Callable[[ex.Act], bool] | None
 ) -> Fill:
-    """observe's filling over the sensors: each record of ``decl.records`` from the sensor that claims its variable."""
+    """observation's filling over the sensors: each record of ``decl.records`` from the sensor that claims its variable."""
     free = [s for s in sensors if s.claims is None]
     taken: dict[str, object] = {}
     for s in sensors:
@@ -80,7 +80,7 @@ def observation(
         return taken.get(var) or (free[0] if free else None)
 
     def apart() -> Fill:
-        """An equivalent observe fill over copies of the sensors: reading it changes no memory of the originals."""
+        """An equivalent observation fill over copies of the sensors: reading it changes no memory of the originals."""
         return observation(decl, [s.apart() for s in sensors], afforded)
 
     def fill(i: Mapping[str, object]) -> dict:
@@ -119,8 +119,8 @@ def bind(
 
     ``sensors`` is any collection of objects that offer ``claims``, ``name``, ``news``, ``sense`` and ``reports``
     (see the module's docstring); ``actuators`` is any object that offers ``actuate``. No filling's type or origin is
-    checked: the claim checks of :func:`observe` are about the declarations. ``afforded`` is the systems' Aff_S,
-    which observe reports.
+    checked: the claim checks of :func:`observation` are about the declarations. ``afforded`` is the systems' Aff_S,
+    which observation reports.
 
     The clock exclusion is set from the sensors' claims: when the actuator has a ``clocks`` attribute, ``bind``
     sets it, on a copy so that the caller's actuator keeps its own, to the variables the :class:`ClockSensor`

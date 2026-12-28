@@ -22,7 +22,8 @@ NAME = {id(w): k for k, w in ALL.items()}
 CROSS = set(byoo.CROSS)
 BLOCKS = {b.name: b for b in byoo.BLOCKS}
 RETIRED = {
-    "land": "actuate"
+    "land": "actuate",
+    "observe": "observation",
 }  # the frozen trial records are not edited: they name the block as it was called
 
 

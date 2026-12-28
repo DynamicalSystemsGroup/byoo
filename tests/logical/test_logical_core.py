@@ -60,8 +60,8 @@ def test_the_wires_are_the_functional_ones_plus_w54_and_w55_and_w25_w26_uncouple
     assert old - new == set(freed.values())
     assert added["W-54"] == ("loss evaluation", "processed", "reply", "processed", None)
     assert added["W-55"] == ("loss evaluation", "processed", "raise events", "processed", None)
-    assert freed["W-25"][:4] == ("observe", "positions", "loss inputs", "positions")
-    assert freed["W-26"][:4] == ("observe", "observation", "loss inputs", "observation")
+    assert freed["W-25"][:4] == ("observation", "positions", "loss inputs", "positions")
+    assert freed["W-26"][:4] == ("observation", "observation", "loss inputs", "observation")
     assert [ends(w) for w in RESOLUTION.cross] == [ends(w) for w in byoo.RESOLUTION.cross]
     assert len(RESOLUTION.wires) == len(byoo.RESOLUTION.wires) + 2
 
@@ -252,7 +252,7 @@ def test_every_bound_block_port_and_store_is_at_exactly_one_boundary():
 BLOCK_BOUNDARY = {
     "request": "operators",
     "disturbance input": "world",
-    "observe": "world",
+    "observation": "world",
     "actuate": "world",
     "identify": "custodian",
     "oracle calls": "custodian",
@@ -262,7 +262,7 @@ BLOCK_BOUNDARY = {
 BOUND_KINDS = {
     "request": "unassigned",
     "disturbance input": "unassigned",
-    "observe": "sensor",
+    "observation": "sensor",
     "actuate": "actuator",
     "oracle calls": "processor",
     "identify": "custodian",
@@ -340,7 +340,7 @@ def test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify(
     world_ports = {
         (w.target.name, w.target_port) for w in RESOLUTION.cross if w.target.name != "intake"
     }
-    assert ("observe", "world") in world_ports and not [
+    assert ("observation", "world") in world_ports and not [
         w
         for w in (*RESOLUTION.wires, *RESOLUTION.cross)
         if w.source.name == "request" and w.target_port == "world"
@@ -357,12 +357,12 @@ def test_o5_reply_processed_is_fed_by_loss_evaluation_alone_and_decide_takes_no_
 def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_as_a_measurement():
     for w in RESOLUTION.wires:
         if issubclass(w.source_type, (byoo.Estimate, resolution.Processed)):
-            assert w.target.name not in {"decide", "actuate", "advance", "observe"}, ends(w)
+            assert w.target.name not in {"decide", "actuate", "advance", "observation"}, ends(w)
     assert not [
         w
         for w in RESOLUTION.wires
         if w.source.name in {"loss evaluation", "oracle calls"}
-        and w.target.name in {"observe", "actuate"}
+        and w.target.name in {"observation", "actuate"}
     ]
     assert {w.target.name for w in out_of("loss evaluation")} == {
         "rule check",
@@ -373,7 +373,7 @@ def test_o6_w4_k4_no_prediction_reaches_decide_actuate_or_advance_or_the_world_a
 
 
 def test_w1_only_observation_and_actuate_have_a_world_port():
-    assert holders(byoo.World) == {"observe", "actuate"}
+    assert holders(byoo.World) == {"observation", "actuate"}
 
 
 def test_w2_the_disturbance_enters_actuate_alone():
@@ -397,7 +397,9 @@ def test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_
     assert {
         b.name for b in RESOLUTION.blocks for p in b.outputs if issubclass(p.type, byoo.Held)
     } == {"advance"}
-    assert {w.target.name for w in out_of("observe") if w.source_port == "last"} == {"state check"}
+    assert {w.target.name for w in out_of("observation") if w.source_port == "last"} == {
+        "state check"
+    }
 
 
 def test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check():

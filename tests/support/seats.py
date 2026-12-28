@@ -93,7 +93,7 @@ class Seat:
 
 @dataclass(frozen=True)
 class Measurement:
-    """A role holding the measurement a_y: its panel and the loss inputs observe reads and the panel does not name."""
+    """A role holding the measurement a_y: its panel and the loss inputs observation reads and the panel does not name."""
 
     role: str
     panel: tuple[str, ...]

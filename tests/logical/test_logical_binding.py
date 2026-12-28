@@ -143,7 +143,7 @@ def test_a_biased_sensor_alone_fails_corroboration_and_the_declarations_refuse_c
         vs[3]["actuate.answer"].kind == "no write" and x["held"].sigma["c1"].stage == "monitoring"
     )
     assert isinstance(vs[3]["decide.decision"], Permit)
-    seen = vs[2]["observe.observation"]
+    seen = vs[2]["observation.observation"]
     assert seen[("c1", "reading_a")].value == 30.0  # sensor a kept reading the truth
     assert (
         seen[("c1", "reading_b")].value == 33.0 and seen[("c1", "reading_b")].source == "sensor b"
@@ -165,7 +165,7 @@ def test_a_dropout_of_one_sensor_leaves_corroboration_undetermined_and_the_class
     _, vs = run(b, plant, [*ANOMALY[:2], ("confirm", None)])
     refusal = vs[2]["decide.decision"].refusals[0]
     assert refusal[1] == ("cannot be determined",) and refusal[2] == ("corroborated",)
-    assert ("c1", "reading_b") not in vs[2]["observe.observation"]
+    assert ("c1", "reading_b") not in vs[2]["observation.observation"]
 
 
 def test_reporting_sensors_raise_the_classs_reading_reported_once_per_change():
@@ -603,7 +603,7 @@ def _observation_inputs():
 
 def test_a_binding_over_the_kits_sensors_binds_an_observation_with_an_apart_fill():
     _, _, b = sensing_parts()
-    assert callable(b.binds["observe"].apart)
+    assert callable(b.binds["observation"].apart)
 
 
 def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouched():
@@ -641,7 +641,9 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
     twin = bd.observation(ls.watch(), [clock], None).apart()
     assert callable(twin)
     plain = SimpleNamespace(name="x", claims=None, news=lambda n: [])
-    assert not hasattr(bd.observation(ls.watch(), [plain], None), "apart")  # no copy to read through
+    assert not hasattr(
+        bd.observation(ls.watch(), [plain], None), "apart"
+    )  # no copy to read through
 
 
 def test_the_copy_of_a_sensor_has_its_own_memory():
@@ -704,7 +706,7 @@ def test_the_listing_refuses_a_sensor_whose_fault_cannot_be_deep_copied_and_move
     assert _memory(sensors) == before
 
 
-# One binding: any filling that offers what observe and actuate use.
+# One binding: any filling that offers what observation and actuate use.
 
 
 class DictWorld:
@@ -721,7 +723,7 @@ class DictWorld:
 
 
 class DictSensor:
-    """A hand-written sensor: it offers what observe uses (claims, name, news, sense, reports) and no copy."""
+    """A hand-written sensor: it offers what observation uses (claims, name, news, sense, reports) and no copy."""
 
     reports = None
 

@@ -191,7 +191,7 @@ class EventKind:
     actuated) or ``variable`` (an actuated write of that variable). ``fields`` select the payload from the
     context: ``decision``, ``estimate``, ``answer``, ``position``, ``stage`` and the action's parameters.
     ``derive`` is an optional class function from the context to more payload (flagged: F-3).
-    ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observed variables
+    ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observation variables
     whether or not a write actuates (a variable trigger's conservative read); the default is none, and the
     read then follows the proposal's Wr.
     """
@@ -215,7 +215,7 @@ class LogRule:
 
     ``fields`` select the event's payload (None: all of it; ``proposal`` is also available for an event
     that carries a decision). ``sigma`` adds the case's position before the resolution as ``from`` (C-K5);
-    ``observed`` adds the named variables' observed values (C-K6); ``derive`` is an optional class function
+    ``observation_variables`` adds the named variables' readings (C-K6); ``derive`` is an optional class function
     from the event, the positions and the observation to more payload (flagged: F-3).
     """
 
@@ -379,7 +379,7 @@ class ClassDecl:
         return any(a.kind == "read" for a in self.actions)
 
     def rel_reads(self, action: Action | None) -> set[str]:
-        """The variables of K that observe reads for Rel_a: the action's, or every action's for None.
+        """The variables of K that observation reads for Rel_a: the action's, or every action's for None.
 
         Only a class declaring a read reads them, since only it has listing rows to fill: a class with no read
         keeps the sensors' reads it always had.
@@ -393,8 +393,10 @@ class ClassDecl:
         """K_phi over every action's guards, sorted: nothing with C-K2 null."""
         return sorted({k for a in self.actions for k in self.phi_reads(a)})
 
-    def _observation_variables(self, action: Action | None, params: Mapping[str, object] | None) -> set[str]:
-        """The variables the log rules observe (C-K6) for events this action can raise.
+    def _observation_variables(
+        self, action: Action | None, params: Mapping[str, object] | None
+    ) -> set[str]:
+        """The variables the log rules read from the observation (C-K6) for events this action can raise.
 
         A rule's event kind is raised by: an action trigger (that action), a variable trigger (an actuated
         write of the variable: with ``params`` its Wr, or the fixed ``wr``, or none for an action that
@@ -426,7 +428,7 @@ class ClassDecl:
         self, action: str | None = None, params: Mapping[str, object] | None = None
     ) -> set[str]:
         """The variables a sensor reads: K_phi (all actions' for None), the losses' for a rule's action, and
-        the variables the log rules observe for the events the action can raise (C-K6).
+        the variables the log rules read from the observation for the events the action can raise (C-K6).
 
         ``params`` make Wr exact for a variable-triggered event; without them it is read when not fixed.
         """
@@ -513,7 +515,7 @@ class DeclaredReads:
 def with_declared_reads(
     observation: Callable[[Mapping], dict], decl: ClassDecl, source: str
 ) -> Callable[[Mapping], dict]:
-    """A sensor that also reads what the declarations name: the instance's ``observe`` plus ``decl.records``.
+    """A sensor that also reads what the declarations name: the instance's ``observation`` plus ``decl.records``.
 
     A record the instance's sensor did not read is read here as the world holds it (none with token 0 for an
     absent one), from ``source``. A sensor that reads nothing (no proposal, or the resolution ended) still reads nothing.

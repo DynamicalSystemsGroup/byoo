@@ -176,7 +176,7 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-9": Node(r"$\rho(\alpha_n)$", D, "role assignment", ("roles",)),
     "N-10": Node(r"$\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the "
                  "measured values under a C-K4 condition read (12:29); `reports`, the outside "
-                 "changes the adapters report", D, "observe",
+                 "changes the adapters report", D, "observation",
                  ("positions", "observation", "last", "afforded", "reports")),
     "N-11": Node("the role verdict", D, "role check", ("verdict",)),
     "N-12": Node(r"the first stage's verdict, with $\mathrm{Warn}$", D, "state check", ("verdict",)),
@@ -281,7 +281,7 @@ WIRING: Mapping[str, Link] = MappingProxyType(
 
 
 READS: Mapping[str, str] = MappingProxyType({"world": "observation", "held": "positions"})
-"""The losses' reads (section 5.3): ξ, carried on ``world``, through observe's port ``observation``,
+"""The losses' reads (section 5.3): ξ, carried on ``world``, through observation's port ``observation``,
 and σ, carried on ``held``, through its port ``positions``."""
 
 
@@ -299,7 +299,7 @@ def _routes(
 def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> set[tuple[str, ...]]:
     """The chains section 5.3 admits for an arc whose target's block lies in another slice.
 
-    A chain carries the source's variable into observe, leaves observe by the port through which
+    A chain carries the source's variable into observation, leaves observation by the port through which
     the losses read that variable (:data:`READS`), runs straight into loss inputs and goes on from
     there to the target's block. Only N-27's arcs from N-20 and N-21 have one.
 
@@ -319,10 +319,10 @@ def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> se
     return {
         (w, v, *tail)
         for w, x in links.items()
-        if x.source == source.block and x.source_port in source.ports and x.target == "observe"
+        if x.source == source.block and x.source_port in source.ports and x.target == "observation"
         and x.source_port in READS
         for v, y in links.items()
-        if (y.source, y.source_port, y.target) == ("observe", READS[x.source_port], "loss inputs")
+        if (y.source, y.source_port, y.target) == ("observation", READS[x.source_port], "loss inputs")
         for tail in tails
     }  # fmt: skip
 

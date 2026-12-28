@@ -4,12 +4,12 @@
   decision, the answer, the world and the held state are those of a store that accepts, and the entries are what the
   store kept. The other half of the case (the decline told as ``cannot be determined`` on the entries, naming the store)
   needs the append's outcome as a value, which the spec's ``Entries`` port cannot hold: it is a phase-4 case.
-* CT-CU-2 (identify): an unverified credential gives the refusal "credential not verified"; observe reads nothing and
-  actuate writes nothing for it, the verdict alone reaching observe (LR-10), however valid the draft.
+* CT-CU-2 (identify): an unverified credential gives the refusal "credential not verified"; observation reads nothing and
+  actuate writes nothing for it, the verdict alone reaching observation (LR-10), however valid the draft.
 
 The refusal itself ("credential not verified") is produced by the test kit's own ``authority()`` (:mod:`phys_kit`),
 not by spec code, which has no identify: that half of CT-CU-2 guards future bindings (the adapters, the surface) and
-binds to the real authority in phase 4. Its downstream half (observe reads nothing, actuate writes nothing) does
+binds to the real authority in phase 4. Its downstream half (observation reads nothing, actuate writes nothing) does
 exercise spec code.
 """
 
@@ -107,7 +107,7 @@ def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothin
     assert kit.refusals(v) == (("identify", ("credential not verified",), ("credential",)),)
     assert v["identify.actor"] is None
     assert [
-        v[f"observe.{p}"] for p in ("positions", "observation", "last", "afforded", "reports")
+        v[f"observation.{p}"] for p in ("positions", "observation", "last", "afforded", "reports")
     ] == [None] * 5
     assert reads == []  # no sensor looked at the world
     assert v["actuate.answer"] is None and kit.actuated(v) is None
@@ -121,7 +121,9 @@ def test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothin
 def test_the_same_draft_under_a_verified_credential_is_read_and_actuates():
     run, _, reads = watched()
     v = run.resolve("ana", "write", CASE, {"text": "a line"})
-    assert kit.actuated(v) == "actuated" and v["observe.observation"] and (CASE, "text") in reads
+    assert (
+        kit.actuated(v) == "actuated" and v["observation.observation"] and (CASE, "text") in reads
+    )
 
 
 @pytest.mark.parametrize(
@@ -139,4 +141,4 @@ def test_every_draft_under_an_unverified_credential_is_refused_at_identify_whate
         assert first[0] == "intake"
     else:
         assert first[:2] == ("identify", ("credential not verified",))
-    assert v["observe.observation"] is None and v["actuate.answer"] is None
+    assert v["observation.observation"] is None and v["actuate.answer"] is None

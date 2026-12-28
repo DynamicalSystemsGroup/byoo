@@ -61,7 +61,7 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
         run = post(fault)
         verdicts = to_corroborating(run)
         seen[name] = {a: type(v).__name__ for a, v in verdicts.items()}
-        reads = run.resolutions[-1][1]["observe.observation"]
+        reads = run.resolutions[-1][1]["observation.observation"]
         assert (
             reads[(CASE, "reading_a")].value == 30.0
         )  # the sensor that is not faulted keeps the truth

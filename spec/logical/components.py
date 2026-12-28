@@ -340,7 +340,7 @@ def _fires(
 
 
 def raise_events(d: ClassDecl) -> Fill:
-    """E_B always, E_P from an actuation, E_D from declared actuated writes and from observe's reports."""
+    """E_B always, E_P from an actuation, E_D from declared actuated writes and from observation's reports."""
 
     def fill(i: Mapping) -> dict:
         dec, o, after = i["decision"], i["answer"], i["held_after"]
@@ -460,7 +460,7 @@ def board(
     d
         The class's declarations.
     sensors, actuators
-        observe's and actuate's fillings.
+        observation's and actuate's fillings.
     processors
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
@@ -481,7 +481,7 @@ def board(
         "request": "the agent",
         "disturbance input": "the world and the systems",
     }
-    binds |= {"identify": custodian.identify, "observe": sensors, "actuate": actuators}
+    binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
     binds["oracle calls"] = processors or (
         oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )

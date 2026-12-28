@@ -97,11 +97,11 @@ H = {
         "spec 7.3 row 10: the form of World, a handle",
         S(
             "PD-6",
-            "the adapters are the handle; the read contract keeps the dereference to observe and actuate",
+            "the adapters are the handle; the read contract keeps the dereference to observation and actuate",
         ),
     ),
     "7.3-row-11": (
-        "spec 7.3 row 11: observe's read set; batching and caching",
+        "spec 7.3 row 11: observation's read set; batching and caching",
         S(
             "PD-6",
             "batched read per adapter under the read contract; the held-state side is PD-5's batched read",
@@ -470,7 +470,7 @@ D8 = [
         "d8-listing-mode-flag",
         ["PD-6"],
         "listing-mode",
-        "an explicit listing-mode flag through `listing._reading`, `binding.observe` and an adapter's sensor, the alternative to the `apart` copy",
+        "an explicit listing-mode flag through `listing._reading`, `binding.observation` and an adapter's sensor, the alternative to the `apart` copy",
     ),
     ("d8-clock-volatile", ["PD-6"], "volatile", "`ClockSensor` gains a `volatile` attribute"),
     (

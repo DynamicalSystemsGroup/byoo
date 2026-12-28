@@ -212,7 +212,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(fx.Board(), reading()), **BASE)
     x, _ = ev.resolve(initial(), ask(*AMEND))
     nxt, v = ev.resolve(x, ask("ivy", "view", "p1"))
-    seen = v["observe.observation"]
+    seen = v["observation.observation"]
     assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
     assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]
     assert v["actuate.answer"].kind == "no write" and nxt["world"] == x["world"]

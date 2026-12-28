@@ -44,9 +44,9 @@ The instance, :class:`Floor`, binds:
 
 - request, to the agents, and the disturbance input, to the world and the systems;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
-- observe and actuate, to exact adapters and systems in memory, a ``(value, token)`` record per case:
-  - observe reads every held case's defects;
-  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observe reports
+- observation and actuate, to exact adapters and systems in memory, a ``(value, token)`` record per case:
+  - observation reads every held case's defects;
+  - Aff_S: the systems do not afford the actions in ``down``, none by default, and observation reports
     that;
   - actuate stale-tests the positions and tokens read;
 - the exact oracles;
@@ -361,7 +361,11 @@ class Floor:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agents", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)

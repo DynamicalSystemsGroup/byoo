@@ -64,11 +64,11 @@ The instance, :class:`Office`, binds:
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: assistant-1 (operators), ivy (reviewers)
   and eli (engineers);
-- observe and actuate, to an in-memory record of ``(value, token)`` per case and variable:
+- observation and actuate, to an in-memory record of ``(value, token)`` per case and variable:
   - the adapters remember each requirements record's token, and report a change as
     ``changed outside`` the first time they see it. For Log they read that case's requirements and
     evidence;
-  - Aff_S: the systems do not afford an ``attest`` with an empty attestation, and observe reports
+  - Aff_S: the systems do not afford an ``attest`` with an empty attestation, and observation reports
     that;
   - an absent record is observed as none with token 0;
   - actuate stale-tests the positions and tokens read;
@@ -222,7 +222,7 @@ class Trace:
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
 
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
-        """What observe reads for a proposal: the variables K_φ and β_i name. Log's reads (C-K6)
+        """What observation reads for a proposal: the variables K_φ and β_i name. Log's reads (C-K6)
         are added by the adapters for each case they report a change to."""
         guards = self.guards.get(u.action, ())
         keys = {(u.case, k) for _, phi in guards for k in K_PHI[phi.__name__]}
@@ -493,7 +493,11 @@ class Office:
     def binding(self) -> Binding:
         """The instance's binding of the class's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
-        binds |= {"identify": self.identify, "observe": self.observation, "actuate": self.actuate}
+        binds |= {
+            "identify": self.identify,
+            "observation": self.observation,
+            "actuate": self.actuate,
+        }
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None
         return Binding(self.trace.filling(), "office", binds)

@@ -90,7 +90,9 @@ row(
     "PD-7",
     realised_by=["role_policy_core"],
 )
-row("b-observe", "observe", "block", "via", "core", "PD-6", realised_by=["adapter_protocol"])
+row(
+    "b-observation", "observation", "block", "via", "core", "PD-6", realised_by=["adapter_protocol"]
+)
 row("b-role-check", "role check", "block", "via", "core", "PD-7", realised_by=["role_policy_core"])
 engine(
     "b-state-check",
@@ -217,7 +219,7 @@ row(
     "core",
     "PD-6",
     realised_by=["adapter_protocol"],
-    note="byoo carries no copy of the systems' state; only observe and actuate dereference the handle",
+    note="byoo carries no copy of the systems' state; only observation and actuate dereference the handle",
 )
 row(
     "s-authority-state",
@@ -257,7 +259,7 @@ row(
     "core",
     "PD-6",
     realised_by=["adapter_protocol", "staleness_recheck"],
-    note="A fitting bound through observe: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6), and the actuation re-read (PD-10)",
+    note="A fitting bound through observation: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6), and the actuation re-read (PD-10)",
 )
 
 # ---- FA-1's additions ----
@@ -456,7 +458,7 @@ row(
     "core",
     "PD-6",
     lines=330,
-    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable outcomes, the `world` answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observe`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
+    why_not_import="No library supplies what stays an adapter's beyond the protocol: the claims, name and key map, `sense` and `news`, `actuate` (the stale test by token, the refused and unreachable outcomes, the `world` answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit's copying cannot be reused (S6). `bind` supplies `observation`'s body and the clock sensor's entry, so the adapter keeps neither. The 330 stands as PD-6 states it (estimate not revisited by the carve); the closing plan folds into the one `bind` the separate path for real systems that the first estimate had, and this record subtracts nothing",
     reason="The adapter protocol and the sensor and actuator fillings (sense, actuate) that an adapter binds by the one `bind`, under `byoo.adapters`; estimate not revisited by the carve",
     serves=["P-3", "7.3-row-10", "7.3-row-11", "WP13-D4"],
 )

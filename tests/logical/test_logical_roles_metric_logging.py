@@ -4,7 +4,7 @@ The class is the tests' own (a ticket desk), made of declarations and test-only 
 is reduced here. What it fixes is a behavioural specification: each scripted request has its decision, its
 refusals, writes, events and entries asserted explicitly, so that the roles (union of claims, the role none,
 grants by stage), the rules (elementwise, directional, inform only), the measurement, E_D reports, ``valid``,
-a condition reading y, the logging rules (sigma, observed) and the sensor's reads are each held in place.
+a condition reading y, the logging rules (sigma, observation_variables) and the sensor's reads are each held in place.
 """
 
 from __future__ import annotations
@@ -586,6 +586,6 @@ def test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire():
     )  # writes nothing: its variable-triggered event cannot fire
     assert "title" not in d.reads("a_y")  # the measurement raises no E_P event
     assert "title" in d.reads()
-    assert "title" in replace(d, logging=(LogRule("decision", "s", observation_variables=("title",)),)).reads(
-        "a_y"
-    )
+    assert "title" in replace(
+        d, logging=(LogRule("decision", "s", observation_variables=("title",)),)
+    ).reads("a_y")
