@@ -95,7 +95,7 @@ def test_finite_improvement_held_and_better_replies_reached_an_admissible_equili
     assert d.followed == dict.fromkeys(d.followed, True)  # descent, then no improving proposal
     assert g.improving(p.floor, p.trajectory[-1]) == []  # an admissible-local minimiser of J
     assert len(p.floor.store) == sum(
-        len(v["raise events.events"]) for v in p.resolves
+        len(v["raise events.events"]) for v in p.resolutions
     )  # listings: none
     assert g.potential(g.ex_losses(p.trajectory[-1])) == 0  # here also global; not claimed
 
@@ -111,7 +111,7 @@ def test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_
 
 def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates():
     p = g.play(g.Floor(outside=0.5))
-    assert any(s.change for s in p.shocks) and len(p.resolves) == len(p.trajectory) - 1
+    assert any(s.change for s in p.shocks) and len(p.resolutions) == len(p.trajectory) - 1
     assert any(w.residual != ZERO for w in g.windows(p.floor.store))
     measured = [g.potential(L) for L, _ in g.measured(p.floor.store)]
     assert any(b > a for a, b in pairwise(measured))  # the measured potential rose
@@ -123,7 +123,7 @@ def test_with_outside_change_the_residual_appears_the_potential_rises_and_the_ru
 def test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears():
     p = g.play(g.Floor(lag=2))
     assert max(p.ages) == 2 and 0 in p.ages[3:]  # stale listings, and fresh ones after a refusal
-    assert any(not isinstance(v["decide.decision"], Permit) for v in p.resolves)
+    assert any(not isinstance(v["decide.decision"], Permit) for v in p.resolutions)
     d = g.diagnose(p)
     assert d.failed == () and d.weakened["wasted moves"] > 0  # 6.7's weakening, not a failure
     assert d.followed["admissible equilibrium"]

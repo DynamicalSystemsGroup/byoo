@@ -61,7 +61,7 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
         run = post(fault)
         verdicts = to_corroborating(run)
         seen[name] = {a: type(v).__name__ for a, v in verdicts.items()}
-        reads = run.resolves[-1][1]["observe.observation"]
+        reads = run.resolutions[-1][1]["observe.observation"]
         assert (
             reads[(CASE, "reading_a")].value == 30.0
         )  # the sensor that is not faulted keeps the truth
@@ -87,7 +87,7 @@ def test_a_changed_reading_is_reported_once_and_logged_and_the_flagged_event_log
     jumped = run.resolve("wes", "accept", CASE, outside=JUMP)
     assert (
         reported(jumped) == 0
-    )  # the change arrives as the resolve lands: the sensors look at it next
+    )  # the change arrives as the resolution lands: the sensors look at it next
     after = run.resolve("wes", "flag", CASE)
     assert reported(after) == 2  # sensor a and sensor b each see the new level, once
     assert after["raise events.events"][-1].kind == "reading reported"

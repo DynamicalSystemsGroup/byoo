@@ -99,7 +99,7 @@ LOSSES = ("remaining", "waiting", "defects")
 EPS = (0, 0, 0)
 """The tolerances ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
-"""The analysis's weights λ (6.3): each resolve of the work lowers J = λᵀL."""
+"""The analysis's weights λ (6.3): each resolution of the work lowers J = λᵀL."""
 NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
@@ -231,7 +231,7 @@ class WorkQueue:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's resolve."""
+        """The class's filling of byoo's resolution."""
         fills = {"intake": self.intake, "role assignment": self.role_assignment}
         fills |= {"role check": self.role_check, "state check": self.state_check}
         fills |= {"loss inputs": self.loss_inputs, "loss evaluation": self.loss_evaluation}
@@ -259,7 +259,7 @@ def x0(defects: Mapping[str, int] = DEFECTS) -> dict[str, object]:
 
 
 def outside(world: Mapping, shock: Shock) -> dict:
-    """w(ξ): the resolve's outside change applied, each changed record's token moved on."""
+    """w(ξ): the resolution's outside change applied, each changed record's token moved on."""
     world = dict(world)
     for key, value in shock.change.items():
         world[key] = (value, world.get(key, (None, 0))[1] + 1)
@@ -388,7 +388,7 @@ class Floor:
 
 
 def ask(actor: str, u: Act, shock: Shock | None = None) -> dict:
-    """The resolve's inputs for one actor's proposal and the resolve's disturbances."""
+    """The resolution's inputs for one actor's proposal and the resolution's disturbances."""
     request = {"credential": f"tok-{actor}", "draft": u}
     return {"request": request, "disturbance input": {"disturbance": shock or Shock()}}
 
@@ -447,7 +447,7 @@ def improving(floor: Floor, x: Mapping) -> list[tuple[str, Act]]:
 
 
 Law = Callable[[Mapping], Shock]
-"""A deterministic law of outside change: the world to one resolve's disturbances."""
+"""A deterministic law of outside change: the world to one resolution's disturbances."""
 
 
 def _quiet(floor: Floor) -> Evaluator:
@@ -463,12 +463,12 @@ def defect_on(case: str) -> Law:
 
 @dataclass(frozen=True)
 class Play:
-    """A closed-loop run: trajectory, resolve values, disturbances, each move's staleness n - n'."""
+    """A closed-loop run: trajectory, resolution values, disturbances, each move's staleness n - n'."""
 
     floor: Floor
     quiet: Evaluator
     trajectory: tuple[Mapping, ...]
-    resolves: tuple[Mapping, ...]
+    resolutions: tuple[Mapping, ...]
     shocks: tuple[Shock, ...]
     ages: tuple[int, ...]
 
@@ -484,11 +484,11 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
     floor.store.clear()
     ev, quiet = Evaluator(floor.binding(), **BASE), _quiet(floor)
     rng, rng_w = random.Random(floor.seed), random.Random(floor.seed + 1)
-    traj, resolves, shocks, ages, fresh = [x0()], [], [], [], set()
-    while len(resolves) < limit:
-        x, k = traj[-1], len(resolves)
+    traj, resolutions, shocks, ages, fresh = [x0()], [], [], [], set()
+    while len(resolutions) < limit:
+        x, k = traj[-1], len(resolutions)
         now = offers(quiet, x)
-        last = resolves[-1]["decide.decision"].proposal if resolves else None
+        last = resolutions[-1]["decide.decision"].proposal if resolutions else None
         if not now and last is not None and last.action == A_Y:
             break  # a rest point, measured
         age = min(floor.lag, len(traj) - 1)
@@ -503,8 +503,8 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
         nxt, values = ev.resolve(x, ask(actor, u, shock))
         o = values["land.answer"]
         (fresh.discard if o and o.kind in LANDED else fresh.add)(actor)
-        traj.append(nxt), resolves.append(values), shocks.append(shock), ages.append(age)
-    return Play(floor, quiet, tuple(traj), tuple(resolves), tuple(shocks), tuple(ages))
+        traj.append(nxt), resolutions.append(values), shocks.append(shock), ages.append(age)
+    return Play(floor, quiet, tuple(traj), tuple(resolutions), tuple(shocks), tuple(ages))
 
 
 # Section 6's analyses.
@@ -528,9 +528,9 @@ def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
 
 
 def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
-    """The same, from the replies to the measurements, each at the index its resolve processed."""
+    """The same, from the replies to the measurements, each at the index its resolution processed."""
     out = []
-    for x, v in zip(p.trajectory, p.resolves):
+    for x, v in zip(p.trajectory, p.resolutions):
         d, o = v["reply.result"].decision, v["reply.result"].answer
         if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in LANDED:
             out.append((d.losses.values, x["held"].n))
@@ -581,11 +581,13 @@ def diagnose(p: Play) -> Diagnosis:
     """The conditions of finite improvement, better-reply dynamics and the Lyapunov reading."""
     pots = [potential(ex_losses(x)) for x in p.trajectory]
     hit = [potential(ex_losses({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
-    landed = {k for k, v in enumerate(p.resolves) if (o := v["land.answer"]) and o.kind in LANDED}
+    landed = {
+        k for k, v in enumerate(p.resolutions) if (o := v["land.answer"]) and o.kind in LANDED
+    }
     moves = {
         k: a
         for k, a in enumerate(p.ages)
-        if p.resolves[k]["decide.decision"].proposal.action != A_Y
+        if p.resolutions[k]["decide.decision"].proposal.action != A_Y
     }
     ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
     falls = [pots[k + 1] <= pots[k] for k in landed if not p.shocks[k].change]
@@ -611,7 +613,7 @@ def diagnose(p: Play) -> Diagnosis:
 
 
 def successor(ev: Evaluator, x: Mapping, actor: str, u: Act | None, w: Law | None = None) -> tuple:
-    """x^u = (ξ, σ, y) after one resolve under ``u`` and the law ``w``; under ∅, (w(ξ), σ, y)."""
+    """x^u = (ξ, σ, y) after one resolution under ``u`` and the law ``w``; under ∅, (w(ξ), σ, y)."""
     shock = w(x["world"]) if w else Shock()
     if u is None:
         return outside(x["world"], shock), x["held"].sigma, x["held"].y
@@ -644,7 +646,7 @@ def _candidates(x: Mapping, grants: frozenset) -> list[tuple[str, Act | None]]:
 
 
 def reachable(floor: Floor) -> list[dict]:
-    """The states the resolve reaches from x0 under every candidate and no outside change."""
+    """The states the resolution reaches from x0 under every candidate and no outside change."""
     ev, seen, todo = _quiet(floor), {}, deque([x0()])
     while todo:
         x = todo.popleft()

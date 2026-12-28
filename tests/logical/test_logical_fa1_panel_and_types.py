@@ -278,7 +278,7 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
     assert processors.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):
         processors.consider(at=(None,), latency="sometime")
-    # the declarations build and run: every port's type is checked per tier by the evaluator on the first resolve
+    # the declarations build and run: every port's type is checked per tier by the evaluator on the first resolution
     _, binding = desk_with(True)
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None})}

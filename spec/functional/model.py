@@ -1,8 +1,8 @@
-"""The framework of the executable specification (WP14c, D-5): typed blocks, wires, tiers and resolves.
+"""The framework of the executable specification (WP14c, D-5): typed blocks, wires, tiers and resolutions.
 
 Every check runs when an object is built, so an ill-formed specification cannot be constructed: a
 mistyped wire (R-4), a wrong or missing fill or a type of too low a tier (R-5), and a cycle inside a
-resolve or an undeclared cross-resolve wire (R-6) each raise a :class:`SpecError`. A binding reduces the resolve
+resolution or an undeclared wire across resolutions (R-6) each raise a :class:`SpecError`. A binding reduces the resolution
 for its class and instance (:meth:`Binding.reduce`), and refuses an input left unfed.
 """
 
@@ -21,7 +21,7 @@ class SpecError(Exception):
 
 
 class DeclarationError(SpecError):
-    """A type, port, block or resolve is ill-declared, or a name refers to nothing."""
+    """A type, port, block or resolution is ill-declared, or a name refers to nothing."""
 
 
 class WireTypeError(SpecError, TypeError):
@@ -41,7 +41,7 @@ class NullFeedError(SpecError):
 
 
 class UnfedInputError(SpecError):
-    """A reduced resolve leaves a block's input fed by no wire and folded to no constant."""
+    """A reduced resolution leaves a block's input fed by no wire and folded to no constant."""
 
 
 class NullPartError(SpecError):
@@ -49,11 +49,11 @@ class NullPartError(SpecError):
 
 
 class CycleError(SpecError):
-    """The wires inside one resolve form a cycle."""
+    """The wires inside one resolution form a cycle."""
 
 
 class UndeclaredCrossWireError(SpecError):
-    """A cross-resolve wire's name is not among those the resolve declares."""
+    """The name of a wire across resolutions is not among those the resolution declares."""
 
 
 class Tier(StrEnum):
@@ -233,18 +233,18 @@ class Wire:
 
 @dataclass(frozen=True)
 class CrossWire(Wire):
-    """A named wire from a block's output in one resolve to a block's input in the next."""
+    """A named wire from a block's output in one resolution to a block's input in the next."""
 
     name: str = field(kw_only=True)
 
 
 @dataclass(frozen=True)
 class Resolve:
-    """One state update: blocks, the wires between them, and the cross-resolve wires it declares.
+    """One state update: blocks, the wires between them, and the wires across resolutions it declares.
 
-    Each input port is fed by at most one wire, a cross-resolve wire included. Inside a resolve the wires
-    must be acyclic. Only cross-resolve wires may close a loop, and each must be
-    named in ``declared``; with every resolve acyclic, the unrolled trajectory is acyclic too.
+    Each input port is fed by at most one wire, a wire across resolutions included. Inside a resolution the wires
+    must be acyclic. Only wires across resolutions may close a loop, and each must be
+    named in ``declared``; with every resolution acyclic, the unrolled trajectory is acyclic too.
     ``couplings`` names each coupling with the two parts it joins; a wire's coupling and a block's
     owner must name one of them, or a part.
     """
@@ -258,42 +258,46 @@ class Resolve:
 
     def __post_init__(self) -> None:
         if isinstance(self.declared, str):
-            raise DeclarationError(f"resolve {self.name!r}: declared must be a collection of names")
+            raise DeclarationError(
+                f"resolution {self.name!r}: declared must be a collection of names"
+            )
         object.__setattr__(self, "declared", frozenset(self.declared))
         object.__setattr__(self, "couplings", MappingProxyType(dict(self.couplings)))
         parts = {p for pair in self.couplings.values() for p in pair}
         named = [w.coupling for w in (*self.wires, *self.cross)] + [b.owner for b in self.blocks]
         for name in filter(None, named):
             if name.split(":")[0] not in {*self.couplings, *parts}:
-                raise DeclarationError(f"resolve {self.name!r} declares no coupling {name!r}")
+                raise DeclarationError(f"resolution {self.name!r} declares no coupling {name!r}")
         if not self.blocks:
-            raise DeclarationError(f"resolve {self.name!r} has no blocks")
+            raise DeclarationError(f"resolution {self.name!r} has no blocks")
         if dup := _duplicates([b.name for b in self.blocks]):
-            raise DeclarationError(f"resolve {self.name!r}: two blocks named {dup[0]!r}")
+            raise DeclarationError(f"resolution {self.name!r}: two blocks named {dup[0]!r}")
         for w in self.cross:
             if not isinstance(w, CrossWire):
                 where = f"{w.source.name}.{w.source_port} -> {w.target.name}.{w.target_port}"
-                raise DeclarationError(f"resolve {self.name!r}: {where} is not a CrossWire")
+                raise DeclarationError(f"resolution {self.name!r}: {where} is not a CrossWire")
         for w in (*self.wires, *self.cross):
             for b in (w.source, w.target):
                 if not any(b is s for s in self.blocks):
-                    raise DeclarationError(f"{b.name!r} is not a block of resolve {self.name!r}")
+                    raise DeclarationError(f"{b.name!r} is not a block of resolution {self.name!r}")
         fed = [(id(w.target), w.target.name, w.target_port) for w in (*self.wires, *self.cross)]
         for key in fed:
             if fed.count(key) > 1:
-                raise DeclarationError(f"resolve {self.name!r}: two wires feed {key[1]}.{key[2]}")
+                raise DeclarationError(
+                    f"resolution {self.name!r}: two wires feed {key[1]}.{key[2]}"
+                )
         if undeclared := [c.name for c in self.cross if c.name not in self.declared]:
-            raise UndeclaredCrossWireError(f"resolve {self.name!r}: undeclared {undeclared}")
+            raise UndeclaredCrossWireError(f"resolution {self.name!r}: undeclared {undeclared}")
         before = {b.name: [w.source.name for w in self.wires if w.target is b] for b in self.blocks}
         try:
             graphlib.TopologicalSorter(before).prepare()
         except graphlib.CycleError as e:
             raise CycleError(
-                f"resolve {self.name!r}: " + " -> ".join(reversed(e.args[1]))
+                f"resolution {self.name!r}: " + " -> ".join(reversed(e.args[1]))
             ) from None
 
     def of_tier(self, tier: Tier) -> list[Block]:
-        """The blocks of a tier, in resolve order."""
+        """The blocks of a tier, in resolution order."""
         return [b for b in self.blocks if b.tier is tier]
 
 
@@ -315,7 +319,7 @@ def _supply(resolve: Resolve, who: str, given: Mapping[str, object], tier: Tier)
     by_name = {b.name: b for b in resolve.blocks}
     for name in given:
         if name not in by_name:
-            raise DeclarationError(f"{who!r}: resolve {resolve.name!r} has no block {name!r}")
+            raise DeclarationError(f"{who!r}: resolution {resolve.name!r} has no block {name!r}")
         if (t := by_name[name].tier) is not tier:
             raise WrongTierError(f"{who!r}: block {name!r} is {t}, not {tier}")
         if isinstance(given[name], NullFill) and not by_name[name].null_filling:
@@ -349,13 +353,13 @@ def _no_null_feeds(resolve: Resolve, who: str, nulls: frozenset[str], decided: s
 
 @dataclass(frozen=True)
 class Filling:
-    """A concrete class's filling of a base resolve: every concrete slot filled, nothing else.
+    """A concrete class's filling of a base resolution: every concrete slot filled, nothing else.
 
     A nullable slot may be left out or given ``None``: the null part, dropped. A null part must not feed
     an abstract or concrete block that is not null; feeds into bound blocks are checked by the binding.
     A null-filling slot given a :class:`NullFill` is folded to its constant. The class names its null
-    parts and null couplings (or coupling declarations) from the resolve's; a coupling that touches a null
-    part is null too. The wires of a null coupling leave the resolve, and an owned slot is null exactly
+    parts and null couplings (or coupling declarations) from the resolution's; a coupling that touches a null
+    part is null too. The wires of a null coupling leave the resolution, and an owned slot is null exactly
     when its owner is.
     """
 
@@ -382,7 +386,7 @@ class Filling:
         for given, known, what in ((self.null_parts, parts, "part"), (cut, names, "coupling")):
             if unknown := sorted(set(given) - known):
                 raise DeclarationError(
-                    f"{by!r}: resolve {base.name!r} has no {what} {unknown[0]!r}"
+                    f"{by!r}: resolution {base.name!r} has no {what} {unknown[0]!r}"
                 )
         touched = {c for c, pair in couplings.items() if set(pair) & set(self.null_parts)}
         off = frozenset({*self.null_parts, *cut, *touched})
@@ -418,12 +422,12 @@ class Binding:
         object.__setattr__(self, "folded", self.filling.folded | _folded(self.binds))
 
     def reduce(self) -> Resolve:
-        """The reduced resolve: dropped and null-filled blocks out, with their wires and null couplings'.
+        """The reduced resolution: dropped and null-filled blocks out, with their wires and null couplings'.
 
         Returns
         -------
         Resolve
-            The base resolve without the dropped and the folded blocks, the wires into or out of them,
+            The base resolution without the dropped and the folded blocks, the wires into or out of them,
             and the wires of null couplings.
 
         Raises

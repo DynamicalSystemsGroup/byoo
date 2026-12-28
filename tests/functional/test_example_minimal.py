@@ -46,7 +46,7 @@ def same(x, y):
         (Desk(Review(coupled=False)), True, ("C-K2",)),
     ],
 )
-def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolve(desk, hooked, null):
+def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(desk, hooked, null):
     binding, spec = desk.binding(), byoo.minimal(null_couplings=null)
     if not hooked:
         binding = with_persisting_hookup(binding, None)
@@ -181,7 +181,7 @@ def test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_land
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the landed, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
     assert xb["held"].y == serial["held"].y
-    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused resolve
+    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused resolution
 
 
 def c2_unstarted(x):

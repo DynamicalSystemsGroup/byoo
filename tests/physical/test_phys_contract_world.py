@@ -5,7 +5,7 @@
   did not rely on does not stale it.
 * CT-WO-2 (P-3 of PD-6): a listing evaluation is a read that starts nothing. Repeated, it returns the same rows, values
   and tokens, and leaves every sensor's report memory (``seen``) and a clock sensor's token where they were; the news of
-  an outside change is the next resolve's alone, and a resolve consumes it once.
+  an outside change is the next resolution's alone, and a resolution consumes it once.
 
 Written against the kit, so an adapter bound to the same class passes the same cases.
 """
@@ -106,7 +106,7 @@ def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_e
     run.resolve(
         "wes", "flag", CASE
     )  # the sensors look once, so each holds its memory of the readings
-    run.plant.put((CASE, "level"), 30.0)  # an outside change no resolve has yet seen
+    run.plant.put((CASE, "level"), 30.0)  # an outside change no resolution has yet seen
     memory = [dict(s.seen) for s in (a, b)]
     first, again, third = (run.rows("wes") for _ in range(3))
     assert first == again == third and first.rows
@@ -117,7 +117,7 @@ def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_e
     assert [dict(s.seen) for s in (a, b)] == memory  # the news was not consumed by looking
 
 
-def test_the_news_of_an_outside_change_is_the_resolves_alone_and_a_resolve_consumes_it_once():
+def test_the_news_of_an_outside_change_is_the_resolutions_alone_and_a_resolution_consumes_it_once():
     run, a, b = watch()
     run.resolve("wes", "flag", CASE)
     run.plant.put((CASE, "level"), 30.0)

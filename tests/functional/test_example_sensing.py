@@ -19,8 +19,10 @@ def ask(action, shock=None, who="wes"):
     }
 
 
-def play(post, x, *resolves):
-    return run(post.binding(), x, [s if isinstance(s, dict) else ask(s) for s in resolves], **BASE)
+def play(post, x, *resolutions):
+    return run(
+        post.binding(), x, [s if isinstance(s, dict) else ask(s) for s in resolutions], **BASE
+    )
 
 
 def landed(out):

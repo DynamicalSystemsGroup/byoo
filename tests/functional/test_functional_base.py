@@ -150,11 +150,11 @@ AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
 
 
 def _amend(office, binding=None):
-    resolves = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
+    resolutions = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
               "disturbance input": {"disturbance": (s or [Shock()])[0]}}
              for w, a, c, p, *s in AMEND]  # fmt: skip
     x0 = {"world": {}, "held": HeldState({"c1": None})}
-    return run(binding or office.binding(), x0, resolves, **BASE)
+    return run(binding or office.binding(), x0, resolutions, **BASE)
 
 
 def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
@@ -165,7 +165,7 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
         (),
         (),
         (report,),
-    ]  # observe reports it on W-53 the resolve after it landed
+    ]  # observe reports it on W-53 the resolution after it landed
     (z,) = [
         z for z in loud.store if z.env.kind == report.kind
     ]  # the persisting hookup keeps it whole

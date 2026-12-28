@@ -191,7 +191,7 @@ class Review:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's resolve."""
+        """The class's filling of byoo's resolution."""
         fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "logging rules": None}
         fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}

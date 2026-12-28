@@ -1,4 +1,4 @@
-"""The generic evaluator runs a toy resolve, and each run-time check catches its planted fault (D-5)."""
+"""The generic evaluator runs a toy resolution, and each run-time check catches its planted fault (D-5)."""
 
 import pytest
 from functional import evaluate as ev
@@ -54,7 +54,7 @@ def feed(*ns):
     return [{"source": {"n": n}} for n in ns]
 
 
-def test_a_run_carries_the_state_across_resolves_and_gives_the_outputs():
+def test_a_run_carries_the_state_across_resolutions_and_gives_the_outputs():
     run = ev.run(toy(), {"total": 0}, feed(2, 3), **KW)
     assert run.trajectory == ({"total": 0}, {"total": 2}, {"total": 5})
     assert run.outputs == ({"show.out": 2}, {"show.out": 5})
@@ -93,7 +93,7 @@ def test_a_fill_that_breaks_its_ports_or_types_is_caught(fills, error, match):
         ({}, {"constants": {}}, "null filling 'one' has no value"),  # planted: no constant
     ],
 )
-def test_a_missing_fill_is_refused_before_any_resolve(fills, kw, match):
+def test_a_missing_fill_is_refused_before_any_resolution(fills, kw, match):
     with pytest.raises(ev.MissingFillError, match=match):
         ev.Evaluator(toy(**fills), **KW | kw)
 

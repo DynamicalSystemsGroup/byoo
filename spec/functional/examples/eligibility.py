@@ -49,7 +49,7 @@ The class, :class:`Eligibility`, declares:
   reads travel in the decision's payload d, and no separate check event is raised;
 - no logging part: logging rules and the logging pipeline are dropped (spec 4.8);
 - couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
-  binding is null, so W-25 leaves the resolve (spec 3). C-K5 and C-K6 go with the logging part.
+  binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the logging part.
 
 The instance, :class:`Board`, binds:
 

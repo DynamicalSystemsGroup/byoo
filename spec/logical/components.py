@@ -44,7 +44,7 @@ class Row:
     source and time) or None where unobserved, ``"σ"`` to the case's position (the positions of every case for a
     row of no case), ``"y"`` to the last measurement with its index. ``case`` is None for the measurement.
 
-    ``verdict`` is the resolve's decision on the action proposed with no parameter values (G-11), on the same state,
+    ``verdict`` is the resolution's decision on the action proposed with no parameter values (G-11), on the same state,
     except where ``unevaluated`` says a check was not evaluated: a permit, or a refusal with its reasons. ``warnings`` are the state check's, kind and guard name, a refused
     row's included. ``estimate`` is the rule's estimate where the action has a rule and the check reached it, else
     None; it is also None for a write whose declared values come from its parameters, since a row has none and
@@ -89,7 +89,7 @@ class Replied(ex.Reply):
 def reply(i: Mapping[str, object]) -> dict[str, object]:
     """The base's reply, with the listing and an execute's result: returned only on a permit, filtered to its proposal.
 
-    ``listing`` is fed by CL-5 in the closed loop and absent in section 4's resolve alone (FR-48), where reply
+    ``listing`` is fed by CL-5 in the closed loop and absent in section 4's resolution alone (FR-48), where reply
     gives the decision with the answer only. ``processed`` is fed by W-54 and none unless an execute ran (I-3).
     """
     dec, answer, shown = i["decision"], i["answer"], i.get("listing")
@@ -110,7 +110,7 @@ BASE = {
         resolve.Listing: lambda v: True,
     },
 }
-"""The keyword arguments :func:`functional.evaluate.run` takes for the FA-1 resolve."""
+"""The keyword arguments :func:`functional.evaluate.run` takes for the FA-1 resolution."""
 
 
 class Raw(NamedTuple):
@@ -393,7 +393,7 @@ def logging_rules(d: ClassDecl) -> Fill:
             if "decision" in ctx:
                 ctx["proposal"] = ctx["decision"].proposal
             payload = ctx if r.fields is None else {f: _field(ctx, f) for f in r.fields}
-            if r.sigma:  # Log reads sigma before the resolve (C-K5)
+            if r.sigma:  # Log reads sigma before the resolution (C-K5)
                 payload["from"] = positions.get(e.case)
             for k in r.observed:  # Log reads the observation (C-K6)
                 payload[k] = (v := obs.get((e.case, k))) and v.value
@@ -413,7 +413,7 @@ class Custodian(NamedTuple):
 
 
 def filling(d: ClassDecl) -> Filling:
-    """The class's filling of the FA-1 resolve: components and glue, null fillings where a part is null."""
+    """The class's filling of the FA-1 resolution: components and glue, null fillings where a part is null."""
     fills: dict[str, object] = {
         n: f(d) for n, f in (("intake", intake), ("state check", state_check))
     }
@@ -469,7 +469,7 @@ def board(
     Returns
     -------
     Declared
-        The binding (a :class:`LoopBinding`), whose reduced resolve is the class's; it keeps ``decl``.
+        The binding (a :class:`LoopBinding`), whose reduced resolution is the class's; it keeps ``decl``.
     """
     if d.logging is not None and custodian.pipeline is None:
         raise ValueError(f"{d.name!r} declares logging: the custodian needs a pipeline")

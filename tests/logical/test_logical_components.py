@@ -1,8 +1,8 @@
 """The board's base components, proved on the minimal example (WP14d-U6b): R-2 and R-3 on that example.
 
 The reduced class (``logical.examples.minimal``) is declarations and slot content only. Driven through the same
-scripted requests as ``functional.examples.minimal`` it gives, at every resolve, the same value on every port
-the functional resolve has: decisions, writes, events and persisted entries.
+scripted requests as ``functional.examples.minimal`` it gives, at every resolution, the same value on every port
+the functional resolution has: decisions, writes, events and persisted entries.
 """
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def pair(bind=keep, **kw):
 
 
 def drive(old_binding, new_binding, moves):
-    """Both evaluators over the same moves; every port the functional resolve has is compared."""
+    """Both evaluators over the same moves; every port the functional resolution has is compared."""
     a = Evaluator(old_binding, **BASE_OLD)
     b = Evaluator(new_binding, **BASE)
     x = y = X0
@@ -118,7 +118,7 @@ def drive(old_binding, new_binding, moves):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(variant, script):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old, ob, new, nb = pair(bind, **kw)
@@ -356,7 +356,7 @@ def test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message(
 
 def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_read():
     guards = {"write": fx.GUARDS["write"]}  # only write is guarded, on the text
-    resolves = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "revise"})]
+    resolutions = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "revise"})]
     tokens = {}
     for how in ("action", "class"):
         ev, x = (
@@ -365,8 +365,8 @@ def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_
             ),
             X0,
         )
-        for m in resolves[:-1]:
+        for m in resolutions[:-1]:
             x, _ = ev.resolve(x, ask(*m))
-        _, v = ev.resolve(x, ask(*resolves[-1]))
+        _, v = ev.resolve(x, ask(*resolutions[-1]))
         tokens[how] = v["state check.verdict"].reads["tokens"]
     assert tokens == {"action": {}, "class": {("c1", "text"): 2}}

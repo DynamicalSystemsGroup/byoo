@@ -1,22 +1,22 @@
 """Listing evaluation, the closed loop's block, and the reads it serves (WP14d, FA-1, I-3 to I-5).
 
 The operators' loop is the system's: ``spec/logical`` runs it, so that a granted read returns its rows. Only
-section 4's resolve alone null-fills ``reply.listing`` (FR-48's third case); the loop feeds it on CL-5, at the
+section 4's resolution alone null-fills ``reply.listing`` (FR-48's third case); the loop feeds it on CL-5, at the
 same index and for the actor processed (I-4).
 
 :func:`evaluate` is listing evaluation: from the held state and the world carried in and the actor's credential
 it computes the actor's rows, one for each case's action that is afforded (Aff_P) and granted to the actor's
 roles (Gamma), and for the measurement where the actor holds it, each with its parameters' names and the values
 of its Rel_a: the seat's panel values. It reads through the instance's sensor (the one observe is bound to) and
-writes nothing. :func:`run_with_listing` is one slice of the loop, the resolve with CL-5 fed, and :func:`run_read`
+writes nothing. :func:`run_with_listing` is one slice of the loop, the resolution with CL-5 fed, and :func:`run_read`
 drives one read through it. A read is an action like any other: its role check, state check and refusals are
-the resolve's, and a refusal returns no listing (I-3).
+the resolution's, and a refusal returns no listing (I-3).
 
-Rows are for the actor's parameters unknown (G-11): a row is the resolve's check of the action proposed with no
+Rows are for the actor's parameters unknown (G-11): a row is the resolution's check of the action proposed with no
 parameter values. Aff_S, which observe computes for that proposal, feeds its state check, so a row's verdict
 reflects it. For a write whose values come from its parameters the rule is not evaluated: the row has no
 values to forecast, so it has no estimate, its ``unevaluated`` names the rule check, and its verdict covers the grant and the guards only (the
-parameterised listing form, boundaries row 3, is physical); the resolve's own check of a real proposal still decides.
+parameterised listing form, boundaries row 3, is physical); the resolution's own check of a real proposal still decides.
 """
 
 from __future__ import annotations
@@ -56,7 +56,7 @@ def _reading(observe: Callable) -> Callable:
     froze or draws from its generator. The binding's observe (:func:`logical.binding.observe`) offers ``apart``
     when every sensor offers a copy of its own: an equivalent filling over copies of its sensors, which share the
     world they read and keep their memory apart, so the originals are never looked at. Each row takes its own
-    reading, so each starts from the sensors' state the resolve finds (a seeded generator is not advanced by the row
+    reading, so each starts from the sensors' state the resolution finds (a seeded generator is not advanced by the row
     before). A filling with no ``apart`` (one whose sensors offer no copy) is the caller's and is read as given.
     """
     apart = getattr(observe, "apart", None)
@@ -72,14 +72,14 @@ def _checked(
 ) -> tuple[
     ex.Permit | ex.Refusal, tuple[tuple[str, str], ...], ex.Estimated | None, tuple[str, ...]
 ]:
-    """The resolve's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
+    """The resolution's own checks on the proposal ``u``, intake aside, up to decide: its decision, warnings, estimate.
 
     Each block is the binding's filling of it, run on the sensed belief and not re-implemented: role check, state
     check, then for a write with a rule the loss inputs, the oracle calls, the loss evaluation and the rule check,
     except a write whose values come from its parameters: a row has none, so the rule is not evaluated for it (the
     verdict covers the grant, the identity and the guards, and the fourth value names the rule check) and no loss block is run. An execute is not run, since a
-    run is the processor's. The measurement's losses go to the decision, as in the resolve. The proposal has no
-    parameter values (G-11), so intake, which checks them, is not run; the resolve's intake still checks a real one.
+    run is the processor's. The measurement's losses go to the decision, as in the resolution. The proposal has no
+    parameter values (G-11), so intake, which checks them, is not run; the resolution's intake still checks a real one.
     """
     fills, d = binding.filling.fills, binding.decl
 
@@ -179,7 +179,7 @@ def run_with_listing(
     draft: Act,
     shock: Shock | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
-    """One resolve of the loop: the resolve on ``draft``, with CL-5 feeding ``reply.listing`` the actor's listing.
+    """One resolution of the loop: the resolution on ``draft``, with CL-5 feeding ``reply.listing`` the actor's listing.
 
     Returns
     -------
@@ -205,7 +205,7 @@ def run_read(
     params: Mapping[str, object] | None = None,
     shock: Shock | None = None,
 ) -> tuple[dict[str, object], dict[str, object]]:
-    """One read through the resolve with the listing fed: a granted read returns its rows (I-5).
+    """One read through the resolution with the listing fed: a granted read returns its rows (I-5).
 
     A read lands and writes nothing and moves no case (I-2); refused, it returns no listing (I-3).
     """

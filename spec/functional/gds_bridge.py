@@ -1,11 +1,11 @@
-"""Translate a resolve into a gds-core GDSSpec and SystemIR, and run gds-core's checks on them (R-7).
+"""Translate a resolution into a gds-core GDSSpec and SystemIR, and run gds-core's checks on them (R-7).
 
 The exact wire check is :class:`~functional.model.Wire`'s, made when a wire is built. gds-core's G-005
 is a cross-check at block level: it types a port by the tokens of its name and compares a wire's label
 with the whole signature of each block, not with the wire's own ports. So each GDS port is named by
 its type and the type's supertypes (``"Relaxation + Proposal"``) and each wire is labelled by its
 target's port: a conforming wire then always passes G-005, and a mismatch fails it unless the source
-block has another output of the target's type. Cross-resolve wires become a temporal loop, which G-005
+block has another output of the target's type. Wires across resolutions become a temporal loop, which G-005
 and G-006 leave out. A disturbance block carries gds-core's disturbance tag, so DST-001 applies to it.
 """
 
@@ -84,25 +84,25 @@ def _emit(sw: gds.StructuralWiring) -> gds.WiringIR:
 
 
 def build(resolve: Resolve) -> tuple[gds.GDSSpec, gds.SystemIR]:
-    """Translate a resolve into a GDSSpec and a compiled SystemIR.
+    """Translate a resolution into a GDSSpec and a compiled SystemIR.
 
-    The blocks are stacked in resolve order; each wire joins the stack where its second block enters.
+    The blocks are stacked in resolution order; each wire joins the stack where its second block enters.
 
     Parameters
     ----------
     resolve
-        The resolve to translate.
+        The resolution to translate.
 
     Returns
     -------
     tuple of GDSSpec and SystemIR
-        The spec, with one block per block, a wiring inside the resolve and one across resolves; and the
-        system compiled from the stacked blocks, cross-resolve wires as a temporal loop.
+        The spec, with one block per block, a wiring inside the resolution and one across resolutions; and the
+        system compiled from the stacked blocks, wires across resolutions as a temporal loop.
 
     Raises
     ------
     DeclarationError
-        If two of the resolve's types have names gds-core would read as one.
+        If two of the resolution's types have names gds-core would read as one.
     """
     spec = gds.GDSSpec(name=resolve.name)
     for t in _types(resolve):
@@ -122,7 +122,7 @@ def build(resolve: Resolve) -> tuple[gds.GDSSpec, gds.SystemIR]:
         atoms[b.name] = atom
     for name, wires in (
         (resolve.name, resolve.wires),
-        (f"{resolve.name} across resolves", resolve.cross),
+        (f"{resolve.name} across resolutions", resolve.cross),
     ):
         gds_wires = [gds.Wire(source=w.source.name, target=w.target.name) for w in wires]
         spec.register_wiring(gds.SpecWiring(name=name, block_names=list(atoms), wires=gds_wires))
@@ -170,7 +170,7 @@ class Verdict:
 
 
 def verify(spec: gds.GDSSpec, system: gds.SystemIR) -> Verdict:
-    """Run gds-core's checks on a translated resolve.
+    """Run gds-core's checks on a translated resolution.
 
     Parameters
     ----------

@@ -100,7 +100,7 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
     for _ in range(4):
         world.apply(world.disturbance())  # no outside change: only the world's own drift
         values.append(world.values()[("c1", "level")])
-    assert len(set(values)) == len(values)  # it moved between resolves, with nothing written
+    assert len(set(values)) == len(values)  # it moved between resolutions, with nothing written
     assert world.values()[("c1", "mark")] == "five"  # a record that is not a number does not move
     truth = values[-1]
     assert a.read(("c1", "reading_a"), 0).value == truth  # the others keep the truth

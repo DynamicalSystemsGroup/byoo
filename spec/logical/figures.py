@@ -1,17 +1,17 @@
-"""The logical figures (WP14d, D-6, R-11, R-12), generated from the FA-1 resolve, the board and the loop.
+"""The logical figures (WP14d, D-6, R-11, R-12), generated from the FA-1 resolution, the board and the loop.
 
 Three files in ``notes/mission-2/logical/figures/``, never edited by hand:
 
 ``stage-view.mmd``
-    The FA-1 resolve by the stages of the functional spec's 4.1. A block is a socket drawn by the board's
+    The FA-1 resolution by the stages of the functional spec's 4.1. A block is a socket drawn by the board's
     classification (soldered, component, or a slot of its kind) and annotated with its boundary. A wire
     that carries only a verdict is folded into the gate before the stage that reads it. A flow into the
     record stage is folded into one edge to the stage, and a flow inside it is not drawn.
 ``loop.mmd``
-    The closed loop across resolves (spec 5.2): the operators, the resolve, the world, with every cross-resolve wire
-    drawn from a node of the previous resolve.
+    The closed loop across resolutions (spec 5.2): the operators, the resolution, the world, with every wire across resolutions
+    drawn from a node of the previous resolution.
 ``gds-spec.mmd``
-    gds-viz's figure of the GDSSpec that :mod:`functional.gds_bridge` builds from the resolve and verifies.
+    gds-viz's figure of the GDSSpec that :mod:`functional.gds_bridge` builds from the resolution and verifies.
 
 It runs as a module from the repository root::
 
@@ -30,7 +30,7 @@ from collections.abc import Callable, Sequence
 from pathlib import Path
 
 import gds_viz
-from functional.diagram import cross_resolve_lines
+from functional.diagram import cross_resolution_lines
 from functional.gds_bridge import build
 from functional.model import Block
 
@@ -63,7 +63,7 @@ STAGES = {
     7: ("land", "advance"),
     8: ("raise events", "verbose persistence", "logging rules", "logging pipeline", "reply"),
 }
-"""Spec 4.1's stages and the blocks each holds. Request and disturbance input are the resolve's two inputs from
+"""Spec 4.1's stages and the blocks each holds. Request and disturbance input are the resolution's two inputs from
 outside and are not in 4.1's table: they form stage 0. The rule check is placed in stage 5, with the estimate
 it reads, which is where 4.1's table has it, so the stages form an acyclic chain."""
 
@@ -142,7 +142,7 @@ def stage_view() -> str:
     str
         One subgraph per stage holding its blocks as sockets; one dedup'd edge per pair of blocks joined by
         data wires; a gate node before each stage that a verdict-only wire enters; one edge from each block that
-        feeds the record stage to the stage; the cross-resolve wires from the previous resolve.
+        feeds the record stage to the stage; the wires across resolutions from the previous resolution.
     """
     stage = stage_of()
     lines = ["flowchart TB"]
@@ -173,7 +173,7 @@ def stage_view() -> str:
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> {IDS[b]}')
     for a, ws in feeds.items():
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> s{RECORD}')
-    lines += cross_resolve_lines(RESOLVE, IDS)
+    lines += cross_resolution_lines(RESOLVE, IDS)
     lines += _classes(list(IDS), IDS)
     return _render(lines)
 
@@ -195,28 +195,28 @@ LOOP_IDS = {
 
 
 def loop() -> str:
-    """Return the closed loop across resolves as Mermaid.
+    """Return the closed loop across resolutions as Mermaid.
 
     Returns
     -------
     str
-        The operators (listing evaluation and the refilled request), the resolve n (its stages), the world
-        (plant and disturbance input), and the previous resolve's group holding the source of every cross-resolve
-        wire: the resolve's six and CL-1, CL-2 and CL-4.
+        The operators (listing evaluation and the refilled request), the resolution n (its stages), the world
+        (plant and disturbance input), and the previous resolution's group holding the source of every cross-resolution
+        wire: the resolution's six and CL-1, CL-2 and CL-4.
     """
     by_name = {b.name: b for b in RESOLVE.blocks}
     ids = LOOP_IDS
     lines = ["flowchart LR"]
     lines.append('subgraph operators ["operators: the controllers (humans and agents)"]')
     lines.append(
-        '    le{{"listing evaluation<br/>closed-loop block, not of the resolve<br/>boundary: operators"}}'
+        '    le{{"listing evaluation<br/>closed-loop block, not of the resolution<br/>boundary: operators"}}'
     )
     lines.append(
         "    "
         + node(by_name["request"], ids["request"]).replace("<br/>slot", "<br/>refilled · slot")
     )
     lines.append("end")
-    lines.append('subgraph resolven ["resolve n"]')
+    lines.append('subgraph resolven ["resolution n"]')
     lines.append("    " + node(by_name["intake"], ids["intake"]))
     lines.append("    " + node(by_name["identify"], ids["identify"]))
     lines.append("    " + node(by_name["observe"], ids["observe"]))
@@ -233,7 +233,7 @@ def loop() -> str:
     lines.append('    plant(("plant<br/>systems, sensors, actuators"))')
     lines.append("    " + node(by_name["disturbance input"], ids["disturbance input"]))
     lines.append("end")
-    # Inside the resolve and across its boundaries.
+    # Inside the resolution and across its boundaries.
     lines += [
         'req -- "credential: Credential<br/>(W-1)" --> ident',
         'req -- "draft: Draft (W-2)" --> intake',
@@ -253,24 +253,24 @@ def loop() -> str:
         'plant -- "observation, reports" --> obs',
         'dist -- "disturbance: Disturbance (W-37)" --> land',
     ]
-    # Cross-resolve wires, all from the previous resolve: the resolve's own six, then CL-1, CL-2 and CL-4.
+    # Wires across resolutions, all from the previous resolution: the resolution's own six, then CL-1, CL-2 and CL-4.
     ids_cross = {b.name: ids.get(b.name) for b in RESOLVE.blocks if b.name in ids}
-    cross = cross_resolve_lines(RESOLVE, ids_cross)
+    cross = cross_resolution_lines(RESOLVE, ids_cross)
     stub = {}
     for line in cross:
         if '["' in line and line.strip().startswith("p"):
             stub[line.split("[")[0].strip()] = line.split('"')[1].split("<br/>")[0]
     stub_of = {name: s for s, name in stub.items()}
-    # The reply stub is the source of CL-4 alone, from an earlier resolve: its own frame, so that CL-1, CL-2 and
-    # the held and world edges of the previous resolve are not routed through it.
-    lines.append('subgraph earlier ["an earlier resolve"]')
-    lines.append(f'    p{len(stub)}["reply<br/>earlier resolve"]')
+    # The reply stub is the source of CL-4 alone, from an earlier resolution: its own frame, so that CL-1, CL-2 and
+    # the held and world edges of the previous resolution are not routed through it.
+    lines.append('subgraph earlier ["an earlier resolution"]')
+    lines.append(f'    p{len(stub)}["reply<br/>earlier resolution"]')
     lines.append("end")
     lines += cross
     lines.append(f"class p{len(stub)} previous")
     lines.append("style earlier fill:#fafafa,stroke:#999999,stroke-dasharray:4 2")
     lines.append(
-        f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier resolve" -..-> req'
+        f'p{len(stub)} -. "CL-4: result → result_α: Result, from an earlier resolution" -..-> req'
     )
     lines += [
         f'{stub_of["advance"]} -. "CL-1: held → held: Held, from n′ − 1" .-> le',
@@ -294,7 +294,7 @@ def loop() -> str:
 
 
 def gds_spec() -> str:
-    """Return gds-viz's figure of the GDSSpec of the FA-1 resolve, built and verified by the bridge.
+    """Return gds-viz's figure of the GDSSpec of the FA-1 resolution, built and verified by the bridge.
 
     Returns
     -------

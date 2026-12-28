@@ -46,11 +46,11 @@ def test_a_store_that_declines_every_append_changes_no_decision_answer_world_or_
     monkeypatch,
 ):
     kept = desk()
-    resolves = play(kept)
+    resolutions = play(kept)
     monkeypatch.setattr(kit, "Store", kit.DecliningStore)
     declining = desk()
     other = play(declining)
-    for a, b in zip(resolves, other, strict=True):
+    for a, b in zip(resolutions, other, strict=True):
         for port in (
             "decide.decision",
             "land.answer",

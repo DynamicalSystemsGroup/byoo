@@ -1,9 +1,9 @@
-"""byoo's abstract resolve, transcribed from the functional specification's section 4 (WP14c, D-5).
+"""byoo's abstract resolution, transcribed from the functional specification's section 4 (WP14c, D-5).
 
 The data types and their tiers are section 4.3's, the twenty blocks section 4.2's, the 47 wires inside
-the resolve section 4.3's and the six cross-resolve wires, in the loops ``world`` and ``held``, section 4.4's.
-A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53, inside the resolve, is numbered after
-the cross-resolve wires. Two worked fillings close it:
+the resolution section 4.3's and the six wires across resolutions, in the loops ``world`` and ``held``, section 4.4's.
+A wire's spec id is its key in :data:`WIRES` or :data:`CROSS`; W-53, inside the resolution, is numbered after
+the wires across resolutions. Two worked fillings close it:
 :func:`full`, every part and coupling present, and :func:`minimal`, section 4.8's minimal class.
 """
 
@@ -98,7 +98,7 @@ class Decision(DataType):
 
 
 class Disturbance(DataType):
-    """The disturbances (w, omega) of one resolve."""
+    """The disturbances (w, omega) of one resolution."""
 
 
 class World(DataType):
@@ -106,7 +106,7 @@ class World(DataType):
 
 
 class Held(DataType):
-    """The positions, the last measurement and the resolve index (sigma, y, n), as the instance
+    """The positions, the last measurement and the resolution index (sigma, y, n), as the instance
     holds them."""
 
 
@@ -119,7 +119,7 @@ class Result(DataType):
 
 
 class Events(DataType):
-    """The raw events of one resolve."""
+    """The raw events of one resolution."""
 
 
 class Payloads(DataType):
@@ -251,7 +251,7 @@ _INSIDE = (
     ("logging rules.payloads", "logging pipeline.payloads"),
 )
 _LATE = (("observe.reports", "raise events.reports"),)
-"""The wires inside the resolve added after the cross-resolve wires were numbered, from W-53."""
+"""The wires inside the resolution added after the wires across resolutions were numbered, from W-53."""
 _CROSS = (
     ("world", "land.world", "observe.world"),
     ("world", "land.world", "land.world"),
@@ -287,7 +287,7 @@ WIRES: Mapping[str, Wire] = MappingProxyType(
         for i, (src, tgt, *rest) in enumerate(wires, start=start)
     }
 )
-"""The 47 wires inside the resolve, by spec id: W-1 to W-46 and W-53."""
+"""The 47 wires inside the resolution, by spec id: W-1 to W-46 and W-53."""
 
 CROSS: Mapping[str, CrossWire] = MappingProxyType(
     {
@@ -295,15 +295,15 @@ CROSS: Mapping[str, CrossWire] = MappingProxyType(
         for i, (name, src, tgt) in enumerate(_CROSS, start=47)
     }
 )
-"""The six cross-resolve wires, by spec id, each named by its loop."""
+"""The six wires across resolutions, by spec id, each named by its loop."""
 
 RESOLVE = Resolve(
     "byoo", BLOCKS, tuple(WIRES.values()), tuple(CROSS.values()), {"world", "held"}, COUPLINGS
 )
-"""byoo's abstract resolve: one state update."""
+"""byoo's abstract resolution: one state update."""
 
 EXPECTED_WARNINGS = ("SC-007",)
-"""The gds-core warnings the resolve and its reductions raise: SC-007, no state variables declared."""
+"""The gds-core warnings the resolution and its reductions raise: SC-007, no state variables declared."""
 
 # The worked fillings.
 
@@ -337,7 +337,7 @@ def full() -> Binding:
     Returns
     -------
     Binding
-        Its binding, whose reduced resolve is the whole resolve.
+        Its binding, whose reduced resolution is the whole resolution.
     """
     return Binding(Filling(RESOLVE, "full", _CLASS), "full instance", _INSTANCE)
 

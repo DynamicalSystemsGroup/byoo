@@ -307,10 +307,10 @@ def untoken(v):
 
 
 def drive(script, reference, plant, binding):
-    """The functional-instance board and the plant-bound one, side by side: each resolve's every port."""
+    """The functional-instance board and the plant-bound one, side by side: each resolution's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
-    resolves = []
+    resolutions = []
     for move in script:
         move, shock = (
             (list(move[:-1]), move[-1]) if isinstance(move[-1], Shock) else (list(move), None)
@@ -320,9 +320,9 @@ def drive(script, reference, plant, binding):
             outside=shock and shock.change, disposition=shock.disposition if shock else "answer"
         )
         y, vy = b.resolve(y, lask(*move, shock=sent))
-        resolves.append((x, vx, y, vy))
+        resolutions.append((x, vx, y, vy))
         assert {k: v[0] for k, v in x["world"].items()} == plant.values()
-    return resolves
+    return resolutions
 
 
 @pytest.mark.parametrize("name", SCRIPTS)
@@ -345,8 +345,8 @@ def test_an_examples_sensors_and_actuators_rebind_to_a_second_source_with_the_cl
     plant = LedgerPlant()
     office, same_decl, binding = letters_binding(plant, decl)
     assert same_decl is decl and binding.decl is decl
-    resolves = drive(SCRIPTS[name], ll.board(ref, decl), plant, binding)
-    for x, vx, y, vy in resolves:
+    resolutions = drive(SCRIPTS[name], ll.board(ref, decl), plant, binding)
+    for x, vx, y, vy in resolutions:
         assert untoken(vx) == untoken(vy)
         assert [e.kind for e in vx["raise events.events"]] == [
             e.kind for e in vy["raise events.events"]
@@ -777,7 +777,7 @@ def standin_letters(sensor_class):
 
 
 def opened(binding):
-    """The state and values after the letters class's first resolve: rae opens case c1."""
+    """The state and values after the letters class's first resolution: rae opens case c1."""
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     return ev.resolve(x, lask("rae", "open", "c1", {"request": "A letter for a grant"}, Shock()))

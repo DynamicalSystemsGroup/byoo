@@ -89,7 +89,7 @@ NEVER: dict[str, list[str]] = {
         CORE
         + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check",
         HERE
-        + "test_o7_the_raw_log_the_operators_see_is_the_resolves_own_entries_and_nothing_takes_entries_in",
+        + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
     "WB-1": [CORE + "test_w1_only_observe_and_land_have_a_world_port"],
     "WB-2": [CORE + "test_w2_the_disturbance_enters_land_alone"],
@@ -109,20 +109,21 @@ NEVER: dict[str, list[str]] = {
     "C-1": [
         CORE + "test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify",
         HERE
-        + "test_c1_c6_nothing_in_the_resolve_is_a_command_port_and_no_mandate_enters_a_resolve",
+        + "test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution",
     ],
     "C-2": [
         CORE
         + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"
     ],
     "C-3": [
-        HERE + "test_c1_c6_nothing_in_the_resolve_is_a_command_port_and_no_mandate_enters_a_resolve"
+        HERE
+        + "test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution"
     ],
     "C-4": [
         CORE
         + "test_o1_k3_only_request_and_identify_have_a_credential_port_and_nothing_carries_one_out",
         HERE
-        + "test_o7_the_raw_log_the_operators_see_is_the_resolves_own_entries_and_nothing_takes_entries_in",
+        + "test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in",
     ],
     "C-5": [
         HERE
@@ -130,7 +131,7 @@ NEVER: dict[str, list[str]] = {
     ],
     "C-6": [
         (
-            "by inspection: a version is the custodian's (K-5); the resolve holds no declaration to replace, "
+            "by inspection: a version is the custodian's (K-5); the resolution holds no declaration to replace, "
             "and the test of the physical level is the custodian's refusal of an undeclared version"
         )
     ],
@@ -198,7 +199,7 @@ def test_each_never_crosses_statement_names_its_boundary_and_a_structural_fact()
     }  # the two that rest on inspection alone, with their reason
 
 
-def resolve_types() -> set[type]:
+def resolution_types() -> set[type]:
     return {p.type for b in RESOLVE.blocks for p in (*b.inputs, *b.outputs)}
 
 
@@ -224,12 +225,12 @@ def test_nothing_from_request_reaches_land_or_observe_and_identify_reaches_obser
     } == set()
 
 
-def test_c1_c6_nothing_in_the_resolve_is_a_command_port_and_no_mandate_enters_a_resolve():
-    """LR-14: no block, port, store or type of the board names command; the resolve's only entries are request and the
-    disturbance input, so no declaration is applied inside a resolve (C-3) and no view or mandate has a wire (C-1)."""
+def test_c1_c6_nothing_in_the_resolution_is_a_command_port_and_no_mandate_enters_a_resolution():
+    """LR-14: no block, port, store or type of the board names command; the resolution's only entries are request and the
+    disturbance input, so no declaration is applied inside a resolution (C-3) and no view or mandate has a wire (C-1)."""
     names = [b.name for b in RESOLVE.blocks]
     names += [f"{b.name}.{p.name}" for b in RESOLVE.blocks for p in (*b.inputs, *b.outputs)]
-    names += [i["item"] for i in board.ITEMS] + [t.__name__ for t in resolve_types()]
+    names += [i["item"] for i in board.ITEMS] + [t.__name__ for t in resolution_types()]
     assert [n for n in names if "command" in n.lower()] == []
     assert {i["boundary"] for i in board.ITEMS} == set(board.BOUNDARIES) - {"command"}
     assert {b.name for b in RESOLVE.blocks if not b.inputs} == {"request", "disturbance input"}
@@ -238,7 +239,7 @@ def test_c1_c6_nothing_in_the_resolve_is_a_command_port_and_no_mandate_enters_a_
         for w in (*RESOLVE.wires, *RESOLVE.cross)
         if w.target.name in {"request", "disturbance input"}
     ]
-    # a view of command (the log's entries, the positions, the series) has no port that takes it into the resolve
+    # a view of command (the log's entries, the positions, the series) has no port that takes it into the resolution
     assert not [b.name for b in RESOLVE.blocks if any(p.type is byoo.Entries for p in b.inputs)]
 
 
@@ -253,8 +254,8 @@ def test_c5_the_only_source_of_an_actor_is_identify_so_command_is_no_actor_but_b
     assert {w.target.name for w in out_of("request")} == {"identify", "intake"}
 
 
-def test_o7_the_raw_log_the_operators_see_is_the_resolves_own_entries_and_nothing_takes_entries_in():
-    """O-7: the persisting blocks' only outputs are the resolve's own entries; no block takes Entries, Events or
+def test_o7_the_raw_log_the_operators_see_is_the_resolutions_own_entries_and_nothing_takes_entries_in():
+    """O-7: the persisting blocks' only outputs are the resolution's own entries; no block takes Entries, Events or
     Payloads from a store, and reply's result carries none of them."""
     for name in ("verbose persistence", "logging pipeline"):
         block = next(b for b in RESOLVE.blocks if b.name == name)

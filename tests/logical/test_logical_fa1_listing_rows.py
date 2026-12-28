@@ -1,9 +1,9 @@
 """A listing's rows carry the verdict, the warnings and the estimate of their action (WP14d-U26; spec 4.10, FA-1 item 2).
 
 A row is computed by the act's own blocks, intake to rule check, and stops before decide (spec 4.10). Rows are
-for the actor's parameters unknown (G-11), so a row's verdict is the resolve's decision on the action proposed with no
-parameter values, on the same state; its estimate is the one the resolve's loss blocks give for it. Twenty rows, drawn
-at random over letters, eligibility, the game and tuning, are each compared with the real resolve run on that
+for the actor's parameters unknown (G-11), so a row's verdict is the resolution's decision on the action proposed with no
+parameter values, on the same state; its estimate is the one the resolution's loss blocks give for it. Twenty rows, drawn
+at random over letters, eligibility, the game and tuning, are each compared with the real resolution run on that
 proposal.
 """
 
@@ -82,7 +82,7 @@ ROWS = listed()
 
 
 def proposed(binding, x, cred, row):
-    """The resolve's decision on the row's action proposed with no parameter values, on the same state."""
+    """The resolution's decision on the row's action proposed with no parameter values, on the same state."""
     given = {
         "request": {"credential": cred, "draft": Act(row.action, row.case, {})},
         "disturbance input": {"disturbance": Shock()},
@@ -92,7 +92,7 @@ def proposed(binding, x, cred, row):
 
 
 def without_the_rule(v, row):
-    """The resolve's decision on the proposal with the rule held out: the grant, the identity and the guards alone."""
+    """The resolution's decision on the proposal with the rule held out: the grant, the identity and the guards alone."""
     return BASE["base"]["decide"](
         {
             "proposal": Act(row.action, row.case, {}),
@@ -159,7 +159,7 @@ def test_a_write_whose_values_come_from_its_parameters_has_no_estimate_on_its_ro
 
 
 def test_a_write_whose_values_are_not_the_parameters_keeps_its_exact_estimate():
-    """Game take and submit, letters finish: the estimate is the resolve's, to the value."""
+    """Game take and submit, letters finish: the estimate is the resolution's, to the value."""
     exact = [
         (n, b, x, cred, r)
         for n, b, x, cred, r in ROWS
@@ -175,18 +175,18 @@ def test_a_write_whose_values_are_not_the_parameters_keeps_its_exact_estimate():
         assert isinstance(r.estimate, Estimated) and r.estimate == est, (n, r.action, r.case)
 
 
-def test_a_row_s_verdict_is_the_decision_the_real_resolve_gives_when_the_action_is_proposed():
+def test_a_row_s_verdict_is_the_decision_the_real_resolution_gives_when_the_action_is_proposed():
     pick = random.Random(26).sample(ROWS, 20)
     for name, binding, x, cred, row in pick:
         v = proposed(binding, x, cred, row)
-        resolve_says = v["decide.decision"]
-        if isinstance(resolve_says, Refusal) and resolve_says.refusals[0][0] == "intake":
-            continue  # the proposal with no values is malformed for the resolve's intake; the row has no values to check
+        resolution_says = v["decide.decision"]
+        if isinstance(resolution_says, Refusal) and resolution_says.refusals[0][0] == "intake":
+            continue  # the proposal with no values is malformed for the resolution's intake; the row has no values to check
         if has_values(
             binding, row
         ):  # a row's values come from parameters: the rule is not evaluated
-            resolve_says = without_the_rule(v, row)
-        assert row.verdict == resolve_says, (name, row.action, row.case)
+            resolution_says = without_the_rule(v, row)
+        assert row.verdict == resolution_says, (name, row.action, row.case)
         assert row.unevaluated == unevaluated_rule(binding, row)
         assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
         if isinstance(row.verdict, Refusal):
@@ -198,18 +198,18 @@ def test_a_row_s_verdict_is_the_decision_the_real_resolve_gives_when_the_action_
             assert row.estimate == (est if isinstance(est, Estimated) else None), (name, row.action)
 
 
-def test_every_row_the_resolve_does_not_refuse_at_intake_gives_the_resolves_decision():
+def test_every_row_the_resolution_does_not_refuse_at_intake_gives_the_resolutions_decision():
     checked = 0
     for name, binding, x, cred, row in ROWS:
         v = proposed(binding, x, cred, row)
-        resolve_says = v["decide.decision"]
-        if isinstance(resolve_says, Refusal) and resolve_says.refusals[0][0] == "intake":
+        resolution_says = v["decide.decision"]
+        if isinstance(resolution_says, Refusal) and resolution_says.refusals[0][0] == "intake":
             continue
         if has_values(
             binding, row
         ):  # the rule is not evaluated for a row whose values come from parameters
-            resolve_says = without_the_rule(v, row)
-        assert row.verdict == resolve_says, (name, row.action, row.case)
+            resolution_says = without_the_rule(v, row)
+        assert row.verdict == resolution_says, (name, row.action, row.case)
         checked += 1
     assert checked >= 20
 
@@ -259,6 +259,6 @@ def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_b
     v = proposed(binding, x, f"tok-{who}", fix)
     assert fix.verdict == without_the_rule(
         v, fix
-    )  # grant and guards alone, as the resolve's checks give them
+    )  # grant and guards alone, as the resolution's checks give them
     if isinstance(fix.verdict, Refusal):
         assert all(src != "rule" for src, *_ in fix.verdict.refusals)

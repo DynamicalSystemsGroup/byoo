@@ -66,7 +66,7 @@ class Rig:
         return {"entries": tuple(out)}
 
     def resolve(self, who, action, case="c1", params=None, outside=None):
-        """One resolve; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
+        """One resolution; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.plant.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}

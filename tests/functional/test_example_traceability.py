@@ -180,17 +180,19 @@ def test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_recor
     quiet = Office()
     play(quiet, [*TO_ATTEST, ATTEST, MEASURE])  # no outside change, nothing to re-run
     assert quiet.stores["rerun records"] == []
-    twice = Office()  # one change, observed by two later resolves, is reported once
+    twice = Office()  # one change, observed by two later resolutions, is reported once
     play(twice, [*stale_attest(), ATTEST, REOPEN])
     assert [z.env.n for z in twice.stores["rerun records"]] == [5]
     ended = Office()  # an unverified request ends the action: no system is read, nothing reported
     play(ended, [*stale_attest(), ("zed", "open", "c2"), REOPEN])
     assert [z.env.n for z in ended.stores["rerun records"]] == [6]
-    aside = Office()  # reported on a resolve about another case: Log's reads are the adapters' own
+    aside = (
+        Office()
+    )  # reported on a resolution about another case: Log's reads are the adapters' own
     play(aside, [*stale_attest(), ("ash", "open", "c2")])
     assert [z.payload for z in aside.stores["rerun records"]] == [{"rerun": ("R1",)}]
     stale_only = Office()
-    play(stale_only, stale_attest())  # the stale resolve read the state before the change
+    play(stale_only, stale_attest())  # the stale resolution read the state before the change
     assert stale_only.stores["rerun records"] == []
 
 
@@ -205,7 +207,7 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
     play(office, [*TO_ATTEST, ATTEST])
     [z] = office.stores["attestations"]
     assert z.payload["estimate"].delta == (0.0, 0.0)  # the justification, logged and not gated
-    assert z.payload["from"] == Pos("attest")  # σ before the resolve, read through C-K5
+    assert z.payload["from"] == Pos("attest")  # σ before the resolution, read through C-K5
 
 
 def test_the_measurement_lands_y_over_every_case():

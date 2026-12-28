@@ -1,4 +1,4 @@
-"""A resolve translates into a gds-core GDSSpec and SystemIR that pass gds-core's checks (R-7)."""
+"""A resolution translates into a gds-core GDSSpec and SystemIR that pass gds-core's checks (R-7)."""
 
 import pytest
 from functional import model as m
@@ -47,7 +47,7 @@ def resolve():
     return m.Resolve("resolve", (SENSE, PROPOSE, DECIDE, APPLY, REPORT), wires, cross, {"state"})
 
 
-def test_a_well_formed_resolve_passes_every_gds_check():
+def test_a_well_formed_resolution_passes_every_gds_check():
     verdict = verify(*build(resolve()))
     assert verdict.ok, verdict.failures
     assert [f.check_id for f in verdict.warnings] == ["SC-007"]  # no state variables declared yet
@@ -95,7 +95,7 @@ def test_g006_catches_a_cycle_smuggled_past_the_python_check():
     back = Wire(APPLY, "now", PROPOSE, "now")
     object.__setattr__(
         back, "source", DECIDE
-    )  # the planted fault: an edge back, inside the resolve
+    )  # the planted fault: an edge back, inside the resolution
     object.__setattr__(back, "source_port", "d")
     object.__setattr__(s, "wires", (*s.wires, back))
     assert "G-006" in {f.check_id for f in verify(*build(s)).failures}

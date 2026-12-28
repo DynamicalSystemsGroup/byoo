@@ -128,13 +128,13 @@ def test_a_fill_of_the_wrong_tier_is_refused():
         m.Filling(resolve(), "letter", {"check": "rule", "ghost": 1})
 
 
-def test_a_cycle_inside_a_resolve_is_refused():
+def test_a_cycle_inside_a_resolution_is_refused():
     wires = (Wire(CHECK, "v", APPLY, "v"), Wire(APPLY, "now", CHECK, "seen"))
     with pytest.raises(m.CycleError, match="check -> apply -> check"):
         m.Resolve("resolve", (SENSE, CHECK, APPLY), wires)
 
 
-def test_only_a_declared_cross_resolve_wire_may_close_the_loop():
+def test_only_a_declared_cross_resolution_wire_may_close_the_loop():
     assert resolve(cross=(STATE,), declared={"state"}).cross == (STATE,)
     with pytest.raises(m.UndeclaredCrossWireError, match=r"undeclared \['state'\]"):
         resolve(cross=(STATE,), declared={"echo"})
@@ -161,8 +161,8 @@ def test_two_wires_into_one_input_port_are_refused():
         resolve(cross=(late,), declared={"state"})
 
 
-def test_a_resolve_refuses_an_outside_block_two_blocks_of_one_name_and_no_blocks():
-    with pytest.raises(m.DeclarationError, match="'apply' is not a block of resolve 'resolve'"):
+def test_a_resolution_refuses_an_outside_block_two_blocks_of_one_name_and_no_blocks():
+    with pytest.raises(m.DeclarationError, match="'apply' is not a block of resolution 'resolve'"):
         m.Resolve("resolve", (SENSE, CHECK), (Wire(CHECK, "v", APPLY, "v"),))
     with pytest.raises(m.DeclarationError, match="two blocks named 'sense'"):
         m.Resolve("resolve", (SENSE, SENSE))

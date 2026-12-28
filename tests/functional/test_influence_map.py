@@ -1,4 +1,4 @@
-"""The influence diagram maps onto the resolve DAG: section 5 of the spec and its Proposition 4 (R-9).
+"""The influence diagram maps onto the resolution DAG: section 5 of the spec and its Proposition 4 (R-9).
 
 The node, arc and closed-loop tables are read from ``spec.md`` and compared row by row with
 ``functional.influence``, so a transcription slip fails. Each clause of Proposition 4 has a test,
@@ -23,7 +23,7 @@ from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 TOKEN = re.compile(r"((?:W|CL)-\d+)(?: \[(C-K\d(?::\w+)?)\])?")
-RESOLVE_WIRES = {**byoo.WIRES, **byoo.CROSS}
+RESOLUTION_WIRES = {**byoo.WIRES, **byoo.CROSS}
 
 
 def table(header: str) -> list[list[str]]:
@@ -80,7 +80,7 @@ def test_the_arcs_are_the_spec_s_table():
     assert spec_arcs() == list(inf.ARCS)
 
 
-def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolve_unchanged():
+def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unchanged():
     rows = table("| Id | Source port | Target port | Type |")
     assert [r[0] for r in rows] == list(inf.LOOP)
     for cid, source, target, kind in rows:
@@ -93,7 +93,7 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolve_unchan
     assert {(b, p, by_name[b].port("output", p).type.__name__) for b, p, _ in sources} == sources
     assert sources == {("advance", "held", "Held"), ("land", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
-    assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLVE_WIRES)
+    assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLUTION_WIRES)
     assert (len(byoo.RESOLVE.blocks), len(byoo.RESOLVE.wires)) == (20, 47)
 
 
@@ -151,9 +151,9 @@ CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
 
 
 def _kept(binding: Binding) -> set[str]:
-    """The ids of the resolve's wires that survive a class's reduction."""
+    """The ids of the resolution's wires that survive a class's reduction."""
     resolve = binding.reduce()
-    return {k for k, w in RESOLVE_WIRES.items() if w in (*resolve.wires, *resolve.cross)}
+    return {k for k, w in RESOLUTION_WIRES.items() if w in (*resolve.wires, *resolve.cross)}
 
 
 @pytest.mark.parametrize("name", CLASSES)
@@ -186,10 +186,10 @@ def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
     assert on_paths == {f"W-{i}" for i in range(1, 54)} | set(inf.LOOP)
 
 
-def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_resolve():
+def test_proposition_4d_every_arc_but_those_into_n5_and_n6_lies_in_section_4_s_resolution():
     for a in inf.ARCS:
         wires = {w for p in a.paths for w in p.wires}
-        assert (wires <= set(RESOLVE_WIRES)) == (a.target not in ("N-5", "N-6")), a
+        assert (wires <= set(RESOLUTION_WIRES)) == (a.target not in ("N-5", "N-6")), a
 
 
 def test_proposition_4e_the_diagram_and_the_closed_loop_dag_are_acyclic():
@@ -274,9 +274,9 @@ def _routes_to_losses(source: inf.Node) -> set[tuple[str, ...]]:
         for w, x in inf.WIRING.items():
             if x.source != at or w in path or (not path and x.source_port not in source.ports):
                 continue
-            if (span := inf.total([lag, x.lag])).resolves == 1 and x.target == inf.LE:
+            if (span := inf.total([lag, x.lag])).resolutions == 1 and x.target == inf.LE:
                 found.add((*path, w))
-            elif span.resolves <= 1 and len(path) < 5:
+            elif span.resolutions <= 1 and len(path) < 5:
                 go((*path, w), x.target, span)
 
     go((), source.block, inf.SAME)

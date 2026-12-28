@@ -214,7 +214,7 @@ class LogRule:
     """The log map for one named kind: its store and its payload.
 
     ``fields`` select the event's payload (None: all of it; ``proposal`` is also available for an event
-    that carries a decision). ``sigma`` adds the case's position before the resolve as ``from`` (C-K5);
+    that carries a decision). ``sigma`` adds the case's position before the resolution as ``from`` (C-K5);
     ``observed`` adds the named variables' observed values (C-K6); ``derive`` is an optional class function
     from the event, the positions and the observation to more payload (flagged: F-3).
     """
@@ -516,7 +516,7 @@ def with_declared_reads(
     """A sensor that also reads what the declarations name: the instance's ``observe`` plus ``decl.records``.
 
     A record the instance's sensor did not read is read here as the world holds it (none with token 0 for an
-    absent one), from ``source``. A sensor that reads nothing (no proposal, or the resolve ended) still reads nothing.
+    absent one), from ``source``. A sensor that reads nothing (no proposal, or the resolution ended) still reads nothing.
     """
 
     def sense(i: Mapping) -> dict:

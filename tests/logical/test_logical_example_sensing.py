@@ -2,8 +2,8 @@
 
 The reduced class (``logical.examples.sensing``) is declarations and slot content only, and handles the
 anomaly by the process declarations alone (its conditions, guards, affordances and events). Driven through
-the scripts of ``tests/functional/test_example_sensing.py`` it gives, at every resolve, the same value on every
-port the functional resolve has: decisions, writes (the world), events, persisted entries, replies and the log.
+the scripts of ``tests/functional/test_example_sensing.py`` it gives, at every resolution, the same value on every
+port the functional resolution has: decisions, writes (the world), events, persisted entries, replies and the log.
 """
 
 from __future__ import annotations
@@ -74,7 +74,7 @@ def pair(bind):
 
 @pytest.mark.parametrize("case", CASES)
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(hooked, case):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(hooked, case):
     x, script = CASES[case]
     old, ob, new, nb = pair(own if hooked else keep)
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)

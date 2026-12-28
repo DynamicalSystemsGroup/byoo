@@ -2,7 +2,7 @@
 
 ``logical.examples.eligibility`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
-at every resolve every port the functional resolve has must hold the same value (the queries and raw values included:
+at every resolution every port the functional resolution has must hold the same value (the queries and raw values included:
 the base's loss-input form is the example's own), and so must the world, the held state and the persisted
 entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed oracle outputs.
 """
@@ -83,7 +83,7 @@ ORACLES = {
     "a real": lambda cases: 0.5,
 }
 FA1_PORTS = {"loss evaluation.processed"}
-"""The ports the reduced resolve adds to the functional one's (FA-1); every other port is compared."""
+"""The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
 
 
 def ask(who, action, case, params=None, shock=None):
@@ -117,13 +117,13 @@ def drive(ob, nb, moves, x0=None):
         x, vx = a.resolve(x, ask(*move))
         y, vy = b.resolve(y, ask(*move))
         assert x == y, n
-        same(vx, vy, f"resolve {n} {move}")
+        same(vx, vy, f"resolution {n} {move}")
     return x
 
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(variant, script):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
@@ -195,7 +195,7 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
         _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded
-        # the FA-1 resolve has no coupling C-K4:binding to switch off (its wires stay with an execute)
+        # the FA-1 resolution has no coupling C-K4:binding to switch off (its wires stay with an execute)
         assert nb.filling.off == ob.filling.off - {"C-K4:binding"}
 
 

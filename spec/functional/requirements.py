@@ -50,10 +50,10 @@ INTRO = """\
 Generated from `requirements.yaml` by `spec/functional/requirements.py`; do not edit by hand
 (WP14c, D-4). Each requirement traces to the conceptual architecture (`conceptual.md`, `CON-n`)
 and, where one applies, to a mission requirement (`MISSION-2.md`). It is realised by sections of
-`spec.md` (§) and by blocks and wires of the executable resolve (`spec/functional/byoo.py`), and
+`spec.md` (§) and by blocks and wires of the executable resolution (`spec/functional/byoo.py`), and
 verified by a test under `tests/functional/` or by inspection. Tiers: abstract (fixed by the base),
 concrete (declared by a class), bound (supplied by an instance); blank where a requirement spans
-tiers. A group requirement, realised by the whole resolve, is marked (group). Ids are stable: a split
+tiers. A group requirement, realised by the whole resolution, is marked (group). Ids are stable: a split
 requirement takes letter suffixes, and a merged one is retired (listed at the end), never reused."""
 
 
@@ -110,12 +110,12 @@ def departures(path: Path = SPEC) -> set[str]:
 
 
 def blocks() -> list[str]:
-    """The blocks of byoo's resolve, in section 4.2's order."""
+    """The blocks of byoo's resolution, in section 4.2's order."""
     return [b.name for b in byoo.BLOCKS]
 
 
 def wires() -> list[str]:
-    """The wires of byoo's resolve: inside the resolve, then across resolves."""
+    """The wires of byoo's resolution: inside the resolution, then across resolutions."""
     return [*byoo.WIRES, *byoo.CROSS]
 
 
@@ -261,7 +261,7 @@ def realising(data: dict, key: str) -> dict[str, list[str]]:
 
 
 def groups(data: dict) -> set[str]:
-    """The group requirements: those realised by every block, or by every wire, of the resolve."""
+    """The group requirements: those realised by every block, or by every wire, of the resolution."""
     every_block, every_wire = set(blocks()), set(wires())
     return {
         fr["id"]

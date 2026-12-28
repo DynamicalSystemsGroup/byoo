@@ -1,8 +1,8 @@
-"""The logical core: the FA-1 resolve, the board's classification and the boundaries' assignment (WP14d-U6a).
+"""The logical core: the FA-1 resolution, the board's classification and the boundaries' assignment (WP14d-U6a).
 
-R-4 (the resolve is the functional one plus FA-1's additions list, and nothing else), R-1 (each block
+R-4 (the resolution is the functional one plus FA-1's additions list, and nothing else), R-1 (each block
 classified once, consistent with its tier), R-5 (each bound block, port and store at one boundary, and the
-never-cross statements that are structure), R-12 (the resolve translates and passes gds-core).
+never-cross statements that are structure), R-12 (the resolution translates and passes gds-core).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from logical import board, resolve
 RESOLVE = resolve.RESOLVE
 
 # Mis-declarations (a port of the wrong type, a wire to a missing port, a tier that does not match) are caught
-# at import by functional.model's validation of the blocks and the resolve, so the tests here pin which, not that.
+# at import by functional.model's validation of the blocks and the resolution, so the tests here pin which, not that.
 
 
 def ends(w):
@@ -42,10 +42,10 @@ def holders(t):
     return {b.name for b in RESOLVE.blocks for _, p in ports(b) if issubclass(p, t)}
 
 
-# R-4 and R-12: the resolve.
+# R-4 and R-12: the resolution.
 
 
-def test_the_resolve_has_exactly_the_functional_blocks():
+def test_the_resolution_has_exactly_the_functional_blocks():
     assert [(b.name, b.role, b.tier) for b in RESOLVE.blocks] == [
         (b.name, b.role, b.tier) for b in byoo.RESOLVE.blocks
     ]
@@ -160,13 +160,13 @@ def test_the_new_ports_are_those_of_fa1_and_no_others():
     }
 
 
-def test_the_fa1_resolve_passes_gds_core():
+def test_the_fa1_resolution_passes_gds_core():
     verdict = verify(*build(RESOLVE))
     assert verdict.ok, verdict.failures
     assert [f.check_id for f in verdict.warnings] == list(byoo.EXPECTED_WARNINGS)
 
 
-def test_the_full_class_reduces_to_the_resolve_and_reply_listing_is_loop_fed():
+def test_the_full_class_reduces_to_the_resolution_and_reply_listing_is_loop_fed():
     reduced = resolve.full().reduce()
     assert {ends(w) for w in reduced.wires} == {ends(w) for w in RESOLVE.wires}
     assert resolve.LOOP_FED == {("reply", "listing")}

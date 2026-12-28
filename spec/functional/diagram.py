@@ -1,10 +1,10 @@
-"""Render a resolve as a Mermaid flowchart, the same text on every run (R-9).
+"""Render a resolution as a Mermaid flowchart, the same text on every run (R-9).
 
-Shapes show the GDS role, classes the tier; solid arrows are wires inside the resolve and dotted arrows the
-named cross-resolve wires. A cross-resolve wire is drawn from the previous resolve: a subgraph ``resolve n−1`` holds
-one stub node per block that produces a cross-resolve wire, and each such wire runs from its stub to its
-consumer in resolve n, so no wire is a self-loop or ends in empty space. Everything is emitted in resolve
-order, so the output depends only on the resolve.
+Shapes show the GDS role, classes the tier; solid arrows are wires inside the resolution and dotted arrows the
+named wires across resolutions. A wire across resolutions is drawn from the previous resolution: a subgraph ``resolution n−1`` holds
+one stub node per block that produces a wire across resolutions, and each such wire runs from its stub to its
+consumer in resolution n, so no wire is a self-loop or ends in empty space. Everything is emitted in resolution
+order, so the output depends only on the resolution.
 """
 
 from __future__ import annotations
@@ -28,32 +28,32 @@ def _text(s: str) -> str:
     return s.replace('"', "#quot;")
 
 
-def cross_resolve_lines(resolve: Resolve, ids: dict[str, str]) -> list[str]:
-    """Return the Mermaid statements that draw a resolve's cross-resolve wires from the previous resolve.
+def cross_resolution_lines(resolve: Resolve, ids: dict[str, str]) -> list[str]:
+    """Return the Mermaid statements that draw a resolution's wires across resolutions from the previous resolution.
 
-    Reusable by any generator that draws a resolve: pass the Mermaid id of each block, by block name.
+    Reusable by any generator that draws a resolution: pass the Mermaid id of each block, by block name.
 
     Parameters
     ----------
     resolve
-        The resolve whose cross-resolve wires are drawn.
+        The resolution whose wires across resolutions are drawn.
     ids
-        The Mermaid id of each block of the resolve, by block name.
+        The Mermaid id of each block of the resolution, by block name.
 
     Returns
     -------
     list of str
-        A subgraph ``prev`` titled ``resolve n−1`` holding one stub node ``p<i>`` for each block that
-        sources a cross-resolve wire (in resolve order, labelled with the block's name), then one dotted
+        A subgraph ``prev`` titled ``resolution n−1`` holding one stub node ``p<i>`` for each block that
+        sources a wire across resolutions (in resolution order, labelled with the block's name), then one dotted
         edge from the stub to the consumer for each wire, labelled with the wire's name. Empty when
-        the resolve has no cross-resolve wires.
+        the resolution has no wires across resolutions.
     """
     if not resolve.cross:
         return []
     sources = [b for b in resolve.blocks if any(c.source is b for c in resolve.cross)]
     stub = {b.name: f"p{i}" for i, b in enumerate(sources)}
-    lines = ['subgraph prev ["resolve n−1"]']
-    lines += [f'    {stub[b.name]}["{_text(b.name)}<br/>previous resolve"]' for b in sources]
+    lines = ['subgraph prev ["resolution n−1"]']
+    lines += [f'    {stub[b.name]}["{_text(b.name)}<br/>previous resolution"]' for b in sources]
     lines.append("end")
     for c in resolve.cross:
         text = _text(f"{c.name}: {c.source_port} → {c.target_port}: {c.source_type.__name__}")
@@ -65,12 +65,12 @@ def cross_resolve_lines(resolve: Resolve, ids: dict[str, str]) -> list[str]:
 
 
 def mermaid(resolve: Resolve) -> str:
-    """Return the Mermaid flowchart of a resolve.
+    """Return the Mermaid flowchart of a resolution.
 
     Parameters
     ----------
     resolve
-        The resolve to draw.
+        The resolution to draw.
 
     Returns
     -------
@@ -89,7 +89,7 @@ def mermaid(resolve: Resolve) -> str:
         lines.append(f"{ids[b.name]}{opened}{_text(b.name)}<br/>{label}{closed}")
     for w in resolve.wires:
         lines.append(f'{ids[w.source.name]} -- "{_text(arrow(w))}" --> {ids[w.target.name]}')
-    lines += cross_resolve_lines(resolve, ids)
+    lines += cross_resolution_lines(resolve, ids)
     lines += [f"classDef {t.value} {STYLES[t]}" for t in Tier]
     for t in Tier:
         if members := [ids[b.name] for b in resolve.of_tier(t)]:

@@ -79,8 +79,8 @@ def test_the_same_drafts_give_the_same_verdicts_and_answers_over_a_second_source
     decl = minimal.review()
     one, two = run_on(Plant(START), decl), run_on(LedgerPlant(START), decl)
     assert one.decl is two.decl is decl and type(two.plant) is not type(one.plant)
-    resolves = list(zip(play(one), play(two), strict=True))
-    for a, b in resolves:
+    resolutions = list(zip(play(one), play(two), strict=True))
+    for a, b in resolutions:
         assert {p: kit.untoken(a[p]) for p in a if p != "land.world"} == {
             p: kit.untoken(b[p]) for p in b if p != "land.world"
         }

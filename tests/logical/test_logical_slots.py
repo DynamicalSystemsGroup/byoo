@@ -50,7 +50,7 @@ BYPASSES = {
     "a class": "class Thing:\n    pass\n",
     "a structural name": "x = Block\n",
     "a structural attribute": "from logical import components\nx = components.Resolve\n",
-    "the resolve module as an attribute": "from logical import components\nx = components.resolve.RESOLVE\n",
+    "the resolution module as an attribute": "from logical import components\nx = components.resolve.RESOLVE\n",
     "a helper that is never passed": "def helper(x):\n    return x\n",
     "a helper called by name": "def helper(x):\n    return x\n\n\ndef fill(p):\n    return helper(p)\n",
     "a nested function passed as processors": "def board2(desk):\n    def body(m):\n        return {}\n"

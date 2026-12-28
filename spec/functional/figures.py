@@ -1,7 +1,7 @@
 """The figures of the functional architecture (WP14c, D-7), generated from the executable specification.
 
-Four files in ``notes/mission-2/functional/figures/``, never edited by hand: the resolve and the minimal
-class's reduced resolve as Mermaid block diagrams, the influence diagram as Mermaid with node shapes by
+Four files in ``notes/mission-2/functional/figures/``, never edited by hand: the resolution and the minimal
+class's reduced resolution as Mermaid block diagrams, the influence diagram as Mermaid with node shapes by
 kind, and a table of the node map and the arcs' wire paths. It runs as a module from the repository
 root, the one supported form; run as a plain script it cannot import ``functional``::
 
@@ -60,7 +60,9 @@ def plain(tex: str) -> str:
 
 def when(lag: inf.Lag) -> str:
     """The slice an arc's source lies in, from its target's slice n."""
-    return (f"n−{lag.resolves}" if lag.resolves else "n") + (" or earlier" if lag.at_least else "")
+    return (f"n−{lag.resolutions}" if lag.resolutions else "n") + (
+        " or earlier" if lag.at_least else ""
+    )
 
 
 def path_text(p: inf.Path) -> str:
@@ -76,7 +78,7 @@ def influence() -> str:
     -------
     str
         Mermaid source. Arcs within a slice are solid; arcs from an earlier slice are dotted and run from
-        a stub of their source in the group ``resolve n−1``.
+        a stub of their source in the group ``resolution n−1``.
     """
     lines = [f"%% {SOURCE}", "flowchart TB"]
 
@@ -92,15 +94,15 @@ def influence() -> str:
         lines.append(f'    subgraph {plate} ["{title}"]')
         lines += [draw(nid, "        ") for nid, n in inf.NODES.items() if n.plate == plate]
         lines.append("    end")
-    # An arc from an earlier slice is drawn from a stub of its source in a group "resolve n−1", so that no
+    # An arc from an earlier slice is drawn from a stub of its source in a group "resolution n−1", so that no
     # arc is a self-loop and none spans the diagram; an arc of the same slice joins the nodes.
-    earlier = [a.source for a in inf.ARCS if a.lag.resolves >= 1]
+    earlier = [a.source for a in inf.ARCS if a.lag.resolutions >= 1]
     stub = {nid: f"p{i}" for i, nid in enumerate(dict.fromkeys(earlier))}
     if stub:
-        lines.append('    subgraph prev ["resolve n−1"]')
+        lines.append('    subgraph prev ["resolution n−1"]')
         for nid, sid in stub.items():
             lines.append(
-                f'        {sid}["{nid} · {plain(inf.NODES[nid].variable)}<br/>previous resolve"]'
+                f'        {sid}["{nid} · {plain(inf.NODES[nid].variable)}<br/>previous resolution"]'
             )
         lines.append("    end")
     for a in inf.ARCS:
@@ -109,7 +111,7 @@ def influence() -> str:
             lines.append(f'    {node_id(a.source)} -- "{text}" --> {node_id(a.target)}')
         else:
             text += f", from {when(a.lag)}"
-            source = stub[a.source] if a.lag.resolves >= 1 else node_id(a.source)
+            source = stub[a.source] if a.lag.resolutions >= 1 else node_id(a.source)
             lines.append(f'    {source} -. "{text}" .-> {node_id(a.target)}')
     if stub:
         lines.append("    style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3")
@@ -131,7 +133,11 @@ def mapping() -> str:
         Two tables: nodes to blocks and arcs to paths.
     """
     index = {-1: "before 0", 0: "n", 1: "n+1"}
-    lines = ["# The influence diagram on the resolve DAG", "", SOURCE + " Section 5 of `spec.md`"]
+    lines = [
+        "# The influence diagram on the resolution DAG",
+        "",
+        SOURCE + " Section 5 of `spec.md`",
+    ]
     lines += ["is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.", ""]
     lines += ["## Nodes and their blocks", ""]
     lines += [

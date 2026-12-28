@@ -1,8 +1,8 @@
-"""The influence diagram of byoo's resolve and its map onto the resolve DAG, from the spec's section 5 (R-9).
+"""The influence diagram of byoo's resolution and its map onto the resolution DAG, from the spec's section 5 (R-9).
 
 :data:`NODES` and :data:`ARCS` transcribe section 5's node and arc tables: each node with its kind,
 plate, block (the node map blk) and ports, each arc with the wire paths its image follows. The closed
-loop of section 5.2 is the operators' loop across resolves: the game's own players close it, and modelled
+loop of section 5.2 is the operators' loop across resolutions: the game's own players close it, and modelled
 strategies close it in the analysis and in the examples' runs. It is kept apart from
 :data:`functional.byoo.RESOLVE`, which it leaves unchanged, because byoo holds no strategy: two more
 blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
@@ -35,9 +35,9 @@ class Kind(StrEnum):
 
 
 class Lag(NamedTuple):
-    """An index difference: exactly ``resolves``, or with ``at_least`` any number from ``resolves`` up."""
+    """An index difference: exactly ``resolutions``, or with ``at_least`` any number from ``resolutions`` up."""
 
-    resolves: int = 0
+    resolutions: int = 0
     at_least: bool = False
 
 
@@ -59,7 +59,7 @@ def total(lags: Iterable[Lag]) -> Lag:
         Their sum, open if any of them is.
     """
     lags = list(lags)
-    return Lag(sum(x.resolves for x in lags), any(x.at_least for x in lags))
+    return Lag(sum(x.resolutions for x in lags), any(x.at_least for x in lags))
 
 
 @dataclass(frozen=True)
@@ -142,7 +142,7 @@ class Link:
     lag : Lag
         How many indices before its target's its source lies.
     coupling : str or None
-        For a wire of the resolve, the coupling declaration it rests on.
+        For a wire of the resolution, the coupling declaration it rests on.
     droppable : bool
         True when its target is a block a class or instance may drop.
     """
@@ -339,7 +339,7 @@ def _expected(nodes: Mapping[str, Node], links: Mapping[str, Link]) -> set[tuple
     for (sid, s), (tid, t) in product(nodes.items(), repeat=2):
         for c in chains(s, t, links) if s.lead != t.lead else ():
             lag = total(links[w].lag for w in c)
-            found.add((sid, tid, Lag(lag.resolves - t.lead + s.lead, lag.at_least)))
+            found.add((sid, tid, Lag(lag.resolutions - t.lead + s.lead, lag.at_least)))
     return found
 
 
@@ -382,7 +382,7 @@ def problems(
             found.append(f"{name}: unknown node or no path")
             continue
         s, t = nodes[a.source], nodes[a.target]
-        want = Lag(a.lag.resolves + t.lead - s.lead, a.lag.at_least)
+        want = Lag(a.lag.resolutions + t.lead - s.lead, a.lag.at_least)
         direct = {w for w, x in links.items() if x.source_port in s.ports
                   and (x.source, x.target, x.lag) == (s.block, t.block, want)}  # fmt: skip
         if (single := {p.wires[0] for p in a.paths if len(p.wires) == 1}) != direct:
@@ -426,7 +426,7 @@ Instance = tuple[str, int, int | None]
 
 def _back(k: int, lag: Lag) -> list[int]:
     """The indices, from 0, that lie ``lag`` before index ``k``."""
-    low = k - lag.resolves
+    low = k - lag.resolutions
     return list(range(low + 1)) if lag.at_least else [low] if low >= 0 else []
 
 
@@ -467,7 +467,7 @@ def unroll(
         same = nodes[a.source].plate == nodes[a.target].plate
         for k in range(slices):
             sources = [(a.source, j, i) for j in _back(k, a.lag) for i in members(a.source)]
-            if k - a.lag.resolves == -1 and not a.lag.at_least and a.source in STANDS_FOR:
+            if k - a.lag.resolutions == -1 and not a.lag.at_least and a.source in STANDS_FOR:
                 sources = [("N-1", 0, None)]
             for i in members(a.target):
                 graph[(a.target, k, i)] |= {u for u in sources if not same or u[2] == i}
@@ -493,7 +493,7 @@ def unroll_h(slices: int) -> dict[tuple[str, int], set[tuple[str, int]]]:
     for wid, x in WIRING.items():
         for k in range(slices):
             graph[(x.target, k)] |= {(x.source, j) for j in _back(k, x.lag)}
-            if k - x.lag.resolves == -1 and wid in INITIAL:
+            if k - x.lag.resolutions == -1 and wid in INITIAL:
                 graph[(x.target, k)].add(("initial condition", -1))
     return graph
 

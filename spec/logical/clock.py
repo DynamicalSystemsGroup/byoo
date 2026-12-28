@@ -54,7 +54,7 @@ class ClockSensor:
         return at.isoformat()
 
     def read(self, n: int) -> Read:
-        """A read at resolve ``n``: each read is a new record, so its token advances."""
+        """A read at resolution ``n``: each read is a new record, so its token advances."""
         self.count += 1
         return Read(self.instant(), self.count, self.name, n)
 

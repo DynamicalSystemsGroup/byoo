@@ -1,7 +1,7 @@
-"""byoo's abstract resolve is the spec's section 4, and its worked fillings reduce as section 4.8 says.
+"""byoo's abstract resolution is the spec's section 4, and its worked fillings reduce as section 4.8 says.
 
-The coupling, block, type and wire tables and section 4.8's reduced resolve are read from ``spec.md``
-itself and compared with ``functional.byoo`` (R-4 to R-7, R-11). Each framework extension the resolve
+The coupling, block, type and wire tables and section 4.8's reduced resolution are read from ``spec.md``
+itself and compared with ``functional.byoo`` (R-4 to R-7, R-11). Each framework extension the resolution
 needs has its planted fault.
 """
 
@@ -132,7 +132,7 @@ def test_the_counts_are_the_spec_s():
     assert {c.name for c in resolve.cross} == resolve.declared == {"world", "held"}
 
 
-def test_each_input_is_fed_exactly_once_and_the_resolve_is_acyclic():
+def test_each_input_is_fed_exactly_once_and_the_resolution_is_acyclic():
     resolve = byoo.RESOLVE
     fed = Counter((w.target.name, w.target_port) for w in (*resolve.wires, *resolve.cross))
     every = {(b.name, p.name) for b in resolve.blocks for p in b.inputs}
@@ -166,7 +166,7 @@ def test_the_wiring_rules_hold():
     assert all(w.target.role is Role.CONTROL for w in wires if w.source.role is Role.CONTROL)  # 8
 
 
-def test_the_resolve_translates_and_passes_gds_core_verification():
+def test_the_resolution_translates_and_passes_gds_core_verification():
     verified(byoo.RESOLVE)
     spec, _ = build(byoo.RESOLVE)
     assert spec.blocks["disturbance input"].tags["role"] == "disturbance"
@@ -174,7 +174,7 @@ def test_the_resolve_translates_and_passes_gds_core_verification():
     assert [f.passed for f in dst] == [True]
 
 
-def test_the_full_class_keeps_the_whole_resolve():
+def test_the_full_class_keeps_the_whole_resolution():
     resolve = byoo.full().reduce()
     assert [b.name for b in resolve.blocks] == list(BY_NAME)
     assert ids(resolve) == set(byoo.WIRES) | set(byoo.CROSS)
@@ -189,7 +189,7 @@ POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", S
 
 
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_minimal_class_reduces_to_the_spec_s_reduced_resolve(hooked):
+def test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution(hooked):
     binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
     resolve = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
@@ -211,7 +211,9 @@ WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": g
 
 @pytest.mark.parametrize("hooked", [True, False])
 @pytest.mark.parametrize("name", WORKED)
-def test_the_letters_eligibility_and_game_classes_resolves_pass_gds_core_verification(name, hooked):
+def test_the_letters_eligibility_and_game_classes_resolutions_pass_gds_core_verification(
+    name, hooked
+):
     binding = WORKED[name]().binding()  # each binds its persisting hookup by default
     resolve = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     assert ("verbose persistence" in {b.name for b in resolve.blocks}) is hooked
@@ -282,12 +284,12 @@ def test_an_owned_slot_is_null_exactly_when_its_owner_is():  # M1, the probe's o
 
 
 def test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused():  # (b)
-    with pytest.raises(m.DeclarationError, match="resolve 'byoo' has no coupling 'C-K7'"):
+    with pytest.raises(m.DeclarationError, match="resolution 'byoo' has no coupling 'C-K7'"):
         filling(couplings=("C-K7",))
-    with pytest.raises(m.DeclarationError, match="resolve 'byoo' has no part 'metrics'"):
+    with pytest.raises(m.DeclarationError, match="resolution 'byoo' has no part 'metrics'"):
         filling(parts=("metrics",))
     typo = replace(byoo.WIRES["W-19"], coupling="C-K22")
-    with pytest.raises(m.DeclarationError, match="resolve 'byoo' declares no coupling 'C-K22'"):
+    with pytest.raises(m.DeclarationError, match="resolution 'byoo' declares no coupling 'C-K22'"):
         replace(
             byoo.RESOLVE, wires=tuple(typo if k == "W-19" else w for k, w in byoo.WIRES.items())
         )
@@ -322,7 +324,7 @@ def test_a_bad_game_builds_and_verifies():
     At block level a fill is opaque, so the useless declarations stand as the fills of their slots:
     a state check whose guard can never be satisfied, a role check that grants only to a role no
     actor holds, and a loss evaluation whose loss is unrelated to any goal. The class fills, binds,
-    reduces to the whole resolve and verifies with the expected warnings only.
+    reduces to the whole resolution and verifies with the expected warnings only.
     """
     useless = {
         "state check": "guard: MUST (x and not x) before any action",

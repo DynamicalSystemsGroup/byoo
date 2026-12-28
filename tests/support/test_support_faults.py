@@ -91,7 +91,7 @@ def test_drifting_is_seeded_moves_numbers_by_rate_and_noise_and_respects_the_flo
     one = a(values, 1)
     assert one == b(values, 1) and set(one) == {KEY}  # seeded; only the named numeric record moves
     assert one != drifting({KEY: -1.0}, noise=0.3, seed=5)(values, 1)
-    assert a(values, 2) != one  # a new draw each resolve
+    assert a(values, 2) != one  # a new draw each resolution
     assert drifting({KEY: -1.0}, noise=0.0)(values, 1) == {KEY: 4.0}
     assert drifting({KEY: -9.0}, noise=0.0, lo=0.0)(values, 1) == {KEY: 0.0}
     every = drifting(0.5, noise=0.0)(values, 1)

@@ -35,7 +35,7 @@ def drifting(
     Parameters
     ----------
     rates
-        The change per resolve by ``(case, variable)``; or one rate for every numeric record held.
+        The change per resolution by ``(case, variable)``; or one rate for every numeric record held.
     noise
         The standard deviation of a Gaussian added to each moved value, from a generator seeded by ``seed``.
     lo
@@ -113,7 +113,7 @@ class Stuck:
     """The sensor freezes at its first look: it keeps the first record it read (with its token), or ``at`` there.
 
     The freeze is of the first look at each record, not of a time: what the world does afterwards no longer
-    reaches the sensor (the read keeps only its resolve's ``time``).
+    reaches the sensor (the read keeps only its resolution's ``time``).
     """
 
     at: object = None

@@ -1,4 +1,4 @@
-"""A resolve renders as Mermaid, the same text on every run (R-9)."""
+"""A resolution renders as Mermaid, the same text on every run (R-9)."""
 
 from functional.diagram import mermaid
 from functional.model import Block, CrossWire, DataType, Port, Resolve, Role, Tier, Wire
@@ -35,8 +35,8 @@ flowchart LR
     b0 -- "q → q: Ask" --> b1
     b1 -- "a → a: Ask" --> b2
     b1 -- "a → a: Ask" --> b3
-    subgraph prev ["resolve n−1"]
-        p0["apply<br/>previous resolve"]
+    subgraph prev ["resolution n−1"]
+        p0["apply<br/>previous resolution"]
     end
     p0 -. "the #quot;state#quot;: s → s: Now" .-> b1
     style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3
@@ -51,5 +51,5 @@ flowchart LR
 """
 
 
-def test_a_resolve_renders_as_mermaid_with_roles_tiers_ports_and_cross_resolve_wires():
+def test_a_resolution_renders_as_mermaid_with_roles_tiers_ports_and_cross_resolution_wires():
     assert mermaid(RESOLVE) == EXPECTED

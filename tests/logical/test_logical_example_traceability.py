@@ -2,7 +2,7 @@
 
 The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
 the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
-at every resolve, the same value on every port the functional resolve has: decisions, writes (the world), events,
+at every resolution, the same value on every port the functional resolution has: decisions, writes (the world), events,
 persisted entries, replies, and the logging stores.
 """
 
@@ -81,9 +81,9 @@ SCRIPTS = {
         ATTEST,
     ],
     "no change, then measurement": [*TO_ATTEST, ATTEST, MEASURE],
-    "reported once over two resolves": [*STALE_ATTEST, ATTEST, REOPEN],
-    "unverified request ends the resolve": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
-    "reported on a resolve about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
+    "reported once over two resolutions": [*STALE_ATTEST, ATTEST, REOPEN],
+    "unverified request ends the resolution": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
+    "reported on a resolution about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
     "measurements": [MEASURE, *TO_ATTEST, MEASURE, (*ATTEST, MOVED), MEASURE],
     "measurement stale on a changed record": [
         *TO_ATTEST,
@@ -172,7 +172,7 @@ def pair(bind=own, oracles=None, **kw):
     return old, bind(old.binding(), old), new, bind(reduced, new)
 
 
-def resolve_both(a, b, x, y, move):
+def resolution_both(a, b, x, y, move):
     shock = None
     if isinstance(move[-1], Shock):
         *move, shock = move
@@ -187,7 +187,7 @@ def drive(old_binding, new_binding, moves, x0=X0):
     a, b = Evaluator(old_binding, **BASE_OLD), Evaluator(new_binding, **BASE)
     x = y = x0
     for move in moves:
-        x, y = resolve_both(a, b, x, y, move)
+        x, y = resolution_both(a, b, x, y, move)
 
 
 def same_stores(old, new):
@@ -199,7 +199,7 @@ def same_stores(old, new):
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(
     hooked, variant, script
 ):
     old, ob, new, nb = pair(own if hooked else keep, **VARIANTS[variant])

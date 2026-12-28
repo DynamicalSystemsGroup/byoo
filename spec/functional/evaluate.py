@@ -1,11 +1,11 @@
-"""A generic evaluator of one resolve and of a trajectory (WP14c, D-5): a binding whose fills are callables.
+"""A generic evaluator of one resolution and of a trajectory (WP14c, D-5): a binding whose fills are callables.
 
 Each fill takes a mapping from its block's input port names to values and returns a mapping from its
 output port names to values. A null-filled block gives its constant, which a caller's table reads from
 the null filling's words; the abstract blocks take the base's fills, also the caller's. A
-BoundaryAction is not evaluated: its outputs are the resolve's inputs. The blocks run in topological order
-of the resolve's wires. The cross-resolve wires carry the state, a mapping from each loop's name to the
-value its source port gave, into the next resolve. An input whose wire left with a null coupling is not
+BoundaryAction is not evaluated: its outputs are the resolution's inputs. The blocks run in topological order
+of the resolution's wires. The wires across resolutions carry the state, a mapping from each loop's name to the
+value its source port gave, into the next resolution. An input whose wire left with a null coupling is not
 passed: the block's map is constant in it. Every value is checked against its port's type by a
 predicate per type, the nearest in the type's lineage.
 """
@@ -35,7 +35,7 @@ Fill = Callable[[Mapping[str, object]], Mapping[str, object]]
 
 
 class EvaluationError(SpecError):
-    """A binding cannot be evaluated, or a value met during a resolve is not its port's."""
+    """A binding cannot be evaluated, or a value met during a resolution is not its port's."""
 
 
 class MissingFillError(EvaluationError):
@@ -43,7 +43,7 @@ class MissingFillError(EvaluationError):
 
 
 class WrongPortError(EvaluationError):
-    """A fill, a resolve's inputs or a state names other ports than those declared."""
+    """A fill, a resolution's inputs or a state names other ports than those declared."""
 
 
 class ValueTypeError(EvaluationError, TypeError):
@@ -59,7 +59,7 @@ class ByPort(dict):
 
 @dataclass(frozen=True)
 class Run:
-    """A trajectory ``x_0, ..., x_N`` and, for each resolve, its outputs by ``"block.port"``."""
+    """A trajectory ``x_0, ..., x_N`` and, for each resolution, its outputs by ``"block.port"``."""
 
     trajectory: tuple[Mapping[str, object], ...]
     outputs: tuple[Mapping[str, object], ...]
@@ -72,7 +72,7 @@ class Evaluator:
     Parameters
     ----------
     binding
-        The class's filling and the instance's binding; its reduced resolve is what runs.
+        The class's filling and the instance's binding; its reduced resolution is what runs.
     base
         The fills of the abstract blocks, by block name.
     constants
@@ -85,11 +85,11 @@ class Evaluator:
     Raises
     ------
     DeclarationError, WrongTierError
-        If ``base`` names a block the resolve lacks, or one that is not abstract.
+        If ``base`` names a block the resolution lacks, or one that is not abstract.
     MissingFillError
         If a block to evaluate has no callable fill, or a constant fed to one has no value.
     EvaluationError
-        If a type the resolve carries has no predicate, or one loop's cross wires leave two ports.
+        If a type the resolution carries has no predicate, or one loop's cross wires leave two ports.
     """
 
     binding: Binding
@@ -97,11 +97,11 @@ class Evaluator:
     constants: Mapping[str, object] = field(default_factory=dict)
     conforms: Mapping[type[DataType], Callable[[object], bool]] = field(default_factory=dict)
     reduced: Resolve = field(init=False)
-    """The reduced resolve that runs."""
+    """The reduced resolution that runs."""
     order: tuple[str, ...] = field(init=False)
     """Its blocks in topological order of its wires."""
     outputs: tuple[str, ...] = field(init=False)
-    """The resolve's outputs: the ControlActions' output ports that feed no wire of the base resolve."""
+    """The resolution's outputs: the ControlActions' output ports that feed no wire of the base resolution."""
     _fills: dict[str, object] = field(init=False, repr=False)
     _feeds: dict[str, list[tuple[str, str, object]]] = field(init=False, repr=False)
     _carries: dict[str, str] = field(init=False, repr=False)
@@ -111,7 +111,7 @@ class Evaluator:
         by_name = {b.name: b for b in full.blocks}
         for name in self.base:
             if name not in by_name:
-                raise DeclarationError(f"base: resolve {full.name!r} has no block {name!r}")
+                raise DeclarationError(f"base: resolution {full.name!r} has no block {name!r}")
             if (t := by_name[name].tier) is not Tier.ABSTRACT:
                 raise WrongTierError(f"base: block {name!r} is {t}, not abstract")
         given = {**self.binding.filling.fills, **self.binding.binds, **self.base}
@@ -202,7 +202,7 @@ class Evaluator:
         inputs: Mapping[str, Mapping[str, object]],
         late: Mapping[str, object] | None = None,
     ) -> tuple[dict[str, object], dict[str, object]]:
-        """Evaluate one resolve.
+        """Evaluate one resolution.
 
         Parameters
         ----------
@@ -211,7 +211,7 @@ class Evaluator:
         inputs
             Each BoundaryAction's outputs, by block name and then port name.
         late
-            A later state, read by the Mechanisms' cross-resolve inputs in place of ``x``: a running
+            A later state, read by the Mechanisms' inputs across resolutions in place of ``x``: a running
             instance in which the policies read one state and the landing meets a later one. By
             default ``x``. Every other block reads ``x``, so a loop whose source is not a
             Mechanism takes its next value from ``x``.
@@ -226,7 +226,7 @@ class Evaluator:
             self._exact(what, state, {w.name: w.source_type for w in self.reduced.cross})
         boundary = {b.name for b in self.reduced.blocks if b.role is Role.BOUNDARY}
         if not isinstance(inputs, Mapping) or set(inputs) != boundary:
-            raise WrongPortError(f"inputs: the resolve's inputs are {sorted(boundary)}")
+            raise WrongPortError(f"inputs: the resolution's inputs are {sorted(boundary)}")
         blocks, values = {b.name: b for b in self.reduced.blocks}, {}
         for name in self.order:
             b = blocks[name]
@@ -260,7 +260,7 @@ def run(
     constants: Mapping[str, object] | None = None,
     conforms: Mapping[type[DataType], Callable[[object], bool]] | None = None,
 ) -> Run:
-    """Evaluate a binding over a sequence of resolve inputs.
+    """Evaluate a binding over a sequence of resolution inputs.
 
     Parameters
     ----------
@@ -269,15 +269,15 @@ def run(
     x0
         The initial state, by loop name.
     inputs
-        Each resolve's BoundaryAction outputs, as :meth:`Evaluator.resolve` takes them.
+        Each resolution's BoundaryAction outputs, as :meth:`Evaluator.resolve` takes them.
     base, constants, conforms
         As :class:`Evaluator` takes them; each empty by default.
 
     Returns
     -------
     Run
-        The trajectory, ``x0`` first, and each resolve's outputs: the ControlActions' output ports that
-        feed no wire of the base resolve, where their blocks are in the reduced resolve.
+        The trajectory, ``x0`` first, and each resolution's outputs: the ControlActions' output ports that
+        feed no wire of the base resolution, where their blocks are in the reduced resolution.
     """
     evaluator = Evaluator(binding, base or {}, constants or {}, conforms or {})
     trajectory, outputs = [dict(x0)], []

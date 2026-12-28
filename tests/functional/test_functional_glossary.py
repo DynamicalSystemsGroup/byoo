@@ -109,7 +109,7 @@ def _names(data) -> set[str]:
 
 
 def test_every_block_and_type_name_of_the_executable_specification_is_bound_by_the_glossary(data):
-    """R-2 over D-5: each block of byoo's resolve, and each data type on its ports, is a glossary term,
+    """R-2 over D-5: each block of byoo's resolution, and each data type on its ports, is a glossary term,
     symbol or aka name."""
     names = _names(data) | {t["symbol"].lower() for t in data["terms"]}
     blocks = [b.name for b in byoo.RESOLVE.blocks]
