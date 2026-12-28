@@ -697,6 +697,7 @@ EXEMPT: tuple[Exempt, ...] = (
         NEW_FILE,
     ),
     Exempt("tests/scripts/test_rename_tools.py", "the renaming package's tools", NEW_FILE),
+    Exempt("tests/scripts/test_apply_rule_table.py", "the renaming package's tools", NEW_FILE),
 )
 
 

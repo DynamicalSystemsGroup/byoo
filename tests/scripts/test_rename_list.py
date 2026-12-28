@@ -187,6 +187,7 @@ def test_the_exemption_table_names_whole_files_that_are_new_since_q2():
         "tests/scripts/test_documentation_scope.py",
         "tests/scripts/test_vocabulary_identifiers.py",
         "tests/scripts/test_rename_tools.py",
+        "tests/scripts/test_apply_rule_table.py",
     }
 
 

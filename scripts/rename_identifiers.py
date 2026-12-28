@@ -83,7 +83,9 @@ back). `--pairs FILE` (lines `old<TAB>new`) gives the pairs of tests renamed by 
 `--collect` writes the ids that `pytest --collect-only -q tests` collects in a tree, less the ids of this
 package's own checkers (`--exclude`, repeatable, replaces the default prefixes).
 
-Exit status: 0 done, 1 a collision or a refusal, 2 a usage or a read error.
+Exit status: 0 done, 1 a collision or a refusal, 2 a usage, a read or a write error. The run plans every file before
+it writes any, and the files are written all or none (a file that cannot be written leaves the tree as it was); the
+interpreter floor (Python 3.12 or later) is said first, as in the proof and the rule-table applier.
 """
 
 from __future__ import annotations
@@ -102,11 +104,15 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scaffold_safety
+
+scaffold_safety.require()  # the interpreter floor, before an import that an older Python cannot parse
 import check_vocabulary as cv
 import yaml
 
 TERMS = Path(__file__).resolve().with_name("vocabulary-terms.txt")
 OWN = (
+    "tests/scripts/test_apply_rule_table.py::",
     "tests/scripts/test_rename_list.py::",
     "tests/scripts/test_rename_tools.py::",
     "tests/scripts/test_vocabulary_identifiers.py::",
@@ -601,9 +607,13 @@ def _tracked(path: Path) -> bool:
 
 
 def apply(plan: Plan) -> None:
-    for path, res in plan.results.items():
-        if res.renames:
-            path.write_bytes(res.text.encode())
+    """Write the changed files, all or none (`scaffold_safety.write_all`), then make the moves.
+
+    The moves were checked in the plan (a target that exists is a collision), so they are not undone if one fails.
+    """
+    scaffold_safety.write_all(
+        {path: res.text.encode() for path, res in plan.results.items() if res.renames}
+    )
     for old, new in plan.moves:
         if _tracked(old):
             subprocess.run(["git", "mv", str(old), str(new)], check=True, capture_output=True)
@@ -792,7 +802,10 @@ def main(argv: list[str] | None = None) -> int:
         print("refused: nothing was written", file=sys.stderr)
         return 1
     if not args.dry_run:
-        apply(plan)
+        try:
+            apply(plan)
+        except OSError as exc:
+            die(f"cannot write: {exc}; no file was changed")
     return 0
 
 

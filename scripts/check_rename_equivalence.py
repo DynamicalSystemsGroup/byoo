@@ -50,6 +50,9 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import scaffold_safety
+
+scaffold_safety.require()  # the interpreter floor, before an import that an older Python cannot parse
 import check_vocabulary as cv
 import rename_identifiers as ri
 
