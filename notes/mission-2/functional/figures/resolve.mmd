@@ -67,9 +67,9 @@ flowchart LR
     b5 -- "observation → observation: Observation" --> b17
     b17 -- "payloads → payloads: Payloads" --> b18
     b5 -- "reports → reports: Reports" --> b15
-    subgraph prev ["step n−1"]
-        p0["land<br/>previous step"]
-        p1["advance<br/>previous step"]
+    subgraph prev ["resolve n−1"]
+        p0["land<br/>previous resolve"]
+        p1["advance<br/>previous resolve"]
     end
     p0 -. "world: world → world: World" .-> b5
     p0 -. "world: world → world: World" .-> b13

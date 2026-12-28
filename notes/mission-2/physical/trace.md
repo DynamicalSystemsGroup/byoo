@@ -31,7 +31,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observe and land |
 | `7.3-row-11` | spec 7.3 row 11: observe's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
 | `7.3-row-12` | spec 7.3 row 12: the source of the metric's version | settled-logical | boundaries.md | the metric vector declares its own version; refusing an undeclared one is K-5, traced separately |
-| `7.3-row-13` | spec 7.3 row 13: the reduced step is the class with its instance's settings | settled-logical | boundaries.md | the class with the binding's settings; no physical content |
+| `7.3-row-13` | spec 7.3 row 13: the reduced resolve is the class with its instance's settings | settled-logical | boundaries.md | the class with the binding's settings; no physical content |
 | `7.3-row-14` | spec 7.3 row 14: how the surface gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
 | `metric-version-source` | boundaries.md section 7, 'The metric version's source' | settled-logical | boundaries.md | settled in the paragraph: declared by the metric vector, fingerprinted with the declarations; the refusal is K-5 |
 | `log-partition` | boundaries.md section 7, 'The log's partition': storage keys, indexes, retention | settled | PD-4 | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; the directory is the index; retention deletes whole date directories |
@@ -253,7 +253,7 @@ trace:
     disposition: settled-logical
     reason: the metric vector declares its own version; refusing an undeclared one is K-5, traced separately
   - id: 7.3-row-13
-    source: 'spec 7.3 row 13: the reduced step is the class with its instance''s settings'
+    source: 'spec 7.3 row 13: the reduced resolve is the class with its instance''s settings'
     disposition: settled-logical
     reason: the class with the binding's settings; no physical content
   - id: 7.3-row-14
