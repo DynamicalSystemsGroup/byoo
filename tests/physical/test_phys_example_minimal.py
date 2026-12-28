@@ -52,7 +52,7 @@ def play(run):
 
 
 @kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound")
-def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_a_simulator():
+def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_emulated_world():
     decl = minimal.review()
     assert (decl.roles, decl.metric, decl.logging) == (None, None, None)  # every other part is null
     run = run_on(Plant(START), decl)

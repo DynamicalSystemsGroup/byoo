@@ -2,7 +2,7 @@
 
 ``logical.examples.game`` grants ``worker`` and ``reviewer`` different actions (C-K1): each role's listing shows
 exactly the live knobs of its seat, and the other's actions are refused it. Three cases at three stages run in
-one simulator-bound run and each moves alone (R-3). The directional rule with its weights refuses a write that raises
+one run bound over an emulated world and each moves alone (R-3). The directional rule with its weights refuses a write that raises
 the weighted loss.
 """
 

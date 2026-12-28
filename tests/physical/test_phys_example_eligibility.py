@@ -1,7 +1,7 @@
 """EX-2 (test design 5.2): an amendment that must change nothing it does not intend.
 
 ``logical.examples.eligibility`` carries a rule on ``amend`` (C-K4) and a guard ``within_tolerance`` that reads the
-last measurement ``y``, so the release permit reads the measurement index. Bound to a simulator, the rule refuses an
+last measurement ``y``, so the release permit reads the measurement index. Bound over an emulated world, the rule refuses an
 amendment whose forecast raises the loss, and a release whose measurement has since been replaced lands as stale.
 """
 

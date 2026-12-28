@@ -8,7 +8,7 @@ them where a rule is declared for the action and by spec 2.3's formula otherwise
 example's floor, whose effect is told that an execute declares no write.
 
 The worked what-if is that of ``notes/mission-2/logical/crew-stations.md`` section 5; the battery (R-9) runs the
-game's simulator through an execute that returns analysis data at once and through a long-running one, whose job
+game's simulation through an execute that returns analysis data at once and through a long-running one, whose job
 the hosted processor holds and a later execute asks (18:35).
 """
 
@@ -296,11 +296,11 @@ def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_oracle():
     assert len(ran) == 1  # only the permitted execute ran the processor
 
 
-# the battery: simulator-bound runs, returning analysis data directly and through a later execute
+# the battery: runs bound over an emulated world, returning analysis data directly and through a later execute
 
 
 def analysis(seed: int) -> dict[str, object]:
-    """One simulator-bound run of the work queue game: its analysis data (spec 6.5 and 6.6)."""
+    """One run of the work queue game bound over an emulated world: its analysis data (spec 6.5 and 6.6)."""
     floor = g.Floor(seed=seed)
     run = g.play(floor)
     diagnosis = g.diagnose(run)
@@ -339,7 +339,7 @@ def run(ev, x, name, **params):
     return ev.step(x, g.ask("ana", Act(name, None, params)))
 
 
-def test_logical_fa1_a_simulator_bound_run_returns_analysis_data_directly():
+def test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_directly():
     _, (_, decl, _, ev) = battery()
     assert decl.action("simulate").hooks.latency == "immediate"
     for seed in (0, 1):
