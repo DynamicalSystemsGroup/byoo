@@ -5,7 +5,7 @@
 | | |
 |---|---|
 | **Status** | WP14d, deliverable D-3 (`work-packages/WP14d-scope-of-work.md`). Draft, for the fresh review and the ACE |
-| **What it is** | Each seat of the crew as a role with knobs, instruments, procedures by state and the executes that weigh alternatives; how a seat's view is derived from declarations; how the loop closes through the crew; what a seat may never see or do; a worked seat table checked by script; simulator against flight |
+| **What it is** | Each seat of the crew as a role with knobs, instruments, procedures by state and the executes that weigh alternatives; how a seat's view is derived from declarations; how the loop closes through the crew; what a seat may never see or do; a worked seat table checked by script; one binding, whatever fills the slots |
 | **Serves** | G3 and G4; R-7, R-16 and, through them, R-8 to R-10 |
 | **Traces to** | FA-1 (items 1 to 3, I-1 to I-5); `notes/mission-2/functional/spec.md` (2.2, 2.3, 2.5, 4.1, 4.6, 4.10, 5.2); the chief engineer's directions of 26 Dec, 18:13 to 18:41, cited by time |
 | **Adds** | No block, wire or type. Everything below is derived from the specification, FA-1's additions list, or a direction (R-4). New terms (seat, knob, instrument, panel, interlock, procedure, consider) go to D-7 |
@@ -14,7 +14,7 @@
 
 ## 1. The frame: a crewed simulator
 
-A crewed flight simulator has seats; each seat is a role, comes with its instruments and knobs, and follows operating procedures that depend on the state (18:13). In byoo the crew operates the class's SOP. The operators are controllers in a closed loop, the analysis is feedback, and the world is the plant (18:37, 18:40). A seat is a role as the role policy declares it (spec 2.5), seen at a stage. Four things make up a seat, and each is read off declarations that already exist or that FA-1 adds.
+A crewed flight simulator has seats; each seat is a role, comes with its instruments and knobs, and follows operating procedures that depend on the state (18:13). The analogy pictures the seat views, which are documentation (the note at the head of this record); it names no mode of byoo. A class is bound once, over whatever fills its slots (section 8). In byoo the crew operates the class's SOP. The operators are controllers in a closed loop, the analysis is feedback, and the world is the plant (18:37, 18:40). A seat is a role as the role policy declares it (spec 2.5), seen at a stage. Four things make up a seat, and each is read off declarations that already exist or that FA-1 adds.
 
 | A seat's | Is | Derived from | Direction |
 |---|---|---|---|
@@ -23,7 +23,7 @@ A crewed flight simulator has seats; each seat is a role, comes with its instrum
 | procedures | what the process affords at the position, and what must hold first | $\mathrm{Aff}_P$, $\tau_a$, $\mathrm{guard}$, $\mathrm{Sc}$ (spec 1.4, 1.5, 2.2); presented as the listing's rows (spec 4.10) | 18:13 |
 | considering | executes that call processors on one candidate action or several, returning each one's result | FA-1 item 2 and 3: execute kind, the processor pattern, the expected-loss impact (spec 2.3) | 18:20 to 18:26, 18:38 |
 
-The base holds no strategy (spec 5.2): the operator behind a seat is a person or an agent, or a scripted strategy in simulator mode. A seat is what that operator is given to work with, never what it decides.
+The base holds no strategy (spec 5.2): the operator behind a seat is a person or an agent, or a scripted strategy in a run of an example or a test. A seat is what that operator is given to work with, never what it decides.
 
 ## 2. How a seat's view is derived
 
@@ -89,7 +89,7 @@ The procedure changes only when a landing moves the case (C-B5.16, spec 1.4), an
 
 ## 4. The loop through the crew
 
-The base holds no strategy. In operation the crew closes the loop, and in simulator mode modelled strategies and a modelled world do (spec 5.2; 18:13). One cycle of one seat, with the ids of spec 5.2 and FA-1:
+The base holds no strategy. In operation the crew closes the loop, and in the analysis and in the examples' runs modelled strategies and an emulated world do (spec 5.2; 18:13). One cycle of one seat, with the ids of spec 5.2 and FA-1:
 
 | # | The operator | What byoo does | Wire |
 |---|---|---|---|
@@ -115,7 +115,7 @@ The estimate of step 2 and the measurement of step 5 never feed each other: no p
 | process | the processor, any oracle; the custodian hosts it (18:31) | the metric's oracles $\ell_i$ (oracle calls); a long-running processor holds its job, and a later execute asks it (18:35) |
 | interpret | the result in context, given both states | $\mathrm{cond}_i$ and $\varepsilon$: $\hat L(\hat x, u)$ and $\Delta(\hat x, u)$ (loss evaluation), with a ruling where a rule is declared: whether $\mathrm{rule}(a)$ holds on $\Delta$ |
 
-For a candidate whose action is under a rule the values are those the step computes (R-9); otherwise they follow spec 2.3's formula, so the estimate is available for any considered action (FR-28 as amended), not only the actions in $\operatorname{dom}(\mathrm{rule})$. The several results come back together, one per candidate, on W-54 to reply and then, as the actor's own result, to its next request on CL-4. They may be recorded as the justification of the choice through W-55 and a logging rule or the verbose mode (CON-20; 18:35).
+For a candidate whose action is under a rule the values are those the step computes (R-9); otherwise they follow spec 2.3's formula, so the estimate is available for any considered action (FR-28 as amended), not only the actions in $\operatorname{dom}(\mathrm{rule})$. The several results come back together, one per candidate, on W-54 to reply and then, as the actor's own result, to its next request on CL-4. They may be recorded as the justification of the choice through W-55 and a logging rule or verbose persistence, a persisting hookup bound (CON-20; 18:35).
 
 **A worked what-if,** from the game example (`spec/functional/examples/game.py`): worker ana, losses (remaining, waiting, defects), weights $\nu = (2, 1, 2)$. Case c1 is at doing with no defects, c2 is at queued, and $L(\hat x) = (5, 0, 0)$. She considers two candidates, both afforded and permitted by the first stage:
 
@@ -213,9 +213,9 @@ A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement a
 
 ### 7.4 The checking script and its output
 
-**The check today.** The generator `support.seats` (in `tests/support/`) derives these tables from the logical declarations, and `tests/support/test_support_seats.py` is the check against them (the 25 seat rows and the 7 measurement rows). The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
+**The check today.** The generator `support.seats` (in `tests/support/`) derives these tables from the logical declarations, and `tests/support/test_support_seats.py` is the check against them (the 25 seat rows and the 7 measurement rows), run from the repository root as `uv run --frozen pytest -q tests/support/test_support_seats.py`. The script below is kept as the record's own derivation, from the functional examples, and is no longer the check.
 
-The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `seats.py` in a scratch directory, as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.
+The script reads the five examples' declarations (their grants, affordances, guards, the variables each condition reads, the writes), applies the algorithm of section 2.1, and compares the result with the two tables of this file. Run from the repository root, with the script saved as `seats.py` in a scratch directory (a file of its own, not the generator `tests/support/seats.py`), as `PYTHONPATH=spec uv run --frozen python seats.py notes/mission-2/logical/crew-stations.md`.
 
 ```python
 """Derive each role-bearing example's seat table from its declarations; compare with D-3's table.
@@ -397,14 +397,15 @@ With the drafter's panel cell changed from `draft, σ` to `σ`, the same run sto
 AssertionError: (' seat rows', [... drafter | drafting | ... | σ |], [... drafter | drafting | ... | draft, σ |])
 ```
 
-## 8. Simulator and flight
+## 8. One binding, whatever fills the slots
 
-The class is one object; only its binding differs (18:13; G4). A seat's view is a function of the class (section 2), so it is the same in both modes.
+The class is one object, and one `bind(decl, sensors, actuators, custodian, *, processors=None, afforded=None)` binds it (18:13; G4, R-10; LR-40). `bind` checks no filling's type or origin: any object that offers what the slot's contract asks of it is bound, and nothing in the binding says what filled it, so there is no mode and no seal. What fills a slot is the filling's own: in the examples and the tests an emulated world, at a fieldsite a real system. A seat's view is a function of the class (section 2), so it is the same under either filling.
 
-| | Simulator (every test) | Flight (operation) |
+| | An emulated world (the examples and the tests) | A real system (a fieldsite) |
 |---|---|---|
 | the class | the declarations | the same declarations |
-| sensors: observe's adapters, the disturbance input, the clock sensor | an emulated world: the plant, supplying the outside change, with the sensors bound apart so one can be faulted alone, drifting and departing from the declared writes, as the battery's emulated world (`emulated_world`) does (D-4) | real sensors reading the systems |
+| the binding | `bind`, over these fillings | `bind`, over these fillings |
+| sensors: observe's adapters, the disturbance input, the clock sensor | an emulated world: the world, supplying the outside change, with the sensors bound apart so one can be faulted alone, drifting and departing from the declared writes, as `support.world.emulated_world` does (D-4) | real sensors reading the systems |
 | actuators: land's adapters | emulated systems answering for the declared writes | real actuators |
 | processors | the same slot, hosted by the custodian | the same slot, hosted by the custodian |
 | the operators: request | scripted or modelled strategies $\pi_\alpha$ and an arrival order $\psi$ (spec 5.2, 6.5) | people and agents at the seats |
@@ -412,30 +413,32 @@ The class is one object; only its binding differs (18:13; G4). A seat's view is 
 | the seat's view | $\mathrm{Kn}$, $\mathrm{Live}$, $\mathrm{Panel}$ from the declarations | identical |
 | where panel values come from | the emulated sensors | real sensors |
 
-Two consequences. First, a crew trained and tested in the simulator meets the same knobs, panels and procedures in flight: the only change is the source of the numbers on the instruments. Second, every battery binding is marked simulator (R-10), and an example's sensors and actuators rebind to a second source with the class unchanged.
+The emulated world is a tool of the tests and of the examples (`tests/support/` and each example's own), not a component of byoo; the seat views are documentation (the note at the head of this record).
+
+Two consequences. First, a crew trained and tested over an emulated world meets the same knobs, panels and procedures over a real system: the same class bound over a second source gives the same seat view (R-10), and the only change is the source of the numbers on the instruments. Second, an example's sensors and actuators rebind to a second source with the class unchanged (R-10), and the binding is the same call over either.
 
 ## 9. Test hooks
 
 What the generator and the tests check, numbered for R-7 and R-16 and the requirements they lean on.
 
-1. **Seat view generated (R-7).** For each role-bearing example (letters, eligibility, traceability, game, sensing), the generator produces per role and stage the knobs, the live set, the procedures (interlocks, destination, write scope, rule form) and the panel from its declarations, and the result equals this file's table (section 7); the script of 7.4 passes on the file.
+1. **Seat view generated (R-7).** For each role-bearing example (letters, eligibility, traceability, game, sensing), the generator (`tests/support/seats.py`) produces per role and stage the knobs, the live set, the procedures (interlocks, destination, write scope, rule form) and the panel from its declarations, and the result equals this file's table (section 7), as `tests/support/test_support_seats.py` checks; the script of 7.4 passes on the file.
 2. **Knobs are the grant slice.** $\mathrm{Kn}(r, s)$ equals the $\Gamma^{\ast}$ slice; a mutated grant changes the knobs, live set and panel of that role and stage and of no other.
 3. **Default panel (R-7).** With no $\mathrm{Rel}_a$ declared, $\mathrm{Rel}_a$ is the action's guard reads, its writes and $\sigma$, with $y$ where a guard reads it; the panel is the union over the knobs (T-13).
 4. **Override replaces (R-7).** A declared $\mathrm{Rel}_a$ replaces the default whole: the panel is exactly the union with the override, with none of the default's variables unless the override names them. Tested on one action of each of two examples (T-13).
 5. **Closed set.** Every panel lies in $K \cup \{\sigma, y\}$; no seat panel names a log, a store or a credential.
 6. **A granted read returns the panel (R-8, I-5).** The listing read returns, per running case, a row per live action with verdict, reasons and warnings, and the values of $\mathrm{Rel}_a$ equal to the observation's (token, source and time included), $\sigma_c$ and $y$ exact. It is never null in `spec/logical/`; only section 4's step null-fills (T-11, T-12).
-7. **Refused like any action (R-8).** A read or an execute not granted at the stage, or not afforded, is refused as not permitted to the role or not afforded; it is recorded exactly when a rule names it or in verbose mode (T-7, T-8).
+7. **Refused like any action (R-8).** A read or an execute not granted at the stage, or not afforded, is refused as not permitted to the role or not afforded; it is recorded exactly when a rule names it or while a persisting hookup is bound (T-7, T-8).
 8. **Landing writes nothing (I-2).** After a read and after an execute, $\xi$, $\sigma$ and $y$ are unchanged and no case moves; a rule naming the landing's kind records it (T-5, T-6, T-7).
 9. **Permit-filtered replies (I-3, I-4).** A result returns only on a permit and is filtered to its proposal; a refused read or execute returns none; two actors of different roles get different rows, and neither gets the other's (T-8, T-9, T-10).
-10. **Held apart (I-1).** After any considering, $y$ changes only when an $a_y$ lands; no processor result appears in the observation or in $y$; it appears in an event only through W-55 and a rule or verbose mode (T-1, T-2, T-4).
+10. **Held apart (I-1).** After any considering, $y$ changes only when an $a_y$ lands; no processor result appears in the observation or in $y$; it appears in an event only through W-55 and a rule or while a persisting hookup is bound (T-1, T-2, T-4).
 11. **The expected-loss execute (R-9).** For one candidate and for several, it returns $\hat L$ and $\Delta$ equal to the step's under a rule and to spec 2.3's formula otherwise, one result per candidate in the order given; on the game state of section 5 the two candidates give $\Delta = (-1, +1, 0)$ and $(-1, 0, 0)$ and $\nu^{\top}\Delta = -1$ and $-2$ (T-16).
 12. **Interlocks shown.** For each live knob the row shows each MUST or MUST NOT guard that fails as a reason, and each failing SHOULD or SHOULD NOT as a warning; a condition that cannot be determined shows as such.
-13. **Crew in the loop (R-16).** On a class with re-entry and no terminal stage, a drifting emulated world and conflicting losses, a scripted operator reads (CL-5, CL-3), considers two or more alternatives (W-54, CL-4), chooses by the result, lands, and measures; over a simulator-bound run the measured loss follows. The choice differs from the one the same strategy makes without the considering result, so the loop is real; each cycle shows the order read, consider, land, measure (T-17). Drift acts between rounds in that run, on the interval's read: an inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every index an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record. The physical level owns the remedy (a staleness tolerance for continuous variables, or estimate reads outside the stale test for inform-only).
+13. **Crew in the loop (R-16).** On a class with re-entry and no terminal stage, a drifting emulated world and conflicting losses, a scripted operator reads (CL-5, CL-3), considers two or more alternatives (W-54, CL-4), chooses by the result, lands, and measures; over a run bound to an emulated world the measured loss follows. The choice differs from the one the same strategy makes without the considering result, so the loop is real; each cycle shows the order read, consider, land, measure (T-17). Drift acts between rounds in that run, on the interval's read: an inform-only rule's estimate reads enter the permit (spec 4.9, DEP-11), so under drift at every index an `adjust` is stale and no write lands, a livelock of any write whose permit reads the drifting record. The physical level owns the remedy (a staleness tolerance for continuous variables, or estimate reads outside the stale test for inform-only).
 14. **Feedback closed.** After the landing, the next $a_y$ lands $y^{+}$ with a larger index; the residual between $\Delta$ and the measured change is computable from them (spec 6.6); a stale listing ($n' < n$) is processed and the stale test governs.
-15. **One view in both modes (R-10).** A seat's view is identical under the first emulated binding and a second emulated source, class unchanged; every battery binding is marked simulator.
+15. **One view over a second source (R-10).** A seat's view is identical under the first emulated binding and a second emulated source, class unchanged: the same class bound over a second source gives the same seat view. No binding carries a mode or a seal (LR-40).
 16. **Folded and empty role parts.** Under the null role part and under the empty role policy the one seat $\mathrm{none}$ has the same live set at every position.
 17. **Diagnostics, never refusals.** A seat with a panel and no read grant, and a knob granted but never afforded (traceability's operator holding `reopen` at the start), are listed as diagnostics; the class still builds and runs (CON-31).
-18. **Seat views drawn (D-6).** The seat view figure per role-bearing example is generated from the same derivation and regenerates unchanged.
+18. **Seat views drawn (D-6).** The seat view figure per role-bearing example is generated from the same derivation (documentation, by `tests/support/seat_figures.py`) and regenerates unchanged.
 
 ## 10. Flagged
 
