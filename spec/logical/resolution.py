@@ -27,7 +27,7 @@ from functional.model import (
     Filling,
     NullFill,
     Port,
-    Resolve,
+    Resolution,
     UnfedInputError,
     Wire,
 )
@@ -128,12 +128,12 @@ CROSS = MappingProxyType(
 )
 """The six wires across resolutions, rebuilt on the new blocks."""
 
-RESOLVE = Resolve(
+RESOLUTION = Resolution(
     "byoo with execute",
     BLOCKS,
     tuple(WIRES.values()),
     tuple(CROSS.values()),
-    byoo.RESOLVE.declared,
+    byoo.RESOLUTION.declared,
     byoo.COUPLINGS,
 )
 """The FA-1 resolution: byoo's resolution with an execute declared, which is the whole of FA-1's amendment."""
@@ -190,12 +190,12 @@ LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
 class LoopBinding(Binding):
     """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the resolution alone null-fills them."""
 
-    def reduce(self) -> Resolve:
+    def reduce(self) -> Resolution:
         """Reduce as :meth:`functional.model.Binding.reduce`, with the loop-fed ports allowed unfed.
 
         Returns
         -------
-        Resolve
+        Resolution
             The reduced resolution.
 
         Raises
@@ -221,7 +221,9 @@ class LoopBinding(Binding):
                     raise UnfedInputError(f"{self.by!r}: {b.name}.{p.name} is fed by nothing")
         inside = tuple(w for w in kept if not isinstance(w, CrossWire))
         cross = tuple(w for w in kept if isinstance(w, CrossWire))
-        return Resolve(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
+        return Resolution(
+            f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings
+        )
 
 
 def full() -> LoopBinding:
@@ -230,9 +232,9 @@ def full() -> LoopBinding:
     Returns
     -------
     LoopBinding
-        Its binding, whose reduced resolution is :data:`RESOLVE`.
+        Its binding, whose reduced resolution is :data:`RESOLUTION`.
     """
-    return LoopBinding(Filling(RESOLVE, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
+    return LoopBinding(Filling(RESOLUTION, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
 
 
 def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
@@ -264,4 +266,4 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
         binds["oracle calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "logging"), null_couplings
-    return LoopBinding(Filling(RESOLVE, "minimal", fills, parts, cut), "minimal instance", binds)
+    return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal instance", binds)

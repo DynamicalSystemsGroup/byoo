@@ -237,7 +237,7 @@ class WorkQueue:
         fills |= {"loss inputs": self.loss_inputs, "loss evaluation": self.loss_evaluation}
         fills |= {"rule check": self.rule_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "logging rules": None}
-        return Filling(b.RESOLVE, "work queue", fills, ("logging",), ("C-K4:condition",))
+        return Filling(b.RESOLUTION, "work queue", fills, ("logging",), ("C-K4:condition",))
 
 
 ACTORS = ("ana", "bo", "cy")

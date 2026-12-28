@@ -19,8 +19,8 @@ def test_check_mode_exits_non_zero_on_any_difference_or_extra_file(tmp_path):
     assert figures.main(["--check"], target=tmp_path) == 1
     assert figures.main([], target=tmp_path) == 0
     assert figures.main(["--check"], target=tmp_path) == 0
-    resolve = tmp_path / "resolve.mmd"
-    resolve.write_text(resolve.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    figure = tmp_path / "resolution.mmd"
+    figure.write_text(figure.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     assert figures.main(["--check"], target=tmp_path) == 1
     assert figures.main([], target=tmp_path) == 0
     (tmp_path / ".DS_Store").write_text("", encoding="utf-8")
@@ -54,7 +54,7 @@ def test_the_influence_figure_draws_every_node_by_kind_and_every_arc():
 
 
 def test_the_mapping_table_lists_every_node_and_arc():
-    text = figures.render()["influence-to-resolve.md"]
+    text = figures.render()["influence-to-resolution.md"]
     for nid in inf.NODES:
         assert f"\n| {nid} |" in text, nid
     for a in inf.ARCS:

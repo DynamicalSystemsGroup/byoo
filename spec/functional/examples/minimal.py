@@ -198,7 +198,9 @@ class Review:
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
         fills |= {"rule check": NullFill("permit")}
         null = ("role", "metric", "logging")
-        return Filling(b.RESOLVE, "document review", fills, null, () if self.coupled else ("C-K2",))
+        return Filling(
+            b.RESOLUTION, "document review", fills, null, () if self.coupled else ("C-K2",)
+        )
 
 
 def _token(world: Mapping, key: tuple[str, str]) -> int:

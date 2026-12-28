@@ -475,13 +475,13 @@ def _reduced(binding):
     """What a reduction gives, or the error it raises: blocks, wire ends, cross wire ends."""
     ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
     try:
-        resolve = binding.reduce()
+        resolution = binding.reduce()
     except UnfedInputError as err:
         return "unfed", str(err)
     return (
-        [b.name for b in resolve.blocks],
-        sorted(ends(w) for w in resolve.wires),
-        sorted(ends(w) for w in resolve.cross),
+        [b.name for b in resolution.blocks],
+        sorted(ends(w) for w in resolution.wires),
+        sorted(ends(w) for w in resolution.cross),
     )
 
 
@@ -495,7 +495,7 @@ def _functional_bindings():
 
     minimal = byoo.minimal()
     held = m.Filling(
-        byoo.RESOLVE,
+        byoo.RESOLUTION,
         "held",
         byoo.full().filling.fills | {"rule check": m.NullFill("permit")},
         (),
@@ -503,9 +503,11 @@ def _functional_bindings():
     )
 
     def without(wires):
-        resolve = rep(byoo.RESOLVE, wires=tuple(w for k, w in byoo.WIRES.items() if k not in wires))
+        resolution = rep(
+            byoo.RESOLUTION, wires=tuple(w for k, w in byoo.WIRES.items() if k not in wires)
+        )
         return m.Binding(
-            m.Filling(resolve, "cut", minimal.filling.fills, ("role", "metric", "logging")),
+            m.Filling(resolution, "cut", minimal.filling.fills, ("role", "metric", "logging")),
             "cut",
             minimal.binds,
         )
@@ -534,10 +536,10 @@ def _functional_bindings():
 def test_the_loop_binding_reduce_agrees_with_the_functional_one_on_nulls_folds_and_unfed_inputs(
     name,
 ):
-    from logical import resolve
+    from logical import resolution
 
     old = _functional_bindings()[name]
-    mine = resolve.LoopBinding(old.filling, old.by, old.binds)
+    mine = resolution.LoopBinding(old.filling, old.by, old.binds)
     assert _reduced(mine) == _reduced(old)
     if name.endswith("unfed"):
         assert _reduced(old)[0] == "unfed"
@@ -546,20 +548,20 @@ def test_the_loop_binding_reduce_agrees_with_the_functional_one_on_nulls_folds_a
 def test_the_loop_binding_reduce_agrees_with_the_functional_one_but_for_the_loop_fed_ports(
     monkeypatch,
 ):
-    from logical import resolve
+    from logical import resolution
 
     ends = lambda w: (w.source.name, w.source_port, w.target.name, w.target_port)
     office = fx.Office().binding()  # functional's own binding: no loop-fed port in it
-    mine = resolve.LoopBinding(office.filling, office.by, office.binds)
+    mine = resolution.LoopBinding(office.filling, office.by, office.binds)
     old, new = office.reduce(), mine.reduce()
     assert {ends(w) for w in old.wires} == {ends(w) for w in new.wires}
     assert [b.name for b in old.blocks] == [b.name for b in new.blocks]
     # the one difference is the loop-fed test: functional refuses the full class, and so does the loop's
     # once LOOP_FED is emptied, with the same message
-    full = resolve.full()
+    full = resolution.full()
     with pytest.raises(UnfedInputError) as functional:
-        super(resolve.LoopBinding, full).reduce()
-    monkeypatch.setattr(resolve, "LOOP_FED", frozenset())
+        super(resolution.LoopBinding, full).reduce()
+    monkeypatch.setattr(resolution, "LOOP_FED", frozenset())
     with pytest.raises(UnfedInputError) as loop:
         full.reduce()
     assert str(functional.value) == str(loop.value) and "reply.listing" in str(loop.value)

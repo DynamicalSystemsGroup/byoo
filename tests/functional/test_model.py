@@ -30,9 +30,9 @@ APPLY = Block("apply", Role.MECHANISM, Tier.ABSTRACT, (Port("v", Verdict),), (Po
 STATE = m.CrossWire(APPLY, "now", CHECK, "was", name="state")
 
 
-def resolve(**kw):
+def resolution(**kw):
     wires = (Wire(SENSE, "seen", CHECK, "seen"), Wire(CHECK, "v", APPLY, "v"))
-    return m.Resolve("resolve", (SENSE, CHECK, NOTE, APPLY), wires, **kw)
+    return m.Resolution("resolution", (SENSE, CHECK, NOTE, APPLY), wires, **kw)
 
 
 def test_a_wire_whose_types_differ_is_refused_when_built():
@@ -78,10 +78,10 @@ def test_a_block_using_a_type_of_a_lower_tier_is_refused():
 
 
 def test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one():
-    filling = m.Filling(resolve(), "letter", {"check": "rule", "note": None})
+    filling = m.Filling(resolution(), "letter", {"check": "rule", "note": None})
     assert m.Binding(filling, "demo", {"sense": "inbox"}).binds == {"sense": "inbox"}
     fills = {"check": "rule"}
-    minimal = m.Filling(resolve(), "minimal", fills)
+    minimal = m.Filling(resolution(), "minimal", fills)
     fills["apply"] = "mine"  # the planted fault: a change after the check
     assert minimal.fills == {"check": "rule"} and minimal.nulls == {"note"}
     with pytest.raises(TypeError):
@@ -89,20 +89,20 @@ def test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one
 
 
 def test_a_null_part_feeding_a_part_that_is_not_null_is_refused():
-    feeds = m.Resolve(
+    feeds = m.Resolution(
         "s", (CHECK, NOTE, APPLY), (Wire(CHECK, "v", NOTE, "v"), Wire(NOTE, "v", APPLY, "v"))
     )
     with pytest.raises(m.NullFeedError, match="null 'note' feeds 'apply'"):
         m.Filling(feeds, "letter", {"check": "rule"})
     assert m.Filling(feeds, "letter", {"check": "rule", "note": "log"}).nulls == frozenset()
     tap = Block("tap", Role.POLICY, Tier.BOUND, (Port("v", Verdict),), nullable=True)
-    seen = m.Resolve(
+    seen = m.Resolution(
         "t", (SENSE, CHECK, tap), (Wire(SENSE, "seen", CHECK, "seen"), Wire(CHECK, "v", tap, "v"))
     )
     filling = m.Filling(seen, "letter", {"check": "rule"})
     assert m.Binding(filling, "demo", {"sense": "inbox"}).binds == {"sense": "inbox"}  # null tap
     null_sense = Block("sense", Role.BOUNDARY, Tier.BOUND, outputs=SENSE.outputs, nullable=True)
-    bare = m.Resolve("u", (null_sense, CHECK), (Wire(null_sense, "seen", CHECK, "seen"),))
+    bare = m.Resolution("u", (null_sense, CHECK), (Wire(null_sense, "seen", CHECK, "seen"),))
     with pytest.raises(m.NullFeedError, match="null 'sense' feeds 'check'"):
         m.Binding(m.Filling(bare, "letter", {"check": "rule"}), "demo", {})
 
@@ -110,46 +110,46 @@ def test_a_null_part_feeding_a_part_that_is_not_null_is_refused():
 def test_a_concrete_or_bound_slot_left_empty_is_refused():
     for fills in ({}, {"check": None}):
         with pytest.raises(m.UnfilledSlotError, match="'letter' leaves concrete slot 'check'"):
-            m.Filling(resolve(), "letter", fills)
+            m.Filling(resolution(), "letter", fills)
     with pytest.raises(m.UnfilledSlotError, match="'demo' leaves bound slot 'sense'"):
-        m.Binding(m.Filling(resolve(), "letter", {"check": "rule"}), "demo", {})
+        m.Binding(m.Filling(resolution(), "letter", {"check": "rule"}), "demo", {})
 
 
 def test_a_fill_of_the_wrong_tier_is_refused():
     with pytest.raises(m.WrongTierError, match="'apply' is abstract, not concrete"):
-        m.Filling(resolve(), "letter", {"check": "rule", "apply": "mine"})
+        m.Filling(resolution(), "letter", {"check": "rule", "apply": "mine"})
     with pytest.raises(m.WrongTierError, match="'sense' is bound, not concrete"):
-        m.Filling(resolve(), "letter", {"check": "rule", "sense": "inbox"})
+        m.Filling(resolution(), "letter", {"check": "rule", "sense": "inbox"})
     with pytest.raises(m.WrongTierError, match="'check' is concrete, not bound"):
         m.Binding(
-            m.Filling(resolve(), "letter", {"check": "rule"}), "demo", {"sense": 1, "check": 2}
+            m.Filling(resolution(), "letter", {"check": "rule"}), "demo", {"sense": 1, "check": 2}
         )
     with pytest.raises(m.DeclarationError, match="no block 'ghost'"):
-        m.Filling(resolve(), "letter", {"check": "rule", "ghost": 1})
+        m.Filling(resolution(), "letter", {"check": "rule", "ghost": 1})
 
 
 def test_a_cycle_inside_a_resolution_is_refused():
     wires = (Wire(CHECK, "v", APPLY, "v"), Wire(APPLY, "now", CHECK, "seen"))
     with pytest.raises(m.CycleError, match="check -> apply -> check"):
-        m.Resolve("resolve", (SENSE, CHECK, APPLY), wires)
+        m.Resolution("resolution", (SENSE, CHECK, APPLY), wires)
 
 
 def test_only_a_declared_cross_resolution_wire_may_close_the_loop():
-    assert resolve(cross=(STATE,), declared={"state"}).cross == (STATE,)
+    assert resolution(cross=(STATE,), declared={"state"}).cross == (STATE,)
     with pytest.raises(m.UndeclaredCrossWireError, match=r"undeclared \['state'\]"):
-        resolve(cross=(STATE,), declared={"echo"})
+        resolution(cross=(STATE,), declared={"echo"})
     with pytest.raises(m.UndeclaredCrossWireError):
-        resolve(cross=(m.CrossWire(APPLY, "now", CHECK, "was", name="tat"),), declared=["state"])
+        resolution(cross=(m.CrossWire(APPLY, "now", CHECK, "was", name="tat"),), declared=["state"])
     with pytest.raises(m.DeclarationError, match="collection of names"):
-        resolve(cross=(STATE,), declared="state")
+        resolution(cross=(STATE,), declared="state")
     with pytest.raises(m.DeclarationError, match="is not a CrossWire"):
-        resolve(cross=(Wire(APPLY, "now", CHECK, "was"),), declared={"state"})
+        resolution(cross=(Wire(APPLY, "now", CHECK, "was"),), declared={"state"})
 
 
 def test_two_wires_into_one_input_port_are_refused():
     other = Block("other", Role.BOUNDARY, Tier.BOUND, outputs=(Port("seen", View),))
     with pytest.raises(m.DeclarationError, match="two wires feed check.seen"):
-        m.Resolve(
+        m.Resolution(
             "s",
             (SENSE, other, CHECK),
             (Wire(SENSE, "seen", CHECK, "seen"), Wire(other, "seen", CHECK, "seen")),
@@ -158,13 +158,15 @@ def test_two_wires_into_one_input_port_are_refused():
         APPLY, "now", CHECK, "seen", name="state"
     )  # a cross wire feeds its target too
     with pytest.raises(m.DeclarationError, match="two wires feed check.seen"):
-        resolve(cross=(late,), declared={"state"})
+        resolution(cross=(late,), declared={"state"})
 
 
 def test_a_resolution_refuses_an_outside_block_two_blocks_of_one_name_and_no_blocks():
-    with pytest.raises(m.DeclarationError, match="'apply' is not a block of resolution 'resolve'"):
-        m.Resolve("resolve", (SENSE, CHECK), (Wire(CHECK, "v", APPLY, "v"),))
+    with pytest.raises(
+        m.DeclarationError, match="'apply' is not a block of resolution 'resolution'"
+    ):
+        m.Resolution("resolution", (SENSE, CHECK), (Wire(CHECK, "v", APPLY, "v"),))
     with pytest.raises(m.DeclarationError, match="two blocks named 'sense'"):
-        m.Resolve("resolve", (SENSE, SENSE))
+        m.Resolution("resolution", (SENSE, SENSE))
     with pytest.raises(m.DeclarationError, match="no blocks"):
-        m.Resolve("resolve", ())
+        m.Resolution("resolution", ())

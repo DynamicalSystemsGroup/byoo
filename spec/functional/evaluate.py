@@ -21,7 +21,7 @@ from functional.model import (
     Binding,
     DataType,
     DeclarationError,
-    Resolve,
+    Resolution,
     Role,
     SpecError,
     Tier,
@@ -96,7 +96,7 @@ class Evaluator:
     base: Mapping[str, Fill] = field(default_factory=dict)
     constants: Mapping[str, object] = field(default_factory=dict)
     conforms: Mapping[type[DataType], Callable[[object], bool]] = field(default_factory=dict)
-    reduced: Resolve = field(init=False)
+    reduced: Resolution = field(init=False)
     """The reduced resolution that runs."""
     order: tuple[str, ...] = field(init=False)
     """Its blocks in topological order of its wires."""
@@ -107,7 +107,7 @@ class Evaluator:
     _carries: dict[str, str] = field(init=False, repr=False)
 
     def __post_init__(self) -> None:
-        full, resolve = self.binding.filling.base, self.binding.reduce()
+        full, resolution = self.binding.filling.base, self.binding.reduce()
         by_name = {b.name: b for b in full.blocks}
         for name in self.base:
             if name not in by_name:
@@ -115,25 +115,25 @@ class Evaluator:
             if (t := by_name[name].tier) is not Tier.ABSTRACT:
                 raise WrongTierError(f"base: block {name!r} is {t}, not abstract")
         given = {**self.binding.filling.fills, **self.binding.binds, **self.base}
-        off, kept = self.binding.filling.off, {*resolve.wires, *resolve.cross}
-        blocks = {b.name: b for b in resolve.blocks}
-        for b in resolve.blocks:
+        off, kept = self.binding.filling.off, {*resolution.wires, *resolution.cross}
+        blocks = {b.name: b for b in resolution.blocks}
+        for b in resolution.blocks:
             if b.role is not Role.BOUNDARY and not callable(given.get(b.name)):
                 tier = "the base's" if b.tier is Tier.ABSTRACT else f"its {b.tier}"
                 raise MissingFillError(f"block {b.name!r} has no callable fill ({tier} slot)")
         feeds: dict[str, list[tuple[str, str, object]]] = {n: [] for n in blocks}
-        types = {p.type for b in resolve.blocks for p in (*b.inputs, *b.outputs)}
+        types = {p.type for b in resolution.blocks for p in (*b.inputs, *b.outputs)}
         for w in (*full.wires, *full.cross):
             if w.target.name not in blocks:
                 continue
             if w in kept:
-                how = ("carry", w.name) if w in resolve.cross else ("wire", _source(w))
+                how = ("carry", w.name) if w in resolution.cross else ("wire", _source(w))
                 feeds[w.target.name].append((w.target_port, *how))
             elif not w.leaves_with & off and w.source.name in self.binding.folded:
                 value = self._constant(w, given[w.source.name].constant)
                 feeds[w.target.name].append((w.target_port, "fixed", value))
         carries: dict[str, str] = {}
-        for w in resolve.cross:
+        for w in resolution.cross:
             if carries.setdefault(w.name, _source(w)) != _source(w):
                 raise EvaluationError(f"loop {w.name!r} leaves two ports")
             types.add(w.source_type)
@@ -141,20 +141,20 @@ class Evaluator:
             self._predicate(t)
         sorter = graphlib.TopologicalSorter(
             {
-                b.name: [w.source.name for w in resolve.wires if w.target is b]
-                for b in resolve.blocks
+                b.name: [w.source.name for w in resolution.wires if w.target is b]
+                for b in resolution.blocks
             }
         )
         fed = {_source(w) for w in (*full.wires, *full.cross)}
         outputs = [
             f"{b.name}.{p.name}"
-            for b in resolve.blocks
+            for b in resolution.blocks
             if b.role is Role.CONTROL
             for p in b.outputs
             if f"{b.name}.{p.name}" not in fed
         ]
         made = {
-            "reduced": resolve,
+            "reduced": resolution,
             "order": tuple(sorter.static_order()),
             "outputs": tuple(outputs),
         }

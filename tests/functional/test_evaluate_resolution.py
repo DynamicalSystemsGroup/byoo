@@ -18,7 +18,7 @@ TOTAL = (Port("total", Num),)
 ACC = Block("acc", Role.MECHANISM, Tier.CONCRETE, (Port("m", Num), *TOTAL), TOTAL)
 SHOW = Block("show", Role.CONTROL, Tier.ABSTRACT, TOTAL, (Port("out", Num),))
 PEEK = Block("peek", Role.POLICY, Tier.CONCRETE, TOTAL, (Port("was", Num),))  # reads the carry
-RESOLVE = m.Resolve(
+RESOLUTION = m.Resolution(
     "toy",
     (SHOW, ACC, SCALE, GAIN, PEEK, SOURCE),  # out of order: the evaluator sorts by the wires
     (
@@ -47,7 +47,9 @@ KW = {
 
 
 def toy(**fills):
-    return m.Binding(m.Filling(RESOLVE, "toy", {**FILLS, **fills}), "toy", {"source": "the input"})
+    return m.Binding(
+        m.Filling(RESOLUTION, "toy", {**FILLS, **fills}), "toy", {"source": "the input"}
+    )
 
 
 def feed(*ns):
@@ -143,8 +145,10 @@ def test_the_inputs_and_the_states_are_checked(x0, inputs, late, error, match):
 
 def test_a_loop_that_leaves_two_ports_is_refused():
     two = m.CrossWire(SCALE, "m", PEEK, "total", name="total")
-    resolve = m.Resolve("two", RESOLVE.blocks, RESOLVE.wires, (RESOLVE.cross[0], two), {"total"})
-    binding = m.Binding(m.Filling(resolve, "c", FILLS), "i", {"source": "the input"})
+    resolution = m.Resolution(
+        "two", RESOLUTION.blocks, RESOLUTION.wires, (RESOLUTION.cross[0], two), {"total"}
+    )
+    binding = m.Binding(m.Filling(resolution, "c", FILLS), "i", {"source": "the input"})
     with pytest.raises(ev.EvaluationError, match="loop 'total' leaves two ports"):
         ev.Evaluator(binding, **KW)
 
@@ -161,10 +165,10 @@ def test_a_null_coupling_s_input_is_left_out_and_a_constant_may_differ_by_port()
     out = Block("out", Role.CONTROL, Tier.CONCRETE, N, N)
     wires = (m.Wire(SOURCE, "n", use, "m", coupling="K"), m.Wire(pair, "n", use, "n"))
     wires += (m.Wire(pair, "w", use, "w"), m.Wire(use, "n", out, "n"))
-    resolve = m.Resolve("k", (SOURCE, pair, use, out), wires, couplings={"K": ("a", "b")})
+    resolution = m.Resolution("k", (SOURCE, pair, use, out), wires, couplings={"K": ("a", "b")})
     seen = []
     fills = {"pair": m.NullFill("none"), "use": lambda i: seen.append(dict(i)) or {"n": i["n"]}}
-    filling = m.Filling(resolve, "c", fills | {"out": lambda i: dict(i)}, null_couplings={"K"})
+    filling = m.Filling(resolution, "c", fills | {"out": lambda i: dict(i)}, null_couplings={"K"})
     binding = m.Binding(filling, "i", {"source": "the input"})
     conforms = KW["conforms"] | {Txt: lambda v: isinstance(v, str)}
     constants = {"none": ev.ByPort(n=0, w="")}

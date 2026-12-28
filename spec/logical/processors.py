@@ -12,7 +12,7 @@ process  the oracle's run                                   oracle calls: a boun
 interpret the output in context                             loss evaluation: :class:`ProcessorRaw` to ``processed``
 ======== ================================================== =========================================
 
-``processed`` (type :class:`logical.resolve.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
+``processed`` (type :class:`logical.resolution.Processed`) is loss evaluation's port. It reaches reply on W-54 and raise
 events on W-55 and no other block: no processor result is written as a measurement or an observation, and only
 ``a_y`` writes ``y`` (I-1).
 

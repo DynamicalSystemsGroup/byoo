@@ -36,7 +36,7 @@ APPLY = Block("apply", Role.MECHANISM, Tier.ABSTRACT, (Port("d", Decision),), (P
 REPORT = Block("report", Role.CONTROL, Tier.CONCRETE, (Port("now", State),), (Port("now", State),))
 
 
-def resolve():
+def resolution():
     wires = (
         Wire(SENSE, "signal", PROPOSE, "signal"),
         Wire(PROPOSE, "ask", DECIDE, "ask"),  # a Relaxation into a Proposal port: conforms
@@ -44,11 +44,13 @@ def resolve():
         Wire(APPLY, "now", REPORT, "now"),
     )
     cross = (m.CrossWire(APPLY, "now", PROPOSE, "now", name="state"),)
-    return m.Resolve("resolve", (SENSE, PROPOSE, DECIDE, APPLY, REPORT), wires, cross, {"state"})
+    return m.Resolution(
+        "resolution", (SENSE, PROPOSE, DECIDE, APPLY, REPORT), wires, cross, {"state"}
+    )
 
 
 def test_a_well_formed_resolution_passes_every_gds_check():
-    verdict = verify(*build(resolve()))
+    verdict = verify(*build(resolution()))
     assert verdict.ok, verdict.failures
     assert [f.check_id for f in verdict.warnings] == ["SC-007"]  # no state variables declared yet
     ran = {f.check_id for f in verdict.findings}  # G-003 is silent: no backward wires
@@ -56,9 +58,9 @@ def test_a_well_formed_resolution_passes_every_gds_check():
 
 
 def test_the_translation_keeps_roles_tiers_traces_and_wires():
-    spec, system = build(resolve())
+    spec, system = build(resolution())
     roles = {n: type(b).__name__ for n, b in spec.blocks.items()}
-    assert roles == {b.name: b.role.value for b in resolve().blocks}
+    assert roles == {b.name: b.role.value for b in resolution().blocks}
     assert spec.blocks["propose"].tags == {"tier": "concrete", "trace": "R-4 R-7"}
     edges = {(w.source, w.target, w.is_temporal) for w in system.wirings}
     assert ("apply", "propose", True) in edges and ("propose", "decide", False) in edges
@@ -70,7 +72,7 @@ def test_g005_cross_checks_a_smuggled_mismatch_when_the_block_has_no_port_of_tha
     wire = Wire(PROPOSE, "ask", DECIDE, "ask")
     object.__setattr__(wire, "target", APPLY)  # the planted fault: a Proposal into a Decision port
     object.__setattr__(wire, "target_port", "d")
-    bad = m.Resolve(
+    bad = m.Resolution(
         "bad", (SENSE, PROPOSE, APPLY), (Wire(SENSE, "signal", PROPOSE, "signal"), wire)
     )
     verdict = verify(*build(bad))
@@ -84,14 +86,14 @@ def test_g005_misses_a_smuggled_mismatch_when_the_block_has_another_port_of_that
     object.__setattr__(
         wire, "source_port", "d"
     )  # the planted fault: a Decision into a Proposal port
-    bad = m.Resolve("bad", (SENSE, two, DECIDE), (Wire(SENSE, "signal", two, "signal"), wire))
+    bad = m.Resolution("bad", (SENSE, two, DECIDE), (Wire(SENSE, "signal", two, "signal"), wire))
     assert verify(
         *build(bad)
     ).ok  # the limit of a block-level check: Wire's own check is the exact one
 
 
 def test_g006_catches_a_cycle_smuggled_past_the_python_check():
-    s = m.Resolve("loop", (PROPOSE, DECIDE), (Wire(PROPOSE, "ask", DECIDE, "ask"),))
+    s = m.Resolution("loop", (PROPOSE, DECIDE), (Wire(PROPOSE, "ask", DECIDE, "ask"),))
     back = Wire(APPLY, "now", PROPOSE, "now")
     object.__setattr__(
         back, "source", DECIDE
@@ -105,4 +107,4 @@ def test_two_types_gds_cannot_tell_apart_are_refused():
     lower = type("signal", (m.DataType,), {})  # the same tokens as Signal, to gds-core
     other = Block("other", Role.POLICY, Tier.BOUND, (Port("s", lower),), (Port("d", Decision),))
     with pytest.raises(m.DeclarationError, match="'Signal' and 'signal'"):
-        build(m.Resolve("clash", (SENSE, other)))
+        build(m.Resolution("clash", (SENSE, other)))

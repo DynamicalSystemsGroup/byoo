@@ -4,7 +4,7 @@
 plate, block (the node map blk) and ports, each arc with the wire paths its image follows. The closed
 loop of section 5.2 is the operators' loop across resolutions: the game's own players close it, and modelled
 strategies close it in the analysis and in the examples' runs. It is kept apart from
-:data:`functional.byoo.RESOLVE`, which it leaves unchanged, because byoo holds no strategy: two more
+:data:`functional.byoo.RESOLUTION`, which it leaves unchanged, because byoo holds no strategy: two more
 blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
 
 Indices are relative. An arc's ``lag`` is how many slices before its target's its source lies, and a
@@ -487,7 +487,7 @@ def unroll_h(slices: int) -> dict[tuple[str, int], set[tuple[str, int]]]:
     dict
         Each ``(block, index)`` with the set of its predecessors.
     """
-    blocks = [b.name for b in byoo.RESOLVE.blocks] + ["listing evaluation"]
+    blocks = [b.name for b in byoo.RESOLUTION.blocks] + ["listing evaluation"]
     graph = {(b, k): set() for k in range(slices) for b in blocks}
     graph[("initial condition", -1)] = set()
     for wid, x in WIRING.items():

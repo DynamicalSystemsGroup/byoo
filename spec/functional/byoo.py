@@ -20,7 +20,7 @@ from functional.model import (
     Filling,
     NullFill,
     Port,
-    Resolve,
+    Resolution,
     Role,
     Tier,
     Wire,
@@ -297,7 +297,7 @@ CROSS: Mapping[str, CrossWire] = MappingProxyType(
 )
 """The six wires across resolutions, by spec id, each named by its loop."""
 
-RESOLVE = Resolve(
+RESOLUTION = Resolution(
     "byoo", BLOCKS, tuple(WIRES.values()), tuple(CROSS.values()), {"world", "held"}, COUPLINGS
 )
 """byoo's abstract resolution: one state update."""
@@ -339,7 +339,7 @@ def full() -> Binding:
     Binding
         Its binding, whose reduced resolution is the whole resolution.
     """
-    return Binding(Filling(RESOLVE, "full", _CLASS), "full instance", _INSTANCE)
+    return Binding(Filling(RESOLUTION, "full", _CLASS), "full instance", _INSTANCE)
 
 
 def minimal(null_couplings: Collection[str] = ()) -> Binding:
@@ -363,5 +363,5 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "logging rules": None}
     binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "logging pipeline": None}
-    filling = Filling(RESOLVE, "minimal", fills, ("role", "metric", "logging"), null_couplings)
+    filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "logging"), null_couplings)
     return Binding(filling, "minimal instance", binds)

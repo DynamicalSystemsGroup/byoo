@@ -16,7 +16,7 @@ from dataclasses import dataclass
 import gds
 from gds.verification import spec_checks
 
-from functional.model import DataType, DeclarationError, Resolve, Wire, lineage
+from functional.model import DataType, DeclarationError, Resolution, Wire, lineage
 
 SPEC_CHECKS = (
     spec_checks.check_completeness,
@@ -54,8 +54,8 @@ def port_name(t: type[DataType]) -> str:
     return " + ".join(c.__name__ for c in lineage(t))
 
 
-def _types(resolve: Resolve) -> list[type[DataType]]:
-    found = {c for b in resolve.blocks for p in (*b.inputs, *b.outputs) for c in lineage(p.type)}
+def _types(resolution: Resolution) -> list[type[DataType]]:
+    found = {c for b in resolution.blocks for p in (*b.inputs, *b.outputs) for c in lineage(p.type)}
     names = sorted(t.__name__ for t in found)
     if clash := [n for n in names if [x.lower() for x in names].count(n.lower()) > 1]:
         raise DeclarationError(f"gds-core cannot tell {clash[0]!r} and {clash[1]!r} apart")
@@ -83,14 +83,14 @@ def _emit(sw: gds.StructuralWiring) -> gds.WiringIR:
     )
 
 
-def build(resolve: Resolve) -> tuple[gds.GDSSpec, gds.SystemIR]:
+def build(resolution: Resolution) -> tuple[gds.GDSSpec, gds.SystemIR]:
     """Translate a resolution into a GDSSpec and a compiled SystemIR.
 
     The blocks are stacked in resolution order; each wire joins the stack where its second block enters.
 
     Parameters
     ----------
-    resolve
+    resolution
         The resolution to translate.
 
     Returns
@@ -104,11 +104,11 @@ def build(resolve: Resolve) -> tuple[gds.GDSSpec, gds.SystemIR]:
     DeclarationError
         If two of the resolution's types have names gds-core would read as one.
     """
-    spec = gds.GDSSpec(name=resolve.name)
-    for t in _types(resolve):
+    spec = gds.GDSSpec(name=resolution.name)
+    for t in _types(resolution):
         spec.register_type(gds.typedef(t.__name__, object))
     atoms = {}
-    for b in resolve.blocks:
+    for b in resolution.blocks:
         atom = getattr(gds, b.role.value)(
             name=b.name,
             interface=gds.interface(
@@ -121,18 +121,18 @@ def build(resolve: Resolve) -> tuple[gds.GDSSpec, gds.SystemIR]:
         spec.register_block(atom)
         atoms[b.name] = atom
     for name, wires in (
-        (resolve.name, resolve.wires),
-        (f"{resolve.name} across resolutions", resolve.cross),
+        (resolution.name, resolution.wires),
+        (f"{resolution.name} across resolutions", resolution.cross),
     ):
         gds_wires = [gds.Wire(source=w.source.name, target=w.target.name) for w in wires]
         spec.register_wiring(gds.SpecWiring(name=name, block_names=list(atoms), wires=gds_wires))
 
-    root, seen, pending = None, set(), list(resolve.wires)
-    for i, b in enumerate(resolve.blocks):
+    root, seen, pending = None, set(), list(resolution.wires)
+    for i, b in enumerate(resolution.blocks):
         seen.add(b.name)
         ready = [w for w in pending if {w.source.name, w.target.name} <= seen]
         pending = [w for w in pending if w not in ready]
-        name = f"{resolve.name}/{i}"
+        name = f"{resolution.name}/{i}"
         if root is None:
             root = atoms[b.name]
         elif ready:
@@ -140,10 +140,10 @@ def build(resolve: Resolve) -> tuple[gds.GDSSpec, gds.SystemIR]:
             root = gds.StackComposition(name=name, first=root, second=atoms[b.name], wiring=wiring)
         else:
             root = gds.ParallelComposition(name=name, left=root, right=atoms[b.name])
-    if resolve.cross:
-        loop = [_wiring(w) for w in resolve.cross]
-        root = gds.TemporalLoop(name=resolve.name, inner=root, temporal_wiring=loop)
-    return spec, gds.compile_system(resolve.name, root, wiring_emitter=_emit)
+    if resolution.cross:
+        loop = [_wiring(w) for w in resolution.cross]
+        root = gds.TemporalLoop(name=resolution.name, inner=root, temporal_wiring=loop)
+    return spec, gds.compile_system(resolution.name, root, wiring_emitter=_emit)
 
 
 @dataclass(frozen=True)

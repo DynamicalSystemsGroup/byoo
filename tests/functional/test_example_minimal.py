@@ -51,7 +51,7 @@ def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution(d
     if not hooked:
         binding = with_persisting_hookup(binding, None)
         spec = with_persisting_hookup(spec, None)
-    tiers = {t: {b.name for b in byoo.RESOLVE.of_tier(t)} for t in Tier}
+    tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
     assert set(binding.binds) == tiers[Tier.BOUND]
     ours, theirs = binding.reduce(), spec.reduce()
@@ -201,8 +201,8 @@ def test_a_landing_on_another_case_a_guard_read_makes_the_permit_stale():
 def test_the_measurement_does_not_exist_with_a_null_metric():
     binding = Desk().binding()
     assert {"loss inputs", "oracle calls", "loss evaluation", "rule check"} <= binding.folded
-    resolve = binding.reduce()
-    assert byoo.WIRES["W-20"] not in resolve.wires and byoo.WIRES["W-30"] not in resolve.wires
+    resolution = binding.reduce()
+    assert byoo.WIRES["W-20"] not in resolution.wires and byoo.WIRES["W-30"] not in resolution.wires
     r = play(Desk(), [("ana", "a_y", None, {})])
     assert decision(r.outputs[0]).refusals == (("intake", ("undeclared action",), ("a_y",)),)
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}

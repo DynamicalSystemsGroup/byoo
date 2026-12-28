@@ -4,7 +4,7 @@ flowchart LR
         le{{"listing evaluation<br/>closed-loop block, not of the resolution<br/>boundary: operators"}}
         req{{"request<br/>refilled · slot · unassigned<br/>boundary: operators"}}
     end
-    subgraph resolven ["resolution n"]
+    subgraph resolution_n ["resolution n"]
         intake("intake<br/>component")
         ident{{"identify<br/>slot · custodian<br/>boundary: custodian"}}
         obs{{"observe<br/>slot · sensor<br/>boundary: world"}}
@@ -59,7 +59,7 @@ flowchart LR
     classDef world fill:#fff7e0,stroke:#97652b
     class plant world
     style operators fill:#f4f4fb,stroke:#7777aa
-    style resolven fill:#fcfcfc,stroke:#555555
+    style resolution_n fill:#fcfcfc,stroke:#555555
     style world fill:#fffaf0,stroke:#97652b
     classDef loopblock fill:#ffffff,stroke:#7777aa,stroke-width:2px
     class le loopblock

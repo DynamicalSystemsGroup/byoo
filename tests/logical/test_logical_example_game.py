@@ -21,7 +21,7 @@ from functional.base import BASE as BASE_OLD
 from functional.base import Act, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from logical import resolve
+from logical import resolution
 from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
@@ -334,8 +334,8 @@ def test_the_hookup_datum_follows_a_loop_binding_whose_hookup_is_unbound_after_t
 ):
     """A ``LoopBinding`` that is not the floor's own, with its hookup bound or left unbound afterwards."""
     floor = g.Floor()
-    used = bind(resolve.full(), floor)
-    assert type(used) is resolve.LoopBinding
+    used = bind(resolution.full(), floor)
+    assert type(used) is resolution.LoopBinding
     assert (used.binds["verbose persistence"] is not None) is bound
     data = floor.analysis_data(used)
     assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}

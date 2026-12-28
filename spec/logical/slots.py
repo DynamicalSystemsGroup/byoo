@@ -10,8 +10,8 @@ body instead of declaring what the base components compute from:
   aliased, relative or of a name the list does not give, is a finding, which closes ``operator``, ``sys``,
   ``inspect``, ``typing``, ``enum``, ``importlib``, ``builtins`` and every helper module at once;
 - no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
-  (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Resolve``, ``Filling``, ``Binding``) as a name
-  or an attribute, nor the modules ``model``, ``byoo`` and ``resolve`` reached as attributes;
+  (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Resolution``, ``Filling``, ``Binding``) as a name
+  or an attribute, nor the modules ``model``, ``byoo`` and ``resolution`` reached as attributes;
 - no ``exec``, ``eval``, ``compile``, ``getattr``, ``setattr``, ``delattr``, ``globals``, ``locals``, ``vars``,
   ``new_class`` or ``FunctionType`` call or name, no import of ``builtins``, no dunder attribute but ``__name__``, and no decorator,
   and no import of a structural name (``from functional.base import Block``), whether aliased or not;
@@ -66,9 +66,16 @@ MODULE_ATTRS = {
 }
 """The attributes an example may read off an imported allowed module (what the nine examples use)."""
 BANNED_NAMES = frozenset(
-    {"Block", "Wire", "CrossWire", "DataType", "Port", "Resolve", "Filling", "Binding"}
+    {"Block", "Wire", "CrossWire", "DataType", "Port", "Resolution", "Filling", "Binding"}
 )
-BANNED_ATTRS = BANNED_NAMES | {"model", "byoo", "resolve", "new_class", "FunctionType", "CodeType"}
+BANNED_ATTRS = BANNED_NAMES | {
+    "model",
+    "byoo",
+    "resolution",
+    "new_class",
+    "FunctionType",
+    "CodeType",
+}
 REFLECTION = frozenset(
     {"exec", "eval", "compile", "getattr", "setattr", "delattr", "globals", "locals", "vars"}
 )

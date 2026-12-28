@@ -336,10 +336,10 @@ class Eligibility:
 
     def filling(self) -> Filling:
         """The class's filling: a method per concrete block but logging rules, which is dropped."""
-        slots = [s.name for s in b.RESOLVE.of_tier(Tier.CONCRETE) if s.name != "logging rules"]
+        slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE) if s.name != "logging rules"]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
         fills["logging rules"] = None
-        return Filling(b.RESOLVE, "policy amendment", fills, ("logging",), ("C-K4:binding",))
+        return Filling(b.RESOLUTION, "policy amendment", fills, ("logging",), ("C-K4:binding",))
 
 
 CASES = {

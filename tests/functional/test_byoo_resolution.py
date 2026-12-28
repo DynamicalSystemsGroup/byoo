@@ -22,7 +22,7 @@ from functional.model import Block, NullFill, Port, Role, Tier, Wire
 from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
-BY_NAME = {b.name: b for b in byoo.RESOLVE.blocks}
+BY_NAME = {b.name: b for b in byoo.RESOLUTION.blocks}
 SUFFIX = {"a condition": "condition", "a binding": "binding", "a rule": "rule"}
 
 
@@ -47,9 +47,9 @@ def ends(w: Wire) -> tuple[str, str]:
     return f"`{w.source.name}.{w.source_port}`", f"`{w.target.name}.{w.target_port}`"
 
 
-def ids(resolve: m.Resolve) -> set[str]:
+def ids(resolution: m.Resolution) -> set[str]:
     named = {**byoo.WIRES, **byoo.CROSS}
-    return {k for k, w in named.items() if w in (*resolve.wires, *resolve.cross)}
+    return {k for k, w in named.items() if w in (*resolution.wires, *resolution.cross)}
 
 
 def wire_ids(text: str) -> set[str]:
@@ -61,11 +61,11 @@ def wire_ids(text: str) -> set[str]:
     return out
 
 
-def verified(resolve: m.Resolve) -> None:
-    verdict = verify(*build(resolve))
+def verified(resolution: m.Resolution) -> None:
+    verdict = verify(*build(resolution))
     assert verdict.ok, (verdict.spec_errors, verdict.failures)
     assert tuple(f.check_id for f in verdict.warnings) == byoo.EXPECTED_WARNINGS
-    assert sum(f.check_id == "G-005" for f in verdict.findings) == len(resolve.wires)
+    assert sum(f.check_id == "G-005" for f in verdict.findings) == len(resolution.wires)
 
 
 def test_the_couplings_are_the_spec_s_table():
@@ -90,7 +90,7 @@ def test_the_blocks_are_the_spec_s_table():
 def test_the_types_and_their_tiers_are_the_spec_s_table():
     rows = table("| Type | Tier | Carries |")
     assert {t.__name__: t.tier.value for t in byoo.TYPES} == {r[0]: r[1] for r in rows}
-    used = {p.type for b in byoo.RESOLVE.blocks for p in (*b.inputs, *b.outputs)}
+    used = {p.type for b in byoo.RESOLUTION.blocks for p in (*b.inputs, *b.outputs)}
     assert used == set(byoo.TYPES)
 
 
@@ -116,11 +116,13 @@ def test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match():
 
 
 def test_the_counts_are_the_spec_s():
-    resolve = byoo.RESOLVE
-    assert len(resolve.blocks) == 20 and len(resolve.wires) == 47 and len(resolve.cross) == 6
+    resolution = byoo.RESOLUTION
+    assert (
+        len(resolution.blocks) == 20 and len(resolution.wires) == 47 and len(resolution.cross) == 6
+    )
     roles = {Role.BOUNDARY: 2, Role.POLICY: 11, Role.MECHANISM: 2, Role.CONTROL: 5}
-    assert Counter(b.role for b in resolve.blocks) == roles
-    assert Counter(b.tier for b in resolve.blocks) == {
+    assert Counter(b.role for b in resolution.blocks) == roles
+    assert Counter(b.tier for b in resolution.blocks) == {
         Tier.ABSTRACT: 2,
         Tier.CONCRETE: 10,
         Tier.BOUND: 8,
@@ -129,16 +131,17 @@ def test_the_counts_are_the_spec_s():
     droppable = {k for k, w in byoo.WIRES.items() if w.target.nullable and not w.coupling}
     assert coupled == wire_ids("W-17, W-19, W-20, W-25, W-26, W-29, W-44, W-45")
     assert droppable == wire_ids("W-42, W-43, W-46") and 47 - len(coupled | droppable) == 36
-    assert {c.name for c in resolve.cross} == resolve.declared == {"world", "held"}
+    assert {c.name for c in resolution.cross} == resolution.declared == {"world", "held"}
 
 
 def test_each_input_is_fed_exactly_once_and_the_resolution_is_acyclic():
-    resolve = byoo.RESOLVE
-    fed = Counter((w.target.name, w.target_port) for w in (*resolve.wires, *resolve.cross))
-    every = {(b.name, p.name) for b in resolve.blocks for p in b.inputs}
+    resolution = byoo.RESOLUTION
+    fed = Counter((w.target.name, w.target_port) for w in (*resolution.wires, *resolution.cross))
+    every = {(b.name, p.name) for b in resolution.blocks for p in b.inputs}
     assert set(fed) == every and set(fed.values()) == {1}
     before = {
-        b.name: {w.source.name for w in resolve.wires if w.target is b} for b in resolve.blocks
+        b.name: {w.source.name for w in resolution.wires if w.target is b}
+        for b in resolution.blocks
     }
     order = list(graphlib.TopologicalSorter(before).static_order())
     assert [order.index(n) for n in ("decide", "land", "advance", "raise events")] == sorted(
@@ -147,7 +150,7 @@ def test_each_input_is_fed_exactly_once_and_the_resolution_is_acyclic():
 
 
 def test_the_wiring_rules_hold():
-    wires, resolve = byoo.WIRES.values(), byoo.RESOLVE
+    wires, resolution = byoo.WIRES.values(), byoo.RESOLUTION
 
     def carrying(t: type) -> set[tuple[str, str]]:
         return {(w.target.name, w.target_port) for w in wires if w.source_type is t}
@@ -161,23 +164,25 @@ def test_the_wiring_rules_hold():
     assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every class
     assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
     assert carrying(byoo.Disturbance) == {("land", "disturbance")}  # rule 7
-    world = {(w.target.name, w.target.tier) for w in resolve.cross if w.source_type is byoo.World}
+    world = {
+        (w.target.name, w.target.tier) for w in resolution.cross if w.source_type is byoo.World
+    }
     assert world == {("observe", Tier.BOUND), ("land", Tier.BOUND)}
     assert all(w.target.role is Role.CONTROL for w in wires if w.source.role is Role.CONTROL)  # 8
 
 
 def test_the_resolution_translates_and_passes_gds_core_verification():
-    verified(byoo.RESOLVE)
-    spec, _ = build(byoo.RESOLVE)
+    verified(byoo.RESOLUTION)
+    spec, _ = build(byoo.RESOLUTION)
     assert spec.blocks["disturbance input"].tags["role"] == "disturbance"
-    dst = [f for f in verify(*build(byoo.RESOLVE)).findings if f.check_id == "DST-001"]
+    dst = [f for f in verify(*build(byoo.RESOLUTION)).findings if f.check_id == "DST-001"]
     assert [f.passed for f in dst] == [True]
 
 
 def test_the_full_class_keeps_the_whole_resolution():
-    resolve = byoo.full().reduce()
-    assert [b.name for b in resolve.blocks] == list(BY_NAME)
-    assert ids(resolve) == set(byoo.WIRES) | set(byoo.CROSS)
+    resolution = byoo.full().reduce()
+    assert [b.name for b in resolution.blocks] == list(BY_NAME)
+    assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
 
 
 REDUCED = re.search(
@@ -191,19 +196,19 @@ POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", S
 @pytest.mark.parametrize("hooked", [True, False])
 def test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution(hooked):
     binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
-    resolve = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
+    resolution = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
-    assert {b.name for b in resolve.blocks} == blocks
+    assert {b.name for b in resolution.blocks} == blocks
     wires = wire_ids(REDUCED[2]) | set(byoo.CROSS) | ({"W-42"} if hooked else set())
-    assert ids(resolve) == wires
-    verified(resolve)
+    assert ids(resolution) == wires
+    verified(resolution)
 
 
 def test_the_positions_only_variant_also_removes_w19():
     binding = byoo.minimal(null_couplings=("C-K2",))
-    resolve = with_persisting_hookup(binding, None).reduce()
-    assert ids(resolve) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
-    verified(resolve)
+    resolution = with_persisting_hookup(binding, None).reduce()
+    assert ids(resolution) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
+    verified(resolution)
 
 
 WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": game.Floor}
@@ -215,9 +220,9 @@ def test_the_letters_eligibility_and_game_classes_resolutions_pass_gds_core_veri
     name, hooked
 ):
     binding = WORKED[name]().binding()  # each binds its persisting hookup by default
-    resolve = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
-    assert ("verbose persistence" in {b.name for b in resolve.blocks}) is hooked
-    verified(resolve)
+    resolution = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
+    assert ("verbose persistence" in {b.name for b in resolution.blocks}) is hooked
+    verified(resolution)
 
 
 # Planted faults, one or more for each extension.
@@ -225,7 +230,7 @@ def test_the_letters_eligibility_and_game_classes_resolutions_pass_gds_core_veri
 
 def filling(fills=None, parts=(), couplings=()) -> m.Filling:
     return m.Filling(
-        byoo.RESOLVE, "bad", byoo.full().filling.fills | (fills or {}), parts, couplings
+        byoo.RESOLUTION, "bad", byoo.full().filling.fills | (fills or {}), parts, couplings
     )
 
 
@@ -233,7 +238,7 @@ def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
     minimal = byoo.minimal()
     fills = {**minimal.filling.fills, "role check": None}
     with pytest.raises(m.UnfilledSlotError, match="concrete slot 'role check'"):
-        m.Filling(byoo.RESOLVE, "bad", fills, ("role", "metric", "logging"))
+        m.Filling(byoo.RESOLUTION, "bad", fills, ("role", "metric", "logging"))
     with pytest.raises(m.DeclarationError, match="'state check' cannot take a null filling"):
         filling({"state check": NullFill("permit")})
     binds = {**minimal.binds, "verbose persistence": NullFill("nothing")}
@@ -291,14 +296,14 @@ def test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refus
     typo = replace(byoo.WIRES["W-19"], coupling="C-K22")
     with pytest.raises(m.DeclarationError, match="resolution 'byoo' declares no coupling 'C-K22'"):
         replace(
-            byoo.RESOLVE, wires=tuple(typo if k == "W-19" else w for k, w in byoo.WIRES.items())
+            byoo.RESOLUTION, wires=tuple(typo if k == "W-19" else w for k, w in byoo.WIRES.items())
         )
     held = filling(couplings=("C-K4:rule",), fills={"rule check": NullFill("permit")})
     gone = (set(byoo.WIRES) | set(byoo.CROSS)) - ids(
         m.Binding(held, "demo", byoo.full().binds).reduce()
     )
     assert gone == {"W-29", "W-9", "W-32"}  # the rule's wire, and those of the folded rule check
-    no_w18 = replace(byoo.RESOLVE, wires=tuple(w for k, w in byoo.WIRES.items() if k != "W-18"))
+    no_w18 = replace(byoo.RESOLUTION, wires=tuple(w for k, w in byoo.WIRES.items() if k != "W-18"))
     minimal = byoo.minimal()
     bad = m.Filling(no_w18, "minimal", minimal.filling.fills, ("role", "metric", "logging"))
     with pytest.raises(m.UnfedInputError, match="state check.positions"):
@@ -309,10 +314,10 @@ def test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy():  
     d = (Port("d", byoo.Disturbance),)
     push = Block("push", Role.POLICY, Tier.BOUND, d, d)
     src = BY_NAME["disturbance input"]
-    bad = m.Resolve("bad", (src, push), (Wire(src, "disturbance", push, "d"),))
+    bad = m.Resolution("bad", (src, push), (Wire(src, "disturbance", push, "d"),))
     assert [f.check_id for f in verify(*build(bad)).failures] == ["DST-001"]
     untagged = replace(src, disturbance=False)
-    quiet = m.Resolve("quiet", (untagged, push), (Wire(untagged, "disturbance", push, "d"),))
+    quiet = m.Resolution("quiet", (untagged, push), (Wire(untagged, "disturbance", push, "d"),))
     assert verify(*build(quiet)).ok  # without the tag the check cannot see it
     with pytest.raises(m.DeclarationError, match="only a BoundaryAction"):
         replace(BY_NAME["land"], disturbance=True)
@@ -333,6 +338,6 @@ def test_a_bad_game_builds_and_verifies():
         "loss evaluation": "L_1 = the number of vowels in the case id; epsilon = 0",
     }
     bad = m.Binding(filling(useless), "bad game instance", byoo.full().binds)
-    resolve = bad.reduce()
-    assert ids(resolve) == set(byoo.WIRES) | set(byoo.CROSS)
-    verified(resolve)
+    resolution = bad.reduce()
+    assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
+    verified(resolution)

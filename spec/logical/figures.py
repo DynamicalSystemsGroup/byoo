@@ -35,7 +35,7 @@ from functional.gds_bridge import build
 from functional.model import Block
 
 from logical import board
-from logical.resolve import RESOLVE, WIRES
+from logical.resolution import RESOLUTION, WIRES
 
 ROOT = Path(__file__).resolve().parents[2]
 TARGET = ROOT / "notes" / "mission-2" / "logical" / "figures"
@@ -92,7 +92,7 @@ CLASSES = {
     "slot_unassigned": "fill:#ffffff,stroke:#555555,stroke-width:2px,stroke-dasharray:4 2",
 }
 OPEN = {"soldered": ('["', '"]'), "component": ('("', '")'), "slot": ('{{"', '"}}')}
-IDS = {b.name: f"b{i}" for i, b in enumerate(RESOLVE.blocks)}
+IDS = {b.name: f"b{i}" for i, b in enumerate(RESOLUTION.blocks)}
 
 
 def _boundary(name: str) -> str | None:
@@ -146,7 +146,7 @@ def stage_view() -> str:
     """
     stage = stage_of()
     lines = ["flowchart TB"]
-    by_name = {b.name: b for b in RESOLVE.blocks}
+    by_name = {b.name: b for b in RESOLUTION.blocks}
     for n, names in STAGES.items():
         lines.append(f'subgraph s{n} ["{TITLES[n]}"]')
         lines += [f"    {node(by_name[x], IDS[x])}" for x in names]
@@ -173,7 +173,7 @@ def stage_view() -> str:
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> {IDS[b]}')
     for a, ws in feeds.items():
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> s{RECORD}')
-    lines += cross_resolution_lines(RESOLVE, IDS)
+    lines += cross_resolution_lines(RESOLUTION, IDS)
     lines += _classes(list(IDS), IDS)
     return _render(lines)
 
@@ -204,7 +204,7 @@ def loop() -> str:
         (plant and disturbance input), and the previous resolution's group holding the source of every cross-resolution
         wire: the resolution's six and CL-1, CL-2 and CL-4.
     """
-    by_name = {b.name: b for b in RESOLVE.blocks}
+    by_name = {b.name: b for b in RESOLUTION.blocks}
     ids = LOOP_IDS
     lines = ["flowchart LR"]
     lines.append('subgraph operators ["operators: the controllers (humans and agents)"]')
@@ -216,7 +216,7 @@ def loop() -> str:
         + node(by_name["request"], ids["request"]).replace("<br/>slot", "<br/>refilled · slot")
     )
     lines.append("end")
-    lines.append('subgraph resolven ["resolution n"]')
+    lines.append('subgraph resolution_n ["resolution n"]')
     lines.append("    " + node(by_name["intake"], ids["intake"]))
     lines.append("    " + node(by_name["identify"], ids["identify"]))
     lines.append("    " + node(by_name["observe"], ids["observe"]))
@@ -254,8 +254,8 @@ def loop() -> str:
         'dist -- "disturbance: Disturbance (W-37)" --> land',
     ]
     # Wires across resolutions, all from the previous resolution: the resolution's own six, then CL-1, CL-2 and CL-4.
-    ids_cross = {b.name: ids.get(b.name) for b in RESOLVE.blocks if b.name in ids}
-    cross = cross_resolution_lines(RESOLVE, ids_cross)
+    ids_cross = {b.name: ids.get(b.name) for b in RESOLUTION.blocks if b.name in ids}
+    cross = cross_resolution_lines(RESOLUTION, ids_cross)
     stub = {}
     for line in cross:
         if '["' in line and line.strip().startswith("p"):
@@ -280,7 +280,7 @@ def loop() -> str:
         "classDef world fill:#fff7e0,stroke:#97652b",
         "class plant world",
         "style operators fill:#f4f4fb,stroke:#7777aa",
-        "style resolven fill:#fcfcfc,stroke:#555555",
+        "style resolution_n fill:#fcfcfc,stroke:#555555",
         "style world fill:#fffaf0,stroke:#97652b",
         "classDef loopblock fill:#ffffff,stroke:#7777aa,stroke-width:2px",
         "class le loopblock",
@@ -302,7 +302,7 @@ def gds_spec() -> str:
         gds-viz's Mermaid for the spec: blocks by GDS role, one edge per pair of joined blocks.
         The bridge's temporal wiring is included by gds-viz as plain edges (a self-loop for land and advance).
     """
-    spec, _ = build(RESOLVE)
+    spec, _ = build(RESOLUTION)
     return gds_viz.spec_to_mermaid(spec) + "\n"
 
 

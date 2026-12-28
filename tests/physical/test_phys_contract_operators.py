@@ -69,8 +69,8 @@ def leaks(run: kit.Run, credential: str) -> list[str]:
     return found
 
 
-def request_credential(run: kit.Run, resolve: int) -> str:
-    return run.resolutions[resolve][1]["request.credential"]
+def request_credential(run: kit.Run, index: int) -> str:
+    return run.resolutions[index][1]["request.credential"]
 
 
 def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_a_refusal_and_an_unverified_one():

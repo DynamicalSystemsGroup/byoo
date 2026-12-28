@@ -693,13 +693,13 @@ def test_no_instance_has_a_verbose_field_and_no_class_constructor_a_verbose_argu
 
     from functional import byoo
     from functional.examples import eligibility, game, letters, minimal, sensing, traceability
-    from logical import resolve
+    from logical import resolution
 
     instances = (minimal.Desk, letters.Office, eligibility.Board, game.Floor)
     instances += (sensing.Post, traceability.Office)
     for cls in instances:
         assert "verbose" not in {f.name for f in fields(cls)}, cls
-    for constructor in (byoo.minimal, resolve.minimal):
+    for constructor in (byoo.minimal, resolution.minimal):
         assert "verbose" not in inspect.signature(constructor).parameters, constructor
 
 

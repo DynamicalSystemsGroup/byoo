@@ -18,7 +18,7 @@ from functional.base import Act, HeldState, Outcome, Permit, Pos, Read, Refusal,
 from functional.evaluate import Evaluator
 from functional.examples.letters import Office
 from functional.model import Binding, UnfedInputError
-from logical import components, listing, processors, resolve
+from logical import components, listing, processors, resolution
 from logical.components import BASE
 from logical.declarations import A_Y, Action, ClassDecl, EventKind, LogRule, Rule
 from logical.examples import letters as lx
@@ -401,8 +401,8 @@ def test_logical_fa1_listing_evaluation_writes_nothing_and_leaves_the_state_as_g
 def test_logical_fa1_section4_resolution_alone_null_fills_the_listing_port():
     x = play(TO_DRAFTING)
     _, binding = machine()
-    assert isinstance(binding, resolve.LoopBinding)
-    assert ("reply", "listing") in resolve.LOOP_FED
+    assert isinstance(binding, resolution.LoopBinding)
+    assert ("reply", "listing") in resolution.LOOP_FED
     reduced = binding.reduce()  # the resolution builds with reply.listing fed by nothing
     reply = next(b for b in reduced.blocks if b.name == "reply")
     assert any(p.name == "listing" for p in reply.inputs)
@@ -481,24 +481,24 @@ def test_logical_fa1_no_processed_wire_reaches_decide_land_or_advance():
     from functional import byoo
 
     built = {
-        "full": resolve.full().reduce(),
-        "minimal with an execute": resolve.minimal(execute=True).reduce(),
+        "full": resolution.full().reduce(),
+        "minimal with an execute": resolution.minimal(execute=True).reduce(),
         "letters with executes": thinker()[1].reduce(),
     }
     for name, reduced in built.items():
         for w in (*reduced.wires, *reduced.cross):
             carried = w.source_type
-            if issubclass(carried, resolve.Processed):
+            if issubclass(carried, resolution.Processed):
                 assert w.target.name in ("reply", "raise events"), (name, w)
             if issubclass(carried, byoo.Estimate):
                 assert w.target.name in ("rule check", "raise events"), (name, w)
             if w.target.name in ("decide", "land", "advance"):
-                assert not issubclass(carried, resolve.Processed | byoo.Estimate), (name, w)
+                assert not issubclass(carried, resolution.Processed | byoo.Estimate), (name, w)
     # and the resolution has no other way in: the three blocks' ports are not of those types
-    blocks = {b.name: b for b in resolve.BLOCKS}
+    blocks = {b.name: b for b in resolution.BLOCKS}
     for n in ("decide", "land", "advance"):
         assert not any(
-            issubclass(p.type, resolve.Processed | byoo.Estimate) for p in blocks[n].inputs
+            issubclass(p.type, resolution.Processed | byoo.Estimate) for p in blocks[n].inputs
         ), n
 
 

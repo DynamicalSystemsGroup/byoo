@@ -157,10 +157,10 @@ def mapping() -> str:
 
 
 FIGURES: dict[str, Callable[[], str]] = {
-    "resolve.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.RESOLVE),
-    "minimal-resolve.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.minimal().reduce()),
+    "resolution.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.RESOLUTION),
+    "minimal-resolution.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.minimal().reduce()),
     "influence.mmd": influence,
-    "influence-to-resolve.md": mapping,
+    "influence-to-resolution.md": mapping,
 }
 """Each figure's file name and the function that renders it."""
 

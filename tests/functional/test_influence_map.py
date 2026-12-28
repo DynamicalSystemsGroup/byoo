@@ -88,13 +88,13 @@ def test_the_closed_loop_wires_are_the_spec_s_table_and_leave_the_resolution_unc
         ends = re.findall(r"`([^`]+)\.(\w+)`", source + target)
         assert ends == [(link.source, link.source_port), (link.target, link.target_port)], cid
         assert link.type == kind, cid
-    by_name = {b.name: b for b in byoo.RESOLVE.blocks}
+    by_name = {b.name: b for b in byoo.RESOLUTION.blocks}
     sources = {(x.source, x.source_port, x.type) for x in inf.LOOP.values() if x.source in by_name}
     assert {(b, p, by_name[b].port("output", p).type.__name__) for b, p, _ in sources} == sources
     assert sources == {("advance", "held", "Held"), ("land", "world", "World"),
                        ("reply", "result", "Result")}  # fmt: skip
     assert by_name.keys().isdisjoint(inf.LOOP_BLOCKS) and set(inf.LOOP).isdisjoint(RESOLUTION_WIRES)
-    assert (len(byoo.RESOLVE.blocks), len(byoo.RESOLVE.wires)) == (20, 47)
+    assert (len(byoo.RESOLUTION.blocks), len(byoo.RESOLUTION.wires)) == (20, 47)
 
 
 def test_the_counts_are_the_spec_s():
@@ -133,10 +133,10 @@ def _without(*couplings: str) -> Binding:
     """The full class with couplings or declarations null, and the blocks they own null-filled."""
     full = byoo.full()
     fills = dict(full.filling.fills)
-    for b in byoo.RESOLVE.of_tier(Tier.CONCRETE):
+    for b in byoo.RESOLUTION.of_tier(Tier.CONCRETE):
         if b.owner and {b.owner, b.owner.split(":")[0]} & set(couplings):
             fills[b.name] = NullFill("constant")
-    filling = Filling(byoo.RESOLVE, f"no {', '.join(couplings)}", fills, (), couplings)
+    filling = Filling(byoo.RESOLUTION, f"no {', '.join(couplings)}", fills, (), couplings)
     return Binding(filling, "instance", full.binds)
 
 
@@ -152,15 +152,15 @@ CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
 
 def _kept(binding: Binding) -> set[str]:
     """The ids of the resolution's wires that survive a class's reduction."""
-    resolve = binding.reduce()
-    return {k for k, w in RESOLUTION_WIRES.items() if w in (*resolve.wires, *resolve.cross)}
+    resolution = binding.reduce()
+    return {k for k, w in RESOLUTION_WIRES.items() if w in (*resolution.wires, *resolution.cross)}
 
 
 @pytest.mark.parametrize("name", CLASSES)
 def test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_reduction(name):
     binding = CLASSES[name]
-    resolve, off = binding.reduce(), binding.filling.off
-    blocks = {b.name for b in resolve.blocks} | set(inf.LOOP_BLOCKS)
+    resolution, off = binding.reduce(), binding.filling.off
+    blocks = {b.name for b in resolution.blocks} | set(inf.LOOP_BLOCKS)
     wires = _kept(binding)
     wires |= {k for k, w in inf.LOOP.items() if {w.source, w.target} <= blocks}
     for a in inf.ARCS:
@@ -181,7 +181,7 @@ def test_an_or_arc_vanishes_only_when_both_of_its_alternatives_go():
 
 def test_proposition_4c_every_block_and_every_wire_is_accounted_for():
     images = {n.block for n in inf.NODES.values()}
-    assert images == {b.name for b in byoo.RESOLVE.blocks} | set(inf.LOOP_BLOCKS)
+    assert images == {b.name for b in byoo.RESOLUTION.blocks} | set(inf.LOOP_BLOCKS)
     on_paths = {w for a in inf.ARCS for p in a.paths for w in p.wires}
     assert on_paths == {f"W-{i}" for i in range(1, 54)} | set(inf.LOOP)
 

@@ -239,7 +239,7 @@ class CrossWire(Wire):
 
 
 @dataclass(frozen=True)
-class Resolve:
+class Resolution:
     """One state update: blocks, the wires between them, and the wires across resolutions it declares.
 
     Each input port is fed by at most one wire, a wire across resolutions included. Inside a resolution the wires
@@ -314,17 +314,19 @@ class NullFill:
     constant: str
 
 
-def _supply(resolve: Resolve, who: str, given: Mapping[str, object], tier: Tier) -> frozenset[str]:
+def _supply(
+    resolution: Resolution, who: str, given: Mapping[str, object], tier: Tier
+) -> frozenset[str]:
     """Check a filling or binding and return the names of the slots it leaves null."""
-    by_name = {b.name: b for b in resolve.blocks}
+    by_name = {b.name: b for b in resolution.blocks}
     for name in given:
         if name not in by_name:
-            raise DeclarationError(f"{who!r}: resolution {resolve.name!r} has no block {name!r}")
+            raise DeclarationError(f"{who!r}: resolution {resolution.name!r} has no block {name!r}")
         if (t := by_name[name].tier) is not tier:
             raise WrongTierError(f"{who!r}: block {name!r} is {t}, not {tier}")
         if isinstance(given[name], NullFill) and not by_name[name].null_filling:
             raise DeclarationError(f"{who!r}: block {name!r} cannot take a null filling")
-    nulls = frozenset(b.name for b in resolve.of_tier(tier) if given.get(b.name) is None)
+    nulls = frozenset(b.name for b in resolution.of_tier(tier) if given.get(b.name) is None)
     for name in sorted(nulls):
         if not by_name[name].nullable:
             raise UnfilledSlotError(f"{who!r} leaves {tier} slot {name!r} empty")
@@ -332,10 +334,10 @@ def _supply(resolve: Resolve, who: str, given: Mapping[str, object], tier: Tier)
 
 
 def _owned(
-    resolve: Resolve, who: str, given: Mapping[str, object], off: frozenset[str], tier: Tier
+    resolution: Resolution, who: str, given: Mapping[str, object], off: frozenset[str], tier: Tier
 ) -> None:
     """Refuse an owned slot that is null while its owner is present, or filled while it is null."""
-    for b in resolve.of_tier(tier):
+    for b in resolution.of_tier(tier):
         null = given.get(b.name) is None or isinstance(given[b.name], NullFill)
         if b.owner and null != bool(_with_coupling(b.owner) & off):
             state = ("null", "present") if null else ("filled", "null")
@@ -344,9 +346,11 @@ def _owned(
             )
 
 
-def _no_null_feeds(resolve: Resolve, who: str, nulls: frozenset[str], decided: set[Tier]) -> None:
+def _no_null_feeds(
+    resolution: Resolution, who: str, nulls: frozenset[str], decided: set[Tier]
+) -> None:
     """Refuse a wire from a null block into a block that is not null, once the target is decided."""
-    for w in (*resolve.wires, *resolve.cross):
+    for w in (*resolution.wires, *resolution.cross):
         if w.source.name in nulls and w.target.name not in nulls and w.target.tier in decided:
             raise NullFeedError(f"{who!r}: null {w.source.name!r} feeds {w.target.name!r}")
 
@@ -363,7 +367,7 @@ class Filling:
     when its owner is.
     """
 
-    base: Resolve
+    base: Resolution
     by: str
     fills: Mapping[str, object]
     null_parts: Collection[str] = frozenset()
@@ -421,12 +425,12 @@ class Binding:
         object.__setattr__(self, "nulls", nulls)
         object.__setattr__(self, "folded", self.filling.folded | _folded(self.binds))
 
-    def reduce(self) -> Resolve:
+    def reduce(self) -> Resolution:
         """The reduced resolution: dropped and null-filled blocks out, with their wires and null couplings'.
 
         Returns
         -------
-        Resolve
+        Resolution
             The base resolution without the dropped and the folded blocks, the wires into or out of them,
             and the wires of null couplings.
 
@@ -453,7 +457,9 @@ class Binding:
                     raise UnfedInputError(f"{self.by!r}: {b.name}.{p.name} is fed by nothing")
         inside = tuple(w for w in kept if not isinstance(w, CrossWire))
         cross = tuple(w for w in kept if isinstance(w, CrossWire))
-        return Resolve(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
+        return Resolution(
+            f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings
+        )
 
 
 def _folded(given: Mapping[str, object]) -> frozenset[str]:

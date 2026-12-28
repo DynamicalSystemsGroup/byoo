@@ -17,6 +17,7 @@
 # A term with a kind (`attribute: logging`) is written with its kind in the term column.
 
 spec/functional/base.py|outcome|3|transitional: rename of outcome
+spec/functional/base.py|step|1|kept sense: the AICC lifecycle step, a glossary sense the position carries
 spec/functional/examples/eligibility.py|land|2|transitional: rename of land
 spec/functional/examples/eligibility.py|observe|2|transitional: rename of observe
 spec/functional/examples/eligibility.py|outcome|4|transitional: rename of outcome
@@ -90,7 +91,7 @@ spec/logical/examples/tuning.py|processor|2|transitional: rename of processor
 spec/logical/listing.py|observe|6|transitional: rename of observe
 spec/logical/processors.py|class decl|15|transitional: rename of class decl
 spec/logical/processors.py|processor|6|transitional: rename of processor
-spec/logical/resolve.py|processor|6|transitional: rename of processor
+spec/logical/resolution.py|processor|6|transitional: rename of processor
 tests/functional/test_example_eligibility.py|land|6|transitional: rename of land
 tests/functional/test_example_eligibility.py|observe|1|transitional: rename of observe
 tests/functional/test_example_eligibility.py|tolerance|1|transitional: rename of tolerance

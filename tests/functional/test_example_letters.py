@@ -57,15 +57,17 @@ def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(
     binding = Office().binding()
     if not hooked:
         binding = with_persisting_hookup(binding, None)
-    tiers = {t: {b.name for b in byoo.RESOLVE.of_tier(t)} for t in Tier}
+    tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert all(callable(f) for f in binding.filling.fills.values())
     assert not binding.filling.off and not binding.folded  # every part and coupling present
-    resolve, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
-    assert {b.name for b in resolve.blocks} == {b.name for b in byoo.RESOLVE.blocks} - dropped
-    assert set(resolve.wires) == {w for w in byoo.RESOLVE.wires if w.target.name not in dropped}
-    assert set(resolve.cross) == set(byoo.RESOLVE.cross)
+    resolution, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
+    assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
+    assert set(resolution.wires) == {
+        w for w in byoo.RESOLUTION.wires if w.target.name not in dropped
+    }
+    assert set(resolution.cross) == set(byoo.RESOLUTION.cross)
 
 
 def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():

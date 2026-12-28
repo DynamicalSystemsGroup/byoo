@@ -11,7 +11,7 @@ from functional.diagram import mermaid
 FIGURES = Path(__file__).resolve().parents[2] / "notes/mission-2/functional/figures"
 NODE = re.compile(r"^\s*(\w+)(?:\(\[|\[\[|\{\{|\[|\(|\{)")
 EDGE = re.compile(r'^\s*(\w+) (--|-\.) "(.*)" (-->|\.->) (\w+)$')
-RESOLUTIONS = {"resolve": byoo.RESOLVE, "minimal": byoo.minimal().reduce()}
+RESOLUTIONS = {"resolution": byoo.RESOLUTION, "minimal": byoo.minimal().reduce()}
 
 
 def parse(text: str):
@@ -22,7 +22,7 @@ def parse(text: str):
 
 def texts(key: str) -> dict[str, str]:
     """The generated text and, for the files on disk, the committed text."""
-    name = "resolve.mmd" if key == "resolve" else "minimal-resolve.mmd"
+    name = "resolution.mmd" if key == "resolution" else "minimal-resolution.mmd"
     return {
         "generated": mermaid(RESOLUTIONS[key]),
         "file": (FIGURES / name).read_text(encoding="utf-8"),
@@ -43,15 +43,15 @@ def test_no_self_loop_and_no_dangling_edge(key, source):
 @pytest.mark.parametrize("source", ["generated", "file"])
 @pytest.mark.parametrize("key", RESOLUTIONS)
 def test_each_cross_wire_once_from_previous_resolution_to_consumer(key, source):
-    resolve = RESOLUTIONS[key]
+    resolution = RESOLUTIONS[key]
     text = texts(key)[source]
     nodes, edges = parse(text)
     stubs = {n for n in nodes if re.fullmatch(r"p\d+", n)}
-    ids = {b.name: f"b{i}" for i, b in enumerate(resolve.blocks)}
+    ids = {b.name: f"b{i}" for i, b in enumerate(resolution.blocks)}
     dotted = [e for e in edges if e[1] == "-."]
-    assert len(dotted) == len(resolve.cross)
+    assert len(dotted) == len(resolution.cross)
     assert all(a in stubs for a, *_ in dotted)
-    for c in resolve.cross:
+    for c in resolution.cross:
         found = [e for e in dotted if e[2].startswith(f"{c.name}:") and e[4] == ids[c.target.name]]
         assert len(found) == 1
     assert "resolution n−1" in text

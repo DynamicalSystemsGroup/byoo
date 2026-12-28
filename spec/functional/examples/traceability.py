@@ -371,9 +371,9 @@ class Trace:
 
     def filling(self) -> Filling:
         """The class's filling: a method per concrete block; C-K4 only through its rule."""
-        slots = [s.name for s in b.RESOLVE.of_tier(Tier.CONCRETE)]
+        slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE)]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
-        return Filling(b.RESOLVE, "traceability", fills, (), ("C-K4:binding", "C-K4:condition"))
+        return Filling(b.RESOLUTION, "traceability", fills, (), ("C-K4:binding", "C-K4:condition"))
 
 
 def untraced(cases: Mapping) -> int:
