@@ -713,3 +713,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Plan:** W9, W9b, the tail (`.logging`, `tolerance`, `verbose`, `pairing`, last `step` and `event log`, `TAKE_READING`); then the one-sense words by sense, the picture words, the records by folder, the glossaries and status lines, and the last unit; then WP20's acceptance, WP21-U3, M6. On pace for the estimate given at 08:28 (the M6 PR tomorrow morning).
 - **Stale state:** none. One live worktree (WP20-W9); no merged local branches; no processes of mine.
 - **PM rotation:** not at a quiet point (W9 in a round); next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 13:13
+
+- **Measured (two hours):** three unit merges to dev: WP20-W9 (`Plant` to `EmulatedWorld`), W9b (the slot checker's sibling tables covered; 172 mutations, none green), W10 (the tail: `.ledger`, `acceptable_range`, `TAKE_READING`). No package accepted. CI green on dev at 26566289. In flight: W10b (the ledger part and its two blocks), fresh review running, ci/ green at its head.
+- **Burn-down:** the retired-in-every-sense identifier hits went 543 (W8) to 87 (W9) to 52 (W10); rows 56 to 27 to 14. The 10 `logging` rows left are W10b's red; the other four are quotations, kept. Going down. Scope added: W9b and W9c (coverage the renames turned up, bounded: the thread ends at W9c), W10b (the ledger part's name and blocks), W11 to W17 (the one-sense words, the avoid list and the picture's words, made explicit units after the PM's plan skipped R-2).
+- **Strategy:** on track. Design before code holds (no new behaviour; W9c's cuts are dead clauses proven equivalent). Calls this window kept one word to one meaning: a held emulated world is `world` and a state snapshot `world_state`; data and block names follow their slot's sense (`ledger`, `ledger rules`, `ledger pipeline`, `ledger_stores`); `DECLARING` and `BINDING` stay whole (no redesign in WP20).
+- **Plan:** W10b, W9c, W11 to W17 in `spec/` and `tests/` (in sequence: one shared rename list); then the records units by folder in parallel; the glossaries and status lines; the last unit; WP20's acceptance; WP21-U3; M6.
+- **Stale state:** none. One live worktree (WP20-W10b); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W10b in review); next boundary M6.
