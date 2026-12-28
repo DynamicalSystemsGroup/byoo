@@ -198,3 +198,24 @@ GATES (after the last commit; commands from the worktree)
  scripts/check.sh --checks: check passed. uv run python tests/scripts/rename_list_checks.py: 1022 hits, every one a kept row. uv run pytest tests/scripts/test_rename_tools.py: 99 passed; tests/scripts/test_rename_list.py with it: 214 passed, 1 skipped (Q2 shallow guard).
  ruff check: All checks passed; ruff format --check .: 219 files already formatted.
  The identifier check made me rename my own table `HIT_PLANTS` (the word `plant` in a name; the plural is a form the check reads) to `HIT_CASES`.
+
+================================================================================================================
+PART 4: THE MOST SPECIFIC ENTRY WINS (commit ccac4d25 and the records after it; it supersedes PART 3's 'overlapping entries' and 'no default-with-exceptions')
+================================================================================================================
+THE ORDER (the renamer's docstring is the reference; `Scoped.rank` is the code): for a name read where it stands (file, unit), the entries that cover it are ranked, and the highest wins:
+   unlimited (a words entry such as `plant=world`; the exact keep `NAME=NAME`; or no entry)  <  a glob (`*`, `?` or `[` in the PATH)  <  a path  ... all at 'no unit';
+   a unit beats a file whatever the file's kind: rank = (the unit's depth: none 0, `Class` or `function` 1, `Class.method` 2, ...; the file's kind: glob 1, path 2), compared in that order.
+   So: default < glob < path < `glob::Class` < `path::Class` < `glob::Class.method` < `path::Class.method`. `@*` is a glob, so `NAME=NEW@*` is an exact entry that beats a words default (it states a name the default would spell wrongly) and loses to any path or unit.
+   Two limited entries of the same rank for one name (two globs that both match the file; two globs of one class) are `overlapping entries` (exit 2, nothing written). The same name with the same path and unit twice is `a term is mapped twice` (exit 2, at parse time).
+   Nested units are compared by depth only, so `Class.method` over `Class` and `Class.method.inner` is not a unit (what a function nests belongs to it).
+THE EXACT KEEP beside a limited rename of the same name: the existing rule held where it did not conflict (`SURFACE=SURFACE` with `SURFACE=ADAPTER` unlimited is still 'mapped twice'); beside a LIMITED rename it conflicted with the new rule, so the limited entry now wins in its place and the keep is the default
+   (`SURFACE=SURFACE` with `SURFACE=ADAPTER@src/a.py::f` renames in f only). `OLD=OLD@PATH` is a limited keep (the reverse: a default rename, kept in a place).
+PLANTS (tests/scripts/test_rename_tools.py), RED first (14 failed, 99 passed), GREEN: 113 passed. Red: the 6 default-with-exception cases in the renamer and in the proof, the non-honoured exception, the keep beside a limited rename.
+   (a) an unlimited default and a file exception; a glob and a file; (b) a file and a function (a different name; and a limited keep `measure=measure@FILE::other`); (c) a class and a method; a file and a unit of a glob (the unit wins over the file);
+   (d) two globs that both match; two globs of one class; the same path twice and the same class twice ('mapped twice'): each exit 2, nothing written, in the renamer and the proof; (f) the proof: every case with the other file's answer swapped in differs; an exception the new tree does not honour differs (the unit named);
+   (g) the limited rename wins over the exact keep in its place and the keep holds elsewhere.
+   UPDATED PLANTS: PART 3's `OVERLAPS` table asserted 'overlapping' for three pairs that are now legal and are plants of the new rule: two limits where one is a unit (`src/*.py` with `src/a.py::other`), a limit beside the words rename of the same name, and a limit beside the exact keep of the same name. The table keeps the pairs that stay errors
+   and gains the two-glob pairs; the other PART 3 plants (a limit applies only where named, the same word elsewhere untouched, a class and a method, an unused limit, the row generator) pass unchanged.
+W9 REPRODUCED WITH THE STOCK TOOL (wp20-w9-case-driver.txt, the exact 22 maps there): OLD2 = `git archive eefb68ea` with tests/logical/test_logical_slots.py replaced, NEW = `git archive b52875c2`: exit 0, compared 2897, differ 0, docstrings changed 29, unmapped string changes 24. Without the replacement: compared 2895, differ 1 and added 2, all in that file.
+   The maps are the words default `plant=world`, 13 exact names `@*`, and 8 limited entries (the 3 `emulated` scopes, the kept verb file, the `world_state` file and 3 functions). The renamer's dry reading renames 467 tokens (the 467 that differ).
+   The W11a, W10 and W10b reproductions hold unchanged under the new rule (compared 2906/2899/2899, differ 0 where stated).

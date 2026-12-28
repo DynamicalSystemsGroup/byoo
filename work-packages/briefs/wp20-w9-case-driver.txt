@@ -238,7 +238,7 @@ if __name__=="__main__":
             Path(f).write_text("\n".join(lines))
 
 ================================================================================================================
-THE STOCK TOOL AND THIS UNIT (added by the unit that gave the tools exact renames limited by place, Mon Dec 28 2026; the record above is unchanged)
+THE STOCK TOOL AND THIS UNIT, FIRST ANSWER (added by the unit that gave the tools exact renames limited by place, Mon Dec 28 2026; SUPERSEDED by the section 'REPRODUCED WITH THE STOCK TOOL' below: the tools then took 'the most specific entry wins')
 ================================================================================================================
 Not reproduced with stock maps, and no change was made: the limited entry (`OLD=NEW@PATH[::UNIT]`: one exact name, in the named files or units, nothing else touched) can state each single choice of this unit but not the unit's rule, for these reasons.
  1. The choice for the bare `plant` was a default with exceptions: `world` everywhere, except `emulated` in a scope that holds another `world` (run 2's rule, over the functions, classes and attributes of 30 files). The tools refuse overlapping
@@ -247,3 +247,46 @@ Not reproduced with stock maps, and no change was made: the limited entry (`OLD=
     name (`LedgerPlant` -> `LedgerEmulatedWorld`) is a rename of that name, not of its word: so the words rows `plant -> world` / `Plant -> EmulatedWorld` cannot be given to the stock tools at all (one term in the stock reading).
  3. Runs 3 and 4 renamed locals named `world` by hand (a snapshot of the world's state is `world_state`): each is expressible as one entry `world=world_state@FILE::FUNCTION`.
 So the unit's proof stays as its record says (the case driver); a generated enumeration would be the only stock-tool form, and it is not made here.
+
+================================================================================================================
+REPRODUCED WITH THE STOCK TOOL (added by the unit that made the most specific entry win, Mon Dec 28 2026; the record above is unchanged)
+================================================================================================================
+The rule that makes it expressible (the renamer's docstring is the reference): where entries overlap for a name, the most specific wins: a unit inside a file over the file, a path over a glob, a glob over the unlimited default (a words entry such as `plant=world`);
+two of one specificity are `overlapping entries`. The words rule `plant=world` is the default and reads `Plant` and `plant` as one term, so what the case driver chose by the case of the word is stated as exact names, case-exact and whole, limited to `@*` (every file;
+a glob, so it beats the default) and, where the unit's per-scope choice differs, to a file or a unit. The maps were derived from the result, not from the driver: the NAME tokens of every file of the old and the new tree are paired by position (467 tokens differ; the files have the same
+count of NAME tokens, except tests/logical/test_logical_slots.py, below), each token's unit is the proof's unit of its line, and an exact entry is emitted for every name whose new spelling is not the words default, as the name's global entry where most of its tokens take it, else as a
+file or a unit exception (a scratch script, wk/w9maps.py; not in the repository: it only wrote the list below, which is the record and which the proof checks).
+Trees: OLD = `git archive eefb68ea` (dev at W8's merge, the unit's base); NEW = `git archive b52875c2` (the W9 merge). One deviation, as in the unit's own proof: the first commit of the unit changed the slot checker's tests (two tests added and the module statements of
+tests/logical/test_logical_slots.py): that one file is replaced in OLD by NEW's (OLD2). Without the replacement the proof's only differences are that file's `<module>` and its two added tests (compared 2895, differ 1, added 2).
+MAPS (22 entries, the same for the renamer, the rows and the proof):
+    --map "plant=world"
+    --map "LedgerPlant=LedgerEmulatedWorld@*"
+    --map "Plant=EmulatedWorld@*"
+    --map "TestReferencePlant=TestReferenceEmulatedWorld@*"
+    --map "plant_text=plant_text@*"
+    --map "test_a_class_named_plant_is_no_offence_under_support_and_an_offence_in_the_specification=test_a_class_named_emulated_world_is_no_offence_under_support_and_an_offence_in_the_specification@*"
+    --map "test_a_sensor_reads_the_plant_through_a_view_and_returns_read_records=test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_records@*"
+    --map "test_an_emulated_world_is_bound_through_the_harness_as_any_plant=test_an_emulated_world_is_bound_through_the_harness_as_any_emulated_world@*"
+    --map "test_the_actuator_reports_actuated_while_a_departing_plant_holds_another_value=test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_another_value@*"
+    --map "test_the_default_plant_gives_the_functional_instances_every_value=test_the_default_emulated_world_gives_the_functional_instances_every_value@*"
+    --map "test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift=test_the_disturbance_is_shock_and_by_default_the_emulated_world_does_not_drift@*"
+    --map "test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact=test_the_emulated_world_drifts_and_departs_by_default_and_an_emulated_world_alone_is_exact@*"
+    --map "test_the_plant_advances_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift=test_the_emulated_world_advances_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift@*"
+    --map "test_the_plant_holds_the_true_state_with_a_token_per_record_that_moves_on_every_change=test_the_emulated_world_holds_the_true_state_with_a_token_per_record_that_moves_on_every_change@*"
+    --map "plant=emulated@tests/logical/test_logical_binding.py::test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own"
+    --map "plant=emulated@tests/logical/test_logical_fa1_crew_loop.py::test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_from_the_declared_ones"
+    --map "plant=emulated@tests/logical/test_logical_time.py"
+    --map "plant=plant@tests/test_check_vocabulary.py"
+    --map "world=world_state@tests/physical/test_phys_example_jobdesk.py::test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_result"
+    --map "world=world_state@tests/physical/test_phys_example_tuning.py::test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case"
+    --map "world=world_state@tests/physical/test_phys_example_tuning.py::test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain"
+    --map "world=world_state@tests/support/world.py"
+
+    uv run --frozen python scripts/check_rename_equivalence.py --old-tree OLD2 --new-tree NEW MAPS
+       exit 0: compared 2897, differ 0, missing 0, added 0, docstrings changed 29, unmapped string changes 24 (the docstrings and strings that the unit edited by sense: listed by the tool).
+The record above does not state the proof's final numbers, so there is nothing to compare them to; the figures are those of this run. Reading of the 22 entries: the default `plant=world`; 13 exact names that the words default would spell otherwise (`Plant` and `LedgerPlant`, `TestReferencePlant`
+with their `EmulatedWorld`, nine long test names that say `emulated_world`, and `plant_text`, the verb kept); `plant=emulated` in the whole file tests/logical/test_logical_time.py and in two named functions (the scopes that keep `emulated` because they hold another `world`);
+`plant=plant` kept in tests/test_check_vocabulary.py (the helper `plant` is the verb); `world=world_state` in tests/support/world.py and in three named test functions (the hand renames of runs 3 and 4). `PLANT_VARIABLES` takes `WORLD_VARIABLES` from the default.
+The renamer on a copy of OLD2 with the same maps (dry reading): 467 tokens in 29 files, 0 inflected forms without an entry (the tokens counted equal the 467 that differ), and 21 collisions of the kind `world (from plant) exists`, which the renamer refuses until each is named with
+`--allow-collision FILE:world` (the files where a `world` is already another sense; this record does not list the ones the unit named); the copy was not written, so the renamer, the rows and the proof read these maps alike but the renamer's output was not diffed against the NEW tree here.
+Nothing in the unit's choices is left inexpressible: the rule over scopes ('world except where the scope has another `world`') is stated by its result, eight limited entries (one file and two functions that keep `emulated`, one file kept as the verb, one file and three functions of `world_state`), which is all the unit's final tree holds.
