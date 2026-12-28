@@ -375,7 +375,7 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_example_minimal.py::test_the_positions_only_variant_runs_and_no_action_writes
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
       - "inspection: spec.md 2.2, the write scope at each kind of position and for a start action"
     dep: []
     tier: concrete
@@ -397,7 +397,7 @@ requirements:
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
       - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-5, DEP-6]
     tier: concrete
@@ -517,7 +517,7 @@ requirements:
     verified_by:
       - tests/functional/test_functional_requirements.py::test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
     dep: [DEP-6]
     tier: concrete
 
@@ -918,7 +918,7 @@ requirements:
     verified_by:
       - tests/functional/test_functional_requirements.py::test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log
       - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tolerance
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
       - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - "inspection: spec.md 4.1, stage 3, for what observe cannot read, which no worked example's adapters fail on"

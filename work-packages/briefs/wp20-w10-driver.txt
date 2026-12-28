@@ -1,0 +1,234 @@
+RECORD OF THE UNIT'S RUN (WP20-W10; the file is a record, not a script of the repository: it changes none).
+
+Old tree: 1cc4579a (dev at W9b's merge). The run, from the repository root, in this order:
+
+1. RED: the transitional rows of `logging`, `tolerance`, `pairing` and `event log` leave scripts/vocabulary-allow.txt; the identifier check lists 52 hits.
+2. THE RENAMER, through the driver below (the stock renamer with two exact-name entries for the move that takes a reading):
+     uv run --frozen python -I DRIVER rename MAPS --allow-collision tests/physical/test_phys_example_minimal.py:ledger
+   MAPS (the same list for the rows and for the proof):
+       --map logging=ledger --map "logging pipeline=logging pipeline" --map "logging rules=logging rules"
+       --map "logging and warnings=logging and warnings" --map "metric logging=metric logging"
+       --map "with logging=with logging" --map "null logging=null logging" --map "while logging=while logging"
+       --map tolerance=acceptable_range --map pairing=world_model_and_rules --map pairings=world_models_and_rules
+   An entry whose two sides are the same keeps a name: the blocks `logging pipeline` and `logging rules` (a filling is named by
+   its slot's key), the standard library's `logging` of tests/conftest.py, the file test_logical_roles_metric_logging.py, and the
+   test names that say the part's name as data (`with logging null`, `null logging part`, `while logging is null`).
+   Collision allowed: tests/physical/test_phys_example_minimal.py: `ledger` (from the attribute `logging` of a game declaration)
+   exists in the file as `self.ledger`, the append-only list of a second store class: another class's attribute, no shared object.
+3. By hand: the local `measure` of test_logical_fa1_invariants.py::test_logical_fa1_a_granted_read_returns_its_rows_in_the_logical_run
+   (the rows of the move) is `take_reading_rows`; `ruff check --fix` sorted one import (spec/logical/examples/sensing.py);
+   `ruff format` wrapped the lines that the longer names pushed over the limit.
+4. STRINGS, DOCSTRINGS, COMMENTS BY SENSE: EDITS (below), 49 counted replacements (the prose that names the move by the verb `measure` is left to the avoid-word unit).
+5. RECORDS' MACHINE-READ DATA: the test ids of the one renamed functional test in notes/mission-2/functional/{README.md,
+   requirements.md,requirements.yaml}; the guard's name `within_acceptable_range` in crew-stations.md (a table the seat tests
+   compare) and test-design.md; the placement guide's code blocks (GUIDE, below, rewrites them from the test classes' source);
+   board.md names the declarations' field `ledger` (the glossary test reads it).
+6. ROWS: uv run --frozen python scripts/rename_identifiers.py --collect OLD_TREE ids_old.txt; the same on this tree; then
+     uv run --frozen python -I DRIVER rows --rows ids_old.txt ids_new.txt W10 MAPS
+   (20 rows: 13 chained into earlier rows, 7 new).
+7. PROOF: uv run --frozen python -I DRIVER proof --old-tree 1cc4579a --new-tree . MAPS --string-map within_tolerance=within_acceptable_range
+
+================================================================================================================
+DRIVER (scratch, driver.py)
+================================================================================================================
+
+"""WP20-W10 driver: the stock renamer, row generator and body proof, with exact-name entries for the move.
+
+The stock tools read a name as lower-case words, so `MEASURE` (the move that takes a reading) and the loss function's
+`measure`, `measures`, `MEASURES` and `MeasureInputs` are one term. This module changes no script: it sets `ri.Namer`
+so the first Namer made takes two more entries, EXACT_ALL (a name in every file) and EXACT_FILE (a name in one file),
+which are tried before the stock rules, and tells that namer which file it is reading (as the plant driver did).
+
+    uv run python -I DRIVER rename|proof|rows  <the stock tool's arguments>
+"""
+from __future__ import annotations
+
+import os
+import sys
+from pathlib import Path
+
+WT = Path(os.environ.get("W10_TREE", "."))
+sys.path.insert(0, str(WT / "scripts"))
+import check_rename_equivalence as ce
+import rename_identifiers as ri
+
+Real = ri.Namer
+
+EXACT_ALL = {"MEASURE": "TAKE_READING"}  # the move's constant, defined in nine test files (a tuple ending in "a_y")
+MOVE_FILES = (  # every `measure` token of these files is the move taken (a method of the run, a lambda that takes it)
+    "tests/logical/test_logical_fa1_crew_loop.py",
+    "tests/logical/test_logical_time.py",
+    "tests/logical/test_logical_placement.py",
+    "tests/physical/test_phys_example_tank.py",
+)
+EXACT_FILE = {f: {"measure": "take_reading"} for f in MOVE_FILES}
+
+
+class MoveNamer(Real):
+    current: str | None = None
+
+    def get(self, text):
+        new = EXACT_FILE.get(MoveNamer.current, {}).get(text) or EXACT_ALL.get(text)
+        return (new, []) if new else super().get(text)
+
+    def __call__(self, text):
+        out, refused = self.get(text)
+        if refused:
+            self.refusals[text] = refused
+        return out
+
+
+def install(mode: str) -> None:
+    made = []
+
+    def factory(rules, allowed=(), keeps=frozenset()):
+        made.append(1)
+        return (MoveNamer if len(made) == 1 else Real)(rules, allowed, keeps)
+
+    ri.Namer = factory
+    if mode == "rename":
+        texts = {}
+        for root in ("spec", "tests"):
+            for p in Path(root).rglob("*.py"):
+                texts.setdefault(p.read_text(), p.as_posix())
+        real = ri.rewrite_python
+
+        def rewrite(text, namer, inside):
+            MoveNamer.current = texts.get(text)
+            return real(text, namer, inside)
+
+        ri.rewrite_python = rewrite
+    elif mode == "proof":
+        real_read = ce.read_tree
+        seen = {}
+
+        def read(where, roots, repo):
+            got = real_read(where, roots, repo)
+            seen.setdefault("old", {t: p for p, t in got.items()})
+            return got
+
+        ce.read_tree = read
+        real_an = ri.analyse
+
+        def analyse(text, tree, inside):
+            MoveNamer.current = seen["old"].get(text)
+            return real_an(text, tree, inside)
+
+        ri.analyse = analyse
+
+
+if __name__ == "__main__":
+    mode = sys.argv[1]
+    install(mode)
+    if mode == "proof":
+        raise SystemExit(ce.main(sys.argv[2:]))
+    raise SystemExit(ri.main(sys.argv[2:]))
+
+================================================================================================================
+EDITS (scratch, edits.py)
+================================================================================================================
+
+"""WP20-W10: strings, docstrings and comments by sense (the phrase table), one exact replacement each, counted."""
+import sys
+from pathlib import Path
+
+E = {}  # path -> list of (old, new, count)
+def add(path, old, new, count=1):
+    E.setdefault(path, []).append((old, new, count))
+
+# ---- tolerance -> acceptable range (prose and the condition's name as data)
+add("spec/functional/base.py", "each loss against its tolerance, with the reads", "each loss against its acceptable range, with the reads")
+p = "spec/functional/examples/eligibility.py"
+add(p, "``release`` MUST ``within_tolerance``", "``release`` MUST ``within_acceptable_range``")
+add(p, "- the tolerance and rules: ε = (0).", "- the acceptable range and rules: ε = (0).")
+add(p, 'K_PHI = {"changes_something": {"changed"}, "within_tolerance": set()}', 'K_PHI = {"changes_something": {"changed"}, "within_acceptable_range": set()}')
+add(p, 'READS_Y = {"within_tolerance"}', 'READS_Y = {"within_acceptable_range"}')
+add(p, '"""The tolerance ε."""', '"""The acceptable range ε."""')
+add("spec/functional/examples/game.py", "- the tolerances, rules and weights:", "- the acceptable ranges, rules and weights:")
+add("spec/functional/examples/game.py", '"""The tolerances ε (spec 2.3)."""', '"""The acceptable ranges ε (spec 2.3)."""')
+add("spec/functional/examples/letters.py", "- the tolerances, rules and weights:", "- the acceptable ranges, rules and weights:")
+add("spec/functional/examples/letters.py", '"""The tolerances ε."""', '"""The acceptable ranges ε."""')
+p = "spec/functional/examples/sensing.py"
+add(p, "and the corroboration tolerance.", "and the corroboration's acceptable range.")
+add(p, "lies within the tolerance of reading_a", "lies within the acceptable range of reading_a")
+add(p, "lies outside the tolerance of reading_a", "lies outside the acceptable range of reading_a")
+add("spec/functional/examples/traceability.py", "- the tolerances and rules:", "- the acceptable ranges and rules:")
+add("spec/functional/examples/traceability.py", '"""The tolerances ε."""', '"""The acceptable ranges ε."""')
+add("spec/logical/components.py", "each loss against its tolerance, or the estimate", "each loss against its acceptable range, or the estimate")
+p = "spec/logical/examples/eligibility.py"
+add(p, "the one loss and its tolerance;", "the one loss and its acceptable range;")
+add(p, '"""The tolerance epsilon of the one loss."""', '"""The acceptable range epsilon of the one loss."""')
+add(p, 'guards=(("MUST", "within_tolerance"),)', 'guards=(("MUST", "within_acceptable_range"),)')
+add(p, 'Condition("within_tolerance", within_acceptable_range', 'Condition("within_acceptable_range", within_acceptable_range')
+add("spec/logical/examples/game.py", "losses with their tolerances;", "losses with their acceptable ranges;")
+add("spec/logical/examples/letters.py", "with their cond and tolerances;", "with their cond and acceptable ranges;")
+p = "spec/logical/examples/placement.py"
+add(p, "losses with their tolerances, log rules", "losses with their acceptable ranges, log rules")
+add(p, "the tolerance of the loss ``spent``", "the acceptable range of the loss ``spent``")
+add(p, "its tolerance the cap", "its acceptable range the cap")
+add(p, "the tolerance of the loss ``defects``", "the acceptable range of the loss ``defects``")
+add(p, "A quality target is a loss with its tolerance, a gate", "A quality target is a loss with its acceptable range, a gate")
+p = "spec/logical/examples/sensing.py"
+add(p, "lies within the tolerance of reading_a", "lies within the acceptable range of reading_a")
+add(p, "lies outside the tolerance of reading_a", "lies outside the acceptable range of reading_a")
+add("spec/logical/examples/traceability.py", "the two losses with their tolerances;", "the two losses with their acceptable ranges;")
+add("spec/logical/examples/traceability.py", '"""The tolerances."""', '"""The acceptable ranges."""')
+p = "tests/functional/test_example_eligibility.py"
+add(p, '("within_tolerance",)', '("within_acceptable_range",)', 2)
+add("tests/logical/test_logical_example_eligibility.py", '"release guard over tolerance"', '"release guard over acceptable range"')
+add("tests/logical/test_logical_example_sensing.py", '"corroboration exactly at the tolerance"', '"corroboration exactly at the acceptable range"')
+add("tests/logical/test_logical_example_sensing.py", '"just outside the tolerance"', '"just outside the acceptable range"')
+p = "tests/logical/test_logical_example_traceability.py"
+add(p, "exactly the shortfall's tolerance (0.5)", "exactly the shortfall's acceptable range (0.5)")
+add(p, "over the untraced tolerance (0)", "over the untraced acceptable range (0)")
+add(p, '"exactly the tolerance"', '"exactly the acceptable range"')
+add(p, "the losses' conditions and tolerances read", "the losses' conditions and acceptable ranges read")
+add("tests/logical/test_logical_fa1_crew_loop.py", "(a staleness\ntolerance for continuous variables,", "(an acceptable range\nfor staleness in continuous variables,")
+add("tests/logical/test_logical_fa1_panel_and_types.py", "within_tolerance reads y", "within_acceptable_range reads y")
+add("tests/logical/test_logical_placement.py", "a loss with its tolerance, read through", "a loss with its acceptable range, read through")
+p = "tests/logical/test_logical_roles_metric_logging.py"
+add(p, "# severity 3 within tolerance 3, then closed", "# severity 3 within acceptable range 3, then closed")
+add(p, "# severity at the tolerance: within", "# severity at the acceptable range: within")
+p = "tests/physical/test_phys_example_eligibility.py"
+add(p, "a guard ``within_tolerance`` that", "a guard ``within_acceptable_range`` that")
+add(p, '("within_tolerance",)', '("within_acceptable_range",)')
+
+# ---- logging: the declarations' field, named in its own docstring
+add("spec/logical/declarations.py", "    roles, metric, logging\n        The optional parts; None is null. ``logging`` is the tuple of log rules.",
+    "    roles, metric, ledger\n        The optional parts; None is null. ``ledger`` is the tuple of log rules.")
+
+# ---- pairing: the vocabulary check's own test names the outside packages by their kind
+add("tests/test_check_vocabulary.py", "an import of a pairing is a hit.", "an import of a world model and rules package is a hit.")
+
+for path, items in E.items():
+    f = Path(path)
+    text = f.read_text()
+    for old, new, count in items:
+        got = text.count(old)
+        if got != count:
+            sys.exit(f"{path}: {old!r} found {got}, expected {count}")
+        text = text.replace(old, new)
+    f.write_text(text)
+print("edited", len(E), "files,", sum(c for v in E.values() for _, _, c in v), "replacements")
+
+================================================================================================================
+GUIDE (scratch, guide.py)
+================================================================================================================
+
+"""Rewrite the placement guide's code blocks from the test classes' source (what the test compares)."""
+import re, sys
+sys.path[:0] = ["tests", "spec", "tests/logical", "tests/support"]
+from pathlib import Path
+import test_logical_placement as t  # noqa
+guide = t.GUIDE.read_text(encoding="utf-8")
+n = 0
+for key in t.POLICIES:
+    pat = re.compile(rf"(<!-- code: {re.escape(key)} -->\n```python\n)(.*?)(\n```\n)", re.S)
+    m = pat.search(guide)
+    assert m, key
+    new = t.source(key)
+    if m.group(2) != new:
+        n += 1
+        guide = guide[: m.start(2)] + new + guide[m.end(2):]
+t.GUIDE.write_text(guide, encoding="utf-8")
+print("blocks changed:", n)

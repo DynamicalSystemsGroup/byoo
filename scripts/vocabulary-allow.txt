@@ -16,5 +16,16 @@
 # A term with a kind (`attribute: logging`) is written with its kind in the term column.
 
 spec/functional/base.py|step|1|kept sense: the AICC lifecycle step, a glossary sense the position carries
+spec/functional/examples/letters.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+spec/functional/examples/sensing.py|attribute: logging|2|kept sense: a filling is named by its slot's key, and the blocks `logging rules` and `logging pipeline` keep their names (data the package does not rename here)
+spec/functional/examples/traceability.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+spec/logical/examples/letters.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+spec/logical/examples/sensing.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+spec/logical/examples/traceability.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+tests/logical/logical_listing_helpers.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+tests/logical/test_logical_binding.py|attribute: logging|6|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
 tests/logical/test_logical_one_binding.py|verbose|8|quotation: the one-binding check's own table of retired names; its constants and tests name the retired switch (its subject)
+tests/logical/test_logical_time.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
+tests/physical/test_phys_example_sensing.py|event log|1|kept sense: `logs` is the ordinary verb in the test name ('the flagged event logs its position'), not the retired noun 'event log'
+tests/physical/test_phys_unit_emulated_bind.py|attribute: logging|1|kept sense: a filling is named by its slot's key, and the block `logging pipeline` keeps its name (data the package does not rename here)
 tests/test_check_vocabulary.py|plant|26|kept sense: the verb to plant, ordinary English like the allowed planted and planting: the helper that puts a fault into a synthetic tree and the local that holds its text
