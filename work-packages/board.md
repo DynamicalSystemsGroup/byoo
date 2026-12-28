@@ -12,9 +12,15 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP18-U4 | release engineer | WP18-U4 | merged | | scat-tools, baselines, the SCAT tier and CI job, NOTICE; merged with U3 as one gate; review PASS, CI green |
 | WP18-U5 | technical writer | WP18-U5 | merged | | docs (but images), spikes, MISSION.md, root glossary.yaml, amendments; contracts step; temporary isort setting; review PASS, CI green |
 | WP18-U6 | technical writer | WP18-U6 | merged | | first-mission work-package records and briefs; pointers; list totals, marker removed; R-12 search |
-| WP19 | PM10 (ACE accepts) | dev | active | C2 to C6 | scope approved by the ACE with all defaults, OD1 (a) (`WP19-decisions.md`) |
+| WP19 | PM10 (ACE accepts) | dev | active | C5, C6 | scope approved by the ACE with all defaults, OD1 (a) (`WP19-decisions.md`) |
 | WP19-C0a | test engineer | WP19-C0a | merged | | list skeleton, baseline ids, checker; review PASS |
 | WP19-C0b | test engineer | WP19-C0b | merged | | the inventory and the check of one binding; review PASS |
 | WP19-C1 | Python developer | WP19-C1 | merged | | one `bind`, `apart()`, `emulated_bind`, four requirements reworded; review PASS, CI green |
-| WP19-C2a | Python developer | WP19-C2a | built | fix round, then review | the emulated world and faults to `tests/support/` |
+| WP19-C2a | Python developer | WP19-C2a | merged | | the emulated world and faults to `tests/support/`; review PASS |
+| WP19-C2b | Python developer | WP19-C2b | merged | | the kit's tests, one `emulated_bind`; review PASS |
+| WP19-C3a | Python developer | WP19-C3a | merged | | the seat views' code and figure generator; review PASS |
+| WP19-C3b | Python developer | WP19-C3b | merged | | the seat views' tests, requirements, header, prose; review PASS |
+| WP19-C4a | Python developer | WP19-C4a | merged | | the verbose setting out of code and tests; review PASS |
+| WP19-C4b | Python developer | WP19-C4b | merged | | requirements, labels, datum; review PASS |
+| WP19-C5a | technical writer | WP19-C5a | todo | C5 brief | functional and architecture design records |
 

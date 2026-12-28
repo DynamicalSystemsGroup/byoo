@@ -2,6 +2,16 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Sun 27 Dec 2026, 23:23: C0 to C4 merged; C5 (the design records, PDs, map, reckoning) next
+
+- **Merged, each with a fresh review PASS, a green `ci/` run and a green `dev`:** C2a `fbcc4633` (the emulated world and faults to `tests/support/`), C2b `ecd844ea` (the kit's tests; one `emulated_bind`; requirements may cite `tests/support`), C3a `fd30c797` (the seat views' code and figure generator), C3b `afb33346` (the seat views' tests; LR-6c, 33, 35, 37; the figures' header line; the prose sweep), C4a `072aa9ca` (the verbose setting out of the specifications and tests; the helper kept in test support by the ACE's call), C4b `d588e2d3` (eight requirements, 65 re-labelled ids, the datum follows the binding).
+- **Rework:** C2a (the pruning list's row, fixed by listing the 23 files), C2b (the requirements module accepted `tests/support`), C3b (record 7.4's path), C4a (the helper out of spec). Each was fixed inside its unit as a fix round after the ACE or I judged it a defect of the carve.
+- **ACE calls in the window:** the pruning row; the figures' header fixed, not listed; the helper out of `spec/`; the 65 labels re-labelled; the datum follows its binding; C4a's size accepted.
+- **Re-cut:** C3 and C4 went two units each, not the scope's one and three: the layers cannot be carved apart and stay green.
+- **Left for C6:** the 56 test ids of the check of one binding need rows; C4a's paragraph 'The ids' is superseded by C4b's section; the totals and hand-off; the marker.
+- **Next:** C5a to C5c (functional and architecture records; logical records; physical records, the PDs, the generators and the reckoning), then C6.
+- Blockers: none. Deferrals: none.
+
 ## Sun 27 Dec 2026, 21:10: C0a, C0b and C1 merged; C2a built and in its fix round
 
 - **C0a** merged `0ee6452e` (list skeleton, baseline of 1,899 ids, checker); **C0b** merged `01d64e72` (the inventory: 115 record rows, 242 retired-name hits in 41 files, 28 cross-import rows, 33 requirement rulings, the check of one binding); **C1** merged `f9898fb9` (one `bind`; an optional `apart()` on a sensor; `emulated_bind` in the harness; LR-31b, 36, 38, 40 reworded). Each: fresh review PASS, `ci/` run green, `dev` green after the merge.
