@@ -10,6 +10,7 @@ and the custodian's clock sensor stamps each log envelope's time.
 from __future__ import annotations
 
 import copy
+import inspect
 import re
 from dataclasses import fields, is_dataclass, replace
 from datetime import UTC, datetime, timedelta, timezone
@@ -24,8 +25,9 @@ from functional.examples import letters as fx
 from functional.examples import sensing as sx
 from functional.model import UnfedInputError
 from logical import binding as bd
-from logical import components
+from logical import components, listing
 from logical.components import BASE
+from logical.declarations import A_Y
 from logical.examples import letters as ll
 from logical.examples import sensing as ls
 
@@ -1001,10 +1003,8 @@ def test_apart_does_not_deepcopy_a_clock_source_holding_a_lock():
     clock = bd.clock_sensor(Source().now, "clock")
     twin = bd.observe(ls.watch(), [clock], None).apart()
     assert callable(twin)
-    with pytest.raises(TypeError, match="kit sensors"):
-        bd.observe(
-            ls.watch(), [SimpleNamespace(name="x", claims=None, news=lambda n: [])], None
-        ).apart()
+    plain = SimpleNamespace(name="x", claims=None, news=lambda n: [])
+    assert not hasattr(bd.observe(ls.watch(), [plain], None), "apart")  # no copy to read through
 
 
 def test_the_seal_stops_accidents_only_a_hand_that_sets_it_is_accepted_a_documented_limit():
@@ -1022,7 +1022,7 @@ def test_the_copy_of_a_sensor_has_its_own_memory():
     clock = bd.clock_sensor(now, "clock")
     for original in (s, clock):
         before = _memory([original])
-        twin = bd._copy_of(original)
+        twin = original.apart()
         assert twin is not original and twin.plant is original.plant
         twin.sense(("c1", "reading_a" if original is s else "clock"), 1)
         twin.news(1)
@@ -1050,3 +1050,225 @@ def test_a_simulator_refuses_a_sensor_whose_fault_cannot_be_deep_copied():
             bd.Actuator(decl, plant),
             components.Custodian(sx.Post().identify, None, sx.Post().logging_pipeline),
         )
+
+
+def test_a_sensor_whose_fault_cannot_be_deep_copied_is_refused_when_it_is_copied():
+    import threading
+
+    class Locked:
+        def __init__(self):
+            self.lock = threading.Lock()
+
+        def apply(self, key, record):
+            return record
+
+    plant = bd.Plant({("c1", "level"): 1.0})
+    sensor = bd.Sensor("gauge", plant).faulted(Locked())
+    with pytest.raises(ValueError, match="cannot be deep-copied"):
+        sensor.apart()
+    with pytest.raises(ValueError, match="cannot be deep-copied"):
+        bd.observe(ls.watch(), [sensor], None).apart()
+
+
+# One binding: any filling that offers what observe and land use.
+
+
+class DictWorld:
+    """A world as a plain dict, ``(case, variable) -> (value, token)``: nothing of the kit."""
+
+    def __init__(self):
+        self.records = {}
+
+    def put(self, key, value):
+        self.records[key] = (value, self.records.get(key, (None, 0))[1] + 1)
+
+    def snapshot(self):
+        return dict(self.records)
+
+
+class DictSensor:
+    """A hand-written sensor: it offers what observe uses (claims, name, news, sense, reports) and no copy."""
+
+    reports = None
+
+    def __init__(self, world, name="letters", claims=None):
+        self.world, self.name, self._claims, self.looks = world, name, claims, 0
+
+    @property
+    def claims(self):
+        return self._claims
+
+    def sense(self, key, n):
+        self.looks += 1
+        got = self.world.records.get(key)
+        return None if got is None else Read(got[0], got[1], self.name, n)
+
+    def news(self, n):
+        return []
+
+
+class DictSensorApart(DictSensor):
+    """The same sensor, offering the optional copy of itself: its own memory, the world shared."""
+
+    def apart(self):
+        twin = DictSensorApart(self.world, self.name, self._claims)
+        twin.looks = self.looks
+        return twin
+
+
+class DictActuator:
+    """A hand-written actuator: it offers ``land`` alone (no ``clocks``, no plant)."""
+
+    def __init__(self, decl, world):
+        self.decl, self.world = decl, world
+
+    def land(self, i):
+        d, shock = i["decision"], i["disturbance"]
+        for key, value in shock.change.items():
+            self.world.put(key, value)
+        if not isinstance(d, Permit):
+            return {"answer": None, "world": self.world.snapshot()}
+        u = d.proposal
+        a = self.decl.action(u.action)
+        names = a.written(u.params) if a and self.decl.coupled else frozenset()
+        values = dict(self.decl.writes(u.action, u.params))
+        for name in sorted(names):
+            self.world.put((u.case, name), values[name])
+        kind = "landed" if names or u.action == A_Y else "no write"
+        return {"answer": Outcome(kind, tuple(sorted(names))), "world": self.world.snapshot()}
+
+
+def standin_letters(sensor_class):
+    """The letters class bound over hand-written fillings: (world, sensor, binding)."""
+    decl, office, world = ll.letters(), fx.Office(), DictWorld()
+    sensor = sensor_class(world)
+    binding = bd.bind(
+        decl,
+        [sensor],
+        DictActuator(decl, world),
+        components.Custodian(office.identify, office.persist, office.logging_pipeline),
+        processors=components.oracle_calls(office.oracles),
+        afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
+    )
+    return world, sensor, binding
+
+
+def opened(binding):
+    """The state and values after the letters class's first step: rae opens case c1."""
+    ev = Evaluator(binding, **BASE)
+    x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
+    return ev.step(x, lask("rae", "open", "c1", {"request": "A letter for a grant"}, Shock()))
+
+
+@pytest.mark.parametrize("sensor_class", [DictSensor, DictSensorApart])
+def test_a_hand_written_sensor_and_actuator_are_bound_the_game_runs_and_its_listing_reads(
+    sensor_class,
+):
+    """R-2: fillings that are not the kit's, with or without the optional copy; the listing is the kit's."""
+    assert not issubclass(sensor_class, bd.Sensor | bd.ClockSensor)
+    world, _, binding = standin_letters(sensor_class)
+    x, v = opened(binding)
+    assert v["land.answer"] == Outcome("landed", ("request",))
+    assert (
+        world.records[("c1", "request")][0] == "A letter for a grant"
+    )  # the declared write landed
+    shown = listing.evaluate(binding, x, "tok-rae")
+    assert [r.action for r in shown.rows] == ["submit"] and shown.rows[0].case == "c1"
+    _, _, kit_binding = letters_binding(bd.Plant({}))
+    kit_x, _ = opened(kit_binding)
+    assert shown == listing.evaluate(
+        kit_binding, kit_x, "tok-rae"
+    )  # the same, whatever fills the sensors
+
+
+def test_a_listing_reads_through_a_copy_when_the_sensor_offers_one_and_as_given_when_it_does_not():
+    _, apart, with_apart = standin_letters(DictSensorApart)
+    _, plain, without = standin_letters(DictSensor)
+    x_a, _ = opened(with_apart)
+    x_p, _ = opened(without)
+    before = apart.looks, plain.looks
+    listing.evaluate(with_apart, x_a, "tok-rae")
+    listing.evaluate(without, x_p, "tok-rae")
+    assert apart.looks == before[0]  # read apart: the original sensor was never looked at
+    assert plain.looks > before[1]  # no copy to read through: the filling is read as given
+
+
+def test_observe_offers_apart_only_when_every_sensor_offers_one():
+    decl, world = ls.watch(), DictWorld()
+    only_a, only_b = frozenset({"reading_a"}), frozenset({"reading_b"})
+    assert not hasattr(bd.observe(decl, [DictSensor(world)], None), "apart")
+    assert callable(bd.observe(decl, [DictSensorApart(world)], None).apart)
+    both = [DictSensorApart(world, "a", only_a), DictSensorApart(world, "b", only_b)]
+    assert callable(bd.observe(decl, both, None).apart)
+    mixed = [DictSensorApart(world, "a", only_a), DictSensor(world, "b", only_b)]
+    assert not hasattr(bd.observe(decl, mixed, None), "apart")
+    kit = bd.Sensor("k", bd.Plant({}), {"reading_a": "level"})
+    assert not hasattr(bd.observe(decl, [kit, DictSensor(world, "b", only_b)], None), "apart")
+
+
+def test_bind_checks_no_type_of_a_filling_and_takes_the_actuators_land_as_land():
+    decl, plant = ls.watch(), bd.Plant({("c1", "level"): 1.0})
+
+    class Faking(bd.Sensor):  # a subclass of the kit's: not refused
+        def read(self, key, n):
+            return Read(99.0, 1, "faking", n)
+
+    class Overriding(bd.Actuator):  # an overridden land: not refused
+        def land(self, i):
+            return {"answer": None, "world": {}}
+
+    assert isinstance(
+        bd.bind(decl, [Faking("s", plant)], Overriding(decl, plant), CUSTODIAN()), bd.Bound
+    )
+    foreign = SimpleNamespace(
+        name="foreign", claims=None, reports=None, sense=lambda k, n: None, news=lambda n: []
+    )
+    actuator = SimpleNamespace(land=lambda i: {"answer": None, "world": {}})
+    bound = bd.bind(decl, (foreign,), actuator, CUSTODIAN())
+    assert bound.binds["land"] is actuator.land
+    assert bd.bind(decl, [], actuator, CUSTODIAN()).binds["land"] is actuator.land  # none, even
+
+
+def test_bind_has_one_form_and_a_binding_carries_neither_a_mode_nor_a_seal():
+    parameters = list(inspect.signature(bd.bind).parameters)
+    assert parameters == ["decl", "sensors", "actuators", "custodian", "processors", "afforded"]
+    assert {f.name for f in fields(bd.Bound)} == {f.name for f in fields(components.Declared)}
+
+
+def test_the_clock_exclusion_is_set_on_a_copy_only_for_an_actuator_that_has_clocks():
+    decl, plant = ls.watch(), bd.Plant({("c1", "level"): 1.0})
+    clock = bd.ClockSensor(lambda: datetime(2026, 1, 1, tzinfo=UTC), "t1")
+    kit = bd.Actuator(decl, plant)
+    landed_by = bd.bind(decl, [clock], kit, CUSTODIAN()).binds["land"].__self__
+    assert landed_by is not kit and landed_by.clocks == {"t1"} and kit.clocks == frozenset()
+    plain = DictActuator(decl, DictWorld())
+    assert not hasattr(plain, "clocks")
+    bound = bd.bind(decl, [clock], plain, CUSTODIAN())
+    assert bound.binds["land"].__self__ is plain  # a general actuator is never copied or touched
+    assert not hasattr(plain, "clocks")
+
+
+def test_emulated_bind_refuses_a_stand_in_and_binds_the_kits_own(emulated_bind):
+    decl, plant = ls.watch(), bd.Plant({("c1", "level"): 1.0})
+    kit_sensor, kit_actuator = bd.Sensor("s", plant), bd.Actuator(decl, plant)
+    clock = bd.ClockSensor(lambda: datetime(2026, 1, 1, tzinfo=UTC))
+    assert isinstance(emulated_bind(decl, [kit_sensor, clock], kit_actuator, CUSTODIAN()), bd.Bound)
+
+    class Faking(bd.Sensor):
+        pass
+
+    class Overriding(bd.Actuator):
+        def land(self, i):
+            return {"answer": None, "world": {}}
+
+    world = DictWorld()
+    refused = [
+        ([DictSensor(world)], kit_actuator),  # a sensor that is not the kit's
+        ([Faking("s", plant)], kit_actuator),  # a subclass of the kit's sensor
+        ([kit_sensor], DictActuator(decl, world)),  # an actuator that is not the kit's
+        ([kit_sensor], Overriding(decl, plant)),  # a land that is not the kit's
+        ([kit_sensor], kit_actuator.land),  # a function is no actuator
+    ]
+    for sensors, actuator in refused:
+        with pytest.raises(AssertionError):
+            emulated_bind(decl, sensors, actuator, CUSTODIAN())
