@@ -1,6 +1,6 @@
 """LR-30 (WP14d-U20): the board attaches the scoped context, and the user's processor does not.
 
-An execute is named by its hooks (FA-1 item 3). The board's loss inputs run the scope hook on the context the step
+An execute is named by its hooks (FA-1 item 3). The board's loss inputs run the scope hook on the context the resolve
 holds (the proposal, the positions and the observation) and hand the processor the scoped items alone; the user's
 processor returns plain output, one entry per item; the board's oracle calls wrap that output with the scoped
 items it was given, and loss evaluation runs the interpret hook on the two together. The processor never takes the
@@ -71,7 +71,7 @@ def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
     _, v = ev.resolve(x, g.ask("ana", Act(PROBE, None, {"seed": 3})))
     assert isinstance(v["decide.decision"], Permit)
     (ctx,), (given,), (raw,) = seen["scope"], seen["process"], seen["interpret"]
-    # the board gave scope the step's own context
+    # the board gave scope the resolve's own context
     assert ctx.proposal == Act(PROBE, None, {"seed": 3})
     assert dict(ctx.positions) == dict(x["held"].sigma)
     assert set(ctx.observation) <= {(c, k) for c in x["held"].sigma for k in ("defects",)}

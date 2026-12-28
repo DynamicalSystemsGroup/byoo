@@ -1,4 +1,4 @@
-"""Cross-step wires are drawn from the previous step to their consumer, never as loops or into space."""
+"""Cross-resolve wires are drawn from the previous resolve to their consumer, never as loops or into space."""
 
 import re
 from pathlib import Path
@@ -11,7 +11,7 @@ from functional.diagram import mermaid
 FIGURES = Path(__file__).resolve().parents[2] / "notes/mission-2/functional/figures"
 NODE = re.compile(r"^\s*(\w+)(?:\(\[|\[\[|\{\{|\[|\(|\{)")
 EDGE = re.compile(r'^\s*(\w+) (--|-\.) "(.*)" (-->|\.->) (\w+)$')
-RESOLVES = {"step": byoo.RESOLVE, "minimal": byoo.minimal().reduce()}
+RESOLVES = {"resolve": byoo.RESOLVE, "minimal": byoo.minimal().reduce()}
 
 
 def parse(text: str):
@@ -22,8 +22,11 @@ def parse(text: str):
 
 def texts(key: str) -> dict[str, str]:
     """The generated text and, for the files on disk, the committed text."""
-    name = "step.mmd" if key == "step" else "minimal-step.mmd"
-    return {"generated": mermaid(RESOLVES[key]), "file": (FIGURES / name).read_text(encoding="utf-8")}
+    name = "resolve.mmd" if key == "resolve" else "minimal-resolve.mmd"
+    return {
+        "generated": mermaid(RESOLVES[key]),
+        "file": (FIGURES / name).read_text(encoding="utf-8"),
+    }
 
 
 @pytest.mark.parametrize("source", ["generated", "file"])
@@ -51,7 +54,7 @@ def test_each_cross_wire_once_from_previous_resolve_to_consumer(key, source):
     for c in resolve.cross:
         found = [e for e in dotted if e[2].startswith(f"{c.name}:") and e[4] == ids[c.target.name]]
         assert len(found) == 1
-    assert "step n−1" in text
+    assert "resolve n−1" in text
 
 
 def influence_texts() -> dict[str, str]:
@@ -87,4 +90,4 @@ def test_influence_lagged_arcs_drawn_from_a_previous_resolve_stub(source):
         )
     # every other edge runs between real nodes of one slice (or the n-or-earlier arc)
     assert all(not re.fullmatch(r"p\d+", b) for *_, b in edges)
-    assert "step n−1" in text
+    assert "resolve n−1" in text

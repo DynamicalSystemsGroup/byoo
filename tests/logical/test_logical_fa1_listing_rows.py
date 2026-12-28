@@ -1,9 +1,9 @@
 """A listing's rows carry the verdict, the warnings and the estimate of their action (WP14d-U26; spec 4.10, FA-1 item 2).
 
 A row is computed by the act's own blocks, intake to rule check, and stops before decide (spec 4.10). Rows are
-for the actor's parameters unknown (G-11), so a row's verdict is the step's decision on the action proposed with no
-parameter values, on the same state; its estimate is the one the step's loss blocks give for it. Twenty rows, drawn
-at random over letters, eligibility, the game and tuning, are each compared with the real step run on that
+for the actor's parameters unknown (G-11), so a row's verdict is the resolve's decision on the action proposed with no
+parameter values, on the same state; its estimate is the one the resolve's loss blocks give for it. Twenty rows, drawn
+at random over letters, eligibility, the game and tuning, are each compared with the real resolve run on that
 proposal.
 """
 
@@ -82,7 +82,7 @@ ROWS = listed()
 
 
 def proposed(binding, x, cred, row):
-    """The step's decision on the row's action proposed with no parameter values, on the same state."""
+    """The resolve's decision on the row's action proposed with no parameter values, on the same state."""
     given = {
         "request": {"credential": cred, "draft": Act(row.action, row.case, {})},
         "disturbance input": {"disturbance": Shock()},
@@ -92,7 +92,7 @@ def proposed(binding, x, cred, row):
 
 
 def without_the_rule(v, row):
-    """The step's decision on the proposal with the rule held out: the grant, the identity and the guards alone."""
+    """The resolve's decision on the proposal with the rule held out: the grant, the identity and the guards alone."""
     return BASE["base"]["decide"](
         {
             "proposal": Act(row.action, row.case, {}),
@@ -159,7 +159,7 @@ def test_a_write_whose_values_come_from_its_parameters_has_no_estimate_on_its_ro
 
 
 def test_a_write_whose_values_are_not_the_parameters_keeps_its_exact_estimate():
-    """Game take and submit, letters finish: the estimate is the step's, to the value."""
+    """Game take and submit, letters finish: the estimate is the resolve's, to the value."""
     exact = [
         (n, b, x, cred, r)
         for n, b, x, cred, r in ROWS
@@ -181,7 +181,7 @@ def test_a_row_s_verdict_is_the_decision_the_real_resolve_gives_when_the_action_
         v = proposed(binding, x, cred, row)
         resolve_says = v["decide.decision"]
         if isinstance(resolve_says, Refusal) and resolve_says.refusals[0][0] == "intake":
-            continue  # the proposal with no values is malformed for the step's intake; the row has no values to check
+            continue  # the proposal with no values is malformed for the resolve's intake; the row has no values to check
         if has_values(
             binding, row
         ):  # a row's values come from parameters: the rule is not evaluated
@@ -259,6 +259,6 @@ def test_a_parameterised_write_s_row_does_not_evaluate_the_rule_and_is_decided_b
     v = proposed(binding, x, f"tok-{who}", fix)
     assert fix.verdict == without_the_rule(
         v, fix
-    )  # grant and guards alone, as the step's checks give them
+    )  # grant and guards alone, as the resolve's checks give them
     if isinstance(fix.verdict, Refusal):
         assert all(src != "rule" for src, *_ in fix.verdict.refusals)

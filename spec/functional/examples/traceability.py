@@ -9,7 +9,7 @@ The class, :class:`Trace`, declares:
     record holds its id, the measured value (a real) and the revision it covers (an integer);
   - ``attestation``: the engineer's rationale, as text.
 
-  No variable is derived. K_ext = {requirements}: only the world changes them, and the step must
+  No variable is derived. K_ext = {requirements}: only the world changes them, and the resolve must
   notice when it does. Υ_D is undeclared. DW is Wr below, each write to one case's variable, with no
   consistency scope beyond it and no refused-confirm outcome;
 - the stages: analyse, review, attest and closed, S₀ = {analyse}; none has an AICC step. Θ = {open,
@@ -52,7 +52,7 @@ The class, :class:`Trace`, declares:
   events here raises decision, landing, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
 - logging, with three named kinds:
-  - attested (N_P; Log reads σ before the step, C-K5), to the attestations store;
+  - attested (N_P; Log reads σ before the resolve, C-K5), to the attestations store;
   - refusal (N_B), to the case log;
   - changed outside (N_D; Log reads ξ̂, C-K6), to the re-run records, as the requirements revised
     after their evidence;
@@ -359,7 +359,7 @@ class Trace:
     def logging_rules(self, i: Mapping) -> dict:
         positions, obs, out = i["positions"] or {}, i["observation"] or {}, []
         for e in (e for e in i["events"] if e.kind in LOG):  # T(e)
-            if e.kind == "attested":  # Log reads σ before the step (C-K5)
+            if e.kind == "attested":  # Log reads σ before the resolve (C-K5)
                 payload = {**e.payload, "from": positions.get(e.case)}
             elif e.kind == "changed outside":  # Log reads ξ̂ (C-K6): what to re-run
                 rv = _both(ex.Belief(e.case, positions, obs, None))

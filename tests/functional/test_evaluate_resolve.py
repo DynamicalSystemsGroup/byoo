@@ -1,4 +1,4 @@
-"""The generic evaluator runs a toy step, and each run-time check catches its planted fault (D-5)."""
+"""The generic evaluator runs a toy resolve, and each run-time check catches its planted fault (D-5)."""
 
 import pytest
 from functional import evaluate as ev

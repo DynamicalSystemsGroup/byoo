@@ -2,7 +2,7 @@
 
 The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
 the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
-at every step, the same value on every port the functional step has: decisions, writes (the world), events,
+at every resolve, the same value on every port the functional resolve has: decisions, writes (the world), events,
 persisted entries, replies, and the logging stores.
 """
 
@@ -81,9 +81,9 @@ SCRIPTS = {
         ATTEST,
     ],
     "no change, then measurement": [*TO_ATTEST, ATTEST, MEASURE],
-    "reported once over two steps": [*STALE_ATTEST, ATTEST, REOPEN],
-    "unverified request ends the step": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
-    "reported on a step about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
+    "reported once over two resolves": [*STALE_ATTEST, ATTEST, REOPEN],
+    "unverified request ends the resolve": [*STALE_ATTEST, ("zed", "open", "c2"), REOPEN],
+    "reported on a resolve about another case": [*STALE_ATTEST, ("ash", "open", "c2")],
     "measurements": [MEASURE, *TO_ATTEST, MEASURE, (*ATTEST, MOVED), MEASURE],
     "measurement stale on a changed record": [
         *TO_ATTEST,

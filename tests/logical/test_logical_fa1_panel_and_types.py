@@ -231,7 +231,7 @@ def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
 def test_logical_fa1_a_class_with_no_execute_carries_no_result_on_w54_or_w55():
     """F-12, accepted: with a metric and no execute the two wires remain, uncoupled; they carry none (FR-48's third case)."""
     binding = game_ex.board(desk_game_floor(), game_ex.work_queue())
-    assert present(binding) == set(WIRES)  # step.py gives W-54 and W-55 no coupling to cut
+    assert present(binding) == set(WIRES)  # resolve.py gives W-54 and W-55 no coupling to cut
     ev, x = Evaluator(binding, **BASE), game_fx.x0()
     for who, action, case in (("ana", "take", "c1"), ("cy", "a_y", None), ("ana", "submit", "c1")):
         x, v = ev.resolve(x, game_fx.ask(who, Act(action, case)))
@@ -278,7 +278,7 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
     assert processors.consider(at=(None,), latency="later").hooks.latency == "later"
     with pytest.raises(ValueError, match="latency"):
         processors.consider(at=(None,), latency="sometime")
-    # the declarations build and run: every port's type is checked per tier by the evaluator on the first step
+    # the declarations build and run: every port's type is checked per tier by the evaluator on the first resolve
     _, binding = desk_with(True)
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None})}

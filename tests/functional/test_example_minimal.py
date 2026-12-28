@@ -173,13 +173,15 @@ def test_proposition_3_two_interleaved_landings_match_the_serial_run_of_the_land
     ev = Evaluator(desk.binding(), **BASE)
     xa, a = ev.resolve(x, ana)
     xr, r = ev.resolve(xa, refused)
-    xb, b = ev.resolve(x, ben, late=xr)  # ben's checks read x, before ana landed; his landing meets xr
+    xb, b = ev.resolve(
+        x, ben, late=xr
+    )  # ben's checks read x, before ana landed; his landing meets xr
     assert a["land.answer"].kind == b["land.answer"].kind == "landed"
     assert isinstance(r["decide.decision"], Refusal)
     serial = run(desk.binding(), x, [ana, ben], **BASE).trajectory[-1]  # the landed, in order
     assert xb["world"] == serial["world"] and xb["held"].sigma == serial["held"].sigma
     assert xb["held"].y == serial["held"].y
-    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused step
+    assert xb["held"].n - 1 == serial["held"].n  # n up to renumbering of the refused resolve
 
 
 def c2_unstarted(x):

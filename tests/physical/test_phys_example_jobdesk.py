@@ -80,7 +80,7 @@ def finding(v):
 def held_nothing(run, result):
     """Neither the state nor the world holds a job or its result: the state is the loop's two parts alone.
 
-    The events a step raises may carry a processed result (W-55), and the entries persist them; that is the record of
+    The events a resolve raises may carry a processed result (W-55), and the entries persist them; that is the record of
     what was done, not held state, and is not read here.
     """
     assert set(run.x) == {"world", "held"}

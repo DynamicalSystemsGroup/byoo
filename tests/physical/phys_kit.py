@@ -3,7 +3,7 @@
 The kit gives the cases what they need and nothing more:
 
 * :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
-* :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one step at a time
+* :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one resolve at a time
   (a draft by an actor, an outside change, the systems' disposition, a later state for the landing);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
@@ -72,7 +72,7 @@ class Store:
 
 
 class Run:
-    """A class bound to a plant, and the steps taken on it, one at a time.
+    """A class bound to a plant, and the resolves taken on it, one at a time.
 
     Parameters
     ----------
@@ -83,7 +83,7 @@ class Run:
     sensors
         The sensors; none reads every record of the plant through one sensor named ``world``.
     tokens
-        The authority's credential table, by credential (a credential ``tok-<name>`` is what :meth:`step` sends).
+        The authority's credential table, by credential (a credential ``tok-<name>`` is what :meth:`resolve` sends).
     cases
         The held cases' first positions, by case.
     actuator
@@ -149,7 +149,7 @@ class Run:
         disposition: str = "answer",
         draw: bool = True,
     ) -> dict[str, object]:
-        """The step's inputs: the actor's credential and draft, and the world's disturbance."""
+        """The resolve's inputs: the actor's credential and draft, and the world's disturbance."""
         draft = Act(action, case, dict(params or {}))
         shock = (
             self.plant.disturbance(outside=outside, disposition=disposition)
@@ -171,18 +171,18 @@ class Run:
         late: Mapping[str, object] | None = None,
         **world: object,
     ) -> dict[str, object]:
-        """One step; the state moves on, and every port's value is returned. ``late`` is the landing's later state."""
+        """One resolve; the state moves on, and every port's value is returned. ``late`` is the landing's later state."""
         given = self.request(who, action, case, params, **world)  # type: ignore[arg-type]
         self.x, v = self.ev.resolve(self.x, given, late=late)
         self.resolves.append((given["request"]["draft"], v))
         return v
 
     def rows(self, who: str) -> components.Rows:
-        """The actor's listing on the state as it stands: its seat's rows (the step is not taken)."""
+        """The actor's listing on the state as it stands: its seat's rows (the resolve is not taken)."""
         return listing.evaluate(self.binding, self.x, f"tok-{who}")
 
 
-# Reading a step.
+# Reading a resolve.
 
 
 def decision(v: Mapping[str, object]) -> object:
@@ -194,7 +194,7 @@ def permitted(v: Mapping[str, object]) -> bool:
 
 
 def refusals(v: Mapping[str, object]) -> tuple[tuple[str, tuple[str, ...], tuple[str, ...]], ...]:
-    """The refusals of a step's decision as (check, kinds, names); empty on a permit."""
+    """The refusals of a resolve's decision as (check, kinds, names); empty on a permit."""
     d = v["decide.decision"]
     return d.refusals if isinstance(d, ex.Refusal) else ()
 
@@ -310,7 +310,7 @@ def declared_shape(decl: ClassDecl) -> dict[str, int]:
 
 @dataclass
 class VersionedStore(Store):
-    """:class:`Store` whose entries carry the declarations' versions in force: a mapping a case may change between steps.
+    """:class:`Store` whose entries carry the declarations' versions in force: a mapping a case may change between resolves.
 
     A run takes it in place of the kit's store when a case sets ``kit.Store`` to it (``monkeypatch.setattr``); the
     kit's own :class:`Store` is untouched. Each entry is made with a copy of ``versions`` as they stand then.

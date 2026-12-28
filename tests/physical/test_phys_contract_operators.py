@@ -1,7 +1,7 @@
 """CT-OP-1 and CT-OP-2 (test design 3.1): the operators' boundary, as a caller can observe it.
 
-* CT-OP-1 (O-1, K-3): after a step on a credential, the credential's string occurs in no result, no entry, no
-  refusal and no warning, whether the step gave a permit, a refusal or an unverified credential. Every value the step
+* CT-OP-1 (O-1, K-3): after a resolve on a credential, the credential's string occurs in no result, no entry, no
+  refusal and no warning, whether the resolve gave a permit, a refusal or an unverified credential. Every value the resolve
   carries is scanned (every port but the request's own credential), and so are the entries the stores hold.
 * CT-OP-2 (O-2): permission reads roles and stage, never the actor. Two actors with the same roles (by different
   claims, with different subjects) get the same verdict on the same draft, and two actors with different roles, one
@@ -55,12 +55,12 @@ def text_of(value: object) -> str:
 
 
 def leaks(run: kit.Run, credential: str) -> list[str]:
-    """Where the credential's string occurs after the run's steps: in the values the steps carried (but for the
+    """Where the credential's string occurs after the run's resolves: in the values the resolves carried (but for the
     request's own credential, the input) or in its stores."""
     found = []
     for n, (_, ports) in enumerate(run.resolves):
         found += [
-            f"step {n} {port}"
+            f"resolve {n} {port}"
             for port, v in ports.items()
             if port != "request.credential" and credential in text_of(v)
         ]
@@ -81,12 +81,12 @@ def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_
     assert kit.permitted(permit) and kit.refusals(refusal)[0][1] == ("not permitted to the role",)
     assert kit.refusals(unverified)[0][:2] == ("identify", ("credential not verified",))
     for n, secret in enumerate(("tok-k7q2", "tok-k7q2", "tok-zz91")):
-        assert request_credential(run, n) == secret  # the scan looks for what the step was given
+        assert request_credential(run, n) == secret  # the scan looks for what the resolve was given
         assert leaks(run, secret) == []
     kinds = [z.env.kind for z in run.store.entries]
     assert (
         kinds.count("decision") == 3 and "landing" in kinds
-    )  # every step persisted: the scan is not vacuous
+    )  # every resolve persisted: the scan is not vacuous
     assert text_of(run.resolves[1][1]["reply.result"]) != ""
     assert "tok-" not in text_of(run.resolves[0][1]["reply.result"].decision)
 

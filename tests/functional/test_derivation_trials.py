@@ -1,8 +1,8 @@
 """R-13's derivation trials checked against the code, not by report.
 
-Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the step of one or
+Each trial (`work-packages/WP14c-trials/trial-{A,B,C,D}.md`, frozen records) derived the resolve of one or
 two classes from the documents. Here every `| W-` row of their wire tables, and every row of their block
-tables, is compared with the step the code builds for that class with `Binding.reduce()`.
+tables, is compared with the resolve the code builds for that class with `Binding.reduce()`.
 """
 
 from __future__ import annotations
@@ -72,7 +72,7 @@ def inside(binding) -> set[str]:
 
 
 def unfolded(binding) -> set[str]:
-    """The step before folding: the wires less those of a null coupling or to a dropped block."""
+    """The resolve before folding: the wires less those of a null coupling or to a dropped block."""
     off, gone = binding.filling.off, binding.nulls
     return {
         k
@@ -120,7 +120,7 @@ def column(rows, col: int, hooked: bool = True) -> set[str]:
     return {i for ids, cells in rows for i in ids if cells[col].startswith(yes)}
 
 
-# Per trial: each wire table's columns of presence, the case each reads, and the step it is compared
+# Per trial: each wire table's columns of presence, the case each reads, and the resolve it is compared
 # with (reduced, or unfolded). Trial A's tables have no presence column: see the tests below.
 COLUMNS = {
     "B": [(0, 4, "minimal", unfolded), (0, 4, "minimal, χ off", unfolded),

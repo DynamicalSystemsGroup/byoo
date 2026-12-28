@@ -35,7 +35,7 @@ The class, :class:`Watch`, declares:
   Raise events raises decision, landing and refusal events, each check's verdict and reads inside d;
 - logging, every named kind to the watch log:
   - decision (N_B), with its proposal;
-  - flagged (N_P; Log reads σ before the step, C-K5);
+  - flagged (N_P; Log reads σ before the resolve, C-K5);
   - reading reported (N_D; Log reads ξ̂, C-K6), with each read's value, source and time;
 - couplings: C-K1, C-K2, C-K5 and C-K6. C-K3 and C-K4 go with the metric part.
 
@@ -186,7 +186,7 @@ class Watch:
         for e in (e for e in i["events"] if e.kind in LOG):
             if e.kind == "decision":
                 payload = {"proposal": e.payload["decision"].proposal}
-            elif e.kind == "flagged":  # Log reads σ before the step (C-K5)
+            elif e.kind == "flagged":  # Log reads σ before the resolve (C-K5)
                 payload = {"from": positions.get(e.case)}
             else:  # Log reads ξ̂ (C-K6): each reported read, with its source and time
                 reads = {k: obs[(e.case, k)] for k in e.payload}
@@ -195,7 +195,7 @@ class Watch:
         return {"payloads": tuple(out)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's step: the metric part null."""
+        """The class's filling of byoo's resolve: the metric part null."""
         names = ("intake", "role assignment", "role check", "state check", "advance")
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
         fills |= {"logging rules": self.logging_rules, "loss inputs": NullFill("no query")}

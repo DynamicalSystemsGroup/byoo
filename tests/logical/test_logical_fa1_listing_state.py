@@ -1,7 +1,7 @@
 """Listing evaluation changes no state (FA-1, I-5; WP14d-U25).
 
-The listing is evaluated before the step on CL-5, so a read of the sensors that consumed their news (W-53) or
-advanced any other memory of theirs would take from the step what it observes: the outside-change events and the
+The listing is evaluated before the resolve on CL-5, so a read of the sensors that consumed their news (W-53) or
+advanced any other memory of theirs would take from the resolve what it observes: the outside-change events and the
 logging rules on them. The listing reads the records and leaves every sensor's memory as it found it.
 """
 
@@ -85,14 +85,14 @@ def test_listing_evaluation_leaves_every_sensors_memory_as_it_found_it(case):
 
 @pytest.mark.parametrize("fault", FAULTS.values(), ids=list(FAULTS))
 def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_through_it(fault):
-    """The fault's memory (a freeze, a generator) is the step's: evaluating twice gives one answer, no draw consumed."""
+    """The fault's memory (a freeze, a generator) is the resolve's: evaluating twice gives one answer, no draw consumed."""
     binding, x, credential, _ = tuning_kept(
         lambda plant: Sensor("rig gauge", plant).faulted(fault())
     )
     first = listing.evaluate(binding, x, credential)
     assert listing.evaluate(binding, x, credential) == first
     plain = tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
-    # the step after a listing observes what a step with no listing before it observes
+    # the resolve after a listing observes what a resolve with no listing before it observes
     _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
     _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
     assert a["observe.observation"] == b["observe.observation"]
@@ -105,7 +105,7 @@ STOCHASTIC = {k: FAULTS[k] for k in ("dropout seeded", "noise seeded")}
 def test_every_row_reads_as_the_resolve_s_own_look_does_whatever_the_rows_before_it(
     fault,
 ):
-    """Each row starts from the sensors' original state: its rel and verdict are the step's on that proposal."""
+    """Each row starts from the sensors' original state: its rel and verdict are the resolve's on that proposal."""
 
     def twin():
         return tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))

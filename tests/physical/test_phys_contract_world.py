@@ -5,7 +5,7 @@
   did not rely on does not stale it.
 * CT-WO-2 (P-3 of PD-6): a listing evaluation is a read that starts nothing. Repeated, it returns the same rows, values
   and tokens, and leaves every sensor's report memory (``seen``) and a clock sensor's token where they were; the news of
-  an outside change is the next step's alone, and a step consumes it once.
+  an outside change is the next resolve's alone, and a resolve consumes it once.
 
 Written against the kit, so an adapter bound to the same class passes the same cases.
 """
@@ -103,8 +103,10 @@ def tokens_of(rows) -> dict[tuple, int]:
 
 def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_every_sensors_memory():
     run, a, b = watch()
-    run.resolve("wes", "flag", CASE)  # the sensors look once, so each holds its memory of the readings
-    run.plant.put((CASE, "level"), 30.0)  # an outside change no step has yet seen
+    run.resolve(
+        "wes", "flag", CASE
+    )  # the sensors look once, so each holds its memory of the readings
+    run.plant.put((CASE, "level"), 30.0)  # an outside change no resolve has yet seen
     memory = [dict(s.seen) for s in (a, b)]
     first, again, third = (run.rows("wes") for _ in range(3))
     assert first == again == third and first.rows

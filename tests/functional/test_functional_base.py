@@ -161,7 +161,11 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
     loud = Reporting()
     _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
-    assert loud.sent == [(), (), (report,)]  # observe reports it on W-53 the step after it landed
+    assert loud.sent == [
+        (),
+        (),
+        (report,),
+    ]  # observe reports it on W-53 the resolve after it landed
     (z,) = [
         z for z in loud.store if z.env.kind == report.kind
     ]  # the persisting hookup keeps it whole
@@ -223,7 +227,9 @@ def test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_en
     assert out["observe.reports"] == (report,)
     assert [e for e in out["raise events.events"] if e.reported] == list(ex.reported((report,), 0))
     unknown = {**given, "request": {**given["request"], "credential": "tok-nobody"}}
-    _, out = ev.resolve(x0, unknown)  # identify refuses, so observe reads nothing and reports nothing
+    _, out = ev.resolve(
+        x0, unknown
+    )  # identify refuses, so observe reads nothing and reports nothing
     assert out["observe.reports"] is None
     assert not any(e.reported for e in out["raise events.events"])
 

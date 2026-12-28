@@ -1,10 +1,10 @@
-"""The influence diagram of byoo's step and its map onto the step DAG, from the spec's section 5 (R-9).
+"""The influence diagram of byoo's resolve and its map onto the resolve DAG, from the spec's section 5 (R-9).
 
 :data:`NODES` and :data:`ARCS` transcribe section 5's node and arc tables: each node with its kind,
 plate, block (the node map blk) and ports, each arc with the wire paths its image follows. The closed
-loop of section 5.2 is the operators' loop across steps: the game's own players close it, and modelled
+loop of section 5.2 is the operators' loop across resolves: the game's own players close it, and modelled
 strategies close it in the analysis and in the examples' runs. It is kept apart from
-:data:`functional.byoo.STEP`, which it leaves unchanged, because byoo holds no strategy: two more
+:data:`functional.byoo.RESOLVE`, which it leaves unchanged, because byoo holds no strategy: two more
 blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
 
 Indices are relative. An arc's ``lag`` is how many slices before its target's its source lies, and a
@@ -35,7 +35,7 @@ class Kind(StrEnum):
 
 
 class Lag(NamedTuple):
-    """An index difference: exactly ``steps``, or with ``at_least`` any number from ``steps`` up."""
+    """An index difference: exactly ``resolves``, or with ``at_least`` any number from ``resolves`` up."""
 
     resolves: int = 0
     at_least: bool = False
@@ -142,7 +142,7 @@ class Link:
     lag : Lag
         How many indices before its target's its source lies.
     coupling : str or None
-        For a wire of the step, the coupling declaration it rests on.
+        For a wire of the resolve, the coupling declaration it rests on.
     droppable : bool
         True when its target is a block a class or instance may drop.
     """

@@ -139,7 +139,9 @@ def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tole
     assert decision(r.outputs[11]).reads["index"] == {"y": 10}
     assert decision(r.outputs[11]).reads["tokens"] == {}  # the guard reads y alone, no variable
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[11]
-    later, _ = ev.resolve(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
+    later, _ = ev.resolve(
+        x, ask(*MEASURE)
+    )  # a new measurement lands between the checks and landing
     _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert isinstance(values["decide.decision"], Permit) and values["land.answer"].kind == "stale"
 

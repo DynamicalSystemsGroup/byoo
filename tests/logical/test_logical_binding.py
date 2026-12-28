@@ -307,7 +307,7 @@ def untoken(v):
 
 
 def drive(script, reference, plant, binding):
-    """The functional-instance board and the plant-bound one, side by side: each step's every port."""
+    """The functional-instance board and the plant-bound one, side by side: each resolve's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     resolves = []
@@ -777,7 +777,7 @@ def standin_letters(sensor_class):
 
 
 def opened(binding):
-    """The state and values after the letters class's first step: rae opens case c1."""
+    """The state and values after the letters class's first resolve: rae opens case c1."""
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     return ev.resolve(x, lask("rae", "open", "c1", {"request": "A letter for a grant"}, Shock()))

@@ -1,4 +1,4 @@
-"""Reads and the declared relevant information, through the step (LR-26, LR-27, LR-34).
+"""Reads and the declared relevant information, through the resolve (LR-26, LR-27, LR-34).
 
 A granted read returns the values of its Rel_a, with token, source and time; a read or an execute that is not
 granted or not afforded is refused like any action, by the role check or the state check; and a declared Rel_a
@@ -56,7 +56,7 @@ def test_a_declared_rel_replaces_the_default_whole_on_one_action_of_each_of_two_
     ) == seats.seat_view(q)
 
 
-# LR-27 and LR-26: reads and executes through the step
+# LR-27 and LR-26: reads and executes through the resolve
 
 STAGES = ("intake", "drafting", "signing", "sent")
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -153,7 +153,9 @@ def machine(consider_at, grants):
 
 
 def refusal_of(ev, x, who):
-    _, v = ev.resolve(x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)})))
+    _, v = ev.resolve(
+        x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)}))
+    )
     d = v["decide.decision"]
     return d.refusals[0][0] if isinstance(d, Refusal) else "permit"
 

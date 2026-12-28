@@ -13,9 +13,9 @@ declared writes. Each round the strategy
 The measured potential J = nu^T L follows the choice: it does not rise over the rounds for the strategy that follows
 the considering result, and it does for a control that considers and then chooses at random, with a fixed seed.
 
-Drift moves a record between a step's observation and its landing, so a permit that relied on it goes stale (spec 4.2).
+Drift moves a record between a resolve's observation and its landing, so a permit that relied on it goes stale (spec 4.2).
 The interval therefore passes in a read, whose permit relies on no record; a test shows the landing that does not.
-Drift acts between rounds in this run, never on the landing's own step: an inform-only rule's estimate reads enter the
+Drift acts between rounds in this run, never on the landing's own resolve: an inform-only rule's estimate reads enter the
 permit (spec 4.9, DEP-11), so ``adjust`` relies on the setting's record, and a world that drifts that record at every
 index would stale every landing, a livelock of the actuator path. The physical level owns that remedy (a staleness
 tolerance for continuous variables, or estimate reads kept out of the stale test for inform-only).
@@ -78,7 +78,7 @@ def potential(losses):
 
 
 class Run:
-    """One run over the emulated world: the state, the steps taken, and what each of CL-3 to CL-5 carried."""
+    """One run over the emulated world: the state, the resolves taken, and what each of CL-3 to CL-5 carried."""
 
     def __init__(self, plant, decl=None, monkeypatch=None):
         self.plant = plant
@@ -110,13 +110,15 @@ class Run:
             monkeypatch.setattr(components, "reply", counted_reply)
 
     def resolve(self, action, params=None, case=tu.CASE, *, tick=False, outside=None):
-        """One step of the loop with the operator's credential; ``tick`` lets the world's drift reach it."""
+        """One resolve of the loop with the operator's credential; ``tick`` lets the world's drift reach it."""
         shock = self.plant.disturbance(outside=outside) if tick else ex.Shock()
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         self.resolves.append((draft, v))
         out = v["land.answer"]
-        self.answers.append(out and out.kind)  # the outcomes land answers, read off the step's port
+        self.answers.append(
+            out and out.kind
+        )  # the outcomes land answers, read off the resolve's port
         return v
 
     # the operator's instruments and knobs
@@ -288,16 +290,16 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
 def test_a_landing_on_a_drifting_resolve_is_stale_so_the_interval_passes_in_a_read():
     run = Run(world(depart=False))
     run.consider([5.0])
-    v = run.adjust(5.0, tick=True)  # the drift reaches the very step that lands
+    v = run.adjust(5.0, tick=True)  # the drift reaches the very resolve that lands
     assert run.answers[-1] == "stale"
     assert isinstance(v["decide.decision"], Permit)
     assert run.plant.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
-    run.adjust(5.0)  # on a quiet step the same landing goes through
+    run.adjust(5.0)  # on a quiet resolve the same landing goes through
     assert run.answers[-1] == "landed" and run.plant.values()[KEY] == 5.0
 
 
 def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
-    """MAJOR 4: with no rule the landing on a drifting step goes through; under inform only it goes stale."""
+    """MAJOR 4: with no rule the landing on a drifting resolve goes through; under inform only it goes stale."""
     ruled = Run(world(depart=False))
     v = ruled.adjust(5.0, tick=True)
     assert v["decide.decision"].reads["tokens"] == {
@@ -388,13 +390,15 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
 ):
     run, mine = play(5, monkeypatch=monkeypatch)
     resolves = run.resolves
-    # CL-5 and CL-3: listing evaluation ran once per step and the reply carried the actor's own rows
+    # CL-5 and CL-3: listing evaluation ran once per resolve and the reply carried the actor's own rows
     assert len(run.listings) == len(resolves)
     assert all(rows.actor == Who("operator-1", (tu.ROLE,)) for rows in run.listings)
     permitted = [v for _, v in resolves if isinstance(v["decide.decision"], Permit)]
     assert len(permitted) == len(resolves)
     assert all(v["reply.result"].listing.actor.subject == "operator-1" for v in permitted)
-    assert [r.n for r in run.listings] == list(range(len(resolves)))  # each at the index of its step
+    assert [r.n for r in run.listings] == list(
+        range(len(resolves))
+    )  # each at the index of its resolve
     # CL-4: the considering result came back on reply's processed port, on the permit only
     considered = [i for i in run.replies if i.get("processed") is not None]
     assert len(considered) == sum(d.action == "consider" for d, _ in resolves) == 5
@@ -418,7 +422,8 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
         seen.token,
     ) == before  # the setting the landing left, as the sensor reads it
     assert (
-        run.listings[-1].n == len(resolves) - 1 and run.x["held"].sigma[tu.CASE].stage == "adjusting"
+        run.listings[-1].n == len(resolves) - 1
+        and run.x["held"].sigma[tu.CASE].stage == "adjusting"
     )
 
 

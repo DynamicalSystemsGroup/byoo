@@ -6,7 +6,7 @@ section 7):
 * **P-1, a clock-reading guard escapes the stale test.** The actuator leaves clock-claimed variables out of its stale
   test, so a permit whose guard reads a clock is outside Proposition 3. The tank's ``open_valve`` permit, formed at
   119 s against a deadline of 120 s, lands at 129 s as ``no write``, while a serial check at 129 s refuses it.
-* **P-2, an inform-only estimate read enters the permit.** Under drift at every step, an ``adjust`` on the tuning rig
+* **P-2, an inform-only estimate read enters the permit.** Under drift at every resolve, an ``adjust`` on the tuning rig
   is stale at every landing: no write ever lands, a livelock.
 
 ``test_current_*`` tests assert the behaviour as built, so they pass now and are the reference a phase-4 build must
@@ -14,7 +14,7 @@ change. The ``test_remedy_*`` tests state the same scenarios as the contract of 
 ``xfail(strict=True)`` until it is built, and a phase-4 build flips them (remove the mark). Two guards, which hold
 before and after the remedy, bound it: the remedy must not loosen the stale test where it is right.
 
-Scenarios are stated at the logical interface alone: the permit and the held state of a step, delivered to land after
+Scenarios are stated at the logical interface alone: the permit and the held state of a resolve, delivered to land after
 the world has moved. No spec file is edited; ``spec`` is on the test path (``pyproject.toml``).
 """
 
@@ -186,7 +186,7 @@ ROUNDS = 8
 
 
 class Rig:
-    """The tuning rig in an emulated world that drifts the setting at every step (no departure, to keep the writes exact)."""
+    """The tuning rig in an emulated world that drifts the setting at every resolve (no departure, to keep the writes exact)."""
 
     def __init__(self, *, gated=False, drift=True, decl=None):
         self.plant = emulated_world(
@@ -211,7 +211,7 @@ class Rig:
         return {"actor": who, "verdict": ex.PERMIT if who else refused}
 
     def adjust(self, setting, *, drifting=True):
-        """An adjustment on a step the world's drift reaches (or on a quiet one)."""
+        """An adjustment on a resolve the world's drift reaches (or on a quiet one)."""
         shock = self.plant.disturbance() if drifting else Shock()
         draft = Act("adjust", tu.CASE, {"setting": setting})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)

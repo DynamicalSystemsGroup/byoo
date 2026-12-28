@@ -90,7 +90,7 @@ spec/logical/examples/tuning.py|processor|2|transitional: rename of processor
 spec/logical/listing.py|observe|6|transitional: rename of observe
 spec/logical/processors.py|class decl|15|transitional: rename of class decl
 spec/logical/processors.py|processor|6|transitional: rename of processor
-spec/logical/step.py|processor|6|transitional: rename of processor
+spec/logical/resolve.py|processor|6|transitional: rename of processor
 tests/functional/test_example_eligibility.py|land|6|transitional: rename of land
 tests/functional/test_example_eligibility.py|observe|1|transitional: rename of observe
 tests/functional/test_example_eligibility.py|tolerance|1|transitional: rename of tolerance

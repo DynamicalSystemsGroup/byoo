@@ -1,8 +1,8 @@
-"""The logical core: the FA-1 step, the board's classification and the boundaries' assignment (WP14d-U6a).
+"""The logical core: the FA-1 resolve, the board's classification and the boundaries' assignment (WP14d-U6a).
 
-R-4 (the step is the functional one plus FA-1's additions list, and nothing else), R-1 (each block
+R-4 (the resolve is the functional one plus FA-1's additions list, and nothing else), R-1 (each block
 classified once, consistent with its tier), R-5 (each bound block, port and store at one boundary, and the
-never-cross statements that are structure), R-12 (the step translates and passes gds-core).
+never-cross statements that are structure), R-12 (the resolve translates and passes gds-core).
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from logical import board, resolve
 RESOLVE = resolve.RESOLVE
 
 # Mis-declarations (a port of the wrong type, a wire to a missing port, a tier that does not match) are caught
-# at import by functional.model's validation of the blocks and the step, so the tests here pin which, not that.
+# at import by functional.model's validation of the blocks and the resolve, so the tests here pin which, not that.
 
 
 def ends(w):
@@ -42,7 +42,7 @@ def holders(t):
     return {b.name for b in RESOLVE.blocks for _, p in ports(b) if issubclass(p, t)}
 
 
-# R-4 and R-12: the step.
+# R-4 and R-12: the resolve.
 
 
 def test_the_resolve_has_exactly_the_functional_blocks():
@@ -76,7 +76,9 @@ def test_cl5_is_a_closed_loop_link_from_listing_evaluation_to_reply_at_the_same_
     )
     assert cl5.type == "Listing" and cl5.lag == influence.SAME
     assert set(resolve.LINKS) - set(influence.WIRING) == {"W-54", "W-55", "CL-5"}
-    assert cl5.source in influence.LOOP_BLOCKS and cl5.source not in {b.name for b in RESOLVE.blocks}
+    assert cl5.source in influence.LOOP_BLOCKS and cl5.source not in {
+        b.name for b in RESOLVE.blocks
+    }
     assert not into("reply") or all(w.target_port != "listing" for w in into("reply"))
 
 
@@ -332,7 +334,9 @@ def test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify(
         for w in RESOLVE.wires
         if w.source.name in {"request", "identify"} and w.target.name == "land"
     ]
-    world_ports = {(w.target.name, w.target_port) for w in RESOLVE.cross if w.target.name != "intake"}
+    world_ports = {
+        (w.target.name, w.target_port) for w in RESOLVE.cross if w.target.name != "intake"
+    }
     assert ("observe", "world") in world_ports and not [
         w
         for w in (*RESOLVE.wires, *RESOLVE.cross)

@@ -2,8 +2,8 @@
 
 The reduced class (``logical.examples.sensing``) is declarations and slot content only, and handles the
 anomaly by the process declarations alone (its conditions, guards, affordances and events). Driven through
-the scripts of ``tests/functional/test_example_sensing.py`` it gives, at every step, the same value on every
-port the functional step has: decisions, writes (the world), events, persisted entries, replies and the log.
+the scripts of ``tests/functional/test_example_sensing.py`` it gives, at every resolve, the same value on every
+port the functional resolve has: decisions, writes (the world), events, persisted entries, replies and the log.
 """
 
 from __future__ import annotations

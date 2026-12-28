@@ -1,7 +1,7 @@
-"""byoo's abstract step is the spec's section 4, and its worked fillings reduce as section 4.8 says.
+"""byoo's abstract resolve is the spec's section 4, and its worked fillings reduce as section 4.8 says.
 
-The coupling, block, type and wire tables and section 4.8's reduced step are read from ``spec.md``
-itself and compared with ``functional.byoo`` (R-4 to R-7, R-11). Each framework extension the step
+The coupling, block, type and wire tables and section 4.8's reduced resolve are read from ``spec.md``
+itself and compared with ``functional.byoo`` (R-4 to R-7, R-11). Each framework extension the resolve
 needs has its planted fault.
 """
 
@@ -137,7 +137,9 @@ def test_each_input_is_fed_exactly_once_and_the_resolve_is_acyclic():
     fed = Counter((w.target.name, w.target_port) for w in (*resolve.wires, *resolve.cross))
     every = {(b.name, p.name) for b in resolve.blocks for p in b.inputs}
     assert set(fed) == every and set(fed.values()) == {1}
-    before = {b.name: {w.source.name for w in resolve.wires if w.target is b} for b in resolve.blocks}
+    before = {
+        b.name: {w.source.name for w in resolve.wires if w.target is b} for b in resolve.blocks
+    }
     order = list(graphlib.TopologicalSorter(before).static_order())
     assert [order.index(n) for n in ("decide", "land", "advance", "raise events")] == sorted(
         order.index(n) for n in ("decide", "land", "advance", "raise events")
@@ -220,7 +222,9 @@ def test_the_letters_eligibility_and_game_classes_resolves_pass_gds_core_verific
 
 
 def filling(fills=None, parts=(), couplings=()) -> m.Filling:
-    return m.Filling(byoo.RESOLVE, "bad", byoo.full().filling.fills | (fills or {}), parts, couplings)
+    return m.Filling(
+        byoo.RESOLVE, "bad", byoo.full().filling.fills | (fills or {}), parts, couplings
+    )
 
 
 def test_a_null_part_that_must_stay_is_null_filled_never_left_empty():  # (a)
@@ -278,13 +282,15 @@ def test_an_owned_slot_is_null_exactly_when_its_owner_is():  # M1, the probe's o
 
 
 def test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused():  # (b)
-    with pytest.raises(m.DeclarationError, match="step 'byoo' has no coupling 'C-K7'"):
+    with pytest.raises(m.DeclarationError, match="resolve 'byoo' has no coupling 'C-K7'"):
         filling(couplings=("C-K7",))
-    with pytest.raises(m.DeclarationError, match="step 'byoo' has no part 'metrics'"):
+    with pytest.raises(m.DeclarationError, match="resolve 'byoo' has no part 'metrics'"):
         filling(parts=("metrics",))
     typo = replace(byoo.WIRES["W-19"], coupling="C-K22")
-    with pytest.raises(m.DeclarationError, match="step 'byoo' declares no coupling 'C-K22'"):
-        replace(byoo.RESOLVE, wires=tuple(typo if k == "W-19" else w for k, w in byoo.WIRES.items()))
+    with pytest.raises(m.DeclarationError, match="resolve 'byoo' declares no coupling 'C-K22'"):
+        replace(
+            byoo.RESOLVE, wires=tuple(typo if k == "W-19" else w for k, w in byoo.WIRES.items())
+        )
     held = filling(couplings=("C-K4:rule",), fills={"rule check": NullFill("permit")})
     gone = (set(byoo.WIRES) | set(byoo.CROSS)) - ids(
         m.Binding(held, "demo", byoo.full().binds).reduce()
@@ -316,7 +322,7 @@ def test_a_bad_game_builds_and_verifies():
     At block level a fill is opaque, so the useless declarations stand as the fills of their slots:
     a state check whose guard can never be satisfied, a role check that grants only to a role no
     actor holds, and a loss evaluation whose loss is unrelated to any goal. The class fills, binds,
-    reduces to the whole step and verifies with the expected warnings only.
+    reduces to the whole resolve and verifies with the expected warnings only.
     """
     useless = {
         "state check": "guard: MUST (x and not x) before any action",

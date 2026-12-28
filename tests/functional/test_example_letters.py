@@ -140,7 +140,9 @@ def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zer
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("sent", status="closed")
     office = Office()
     ev, x = Evaluator(office.binding(), **BASE), r.trajectory[9]
-    later, _ = ev.resolve(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
+    later, _ = ev.resolve(
+        x, ask(*MEASURE)
+    )  # a new measurement lands between the checks and landing
     _, values = ev.resolve(x, ask(*SEND), late=later)
     assert isinstance(values["decide.decision"], Permit) and values["land.answer"].kind == "stale"
 

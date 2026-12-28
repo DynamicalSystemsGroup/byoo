@@ -214,7 +214,7 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def play(desk, moves, cases=("c1", "c2")):
-    """The values of every step of the moves from the empty desk."""
+    """The values of every resolve of the moves from the empty desk."""
     ev, x, out = desk.evaluator(), {"world": {}, "held": HeldState(dict.fromkeys(cases))}, []
     for m in moves:
         shock = m[-1] if isinstance(m[-1], Shock) else None
@@ -224,7 +224,7 @@ def play(desk, moves, cases=("c1", "c2")):
 
 
 def refused(v, check=None):
-    """The refusals of a step's decision as (check, kinds, names), of one check or all; none for a permit."""
+    """The refusals of a resolve's decision as (check, kinds, names), of one check or all; none for a permit."""
     d = v["decide.decision"]
     return [] if isinstance(d, Permit) else [r for r in d.refusals if check in (None, r[0])]
 
@@ -349,7 +349,9 @@ def test_a_condition_reading_y_cannot_be_determined_before_a_measurement_and_rea
     ]
     assert out[2]["state check.verdict"].reads["index"] == {"y": None}
     assert refused(out[4]) == [] and x["held"].sigma["c1"].stage == "closed"
-    assert out[4]["state check.verdict"].reads["index"] == {"y": 3}  # the measurement's step index
+    assert out[4]["state check.verdict"].reads["index"] == {
+        "y": 3
+    }  # the measurement's resolve index
     assert [("index" in out[i]["state check.verdict"].reads) for i in (0, 1)] == [False, False]
 
 
@@ -549,7 +551,7 @@ def test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_val
         "severity set",
     }  # no landing rule, no closed out
     assert set(pay[0]["decision"]) == {"proposal", "estimate"}
-    assert pay[0]["stage entered"] == {"stage": "new", "from": None}  # sigma before the step
+    assert pay[0]["stage entered"] == {"stage": "new", "from": None}  # sigma before the resolve
     assert pay[1]["stage entered"] == {"stage": "triaged", "from": Pos("new")}
     assert pay[0]["severity set"] == {
         "position": Pos("new"),

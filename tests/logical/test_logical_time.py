@@ -103,7 +103,7 @@ class World:
 
 
 class Run:
-    """One run: a world, the class bound to it, and the operator's steps."""
+    """One run: a world, the class bound to it, and the operator's resolves."""
 
     def __init__(self, decl=None, *, observe_clock=True, **world):
         self.world = World(**world)
@@ -129,7 +129,7 @@ class Run:
         self.x = {"world": {}, "held": HeldState({CASE: None})}
 
     def elapse(self, seconds):
-        """The world moves by itself: time passes and the level follows, before the next step."""
+        """The world moves by itself: time passes and the level follows, before the next resolve."""
         self.world.wait(seconds)
         self.plant.apply(self.plant.disturbance())
 
@@ -151,7 +151,7 @@ class Run:
 
 
 def refusal(v):
-    """The refusals of a step as (kinds, names), over every check that refused; none for a permit."""
+    """The refusals of a resolve as (kinds, names), over every check that refused; none for a permit."""
     d = v["decide.decision"]
     return tuple((kinds, names) for _, kinds, names in getattr(d, "refusals", ()))
 

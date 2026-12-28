@@ -1,7 +1,7 @@
-"""A step renders as Mermaid, the same text on every run (R-9)."""
+"""A resolve renders as Mermaid, the same text on every run (R-9)."""
 
 from functional.diagram import mermaid
-from functional.model import Block, CrossWire, DataType, Port, Role, Resolve, Tier, Wire
+from functional.model import Block, CrossWire, DataType, Port, Resolve, Role, Tier, Wire
 
 
 class Ask(DataType):
@@ -19,7 +19,7 @@ RULE = Block(
 LOG = Block("log", Role.CONTROL, Tier.CONCRETE, (Port("a", Ask),), (Port("a", Ask),), nullable=True)
 APPLY = Block("apply", Role.MECHANISM, Tier.ABSTRACT, (Port("a", Ask),), (Port("s", Now),))
 RESOLVE = Resolve(
-    "step",
+    "resolve",
     (ASK, RULE, LOG, APPLY),
     (Wire(ASK, "q", RULE, "q"), Wire(RULE, "a", LOG, "a"), Wire(RULE, "a", APPLY, "a")),
     (CrossWire(APPLY, "s", RULE, "s", name='the "state"'),),
@@ -35,8 +35,8 @@ flowchart LR
     b0 -- "q → q: Ask" --> b1
     b1 -- "a → a: Ask" --> b2
     b1 -- "a → a: Ask" --> b3
-    subgraph prev ["step n−1"]
-        p0["apply<br/>previous step"]
+    subgraph prev ["resolve n−1"]
+        p0["apply<br/>previous resolve"]
     end
     p0 -. "the #quot;state#quot;: s → s: Now" .-> b1
     style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3

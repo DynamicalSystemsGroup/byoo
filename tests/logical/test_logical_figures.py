@@ -170,7 +170,7 @@ def _assert_cross_wires_from_previous_resolve(text, ids):
     for src, label, dst in edges:
         assert src in stubs and src != dst, (
             label
-        )  # no self-loop, none from outside the previous step
+        )  # no self-loop, none from outside the previous resolve
     for c in RESOLVE.cross:
         label = f"{c.name}: {c.source_port} → {c.target_port}: {c.source_type.__name__}"
         hits = [e for e in edges if e[1] == label and e[2] == ids[c.target.name]]
@@ -181,14 +181,14 @@ def test_each_cross_resolve_wire_appears_once_from_a_previous_resolve_node():
     loop = TEXT["loop.mmd"]
     _assert_cross_wires_from_previous_resolve(STAGE, IDS)
     _assert_cross_wires_from_previous_resolve(loop, figures.LOOP_IDS)
-    for link in ("CL-1", "CL-2", "CL-4"):  # the loop's own wires from earlier steps
+    for link in ("CL-1", "CL-2", "CL-4"):  # the loop's own wires from earlier resolves
         assert len(re.findall(rf'-\. "{link}: ', loop)) == 1, link
     assert len(re.findall(r" -\. ", loop)) == len(RESOLVE.cross) + 3  # nothing else is dotted
 
 
 def test_the_loop_shows_the_operators_the_resolve_and_the_world():
     loop = TEXT["loop.mmd"]
-    for needle in ("operators", "listing evaluation", "request", "step n", "world", "plant",
+    for needle in ("operators", "listing evaluation", "request", "resolve n", "world", "plant",
                    "CL-3", "CL-5", "disturbance input", "land", "observe"):  # fmt: skip
         assert needle in loop, needle
 
@@ -205,7 +205,10 @@ def test_the_translation_keeps_every_block_and_wire():
     spec, _ = build(RESOLVE)
     assert sorted(spec.blocks) == sorted(b.name for b in RESOLVE.blocks)
     counts = {n: len(w.wires) for n, w in spec.wirings.items()}
-    assert counts == {RESOLVE.name: len(RESOLVE.wires), f"{RESOLVE.name} across steps": len(RESOLVE.cross)}
+    assert counts == {
+        RESOLVE.name: len(RESOLVE.wires),
+        f"{RESOLVE.name} across resolves": len(RESOLVE.cross),
+    }
     pairs = {(w.source.name, w.target.name) for w in (*RESOLVE.wires, *RESOLVE.cross)}
     drawn = set()
     text = gds_viz.spec_to_mermaid(spec)
@@ -217,10 +220,10 @@ def test_the_translation_keeps_every_block_and_wire():
 def test_the_loop_labels_break_before_the_id_and_the_reply_stub_has_its_own_frame():
     loop = TEXT["loop.mmd"]
     assert "credential: Credential<br/>(W-1)" in loop
-    assert 'subgraph earlier ["an earlier step"]' in loop
-    prev = loop.split('subgraph prev ["step n−1"]')[1].split("\n    end")[0]
+    assert 'subgraph earlier ["an earlier resolve"]' in loop
+    prev = loop.split('subgraph prev ["resolve n−1"]')[1].split("\n    end")[0]
     assert "reply" not in prev
 
 
 def test_the_cl4_link_is_long_so_its_label_clears_the_operators_title():
-    assert 'Result, from an earlier step" -..-> req' in TEXT["loop.mmd"]
+    assert 'Result, from an earlier resolve" -..-> req' in TEXT["loop.mmd"]

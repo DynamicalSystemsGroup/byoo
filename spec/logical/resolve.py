@@ -1,12 +1,12 @@
-"""The FA-1 step: the functional step with read, write and execute (WP14d, FA-1, R-4).
+"""The FA-1 resolve: the functional resolve with read, write and execute (WP14d, FA-1, R-4).
 
 It is built from :mod:`functional.byoo` without editing it. The twenty blocks keep their names and tiers.
 FA-1 adds no block. It adds the types :class:`Processed` and :class:`Listing`, widens three types by subtype
 (:class:`ProcessorInputs`, :class:`ProcessorOutput`, :class:`ReplyResult`, swapped on the ports that carried the
 functional types), and adds the wires W-54 and W-55. W-25 and W-26 lose their coupling: with an execute they
 exist even where C-K3 and C-K4's binding are null. CL-5 joins ``listing evaluation``, a block of the closed loop
-and not of the step, to ``reply``: it is a :class:`~functional.influence.Link` (:data:`LINKS`), as CL-3 and CL-4
-are, and ``reply.listing`` is the step's one input fed from outside it (:data:`LOOP_FED`, FR-48's third case).
+and not of the resolve, to ``reply``: it is a :class:`~functional.influence.Link` (:data:`LINKS`), as CL-3 and CL-4
+are, and ``reply.listing`` is the resolve's one input fed from outside it (:data:`LOOP_FED`, FR-48's third case).
 
 FA-1's "listing's rows widened" has no separate type: the rows are covered by :class:`Listing`. Section 5.3's
 tables gain N-15's port ``processed`` (:data:`NODES`) and three arc templates (:data:`ARCS`, 61 to 63).
@@ -66,7 +66,7 @@ WIDENED = {
 """Each widened functional type and the subtype that replaces it on the ports."""
 
 TYPES = tuple(WIDENED.get(t, t) for t in byoo.TYPES) + (Processed, Listing)
-"""The types of the step's ports: the functional ones with the widened swapped in, then the two new."""
+"""The types of the resolve's ports: the functional ones with the widened swapped in, then the two new."""
 
 # The blocks: the same twenty, by name, with FA-1's ports.
 
@@ -112,7 +112,7 @@ WIRES = MappingProxyType(
         "W-55": Wire(*_end("loss evaluation.processed"), *_end("raise events.processed")),
     }
 )
-"""The wires inside the step by spec id: the functional ones, W-25 and W-26 uncoupled, and W-54 and W-55."""
+"""The wires inside the resolve by spec id: the functional ones, W-25 and W-26 uncoupled, and W-54 and W-55."""
 
 CROSS = MappingProxyType(
     {
@@ -126,7 +126,7 @@ CROSS = MappingProxyType(
         for k, w in byoo.CROSS.items()
     }
 )
-"""The six cross-step wires, rebuilt on the new blocks."""
+"""The six cross-resolve wires, rebuilt on the new blocks."""
 
 RESOLVE = Resolve(
     "byoo with execute",
@@ -136,7 +136,7 @@ RESOLVE = Resolve(
     byoo.RESOLVE.declared,
     byoo.COUPLINGS,
 )
-"""The FA-1 step: byoo's step with an execute declared, which is the whole of FA-1's amendment."""
+"""The FA-1 resolve: byoo's resolve with an execute declared, which is the whole of FA-1's amendment."""
 
 # CL-5 and the loop.
 
@@ -179,7 +179,7 @@ ARCS = (
 """The 63 arc templates: section 5.3's 61, W-55 a path of N-15 to N-22, and N-15 to N-26 (W-54), N-5 to N-26 (CL-5)."""
 
 LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
-"""The input ports the step alone leaves unfed because the closed loop feeds them (CL-5): FR-48's third case."""
+"""The input ports the resolve alone leaves unfed because the closed loop feeds them (CL-5): FR-48's third case."""
 
 # The worked fillings.
 
@@ -188,15 +188,15 @@ LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
 # The body duplicates functional's Binding.reduce, differing only in the LOOP_FED test, and deliberately: functional
 # is not edited at this level. A test reduces both and holds them to agree but for the loop-fed ports.
 class LoopBinding(Binding):
-    """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the step alone null-fills them."""
+    """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the resolve alone null-fills them."""
 
     def reduce(self) -> Resolve:
         """Reduce as :meth:`functional.model.Binding.reduce`, with the loop-fed ports allowed unfed.
 
         Returns
         -------
-        Step
-            The reduced step.
+        Resolve
+            The reduced resolve.
 
         Raises
         ------
@@ -230,7 +230,7 @@ def full() -> LoopBinding:
     Returns
     -------
     LoopBinding
-        Its binding, whose reduced step is :data:`STEP`.
+        Its binding, whose reduced resolve is :data:`RESOLVE`.
     """
     return LoopBinding(Filling(RESOLVE, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
 

@@ -1,7 +1,7 @@
 """R-2 and R-3 for the game example (WP14d-U7c): the reduced work queue gives the functional one's every value.
 
 ``logical.examples.game`` is declarations and slot content only. The scripts of the functional game tests are
-replayed through both bindings, each on the evaluator, and at every step every port the functional step has
+replayed through both bindings, each on the evaluator, and at every resolve every port the functional resolve has
 must hold the same value, except ``loss inputs.queries``, whose form is the base's (a mapping of each loss's
 inputs by case, where the functional example's is its own ``stages`` and ``defects``); the oracles of the
 reduced example read that form, and the functional oracles stay as they are. The ports FA-1 adds are not
@@ -29,7 +29,7 @@ from logical.slots import fills_only_slots
 from support.hookup import drop, keep, own
 
 FA1_PORTS = {"loss evaluation.processed"}
-"""The ports the reduced step adds to the functional one's (FA-1)."""
+"""The ports the reduced resolve adds to the functional one's (FA-1)."""
 FORM_PORTS = {"loss inputs.queries"}
 """The port whose form differs: the base's loss inputs, against the functional example's own."""
 
@@ -175,7 +175,7 @@ def drive(f_old, f_new, moves, x0=None):
         x, vx = a.resolve(x, ask(*move, shock=shock))
         y, vy = b.resolve(y, ask(*move, shock=shock))
         assert x == y, n
-        same(vx, vy, f"step {n} {move}")
+        same(vx, vy, f"resolve {n} {move}")
     return x
 
 
@@ -228,7 +228,7 @@ def same_run(p, q):
     assert q.trajectory == p.trajectory and q.shocks == p.shocks and q.ages == p.ages
     assert len(q.resolves) == len(p.resolves)
     for n, (vx, vy) in enumerate(zip(p.resolves, q.resolves, strict=True)):
-        same(vx, vy, f"play step {n}")
+        same(vx, vy, f"play resolve {n}")
     assert q.floor.store == p.floor.store
 
 

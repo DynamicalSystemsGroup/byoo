@@ -32,7 +32,7 @@ STATE = m.CrossWire(APPLY, "now", CHECK, "was", name="state")
 
 def resolve(**kw):
     wires = (Wire(SENSE, "seen", CHECK, "seen"), Wire(CHECK, "v", APPLY, "v"))
-    return m.Resolve("step", (SENSE, CHECK, NOTE, APPLY), wires, **kw)
+    return m.Resolve("resolve", (SENSE, CHECK, NOTE, APPLY), wires, **kw)
 
 
 def test_a_wire_whose_types_differ_is_refused_when_built():
@@ -121,7 +121,9 @@ def test_a_fill_of_the_wrong_tier_is_refused():
     with pytest.raises(m.WrongTierError, match="'sense' is bound, not concrete"):
         m.Filling(resolve(), "letter", {"check": "rule", "sense": "inbox"})
     with pytest.raises(m.WrongTierError, match="'check' is concrete, not bound"):
-        m.Binding(m.Filling(resolve(), "letter", {"check": "rule"}), "demo", {"sense": 1, "check": 2})
+        m.Binding(
+            m.Filling(resolve(), "letter", {"check": "rule"}), "demo", {"sense": 1, "check": 2}
+        )
     with pytest.raises(m.DeclarationError, match="no block 'ghost'"):
         m.Filling(resolve(), "letter", {"check": "rule", "ghost": 1})
 
@@ -129,7 +131,7 @@ def test_a_fill_of_the_wrong_tier_is_refused():
 def test_a_cycle_inside_a_resolve_is_refused():
     wires = (Wire(CHECK, "v", APPLY, "v"), Wire(APPLY, "now", CHECK, "seen"))
     with pytest.raises(m.CycleError, match="check -> apply -> check"):
-        m.Resolve("step", (SENSE, CHECK, APPLY), wires)
+        m.Resolve("resolve", (SENSE, CHECK, APPLY), wires)
 
 
 def test_only_a_declared_cross_resolve_wire_may_close_the_loop():
@@ -160,9 +162,9 @@ def test_two_wires_into_one_input_port_are_refused():
 
 
 def test_a_resolve_refuses_an_outside_block_two_blocks_of_one_name_and_no_blocks():
-    with pytest.raises(m.DeclarationError, match="'apply' is not a block of step 'step'"):
-        m.Resolve("step", (SENSE, CHECK), (Wire(CHECK, "v", APPLY, "v"),))
+    with pytest.raises(m.DeclarationError, match="'apply' is not a block of resolve 'resolve'"):
+        m.Resolve("resolve", (SENSE, CHECK), (Wire(CHECK, "v", APPLY, "v"),))
     with pytest.raises(m.DeclarationError, match="two blocks named 'sense'"):
-        m.Resolve("step", (SENSE, SENSE))
+        m.Resolve("resolve", (SENSE, SENSE))
     with pytest.raises(m.DeclarationError, match="no blocks"):
-        m.Resolve("step", ())
+        m.Resolve("resolve", ())

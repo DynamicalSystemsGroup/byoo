@@ -352,7 +352,7 @@ class Letters:
         return {"payloads": tuple(out)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's step: a method per concrete block, nothing null."""
+        """The class's filling of byoo's resolve: a method per concrete block, nothing null."""
         slots = [s.name for s in b.RESOLVE.of_tier(Tier.CONCRETE)]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
         return Filling(b.RESOLVE, "letters of support", fills)

@@ -1,7 +1,7 @@
 """The expected-loss execute (WP14d-U8b; T-16 and R-9 of ``notes/mission-2/logical/FA-1.md``).
 
 ``logical.processors.expected_loss`` is the base processor of FA-1 item 3, filled by the metric: for one
-candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the step computes
+candidate action or several (considering alternatives) it returns each one's L-hat and Delta, as the resolve computes
 them where a rule is declared for the action and by spec 2.3's formula otherwise. A class declares the execute
 ``consider`` (``processors.consider``) and the hooks default to it. The class is the reduced work queue
 (``logical.examples.game``) with the execute added by ``dataclasses.replace``; the instance is the functional
@@ -133,7 +133,7 @@ def test_logical_fa1_a_single_act_as_the_candidates_is_one_candidate():
     assert [f.act for f in processed(v).findings] == [SUBMIT_C1]
 
 
-# equal to the step's own estimate where a rule is declared
+# equal to the resolve's own estimate where a rule is declared
 
 
 @pytest.mark.parametrize("act", [SUBMIT_C1, TAKE_C2, FIX_C1, Act("fix", "c1", {"defects": 0})])
@@ -145,8 +145,8 @@ def test_logical_fa1_the_estimate_equals_the_resolves_own_when_a_rule_is_declare
     assert resolve_estimate is not None  # a rule is declared for it
     _, v = consider(ev, x, act)
     (found,) = processed(v).findings
-    assert found.value == resolve_estimate  # L-hat, Delta and the reads: the step's, whole
-    # and the ruling is the rule check's: permit where the step permitted, the refusal's kind otherwise
+    assert found.value == resolve_estimate  # L-hat, Delta and the reads: the resolve's, whole
+    # and the ruling is the rule check's: permit where the resolve permitted, the refusal's kind otherwise
     verdict = own["rule check.verdict"]
     assert (found.ruling.status, found.ruling.kinds) == (verdict.status, verdict.kinds)
 
@@ -154,7 +154,7 @@ def test_logical_fa1_the_estimate_equals_the_resolves_own_when_a_rule_is_declare
 def test_logical_fa1_the_estimate_equals_the_resolves_own_on_a_state_with_outside_change():
     _, _, _, ev = machine()
     x = at_what_if(ev)
-    # the outside change: the world edited directly (not by a step), c1 gets defects and a bumped token
+    # the outside change: the world edited directly (not by a resolve), c1 gets defects and a bumped token
     world = dict(x["world"])
     _, token = world[("c1", "defects")]
     world[("c1", "defects")] = (3, token + 1)
@@ -182,7 +182,7 @@ def test_logical_fa1_without_a_rule_the_estimate_follows_the_formula_of_spec_2_3
     _, own = ev.resolve(x, g.ask("ana", SUBMIT_C1))
     assert (
         own["loss evaluation.estimate"] is None
-    )  # the step computes none for an action under no rule
+    )  # the resolve computes none for an action under no rule
     asked = (SUBMIT_C1, TAKE_C2, FIX_C1)
     _, v = consider(ev, x, *asked)
     for found, act in zip(processed(v).findings, asked, strict=True):
@@ -264,7 +264,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     assert processed(v) == v["loss evaluation.processed"]  # W-54: the value reaches reply
     assert (
         v["loss evaluation.estimate"] is None
-    )  # no estimate on W-24's port: the step computes none
+    )  # no estimate on W-24's port: the resolve computes none
     assert v["loss evaluation.losses"] is None
     (decision,) = [z for z in floor.store if z.env.kind == "decision"]
     assert decision.payload["processed"] == processed(
@@ -306,7 +306,7 @@ def analysis(seed: int) -> dict[str, object]:
     diagnosis = g.diagnose(run)
     return {
         "seed": seed,
-        "steps": len(run.resolves),
+        "resolves": len(run.resolves),
         "measured": tuple(g.measured(floor.store)),
         "residuals": tuple(w.residual for w in g.windows(floor.store)),
         "failed": diagnosis.failed,
@@ -346,7 +346,7 @@ def test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_di
         _, v = run(ev, g.x0(), "simulate", seed=seed)
         (found,) = processed(v).findings
         assert found.value == analysis(seed)
-        assert found.value["measured"] and found.value["steps"] > 1
+        assert found.value["measured"] and found.value["resolves"] > 1
     assert analysis(0) != analysis(1)  # the two seeds are two runs
 
 
@@ -396,7 +396,7 @@ def test_logical_fa1_a_case_less_job_is_collected_only_case_less_and_a_cased_job
 
 
 def collected(ev, x, params):
-    """What the public step answers a collect: the refusal, or the one finding's value (never an exception)."""
+    """What the public resolve answers a collect: the refusal, or the one finding's value (never an exception)."""
     _, v = ev.resolve(x, g.ask("ana", Act("collect", None, params)))
     reply = v["reply.result"]
     if getattr(reply, "processed", None) is None:
@@ -450,7 +450,7 @@ def test_logical_fa1_the_battery_is_the_same_direct_or_through_a_later_execute()
 
 
 def strip(x):
-    """The state but for the step index: the world, the positions and the values of y."""
+    """The state but for the resolve index: the world, the positions and the values of y."""
     y = x["held"].y
     return x["world"], dict(x["held"].sigma), None if y is None else y[0]
 

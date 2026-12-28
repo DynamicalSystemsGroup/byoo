@@ -1,4 +1,4 @@
-"""scripts/check.sh takes two flags, --full and --checks; the SCAT flags and their steps are gone (WP18-U4).
+"""scripts/check.sh takes two flags, --full and --checks; the SCAT flags and their resolves are gone (WP18-U4).
 
 The first mission's SCAT tier (--scat, the --scat-judge test hook, the baseline judge) went with
 packages/scat-tools and baselines/. What stays is refused loudly: a removed flag exits 2 with the usage
@@ -19,7 +19,7 @@ USAGE = "usage: scripts/check.sh [--full|--checks]"
 
 
 def run_refused(*args):
-    """Run check.sh with `args`, which it must refuse at once; fail if it starts running the steps."""
+    """Run check.sh with `args`, which it must refuse at once; fail if it starts running the resolves."""
     proc = subprocess.Popen(
         [str(CHECK), *args],
         cwd=ROOT,
@@ -33,7 +33,7 @@ def run_refused(*args):
     except subprocess.TimeoutExpired:
         os.killpg(proc.pid, signal.SIGKILL)
         proc.communicate()
-        pytest.fail(f"check.sh {' '.join(args)} was not refused: it ran the steps")
+        pytest.fail(f"check.sh {' '.join(args)} was not refused: it ran the resolves")
     return proc.returncode, out, err
 
 

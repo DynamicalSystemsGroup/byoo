@@ -84,7 +84,9 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
 def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
     run = floor()
     before = run.plant.snapshot()
-    worse = run.resolve("ana", "fix", "c2", {"defects": 5})  # c2 has one: five defects raise the loss
+    worse = run.resolve(
+        "ana", "fix", "c2", {"defects": 5}
+    )  # c2 has one: five defects raise the loss
     assert kit.refusals(worse) == (("rule check", ("improvement rule broken",), ("fix",)),)
     nu = lg.LAMBDA
     delta = worse["loss evaluation.estimate"].delta

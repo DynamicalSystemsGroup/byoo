@@ -2,7 +2,7 @@
 
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
-every step every port the functional step has must hold the same value; so must the world, the held state, the
+every resolve every port the functional resolve has must hold the same value; so must the world, the held state, the
 persisted entries and the logging stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
 rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale landing.
 """
@@ -108,7 +108,7 @@ VARIANTS = {
     "rule on open, inform only": {"rules": {"open": "inform only"}},
 }
 FA1_PORTS = {"loss evaluation.processed"}
-"""The ports the reduced step adds to the functional one's (FA-1); every other port is compared."""
+"""The ports the reduced resolve adds to the functional one's (FA-1); every other port is compared."""
 ORACLES = {
     "negative count": (lambda cases: -3, lambda cases: 0),
     "unreadable count": (lambda cases: 0, lambda cases: "n/a"),
@@ -156,7 +156,7 @@ def drive(ob, nb, moves, x0=X0):
         x, vx = a.resolve(x, ask(*move, shock=shock))
         y, vy = b.resolve(y, ask(*move, shock=shock))
         assert x == y, n
-        same(vx, vy, f"step {n} {move}")
+        same(vx, vy, f"resolve {n} {move}")
     return x
 
 
@@ -190,7 +190,7 @@ def test_malformed_oracle_outputs_refuse_the_same_way(name):
 
 
 def late(ob, nb, x, move, other):
-    """A step whose checks run on ``x`` and whose landing sees ``other`` (a landing in between)."""
+    """A resolve whose checks run on ``x`` and whose landing sees ``other`` (a landing in between)."""
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     _, vx = a.resolve(x, ask(*move), late=other)
     _, vy = b.resolve(x, ask(*move), late=other)

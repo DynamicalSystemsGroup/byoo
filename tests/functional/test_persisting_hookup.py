@@ -1,6 +1,6 @@
 """The persisting hookup is bound or not: no setting turns it on or off in the functional specification.
 
-``verbose persistence`` is a droppable block of the step, and its binding is optional (a callable, or None:
+``verbose persistence`` is a droppable block of the resolve, and its binding is optional (a callable, or None:
 no persisting hookup bound). A caller binds the hookup or leaves it unbound with
 :func:`support.hookup.with_persisting_hookup`. Each example's default is what it was. That no instance has a
 field, and no class constructor an argument, for the old setting is the check of one binding's

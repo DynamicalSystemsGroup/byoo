@@ -1,6 +1,6 @@
-"""byoo's base at run time (WP14c, D-5): the values its step carries, their predicates, decide and reply.
+"""byoo's base at run time (WP14c, D-5): the values its resolve carries, their predicates, decide and reply.
 
-:mod:`functional.evaluate` is generic; this module gives it what byoo's step needs to run, for every
+:mod:`functional.evaluate` is generic; this module gives it what byoo's resolve needs to run, for every
 class. Each data type of :mod:`functional.byoo` has a run-time form and a predicate
 (:data:`CONFORMS`), each null filling's words a value (:data:`CONSTANTS`), and the two abstract
 blocks, decide and reply, the base's fills. :data:`BASE` passes all three to the evaluator. ``None``
@@ -77,7 +77,7 @@ class Pos:
 @dataclass(frozen=True)
 class Read:
     """An observed value with its record's token, its source and its time (spec 1.1): the system the
-    adapter read it from, and the index n of the step that read it."""
+    adapter read it from, and the index n of the resolve that read it."""
 
     value: object
     token: int
@@ -141,7 +141,7 @@ class Refusal:
 
 @dataclass(frozen=True)
 class Shock:
-    """A step's disturbances: outside change to records, and the systems' disposition."""
+    """A resolve's disturbances: outside change to records, and the systems' disposition."""
 
     change: Mapping[tuple[str, str], object] = field(default_factory=dict)
     disposition: str = "answer"
@@ -353,7 +353,7 @@ CONFORMS = {
     b.Held: _is(HeldState), b.Answer: _is(Outcome, none=True), b.Result: _is(Reply),
     b.Events: _all(Event), b.Payloads: _is(tuple), b.Entries: _all(Entry),
 }  # fmt: skip
-"""A predicate per data type of byoo's step."""
+"""A predicate per data type of byoo's resolve."""
 
 CONSTANTS = {"{none}": frozenset({"none"}), "permit": PERMIT, "no query": (), "none": None}
 CONSTANTS["the empty family"] = ()
@@ -398,4 +398,4 @@ def reply(i: Mapping[str, object]) -> dict[str, object]:
 
 
 BASE = {"base": {"decide": decide, "reply": reply}, "constants": CONSTANTS, "conforms": CONFORMS}
-"""The keyword arguments :func:`functional.evaluate.run` takes for byoo's step."""
+"""The keyword arguments :func:`functional.evaluate.run` takes for byoo's resolve."""

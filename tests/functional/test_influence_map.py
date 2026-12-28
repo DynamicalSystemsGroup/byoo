@@ -1,4 +1,4 @@
-"""The influence diagram maps onto the step DAG: section 5 of the spec and its Proposition 4 (R-9).
+"""The influence diagram maps onto the resolve DAG: section 5 of the spec and its Proposition 4 (R-9).
 
 The node, arc and closed-loop tables are read from ``spec.md`` and compared row by row with
 ``functional.influence``, so a transcription slip fails. Each clause of Proposition 4 has a test,
@@ -151,7 +151,7 @@ CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
 
 
 def _kept(binding: Binding) -> set[str]:
-    """The ids of the step's wires that survive a class's reduction."""
+    """The ids of the resolve's wires that survive a class's reduction."""
     resolve = binding.reduce()
     return {k for k, w in RESOLVE_WIRES.items() if w in (*resolve.wires, *resolve.cross)}
 

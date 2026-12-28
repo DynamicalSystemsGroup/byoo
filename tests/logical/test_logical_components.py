@@ -1,8 +1,8 @@
 """The board's base components, proved on the minimal example (WP14d-U6b): R-2 and R-3 on that example.
 
 The reduced class (``logical.examples.minimal``) is declarations and slot content only. Driven through the same
-scripted requests as ``functional.examples.minimal`` it gives, at every step, the same value on every port
-the functional step has: decisions, writes, events and persisted entries.
+scripted requests as ``functional.examples.minimal`` it gives, at every resolve, the same value on every port
+the functional resolve has: decisions, writes, events and persisted entries.
 """
 
 from __future__ import annotations
@@ -102,7 +102,7 @@ def pair(bind=keep, **kw):
 
 
 def drive(old_binding, new_binding, moves):
-    """Both evaluators over the same moves; every port the functional step has is compared."""
+    """Both evaluators over the same moves; every port the functional resolve has is compared."""
     a = Evaluator(old_binding, **BASE_OLD)
     b = Evaluator(new_binding, **BASE)
     x = y = X0
