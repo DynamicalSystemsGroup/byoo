@@ -112,7 +112,7 @@ def bind(
     actuators: object,
     custodian: components.Custodian,
     *,
-    oracles: Fill | None = None,
+    oracle_calls: Fill | None = None,
     afforded: Callable[[ex.Act], bool] | None = None,
 ) -> Bound:
     """The class's declarations bound to a world: the board with its sensors, actuators and custodian.
@@ -141,7 +141,7 @@ def bind(
         decl,
         sensors=observation(decl, sensors, afforded),
         actuators=actuators.actuate,  # type: ignore[attr-defined]
-        oracles=oracles,
+        oracle_calls=oracle_calls,
         custodian=custodian,
     )
     return Bound(b.filling, b.by, b.binds, decl=b.decl)

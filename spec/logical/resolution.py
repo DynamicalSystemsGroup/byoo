@@ -264,6 +264,6 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
         parts, cut = ("role", "logging"), ("C-K3", "C-K4", *null_couplings)
     else:
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
-        binds["measure calls"] = NullFill("the empty family")
+        binds["oracle calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "logging"), null_couplings
     return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal instance", binds)

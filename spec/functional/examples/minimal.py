@@ -271,6 +271,6 @@ class Desk:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"measure calls": NullFill("the empty family"), "logging pipeline": None}
+        binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

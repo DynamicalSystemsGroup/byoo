@@ -336,7 +336,7 @@ class Floor:
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
         return out | {"reports": ()}  # the adapters report no outside change
 
-    def measure_calls(self, i: Mapping) -> dict:
+    def oracle_calls(self, i: Mapping) -> dict:
         if (q := i["queries"]) is None:
             return {"raw": None}
         here, asif, reads = q
@@ -377,7 +377,7 @@ class Floor:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"measure calls": self.measure_calls, "logging pipeline": None}
+        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 

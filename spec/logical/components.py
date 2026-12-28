@@ -121,11 +121,11 @@ class Raw(NamedTuple):
     reads: Mapping
 
 
-def measure_calls(
+def oracle_calls(
     measures: tuple[Callable[[Mapping], object], ...],
     processes: Mapping[str, Callable[[oracles.Scoped], tuple]] | None = None,
 ) -> Fill:
-    """The measure calls' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
+    """The oracle calls' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
 
     ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
@@ -146,6 +146,9 @@ def measure_calls(
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
     return fill
+
+
+_oracle_calls = oracle_calls  # ``board``'s parameter of the same name hides the function inside it
 
 
 def intake(d: GameDeclaration) -> Fill:
@@ -453,7 +456,7 @@ def board(
     *,
     sensors: Fill,
     actuators: Fill,
-    oracles: Fill | None = None,
+    oracle_calls: Fill | None = None,
     custodian: Custodian,
 ) -> Declared:
     """The binding of a class's declarations and an instance's bound slots: the class wires nothing.
@@ -464,8 +467,8 @@ def board(
         The class's declarations.
     sensors, actuators
         observation's and actuate's fillings.
-    oracles
-        Measure calls' filling (see :func:`measure_calls`); none with the metric part null.
+    oracle_calls
+        Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
         The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
 
@@ -485,8 +488,8 @@ def board(
         "disturbance input": "the world and the systems",
     }
     binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
-    binds["measure calls"] = oracles or (
-        measure_calls(()) if d.has_executes else NullFill("the empty family")
+    binds["oracle calls"] = oracle_calls or (
+        _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}
     return Declared(filling(d), f"{d.name} instance", binds, d)

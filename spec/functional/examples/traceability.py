@@ -450,7 +450,7 @@ class Office:
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}
 
-    def measure_calls(self, i: Mapping) -> dict:
+    def oracle_calls(self, i: Mapping) -> dict:
         q = i["queries"]
         if q is None:
             return {"raw": None}
@@ -498,6 +498,6 @@ class Office:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"measure calls": self.measure_calls, "logging pipeline": self.logging_pipeline}
+        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None
         return Binding(self.trace.filling(), "office", binds)

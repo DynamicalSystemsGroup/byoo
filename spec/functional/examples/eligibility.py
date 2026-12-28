@@ -420,7 +420,7 @@ class Board:
         out |= {"reports": ()}  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
 
-    def measure_calls(self, i: Mapping) -> dict:
+    def oracle_calls(self, i: Mapping) -> dict:
         q = i["queries"]
         if q is None:
             return {"raw": None}
@@ -461,6 +461,6 @@ class Board:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"measure calls": self.measure_calls, "logging pipeline": None}
+        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

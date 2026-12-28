@@ -153,6 +153,6 @@ def board(office: Office, decl: GameDeclaration) -> components.LoopBinding:
         decl,
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
-        oracles=components.measure_calls(office.measures),
+        oracle_calls=components.oracle_calls(office.measures),
         custodian=components.Custodian(office.identify, office.persist, office.logging_pipeline),
     )

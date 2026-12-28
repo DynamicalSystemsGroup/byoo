@@ -18,13 +18,13 @@ body instead of declaring what the base components compute from:
 - no nested function, and no lambda unless it is a direct argument of a declaration constructor;
 - the arguments of a call that binds slots (``board``, ``Custodian``) are references to the instance (a parameter
   of the enclosing function, or a local built from them) or to imported objects, or calls on them, and never a
-  module-level function, lambda or table; ``measure_calls`` alone takes the example's own measure functions. No
+  module-level function, lambda or table; ``oracle_calls`` alone takes the example's own measure functions. No
   ``*`` or ``**`` splat goes into a binding call;
 - a function that assembles (calls ``GameDeclaration`` or ``board``) is only ever called; any other module-level
   function is only ever placed (never called, never aliased, never read through a name), as follows:
 - every module-level function either appears only as an argument of a declaration constructor (``Action``,
   ``Condition``, ``Loss``, ``Rule``, ``EventKind``, ``GameDeclaration``, ``Metric``, ``Roles``, ``LogRule``) or of a
-  call that binds slots (``board``, ``Custodian``, ``measure_calls``), or inside a module-level table (dict,
+  call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
   tuple, list or set of names), or is an assembly function, one that itself calls ``GameDeclaration`` or ``board``.
   A function that is none of these is a block body, or a helper a block body might hide behind.
 
@@ -60,7 +60,7 @@ ALLOWED_NAMES = {
 }
 MODULE_ATTRS = {
     "functional.base": frozenset({"Belief", "Event"}),
-    "logical.components": frozenset({"Custodian", "LoopBinding", "board", "measure_calls"}),
+    "logical.components": frozenset({"Custodian", "LoopBinding", "board", "oracle_calls"}),
     "logical.declarations": frozenset(),
     "logical.oracles": frozenset({"consider"}),
 }
@@ -94,7 +94,7 @@ DECLARING = frozenset(
         "LogRule",
     }
 )
-BINDING = frozenset({"board", "Custodian", "measure_calls"})
+BINDING = frozenset({"board", "Custodian", "oracle_calls"})
 ASSEMBLING = frozenset({"GameDeclaration", "board"})
 TABLE = (ast.Dict, ast.Tuple, ast.List, ast.Set, ast.Starred)
 ASSIGNING = (ast.Assign, ast.AnnAssign, ast.AugAssign)
@@ -278,7 +278,7 @@ def fills_only_slots(source: str) -> list[str]:
 
     def instance_only(node: ast.AST, where: ast.Call, scope: set[str]) -> None:
         """Every name under a binding call's argument is the instance's, an import, or builds from them."""
-        if isinstance(node, ast.Call) and _called(node) == "measure_calls":
+        if isinstance(node, ast.Call) and _called(node) == "oracle_calls":
             for a in (*node.args, *(k.value for k in node.keywords)):
                 splat(a, node)
             return  # the measures are the example's own functions
@@ -302,7 +302,7 @@ def fills_only_slots(source: str) -> list[str]:
                 at(k, f"a ** splat into {_called(node)}")
         for a in (*node.args, *(k.value for k in node.keywords)):
             splat(a, node)
-            if _called(node) != "measure_calls":
+            if _called(node) != "oracle_calls":
                 instance_only(a, node, scope)
     refs: dict[str, list[ast.Name]] = {n: [] for n in funcs}
     for node in ast.walk(tree):

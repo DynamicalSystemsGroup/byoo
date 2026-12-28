@@ -8,7 +8,7 @@ Hook     Fixes                                              Computed by
 ======== ================================================== =========================================
 when     the stage, affordance, grants and guards           the existing checks (``at``, ``guards``, Gamma)
 scope    what the oracle is given                        loss inputs: :class:`Context` to :class:`Scoped`
-process  the oracle's run                                   measure calls: a bound slot, ``Scoped`` to output
+process  the oracle's run                                   oracle calls: a bound slot, ``Scoped`` to output
 interpret the output in context                             loss evaluation: :class:`OracleRaw` to ``processed``
 ======== ================================================== =========================================
 
@@ -238,7 +238,7 @@ def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
 
 
 def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
-    """process: the metric's measures ell_i on each item's inputs, now and as if (measure calls)."""
+    """process: the metric's measures ell_i on each item's inputs, now and as if (oracle calls)."""
 
     def ell(given: tuple) -> tuple:
         return tuple(f(v) for f, v in zip(measures, given, strict=True))
@@ -392,7 +392,7 @@ def execute(
     """An execute of a class's own: its hooks (scope and interpret) and its latency, declared with it.
 
     The process hook is bound: the instance's ``processes`` entry for ``name`` in
-    :func:`logical.components.measure_calls`.
+    :func:`logical.components.oracle_calls`.
     """
     return Action(
         name,

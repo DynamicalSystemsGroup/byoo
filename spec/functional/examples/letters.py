@@ -431,7 +431,7 @@ class Office:
         out |= {"reports": ()}  # the adapters report no outside change
         return out | {"last": held.y}  # idx(y) and, under C-K4's condition read, y's values
 
-    def measure_calls(self, i: Mapping) -> dict:
+    def oracle_calls(self, i: Mapping) -> dict:
         q = i["queries"]
         if q is None:
             return {"raw": None}
@@ -478,6 +478,6 @@ class Office:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"measure calls": self.measure_calls, "logging pipeline": self.logging_pipeline}
+        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

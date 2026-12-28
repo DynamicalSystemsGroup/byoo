@@ -101,8 +101,8 @@ engine(
 )
 engine("b-loss-inputs", "loss inputs")
 row(
-    "b-measure-calls",
-    "measure calls",
+    "b-oracle-calls",
+    "oracle calls",
     "block",
     "via",
     "core",
