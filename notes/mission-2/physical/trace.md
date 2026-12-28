@@ -28,8 +28,8 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-7` | spec 7.3 row 7: the partition of the measurement's and refusal's events | settled | PD-4 | the `no-case` partition by date, `date=<UTC date>/no-case/` |
 | `7.3-row-8` | spec 7.3 row 8: the transport of a class's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
 | `7.3-row-9` | spec 7.3 row 9: the wire format and encoding of each wire's type | settled | PD-2 | stdlib `json` codec over a tagged layer for the 19 types that cross; PD-1 carries them in the envelope |
-| `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observe and actuate |
-| `7.3-row-11` | spec 7.3 row 11: observe's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
+| `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observation and actuate |
+| `7.3-row-11` | spec 7.3 row 11: observation's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
 | `7.3-row-12` | spec 7.3 row 12: the source of the metric's version | settled-logical | boundaries.md | the metric vector declares its own version; refusing an undeclared one is K-5, traced separately |
 | `7.3-row-13` | spec 7.3 row 13: the reduced resolution is the class with its instance's settings | settled-logical | boundaries.md | the class with the binding's settings; no physical content |
 | `7.3-row-14` | spec 7.3 row 14: how the surface gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
@@ -100,7 +100,7 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `d8-issuer-in-who` | PD-7, PD-3 | issuer | the issuer becomes a first-class field of `Who`; today it rides in `Who.subject` as `<iss>#<sub>` |
 | `d8-missing-token-in-trail` | PD-1, PD-7 | 401 | an absent token over HTTP is a bare 401 outside the trail, a gap against C-B5.2 and C-P4.1 |
 | `d8-count-script-exclusion` | PD-6, PD-7, PD-8 | count-script or count_core | `scripts/count_core.py` excludes the modules of an extra from the R-12 count (the chief engineer's call) |
-| `d8-listing-mode-flag` | PD-6 | listing-mode | an explicit listing-mode flag through `listing._reading`, `binding.observe` and an adapter's sensor, the alternative to the `apart` copy |
+| `d8-listing-mode-flag` | PD-6 | listing-mode | an explicit listing-mode flag through `listing._reading`, `binding.observation` and an adapter's sensor, the alternative to the `apart` copy |
 | `d8-clock-volatile` | PD-6 | volatile | `ClockSensor` gains a `volatile` attribute |
 | `d8-k2-startup-guard-reading` | PD-5 | K-2 | K-2 is read as: no check reads a store; the startup guard comparing the log's `last_n()` with the held `n` is not a check |
 | `d8-jobs-release-hook` | PD-5 | release | a `release(handle)` hook on `Jobs`, called for each expired job |
@@ -130,7 +130,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `map:b-intake` | intake |
 | `map:b-identify` | identify |
 | `map:b-role-assignment` | role assignment |
-| `map:b-observe` | observe |
+| `map:b-observation` | observation |
 | `map:b-role-check` | role check |
 | `map:b-state-check` | state check |
 | `map:b-loss-inputs` | loss inputs |
@@ -242,9 +242,9 @@ trace:
     source: 'spec 7.3 row 10: the form of World, a handle'
     disposition: settled
     pd: PD-6
-    reason: the adapters are the handle; the read contract keeps the dereference to observe and actuate
+    reason: the adapters are the handle; the read contract keeps the dereference to observation and actuate
   - id: 7.3-row-11
-    source: 'spec 7.3 row 11: observe''s read set; batching and caching'
+    source: 'spec 7.3 row 11: observation''s read set; batching and caching'
     disposition: settled
     pd: PD-6
     reason: batched read per adapter under the read contract; the held-state side is PD-5's batched read
@@ -591,7 +591,7 @@ trace:
     origin:
     - PD-6
     subject: listing-mode
-    what: an explicit listing-mode flag through `listing._reading`, `binding.observe` and an adapter's sensor, the alternative to the `apart` copy
+    what: an explicit listing-mode flag through `listing._reading`, `binding.observation` and an adapter's sensor, the alternative to the `apart` copy
   - id: d8-clock-volatile
     origin:
     - PD-6
@@ -731,11 +731,11 @@ trace:
     logical: role assignment
     traces:
     - role assignment
-  - id: map:b-observe
+  - id: map:b-observation
     pd: PD-6
-    logical: observe
+    logical: observation
     traces:
-    - observe
+    - observation
   - id: map:b-role-check
     pd: PD-7
     logical: role check

@@ -167,7 +167,7 @@ The second stage keeps the proposals whose estimate passes the rule, where one i
 | Object | Type | Tier | Source |
 |---|---|---|---|
 | $U^{\circ}$ | $X_D \to 2^{\mathcal U}$ | abstract | CON-10; 10:05 |
-| $\mathrm{Aff}_S$ | the systems' affordance at the step, read through observe: on pairs $(a, p)$ with $a \in A$, $p \in P_a$, to $\mathbb B$ | bound | C-B5.12; C-B1.9 |
+| $\mathrm{Aff}_S$ | the systems' affordance at the step, read through observation: on pairs $(a, p)$ with $a \in A$, $p \in P_a$, to $\mathbb B$ | bound | C-B5.12; C-B1.9 |
 | $U_\alpha$; $U_P^{1}$, $U_P$ | protocol-admissible proposals, by role and the process's first stage; the process factor's two stages | abstract | CON-10; mission R-4, R-16 |
 | $\mathrm{Warn}$ | the SHOULD and SHOULD NOT guards that fail or cannot be determined, each with its kind | abstract | C-P2.5; C-K2.8 |
 | $\mathbb B$; $\mathbb B_?$ | $\{\top, \bot\}$; with cannot be determined | abstract | C-K2.8; CON-30 |
@@ -335,11 +335,11 @@ Section 2.2 gives each coupling's declarations and its null. Read as a dependenc
 | Coupling | The map, and what it reads of the other part | Fills | Adds | When null (DEP-7) |
 |---|---|---|---|---|
 | C-K1 role–process | $U_R$ reads names in $A \cup \mathrm{Pl} \cup \{a_y\}$ and the stage $\mathrm{stg}(\sigma_c)$ | role check | W-17 | $U_R(\alpha, \sigma) = \mathcal U$ for every verified $\alpha$ (DEP-4) |
-| C-K2 process–domain | $U_P^{1}$ reads $\hat\xi$ on $K_\varphi$; writes are named by $\mathrm{Wr}$ and bounded by $\mathrm{Sc}$ | state check; observe | W-19 | the state check reads no domain variable, and no action writes |
-| C-K3 domain–metric | $L$ reads $\hat\xi$ through $\beta_i$ | loss inputs; observe | W-26 | $L$ reads no domain variable |
+| C-K2 process–domain | $U_P^{1}$ reads $\hat\xi$ on $K_\varphi$; writes are named by $\mathrm{Wr}$ and bounded by $\mathrm{Sc}$ | state check; observation | W-19 | the state check reads no domain variable, and no action writes |
+| C-K3 domain–metric | $L$ reads $\hat\xi$ through $\beta_i$ | loss inputs; observation | W-26 | $L$ reads no domain variable |
 | C-K4 process–metric | $U_P$ reads $\Delta$ through $\mathrm{rule}$; $L$ reads $\sigma$ through $\beta_i$ (DEP-5); conditions read $\mathrm{idx}(y)$ and, where declared, the values in $y$ and whether each lies within its tolerance (DEP-6) | rule check; loss inputs; state check | W-29; W-25; W-20 | no estimate is gated; $L$ reads no position; no condition reads $y$ |
 | C-K5 process–logging | $T$ reads the kinds in $N_P$; $\mathrm{Log}$ reads $\sigma$ | logging rules | W-44 | no process event is named, and $\mathrm{Log}$ reads no position |
-| C-K6 domain–logging | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | logging rules; observe | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
+| C-K6 domain–logging | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | logging rules; observation | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
 
 C-K4's three reads are declared separately, and each wire exists only where its own declaration is non-empty. C-K2 is one declaration: W-19 is present exactly when C-K2 is declared, whether by $K_\varphi$, $\mathrm{Sc}$ or $\mathrm{Wr}$. W-53, which carries observe's reports of outside change to raise events, has no coupling: $E_D$ belongs to the domain, a required part, so it is in every class. Whether a domain event is logged stays C-K6's choice, through $N_D$. With a coupling null, the map that would read through it is constant in that argument. That dependence, and nothing else, is the cross term. Each coupling layered on adds one dependence and its wires (09:05).
 
@@ -379,7 +379,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 |---|---|---|---|---|
 | 1. Intake | intake | the draft; whether its case is held | yes | C-B5.6 |
 | 2. Identify | identify, role assignment | the credential, then the claims | yes | C-B5.2; C-B4 |
-| 3. Observe | observe | $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under a C-K4 condition read, exactly; $\hat\xi$, $\mathrm{Aff}_S$ and the outside changes they report, through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
+| 3. Observation | observation | $\sigma$ and $\mathrm{idx}(y)$, and $y$'s values under a C-K4 condition read, exactly; $\hat\xi$, $\mathrm{Aff}_S$ and the outside changes they report, through the adapters | does not refuse; what it cannot read reaches the state check as cannot be determined | C-B5.16; C-B1 |
 | 4. Two checks, in either order | role check; state check, the first stage | section 4.2 | no | C-B5.7, C-B5.8 |
 | 5. Estimate, the second stage | loss inputs, oracle calls, loss evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
 | 6. Decide | decide | every verdict; the measurement's losses | not a check | C-B5.11 |
@@ -409,7 +409,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | intake | Policy | concrete | `draft: Draft`; `held: Held` | `proposal: Proposal`; `verdict: Verdict` | the process's $A$ and $P_a$; the instance's held case ids $C$, read from Held | never null | CON-4, CON-9; C-B5.6 |
 | identify | Policy | bound | `credential: Credential`; `after: Verdict` | `actor: Actor`; `verdict: Verdict` | the instance's authority | never null: verification applies whatever the role policy | CON-12, CON-14; C-B4; C-B5.2 |
 | role assignment | Policy | concrete | `actor: Actor` | `roles: RoleSet` | the role policy's $\mu$ | null filling: every verified actor holds $\{\mathrm{none}\}$ | CON-11, CON-14; C-P5.2 |
-| observe | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
+| observation | Policy | bound | `proposal: Proposal`; `after: Verdict`; `held: Held`; `world: World` | `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance`; `reports: Reports` | the instance's adapters, reading the variables that $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ name, and reporting the outside changes they see | never null; with no coupling naming a variable, it observes none | CON-6, CON-8; C-B1; C-B5.16 |
 | role check | Policy | concrete | `proposal: Proposal`; `roles: RoleSet`; `positions: Positions` | `verdict: Verdict` | C-K1's $\Gamma$ | null filling: the constant permit for every verified actor, so $U_R(\alpha, \sigma) = \mathcal U$, even when $\rho(\alpha) = \varnothing$ (DEP-4) | CON-11, CON-13, CON-14; C-K1; C-B5.8 |
 | state check | Policy | concrete | `proposal: Proposal`; `positions: Positions`; `observation: Observation`; `last: Measured`; `afforded: Affordance` | `verdict: Verdict` | the process ($\mathrm{Aff}_P$, $\mathcal C$, $\mathrm{guard}$, $\mathrm{Pl}$, $\mathrm{cov}$); C-K2's $K_\varphi$, $\mathrm{Sc}$ and $\mathrm{Wr}$; C-K4's conditions on $y$, with the $\varepsilon_i$ they compare against | never null | CON-9, CON-10; C-P2; C-K2; C-B5.9, C-B5.12 |
 | loss inputs | Policy | concrete | `proposal: Proposal`; `after: Verdict`; `positions: Positions`; `observation: Observation` | `queries: OracleInputs` | $\beta_i$ (C-K3, C-K4); for $\tilde x$, $\tau_a$ and the write values $u$ declares (section 2.3) | null filling: no query | CON-15, CON-16; C-K3; C-K4 |
@@ -419,7 +419,7 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `losses: Losses` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
 | actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
 | advance | Mechanism | concrete | `decision: Decision`; `answer: Answer`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
-| raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `answer: Answer`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observe's reports | never null | CON-18, CON-20; C-B3 |
+| raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `answer: Answer`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
 | verbose persistence | ControlAction | bound | `events: Events` | `entries: Entries` | the instance's persisting hookup and $\mathcal S_\chi$ | dropped while no persisting hookup is bound | CON-21 |
 | logging rules | ControlAction | concrete | `events: Events`; `positions: Positions`; `observation: Observation` | `payloads: Payloads` | $N_B$ and $\mathrm{Log}$; $N_P$ (C-K5); $N_D$ (C-K6) | dropped with the logging policy | CON-19, CON-20; C-P4; C-K5; C-K6 |
 | logging pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the instance's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the logging policy | CON-19; C-B3 |
@@ -483,7 +483,7 @@ The wiring rules:
 | W-2 | `request.draft` | `intake.draft` | Draft | always |
 | W-3 | `intake.verdict` | `identify.after` | Verdict | always |
 | W-4 | `intake.verdict` | `decide.intake` | Verdict | always |
-| W-5 | `intake.proposal` | `observe.proposal` | Proposal | always |
+| W-5 | `intake.proposal` | `observation.proposal` | Proposal | always |
 | W-6 | `intake.proposal` | `role check.proposal` | Proposal | always |
 | W-7 | `intake.proposal` | `state check.proposal` | Proposal | always |
 | W-8 | `intake.proposal` | `loss inputs.proposal` | Proposal | always |
@@ -491,20 +491,20 @@ The wiring rules:
 | W-10 | `intake.proposal` | `decide.proposal` | Proposal | always |
 | W-11 | `identify.actor` | `role assignment.actor` | Actor | always |
 | W-12 | `identify.actor` | `raise events.actor` | Actor | always |
-| W-13 | `identify.verdict` | `observe.after` | Verdict | always |
+| W-13 | `identify.verdict` | `observation.after` | Verdict | always |
 | W-14 | `identify.verdict` | `decide.identity` | Verdict | always |
 | W-15 | `role assignment.roles` | `role check.roles` | RoleSet | always |
 | W-16 | `role assignment.roles` | `raise events.roles` | RoleSet | always |
-| W-17 | `observe.positions` | `role check.positions` | Positions | C-K1 |
-| W-18 | `observe.positions` | `state check.positions` | Positions | always |
-| W-19 | `observe.observation` | `state check.observation` | Observation | C-K2 |
-| W-20 | `observe.last` | `state check.last` | Measured | C-K4, a condition on $y$ |
-| W-21 | `observe.afforded` | `state check.afforded` | Affordance | always |
+| W-17 | `observation.positions` | `role check.positions` | Positions | C-K1 |
+| W-18 | `observation.positions` | `state check.positions` | Positions | always |
+| W-19 | `observation.observation` | `state check.observation` | Observation | C-K2 |
+| W-20 | `observation.last` | `state check.last` | Measured | C-K4, a condition on $y$ |
+| W-21 | `observation.afforded` | `state check.afforded` | Affordance | always |
 | W-22 | `role check.verdict` | `decide.role` | Verdict | always |
 | W-23 | `state check.verdict` | `decide.state` | Verdict | always |
 | W-24 | `state check.verdict` | `loss inputs.after` | Verdict | always |
-| W-25 | `observe.positions` | `loss inputs.positions` | Positions | C-K4, a binding to $\sigma$ |
-| W-26 | `observe.observation` | `loss inputs.observation` | Observation | C-K3 |
+| W-25 | `observation.positions` | `loss inputs.positions` | Positions | C-K4, a binding to $\sigma$ |
+| W-26 | `observation.observation` | `loss inputs.observation` | Observation | C-K3 |
 | W-27 | `loss inputs.queries` | `oracle calls.queries` | OracleInputs | always |
 | W-28 | `oracle calls.raw` | `loss evaluation.raw` | RawLosses | always |
 | W-29 | `loss evaluation.estimate` | `rule check.estimate` | Estimate | C-K4, a rule |
@@ -522,10 +522,10 @@ The wiring rules:
 | W-41 | `advance.held` | `raise events.held_after` | Held | always |
 | W-42 | `raise events.events` | `verbose persistence.events` | Events | with its target |
 | W-43 | `raise events.events` | `logging rules.events` | Events | with its target |
-| W-44 | `observe.positions` | `logging rules.positions` | Positions | C-K5 |
-| W-45 | `observe.observation` | `logging rules.observation` | Observation | C-K6 |
+| W-44 | `observation.positions` | `logging rules.positions` | Positions | C-K5 |
+| W-45 | `observation.observation` | `logging rules.observation` | Observation | C-K6 |
 | W-46 | `logging rules.payloads` | `logging pipeline.payloads` | Payloads | with its target |
-| W-53 | `observe.reports` | `raise events.reports` | Reports | always |
+| W-53 | `observation.reports` | `raise events.reports` | Reports | always |
 
 The step has 47 wires inside it: 36 in every class, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and three with a droppable target (W-42, W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. W-53 was added after section 4.4's cross-step wires were numbered, so it is numbered after them, though it lies inside the step. Every input port is fed, by a wire or by the constant of a folded block (section 4.2), except where a coupling is null, and the block's map is then constant in that input. An output port may have no wire.
 
@@ -533,10 +533,10 @@ The step has 47 wires inside it: 36 in every class, eight with a coupling (W-17,
 
 | Id | Name | Source port | Target port | Type |
 |---|---|---|---|---|
-| W-47 | world | `actuate.world` | `observe.world` | World |
+| W-47 | world | `actuate.world` | `observation.world` | World |
 | W-48 | world | `actuate.world` | `actuate.world` | World |
 | W-49 | held | `advance.held` | `intake.held` | Held |
-| W-50 | held | `advance.held` | `observe.held` | Held |
+| W-50 | held | `advance.held` | `observation.held` | Held |
 | W-51 | held | `advance.held` | `actuate.held` | Held |
 | W-52 | held | `advance.held` | `advance.held` | Held |
 
@@ -567,7 +567,7 @@ The measurement $a_y$ is a proposal like any other (section 2.3). It takes the s
 | intake | well formed; it names no case, so no case need be held |
 | identify, role assignment | as for any proposal |
 | role check | needs a grant of $a_y$ at $\varnothing$ or $\ast$ |
-| observe | reads the oracle inputs' variables, with their tokens; the affordance is $\top$, since it writes no system |
+| observation | reads the oracle inputs' variables, with their tokens; the affordance is $\top$, since it writes no system |
 | state check | permits: $a_y \in U_P^{1}(\hat x)$ always (section 1.5) |
 | loss inputs | queries on $\hat x$ only; no as-if belief |
 | oracle calls, loss evaluation | $L(\hat x)$ on `losses`, or malformed oracle output, or cannot be determined, which decide reports; none on `estimate` |
@@ -606,7 +606,7 @@ The minimal class declares only the domain, the process and C-K2 (section 2.1). 
 - null-filled, each with a constant output: role assignment ($\{\mathrm{none}\}$); role check (permit, for every verified actor); loss inputs, oracle calls and loss evaluation (none, since $m = 0$); rule check (permit);
 - removed: W-17, W-20, W-25, W-26 and W-29, the wires of the null couplings C-K1, C-K3 and C-K4; W-43 to W-46, with the dropped logging blocks; and W-42 while no persisting hookup is bound.
 
-No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced step: request, disturbance input, intake, identify, observe, state check, decide, actuate, advance, raise events and reply, with verbose persistence while a persisting hookup is bound. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-42 while a persisting hookup is bound, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
+No measurement exists, since $m = 0$. Folding the null-filled blocks into their constants, which their consumers take (section 4.2), gives the reduced step: request, disturbance input, intake, identify, observation, state check, decide, actuate, advance, raise events and reply, with verbose persistence while a persisting hookup is bound. Its wires are W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-41, W-53, W-42 while a persisting hookup is bound, and the six cross-step wires. It is the plant with the process as its one check. The positions-only variant also removes W-19: the state check reads no domain variable, and no action writes. By default it also drops its guards, and is then the pure positions process. A variant may keep them. With C-K2 null, $K_\varphi = \varnothing$ for every condition, so a kept condition that reads $\hat\xi$ reads the empty observation and gives cannot be determined: a MUST on it refuses, and a SHOULD on it warns. That is a bad game, and it builds and runs (CON-31; 12:09).
 
 ### 4.9 The trajectory and interleaving
 
@@ -662,7 +662,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-7 | $u_n$, the proposal processed, with intake's verdict | deterministic | | intake | `proposal`; `verdict` |
 | N-8 | $\alpha_n$, the actor, with identify's verdict | deterministic; chance if the authority is not a function of its inputs | | identify | `actor`; `verdict` |
 | N-9 | $\rho(\alpha_n)$ | deterministic | | role assignment | `roles` |
-| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observe | `positions`; `observation`; `last`; `afforded`; `reports` |
+| N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic; chance if the adapters are not a function of their inputs | | observation | `positions`; `observation`; `last`; `afforded`; `reports` |
 | N-11 | the role verdict | deterministic | | role check | `verdict` |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic | | state check | `verdict` |
 | N-13 | the oracle queries | deterministic | | loss inputs | `queries` |
@@ -870,8 +870,8 @@ The form admits analysis once an instance is given; it guarantees nothing withou
 | the oracle behaviour: whether each $\ell_i$ is a function of its inputs, and its error against what it scores | N-14 and so $L$ | the instance | oracle calls |
 | the interleaving: the law of $\psi$, bounds on $n - n'$, and when measurements are proposed | N-4; CL-3; the windows of 6.6 | the running instance | request |
 | the initial state $x_0$ | N-1 | the instance | the initial condition |
-| the observer's fidelity: $\hat\xi$ against $\xi$ on the variables read | N-10 | the instance's adapters | observe |
-| the systems' affordance $\mathrm{Aff}_S$ | $U^{\circ}$ and $U_P^{1}$ | the instance's systems | observe |
+| the observer's fidelity: $\hat\xi$ against $\xi$ on the variables read | N-10 | the instance's adapters | observation |
+| the systems' affordance $\mathrm{Aff}_S$ | $U^{\circ}$ and $U_P^{1}$ | the instance's systems | observation |
 | the persistence settings: whether a persisting hookup is bound (the datum `persisting hookup bound`), or $N_B$ naming the decision kind | whether the expected reduction can be read (6.6) | the instance's binding; the class's logging policy | verbose persistence; logging rules |
 
 The class supplies everything else. Its declarations fix the laws of motion and the losses, and, with $\mathrm{Aff}_S$ and $\rho$ from the instance, the admissible sets $U_\alpha$. R-10 asks that the synthetic instance of the executable specification state one set of these data and run both analyses of section 6.6 on it.
@@ -1024,10 +1024,10 @@ What this spec leaves to the logical level, by the scope's non-goals.
 | the schema version of C-B3's table, which versions the hash's byte form | `spec/functional/base.py`, `entry` |
 | the refusal type for a store that declines an append | `contracts/bindings.md`, gaps; 4.5 |
 | the partition of the measurement's event, and of a refused measurement's refusal event, both of which belong to no case (DEP-20) | 4.6; `contracts/bindings.md`, gaps |
-| the interface by which a class's declarations reach a bound fill, such as $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ for observe; the executable specification hands the class to the instance's objects | 4.2 |
+| the interface by which a class's declarations reach a bound fill, such as $K_\varphi$, $\beta_i$ and $\mathrm{Log}$ for observation; the executable specification hands the class to the instance's objects | 4.2 |
 | the data standard of each wire's type: the fields and encoding of the abstract types, and of the concrete Payloads and RawLosses a class's $\mathrm{Log}$ and $\mathrm{cond}_i$ fix (CON-28; G-12) | 4.3 |
 | the form of World on W-47 and W-48: a value, or a handle to the systems' shared state | 4.4 |
-| observe's read set for each proposal and across cases: which conditions' $K_\varphi$, which held cases for $\beta_i$, and which records for $\mathrm{Log}$ | 4.2 |
+| observation's read set for each proposal and across cases: which conditions' $K_\varphi$, which held cases for $\beta_i$, and which records for $\mathrm{Log}$ | 4.2 |
 | the source of the metric's version, which the envelope carries among the versions in force | 2.1; 2.4 |
 | whether the reduced step is the class's alone or the class's with its instance's settings, such as whether a persisting hookup is bound | 4.8 |
 | how the surface gathers the result and the entries for the caller | 4.5 |

@@ -208,7 +208,7 @@ requirements:
     verified_by:
       - tests/logical/test_logical_core.py::test_o3_c1_w6_nothing_reaches_the_world_from_request_or_command_or_identify
       - tests/logical/test_logical_core.py::test_w3_actuate_is_reached_by_a_decision_from_decide_alone
-      - tests/logical/test_logical_records.py::test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone
+      - tests/logical/test_logical_records.py::test_nothing_from_request_reaches_actuate_or_observation_and_identify_reaches_observation_by_its_verdict_alone
     status: tested
   - id: LR-11
     statement: >-
@@ -218,7 +218,7 @@ requirements:
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_w1_only_observe_and_actuate_have_a_world_port
+      - tests/logical/test_logical_core.py::test_w1_only_observation_and_actuate_have_a_world_port
     status: tested
   - id: LR-12
     statement: >-
@@ -238,7 +238,7 @@ requirements:
     serves: [R-5]
     records: [boundaries.md]
     verified_by:
-      - tests/logical/test_logical_core.py::test_w5_only_advance_outputs_the_held_state_and_observe_last_feeds_only_a_check
+      - tests/logical/test_logical_core.py::test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check
     status: tested
   - id: LR-14
     statement: >-
@@ -627,7 +627,7 @@ requirements:
     records: [boundaries.md]
     verified_by:
       - tests/logical/test_logical_binding.py::test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custodians
-      - tests/logical/test_logical_time.py::test_clocks_are_read_through_observe_like_any_sensor_in_iso_8601_canonical_form
+      - tests/logical/test_logical_time.py::test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form
       - tests/logical/test_logical_time.py::test_every_entry_the_custodian_stores_carries_the_custodians_time_and_is_intact
       - tests/logical/test_logical_time.py::test_byoos_components_and_declarations_import_neither_time_nor_datetime
     status: tested

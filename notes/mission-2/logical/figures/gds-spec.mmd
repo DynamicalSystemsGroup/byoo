@@ -19,7 +19,7 @@ flowchart TD
         intake[intake]:::policy
         identify[identify]:::policy
         role_assignment[role assignment]:::policy
-        observe[observe]:::policy
+        observation[observation]:::policy
         role_check[role check]:::policy
         state_check[state check]:::policy
         loss_inputs[loss inputs]:::policy
@@ -44,21 +44,21 @@ flowchart TD
     intake --> decide
     intake --> identify
     intake --> loss_inputs
-    intake --> observe
+    intake --> observation
     intake --> role_check
     intake --> rule_check
     intake --> state_check
     identify --> decide
-    identify --> observe
+    identify --> observation
     identify --> raise_events
     identify --> role_assignment
     role_assignment --> raise_events
     role_assignment --> role_check
-    observe --> logging_rules
-    observe --> loss_inputs
-    observe --> raise_events
-    observe --> role_check
-    observe --> state_check
+    observation --> logging_rules
+    observation --> loss_inputs
+    observation --> raise_events
+    observation --> role_check
+    observation --> state_check
     role_check --> decide
     state_check --> decide
     state_check --> loss_inputs
@@ -76,13 +76,13 @@ flowchart TD
     disturbance_input --> actuate
     actuate --> actuate
     actuate --> advance
-    actuate --> observe
+    actuate --> observation
     actuate --> raise_events
     actuate --> reply
     advance --> actuate
     advance --> advance
     advance --> intake
-    advance --> observe
+    advance --> observation
     advance --> raise_events
     raise_events --> logging_rules
     raise_events --> verbose_persistence

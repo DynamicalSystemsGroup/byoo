@@ -297,6 +297,12 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W4 | `tests/scripts/test_rename_list.py` | `land` | 5 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W4 | `tests/scripts/test_rename_tools.py` | `land` | 7 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 | W4 | `tests/scripts/test_vocabulary_identifiers.py` | `land` | 5 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W5 | `tests/functional/test_derivation_trials.py` | `observe` | 4 | the retired word quoted as the subject: the frozen trial records name the block by it, read as data |
+| W5 | `tests/physical/test_phys_contract_operators.py` | `observe` | 1 | ordinary English in prose: the glossary's own verb (a caller can observe the boundary) |
+| W5 | `tests/scripts/rename_list_checks.py` | `observe` | 1 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W5 | `tests/scripts/test_rename_list.py` | `observe` | 2 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W5 | `tests/scripts/test_rename_tools.py` | `observe` | 4 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
+| W5 | `tests/scripts/test_vocabulary_identifiers.py` | `observe` | 3 | the retired word quoted as the subject: a fixture or an example term of the renaming and vocabulary tools' own tests |
 
 ## Census at Q2
 
@@ -1091,6 +1097,26 @@ The units that rename a test add one row per id they re-id, from the collection 
 | W4 | re-id'd | `tests/support/test_support_world.py::test_land_stale_tests_tokens_positions_and_the_measurement_index_then_writes` | `tests/support/test_support_world.py::test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes` |
 | W4 | re-id'd | `tests/support/test_support_world.py::test_land_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world` | `tests/support/test_support_world.py::test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world` |
 | W4 | re-id'd | `tests/support/test_support_world.py::test_the_actuator_reports_landed_while_a_departing_plant_holds_another_value` | `tests/support/test_support_world.py::test_the_actuator_reports_actuated_while_a_departing_plant_holds_another_value` |
+| W5 | re-id'd | `tests/functional/test_example_sensing.py::test_with_sensor_b_never_observed_the_case_waits_at_corroborating` | `tests/functional/test_example_sensing.py::test_with_sensor_b_never_read_the_case_waits_at_corroborating` |
+| W5 | re-id'd | `tests/functional/test_example_sensing.py::test_reports_are_logged_observed_with_each_source_and_never_move_a_position` | `tests/functional/test_example_sensing.py::test_reports_are_logged_with_the_adapter_provenance_and_each_source_and_never_move_a_position` |
+| W5 | re-id'd | `tests/functional/test_functional_base.py::test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists` | `tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists` |
+| W5 | re-id'd | `tests/functional/test_functional_base.py::test_an_event_raised_from_an_adapter_s_report_is_persisted_as_observed` | `tests/functional/test_functional_base.py::test_an_event_raised_from_an_adapter_s_report_is_persisted_with_the_adapter_provenance` |
+| W5 | re-id'd | `tests/functional/test_functional_requirements.py::test_observe_returns_no_verdict_and_feeds_only_the_checks_and_the_log` | `tests/functional/test_functional_requirements.py::test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log` |
+| W5 | re-id'd | `tests/logical/test_logical_binding.py::test_a_binding_over_the_kits_sensors_binds_an_observe_with_an_apart_fill` | `tests/logical/test_logical_binding.py::test_a_binding_over_the_kits_sensors_binds_an_observation_with_an_apart_fill` |
+| W5 | re-id'd | `tests/logical/test_logical_binding.py::test_observe_offers_apart_only_when_every_sensor_offers_one` | `tests/logical/test_logical_binding.py::test_observation_offers_apart_only_when_every_sensor_offers_one` |
+| W5 | re-id'd | `tests/logical/test_logical_components.py::test_a_sensor_reads_the_variables_a_log_rule_observes_for_the_actions_that_raise_its_event` | `tests/logical/test_logical_components.py::test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_raise_its_event` |
+| W5 | re-id'd | `tests/logical/test_logical_core.py::test_w1_only_observe_and_actuate_have_a_world_port` | `tests/logical/test_logical_core.py::test_w1_only_observation_and_actuate_have_a_world_port` |
+| W5 | re-id'd | `tests/logical/test_logical_core.py::test_w5_only_advance_outputs_the_held_state_and_observe_last_feeds_only_a_check` | `tests/logical/test_logical_core.py::test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_a_check` |
+| W5 | re-id'd | `tests/logical/test_logical_example_eligibility.py::test_a_changed_that_was_never_observed_cannot_be_determined_on_both` | `tests/logical/test_logical_example_eligibility.py::test_a_changed_that_was_never_read_cannot_be_determined_on_both` |
+| W5 | re-id'd | `tests/logical/test_logical_fa1_listing_state.py::test_an_observe_fill_without_apart_is_read_as_given` | `tests/logical/test_logical_fa1_listing_state.py::test_an_observation_fill_without_apart_is_read_as_given` |
+| W5 | re-id'd | `tests/logical/test_logical_records.py::test_nothing_from_request_reaches_actuate_or_observe_and_identify_reaches_observe_by_its_verdict_alone` | `tests/logical/test_logical_records.py::test_nothing_from_request_reaches_actuate_or_observation_and_identify_reaches_observation_by_its_verdict_alone` |
+| W5 | re-id'd | `tests/logical/test_logical_roles_metric_logging.py::test_the_log_rules_give_their_fields_the_prior_position_and_the_observed_value` | `tests/logical/test_logical_roles_metric_logging.py::test_the_log_rules_give_their_fields_the_prior_position_and_the_reading` |
+| W5 | re-id'd | `tests/logical/test_logical_roles_metric_logging.py::test_the_sensor_reads_what_a_log_rule_observes_only_where_its_event_can_fire` | `tests/logical/test_logical_roles_metric_logging.py::test_the_sensor_reads_what_a_log_rule_reads_only_where_its_event_can_fire` |
+| W5 | re-id'd | `tests/logical/test_logical_time.py::test_clocks_are_read_through_observe_like_any_sensor_in_iso_8601_canonical_form` | `tests/logical/test_logical_time.py::test_clocks_are_read_through_observation_like_any_sensor_in_iso_8601_canonical_form` |
+| W5 | re-id'd | `tests/logical/test_logical_time.py::test_the_loss_oracle_is_a_pure_function_over_observed_values` | `tests/logical/test_logical_time.py::test_the_loss_oracle_is_a_pure_function_over_readings` |
+| W5 | re-id'd | `tests/physical/test_phys_contract_custodian.py::test_an_unverified_credential_gives_the_refusal_and_observe_reads_nothing_and_actuate_writes_nothing` | `tests/physical/test_phys_contract_custodian.py::test_an_unverified_credential_gives_the_refusal_and_observation_reads_nothing_and_actuate_writes_nothing` |
+| W5 | re-id'd | `tests/physical/test_phys_contract_custodian.py::test_the_same_draft_under_a_verified_credential_is_observed_and_actuates` | `tests/physical/test_phys_contract_custodian.py::test_the_same_draft_under_a_verified_credential_is_read_and_actuates` |
+| W5 | re-id'd | `tests/physical/test_phys_example_tank.py::test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_declares_none` | `tests/physical/test_phys_example_tank.py::test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_class_declares_none` |
 
 ## Hand-over
 
