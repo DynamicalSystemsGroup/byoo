@@ -751,6 +751,8 @@ print(hits, "hits, every one a kept row")
 
 **The proof run** (head, after the edits): see the unit's report; the script prints 33 hits in `boundaries.md` (5), `board.md` (2), `FA-1.md` (2), `placement.md` (3), `README.md` (16) and `figures/loop.mmd` (5), and the assertion holds.
 
+C5a's script, run again at this unit's head, prints 51 hits where its note says 52: the functional glossary's symbol line (`glossary.yaml:1317`, the kept row for `\chi`) is no longer a hit, since that unit's flag 3 is closed; the row stays in C5a's table as a record of what that unit kept, and the assertion holds.
+
 **The statements against the code and the requirements.** Each reworded passage beside what the code does and the requirement as C4b or C1 reworded it:
 
 | Passage | The record now says | The code and the requirement |
