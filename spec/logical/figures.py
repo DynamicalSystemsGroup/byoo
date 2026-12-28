@@ -81,7 +81,7 @@ def css(e: board.Entry) -> str:
     return e.classification if e.classification != "slot" else f"slot_{e.kind}"
 
 
-CLASSES = {
+STYLES = {
     "soldered": "fill:#eeeeee,stroke:#333333,stroke-width:3px",
     "component": "fill:#dde8f6,stroke:#2b5797",
     "slot_policy": "fill:#f6eedd,stroke:#97652b,stroke-width:2px",
@@ -114,12 +114,12 @@ def node(b: Block, id_: str) -> str:
     return f"{id_}{opened}{label}{closed}"
 
 
-def _classes(names: Sequence[str], ids: dict[str, str]) -> list[str]:
+def _styles(names: Sequence[str], ids: dict[str, str]) -> list[str]:
     groups = defaultdict(list)
     for name in names:
         groups[css(board.BOARD[name])].append(ids[name])
-    return [f"classDef {c} {s}" for c, s in CLASSES.items() if c in groups] + [
-        f"class {','.join(groups[c])} {c}" for c in CLASSES if c in groups
+    return [f"classDef {c} {s}" for c, s in STYLES.items() if c in groups] + [
+        f"class {','.join(groups[c])} {c}" for c in STYLES if c in groups
     ]
 
 
@@ -174,7 +174,7 @@ def stage_view() -> str:
     for a, ws in feeds.items():
         lines.append(f'{IDS[a]} -- "{_types(ws)}" --> s{RECORD}')
     lines += cross_resolution_lines(RESOLUTION, IDS)
-    lines += _classes(list(IDS), IDS)
+    lines += _styles(list(IDS), IDS)
     return _render(lines)
 
 
@@ -286,7 +286,7 @@ def loop() -> str:
         "class le loopblock",
         "class checks loopblock",
     ]
-    lines += _classes(list(ids), ids)
+    lines += _styles(list(ids), ids)
     return _render(lines)
 
 

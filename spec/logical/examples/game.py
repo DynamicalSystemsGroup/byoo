@@ -1,11 +1,11 @@
 """WP14c's work-queue game, reduced to declarations and slot content (WP14d-U7c).
 
-The functional example (:mod:`functional.examples.game`) hand-writes a body for each concrete block of the class.
-Here the class declares the same domain and process and nothing else: the four actions with their parameters,
+The functional example (:mod:`functional.examples.game`) hand-writes a body for each concrete block of the game.
+Here the game declares the same domain and process and nothing else: the four actions with their parameters,
 where they are afforded and what ``fix`` writes; the stage write scope; the position map tau; the condition
 ``no_defects`` with the guards of ``submit`` and ``approve``; the two roles with mu and the grants; the three
 metrics with their acceptable ranges; the directional rule of every action with the weights nu. The base components
-compute every block from them, and :func:`board` assembles the binding. The instance's slots (authority,
+compute every block from them, and :func:`board` assembles the binding. The deployment's slots (authority,
 adapters, systems, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
 slots; the measures are the same counts on the base's measure-input form, a mapping of each metric's inputs by case.
 """
@@ -88,13 +88,13 @@ def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
 
 
 MEASURES = (stages_to_go, at_review, open_defects)
-"""The instance's measures on each metric's inputs by case."""
+"""The deployment's measures on each metric's inputs by case."""
 
 
 def work_queue(
     nu: Mapping[str, tuple[float, ...]] = NU, grants: frozenset = frozenset(GRANTS)
 ) -> GameDeclaration:
-    """The class's declarations; its grants and weights (by action; absent: no rule) may be varied."""
+    """The game's declarations; its grants and weights (by action; absent: no rule) may be varied."""
     rules = {a: Rule("directional", w) for a, w in nu.items()}
     actions = tuple(
         Action(
@@ -122,7 +122,7 @@ def work_queue(
             )
         ),
         off=("C-K4:condition",),
-        token_reads="class",
+        token_reads="game",
         not_evaluated="the first stage refused the action",
         measurement_case="case not held",
         role_reads=False,

@@ -1,6 +1,6 @@
 """The crew in the loop (WP14d-U12, R-16, T-17; D-4's drifting, departing emulated world).
 
-A scripted operator strategy runs over a run of the tuning rig bound to the emulated world (``logical.examples.tuning``): a class
+A scripted operator strategy runs over a run of the tuning rig bound to the emulated world (``logical.examples.tuning``): a game
 with re-entry and no terminal stage, two conflicting metrics, and an emulated world that drifts and departs from
 declared writes. Each round the strategy
 
@@ -50,7 +50,7 @@ ACCEPTABLE_RANGE = 0.05
 
 @dataclass
 class Rig:
-    """The instance: its credential check, a custodian's slot. The class is :mod:`logical.examples.tuning`'s."""
+    """The deployment: its credential check, a custodian's slot. The game is :mod:`logical.examples.tuning`'s."""
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -200,10 +200,10 @@ def play(rounds, *, follow=True, seed=0, world_seed=7, gated=False, monkeypatch=
 
 ROUNDS = 12
 
-# The class and the world.
+# The game and the world.
 
 
-def test_the_tuning_class_fills_only_slots_and_has_re_entry_and_conflicting_metrics():
+def test_the_tuning_game_fills_only_slots_and_has_re_entry_and_conflicting_metrics():
     assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []
     decl = tu.tuning()
     assert {a.name: a.kind for a in decl.actions} == {

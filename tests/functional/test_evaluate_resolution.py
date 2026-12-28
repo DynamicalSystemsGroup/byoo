@@ -103,7 +103,7 @@ def test_a_missing_fill_is_refused_before_any_resolution(fills, kw, match):
 @pytest.mark.parametrize(
     ("name", "error"),
     [
-        ("scale", m.WrongTierError),  # planted: the base overriding a class's fill
+        ("scale", m.WrongTierError),  # planted: the base overriding a game's fill
         ("gain", m.WrongTierError),  # planted: the base naming a folded block
         ("nowhere", m.DeclarationError),  # planted: the base naming no block
     ],

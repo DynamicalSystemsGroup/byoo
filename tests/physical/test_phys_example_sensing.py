@@ -2,7 +2,7 @@
 
 ``logical.examples.sensing`` handles a surprising reading by its declarations alone. Bound to two sensors over one
 variable of the emulated world, one sensor faulted alone (a bias, a stuck reading) changes which of ``confirm`` and ``reject`` the
-class affords. A reading that changes is reported once, the domain event ``reading reported`` (C-K6), and the
+game affords. A reading that changes is reported once, the domain event ``reading reported`` (C-K6), and the
 process event ``flagged`` is logged with the position it left (C-K5).
 """
 
@@ -21,7 +21,7 @@ ALIAS = {"reading_a": "level", "reading_b": "level"}
 
 
 def post(fault=None):
-    """The class over two sensors of one level, the second faulted if ``fault`` is given."""
+    """The game over two sensors of one level, the second faulted if ``fault`` is given."""
     world = EmulatedWorld({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
     a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
     b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
@@ -51,7 +51,7 @@ def to_corroborating(run):
 @kit.covers(
     "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
 )
-def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_affords():
+def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_game_affords():
     seen = {}
     for name, fault in {
         "both true": None,

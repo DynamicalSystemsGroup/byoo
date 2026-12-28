@@ -1,6 +1,6 @@
 """R-2 and R-3 on the traceability example (WP14d-U7b).
 
-The reduced class (``logical.examples.traceability``) is declarations and slot content only. Driven through
+The reduced game (``logical.examples.traceability``) is declarations and slot content only. Driven through
 the scripts of ``tests/functional/test_example_traceability.py`` under each variant its tests use, it gives,
 at every resolution, the same value on every port the functional resolution has: decisions, writes (the world), events,
 persisted entries, replies, and the ledger stores.
@@ -160,9 +160,9 @@ def ask(who, action, case, params=None, shock=None):
 
 
 def pair(bind=own, measures=None, **kw):
-    """The functional office and the reduced one over the same instance slots.
+    """The functional office and the reduced one over the same deployment slots.
 
-    A default variant leaves the reduced class to its own tables; a varied one gives both the same values.
+    A default variant leaves the reduced game to its own tables; a varied one gives both the same values.
     Each is bound by ``bind`` (an office binds no persisting hookup itself).
     """
     extra = {} if measures is None else {"measures": measures}
@@ -199,7 +199,7 @@ def same_stores(old, new):
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(
     hooked, variant, script
 ):
     old, ob, new, nb = pair(own if hooked else keep, **VARIANTS[variant])
@@ -255,7 +255,7 @@ def test_a_rule_refusal_reads_the_same_on_both_bindings():
 
 
 def reading():
-    """The class with ``view``, a read of the requirements and the evidence, granted to the engineer."""
+    """The game with ``view``, a read of the requirements and the evidence, granted to the engineer."""
     base = lx.trace(grants=lx.GRANTS | {("engineer", "view", "*")})
     view = Action("view", frozenset(), (None, *lx.SCOPE), kind="read", rel=frozenset(lx.BETA))
     return replace(base, actions=(*base.actions, view))

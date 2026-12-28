@@ -1,4 +1,4 @@
-"""R-2 and R-3 for the eligibility example (WP14d-U7a): the reduced class gives the functional one's every value.
+"""R-2 and R-3 for the eligibility example: the reduced game gives the functional one's every value.
 
 ``logical.examples.eligibility`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
@@ -94,12 +94,12 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="hookup bound", **inst):
-    """The functional board and the reduced one: the same instance slots, over the two classes."""
+def pair(variant="hookup bound", **settings):
+    """The functional board and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
-    old = fx.Board(fx.Eligibility(**kw), **inst)
-    new = fx.Board(**inst)
+    old = fx.Board(fx.Eligibility(**kw), **settings)
+    new = fx.Board(**settings)
     return old, bind(old.binding()), new, bind(lx.board(new, lx.eligibility(**kw)))
 
 
@@ -123,7 +123,7 @@ def drive(ob, nb, moves, x0=None):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
@@ -185,7 +185,7 @@ def test_a_late_change_makes_the_permit_stale_on_both():
     assert vy["actuate.move_result"].kind == "stale"
 
 
-def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
+def test_an_unsupported_rule_form_is_refused_when_the_game_is_declared():
     with pytest.raises(ValueError, match="directional"):
         lx.eligibility(rules={"amend": "directional"})
 
@@ -200,7 +200,7 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
 
 
 def reading():
-    """The class with ``view``, a read of the draft and the released result, granted under the empty role policy."""
+    """The game with ``view``, a read of the draft and the released result, granted under the empty role policy."""
     base = lx.eligibility()
     stages = (None, "amend", "review", "released")
     view = Action("view", frozenset(), stages, kind="read", rel=frozenset({"draft", "released"}))

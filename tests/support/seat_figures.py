@@ -4,7 +4,7 @@ Six files in ``notes/mission-2/logical/figures/``, never edited by hand:
 
 ``seat-view-<example>.mmd``
     The seat view of each role-bearing example (letters, eligibility, traceability, game, sensing, tuning),
-    derived by :mod:`support.seats` from the class's declarations: per role, the knobs at each position by kind
+    derived by :mod:`support.seats` from the game's declarations: per role, the knobs at each position by kind
     and the panel as its instruments.
 
 The specification's figures (``stage-view``, ``loop``, ``gds-spec``) are :mod:`logical.figures`'; each generator's

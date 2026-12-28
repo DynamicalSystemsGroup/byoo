@@ -130,35 +130,35 @@ def test_no_arc_joins_two_nodes_of_one_block_at_one_index():
 
 
 def _without(*couplings: str) -> Binding:
-    """The full class with couplings or declarations null, and the blocks they own null-filled."""
+    """The full game with couplings or declarations null, and the blocks they own null-filled."""
     full = byoo.full()
     fills = dict(full.filling.fills)
     for b in byoo.RESOLUTION.of_tier(Tier.CONCRETE):
         if b.owner and {b.owner, b.owner.split(":")[0]} & set(couplings):
             fills[b.name] = NullFill("constant")
     filling = Filling(byoo.RESOLUTION, f"no {', '.join(couplings)}", fills, (), couplings)
-    return Binding(filling, "instance", full.binds)
+    return Binding(filling, "deployment", full.binds)
 
 
 DECLARATIONS = ("C-K4:condition", "C-K4:binding", "C-K4:rule")
-CLASSES = {
+GAMES = {
     "full": byoo.full(),
     "minimal": byoo.minimal(),
     "minimal, hookup unbound": with_persisting_hookup(byoo.minimal(), None),
     "positions only": byoo.minimal(null_couplings=("C-K2",)),
 } | {f"without {c}": _without(c) for c in (*byoo.COUPLINGS, *DECLARATIONS)}
-CLASSES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
+GAMES["without C-K3 and C-K4:binding"] = _without("C-K3", "C-K4:binding")
 
 
 def _kept(binding: Binding) -> set[str]:
-    """The ids of the resolution's wires that survive a class's reduction."""
+    """The ids of the resolution's wires that survive a game's reduction."""
     resolution = binding.reduce()
     return {k for k, w in RESOLUTION_WIRES.items() if w in (*resolution.wires, *resolution.cross)}
 
 
-@pytest.mark.parametrize("name", CLASSES)
+@pytest.mark.parametrize("name", GAMES)
 def test_proposition_4b_an_arc_exists_exactly_when_one_of_its_paths_survives_reduction(name):
-    binding = CLASSES[name]
+    binding = GAMES[name]
     resolution, off = binding.reduce(), binding.filling.off
     blocks = {b.name for b in resolution.blocks} | set(inf.LOOP_BLOCKS)
     wires = _kept(binding)
@@ -175,7 +175,7 @@ def test_an_or_arc_vanishes_only_when_both_of_its_alternatives_go():
     (arc,) = [a for a in inf.ARCS if (a.source, a.target) == ("N-10", "N-13")]
     both = "without C-K3 and C-K4:binding"
     for name in ("full", "without C-K3", "without C-K4:binding", both):
-        wires = _kept(CLASSES[name])
+        wires = _kept(GAMES[name])
         assert any(set(p.wires) <= wires for p in arc.paths) == (name != both), name
 
 

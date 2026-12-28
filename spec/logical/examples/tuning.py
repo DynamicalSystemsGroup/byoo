@@ -1,4 +1,4 @@
-"""The tuning rig: a class with re-entry and two conflicting metrics, for the crew in the loop (R-16).
+"""The tuning rig: a game with re-entry and two conflicting metrics, for the crew in the loop (R-16).
 
 One case, the ``rig``, has one domain variable, its ``setting``. Raising the setting lowers the ``speed shortfall``
 (the speed is the setting, against a target) and raises the ``wear`` (it grows with the square of the setting), so the
@@ -10,14 +10,14 @@ afforded at both and leads to ``adjusting`` (a self loop at ``adjusting``: the r
 
 **Rule.** ``adjust`` carries a rule that reads Delta, the expected-metric impact of the adjustment. The default form is
 *inform only*: the crew are the controller, so the forecast reaches the decision through the operator, who reads
-the considering result and chooses (18:37), and the class refuses nothing on the forecast. It is not free of the
+the considering result and chooses (18:37), and the game refuses nothing on the forecast. It is not free of the
 world's drift: the estimate's reads enter the permit (spec 4.9, DEP-11), so with the records drifting at each advance of the world the
 estimate reads an ``adjust`` goes stale, where with no rule it would actuate. A refused adjustment would also hide, in a
 test, what a choice that ignores the forecast costs. ``tuning(gated=True)`` declares
 the *directional* form with the weights nu instead, which refuses an adjustment whose nu^T Delta is positive.
 
 **Roles.** One role, ``operator``, holds the read, the execute, the write, the stand-down ``hold`` and the
-measurement. All of it is in the declarations (the class passes ``logical.slots.fills_only_slots``); the instance's
+measurement. All of it is in the declarations (the game passes ``logical.slots.fills_only_slots``); the deployment's
 slots, the credential check and the binding to a world, are the test's (``tests/logical/test_logical_fa1_crew_loop.py``).
 """
 
@@ -84,11 +84,11 @@ def wear(cases: Mapping[str, Mapping[str, object]]) -> float:
 
 
 MEASURES = (speed_shortfall, wear)
-"""The instance's measures on each metric's inputs by case."""
+"""The deployment's measures on each metric's inputs by case."""
 
 
 def tuning(*, gated: bool = False) -> GameDeclaration:
-    """The class's declarations. ``gated`` declares the rule on ``adjust`` as directional, not inform only."""
+    """The game's declarations. ``gated`` declares the rule on ``adjust`` as directional, not inform only."""
     rule = Rule("directional", NU) if gated else Rule("inform only")
     actions = (
         Action(
@@ -117,6 +117,6 @@ def tuning(*, gated: bool = False) -> GameDeclaration:
         metric=Metrics(tuple(Metric(name, ("setting",)) for name in METRICS)),
         off=("C-K4:condition",),
         sigma_reads="all",
-        token_reads="class",
+        token_reads="game",
         role_reads=False,
     )

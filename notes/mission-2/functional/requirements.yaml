@@ -58,8 +58,8 @@ requirements:
       wires: [W-47, W-48]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
-      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
-      - tests/functional/test_functional_base.py::test_every_class_s_reads_carry_their_token_source_and_time
+      - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_functional_base.py::test_every_game_s_reads_carry_their_token_source_and_time
       - tests/functional/test_functional_base.py::test_the_observation_port_takes_only_reads
     dep: []
     tier: bound
@@ -83,7 +83,7 @@ requirements:
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - tests/functional/test_example_letters.py::test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics
-      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
       - "inspection: spec.md 1.3, for the undeclared default, 'anything may change', which no test reads"
     dep: [DEP-2]
     tier: concrete
@@ -243,7 +243,7 @@ requirements:
       blocks: [request, disturbance input, intake, identify, observation, state check, decide, actuate, advance, raise events, verbose persistence, reply]
       wires: [W-1 to W-5, W-7, W-10, W-12 to W-14, W-18, W-19, W-21, W-23, W-33 to W-42, W-47 to W-53]
     verified_by:
-      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution
     dep: [DEP-3]
@@ -265,7 +265,7 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
       - tests/functional/test_model.py::test_a_null_part_feeding_a_part_that_is_not_null_is_refused
       - tests/functional/test_example_minimal.py::test_the_measurement_does_not_exist_with_a_null_metric
-      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part
       - tests/functional/test_example_traceability.py::test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused
       - tests/functional/test_evaluate_resolution.py::test_a_null_filling_gives_its_constant_and_a_callable_fill_is_evaluated
     dep: []
@@ -283,7 +283,7 @@ requirements:
       blocks: [role assignment, role check]
       wires: [W-11, W-15, W-17]
     verified_by:
-      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_byoo_resolution.py::test_an_owned_slot_is_null_exactly_when_its_owner_is
       - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
       - tests/functional/test_example_eligibility.py::test_the_author_may_review_and_release_their_own_amendment
@@ -301,9 +301,9 @@ requirements:
       blocks: [verbose persistence, ledger rules, ledger pipeline]
       wires: [W-42 to W-46]
     verified_by:
-      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
-      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part
       - tests/functional/test_example_eligibility.py::test_with_ledger_null_the_verbose_store_holds_every_event_and_its_entries_are_intact
     dep: [DEP-9]
     tier: concrete
@@ -339,8 +339,8 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_a_coupling_that_touches_a_null_part_is_null
       - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution
-      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part
-      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part
+      - tests/functional/test_example_traceability.py::test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-7]
     tier: concrete
   - id: FR-19
@@ -396,9 +396,9 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_letters.py::test_a_metric_reading_positions_changes_as_the_case_moves
-      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part
       - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range
-      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_traceability.py::test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-5, DEP-6]
     tier: concrete
 
@@ -540,7 +540,7 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_functional_requirements.py::test_raise_events_receives_the_actor_and_roles_and_feeds_both_persisting_chains
       - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
-      - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
+      - tests/functional/test_functional_base.py::test_every_game_raises_one_e_d_event_per_report_and_none_once_the_action_ended
       - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted
       - tests/functional/test_example_letters.py::test_events_carry_the_actor_and_its_roles
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
@@ -574,7 +574,7 @@ requirements:
       blocks: [verbose persistence]
       wires: [W-42]
     verified_by:
-      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_byoo_resolution.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
       - tests/functional/test_example_minimal.py::test_with_a_persisting_hookup_bound_every_event_and_every_actuation_is_persisted
       - tests/functional/test_example_minimal.py::test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record
@@ -732,7 +732,7 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
       - tests/functional/test_byoo_resolution.py::test_the_counts_are_the_spec_s
-      - tests/functional/test_byoo_resolution.py::test_the_full_class_keeps_the_whole_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_full_game_keeps_the_whole_resolution
     dep: []
     tier: null
   - id: FR-47
@@ -748,15 +748,15 @@ requirements:
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_types_and_their_tiers_are_the_spec_s_table
       - tests/functional/test_model.py::test_a_block_using_a_type_of_a_lower_tier_is_refused
-      - tests/functional/test_model.py::test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one
+      - tests/functional/test_model.py::test_a_game_fills_every_concrete_slot_and_a_deployment_binds_every_bound_one
       - tests/functional/test_model.py::test_a_concrete_or_bound_slot_left_empty_is_refused
       - tests/functional/test_model.py::test_a_fill_of_the_wrong_tier_is_refused
       - tests/functional/test_example_minimal.py::test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_resolution
-      - tests/functional/test_example_letters.py::test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_letters.py::test_the_letters_game_fills_every_slot_and_its_reduction_keeps_every_block
       - tests/functional/test_example_letters.py::test_a_fill_of_the_wrong_tier_is_refused
-      - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part
-      - tests/functional/test_example_eligibility.py::test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class
-      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_eligibility.py::test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part
+      - tests/functional/test_example_eligibility.py::test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_game
+      - tests/functional/test_example_traceability.py::test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block
       - tests/functional/test_example_traceability.py::test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused
       - tests/functional/test_evaluate_resolution.py::test_the_base_fills_only_abstract_blocks
     dep: []
@@ -810,7 +810,7 @@ requirements:
     verified_by:
       - tests/functional/test_functional_requirements.py::test_three_verdict_only_wires_fix_the_order_of_the_checks
       - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
-      - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
+      - tests/functional/test_functional_base.py::test_every_game_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []
     tier: abstract
   - id: FR-51
@@ -827,7 +827,7 @@ requirements:
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
       - tests/functional/test_functional_base.py::test_a_metrics_refusal_after_an_ended_action_is_not_evaluated
-      - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
+      - tests/functional/test_functional_base.py::test_every_game_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []
     tier: abstract
   - id: FR-52a
@@ -917,7 +917,7 @@ requirements:
       wires: [W-5, W-13, W-18, W-21, W-47, W-50, W-53]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log
-      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
       - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range
       - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
@@ -964,8 +964,8 @@ requirements:
       - tests/functional/test_example_minimal.py::test_a_bad_game_runs_every_proposal_refused_and_the_record_still_kept
       - tests/functional/test_example_letters.py::test_a_bad_game_with_a_grant_to_a_role_no_one_holds_builds_and_runs
       - tests/functional/test_example_traceability.py::test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs
-      - tests/functional/test_game_instance.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium
-      - tests/functional/test_game_instance.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
+      - tests/functional/test_game_deployment.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium
+      - tests/functional/test_game_deployment.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
     dep: []
     tier: abstract
 
@@ -984,8 +984,8 @@ requirements:
       wires: [W-15]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
-      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
-      - tests/functional/test_game_instance.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
+      - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_game_deployment.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
       - "inspection: spec.md 6.1, the table of game elements and Proposition 5"
     dep: [DEP-14]
     tier: null
@@ -1032,8 +1032,8 @@ requirements:
       blocks: [metric evaluation, decide]
       wires: [W-30]
     verified_by:
-      - tests/functional/test_game_instance.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
-      - tests/functional/test_game_instance.py::test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_under_outside_change
+      - tests/functional/test_game_deployment.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
+      - tests/functional/test_game_deployment.py::test_marden_s_dynamics_condition_holds_on_the_reachable_states_and_fails_under_outside_change
       - "inspection: spec.md 6.3 and 6.4, for the clause no test reaches: non-negative weights, and J constant when there is no metric part or the losses read nothing; the Proposition 6 test's loop is the identity 6.4 states, checked on one state"
     dep: []
     tier: null
@@ -1053,7 +1053,7 @@ requirements:
          verbose persistence, ledger rules]
       wires: [W-37]
     verified_by:
-      - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
+      - tests/functional/test_game_deployment.py::test_the_deployment_supplies_every_analysis_datum_of_section_6_5
       - "inspection: spec.md 6.5, the analysis data, that the spec states the list the instance supplies"
     dep: []
     tier: null
@@ -1070,9 +1070,9 @@ requirements:
       blocks: [advance, raise events, verbose persistence, ledger rules]
       wires: [W-31, W-35, W-41, W-42, W-43]
     verified_by:
-      - tests/functional/test_game_instance.py::test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_the_potential_falls
-      - tests/functional/test_game_instance.py::test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions
-      - tests/functional/test_game_instance.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
+      - tests/functional/test_game_deployment.py::test_with_exact_estimates_and_nu_equal_to_lambda_the_residual_is_zero_and_the_potential_falls
+      - tests/functional/test_game_deployment.py::test_the_expected_reduction_counts_only_the_estimates_of_actuated_actions
+      - tests/functional/test_game_deployment.py::test_with_outside_change_the_residual_appears_the_potential_rises_and_the_run_still_evaluates
       - "inspection: spec.md 6.6, for the residual's sources and the record the expected reduction needs"
     dep: []
     tier: null
@@ -1124,14 +1124,14 @@ requirements:
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification
-      - tests/functional/test_byoo_resolution.py::test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution
+      - tests/functional/test_byoo_resolution.py::test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution
       - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_byoo_resolution.py::test_a_bad_game_builds_and_verifies
       - tests/functional/test_gds_bridge.py::test_a_well_formed_resolution_passes_every_gds_check
       - tests/functional/test_gds_bridge.py::test_the_translation_keeps_roles_tiers_traces_and_wires
       - tests/functional/test_diagram.py::test_a_resolution_renders_as_mermaid_with_roles_tiers_ports_and_cross_resolution_wires
       - tests/functional/test_functional_figures.py::test_the_figures_regenerate_with_no_difference
-      - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
+      - tests/functional/test_example_traceability.py::test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block
     dep: []
     tier: null
   - id: FR-67
@@ -1189,9 +1189,9 @@ requirements:
       blocks: [advance, verbose persistence, ledger rules]
       wires: []
     verified_by:
-      - tests/functional/test_game_instance.py::test_finite_improvement_held_and_better_replies_reached_an_admissible_equilibrium
-      - tests/functional/test_game_instance.py::test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears
-      - tests/functional/test_game_instance.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium
+      - tests/functional/test_game_deployment.py::test_finite_improvement_held_and_better_replies_reached_an_admissible_equilibrium
+      - tests/functional/test_game_deployment.py::test_with_stale_listings_moves_are_wasted_yet_the_conditions_hold_and_no_residual_appears
+      - tests/functional/test_game_deployment.py::test_a_bad_game_stops_at_a_rest_point_of_its_rule_that_is_not_an_admissible_equilibrium
     dep: [DEP-17]
     tier: null
 

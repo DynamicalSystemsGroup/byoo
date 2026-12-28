@@ -1,4 +1,4 @@
-"""A catalogue class runs: policy amendment, with an empty role policy and no ledger part.
+"""A catalogue game runs: policy amendment, with an empty role policy and no ledger part.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """
@@ -50,7 +50,7 @@ def value(x, k):
 
 
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part(hooked):
+def test_the_eligibility_game_fills_every_slot_and_drops_its_null_ledger_part(hooked):
     binding = Board().binding()
     if not hooked:
         binding = with_persisting_hookup(binding, None)
@@ -195,7 +195,7 @@ def test_intake_refuses_a_draft_value_outside_x_draft_as_malformed(draft):
     assert r.trajectory[1]["world"] == r.trajectory[0]["world"]
 
 
-def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
+def test_an_unsupported_rule_form_is_refused_when_the_game_is_declared():
     with pytest.raises(ValueError, match="directional"):
         Eligibility(rules={"amend": "directional"})
 
@@ -233,7 +233,7 @@ def test_with_ledger_null_the_verbose_store_holds_every_event_and_its_entries_ar
     assert quiet.store == [] and set(r.outputs[0]) == {"reply.result"}  # nothing persisted
 
 
-def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class():
+def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_game():
     f, binds = Eligibility().filling(), Board().binding().binds
     with pytest.raises(WrongTierError, match="'observation' is bound, not concrete"):
         Filling(f.base, f.by, {**f.fills, "observation": Board().observation}, f.null_parts)
@@ -250,7 +250,7 @@ def test_a_fill_of_the_wrong_tier_is_refused_for_the_eligibility_class():
         ("oracle calls", {"raw": [0]}),
     ],
 )
-def test_a_fill_giving_a_wrong_type_is_refused_at_its_port_for_the_eligibility_class(block, out):
+def test_a_fill_giving_a_wrong_type_is_refused_at_its_port_for_the_eligibility_game(block, out):
     board, f = Board(), Eligibility().filling()
     binds = dict(board.binding().binds)
     fills = dict(f.fills)

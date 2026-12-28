@@ -72,7 +72,7 @@ class Evaluator:
     Parameters
     ----------
     binding
-        The class's filling and the instance's binding; its reduced resolution is what runs.
+        The game's filling and the deployment's binding; its reduced resolution is what runs.
     base
         The fills of the abstract blocks, by block name.
     constants
@@ -211,8 +211,8 @@ class Evaluator:
         inputs
             Each BoundaryAction's outputs, by block name and then port name.
         late
-            A later state, read by the Mechanisms' inputs across resolutions in place of ``x``: a running
-            instance in which the policies read one state and the actuation meets a later one. By
+            A later state, read by the Mechanisms' inputs across resolutions in place of ``x``: a run in
+            which the policies read one state and the actuation meets a later one. By
             default ``x``. Every other block reads ``x``, so a loop whose source is not a
             Mechanism takes its next value from ``x``.
 

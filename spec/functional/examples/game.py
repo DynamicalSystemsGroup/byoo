@@ -1,6 +1,6 @@
 """A synthetic game on the evaluator (WP14c, R-10): a shared work queue, read as section 6's game.
 
-The class, :class:`WorkQueue`, declares:
+The game, :class:`WorkQueue`, declares:
 
 - the domain: per case, ``defects``, a count (X_defects, the non-negative integers in use; no block
   checks it). Nothing is derived. K_ext is undeclared, so outside change may reach all of K. DW is
@@ -40,7 +40,7 @@ The class, :class:`WorkQueue`, declares:
 - couplings: C-K1, C-K2, C-K3, and C-K4's rule and binding. C-K4's condition read is null, and C-K5
   and C-K6 go with the ledger part.
 
-The instance, :class:`Floor`, binds:
+The deployment, :class:`Floor`, binds:
 
 - request, to the agents, and the disturbance input, to the world and the systems;
 - identify, to the token table of three actors: ana and bo (worker) and cy (reviewer);
@@ -62,7 +62,7 @@ the loop that a game's own players and world close; byoo holds no strategy. The 
 - section 6.6's measured change, expected reduction and residual;
 - Marden's dynamics condition (6.4);
 - section 6.7's conditions, as diagnostics of a run: never admission rules, and no guarantee of the
-  class.
+  game.
 """
 
 from __future__ import annotations
@@ -120,7 +120,7 @@ MEASURES = (
     lambda q: sum(s == "review" for s in q["stages"].values()),
     lambda q: sum(q["defects"].values()),
 )
-"""The instance's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
+"""The deployment's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
 
 
 def _roles(claims: tuple[str, ...]) -> frozenset[str]:
@@ -129,7 +129,7 @@ def _roles(claims: tuple[str, ...]) -> frozenset[str]:
 
 @dataclass(frozen=True)
 class WorkQueue:
-    """The class: domain, process, roles and metric, with C-K1, C-K2, C-K3 and C-K4's rule and binding."""
+    """The game: domain, process, roles and metric, with C-K1, C-K2, C-K3 and C-K4's rule and binding."""
 
     nu: Mapping[str, tuple[int, ...]] = field(default_factory=lambda: NU)
     grants: frozenset = frozenset(GRANTS)
@@ -242,7 +242,7 @@ class WorkQueue:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's resolution."""
+        """The game's filling of byoo's resolution."""
         fills = {"intake": self.intake, "role assignment": self.role_assignment}
         fills |= {"role check": self.role_check, "state check": self.state_check}
         fills |= {
@@ -287,7 +287,7 @@ def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
 
 @dataclass
 class Floor:
-    """The instance: an authority, exact adapters and measures, systems in memory, the persisting hookup, and play's data.
+    """The deployment: an authority, exact adapters and measures, systems in memory, the persisting hookup, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
     ``lag`` the staleness n - n' of a listing; ``every`` the measurement schedule; ``psi`` the
@@ -373,7 +373,7 @@ class Floor:
         return {"entries": entries}
 
     def binding(self) -> Binding:
-        """The instance's binding of the class's filling."""
+        """The deployment's binding of the game's filling."""
         binds = {"request": "the agents", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,
@@ -389,7 +389,7 @@ class Floor:
 
         ``binding`` is the binding the evaluation uses (a functional ``Binding``, a ``LoopBinding`` or a logical
         ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
-        left unbound in it. The default is the instance's own, ``self.binding()``.
+        left unbound in it. The default is the deployment's own, ``self.binding()``.
         """
         world = {"outside change": self.law, "K_ext": K, "effects": self.effect}
         world |= {"actuate": self.actuate, "dispositions": self.disposition}
@@ -429,7 +429,7 @@ U_ALPHA = ("intake", "identify", "role check", "state check")
 
 
 def _grants(ev: Evaluator) -> frozenset:
-    """Γ of the class the evaluator runs: the one its role check reads, so listings agree with it."""
+    """Γ of the game the evaluator runs: the one its role check reads, so listings agree with it."""
     return ev.binding.filling.fills["role check"].__self__.grants
 
 
@@ -583,7 +583,7 @@ def windows(store: list[ex.Entry]) -> list[Window]:
 class Diagnosis:
     """Section 6.7's conditions as they held on one run, what followed, and what weakened the reading.
 
-    A diagnostic, never a guarantee of the class and never an admission rule.
+    A diagnostic, never a guarantee of the game and never an admission rule.
     """
 
     conditions: Mapping[str, bool]
@@ -618,7 +618,7 @@ def diagnose(p: Play) -> Diagnosis:
             k in actuated for k, a in moves.items() if not a
         ),
         # Holds by construction (play caps each age at the lag): it records the
-        # instance's assumption, not a test of it.
+        # deployment's assumption, not a test of it.
         "listings of bounded staleness": max(p.ages, default=0) <= p.floor.lag,
         "directional rules with ν = λ": all(nu == LAMBDA for nu in p.floor.queue.nu.values()),
         "λᵀRes_j ≤ 0 in every window": all(potential(w.residual) <= 0 for w in ws),

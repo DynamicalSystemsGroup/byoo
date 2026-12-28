@@ -1,6 +1,6 @@
-"""The binding seam: one class, bound to whatever fills its sensor and actuator slots (D-4).
+"""The binding seam: one game, bound to whatever fills its sensor and actuator slots (D-4).
 
-A class's declarations are the same whatever they are bound to. :func:`bind` assembles
+A game's declarations are the same whatever they are bound to. :func:`bind` assembles
 :func:`logical.components.board` from the declarations, the sensors, the actuators and the custodian, builds the
 :func:`observation` filling over the sensors and takes the actuator's ``actuate`` as actuate's; it checks no filling's type or
 origin, so any object that offers what the slot's contract asks of it is bound.
@@ -55,7 +55,7 @@ Fill = Callable[[Mapping[str, object]], dict]
 
 
 class Bound(components.Declared):
-    """A declared binding: the board of a class's declarations with its sensors, actuators and custodian filled."""
+    """A declared binding: the board of a game's declarations with its sensors, actuators and custodian filled."""
 
 
 def observation(
@@ -115,7 +115,7 @@ def bind(
     oracle_calls: Fill | None = None,
     afforded: Callable[[ex.Act], bool] | None = None,
 ) -> Bound:
-    """The class's declarations bound to a world: the board with its sensors, actuators and custodian.
+    """The game's declarations bound to a world: the board with its sensors, actuators and custodian.
 
     ``sensors`` is any collection of objects that offer ``claims``, ``name``, ``news``, ``sense`` and ``reports``
     (see the module's docstring); ``actuators`` is any object that offers ``actuate``. No filling's type or origin is

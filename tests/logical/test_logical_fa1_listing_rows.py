@@ -69,7 +69,7 @@ SCENARIOS = {"letters": letters, "eligibility": eligibility, "game": game, "tuni
 
 
 def listed():
-    """Every (scenario, binding, state, credential, row) the four classes' states give."""
+    """Every (scenario, binding, state, credential, row) the four games' states give."""
     out = []
     for name, make in SCENARIOS.items():
         for binding, x, who in make():

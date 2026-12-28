@@ -1,4 +1,4 @@
-"""R-2 and R-3 for the letters example (WP14d-U7a): the reduced class gives the functional one's every value.
+"""R-2 and R-3 for the letters example: the reduced game gives the functional one's every value.
 
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
@@ -146,12 +146,12 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(variant="hookup bound", **inst):
-    """The functional office and the reduced one: the same instance slots, over the two classes."""
+def pair(variant="hookup bound", **settings):
+    """The functional office and the reduced one: the same deployment slots, over the two games."""
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
-    old = fx.Office(fx.Letters(**kw), **inst)
-    new = fx.Office(**inst)
+    old = fx.Office(fx.Letters(**kw), **settings)
+    new = fx.Office(**settings)
     return old, bind(old.binding()), new, bind(lx.board(new, lx.letters(**kw)))
 
 
@@ -188,7 +188,7 @@ def agree(old, new):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)

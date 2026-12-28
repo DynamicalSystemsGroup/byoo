@@ -161,8 +161,8 @@ NEVER: dict[str, list[str]] = {
     ],
     "K-6": [
         (
-            "by inspection: a class is refused at assembly only by the model's own checks of type, wire, tier, "
-            "cycle and null filling (spec 4.7); the logical level adds no refusal of a class for its game"
+            "by inspection: a game declaration is refused at assembly only by the model's own checks of type, wire, tier, "
+            "cycle and null filling (spec 4.7); the logical level adds no refusal of a game declaration for being a bad game"
         )
     ],
 }
@@ -395,7 +395,7 @@ LETTERS = [
 ]
 
 
-def test_each_envelope_names_the_versions_in_force_it_was_given_the_classs_version_map_minimal():
+def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_minimal():
     desk = fm.Desk(lm.review())
     entries = entries_of(Evaluator(lm.board(desk), **BASE), MINIMAL)
     assert entries and entries == desk.store
@@ -404,7 +404,7 @@ def test_each_envelope_names_the_versions_in_force_it_was_given_the_classs_versi
     assert fm.VERSION == "1"
 
 
-def test_each_envelope_names_the_versions_in_force_it_was_given_the_classs_version_map_letters():
+def test_each_envelope_names_the_versions_in_force_it_was_given_the_games_version_map_letters():
     office = fl.Office()
     entries = entries_of(Evaluator(ll.board(office, ll.letters()), **BASE), LETTERS)
     assert entries and entries == office.store

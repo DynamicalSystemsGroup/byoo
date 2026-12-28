@@ -1,6 +1,6 @@
-"""What a class declares, in the forms the board fixes (WP14d, D-1, G1).
+"""What a game declares, in the forms the board fixes (D-1, G1).
 
-A class supplies one frozen :class:`GameDeclaration` and wires nothing: :mod:`logical.components` computes the
+A game supplies one frozen :class:`GameDeclaration` and wires nothing: :mod:`logical.components` computes the
 blocks of the board from it alone. Each declaration is a table, a binding of names, a list of kinds, a choice
 among the spec's forms, or the content of a policy slot: a named condition, a position map, a conditioning
 map. A part left ``None`` is null, and its blocks take their null fillings (spec 2.1, 4.8).
@@ -68,7 +68,7 @@ class Hooks:
     ``(decl, context) -> Scoped``: what the oracle is given, from the domain and the process state
     (:class:`logical.oracles.Context`), read through measure inputs. ``interpret`` is
     ``(decl, raw) -> Processed result``: the oracle's output in that context, computed by metric evaluation.
-    *process*, the oracle call, is bound: the instance's oracles (:func:`logical.components.oracle_calls`).
+    *process*, the oracle call, is bound: the deployment's oracles (:func:`logical.components.oracle_calls`).
 
     ``latency`` is ``"immediate"``, or ``"later"`` for a long-running oracle, which holds its job in the
     custodian-hosted oracle so that a later execute asks it (byoo stores no job results). ``metric`` says the
@@ -190,7 +190,7 @@ class EventKind:
     Exactly one trigger: ``stage`` (an actuation changes the case's stage), ``action`` (that action
     actuated) or ``variable`` (an actuated write of that variable). ``fields`` select the payload from the
     context: ``decision``, ``estimate``, ``move_result``, ``position``, ``stage`` and the action's parameters.
-    ``derive`` is an optional class function from the context to more payload (flagged: F-3).
+    ``derive`` is an optional game function from the context to more payload (flagged: F-3).
     ``sensed_for`` names the actions whose proposals make the sensor read the log rules' observation variables
     whether or not a write actuates (a variable trigger's conservative read); the default is none, and the
     read then follows the proposal's Wr.
@@ -215,7 +215,7 @@ class LogRule:
 
     ``fields`` select the event's payload (None: all of it; ``proposal`` is also available for an event
     that carries a decision). ``sigma`` adds the case's position before the resolution as ``from`` (C-K5);
-    ``observation_variables`` adds the named variables' readings (C-K6); ``derive`` is an optional class function
+    ``observation_variables`` adds the named variables' readings (C-K6); ``derive`` is an optional game function
     from the event, the positions and the observation to more payload (flagged: F-3).
     """
 
@@ -229,12 +229,12 @@ class LogRule:
 
 @dataclass(frozen=True)
 class GameDeclaration:
-    """A class's declarations: the process and domain, and the optional parts.
+    """A game's declarations: the process and domain, and the optional parts.
 
     Attributes
     ----------
     name
-        The class's name.
+        The game's name.
     actions
         The actions A with P_a, Aff_P, write declarations, guards and rules.
     tau
@@ -248,25 +248,25 @@ class GameDeclaration:
     events
         E_P and E_D, in the order they are raised.
     off
-        The couplings null beyond those that touch a null part (``"C-K2"`` is the positions-only class).
+        The couplings null beyond those that touch a null part (``"C-K2"`` is the positions-only game).
     sigma_reads
         ``"all"`` if the checks read every position, ``"case"`` if only the proposal's case.
     token_reads
         ``"action"`` if the state check relies on the records of its action's conditions (K_phi of the
-        action's guards), ``"class"`` if on those of every action's: a class whose guard-less actions
-        still go stale on a record another action's guard reads (the minimal class).
+        action's guards), ``"game"`` if on those of every action's: a game whose guard-less actions
+        still go stale on a record another action's guard reads (the minimal game).
     not_evaluated
         The reason a rule check gives when the state check refused, so that no estimate was computed.
-        The default is the base's wording; a class whose example words it otherwise declares it here.
+        The default is the base's wording; a game whose example words it otherwise declares it here.
     measurement_case
         The kind of refusal intake gives the measurement ``a_y`` when it is proposed with a case or
         parameters. The default is the base's ``"malformed draft"``; the work queue's example gives a case
         ``"case not held"``, which is declared here (parameters stay malformed).
     role_reads
         Whether a role check's permit records the position it read (the default, as a grant may name a
-        stage). A class whose grants all name every stage (``"*"``) reads none, and declares False.
+        stage). A game whose grants all name every stage (``"*"``) reads none, and declares False.
     rule_reads
-        Whether a rule check's refusal carries the estimate's reads (the default, as its permit does). A class
+        Whether a rule check's refusal carries the estimate's reads (the default, as its permit does). A game
         whose refusal records none declares False.
     """
 
@@ -370,18 +370,18 @@ class GameDeclaration:
 
     @property
     def has_executes(self) -> bool:
-        """Whether the class declares an execute action: the measure and metric blocks are then filled by the hooks (FR-12)."""
+        """Whether the game declares an execute action: the measure and metric blocks are then filled by the hooks (FR-12)."""
         return any(a.kind == "execute" for a in self.actions)
 
     @property
     def has_reads(self) -> bool:
-        """Whether the class declares a read action."""
+        """Whether the game declares a read action."""
         return any(a.kind == "read" for a in self.actions)
 
     def rel_reads(self, action: Action | None) -> set[str]:
         """The variables of K that observation reads for Rel_a: the action's, or every action's for None.
 
-        Only a class declaring a read reads them, since only it has listing rows to fill: a class with no read
+        Only a game declaring a read reads them, since only it has listing rows to fill: a game with no read
         keeps the sensors' reads it always had.
         """
         if not self.has_reads:
@@ -499,9 +499,9 @@ def declares(*names: str) -> Callable[[Mapping[str, object]], dict[str, object]]
 
 @dataclass(frozen=True)
 class DeclaredReads:
-    """An adapter's reads, taken from a class's declarations (:meth:`GameDeclaration.records`), not its own tables.
+    """An adapter's reads, taken from a game's declarations (:meth:`GameDeclaration.records`), not its own tables.
 
-    It stands in for an instance's class object where the instance's sensor asks it what to read: ``reads`` gives
+    It stands in for a deployment's game object where the deployment's sensor asks it what to read: ``reads`` gives
     the records of a proposal, whatever its action (a read or an execute included).
     """
 
@@ -515,9 +515,9 @@ class DeclaredReads:
 def with_declared_reads(
     observation: Callable[[Mapping], dict], decl: GameDeclaration, source: str
 ) -> Callable[[Mapping], dict]:
-    """A sensor that also reads what the declarations name: the instance's ``observation`` plus ``decl.records``.
+    """A sensor that also reads what the declarations name: the deployment's ``observation`` plus ``decl.records``.
 
-    A record the instance's sensor did not read is read here as the world holds it (none with token 0 for an
+    A record the deployment's sensor did not read is read here as the world holds it (none with token 0 for an
     absent one), from ``source``. A sensor that reads nothing (no proposal, or the resolution ended) still reads nothing.
     """
 

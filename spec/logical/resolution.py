@@ -227,22 +227,22 @@ class LoopBinding(Binding):
 
 
 def full() -> LoopBinding:
-    """A class with every part and coupling present, an execute declared, the persisting hookup bound.
+    """A game with every part and coupling present, an execute declared, the persisting hookup bound.
 
     Returns
     -------
     LoopBinding
         Its binding, whose reduced resolution is :data:`RESOLUTION`.
     """
-    return LoopBinding(Filling(RESOLUTION, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
+    return LoopBinding(Filling(RESOLUTION, "full", byoo._GAME), "full deployment", byoo._DEPLOYMENT)
 
 
 def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
-    """Section 4.8's minimal class, with or without an execute declared.
+    """Section 4.8's minimal game, with or without an execute declared.
 
-    Without one it is the functional class's: the metric part is null, so the measure and metric blocks and their wires,
+    Without one it is the functional game's: the metric part is null, so the measure and metric blocks and their wires,
     W-25 and W-26, W-54 and W-55 among them, leave. With one, the measure and metric blocks are filled by the hooks, not
-    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its instance binds the persisting hookup by default; a caller
+    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its deployment binds the persisting hookup by default; a caller
     leaves it unbound by setting the binding's ``verbose persistence`` entry to None.
 
     Parameters
@@ -257,13 +257,15 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
     LoopBinding
         Its binding.
     """
-    fills = {**byoo._CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
+    fills = {**byoo._GAME, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"rule check": NullFill("permit"), "ledger rules": None}
-    binds = {**byoo._INSTANCE, "ledger pipeline": None}
+    binds = {**byoo._DEPLOYMENT, "ledger pipeline": None}
     if execute:
         parts, cut = ("role", "ledger"), ("C-K3", "C-K4", *null_couplings)
     else:
         fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
         binds["oracle calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "ledger"), null_couplings
-    return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal instance", binds)
+    return LoopBinding(
+        Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal deployment", binds
+    )

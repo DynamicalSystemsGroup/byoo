@@ -38,7 +38,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def jobdesk() -> GameDeclaration:
-    """The class: four actions over two stages and two roles; no metric and no ledger."""
+    """The game: four actions over two stages and two roles; no metric and no ledger."""
     actions = (
         Action("open", frozenset({"title"}), (None,), declares("title")),
         oracles.execute("start_job", at=("queued",), params=frozenset({"size"}), latency="later"),
@@ -95,7 +95,7 @@ def processed(v):
 @kit.covers(
     "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_write", "emulated_bound"
 )
-def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat():
+def test_the_game_is_four_actions_over_two_stages_and_two_roles_each_role_with_its_own_seat():
     run = desk()[1]
     shape = kit.declared_shape(run.decl)
     assert (shape["actions"], shape["roles"]) == (

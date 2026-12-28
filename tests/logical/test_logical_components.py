@@ -1,6 +1,6 @@
 """The board's base components, proved on the minimal example (WP14d-U6b): R-2 and R-3 on that example.
 
-The reduced class (``logical.examples.minimal``) is declarations and slot content only. Driven through the same
+The reduced game (``logical.examples.minimal``) is declarations and slot content only. Driven through the same
 scripted requests as ``functional.examples.minimal`` it gives, at every resolution, the same value on every port
 the functional resolution has: decisions, writes, events and persisted entries.
 """
@@ -91,7 +91,7 @@ VARIANTS = {
 
 
 def test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
-    """As the functional example's test: a condition reading another case's position, run on the reduced class."""
+    """As the functional example's test: a condition reading another case's position, run on the reduced game."""
     desk = fx.Desk(lx.review(guards={**fx.GUARDS, "decide": (("MUST", c2_unstarted),)}))
     ev = Evaluator(lx.board(desk), **BASE)
     x2 = X0
@@ -104,7 +104,7 @@ def test_an_actuation_on_another_case_a_condition_read_makes_the_permit_stale():
 
 
 def pair(bind=keep, **kw):
-    """The functional example's desk and the reduced one over the same instance slots, both bound by ``bind``."""
+    """The functional example's desk and the reduced one over the same deployment slots, both bound by ``bind``."""
     old = fx.Desk(fx.Review(**kw))
     new = fx.Desk(lx.review(**kw))
     return old, bind(old.binding()), new, bind(lx.board(new))
@@ -127,7 +127,7 @@ def drive(old_binding, new_binding, moves):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
+def test_the_reduced_game_gives_the_same_value_on_every_port_at_every_resolution(variant, script):
     kw = dict(VARIANTS[variant])
     bind = kw.pop("bind", keep)
     old, ob, new, nb = pair(bind, **kw)
@@ -171,7 +171,7 @@ def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
     assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []
 
 
-# The metric path, on a small class of this module's own (the base components for metrics and rules).
+# The metric path, on a small game of this module's own (the base components for metrics and rules).
 
 
 def shortfall(cases):
@@ -244,11 +244,11 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
     assert x["held"].sigma["c1"].stage == "drafting"
 
 
-# C-K2's token reads: the functional minimal class reads its records class-wide, the others per action.
+# C-K2's token reads: the functional minimal game reads its records game-wide, the others per action.
 
 
-def test_the_class_wide_token_read_is_declared_and_the_default_is_per_action():
-    assert lx.review().token_reads == "class"
+def test_the_game_wide_token_read_is_declared_and_the_default_is_per_action():
+    assert lx.review().token_reads == "game"
     assert GameDeclaration("c", (), lx.tau).token_reads == "action"
 
 
@@ -268,7 +268,7 @@ def test_a_guard_on_write_only_still_makes_decide_stale_on_a_changed_text():
 # C-K6: a log rule's observation variables are read by the sensor.
 
 
-def ledger_class():
+def ledger_game():
     base = lx.review()
     open_ = Action("open", frozenset({"request"}), (None,), lambda p: {"request": p["request"]})
     log = (LogRule("request made", "case log", ("position",), observation_variables=("request",)),)
@@ -277,7 +277,7 @@ def ledger_class():
 
 
 def test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_raise_its_event():
-    d = ledger_class()
+    d = ledger_game()
     assert "request" in d.reads("open")  # the variable trigger: open writes request
     assert "request" in d.reads("open", {"request": "R"})
     assert "request" not in d.reads("write", {"text": "t"})  # write's Wr is text
@@ -298,7 +298,7 @@ def test_a_sensor_reads_the_variables_a_log_rule_reads_for_the_actions_that_rais
 
 
 def metric_board(decl):
-    """The minimal class with the shortfall metric and an elementwise rule on write, on its desk's slots."""
+    """The minimal game with the shortfall metric and an elementwise rule on write, on its desk's slots."""
     write = replace(decl.action("write"), rule=Rule("elementwise"))
     decl = replace(
         decl,
@@ -338,7 +338,7 @@ def test_the_not_evaluated_reason_and_the_measurement_case_refusal_default_to_th
     assert with_params.kinds == ("malformed draft",)
 
 
-def test_a_class_declares_the_game_examples_wording_of_both():
+def test_a_game_declares_its_own_not_evaluated_and_measurement_case_wording():
     d = replace(
         lx.review(),
         not_evaluated="the first stage refused the action",
@@ -371,7 +371,7 @@ def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_
     guards = {"write": fx.GUARDS["write"]}  # only write is guarded, on the text
     resolutions = [*TO_REVIEW, ("ben", "decide", "c1", {"verdict": "revise"})]
     tokens = {}
-    for how in ("action", "class"):
+    for how in ("action", "game"):
         ev, x = (
             Evaluator(
                 lx.board(fx.Desk(replace(lx.review(guards=guards), token_reads=how))), **BASE
@@ -382,4 +382,4 @@ def test_per_action_token_reads_rely_only_on_the_records_the_actions_own_guards_
             x, _ = ev.resolve(x, ask(*m))
         _, v = ev.resolve(x, ask(*resolutions[-1]))
         tokens[how] = v["state check.verdict"].reads["tokens"]
-    assert tokens == {"action": {}, "class": {("c1", "text"): 2}}
+    assert tokens == {"action": {}, "game": {("c1", "text"): 2}}

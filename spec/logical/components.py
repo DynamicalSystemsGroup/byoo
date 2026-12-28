@@ -1,9 +1,9 @@
-"""The board's base components: each block computed from a class's declarations alone (WP14d, D-1, D-4).
+"""The board's base components: each block computed from a game's declarations alone (D-1, D-4).
 
 :func:`board` takes a :class:`~logical.declarations.GameDeclaration` and the bound slots' fillings and returns
-the binding, so that a class wires nothing. Seven blocks are components (intake, role assignment, role
+the binding, so that a game wires nothing. Seven blocks are components (intake, role assignment, role
 check, measure inputs, rule check, raise events, ledger rules); three are policy slots whose body here is
-the base's fixed glue around the class's content (state check over the named conditions, advance over
+the base's fixed glue around the game's content (state check over the named conditions, advance over
 tau, metric evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
 """
 
@@ -127,7 +127,7 @@ def oracle_calls(
 ) -> Fill:
     """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
-    ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
+    ``processes`` is the deployment's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
     """
 
@@ -233,7 +233,7 @@ def state_check(d: GameDeclaration) -> Fill:
                 )
                 (warn if soft else found).append((kind, phi.name))
         keys = [
-            (u.case, k) for k in (d.phi_reads_all() if d.token_reads == "class" else d.phi_reads(a))
+            (u.case, k) for k in (d.phi_reads_all() if d.token_reads == "game" else d.phi_reads(a))
         ]
         tokens = {key: r.token if (r := x.observation.get(key)) else 0 for key in keys}
         reads = {
@@ -419,7 +419,7 @@ class Custodian(NamedTuple):
 
 
 def filling(d: GameDeclaration) -> Filling:
-    """The class's filling of the FA-1 resolution: components and glue, null fillings where a part is null."""
+    """The game's filling of the FA-1 resolution: components and glue, null fillings where a part is null."""
     fills: dict[str, object] = {
         n: f(d) for n, f in (("intake", intake), ("state check", state_check))
     }
@@ -436,7 +436,7 @@ def filling(d: GameDeclaration) -> Filling:
     cut = d.off
     if (
         d.metric is None and hooked
-    ):  # a class with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
+    ):  # a game with no metric: W-25 and W-26 stay, C-K3 and C-K4 are null
         cut = (*d.off, *(c for c in ("C-K3", "C-K4") if c not in d.off))
     if d.roles:
         fills |= {"role assignment": role_assignment(d), "role check": role_check(d)}
@@ -457,12 +457,12 @@ def board(
     oracle_calls: Fill | None = None,
     custodian: Custodian,
 ) -> Declared:
-    """The binding of a class's declarations and an instance's bound slots: the class wires nothing.
+    """The binding of a game's declarations and a deployment's bound slots: the game wires nothing.
 
     Parameters
     ----------
     d
-        The class's declarations.
+        The game's declarations.
     sensors, actuators
         observation's and actuate's fillings.
     oracle_calls
@@ -473,7 +473,7 @@ def board(
     Returns
     -------
     Declared
-        The binding (a :class:`LoopBinding`), whose reduced resolution is the class's; it keeps ``decl``.
+        The binding (a :class:`LoopBinding`), whose reduced resolution is the game's; it keeps ``decl``.
     """
     if d.ledger is not None and custodian.pipeline is None:
         raise ValueError(f"{d.name!r} declares a ledger: the custodian needs a pipeline")
@@ -490,4 +490,4 @@ def board(
         _oracle_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "ledger pipeline": custodian.pipeline}
-    return Declared(filling(d), f"{d.name} instance", binds, d)
+    return Declared(filling(d), f"{d.name} deployment", binds, d)

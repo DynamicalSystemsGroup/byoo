@@ -125,15 +125,15 @@ def _pd9_uid() -> int:
 
 def test_uid_is_pd9s_in_yaml_volumes_and_prose(deployment):
     uid = _pd9_uid()
-    assert _proc(deployment, "instance_process")["user"] == uid
+    assert _proc(deployment, "deployment_process")["user"] == uid
     assert {v["owner_uid"] for v in deployment["volumes"]} == {uid}
     prose = TEXT[:GAPS_START] + TEXT[YAML_START:]
     assert set(re.findall(r"uid (\d+)", prose)) == {str(uid)}
 
 
 def test_one_replica_as_pd9_and_the_single_writer_records_say(deployment):
-    assert _proc(deployment, "instance_process")["replicas"] == 1
-    assert "one process per instance" in _pd(9)
+    assert _proc(deployment, "deployment_process")["replicas"] == 1
+    assert "one process per deployment" in _pd(9)
     assert "single owning process per root" in _pd(4)
 
 
@@ -163,7 +163,7 @@ def test_adapter_package_name_is_a_carried_placeholder_in_yaml(deployment):
     # MISSION-2.md says "No `byoo-surface`"; PD-1 and PD-9 use it; gap 1 is open, so yaml may not settle it.
     yaml_text = TEXT[YAML_START:]
     assert "byoo-surface" not in yaml_text
-    for pid in ("instance_process", "image_build"):
+    for pid in ("deployment_process", "image_build"):
         proc = _proc(deployment, pid)
         assert proc["packages"][0] == "byoo"
         assert any("carried" in str(x) and "gap 1" in str(x) for x in proc["packages"][1:]), proc[
@@ -192,13 +192,13 @@ def test_boundary_hosts_are_the_processes_prose_names(deployment):
     by_id = {b["id"]: b for b in deployment["boundaries"]}
     procs = {p["id"]: p for p in deployment["processes"]}
     vols = {v["id"] for v in deployment["volumes"]}
-    assert by_id["world"]["hosted_by"] == ["instance_process"]
-    assert set(by_id["operators"]["hosted_by"]) == {"instance_process", "cli_adapter"}
-    # command has no process of its own: it is the class package in the image
+    assert by_id["world"]["hosted_by"] == ["deployment_process"]
+    assert set(by_id["operators"]["hosted_by"]) == {"deployment_process", "cli_adapter"}
+    # command has no process of its own: it is the game package in the image
     assert by_id["command"]["hosted_by"] == ["image_build"]
     assert "Has no process of its own" in TEXT
     assert set(by_id["custodian"]["hosted_by"]) == {
-        "instance_process",
+        "deployment_process",
         "state_volume",
         "log_volume",
         "image_build",
@@ -306,7 +306,7 @@ def test_each_carried_item_is_in_the_gap_that_lists_it(pd, phrase, gap, word):
     assert word.lower() in block, f"gap {gap} does not mention {word!r}"
 
 
-def test_the_two_instance_rule_and_clock_source_have_gaps():
+def test_the_two_deployment_rule_and_clock_source_have_gaps():
     assert (
         "two instances" in (ROOT / "MISSION-2.md").read_text()
         and "R-14" in (ROOT / "MISSION-2.md").read_text()

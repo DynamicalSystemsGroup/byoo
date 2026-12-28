@@ -171,7 +171,7 @@ def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
     assert fills_only_slots(ok) == []
 
 
-def test_slots_of_the_instance_and_its_imports_are_clean():
+def test_slots_of_the_deployment_and_its_imports_are_clean():
     ok = bound(f"{SLOTS}, oracle_calls=components.oracle_calls((desk.measure,))")
     assert fills_only_slots(BASE + ok) == []
     ok = bound("sensors=partial(Desk.observation, desk), actuators=desk.actuate")

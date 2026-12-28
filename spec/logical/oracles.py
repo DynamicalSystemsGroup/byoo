@@ -19,7 +19,7 @@ events on W-55 and no other block: no oracle result is written as a measurement 
 The metric is one filling of the pattern, and :func:`expected_metric` is the first example: for each candidate
 action it returns L-hat and Delta (spec 2.3). The resolution computes the same numbers for an action under a rule, with
 this module's functions (:func:`questions_for`, :func:`estimate`, :func:`rule_verdict`), so the two cannot differ.
-Any class with a metric declares the execute by :func:`consider`, whose hooks default to it.
+Any game with a metric declares the execute by :func:`consider`, whose hooks default to it.
 """
 
 from __future__ import annotations
@@ -291,7 +291,7 @@ def expected_metric(
     d
         A game declaration with a metric part.
     measures
-        The instance's measures ell_i, as :func:`metric_process` takes them.
+        The deployment's measures ell_i, as :func:`metric_process` takes them.
     positions, observation
         The belief: every case's position, and the observation's records.
     proposals
@@ -334,7 +334,7 @@ def consider(
     """The execute that considers alternatives, its hooks defaulting to :func:`expected_metric`.
 
     Its parameter ``candidates`` carries the candidate acts (one or several) in the draft's payload; no new type.
-    ``at`` is where it is afforded (``None`` in it for no case); the class grants it by role like any action.
+    ``at`` is where it is afforded (``None`` in it for no case); the game grants it by role like any action.
     """
     hooks = Hooks(expected_metric_scope, expected_metric_interpret, latency, metric=True)
     return Action(
@@ -391,9 +391,9 @@ def execute(
     rel: frozenset[str] | None = None,
     valid: Callable[[Mapping[str, object]], bool] | None = None,
 ) -> Action:
-    """An execute of a class's own: its hooks (scope and interpret) and its latency, declared with it.
+    """An execute of a game's own: its hooks (scope and interpret) and its latency, declared with it.
 
-    The process hook is bound: the instance's ``processes`` entry for ``name`` in
+    The process hook is bound: the deployment's ``processes`` entry for ``name`` in
     :func:`logical.components.oracle_calls`.
     """
     return Action(

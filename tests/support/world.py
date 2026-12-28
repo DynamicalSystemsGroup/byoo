@@ -153,7 +153,7 @@ class Sensor:
     world
         The emulated world it reads.
     reads
-        The variables it gives, as the class declares them, each to the variable of the emulated world it reads; none: every
+        The variables it gives, as the game declares them, each to the variable of the emulated world it reads; none: every
         variable, as itself. Two sensors may read one variable of the emulated world under different declared names.
     view
         ``view(world, key) -> (value, token) | None``: how it looks at the emulated world; by default its record.
@@ -245,7 +245,7 @@ class Actuator:
     Parameters
     ----------
     decl
-        The class's declarations, which say what each action writes (Wr and the declared values).
+        The game's declarations, which say what each action writes (Wr and the declared values).
     world
         The emulated world it writes.
     alias

@@ -1,4 +1,4 @@
-"""Section 4.8's minimal class runs: a synthetic document review, its refusals, record and bad games.
+"""Section 4.8's minimal game runs: a synthetic document review, its refusals, record and bad games.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """

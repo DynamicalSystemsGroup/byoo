@@ -26,12 +26,12 @@ Entries whose id is an alias (`quoted-...`) are references the decisions' `serve
 | `7.3-row-5` | spec 7.3 row 5: the schema version and the hash's byte form | settled | PD-3 | `byooschema` `byoo.entry/1` selects the hash rule; the byte form is RFC 8785 text over a type-tagged tree |
 | `7.3-row-6` | spec 7.3 row 6: the refusal type for a store that declines an append | settled | PD-4 | no new type: a declined or failed append is cannot-be-determined on `entries`, naming the store, the action staying permitted; PD-5 gives the committed-after-actuation case |
 | `7.3-row-7` | spec 7.3 row 7: the partition of the measurement's and refusal's events | settled | PD-4 | the `no-case` partition by date, `date=<UTC date>/no-case/` |
-| `7.3-row-8` | spec 7.3 row 8: the transport of a class's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
+| `7.3-row-8` | spec 7.3 row 8: the transport of a game's declarations to a bound fill | settled | PD-1 | the server's mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form |
 | `7.3-row-9` | spec 7.3 row 9: the wire format and encoding of each wire's type | settled | PD-2 | stdlib `json` codec over a tagged layer for the 19 types that cross; PD-1 carries them in the envelope |
 | `7.3-row-10` | spec 7.3 row 10: the form of World, a handle | settled | PD-6 | the adapters are the handle; the read contract keeps the dereference to observation and actuate |
 | `7.3-row-11` | spec 7.3 row 11: observation's read set; batching and caching | settled | PD-6 | batched read per adapter under the read contract; the held-state side is PD-5's batched read |
 | `7.3-row-12` | spec 7.3 row 12: the source of the metric's version | settled-logical | boundaries.md | the metric vector declares its own version; refusing an undeclared one is K-5, traced separately |
-| `7.3-row-13` | spec 7.3 row 13: the reduced resolution is the class with its instance's settings | settled-logical | boundaries.md | the class with the binding's settings; no physical content |
+| `7.3-row-13` | spec 7.3 row 13: the reduced resolution is the game with its deployment's settings | settled-logical | boundaries.md | the game with the binding's settings; no physical content |
 | `7.3-row-14` | spec 7.3 row 14: how the adapter gathers the result and the entries | settled | PD-1 | one JSON envelope: `outcome`, `result`, `entries` |
 | `metric-version-source` | boundaries.md section 7, 'The metric version's source' | settled-logical | boundaries.md | settled in the paragraph: declared by the metric vector, fingerprinted with the declarations; the refusal is K-5 |
 | `log-partition` | boundaries.md section 7, 'The log's partition': storage keys, indexes, retention | settled | PD-4 | `<root>/<store>/date=<UTC date>/case=<slug>~<hash>/entries.jsonl`; the directory is the index; retention deletes whole date directories |
@@ -122,7 +122,7 @@ Each traces to the logical items and handed-on ids its decision record serves; a
 | `PD-8` | LB12, LB3, CN-34, logical.md section 5.1, MISSION-2.md R-12, WP15 scope |
 | `PD-9` | OB5, mcp-image.md P1, RS5 "Options for D-2 and D-4", WP15 scope D-4, the image's base |
 | `PD-10` | LR-42, LR-43, P-1, P-2 |
-| `deployment:instance_process` | PD-1, PD-7, PD-9 |
+| `deployment:deployment_process` | PD-1, PD-7, PD-9 |
 | `deployment:cli_adapter` | PD-1 |
 | `deployment:image_build` | PD-9 |
 | `map:b-request` | request |
@@ -229,7 +229,7 @@ trace:
     pd: PD-4
     reason: the `no-case` partition by date, `date=<UTC date>/no-case/`
   - id: 7.3-row-8
-    source: 'spec 7.3 row 8: the transport of a class''s declarations to a bound fill'
+    source: 'spec 7.3 row 8: the transport of a game''s declarations to a bound fill'
     disposition: settled
     pd: PD-1
     reason: 'the server''s mechanism: the declarations travel as the read-only versioned view handed at binding; PD-2 gives their wire form'
@@ -253,9 +253,9 @@ trace:
     disposition: settled-logical
     reason: the metric vector declares its own version; refusing an undeclared one is K-5, traced separately
   - id: 7.3-row-13
-    source: 'spec 7.3 row 13: the reduced resolution is the class with its instance''s settings'
+    source: 'spec 7.3 row 13: the reduced resolution is the game with its deployment''s settings'
     disposition: settled-logical
-    reason: the class with the binding's settings; no physical content
+    reason: the game with the binding's settings; no physical content
   - id: 7.3-row-14
     source: 'spec 7.3 row 14: how the adapter gathers the result and the entries'
     disposition: settled
@@ -694,7 +694,7 @@ trace:
     - LR-43
     - P-1
     - P-2
-  - id: deployment:instance_process
+  - id: deployment:deployment_process
     traces:
     - PD-1
     - PD-7

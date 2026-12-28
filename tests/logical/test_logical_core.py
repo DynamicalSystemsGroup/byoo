@@ -176,7 +176,7 @@ def test_the_fa1_resolution_passes_gds_core():
     assert [f.check_id for f in verdict.warnings] == list(byoo.EXPECTED_WARNINGS)
 
 
-def test_the_full_class_reduces_to_the_resolution_and_reply_listing_is_loop_fed():
+def test_the_full_game_reduces_to_the_resolution_and_reply_listing_is_loop_fed():
     reduced = resolution.full().reduce()
     assert {ends(w) for w in reduced.wires} == {ends(w) for w in RESOLUTION.wires}
     assert resolution.LOOP_FED == {("reply", "listing")}

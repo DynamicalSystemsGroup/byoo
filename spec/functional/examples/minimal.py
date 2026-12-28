@@ -1,6 +1,6 @@
-"""Section 4.8's minimal class, worked: a synthetic document review with three stages and two actions.
+"""Section 4.8's minimal game, worked: a synthetic document review with three stages and two actions.
 
-The class, :class:`Review`, declares:
+The game, :class:`Review`, declares:
 
 - the domain: per case, ``text`` and ``note``; no derived variable; K_ext and Υ_D undeclared. X_k
   is not declared: no block checks a value's type, and the conditions read ``text`` as a string. DW
@@ -34,7 +34,7 @@ The class, :class:`Review`, declares:
   drops the guards. ``Review(guards=GUARDS, coupled=False)`` keeps them, and they then cannot be
   determined, as spec 4.8 reads it.
 
-The instance, :class:`Desk`, binds:
+The deployment, :class:`Desk`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table (ana and ben, whose claims go unused);
@@ -61,7 +61,7 @@ from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, R
 from functional.model import Binding, Filling, NullFill
 
 VERSION = "1"
-"""The class's version, in force in every entry it persists."""
+"""The game's version, in force in every entry it persists."""
 K = ("text", "note")
 """The domain's variables, held per case."""
 PARAMS = {"write": {"text", "submit"}, "decide": {"verdict", "note", "edit"}}
@@ -108,7 +108,7 @@ K_PHI = {"has_text": {"text"}, "too_long": {"text"}}
 
 @dataclass(frozen=True)
 class Review:
-    """The class: the domain, the process and, unless ``coupled`` is false, C-K2.
+    """The game: the domain, the process and, unless ``coupled`` is false, C-K2.
 
     Its guards are :data:`GUARDS` by default, and none in the positions-only variant, whose
     conditions may read no domain variable.
@@ -191,7 +191,7 @@ class Review:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's resolution."""
+        """The game's filling of byoo's resolution."""
         fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "ledger rules": None}
         fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
@@ -217,7 +217,7 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 
 @dataclass
 class Desk:
-    """The instance: an authority, adapters and systems in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters and systems in memory, and the persisting hookup."""
 
     review: Review = field(default_factory=Review)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -264,7 +264,7 @@ class Desk:
         return {"entries": entries}
 
     def binding(self) -> Binding:
-        """The instance's binding of the class's filling."""
+        """The deployment's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,

@@ -48,7 +48,7 @@ class Yard:
 
 
 @kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound", "time_salient")
-def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_class_declares_none():
+def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_game_declares_none():
     yard = Yard().started()
     yard.at(100)
     probe = yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
@@ -107,7 +107,7 @@ def test_the_time_to_threshold_metric_responds_to_the_written_outflow_and_the_de
     assert take_reading() == (0.0,)
     log = yard.run.store.logs["tank log"]
     kinds = [z.env.kind for z in log]
-    assert "decision" in kinds  # C-K5: the process events the class declares are logged ...
+    assert "decision" in kinds  # C-K5: the process events the game declares are logged ...
     (entered,) = [
         z for z in log if z.env.kind == "stage entered" and z.payload["stage"] == "draining"
     ]

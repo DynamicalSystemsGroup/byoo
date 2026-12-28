@@ -1,9 +1,9 @@
-"""How a test binds the persisting hookup, or leaves it unbound, on a binding that an instance made.
+"""How a test binds the persisting hookup, or leaves it unbound, on a binding that a deployment made.
 
 ``verbose persistence`` is a droppable block whose binding is optional: a callable, or None. An example's
-instance binds the hookup by default or not; :func:`with_persisting_hookup` sets the one entry. The functions
-``keep``, ``drop`` and ``own`` read as the case a test is written for, each given a binding and the instance that
-made it: the binding as it is, with no persisting hookup bound, and with the instance's own bound. They work on a
+deployment binds the hookup by default or not; :func:`with_persisting_hookup` sets the one entry. The functions
+``keep``, ``drop`` and ``own`` read as the case a test is written for, each given a binding and the deployment that
+made it: the binding as it is, with no persisting hookup bound, and with the deployment's own bound. They work on a
 functional binding and on a logical board.
 """
 
@@ -22,7 +22,7 @@ def with_persisting_hookup[B](binding: B, hookup: Callable | None) -> B:
     Parameters
     ----------
     binding
-        A binding of a class's filling: a functional one, or a logical board (it keeps its declarations).
+        A binding of a game's filling: a functional one, or a logical board (it keeps its declarations).
     hookup
         The persisting hookup, or None for none bound.
 
@@ -34,16 +34,16 @@ def with_persisting_hookup[B](binding: B, hookup: Callable | None) -> B:
     return replace(binding, binds={**binding.binds, "verbose persistence": hookup})
 
 
-def keep(binding, instance=None):
-    """The binding as its instance made it."""
+def keep(binding, deployment=None):
+    """The binding as its deployment made it."""
     return binding
 
 
-def drop(binding, instance=None):
+def drop(binding, deployment=None):
     """The binding with no persisting hookup bound."""
     return with_persisting_hookup(binding, None)
 
 
-def own(binding, instance):
-    """The binding with the instance's own persisting hookup (``instance.persist``) bound."""
-    return with_persisting_hookup(binding, instance.persist)
+def own(binding, deployment):
+    """The binding with the deployment's own persisting hookup (``deployment.persist``) bound."""
+    return with_persisting_hookup(binding, deployment.persist)

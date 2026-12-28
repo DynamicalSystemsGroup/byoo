@@ -103,13 +103,13 @@ RETIRED: tuple[Retired, ...] = (
     ),
     # R-5: the verbose setting.
     Retired("verbose=", "the verbose argument", r"\bverbose\s*=(?!=)"),
-    Retired(".verbose", "the verbose attribute of an instance", r"\.verbose\b"),
+    Retired(".verbose", "the verbose attribute of a deployment", r"\.verbose\b"),
     Retired(
         "verbose:",
         "the verbose parameter or field, annotated or not, or its name as a quoted key or keyword",
         r"\bverbose\s*:|\bdef\b.*[(,]\s*verbose\s*(?:,|\))|^\s*verbose\s*(?:,|\)|$)|[\"']verbose[\"']",
     ),
-    Retired("chi", "chi as an instance setting in analysis data", r"""["']chi["']"""),
+    Retired("chi", "chi as a deployment setting in analysis data", r"""["']chi["']"""),
     Retired(
         "verbose in a name",
         "a function's name or a parametrised id label that states the verbose switch or mode "
@@ -689,7 +689,7 @@ def test_the_check_does_not_read_itself_nor_a_cache_nor_a_file_of_another_kind(t
 # The real tree.
 
 
-def test_no_instance_has_a_verbose_field_and_no_class_constructor_a_verbose_argument():
+def test_no_deployment_has_a_verbose_field_and_no_game_constructor_a_verbose_argument():
     """The persisting hookup is bound or not (``with_persisting_hookup``): no setting names it, in any example."""
     from dataclasses import fields
 
@@ -697,9 +697,9 @@ def test_no_instance_has_a_verbose_field_and_no_class_constructor_a_verbose_argu
     from functional.examples import eligibility, game, letters, minimal, sensing, traceability
     from logical import resolution
 
-    instances = (minimal.Desk, letters.Office, eligibility.Board, game.Floor)
-    instances += (sensing.Post, traceability.Office)
-    for cls in instances:
+    deployments = (minimal.Desk, letters.Office, eligibility.Board, game.Floor)
+    deployments += (sensing.Post, traceability.Office)
+    for cls in deployments:
         assert "verbose" not in {f.name for f in fields(cls)}, cls
     for constructor in (byoo.minimal, resolution.minimal):
         assert "verbose" not in inspect.signature(constructor).parameters, constructor

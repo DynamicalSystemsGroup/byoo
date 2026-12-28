@@ -1,4 +1,4 @@
-"""The requirements-traceability catalogue class runs on the evaluator (R-11).
+"""The requirements-traceability catalogue game runs on the evaluator (R-11).
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """
@@ -68,7 +68,7 @@ def stale_attest():
 
 
 @pytest.mark.parametrize("hooked", [False, True])
-def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
+def test_the_traceability_game_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
     office = Office()  # it binds no persisting hookup by default
     binding = office.binding()
     if hooked:

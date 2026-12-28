@@ -1,13 +1,13 @@
-"""A sensor-anomaly class, worked on the evaluator: surprise handled by the ontologies, with no machinery.
+"""A sensor-anomaly game, worked on the evaluator: surprise handled by the ontologies, with no machinery.
 
-The class, :class:`Watch`, declares:
+The game, :class:`Watch`, declares:
 
 - the domain, per case, one monitored quantity (a tank level, a real):
   - ``reading_a`` and ``reading_b``: two sensors' readings, which only the world changes;
   - ``accepted``: the value byoo last accepted.
 
   K_ext = {reading_a, reading_b}. Υ_D is undeclared, and no block reads it, so whether a reading is
-  surprising is the class's own judgement, through its conditions. DW is Wr below, one write to one
+  surprising is the game's own judgement, through its conditions. DW is Wr below, one write to one
   case's variable, with no consistency scope beyond it and no refused-confirm outcome;
 - the stages: monitoring and corroborating, S₀ = {monitoring}; no AICC step; Θ = {open}. No start
   action is declared: x₀ holds each case at monitoring (DEP-19);
@@ -39,7 +39,7 @@ The class, :class:`Watch`, declares:
   - reading reported (N_D; Log reads ξ̂, C-K6), with each read's value, source and time;
 - couplings: C-K1, C-K2, C-K5 and C-K6. C-K3 and C-K4 go with the metric part.
 
-The instance, :class:`Post`, binds:
+The deployment, :class:`Post`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: wes (``watch``);
@@ -67,7 +67,7 @@ from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, R
 from functional.model import Binding, Filling, NullFill
 
 VERSION = {"sensing": "1"}
-"""The class's version, in force in every entry it persists."""
+"""The game's version, in force in every entry it persists."""
 K_EXT = ("reading_a", "reading_b")
 SOURCE = {"reading_a": "sensor a", "reading_b": "sensor b", "accepted": "watch record"}
 """Each record's system: the adapters read each reading from its own sensor."""
@@ -115,7 +115,7 @@ LOG = dict.fromkeys(("decision", "flagged", "reading reported"), "watch log")
 
 @dataclass(frozen=True)
 class Watch:
-    """The class: the domain, the process, the roles and the ledger policy; the metric null."""
+    """The game: the domain, the process, the roles and the ledger policy; the metric null."""
 
     def reads(self, u: ex.Act) -> list[tuple[str, str]]:
         """The variables K_φ names for the proposal's case."""
@@ -195,7 +195,7 @@ class Watch:
         return {"payloads": tuple(out)}
 
     def filling(self) -> Filling:
-        """The class's filling of byoo's resolution: the metric part null."""
+        """The game's filling of byoo's resolution: the metric part null."""
         names = ("intake", "role assignment", "role check", "state check", "advance")
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
         fills |= {"ledger rules": self.ledger_rules, "measure inputs": NullFill("no question")}
@@ -219,7 +219,7 @@ def x0(a: float = 10.0, b: float = 10.0, accepted: float = 10.0) -> dict:
 
 @dataclass
 class Post:
-    """The instance: an authority, two sensors' adapters, systems and the watch log in memory; no persisting hookup bound."""
+    """The deployment: an authority, two sensors' adapters, systems and the watch log in memory; no persisting hookup bound."""
 
     watch: Watch = field(default_factory=Watch)
     store: list[ex.Entry] = field(default_factory=list)
@@ -281,7 +281,7 @@ class Post:
         return {"entries": tuple(entries)}
 
     def binding(self) -> Binding:
-        """The instance's binding of the class's filling."""
+        """The deployment's binding of the game's filling."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,

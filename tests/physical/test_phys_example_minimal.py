@@ -1,7 +1,7 @@
-"""EX-1 (test design 5.2): the smallest class, a draft is written and then decided.
+"""EX-1 (test design 5.2): the smallest game, a draft is written and then decided.
 
 ``logical.examples.minimal`` declares the domain and the process and nothing else, so every other part is null,
-yet the class runs over the emulated world (R-1). The same declarations, bound over a second source of another
+yet the game runs over the emulated world (R-1). The same declarations, bound over a second source of another
 representation (an append-only ledger in place of the emulated world's table), give the same verdicts and move results (R-10).
 """
 
@@ -52,7 +52,7 @@ def play(run):
 
 
 @kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound")
-def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_emulated_world():
+def test_only_the_domain_and_the_process_are_declared_and_the_game_runs_on_an_emulated_world():
     decl = minimal.review()
     assert (decl.roles, decl.metric, decl.ledger) == (None, None, None)  # every other part is null
     run = run_on(EmulatedWorld(START), decl)
@@ -77,7 +77,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
 
 
 @kit.covers("emulated_bound", "rebound")
-def test_the_same_drafts_give_the_same_verdicts_and_move_results_over_a_second_source_with_the_class_unchanged():
+def test_the_same_drafts_give_the_same_verdicts_and_move_results_over_a_second_source_with_the_game_unchanged():
     decl = minimal.review()
     one, two = run_on(EmulatedWorld(START), decl), run_on(LedgerEmulatedWorld(START), decl)
     assert one.decl is two.decl is decl and type(two.world) is not type(one.world)

@@ -1,12 +1,12 @@
-"""The requirements-traceability class, reduced to declarations and slot content (WP14d-U7b, R-2, R-3).
+"""The requirements-traceability game, reduced to declarations and slot content (R-2, R-3).
 
 The functional example (:mod:`functional.examples.traceability`) hand-writes a body for each concrete block.
-Here the class declares the same domain and process and nothing else: the actions with their parameters,
+Here the game declares the same domain and process and nothing else: the actions with their parameters,
 afforded positions, declared writes, guards and the two inform-only rules; the stages' write scopes; the
 position map tau; the two named conditions; the role map and grants; the two metrics with their acceptable ranges;
-E_P's ``attested`` kind; and the three ledger rules, with the one class function ``rerun`` that reads
+E_P's ``attested`` kind; and the three ledger rules, with the one game function ``rerun`` that reads
 what the changed requirements outdate (C-K6, flagged F-3). The base components compute every block from
-them, and :func:`board` assembles the binding. The instance's slots (authority, adapters, systems, measures,
+them, and :func:`board` assembles the binding. The deployment's slots (authority, adapters, systems, measures,
 stores) are the functional example's :class:`~functional.examples.traceability.Office`, which are bound slots.
 """
 
@@ -107,7 +107,7 @@ def trace(
     guards: Mapping = GUARDS,
     rules: Mapping[str, str] = RULES,
 ) -> GameDeclaration:
-    """The class's declarations; the grants, guards and rules may be varied."""
+    """The game's declarations; the grants, guards and rules may be varied."""
     conditions = tuple(
         Condition(phi.__name__, phi, K_PHI[phi.__name__])
         for phi in {p.__name__: p for g in guards.values() for _, p in g}.values()
@@ -150,6 +150,6 @@ def board(office: Office, decl: GameDeclaration | None = None) -> components.Loo
         sensors=partial(Office.observation, own),
         actuators=office.actuate,
         oracle_calls=components.oracle_calls(office.measures),
-        # no persisting hookup is bound by default, as in the functional instance's binding
+        # no persisting hookup is bound by default, as in the functional deployment's binding
         custodian=components.Custodian(office.identify, None, office.ledger_pipeline),
     )

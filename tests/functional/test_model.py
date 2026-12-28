@@ -77,7 +77,7 @@ def test_a_block_using_a_type_of_a_lower_tier_is_refused():
         type("View, Verdict", (m.DataType,), {})
 
 
-def test_a_class_fills_every_concrete_slot_and_an_instance_binds_every_bound_one():
+def test_a_game_fills_every_concrete_slot_and_a_deployment_binds_every_bound_one():
     filling = m.Filling(resolution(), "letter", {"check": "rule", "note": None})
     assert m.Binding(filling, "demo", {"sense": "inbox"}).binds == {"sense": "inbox"}
     fills = {"check": "rule"}

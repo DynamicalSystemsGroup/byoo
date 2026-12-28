@@ -161,7 +161,7 @@ def test_the_wiring_rules_hold():
     assert role_check == wire_ids("W-6, W-15, W-17")  # rule 4
     assert {t for t, _ in carrying(byoo.Estimate)} == {"rule check", "raise events"}  # rule 6
     assert {t for t, _ in carrying(byoo.MetricVector)} == {"decide"}
-    assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every class
+    assert carrying(byoo.Reports) == {("raise events", "reports")}  # W-53, in every game
     assert byoo.WIRES["W-53"].coupling is None and list(byoo.WIRES)[-1] == "W-53"
     assert carrying(byoo.Disturbance) == {("actuate", "disturbance")}  # rule 7
     world = {
@@ -179,7 +179,7 @@ def test_the_resolution_translates_and_passes_gds_core_verification():
     assert [f.passed for f in dst] == [True]
 
 
-def test_the_full_class_keeps_the_whole_resolution():
+def test_the_full_game_keeps_the_whole_resolution():
     resolution = byoo.full().reduce()
     assert [b.name for b in resolution.blocks] == list(BY_NAME)
     assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
@@ -194,7 +194,7 @@ POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", S
 
 
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_minimal_class_reduces_to_the_spec_s_reduced_resolution(hooked):
+def test_the_minimal_game_reduces_to_the_spec_s_reduced_resolution(hooked):
     binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
     resolution = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
     blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
@@ -216,7 +216,7 @@ WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": g
 
 @pytest.mark.parametrize("hooked", [True, False])
 @pytest.mark.parametrize("name", WORKED)
-def test_the_letters_eligibility_and_game_classes_resolutions_pass_gds_core_verification(
+def test_the_letters_eligibility_and_game_examples_resolutions_pass_gds_core_verification(
     name, hooked
 ):
     binding = WORKED[name]().binding()  # each binds its persisting hookup by default
@@ -326,11 +326,11 @@ def test_the_disturbance_tag_lets_dst001_refuse_a_disturbance_into_a_policy():  
 
 
 def test_a_bad_game_builds_and_verifies():
-    """A well-formed but useless class: the base refuses ill-formedness, never a bad game.
+    """A well-formed but useless game: the base refuses ill-formedness, never a bad game.
 
     At block level a fill is opaque, so the useless declarations stand as the fills of their slots:
     a state check whose guard can never be satisfied, a role check that grants only to a role no
-    actor holds, and a metric evaluation whose metric is unrelated to any goal. The class fills, binds,
+    actor holds, and a metric evaluation whose metric is unrelated to any goal. The game fills, binds,
     reduces to the whole resolution and verifies with the expected warnings only.
     """
     useless = {
@@ -339,7 +339,7 @@ def test_a_bad_game_builds_and_verifies():
         "role check": "Gamma = {(auditor, *, *)}: no actor holds auditor",
         "metric evaluation": "L_1 = the number of vowels in the case id; epsilon = 0",
     }
-    bad = m.Binding(filling(useless), "bad game instance", byoo.full().binds)
+    bad = m.Binding(filling(useless), "bad game deployment", byoo.full().binds)
     resolution = bad.reduce()
     assert ids(resolution) == set(byoo.WIRES) | set(byoo.CROSS)
     verified(resolution)

@@ -1,6 +1,6 @@
-"""A catalogue class, policy amendment, worked on the evaluator: an empty role policy and no ledger.
+"""A catalogue game, policy amendment, worked on the evaluator: an empty role policy and no ledger.
 
-The class, :class:`Eligibility`, declares:
+The game, :class:`Eligibility`, declares:
 
 - the domain, per policy case, with the value sets X_k:
   - ``draft``, in X_draft: a mapping with integer ``min_age`` and ``max_income`` and a tuple of
@@ -39,7 +39,7 @@ The class, :class:`Eligibility`, declares:
   under the released version. β binds draft, released and cases (C-K3); no metric reads σ. cond
   reads a non-negative count as a real;
 - the acceptable range and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
-  raises the metric is refused; there is no ν. Constructing the class with a rule of any form but
+  raises the metric is refused; there is no ν. Constructing the game with a rule of any form but
   elementwise or inform only raises an error;
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one. An outside change the adapters reported would raise one event, but K_ext
@@ -51,7 +51,7 @@ The class, :class:`Eligibility`, declares:
 - couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
   binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the ledger part.
 
-The instance, :class:`Board`, binds:
+The deployment, :class:`Board`, binds:
 
 - request, to the agent, and the disturbance input, to the world and the systems;
 - identify, to a toy authority over a fixed token table: ivy, with the claim ``policy staff``, and
@@ -70,7 +70,7 @@ x₀ (:func:`initial`) holds one policy case, not yet started: four synthetic ap
 and no draft.
 
 Release's δ reads the draft, which is outside Wr(release), and no check of release reads it, so the
-stale test does not cover the value δ applies (spec 1.4). The instance assumes the draft is
+stale test does not cover the value δ applies (spec 1.4). The deployment assumes the draft is
 unchanged between the checks and actuation: K_ext is empty, and amend is not afforded at review.
 Everything is synthetic.
 """
@@ -87,7 +87,7 @@ from functional.base import PERMIT, Event, HeldState, MoveResult, Permit, Pos, R
 from functional.model import Binding, Filling, Tier
 
 VERSION = "1"
-"""The class's version, in force in every entry it persists."""
+"""The game's version, in force in every entry it persists."""
 A_Y = "a_y"
 """The measurement, which the base supplies with the metric part."""
 K = ("draft", "released", "cases", "changed")
@@ -180,7 +180,7 @@ EPS = (0.0,)
 RULES = {"amend": "elementwise"}
 """rule (C-K4): no amendment may raise the metric."""
 FORMS = {"elementwise", "inform only"}
-"""The rule forms this class supports."""
+"""The rule forms this game supports."""
 
 
 class Raw(NamedTuple):
@@ -200,7 +200,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
 
 @dataclass(frozen=True)
 class Eligibility:
-    """The class: ledger null, the role policy empty; its rules may be varied."""
+    """The game: ledger null, the role policy empty; its rules may be varied."""
 
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
 
@@ -338,7 +338,7 @@ class Eligibility:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling: a method per concrete block but ledger rules, which is dropped."""
+        """The game's filling: a method per concrete block but ledger rules, which is dropped."""
         slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE) if s.name != "ledger rules"]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
         fills["ledger rules"] = None
@@ -395,7 +395,7 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("policy staff",)), "tok-oto": ex.Who("oto")}
 
 @dataclass
 class Board:
-    """The instance: an authority, adapters, systems and a measure in memory, and the persisting hookup."""
+    """The deployment: an authority, adapters, systems and a measure in memory, and the persisting hookup."""
 
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
@@ -459,7 +459,7 @@ class Board:
         return {"entries": z}
 
     def binding(self) -> Binding:
-        """The instance's binding: no ledger pipeline, since the class has no ledger part."""
+        """The deployment's binding: no ledger pipeline, since the game has no ledger part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,

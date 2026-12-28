@@ -3,7 +3,7 @@
 ``support.seats.seat_view`` derives, from one ``GameDeclaration`` and nothing else, each role's knobs (with their
 kind), live knobs, procedures, panel and executes at each position. The tables it renders equal the two tables
 of ``notes/mission-2/logical/crew-stations.md`` section 7 for the five role-bearing examples; no seat sees a
-variable outside the Rel_a of the actions it holds; and the view does not change with the instance that fills
+variable outside the Rel_a of the actions it holds; and the view does not change with the deployment that fills
 the slots. The figure per example is checked in ``test_support_seat_figures.py`` as well.
 """
 
@@ -93,7 +93,7 @@ def test_the_seat_table_is_markdown_with_a_header_and_is_deterministic():
 
 
 def test_the_view_is_per_role_and_position_with_knob_kinds_live_procedures_and_the_panel():
-    """LR-33: the pieces of a seat, read off the class."""
+    """LR-33: the pieces of a seat, read off the game."""
     view = seats.seat_view(traceability.trace())
     s = view.of("engineer", "attest")
     assert s.knobs == (("attest", "write"), ("reopen", "write"))
@@ -148,19 +148,19 @@ def test_the_null_and_empty_role_policies_have_the_one_seat_none():
     )  # a seat's panel does not narrow with the position
 
 
-def test_the_view_reads_the_class_alone():
-    """LR-33: no example-specific code, no instance: the module names no example and imports no binding."""
+def test_the_view_reads_the_game_alone():
+    """LR-33: no example-specific code, no deployment: the module names no example and imports no binding."""
     source = Path(seats.__file__).read_text(encoding="utf-8")
     for word in EXAMPLES:
         assert f"examples.{word}" not in source and f"import {word}" not in source
-    assert "components" not in source.split('"""', 2)[2]  # no board, no instance
+    assert "components" not in source.split('"""', 2)[2]  # no board, no deployment
 
 
 # LR-35: the closed set
 
 
 def declared_names(decl: GameDeclaration) -> set[str]:
-    """K: what the class's conditions, scopes, parameters and metrics name."""
+    """K: what the game's conditions, scopes, parameters and metrics name."""
     k = {v for c in decl.conditions for v in c.reads} | {v for s in decl.scope.values() for v in s}
     k |= {p for a in decl.actions for p in a.params if p != "candidates"}
     k |= {v for a in decl.actions for v in decl.phi_reads(a)}
@@ -193,7 +193,7 @@ def test_every_panel_lies_in_the_closed_set_and_the_diagnostics_never_refuse():
 
 
 def test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_build_anyway():
-    """LR-35 (D-3 section 9, 17): diagnostics of the class, never refusals; the class builds and runs."""
+    """LR-35 (D-3 section 9, 17): diagnostics of the game, never refusals; the game builds and runs."""
     decl = letters.letters()
     notes = seats.diagnostics(decl)
     assert any("drafter" in n and "no read grant" in n for n in notes)
@@ -212,11 +212,11 @@ def test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_b
     assert not any("drafter" in n and "no read grant" in n for n in seats.diagnostics(with_read))
 
 
-# LR-36: a function of the class
+# LR-36: a function of the game
 
 
 def test_a_seats_view_is_identical_under_a_second_emulated_source():
-    """LR-36: the view is the same whichever instance fills the slots (determinism, and two sources).
+    """LR-36: the view is the same whichever deployment fills the slots (determinism, and two sources).
 
     The second source here is a second office with no persisting hookup bound; the example's full second
     binding (sensors and actuators rebound) is the binding unit U9's, and this test is to be extended there.

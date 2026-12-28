@@ -1,8 +1,8 @@
-"""The synthetic game instance (R-10): section 6's reading exercised on a shared work queue.
+"""The synthetic game deployment (R-10): section 6's reading exercised on a shared work queue.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4). Section
 6.7's conditions are asserted as diagnostics of a run (the conditions held, and here is what
-followed), never as a guarantee of the class; a run whose conditions fail still evaluates.
+followed), never as a guarantee of the game; a run whose conditions fail still evaluates.
 """
 
 import random
@@ -18,7 +18,7 @@ ZERO = (0, 0, 0)
 WORKER, REVIEWER = frozenset({"worker"}), frozenset({"reviewer"})
 
 
-def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
+def test_the_deployment_supplies_every_analysis_datum_of_section_6_5():
     floor = g.Floor()
     data = floor.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA  # the ten data, in section 6.5's order
@@ -201,4 +201,4 @@ def test_a_non_default_grant_set_changes_the_menu_and_the_better_replies_with_th
     assert not any(u.action == "take" for u in g.menu(WORKER, x, no_take))
     default = g.better_replies(g._quiet(g.Floor()), x, "ana")
     assert default and all(u.action == "take" for u in default)  # on x0 only taking helps
-    assert g.better_replies(g._quiet(floor), x, "ana") == []  # the analysis reads the class's Γ
+    assert g.better_replies(g._quiet(floor), x, "ana") == []  # the analysis reads the game's Γ

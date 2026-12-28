@@ -7,7 +7,7 @@
   and tokens, and leaves every sensor's report memory (``seen``) and a clock sensor's token where they were; the news of
   an outside change is the next resolution's alone, and a resolution consumes it once.
 
-Written against the kit, so an adapter bound to the same class passes the same cases.
+Written against the kit, so an adapter bound to the same game passes the same cases.
 """
 
 from __future__ import annotations
