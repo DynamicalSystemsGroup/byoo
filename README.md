@@ -55,4 +55,4 @@ Who builds byoo, and how: [`ORG.md`](ORG.md) and [`work-packages/README.md`](wor
 
 ## Licence
 
-Apache-2.0 for byoo. Some packages carry their own terms (`byoo-ant` adds CC0-1.0 and CC-BY-4.0 for its data); the imported scat-tools has no licence file upstream, which is still open.
+Apache-2.0 for byoo. Some of the first mission's packages, removed by WP18, carried terms of their own; read them in git at the commit before the pruning, `f2d8fcec7685`, as [`work-packages/WP18-pruning-list.md`](work-packages/WP18-pruning-list.md) says.
