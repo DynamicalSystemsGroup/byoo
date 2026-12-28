@@ -460,6 +460,58 @@ def test_the_proof_fails_on_a_changed_body(tmp_path, old, new):
     assert "differs: tests/t.py::" in res.stdout
 
 
+IMPORT_OLD = (
+    "import os, sys\nfrom pkg import step, zeta as z, alpha\n\n\n"
+    "def use():\n    return step, z, alpha, os, sys\n"
+)
+IMPORT_NEW = IMPORT_OLD.replace("step", "resolve")
+PKG_OLD = "def step():\n    return 0\n\n\nzeta = 1\nalpha = 2\nbeta = 3\ngamma = 4\n"
+PKG_NEW = PKG_OLD.replace(
+    "step", "resolve"
+)  # the imported module is in the tree, so its names are renamed
+
+
+def import_proof(tmp_path: Path, new_source: str):
+    return proof(
+        tmp_path,
+        {"spec/pkg.py": PKG_OLD, "spec/t.py": IMPORT_OLD},
+        {"spec/pkg.py": PKG_NEW, "spec/t.py": new_source},
+    )
+
+
+def test_the_proof_passes_when_only_the_order_of_the_names_in_an_import_differs(tmp_path):
+    new = IMPORT_NEW.replace("resolve, zeta as z, alpha", "alpha, resolve, zeta as z").replace(
+        "import os, sys", "import sys, os"
+    )
+    res = import_proof(tmp_path, new)
+    assert res.returncode == 0, res.stdout
+    assert "differ: 0" in res.stdout
+
+
+IMPORT_CHANGES = {
+    "a different imported name": ("resolve, zeta as z, alpha", "resolve, zeta as z, beta"),
+    "a different module": ("from pkg import", "from other import"),
+    "a different asname": ("zeta as z", "zeta as y"),
+    "an added alias": ("alpha\n", "alpha, gamma\n"),
+    "a removed alias": ("resolve, zeta as z, alpha", "resolve, zeta as z"),
+    "a removed asname": ("zeta as z", "zeta"),
+    "a changed level": ("from pkg import", "from .pkg import"),
+    "a moved statement": (
+        "import os, sys\nfrom pkg import resolve, zeta as z, alpha\n",
+        "from pkg import resolve, zeta as z, alpha\nimport os, sys\n",
+    ),
+    "an added statement": ("import os, sys\n", "import os, sys\nimport re\n"),
+}
+
+
+@pytest.mark.parametrize(("old", "new"), IMPORT_CHANGES.values(), ids=list(IMPORT_CHANGES))
+def test_the_proof_still_fails_on_any_other_change_to_an_import(tmp_path, old, new):
+    assert old in IMPORT_NEW
+    res = import_proof(tmp_path, IMPORT_NEW.replace(old, new))
+    assert res.returncode == 1, res.stdout
+    assert "differs: spec/t.py::" in res.stdout
+
+
 def test_the_proof_fails_on_a_changed_body_under_the_default_root_spec(tmp_path):
     res = proof(
         tmp_path,

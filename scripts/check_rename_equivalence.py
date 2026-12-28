@@ -145,6 +145,10 @@ class Normalise(ast.NodeTransformer):
                     setattr(node, name, self.renamed(value))
                 elif isinstance(value, list):
                     setattr(node, name, [self.renamed(v) for v in value])
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
+            # the order of the names inside one import statement is not meaning (a sorted import list moves a
+            # renamed name); the module, the level, each name and asname, and the statement stay compared
+            node.names = sorted(node.names, key=lambda a: (a.name, a.asname or ""))
         if isinstance(node, ast.Constant) and isinstance(node.value, str):
             self.strings.append((node.value, self.strmap.get(node.value)[0]))
             return ast.Constant(value="<string>")
