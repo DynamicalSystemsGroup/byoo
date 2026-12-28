@@ -343,6 +343,19 @@ def id_problems(doc: Doc, baseline: list[str], collected: list[str]) -> list[str
     return problems
 
 
+def item_name_problems(doc: Doc) -> list[str]:
+    """What is untrue of the carve-item cell of each test-id row: it names an item of the carved items.
+
+    An empty cell, or a dash, is the form check's to name (`id_rows`)."""
+    items = {cells[0] for cells in table_rows(doc.sections.get(ITEMS, []))}
+    rows, _ = id_rows(doc)
+    return [
+        f"{row.old or row.new}: {row.item!r} is not a carved item"
+        for row in rows
+        if row.item and row.item != "-" and row.item not in items
+    ]
+
+
 def baseline_problems(baseline: list[str]) -> list[str]:
     problems = [f"no '::' in the line {line!r}" for line in baseline if "::" not in line]
     seen: set[str] = set()
@@ -496,6 +509,10 @@ def test_every_test_id_row_is_true():
     assert id_problems(doc, baseline_ids(), list(collected_now())) == []
 
 
+def test_every_test_id_row_names_a_carved_item():
+    assert item_name_problems(load()) == []
+
+
 def test_the_ids_collected_equal_the_baseline_as_the_list_changes_it():
     doc = load()
     if in_progress(doc):
@@ -638,6 +655,30 @@ def test_a_commit_not_reachable_from_head_is_found(small):
 
 def test_a_removing_commit_that_is_q_itself_is_found(small):
     assert any("not a descendant of Q" in t for t in small_item_problems(small, commit=small["q"]))
+
+
+def test_a_removing_commit_older_than_q_is_found(small):
+    """Reachable from head, touching the first path, and not Q itself: but a commit before Q, not after."""
+    repo = Path(small["repo"])
+    write(repo, "keep/c.py", "older edit\n")
+    older = commit(repo, "edit c, before the carve began")
+    write(repo, "keep/e.py")
+    later_q = commit(repo, "the carve starts here")
+    assert is_ancestor(repo, older, "HEAD") and older != later_q
+    doc = parse(
+        list_text(
+            small,
+            items=item_row(
+                small,
+                was="`keep/c.py`",
+                became="reworded",
+                commit=older,
+                read="`git show Q:keep/c.py`",
+            ),
+        )
+    )
+    problems = item_problems(doc, repo, later_q)
+    assert any("not a descendant of Q" in text for text in problems), problems
 
 
 def test_an_unknown_commit_is_found(small):
@@ -789,6 +830,29 @@ def test_a_row_of_a_wrong_form_is_found(small):
 def test_an_id_listed_twice_is_found(small):
     rows = [f"| `{BASELINE_IDS[0]}` | removed | - | Item A |"] * 2
     assert any("twice" in t for t in id_problems(id_doc(small, *rows), BASELINE_IDS, BASELINE_IDS))
+
+
+def test_an_id_at_head_listed_twice_is_found(small):
+    new = "tests/support/test_a.py::test_one"
+    rows = [
+        f"| `{BASELINE_IDS[0]}` | moved | `{new}` | Item A |",
+        f"| `{BASELINE_IDS[1]}` | moved | `{new}` | Item A |",
+    ]
+    collected = [BASELINE_IDS[2], new]
+    problems = id_problems(id_doc(small, *rows), BASELINE_IDS, collected)
+    assert problems == [f"{new} is listed twice as an id at head"]
+
+
+def test_a_test_id_row_naming_no_carved_item_is_found(small):
+    row = f"| `{BASELINE_IDS[0]}` | removed | - | Item B |"
+    doc = parse(list_text(small, items=item_row(small), ids=row))
+    assert item_name_problems(doc) == [f"{BASELINE_IDS[0]}: 'Item B' is not a carved item"]
+    row = f"| `{BASELINE_IDS[0]}` | removed | - | Item A |"
+    assert item_name_problems(parse(list_text(small, items=item_row(small), ids=row))) == []
+    # an added row has its id at head, and is held to the same
+    row = f"| - | added | `{BASELINE_IDS[0]}` | Item B |"
+    problems = item_name_problems(parse(list_text(small, items=item_row(small), ids=row)))
+    assert problems == [f"{BASELINE_IDS[0]}: 'Item B' is not a carved item"]
 
 
 def test_a_row_for_this_files_own_id_is_found(small):
