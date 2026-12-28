@@ -59,7 +59,7 @@ def test_the_clock_is_a_sensor_read_through_observation_in_iso_8601_and_the_clas
     assert datetime.fromisoformat(now.value).utcoffset() == timedelta(
         hours=-5
     )  # an instant with its offset
-    assert (CASE, "now") not in yard.emulated.values()  # the world's plant holds no such record
+    assert (CASE, "now") not in yard.emulated.values()  # the emulated world holds no such record
     decl = yard.run.decl
     assert {a.name for a in decl.actions} == {
         "start",

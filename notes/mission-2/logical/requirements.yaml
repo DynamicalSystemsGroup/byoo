@@ -603,8 +603,8 @@ requirements:
     records: [crew-stations.md]
     verified_by:
       - tests/support/test_support_faults.py::test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth
-      - tests/support/test_support_world.py::test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift
-      - tests/support/test_support_world.py::test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact
+      - tests/support/test_support_world.py::test_the_disturbance_is_shock_and_by_default_the_emulated_world_does_not_drift
+      - tests/support/test_support_world.py::test_the_emulated_world_drifts_and_departs_by_default_and_an_emulated_world_alone_is_exact
     status: tested
   - id: LR-42
     statement: >-

@@ -1,7 +1,7 @@
 """EX-4 (test design 5.2): two sensors and an anomaly.
 
 ``logical.examples.sensing`` handles a surprising reading by its declarations alone. Bound to two sensors over one
-plant variable, one sensor faulted alone (a bias, a stuck reading) changes which of ``confirm`` and ``reject`` the
+variable of the emulated world, one sensor faulted alone (a bias, a stuck reading) changes which of ``confirm`` and ``reject`` the
 class affords. A reading that changes is reported once, the domain event ``reading reported`` (C-K6), and the
 process event ``flagged`` is logged with the position it left (C-K5).
 """

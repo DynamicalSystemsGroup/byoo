@@ -2,7 +2,7 @@
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
 declarations alone (GameDeclaration: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
-world (:class:`~support.world.Plant`, sensors, an actuator), and run through the board to show the
+world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show the
 policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
 class declares. Person-level separation of duty is listed with its reason.
 """
@@ -34,12 +34,12 @@ CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
 
 class Rig:
-    """A class bound over the emulated world: people with claims, one plant, and optional measures, supply, sensors."""
+    """A class bound over the emulated world: people with claims, and optional measures, supply, sensors."""
 
     def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
         self.decl, self.world, self.stores = decl, EmulatedWorld(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
-        sensing = sensors(self.world) if sensors else [Sensor("plant", self.world)]
+        sensing = sensors(self.world) if sensors else [Sensor("world", self.world)]
         act = Actuator(decl, self.world, supply=supply)
         pipe = self.pipeline if decl.logging is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
@@ -198,7 +198,7 @@ def clocked(now=EARLY):
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
     sensors = lambda world: [
         clock,
-        Sensor("plant", world, {"due": "due", "last_check": "last_check"}),
+        Sensor("world", world, {"due": "due", "last_check": "last_check"}),
     ]
     supply = lambda world, case, action, params: {"last_check": clock.instant()}
     rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)

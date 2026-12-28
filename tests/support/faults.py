@@ -1,7 +1,7 @@
 """Faults, drift and departure of the emulated world (WP14d-U9, D-4).
 
 A fault (:class:`Stuck`, :class:`Bias`, :class:`Dropout`, :class:`Noise`) is put on one sensor alone, so the
-others keep reading the truth. :func:`drifting` is a seeded dynamics for a plant, and :func:`departing` a seeded,
+others keep reading the truth. :func:`drifting` is a seeded dynamics for an emulated world, and :func:`departing` a seeded,
 bounded deviation of actuated writes from the declared ones: :func:`support.world.emulated_world` has both on by
 default.
 """
@@ -44,7 +44,7 @@ def drifting(
     Returns
     -------
     Callable
-        ``dynamics(values, t) -> changes``, for :class:`Plant`'s ``dynamics``: the moved values of the records
+        ``dynamics(values, t) -> changes``, for :class:`EmulatedWorld`'s ``dynamics``: the moved values of the records
         that move; a record that is not a number does not move.
     """
     rng = random.Random(seed)
@@ -69,7 +69,7 @@ def departing(
     """A deviation by which an actuated write departs from the declared one by a bounded fraction, seeded.
 
     A declared number ``v`` actuates as ``v * (1 + e)`` with ``e`` uniform on ``[-fraction, fraction]``; a value
-    that is not a number, and a variable outside ``variables`` (when given), actuates as declared. The plant calls
+    that is not a number, and a variable outside ``variables`` (when given), actuates as declared. The emulated world calls
     a deviation as ``deviation(key, declared, current)``; this one ignores ``current``, the record's present value.
 
     Raises

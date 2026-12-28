@@ -3,7 +3,7 @@
 The kit gives the cases what they need and nothing more:
 
 * :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
-* :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one resolution at a time
+* :class:`Run`, a class bound to an emulated world with its sensors, an authority and a store, which drives one resolution at a time
   (a draft by an actor, an outside change, the systems' disposition, a later state for the actuation);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
@@ -72,22 +72,22 @@ class Store:
 
 
 class Run:
-    """A class bound to a plant, and the resolutions taken on it, one at a time.
+    """A class bound to an emulated world, and the resolutions taken on it, one at a time.
 
     Parameters
     ----------
     decl
         The class's declarations.
-    plant
-        The world (a :class:`support.world.Plant` or a subclass of it).
+    emulated
+        The emulated world (a :class:`support.world.EmulatedWorld` or a subclass of it).
     sensors
-        The sensors; none reads every record of the plant through one sensor named ``world``.
+        The sensors; none reads every record of the emulated world through one sensor named ``world``.
     tokens
         The authority's credential table, by credential (a credential ``tok-<name>`` is what :meth:`resolve` sends).
     cases
         The held cases' first positions, by case.
     actuator
-        The actuate slot; by default the kit's, over ``decl`` and ``plant``.
+        The actuate slot; by default the kit's, over ``decl`` and ``emulated``.
     measures, processes
         The instance's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log

@@ -83,7 +83,7 @@ def test_the_declining_store_was_asked_and_kept_nothing_while_the_result_says_th
 
 
 def looked(reads: list):
-    """A sensor view that lists every record the sensor looks up (actuate and the snapshot read the plant apart)."""
+    """A sensor view that lists every record the sensor looks up (actuate and the snapshot read the emulated world apart)."""
 
     def view(emulated, key):
         reads.append(key)

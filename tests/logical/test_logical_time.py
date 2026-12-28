@@ -88,7 +88,7 @@ class World:
         self.at += timedelta(seconds=seconds)
 
     def dynamics(self, values, t):
-        """The level moves by the net rate over the time since the plant last moved."""
+        """The level moves by the net rate over the time since the emulated world last moved."""
         dt = (self.at - self.last).total_seconds()
         self.last = self.at
         if not dt:
@@ -422,7 +422,7 @@ def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_contro
     v = run.do("open_valve", params={"outflow": 0.9})
     assert permitted(v) and v["actuate.move_result"].kind == "actuated"
     assert v["actuate.move_result"].written == ("outflow",)
-    assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated plant honours the write
+    assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated world honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
     assert run.measure() < before  # the loss changed with the action: the tank is now emptying
     assert run.measure() == 0.0

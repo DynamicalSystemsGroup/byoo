@@ -218,7 +218,7 @@ def test_the_module_says_what_a_syntactic_check_cannot():
 
 
 # One planted source per entry of the table of attributes an example may read off an allowed module: it reads
-# an attribute that is not in the entry's set, so the entry alone makes it a finding.
+# an attribute that is not in the entry's set, so the entry alone makes it a violation.
 MODULE_ATTR_SOURCES = {
     "functional.base": "from functional import base\nx = base.Jobs\n",
     "logical.components": "from logical import components\nx = components.Jobs\n",

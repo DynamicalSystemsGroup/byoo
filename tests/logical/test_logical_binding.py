@@ -53,13 +53,13 @@ def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_st
     emulated = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
     clock = bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC))
     act = Actuator(ls.watch(), emulated, supply=lambda p, case, action, params: {"accepted": 12.0})
-    reading = Sensor("plant", emulated, {"reading_a": "reading_a"})
+    reading = Sensor("world", emulated, {"reading_a": "reading_a"})
     bound = bd.bind(ls.watch(), [reading, clock], act, CUSTODIAN())
     act = bound.binds[
         "actuate"
     ].__self__  # bind works on its own copy, the one that knows the clocks
     for _ in range(3):
-        clock.read(0)  # the count is 3, and the plant holds no record of "clock"
+        clock.read(0)  # the count is 3, and the emulated world holds no record of "clock"
     held = {("c1", "clock"): clock.count, ("c1", "reading_a"): 1}
     assert actuate(act, permit(tokens=held))["move_result"] == MoveResult("actuated", ("accepted",))
     emulated.put(("c1", "reading_a"), 13.0)  # an outside change of an ordinary variable
@@ -325,7 +325,7 @@ def untoken(v):
 
 
 def drive(script, reference, emulated, binding):
-    """The functional-instance board and the plant-bound one, side by side: each resolution's every port."""
+    """The functional-instance board and the one bound over an emulated world, side by side: each resolution's every port."""
     a, b = Evaluator(reference, **BASE), Evaluator(binding, **BASE)
     x = y = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     resolutions = []
@@ -762,7 +762,7 @@ class DictSensorApart(DictSensor):
 
 
 class DictActuator:
-    """A hand-written actuator: it offers ``actuate`` alone (no ``clocks``, no plant)."""
+    """A hand-written actuator: it offers ``actuate`` alone (no ``clocks``, no emulated world)."""
 
     def __init__(self, decl, world):
         self.decl, self.world = decl, world

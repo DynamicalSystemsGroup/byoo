@@ -1,8 +1,8 @@
 """CT-AD-1 and CT-AD-2 (test design 3.2): the base suite every adapter also passes (PD-6's contract).
 
-An adapter is another representation of the world: it replaces a plant's ``record``, ``put`` and ``held`` and nothing
+An adapter is another representation of the world: it replaces an emulated world's ``record``, ``put`` and ``held`` and nothing
 else. The cases are written once, over :class:`AdapterContract`, whose ``make`` gives a world over a state. They run now
-on the spec's reference :class:`~support.world.Plant` and on a second representation of another kind (an append-only
+on the spec's reference :class:`~support.world.EmulatedWorld` and on a second representation of another kind (an append-only
 ledger), so that nothing here depends on the reference's own numbering; each adapter file of phase 4 subclasses the
 contract and binds ``make`` to its store.
 

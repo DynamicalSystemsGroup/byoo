@@ -1,18 +1,18 @@
-"""The emulated world: a plant, sensors that read it and an actuator that writes it.
+"""The emulated world: its true state, sensors that read it and an actuator that writes it.
 
 A test aid, bound like any other filling (:func:`logical.binding.bind` checks no filling's type or origin):
 
-- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), advances by a declared
+- an :class:`EmulatedWorld`: it holds the true state of the domain's variables (each with a token), advances by a declared
   dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
   :class:`~functional.base.Shock`) to the disturbance input, and applies actuated writes as declared, or, by option,
   departs from them;
-- :class:`Sensor` objects, bound apart from the plant: each reads the plant through a view and returns the
+- :class:`Sensor` objects, bound apart from the emulated world: each reads the emulated world through a view and returns the
   records observation asks for. A fault (:mod:`support.faults`) is put on one sensor alone; the others keep reading
-  the truth. Two sensors may read one plant variable from different sources;
-- an :class:`Actuator`: actuate, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
+  the truth. Two sensors may read one variable of the emulated world from different sources;
+- an :class:`Actuator`: actuate, bound to the emulated world, which stale-tests by tokens (spec 4.2, 4.9) and writes.
 
-:class:`Plant` itself is exact (still, and actuating writes as declared), as the R-2 equivalence runs need it.
-:func:`emulated_world` is the emulated world of the battery: a plant that drifts (a seeded dynamics) and whose
+:class:`EmulatedWorld` itself is exact (still, and actuating writes as declared), as the R-2 equivalence runs need it.
+:func:`emulated_world` is the emulated world of the battery: an emulated world that drifts (a seeded dynamics) and whose
 actuated writes depart from the declared ones (a seeded, bounded deviation), both ON by default (D-4).
 
 The stale test is spec 4.2's actuate, written out here: the functional examples keep theirs private.
@@ -31,7 +31,7 @@ from logical.declarations import A_Y, GameDeclaration, Key
 from support.faults import Fault, departing, drifting
 
 NOT_WRITTEN = object()
-"""A deviation's move result for a write that never reached the plant."""
+"""A deviation's move result for a write that never reached the emulated world."""
 
 # The emulated world.
 
@@ -45,9 +45,9 @@ class EmulatedWorld:
         The initial values by ``(case, variable)``; each record starts at token 1.
     dynamics
         ``dynamics(values, t) -> changes``: how the world moves by itself at its ``t``-th disturbance
-        (drift); none by default, so the plant is still unless a test supplies it.
+        (drift); none by default, so the emulated world is still unless a test supplies it.
     deviation
-        ``deviation(key, declared, current) -> value``: what the plant takes of a declared write, or
+        ``deviation(key, declared, current) -> value``: what the emulated world takes of a declared write, or
         :data:`NOT_WRITTEN`; none by default, so actuated writes are applied as declared.
 
     A subclass is another representation of the same world: it replaces :meth:`record`, :meth:`put` and
@@ -127,7 +127,7 @@ def emulated_world(
     """The emulated world as a test should have it by default: drifting, and departing from declared writes (D-4).
 
     Both options are ON unless turned off (``drift=False``, ``depart=False``), or replaced by a dynamics or a
-    deviation of the caller's own. ``Plant()`` itself stays exact: still, and actuating writes as declared. The
+    deviation of the caller's own. ``EmulatedWorld()`` itself stays exact: still, and actuating writes as declared. The
     drift and the departure draw on generators seeded from ``seed`` (apart, so one does not move the other's).
     """
     dynamics = drifting(rates, noise=noise, seed=seed, lo=lo) if drift is True else drift or None
@@ -135,7 +135,7 @@ def emulated_world(
     return EmulatedWorld(state, dynamics=dynamics, deviation=deviation)
 
 
-# Sensors, bound apart from the plant.
+# Sensors, bound apart from the emulated world.
 
 
 def _record(emulated: EmulatedWorld, key: Key) -> tuple[object, int] | None:
@@ -144,19 +144,19 @@ def _record(emulated: EmulatedWorld, key: Key) -> tuple[object, int] | None:
 
 @dataclass(frozen=True)
 class Sensor:
-    """A sensor: it reads the plant through a view and returns the records observation asks for.
+    """A sensor: it reads the emulated world through a view and returns the records observation asks for.
 
     Parameters
     ----------
     name
         The record's source.
-    plant
-        The world it reads.
+    emulated
+        The emulated world it reads.
     reads
-        The variables it gives, as the class declares them, each to the plant variable it reads; none: every
-        variable, as itself. Two sensors may read one plant variable under different declared names.
+        The variables it gives, as the class declares them, each to the variable of the emulated world it reads; none: every
+        variable, as itself. Two sensors may read one variable of the emulated world under different declared names.
     view
-        ``view(plant, key) -> (value, token) | None``: how it looks at the plant; by default the plant's record.
+        ``view(emulated, key) -> (value, token) | None``: how it looks at the emulated world; by default its record.
     reports
         The E_D kind it reports a changed reading as (W-53), none to report nothing.
     fault
@@ -203,7 +203,7 @@ class Sensor:
         return replace(self, fault=fault, seen=dict(self.seen))
 
     def apart(self) -> Sensor:
-        """An independent copy with its own memory (seen, fault state); the plant and the view are shared.
+        """An independent copy with its own memory (seen, fault state); the emulated world and the view are shared.
 
         The optional capability that lets a listing read apart: :func:`observation` offers its own ``apart`` when every
         sensor has one.
@@ -236,22 +236,22 @@ class Sensor:
         return sorted(out)
 
 
-# Actuate, bound to the plant.
+# Actuate, bound to the emulated world.
 
 
 class Actuator:
-    """Actuate bound to the plant: stale test by tokens, then the declared writes (spec 4.2, 4.9).
+    """Actuate bound to the emulated world: stale test by tokens, then the declared writes (spec 4.2, 4.9).
 
     Parameters
     ----------
     decl
         The class's declarations, which say what each action writes (Wr and the declared values).
-    plant
-        The world it writes.
+    emulated
+        The emulated world it writes.
     alias
-        Each declared variable's plant variable where they differ (the readings' variable); identity by default.
+        Each declared variable's variable in the emulated world where they differ (the readings' variable); identity by default.
     supply
-        ``supply(plant, case, action, params) -> values``: the values of the variables an action writes where the
+        ``supply(emulated, case, action, params) -> values``: the values of the variables an action writes where the
         systems, not the parameters, supply them (the declarations name the variables, not the values).
     """
 

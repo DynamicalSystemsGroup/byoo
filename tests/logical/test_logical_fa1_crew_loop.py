@@ -260,7 +260,7 @@ def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_fro
     actuated = [a for a in run.move_result_kinds if a == "actuated"]
     assert actuated  # the strategy did actuate adjustments
     assert any(c is not None for c in strategy.chosen)
-    # the plant took the declared setting only within the bound: re-run the last actuation alone
+    # the emulated world took the declared setting only within the bound: re-run the last actuation alone
     emulated = world(seed=11, drift=False)
     solo = Run(emulated)
     solo.adjust(5.0)

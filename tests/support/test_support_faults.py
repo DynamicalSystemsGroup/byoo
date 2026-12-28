@@ -1,7 +1,7 @@
 """The faults and the drift, as things in themselves: each fault kind, its seed, ``drifting`` and ``departing``.
 
 What each test asserts is of ``support.faults`` read through a kit sensor (a stuck, biased, dropped-out or noisy
-reading, and that a seed makes a run reproducible), and of the two functions that make a plant drift and depart from
+reading, and that a seed makes a run reproducible), and of the two functions that make an emulated world drift and depart from
 the declared writes. No test here binds, takes an observation or lists.
 """
 
@@ -29,7 +29,7 @@ def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
     bad = b.faulted(Bias(3.0))
     assert b.fault is None and bad.fault is not None  # the fault is a copy: b is not changed
     for _ in range(3):
-        world.apply(world.disturbance())  # the plant drifts on its own
+        world.apply(world.disturbance())  # the emulated world drifts on its own
     truth = world.values()[("c1", "level")]
     assert truth == 13.0
     assert a.read(("c1", "reading_a"), 1).value == truth
@@ -37,8 +37,10 @@ def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
     assert (
         b.read(("c1", "reading_b"), 1).value == truth
     )  # the unfaulted original still reads the truth
-    assert world.values()[("c1", "level")] == truth  # a sensor's fault never reaches the plant
-    # two sensors read one plant variable from different sources, and each keeps its own source
+    assert (
+        world.values()[("c1", "level")] == truth
+    )  # a sensor's fault never reaches the emulated world
+    # two sensors read one variable of the emulated world from different sources, and each keeps its own source
     assert a.read(("c1", "reading_a"), 1).source == "sensor a"
     assert bad.read(("c1", "reading_b"), 1).source == "sensor b"
 

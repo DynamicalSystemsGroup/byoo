@@ -257,7 +257,7 @@ TOKENS = {f"tok-{a}": ex.Who(a, (r,)) for a, r in zip(ACTORS, ("worker", "worker
 DEFECTS = {"c1": 1, "c2": 0, "c3": 1}
 K = ("defects",)
 """The domain's variables; K^ext is not declared, so outside change may reach all of K."""
-ANALYSIS_DATA = ("players", "strategies", "plant dynamics", "weights", "measure behaviour")
+ANALYSIS_DATA = ("players", "strategies", "world dynamics", "weights", "measure behaviour")
 ANALYSIS_DATA += ("interleaving", "initial state", "observer's fidelity", "affordance")
 ANALYSIS_DATA += ("persistence",)
 """Section 6.5's analysis data, in its order."""

@@ -1,7 +1,7 @@
-"""The emulated world as a thing in itself: the plant, its disturbance, a sensor's view, the actuator's actuate.
+"""The emulated world as a thing in itself: its records, its disturbance, a sensor's view, the actuator's actuate.
 
-What each test asserts is of ``support.world`` alone (the plant's records and tokens, the disturbance it supplies,
-a sensor reading through a view, ``actuate`` against the plant, a plant that departs from the declared writes, and the
+What each test asserts is of ``support.world`` alone (the emulated world's records and tokens, the disturbance it supplies,
+a sensor reading through a view, ``actuate`` against the emulated world, an emulated world that departs from the declared writes, and the
 world's drift and departure by default). No test here binds, takes an observation or lists: those are the seam's, in
 ``tests/logical/test_logical_binding.py``.
 """
@@ -20,7 +20,7 @@ from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated
 KEY = (tu.CASE, "setting")
 
 
-# The plant.
+# The emulated world.
 
 
 def test_the_emulated_world_holds_the_true_state_with_a_token_per_record_that_moves_on_every_change():
@@ -78,10 +78,12 @@ def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them
     lost = EmulatedWorld({("c1", "x"): 1}, deviation=lambda key, declared, current: NOT_WRITTEN)
     before = lost.record(("c1", "x"))
     lost.write("c1", {"x": 2})
-    assert lost.record(("c1", "x")) == before  # a write that never reached the plant moves no token
+    assert (
+        lost.record(("c1", "x")) == before
+    )  # a write that never reached the emulated world moves no token
 
 
-# Sensors apart from the plant.
+# Sensors apart from the emulated world.
 
 
 def test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_records():
@@ -113,13 +115,13 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
     world.write("c1", {"level": 50.0})  # the declared write: actuated as another number
     assert world.values()[("c1", "level")] != 50.0
     assert abs(world.values()[("c1", "level")] - 50.0) <= 50.0 * 0.05
-    still = EmulatedWorld({("c1", "level"): 10.0})  # Plant itself stays exact
+    still = EmulatedWorld({("c1", "level"): 10.0})  # EmulatedWorld itself stays exact
     still.apply(still.disturbance())
     still.write("c1", {"level": 50.0})
     assert still.values()[("c1", "level")] == 50.0
 
 
-# The actuator, actuate bound to the plant.
+# The actuator, actuate bound to the emulated world.
 
 
 def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
@@ -162,7 +164,9 @@ def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and
 def test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_another_value():
     emulated = EmulatedWorld(
         {("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0},
-        deviation=lambda key, declared, current: current,  # the plant never takes the write
+        deviation=lambda key, declared, current: (
+            current
+        ),  # the emulated world never takes the write
     )
     act = Actuator(ls.watch(), emulated, supply=lambda *a: {"accepted": 12.0})
     out = actuate(act, permit(tokens={("c1", "reading_a"): 1}))

@@ -88,7 +88,7 @@ RETIRED: tuple[Retired, ...] = (
     Retired("'simulator'", "a binding's mode value", r"""["']simulator["']"""),
     Retired("'flight'", "a binding's mode value", r"""["']flight["']"""),
     # R-2, R-3: the emulated world, defined only under tests/support/ and spec/*/examples/.
-    Retired("Plant", "the emulated world", defined=True, allowed=_WORLD),
+    Retired("EmulatedWorld", "the emulated world", defined=True, allowed=_WORLD),
     Retired("emulated_world", "the emulated world as a test has it", defined=True, allowed=_WORLD),
     Retired("Sensor", "the kit's sensor", defined=True, allowed=_WORLD),
     Retired("Actuator", "the kit's actuator", defined=True, allowed=_WORLD),
@@ -434,8 +434,8 @@ def test_a_planted_parameter_or_field_named_verbose_is_found_with_any_annotation
 
 
 def test_a_planted_emulated_world_class_in_the_specification_is_found(tmp_path):
-    write(tmp_path, "spec/logical/w.py", "class Plant:\n    pass\n")
-    assert scan(tmp_path, {}) == {"spec/logical/w.py": {"Plant"}}
+    write(tmp_path, "spec/logical/w.py", "class EmulatedWorld:\n    pass\n")
+    assert scan(tmp_path, {}) == {"spec/logical/w.py": {"EmulatedWorld"}}
     assert any("spec/logical/w.py" in text for text in problems(tmp_path, {}, {}))
 
 
@@ -463,7 +463,7 @@ SAMPLES = {
     "simulator_bind": "def test_a(simulator_bind):\n    pass\n",
     "'simulator'": "kind = 'simulator'\n",
     "'flight'": 'kind = "flight"\n',
-    "Plant": "class Plant:\n    pass\n",
+    "EmulatedWorld": "class EmulatedWorld:\n    pass\n",
     "emulated_world": "def emulated_world():\n    return 1\n",
     "Sensor": "class Sensor:\n    pass\n",
     "Actuator": "class Actuator:\n    pass\n",
@@ -578,16 +578,18 @@ def test_a_planted_label_that_states_the_verbose_switch_is_found(tmp_path, sourc
 
 def test_the_emulated_world_may_be_defined_under_support_and_in_the_examples_only(tmp_path):
     write(
-        tmp_path, "tests/support/world.py", "class Plant:\n    pass\n\ndef drifting():\n    pass\n"
+        tmp_path,
+        "tests/support/world.py",
+        "class EmulatedWorld:\n    pass\n\ndef drifting():\n    pass\n",
     )
     write(tmp_path, "spec/logical/examples/own.py", "class Sensor:\n    pass\n")
     write(tmp_path, "spec/functional/examples/own.py", "class Fault:\n    pass\n")
     assert scan(tmp_path, {}) == {}
-    write(tmp_path, "tests/logical/test_w.py", "class Plant:\n    pass\n")
+    write(tmp_path, "tests/logical/test_w.py", "class EmulatedWorld:\n    pass\n")
     write(tmp_path, "spec/logical/faults.py", "def drifting():\n    pass\n")
     write(tmp_path, "tests/physical/phys_kit.py", "class Actuator:\n    pass\n")
     assert scan(tmp_path, {}) == {
-        "tests/logical/test_w.py": {"Plant"},
+        "tests/logical/test_w.py": {"EmulatedWorld"},
         "spec/logical/faults.py": {"drifting"},
         "tests/physical/phys_kit.py": {"Actuator"},
     }
@@ -596,10 +598,10 @@ def test_the_emulated_world_may_be_defined_under_support_and_in_the_examples_onl
 def test_a_class_named_emulated_world_is_no_offence_under_support_and_an_offence_in_the_specification(
     tmp_path,
 ):
-    write(tmp_path, "tests/support/world.py", "class Plant:\n    pass\n")
+    write(tmp_path, "tests/support/world.py", "class EmulatedWorld:\n    pass\n")
     assert scan(tmp_path, {}) == {}
-    write(tmp_path, "spec/logical/world.py", "class Plant:\n    pass\n")
-    assert scan(tmp_path, {}) == {"spec/logical/world.py": {"Plant"}}
+    write(tmp_path, "spec/logical/world.py", "class EmulatedWorld:\n    pass\n")
+    assert scan(tmp_path, {}) == {"spec/logical/world.py": {"EmulatedWorld"}}
     assert any("spec/logical/world.py" in text for text in problems(tmp_path, {}, {}))
 
 

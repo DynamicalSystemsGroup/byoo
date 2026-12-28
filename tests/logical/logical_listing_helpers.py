@@ -48,7 +48,7 @@ def memory(obj, _seen=None):
 
 
 def sensing_kept():
-    """The sensing class bound over sensors the test keeps: (plant, binding, sensors)."""
+    """The sensing class bound over sensors the test keeps: (emulated, binding, sensors)."""
     emulated = EmulatedWorld({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
     a = Sensor("sensor a", emulated, {"reading_a": "level"}, reports="reading reported")
     b = Sensor("sensor b", emulated, {"reading_b": "level"}, reports="reading reported")
@@ -82,7 +82,7 @@ def sensing_case():
 
 
 def tuning_kept(*make):
-    """The tuning rig bound over sensors the test makes and keeps: ``make(plant)`` each; (binding, state, token, sensors)."""
+    """The tuning rig bound over sensors the test makes and keeps: ``make(emulated)`` each; (binding, state, token, sensors)."""
     emulated = tuning_world(seed=3)
     sensors = [m(emulated) for m in make]
     decl = tu.tuning()
