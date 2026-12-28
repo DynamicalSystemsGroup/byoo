@@ -103,6 +103,4 @@ The ACE approves or changes this list as one decision.
 
 ## Open decisions (for the supervisor)
 
-- **OD1.** Where the move of the approved glossary and its crosswalk to the documentation source (D-3) belongs. The mission's defaults put it in phase 0, and no other package owns it. Options: **(a)** in this package, as its last unit after WP20's acceptance (recommended: it is small, its readers are the documentation's, and the scope record fixes its destination); **(b)** its own package, so that WP21 stays a scope and a record only, with D-3, G6, R-6 and default 6 leaving this document.
-
-*(The defaults above await the ACE's one approval.)*
+None. Every item was resolved through the decision loop. **OD1** (where the move of the approved glossary and its crosswalk, D-3, belongs) was decided by the ACE as option (a): in this package, as its last unit, after WP20's acceptance (`work-packages/WP21-decisions.md`). The record units may run beside WP20 where they touch no file WP20 edits.

@@ -34,7 +34,8 @@ The glossary is byoo's vocabulary from Mission 3 on (approved 27 Dec 2026, 15:25
 - Changing behaviour, contracts, the architecture's structure or its trade studies' outcomes. A rename that would change what a test asserts or what a contract says is not made: the name stays and the list says why.
 - Records of history, the decisions files, `terminology-proposal.md`, the crosswalk and the glossary drafts: not edited. `MISSION-2.md` and `MISSION-2-primer.md` are closed; they are read as history and not amended (default 7).
 - Documentation, `README.md`, `AGENTS.md` and the three figures of `docs/images/` (the site is phases 5 and 6; the front doors are phase 7's D-11): the check takes their paths when they are written, and R-3's fresh vocabulary review runs at those gates. Until then the mission's R-3 holds for the specification, tests and design records, and the draft says so openly.
-- Moving the glossary and its crosswalk to the documentation source; rebuilding the crosswalk (its source is its own Turtle file); and the other stale status lines (PD-1 to PD-10 read `proposed`, the architecture records read 'a proposal for review at M5'): they wait for the architecture review, which is the chief engineer's.
+- Moving the glossary and its crosswalk to the documentation source, which is WP21's last unit (`WP21-scope-of-work.md`, D-3), and rebuilding the crosswalk (its source is its own Turtle file).
+- The other stale status lines (PD-1 to PD-10 read `proposed`, the architecture records read 'a proposal for review at M5'): they wait for the chief engineer's architecture review.
 - Names that are neither retired nor on the avoid list, and any new feature, rewrite or tidying.
 - Merges to `main`, tags, releases and settings: the chief engineer's.
 
