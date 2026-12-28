@@ -524,7 +524,7 @@ What stays after a unit renames a term, in any form: ordinary English in strings
 | W12 | `spec/functional/model.py` | `class` | 5 | an outside name: `ClassVar` of `typing`; and a Python class in prose: 'named by its class', 'the target's class or a subclass', 'as gds-core names its classes' |
 | W12 | `spec/logical/figures.py` | `class` | 9 | the diagram language's own word: Mermaid's `class` and `classDef` statements, in the figures' text and in the tests that read it (an outside tool's syntax) |
 | W12 | `spec/logical/slots.py` | `class` | 9 | the slot checker's own subject, the Python class: the ban on a class definition and on `type(...)`, the class an `isinstance` or `issubclass` tests against; and outside names: `types.new_class` and `ast.ClassDef` (with the message 'defines a class') |
-| W12 | `spec/physical/replaces.yaml` | `class` | 3 | the retired word quoted as the subject: a vault class of the SCAT tools in a quoted audit verdict |
+| W12 | `spec/physical/replaces.yaml` | `class` | 3 | the SCAT vault's own class: quoted and plain prose naming the outside tool's class |
 | W12 | `spec/physical/trace.py` | `class` | 1 | ordinary English: `first-class` |
 | W12 | `tests/functional/test_diagram.py` | `class` | 8 | the diagram language's own word: Mermaid's `class` and `classDef` statements, in the figures' text and in the tests that read it (an outside tool's syntax) |
 | W12 | `tests/functional/test_functional_base.py` | `class` | 2 | an outside name: `ClassVar` of `typing` |
