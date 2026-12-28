@@ -2,6 +2,12 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Tue 29 Dec 2026, 00:20: W11b merged; W12 Phase A running
+
+- **Merged:** WP20-W11b `ce2c97e7`: `loss` becomes `metric` (a loss is a `Metric`, the part is `Metrics`, the vector type `MetricVector`, the raw readings `Measures`, the blocks `measure inputs` and `metric evaluation`, the expected-loss execute `expected_metric*` with its file move); 88 files, 7 hand lines, 73 id rows; the proof reproduced from the repository with the stock tool (run 1 one deviation: the frozen trials' retired-name tables; run 2 exit 0); mechanics and senses reviews, a fix round (a measure's test name, a circular comment, three wordings) with a delta review; the seats header, which the rename had left behind in `crew-stations.md`, is now compared by `test_support_seats.py` (red first against the record). 1363 kept hits. `ci/` green. Size accepted by the ACE on its merits.
+- **Rework:** W11b (1). **Blockers:** none. **Deferrals:** none.
+- **In flight:** W12 Phase A (`class`, `instance`; the Python keyword `class` counted out by token). **Queue:** W13 `permit`/`proposal`, W14 `tier`/`finding`, W15-W16 the avoid list, W17 the picture's words; then the records units (the leftover `loss` prose, about 937 lines, and the term `expected-loss impact` go with their briefs).
+
 ## Mon 28 Dec 2026, 22:10: W11-K merged; W11b building
 
 - **Merged:** WP20-K `a3a93429` (the tooling unit the ACE added after W11a's review): (1) the kept-hits search matches in any case, in identifier parts, and with the identifier check's inflections on the last word (s, es, ed, ing), by one shared rule loaded from `scripts/check_vocabulary.py`; it found 158 new lines for rowed terms in any case and 294 more with inflections, all sorted into kept rows (no retired-sense hit; the `answers`/`findings` missed-rename calls were conditional and the builder and the fresh reviewer both read none), 1320 hits, every one a kept row; (2) the rename tools take exact keeps (`SURFACE=SURFACE`) and exact renames limited by place (`OLD=NEW@PATH[::UNIT]`), the most specific entry winning, a same-rank clash an error; (3) W9, W10 and W11a proofs now reproduce from the repository with the stock tool (W9: 2897 compared, 0 differ, with 22 entries); every later proof runs from the repository, no scratch driver (`wp20-byname-common.txt`). One fresh review (PASS, 2 small defects), two delta reviews (PASS; one surviving mutation covered); `ci/` green.
