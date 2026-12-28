@@ -1326,6 +1326,190 @@ Read and found true, not edited: PD-5's Losing options ("150 against 155 lines",
 5. **No test of the other folders is re-pointed**; the suite's count is that of dev after C5d (2,156 passed, 2 skipped, 6 xfailed) plus the three tests this unit adds.
 6. **The hand-off rows**: none of the four concept rows names `spec/physical`, `component-map.md` or `trace.md` (the rows that name `notes/mission-2/physical/` are `deployment.md:86-92` and `:119-122` and `PD-9-image-base.md:3`, which this unit does not touch), so no commit is added to a hand-off row.
 
+## The final searches (unit C6)
+
+Unit C6 wrote this section and its rows on Mon 28 Dec 2026, 01:43 (New York). It runs the package's final searches (scope D-1, R-1, R-2, R-5, R-6, R-8, R-10) once over everything: the check of one binding, the widened search of the common brief over `spec/` and `tests/`, and the same search over the whole design set, with each earlier unit's proof run again at head.
+
+**The coverage check.** The marker line of the header is removed, and `test_the_ids_collected_equal_the_baseline_as_the_list_changes_it` runs (it is not skipped). With the line removed and no row added it failed on 56 ids, each 'collected, not named by the list', all in `tests/logical/test_logical_one_binding.py`: the check of one binding (the scope's D-3, written by unit C0b), whose ids are new in the carve. Units C1 to C5e named 28 of its 84 ids as 'added' rows, under the item each unit's change belonged to (the planted-mode and planted-verbose cases and the plant test); the other 56 were collected from C0b on and named by no row. They are not ids that should not exist: each is a test of the check (the retired names found in the specification and in a test, the planted faults of each rule, the debt, the exclusions and the import graph). The 56 rows are generated from the checker's own list (`coverage_problems`), each 'added' under the new item 'The check of one binding'. The unit adds no other row of this kind. The remaining skip of `test_carve_list.py` is the one that needs Q itself ('this checkout is not Q: a fresh collection at Q is not available').
+
+**The one-binding scan (R-2, R-5).**
+
+```bash
+PYTHONPATH=tests/logical:spec uv run --frozen python -c "import test_logical_one_binding as m; print(sorted(m.hits(m.ROOT)))"
+```
+
+prints `[]`: no name of the table 'Retired names' is in `spec/` or `tests/` outside the check's own file and the four lines of its `EXCLUDED`.
+
+### The search over spec/ and tests/
+
+The widened pattern of the common brief (rules 7 and 7b) over every tracked file under `spec/` and `tests/`: 728 lines match, 78 of them in the check's own file, which the proof leaves out (it over-matches: 'mode', 'plant' and 'emulated' have other and current senses). The retired words that survived the units' searches in the tests' own prose were five: `simulator` in two module docstrings, in one test name and in the docstring, the comments and the name of a test of the expected-loss battery; `flight` in the docstring and a local name of a listing-state test; a local `sim` in a test beside them; and the matrix column's id `sim_bound` and header `sim` (the second addition of the ACE's call). Each is edited (the first table); the rest are kept (the second).
+
+| file | lines | edited or kept | old phrase to new phrase, or the reason kept |
+|---|---|---|---|
+| `tests/physical/test_phys_example_eligibility.py` | Q 4 | edited | "Bound to a simulator, the rule refuses" to "Bound over an emulated world, the rule refuses" |
+| `tests/physical/test_phys_example_game.py` | Q 5 | edited | "one simulator-bound run and each moves alone" to "one run bound over an emulated world and each moves alone" |
+| `tests/physical/test_phys_example_minimal.py` | Q 55 | edited | the test name `..._the_class_runs_on_a_simulator` to `..._the_class_runs_on_an_emulated_world` (a re-id row) |
+| `tests/logical/test_logical_fa1_expected_loss.py` | Q 11, 297, 301, 340 | edited | "the game's simulator" to "the game's simulation" (the game's own simulation, the `simulate` execute's: not a mode); "simulator-bound runs" to "runs bound over an emulated world" (comment and docstring); the test name `test_logical_fa1_a_simulator_bound_run_returns_analysis_data_directly` to `test_logical_fa1_a_run_bound_over_an_emulated_world_returns_analysis_data_directly` (a re-id row; cited by LR-31b's `verified_by`, which follows) |
+| `tests/logical/test_logical_fa1_listing_state.py` | Q 148, 158-159 | edited | "A flight binding's own fill has no copy to read through" to "A binding's own fill, with no ``apart``, has no copy to read through"; the local `flight` to `own` |
+| `tests/logical/test_logical_binding.py` | Q 966-967 | edited | the local `sim` of a test over the kit's sensors to `b`, as in the tests beside it |
+| `tests/physical/test_phys_example_{eligibility,game,jobdesk,minimal,sensing,tank,tuning}.py` | the `covers` decorators | edited | `"sim_bound"` to `"emulated_bound"` (the matrix column, with its record and its matrix test: see the item 'The matrix column renamed (unit C6)') |
+| `tests/` and `spec/`, the words of the glossary | word: plant, emulated, seat view, crew.station | kept | the approved glossary's words: 'emulated world' and the emulated world's `Plant` named where a test or an example uses it (the check of one binding fails on a definition of its classes outside `tests/support/` and the examples, and on an import of `support` from `spec/`); the functional plant of the loop (section 1 of the functional specification, which stays); the seat views and the crew stations as documentation (`tests/support/seats.py`, its tests and figures, and the record `crew-stations.md` cited by name, which stays in place) |
+| `tests/logical/test_logical_one_binding.py` | all | kept | the check's own file: it holds the table of retired names, and the scan leaves it out |
+| `spec/functional/examples/eligibility.py` | 66, 401 | kept | the store's symbol S_χ, kept as the name of the verbose store (rule 4 of the C5 brief: the setting is gone, the store's name stays) |
+| `spec/functional/examples/game.py` | 53, 294 | kept | the same: S_χ |
+| `spec/functional/examples/letters.py` | 67, 412 | kept | the same: S_χ |
+| `spec/functional/examples/minimal.py` | 47, 223 | kept | the same: S_χ |
+| `spec/functional/examples/sensing.py` | 226 | kept | the same: S_χ |
+| `spec/functional/examples/traceability.py` | 422 | kept | the same: S_χ |
+| `spec/functional/glossary.py` | 122 | kept | `chi` in the list of Greek letters the glossary's symbol check accepts: the letter, not the setting |
+| `spec/physical/component_map.py` | 473 | kept | SQLite's read-only connection mode `mode=ro` (an `EXCLUDED` line of the check of one binding) |
+| `spec/physical/trace.py` | 470, 472, 473 | kept | the id `d8-listing-mode-flag`, its subject `listing-mode` and its text: the alternative the physical decisions considered (an explicit flag through the listing), a flag of the listing, not a binding's mode (C5e's row) |
+| `tests/functional/test_derivation_trials.py` | 40, 42, 44, 117, 119, 126-128, 146, 176 | kept | the trials' own marks: the frozen records `work-packages/WP14c-trials/trial-*.md` (history) mark the persisting-hookup case with χ in their tables and text ("χ off", "χ on", "With χ = ⊤"), and the test reads those records by their words; the case keys quote them |
+| `tests/logical/test_logical_example_eligibility.py` | 198 | kept | "switch off" a coupling: the `off` set of couplings in a filling (the FA-1 step has no `C-K4:binding` to switch off), another sense; not the retired setting |
+| `tests/physical/test_physical_component_map.py` | 361, 366, 367, 432 | kept | assertions that the retired id `adapter_flight` and the words 'flight' and 'simulator' are absent from the generated map: the names are quoted to be refused (C5e's test) |
+| `tests/physical/test_physical_deployment.py` | 231 | kept | a volume's file mode `0600`: permission bits |
+| `tests/scripts/test_count_core.py` | 310-345 | kept | `mode` as a file's permission bits (`chmod`): three lines are `EXCLUDED` in the check of one binding, the others are the same parameter |
+| `tests/support/test_support_world.py` | 107 | kept | "the faulted one alone is off": a reading that is off by a bias |
+| `tests/support/world.py` | 16, 129 | kept | the emulated world's drift and departure options, on by default and turned off by `drift=False`, `depart=False` (D-4): the world's own defaults, not the verbose setting |
+| `tests/test_unique_test_basenames.py` | 4 | kept | pytest's `prepend` import mode |
+
+### The search over the design set
+
+The same pattern over every 'design' row of 'Records: design or history' at head (54 files; the architecture, functional, logical and physical folders less the history set) and over the three generators' files of unit C5e. Each earlier unit's proof is run again at head (below) over its own set. The files that no unit's table covers are the logical requirements' two files and the six seat-view figures: their lines were reworded by C3b and C4b and were not in C5b's search (it covered the records but the crew stations, the glossary and the generated requirements). Their 36 matching lines are classed here, none edited: each is the glossary's word 'emulated world', the name of a record or a test that stays, or a documentation title.
+
+| file | lines | edited or kept | old phrase to new phrase, or the reason kept |
+|---|---|---|---|
+| `notes/mission-2/logical/figures/seat-view-eligibility.mmd`, `notes/mission-2/logical/figures/seat-view-game.mmd`, `notes/mission-2/logical/figures/seat-view-letters.mmd`, `notes/mission-2/logical/figures/seat-view-sensing.mmd`, `notes/mission-2/logical/figures/seat-view-traceability.mmd`, `notes/mission-2/logical/figures/seat-view-tuning.mmd` | 2 | kept | the figure's title, "Seat view: <class> ...": a documentation figure's own title (C3b: the bodies stay byte-equal) |
+| `notes/mission-2/logical/requirements.md` | 50 | kept | the name of a cited test that holds `crew_stations`: the record's name in a test id |
+| `notes/mission-2/logical/requirements.md` | 51, 56, 58, 61 | kept | 'emulated world' in the statements of LR-31b, LR-36, LR-38 and LR-41 as C3b and C4b reworded them, and in the id of the test LR-31b cites (renamed in B2): the glossary's word |
+| `notes/mission-2/logical/requirements.yaml` | 27, 495 | kept | a comment that names the seat views and a heading that names the crew stations: documentation, as the record's own note says |
+| `notes/mission-2/logical/requirements.yaml` | 160, 355, 405, 416, 463, 490, 504, 516, 528, 539, 550, 562, 576, 589, 603 | kept | `records: [..., crew-stations.md]`: the file's name; the record stays in place (C5c) |
+| `notes/mission-2/logical/requirements.yaml` | 465, 541, 607 | kept | the ids of cited tests that say `crew_stations`, `seats_view` and 'the emulated world': test names, unchanged |
+| `notes/mission-2/logical/requirements.yaml` | 479 | kept | the id of the test LR-31b cites, `..._a_run_bound_over_an_emulated_world_...` (renamed in B2): the glossary's word |
+| `notes/mission-2/logical/requirements.yaml` | 558, 598, 599 | kept | 'emulated world' in the statements of LR-38 and LR-41: the glossary's word |
+| `notes/mission-2/logical/requirements.yaml` | 600 | kept | "the plain plant staying exact" in LR-41: the emulated world's exact plant, the requirement's own words (the section 'Requirements: ruling for each' keeps the clause) |
+
+### The proof
+
+The script reads the two tables above and the kept rows of units C5a to C5e, prints nothing but its two lines and asserts that every hit is covered (run from the repository root):
+
+```python
+import re
+import subprocess
+from pathlib import Path
+
+PATTERN = re.compile(
+    r"simulator|flight|\bPlant\b|emulated|\bseal(ed)?\b|verbose (mode|switch|setting)|\bchi\b|χ"
+    r"|seat view|crew.station|real source|callable form|\bmode\b"
+    r"|\bswitch(es)?\b|turned off|is off\b|\bon by default|set by the instance",
+    re.IGNORECASE,
+)
+LIST = Path("work-packages/WP19-carve-list.md").read_text(encoding="utf-8")
+C6 = LIST.split("## The final searches " + "(unit C6)")[1].split("\n## ")[0]
+SPEC_TESTS = C6.split("### The search over " + "spec/ and tests/")[1].split("\n### ")[0]
+DESIGN = C6.split("### The search over " + "the design set")[1].split("\n### ")[0]
+
+
+def rows(text: str):
+    for row in text.splitlines():
+        cells = [c.strip() for c in row.strip().strip("|").split("|")]
+        if len(cells) == 4 and cells[2] == "kept":
+            yield re.findall(r"`([^`]+)`", cells[0]), cells[1]
+
+
+def lines_of(spec: str) -> set[int]:
+    found: set[int] = set()
+    for part in spec.split(", "):
+        low, _, high = part.partition("-")
+        found.update(range(int(low), int(high or low) + 1))
+    return found
+
+
+def read(name: str) -> list[str]:
+    return Path(name).read_text(encoding="utf-8").splitlines()
+
+
+# (b) every hit under spec/ and tests/ is a kept row: a word of the glossary under a folder, a whole file, or a line
+words, whole, kept = [], set(), {}
+for names, where in rows(SPEC_TESTS):
+    if where.startswith("word: "):
+        pattern = "|".join(re.escape(w) if " " in w else w for w in where[6:].split(", "))
+        words += [(name, re.compile(pattern, re.IGNORECASE)) for name in names]
+    elif where == "all":
+        whole.update(names)
+    else:
+        for name in names:
+            kept.setdefault(name, set()).update(lines_of(where))
+tracked = subprocess.run(
+    ["git", "ls-files", "spec", "tests"], capture_output=True, text=True, check=True
+).stdout.split()
+hits, uncovered = 0, []
+for name in tracked:
+    try:
+        text = read(name)
+    except (UnicodeDecodeError, OSError):
+        continue
+    if name in whole:
+        continue
+    for number, line in enumerate(text, 1):
+        found = [m.group(0) for m in PATTERN.finditer(line)]
+        if not found:
+            continue
+        hits += 1
+        if number in kept.get(name, set()):
+            continue
+        for word in found:
+            if not any(name.startswith(f) and rx.fullmatch(word) for f, rx in words):
+                uncovered.append((name, number, word))
+assert not uncovered, uncovered
+print(hits, "hits under spec/ and tests/, every one a kept row")
+
+# (c) every hit in a design record or generator is a kept row of a unit's table, or of this unit's
+SECTIONS = {
+    "## The design set: the functional records (unit C5a)": "notes/mission-2/functional/",
+    "## The design set: the logical records (unit C5b)": "notes/mission-2/logical/",
+    "## The design set: the crew-stations record, the logical glossary and the architecture folder (unit C5c)": "notes/mission-2/",
+    "## The design set: the physical decision records, the test design and the deployment record (unit C5d)": "notes/mission-2/physical/",
+    "## The design set: the physical generators, the reckoning and the line-keyed exclusions (unit C5e)": "",
+    "## The final searches " + "(unit C6)": "",
+}
+by_line: dict[str, set[int]] = {}
+for heading, folder in SECTIONS.items():
+    body = LIST.split(heading)[1].split("\n## ")[0]
+    if folder == "" and "C6)" in heading:
+        body = DESIGN
+    for names, where in rows(body):
+        for name in names:
+            for part in where.split(", "):
+                if part[0].isdigit():
+                    by_line.setdefault(folder + name, set()).update(lines_of(part))
+records = LIST.split("\n## Records: design or history\n")[1].split("\n## ")[0]
+design = [
+    cells[0].strip("`")
+    for cells in (
+        [c.strip() for c in row.strip().strip("|").split("|")] for row in records.splitlines()
+    )
+    if len(cells) == 3 and cells[1] == "design"
+]
+design += [
+    "spec/physical/component_map.py",
+    "spec/physical/trace.py",
+    "spec/physical/replaces.yaml",
+]
+files = [name for name in design if Path(name).is_file()]
+hits, uncovered = 0, []
+for name in files:
+    for number, line in enumerate(read(name), 1):
+        if PATTERN.search(line):
+            hits += 1
+            if number not in by_line.get(name, set()):
+                uncovered.append((name, number))
+assert not uncovered, uncovered
+print(len(files), "design files,", hits, "hits, every one a kept row")
+```
+
+**The proof run** (head, after the edits): the script prints `650 hits under spec/ and tests/, every one a kept row` and `54 design files, 255 hits, every one a kept row` (a planted `simulator` in a tracked file under `tests/support/` makes it fail, the line named), and the five earlier proofs run again at head print `51 hits, every one a kept row` (C5a, the functional records), `33 hits` (C5b), `84 hits` (C5c), `40 hits` (C5d; its yaml-block comparison prints `other block` now for `test-design.md`'s matrix, PD-5's and PD-6's blocks: C6's rename, and C5e's `hookup_lines` and `thin_code_lines`) and `11 hits` (C5e).
+
 ## Records: design or history
 
 A record is history when its own status line says it is a dated review, sprint, trade-study record, audit, research note, decisions file or draft (default 7): not edited. The rest of the functional, logical, physical and architecture folders is design.
