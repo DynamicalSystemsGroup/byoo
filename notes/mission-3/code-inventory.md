@@ -95,8 +95,8 @@ Read-only inventory of 27 Dec 2026, 15:41, at `a7d64bc4` on `dev`, against the d
 | `logical/components.py` | 489 | The base's blocks computed from a game's declarations: intake, role check, state check, losses, rule check, advance, events, logging rules, reply | G5, R-5, R-8, R-10, D-7 | reuse | The machinery; rename and re-key by slot | `step`, answer, oracle, queries, `land` |
 | `logical/resolution.py` | 271 | The FA-1 step: read, write and execute | G5, R-5, D-7 | reuse | The three actions | `step`, oracle |
 | `logical/listing.py` | 212 | The listing: what a player may do now, with what it needs to see | R-5, D-7 | reuse | A query that changes nothing | `step`, `observe` |
-| `logical/processors.py` (less `Jobs`) | 409 | The execute and the expected-loss estimate; a move must not worsen the potential | R-5, R-8, D-7 | reuse | The potential is the game's core | oracle, queries |
-| `logical/processors.py`, `Jobs` | 35 | Long-running jobs behind an execute | G8 (E6) | move (examples) | Hosting is the hookup's | oracle |
+| `logical/oracles.py` (less `Jobs`) | 409 | The execute and the expected-loss estimate; a move must not worsen the potential | R-5, R-8, D-7 | reuse | The potential is the game's core | oracle, queries |
+| `logical/oracles.py`, `Jobs` | 35 | Long-running jobs behind an execute | G8 (E6) | move (examples) | Hosting is the hookup's | oracle |
 | `logical/binding.py`, `observe` and `bind` | ~137 | Assembles the game from its declarations and the bound hookups; reads sensors into the state of play | G2, R-2, R-6, D-7 | reuse | The one binding, once the mode is gone | `observe`, `land` |
 | `logical/binding.py`, `Plant`, `emulated_world`, `Sensor`, `Actuator` | ~268 | The emulated world and its hookups | G2, G6, R-2, R-6 | move (test support, examples) | Emulated hookups live only there (R-2) | `land`, `observe` |
 | `logical/binding.py`, mode, seal, `assert_simulator`, `RealSource`, kit type checks | ~130 | Tells a simulator binding from a flight one; admits only the kit's own types | G2, R-2 | delete | R-2 forbids a mode or seal; the type checks defeat drop-in components | [mode], [system] |
