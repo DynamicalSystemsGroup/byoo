@@ -226,7 +226,7 @@ def test_the_measurement_lands_y_over_every_case():
     assert answers(play(Office(), [ask(*MEASURE, shock=new)], x0=r.trajectory[6])) == ["stale"]
 
 
-def test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off():
+def test_logging_rules_persist_attestations_refusals_and_reruns_with_no_persisting_hookup_bound():
     office = Office()
     moves = [*stale_attest(), REOPEN, ("ivy", "submit", "c1"), ("zed", "open", "c2")]
     play(office, moves)

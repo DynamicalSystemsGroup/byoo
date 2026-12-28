@@ -38,8 +38,18 @@ class Retired:
     meaning: str
     pattern: str | None = None  # a regular expression read over each line of a file, or
     defined: bool = False  # a class or function of this name defined (in a file's syntax tree)
+    named: str | None = (
+        None  # a regular expression read over each function's name and each id label
+    )
     allowed: tuple[str, ...] = ()  # path prefixes or regular expressions where it is allowed
 
+
+# A name or label that states the retired verbose switch: `verbose_on`, `verbose off`, `the verbose mode`,
+# `verbose adds the rest`, `... or verbose`, `when_verbose`; not the block's own `verbose store`/`persistence`.
+VERBOSE_SWITCH = (
+    r"(?i)(?<![a-z])verbose[ _](?:on|off|mode|switch|setting|adds)(?![a-z])"
+    r"|(?<![a-z])(?:or|and|when)[ _]verbose(?![a-z])(?![ _](?:store|persistence))"
+)
 
 SUPPORT = r"tests/support/"
 EXAMPLES = r"spec/[^/]+/examples/"
@@ -90,6 +100,12 @@ RETIRED: tuple[Retired, ...] = (
         r"\bverbose\s*:|\bdef\b.*[(,]\s*verbose\s*(?:,|\))|^\s*verbose\s*(?:,|\)|$)|[\"']verbose[\"']",
     ),
     Retired("chi", "chi as an instance setting in analysis data", r"""["']chi["']"""),
+    Retired(
+        "verbose in a name",
+        "a function's name or a parametrised id label that states the verbose switch or mode "
+        "(the block's own names, `verbose store` and `verbose persistence`, are not it)",
+        named=VERBOSE_SWITCH,
+    ),
 )
 IMPORT_RULE = (
     "imports "  # an offence of the import graph reads "imports support", "imports tests", ...
@@ -120,6 +136,23 @@ def files(root: Path):
             relative = path.relative_to(root).as_posix()
             if relative != OWN:
                 yield relative, path
+
+
+def labels_of(tree: ast.AST):
+    """The id labels a tree gives its parametrised tests: each string of an ``ids=`` list and each ``id=``."""
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.Call):
+            continue
+        for keyword in node.keywords:
+            if keyword.arg == "id":
+                values = [keyword.value]
+            elif keyword.arg == "ids" and isinstance(keyword.value, ast.List | ast.Tuple):
+                values = keyword.value.elts
+            else:
+                continue
+            for value in values:
+                if isinstance(value, ast.Constant) and isinstance(value.value, str):
+                    yield value.lineno, value.value
 
 
 def tree_of(path: Path) -> ast.AST | None:
@@ -171,6 +204,7 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
     """Every use of a retired name: ``(file, line, name)``; the line is 0 for a name found in a syntax tree."""
     text_rows = [r for r in RETIRED if r.pattern]
     world = {r.name: r for r in RETIRED if r.defined}
+    named = [r for r in RETIRED if r.named]
     forbidden = modules_of_the_tests(root)
     found: list[tuple[str, int, str]] = []
     for relative, path in files(root):
@@ -188,6 +222,18 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
                 row = world.get(node.name)
                 if row and not any(re.match(place, relative) for place in row.allowed):
                     found.append((relative, node.lineno, row.name))
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                found += [
+                    (relative, node.lineno, row.name)
+                    for row in named
+                    if re.search(row.named, node.name)
+                ]
+        found += [
+            (relative, number, row.name)
+            for number, label in labels_of(tree)
+            for row in named
+            if re.search(row.named, label)
+        ]
         if relative.startswith("spec/"):
             found += [
                 (relative, 0, IMPORT_RULE + top) for top in sorted(imported(tree) & forbidden)
@@ -362,6 +408,7 @@ SAMPLES = {
     ".verbose": "on = office.verbose\n",
     "verbose:": "def f(verbose: bool = True):\n    return verbose\n",
     "chi": 'data = {"chi": True}\n',
+    "verbose in a name": "def test_with_verbose_on_every_landing():\n    pass\n",
 }
 
 
@@ -369,8 +416,8 @@ def test_the_table_has_a_sample_for_each_row_and_no_other():
     assert set(SAMPLES) == {row.name for row in RETIRED}
     assert len({row.name for row in RETIRED}) == len(RETIRED)
     for row in RETIRED:
-        assert row.defined != bool(row.pattern), (
-            f"{row.name}: found by a pattern or by a definition"
+        assert [bool(row.pattern), row.defined, bool(row.named)].count(True) == 1, (
+            f"{row.name}: found by a pattern, by a definition or by a name"
         )
 
 
@@ -391,12 +438,60 @@ def test_each_retired_name_is_found_in_the_specification_and_in_a_test(tmp_path,
         "def f(modes, model, submode=None):\n    return modes\n",
         "class Sensors:\n    pass\n\nclass Planter:\n    pass\n",
         "def verbosity(verbose_level=1):\n    return 1\n",
+        "def test_the_verbose_store_holds_every_event():\n    pass\n",
+        "def test_verbose_persistence_is_droppable():\n    pass\n",
+        "def test_a_planted_parameter_named_verbose_is_found():\n    pass\n",
+        "def test_with_a_persisting_hookup_bound_every_event_is_persisted():\n    pass\n",
+        "@pytest.mark.parametrize('x', [1, 2], ids=['hookup bound', 'verbose persistence'])\ndef f(x):\n    pass\n",
         "d = {'chic': 1}\nchi_squared = 2\n",
     ],
 )
 def test_a_word_of_another_form_is_not_a_hit(tmp_path, source):
     write(tmp_path, "spec/logical/o.py", source)
     assert scan(tmp_path, {}) == {}
+
+
+@pytest.mark.parametrize(
+    "name",
+    [
+        "test_with_verbose_on_every_event_and_every_landing_is_persisted",
+        "test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record",
+        "test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off",
+        "test_logging_rules_persist_exactly_the_kinds_they_name_and_verbose_adds_the_rest",
+        "test_logical_fa1_a_read_is_not_recorded_when_no_rule_names_its_kind_and_the_verbose_mode_is_off",
+        "test_logical_fa1_the_verbose_mode_records_a_reads_landing_whether_or_not_a_rule_names_it",
+        "test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose",
+        "test_the_verbose_switch_is_read_once",
+        "test_the_verbose_setting_reaches_the_log",
+        "test_the_log_is_written_when_verbose",
+    ],
+)
+def test_a_planted_test_name_that_states_the_verbose_switch_is_found(tmp_path, name):
+    write(tmp_path, "tests/logical/test_n.py", f"def {name}():\n    pass\n")
+    write(
+        tmp_path,
+        "tests/logical/test_a.py",
+        f"class T:\n    async def {name}(self):\n        pass\n",
+    )
+    assert scan(tmp_path, {}) == {
+        "tests/logical/test_n.py": {"verbose in a name"},
+        "tests/logical/test_a.py": {"verbose in a name"},
+    }
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "@pytest.mark.parametrize('x', [1, 2], ids=['verbose on', 'minimal, verbose off'])\ndef f(x):\n    pass\n",
+        "@pytest.mark.parametrize('x', [1], ids=('the verbose mode',))\ndef f(x):\n    pass\n",
+        "cases = [pytest.param(1, id='verbose_off')]\n",
+        "cases = [pytest.param(1, id='when verbose')]\n",
+    ],
+    ids=["ids list", "ids tuple", "param id with an underscore", "param id with a conjunction"],
+)
+def test_a_planted_parametrised_label_that_states_the_verbose_switch_is_found(tmp_path, source):
+    write(tmp_path, "tests/logical/test_l.py", source)
+    assert scan(tmp_path, {}) == {"tests/logical/test_l.py": {"verbose in a name"}}
 
 
 def test_the_emulated_world_may_be_defined_under_support_and_in_the_examples_only(tmp_path):

@@ -206,7 +206,7 @@ def test_the_measurement_does_not_exist_with_a_null_metric():
     assert r.trajectory[-1]["held"].y is None  # Y_∅ = {∅}
 
 
-def test_with_verbose_on_every_event_and_every_landing_is_persisted():
+def test_with_a_persisting_hookup_bound_every_event_and_every_landing_is_persisted():
     desk = Desk()
     ev, x, raised, outs = Evaluator(desk.binding(), **BASE), X0, [], []
     for move in [*TO_REVIEW, ("zed", "write", "c1", {})]:
@@ -228,7 +228,7 @@ def test_with_verbose_on_every_event_and_every_landing_is_persisted():
     assert "tok-" not in repr(kept)  # the credential is never kept past identify
 
 
-def test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record():
+def test_with_no_persisting_hookup_bound_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record():
     desk = Desk()
     unbound = with_persisting_hookup(desk.binding(), None)
     r = run(unbound, X0, [ask(*m) for m in TO_REVIEW], **BASE)

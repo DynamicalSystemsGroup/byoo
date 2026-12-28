@@ -343,7 +343,7 @@ requirements:
     serves: [R-8]
     records: [FA-1.md]
     verified_by:
-      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_w55_records_the_processed_result_when_named_or_verbose
+      - tests/logical/test_logical_fa1_invariants.py::test_logical_fa1_w55_records_the_processed_result_when_named_or_a_persisting_hookup_is_bound
     status: tested
   - id: LR-22
     statement: >-
