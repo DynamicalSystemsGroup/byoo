@@ -201,7 +201,7 @@ def loop() -> str:
     -------
     str
         The operators (listing evaluation and the refilled request), the resolution n (its stages), the world
-        (plant and disturbance input), and the previous resolution's group holding the source of every cross-resolution
+        (the world's systems, sensors and actuators, and the disturbance input), and the previous resolution's group holding the source of every cross-resolution
         wire: the resolution's six and CL-1, CL-2 and CL-4.
     """
     by_name = {b.name: b for b in RESOLUTION.blocks}
@@ -229,8 +229,8 @@ def loop() -> str:
     lines.append("    " + node(by_name["advance"], ids["advance"]))
     lines.append("    " + node(by_name["reply"], ids["reply"]))
     lines.append("end")
-    lines.append('subgraph world ["world: the plant"]')
-    lines.append('    plant(("plant<br/>systems, sensors, actuators"))')
+    lines.append('subgraph world ["world: what lies beyond the game"]')
+    lines.append('    world_node(("world<br/>systems, sensors, actuators"))')
     lines.append("    " + node(by_name["disturbance input"], ids["disturbance input"]))
     lines.append("end")
     # Inside the resolution and across its boundaries.
@@ -249,8 +249,8 @@ def loop() -> str:
         'checks -- "processed (W-54)" --> rep',
         'le -- "CL-3: listing, from n′ ≤ n" --> req',
         'le -- "CL-5: listing, same index" --> rep',
-        'actuate -- "permitted writes" --> plant',
-        'plant -- "observation, reports" --> obs',
+        'actuate -- "permitted writes" --> world_node',
+        'world_node -- "observation, reports" --> obs',
         'dist -- "disturbance: Disturbance (W-37)" --> actuate',
     ]
     # Wires across resolutions, all from the previous resolution: the resolution's own six, then CL-1, CL-2 and CL-4.
@@ -278,7 +278,7 @@ def loop() -> str:
     ]
     lines += [
         "classDef world fill:#fff7e0,stroke:#97652b",
-        "class plant world",
+        "class world_node world",
         "style operators fill:#f4f4fb,stroke:#7777aa",
         "style resolution_n fill:#fcfcfc,stroke:#555555",
         "style world fill:#fffaf0,stroke:#97652b",

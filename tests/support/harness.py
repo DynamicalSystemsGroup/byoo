@@ -31,7 +31,7 @@ def emulated_bind(
 ) -> bd.Bound:
     """``bind`` for a test, over the kit's own fillings: any other sensor or actuator is refused.
 
-    Takes the arguments of :func:`logical.binding.bind` (no plant: the fillings hold theirs).
+    Takes the arguments of :func:`logical.binding.bind` (no emulated world: the fillings hold theirs).
 
     Raises
     ------

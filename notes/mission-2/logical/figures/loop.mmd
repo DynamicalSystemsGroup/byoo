@@ -14,8 +14,8 @@ flowchart LR
         adv{{"advance<br/>slot · policy"}}
         rep["reply<br/>soldered<br/>boundary: operators"]
     end
-    subgraph world ["world: the plant"]
-        plant(("plant<br/>systems, sensors, actuators"))
+    subgraph world ["world: what lies beyond the game"]
+        world_node(("world<br/>systems, sensors, actuators"))
         dist{{"disturbance input<br/>slot · unassigned<br/>boundary: world"}}
     end
     req -- "credential: Credential<br/>(W-1)" --> ident
@@ -32,8 +32,8 @@ flowchart LR
     checks -- "processed (W-54)" --> rep
     le -- "CL-3: listing, from n′ ≤ n" --> req
     le -- "CL-5: listing, same index" --> rep
-    actuate -- "permitted writes" --> plant
-    plant -- "observation, reports" --> obs
+    actuate -- "permitted writes" --> world_node
+    world_node -- "observation, reports" --> obs
     dist -- "disturbance: Disturbance (W-37)" --> actuate
     subgraph earlier ["an earlier resolution"]
         p2["reply<br/>earlier resolution"]
@@ -57,7 +57,7 @@ flowchart LR
     p1 -. "CL-1: held → held: Held, from n′ − 1" .-> le
     p0 -. "CL-2: world → world: World, from n′ − 1" .-> le
     classDef world fill:#fff7e0,stroke:#97652b
-    class plant world
+    class world_node world
     style operators fill:#f4f4fb,stroke:#7777aa
     style resolution_n fill:#fcfcfc,stroke:#555555
     style world fill:#fffaf0,stroke:#97652b

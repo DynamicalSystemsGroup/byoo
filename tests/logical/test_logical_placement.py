@@ -2,7 +2,7 @@
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
 declarations alone (GameDeclaration: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
-world (:class:`~support.world.Plant`, sensors, an actuator), and run through the board to show the
+world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show the
 policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
 class declares. Person-level separation of duty is listed with its reason.
 """
@@ -24,7 +24,7 @@ from logical.components import BASE
 from logical.examples import placement as px
 from logical.slots import fills_only_slots
 from support.harness import emulated_bind
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
@@ -34,13 +34,13 @@ CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
 
 class Rig:
-    """A class bound over the emulated world: people with claims, one plant, and optional measures, supply, sensors."""
+    """A class bound over the emulated world: people with claims and optional measures, supply, sensors."""
 
     def __init__(self, decl, state, stage, people, *, measures=(), supply=None, sensors=None):
-        self.decl, self.plant, self.stores = decl, Plant(state), {}
+        self.decl, self.world, self.stores = decl, EmulatedWorld(state), {}
         self.claims = {f"tok-{n}": Who(n, tuple(c)) for n, c in people.items()}
-        sensing = sensors(self.plant) if sensors else [Sensor("plant", self.plant)]
-        act = Actuator(decl, self.plant, supply=supply)
+        sensing = sensors(self.world) if sensors else [Sensor("world", self.world)]
+        act = Actuator(decl, self.world, supply=supply)
         pipe = self.pipeline if decl.logging is not None else None
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: datetime(2026, 12, 26, 9, tzinfo=UTC)))
         custodian = components.Custodian(self.identify, None, pipe)
@@ -48,7 +48,7 @@ class Rig:
         oracle_calls = components.oracle_calls(tuple(measures)) if decl.metric else None
         self.binding = emulated_bind(decl, sensing, act, custodian, oracle_calls=oracle_calls)
         self.ev = Evaluator(self.binding, **BASE)
-        self.x = {"world": self.plant.snapshot(), "held": HeldState({"c1": Pos(stage)})}
+        self.x = {"world": self.world.snapshot(), "held": HeldState({"c1": Pos(stage)})}
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):
@@ -68,7 +68,7 @@ class Rig:
     def resolve(self, who, action, case="c1", params=None, outside=None):
         """One resolution; returns the decision as ``"permit"`` or its refusals, and the actuation's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
-        shock = self.plant.disturbance(outside)
+        shock = self.world.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
         self.x, v = self.ev.resolve(self.x, inputs)
         d, move_result = v["decide.decision"], v["actuate.move_result"]
@@ -85,7 +85,7 @@ class Rig:
         return self.x["held"].sigma["c1"].stage
 
     def value(self, var):
-        return self.plant.values()[("c1", var)]
+        return self.world.values()[("c1", var)]
 
 
 def total(cases):
@@ -108,7 +108,7 @@ def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choic
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(px.verification(validator), {("c1", "body"): ""}, "prepared", people)
     assert GUARD in rig.resolve("bot", "verify")[0]  # the machine's check refuses an empty body
-    rig.plant.put(("c1", "body"), "text")
+    rig.world.put(("c1", "body"), "text")
     assert ROLE in rig.resolve("hal", "verify")[0]  # a person is not granted verify
     assert rig.resolve("bot", "verify") == OK and rig.stage == "verified"
     ok, no = ("hal", "bot") if validator == "human" else ("bot", "hal")
@@ -196,11 +196,11 @@ def clocked(now=EARLY):
     source = Now(now)
     clock = bd.clock_sensor(source)
     state = {("c1", "due"): DUE, ("c1", "last_check"): LAST}
-    sensors = lambda plant: [
+    sensors = lambda world: [
         clock,
-        Sensor("plant", plant, {"due": "due", "last_check": "last_check"}),
+        Sensor("world", world, {"due": "due", "last_check": "last_check"}),
     ]
-    supply = lambda plant, case, action, params: {"last_check": clock.instant()}
+    supply = lambda world, case, action, params: {"last_check": clock.instant()}
     rig = Rig(px.deadline(), state, "open", {"wes": []}, supply=supply, sensors=sensors)
     rig.source = source
     return rig
@@ -229,10 +229,10 @@ def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
 
 def corroborating(a, b, accepted=10.0):
     state = {("c1", "reading_a"): a, ("c1", "reading_b"): b, ("c1", "accepted"): accepted}
-    sensors = lambda plant: [
-        Sensor("sensor a", plant, {"reading_a": "reading_a"}),
-        Sensor("sensor b", plant, {"reading_b": "reading_b"}),
-        Sensor("record", plant, {"accepted": "accepted"}),
+    sensors = lambda world: [
+        Sensor("sensor a", world, {"reading_a": "reading_a"}),
+        Sensor("sensor b", world, {"reading_b": "reading_b"}),
+        Sensor("record", world, {"accepted": "accepted"}),
     ]
     return Rig(px.corroboration(), state, "monitoring", {"wes": []}, sensors=sensors)
 
@@ -242,7 +242,7 @@ def test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates
     assert GUARD in rig.resolve("wes", "accept", params={"accepted": 30.0})[0]
     assert rig.resolve("wes", "flag") == OK and rig.stage == "corroborating"
     assert GUARD in rig.resolve("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
-    rig.plant.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
+    rig.world.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
     assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == ACTUATED
     assert rig.stage == "monitoring" and rig.value("accepted") == 30.0
 
@@ -266,7 +266,7 @@ def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_me
     assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
     assert rig.resolve("amy", "a_y", case=None) == ACTUATED  # L = 150, over the cap of 100
     assert GUARD in spend(160.0)[0]
-    rig.plant.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
+    rig.world.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
     assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
     assert rig.resolve("amy", "a_y", case=None) == ACTUATED
     assert spend(130.0) == ACTUATED and rig.value("spent") == 130.0
@@ -331,7 +331,7 @@ def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cl
     assert ROLE in rig.resolve("re", "work", params={"output": "o"})[0]
     assert ROLE in rig.resolve("mo", "release")[0]  # a monitor cannot re-enter the case
     assert GUARD in rig.resolve("re", "release")[0]  # the cause is still held
-    rig.plant.put(("c1", "cause"), "")
+    rig.world.put(("c1", "cause"), "")
     assert rig.resolve("re", "release") == OK and rig.stage == "active"
     assert rig.resolve("wo", "work", params={"output": "p"}) == ACTUATED
 

@@ -80,19 +80,19 @@ def potential(losses):
 class Run:
     """One run over the emulated world: the state, the resolutions taken, and what each of CL-3 to CL-5 carried."""
 
-    def __init__(self, plant, decl=None, monkeypatch=None):
-        self.plant = plant
+    def __init__(self, world, decl=None, monkeypatch=None):
+        self.world = world
         self.decl = decl or tu.tuning()
-        self.actuator = Actuator(self.decl, plant)
+        self.actuator = Actuator(self.decl, world)
         self.move_result_kinds = []
         self.binding = emulated_bind(
             self.decl,
-            [Sensor("rig gauge", plant)],
+            [Sensor("rig gauge", world)],
             self.actuator,
             components.Custodian(Rig().identify),
             oracle_calls=components.oracle_calls(tu.MEASURES),
         )
-        self.x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
+        self.x = {"world": world.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
         self.resolutions, self.listings, self.replies, self.processed = [], [], [], []
         if monkeypatch:
             real_eval, real_reply = listing.evaluate, components.reply
@@ -111,7 +111,7 @@ class Run:
 
     def resolve(self, action, params=None, case=tu.CASE, *, tick=False, outside=None):
         """One resolution of the loop with the operator's credential; ``tick`` lets the world's drift reach it."""
-        shock = self.plant.disturbance(outside=outside) if tick else ex.Shock()
+        shock = self.world.disturbance(outside=outside) if tick else ex.Shock()
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         self.resolutions.append((draft, v))
@@ -187,7 +187,7 @@ class Strategy:
         if choice is not None:
             run.adjust(choice)  # (d) actuate
         self.measured.append(potential(run.measure()))  # (e) the loss after it
-        self.left.append(run.plant.values()[KEY])
+        self.left.append(run.world.values()[KEY])
 
 
 def play(rounds, *, follow=True, seed=0, world_seed=7, gated=False, monkeypatch=None, **kw):
@@ -260,11 +260,11 @@ def test_the_run_is_bound_over_the_emulated_world_and_actuated_writes_depart_fro
     actuated = [a for a in run.move_result_kinds if a == "actuated"]
     assert actuated  # the strategy did actuate adjustments
     assert any(c is not None for c in strategy.chosen)
-    # the plant took the declared setting only within the bound: re-run the last actuation alone
-    plant = world(seed=11, drift=False)
-    solo = Run(plant)
+    # the emulated world took the declared setting only within the bound: re-run the last actuation alone
+    emulated = world(seed=11, drift=False)
+    solo = Run(emulated)
     solo.adjust(5.0)
-    assert plant.values()[KEY] != 5.0 and abs(plant.values()[KEY] - 5.0) <= 0.25
+    assert emulated.values()[KEY] != 5.0 and abs(emulated.values()[KEY] - 5.0) <= 0.25
 
 
 def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves():
@@ -284,7 +284,7 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
     still = Run(world(drift=False))
     for _ in range(3):
         still.interval()
-    assert still.plant.values()[KEY] == START  # with the drift off the world holds
+    assert still.world.values()[KEY] == START  # with the drift off the world holds
 
 
 def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_in_a_read():
@@ -293,9 +293,9 @@ def test_an_actuation_on_a_drifting_resolution_is_stale_so_the_interval_passes_i
     v = run.adjust(5.0, tick=True)  # the drift reaches the very resolution that actuates
     assert run.move_result_kinds[-1] == "stale"
     assert isinstance(v["decide.decision"], Permit)
-    assert run.plant.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
+    assert run.world.values()[KEY] != 5.0  # nothing was written; only the drift moved the world
     run.adjust(5.0)  # on a quiet resolution the same actuation goes through
-    assert run.move_result_kinds[-1] == "actuated" and run.plant.values()[KEY] == 5.0
+    assert run.move_result_kinds[-1] == "actuated" and run.world.values()[KEY] == 5.0
 
 
 def test_inform_only_is_a_staleness_gate_because_the_estimates_reads_enter_the_permit():
@@ -417,7 +417,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
     assert run.x["held"].y[0] is not None
     # the next round's listing reflects the new held state: the last measurement, the position, the setting
-    before = run.plant.record(KEY)
+    before = run.world.record(KEY)
     run.interval()
     rows = run.listings[-1].rows
     y_row = next(r for r in rows if r.action == A_Y)
@@ -448,5 +448,5 @@ def test_the_considering_result_names_each_alternative_and_equals_the_formula():
         assert answer.ruling.status == "permit"  # inform only: the rule reads Delta and permits
     best = min(answers, key=forecast)
     assert best.act.params["setting"] == 5.0 and forecast(best) < 0  # J(5) = 5 + 2.5 is least
-    assert run.plant.values()[KEY] == START  # considering writes nothing to the world
+    assert run.world.values()[KEY] == START  # considering writes nothing to the world
     assert run.x["held"].y is None  # and no oracle result is written as a measurement (I-1)

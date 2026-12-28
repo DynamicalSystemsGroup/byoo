@@ -14,7 +14,7 @@ import pytest
 from functional import base as ex
 from functional.base import Who
 from logical.examples import minimal
-from support.world import Plant
+from support.world import EmulatedWorld
 
 CLASS = "document review"
 CASE = "d1"
@@ -27,7 +27,9 @@ def versioned(monkeypatch):
 
 
 def desk(decl, version: str) -> kit.Run:
-    run = kit.Run(decl, Plant({(CASE, "text"): "", (CASE, "note"): ""}), None, ANA, {CASE: None})
+    run = kit.Run(
+        decl, EmulatedWorld({(CASE, "text"): "", (CASE, "note"): ""}), None, ANA, {CASE: None}
+    )
     run.store.versions[CLASS] = version
     return run
 

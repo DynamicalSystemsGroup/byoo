@@ -12,7 +12,7 @@ import phys_kit as kit
 from functional.base import Act, Pos, Who
 from logical.declarations import SIGMA
 from logical.examples import tuning as tu
-from support.world import Plant
+from support.world import EmulatedWorld
 
 CASE = tu.CASE
 TOKENS = {"tok-operator": Who("op-1", (tu.ROLE,)), "tok-guest": Who("guest")}
@@ -22,7 +22,7 @@ START = {(CASE, "setting"): 2.0}
 def rig(gated=False):
     return kit.Run(
         tu.tuning(gated=gated),
-        Plant(START),
+        EmulatedWorld(START),
         None,
         TOKENS,
         {CASE: Pos("holding")},
@@ -39,11 +39,11 @@ def candidates(*settings):
 )
 def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     run = rig()
-    world, held = run.plant.snapshot(), run.held
+    world_state, held = run.world.snapshot(), run.held
     read = run.resolve("operator", "inspect", CASE)
     assert kit.permitted(read) and kit.actuated(read) == "no write"
     assert read["actuate.move_result"].written == ()
-    assert run.plant.snapshot() == world  # not a record, not a token moved
+    assert run.world.snapshot() == world_state  # not a record, not a token moved
     assert run.held.sigma == held.sigma and run.held.y is None
     (row,) = [r for r in run.rows("operator").rows if r.action == "inspect"]
     assert row.rel[SIGMA] == Pos("holding")
@@ -65,7 +65,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
 )
 def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain():
     run = rig()
-    world, held = run.plant.snapshot(), run.held
+    world_state, held = run.world.snapshot(), run.held
     asked = candidates(5.0, 9.0)
     considered = run.resolve("operator", "consider", None, {"candidates": asked})
     assert kit.permitted(considered) and kit.actuated(considered) == "no write"
@@ -75,7 +75,7 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     assert [answer.value.l_hat for answer in answers] == [(5.0, 2.5), (1.0, 8.1)]
     assert answers[0].value.delta == (-3.0, 2.1)
     assert (
-        run.plant.snapshot() == world and run.held.sigma == held.sigma
+        run.world.snapshot() == world_state and run.held.sigma == held.sigma
     )  # nothing written, no case moved
     assert run.held.y is None  # a considered result is not a measurement (I-1)
 
@@ -90,8 +90,8 @@ def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directiona
     assert answer.ruling.status == "permit"  # inform only: the ruling on the forecast is a permit
     actuated = run.resolve("operator", "adjust", CASE, {"setting": worse})
     assert kit.permitted(actuated) and kit.actuated(actuated) == "actuated"
-    assert run.plant.values()[(CASE, "setting")] == worse
+    assert run.world.values()[(CASE, "setting")] == worse
     gated = rig(gated=True)
     refused = gated.resolve("operator", "adjust", CASE, {"setting": worse})
     assert kit.refusals(refused) == (("rule check", ("improvement rule broken",), ("adjust",)),)
-    assert gated.plant.values()[(CASE, "setting")] == 2.0
+    assert gated.world.values()[(CASE, "setting")] == 2.0

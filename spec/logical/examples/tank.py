@@ -12,7 +12,7 @@ Variable   Is                                           Comes from
 ``entered_at`` the instant the stage was entered       the entering action's declared write (``start``)
 ``deadline`` the instant after which the valve must not be opened  written at entry, so a run varies it
 ``interval`` seconds after entry at which a check-up is due        written at entry, so a run varies it
-``level``, ``inflow``, ``outflow`` the physics          the plant (moves ``level``); ``outflow`` also the ``open_valve`` write
+``level``, ``inflow``, ``outflow`` the physics          the world (moves ``level``); ``outflow`` also the ``open_valve`` write
 ========== ============================================ =====================================================
 
 Elapsed time is not a variable: it is derived, by a named condition, from two instants (``now - entered_at``).
@@ -22,11 +22,11 @@ short`` is on the time to overflow: ``max(0, T_required - time_to_overflow)`` of
 pure function over the readings, bound as the instance's measure. The metric has no rule: the measurement
 reports it.
 
-The instance's slots (authority, stores, the gauge and clock sensors, the plant) are bound slots, assembled by
-:func:`logical.binding.bind`. The clock's source and the plant's dynamics belong to the world the class is bound
+The instance's slots (authority, stores, the gauge and clock sensors, the world) are bound slots, assembled by
+:func:`logical.binding.bind`. The clock's source and the world's own dynamics belong to what the class is bound
 to, not to the class.
 
-The emulated plant does not clamp the level at capacity: past it the level keeps rising, and the loss stays at
+The emulated world does not clamp the level at capacity: past it the level keeps rising, and the loss stays at
 ``T_required`` (time to overflow is zero). The class declares no such limit; the world would.
 """
 
@@ -56,7 +56,7 @@ CAPACITY = 100.0
 """The level at which the tank overflows (the threshold)."""
 T_REQUIRED = 300.0
 """The seconds of margin the process requires before the threshold would be reached."""
-PLANT_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
+WORLD_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
 """The variables the gauge gives; ``now`` is the clock sensor's."""
 SCOPE = {
     "filling": {"entered_at", "deadline", "interval", "outflow"},

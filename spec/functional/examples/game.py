@@ -257,7 +257,7 @@ TOKENS = {f"tok-{a}": ex.Who(a, (r,)) for a, r in zip(ACTORS, ("worker", "worker
 DEFECTS = {"c1": 1, "c2": 0, "c3": 1}
 K = ("defects",)
 """The domain's variables; K^ext is not declared, so outside change may reach all of K."""
-ANALYSIS_DATA = ("players", "strategies", "plant dynamics", "weights", "measure behaviour")
+ANALYSIS_DATA = ("players", "strategies", "world dynamics", "weights", "measure behaviour")
 ANALYSIS_DATA += ("interleaving", "initial state", "observer's fidelity", "affordance")
 ANALYSIS_DATA += ("persistence",)
 """Section 6.5's analysis data, in its order."""
@@ -388,11 +388,11 @@ class Floor:
         ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
         left unbound in it. The default is the instance's own, ``self.binding()``.
         """
-        plant = {"outside change": self.law, "K_ext": K, "effects": self.effect}
-        plant |= {"actuate": self.actuate, "dispositions": self.disposition}
+        world = {"outside change": self.law, "K_ext": K, "effects": self.effect}
+        world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
+        data += (world, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
         used = self.binding() if binding is None else binding
         bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)

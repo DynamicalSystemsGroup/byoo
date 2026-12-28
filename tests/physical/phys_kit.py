@@ -3,7 +3,7 @@
 The kit gives the cases what they need and nothing more:
 
 * :func:`emulated_bind`, the one of ``support.harness``: it binds as :func:`logical.binding.bind` does over the kit's own fillings and asserts they are;
-* :class:`Run`, a class bound to a plant with its sensors, an authority and a store, which drives one resolution at a time
+* :class:`Run`, a class bound to an emulated world with its sensors, an authority and a store, which drives one resolution at a time
   (a draft by an actor, an outside change, the systems' disposition, a later state for the actuation);
 * :func:`declaration_lines`, the size of an example's declarations, counted by script;
 * :func:`covers`, which names the matrix columns a case exercises, so a script can check them against the design.
@@ -25,7 +25,7 @@ from logical import components, listing
 from logical.components import BASE
 from logical.declarations import GameDeclaration
 from support.harness import emulated_bind
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 PHYSICAL = Path(__file__).resolve().parent
 DESIGN = PHYSICAL.parents[1] / "notes" / "mission-2" / "physical" / "test-design.md"
@@ -72,22 +72,22 @@ class Store:
 
 
 class Run:
-    """A class bound to a plant, and the resolutions taken on it, one at a time.
+    """A class bound to an emulated world, and the resolutions taken on it, one at a time.
 
     Parameters
     ----------
     decl
         The class's declarations.
-    plant
-        The world (a :class:`support.world.Plant` or a subclass of it).
+    world
+        The emulated world (a :class:`support.world.EmulatedWorld` or a subclass of it).
     sensors
-        The sensors; none reads every record of the plant through one sensor named ``world``.
+        The sensors; none reads every record of the emulated world through one sensor named ``world``.
     tokens
         The authority's credential table, by credential (a credential ``tok-<name>`` is what :meth:`resolve` sends).
     cases
         The held cases' first positions, by case.
     actuator
-        The actuate slot; by default the kit's, over ``decl`` and ``plant``.
+        The actuate slot; by default the kit's, over ``decl`` and ``world``.
     measures, processes
         The instance's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
@@ -99,7 +99,7 @@ class Run:
     def __init__(
         self,
         decl: GameDeclaration,
-        plant: Plant,
+        world: EmulatedWorld,
         sensors: Collection[object] | None,
         tokens: Mapping[str, Who],
         cases: Mapping[str, ex.Pos | None],
@@ -111,12 +111,12 @@ class Run:
         log: bool = False,
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
-        self.decl, self.plant, self.store = decl, plant, Store()
-        self.sensors = [Sensor("world", plant)] if sensors is None else list(sensors)
+        self.decl, self.world, self.store = decl, world, Store()
+        self.sensors = [Sensor("world", world)] if sensors is None else list(sensors)
         self.binding = emulated_bind(
             decl,
             self.sensors,
-            actuator or Actuator(decl, plant),
+            actuator or Actuator(decl, world),
             components.Custodian(
                 authority(tokens),
                 self.store.persist if persist else None,
@@ -128,7 +128,7 @@ class Run:
             afforded=afforded,
         )
         self.ev = Evaluator(self.binding, **BASE)
-        self.x: dict[str, object] = {"world": plant.snapshot(), "held": HeldState(dict(cases))}
+        self.x: dict[str, object] = {"world": world.snapshot(), "held": HeldState(dict(cases))}
         self.resolutions: list[tuple[Act, dict[str, object]]] = []
 
     @property
@@ -152,7 +152,7 @@ class Run:
         """The resolution's inputs: the actor's credential and draft, and the world's disturbance."""
         draft = Act(action, case, dict(params or {}))
         shock = (
-            self.plant.disturbance(outside=outside, disposition=disposition)
+            self.world.disturbance(outside=outside, disposition=disposition)
             if draw
             else ex.Shock(dict(outside or {}), disposition)
         )

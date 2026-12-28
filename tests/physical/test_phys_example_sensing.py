@@ -1,7 +1,7 @@
 """EX-4 (test design 5.2): two sensors and an anomaly.
 
 ``logical.examples.sensing`` handles a surprising reading by its declarations alone. Bound to two sensors over one
-plant variable, one sensor faulted alone (a bias, a stuck reading) changes which of ``confirm`` and ``reject`` the
+variable of the emulated world, one sensor faulted alone (a bias, a stuck reading) changes which of ``confirm`` and ``reject`` the
 class affords. A reading that changes is reported once, the domain event ``reading reported`` (C-K6), and the
 process event ``flagged`` is logged with the position it left (C-K5).
 """
@@ -13,7 +13,7 @@ from functional.base import Pos
 from functional.examples import sensing as fx
 from logical.examples import sensing as ls
 from support.faults import Bias, Stuck
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "c1"
 JUMP = {(CASE, "level"): 30.0}
@@ -22,20 +22,20 @@ ALIAS = {"reading_a": "level", "reading_b": "level"}
 
 def post(fault=None):
     """The class over two sensors of one level, the second faulted if ``fault`` is given."""
-    plant = Plant({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
-    a = Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = Sensor("watch record", plant, {"accepted": "accepted"})
+    world = EmulatedWorld({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
+    a = Sensor("sensor a", world, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", world, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", world, {"accepted": "accepted"})
     decl = ls.watch()
     actuator = Actuator(
         decl,
-        plant,
+        world,
         alias=ALIAS,
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     sensors = [a, b.faulted(fault) if fault else b, record]
     return kit.Run(
-        decl, plant, sensors, fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuator, log=True
+        decl, world, sensors, fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuator, log=True
     )
 
 

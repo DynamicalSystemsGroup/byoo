@@ -33,7 +33,7 @@ from logical import components, listing
 from logical.components import BASE
 from logical.examples import tank as tk
 from logical.examples import tuning as tu
-from support.world import Actuator, Plant, Sensor, emulated_world
+from support.world import Actuator, EmulatedWorld, Sensor, emulated_world
 
 PHASE_4 = pytest.mark.xfail(
     strict=True, raises=AssertionError, reason="phase 4: PD-10 remedy not built"
@@ -56,12 +56,12 @@ class Tank:
     def __init__(self, decl=None):
         self.at = datetime.fromisoformat(START)
         state = {(CASE, "level"): 10.0, (CASE, "inflow"): 0.5, (CASE, "outflow"): 0.1}
-        self.plant = Plant(state)
+        self.world = EmulatedWorld(state)
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(lambda: self.at, "now")
-        gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
+        gauge = Sensor("gauge", self.world, {v: v for v in tk.WORLD_VARIABLES})
         self.actuator = Actuator(
-            self.decl, self.plant, supply=lambda *_: {"entered_at": self.clock.instant()}
+            self.decl, self.world, supply=lambda *_: {"entered_at": self.clock.instant()}
         )
         self.binding = kit.emulated_bind(
             self.decl,
@@ -94,7 +94,7 @@ class Tank:
 
     def do(self, action, params=None, case=CASE):
         request = {"credential": "tok-ops", "draft": Act(action, case, params or {})}
-        i = {"request": request, "disturbance input": {"disturbance": self.plant.disturbance()}}
+        i = {"request": request, "disturbance input": {"disturbance": self.world.disturbance()}}
         self.x, v = Evaluator(self.binding, **BASE).resolve(self.x, i)
         return v
 
@@ -128,7 +128,7 @@ def late_move_result_kind(seconds):
     rig, permit, held = permit_formed_at(CHECK)
     rig.to(seconds)
     out = actuate_of(rig)(
-        {"decision": permit, "held": held, "disturbance": rig.plant.disturbance()}
+        {"decision": permit, "held": held, "disturbance": rig.world.disturbance()}
     )
     return out["move_result"].kind
 
@@ -179,7 +179,7 @@ def test_guard_p1_a_guard_monotone_the_safe_way_is_not_made_stale():
     assert isinstance(permit, Permit)
     rig.to(600)
     out = actuate_of(rig)(
-        {"decision": permit, "held": before, "disturbance": rig.plant.disturbance()}
+        {"decision": permit, "held": before, "disturbance": rig.world.disturbance()}
     )
     assert out["move_result"].kind == "no write"
 
@@ -195,18 +195,18 @@ class Rig:
     """The tuning rig in an emulated world that drifts the setting at every resolution (no departure, to keep the writes exact)."""
 
     def __init__(self, *, gated=False, drift=True, decl=None):
-        self.plant = emulated_world(
+        self.world = emulated_world(
             {KEY: 2.0}, drift=drift, depart=False, rates={KEY: -0.6}, noise=0.2, seed=7, lo=0.0
         )
         self.decl = decl or tu.tuning(gated=gated)
         self.binding = kit.emulated_bind(
             self.decl,
-            [Sensor("rig gauge", self.plant)],
-            Actuator(self.decl, self.plant),
+            [Sensor("rig gauge", self.world)],
+            Actuator(self.decl, self.world),
             components.Custodian(self._identify),
             oracle_calls=components.oracle_calls(tu.MEASURES),
         )
-        self.x = {"world": self.plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
+        self.x = {"world": self.world.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
 
     @staticmethod
     def _identify(i):
@@ -218,7 +218,7 @@ class Rig:
 
     def adjust(self, setting, *, drifting=True):
         """An adjustment on a resolution the world's drift reaches (or on a quiet one)."""
-        shock = self.plant.disturbance() if drifting else Shock()
+        shock = self.world.disturbance() if drifting else Shock()
         draft = Act("adjust", tu.CASE, {"setting": setting})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
         return v["actuate.move_result"].kind
@@ -232,13 +232,13 @@ def under_drift(rounds=ROUNDS, **kw):
 def test_current_p2_under_drift_at_every_resolution_no_write_ever_actuates():
     move_result_kinds, rig = under_drift()
     assert move_result_kinds == ["stale"] * ROUNDS  # the livelock: every actuation is stale
-    assert rig.plant.values()[KEY] != 5.0  # only the drift moved the world
+    assert rig.world.values()[KEY] != 5.0  # only the drift moved the world
 
 
 def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write():
     rig = Rig()
     draft = Act("adjust", tu.CASE, {"setting": 5.0})
-    _, v = listing.run_with_listing(rig.binding, rig.x, TOKEN, draft, rig.plant.disturbance())
+    _, v = listing.run_with_listing(rig.binding, rig.x, TOKEN, draft, rig.world.disturbance())
     assert v["decide.decision"].reads["tokens"] == {KEY: 1}  # the inform-only estimate's read
     tuned = tu.tuning()
     bare = replace(
@@ -252,7 +252,7 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
 def test_remedy_p2_under_drift_at_every_resolution_an_inform_only_write_actuates():
     move_result_kinds, rig = under_drift()
     assert move_result_kinds == ["actuated"] * ROUNDS
-    assert rig.plant.values()[KEY] == 5.0
+    assert rig.world.values()[KEY] == 5.0
 
 
 def test_guard_p2_a_directional_rule_s_estimate_still_decides_so_its_read_still_stales():
@@ -268,7 +268,7 @@ def test_guard_a_guard_reading_a_clock_and_a_record_is_stale_when_the_record_cha
     rig.to(CHECK)
     before = rig.x["held"]
     permit = rig.do("open_valve")["decide.decision"]
-    rig.plant.put(
+    rig.world.put(
         (CASE, "deadline"), "2026-12-26T10:00:00-05:00"
     )  # an outside change after the check
     out = actuate_of(rig)({"decision": permit, "held": before, "disturbance": Shock()})
@@ -306,7 +306,7 @@ def test_guard_p2_a_record_read_by_a_guard_and_by_the_estimate_stays_in_the_stal
     rig = Rig(drift=False, decl=with_guard_on_setting())
     permit, held = permit_for_adjust(rig)
     assert isinstance(permit, Permit)
-    rig.plant.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
+    rig.world.put(KEY, 9.0)  # the guard read it too: its change must stale the permit
     out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
     assert out["move_result"].kind == "stale"
 
@@ -316,7 +316,7 @@ def test_guard_p2_an_estimate_input_missing_at_actuation_does_not_let_the_write_
     rig = Rig(drift=False)
     permit, held = permit_for_adjust(rig)
     assert isinstance(permit, Permit)
-    rig.plant._rec.pop(KEY)  # the record is gone at actuation: no serial check could estimate
+    rig.world._rec.pop(KEY)  # the record is gone at actuation: no serial check could estimate
     out = rig.binding.binds["actuate"]({"decision": permit, "held": held, "disturbance": Shock()})
     assert (
         out["move_result"].kind == "stale"
@@ -359,7 +359,7 @@ def actuation_after(decl, seconds):
     assert isinstance(permit, Permit)
     rig.to(seconds)
     out = actuate_of(rig)(
-        {"decision": permit, "held": before, "disturbance": rig.plant.disturbance()}
+        {"decision": permit, "held": before, "disturbance": rig.world.disturbance()}
     )
     serial = Tank(decl)
     serial.start()

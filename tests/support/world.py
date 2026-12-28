@@ -1,18 +1,18 @@
-"""The emulated world: a plant, sensors that read it and an actuator that writes it.
+"""The emulated world: its true state, sensors that read it and an actuator that writes it.
 
 A test aid, bound like any other filling (:func:`logical.binding.bind` checks no filling's type or origin):
 
-- a :class:`Plant`: it holds the true state of the domain's variables (each with a token), advances by a declared
+- an :class:`EmulatedWorld`: it holds the true state of the domain's variables (each with a token), advances by a declared
   dynamics, supplies the disturbance (the outside change w and the systems' disposition, as
   :class:`~functional.base.Shock`) to the disturbance input, and applies actuated writes as declared, or, by option,
   departs from them;
-- :class:`Sensor` objects, bound apart from the plant: each reads the plant through a view and returns the
+- :class:`Sensor` objects, bound apart from the emulated world: each reads the emulated world through a view and returns the
   records observation asks for. A fault (:mod:`support.faults`) is put on one sensor alone; the others keep reading
-  the truth. Two sensors may read one plant variable from different sources;
-- an :class:`Actuator`: actuate, bound to the plant, which stale-tests by tokens (spec 4.2, 4.9) and writes.
+  the truth. Two sensors may read one variable of the emulated world from different sources;
+- an :class:`Actuator`: actuate, bound to the emulated world, which stale-tests by tokens (spec 4.2, 4.9) and writes.
 
-:class:`Plant` itself is exact (still, and actuating writes as declared), as the R-2 equivalence runs need it.
-:func:`emulated_world` is the emulated world of the battery: a plant that drifts (a seeded dynamics) and whose
+:class:`EmulatedWorld` itself is exact (still, and actuating writes as declared), as the R-2 equivalence runs need it.
+:func:`emulated_world` is the emulated world of the battery: an emulated world that drifts (a seeded dynamics) and whose
 actuated writes depart from the declared ones (a seeded, bounded deviation), both ON by default (D-4).
 
 The stale test is spec 4.2's actuate, written out here: the functional examples keep theirs private.
@@ -31,12 +31,12 @@ from logical.declarations import A_Y, GameDeclaration, Key
 from support.faults import Fault, departing, drifting
 
 NOT_WRITTEN = object()
-"""A deviation's move result for a write that never reached the plant."""
+"""A deviation's move result for a write that never reached the emulated world."""
 
 # The emulated world.
 
 
-class Plant:
+class EmulatedWorld:
     """The emulated world: the true state of the domain's variables, each record with a token.
 
     Parameters
@@ -45,9 +45,9 @@ class Plant:
         The initial values by ``(case, variable)``; each record starts at token 1.
     dynamics
         ``dynamics(values, t) -> changes``: how the world moves by itself at its ``t``-th disturbance
-        (drift); none by default, so the plant is still unless a test supplies it.
+        (drift); none by default, so the emulated world is still unless a test supplies it.
     deviation
-        ``deviation(key, declared, current) -> value``: what the plant takes of a declared write, or
+        ``deviation(key, declared, current) -> value``: what the emulated world takes of a declared write, or
         :data:`NOT_WRITTEN`; none by default, so actuated writes are applied as declared.
 
     A subclass is another representation of the same world: it replaces :meth:`record`, :meth:`put` and
@@ -123,40 +123,40 @@ def emulated_world(
     fraction: float = 0.05,
     seed: int = 0,
     lo: float | None = None,
-) -> Plant:
+) -> EmulatedWorld:
     """The emulated world as a test should have it by default: drifting, and departing from declared writes (D-4).
 
     Both options are ON unless turned off (``drift=False``, ``depart=False``), or replaced by a dynamics or a
-    deviation of the caller's own. ``Plant()`` itself stays exact: still, and actuating writes as declared. The
+    deviation of the caller's own. ``EmulatedWorld()`` itself stays exact: still, and actuating writes as declared. The
     drift and the departure draw on generators seeded from ``seed`` (apart, so one does not move the other's).
     """
     dynamics = drifting(rates, noise=noise, seed=seed, lo=lo) if drift is True else drift or None
     deviation = departing(fraction, seed=seed + 1) if depart is True else depart or None
-    return Plant(state, dynamics=dynamics, deviation=deviation)
+    return EmulatedWorld(state, dynamics=dynamics, deviation=deviation)
 
 
-# Sensors, bound apart from the plant.
+# Sensors, bound apart from the emulated world.
 
 
-def _record(plant: Plant, key: Key) -> tuple[object, int] | None:
-    return plant.record(key)
+def _record(world: EmulatedWorld, key: Key) -> tuple[object, int] | None:
+    return world.record(key)
 
 
 @dataclass(frozen=True)
 class Sensor:
-    """A sensor: it reads the plant through a view and returns the records observation asks for.
+    """A sensor: it reads the emulated world through a view and returns the records observation asks for.
 
     Parameters
     ----------
     name
         The record's source.
-    plant
-        The world it reads.
+    world
+        The emulated world it reads.
     reads
-        The variables it gives, as the class declares them, each to the plant variable it reads; none: every
-        variable, as itself. Two sensors may read one plant variable under different declared names.
+        The variables it gives, as the class declares them, each to the variable of the emulated world it reads; none: every
+        variable, as itself. Two sensors may read one variable of the emulated world under different declared names.
     view
-        ``view(plant, key) -> (value, token) | None``: how it looks at the plant; by default the plant's record.
+        ``view(world, key) -> (value, token) | None``: how it looks at the emulated world; by default its record.
     reports
         The E_D kind it reports a changed reading as (W-53), none to report nothing.
     fault
@@ -164,9 +164,9 @@ class Sensor:
     """
 
     name: str
-    plant: Plant
+    world: EmulatedWorld
     reads: Mapping[str, str] | None = None
-    view: Callable[[Plant, Key], tuple[object, int] | None] | None = None
+    view: Callable[[EmulatedWorld, Key], tuple[object, int] | None] | None = None
     reports: str | None = None
     fault: Fault | None = None
     seen: dict[Key, int] = field(default_factory=dict)
@@ -189,7 +189,7 @@ class Sensor:
         if self.reads is not None and var not in self.reads:
             return None
         got = (self.view or _record)(
-            self.plant, (case, var if self.reads is None else self.reads[var])
+            self.world, (case, var if self.reads is None else self.reads[var])
         )
         if got is None:
             return None
@@ -203,7 +203,7 @@ class Sensor:
         return replace(self, fault=fault, seen=dict(self.seen))
 
     def apart(self) -> Sensor:
-        """An independent copy with its own memory (seen, fault state); the plant and the view are shared.
+        """An independent copy with its own memory (seen, fault state); the emulated world and the view are shared.
 
         The optional capability that lets a listing read apart: :func:`observation` offers its own ``apart`` when every
         sensor has one.
@@ -225,7 +225,7 @@ class Sensor:
     def news(self, n: int) -> list[Key]:
         """The declared records whose reading changed since the sensor last looked (a first look is no change)."""
         out: list[Key] = []
-        for case, pvar in self.plant.held():
+        for case, pvar in self.world.held():
             for var in (v for v, p in (self.reads or {}).items() if p == pvar):
                 if (r := self.read((case, var), n)) is None:
                     continue
@@ -236,35 +236,40 @@ class Sensor:
         return sorted(out)
 
 
-# Actuate, bound to the plant.
+# Actuate, bound to the emulated world.
 
 
 class Actuator:
-    """Actuate bound to the plant: stale test by tokens, then the declared writes (spec 4.2, 4.9).
+    """Actuate bound to the emulated world: stale test by tokens, then the declared writes (spec 4.2, 4.9).
 
     Parameters
     ----------
     decl
         The class's declarations, which say what each action writes (Wr and the declared values).
-    plant
-        The world it writes.
+    world
+        The emulated world it writes.
     alias
-        Each declared variable's plant variable where they differ (the readings' variable); identity by default.
+        The variable of the emulated world that each declared variable reads, where they differ; identity by default.
     supply
-        ``supply(plant, case, action, params) -> values``: the values of the variables an action writes where the
+        ``supply(world, case, action, params) -> values``: the values of the variables an action writes where the
         systems, not the parameters, supply them (the declarations name the variables, not the values).
     """
 
     def __init__(
         self,
         decl: GameDeclaration,
-        plant: Plant,
+        world: EmulatedWorld,
         *,
         alias: Mapping[str, str] | None = None,
-        supply: Callable[[Plant, str, str, Mapping[str, object]], Mapping[str, object]]
+        supply: Callable[[EmulatedWorld, str, str, Mapping[str, object]], Mapping[str, object]]
         | None = None,
     ) -> None:
-        self.decl, self.plant, self.alias, self.supply = decl, plant, dict(alias or {}), supply
+        self.decl, self.world, self.alias, self.supply = (
+            decl,
+            world,
+            dict(alias or {}),
+            supply,
+        )
         self.clocks: frozenset[str] = (
             frozenset()
         )  # the variables clock sensors claim: bind sets them
@@ -274,7 +279,7 @@ class Actuator:
 
     def _stale(self, reads: Mapping, held: HeldState) -> bool:
         index = None if held.y is None else held.y[1]
-        token = lambda k: (r := self.plant.record(self._key(*k))) and r[1] or 0
+        token = lambda k: (r := self.world.record(self._key(*k))) and r[1] or 0
         # a clock is no record of the world: its token counts reads, so it takes no part in the stale test.
         # So a permit whose guard reads a clock is outside Proposition 3: time of check is not time of use at
         # actuation. A guard monotone in time is safe in one direction only (MUST check_up_due is safe; MUST NOT
@@ -289,14 +294,14 @@ class Actuator:
     def actuate(self, i: Mapping[str, object]) -> dict:
         """Apply the outside change, then, on a permit, give the move result: cannot be determined, stale, or actuated."""
         d, held, shock = i["decision"], i["held"], i["disturbance"]
-        self.plant.apply(shock)  # w: outside change, never overwritten
-        world = {"world": self.plant.snapshot()}
+        self.world.apply(shock)  # w: outside change, never overwritten
+        world_state = {"world": self.world.snapshot()}
         if not isinstance(d, Permit):
-            return {"move_result": None, **world}
+            return {"move_result": None, **world_state}
         if shock.disposition != "answer":
-            return {"move_result": MoveResult("cannot be determined"), **world}
+            return {"move_result": MoveResult("cannot be determined"), **world_state}
         if self._stale(d.reads, held):
-            return {"move_result": MoveResult("stale"), **world}
+            return {"move_result": MoveResult("stale"), **world_state}
         u = d.proposal
         names = self._written(u)
         if names:
@@ -304,18 +309,18 @@ class Actuator:
             missing = names - values.keys()
             if missing:
                 supplied = (
-                    self.supply(self.plant, u.case, u.action, u.params) if self.supply else {}
+                    self.supply(self.world, u.case, u.action, u.params) if self.supply else {}
                 )
                 if lacking := missing - supplied.keys():
                     raise LookupError(
                         f"nothing supplies the value of {sorted(lacking)} for {u.action!r}"
                     )
                 values |= {k: supplied[k] for k in missing}
-            self.plant.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
+            self.world.write(u.case, {self.alias.get(k, k): values[k] for k in sorted(names)})
         kind = "actuated" if names or u.action == A_Y else "no write"
         return {
             "move_result": MoveResult(kind, tuple(sorted(names))),
-            "world": self.plant.snapshot(),
+            "world": self.world.snapshot(),
         }
 
     def _written(self, u: ex.Act) -> frozenset[str]:

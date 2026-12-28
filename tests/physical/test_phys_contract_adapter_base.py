@@ -1,8 +1,8 @@
 """CT-AD-1 and CT-AD-2 (test design 3.2): the base suite every adapter also passes (PD-6's contract).
 
-An adapter is another representation of the world: it replaces a plant's ``record``, ``put`` and ``held`` and nothing
+An adapter is another representation of the world: it replaces an emulated world's ``record``, ``put`` and ``held`` and nothing
 else. The cases are written once, over :class:`AdapterContract`, whose ``make`` gives a world over a state. They run now
-on the spec's reference :class:`~support.world.Plant` and on a second representation of another kind (an append-only
+on the spec's reference :class:`~support.world.EmulatedWorld` and on a second representation of another kind (an append-only
 ledger), so that nothing here depends on the reference's own numbering; each adapter file of phase 4 subclasses the
 contract and binds ``make`` to its store.
 
@@ -18,7 +18,7 @@ from __future__ import annotations
 import pytest
 from functional.base import Act, HeldState, Permit, Shock
 from logical.examples import minimal
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
@@ -29,19 +29,19 @@ ACCEPTED = {"actuated", "stale", "cannot be determined", "no write"}
 class AdapterContract:
     """The base cases. A subclass sets :attr:`make`: a world holding the given state, as the adapter's store."""
 
-    def make(self, state: dict) -> Plant:
+    def make(self, state: dict) -> EmulatedWorld:
         raise NotImplementedError
 
     @pytest.fixture
-    def world(self) -> Plant:
+    def world(self) -> EmulatedWorld:
         return self.make({TEXT: "first", NOTE: "n0"})
 
     @staticmethod
-    def sensor(world: Plant, name: str = "world") -> Sensor:
+    def sensor(world: EmulatedWorld, name: str = "world") -> Sensor:
         return Sensor(name, world)
 
     @staticmethod
-    def write(world: Plant, token: int, text: str = "mine", **shock: object) -> str:
+    def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
         """Actuate a permit for a write of ``text`` that relied on ``token``; the move result's kind."""
         decl = minimal.review()
         permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
@@ -117,12 +117,12 @@ class AdapterContract:
         )  # after a re-read it actuates
 
 
-class TestReferencePlant(AdapterContract):
+class TestReferenceEmulatedWorld(AdapterContract):
     def make(self, state):
-        return Plant(state)
+        return EmulatedWorld(state)
 
 
-class Ledger(Plant):
+class Ledger(EmulatedWorld):
     """Another representation of the world: an append-only ledger, a record's token its entry's position in it."""
 
     def __init__(self, state=None, **kw):

@@ -447,7 +447,7 @@ def test_a_dash_for_a_new_name_is_found_even_with_a_call(mini):
 
 def test_a_new_name_by_sense_is_read_and_a_malformed_one_is_found(mini):
     row = "| `step` | {} | row | every sense | none | 1 |"
-    good = "`world` (where no local `world` exists); `emulated` (else)"
+    good = "`world` (the world); `emulated` (only where the scope has another `world`)"
     assert rl.table_problems(table_with(mini, row.format(good)), MINI_EXPECTED) == []
     assert rl.new_names("`a_b` (one); `c`") == ["a_b", "c"]
     for bad in ("`world` (a); emulated", "`world`; ", "`world` and `emulated`", "world"):
