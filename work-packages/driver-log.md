@@ -722,3 +722,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Plan:** W10b, W9c, W11 to W17 in `spec/` and `tests/` (in sequence: one shared rename list); then the records units by folder in parallel; the glossaries and status lines; the last unit; WP20's acceptance; WP21-U3; M6.
 - **Stale state:** none. One live worktree (WP20-W10b); no merged local branches; no processes of mine.
 - **PM rotation:** not at a quiet point (W10b in review); next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 15:14
+
+- **Measured (two hours):** three unit merges to dev: WP20-W10b (the ledger part and blocks), W9c (the slot checker's last leftovers; the `type` alias bypass fixed), W11a (`query` to `question`, `surface` to `adapter`). No package accepted. CI green on dev. In flight: W11-K (the kept-hits search case-blind and inflected by the identifier check's one rule; the proof takes exact keeps and scoped renames, most specific wins; W9, W10, W10b and W11a now reproduce from the repository), delta review running.
+- **Burn-down:** the retired-in-every-sense names are done (four quotation rows). The measure for the rest is units: 17 merged before this window, 20 now; left in WP20: W11-K, W11b, W12 to W17, four records units, the glossaries and the last unit (14), then WP21-U3 and M6. Scope added this window, all inside WP20's scope: W11's split, and W11-K (two defects in R-2's check and a gap in the proof, each found by a review and fixed rather than left).
+- **Strategy:** on track, with one watch item. Design before code holds (no behaviour added; the checker fixes add findings only). W11-K grew to four tool parts and a plurals change; each closed a real gap in the gate the seven remaining units depend on (a case-blind, inflected R-2 search; a proof that reproduces from the repository for words renamed in one sense and kept in another). The tooling thread is now closed by call; the risk is time, not quality. One word one meaning held (`Metrics` beside `MetricVector`, `measure inputs`, `metric evaluation`).
+- **Plan:** W11-K merge, W11b (`loss`), W12 to W17 in sequence, the records units by folder in parallel, the glossaries and status lines, the last unit, WP20's acceptance, WP21-U3, M6. The estimate given at 08:28 (the M6 PR tomorrow morning) holds, with less margin than at 13:13.
+- **Stale state:** none. One live worktree (WP20-K); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W11-K in review); next boundary M6.
