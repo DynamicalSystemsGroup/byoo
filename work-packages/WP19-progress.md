@@ -2,6 +2,14 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 01:31: C5d and C5e merged; C6 (closing the list and the final searches) building
+
+- **Merged, each with a fresh review PASS, fix rounds where the review found a defect, a green `ci/` run and a green `dev`:** C5d `24d48f80` (PD-6's premises to the one bind, PD-5 and PD-8 core against hookup and extra, PD-10, test-design, deployment; every PD still `proposed`, no tool, version, score or estimate changed), C5e `3ebc0eb2` (a new map location `hookup` for the four SQLite and SysML rows, the row `adapter_flight` renamed `adapter_protocol`, the reckoning restated with core 1,010, hookups 655 and extras apart, the totals unchanged because both readings count the hookups; the generators' retired words gone; the one-binding table's exclusions re-keyed).
+- **ACE calls in the window:** location `hookup`, not `extra:`; estimates stand as stated with what the closing plan folds noted beside, no number derived; the leftover 'simulator' in tests/physical and the matrix column `sim_bound` fixed in C6 (re-id rows).
+- **Rework:** C5d (two wording completions), C5e (PD-5 and PD-6 prose figures falsified by the new split; a misleading yaml key). All fixed in the unit, none carried.
+- **Left for C6:** the 56 ids of the check of one binding and any other unnamed id need rows before the marker goes; the Totals; the hand-off commit notes; the per-record disposition table; the widened search over `spec/`, `tests/` and the design set once; the matrix column rename; C4a's paragraph 'The ids'. Then the package check R-1 to R-13 and a fresh package review.
+- Blockers: none. Deferrals: none.
+
 ## Mon 28 Dec 2026, 00:41: C5a, C5b, C5c merged; C5d (the physical decision records) building
 
 - **Merged, each with a fresh review PASS, a fix round where the review found a defect, a green `ci/` run and a green `dev`:** C5a `74b84d10` (the functional records: a persisting hookup is bound, in words; the spec's regex re-pointed; the ACE's `LoopBinding` datum test), C5b `29da3017` (the logical records but the crew stations and glossary; the glossary's `\chi` symbol removed), C5c `b0f66e37` (the crew-stations record, the logical glossary with `simulator-binding` a retired pointer, the architecture folder read and left, each hit another sense).
