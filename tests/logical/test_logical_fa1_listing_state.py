@@ -146,7 +146,7 @@ def test_a_clock_whose_source_holds_a_lock_is_listed_without_error():
 
 
 def test_an_observe_fill_without_apart_is_read_as_given():
-    """A flight binding's own fill has no copy to read through: the listing reads it as it is, and so looks at it."""
+    """A binding's own fill, with no ``apart``, has no copy to read through: the listing reads it as it is, and so looks at it."""
     binding, x, credential, _ = tuning_case()
     seen = []
     inner = binding.binds["observe"]
@@ -156,8 +156,8 @@ def test_an_observe_fill_without_apart_is_read_as_given():
         return inner(i)
 
     assert not hasattr(wrapper, "apart")
-    flight = replace(binding, binds={**binding.binds, "observe": wrapper})
-    shown = listing.evaluate(flight, x, credential)
+    own = replace(binding, binds={**binding.binds, "observe": wrapper})
+    shown = listing.evaluate(own, x, credential)
     assert shown.rows and len(seen) >= len(shown.rows)
     plain = listing.evaluate(binding, x, credential)
     assert [(r.action, r.case) for r in shown.rows] == [(r.action, r.case) for r in plain.rows]

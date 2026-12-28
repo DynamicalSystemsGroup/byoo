@@ -591,8 +591,8 @@ def _observe_inputs():
 
 
 def test_a_binding_over_the_kits_sensors_binds_an_observe_with_an_apart_fill():
-    _, _, sim = sensing_parts()
-    assert callable(sim.binds["observe"].apart)
+    _, _, b = sensing_parts()
+    assert callable(b.binds["observe"].apart)
 
 
 def test_apart_reads_as_the_fill_does_and_leaves_the_originals_memories_untouched():

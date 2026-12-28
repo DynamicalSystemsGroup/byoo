@@ -82,6 +82,8 @@ def test_the_matrix_has_nineteen_columns_and_the_seven_example_cases_each_with_e
     assert EXAMPLE_CASES == [f"EX-{n}" for n in range(1, 8)]
     assert all(set(row) == set(COLUMNS) for row in ROWS.values())
     assert all(isinstance(v, bool) for row in ROWS.values() for v in row.values())
+    # the binding column is named for what it is, a run bound over an emulated world
+    assert "emulated_bound" in COLUMNS and "sim_bound" not in COLUMNS
 
 
 @pytest.mark.parametrize("case", EXAMPLE_CASES)

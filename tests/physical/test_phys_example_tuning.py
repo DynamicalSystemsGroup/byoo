@@ -34,7 +34,9 @@ def candidates(*settings):
     return tuple(Act("adjust", CASE, {"setting": s}) for s in settings)
 
 
-@kit.covers("part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_read", "sim_bound")
+@kit.covers(
+    "part_domain", "part_process", "part_role", "c_k1", "c_k2", "kind_read", "emulated_bound"
+)
 def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     run = rig()
     world, held = run.plant.snapshot(), run.held
@@ -59,7 +61,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     "c_k3",
     "kind_execute",
     "kind_considering",
-    "sim_bound",
+    "emulated_bound",
 )
 def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain():
     run = rig()
@@ -78,7 +80,7 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     assert run.held.y is None  # a considered result is not a measurement (I-1)
 
 
-@kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "kind_considering", "sim_bound")
+@kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "kind_considering", "emulated_bound")
 def test_the_inform_only_rule_refuses_nothing_on_the_forecast_and_the_directional_form_would():
     worse = 9.0  # forecast: the speed shortfall falls by 7 and the wear rises by 7.7, so nu^T delta is positive
     run = rig()

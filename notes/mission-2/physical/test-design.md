@@ -149,9 +149,9 @@ Seven example cases result, six reused and one new. The new one is proposed beca
 
 ### 5.3 The matrix
 
-Columns, nineteen: the five parts (domain, process, metric vector, logging policy, role policy); the couplings C-K1 role-process, C-K2 domain-process, C-K3 domain-metric, C-K4 process-metric, C-K5 process-logging, C-K6 domain-logging; the kinds write, read, execute, considering and long-running job; binding over an emulated world (the column `sim_bound`, its id kept: the example tests name it) and a rebinding; time salience. A cell is true where the case exercises the column, not where the class merely declares it (EX-6 declares no rule, so its C-K4 cell is false).
+Columns, nineteen: the five parts (domain, process, metric vector, logging policy, role policy); the couplings C-K1 role-process, C-K2 domain-process, C-K3 domain-metric, C-K4 process-metric, C-K5 process-logging, C-K6 domain-logging; the kinds write, read, execute, considering and long-running job; a run bound over an emulated world (the column `emulated_bound`) and a rebinding; time salience. A cell is true where the case exercises the column, not where the class merely declares it (EX-6 declares no rule, so its C-K4 cell is false).
 
-| Case | domain | process | metric | logging | role | C-K1 | C-K2 | C-K3 | C-K4 | C-K5 | C-K6 | write | read | execute | consider | job | sim | rebind | time |
+| Case | domain | process | metric | logging | role | C-K1 | C-K2 | C-K3 | C-K4 | C-K5 | C-K6 | write | read | execute | consider | job | emulated | rebind | time |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | EX-1 | x | x | | | | | x | | | | | x | | | | | x | x | |
 | EX-2 | x | x | x | | | | x | x | x | | | x | | | | | x | | |
@@ -205,15 +205,15 @@ The matrix: its columns, and each example case's cells. A script checks that eve
 
 ```yaml
 matrix:
-  columns: [part_domain, part_process, part_metric, part_logging, part_role, c_k1, c_k2, c_k3, c_k4, c_k5, c_k6, kind_write, kind_read, kind_execute, kind_considering, kind_job, sim_bound, rebound, time_salient]
+  columns: [part_domain, part_process, part_metric, part_logging, part_role, c_k1, c_k2, c_k3, c_k4, c_k5, c_k6, kind_write, kind_read, kind_execute, kind_considering, kind_job, emulated_bound, rebound, time_salient]
   rows:
-    EX-1: {part_domain: true, part_process: true, part_metric: false, part_logging: false, part_role: false, c_k1: false, c_k2: true, c_k3: false, c_k4: false, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, sim_bound: true, rebound: true, time_salient: false}
-    EX-2: {part_domain: true, part_process: true, part_metric: true, part_logging: false, part_role: false, c_k1: false, c_k2: true, c_k3: true, c_k4: true, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, sim_bound: true, rebound: false, time_salient: false}
-    EX-3: {part_domain: true, part_process: true, part_metric: true, part_logging: false, part_role: true, c_k1: true, c_k2: true, c_k3: true, c_k4: true, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, sim_bound: true, rebound: false, time_salient: false}
-    EX-4: {part_domain: true, part_process: true, part_metric: false, part_logging: true, part_role: true, c_k1: true, c_k2: true, c_k3: false, c_k4: false, c_k5: true, c_k6: true, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, sim_bound: true, rebound: false, time_salient: false}
-    EX-5: {part_domain: true, part_process: true, part_metric: true, part_logging: false, part_role: true, c_k1: true, c_k2: true, c_k3: true, c_k4: true, c_k5: false, c_k6: false, kind_write: true, kind_read: true, kind_execute: true, kind_considering: true, kind_job: false, sim_bound: true, rebound: false, time_salient: false}
-    EX-6: {part_domain: true, part_process: true, part_metric: true, part_logging: true, part_role: true, c_k1: true, c_k2: true, c_k3: true, c_k4: false, c_k5: true, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, sim_bound: true, rebound: false, time_salient: true}
-    EX-7: {part_domain: true, part_process: true, part_metric: false, part_logging: false, part_role: true, c_k1: true, c_k2: true, c_k3: false, c_k4: false, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: true, kind_considering: false, kind_job: true, sim_bound: true, rebound: false, time_salient: false}
+    EX-1: {part_domain: true, part_process: true, part_metric: false, part_logging: false, part_role: false, c_k1: false, c_k2: true, c_k3: false, c_k4: false, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, emulated_bound: true, rebound: true, time_salient: false}
+    EX-2: {part_domain: true, part_process: true, part_metric: true, part_logging: false, part_role: false, c_k1: false, c_k2: true, c_k3: true, c_k4: true, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, emulated_bound: true, rebound: false, time_salient: false}
+    EX-3: {part_domain: true, part_process: true, part_metric: true, part_logging: false, part_role: true, c_k1: true, c_k2: true, c_k3: true, c_k4: true, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, emulated_bound: true, rebound: false, time_salient: false}
+    EX-4: {part_domain: true, part_process: true, part_metric: false, part_logging: true, part_role: true, c_k1: true, c_k2: true, c_k3: false, c_k4: false, c_k5: true, c_k6: true, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, emulated_bound: true, rebound: false, time_salient: false}
+    EX-5: {part_domain: true, part_process: true, part_metric: true, part_logging: false, part_role: true, c_k1: true, c_k2: true, c_k3: true, c_k4: true, c_k5: false, c_k6: false, kind_write: true, kind_read: true, kind_execute: true, kind_considering: true, kind_job: false, emulated_bound: true, rebound: false, time_salient: false}
+    EX-6: {part_domain: true, part_process: true, part_metric: true, part_logging: true, part_role: true, c_k1: true, c_k2: true, c_k3: true, c_k4: false, c_k5: true, c_k6: false, kind_write: true, kind_read: false, kind_execute: false, kind_considering: false, kind_job: false, emulated_bound: true, rebound: false, time_salient: true}
+    EX-7: {part_domain: true, part_process: true, part_metric: false, part_logging: false, part_role: true, c_k1: true, c_k2: true, c_k3: false, c_k4: false, c_k5: false, c_k6: false, kind_write: true, kind_read: false, kind_execute: true, kind_considering: false, kind_job: true, emulated_bound: true, rebound: false, time_salient: false}
 ```
 
 The cases: every case of sections 2 to 5.
