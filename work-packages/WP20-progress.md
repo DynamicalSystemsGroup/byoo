@@ -2,6 +2,13 @@
 
 Newest at the top. Written by the PM at each event: a unit reported, merged or pushed back; a gate result; a blocker. Times are New York.
 
+## Mon 28 Dec 2026, 10:25: W7 (ClassDecl) merged; W8 (processor to oracle) building
+
+- **Merged:** W7 `c39769cf`: `ClassDecl` is `GameDeclaration` (135 tokens in 25 files, no collision, test ids unchanged so no rows; the slot checker's allow-lists and docstrings follow, with a red-then-green fault test). Fresh review PASS (independent node pairing 0 differing of 4,989 definitions; mutations in the slot checker fail); `ci/` green.
+- **In flight:** W8: `processor` to `oracle` in one pass with the OLD sense of `oracle` (a metric's loss functions: the block `oracle calls`, `OracleInputs`, `ORACLES`) to `measure`, and `Finding` to `answer`, as the rename table's rows say; the module `processors.py` moves to `oracles.py`. The identifier check has `processor` as a term but not `oracle`, so the old-sense pass is proved by the unit's sense table and a before/after census that the fresh reviewer rechecks by reading. The builder may propose a split (A measure, B oracle, C answer) if hand-edited lines pass about 600.
+- **Then:** W9 `Plant` to `EmulatedWorld`; W10 the tail (`.logging`, `tolerance`, `verbose`, `pairing`, the last `step` and `event log` hits); then the records, glossaries and status lines, and the last unit.
+- **Rework:** none this unit. **Blockers:** none. **Deferrals:** none.
+
 ## Mon 28 Dec 2026, 09:40: W6 (Outcome, answer) merged; W7 (ClassDecl) building
 
 - **Merged:** W6 `447b9878`: a move's result is `MoveResult` / `move_result` (the class `Outcome`, the datum type `Answer`, `Reply.answer`, the port and wires, 108 event-payload and dict keys, by sense). On the ACE's calls the disposition value `"answer"` (the ordinary verb) and the world's and the custodian's `outcome` are kept with kept rows, payload keys are judged by sense (storage is no reason to keep a retired word), and an entry in any mapping whose value is a slot's filling takes the slot's key (`plant["actuate"]`). Fresh review PASS; the delta round (two kind-string names, one prose line) had a fresh delta review PASS; `ci/` green; dev CI green at `94ac90a7`.
