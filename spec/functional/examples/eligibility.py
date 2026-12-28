@@ -63,7 +63,7 @@ The instance, :class:`Board`, binds:
   - Aff_S: the systems do not afford an ``amend`` without a draft, and observe reports that;
   - land stale-tests the positions, tokens and measurement index read;
 - the oracle;
-- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``), the only record. Each entry's versions in force map ``policy amendment`` to ``1``.
 
 x₀ (:func:`initial`) holds one policy case, not yet started: four synthetic applicants, V1 released
@@ -392,10 +392,9 @@ TOKENS = {"tok-ivy": ex.Who("ivy", ("policy staff",)), "tok-oto": ex.Who("oto")}
 
 @dataclass
 class Board:
-    """The instance: an authority, adapters, systems and an oracle in memory, and χ."""
+    """The instance: an authority, adapters, systems and an oracle in memory, and the persisting hookup."""
 
     eligibility: Eligibility = field(default_factory=Eligibility)
-    verbose: bool = True
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     oracle: Callable[[Mapping], object] = unexpected_changes
     store: list[ex.Entry] = field(default_factory=list)
@@ -459,5 +458,5 @@ class Board:
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

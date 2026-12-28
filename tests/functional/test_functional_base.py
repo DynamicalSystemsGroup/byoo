@@ -148,11 +148,12 @@ AMEND = [("rae", "open", "c1", {"request": "A letter for a grant"}),
          ("dov", "write", "c1", {"draft": {"purpose": "Why"}})]  # fmt: skip
 
 
-def _amend(office):
+def _amend(office, binding=None):
     steps = [{"request": {"credential": f"tok-{w}", "draft": Act(a, c, p or {})},
               "disturbance input": {"disturbance": (s or [Shock()])[0]}}
              for w, a, c, p, *s in AMEND]  # fmt: skip
-    return run(office.binding(), {"world": {}, "held": HeldState({"c1": None})}, steps, **BASE)
+    x0 = {"world": {}, "held": HeldState({"c1": None})}
+    return run(binding or office.binding(), x0, steps, **BASE)
 
 
 def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persists(monkeypatch):
@@ -160,13 +161,15 @@ def test_an_outside_change_observe_reports_raises_an_e_d_event_a_c_k6_rule_persi
     _amend(loud)
     report = ex.Report("request amended", "c1", {"request": "An amended request"})
     assert loud.sent == [(), (), (report,)]  # observe reports it on W-53 the step after it landed
-    (z,) = [z for z in loud.store if z.env.kind == report.kind]  # the verbose mode keeps it whole
+    (z,) = [
+        z for z in loud.store if z.env.kind == report.kind
+    ]  # the persisting hookup keeps it whole
     assert (z.env.case, z.env.n, z.env.actor, z.env.roles) == ("c1", 2, None, None)
     assert z.payload == report.change and z.env.provenance == "observed"
     assert all(z.env.kind != report.kind for s in loud.stores.values() for z in s)  # N_D lacks it
     monkeypatch.setitem(LOG, report.kind, "case log")  # a C-K6 rule names the E_D kind
-    quiet = Reporting(verbose=False)
-    _amend(quiet)
+    quiet = Reporting()
+    _amend(quiet, byoo.with_persisting_hookup(quiet.binding(), None))
     (z,) = [z for z in quiet.stores["case log"] if z.env.kind == report.kind]
     assert z.payload == {"request": "An amended request"} and quiet.store == []
 

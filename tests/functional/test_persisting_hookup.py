@@ -1,15 +1,13 @@
-"""The persisting hookup is bound or not: the verbose setting is gone from the functional specification.
+"""The persisting hookup is bound or not: no setting turns it on or off in the functional specification.
 
 ``verbose persistence`` is a droppable block of the step, and its binding is optional (a callable, or None:
-no persisting hookup bound). The instances carry no setting that turns it on or off, and the class constructor
-takes no argument for it: a caller binds the hookup or leaves it unbound with
-:func:`functional.byoo.with_persisting_hookup`. Each example's default is what it was.
+no persisting hookup bound). A caller binds the hookup or leaves it unbound with
+:func:`functional.byoo.with_persisting_hookup`. Each example's default is what it was. That no instance has a
+field, and no class constructor an argument, for the old setting is the check of one binding's
+(``tests/logical/test_logical_one_binding.py``).
 """
 
 from __future__ import annotations
-
-import inspect
-from dataclasses import fields
 
 import pytest
 from functional import byoo
@@ -38,11 +36,8 @@ def wires(step):
 
 
 @pytest.mark.parametrize("name", INSTANCES)
-def test_an_instance_has_no_verbose_field_and_binds_its_persisting_hookup_by_default_as_it_did(
-    name,
-):
+def test_an_instance_binds_its_persisting_hookup_by_default_as_it_did(name):
     cls, bound = INSTANCES[name]
-    assert "verbose" not in {f.name for f in fields(cls)}
     instance = cls()
     binds = instance.binding().binds
     assert HOOK in binds
@@ -50,10 +45,6 @@ def test_an_instance_has_no_verbose_field_and_binds_its_persisting_hookup_by_def
         assert binds[HOOK] == instance.persist
     else:
         assert binds[HOOK] is None
-
-
-def test_the_class_constructor_takes_no_verbose_argument():
-    assert "verbose" not in inspect.signature(byoo.minimal).parameters
 
 
 def test_the_minimal_class_binds_its_persisting_hookup_and_the_helper_drops_it_with_its_wire():

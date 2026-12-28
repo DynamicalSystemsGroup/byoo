@@ -1,14 +1,11 @@
-"""The persisting hookup is bound or not: the verbose setting is gone from the logical specification.
+"""The persisting hookup is bound or not: no setting turns it on or off in the logical specification.
 
 The custodian's persisting hookup is optional (``Custodian.persist``, a callable or None). The logical
-examples take it from the functional instance as its binding does, and the class constructor takes no
-argument for it; a caller binds the hookup or leaves it unbound with
-:func:`functional.byoo.with_persisting_hookup`, on a board as on a functional binding.
+examples take it from the functional instance as its binding does; a caller binds the hookup or leaves it
+unbound with :func:`functional.byoo.with_persisting_hookup`, on a board as on a functional binding.
 """
 
 from __future__ import annotations
-
-import inspect
 
 import pytest
 from functional import byoo
@@ -64,10 +61,6 @@ def test_the_helper_turns_a_board_s_default_over_and_back(name):
     assert (HOOK in names(flipped)) is not bound
     back = byoo.with_persisting_hookup(flipped, instance.persist if bound else None)
     assert names(back) == names(default)
-
-
-def test_the_class_constructor_takes_no_verbose_argument():
-    assert "verbose" not in inspect.signature(step.minimal).parameters
 
 
 def test_the_minimal_class_binds_its_persisting_hookup_and_the_helper_drops_it():

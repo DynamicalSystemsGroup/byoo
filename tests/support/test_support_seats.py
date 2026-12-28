@@ -21,6 +21,7 @@ from logical.declarations import A_Y, SIGMA, Action, ClassDecl, Roles
 from logical.examples import eligibility, game, letters, sensing, traceability
 
 from support import seat_figures, seats
+from support.hookup import drop
 
 RECORD = Path(__file__).resolve().parents[2] / "notes/mission-2/logical/crew-stations.md"
 EXAMPLES = {
@@ -205,12 +206,12 @@ def test_diagnostics_list_a_panel_without_a_read_and_a_knob_never_afforded_and_b
 def test_a_seats_view_is_identical_under_a_second_emulated_source():
     """LR-36: the view is the same whichever instance fills the slots (determinism, and two sources).
 
-    The second source here is a second office with the other persistence mode; the example's full second
+    The second source here is a second office with no persisting hookup bound; the example's full second
     binding (sensors and actuators rebound) is the binding unit U9's, and this test is to be extended there.
     """
     decl = letters.letters()
-    first = letters.board(Office(verbose=True), decl)
-    second = letters.board(Office(verbose=False), decl)
+    first = letters.board(Office(), decl)
+    second = drop(letters.board(Office(), decl))
     assert first is not second
     assert seats.seat_view(first.decl) == seats.seat_view(second.decl) == seats.seat_view(decl)
     for make in EXAMPLES.values():

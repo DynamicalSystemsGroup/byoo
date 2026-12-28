@@ -349,7 +349,7 @@ def raise_events(d: ClassDecl) -> Fill:
         case = u.case if u else None
         made = i.get(
             "processed"
-        )  # W-55: an execute's result, recorded only by a rule or the verbose mode
+        )  # W-55: an execute's result, recorded only by a rule or a bound persisting hookup
         payload = {"decision": dec, "estimate": i["estimate"]} | (
             {} if made is None else {"processed": made}
         )
@@ -464,7 +464,7 @@ def board(
     processors
         Oracle calls' filling (see :func:`oracle_calls`); none with the metric part null.
     custodian
-        The identity and the storage adapters; ``persist`` None while the verbose mode is off.
+        The identity and the storage adapters; ``persist`` None while no persisting hookup is bound.
 
     Returns
     -------

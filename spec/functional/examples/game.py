@@ -50,7 +50,7 @@ The instance, :class:`Floor`, binds:
     that;
   - land stale-tests the positions and tokens read;
 - the exact oracles;
-- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Entries carry no versions in force;
 - a law of outside change that adds a defect with chance ``outside``, off by default. Its
   dispositions always answer.
@@ -273,7 +273,7 @@ def uniform(rng: random.Random, proposers: Mapping[str, list[Act]]) -> str:
 
 @dataclass
 class Floor:
-    """The instance: an authority, exact adapters and oracles, systems in memory, χ, and play's data.
+    """The instance: an authority, exact adapters and oracles, systems in memory, the persisting hookup, and play's data.
 
     ``outside`` is the chance, at each index, of one more defect on a random record (:meth:`law`);
     ``lag`` the staleness n - n' of a listing; ``every`` the measurement schedule; ``psi`` the
@@ -281,7 +281,6 @@ class Floor:
     """
 
     queue: WorkQueue = field(default_factory=WorkQueue)
-    verbose: bool = True
     outside: float = 0.0
     lag: int = 0
     every: int = 4
@@ -364,7 +363,7 @@ class Floor:
         binds = {"request": "the agents", "disturbance input": "the world and the systems"}
         binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 
     def analysis_data(self) -> dict[str, object]:
@@ -374,7 +373,8 @@ class Floor:
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
         data += (plant, LAMBDA, ORACLES, psi, x0(), self.observe, self.down)
-        data += ({"chi": self.verbose, "N_B": ()},)
+        bound = self.binding().binds["verbose persistence"] is not None
+        data += ({"persisting hookup bound": bound, "N_B": ()},)
         return dict(zip(ANALYSIS_DATA, data, strict=True))
 
 
@@ -445,8 +445,8 @@ Law = Callable[[Mapping], Shock]
 
 
 def _quiet(floor: Floor) -> Evaluator:
-    """The listings' evaluator: the act's own blocks on a copy with χ off, which persists nothing."""
-    return Evaluator(replace(floor, verbose=False, store=[]).binding(), **BASE)
+    """The listings' evaluator: the act's own blocks on a copy with no persisting hookup bound, which persists nothing."""
+    return Evaluator(b.with_persisting_hookup(replace(floor, store=[]).binding(), None), **BASE)
 
 
 def defect_on(case: str) -> Law:
@@ -542,7 +542,7 @@ class Window:
 
 
 def windows(store: list[ex.Entry]) -> list[Window]:
-    """Section 6.6's windows, from the persisted record (χ on): estimates of landed actions only."""
+    """Section 6.6's windows, from the persisted record (the persisting hookup bound): estimates of landed actions only."""
     landed = {z.env.n for z in store if z.env.kind == "landing"}
     decisions = [z for z in store if z.env.kind == "decision" and z.payload["estimate"]]
     est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []

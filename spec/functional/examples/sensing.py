@@ -51,7 +51,7 @@ The instance, :class:`Post`, binds:
   - land stale-tests the positions and tokens read, then applies δ;
 - oracle calls, null-filled with the empty family;
 - the watch log;
-- verbose persistence, while χ is on; it is off by default.
+- verbose persistence, its hookup left unbound by default.
 
 Everything is synthetic.
 """
@@ -219,10 +219,9 @@ def x0(a: float = 10.0, b: float = 10.0, accepted: float = 10.0) -> dict:
 
 @dataclass
 class Post:
-    """The instance: an authority, two sensors' adapters, systems and the watch log in memory; χ."""
+    """The instance: an authority, two sensors' adapters, systems and the watch log in memory; no persisting hookup bound."""
 
     watch: Watch = field(default_factory=Watch)
-    verbose: bool = False
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {"watch log": []})
@@ -284,5 +283,5 @@ class Post:
         binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
         binds |= {"oracle calls": NullFill("the empty family")}
         binds |= {"logging pipeline": self.logging_pipeline}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        binds["verbose persistence"] = None
         return Binding(self.watch.filling(), "post", binds)

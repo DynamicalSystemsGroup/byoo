@@ -64,7 +64,7 @@ The instance, :class:`Office`, binds:
   - land stale-tests the positions, tokens and measurement index read;
 - the two oracles;
 - the logging pipeline's stores;
-- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Entries carry no versions in force.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
@@ -403,10 +403,9 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The instance: an authority, adapters, systems, oracles and stores in memory, and χ."""
+    """The instance: an authority, adapters, systems, oracles and stores in memory, and the persisting hookup."""
 
     letters: Letters = field(default_factory=Letters)
-    verbose: bool = True
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     oracles: tuple[Callable[[Mapping], object], ...] = (missing_parts, stages_to_go)
     store: list[ex.Entry] = field(default_factory=list)
@@ -476,5 +475,5 @@ class Office:
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        binds["verbose persistence"] = self.persist
         return Binding(self.letters.filling(), "office", binds)

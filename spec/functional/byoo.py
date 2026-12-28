@@ -9,7 +9,8 @@ the cross-step wires. Two worked fillings close it:
 
 from __future__ import annotations
 
-from collections.abc import Collection, Mapping
+from collections.abc import Callable, Collection, Mapping
+from dataclasses import replace
 from types import MappingProxyType
 
 from functional.model import (
@@ -332,7 +333,7 @@ _INSTANCE = {
 
 
 def full() -> Binding:
-    """A class with every part and coupling present, and an instance with the verbose mode on.
+    """A class with every part and coupling present, and an instance that binds the persisting hookup.
 
     Returns
     -------
@@ -342,13 +343,34 @@ def full() -> Binding:
     return Binding(Filling(STEP, "full", _CLASS), "full instance", _INSTANCE)
 
 
-def minimal(verbose: bool = True, null_couplings: Collection[str] = ()) -> Binding:
-    """Section 4.8's minimal class: the domain, the process and C-K2, every other part null.
+def with_persisting_hookup[B: Binding](binding: B, hookup: Callable | None) -> B:
+    """The binding with its persisting hookup bound to ``hookup``, or unbound when ``hookup`` is None.
+
+    ``verbose persistence`` is a droppable block whose binding is optional: while no persisting hookup is
+    bound, the block and its wire W-42 leave the reduced step. Nothing else of the binding changes.
 
     Parameters
     ----------
-    verbose
-        The instance's verbose mode chi: verbose persistence is dropped while it is off.
+    binding
+        A binding of a class's filling (a logical board's too).
+    hookup
+        The persisting hookup, or None for none bound.
+
+    Returns
+    -------
+    Binding
+        A copy of the same kind, with the one entry of ``verbose persistence`` set.
+    """
+    return replace(binding, binds={**binding.binds, "verbose persistence": hookup})
+
+
+def minimal(null_couplings: Collection[str] = ()) -> Binding:
+    """Section 4.8's minimal class: the domain, the process and C-K2, every other part null.
+
+    Its instance binds the persisting hookup; :func:`with_persisting_hookup` leaves it unbound.
+
+    Parameters
+    ----------
     null_couplings
         Couplings null beyond those that touch the null parts, which leave only C-K2: ``("C-K2",)``
         gives the positions-only variant.
@@ -362,6 +384,5 @@ def minimal(verbose: bool = True, null_couplings: Collection[str] = ()) -> Bindi
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "logging rules": None}
     binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "logging pipeline": None}
-    binds["verbose persistence"] = binds["verbose persistence"] if verbose else None
     filling = Filling(STEP, "minimal", fills, ("role", "metric", "logging"), null_couplings)
     return Binding(filling, "minimal instance", binds)

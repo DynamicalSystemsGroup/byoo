@@ -66,15 +66,18 @@ def stale_attest():
     return [*TO_ATTEST, ask(*ATTEST, shock=Shock({("c1", "requirements"): REVISED}))]
 
 
-@pytest.mark.parametrize("verbose", [False, True])
-def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block(verbose):
-    binding = Office(verbose=verbose).binding()
+@pytest.mark.parametrize("hooked", [False, True])
+def test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
+    office = Office()  # it binds no persisting hookup by default
+    binding = office.binding()
+    if hooked:
+        binding = byoo.with_persisting_hookup(binding, office.persist)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert all(callable(f) for f in binding.filling.fills.values()) and not binding.folded
     assert binding.filling.off == {"C-K4:binding", "C-K4:condition"}  # only the rule of C-K4
-    step, dropped = binding.reduce(), set() if verbose else {"verbose persistence"}
+    step, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
     assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
     gone = {byoo.WIRES["W-20"], byoo.WIRES["W-25"]} | ({byoo.WIRES["W-42"]} if dropped else set())
     assert set(step.wires) == set(byoo.STEP.wires) - gone
@@ -203,8 +206,10 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
 
 
 def test_the_measurement_lands_y_over_every_case():
-    office = Office(verbose=True)
-    r = play(office, [MEASURE, *TO_ATTEST, MEASURE, *stale_attest()[4:], MEASURE])
+    office = Office()
+    moves = [MEASURE, *TO_ATTEST, MEASURE, *stale_attest()[4:], MEASURE]
+    hooked = byoo.with_persisting_hookup(office.binding(), office.persist)
+    r = run(hooked, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
     assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
     assert r.trajectory[6]["held"].y == ((0.0, 1.0), 5)
     assert decision(r.outputs[5]).losses.within == (True, False)  # against ε = (0, 0.5)
@@ -224,7 +229,7 @@ def test_logging_rules_persist_attestations_refusals_and_reruns_with_verbose_off
     office = Office()
     moves = [*stale_attest(), REOPEN, ("ivy", "submit", "c1"), ("zed", "open", "c2")]
     play(office, moves)
-    assert office.store == []  # the verbose mode is off
+    assert office.store == []  # no persisting hookup is bound
     logged = {s: [z.env.kind for z in zs] for s, zs in office.stores.items()}
     assert logged == {
         "attestations": [],

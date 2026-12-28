@@ -20,15 +20,27 @@ ALL = {**byoo.WIRES, **byoo.CROSS}
 NAME = {id(w): k for k, w in ALL.items()}
 CROSS = set(byoo.CROSS)
 BLOCKS = {b.name: b for b in byoo.BLOCKS}
+
+
+def bound(instance):
+    """The instance's binding with its persisting hookup bound."""
+    return byoo.with_persisting_hookup(instance.binding(), instance.persist)
+
+
+def unbound(instance):
+    """The instance's binding with no persisting hookup bound."""
+    return byoo.with_persisting_hookup(instance.binding(), None)
+
+
 CASES = {
     "letters": lambda: letters.Office().binding(),
     "eligibility": lambda: eligibility.Board().binding(),
     "minimal": lambda: minimal.Desk().binding(),
-    "minimal, χ off": lambda: minimal.Desk(verbose=False).binding(),
+    "minimal, χ off": lambda: unbound(minimal.Desk()),
     "positions-only": lambda: minimal.Desk(minimal.Review(coupled=False)).binding(),
-    "positions-only, χ off": lambda: minimal.Desk(minimal.Review(coupled=False), verbose=False).binding(),
-    "traceability": lambda: traceability.Office().binding(),  # χ off by default
-    "traceability, χ on": lambda: traceability.Office(verbose=True).binding(),
+    "positions-only, χ off": lambda: unbound(minimal.Desk(minimal.Review(coupled=False))),
+    "traceability": lambda: traceability.Office().binding(),  # no persisting hookup by default
+    "traceability, χ on": lambda: bound(traceability.Office()),
 }  # fmt: skip
 
 
@@ -100,10 +112,10 @@ def misread(rows) -> list[str]:
     return issues
 
 
-def column(rows, col: int, chi: bool = True) -> set[str]:
-    """The ids a presence column marks present: ✓, and χ where χ is on. B's f and D's c are the
+def column(rows, col: int, hooked: bool = True) -> set[str]:
+    """The ids a presence column marks present: ✓, and χ where the hookup is bound. B's f and D's c are the
     folded convention (present unfolded, or only as the constant on the target port): absent."""
-    yes = ("✓", "χ") if chi else ("✓",)
+    yes = ("✓", "χ") if hooked else ("✓",)
     return {i for ids, cells in rows for i in ids if cells[col].startswith(yes)}
 
 
@@ -130,9 +142,9 @@ def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_
 def test_each_trial_s_wire_set_is_the_code_s_for_each_class_it_derived(trial, spec):
     table, col, case, step = spec
     rows, binding = tables(trial)[table], CASES[case]()
-    chi = "verbose persistence" not in binding.nulls
-    assert column(rows, col, chi) - CROSS == step(binding), case
-    assert column(rows, col, chi) & CROSS == CROSS
+    hooked = "verbose persistence" not in binding.nulls  # the trials' χ mark: the hookup is bound
+    assert column(rows, col, hooked) - CROSS == step(binding), case
+    assert column(rows, col, hooked) & CROSS == CROSS
 
 
 def test_trial_a_s_letters_table_lists_the_code_s_wires():

@@ -51,15 +51,17 @@ def estimates(office, n):
     return [z.payload["estimate"] for z in decisions if z.env.n == n]
 
 
-@pytest.mark.parametrize("verbose", [True, False])
-def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(verbose):
-    binding = Office(verbose=verbose).binding()
+@pytest.mark.parametrize("hooked", [True, False])
+def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(hooked):
+    binding = Office().binding()
+    if not hooked:
+        binding = byoo.with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert all(callable(f) for f in binding.filling.fills.values())
     assert not binding.filling.off and not binding.folded  # every part and coupling present
-    step, dropped = binding.reduce(), set() if verbose else {"verbose persistence"}
+    step, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
     assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
     assert set(step.wires) == {w for w in byoo.STEP.wires if w.target.name not in dropped}
     assert set(step.cross) == set(byoo.STEP.cross)
@@ -202,8 +204,8 @@ def test_a_malformed_oracle_output_refuses_on_the_port_it_reaches():
 
 def test_logging_rules_persist_exactly_the_kinds_they_name_and_verbose_adds_the_rest():
     moves = [*TO_SIGNING, SIGN, MEASURE, SEND, ("zed", "open", "c2", {"request": "x"})]
-    quiet, loud = Office(Letters(rules={}), verbose=False), Office(Letters(rules={}))
-    play(quiet, moves)
+    quiet, loud = Office(Letters(rules={})), Office(Letters(rules={}))
+    run(byoo.with_persisting_hookup(quiet.binding(), None), X0, [ask(*m) for m in moves], **BASE)
     play(loud, moves)
     assert quiet.store == [] and quiet.stores == loud.stores
     assert [z.env.kind for z in quiet.stores["justifications"]] == ["decision"] * 8

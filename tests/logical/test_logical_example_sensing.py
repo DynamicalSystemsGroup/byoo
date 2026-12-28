@@ -21,6 +21,7 @@ from logical.components import BASE
 from logical.declarations import Action, Roles
 from logical.examples import sensing as lx
 from logical.slots import fills_only_slots
+from support.hookup import keep, own
 
 JUMP = Shock({("c1", "reading_a"): 30.0, ("c1", "reading_b"): 29.5})
 UNDRAWN_B = x0(a=30.0)
@@ -65,16 +66,17 @@ def moves(script):
     ]
 
 
-def pair(verbose):
-    old, new = Post(verbose=verbose), Post(verbose=verbose)
-    return old, old.binding(), new, lx.board(new)
+def pair(bind):
+    """The functional post and the reduced one, each bound by ``bind`` (a post binds no persisting hookup itself)."""
+    old, new = Post(), Post()
+    return old, bind(old.binding(), old), new, bind(lx.board(new), new)
 
 
 @pytest.mark.parametrize("case", CASES)
-@pytest.mark.parametrize("verbose", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(verbose, case):
+@pytest.mark.parametrize("hooked", [True, False])
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(hooked, case):
     x, script = CASES[case]
-    old, ob, new, nb = pair(verbose)
+    old, ob, new, nb = pair(own if hooked else keep)
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     xs = ys = x
     for move in moves(script):
@@ -82,7 +84,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(verb
         ys, vy = b.step(ys, ask(*move))
         assert xs == ys
         assert {k: vy[k] for k in vx} == vx
-    assert new.store == old.store and bool(old.store) == verbose
+    assert new.store == old.store and bool(old.store) == hooked
     assert new.stores == old.stores
     assert new.seen == old.seen
 
@@ -106,7 +108,7 @@ def test_the_anomaly_is_handled_by_declarations_alone():
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    _, ob, _, nb = pair(False)
+    _, ob, _, nb = pair(keep)
     assert {b.name for b in ob.reduce().blocks} <= {b.name for b in nb.reduce().blocks}
     assert nb.nulls == ob.nulls
     assert {"loss inputs", "oracle calls", "loss evaluation", "rule check"} <= nb.folded
@@ -121,7 +123,7 @@ def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
     x = x0(a=30.0)
     x["world"] |= {("c2", k): v for (_, k), v in x["world"].items()}
     x["held"] = HeldState({"c1": Pos("monitoring"), "c2": Pos("monitoring")})
-    _, ob, _, nb = pair(False)
+    _, ob, _, nb = pair(keep)
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     other, _ = a.step(x, ask("flag", case="c2"))
     assert other["held"].sigma["c2"].stage == "corroborating"

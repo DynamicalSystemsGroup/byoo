@@ -36,7 +36,7 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     assert [o(q) for o in data["oracle behaviour"]] == [1, 1, 2]  # functions of their inputs
     assert data["interleaving"] == {"psi": g.uniform, "lag": 0, "every": 4, "seed": 0}
     assert data["initial state"] == g.x0() and g.potential(g.ex_losses(g.x0())) == 22
-    assert data["persistence"] == {"chi": True, "N_B": ()}
+    assert data["persistence"] == {"persisting hookup bound": True, "N_B": ()}
     _, out = Evaluator(floor.binding(), **BASE).step(g.x0(), g.ask("ana", Act("take", "c1")))
     seen = {k: (r.value, r.token) for k, r in out["observe.observation"].items()}
     assert data["observer's fidelity"] == floor.observe and seen == g.x0()["world"]  # exact

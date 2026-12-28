@@ -38,15 +38,18 @@ def same(x, y):
 
 
 @pytest.mark.parametrize(
-    ("desk", "verbose", "null"),
+    ("desk", "hooked", "null"),
     [
         (Desk(), True, ()),
-        (Desk(verbose=False), False, ()),
+        (Desk(), False, ()),
         (Desk(Review(coupled=False)), True, ("C-K2",)),
     ],
 )
-def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step(desk, verbose, null):
-    binding, spec = desk.binding(), byoo.minimal(verbose=verbose, null_couplings=null)
+def test_each_variant_fills_every_slot_and_reduces_to_section_4_8_s_step(desk, hooked, null):
+    binding, spec = desk.binding(), byoo.minimal(null_couplings=null)
+    if not hooked:
+        binding = byoo.with_persisting_hookup(binding, None)
+        spec = byoo.with_persisting_hookup(spec, None)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
     assert set(binding.binds) == tiers[Tier.BOUND]
@@ -225,8 +228,9 @@ def test_with_verbose_on_every_event_and_every_landing_is_persisted():
 
 
 def test_with_verbose_off_and_no_rules_nothing_is_persisted_and_the_writes_are_the_record():
-    desk = Desk(verbose=False)
-    r = play(desk, TO_REVIEW)
+    desk = Desk()
+    unbound = byoo.with_persisting_hookup(desk.binding(), None)
+    r = run(unbound, X0, [ask(*m) for m in TO_REVIEW], **BASE)
     assert desk.store == [] and all(set(o) == {"reply.result"} for o in r.outputs)
     assert r.trajectory[-1]["world"][("c1", "text")][0] == "A first draft"
 

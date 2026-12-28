@@ -225,7 +225,7 @@ class LoopBinding(Binding):
 
 
 def full() -> LoopBinding:
-    """A class with every part and coupling present, an execute declared, the verbose mode on.
+    """A class with every part and coupling present, an execute declared, the persisting hookup bound.
 
     Returns
     -------
@@ -235,21 +235,18 @@ def full() -> LoopBinding:
     return LoopBinding(Filling(STEP, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
 
 
-def minimal(
-    execute: bool = False, verbose: bool = True, null_couplings: tuple[str, ...] = ()
-) -> LoopBinding:
+def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
     """Section 4.8's minimal class, with or without an execute declared.
 
     Without one it is the functional class's: the metric part is null, so the loss blocks and their wires,
     W-25 and W-26, W-54 and W-55 among them, leave. With one, the loss blocks are filled by the hooks, not
-    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay.
+    null-filled (FR-12), and W-25, W-26, W-54 and W-55 stay. Its instance binds the persisting hookup;
+    :func:`functional.byoo.with_persisting_hookup` leaves it unbound.
 
     Parameters
     ----------
     execute
         Whether an execute is declared.
-    verbose
-        The instance's verbose mode.
     null_couplings
         Couplings null beyond those that touch the null parts.
 
@@ -261,7 +258,6 @@ def minimal(
     fills = {**byoo._CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"rule check": NullFill("permit"), "logging rules": None}
     binds = {**byoo._INSTANCE, "logging pipeline": None}
-    binds["verbose persistence"] = binds["verbose persistence"] if verbose else None
     if execute:
         parts, cut = ("role", "logging"), ("C-K3", "C-K4", *null_couplings)
     else:
