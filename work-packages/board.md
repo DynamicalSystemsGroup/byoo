@@ -53,4 +53,5 @@ State values: `todo`, `active`, `built` (written, reviewed or awaiting review or
 | WP20-W11a | Python developer | WP20-W11a | merged | done | query and surface by sense; `8a574aeb` |
 | WP20-K | Python developer | WP20-K | merged | done | the kept-hits search in any case, identifier parts and inflections; exact keeps and scoped renames in the tools; `a3a93429` |
 | WP20-W11b | Python developer | WP20-W11b | merged | done | `loss` by sense; `ce2c97e7` |
-| WP20-W12 | Python developer | WP20-W12 | active | census | `class` and `instance` by sense (Phase A) |
+| WP20-W12 | Python developer | WP20-W12 | merged | done | `class` and `instance` by sense; `36949a02` |
+| WP20-W13 | Python developer | WP20-W13 | active | tool fix, then census | the rule-table applier first; `permit` and `proposal` (Phase A) |
