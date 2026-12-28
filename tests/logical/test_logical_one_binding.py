@@ -593,7 +593,7 @@ def test_the_emulated_world_may_be_defined_under_support_and_in_the_examples_onl
     }
 
 
-def test_a_class_named_plant_is_no_offence_under_support_and_an_offence_in_the_specification(
+def test_a_class_named_emulated_world_is_no_offence_under_support_and_an_offence_in_the_specification(
     tmp_path,
 ):
     write(tmp_path, "tests/support/world.py", "class Plant:\n    pass\n")

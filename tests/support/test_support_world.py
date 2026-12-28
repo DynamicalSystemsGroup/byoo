@@ -15,7 +15,7 @@ from logical.examples import tuning as tu
 
 from support.faults import Bias
 from support.harness import actuate, permit
-from support.world import NOT_WRITTEN, Actuator, Plant, Sensor, emulated_world
+from support.world import NOT_WRITTEN, Actuator, EmulatedWorld, Sensor, emulated_world
 
 KEY = (tu.CASE, "setting")
 
@@ -23,56 +23,59 @@ KEY = (tu.CASE, "setting")
 # The plant.
 
 
-def test_the_plant_holds_the_true_state_with_a_token_per_record_that_moves_on_every_change():
-    plant = Plant({("c1", "level"): 10.0})
-    assert plant.record(("c1", "level")) == (10.0, 1)
-    assert plant.record(("c1", "absent")) is None
-    plant.put(("c1", "level"), 11.0)
-    plant.put(("c2", "level"), 1.0)
-    assert plant.record(("c1", "level")) == (11.0, 2) and plant.record(("c2", "level")) == (1.0, 1)
-    assert plant.snapshot() == {("c1", "level"): (11.0, 2), ("c2", "level"): (1.0, 1)}
-    assert plant.values() == {("c1", "level"): 11.0, ("c2", "level"): 1.0}
-    plant.put(("c1", "level"), 11.0)  # a rewrite of the same value is a change of the record
-    assert plant.record(("c1", "level"))[1] == 3
+def test_the_emulated_world_holds_the_true_state_with_a_token_per_record_that_moves_on_every_change():
+    emulated = EmulatedWorld({("c1", "level"): 10.0})
+    assert emulated.record(("c1", "level")) == (10.0, 1)
+    assert emulated.record(("c1", "absent")) is None
+    emulated.put(("c1", "level"), 11.0)
+    emulated.put(("c2", "level"), 1.0)
+    assert emulated.record(("c1", "level")) == (11.0, 2) and emulated.record(("c2", "level")) == (
+        1.0,
+        1,
+    )
+    assert emulated.snapshot() == {("c1", "level"): (11.0, 2), ("c2", "level"): (1.0, 1)}
+    assert emulated.values() == {("c1", "level"): 11.0, ("c2", "level"): 1.0}
+    emulated.put(("c1", "level"), 11.0)  # a rewrite of the same value is a change of the record
+    assert emulated.record(("c1", "level"))[1] == 3
 
 
-def test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift():
-    plant = Plant({("c1", "level"): 10.0})
-    quiet = plant.disturbance()
+def test_the_disturbance_is_shock_and_by_default_the_emulated_world_does_not_drift():
+    emulated = EmulatedWorld({("c1", "level"): 10.0})
+    quiet = emulated.disturbance()
     assert quiet == Shock({}, "answer")
-    loud = plant.disturbance(outside={("c1", "level"): 12.0}, disposition="no answer")
+    loud = emulated.disturbance(outside={("c1", "level"): 12.0}, disposition="no answer")
     assert loud == Shock({("c1", "level"): 12.0}, "no answer")
-    assert plant.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
+    assert emulated.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
 
 
-def test_the_plant_advances_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
+def test_the_emulated_world_advances_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
     seen = []
 
     def drift(values, t):
         seen.append(t)
         return {("c1", "level"): values[("c1", "level")] - 1.0}
 
-    plant = Plant({("c1", "level"): 10.0}, dynamics=drift)
-    first = plant.disturbance()
+    emulated = EmulatedWorld({("c1", "level"): 10.0}, dynamics=drift)
+    first = emulated.disturbance()
     assert first.change == {("c1", "level"): 9.0}
-    plant.apply(first)
-    second = plant.disturbance()
+    emulated.apply(first)
+    second = emulated.disturbance()
     assert second.change == {("c1", "level"): 8.0} and seen == [1, 2]
-    over = plant.disturbance(outside={("c1", "level"): 50.0})
+    over = emulated.disturbance(outside={("c1", "level"): 50.0})
     assert over.change == {("c1", "level"): 50.0}
 
 
 def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them():
-    plant = Plant({("c1", "x"): 1})
-    plant.write("c1", {"x": 2, "y": 3})
-    assert plant.values() == {("c1", "x"): 2, ("c1", "y"): 3}
-    off = Plant(
+    emulated = EmulatedWorld({("c1", "x"): 1})
+    emulated.write("c1", {"x": 2, "y": 3})
+    assert emulated.values() == {("c1", "x"): 2, ("c1", "y"): 3}
+    off = EmulatedWorld(
         {("c1", "x"): 1},
         deviation=lambda key, declared, current: declared + 100 if key[1] == "x" else declared,
     )
     off.write("c1", {"x": 2, "y": 3})
     assert off.values() == {("c1", "x"): 102, ("c1", "y"): 3}
-    lost = Plant({("c1", "x"): 1}, deviation=lambda key, declared, current: NOT_WRITTEN)
+    lost = EmulatedWorld({("c1", "x"): 1}, deviation=lambda key, declared, current: NOT_WRITTEN)
     before = lost.record(("c1", "x"))
     lost.write("c1", {"x": 2})
     assert lost.record(("c1", "x")) == before  # a write that never reached the plant moves no token
@@ -81,14 +84,16 @@ def test_writes_actuate_as_declared_by_default_and_a_deviation_departs_from_them
 # Sensors apart from the plant.
 
 
-def test_a_sensor_reads_the_plant_through_a_view_and_returns_read_records():
-    plant = Plant({("c1", "level"): 10.0})
-    sensor = Sensor("gauge", plant)
+def test_a_sensor_reads_the_emulated_world_through_a_view_and_returns_read_records():
+    emulated = EmulatedWorld({("c1", "level"): 10.0})
+    sensor = Sensor("gauge", emulated)
     assert sensor.read(("c1", "level"), 4) == Read(10.0, 1, "gauge", 4)
     assert sensor.read(("c1", "absent"), 4) is None
-    scaled = Sensor("gauge", plant, view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]))
+    scaled = Sensor("gauge", emulated, view=lambda p, k: (p.record(k)[0] * 2, p.record(k)[1]))
     assert scaled.read(("c1", "level"), 0).value == 20.0
-    assert Sensor("g", plant, {"a": "level"}).read(("c1", "other"), 0) is None  # not its variable
+    assert (
+        Sensor("g", emulated, {"a": "level"}).read(("c1", "other"), 0) is None
+    )  # not its variable
 
 
 def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default():
@@ -108,7 +113,7 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
     world.write("c1", {"level": 50.0})  # the declared write: actuated as another number
     assert world.values()[("c1", "level")] != 50.0
     assert abs(world.values()[("c1", "level")] - 50.0) <= 50.0 * 0.05
-    still = Plant({("c1", "level"): 10.0})  # Plant itself stays exact
+    still = EmulatedWorld({("c1", "level"): 10.0})  # Plant itself stays exact
     still.apply(still.disturbance())
     still.write("c1", {"level": 50.0})
     assert still.values()[("c1", "level")] == 50.0
@@ -118,11 +123,11 @@ def test_a_sensor_can_be_faulted_alone_and_the_emulated_world_drifts_by_default(
 
 
 def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_writes():
-    plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
-    act = Actuator(ls.watch(), plant, supply=lambda p, case, action, params: {"accepted": 12.0})
+    emulated = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    act = Actuator(ls.watch(), emulated, supply=lambda p, case, action, params: {"accepted": 12.0})
     ok = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
     assert ok["move_result"] == MoveResult("actuated", ("accepted",))
-    assert plant.values()[("c1", "accepted")] == 12.0
+    assert emulated.values()[("c1", "accepted")] == 12.0
     stale = actuate(act, permit(tokens={("c1", "reading_a"): 9}))
     assert stale["move_result"] == MoveResult("stale")
     moved = actuate(act, permit(positions={"c1": Pos("corroborating")}))
@@ -137,48 +142,50 @@ def test_actuate_stale_tests_tokens_positions_and_the_measurement_index_then_wri
 
 
 def test_actuate_applies_outside_change_first_so_a_write_never_overwrites_it_and_reports_the_world():
-    plant = Plant({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
-    act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
+    emulated = EmulatedWorld({("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0})
+    act = Actuator(ls.watch(), emulated, supply=lambda *a: {"accepted": 12.0})
     out = actuate(
         act, permit(tokens={("c1", "reading_a"): 1}), shock=Shock({("c1", "reading_a"): 40.0})
     )
     assert out["move_result"] == MoveResult(
         "stale"
     )  # the change moved the token the permit relied on
-    assert out["world"] == plant.snapshot() and plant.values()[("c1", "reading_a")] == 40.0
+    assert out["world"] == emulated.snapshot() and emulated.values()[("c1", "reading_a")] == 40.0
     nope = actuate(act, permit(), shock=Shock({("c1", "accepted"): 1.0}, "no answer"))
     assert nope["move_result"] == MoveResult("cannot be determined")
     assert (
-        plant.values()[("c1", "accepted")] == 1.0
+        emulated.values()[("c1", "accepted")] == 1.0
     )  # outside change arrives even when the systems are silent
     assert actuate(act, ex.Refusal(None, ()))["move_result"] is None
 
 
-def test_the_actuator_reports_actuated_while_a_departing_plant_holds_another_value():
-    plant = Plant(
+def test_the_actuator_reports_actuated_while_a_departing_emulated_world_holds_another_value():
+    emulated = EmulatedWorld(
         {("c1", "reading_a"): 12.0, ("c1", "accepted"): 10.0},
         deviation=lambda key, declared, current: current,  # the plant never takes the write
     )
-    act = Actuator(ls.watch(), plant, supply=lambda *a: {"accepted": 12.0})
+    act = Actuator(ls.watch(), emulated, supply=lambda *a: {"accepted": 12.0})
     out = actuate(act, permit(tokens={("c1", "reading_a"): 1}))
     assert out["move_result"] == MoveResult("actuated", ("accepted",))
-    assert plant.values()[("c1", "accepted")] == 10.0  # the world departed from the declared write
+    assert (
+        emulated.values()[("c1", "accepted")] == 10.0
+    )  # the world departed from the declared write
 
 
 # The defaults of the emulated world.
 
 
-def test_the_emulated_world_drifts_and_departs_by_default_and_a_plant_alone_is_exact():
-    plant = emulated_world({KEY: 5.0})  # defaults: both on
-    assert plant.dynamics is not None and plant.deviation is not None
-    quiet = Plant({KEY: 5.0})
+def test_the_emulated_world_drifts_and_departs_by_default_and_an_emulated_world_alone_is_exact():
+    emulated = emulated_world({KEY: 5.0})  # defaults: both on
+    assert emulated.dynamics is not None and emulated.deviation is not None
+    quiet = EmulatedWorld({KEY: 5.0})
     assert quiet.dynamics is None and quiet.deviation is None
     assert quiet.disturbance().change == {}
     quiet.write(tu.CASE, {"setting": 6.0})
     assert quiet.values()[KEY] == 6.0  # exact, as before
     assert emulated_world({KEY: 5.0}, drift=False).dynamics is None
     assert emulated_world({KEY: 5.0}, depart=False).deviation is None
-    moved = plant.disturbance().change[KEY]
+    moved = emulated.disturbance().change[KEY]
     assert moved != 5.0  # the default drift is visible
-    plant.write(tu.CASE, {"setting": 6.0})
-    assert plant.values()[KEY] != 6.0 and abs(plant.values()[KEY] - 6.0) <= 0.05 * 6.0
+    emulated.write(tu.CASE, {"setting": 6.0})
+    assert emulated.values()[KEY] != 6.0 and abs(emulated.values()[KEY] - 6.0) <= 0.05 * 6.0

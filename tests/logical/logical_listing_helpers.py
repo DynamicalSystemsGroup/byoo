@@ -17,7 +17,7 @@ from logical.components import BASE
 from logical.examples import sensing as ls
 from logical.examples import tuning as tu
 from support.harness import emulated_bind
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 from test_logical_binding import JUMP, ask
 from test_logical_fa1_crew_loop import Rig
 from test_logical_fa1_crew_loop import world as tuning_world
@@ -49,49 +49,49 @@ def memory(obj, _seen=None):
 
 def sensing_kept():
     """The sensing class bound over sensors the test keeps: (plant, binding, sensors)."""
-    plant = Plant({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
-    a = Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = Sensor("watch record", plant, {"accepted": "accepted"})
+    emulated = EmulatedWorld({("c1", "level"): 10.0, ("c1", "accepted"): 10.0})
+    a = Sensor("sensor a", emulated, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", emulated, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", emulated, {"accepted": "accepted"})
     decl = ls.watch()
     act = Actuator(
         decl,
-        plant,
+        emulated,
         alias={"reading_a": "level", "reading_b": "level"},
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
     custodian = components.Custodian(post.identify, None, post.logging_pipeline)
     sensors = [a, b, record]
-    return plant, emulated_bind(decl, sensors, act, custodian), sensors
+    return emulated, emulated_bind(decl, sensors, act, custodian), sensors
 
 
 def sensing_to_flag():
-    plant, binding, sensors = sensing_kept()
+    emulated, binding, sensors = sensing_kept()
     ev = Evaluator(binding, **BASE)
-    x = {"world": plant.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
-    x, _ = ev.resolve(x, ask("accept", plant.disturbance(outside=JUMP)))
-    return plant, binding, ev, x, sensors
+    x = {"world": emulated.snapshot(), "held": HeldState({"c1": Pos("monitoring")})}
+    x, _ = ev.resolve(x, ask("accept", emulated.disturbance(outside=JUMP)))
+    return emulated, binding, ev, x, sensors
 
 
 def sensing_case():
     """(binding, state, credential, sensors): news pending that no sensor has looked at."""
-    plant, binding, _, x, sensors = sensing_to_flag()
-    plant.put(("c1", "level"), 99.0)
+    emulated, binding, _, x, sensors = sensing_to_flag()
+    emulated.put(("c1", "level"), 99.0)
     return binding, x, "tok-wes", sensors
 
 
 def tuning_kept(*make):
     """The tuning rig bound over sensors the test makes and keeps: ``make(plant)`` each; (binding, state, token, sensors)."""
-    plant = tuning_world(seed=3)
-    sensors = [m(plant) for m in make]
+    emulated = tuning_world(seed=3)
+    sensors = [m(emulated) for m in make]
     decl = tu.tuning()
     binding = emulated_bind(
         decl,
         sensors,
-        Actuator(decl, plant),
+        Actuator(decl, emulated),
         components.Custodian(Rig().identify),
         oracle_calls=components.oracle_calls(tu.MEASURES),
     )
-    x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
+    x = {"world": emulated.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
     return binding, x, "tok-operator", sensors

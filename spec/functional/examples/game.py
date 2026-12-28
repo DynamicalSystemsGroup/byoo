@@ -388,11 +388,11 @@ class Floor:
         ``Declared``); the datum ``persisting hookup bound`` is read from it alone, so that it follows a hookup
         left unbound in it. The default is the instance's own, ``self.binding()``.
         """
-        plant = {"outside change": self.law, "K_ext": K, "effects": self.effect}
-        plant |= {"actuate": self.actuate, "dispositions": self.disposition}
+        world = {"outside change": self.law, "K_ext": K, "effects": self.effect}
+        world |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
+        data += (world, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
         used = self.binding() if binding is None else binding
         bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)

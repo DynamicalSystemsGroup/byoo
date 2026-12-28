@@ -13,7 +13,7 @@ from functional.base import Pos
 from functional.examples import game as fx
 from logical.examples import game as lg
 from support import seats
-from support.world import Plant
+from support.world import EmulatedWorld
 
 HELD = {"c1": Pos("queued"), "c2": Pos("doing"), "c3": Pos("review")}
 DEFECTS = {("c1", "defects"): 1, ("c2", "defects"): 1, ("c3", "defects"): 0}
@@ -21,7 +21,9 @@ SEATS = {"ana": "worker", "cy": "reviewer"}  # actors by the role their claim gi
 
 
 def floor():
-    return kit.Run(lg.work_queue(), Plant(DEFECTS), None, fx.TOKENS, HELD, measures=lg.MEASURES)
+    return kit.Run(
+        lg.work_queue(), EmulatedWorld(DEFECTS), None, fx.TOKENS, HELD, measures=lg.MEASURES
+    )
 
 
 @kit.covers(
@@ -66,7 +68,7 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
         "c3": "review",
     }
     run.resolve("ana", "fix", "c2", {"defects": 0})
-    assert run.plant.values() == {
+    assert run.emulated.values() == {
         **DEFECTS,
         ("c2", "defects"): 0,
     }  # the write reached its own case's record
@@ -83,7 +85,7 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
 @kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "emulated_bound")
 def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
     run = floor()
-    before = run.plant.snapshot()
+    before = run.emulated.snapshot()
     worse = run.resolve(
         "ana", "fix", "c2", {"defects": 5}
     )  # c2 has one: five defects raise the loss
@@ -91,7 +93,7 @@ def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_
     nu = lg.LAMBDA
     delta = worse["loss evaluation.estimate"].delta
     assert sum(n * d for n, d in zip(nu, delta, strict=True)) > 0  # the weighted loss the rule read
-    assert run.plant.snapshot() == before and kit.actuated(worse) is None
+    assert run.emulated.snapshot() == before and kit.actuated(worse) is None
     better = run.resolve("ana", "fix", "c2", {"defects": 0})  # none lowers it
     assert sum(n * d for n, d in zip(nu, better["loss evaluation.estimate"].delta, strict=True)) < 0
-    assert kit.actuated(better) == "actuated" and run.plant.values()[("c2", "defects")] == 0
+    assert kit.actuated(better) == "actuated" and run.emulated.values()[("c2", "defects")] == 0

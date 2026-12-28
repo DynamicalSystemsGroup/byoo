@@ -25,10 +25,10 @@ def test_the_instance_supplies_every_analysis_datum_of_section_6_5():
     roles = {a: r for a, (_, r) in data["players"].items()}  # claims, so ρ and the player types
     assert roles == {"ana": WORKER, "bo": WORKER, "cy": REVIEWER}
     assert data["strategies"] is g.better_replies
-    plant = data["plant dynamics"]  # each datum is the object that acts in the run
-    assert plant["outside change"] == floor.law and plant["K_ext"] == g.K == ("defects",)
-    assert plant["effects"] == floor.effect and plant["actuate"] == floor.actuate
-    assert plant["dispositions"] == "answer" and data["affordance"] == frozenset()
+    world = data["plant dynamics"]  # each datum is the object that acts in the run
+    assert world["outside change"] == floor.law and world["K_ext"] == g.K == ("defects",)
+    assert world["effects"] == floor.effect and world["actuate"] == floor.actuate
+    assert world["dispositions"] == "answer" and data["affordance"] == frozenset()
     shock = g.Floor(outside=1).law(g.x0()["world"], random.Random(0))
     ((key, value),) = shock.change.items()  # one more defect on one record, within K_ext
     assert value == g.x0()["world"][key][0] + 1 and shock.disposition == "answer"

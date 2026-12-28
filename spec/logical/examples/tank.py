@@ -56,7 +56,7 @@ CAPACITY = 100.0
 """The level at which the tank overflows (the threshold)."""
 T_REQUIRED = 300.0
 """The seconds of margin the process requires before the threshold would be reached."""
-PLANT_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
+WORLD_VARIABLES = ("level", "inflow", "outflow", "entered_at", "deadline", "interval")
 """The variables the gauge gives; ``now`` is the clock sensor's."""
 SCOPE = {
     "filling": {"entered_at", "deadline", "interval", "outflow"},

@@ -30,7 +30,7 @@ from logical.components import BASE
 from logical.examples import tank as tk
 from logical.slots import fills_only_slots
 from support.harness import emulated_bind
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "t1"
 START = "2026-12-26T09:00:00-05:00"
@@ -96,10 +96,10 @@ class World:
         rate = values[(CASE, "inflow")] - values[(CASE, "outflow")]
         return {(CASE, "level"): values[(CASE, "level")] + rate * dt}
 
-    def plant(self):
+    def emulated(self):
         level, inflow, outflow = self.start
         state = {(CASE, "level"): level, (CASE, "inflow"): inflow, (CASE, "outflow"): outflow}
-        return Plant(state, dynamics=self.dynamics)
+        return EmulatedWorld(state, dynamics=self.dynamics)
 
 
 class Run:
@@ -107,20 +107,20 @@ class Run:
 
     def __init__(self, decl=None, *, read_clock=True, **world):
         self.world = World(**world)
-        self.plant = self.world.plant()
+        self.emulated = self.world.emulated()
         self.decl = decl or tk.tank()
         self.clock = bd.clock_sensor(self.world.clock, "now")
         # the custodian's own clock sensor, apart from the one observation reads: the same instant, another offset
         self.stamper = bd.Stamper(bd.clock_sensor(lambda: self.world.at.astimezone(CUSTODIAN_TZ)))
         self.yard = Yard(entry=self.stamper.entry)
-        gauge = Sensor("gauge", self.plant, {v: v for v in tk.PLANT_VARIABLES})
+        gauge = Sensor("gauge", self.emulated, {v: v for v in tk.WORLD_VARIABLES})
         self.binding = emulated_bind(
             self.decl,
             [gauge, self.clock] if read_clock else [gauge],
             Actuator(
                 self.decl,
-                self.plant,
-                supply=lambda plant, case, action, params: {"entered_at": self.clock.instant()},
+                self.emulated,
+                supply=lambda emulated, case, action, params: {"entered_at": self.clock.instant()},
             ),
             components.Custodian(self.yard.identify, self.yard.persist, self.yard.logging_pipeline),
             oracle_calls=components.oracle_calls(self.yard.measures),
@@ -131,12 +131,12 @@ class Run:
     def elapse(self, seconds):
         """The world moves by itself: time passes and the level follows, before the next resolution."""
         self.world.wait(seconds)
-        self.plant.apply(self.plant.disturbance())
+        self.emulated.apply(self.emulated.disturbance())
 
     def do(self, action, case=CASE, params=None, who="ops"):
         act = Act(action, case, params or {})
         request = {"credential": f"tok-{who}", "draft": act}
-        i = {"request": request, "disturbance input": {"disturbance": self.plant.disturbance()}}
+        i = {"request": request, "disturbance input": {"disturbance": self.emulated.disturbance()}}
         self.x, v = self.ev.resolve(self.x, i)
         return v
 
@@ -169,7 +169,9 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     v = run.start(deadline=120, interval=60)
     assert v["actuate.move_result"].kind == "actuated"
     assert v["actuate.move_result"].written == ("deadline", "entered_at", "interval")
-    assert run.plant.values()[(CASE, "entered_at")] == START  # the entering action's declared write
+    assert (
+        run.emulated.values()[(CASE, "entered_at")] == START
+    )  # the entering action's declared write
     assert run.x["held"].sigma[CASE].stage == "filling"
 
     run.elapse(59)  # 59 s in the stage: not yet due
@@ -182,12 +184,12 @@ def test_the_tank_example_reads_time_and_rates_as_declared_variables_and_afford_
     assert permitted(v) and v["actuate.move_result"].kind == "no write"
     assert run.x["held"].sigma[CASE].stage == "inspected"
     # the level rose by the net rate over the minute that passed: 10 + (0.5 - 0.1) * 60
-    assert run.plant.values()[(CASE, "level")] == pytest.approx(34.0)
+    assert run.emulated.values()[(CASE, "level")] == pytest.approx(34.0)
 
     run.elapse(61)  # 121 s: past the deadline set at entry
     assert refusal(run.do("open_valve")) == ((("not permitted",), ("past_deadline",)),)
     assert run.x["held"].sigma[CASE].stage == "inspected"
-    assert run.plant.values()[(CASE, "level")] == pytest.approx(10.0 + 0.4 * 121)
+    assert run.emulated.values()[(CASE, "level")] == pytest.approx(10.0 + 0.4 * 121)
 
 
 def test_the_deadline_guard_permits_the_action_before_the_deadline_and_refuses_it_after():
@@ -241,10 +243,10 @@ def test_entered_at_is_a_declared_domain_write_actuated_by_the_stage_entry():
     )  # nothing else writes the stage's time
     run = Run()
     run.world.wait(5)
-    before = run.plant.record((CASE, "entered_at"))
+    before = run.emulated.record((CASE, "entered_at"))
     assert before is None
     v = run.start()
-    after = run.plant.record((CASE, "entered_at"))
+    after = run.emulated.record((CASE, "entered_at"))
     assert after[0] == run.iso(5) and "entered_at" in v["actuate.move_result"].written
     assert datetime.fromisoformat(after[0]).utcoffset() == timedelta(hours=-5)
     assert any(
@@ -407,7 +409,7 @@ def test_the_loss_grows_as_the_level_rises_and_is_zero_where_it_cannot_overflow(
     level = Run(inflow=0.3, outflow=0.3)  # balanced: the level holds, and holds no shortfall
     level.start()
     level.elapse(30)
-    assert level.measure() == 0.0 and level.plant.values()[(CASE, "level")] == 10.0
+    assert level.measure() == 0.0 and level.emulated.values()[(CASE, "level")] == 10.0
 
 
 def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_control_action():
@@ -420,7 +422,7 @@ def test_opening_the_valve_writes_the_outflow_so_the_loss_responds_to_the_contro
     v = run.do("open_valve", params={"outflow": 0.9})
     assert permitted(v) and v["actuate.move_result"].kind == "actuated"
     assert v["actuate.move_result"].written == ("outflow",)
-    assert run.plant.values()[(CASE, "outflow")] == 0.9  # the emulated plant honours the write
+    assert run.emulated.values()[(CASE, "outflow")] == 0.9  # the emulated plant honours the write
     assert run.x["held"].sigma[CASE].stage == "draining"
     assert run.measure() < before  # the loss changed with the action: the tank is now emptying
     assert run.measure() == 0.0
@@ -432,7 +434,7 @@ def test_a_malformed_outflow_is_refused_and_a_good_one_or_none_still_behaves(bad
     run.start(deadline=120)
     v = run.do("open_valve", params={"outflow": bad})
     assert not permitted(v) and "malformed draft" in str(v["decide.decision"])
-    assert run.plant.values()[(CASE, "outflow")] == 0.1  # nothing written
+    assert run.emulated.values()[(CASE, "outflow")] == 0.1  # nothing written
     assert run.x["held"].sigma[CASE].stage == "filling"
     ok = run.do("open_valve", params={"outflow": 0.9})
     assert permitted(ok) and ok["actuate.move_result"].kind == "actuated"

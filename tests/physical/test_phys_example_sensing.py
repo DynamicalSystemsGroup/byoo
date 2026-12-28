@@ -13,7 +13,7 @@ from functional.base import Pos
 from functional.examples import sensing as fx
 from logical.examples import sensing as ls
 from support.faults import Bias, Stuck
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "c1"
 JUMP = {(CASE, "level"): 30.0}
@@ -22,20 +22,20 @@ ALIAS = {"reading_a": "level", "reading_b": "level"}
 
 def post(fault=None):
     """The class over two sensors of one level, the second faulted if ``fault`` is given."""
-    plant = Plant({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
-    a = Sensor("sensor a", plant, {"reading_a": "level"}, reports="reading reported")
-    b = Sensor("sensor b", plant, {"reading_b": "level"}, reports="reading reported")
-    record = Sensor("watch record", plant, {"accepted": "accepted"})
+    emulated = EmulatedWorld({(CASE, "level"): 10.0, (CASE, "accepted"): 10.0})
+    a = Sensor("sensor a", emulated, {"reading_a": "level"}, reports="reading reported")
+    b = Sensor("sensor b", emulated, {"reading_b": "level"}, reports="reading reported")
+    record = Sensor("watch record", emulated, {"accepted": "accepted"})
     decl = ls.watch()
     actuator = Actuator(
         decl,
-        plant,
+        emulated,
         alias=ALIAS,
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     sensors = [a, b.faulted(fault) if fault else b, record]
     return kit.Run(
-        decl, plant, sensors, fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuator, log=True
+        decl, emulated, sensors, fx.TOKENS, {CASE: Pos("monitoring")}, actuator=actuator, log=True
     )
 
 

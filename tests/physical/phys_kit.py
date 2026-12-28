@@ -25,7 +25,7 @@ from logical import components, listing
 from logical.components import BASE
 from logical.declarations import GameDeclaration
 from support.harness import emulated_bind
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 PHYSICAL = Path(__file__).resolve().parent
 DESIGN = PHYSICAL.parents[1] / "notes" / "mission-2" / "physical" / "test-design.md"
@@ -99,7 +99,7 @@ class Run:
     def __init__(
         self,
         decl: GameDeclaration,
-        plant: Plant,
+        emulated: EmulatedWorld,
         sensors: Collection[object] | None,
         tokens: Mapping[str, Who],
         cases: Mapping[str, ex.Pos | None],
@@ -111,12 +111,12 @@ class Run:
         log: bool = False,
         afforded: Callable[[Act], bool] | None = None,
     ) -> None:
-        self.decl, self.plant, self.store = decl, plant, Store()
-        self.sensors = [Sensor("world", plant)] if sensors is None else list(sensors)
+        self.decl, self.emulated, self.store = decl, emulated, Store()
+        self.sensors = [Sensor("world", emulated)] if sensors is None else list(sensors)
         self.binding = emulated_bind(
             decl,
             self.sensors,
-            actuator or Actuator(decl, plant),
+            actuator or Actuator(decl, emulated),
             components.Custodian(
                 authority(tokens),
                 self.store.persist if persist else None,
@@ -128,7 +128,7 @@ class Run:
             afforded=afforded,
         )
         self.ev = Evaluator(self.binding, **BASE)
-        self.x: dict[str, object] = {"world": plant.snapshot(), "held": HeldState(dict(cases))}
+        self.x: dict[str, object] = {"world": emulated.snapshot(), "held": HeldState(dict(cases))}
         self.resolutions: list[tuple[Act, dict[str, object]]] = []
 
     @property
@@ -152,7 +152,7 @@ class Run:
         """The resolution's inputs: the actor's credential and draft, and the world's disturbance."""
         draft = Act(action, case, dict(params or {}))
         shock = (
-            self.plant.disturbance(outside=outside, disposition=disposition)
+            self.emulated.disturbance(outside=outside, disposition=disposition)
             if draw
             else ex.Shock(dict(outside or {}), disposition)
         )

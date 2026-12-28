@@ -12,7 +12,7 @@ from functional.base import Read
 from logical.examples import tuning as tu
 
 from support.faults import Bias, Dropout, Noise, Stuck, departing, drifting
-from support.world import Plant, Sensor
+from support.world import EmulatedWorld, Sensor
 
 KEY = (tu.CASE, "setting")
 
@@ -21,21 +21,23 @@ KEY = (tu.CASE, "setting")
 
 
 def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
-    plant = Plant({("c1", "level"): 10.0}, dynamics=lambda v, t: {("c1", "level"): 10.0 + t})
-    a = Sensor("sensor a", plant, {"reading_a": "level"})
-    b = Sensor("sensor b", plant, {"reading_b": "level"})
+    world = EmulatedWorld(
+        {("c1", "level"): 10.0}, dynamics=lambda v, t: {("c1", "level"): 10.0 + t}
+    )
+    a = Sensor("sensor a", world, {"reading_a": "level"})
+    b = Sensor("sensor b", world, {"reading_b": "level"})
     bad = b.faulted(Bias(3.0))
     assert b.fault is None and bad.fault is not None  # the fault is a copy: b is not changed
     for _ in range(3):
-        plant.apply(plant.disturbance())  # the plant drifts on its own
-    truth = plant.values()[("c1", "level")]
+        world.apply(world.disturbance())  # the plant drifts on its own
+    truth = world.values()[("c1", "level")]
     assert truth == 13.0
     assert a.read(("c1", "reading_a"), 1).value == truth
     assert bad.read(("c1", "reading_b"), 1).value == truth + 3.0
     assert (
         b.read(("c1", "reading_b"), 1).value == truth
     )  # the unfaulted original still reads the truth
-    assert plant.values()[("c1", "level")] == truth  # a sensor's fault never reaches the plant
+    assert world.values()[("c1", "level")] == truth  # a sensor's fault never reaches the plant
     # two sensors read one plant variable from different sources, and each keeps its own source
     assert a.read(("c1", "reading_a"), 1).source == "sensor a"
     assert bad.read(("c1", "reading_b"), 1).source == "sensor b"
@@ -45,31 +47,31 @@ def test_a_sensor_faulted_alone_other_sensors_keep_reading_the_truth():
 
 
 def test_the_fault_kinds():
-    plant = Plant({("c1", "v"): 1.0})
+    world = EmulatedWorld({("c1", "v"): 1.0})
     key = ("c1", "v")
-    fixed = Sensor("s", plant).faulted(Stuck())
+    fixed = Sensor("s", world).faulted(Stuck())
     assert fixed.read(key, 0).value == 1.0
-    plant.put(key, 5.0)
+    world.put(key, 5.0)
     held = fixed.read(key, 1)
     assert (
         held.value == 1.0 and held.token == 1
     )  # a stuck sensor keeps its old record, token and all
-    pinned = Sensor("s", plant).faulted(Stuck(at=7.0))
+    pinned = Sensor("s", world).faulted(Stuck(at=7.0))
     assert pinned.read(key, 2).value == 7.0
-    assert Sensor("s", plant).faulted(Dropout()).read(key, 0) is None
-    assert Sensor("s", plant).faulted(Dropout(rate=0.0)).read(key, 0).value == 5.0
+    assert Sensor("s", world).faulted(Dropout()).read(key, 0) is None
+    assert Sensor("s", world).faulted(Dropout(rate=0.0)).read(key, 0).value == 5.0
     with pytest.raises(ValueError):
         Dropout(rate=1.5)
     with pytest.raises(TypeError):
-        Sensor("s", Plant({key: "text"})).faulted(Bias(1.0)).read(key, 0)
+        Sensor("s", EmulatedWorld({key: "text"})).faulted(Bias(1.0)).read(key, 0)
 
 
 def test_noise_is_seeded_and_reproducible():
-    plant = Plant({("c1", "v"): 1.0})
+    world = EmulatedWorld({("c1", "v"): 1.0})
     key = ("c1", "v")
 
     def draws(seed):
-        s = Sensor("s", plant).faulted(Noise(0.5, seed=seed))
+        s = Sensor("s", world).faulted(Noise(0.5, seed=seed))
         return [s.read(key, n).value for n in range(4)]
 
     assert draws(3) == draws(3) and draws(3) != draws(4)

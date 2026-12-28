@@ -18,7 +18,7 @@ from __future__ import annotations
 import pytest
 from functional.base import Act, HeldState, Permit, Shock
 from logical.examples import minimal
-from support.world import Actuator, Plant, Sensor
+from support.world import Actuator, EmulatedWorld, Sensor
 
 CASE = "d1"
 TEXT, NOTE = (CASE, "text"), (CASE, "note")
@@ -29,19 +29,19 @@ ACCEPTED = {"actuated", "stale", "cannot be determined", "no write"}
 class AdapterContract:
     """The base cases. A subclass sets :attr:`make`: a world holding the given state, as the adapter's store."""
 
-    def make(self, state: dict) -> Plant:
+    def make(self, state: dict) -> EmulatedWorld:
         raise NotImplementedError
 
     @pytest.fixture
-    def world(self) -> Plant:
+    def world(self) -> EmulatedWorld:
         return self.make({TEXT: "first", NOTE: "n0"})
 
     @staticmethod
-    def sensor(world: Plant, name: str = "world") -> Sensor:
+    def sensor(world: EmulatedWorld, name: str = "world") -> Sensor:
         return Sensor(name, world)
 
     @staticmethod
-    def write(world: Plant, token: int, text: str = "mine", **shock: object) -> str:
+    def write(world: EmulatedWorld, token: int, text: str = "mine", **shock: object) -> str:
         """Actuate a permit for a write of ``text`` that relied on ``token``; the move result's kind."""
         decl = minimal.review()
         permit = Permit(Act("write", CASE, {"text": text}), {"tokens": {TEXT: token}})
@@ -117,12 +117,12 @@ class AdapterContract:
         )  # after a re-read it actuates
 
 
-class TestReferencePlant(AdapterContract):
+class TestReferenceEmulatedWorld(AdapterContract):
     def make(self, state):
-        return Plant(state)
+        return EmulatedWorld(state)
 
 
-class Ledger(Plant):
+class Ledger(EmulatedWorld):
     """Another representation of the world: an append-only ledger, a record's token its entry's position in it."""
 
     def __init__(self, state=None, **kw):

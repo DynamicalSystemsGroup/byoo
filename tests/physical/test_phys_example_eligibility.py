@@ -10,14 +10,14 @@ from __future__ import annotations
 import phys_kit as kit
 from functional.examples import eligibility as fx
 from logical.examples import eligibility as le
-from support.world import Actuator, Plant
+from support.world import Actuator, EmulatedWorld
 
 CASE = "p1"
 GOOD = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**GOOD, "min_age": 16}  # lets applicant a1 in, which it does not intend
 
 
-class Policies(Plant):
+class Policies(EmulatedWorld):
     """The systems' ``changed``, derived behind every change of its inputs (the class declares it, no action writes it)."""
 
     def put(self, key, value):
@@ -31,13 +31,15 @@ class Policies(Plant):
 
 
 def desk(rules=None):
-    plant = Policies({(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None})
+    emulated = Policies(
+        {(CASE, "cases"): fx.CASES, (CASE, "released"): fx.V1, (CASE, "draft"): None}
+    )
     decl = le.eligibility(rules)
     release = lambda p, case, action, params: {"released": p.values()[(case, "draft")]}
-    actuator = Actuator(decl, plant, supply=release)
+    actuator = Actuator(decl, emulated, supply=release)
     return kit.Run(
         decl,
-        plant,
+        emulated,
         None,
         fx.TOKENS,
         {CASE: None},
@@ -58,7 +60,7 @@ def desk(rules=None):
 )
 def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_permits_one_that_does_not():
     run = desk()
-    before = run.plant.snapshot()
+    before = run.emulated.snapshot()
     refused = run.resolve("ivy", "amend", CASE, {"draft": BAD})
     assert [(c, k, n) for c, k, n in kit.refusals(refused)] == [
         ("rule check", ("improvement rule broken",), ("amend",))
@@ -67,14 +69,14 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_pe
         1.0,
     )  # the loss, read from the domain, would rise
     assert (
-        run.plant.snapshot() == before and kit.actuated(refused) is None
+        run.emulated.snapshot() == before and kit.actuated(refused) is None
     )  # a refused draft writes nothing
     accepted = run.resolve("ivy", "amend", CASE, {"draft": GOOD})
     assert accepted["loss evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
-    assert kit.actuated(accepted) == "actuated" and run.plant.values()[(CASE, "draft")] == GOOD
-    assert run.plant.values()[(CASE, "changed")] == frozenset(
+    assert kit.actuated(accepted) == "actuated" and run.emulated.values()[(CASE, "draft")] == GOOD
+    assert run.emulated.values()[(CASE, "changed")] == frozenset(
         {"a4"}
     )  # the systems derived it behind actuate
     # the metric's reads are the loss's own variables: the permit relies on their records
@@ -117,10 +119,10 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     assert index == {"y": measured["held"].y[1]}
     # the same release, its actuation meeting a state in which the measurement has been taken again
     run.x = measured
-    run.plant.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
+    run.emulated.put((CASE, "released"), fx.V1)  # the world as it stood before the release actuated
     run.resolve("oto", "a_y")
     later = run.x
     run.x = measured
     stale = run.resolve("ivy", "release", CASE, late=later)
     assert kit.permitted(stale) and kit.actuated(stale) == "stale"
-    assert run.plant.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing
+    assert run.emulated.values()[(CASE, "released")] == fx.V1  # a stale actuation writes nothing

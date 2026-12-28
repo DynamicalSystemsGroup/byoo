@@ -24,7 +24,7 @@ from functional.base import Event, Pos, Who
 from logical.declarations import Roles
 from logical.examples import game as lg
 from logical.examples import minimal
-from support.world import Plant
+from support.world import EmulatedWorld
 
 HELD = {"c1": Pos("queued"), "c2": Pos("doing"), "c3": Pos("review")}
 DEFECTS = {("c1", "defects"): 1, ("c2", "defects"): 1, ("c3", "defects"): 0}
@@ -35,7 +35,7 @@ SECRET = {"k7q2": Who("ann", ("worker",)), "m3x9": Who("cy", ("reviewer",))}
 def queue(tokens, decl=None) -> kit.Run:
     return kit.Run(
         decl or lg.work_queue(),
-        Plant(DEFECTS),
+        EmulatedWorld(DEFECTS),
         None,
         {f"tok-{k}": w for k, w in tokens.items()},
         HELD,
@@ -96,7 +96,7 @@ def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_
 def test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one():
     run = kit.Run(
         minimal.review(),
-        Plant({("d1", "text"): "x" * 300, ("d1", "note"): ""}),
+        EmulatedWorld({("d1", "text"): "x" * 300, ("d1", "note"): ""}),
         None,
         {"tok-k7q2": Who("ann", ())},
         {"d1": Pos("drafting")},
