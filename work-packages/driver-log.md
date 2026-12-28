@@ -704,3 +704,12 @@ PR #36 (milestone/m5) merged to main by the chief engineer at 10:05 (b19acf7a). 
 - **Plan:** after W6, `ClassDecl`, `processor` (with `Finding`), `Plant`, then one tail unit for the small names (WP20-decisions). Then the one-sense words by sense, the picture words, the records by folder, the glossaries and status lines, and the last unit. Estimate given to the chief engineer at 08:28: the M6 PR tomorrow morning; on pace.
 - **Stale state:** none. One live worktree (WP20-W6); no merged local branches; no processes of mine.
 - **PM rotation:** not at a quiet point (W6 in flight); next boundary M6.
+
+## Step-back, Mon 28 Dec 2026, 11:13
+
+- **Measured (two hours):** three unit merges to dev: WP20-W6 (`move_result`), W7 (`GameDeclaration`), W8 (`processor` to `oracle`, `Finding` to `answer`, the old `oracle` to `measure`). No package accepted. CI green on dev at ff274e97. In flight: W9 (`Plant` to `EmulatedWorld`), senses review passed with one defect, mechanics review running, delta round with the `world` rule.
+- **Burn-down:** identifier hits left 864 (W5) to 805 (W6) to 670 (W7) to 543 (W8); rows 124 to 56. W9 takes `plant`'s 482, leaving about 61 for the tail. Going down.
+- **Strategy:** on track; design before code holds. Calls this window kept one word to one meaning: the block `oracle calls` kept in the glossary's sense; `MeasureInputs` beside `OracleInputs`; the `MEASURE` move to `TAKE_READING` (tail); a held emulated world is `world`. Defects found in passing are fixed, not left: the slot checker's unguarded entries (W9's first commit, then W9b: bans covered, dead allowances cut).
+- **Plan:** W9, W9b, the tail (`.logging`, `tolerance`, `verbose`, `pairing`, last `step` and `event log`, `TAKE_READING`); then the one-sense words by sense, the picture words, the records by folder, the glossaries and status lines, and the last unit; then WP20's acceptance, WP21-U3, M6. On pace for the estimate given at 08:28 (the M6 PR tomorrow morning).
+- **Stale state:** none. One live worktree (WP20-W9); no merged local branches; no processes of mine.
+- **PM rotation:** not at a quiet point (W9 in a round); next boundary M6.
