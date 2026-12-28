@@ -225,7 +225,7 @@ None open.
 | FR-24 | FR-31, FR-36 | The logging couplings' reads, into the logging chain; its measured-loss clause into FR-31. |
 | FR-25 | FR-42 | The role check's inputs and Proposition 1; one requirement for the role check. |
 | FR-32 | FR-28, FR-30 | The estimate's reach into FR-28, the measured losses' path into FR-30. |
-| FR-37 | FR-35, FR-36 | Landings and deviations are persisted on the verbose mode's and the logging rules' terms. |
+| FR-37 | FR-35, FR-36 | Landings and deviations are persisted on the terms of verbose persistence and of the logging rules. |
 | FR-44 | FR-33 | Attribution of events and envelopes; one requirement with the raw events. |
 | FR-45 | FR-58 | Proposition 5, the ground of player types as role sets. |
 | FR-56 | FR-11 | The minimal class's reduction; one requirement with the required parts. |

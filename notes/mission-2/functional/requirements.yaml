@@ -1219,7 +1219,7 @@ retired:
     why: The estimate's reach into FR-28, the measured losses' path into FR-30.
   - id: FR-37
     into: [FR-35, FR-36]
-    why: Landings and deviations are persisted on the verbose mode's and the logging rules' terms.
+    why: Landings and deviations are persisted on the terms of verbose persistence and of the logging rules.
   - id: FR-44
     into: [FR-33]
     why: Attribution of events and envelopes; one requirement with the raw events.
