@@ -942,7 +942,7 @@ def hits_in(tmp_path: Path, source: str, term: str, name: str = "spec/x.py") -> 
     return rl.tree_hits(repo, [term])[term].get(name, 0)
 
 
-HIT_PLANTS = {
+HIT_CASES = {
     "an upper-case constant": ("LOSSES = 1\n", "losses", 1),
     "a title-case class": ("class Loss:\n    pass\n", "loss", 1),
     "a part of a snake-case name": ("def loss_inputs():\n    pass\n", "loss", 1),
@@ -978,7 +978,7 @@ NON_HITS = {
 }
 
 
-@pytest.mark.parametrize(("source", "term", "lines"), HIT_PLANTS.values(), ids=list(HIT_PLANTS))
+@pytest.mark.parametrize(("source", "term", "lines"), HIT_CASES.values(), ids=list(HIT_CASES))
 def test_a_term_hits_a_line_by_the_words_of_a_name_and_by_whole_words_in_any_case(
     tmp_path, source, term, lines
 ):
