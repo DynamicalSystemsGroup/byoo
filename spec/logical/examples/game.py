@@ -4,10 +4,10 @@ The functional example (:mod:`functional.examples.game`) hand-writes a body for 
 Here the class declares the same domain and process and nothing else: the four actions with their parameters,
 where they are afforded and what ``fix`` writes; the stage write scope; the position map tau; the condition
 ``no_defects`` with the guards of ``submit`` and ``approve``; the two roles with mu and the grants; the three
-losses with their acceptable ranges; the directional rule of every action with the weights nu. The base components
+metrics with their acceptable ranges; the directional rule of every action with the weights nu. The base components
 compute every block from them, and :func:`board` assembles the binding. The instance's slots (authority,
 adapters, systems, store) are the functional example's :class:`~functional.examples.game.Floor`, which are bound
-slots; the measures are the same counts on the base's loss-input form, a mapping of each loss's inputs by case.
+slots; the measures are the same counts on the base's measure-input form, a mapping of each metric's inputs by case.
 """
 
 from __future__ import annotations
@@ -24,8 +24,8 @@ from logical.declarations import (
     Action,
     Condition,
     GameDeclaration,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
     declares,
@@ -88,7 +88,7 @@ def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
 
 
 MEASURES = (stages_to_go, at_review, open_defects)
-"""The instance's measures on each loss's inputs by case."""
+"""The instance's measures on each metric's inputs by case."""
 
 
 def work_queue(
@@ -114,11 +114,11 @@ def work_queue(
         SCOPE,
         (Condition("no_defects", no_defects, frozenset({"defects"})),),
         roles=Roles(MU, grants),
-        metric=Metric(
+        metric=Metrics(
             (
-                Loss("remaining", ("σ",), count),
-                Loss("waiting", ("σ",), count),
-                Loss("defects", ("defects",), count),
+                Metric("remaining", ("σ",), count),
+                Metric("waiting", ("σ",), count),
+                Metric("defects", ("defects",), count),
             )
         ),
         off=("C-K4:condition",),

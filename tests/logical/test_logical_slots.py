@@ -287,9 +287,9 @@ BANS = {
         "from logical.declarations import Rule as R\n",
         "import off the allow-list: from logical.declarations import Rule as R",
     ),
-    "alias Metric": (
-        "from logical.declarations import Metric as M\n",
-        "import off the allow-list: from logical.declarations import Metric as M",
+    "alias Metrics": (
+        "from logical.declarations import Metrics as M\n",
+        "import off the allow-list: from logical.declarations import Metrics as M",
     ),
     "alias Roles": (
         "from logical.declarations import Roles as P\n",

@@ -3,7 +3,7 @@
 ``logical.examples.eligibility`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
 at every resolution every port the functional resolution has must hold the same value (the questions and raw values included:
-the base's loss-input form is the example's own), and so must the world, the held state and the persisted
+the base's measure-input form is the example's own), and so must the world, the held state and the persisted
 entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed measure outputs.
 """
 
@@ -82,7 +82,7 @@ MEASURES = {
     "a bool": lambda cases: False,
     "a real": lambda cases: 0.5,
 }
-FA1_PORTS = {"loss evaluation.processed"}
+FA1_PORTS = {"metric evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
 
 
@@ -157,7 +157,7 @@ def test_a_changed_that_was_never_read_cannot_be_determined_on_both():
     assert v["decide.decision"].warnings == (("cannot be determined", "changes_something"),)
 
 
-def test_the_loss_reads_every_held_case_on_both():
+def test_the_metric_reads_every_held_case_on_both():
     x = initial()
     world = {**x["world"], **{("p2", k): v for (_, k), v in x["world"].items()}}
     world[("p2", "draft")] = (BAD, 2)

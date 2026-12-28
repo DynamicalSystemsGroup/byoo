@@ -1,7 +1,7 @@
 """R-18 on the placement guide (WP14d-U16, D-11, LR-44): each common policy is a class that fills only its slots.
 
 Each policy of ``notes/mission-2/logical/placement.md`` is a class of ``logical.examples.placement`` built from
-declarations alone (GameDeclaration: actions, grants, conditions, losses, log rules, event kinds), bound to the emulated
+declarations alone (GameDeclaration: actions, grants, conditions, metrics, log rules, event kinds), bound to the emulated
 world (:class:`~support.world.EmulatedWorld`, sensors, an actuator), and run through the board to show the
 policy's effect. The guide's code blocks are the source of those classes, and its table is checked against what each
 class declares. Person-level separation of duty is listed with its reason.
@@ -254,10 +254,10 @@ def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
     assert rig.value("accepted") == 12.0
 
 
-# Budgets and quality targets: a loss with its acceptable range, read through C-K4's condition.
+# Budgets and quality targets: a metric with its acceptable range, read through C-K4's condition.
 
 
-def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
+def test_a_measured_metric_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
     rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, measures=[total])
     spend = lambda to: rig.resolve("amy", "spend", params={"spent": to})
     assert "y" in rig.decl.rel(

@@ -22,8 +22,8 @@ from logical.declarations import (
     EventKind,
     GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Rule,
     nonneg,
 )
@@ -155,8 +155,8 @@ def test_a_part_left_null_takes_its_null_filling():
     assert {
         "role assignment",
         "role check",
-        "loss inputs",
-        "loss evaluation",
+        "measure inputs",
+        "metric evaluation",
         "rule check",
     } <= nb.folded
     assert {"ledger rules", "ledger pipeline"} <= nb.nulls
@@ -171,11 +171,11 @@ def test_the_reduced_example_defines_no_block_body_wire_or_port_type():
     assert fills_only_slots(SOURCE.read_text(encoding="utf-8")) == []
 
 
-# The metric path, on a small class of this module's own (the base components for losses and rules).
+# The metric path, on a small class of this module's own (the base components for metrics and rules).
 
 
 def shortfall(cases):
-    """The loss: how far each case's text falls below ten characters, summed."""
+    """The measure: how far each case's text falls below ten characters, summed."""
     return sum(max(0, 10 - len(v["text"] or "")) for v in cases.values())
 
 
@@ -184,7 +184,9 @@ def grow_shrink():
     w = base.action("write")
     write = replace(w, rule=Rule("elementwise"))
     return replace(
-        base, actions=(write, base.action("decide")), metric=Metric((Loss("shortfall", ("text",)),))
+        base,
+        actions=(write, base.action("decide")),
+        metric=Metrics((Metric("shortfall", ("text",)),)),
     )
 
 
@@ -197,7 +199,7 @@ def measured(decl):
             return {"move_result": MoveResult("actuated"), "world": i["world"]}
         return desk.actuate(i)
 
-    def sense(i):  # the desk's adapters, also reading the losses' variables of every held case
+    def sense(i):  # the desk's adapters, also reading the metrics' variables of every held case
         out, u, held = desk.observation(i), i["proposal"], i["held"]
         if out["observation"] is not None:
             keys = {(c, k) for c in held.sigma for k in decl.reads(u.action)}
@@ -225,18 +227,18 @@ def test_a_metric_gives_a_measurement_and_an_elementwise_rule_refuses_a_rise():
         out.append(v)
     kinds = [type(v["decide.decision"]).__name__ for v in out]
     assert kinds == ["Permit", "Permit", "Refusal", "Permit"]
-    assert out[0]["loss evaluation.estimate"].delta == (
+    assert out[0]["metric evaluation.estimate"].delta == (
         -4.0,
     )  # ten, then six, short on the text of c1
-    assert out[1]["loss evaluation.losses"].values == (
+    assert out[1]["metric evaluation.metrics"].values == (
         16.0,
     )  # six on c1 and ten on the unstarted c2
-    assert out[1]["loss evaluation.losses"].within == (False,)
+    assert out[1]["metric evaluation.metrics"].within == (False,)
     assert x["held"].y == ((16.0,), 1)  # the measurement at index 1
     assert out[2]["decide.decision"].refusals == (
         ("rule check", ("improvement rule broken",), ("write",)),
     )
-    assert out[3]["loss evaluation.estimate"].delta == (-4.0,)
+    assert out[3]["metric evaluation.estimate"].delta == (-4.0,)
     assert [e.kind for e in out[1]["raise events.events"]] == ["decision", "measurement"]
     assert [e.kind for e in out[2]["raise events.events"]] == ["decision", "refusal"]
     assert x["held"].sigma["c1"].stage == "drafting"
@@ -301,7 +303,7 @@ def metric_board(decl):
     decl = replace(
         decl,
         actions=(write, decl.action("decide")),
-        metric=Metric((Loss("shortfall", ("text",)),)),
+        metric=Metrics((Metric("shortfall", ("text",)),)),
     )
     desk = fx.Desk(decl)
     return Evaluator(

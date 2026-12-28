@@ -230,7 +230,7 @@ def within_budget(x: ex.Belief) -> bool | None:
 
 
 def budget() -> GameDeclaration:
-    """A budget is a loss on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
+    """A budget is a metric on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
     return GameDeclaration(
         "budget",
         (
@@ -245,7 +245,7 @@ def budget() -> GameDeclaration:
         lambda a, at, p: Pos("open"),
         {"open": {"spent"}},
         (Condition("within_budget", within_budget, y=True),),
-        metric=Metric((Loss("spent", ("spent",), as_real, eps=CAP),)),
+        metric=Metrics((Metric("spent", ("spent",), as_real, eps=CAP),)),
     )
 ```
 
@@ -262,7 +262,7 @@ def meets_target(x: ex.Belief) -> bool | None:
 
 
 def quality() -> GameDeclaration:
-    """A quality target is a loss with its acceptable range, a gate on it, and a rule that rework does not worsen it."""
+    """A quality target is a metric with its acceptable range, a gate on it, and a rule that rework does not worsen it."""
     return GameDeclaration(
         "quality target",
         (
@@ -278,7 +278,7 @@ def quality() -> GameDeclaration:
         lambda a, at, p: Pos({"rework": "open", "ship": "shipped"}[a]),
         {"open": {"defects"}},
         (Condition("meets_target", meets_target, y=True),),
-        metric=Metric((Loss("defects", ("defects",), as_real, eps=TARGET),)),
+        metric=Metrics((Metric("defects", ("defects",), as_real, eps=TARGET),)),
     )
 ```
 

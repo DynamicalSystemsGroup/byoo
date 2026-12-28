@@ -32,7 +32,7 @@ The class, :class:`Letters`, declares:
   - drafter: write and finish at drafting;
   - signer: sign, return and send at signing;
   - ``a_y``: the drafter at every stage, and the signer at ∅, which the measurement reads;
-- the losses, each cond_i reading a non-negative count as a real (anything else is malformed):
+- the metrics, each cond_i reading a non-negative count as a real (anything else is malformed):
   - missing parts: sections not drafted and letters not signed, over cases with a request. β binds
     request, draft and signature (C-K3);
   - stages to go: 4 at ∅, then 3, 2, 1 and 0 at sent, summed over held cases. β binds σ (C-K4's
@@ -147,13 +147,13 @@ GRANTS = frozenset(
     | {("drafter", A_Y, "*"), ("signer", A_Y, None)}
 )
 """Γ (C-K1): role, name and stage, None for no case and ``"*"`` for every stage."""
-LOSSES = ("missing parts", "stages to go")
+METRICS = ("missing parts", "stages to go")
 BETA = {"missing parts": ("request", "draft", "signature"), "stages to go": ("σ",)}
-"""β_i: each loss's input names, each bound to the variable of its name or to σ (C-K3, C-K4)."""
+"""β_i: each metric's input names, each bound to the variable of its name or to σ (C-K3, C-K4)."""
 EPS = (0.0, 0.0)
 """The acceptable ranges ε."""
 RULES = {"write": "directional", "finish": "elementwise", "sign": "inform only"}
-"""rule (C-K4): a write may not raise the weighted loss, nor finish any loss; a signature's
+"""rule (C-K4): a write may not raise the weighted metric, nor finish any metric; a signature's
 estimate is only shown."""
 NU = (1.0, 1.0)
 """The directional rule's weights ν, by default."""
@@ -162,7 +162,7 @@ LOG = {"decision": "justifications", "stage entered": "case log", "draft written
 
 
 class Raw(NamedTuple):
-    """RawLosses: each measure's output on x̂ and, for an estimate, on x̃; the reads."""
+    """Measures: each measure's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -172,17 +172,17 @@ class Raw(NamedTuple):
 def _cond(raw: tuple) -> tuple | ex.Ruling:
     """cond_i: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
     ok = [isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw]
-    bad = [("malformed measure output", n) for n, good in zip(LOSSES, ok, strict=True) if not good]
+    bad = [("malformed measure output", n) for n, good in zip(METRICS, ok, strict=True) if not good]
     return ex.refused(bad) if bad else tuple(float(v) for v in raw)
 
 
 def _inputs(positions: Mapping, values: Mapping) -> tuple:
-    """Each loss's input values, by case, from the positions and the readings."""
+    """Each metric's input values, by case, from the positions and the readings."""
 
     def one(c: str, k: str) -> object:
         return positions[c] if k == "σ" else values.get((c, k))
 
-    return tuple({c: {k: one(c, k) for k in BETA[name]} for c in positions} for name in LOSSES)
+    return tuple({c: {k: one(c, k) for k in BETA[name]} for c in positions} for name in METRICS)
 
 
 @dataclass(frozen=True)
@@ -196,7 +196,7 @@ class Letters:
     def reads(self, u: ex.Act, cases: Mapping) -> list[tuple[str, str]]:
         """The variables observation reads for a proposal: those K_φ, β_i and Log name."""
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
-        if u.action == A_Y or u.action in self.rules:  # the losses read every held case
+        if u.action == A_Y or u.action in self.rules:  # the metrics read every held case
             keys |= {(c, k) for c in cases for k in K}
         if u.action == "write":  # Log reads the request of a written draft (C-K6)
             keys.add((u.case, "request"))
@@ -256,7 +256,7 @@ class Letters:
         kw = {"warnings": tuple(warn), "reads": reads}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
 
-    def loss_inputs(self, i: Mapping) -> dict:
+    def measure_inputs(self, i: Mapping) -> dict:
         u, after, positions = i["proposal"], i["after"], i["positions"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
             return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
@@ -271,21 +271,21 @@ class Letters:
         reads = {"positions": dict(positions), "tokens": tokens}
         return {"questions": ex.Questions(_inputs(positions, now), as_if, reads)}
 
-    def loss_evaluation(self, i: Mapping) -> dict:
+    def metric_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
         if raw is None:
-            return {"estimate": None, "losses": None}
+            return {"estimate": None, "metrics": None}
         now = _cond(raw.now)
-        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on losses
+        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
-                return {"estimate": None, "losses": now}
+                return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
+            return {"estimate": None, "metrics": ex.Measurement(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
-            return {"estimate": failed, "losses": None}  # the refusal, on estimate
+            return {"estimate": failed, "metrics": None}  # the refusal, on estimate
         delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]
@@ -311,7 +311,7 @@ class Letters:
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             if u.action == A_Y:
-                y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
+                y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}
@@ -449,7 +449,7 @@ class Office:
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
-        if _stale(d.reads, held, world):  # decide merged the losses' reads into d's
+        if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
             return {"move_result": MoveResult("stale"), "world": world}
         u = d.proposal
         for k, value in (writes := effect(u.action, u.params)).items():

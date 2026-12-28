@@ -192,7 +192,7 @@ The table gives, for the examples that declare roles, each role at each position
 
 A role holding $(r, a_y, \varnothing) \in \Gamma^{\ast}$ holds the measurement at every position. Its default panel is $\{y, \sigma\}$, which joins the role's panel (`ClassDecl.panel`) and is shown here, not in the rows above, which are the union over the actions that name a case. The last column shows the variables the losses read ($\beta_i$), which observe reads for the measurement but which the default $\mathrm{Rel}_a$ of $a_y$ does not name (flagged, section 9).
 
-| Example | Role | Measurement panel | Loss inputs read, not in the default panel |
+| Example | Role | Measurement panel | Measure inputs read, not in the default panel |
 |---|---|---|---|
 | letters | drafter | y, σ | draft, request, signature, σ |
 | letters | signer | y, σ | draft, request, signature, σ |

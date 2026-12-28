@@ -212,7 +212,7 @@ def test_inform_only_rules_never_refuse_a_rising_estimate():
         ev = Evaluator(Office(trace).binding(), **BASE)
         x, _ = ev.resolve(X0, ask(*TO_ATTEST[0]))
         _, values = ev.resolve(x, ask(*TO_ATTEST[1]))
-        assert values["loss evaluation.estimate"].delta == (-2.0, 1.0)  # both traced, R2 short
+        assert values["metric evaluation.estimate"].delta == (-2.0, 1.0)  # both traced, R2 short
         assert isinstance(values["decide.decision"], Permit) is permitted
     office = Office()
     play(office, [*TO_ATTEST, ATTEST])
@@ -228,7 +228,7 @@ def test_the_measurement_actuates_y_over_every_case():
     r = run(bound, X0, [m if isinstance(m, dict) else ask(*m) for m in moves], **BASE)
     assert r.trajectory[1]["held"].y == ((2.0, 0.0), 0)  # nothing evidenced: both untraced
     assert r.trajectory[6]["held"].y == ((0.0, 1.0), 5)
-    assert decision(r.outputs[5]).losses.within == (True, False)  # against ε = (0, 0.5)
+    assert decision(r.outputs[5]).metrics.within == (True, False)  # against ε = (0, 0.5)
     assert r.trajectory[-1]["held"].y == ((1.0, 1.0), 7)  # R1's evidence outdated, and not counted
     assert r.trajectory[-1]["world"] == r.trajectory[-2]["world"]
     kinds = [(z.env.kind, z.env.provenance) for z in office.store if z.env.kind == "measurement"]
@@ -289,7 +289,7 @@ def test_a_fill_of_the_wrong_tier_or_against_the_null_couplings_is_refused():
 
 @pytest.mark.parametrize(
     ("block", "out"),
-    [("state check", {"verdict": "permit"}), ("loss inputs", {"questions": [0]})],
+    [("state check", {"verdict": "permit"}), ("measure inputs", {"questions": [0]})],
 )
 def test_a_fill_giving_a_value_of_the_wrong_type_is_refused_at_its_port(block, out):
     f = Trace().filling()

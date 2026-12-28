@@ -93,7 +93,7 @@ def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
         ("c1", "signature"): "S. O. L.",
     }
     assert r.trajectory[-1]["held"].y == ((0.0, 5.0), 5)
-    assert decision(r.outputs[5]).losses.within == (True, False)  # against ε = (0, 0)
+    assert decision(r.outputs[5]).metrics.within == (True, False)  # against ε = (0, 0)
     assert [x["held"].n for x in r.trajectory] == list(range(8))
     assert all(upsilon(a["world"], b["world"]) for a, b in zip(r.trajectory, r.trajectory[1:]))
     empty = play(Office(), [("rae", "open", "c1", {"request": ""})])  # Aff_S keeps writes in Υ_D
@@ -112,7 +112,7 @@ def test_the_signer_may_sign_only_at_the_signing_stage():
     assert refusals(loose.outputs[-1]) == (process,)  # stage-free: only the process refuses
 
 
-def test_a_loss_reading_positions_changes_as_the_case_moves():
+def test_a_metric_reading_positions_changes_as_the_case_moves():
     moves = [
         TAKE_READING,
         TO_SIGNING[0],
@@ -132,11 +132,11 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     office = Office()
     r = play(office, [*TO_SIGNING, TAKE_READING])
     out, before, after = r.outputs[-1]["reply.result"], r.trajectory[-2], r.trajectory[-1]
-    assert isinstance(out.decision, Permit) and out.decision.losses.values == (1.0, 5.0)
+    assert isinstance(out.decision, Permit) and out.decision.metrics.values == (1.0, 5.0)
     assert out.move_result.kind == "actuated" and out.move_result.written == ()
     assert after["held"].y == ((1.0, 5.0), 4) and before["held"].y is None
     assert after["world"] == before["world"] and after["held"].sigma == before["held"].sigma
-    assert out.decision.losses.within == (False, False)
+    assert out.decision.metrics.within == (False, False)
     assert out.decision.reads["tokens"][("c2", "draft")] == 0  # an absent record, read as token 0
     [z] = [z for z in office.store if z.env.kind == "measurement"]
     assert z.env.case is None and z.env.n == 4 and z.payload["y"] == ((1.0, 5.0), 4)
@@ -148,7 +148,7 @@ def test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus():
     assert stale.trajectory[-1]["held"].y is None
 
 
-def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero():
+def test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero():
     r = play(Office(), [*TO_SIGNING, SEND, TAKE_READING, SEND, SIGN, TAKE_READING, SEND])
     undetermined = ("state check", ("cannot be determined",), ("measured_complete",))
     assert refusals(r.outputs[4]) == (undetermined,)  # nothing measured yet
@@ -178,11 +178,11 @@ def test_the_inform_only_estimate_is_logged_as_justification_and_never_written()
     assert logged[4] == estimate and all(logged[n] for n in (2, 3, 4))  # write, finish, sign
     assert logged[1] is None  # submit has no rule, so no estimate
     assert estimates(office, 3)[0].delta == (0.0, -1.0)  # finish's x̃ moves the case by τ_a
-    assert decision(r.outputs[-1]).losses is None and r.trajectory[-1]["held"].y is None
+    assert decision(r.outputs[-1]).metrics is None and r.trajectory[-1]["held"].y is None
     assert "Estimated" not in repr(r.trajectory)  # never written to X
 
 
-def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss():
+def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric():
     office = Office()
     shorter = ("dov", "write", "c1", {"draft": {"purpose": "Why"}})
     r = play(office, [*TO_SIGNING[:3], shorter])
@@ -218,7 +218,7 @@ def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
     negative = Office(measures=(lambda cases: -3, lambda cases: 0))
     r = play(negative, [TAKE_READING])
     malformed = ("malformed measure output",)
-    assert refusals(r.outputs[0]) == (("loss evaluation", malformed, ("missing parts",)),)
+    assert refusals(r.outputs[0]) == (("metric evaluation", malformed, ("missing parts",)),)
     assert r.trajectory[-1]["held"].y is None  # no y outside the non-negative reals
     unreadable = Office(measures=(lambda cases: 0, lambda cases: "n/a"))
     r = play(unreadable, TO_SIGNING[:3])
@@ -284,7 +284,7 @@ def test_a_fill_of_the_wrong_tier_is_refused():
     ("block", "out"),
     [
         ("role assignment", {"roles": ["signer"]}),
-        ("loss evaluation", {"estimate": [0.0], "losses": None}),
+        ("metric evaluation", {"estimate": [0.0], "metrics": None}),
     ],
 )
 def test_a_fill_giving_a_value_of_the_wrong_type_is_refused_at_its_port(block, out):

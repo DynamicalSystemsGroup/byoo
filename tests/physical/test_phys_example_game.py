@@ -3,7 +3,7 @@
 ``logical.examples.game`` grants ``worker`` and ``reviewer`` different actions (C-K1): each role's listing shows
 exactly the live knobs of its seat, and the other's actions are refused it. Three cases at three stages run in
 one run bound over an emulated world and each moves alone (R-3). The directional rule with its weights refuses a write that raises
-the weighted loss.
+the weighted metric.
 """
 
 from __future__ import annotations
@@ -83,17 +83,21 @@ def test_three_cases_at_three_stages_move_one_at_a_time_in_one_run():
 
 
 @kit.covers("part_metric", "c_k3", "c_k4", "kind_write", "emulated_bound")
-def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss_and_permits_one_that_lowers_it():
+def test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric_and_permits_one_that_lowers_it():
     run = floor()
     before = run.world.snapshot()
     worse = run.resolve(
         "ana", "fix", "c2", {"defects": 5}
-    )  # c2 has one: five defects raise the loss
+    )  # c2 has one: five defects raise the metric
     assert kit.refusals(worse) == (("rule check", ("improvement rule broken",), ("fix",)),)
     nu = lg.LAMBDA
-    delta = worse["loss evaluation.estimate"].delta
-    assert sum(n * d for n, d in zip(nu, delta, strict=True)) > 0  # the weighted loss the rule read
+    delta = worse["metric evaluation.estimate"].delta
+    assert (
+        sum(n * d for n, d in zip(nu, delta, strict=True)) > 0
+    )  # the weighted metric the rule read
     assert run.world.snapshot() == before and kit.actuated(worse) is None
     better = run.resolve("ana", "fix", "c2", {"defects": 0})  # none lowers it
-    assert sum(n * d for n, d in zip(nu, better["loss evaluation.estimate"].delta, strict=True)) < 0
+    assert (
+        sum(n * d for n, d in zip(nu, better["metric evaluation.estimate"].delta, strict=True)) < 0
+    )
     assert kit.actuated(better) == "actuated" and run.world.values()[("c2", "defects")] == 0

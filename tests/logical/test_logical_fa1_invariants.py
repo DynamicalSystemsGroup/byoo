@@ -6,7 +6,7 @@ runs listing evaluation, so a granted read returns its rows with the values of R
 alone null-fills ``reply.listing`` (I-5). The class is the letters example (``logical.examples.letters``) with a
 read added by ``dataclasses.replace``: ``view`` (afforded at every stage a case has) and ``overview`` (no case).
 The tests of T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9 (executes) are WP14d-U8b's,
-added at the end of this file; the game's execute tests are in ``test_logical_fa1_expected_loss.py``.
+added at the end of this file; the game's execute tests are in ``test_logical_fa1_expected_metric.py``.
 """
 
 from __future__ import annotations
@@ -432,7 +432,7 @@ def test_logical_fa1_a_class_declaring_no_read_returns_the_plain_reply_on_every_
 
 
 # Executes (WP14d-U8b): T-1 to T-4, T-6, the execute half of T-7 and the considering half of T-9.
-# The class is letters with ``consider`` (the expected-loss execute) and ``peek``, an execute of no case whose process
+# The class is letters with ``consider`` (the expected-metric execute) and ``peek``, an execute of no case whose process
 # hook the instance binds.
 
 CONSIDER_GRANTS = frozenset(
@@ -630,11 +630,11 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_check()
         # the result is in hand, and says what the rule will: Delta is positive either way
         assert processed_of_resolution(shown).answers[0].value.delta[0] > 0
         assert then["rule check.verdict"] == alone["rule check.verdict"]
-        assert then["loss evaluation.estimate"] == alone["loss evaluation.estimate"]
+        assert then["metric evaluation.estimate"] == alone["metric evaluation.estimate"]
 
 
 def processed_of_resolution(values):
-    return values["loss evaluation.processed"]
+    return values["metric evaluation.processed"]
 
 
 # T-4

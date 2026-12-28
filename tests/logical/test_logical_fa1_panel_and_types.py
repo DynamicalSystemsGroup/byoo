@@ -206,25 +206,27 @@ def test_logical_fa1_w54_and_w55_exist_exactly_with_an_execute():
     assert {"C-K3", "C-K4"} <= with_execute.filling.off
     blocks = {b.name for b in with_execute.reduce().blocks}
     assert {
-        "loss inputs",
+        "measure inputs",
         "oracle calls",
-        "loss evaluation",
+        "metric evaluation",
     } <= blocks  # filled by the hooks, not folded
     assert with_execute.filling.folded == {"role assignment", "role check", "rule check"}
     assert decl.metric is None and decl.has_executes
     _, without = desk_with(False)
     assert present(without) == set()  # the minimal class: no W-25, W-26, W-54, W-55
-    assert not {"loss inputs", "oracle calls", "loss evaluation"} & {
+    assert not {"measure inputs", "oracle calls", "metric evaluation"} & {
         b.name for b in without.reduce().blocks
     }
-    assert without.filling.folded == {"loss inputs", "loss evaluation", "role assignment", "role check", "rule check"}  # fmt: skip
+    assert without.filling.folded == {"measure inputs", "metric evaluation", "role assignment", "role check", "rule check"}  # fmt: skip
 
 
 def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
     decl = replace(game_ex.work_queue(), actions=(*game_ex.work_queue().actions, oracles.consider(at=(None,))))  # fmt: skip
     binding = components.board(decl, sensors=lambda i: {}, actuators=lambda i: {}, custodian=components.Custodian(lambda i: {}))  # fmt: skip
     assert present(binding) == set(WIRES)
-    assert binding.filling.nulls == frozenset({"ledger rules"})  # the loss blocks are filled
+    assert binding.filling.nulls == frozenset(
+        {"ledger rules"}
+    )  # the measure and metric blocks are filled
     assert binding.filling.folded == frozenset() and decl.metric is not None
 
 
@@ -235,7 +237,7 @@ def test_logical_fa1_a_class_with_no_execute_carries_no_result_on_w54_or_w55():
     ev, x = Evaluator(binding, **BASE), game_fx.x0()
     for who, action, case in (("ana", "take", "c1"), ("cy", "a_y", None), ("ana", "submit", "c1")):
         x, v = ev.resolve(x, game_fx.ask(who, Act(action, case)))
-        assert v["loss evaluation.processed"] is None
+        assert v["metric evaluation.processed"] is None
         assert getattr(v["reply.result"], "processed", None) is None
 
 
@@ -249,7 +251,7 @@ def desk_game_floor():
 def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check():
     assert resolution.Processed.tier is Tier.ABSTRACT and resolution.Listing.tier is Tier.ABSTRACT
     assert resolution.OracleInputs.tier is byoo.MeasureInputs.tier is Tier.ABSTRACT
-    assert resolution.OracleOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
+    assert resolution.OracleOutput.tier is byoo.Measures.tier is Tier.CONCRETE
     assert resolution.ReplyResult.tier is byoo.Result.tier is Tier.ABSTRACT
     for b in resolution.BLOCKS:  # a block uses no type of a tier farther out than its own
         for p in (*b.inputs, *b.outputs):
@@ -257,22 +259,25 @@ def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_chec
     by = {b.name: b for b in resolution.BLOCKS}
     assert by["reply"].tier is Tier.ABSTRACT
     assert {p.type for p in by["reply"].inputs} >= {resolution.Processed, resolution.Listing}
-    assert by["loss evaluation"].tier is Tier.CONCRETE
+    assert by["metric evaluation"].tier is Tier.CONCRETE
     assert by["oracle calls"].tier is Tier.BOUND
 
 
 def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_interpret_concrete_process_bound():
     act = oracles.consider(at=(None,))
     assert isinstance(act.hooks, Hooks) and callable(act.hooks.scope) and callable(act.hooks.interpret)  # fmt: skip
-    # scope is computed by loss inputs and interpret by loss evaluation: concrete blocks; process is oracle calls
+    # scope is computed by measure inputs and interpret by metric evaluation: concrete blocks; process is oracle calls
     entries = board_of.BOARD
-    assert (entries["loss inputs"].tier, entries["loss evaluation"].tier) == (
+    assert (entries["measure inputs"].tier, entries["metric evaluation"].tier) == (
         "concrete",
         "concrete",
     )
     assert entries["oracle calls"].tier == "bound"
     by = {b.name: b for b in resolution.BLOCKS}
-    assert (by["loss inputs"].tier, by["loss evaluation"].tier) == (Tier.CONCRETE, Tier.CONCRETE)
+    assert (by["measure inputs"].tier, by["metric evaluation"].tier) == (
+        Tier.CONCRETE,
+        Tier.CONCRETE,
+    )
     assert by["oracle calls"].tier is Tier.BOUND  # the process hook: the instance's oracle
     # and the latency is part of the declaration, one of two
     assert oracles.consider(at=(None,), latency="later").hooks.latency == "later"
@@ -289,4 +294,4 @@ def test_logical_fa1_an_executes_hooks_are_declared_by_tier_when_scope_and_inter
             "disturbance input": {"disturbance": Shock()},
         },
     )
-    assert v["loss evaluation.processed"].answers[0].value == "seen"
+    assert v["metric evaluation.processed"].answers[0].value == "seen"

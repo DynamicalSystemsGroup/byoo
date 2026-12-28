@@ -45,6 +45,12 @@ def table_rows(head: str) -> list[str]:
     return rows
 
 
+def table_head(head: str) -> str:
+    """The whole header line of the record's table whose header starts with ``head``."""
+    lines = RECORD.read_text(encoding="utf-8").splitlines()
+    return next(s for s in lines if s.startswith(head))
+
+
 def with_rel(decl: GameDeclaration, name: str, rel: frozenset[str] | None) -> GameDeclaration:
     return replace(
         decl, actions=tuple(replace(a, rel=rel) if a.name == name else a for a in decl.actions)
@@ -63,6 +69,12 @@ def test_the_generated_seat_tables_equal_the_records_tables_for_the_five_example
     assert rows == table_rows("| Example | Role | Position")
     assert measure == table_rows("| Example | Role | Measurement panel")
     assert (len(rows), len(measure)) == (25, 7)
+
+
+def test_the_generated_tables_headers_equal_the_records_headers_cell_by_cell():
+    """The header line of each table, every cell, is the record's: the data rows are not all that is compared."""
+    assert table_head("| Example | Role | Position") == seats.SEAT_HEAD
+    assert table_head("| Example | Role | Measurement panel") == seats.MEASURE_HEAD
 
 
 def test_the_seat_table_is_markdown_with_a_header_and_is_deterministic():
@@ -148,7 +160,7 @@ def test_the_view_reads_the_class_alone():
 
 
 def declared_names(decl: GameDeclaration) -> set[str]:
-    """K: what the class's conditions, scopes, parameters and losses name."""
+    """K: what the class's conditions, scopes, parameters and metrics name."""
     k = {v for c in decl.conditions for v in c.reads} | {v for s in decl.scope.values() for v in s}
     k |= {p for a in decl.actions for p in a.params if p != "candidates"}
     k |= {v for a in decl.actions for v in decl.phi_reads(a)}

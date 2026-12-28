@@ -4,7 +4,7 @@ The functional example (:mod:`functional.examples.eligibility`) hand-writes a bo
 Here the class declares the same domain and process and nothing else: the four actions with their parameters
 (``amend``'s draft in X_draft), where they are afforded by stage and status, what they write (``release`` by
 the systems' delta) and their guards; the stages' write scopes; the position map tau; the two named conditions;
-the empty role policy with its grants; the one loss and its acceptable range; the rule on ``amend``; E_P's one kind.
+the empty role policy with its grants; the one metric and its acceptable range; the rule on ``amend``; E_P's one kind.
 No ledger part is declared, so none is built. The instance's slots (authority, adapters, systems, measure,
 store) are the functional example's :class:`~functional.examples.eligibility.Board`, which are bound slots.
 """
@@ -26,8 +26,8 @@ from logical.declarations import (
     Condition,
     EventKind,
     GameDeclaration,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
     as_real,
@@ -41,11 +41,11 @@ ACTIONS = ("amend", "submit", "review", "release")
 GRANTS = frozenset(("none", name, "*") for name in (*ACTIONS, A_Y))
 """Gamma under the empty role policy: none, granted every name at every stage."""
 RULES = {"amend": "elementwise"}
-"""rule (C-K4) by action: no amendment may raise the loss."""
+"""rule (C-K4) by action: no amendment may raise the metric."""
 FORMS = {"elementwise", "inform only"}
 """The rule forms this class supports."""
 ACCEPTABLE_RANGE = 0.0
-"""The acceptable range epsilon of the one loss."""
+"""The acceptable range epsilon of the one metric."""
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
@@ -129,8 +129,12 @@ def eligibility(rules: Mapping[str, str] | None = None) -> GameDeclaration:
             Condition("within_acceptable_range", within_acceptable_range, y=True),
         ),
         roles=Roles(None, GRANTS),
-        metric=Metric(
-            (Loss("unexpected changes", ("draft", "released", "cases"), as_real, ACCEPTABLE_RANGE),)
+        metric=Metrics(
+            (
+                Metric(
+                    "unexpected changes", ("draft", "released", "cases"), as_real, ACCEPTABLE_RANGE
+                ),
+            )
         ),
         events=(EventKind("stage entered", stage=True, fields=("stage",)),),
     )

@@ -8,7 +8,7 @@ strategies close it in the analysis and in the examples' runs. It is kept apart 
 blocks (:data:`LOOP_BLOCKS`) and the wires CL-1 to CL-4 (:data:`LOOP`).
 
 Indices are relative. An arc's ``lag`` is how many slices before its target's its source lies, and a
-node's ``lead`` how far its block's index is from its slice: N-27's block is the loss evaluation of the
+node's ``lead`` how far its block's index is from its slice: N-27's block is the metric evaluation of the
 next slice, and N-1's the initial condition, which sits before index 0 and stands, in slice 0, for
 N-20 and N-21 of the slice before.
 """
@@ -77,7 +77,7 @@ class Node:
     ports : tuple of str
         The block's output ports that carry the node.
     plate : str or None
-        ``"actor"`` or ``"loss"`` for a node repeated over a plate.
+        ``"actor"`` or ``"metric"`` for a node repeated over a plate.
     first_slice_only : bool
         True for N-1, which is in slice 0 alone.
     lead : int
@@ -158,7 +158,7 @@ class Link:
 
 
 D, C, U = Kind.DETERMINISTIC, Kind.CHANCE, Kind.UTILITY
-LE = "loss evaluation"
+LE = "metric evaluation"
 
 NODES: Mapping[str, Node] = MappingProxyType({
     "N-1": Node(r"$x_0$, the initial state", C, "initial condition", ("world", "held"),
@@ -180,10 +180,10 @@ NODES: Mapping[str, Node] = MappingProxyType({
                  ("positions", "observation", "last", "afforded", "reports")),
     "N-11": Node("the role verdict", D, "role check", ("verdict",)),
     "N-12": Node(r"the first stage's verdict, with $\mathrm{Warn}$", D, "state check", ("verdict",)),
-    "N-13": Node("the measure questions", D, "loss inputs", ("questions",)),
+    "N-13": Node("the measure questions", D, "measure inputs", ("questions",)),
     "N-14": Node("the raw measure outputs", D, "oracle calls", ("raw",)),
     "N-15": Node(r"the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$", D, LE, ("estimate",)),
-    "N-16": Node(r"the losses $L(\hat x_n)$, for the measurement", D, LE, ("losses",)),
+    "N-16": Node(r"the metrics $L(\hat x_n)$, for the measurement", D, LE, ("metrics",)),
     "N-17": Node("the rule verdict", D, "rule check", ("verdict",)),
     "N-18": Node(r"$d_n$", D, "decide", ("decision",)),
     "N-19": Node(r"$o_n$", D, "actuate", ("move_result",)),
@@ -194,7 +194,7 @@ NODES: Mapping[str, Node] = MappingProxyType({
     "N-24": Node("the log payloads", D, "ledger rules", ("payloads",)),
     "N-25": Node(r"the log entries $z_e$", D, "ledger pipeline", ("entries",)),
     "N-26": Node("the result", D, "reply", ("result",)),
-    "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("losses",), "loss", lead=1),
+    "N-27": Node(r"$L_i(\mathrm{ex}(x_{n+1}))$", U, LE, ("metrics",), "metric", lead=1),
 })  # fmt: skip
 """The 27 nodes of section 5.1, by id: N-2 to N-27 in every slice, N-1 in slice 0 only."""
 
@@ -281,7 +281,7 @@ WIRING: Mapping[str, Link] = MappingProxyType(
 
 
 READS: Mapping[str, str] = MappingProxyType({"world": "observation", "held": "positions"})
-"""The losses' reads (section 5.3): ξ, carried on ``world``, through observation's port ``observation``,
+"""The metrics' reads (section 5.3): ξ, carried on ``world``, through observation's port ``observation``,
 and σ, carried on ``held``, through its port ``positions``."""
 
 
@@ -300,7 +300,7 @@ def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> se
     """The chains section 5.3 admits for an arc whose target's block lies in another slice.
 
     A chain carries the source's variable into observation, leaves observation by the port through which
-    the losses read that variable (:data:`READS`), runs straight into loss inputs and goes on from
+    the metrics read that variable (:data:`READS`), runs straight into measure inputs and goes on from
     there to the target's block. Only N-27's arcs from N-20 and N-21 have one.
 
     Parameters
@@ -315,14 +315,14 @@ def chains(source: Node, target: Node, links: Mapping[str, Link] = WIRING) -> se
     set of tuple of str
         Each admitted chain, its wires' ids in order.
     """
-    tails = _routes("loss inputs", target.block, links)
+    tails = _routes("measure inputs", target.block, links)
     return {
         (w, v, *tail)
         for w, x in links.items()
         if x.source == source.block and x.source_port in source.ports and x.target == "observation"
         and x.source_port in READS
         for v, y in links.items()
-        if (y.source, y.source_port, y.target) == ("observation", READS[x.source_port], "loss inputs")
+        if (y.source, y.source_port, y.target) == ("observation", READS[x.source_port], "measure inputs")
         for tail in tails
     }  # fmt: skip
 
@@ -431,7 +431,7 @@ def _back(k: int, lag: Lag) -> list[int]:
 
 
 def unroll(
-    arcs: Iterable[Arc], slices: int, actors: int, losses: int, nodes: Mapping[str, Node] = NODES
+    arcs: Iterable[Arc], slices: int, actors: int, metrics: int, nodes: Mapping[str, Node] = NODES
 ) -> dict[Instance, set[Instance]]:
     """Unroll the diagram over slices and plates.
 
@@ -442,8 +442,8 @@ def unroll(
     ----------
     arcs : iterable of Arc
         The arc templates.
-    slices, actors, losses : int
-        The number of slices, and the sizes of the actor and loss plates.
+    slices, actors, metrics : int
+        The number of slices, and the sizes of the actor and metric plates.
     nodes : mapping of str to Node
         The nodes, by id.
 
@@ -452,7 +452,7 @@ def unroll(
     dict
         Each unrolled node ``(node, slice, member)`` with the set of its parents.
     """
-    size = {"actor": actors, "loss": losses, None: 1}
+    size = {"actor": actors, "metric": metrics, None: 1}
 
     def members(n: str) -> list[int | None]:
         plate = nodes[n].plate

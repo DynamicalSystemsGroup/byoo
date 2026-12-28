@@ -22,9 +22,9 @@ flowchart TD
         observation[observation]:::policy
         role_check[role check]:::policy
         state_check[state check]:::policy
-        loss_inputs[loss inputs]:::policy
+        measure_inputs[measure inputs]:::policy
         oracle_calls[oracle calls]:::policy
-        loss_evaluation[loss evaluation]:::policy
+        metric_evaluation[metric evaluation]:::policy
         rule_check[rule check]:::policy
         decide[decide]:::policy
     end
@@ -43,7 +43,7 @@ flowchart TD
     request --> intake
     intake --> decide
     intake --> identify
-    intake --> loss_inputs
+    intake --> measure_inputs
     intake --> observation
     intake --> role_check
     intake --> rule_check
@@ -55,19 +55,19 @@ flowchart TD
     role_assignment --> raise_events
     role_assignment --> role_check
     observation --> ledger_rules
-    observation --> loss_inputs
+    observation --> measure_inputs
     observation --> raise_events
     observation --> role_check
     observation --> state_check
     role_check --> decide
     state_check --> decide
-    state_check --> loss_inputs
-    loss_inputs --> oracle_calls
-    oracle_calls --> loss_evaluation
-    loss_evaluation --> decide
-    loss_evaluation --> raise_events
-    loss_evaluation --> reply
-    loss_evaluation --> rule_check
+    state_check --> measure_inputs
+    measure_inputs --> oracle_calls
+    oracle_calls --> metric_evaluation
+    metric_evaluation --> decide
+    metric_evaluation --> raise_events
+    metric_evaluation --> reply
+    metric_evaluation --> rule_check
     rule_check --> decide
     decide --> actuate
     decide --> advance

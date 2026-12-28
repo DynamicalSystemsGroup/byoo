@@ -8,9 +8,9 @@ flowchart LR
     b5["observation<br/>Policy · bound"]
     b6["role check<br/>Policy · concrete"]
     b7["state check<br/>Policy · concrete"]
-    b8["loss inputs<br/>Policy · concrete"]
+    b8["measure inputs<br/>Policy · concrete"]
     b9["oracle calls<br/>Policy · bound"]
-    b10["loss evaluation<br/>Policy · concrete"]
+    b10["metric evaluation<br/>Policy · concrete"]
     b11["rule check<br/>Policy · concrete"]
     b12["decide<br/>Policy · abstract"]
     b13[["actuate<br/>Mechanism · bound"]]
@@ -47,9 +47,9 @@ flowchart LR
     b5 -- "positions → positions: Positions" --> b8
     b5 -- "observation → observation: Observation" --> b8
     b8 -- "questions → questions: MeasureInputs" --> b9
-    b9 -- "raw → raw: RawLosses" --> b10
+    b9 -- "raw → raw: Measures" --> b10
     b10 -- "estimate → estimate: Estimate" --> b11
-    b10 -- "losses → losses: Losses" --> b12
+    b10 -- "metrics → metrics: MetricVector" --> b12
     b10 -- "estimate → estimate: Estimate" --> b15
     b11 -- "verdict → rule: Verdict" --> b12
     b12 -- "decision → decision: Decision" --> b13

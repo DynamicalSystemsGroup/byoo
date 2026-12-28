@@ -2,9 +2,9 @@
 
 :func:`board` takes a :class:`~logical.declarations.GameDeclaration` and the bound slots' fillings and returns
 the binding, so that a class wires nothing. Seven blocks are components (intake, role assignment, role
-check, loss inputs, rule check, raise events, ledger rules); three are policy slots whose body here is
+check, measure inputs, rule check, raise events, ledger rules); three are policy slots whose body here is
 the base's fixed glue around the class's content (state check over the named conditions, advance over
-tau, loss evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
+tau, metric evaluation over cond_i). A null part takes the null filling of ``minimal`` (spec 4.8).
 """
 
 from __future__ import annotations
@@ -114,7 +114,7 @@ BASE = {
 
 
 class Raw(NamedTuple):
-    """RawLosses: each measure's output on the belief and, for an estimate, on the as-if belief; the reads."""
+    """Measures: each measure's output on the belief and, for an estimate, on the as-if belief; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -125,7 +125,7 @@ def oracle_calls(
     measures: tuple[Callable[[Mapping], object], ...],
     processes: Mapping[str, Callable[[oracles.Scoped], tuple]] | None = None,
 ) -> Fill:
-    """The oracle calls' filling: measures ell_i, each on its loss's input values, and the execute's process hooks.
+    """The oracle calls' filling: measures ell_i, each on its metric's input values, and the execute's process hooks.
 
     ``processes`` is the instance's process hook of each execute, by its name: ``Scoped`` to one output per item
     (the hosted oracle, FA-1 item 3). An execute with none runs the metric's measures on each item.
@@ -248,7 +248,7 @@ def state_check(d: GameDeclaration) -> Fill:
     return fill
 
 
-def loss_inputs(d: GameDeclaration) -> Fill:
+def measure_inputs(d: GameDeclaration) -> Fill:
     """beta_i on the belief and, for a rule's action, on the as-if belief (tau_a and the declared values).
 
     For an execute it is the scope hook's: what the oracle is given (FA-1 item 3), computed after the first
@@ -270,26 +270,26 @@ def loss_inputs(d: GameDeclaration) -> Fill:
     return fill
 
 
-def loss_evaluation(d: GameDeclaration) -> Fill:
-    """cond_i and epsilon: the measurement L(x) with each loss against its acceptable range, or the estimate and its delta.
+def metric_evaluation(d: GameDeclaration) -> Fill:
+    """cond_i and epsilon: the measurement L(x) with each metric against its acceptable range, or the estimate and its delta.
 
     For an execute it is the interpret hook's: the output in context, as ``processed`` (W-54, W-55), and neither
-    ``estimate`` nor ``losses`` (I-1: an oracle result is neither the rule's estimate nor a measurement).
+    ``estimate`` nor ``metrics`` (I-1: an oracle result is neither the rule's estimate nor a measurement).
     """
-    eps = tuple(loss.eps for loss in d.metric.losses) if d.metric else ()
+    eps = tuple(metric.eps for metric in d.metric.metrics) if d.metric else ()
 
     def fill(i: Mapping) -> dict:
-        none = {"estimate": None, "losses": None, "processed": None}
+        none = {"estimate": None, "metrics": None, "processed": None}
         if (raw := i["raw"]) is None:
             return none
         if isinstance(raw, oracles.OracleRaw):
             return none | {"processed": d.action(raw.action).hooks.interpret(d, raw)}
-        now = oracles.losses_of(d, raw.now)
-        if raw.as_if is None:  # the measurement: L(x), or the refusal, on losses
+        now = oracles.metrics_of(d, raw.now)
+        if raw.as_if is None:  # the measurement: L(x), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
-                return none | {"losses": now}
+                return none | {"metrics": now}
             within = tuple(v <= e for v, e in zip(now, eps, strict=True))
-            return none | {"losses": ex.Measurement(now, within, raw.reads)}
+            return none | {"metrics": ex.Measurement(now, within, raw.reads)}
         return none | {"estimate": oracles.estimate(d, raw.now, raw.as_if, raw.reads)}
 
     return fill
@@ -322,7 +322,7 @@ def advance(d: GameDeclaration) -> Fill:
         if isinstance(dec, ex.Permit) and o is not None and o.kind in ACTUATED:
             u = dec.proposal
             if u.action == A_Y:
-                y = (dec.losses.values, held.n)  # y+ = (L(x), n)
+                y = (dec.metrics.values, held.n)  # y+ = (L(x), n)
             elif d.action(u.action).kind == "write":  # a read or an execute moves no case (I-2)
                 sigma[u.case] = d.tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}  # n counts the actions processed
@@ -425,11 +425,9 @@ def filling(d: GameDeclaration) -> Filling:
     }
     fills |= {"advance": advance(d), "raise events": raise_events(d), "ledger rules": None}
     fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
+    fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit")}
-    hooked = (
-        d.has_executes
-    )  # with an execute the loss blocks are filled by the hooks, not null-filled (FR-12)
+    hooked = d.has_executes  # with an execute the measure and metric blocks are filled by the hooks, not null-filled (FR-12)
     null = [
         p
         for p, part in (("role", d.roles), ("metric", d.metric), ("ledger", d.ledger))
@@ -443,7 +441,7 @@ def filling(d: GameDeclaration) -> Filling:
     if d.roles:
         fills |= {"role assignment": role_assignment(d), "role check": role_check(d)}
     if d.metric or hooked:
-        fills |= {"loss inputs": loss_inputs(d), "loss evaluation": loss_evaluation(d)}
+        fills |= {"measure inputs": measure_inputs(d), "metric evaluation": metric_evaluation(d)}
     if d.metric:
         fills |= {"rule check": rule_check(d)}
     if d.ledger is not None:

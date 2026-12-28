@@ -66,8 +66,8 @@ class Hooks:
 
     *when* is the action's own ``at``, ``guards`` and grants (the existing checks). ``scope`` is
     ``(decl, context) -> Scoped``: what the oracle is given, from the domain and the process state
-    (:class:`logical.oracles.Context`), read through loss inputs. ``interpret`` is
-    ``(decl, raw) -> Processed result``: the oracle's output in that context, computed by loss evaluation.
+    (:class:`logical.oracles.Context`), read through measure inputs. ``interpret`` is
+    ``(decl, raw) -> Processed result``: the oracle's output in that context, computed by metric evaluation.
     *process*, the oracle call, is bound: the instance's oracles (:func:`logical.components.oracle_calls`).
 
     ``latency`` is ``"immediate"``, or ``"later"`` for a long-running oracle, which holds its job in the
@@ -157,8 +157,8 @@ class Roles:
 
 
 @dataclass(frozen=True)
-class Loss:
-    """A loss: its input names beta_i (variables of the cases, or ``"σ"`` for positions), cond_i, epsilon_i."""
+class Metric:
+    """A metric: its input names beta_i (variables of the cases, or ``"σ"`` for positions), cond_i, epsilon_i."""
 
     name: str
     beta: tuple[str, ...]
@@ -167,20 +167,20 @@ class Loss:
 
 
 @dataclass(frozen=True)
-class Metric:
-    """The metric part: its losses. A rule is each action's; the measurement a_y exists with the part."""
+class Metrics:
+    """The metric part: its metrics. A rule is each action's; the measurement a_y exists with the part."""
 
-    losses: tuple[Loss, ...]
+    metrics: tuple[Metric, ...]
 
     @property
     def reads_sigma(self) -> bool:
-        """Whether C-K4's binding is present: some loss reads the positions."""
-        return any("σ" in loss.beta for loss in self.losses)
+        """Whether C-K4's binding is present: some metric reads the positions."""
+        return any("σ" in metric.beta for metric in self.metrics)
 
     @property
     def variables(self) -> tuple[str, ...]:
-        """The variables the losses bind (C-K3), sorted."""
-        return tuple(sorted({k for loss in self.losses for k in loss.beta if k != "σ"}))
+        """The variables the metrics bind (C-K3), sorted."""
+        return tuple(sorted({k for metric in self.metrics for k in metric.beta if k != "σ"}))
 
 
 @dataclass(frozen=True)
@@ -276,7 +276,7 @@ class GameDeclaration:
     scope: Mapping[str, Collection[str]] = field(default_factory=dict)
     conditions: tuple[Condition, ...] = ()
     roles: Roles | None = None
-    metric: Metric | None = None
+    metric: Metrics | None = None
     ledger: tuple[LogRule, ...] | None = None
     events: tuple[EventKind, ...] = ()
     off: tuple[str, ...] = ()
@@ -370,7 +370,7 @@ class GameDeclaration:
 
     @property
     def has_executes(self) -> bool:
-        """Whether the class declares an execute action: the loss blocks are then filled by the hooks (FR-12)."""
+        """Whether the class declares an execute action: the measure and metric blocks are then filled by the hooks (FR-12)."""
         return any(a.kind == "execute" for a in self.actions)
 
     @property
@@ -427,7 +427,7 @@ class GameDeclaration:
     def reads(
         self, action: str | None = None, params: Mapping[str, object] | None = None
     ) -> set[str]:
-        """The variables a sensor reads: K_phi (all actions' for None), the losses' for a rule's action, and
+        """The variables a sensor reads: K_phi (all actions' for None), the metrics' for a rule's action, and
         the variables the log rules read from the observation for the events the action can raise (C-K6).
 
         ``params`` make Wr exact for a variable-triggered event; without them it is read when not fixed.
@@ -456,23 +456,23 @@ class GameDeclaration:
         """The records ``(case, variable)`` a sensor reads for a proposal, sorted.
 
         The variables of K_phi and of the log rules' observation (C-K6) are read on the proposal's case;
-        the losses' variables, for the measurement and a rule's action, on every held case in ``cases``.
+        the metrics' variables, for the measurement and a rule's action, on every held case in ``cases``.
         """
         one = self.action(action)
-        loss = (
+        metric_variables = (
             set(self.metric.variables)
             if self.metric and (action == A_Y or (one and one.rule))
             else set()
         )
         if one and one.hooks and one.hooks.metric and self.metric:
-            loss |= set(self.metric.variables)
+            metric_variables |= set(self.metric.variables)
         near = set(self.phi_reads(one)) | self.scope_reads(one) if one else set()
-        near |= self._observation_variables(one, params) - loss
+        near |= self._observation_variables(one, params) - metric_variables
         near |= self.rel_reads(one) if one else set()
         near_case = (
             {(case, k) for k in near} if case is not None else set()
         )  # no case, no record of it
-        return sorted(near_case | {(c, k) for c in cases for k in loss})
+        return sorted(near_case | {(c, k) for c in cases for k in metric_variables})
 
     def writes(self, action: str, params: Mapping[str, object]) -> dict[str, object]:
         """The declared write values (for a system's effect); none with C-K2 null or for no action."""
@@ -508,7 +508,7 @@ class DeclaredReads:
     decl: GameDeclaration
 
     def reads(self, u: ex.Act, cases: Collection[str] = ()) -> list[tuple[str, str]]:
-        """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the losses'."""
+        """The records ``(case, variable)`` the proposal ``u`` reads, on ``cases`` for the metrics'."""
         return self.decl.records(u.action, u.case, u.params, cases)
 
 

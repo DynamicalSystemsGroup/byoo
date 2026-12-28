@@ -1,7 +1,7 @@
 """The placement guide's policies, each a class that fills only its named slots (WP14d-U16, D-11, R-18).
 
 Each class function below declares one common policy and nothing else: actions with their affordances, grants and
-guards, named conditions, losses with their acceptable ranges, log rules and event kinds. No class wires a block or
+guards, named conditions, metrics with their acceptable ranges, log rules and event kinds. No class wires a block or
 defines a block body; the base components compute every block from the declarations. ``notes/mission-2/logical/
 placement.md`` says where each policy goes and embeds this source; ``tests/logical/test_logical_placement.py``
 runs each class on the board over an emulated world.
@@ -20,8 +20,8 @@ from logical.declarations import (
     EventKind,
     GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
     as_real,
@@ -182,7 +182,7 @@ def corroboration() -> GameDeclaration:
 
 
 CAP = 100.0
-"""The budget: the acceptable range of the loss ``spent``."""
+"""The budget: the acceptable range of the metric ``spent``."""
 
 
 def within_budget(x: ex.Belief) -> bool | None:
@@ -191,7 +191,7 @@ def within_budget(x: ex.Belief) -> bool | None:
 
 
 def budget() -> GameDeclaration:
-    """A budget is a loss on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
+    """A budget is a metric on a consumed resource, its acceptable range the cap, and a guard that reads the measurement."""
     return GameDeclaration(
         "budget",
         (
@@ -206,12 +206,12 @@ def budget() -> GameDeclaration:
         lambda a, at, p: Pos("open"),
         {"open": {"spent"}},
         (Condition("within_budget", within_budget, y=True),),
-        metric=Metric((Loss("spent", ("spent",), as_real, eps=CAP),)),
+        metric=Metrics((Metric("spent", ("spent",), as_real, eps=CAP),)),
     )
 
 
 TARGET = 2.0
-"""The quality target: the acceptable range of the loss ``defects``."""
+"""The quality target: the acceptable range of the metric ``defects``."""
 
 
 def meets_target(x: ex.Belief) -> bool | None:
@@ -220,7 +220,7 @@ def meets_target(x: ex.Belief) -> bool | None:
 
 
 def quality() -> GameDeclaration:
-    """A quality target is a loss with its acceptable range, a gate on it, and a rule that rework does not worsen it."""
+    """A quality target is a metric with its acceptable range, a gate on it, and a rule that rework does not worsen it."""
     return GameDeclaration(
         "quality target",
         (
@@ -236,7 +236,7 @@ def quality() -> GameDeclaration:
         lambda a, at, p: Pos({"rework": "open", "ship": "shipped"}[a]),
         {"open": {"defects"}},
         (Condition("meets_target", meets_target, y=True),),
-        metric=Metric((Loss("defects", ("defects",), as_real, eps=TARGET),)),
+        metric=Metrics((Metric("defects", ("defects",), as_real, eps=TARGET),)),
     )
 
 

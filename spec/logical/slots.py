@@ -24,7 +24,7 @@ body instead of declaring what the base components compute from:
 - a function that assembles (calls ``GameDeclaration`` or ``board``) is only ever called; any other module-level
   function is only ever placed (never called, never aliased, never read through a name), as follows:
 - every module-level function either appears only as an argument of a declaration constructor (``Action``,
-  ``Condition``, ``Loss``, ``Rule``, ``EventKind``, ``GameDeclaration``, ``Metric``, ``Roles``, ``LogRule``) or of a
+  ``Condition``, ``Metric``, ``Rule``, ``EventKind``, ``GameDeclaration``, ``Metrics``, ``Roles``, ``LogRule``) or of a
   call that binds slots (``board``, ``Custodian``, ``oracle_calls``), or inside a module-level table (dict,
   tuple, list or set of names), or is an assembly function, one that itself calls ``GameDeclaration`` or ``board``.
   A function that is none of these is a block body, or a helper a block body might hide behind.
@@ -56,7 +56,16 @@ ALLOWED_NAMES = {
     "functional.base": frozenset({"Pos"}),
     "logical.declarations": frozenset(
         {"A_Y", "Action", "GameDeclaration", "Condition", "DeclaredReads", "EventKind", "LogRule"}
-        | {"Loss", "Metric", "Roles", "Rule", "SIGMA", "as_real", "declares", "with_declared_reads"}
+        | {
+            "Metric",
+            "Metrics",
+            "Roles",
+            "Rule",
+            "SIGMA",
+            "as_real",
+            "declares",
+            "with_declared_reads",
+        }
     ),
 }
 MODULE_ATTRS = {
@@ -86,11 +95,11 @@ DECLARING = frozenset(
     {
         "Action",
         "Condition",
-        "Loss",
+        "Metric",
         "Rule",
         "EventKind",
         "GameDeclaration",
-        "Metric",
+        "Metrics",
         "Roles",
         "LogRule",
     }

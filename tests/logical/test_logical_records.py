@@ -30,7 +30,7 @@ SPEC = rq.ROOT / "notes" / "mission-2" / "functional" / "spec.md"
 BOUNDARIES = LOGICAL / "boundaries.md"
 CORE = "tests/logical/test_logical_core.py::"
 INVARIANTS = "tests/logical/test_logical_fa1_invariants.py::"
-EXPECTED = "tests/logical/test_logical_fa1_expected_loss.py::"
+EXPECTED = "tests/logical/test_logical_fa1_expected_metric.py::"
 HERE = "tests/logical/test_logical_records.py::"
 INSPECTED = "by inspection:"
 
@@ -78,7 +78,7 @@ NEVER: dict[str, list[str]] = {
     "O-4": [INVARIANTS + "test_logical_fa1_cl5_carries_the_listing_of_the_actor_processed"],
     "O-5": [
         CORE
-        + "test_o5_reply_processed_is_fed_by_loss_evaluation_alone_and_decide_takes_no_processed"
+        + "test_o5_reply_processed_is_fed_by_metric_evaluation_alone_and_decide_takes_no_processed"
     ],
     "O-6": [
         CORE
@@ -136,7 +136,7 @@ NEVER: dict[str, list[str]] = {
             "and the test of the physical level is the custodian's refusal of an undeclared version"
         )
     ],
-    "K-1": [CORE + "test_k1_decide_is_fed_by_the_checks_and_the_losses_alone"],
+    "K-1": [CORE + "test_k1_decide_is_fed_by_the_checks_and_the_metrics_alone"],
     "K-2": [
         CORE
         + "test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check"

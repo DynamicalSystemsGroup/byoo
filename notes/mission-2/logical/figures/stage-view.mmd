@@ -19,9 +19,9 @@ flowchart TB
         b7{{"state check<br/>slot · policy"}}
     end
     subgraph s5 ["5 · Estimate"]
-        b8("loss inputs<br/>component")
+        b8("measure inputs<br/>component")
         b9{{"oracle calls<br/>slot · oracle<br/>boundary: custodian"}}
-        b10{{"loss evaluation<br/>slot · policy"}}
+        b10{{"metric evaluation<br/>slot · policy"}}
         b11("rule check<br/>component")
     end
     subgraph s6 ["6 · Decide"]
@@ -62,7 +62,7 @@ flowchart TB
     b8 -- "OracleInputs" --> b9
     b9 -- "OracleOutput" --> b10
     b10 -- "Estimate" --> b11
-    b10 -- "Losses" --> b12
+    b10 -- "MetricVector" --> b12
     b12 -- "Decision" --> b13
     b12 -- "Decision" --> b14
     b1 -- "Disturbance" --> b13

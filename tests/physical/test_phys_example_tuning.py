@@ -1,7 +1,7 @@
 """EX-5 (test design 5.2): the tuning rig, read, write, consider.
 
 ``logical.examples.tuning`` has one operator role holding a read (``inspect``), a write (``adjust``) and an execute
-(``consider``). The read writes nothing and moves no case; the execute returns each candidate's expected-loss result
+(``consider``). The read writes nothing and moves no case; the execute returns each candidate's expected-metric result
 and writes nothing to the domain; the rule on ``adjust`` is inform only, so it refuses nothing on the forecast, where
 the same rule declared directional refuses the worse candidate.
 """
@@ -63,7 +63,7 @@ def test_a_read_returns_what_is_held_and_writes_nothing_and_moves_no_case():
     "kind_considering",
     "emulated_bound",
 )
-def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_the_domain():
+def test_consider_returns_each_candidates_expected_metric_and_writes_nothing_to_the_domain():
     run = rig()
     world_state, held = run.world.snapshot(), run.held
     asked = candidates(5.0, 9.0)
@@ -71,7 +71,7 @@ def test_consider_returns_each_candidates_expected_loss_and_writes_nothing_to_th
     assert kit.permitted(considered) and kit.actuated(considered) == "no write"
     answers = considered["reply.result"].processed.answers
     assert [answer.act for answer in answers] == list(asked)  # one answer per candidate, in order
-    # the loss responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
+    # the metric responds to the written value (C-K3): speed shortfall and wear, as the setting moves from 2
     assert [answer.value.l_hat for answer in answers] == [(5.0, 2.5), (1.0, 8.1)]
     assert answers[0].value.delta == (-3.0, 2.1)
     assert (

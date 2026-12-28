@@ -23,7 +23,7 @@ The class, :class:`WorkQueue`, declares:
   - worker: take, fix and submit, each at its stage;
   - reviewer: approve at review;
   - ``a_y``: both roles, at every stage;
-- three losses, each cond_i the identity on the measures' counts:
+- three metrics, each cond_i the identity on the measures' counts:
   - remaining: the stages each case has still to pass (3 at queued down to 0 at done). β binds σ
     (C-K4's binding);
   - waiting: the cases at review. β binds σ (C-K4's binding);
@@ -106,7 +106,7 @@ GRANTS |= {("reviewer", "approve", "review"), ("worker", A_Y, "*"), ("reviewer",
 """Γ: grants that name a stage, None for ∅, or ``"*"`` for every stage (C-K1)."""
 MU = {"worker": frozenset({"worker"}), "reviewer": frozenset({"reviewer"})}
 """μ: claims to roles."""
-LOSSES = ("remaining", "waiting", "defects")
+METRICS = ("remaining", "waiting", "defects")
 EPS = (0, 0, 0)
 """The acceptable ranges ε (spec 2.3)."""
 LAMBDA = (2, 1, 2)
@@ -120,7 +120,7 @@ MEASURES = (
     lambda q: sum(s == "review" for s in q["stages"].values()),
     lambda q: sum(q["defects"].values()),
 )
-"""The instance's measures ℓ_i, on each loss's inputs: the stages (β to σ) or the defects (β to ξ)."""
+"""The instance's measures ℓ_i, on each metric's inputs: the stages (β to σ) or the defects (β to ξ)."""
 
 
 def _roles(claims: tuple[str, ...]) -> frozenset[str]:
@@ -178,7 +178,7 @@ class WorkQueue:
         verdict = ex.refused(found, reads=reads) if found else ex.Ruling("permit", reads=reads)
         return {"verdict": verdict}
 
-    def loss_inputs(self, i: Mapping) -> dict:
+    def measure_inputs(self, i: Mapping) -> dict:
         u, sigma, obs = i["proposal"], i["positions"], i["observation"]
         if u is None or i["after"].status != "permit" or u.action not in {*self.nu, A_Y}:
             return {"questions": None}  # W-24: no measure for a proposal the first stage refused
@@ -192,15 +192,15 @@ class WorkQueue:
         asif["defects"] = {**here["defects"], **({u.case: w["defects"]} if w else {})}
         return {"questions": ex.Questions(here, asif, reads)}
 
-    def loss_evaluation(self, i: Mapping) -> dict:
+    def metric_evaluation(self, i: Mapping) -> dict:
         if i["raw"] is None:
-            return {"estimate": None, "losses": None}
+            return {"estimate": None, "metrics": None}
         now, then, reads = i["raw"]  # cond_i is the identity on the measures' counts
         if then is None:
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": ex.Measurement(now, within, reads)}
+            return {"estimate": None, "metrics": ex.Measurement(now, within, reads)}
         delta = tuple(a - b for a, b in zip(then, now))
-        return {"estimate": ex.Estimated(then, delta, reads), "losses": None}
+        return {"estimate": ex.Estimated(then, delta, reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]
@@ -219,7 +219,7 @@ class WorkQueue:
         sigma, y = dict(held.sigma), held.y
         if isinstance(d, Permit) and o is not None and o.kind in ACTUATED:
             if d.proposal.action == A_Y:
-                y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n)
+                y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n)
             else:  # τ_a
                 stage = TAU[d.proposal.action][1]
                 sigma[d.proposal.case] = Pos(stage, status="closed" if stage == "done" else "open")
@@ -245,7 +245,10 @@ class WorkQueue:
         """The class's filling of byoo's resolution."""
         fills = {"intake": self.intake, "role assignment": self.role_assignment}
         fills |= {"role check": self.role_check, "state check": self.state_check}
-        fills |= {"loss inputs": self.loss_inputs, "loss evaluation": self.loss_evaluation}
+        fills |= {
+            "measure inputs": self.measure_inputs,
+            "metric evaluation": self.metric_evaluation,
+        }
         fills |= {"rule check": self.rule_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "ledger rules": None}
         return Filling(b.RESOLUTION, "work queue", fills, ("ledger",), ("C-K4:condition",))
@@ -443,7 +446,7 @@ def _rows(ev: Evaluator, x: Mapping, actors: tuple, checks: tuple, lowers: Calla
 
 def better_replies(quiet: Evaluator, x: Mapping, actor: str) -> list[Act]:
     """The rows of the actor's listing on ``x`` that every check permits and that lower λᵀL̂."""
-    gain = lambda _, v: potential(v["loss evaluation.estimate"].delta) < 0
+    gain = lambda _, v: potential(v["metric evaluation.estimate"].delta) < 0
     return [u for _, u in _rows(quiet, x, (actor,), (*U_ALPHA, "rule check"), gain)]
 
 
@@ -457,8 +460,8 @@ def improving(floor: Floor, x: Mapping) -> list[tuple[str, Act]]:
 
     An empty list is an admissible equilibrium; the observer is exact, so x̂ = ex(x).
     """
-    ev, j = _quiet(replace(floor, queue=replace(floor.queue, nu={}))), potential(ex_losses(x))
-    return _rows(ev, x, ACTORS, U_ALPHA, lambda nxt, _: potential(ex_losses(nxt)) < j)
+    ev, j = _quiet(replace(floor, queue=replace(floor.queue, nu={}))), potential(ex_metrics(x))
+    return _rows(ev, x, ACTORS, U_ALPHA, lambda nxt, _: potential(ex_metrics(nxt)) < j)
 
 
 Law = Callable[[Mapping], Shock]
@@ -526,12 +529,12 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
 
 
 def potential(v: tuple[float, ...]) -> float:
-    """λᵀv: J on a loss vector, or the weighted change."""
+    """λᵀv: J on a vector of metrics, or the weighted change."""
     return sum(lam * x for lam, x in zip(LAMBDA, v))
 
 
-def ex_losses(x: Mapping) -> tuple[int, ...]:
-    """L(ex(x)): the losses on the exact belief, reading ξ and σ directly; byoo never computes it."""
+def ex_metrics(x: Mapping) -> tuple[int, ...]:
+    """L(ex(x)): the metrics on the exact belief, reading ξ and σ directly; byoo never computes it."""
     q = {"stages": {c: at.stage for c, at in x["held"].sigma.items()}}
     q["defects"] = {c: v for (c, _), (v, _) in x["world"].items()}
     return tuple(o(q) for o in MEASURES)
@@ -548,7 +551,7 @@ def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     for x, v in zip(p.trajectory, p.resolutions):
         d, o = v["reply.result"].decision, v["reply.result"].move_result
         if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in ACTUATED:
-            out.append((d.losses.values, x["held"].n))
+            out.append((d.metrics.values, x["held"].n))
     return out
 
 
@@ -570,7 +573,7 @@ def windows(store: list[ex.Entry]) -> list[Window]:
     est, out = {z.env.n: z.payload["estimate"].delta for z in decisions}, []
     for (l0, n0), (l1, n1) in pairwise(measured(store)):
         deltas = [est[n] for n in est if n0 < n < n1 and n in actuated]
-        expected = tuple(-sum(d[i] for d in deltas) for i in range(len(LOSSES)))
+        expected = tuple(-sum(d[i] for d in deltas) for i in range(len(METRICS)))
         change = tuple(b - a for a, b in zip(l0, l1))
         out.append(Window(n0, n1, change, expected, tuple(c + e for c, e in zip(change, expected))))
     return out
@@ -594,8 +597,8 @@ class Diagnosis:
 
 def diagnose(p: Play) -> Diagnosis:
     """The conditions of finite improvement, better-reply dynamics and the Lyapunov reading."""
-    pots = [potential(ex_losses(x)) for x in p.trajectory]
-    hit = [potential(ex_losses({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
+    pots = [potential(ex_metrics(x)) for x in p.trajectory]
+    hit = [potential(ex_metrics({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
     actuated = {
         k
         for k, v in enumerate(p.resolutions)
@@ -644,7 +647,7 @@ def _state(s: tuple, n: int = 0) -> dict:
 
 def phi(ev: Evaluator, x: Mapping, actor: str, u: Act | None, w: Law | None = None) -> float:
     """Φ(x, u) = J(ex(x^u)) (6.4)."""
-    return potential(ex_losses(_state(successor(ev, x, actor, u, w))))
+    return potential(ex_metrics(_state(successor(ev, x, actor, u, w))))
 
 
 def utility(ev: Evaluator, x: Mapping, actor: str, u: Act | None, player: str) -> float:
@@ -682,6 +685,6 @@ def marden(floor: Floor, states: list[dict], w: Law | None = None) -> Iterator[t
     for x in states:
         for actor, u in _candidates(x, _grants(ev)):
             after = _state(successor(ev, x, actor, u, w), x["held"].n + 1)
-            before, again = potential(ex_losses(after)), phi(ev, after, actor, u, w)
+            before, again = potential(ex_metrics(after)), phi(ev, after, actor, u, w)
             if again > before:
                 yield x, u, before, again

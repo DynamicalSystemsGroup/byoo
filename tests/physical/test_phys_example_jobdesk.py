@@ -166,7 +166,7 @@ def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malfor
     ):  # not a scalar: a malformed draft, never a crash
         v = run.resolve("rae", "collect", "j1", {"job": bad})
         assert kit.refusals(v)[0][:2] == ("intake", ("malformed draft",))
-        assert processed(v) is None and v["loss evaluation.processed"] is None  # no result
+        assert processed(v) is None and v["metric evaluation.processed"] is None  # no result
     missing = run.resolve("rae", "collect", "j1", {})
     assert kit.refusals(missing) and processed(missing) is None
     strange = run.resolve("abe", "collect", "j1", {"job": ticket})  # a role not granted the execute

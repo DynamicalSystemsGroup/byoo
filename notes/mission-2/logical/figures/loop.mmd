@@ -8,7 +8,7 @@ flowchart LR
         intake("intake<br/>component")
         ident{{"identify<br/>slot · custodian<br/>boundary: custodian"}}
         obs{{"observation<br/>slot · sensor<br/>boundary: world"}}
-        checks["checks, stages 4 and 5<br/>role check · state check · loss inputs<br/>oracle calls · loss evaluation · rule check"]
+        checks["checks, stages 4 and 5<br/>role check · state check · measure inputs<br/>oracle calls · metric evaluation · rule check"]
         dec["decide<br/>soldered"]
         actuate{{"actuate<br/>slot · actuator<br/>boundary: world"}}
         adv{{"advance<br/>slot · policy"}}
@@ -23,7 +23,7 @@ flowchart LR
     intake -- "verdict, proposal" --> ident
     ident -- "verdict, actor" --> obs
     obs -- "positions, observation" --> checks
-    checks -- "verdicts, losses" --> dec
+    checks -- "verdicts, metrics" --> dec
     dec -- "decision: Decision (W-33)" --> actuate
     dec -- "decision (W-34)" --> adv
     actuate -- "move_result (W-38)" --> adv

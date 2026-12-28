@@ -1164,7 +1164,7 @@ terms:
     meaning: 'The loss vector, surrogates for distance from the goal. Reads the observation and the positions, never y.'
     tier: 'abstract'
     section: '2.3'
-    aka: [{name: 'losses; metric vector', in: 'byoo records (terms.md)'}, {name: 'StateMetric', in: 'gds-core (gds-framework)'}, {name: 'deterministic node', in: 'influence diagrams'}, {name: 'Losses', in: 'executable specification (spec/functional)'}]
+    aka: [{name: 'losses; metric vector', in: 'byoo records (terms.md)'}, {name: 'StateMetric', in: 'gds-core (gds-framework)'}, {name: 'deterministic node', in: 'influence diagrams'}, {name: 'MetricVector', in: 'executable specification (spec/functional)'}]
     sources: ['CON-15', '10:23']
   - id: 'loss-index'
     term: 'loss index'
@@ -1640,8 +1640,8 @@ terms:
     section: '4.2'
     aka: [{name: 'the state check, first stage', in: 'byoo records (contracts)'}]
     sources: ['C-P2', 'C-K2', 'C-B5.9']
-  - id: 'block-loss-inputs'
-    term: 'loss inputs'
+  - id: 'block-measure-inputs'
+    term: 'measure inputs'
     symbol: ''
     type: 'block: Policy, concrete'
     meaning: 'Binds each loss''s input names to the belief, and to the predicted belief for an estimate, as oracle queries.'
@@ -1658,8 +1658,8 @@ terms:
     section: '4.2'
     aka: [{name: 'oracle', in: 'byoo records (contracts)'}]
     sources: ['C-B2', 'CON-15']
-  - id: 'block-loss-evaluation'
-    term: 'loss evaluation'
+  - id: 'block-metric-evaluation'
+    term: 'metric evaluation'
     symbol: ''
     type: 'block: Policy, concrete'
     meaning: 'Conditions the raw outputs into the losses on the belief, and the estimate and predicted change where asked.'
@@ -1791,7 +1791,7 @@ terms:
     meaning: 'Each oracle''s raw answer, before conditioning. Its form is the class''s.'
     tier: 'concrete'
     section: '4.3'
-    aka: [{name: 'RawLosses', in: 'executable specification (spec/functional)'}]
+    aka: [{name: 'Measures', in: 'executable specification (spec/functional)'}]
     sources: ['C-B2', 'C-P3.3']
   - id: 'held-state'
     term: 'held state'

@@ -76,21 +76,21 @@ class Reports(DataType):
 
 
 class MeasureInputs(DataType):
-    """Each loss's input values, on the belief and the as-if belief, with their tokens."""
+    """Each metric's input values, on the belief and the as-if belief, with their tokens."""
 
 
-class RawLosses(DataType):
+class Measures(DataType):
     """Each measure's raw output, in the domain of cond_i: its form is the class's."""
 
     tier = Tier.CONCRETE
 
 
 class Estimate(DataType):
-    """The predicted losses and their change, with the reads; a refusal; or none."""
+    """The predicted metrics and their change, with the reads; a refusal; or none."""
 
 
-class Losses(DataType):
-    """The current losses L(x-hat), with the reads; a refusal; or none."""
+class MetricVector(DataType):
+    """The current metrics L(x-hat), with the reads; a refusal; or none."""
 
 
 class Decision(DataType):
@@ -133,7 +133,7 @@ class Entries(DataType):
 
 
 TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
-TYPES += (Measured, Affordance, Reports, MeasureInputs, RawLosses, Estimate, Losses, Decision)
+TYPES += (Measured, Affordance, Reports, MeasureInputs, Measures, Estimate, MetricVector, Decision)
 TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
@@ -144,8 +144,8 @@ TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entrie
 _PORT_TYPES = {
     "credential": Credential, "draft": Draft, "proposal": Proposal, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
-    "afforded": Affordance, "reports": Reports, "questions": MeasureInputs, "raw": RawLosses, "estimate": Estimate,
-    "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
+    "afforded": Affordance, "reports": Reports, "questions": MeasureInputs, "raw": Measures, "estimate": Estimate,
+    "metrics": MetricVector, "decision": Decision, "disturbance": Disturbance, "world": World,
     "held": Held, "held_after": Held, "move_result": MoveResult, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,
 }  # fmt: skip
@@ -164,12 +164,12 @@ role check | Policy | concrete | proposal roles positions | verdict
     | CON-11 CON-13 CON-14 C-K1 C-B5.8 | fill C-K1
 state check | Policy | concrete | proposal positions observation last afforded | verdict
     | CON-9 CON-10 C-P2 C-K2 C-B5.9 C-B5.12 |
-loss inputs | Policy | concrete | proposal after positions observation | questions
+measure inputs | Policy | concrete | proposal after positions observation | questions
     | CON-15 CON-16 C-K3 C-K4 | fill metric
 oracle calls | Policy | bound | questions | raw | CON-15 C-B2 | fill metric
-loss evaluation | Policy | concrete | raw | estimate losses | CON-15 CON-16 C-P3.3 F-B29 | fill metric
+metric evaluation | Policy | concrete | raw | estimate metrics | CON-15 CON-16 C-P3.3 F-B29 | fill metric
 rule check | Policy | concrete | proposal estimate | verdict | CON-16 C-K4.3 C-P3.5 | fill C-K4:rule
-decide | Policy | abstract | proposal intake identity role state rule losses | decision
+decide | Policy | abstract | proposal intake identity role state rule metrics | decision
     | CON-25 C-B5.11 |
 actuate | Mechanism | bound | decision disturbance held world | move_result world
     | CON-5 CON-10 C-B5.14 C-B1.7 |
@@ -210,7 +210,7 @@ _INSIDE = (
     ("intake.proposal", "observation.proposal"),
     ("intake.proposal", "role check.proposal"),
     ("intake.proposal", "state check.proposal"),
-    ("intake.proposal", "loss inputs.proposal"),
+    ("intake.proposal", "measure inputs.proposal"),
     ("intake.proposal", "rule check.proposal"),
     ("intake.proposal", "decide.proposal"),
     ("identify.actor", "role assignment.actor"),
@@ -226,14 +226,14 @@ _INSIDE = (
     ("observation.afforded", "state check.afforded"),
     ("role check.verdict", "decide.role"),
     ("state check.verdict", "decide.state"),
-    ("state check.verdict", "loss inputs.after"),
-    ("observation.positions", "loss inputs.positions", "C-K4:binding"),
-    ("observation.observation", "loss inputs.observation", "C-K3"),
-    ("loss inputs.questions", "oracle calls.questions"),
-    ("oracle calls.raw", "loss evaluation.raw"),
-    ("loss evaluation.estimate", "rule check.estimate", "C-K4:rule"),
-    ("loss evaluation.losses", "decide.losses"),
-    ("loss evaluation.estimate", "raise events.estimate"),
+    ("state check.verdict", "measure inputs.after"),
+    ("observation.positions", "measure inputs.positions", "C-K4:binding"),
+    ("observation.observation", "measure inputs.observation", "C-K3"),
+    ("measure inputs.questions", "oracle calls.questions"),
+    ("oracle calls.raw", "metric evaluation.raw"),
+    ("metric evaluation.estimate", "rule check.estimate", "C-K4:rule"),
+    ("metric evaluation.metrics", "decide.metrics"),
+    ("metric evaluation.estimate", "raise events.estimate"),
     ("rule check.verdict", "decide.rule"),
     ("decide.decision", "actuate.decision"),
     ("decide.decision", "advance.decision"),
@@ -312,8 +312,8 @@ _CLASS = {
     "role assignment": "mu",
     "role check": "Gamma",
     "state check": "Aff_P, C, guard, Pl, cov; K_phi, Sc, Wr",
-    "loss inputs": "beta_i",
-    "loss evaluation": "cond_i, epsilon",
+    "measure inputs": "beta_i",
+    "metric evaluation": "cond_i, epsilon",
     "rule check": "rule, nu",
     "advance": "tau_a",
     "raise events": "E_P, E_D",
@@ -360,7 +360,7 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
         Its binding, with the role, metric and ledger parts null-filled or dropped.
     """
     fills = {**_CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"loss inputs": NullFill("no question"), "loss evaluation": NullFill("none")}
+    fills |= {"measure inputs": NullFill("no question"), "metric evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "ledger rules": None}
     binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
     filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)

@@ -171,7 +171,7 @@ requirements:
       - tests/functional/test_example_minimal.py::test_a_false_guard_refuses_as_not_permitted
       - tests/functional/test_example_minimal.py::test_a_stage_is_re_entered_and_a_should_not_guard_only_warns
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
-      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_traceability.py::test_the_attest_guard_refuses_a_requirement_without_evidence
       - tests/functional/test_example_traceability.py::test_a_bad_game_whose_attest_guard_can_never_hold_builds_and_runs
     dep: []
@@ -205,7 +205,7 @@ requirements:
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_creates_a_record_read_as_absent
       - tests/functional/test_example_minimal.py::test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale
-      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
       - tests/functional/test_example_eligibility.py::test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_actuates
       - tests/functional/test_example_traceability.py::test_an_outside_change_makes_an_attestation_stale_and_is_kept
       - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
@@ -258,7 +258,7 @@ requirements:
     traces_to: [CON-23, CON-25]
     realised_by:
       sections: ["4.2"]
-      blocks: [role assignment, role check, loss inputs, oracle calls, loss evaluation, rule check, verbose persistence, ledger rules, ledger pipeline]
+      blocks: [role assignment, role check, measure inputs, oracle calls, metric evaluation, rule check, verbose persistence, ledger rules, ledger pipeline]
       wires: [W-27, W-28]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_a_null_part_that_must_stay_is_null_filled_never_left_empty
@@ -317,7 +317,7 @@ requirements:
     traces_to: [CON-22, mission R-17]
     realised_by:
       sections: ["2.2", "3"]
-      blocks: [role check, state check, loss inputs, rule check, ledger rules]
+      blocks: [role check, state check, measure inputs, rule check, ledger rules]
       wires: [W-17, W-19, W-20, W-25, W-26, W-29, W-44, W-45]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_couplings_are_the_spec_s_table
@@ -375,7 +375,7 @@ requirements:
       - tests/functional/test_byoo_resolution.py::test_the_positions_only_variant_also_removes_w19
       - tests/functional/test_example_minimal.py::test_the_positions_only_variant_runs_and_no_action_writes
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range
       - "inspection: spec.md 2.2, the write scope at each kind of position and for a start action"
     dep: []
     tier: concrete
@@ -383,26 +383,26 @@ requirements:
     statement: >-
       The process–metric coupling shall declare three reads separately, each with its own wire,
       present only where that declaration is non-empty: the rule map, which gates an action on its
-      estimate (W-29); bindings of loss inputs to positions (W-25); and conditions that read the
+      estimate (W-29); bindings of measure inputs to positions (W-25); and conditions that read the
       measurement, by when it landed, idx(y), or, under a declared condition read, the loss values
       in y (W-20), so the process can require the measurement and gate on its result.
     traces_to: [CON-15, CON-16, CON-22, "12:29"]
     realised_by:
       sections: ["2.2", "2.3", "3"]
-      blocks: [state check, loss inputs, rule check]
+      blocks: [state check, measure inputs, rule check]
       wires: [W-20, W-25, W-29]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_conditional_wires_leave_with_their_coupling_and_an_unfed_input_is_refused
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
-      - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_letters.py::test_a_metric_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_eligibility.py::test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range
       - tests/functional/test_example_traceability.py::test_the_traceability_class_fills_every_slot_and_its_reduction_keeps_every_block
     dep: [DEP-5, DEP-6]
     tier: concrete
 
-  # Losses, the estimate and the measurement (spec sections 2.3 and 4.6)
+  # Metrics, the estimate and the measurement (spec sections 2.3 and 4.6)
   - id: FR-26
     statement: >-
       Each loss shall be L_i(x̂) = cond_i(ℓ_i(x̂ ∘ β_i)), a non-negative real surrogate whose inputs
@@ -412,13 +412,13 @@ requirements:
     traces_to: [CON-15, CON-30, mission R-7]
     realised_by:
       sections: ["2.3", "3"]
-      blocks: [observation, loss inputs, oracle calls, loss evaluation]
+      blocks: [observation, measure inputs, oracle calls, metric evaluation]
       wires: [W-25, W-26, W-27, W-28]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wires_are_the_spec_s_tables_and_every_wire_s_types_match
-      - tests/functional/test_example_letters.py::test_a_loss_reading_positions_changes_as_the_case_moves
+      - tests/functional/test_example_letters.py::test_a_metric_reading_positions_changes_as_the_case_moves
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
-      - tests/functional/test_example_eligibility.py::test_the_loss_reads_every_held_case_not_only_the_proposal_s
+      - tests/functional/test_example_eligibility.py::test_the_metric_reads_every_held_case_not_only_the_proposal_s
       - tests/functional/test_example_traceability.py::test_the_measurement_actuates_y_over_every_case
       - "inspection: spec.md 2.3, the loss and its object table, for a loss with neither binding"
     dep: [DEP-5]
@@ -427,17 +427,17 @@ requirements:
     statement: >-
       An oracle output that is malformed or outside the non-negative reals shall refuse as malformed,
       an oracle that cannot evaluate as cannot be determined, and a failure of the code as a code
-      failure, each on the port loss evaluation was computing: the rule check shall take it on the
+      failure, each on the port metric evaluation was computing: the rule check shall take it on the
       estimate as its own refusal, and decide on the losses.
     traces_to: [CON-15, mission R-5, mission R-7]
     realised_by:
       sections: ["2.3", "4.2", "4.7"]
-      blocks: [oracle calls, loss evaluation, rule check, decide]
+      blocks: [oracle calls, metric evaluation, rule check, decide]
       wires: [W-28, W-29, W-30]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses
+      - tests/functional/test_functional_requirements.py::test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_metrics
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
-      - tests/functional/test_functional_base.py::test_decide_refuses_on_a_losses_refusal_last_in_the_order
+      - tests/functional/test_functional_base.py::test_decide_refuses_on_a_metrics_refusal_last_in_the_order
       - "inspection: spec.md 4.2 and 4.7, for cannot be determined and code failure, which no worked example's oracle gives"
     dep: []
     tier: concrete
@@ -453,13 +453,13 @@ requirements:
     traces_to: [CON-8, CON-16, CON-33, mission R-7]
     realised_by:
       sections: ["2.3", "4.2", "4.6"]
-      blocks: [loss inputs, oracle calls, loss evaluation, rule check, raise events]
+      blocks: [measure inputs, oracle calls, metric evaluation, rule check, raise events]
       wires: [W-8, W-27, W-28, W-29, W-31]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
       - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
-      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
-      - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
+      - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_metric
       - "inspection: spec.md 2.3, the as-if belief, for its declared values in place of the bound effect"
     dep: []
     tier: abstract
@@ -475,10 +475,10 @@ requirements:
       wires: [W-9, W-29, W-32]
     verified_by:
       - tests/functional/test_example_letters.py::test_each_rule_form_gates_a_mixed_sign_estimate_as_declared
-      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_example_letters.py::test_the_inform_only_estimate_is_logged_as_justification_and_never_written
       - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
-      - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_loss
+      - tests/functional/test_example_eligibility.py::test_the_elementwise_rule_refuses_an_amendment_that_raises_the_metric
       - tests/functional/test_example_traceability.py::test_inform_only_rules_never_refuse_a_rising_estimate
     dep: []
     tier: concrete
@@ -493,7 +493,7 @@ requirements:
     traces_to: [CON-16, mission R-7]
     realised_by:
       sections: ["2.3", "4.6"]
-      blocks: [intake, role check, observation, loss inputs, oracle calls, loss evaluation, decide, actuate, advance, raise events]
+      blocks: [intake, role check, observation, measure inputs, oracle calls, metric evaluation, decide, actuate, advance, raise events]
       wires: [W-30, W-34, W-41]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -512,12 +512,12 @@ requirements:
     traces_to: [CON-13, CON-16, "12:29"]
     realised_by:
       sections: ["2.3", "4.3", "4.5"]
-      blocks: [observation, state check, role check, loss inputs, ledger rules]
+      blocks: [observation, state check, role check, measure inputs, ledger rules]
       wires: [W-20, W-50]
     verified_by:
-      - tests/functional/test_functional_requirements.py::test_measured_loss_values_reach_the_state_check_only_by_the_c_k4_condition_read
-      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zero
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
+      - tests/functional/test_functional_requirements.py::test_measured_metric_values_reach_the_state_check_only_by_the_c_k4_condition_read
+      - tests/functional/test_example_letters.py::test_a_guard_on_the_measured_metric_blocks_until_a_measurement_shows_it_at_zero
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range
     dep: [DEP-6]
     tier: concrete
 
@@ -612,7 +612,7 @@ requirements:
     traces_to: [CON-20]
     realised_by:
       sections: ["2.3", "2.4", "4.5"]
-      blocks: [loss evaluation, raise events, ledger rules]
+      blocks: [metric evaluation, raise events, ledger rules]
       wires: [W-31, W-43]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -726,7 +726,7 @@ requirements:
     traces_to: [CON-24, CON-25]
     realised_by:
       sections: ["4", "4.2", "4.3", "4.4"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
@@ -743,7 +743,7 @@ requirements:
     traces_to: [CON-3, CON-4, CON-27, CON-28]
     realised_by:
       sections: ["4.2", "4.3"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
       wires: []
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_types_and_their_tiers_are_the_spec_s_table
@@ -805,11 +805,11 @@ requirements:
     traces_to: [CON-12, CON-25, mission R-16]
     realised_by:
       sections: ["4.1"]
-      blocks: [intake, identify, observation, state check, loss inputs]
+      blocks: [intake, identify, observation, state check, measure inputs]
       wires: [W-3, W-13, W-24]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_three_verdict_only_wires_fix_the_order_of_the_checks
-      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []
     tier: abstract
@@ -826,7 +826,7 @@ requirements:
     verified_by:
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_eligibility.py::test_under_the_empty_role_policy_every_verified_actor_holds_none_and_the_unverified_none
-      - tests/functional/test_functional_base.py::test_a_losses_refusal_after_an_ended_action_is_not_evaluated
+      - tests/functional/test_functional_base.py::test_a_metrics_refusal_after_an_ended_action_is_not_evaluated
       - tests/functional/test_functional_base.py::test_every_class_raises_one_e_d_event_per_report_and_none_once_the_action_ended
     dep: []
     tier: abstract
@@ -836,21 +836,21 @@ requirements:
       conformance findings; identify's credential not verified and authority unreachable; the role
       check's not permitted to the role; the state check's not afforded, not permitted and cannot be
       determined, including a position the instance cannot establish; the rule check's improvement
-      rule broken; loss evaluation's malformed oracle output, cannot be determined and code failure;
+      rule broken; metric evaluation's malformed oracle output, cannot be determined and code failure;
       and land's stale and cannot be determined.
     traces_to: [CON-10, CON-12, mission R-5, mission R-16]
     realised_by:
       sections: ["4.7"]
-      blocks: [intake, identify, role check, state check, loss evaluation, rule check, actuate]
+      blocks: [intake, identify, role check, state check, metric evaluation, rule check, actuate]
       wires: [W-4, W-14, W-22, W-23, W-32]
     verified_by:
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - tests/functional/test_example_minimal.py::test_actuate_refuses_as_stale_when_outside_change_moves_a_read_token
       - tests/functional/test_example_letters.py::test_the_signer_may_sign_only_at_the_signing_stage
-      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_loss
+      - tests/functional/test_example_letters.py::test_the_directional_rule_refuses_a_write_that_raises_the_weighted_metric
       - tests/functional/test_example_letters.py::test_a_malformed_measure_output_refuses_on_the_port_it_reaches
       - tests/functional/test_example_minimal.py::test_actuate_gives_cannot_be_determined_when_the_systems_do_not_answer_and_nothing_moves
-      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the instance cannot establish, and loss evaluation's cannot be determined and code failure, which no worked example raises"
+      - "inspection: spec.md 4.7, the refusal table, for authority unreachable, a position the instance cannot establish, and metric evaluation's cannot be determined and code failure, which no worked example raises"
     dep: []
     tier: abstract
   - id: FR-52b
@@ -866,8 +866,8 @@ requirements:
       wires: [W-4, W-14, W-22, W-23, W-32]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_decide_reads_every_verdict_and_feeds_the_update_and_the_record
-      - tests/functional/test_functional_base.py::test_decide_refuses_on_a_losses_refusal_last_in_the_order
-      - tests/functional/test_functional_base.py::test_a_losses_refusal_after_an_ended_action_is_not_evaluated
+      - tests/functional/test_functional_base.py::test_decide_refuses_on_a_metrics_refusal_last_in_the_order
+      - tests/functional/test_functional_base.py::test_a_metrics_refusal_after_an_ended_action_is_not_evaluated
       - tests/functional/test_example_minimal.py::test_each_refusal_is_typed_named_and_moves_nothing
       - "inspection: spec.md 4.7, the paragraph after the refusal table, for the order of identify, the role check and the state check, which no test refuses together"
     dep: []
@@ -918,7 +918,7 @@ requirements:
     verified_by:
       - tests/functional/test_functional_requirements.py::test_observation_returns_no_verdict_and_feeds_only_the_checks_and_the_log
       - tests/functional/test_game_instance.py::test_the_instance_supplies_every_analysis_datum_of_section_6_5
-      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_acceptable_range
+      - tests/functional/test_example_eligibility.py::test_the_release_guard_reads_only_the_measured_metric_and_needs_it_within_acceptable_range
       - tests/functional/test_functional_base.py::test_an_outside_change_observation_reports_raises_an_e_d_event_a_c_k6_rule_persists
       - tests/functional/test_example_traceability.py::test_an_outside_change_is_reported_at_the_next_look_and_logs_one_rerun_record
       - "inspection: spec.md 4.1, stage 3, for what observe cannot read, which no worked example's adapters fail on"
@@ -936,7 +936,7 @@ requirements:
       wires: [W-10, W-30, W-33 to W-36, W-40]
     verified_by:
       - tests/functional/test_functional_requirements.py::test_decide_reads_every_verdict_and_feeds_the_update_and_the_record
-      - tests/functional/test_functional_base.py::test_decide_merges_the_losses_and_the_estimate_s_reads_into_the_permit
+      - tests/functional/test_functional_base.py::test_decide_merges_the_metrics_and_the_estimate_s_reads_into_the_permit
       - tests/functional/test_example_minimal.py::test_an_actuation_on_another_case_a_guard_read_makes_the_permit_stale
       - tests/functional/test_example_letters.py::test_the_measurement_actuates_writes_y_and_its_event_carries_y_plus
       - tests/functional/test_byoo_resolution.py::test_the_blocks_are_the_spec_s_table
@@ -954,7 +954,7 @@ requirements:
     traces_to: [CON-4, CON-17, CON-31]
     realised_by:
       sections: ["4.7", "6.5", "6.7"]
-      blocks: [role assignment, role check, state check, loss evaluation]
+      blocks: [role assignment, role check, state check, metric evaluation]
       wires: []
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_a_bad_game_builds_and_verifies
@@ -980,7 +980,7 @@ requirements:
     traces_to: [CON-2, CON-11, CON-14, CON-33]
     realised_by:
       sections: ["2.5", "6.1"]
-      blocks: [request, role assignment, role check, loss evaluation]
+      blocks: [request, role assignment, role check, metric evaluation]
       wires: [W-15]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_wiring_rules_hold
@@ -1014,7 +1014,7 @@ requirements:
     traces_to: [CON-1, CON-8, mission R-4]
     realised_by:
       sections: ["4.10", "5.2"]
-      blocks: [intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check]
+      blocks: [intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check]
       wires: []
     verified_by:
       - "inspection: spec.md 4.10, the information set; no worked example computes a listing that stops before decide: the game instance's listings run the base's blocks on a copy that persists nothing, but go on through decide and land"
@@ -1029,7 +1029,7 @@ requirements:
     traces_to: [CON-2, CON-17]
     realised_by:
       sections: ["6.3", "6.4"]
-      blocks: [loss evaluation, decide]
+      blocks: [metric evaluation, decide]
       wires: [W-30]
     verified_by:
       - tests/functional/test_game_instance.py::test_proposition_6_each_player_s_utility_change_is_the_potential_change
@@ -1085,7 +1085,7 @@ requirements:
     traces_to: [CON-25, CON-27]
     realised_by:
       sections: ["5", "5.1", "5.3"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_influence_map.py::test_proposition_4a_blk_is_a_homomorphism_into_the_closed_loop_dag_s_reachability
@@ -1120,7 +1120,7 @@ requirements:
     traces_to: [CON-27]
     realised_by:
       sections: ["4"]
-      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, loss inputs, oracle calls, loss evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
+      blocks: [request, disturbance input, intake, identify, role assignment, observation, role check, state check, measure inputs, oracle calls, metric evaluation, rule check, decide, actuate, advance, raise events, verbose persistence, ledger rules, ledger pipeline, reply]
       wires: [W-1 to W-53]
     verified_by:
       - tests/functional/test_byoo_resolution.py::test_the_resolution_translates_and_passes_gds_core_verification
@@ -1143,7 +1143,7 @@ requirements:
     traces_to: [CON-30]
     realised_by:
       sections: ["1.4", "1.5", "2.3", "2.4"]
-      blocks: [state check, loss evaluation, ledger rules]
+      blocks: [state check, metric evaluation, ledger rules]
       wires: [W-21]
     verified_by:
       - "inspection: spec.md 1.4 and 1.5, the Boolean-valued maps, and 2.3, the losses' codomain; a statement of what the base prespecifies, not of behaviour a test can run"

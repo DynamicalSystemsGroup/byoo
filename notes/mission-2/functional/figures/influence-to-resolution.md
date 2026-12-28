@@ -19,10 +19,10 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-10 | $\hat x_n$, with $\mathrm{Aff}_S$; `last` carries $\mathrm{idx}(y)$, and the measured values under a C-K4 condition read (12:29); `reports`, the outside changes the adapters report | deterministic |  | observation | n | positions, observation, last, afforded, reports |
 | N-11 | the role verdict | deterministic |  | role check | n | verdict |
 | N-12 | the first stage's verdict, with $\mathrm{Warn}$ | deterministic |  | state check | n | verdict |
-| N-13 | the measure questions | deterministic |  | loss inputs | n | questions |
+| N-13 | the measure questions | deterministic |  | measure inputs | n | questions |
 | N-14 | the raw measure outputs | deterministic |  | oracle calls | n | raw |
-| N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic |  | loss evaluation | n | estimate |
-| N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic |  | loss evaluation | n | losses |
+| N-15 | the estimate $\hat L$ and $\Delta(\hat x_n, u_n)$ | deterministic |  | metric evaluation | n | estimate |
+| N-16 | the metrics $L(\hat x_n)$, for the measurement | deterministic |  | metric evaluation | n | metrics |
 | N-17 | the rule verdict | deterministic |  | rule check | n | verdict |
 | N-18 | $d_n$ | deterministic |  | decide | n | decision |
 | N-19 | $o_n$ | deterministic |  | actuate | n | move_result |
@@ -33,7 +33,7 @@ is the contract; `tests/functional/test_influence_map.py` checks Proposition 4.
 | N-24 | the log payloads | deterministic |  | ledger rules | n | payloads |
 | N-25 | the log entries $z_e$ | deterministic |  | ledger pipeline | n | entries |
 | N-26 | the result | deterministic |  | reply | n | result |
-| N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility | loss | loss evaluation | n+1 | losses |
+| N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility | metric | metric evaluation | n+1 | metrics |
 
 ## Arcs and their wire paths
 

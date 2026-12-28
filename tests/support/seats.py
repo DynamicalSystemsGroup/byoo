@@ -39,7 +39,9 @@ SEAT_HEAD = (
     "| Example | Role | Position | Knobs (granted) | Live (afforded) "
     "| Interlocks on the live knobs | Panel |"
 )
-MEASURE_HEAD = "| Example | Role | Measurement panel | Loss inputs read, not in the default panel |"
+MEASURE_HEAD = (
+    "| Example | Role | Measurement panel | Measure inputs read, not in the default panel |"
+)
 
 __all__ = [
     "MEASURE_HEAD",
@@ -93,7 +95,7 @@ class Seat:
 
 @dataclass(frozen=True)
 class Measurement:
-    """A role holding the measurement a_y: its panel and the loss inputs observation reads and the panel does not name."""
+    """A role holding the measurement a_y: its panel and the measure inputs observation reads and the panel does not name."""
 
     role: str
     panel: tuple[str, ...]

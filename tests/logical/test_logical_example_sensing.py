@@ -114,7 +114,7 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
     _, ob, _, nb = pair(keep)
     assert {b.name for b in ob.reduce().blocks} <= {b.name for b in nb.reduce().blocks}
     assert nb.nulls == ob.nulls
-    assert {"loss inputs", "oracle calls", "loss evaluation", "rule check"} <= nb.folded
+    assert {"measure inputs", "oracle calls", "metric evaluation", "rule check"} <= nb.folded
 
 
 def test_the_reduced_example_defines_no_block_body_wire_or_port_type():

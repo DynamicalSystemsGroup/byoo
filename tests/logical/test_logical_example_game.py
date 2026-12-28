@@ -2,7 +2,7 @@
 
 ``logical.examples.game`` is declarations and slot content only. The scripts of the functional game tests are
 replayed through both bindings, each on the evaluator, and at every resolution every port the functional resolution has
-must hold the same value, except ``loss inputs.questions``, whose form is the base's (a mapping of each loss's
+must hold the same value, except ``measure inputs.questions``, whose form is the base's (a mapping of each metric's
 inputs by case, where the functional example's is its own ``stages`` and ``defects``); the measures of the
 reduced example read that form, and the functional measures stay as they are. The ports FA-1 adds are not
 compared. The world, the held state and the persisted entries are compared too. The game's analysis helpers
@@ -28,10 +28,10 @@ from logical.examples import game as lx
 from logical.slots import fills_only_slots
 from support.hookup import drop, keep, own
 
-FA1_PORTS = {"loss evaluation.processed"}
+FA1_PORTS = {"metric evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1)."""
-FORM_PORTS = {"loss inputs.questions"}
-"""The port whose form differs: the base's loss inputs, against the functional example's own."""
+FORM_PORTS = {"measure inputs.questions"}
+"""The port whose form differs: the base's measure inputs, against the functional example's own."""
 
 FLOW = [
     ("ana", "take", "c1"),
@@ -164,7 +164,9 @@ def same(vx, vy, where):
     assert set(vx) <= set(vy) and set(vy) - set(vx) <= FA1_PORTS, where
     for port in set(vx) - FORM_PORTS:
         assert vy[port] == vx[port], f"{where}: {port}"
-    assert (vx["loss inputs.questions"] is None) == (vy["loss inputs.questions"] is None), where
+    assert (vx["measure inputs.questions"] is None) == (vy["measure inputs.questions"] is None), (
+        where
+    )
 
 
 def drive(f_old, f_new, moves, x0=None):
@@ -192,12 +194,12 @@ def test_the_reduced_questions_carry_the_base_form_and_the_same_measure_values()
     _, new = make()
     ev = Evaluator(new.binding(), **BASE)
     _, v = ev.resolve(g.x0(), ask("ana", "take", "c1"))
-    now, as_if, reads = v["loss inputs.questions"]
+    now, as_if, reads = v["measure inputs.questions"]
     assert now[0]["c1"]["σ"].stage == "queued" and as_if[0]["c1"]["σ"].stage == "doing"
     assert now[2]["c3"] == {"defects": 1}
     assert (
         tuple(v["oracle calls.raw"].now) == (9, 0, 2)
-        and reads == v["loss evaluation.estimate"].reads
+        and reads == v["metric evaluation.estimate"].reads
     )
 
 
@@ -295,7 +297,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     for u in menu[:-3]:
         _, out = b.resolve(x, g.ask("ana", u))
         if out["actuate.move_result"] and out["actuate.move_result"].kind in g.ACTUATED:
-            gains.add(g.potential(out["loss evaluation.estimate"].delta))
+            gains.add(g.potential(out["metric evaluation.estimate"].delta))
     assert gains == {-2, -1, 0}
 
 

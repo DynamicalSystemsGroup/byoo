@@ -44,7 +44,7 @@ SCRIPTS = {
     ],
     "sign too early": [*TO_SIGNING[:3], SIGN],
     "drafter signs": [*TO_SIGNING, ("dov", "sign", "c1", {"signature": "D"})],
-    "positions loss": [
+    "positions metric": [
         TAKE_READING,
         OPEN,
         TAKE_READING,
@@ -128,7 +128,7 @@ VARIANTS = {
     "rule on open, directional, equal weights": {"rules": {"open": "directional"}},
     "rule on open, inform only": {"rules": {"open": "inform only"}},
 }
-FA1_PORTS = {"loss evaluation.processed"}
+FA1_PORTS = {"metric evaluation.processed"}
 """The ports the reduced resolution adds to the functional one's (FA-1); every other port is compared."""
 MEASURES = {
     "negative count": (lambda cases: -3, lambda cases: 0),

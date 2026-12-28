@@ -1,0 +1,156 @@
+RECORD OF THE UNIT'S RUN (WP20-W11b: `loss`; the file is a record, not a script of the repository: it changes none). Run on Mon Dec 28 16:04:56 EST 2026.
+
+Old tree: a3a93429 (dev after W11a and W11-K). The scratch files are named as the run's scratchpad (scratchpad/w11b/...); the old tree was made with
+`git archive a3a93429 | tar -x -C scratchpad/w11b/old` (and a copy, old2, with tests/functional/test_derivation_trials.py replaced by the new file). The stock tools only: no driver.
+THE MAPS (one list for the renamer, the rows and the proof; maps.txt, one per line):
+    --map "loss=metric" --map "losses=metrics" --map "loss inputs=measure inputs" --map "loss evaluation=metric evaluation" --map "Losses=MetricVector@*" --map "RawLosses=Measures@*" --map "Metric=Metrics@*" --map "loss=metric_variables@spec/logical/declarations.py::GameDeclaration.records"
+  - `loss=metric`, `losses=metrics`: the words (a loss is a metric, the plural has its own entry); `loss inputs=measure inputs` and `loss evaluation=metric evaluation`: the two blocks (D2), longest run wins.
+  - `Losses=MetricVector@*` (D1): the datatype of a vector of metrics, not a second `Metrics`. `RawLosses=Measures@*` (D3). `Metric=Metrics@*` (D1): the PART named by its old name becomes `Metrics`
+    (as `Roles`) while `Loss` takes `Metric` by the words entry: the three exact names are stated, the default would spell them wrongly.
+  - `loss=metric_variables@spec/logical/declarations.py::GameDeclaration.records`: the local that holds the variables the metrics read is named by what it holds (the PM's call); the proof then has no deviation for it.
+  The renamer's allowed collisions (--allow-collision, allow.txt): the part `Metric` and the loss `Loss` swap names inside one run, and `metric` meets the field `metric`, which is unchanged (an attribute or a field, never a local of the same scope):
+    spec/logical/components.py:metric
+    spec/logical/declarations.py:Metric
+    spec/logical/declarations.py:metric
+    spec/logical/examples/eligibility.py:Metric
+    spec/logical/examples/game.py:Metric
+    spec/logical/examples/letters.py:Metric
+    spec/logical/examples/placement.py:Metric
+    spec/logical/examples/tank.py:Metric
+    spec/logical/examples/traceability.py:Metric
+    spec/logical/examples/tuning.py:Metric
+    spec/logical/oracles.py:metric
+    tests/logical/test_logical_components.py:Metric
+    tests/logical/test_logical_roles_metric_ledger.py:Metric
+  Result: 208 name tokens in 40 files and 1 move (tests/logical/test_logical_fa1_expected_loss.py -> tests/logical/test_logical_fa1_expected_metric.py, D4), 0 collisions left, 0 inflected forms without an entry.
+
+1. RED (a recorded count list: `loss` has no transitional allow row, and is not a checked term). The evidence was made before any run: the kept-hits search of the repository (tests/scripts/rename_list_checks.py, any case, in identifier
+   parts, the last word inflected) over spec/ and tests/ of the old tree lists 544 lines in 66 files (278 lines in spec/, 266 in tests/, of them 36 in tests/scripts), scratchpad/w11b/hits.py.
+   The failing runs after the renamer and the rule table, before the records and the rows were changed: tests/logical/test_logical_figures.py (a KeyError: the figures read `measure inputs` from the records), tests/functional/test_influence_map.py
+   (the node table of the spec: N-16 'the losses'), tests/scripts/test_rename_list.py (3 tests: the ids; 1: the kept hits).
+2. THE RENAMER: scripts/rename_identifiers.py MAPS --allow-collision ... (run.sh renamer): dry run, then applied with --report apply1.txt. The 28 renamed test names are in testnames.tsv.
+3. STRINGS, DOCSTRINGS, COMMENTS, DATA: the ordered rule table below (edits.py, rules verbatim), applied to every tracked .py/.yaml of spec/ and tests/ except the excluded files: 406 replacements in 63 files.
+4. HAND EDITS (hand.py, verbatim below; 7 edits in 5 files): the retired names the frozen trial records use (tables RETIRED, RETIRED_PORTS, RETIRED_TYPES of tests/functional/test_derivation_trials.py: `loss inputs`, `loss evaluation`, `losses`,
+   `RawLosses`, `Losses`); the possessive example of tests/functional/test_functional_glossary.py ("losss" -> "metrics"); an inherited unit id leaves each of three docstring lines the unit edits (tuning.py, oracles.py,
+   test_logical_fa1_expected_metric.py). `ruff format .` wrapped 16 files.
+5. RECORDS A TEST OR GENERATOR READS (rec.py, rules below; 229 replacements in 9 files, run as `rec.py functional/spec.md functional/glossary.yaml functional/requirements.yaml functional/README.md logical/FA-1.md logical/README.md logical/board.md
+   logical/boundaries.md logical/requirements.yaml`): the block names, the port `losses`, the types, the ids and the renamed tests' ids and paths (README pointers: the moved test file). Then the generated files, each by its own command (regen.sh): spec/functional/requirements.py,
+   spec/functional/glossary.py, spec/logical/requirements.py, spec/logical/glossary.py, `-m functional.figures`, `-m logical.figures`, `-m physical.component_map`, `-m physical.trace`; and guide.py (the placement guide's code blocks, 2 changed). Each `--check` exits 0.
+   NOT changed (left to the records units, per the ACE): crew-stations.md and test-design.md (no test or generator reads their loss words; crew-stations.md line 195 keeps the header 'Loss inputs read' beside the generator's 'Measure inputs read'), the hyphenated term
+   'expected-loss impact' (logical/glossary.md and .yaml, FA-1.md, board.md), and every prose line of the records. The frozen trial records are not edited.
+   The whole unit reproduces from the old tree: pipeline.sh (scratch) runs the renamer, edits.py, hand.py, ruff format, rec.py, regen.sh and guide.py in a copy of a3a93429; `diff -r` of spec/, tests/, notes/ and scripts/ against the worktree is empty.
+6. ROWS: `scripts/rename_identifiers.py --collect scratchpad/w11b/old ids_old.txt`; `--collect . ids_new.txt`; `scripts/rename_identifiers.py --rows ids_old.txt ids_new.txt W11b MAPS` (run.sh rows): 73 rows (33 of the moved file, 40 renamed tests, one of them
+   `[alias Metric]` -> `[alias Metrics]`). merge_rows.py (scratch) chains: 22 rows chained into earlier rows (units 'W3, W11b', 'W8, W11b', ...), 51 appended; the one id that an earlier 'added' row holds (the plant `[alias Metric]` of W9b) is chained by hand
+   into that row (unit 'W9b, W11b', new id `[alias Metrics]`). Kept hits: kept.py (scratch) added 3 rows (the frozen trials' retired names; the planted data of tests/scripts: 2 files); the W8 rows of the moved file (`oracle`, `answer`) are re-keyed to the new path.
+     uv run --frozen python tests/scripts/rename_list_checks.py      ->  1363 hits, every one a kept row
+7. PROOF (two runs, the stock tool, the maps above):
+     uv run --frozen python scripts/check_rename_equivalence.py --old-tree a3a93429 --new-tree . MAPS
+       exit 1: compared 2935, differ 1 (tests/functional/test_derivation_trials.py::<module>: the hand-added entries of RETIRED, RETIRED_PORTS and RETIRED_TYPES, string constants), missing 0, added 0, docstrings changed 88, unmapped string changes 234.
+     uv run --frozen python scripts/check_rename_equivalence.py --old-tree scratchpad/w11b/old2 --new-tree . MAPS
+       exit 0: compared 2935, differ 0, missing 0, added 0, docstrings changed 88, unmapped string changes 234.
+   String pairing (pairs.py, scratch): the rule table applied to each old string constant (docstrings included) equals the new one: 314 changed strings, 310 by the table, 4 listed: one the table writes on the source text (`"""Losses: L(x̂)` of base.py), two docstrings
+   that lost an inherited unit id, and the possessive example of test_functional_glossary.py; the fifth hand edit (the docstring of the moved test file) is outside the pairing (a moved file).
+8. GATE: scripts/check.sh --full (2709 passed, 4 skipped, 6 xfailed) and --checks, ruff check, ruff format --check ., tests/scripts, the eight generators' --check: all pass.
+
+EXCLUDED FROM THE RULE TABLE (each by sense)
+  tests/scripts/*: planted data of the vocabulary and renaming tools' own tests (kept rows).
+  tests/functional/test_derivation_trials.py: the frozen trials' retired names, by hand (its kept row).
+  The prose of notes/mission-2 and the architecture records: the records units.
+
+JUDGMENT CALLS (beyond D1 to D5)
+  1. The port `losses` becomes `metrics` (wire `metric evaluation.metrics` -> `decide.metrics`), typed `MetricVector`; the dict keys, the example fillings' returns and the records' port rows follow.
+  2. The plate `loss` of the influence map becomes `metric` (its key and its text 'metric plate').
+  3. The three sense-(b) lines say 'measure' (the margin measure, tank.py's measure, test_logical_components.py's measure); 'a loss vector' becomes 'a vector of metrics'; 'the same choices, less loss' becomes 'a lower metric'.
+  4. 'the loss blocks' becomes 'the measure and metric blocks' (they are the two blocks `measure inputs` and `metric evaluation`).
+  5. The slot checker's allow-list and its declaring set name the part `Metrics` and the loss `Metric` (strings); the plant `alias Metric` becomes `alias Metrics` (the part).
+  6. The possessive example 'losss' of the glossary test becomes 'metrics' (a docstring).
+
+================================================================================================================
+THE RULE TABLE (edits.py, rules verbatim)
+PART_CLASS_FILES = {  # the part `Metric` is named as a string here and becomes `Metrics`, before `Loss` takes `Metric`
+    "spec/logical/slots.py", "tests/logical/test_logical_slots.py", "tests/logical/test_logical_requirements_glossary.py",
+}
+NAMES = [l.rstrip("\n").split("\t") for l in open(HERE + "/testnames.tsv")]
+NAMES.sort(key=lambda p: -len(p[0]))  # the renamed test names held as strings (a record of the tests' own ids), longest first
+RULES = [("lit", a, b) for a, b in NAMES] + [
+    # ---- ids carried as data: block and component ids
+    ("lit", "b-loss-inputs", "b-measure-inputs"),
+    ("lit", "b-loss-evaluation", "b-metric-evaluation"),
+    ("lit", "a-rawlosses", "a-measures"),
+    # ---- the two blocks and what is said of them (D2)
+    ("lit", "Loss inputs", "Measure inputs"),
+    ("lit", "loss inputs", "measure inputs"),
+    ("lit", "loss-input", "measure-input"),
+    ("lit", "loss evaluation", "metric evaluation"),
+    ("lit", "no loss block is run", "no measure or metric block is run"),
+    ("lit", "loss blocks", "measure and metric blocks"),
+    # ---- the type of the measures' raw outputs (D3) and of the vector of metrics (D1)
+    ("re", r"\bRawLosses\b", "Measures"),
+    ("lit", '"""Losses: L(x̂)', '"""MetricVector: L(x̂)'),
+    # ---- sense (b): a quantity not conditioned to compare is a measure (three lines)
+    ("lit", "the margin loss:", "the margin measure:"),
+    ("lit", "The loss: ``max(0, T_required", "The measure: ``max(0, T_required"),
+    ("lit", "The loss: how far each case's text", "The measure: how far each case's text"),
+    ("lit", "the same choices, less loss:", "the same choices, a lower metric:"),  # English: a comparison
+    # ---- the expected-loss execute (D4)
+    ("lit", "expected-loss", "expected-metric"),
+    ("lit", "expected_loss", "expected_metric"),
+    ("lit", "expected loss", "expected metric"),
+    # ---- a loss vector
+    ("lit", "a loss vector", "a vector of metrics"),
+    # ---- the loss is a metric (D1)
+    ("re", r"\blosses\b", "metrics"),
+    ("re", r"\bLoss\b", "Metric"),
+    ("re", r"\bloss\b", "metric"),
+]
+
+RECORD RULES (rec.py, verbatim)
+RULES = [
+    ("lit", "block-loss-inputs", "block-measure-inputs"), ("lit", "block-loss-evaluation", "block-metric-evaluation"),
+    ("lit", "b-loss-inputs", "b-measure-inputs"), ("lit", "b-loss-evaluation", "b-metric-evaluation"), ("lit", "a-rawlosses", "a-measures"),
+    ("lit", "Loss inputs", "Measure inputs"), ("lit", "loss inputs", "measure inputs"), ("lit", "loss evaluation", "metric evaluation"),
+    ("re", r"\bRawLosses\b", "Measures"),
+    ("re", r"\bLosses\b", "MetricVector"),
+    ("lit", "`losses`", "`metrics`"), ("lit", ".losses", ".metrics"), ("lit", "`losses:", "`metrics:"),
+    ("lit", "estimate losses |", "estimate metrics |"), ("lit", "identity role state rule losses", "identity role state rule metrics"),
+    ("lit", "expected_loss", "expected_metric"),
+    ("lit", "the losses $L(", "the metrics $L("), ("lit", "shared by every player | loss |", "shared by every player | metric |"),
+]
+
+HAND EDITS (hand.py, verbatim)
+p = "tests/functional/test_derivation_trials.py"
+add(p, '    "logging pipeline": "ledger pipeline",\n}', '    "logging pipeline": "ledger pipeline",\n    "loss inputs": "measure inputs",\n    "loss evaluation": "metric evaluation",\n}')
+add(p, '    "queries": "questions",\n}', '    "queries": "questions",\n    "losses": "metrics",\n}')
+add(p, '    "OracleInputs": "MeasureInputs",\n}', '    "OracleInputs": "MeasureInputs",\n    "RawLosses": "Measures",\n    "Losses": "MetricVector",\n}')
+p = "tests/functional/test_functional_glossary.py"
+add(p, '("losss", "an actions name")', '("metrics", "an actions name")')
+# an inherited unit id leaves each docstring line that this unit edits
+add("spec/logical/examples/tuning.py", "for the crew in the loop (WP14d-U12, R-16).", "for the crew in the loop (R-16).")
+add("spec/logical/oracles.py", "the expected-metric execute (WP14d-U8b, FA-1 item 3, I-1).", "the expected-metric execute (FA-1 item 3, I-1).")
+add("tests/logical/test_logical_fa1_expected_metric.py", "The expected-metric execute (WP14d-U8b; T-16 and R-9 of", "The expected-metric execute (T-16 and R-9 of")
+
+================================================================================================================
+FIX ROUND (after the fresh reviews of e68183cc; new commits on top, no amend)
+================================================================================================================
+D1 (the measure's test): the map list gains one exact scoped entry, beside the others and in the same list for the renamer, the rows and the proof:
+    --map "test_the_loss_measure_is_a_pure_function_over_readings=test_the_measure_is_a_pure_function_over_readings@tests/logical/test_logical_time.py"
+  (the test calls the measure `time_short`, so the blind words rule's `test_the_metric_measure_...` read as the metric part: the exact name, in its file, takes the new name). The id row 'W5, W8, W11b' for this id carries the new id (the rows
+  generator reproduces it from the list: the other 72 rows are unchanged); testnames.tsv, which the rule table reads for the test names held as strings, is regenerated from the renamer's report (pipeline.sh does it).
+D2 and doubts, by hand (hand.py, listed): tests/physical/test_phys_example_eligibility.py comment 'the metric's reads are the metric's own variables' -> 'the metric part's reads are its metrics' own variables'; spec/functional/examples/minimal.py
+  docstring '- metric: no metrics' -> '- the metric part: no metrics'; tests/functional/test_functional_glossary.py docstring example 'losss' -> 'bosss' (a word the check's regex `\b\w+sss\b` still catches; the check is unchanged).
+(c): the comment '# MetricVector, the estimate and the measurement' of notes/mission-2/functional/requirements.yaml is a yaml comment, which neither the generator nor a test reads (requirements.md does not hold it): changed by a literal rule of rec.py
+  to '# Metrics, the estimate and the measurement'.
+The whole unit still reproduces from the old tree (pipeline.sh, then `diff -r` of spec/, tests/, notes/ and scripts/ against the worktree was empty before the next item).
+THE HEADER OF THE MEASUREMENT TABLE (the ACE's call): W11b's rename made seats.py's MEASURE_HEAD read 'Measure inputs read' while notes/mission-2/logical/crew-stations.md:195 said 'Loss inputs read', and no test saw it:
+  tests/support/test_support_seats.py compared the data rows only (`table_rows` finds a table by the prefix of its header and returns the rows below it). RED first, then GREEN:
+    new test test_the_generated_tables_headers_equal_the_records_headers_cell_by_cell (helper `table_head`: the whole header line, every cell) asserts the record's header equals seats.SEAT_HEAD and seats.MEASURE_HEAD.
+    RED, against the record as it stood: assert '| Example | Role | Measurement panel | Measure inputs read, not in the default panel |' == '... | Loss inputs read, not in the default panel |' (1 failed, 11 passed).
+  The repair is the header line only (hand edit, one line): crew-stations.md:195 now reads 'Measure inputs read'. GREEN: tests/support 35 passed. Mutation: 'Knobs (granted)' -> 'Knobs (granted!)' in the seat table's header of the record -> the new test fails (1 failed, 11 passed); restored.
+  The two tables of crew-stations.md section 7 are the only generated tables that a test compares with the record (git grep of the tests for the file); the rule line ('|---|' against '| --- |') is the hand-written file's own form and is not compared.
+  A new id row ('W11b | added') names the test.
+PROOF (the same maps plus the entry above; the stock tool):
+  run 1, old = a3a93429: exit 1, compared 2935, differ 1 (tests/functional/test_derivation_trials.py::<module>), added 2 (the new test and its helper `table_head` in tests/support/test_support_seats.py), missing 0, docstrings changed 88, unmapped string changes 234.
+  run 2, old = a3a93429 with tests/functional/test_derivation_trials.py and tests/support/test_support_seats.py replaced by the new files: exit 0, compared 2937, differ 0, missing 0, added 0, docstrings changed 87, unmapped string changes 234
+  (the one fewer docstring is the `declared_names` docstring of test_support_seats.py, loss -> metrics, which run 1 lists).
+  String pairing (pairs.py): 313 changed strings, 308 by the table, 5 listed: the `Losses: L(x̂)` docstring (the table writes it on the source text), the minimal.py docstring and the glossary test's example (hand edits above), and two docstrings that lost an inherited unit id.
+GATE: scripts/check.sh --full (2710 passed, 4 skipped, 6 xfailed) and --checks, ruff check, ruff format --check ., tests/scripts (565 passed), rename_list_checks (1363 hits, every one a kept row), the eight generators' --check: all pass.

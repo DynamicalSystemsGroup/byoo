@@ -27,19 +27,19 @@ The class, :class:`Eligibility`, declares:
 - the write scopes: amend {draft}, review {released}, released ∅;
 - the guards:
   - ``submit`` SHOULD ``changes_something``, that the ``changed`` reading is not empty (C-K2);
-  - ``release`` MUST ``within_acceptable_range``, that y's last loss is within ε (C-K4's condition read,
+  - ``release`` MUST ``within_acceptable_range``, that y's last metric is within ε (C-K4's condition read,
     the ruling of 12:29). It also reads idx(y);
 - the role part, present with an empty role policy (Δ-2):
   - μ maps no claim, so every verified actor holds the one role none;
   - Γ grants none every action and ``a_y`` at every stage, so anyone verified may measure;
   - Γ reads roles, names and stages, never the actor. An author may therefore review their own
     amendment: a bad game that runs;
-- one loss, unexpected changes: over held cases with a draft, the changed results the draft does not
+- one metric, unexpected changes: over held cases with a draft, the changed results the draft does not
   list as intended, found by replaying the case set through the calculation under the draft and
-  under the released version. β binds draft, released and cases (C-K3); no loss reads σ. cond
+  under the released version. β binds draft, released and cases (C-K3); no metric reads σ. cond
   reads a non-negative count as a real;
 - the acceptable range and rules: ε = (0). An elementwise rule on ``amend`` (C-K4), so an amendment that
-  raises the loss is refused; there is no ν. Constructing the class with a rule of any form but
+  raises the metric is refused; there is no ν. Constructing the class with a rule of any form but
   elementwise or inform only raises an error;
 - E_P: ``stage entered``, raised when an actuation changes the case's stage. E_D: no kind is declared,
   and no write raises one. An outside change the adapters reported would raise one event, but K_ext
@@ -172,19 +172,19 @@ READS_Y = {"within_acceptable_range"}
 """The conditions that read the values in y (C-K4's condition read)."""
 GRANTS = frozenset(("none", name, "*") for name in (*PARAMS, A_Y))
 """Γ under the empty role policy: none, granted every name at every stage (spec 2.5)."""
-LOSS = "unexpected changes"
+METRIC = "unexpected changes"
 BETA = ("draft", "released", "cases")
-"""β: the loss's input names, each bound to the variable of its name (C-K3); none to σ."""
+"""β: the metric's input names, each bound to the variable of its name (C-K3); none to σ."""
 EPS = (0.0,)
 """The acceptable range ε."""
 RULES = {"amend": "elementwise"}
-"""rule (C-K4): no amendment may raise the loss."""
+"""rule (C-K4): no amendment may raise the metric."""
 FORMS = {"elementwise", "inform only"}
 """The rule forms this class supports."""
 
 
 class Raw(NamedTuple):
-    """RawLosses: the measure's output on x̂ and, for an estimate, on x̃; the reads."""
+    """Measures: the measure's output on x̂ and, for an estimate, on x̃; the reads."""
 
     now: tuple
     as_if: tuple | None
@@ -195,7 +195,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
     """cond: a count read as a real; anything but a non-negative number is malformed (F-B29)."""
     if all(isinstance(v, int | float) and not isinstance(v, bool) and v >= 0 for v in raw):
         return tuple(float(v) for v in raw)
-    return ex.refused([("malformed measure output", LOSS)])
+    return ex.refused([("malformed measure output", METRIC)])
 
 
 @dataclass(frozen=True)
@@ -260,9 +260,9 @@ class Eligibility:
         kw = {"warnings": tuple(warn), "reads": reads}
         return {"verdict": ex.refused(found, **kw) if found else ex.Ruling("permit", **kw)}
 
-    def loss_inputs(self, i: Mapping) -> dict:
+    def measure_inputs(self, i: Mapping) -> dict:
         """The questions: with C-K4's binding null there is no positions input, and the held cases
-        are those observation read; x̃ takes the declared draft (the loss reads no position)."""
+        are those observation read; x̃ takes the declared draft (the metric reads no position)."""
         u, after, obs = i["proposal"], i["after"], i["observation"]
         if u is None or after.status != "permit" or not (u.action == A_Y or u.action in self.rules):
             return {"questions": None}  # stage 5 runs only for a rule's action and the measurement
@@ -278,21 +278,21 @@ class Eligibility:
         tokens = {key: r.token for key, r in obs.items() if key[1] in BETA}
         return {"questions": ex.Questions(by_case(now), as_if, {"tokens": tokens})}
 
-    def loss_evaluation(self, i: Mapping) -> dict:
+    def metric_evaluation(self, i: Mapping) -> dict:
         raw = i["raw"]
         if raw is None:
-            return {"estimate": None, "losses": None}
+            return {"estimate": None, "metrics": None}
         now = _cond(raw.now)
-        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on losses
+        if raw.as_if is None:  # the measurement: L(x̂), or the refusal, on metrics
             if isinstance(now, ex.Ruling):
-                return {"estimate": None, "losses": now}
+                return {"estimate": None, "metrics": now}
             within = tuple(v <= e for v, e in zip(now, EPS, strict=True))
-            return {"estimate": None, "losses": ex.Measurement(now, within, raw.reads)}
+            return {"estimate": None, "metrics": ex.Measurement(now, within, raw.reads)}
         l_hat = _cond(raw.as_if)
         if isinstance(failed := now if isinstance(now, ex.Ruling) else l_hat, ex.Ruling):
-            return {"estimate": failed, "losses": None}  # the refusal, on estimate
+            return {"estimate": failed, "metrics": None}  # the refusal, on estimate
         delta = tuple(a - b for a, b in zip(l_hat, now, strict=True))
-        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "losses": None}
+        return {"estimate": ex.Estimated(l_hat, delta, raw.reads), "metrics": None}
 
     def rule_check(self, i: Mapping) -> dict:
         u, est = i["proposal"], i["estimate"]
@@ -314,7 +314,7 @@ class Eligibility:
         if isinstance(d, Permit) and o is not None and o.kind in ("actuated", "no write"):
             u = d.proposal
             if u.action == A_Y:
-                y = (d.losses.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
+                y = (d.metrics.values, held.n)  # y⁺ = (L(x̂), n), L(x̂) from d
             else:
                 sigma[u.case] = tau(u.action, held.sigma[u.case], u.params)
         return {"held": HeldState(sigma, y, held.n + 1)}
@@ -416,7 +416,9 @@ class Board:
         if u is None or ex.ended(i["after"]):
             return dict.fromkeys(("positions", "observation", "last", "afforded", "reports"))
         keys = {(u.case, k) for _, phi in GUARDS.get(u.action, ()) for k in K_PHI[phi.__name__]}
-        if u.action == A_Y or u.action in self.eligibility.rules:  # the loss reads every held case
+        if (
+            u.action == A_Y or u.action in self.eligibility.rules
+        ):  # the metric reads every held case
             keys |= {(c, k) for c in held.sigma for k in BETA}
         obs = {key: Read(*world.get(key, (None, 0)), "policies", held.n) for key in sorted(keys)}
         out = {"positions": dict(held.sigma), "observation": obs, "last": held.y}
@@ -439,7 +441,7 @@ class Board:
             return {"move_result": None, "world": world}
         if shock.disposition != "answer":
             return {"move_result": MoveResult("cannot be determined"), "world": world}
-        if _stale(d.reads, held, world):  # decide merged the losses' reads into d's
+        if _stale(d.reads, held, world):  # decide merged the metrics' reads into d's
             return {"move_result": MoveResult("stale"), "world": world}
         u = d.proposal
         if u.action == "amend":

@@ -1,14 +1,14 @@
-"""The tuning rig: a class with re-entry and two conflicting losses, for the crew in the loop (WP14d-U12, R-16).
+"""The tuning rig: a class with re-entry and two conflicting metrics, for the crew in the loop (R-16).
 
 One case, the ``rig``, has one domain variable, its ``setting``. Raising the setting lowers the ``speed shortfall``
 (the speed is the setting, against a target) and raises the ``wear`` (it grows with the square of the setting), so the
-two losses conflict, and their weighted sum has an interior optimum that the crew has to find and keep.
+two metrics conflict, and their weighted sum has an interior optimum that the crew has to find and keep.
 
 **Process.** Two stages, ``holding`` and ``adjusting``, and no terminal one: every stage can be left. ``adjust`` is
 afforded at both and leads to ``adjusting`` (a self loop at ``adjusting``: the re-entry), and ``hold`` leads back to
-``holding``. ``inspect`` (a read) and ``consider`` (the expected-loss execute) write nothing and move no case.
+``holding``. ``inspect`` (a read) and ``consider`` (the expected-metric execute) write nothing and move no case.
 
-**Rule.** ``adjust`` carries a rule that reads Delta, the expected-loss impact of the adjustment. The default form is
+**Rule.** ``adjust`` carries a rule that reads Delta, the expected-metric impact of the adjustment. The default form is
 *inform only*: the crew are the controller, so the forecast reaches the decision through the operator, who reads
 the considering result and chooses (18:37), and the class refuses nothing on the forecast. It is not free of the
 world's drift: the estimate's reads enter the permit (spec 4.9, DEP-11), so with the records drifting at each advance of the world the
@@ -33,8 +33,8 @@ from logical.declarations import (
     SIGMA,
     Action,
     GameDeclaration,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
     declares,
@@ -60,7 +60,7 @@ SCOPE = {s: {"setting"} for s in STAGES}
 ROLE = "operator"
 """The one role, and the claim that holds it."""
 GRANTS = frozenset((ROLE, a, "*") for a in ("adjust", "hold", "inspect", "consider", A_Y))
-LOSSES = ("speed shortfall", "wear")
+METRICS = ("speed shortfall", "wear")
 
 
 def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
@@ -84,7 +84,7 @@ def wear(cases: Mapping[str, Mapping[str, object]]) -> float:
 
 
 MEASURES = (speed_shortfall, wear)
-"""The instance's measures on each loss's inputs by case."""
+"""The instance's measures on each metric's inputs by case."""
 
 
 def tuning(*, gated: bool = False) -> GameDeclaration:
@@ -114,7 +114,7 @@ def tuning(*, gated: bool = False) -> GameDeclaration:
         tau,
         SCOPE,
         roles=Roles({"operator": frozenset({ROLE})}, GRANTS),
-        metric=Metric(tuple(Loss(name, ("setting",)) for name in LOSSES)),
+        metric=Metrics(tuple(Metric(name, ("setting",)) for name in METRICS)),
         off=("C-K4:condition",),
         sigma_reads="all",
         token_reads="class",

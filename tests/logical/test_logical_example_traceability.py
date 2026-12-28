@@ -211,7 +211,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
 @pytest.mark.parametrize("script", OVER_EPSILON)
 @pytest.mark.parametrize("measures", MEASURES)
 def test_other_measures_give_the_same_values_on_every_port(measures, script):
-    """The measures are bound slots: the losses' conditions and acceptable ranges read their outputs alike."""
+    """The measures are bound slots: the metrics' conditions and acceptable ranges read their outputs alike."""
     old, ob, new, nb = pair(measures=MEASURES[measures])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)

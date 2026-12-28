@@ -23,8 +23,8 @@ from logical.declarations import (
     EventKind,
     GameDeclaration,
     LogRule,
-    Loss,
     Metric,
+    Metrics,
     Roles,
     Rule,
 )
@@ -126,7 +126,7 @@ def ticket_desk(grants=GRANTS, mu=MU):
         SCOPE,
         (Condition("measured_ok", measured_ok, y=True),),
         roles=Roles(mu, grants),
-        metric=Metric((Loss("severity", ("severity",), eps=3), Loss("backlog", ("σ",)))),
+        metric=Metrics((Metric("severity", ("severity",), eps=3), Metric("backlog", ("σ",)))),
         ledger=(
             LogRule("decision", "decisions", ("proposal", "estimate")),
             LogRule("stage entered", "case log", ("stage",), sigma=True),
@@ -360,7 +360,7 @@ def test_a_measured_total_over_the_limit_refuses_the_close_as_not_permitted():
         fresh(),
         [OPEN, HOLD, ("ana", "open", "c2", {"title": "U", "severity": 2}), TAKE_READING, CLOSE],
     )
-    assert out[3]["loss evaluation.losses"].values == (5, 2)
+    assert out[3]["metric evaluation.metrics"].values == (5, 2)
     assert refused(out[4]) == [("state check", ("not permitted",), ("measured_ok",))]
 
 
@@ -389,13 +389,13 @@ def test_a_write_beyond_the_stages_scope_is_not_permitted():
 
 def test_an_elementwise_rule_permits_no_change_and_refuses_a_rise():
     out, _ = play(fresh(), [OPEN, HOLD])
-    est = out[1]["loss evaluation.estimate"]
+    est = out[1]["metric evaluation.estimate"]
     assert est.l_hat == (3, 1) and est.delta == (0, 0)  # nothing changes: permitted
     assert refused(out[1]) == []
     out, _ = play(fresh(), [("ana", "open", "c1", {"title": "T", "severity": 1}), HOLD])
-    assert out[1]["loss evaluation.estimate"].delta == (2, 0)
+    assert out[1]["metric evaluation.estimate"].delta == (2, 0)
     assert refused(out[1]) == [("rule check", ("improvement rule broken",), ("triage",))]
-    assert out[1]["rule check.verdict"].reads == out[1]["loss evaluation.estimate"].reads
+    assert out[1]["rule check.verdict"].reads == out[1]["metric evaluation.estimate"].reads
     assert out[1]["rule check.verdict"].reads["tokens"] == {
         ("c1", "severity"): 1,
         ("c2", "severity"): 0,
@@ -404,26 +404,26 @@ def test_an_elementwise_rule_permits_no_change_and_refuses_a_rise():
 
 def test_the_estimate_applies_tau_and_the_declared_values_to_the_as_if_belief():
     out, _ = play(fresh(), [OPEN, LOWER])
-    est = out[1]["loss evaluation.estimate"]
+    est = out[1]["metric evaluation.estimate"]
     assert est.l_hat == (2, 1) and est.delta == (
         -1,
         0,
     )  # severity 3 to 2; new and triaged both count
     out, _ = play(fresh(), [*CLOSED, REOPEN0])
-    est = out[4]["loss evaluation.estimate"]
+    est = out[4]["metric evaluation.estimate"]
     assert est.l_hat == (0, 1) and est.delta == (-3, 1)  # severity 3 to 0, and the ticket reopens
-    assert "positions" in est.reads  # a loss reading sigma brings the positions into the reads
+    assert "positions" in est.reads  # a metric reading sigma brings the positions into the reads
 
 
 def test_a_directional_rule_weighs_the_change_by_nu_and_is_not_the_elementwise_one():
     out, _ = play(fresh(), [*CLOSED, ("lee", "reopen", "c1", {"severity": 1})])
-    assert out[4]["loss evaluation.estimate"].delta == (-2, 1)  # 1 * -2 + 3 * 1 = 1 > 0
+    assert out[4]["metric evaluation.estimate"].delta == (-2, 1)  # 1 * -2 + 3 * 1 = 1 > 0
     assert refused(out[4]) == [("rule check", ("improvement rule broken",), ("reopen",))]
     out, _ = play(fresh(), [*CLOSED, REOPEN0])
-    assert out[4]["loss evaluation.estimate"].delta == (-3, 1)  # 1 * -3 + 3 * 1 = 0: permitted
+    assert out[4]["metric evaluation.estimate"].delta == (-3, 1)  # 1 * -3 + 3 * 1 = 0: permitted
     assert refused(out[4]) == []
     out, _ = play(fresh(), [*CLOSED, ("lee", "reopen", "c1", {"severity": 3})])
-    assert out[4]["loss evaluation.estimate"].delta == (0, 1)  # a rise only in the second
+    assert out[4]["metric evaluation.estimate"].delta == (0, 1)  # a rise only in the second
     assert refused(out[4]) == [("rule check", ("improvement rule broken",), ("reopen",))]
 
 
@@ -436,7 +436,7 @@ def test_an_inform_only_rule_always_permits_with_the_estimate_shown():
             ("ana", "escalate", "c1"),
         ],
     )
-    assert out[2]["loss evaluation.estimate"].delta == (
+    assert out[2]["metric evaluation.estimate"].delta == (
         2,
         0,
     )  # a rise that elementwise would refuse
@@ -447,7 +447,7 @@ def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rul
     out, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
     assert SEEN == []  # open has no rule; the refused triage asked for no estimate
     v = out[1]
-    assert v["loss inputs.questions"] is None and v["loss evaluation.estimate"] is None
+    assert v["measure inputs.questions"] is None and v["metric evaluation.estimate"] is None
     assert v["rule check.verdict"].status == "not evaluated"
     assert v["rule check.verdict"].kinds == ("an earlier check refused",)
     assert [r[0] for r in refused(v)] == [
@@ -456,17 +456,17 @@ def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rul
     ]  # the rule check is not evaluated
     SEEN.clear()
     play(fresh(), [OPEN, LOWER])
-    assert SEEN == ["severity", "backlog"] * 2  # the belief and the as-if belief, each loss
+    assert SEEN == ["severity", "backlog"] * 2  # the belief and the as-if belief, each metric
 
 
 def test_the_measurement_is_within_each_acceptable_range_inclusive_and_actuates_with_its_index():
     out, x = play(fresh(), [OPEN, LOWER, TAKE_READING])
-    m = out[2]["loss evaluation.losses"]
+    m = out[2]["metric evaluation.metrics"]
     assert m.values == (2, 1) and m.within == (True, False)  # severity 2 <= 3; backlog 1 > 0
     assert x["held"].y == ((2, 1), 2)
     out, _ = play(fresh(), [OPEN, TAKE_READING])
-    assert out[1]["loss evaluation.losses"].values == (3, 1)
-    assert out[1]["loss evaluation.losses"].within == (
+    assert out[1]["metric evaluation.metrics"].values == (3, 1)
+    assert out[1]["metric evaluation.metrics"].within == (
         True,
         False,
     )  # severity at the acceptable range: within
