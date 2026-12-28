@@ -45,7 +45,7 @@ def test_a_variable_two_sensors_both_claim_is_refused_at_bind_time():
 
 def CUSTODIAN():
     post = sx.Post()
-    return components.Custodian(post.identify, None, post.logging_pipeline)
+    return components.Custodian(post.identify, None, post.ledger_pipeline)
 
 
 def test_a_clock_variable_takes_no_part_in_the_stale_test_and_an_ordinary_one_still_does():
@@ -93,7 +93,7 @@ def sensing_parts(*, bias=None, stuck_b=None, drop_b=False):
         supply=lambda p, case, action, params: {"accepted": p.values()[(case, "level")]},
     )
     post = sx.Post()
-    custodian = components.Custodian(post.identify, None, post.logging_pipeline)
+    custodian = components.Custodian(post.identify, None, post.ledger_pipeline)
     return world, post, bd.bind(decl, [a, b, record], act, custodian)
 
 
@@ -253,7 +253,7 @@ def letters_binding(world, decl=None):
         decl,
         [sensor],
         Actuator(decl, world),
-        components.Custodian(office.identify, office.persist, office.logging_pipeline),
+        components.Custodian(office.identify, office.persist, office.ledger_pipeline),
         oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -430,7 +430,7 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     stamper = bd.Stamper(clock)
     office = fx.Office()
     custodian = stamper.custodian(
-        components.Custodian(office.identify, office.persist, office.logging_pipeline)
+        components.Custodian(office.identify, office.persist, office.ledger_pipeline)
     )
     world = EmulatedWorld({})
     decl = ll.letters()
@@ -444,7 +444,7 @@ def test_a_clock_read_is_a_sensor_in_iso_8601_and_the_envelope_time_is_the_custo
     ev = Evaluator(binding, **BASE)
     x = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
     x, v = ev.resolve(x, lask("rae", "open", "c1", {"request": "R"}, world.disturbance()))
-    persisted, logged = v["verbose persistence.entries"], v["logging pipeline.entries"]
+    persisted, logged = v["verbose persistence.entries"], v["ledger pipeline.entries"]
     assert persisted and logged
     times = [z.env.time for z in (*persisted, *logged)]
     assert all(datetime.fromisoformat(t).utcoffset() is not None for t in times)
@@ -529,7 +529,7 @@ def _functional_bindings():
             byoo.RESOLUTION, wires=tuple(w for k, w in byoo.WIRES.items() if k not in wires)
         )
         return m.Binding(
-            m.Filling(resolution, "cut", minimal.filling.fills, ("role", "metric", "logging")),
+            m.Filling(resolution, "cut", minimal.filling.fills, ("role", "metric", "ledger")),
             "cut",
             minimal.binds,
         )
@@ -798,7 +798,7 @@ def standin_letters(sensor_class):
         decl,
         [sensor],
         DictActuator(decl, world),
-        components.Custodian(office.identify, office.persist, office.logging_pipeline),
+        components.Custodian(office.identify, office.persist, office.ledger_pipeline),
         oracle_calls=components.oracle_calls(office.measures),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -848,7 +848,7 @@ def standin_sensing(sensor_class):
         decl,
         sensors,
         DictActuator(decl, world),
-        components.Custodian(post.identify, None, post.logging_pipeline),
+        components.Custodian(post.identify, None, post.ledger_pipeline),
     )
     return (
         sensors,

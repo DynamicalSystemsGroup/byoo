@@ -28,7 +28,7 @@ The class, :class:`Review`, declares:
 - null parts:
   - roles: role assignment gives {none}, and role check permits;
   - metric: no losses, no measurement ``a_y``, no rules;
-  - logging: logging rules and the pipeline are dropped;
+  - ledger: ledger rules and the pipeline are dropped;
 - couplings: C-K2 alone, with C-K1 and C-K3 to C-K6 null with their parts. ``Review(coupled=False)``
   is the positions-only variant, with C-K2 null too: no reads, writes or scopes. By default it also
   drops the guards. ``Review(guards=GUARDS, coupled=False)`` keeps them, and they then cannot be
@@ -193,11 +193,11 @@ class Review:
     def filling(self) -> Filling:
         """The class's filling of byoo's resolution."""
         fills = {"intake": self.intake, "state check": self.state_check, "advance": self.advance}
-        fills |= {"raise events": self.raise_events, "logging rules": None}
+        fills |= {"raise events": self.raise_events, "ledger rules": None}
         fills |= {"role assignment": NullFill("{none}"), "role check": NullFill("permit")}
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
         fills |= {"rule check": NullFill("permit")}
-        null = ("role", "metric", "logging")
+        null = ("role", "metric", "ledger")
         return Filling(
             b.RESOLUTION, "document review", fills, null, () if self.coupled else ("C-K2",)
         )
@@ -271,6 +271,6 @@ class Desk:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
+        binds |= {"oracle calls": NullFill("the empty family"), "ledger pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

@@ -226,7 +226,7 @@ def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
     assert ("c1", "draft") not in r.trajectory[-1]["world"]
 
 
-def test_logging_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest():
+def test_ledger_rules_persist_exactly_the_kinds_they_name_and_the_persisting_hookup_keeps_the_rest():
     moves = [*TO_SIGNING, SIGN, TAKE_READING, SEND, ("zed", "open", "c2", {"request": "x"})]
     quiet, loud = Office(Letters(rules={})), Office(Letters(rules={}))
     run(with_persisting_hookup(quiet.binding(), None), X0, [ask(*m) for m in moves], **BASE)

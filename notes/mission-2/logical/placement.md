@@ -23,7 +23,7 @@ The slots a class fills are ClassDecl's: **actions** (with their affordances, gu
 | Corroborating a surprise | yes | `corroboration` | process, domain | C-K2 | Conditions over two sensors' readings, and affordances by stage |
 | Budgets | yes | `budget` | process, domain, metric | C-K2, C-K3, C-K4 | A loss on a consumed resource, its tolerance the cap, and a guard that reads the measurement |
 | Quality targets | yes | `quality` | process, domain, metric | C-K2, C-K3, C-K4 | A loss on a defect measure, its tolerance the target, a gate on the measurement and a rule on the action |
-| Audit trails | yes | `audit_trail` | process, domain, logging | C-K2, C-K5 | Log rules name the kinds that persist; the envelope carries actor and time |
+| Audit trails | yes | `audit_trail` | process, domain, ledger | C-K2, C-K5 | Log rules name the kinds that persist; the envelope carries actor and time |
 | Quarantine with re-entry | yes | `quarantine` | process, domain, role | C-K1, C-K2 | A stage that affords one action, release, granted to a reviewer role and guarded by a condition on the cause |
 | Four eyes between persons: person-level separation of duty | no | `-` | - | - | Permission reads the actor's roles and never the actor (CON-11): a condition reads the case, the positions, the observation and the last measurement, and none holds the actor, so no declaration can say "not the same person"; see the last section |
 

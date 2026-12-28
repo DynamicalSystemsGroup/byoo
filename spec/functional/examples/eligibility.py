@@ -1,4 +1,4 @@
-"""A catalogue class, policy amendment, worked on the evaluator: an empty role policy and no logging.
+"""A catalogue class, policy amendment, worked on the evaluator: an empty role policy and no ledger.
 
 The class, :class:`Eligibility`, declares:
 
@@ -47,9 +47,9 @@ The class, :class:`Eligibility`, declares:
 - E_B, as spec 2.4 lists them: refusals, decisions, actuations and the measurement. Raise
   events here raises decision, actuation, measurement and refusal events. Each check's verdict and
   reads travel in the decision's payload d, and no separate check event is raised;
-- no logging part: logging rules and the logging pipeline are dropped (spec 4.8);
+- no ledger part: ledger rules and the ledger pipeline are dropped (spec 4.8);
 - couplings: C-K1 (the empty policy's Γ), C-K2, C-K3, and C-K4's rule and condition read. C-K4's
-  binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the logging part.
+  binding is null, so W-25 leaves the resolution (spec 3). C-K5 and C-K6 go with the ledger part.
 
 The instance, :class:`Board`, binds:
 
@@ -200,7 +200,7 @@ def _cond(raw: tuple) -> tuple | ex.Ruling:
 
 @dataclass(frozen=True)
 class Eligibility:
-    """The class: logging null, the role policy empty; its rules may be varied."""
+    """The class: ledger null, the role policy empty; its rules may be varied."""
 
     rules: Mapping[str, str] = field(default_factory=lambda: RULES)
 
@@ -338,11 +338,11 @@ class Eligibility:
         return {"events": tuple(events)}
 
     def filling(self) -> Filling:
-        """The class's filling: a method per concrete block but logging rules, which is dropped."""
-        slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE) if s.name != "logging rules"]
+        """The class's filling: a method per concrete block but ledger rules, which is dropped."""
+        slots = [s.name for s in b.RESOLUTION.of_tier(Tier.CONCRETE) if s.name != "ledger rules"]
         fills = {name: getattr(self, name.replace(" ", "_")) for name in slots}
-        fills["logging rules"] = None
-        return Filling(b.RESOLUTION, "policy amendment", fills, ("logging",), ("C-K4:binding",))
+        fills["ledger rules"] = None
+        return Filling(b.RESOLUTION, "policy amendment", fills, ("ledger",), ("C-K4:binding",))
 
 
 CASES = {
@@ -457,13 +457,13 @@ class Board:
         return {"entries": z}
 
     def binding(self) -> Binding:
-        """The instance's binding: no logging pipeline, since the class has no logging part."""
+        """The instance's binding: no ledger pipeline, since the class has no ledger part."""
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {
             "identify": self.identify,
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
+        binds |= {"oracle calls": self.oracle_calls, "ledger pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

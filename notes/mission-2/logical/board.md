@@ -229,11 +229,11 @@ One entry per block, in the order of `byoo.BLOCKS`. `classification` is one of `
   tier: bound
   classification: slot
   kind: custodian
-- block: logging rules
+- block: ledger rules
   tier: concrete
   classification: component
   kind: none
-- block: logging pipeline
+- block: ledger pipeline
   tier: bound
   classification: slot
   kind: custodian

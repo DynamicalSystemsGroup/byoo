@@ -38,7 +38,7 @@ def tau(action: str, at: Pos | None, p: Mapping[str, object]) -> Pos:
 
 
 def jobdesk() -> GameDeclaration:
-    """The class: four actions over two stages and two roles; no metric and no logging."""
+    """The class: four actions over two stages and two roles; no metric and no ledger."""
     actions = (
         Action("open", frozenset({"title"}), (None,), declares("title")),
         oracles.execute("start_job", at=("queued",), params=frozenset({"size"}), latency="later"),

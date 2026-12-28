@@ -258,12 +258,12 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
         Its binding.
     """
     fills = {**byoo._CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
-    fills |= {"rule check": NullFill("permit"), "logging rules": None}
-    binds = {**byoo._INSTANCE, "logging pipeline": None}
+    fills |= {"rule check": NullFill("permit"), "ledger rules": None}
+    binds = {**byoo._INSTANCE, "ledger pipeline": None}
     if execute:
-        parts, cut = ("role", "logging"), ("C-K3", "C-K4", *null_couplings)
+        parts, cut = ("role", "ledger"), ("C-K3", "C-K4", *null_couplings)
     else:
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
         binds["oracle calls"] = NullFill("the empty family")
-        parts, cut = ("role", "metric", "logging"), null_couplings
+        parts, cut = ("role", "metric", "ledger"), null_couplings
     return LoopBinding(Filling(RESOLUTION, "minimal", fills, parts, cut), "minimal instance", binds)

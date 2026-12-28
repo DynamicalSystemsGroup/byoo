@@ -135,17 +135,17 @@ row(
     "via",
     "core",
     "PD-4",
-    realised_by=["s-logging-stores"],
+    realised_by=["s-ledger-stores"],
 )
-engine("b-logging-rules", "logging rules")
+engine("b-ledger-rules", "ledger rules")
 row(
-    "b-logging-pipeline",
-    "logging pipeline",
+    "b-ledger-pipeline",
+    "ledger pipeline",
     "block",
     "via",
     "core",
     "PD-4",
-    realised_by=["s-logging-stores"],
+    realised_by=["s-ledger-stores"],
 )
 engine(
     "b-reply",
@@ -171,11 +171,11 @@ row(
     "via",
     "core",
     "PD-4",
-    realised_by=["s-logging-stores"],
+    realised_by=["s-ledger-stores"],
 )
 row(
-    "s-logging-stores",
-    "logging_stores",
+    "s-ledger-stores",
+    "ledger_stores",
     "store",
     "thin",
     "core",
@@ -185,7 +185,7 @@ row(
     reason="Partitioned JSON Lines files, the mission's default log store, kept by weighted maximum (4.18 against 3.97 for SQLite per date)",
     serves=[
         "verbose_store",
-        "logging_stores",
+        "ledger_stores",
         "K-2",
         "7.3-row-4",
         "7.3-row-7",
@@ -283,7 +283,7 @@ row(
     lines=0,
     why_not_import="An engine wire inside the core, crossing no boundary; no library applies",
     default_ref="notes/mission-2/logical/FA-1.md#4-new-wires-types-and-declarations",
-    note="The record reaches the stores only as persisted events (logging_stores)",
+    note="The record reaches the stores only as persisted events (ledger_stores)",
 )
 row(
     "a-cl5",

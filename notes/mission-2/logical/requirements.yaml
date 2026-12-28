@@ -98,7 +98,7 @@ requirements:
     records: [board.md]
     verified_by:
       - tests/logical/test_logical_components.py::test_a_part_left_null_takes_its_null_filling
-      - tests/logical/test_logical_components.py::test_a_pipeline_bound_while_logging_is_null_is_refused_with_a_clear_message
+      - tests/logical/test_logical_components.py::test_a_pipeline_bound_while_ledger_is_null_is_refused_with_a_clear_message
     status: tested
   - id: LR-5a
     statement: >-

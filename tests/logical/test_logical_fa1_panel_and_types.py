@@ -224,7 +224,7 @@ def test_logical_fa1_w54_and_w55_exist_with_an_execute_and_a_metric_too():
     decl = replace(game_ex.work_queue(), actions=(*game_ex.work_queue().actions, oracles.consider(at=(None,))))  # fmt: skip
     binding = components.board(decl, sensors=lambda i: {}, actuators=lambda i: {}, custodian=components.Custodian(lambda i: {}))  # fmt: skip
     assert present(binding) == set(WIRES)
-    assert binding.filling.nulls == frozenset({"logging rules"})  # the loss blocks are filled
+    assert binding.filling.nulls == frozenset({"ledger rules"})  # the loss blocks are filled
     assert binding.filling.folded == frozenset() and decl.metric is not None
 
 

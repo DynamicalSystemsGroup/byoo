@@ -89,7 +89,7 @@ def reads_logged(e: ex.Event, positions: Mapping, obs: Mapping) -> dict[str, obj
 
 
 def watch() -> GameDeclaration:
-    """The class's declarations: the process, the role and the logging policy; the metric null."""
+    """The class's declarations: the process, the role and the ledger policy; the metric null."""
     conditions = (
         Condition("anomalous", anomalous, K_PHI["anomalous"]),
         Condition("corroborated", corroborated, K_PHI["corroborated"]),
@@ -135,5 +135,5 @@ def board(post: Post, decl: GameDeclaration | None = None) -> components.LoopBin
         sensors=partial(Post.observation, own),
         actuators=post.actuate,
         # no persisting hookup is bound by default, as in the functional instance's binding
-        custodian=components.Custodian(post.identify, None, post.logging_pipeline),
+        custodian=components.Custodian(post.identify, None, post.ledger_pipeline),
     )

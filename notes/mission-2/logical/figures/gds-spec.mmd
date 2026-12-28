@@ -35,8 +35,8 @@ flowchart TD
     subgraph control ["Control"]
         raise_events[raise events]:::control
         verbose_persistence[verbose persistence]:::control
-        logging_rules[logging rules]:::control
-        logging_pipeline[logging pipeline]:::control
+        ledger_rules[ledger rules]:::control
+        ledger_pipeline[ledger pipeline]:::control
         reply[reply]:::control
     end
     request --> identify
@@ -54,7 +54,7 @@ flowchart TD
     identify --> role_assignment
     role_assignment --> raise_events
     role_assignment --> role_check
-    observation --> logging_rules
+    observation --> ledger_rules
     observation --> loss_inputs
     observation --> raise_events
     observation --> role_check
@@ -84,9 +84,9 @@ flowchart TD
     advance --> intake
     advance --> observation
     advance --> raise_events
-    raise_events --> logging_rules
+    raise_events --> ledger_rules
     raise_events --> verbose_persistence
-    logging_rules --> logging_pipeline
+    ledger_rules --> ledger_pipeline
     style boundary fill:#dbeafe,stroke:#60a5fa,stroke-width:1px,color:#1e40af
     style policy fill:#fef3c7,stroke:#fbbf24,stroke-width:1px,color:#92400e
     style mechanism fill:#dcfce7,stroke:#4ade80,stroke-width:1px,color:#166534

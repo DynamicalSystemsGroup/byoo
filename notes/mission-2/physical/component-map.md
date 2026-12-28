@@ -33,13 +33,13 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-actuate` | actuate | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
 | `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-verbose-persistence` | verbose persistence | via `s-logging-stores` | core | PD-4 |  |
-| `b-logging-rules` | logging rules | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-logging-pipeline` | logging pipeline | via `s-logging-stores` | core | PD-4 |  |
+| `b-verbose-persistence` | verbose persistence | via `s-ledger-stores` | core | PD-4 |  |
+| `b-ledger-rules` | ledger rules | thin code, not estimated (kept core) | core | default (board.md 4) |  |
+| `b-ledger-pipeline` | ledger pipeline | via `s-ledger-stores` | core | PD-4 |  |
 | `b-reply` | reply | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `l-listing-evaluation` | listing evaluation | via `surface_seam` | surface | PD-1 |  |
-| `s-verbose-store` | verbose_store | via `s-logging-stores` | core | PD-4 |  |
-| `s-logging-stores` | logging_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
+| `s-verbose-store` | verbose_store | via `s-ledger-stores` | core | PD-4 |  |
+| `s-ledger-stores` | ledger_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
 | `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | hookup | PD-5 | none |
 | `s-world-state` | world_state | via `adapter_protocol` | core | PD-6 |  |
 | `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 | none |
@@ -338,9 +338,9 @@ component_map:
     location: core
     pd: PD-4
     realised_by:
-    - s-logging-stores
-  - id: b-logging-rules
-    logical: logging rules
+    - s-ledger-stores
+  - id: b-ledger-rules
+    logical: ledger rules
     basis: block
     kind: thin
     why_not_import: 'The base''s own computation (board.md section 2); no library implements a byoo block. No decision
@@ -349,14 +349,14 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/board.md#4-consistency-with-the-tier
-  - id: b-logging-pipeline
-    logical: logging pipeline
+  - id: b-ledger-pipeline
+    logical: ledger pipeline
     basis: block
     kind: via
     location: core
     pd: PD-4
     realised_by:
-    - s-logging-stores
+    - s-ledger-stores
   - id: b-reply
     logical: reply
     basis: block
@@ -385,9 +385,9 @@ component_map:
     location: core
     pd: PD-4
     realised_by:
-    - s-logging-stores
-  - id: s-logging-stores
-    logical: logging_stores
+    - s-ledger-stores
+  - id: s-ledger-stores
+    logical: ledger_stores
     basis: store
     kind: thin
     reason: Partitioned JSON Lines files, the mission's default log store, kept by weighted maximum (4.18 against
@@ -400,7 +400,7 @@ component_map:
     pd: PD-4
     serves:
     - verbose_store
-    - logging_stores
+    - ledger_stores
     - K-2
     - 7.3-row-4
     - 7.3-row-7
@@ -505,7 +505,7 @@ component_map:
     location: core
     pd: default
     default_ref: notes/mission-2/logical/FA-1.md#4-new-wires-types-and-declarations
-    note: The record reaches the stores only as persisted events (logging_stores)
+    note: The record reaches the stores only as persisted events (ledger_stores)
   - id: a-cl5
     logical: CL-5
     basis: fa1
@@ -1007,7 +1007,7 @@ component_map:
       total: 13871
       gap_to_limit: -1127
   replaces:
-  - component: s-logging-stores
+  - component: s-ledger-stores
     pd: PD-4
     adds_core: 265
     modules:

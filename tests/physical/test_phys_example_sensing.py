@@ -72,7 +72,7 @@ def test_one_sensor_faulted_alone_changes_which_of_confirm_and_reject_the_class_
 @kit.covers(
     "part_domain",
     "part_process",
-    "part_logging",
+    "part_ledger",
     "part_role",
     "c_k1",
     "c_k2",

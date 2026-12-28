@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[2]
 GUIDE = ROOT / "notes/mission-2/logical/placement.md"
 CONCEPTUAL = ROOT / "notes/mission-2/functional/conceptual.md"
 
-# The instance: an authority, a store for the logging pipeline and an emulated world, in memory.
+# The instance: an authority, a store for the ledger pipeline and an emulated world, in memory.
 
 
 class Rig:
@@ -290,7 +290,7 @@ def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_
     )
 
 
-# Audit trails: a logging rule persists exactly the named kinds.
+# Audit trails: a ledger rule persists exactly the named kinds.
 
 
 def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
@@ -418,9 +418,7 @@ def parts_of(d):
     """The parts and couplings a class's declarations fill: the guide's columns, read off the GameDeclaration."""
     parts = ["process"] + ["domain"] * bool(d.conditions or d.scope)
     parts += (
-        ["role"] * bool(d.roles)
-        + ["metric"] * bool(d.metric)
-        + ["logging"] * (d.ledger is not None)
+        ["role"] * bool(d.roles) + ["metric"] * bool(d.metric) + ["ledger"] * (d.ledger is not None)
     )
     k = (
         ["C-K1"] * bool(d.roles)

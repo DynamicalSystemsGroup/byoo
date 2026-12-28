@@ -1721,8 +1721,8 @@ terms:
     section: '4.2'
     aka: []
     sources: ['CON-21', '10:47', '10:48']
-  - id: 'block-logging-rules'
-    term: 'logging rules'
+  - id: 'block-ledger-rules'
+    term: 'ledger rules'
     symbol: ''
     type: 'block: ControlAction, concrete'
     meaning: 'Applies the trigger and the log map to the raw events, passing each triggered event with its payload.'
@@ -1730,8 +1730,8 @@ terms:
     section: '4.2'
     aka: [{name: 'logging policy', in: 'WP14b (math-spec.md)'}]
     sources: ['C-P4', 'C-K5', 'C-K6', 'CON-19']
-  - id: 'block-logging-pipeline'
-    term: 'logging pipeline'
+  - id: 'block-ledger-pipeline'
+    term: 'ledger pipeline'
     symbol: ''
     type: 'block: ControlAction, bound'
     meaning: 'Forms each entry with its envelope and hash and appends it to the instance''s stores.'

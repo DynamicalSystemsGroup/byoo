@@ -257,7 +257,7 @@ BLOCK_BOUNDARY = {
     "identify": "custodian",
     "oracle calls": "custodian",
     "verbose persistence": "custodian",
-    "logging pipeline": "custodian",
+    "ledger pipeline": "custodian",
 }
 BOUND_KINDS = {
     "request": "unassigned",
@@ -267,7 +267,7 @@ BOUND_KINDS = {
     "oracle calls": "oracle",
     "identify": "custodian",
     "verbose persistence": "custodian",
-    "logging pipeline": "custodian",
+    "ledger pipeline": "custodian",
 }
 POLICY_SLOTS = {"state check", "loss evaluation", "advance"}
 
@@ -403,7 +403,7 @@ def test_w5_only_advance_outputs_the_held_state_and_observation_last_feeds_only_
 
 
 def test_c2_k1_k2_o7_the_persisting_blocks_feed_nothing_and_no_control_action_feeds_a_check():
-    for name in ("verbose persistence", "logging pipeline"):
+    for name in ("verbose persistence", "ledger pipeline"):
         assert not out_of(name)
     roles = {b.name: b.role for b in RESOLUTION.blocks}
     for w in (*RESOLUTION.wires, *RESOLUTION.cross):

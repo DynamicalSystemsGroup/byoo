@@ -49,7 +49,7 @@ def authority(tokens: Mapping[str, Who]) -> Callable[[Mapping[str, object]], dic
 
 @dataclass
 class Store:
-    """The custodian's storage slots in memory: every persisted entry, and each logging store's entries."""
+    """The custodian's storage slots in memory: every persisted entry, and each ledger store's entries."""
 
     entries: list[ex.Entry] = field(default_factory=list)
     logs: dict[str, list[ex.Entry]] = field(default_factory=dict)
@@ -91,7 +91,7 @@ class Run:
     measures, processes
         The instance's measures and its oracle hooks (:func:`logical.components.oracle_calls`).
     persist, log
-        Whether the custodian persists every event, and whether it runs the logging pipeline.
+        Whether the custodian persists every event, and whether it runs the ledger pipeline.
     afforded
         The systems' Aff_S, which observation reports.
     """

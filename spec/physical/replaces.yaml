@@ -1,5 +1,5 @@
 replaces:
-- component: s-logging-stores
+- component: s-ledger-stores
   pd: PD-4
   adds_core: 265
   modules:

@@ -177,9 +177,9 @@ advance | Mechanism | concrete | decision move_result held | held | CON-9 CON-16
 raise events | ControlAction | concrete | decision actor roles estimate move_result held_after reports
     | events | CON-18 CON-20 C-B3 |
 verbose persistence | ControlAction | bound | events | entries | CON-21 | drop
-logging rules | ControlAction | concrete | events positions observation | payloads
-    | CON-19 CON-20 C-P4 C-K5 C-K6 | drop logging
-logging pipeline | ControlAction | bound | payloads | entries | CON-19 C-B3 | drop logging
+ledger rules | ControlAction | concrete | events positions observation | payloads
+    | CON-19 CON-20 C-P4 C-K5 C-K6 | drop ledger
+ledger pipeline | ControlAction | bound | payloads | entries | CON-19 C-B3 | drop ledger
 reply | ControlAction | abstract | decision move_result | result | CON-8 C-B5.11 |
 """
 
@@ -245,10 +245,10 @@ _INSIDE = (
     ("actuate.move_result", "reply.move_result"),
     ("advance.held", "raise events.held_after"),
     ("raise events.events", "verbose persistence.events"),
-    ("raise events.events", "logging rules.events"),
-    ("observation.positions", "logging rules.positions", "C-K5"),
-    ("observation.observation", "logging rules.observation", "C-K6"),
-    ("logging rules.payloads", "logging pipeline.payloads"),
+    ("raise events.events", "ledger rules.events"),
+    ("observation.positions", "ledger rules.positions", "C-K5"),
+    ("observation.observation", "ledger rules.observation", "C-K6"),
+    ("ledger rules.payloads", "ledger pipeline.payloads"),
 )
 _LATE = (("observation.reports", "raise events.reports"),)
 """The wires inside the resolution added after the wires across resolutions were numbered, from W-53."""
@@ -274,8 +274,8 @@ COUPLINGS = MappingProxyType(
         "C-K2": ("process", "domain"),
         "C-K3": ("domain", "metric"),
         "C-K4": ("process", "metric"),
-        "C-K5": ("process", "logging"),
-        "C-K6": ("domain", "logging"),
+        "C-K5": ("process", "ledger"),
+        "C-K6": ("domain", "ledger"),
     }
 )
 """The six couplings, each with the two parts it joins (section 2.2)."""
@@ -317,7 +317,7 @@ _CLASS = {
     "rule check": "rule, nu",
     "advance": "tau_a",
     "raise events": "E_P, E_D",
-    "logging rules": "N_B, Log; N_P; N_D",
+    "ledger rules": "N_B, Log; N_P; N_D",
 }
 _INSTANCE = {
     "request": "the agent",
@@ -327,7 +327,7 @@ _INSTANCE = {
     "oracle calls": "the measures",
     "actuate": "the systems",
     "verbose persistence": "S_chi",
-    "logging pipeline": "the stores",
+    "ledger pipeline": "the stores",
 }
 
 
@@ -357,11 +357,11 @@ def minimal(null_couplings: Collection[str] = ()) -> Binding:
     Returns
     -------
     Binding
-        Its binding, with the role, metric and logging parts null-filled or dropped.
+        Its binding, with the role, metric and ledger parts null-filled or dropped.
     """
     fills = {**_CLASS, "role assignment": NullFill("{none}"), "role check": NullFill("permit")}
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
-    fills |= {"rule check": NullFill("permit"), "logging rules": None}
-    binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "logging pipeline": None}
-    filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "logging"), null_couplings)
+    fills |= {"rule check": NullFill("permit"), "ledger rules": None}
+    binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "ledger pipeline": None}
+    filling = Filling(RESOLUTION, "minimal", fills, ("role", "metric", "ledger"), null_couplings)
     return Binding(filling, "minimal instance", binds)

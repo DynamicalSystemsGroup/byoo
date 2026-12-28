@@ -200,8 +200,8 @@ A coupling is a declared relation between two parts' symbols, and the only way o
 | C-K2 process–domain | $K_\varphi$ for each condition; scopes $\mathrm{Sc}$; each action's writes $\mathrm{Wr}$ (gap G-1) | conditions read $\hat\xi$ on $K_\varphi$, the proposal's case's records and others' where declared; writes lie within $\mathrm{Sc}$ | conditions read no domain variable; $\mathrm{Wr}$ and every scope are empty, so no action writes |
 | C-K3 domain–metric | bindings $\beta_i$ of input names to variables | $L$ reads $\hat\xi$ | $L$ reads no domain variable |
 | C-K4 process–metric | the rule map $\mathrm{rule}$; bindings $\beta_i$ of input names to $\sigma$; conditions that read $\mathrm{idx}(y)$ or the values in $y$ | $U_P$ reads $\Delta$; $L$ reads positions (DEP-5); guards read when the losses were last measured and, where declared, their values (DEP-6) | no action needs an estimate; $L$ reads no position; no guard reads $y$ |
-| C-K5 process–logging | process kinds named, $N_P$, with $\mathrm{Log}$ | $T$ reads process kinds; $\mathrm{Log}$ reads $\sigma$ | no process event is named |
-| C-K6 domain–logging | domain kinds named, $N_D$, with $\mathrm{Log}$ | $T$ reads domain kinds; $\mathrm{Log}$ reads $\hat\xi$ | no domain event is named |
+| C-K5 process–ledger | process kinds named, $N_P$, with $\mathrm{Log}$ | $T$ reads process kinds; $\mathrm{Log}$ reads $\sigma$ | no process event is named |
+| C-K6 domain–ledger | domain kinds named, $N_D$, with $\mathrm{Log}$ | $T$ reads domain kinds; $\mathrm{Log}$ reads $\hat\xi$ | no domain event is named |
 
 Departure DEP-7. The records refuse a class whose parts need a coupling it lacks: conditions with no C-K2, losses with no C-K3, and so on (C-K2.2, C-K3.2, C-K4.2, C-K5.2, C-K6.2; matrix check M-2; `logical.md`, which pairs must meet in every class). Here every coupling is optional and its null is the column above, by the directions of 09:05 (couplings are optional, layered on the parts) and 10:43.
 
@@ -338,8 +338,8 @@ Section 2.2 gives each coupling's declarations and its null. Read as a dependenc
 | C-K2 process–domain | $U_P^{1}$ reads $\hat\xi$ on $K_\varphi$; writes are named by $\mathrm{Wr}$ and bounded by $\mathrm{Sc}$ | state check; observation | W-19 | the state check reads no domain variable, and no action writes |
 | C-K3 domain–metric | $L$ reads $\hat\xi$ through $\beta_i$ | loss inputs; observation | W-26 | $L$ reads no domain variable |
 | C-K4 process–metric | $U_P$ reads $\Delta$ through $\mathrm{rule}$; $L$ reads $\sigma$ through $\beta_i$ (DEP-5); conditions read $\mathrm{idx}(y)$ and, where declared, the values in $y$ and whether each lies within its tolerance (DEP-6) | rule check; loss inputs; state check | W-29; W-25; W-20 | no estimate is gated; $L$ reads no position; no condition reads $y$ |
-| C-K5 process–logging | $T$ reads the kinds in $N_P$; $\mathrm{Log}$ reads $\sigma$ | logging rules | W-44 | no process event is named, and $\mathrm{Log}$ reads no position |
-| C-K6 domain–logging | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | logging rules; observation | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
+| C-K5 process–ledger | $T$ reads the kinds in $N_P$; $\mathrm{Log}$ reads $\sigma$ | ledger rules | W-44 | no process event is named, and $\mathrm{Log}$ reads no position |
+| C-K6 domain–ledger | $T$ reads the kinds in $N_D$; $\mathrm{Log}$ reads $\hat\xi$ | ledger rules; observation | W-45 | no domain event is named, and $\mathrm{Log}$ reads no domain variable |
 
 C-K4's three reads are declared separately, and each wire exists only where its own declaration is non-empty. C-K2 is one declaration: W-19 is present exactly when C-K2 is declared, whether by $K_\varphi$, $\mathrm{Sc}$ or $\mathrm{Wr}$. W-53, which carries observe's reports of outside change to raise events, has no coupling: $E_D$ belongs to the domain, a required part, so it is in every class. Whether a domain event is logged stays C-K6's choice, through $N_D$. With a coupling null, the map that would read through it is constant in that argument. That dependence, and nothing else, is the cross term. Each coupling layered on adds one dependence and its wires (09:05).
 
@@ -384,7 +384,7 @@ The authority's, the adapters' and the systems' state belong to the bound fills 
 | 5. Estimate, the second stage | loss inputs, oracle calls, loss evaluation, rule check | the first stage's verdict; the oracle inputs | no | C-B5.10 |
 | 6. Decide | decide | every verdict; the measurement's losses | not a check | C-B5.11 |
 | 7. Actuate | actuate, advance | the permit, the disturbances and the state | refuses only as stale or cannot be determined | C-B5.14 to C-B5.16 |
-| 8. Record | raise events, verbose persistence, logging rules, logging pipeline, reply | the step's outcome | not a check | section 2.4; DEP-12 |
+| 8. Record | raise events, verbose persistence, ledger rules, ledger pipeline, reply | the step's outcome | not a check | section 2.4; DEP-12 |
 
 The order is the wiring's own: each stage reads an output of the stage before it. Three wires carry only a verdict, to fix the order where no data would. W-3 runs identify after intake. W-13 runs observe after identify, so that no system is read before identity passes. W-24 runs the estimate after the first stage, so that no oracle is called for a proposal the first stage refused. No wire joins the role check to the estimate: the estimate need not wait for it (C-B5.10).
 
@@ -421,8 +421,8 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | advance | Mechanism | concrete | `decision: Decision`; `move_result: MoveResult`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
 | raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `move_result: MoveResult`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
 | verbose persistence | ControlAction | bound | `events: Events` | `entries: Entries` | the instance's persisting hookup and $\mathcal S_\chi$ | dropped while no persisting hookup is bound | CON-21 |
-| logging rules | ControlAction | concrete | `events: Events`; `positions: Positions`; `observation: Observation` | `payloads: Payloads` | $N_B$ and $\mathrm{Log}$; $N_P$ (C-K5); $N_D$ (C-K6) | dropped with the logging policy | CON-19, CON-20; C-P4; C-K5; C-K6 |
-| logging pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the instance's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the logging policy | CON-19; C-B3 |
+| ledger rules | ControlAction | concrete | `events: Events`; `positions: Positions`; `observation: Observation` | `payloads: Payloads` | $N_B$ and $\mathrm{Log}$; $N_P$ (C-K5); $N_D$ (C-K6) | dropped with the logging policy | CON-19, CON-20; C-P4; C-K5; C-K6 |
+| ledger pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the instance's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the logging policy | CON-19; C-B3 |
 | reply | ControlAction | abstract | `decision: Decision`; `move_result: MoveResult` | `result: Result` | the base | never null | CON-8; C-B5.11 |
 
 Loss inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound effect is known only at landing. A malformed oracle output, or one that cannot be determined, comes out on the port loss evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `losses`, decide does.
@@ -521,10 +521,10 @@ The wiring rules:
 | W-40 | `actuate.move_result` | `reply.move_result` | MoveResult | always |
 | W-41 | `advance.held` | `raise events.held_after` | Held | always |
 | W-42 | `raise events.events` | `verbose persistence.events` | Events | with its target |
-| W-43 | `raise events.events` | `logging rules.events` | Events | with its target |
-| W-44 | `observation.positions` | `logging rules.positions` | Positions | C-K5 |
-| W-45 | `observation.observation` | `logging rules.observation` | Observation | C-K6 |
-| W-46 | `logging rules.payloads` | `logging pipeline.payloads` | Payloads | with its target |
+| W-43 | `raise events.events` | `ledger rules.events` | Events | with its target |
+| W-44 | `observation.positions` | `ledger rules.positions` | Positions | C-K5 |
+| W-45 | `observation.observation` | `ledger rules.observation` | Observation | C-K6 |
+| W-46 | `ledger rules.payloads` | `ledger pipeline.payloads` | Payloads | with its target |
 | W-53 | `observation.reports` | `raise events.reports` | Reports | always |
 
 The step has 47 wires inside it: 36 in every class, eight with a coupling (W-17, W-19, W-20, W-25, W-26, W-29, W-44 and W-45) and three with a droppable target (W-42, W-43 and W-46). A wire that has a coupling and also runs into a droppable block, as W-44 and W-45 do, counts as coupled. W-53 was added after section 4.4's cross-step wires were numbered, so it is numbered after them, though it lies inside the step. Every input port is fed, by a wire or by the constant of a folded block (section 4.2), except where a coupling is null, and the block's map is then constant in that input. An output port may have no wire.
@@ -676,8 +676,8 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic | | advance | `held` |
 | N-22 | $\mathcal E_n$ | deterministic | | raise events | `events` |
 | N-23 | the verbose entries | deterministic | | verbose persistence | `entries` |
-| N-24 | the log payloads | deterministic | | logging rules | `payloads` |
-| N-25 | the log entries $z_e$ | deterministic | | logging pipeline | `entries` |
+| N-24 | the log payloads | deterministic | | ledger rules | `payloads` |
+| N-25 | the log entries $z_e$ | deterministic | | ledger pipeline | `entries` |
 | N-26 | the result | deterministic | | reply | `result` |
 | N-27 | $L_i(\mathrm{ex}(x_{n+1}))$ | utility, shared by every player | loss | loss evaluation of slice $n+1$ | `losses` |
 

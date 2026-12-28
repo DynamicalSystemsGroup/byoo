@@ -1,4 +1,4 @@
-"""A catalogue class runs: policy amendment, with an empty role policy and no logging part.
+"""A catalogue class runs: policy amendment, with an empty role policy and no ledger part.
 
 Each test is named for what it shows, so that the functional requirements can cite it (D-4).
 """
@@ -50,16 +50,16 @@ def value(x, k):
 
 
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(hooked):
+def test_the_eligibility_class_fills_every_slot_and_drops_its_null_ledger_part(hooked):
     binding = Board().binding()
     if not hooked:
         binding = with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.RESOLUTION.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
-    assert binding.filling.off == {"logging", "C-K5", "C-K6", "C-K4:binding"}
+    assert binding.filling.off == {"ledger", "C-K5", "C-K6", "C-K4:binding"}
     assert not binding.folded  # roles and metrics present: nothing folded to a constant
-    dropped = {"logging rules", "logging pipeline", *(() if hooked else ("verbose persistence",))}
+    dropped = {"ledger rules", "ledger pipeline", *(() if hooked else ("verbose persistence",))}
     assert binding.nulls == dropped
     resolution = binding.reduce()
     assert {b.name for b in resolution.blocks} == {b.name for b in byoo.RESOLUTION.blocks} - dropped
@@ -208,7 +208,7 @@ def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_i
     assert values["actuate.move_result"].kind == "stale" and values["advance.held"].y is None
 
 
-def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():
+def test_with_ledger_null_the_verbose_store_holds_every_event_and_its_entries_are_intact():
     board = Board()
     ev, x = Evaluator(board.binding(), **BASE), initial()
     for m in [TAKE_READING, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
@@ -217,7 +217,7 @@ def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_a
         assert [(z.env.kind, z.env.n, z.payload) for z in entries] == [
             (e.kind, e.n, e.payload) for e in events
         ]
-    assert ev.outputs == ("verbose persistence.entries", "reply.result")  # no logging pipeline
+    assert ev.outputs == ("verbose persistence.entries", "reply.result")  # no ledger pipeline
     kinds = {"decision", "actuation", "stage entered", "measurement", "refusal"}
     assert {z.env.kind for z in board.store} == kinds
     assert all(intact(z) and z.env.versions == {"policy amendment": "1"} for z in board.store)

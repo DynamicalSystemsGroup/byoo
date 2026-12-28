@@ -69,7 +69,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
     assert {z.env.roles for z in run.store.entries} == {
         frozenset({"none"})
     }  # no role part: one role, none
-    assert not run.store.logs  # no logging part: nothing is logged
+    assert not run.store.logs  # no ledger part: nothing is logged
     # the domain-process coupling (C-K2): the condition reads the domain, and the stage scopes the writes
     bare = run_on(EmulatedWorld(START))
     refused = bare.resolve("ben", "decide", CASE, {"verdict": "accept"})  # a draft with no text
