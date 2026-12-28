@@ -18,7 +18,7 @@ TOTAL = (Port("total", Num),)
 ACC = Block("acc", Role.MECHANISM, Tier.CONCRETE, (Port("m", Num), *TOTAL), TOTAL)
 SHOW = Block("show", Role.CONTROL, Tier.ABSTRACT, TOTAL, (Port("out", Num),))
 PEEK = Block("peek", Role.POLICY, Tier.CONCRETE, TOTAL, (Port("was", Num),))  # reads the carry
-STEP = m.Step(
+RESOLVE = m.Resolve(
     "toy",
     (SHOW, ACC, SCALE, GAIN, PEEK, SOURCE),  # out of order: the evaluator sorts by the wires
     (
@@ -47,14 +47,14 @@ KW = {
 
 
 def toy(**fills):
-    return m.Binding(m.Filling(STEP, "toy", {**FILLS, **fills}), "toy", {"source": "the input"})
+    return m.Binding(m.Filling(RESOLVE, "toy", {**FILLS, **fills}), "toy", {"source": "the input"})
 
 
 def feed(*ns):
     return [{"source": {"n": n}} for n in ns]
 
 
-def test_a_run_carries_the_state_across_steps_and_gives_the_outputs():
+def test_a_run_carries_the_state_across_resolves_and_gives_the_outputs():
     run = ev.run(toy(), {"total": 0}, feed(2, 3), **KW)
     assert run.trajectory == ({"total": 0}, {"total": 2}, {"total": 5})
     assert run.outputs == ({"show.out": 2}, {"show.out": 5})
@@ -66,7 +66,7 @@ def test_a_null_filling_gives_its_constant_and_a_callable_fill_is_evaluated():
 
 
 def test_the_late_state_feeds_only_the_mechanisms():
-    nxt, values = ev.Evaluator(toy(), **KW).step({"total": 0}, feed(1)[0], late={"total": 100})
+    nxt, values = ev.Evaluator(toy(), **KW).resolve({"total": 0}, feed(1)[0], late={"total": 100})
     assert values["peek.was"] == 0  # a Policy reads x
     assert nxt == {"total": 101} and values["show.out"] == 101  # the Mechanism reads late
 
@@ -93,7 +93,7 @@ def test_a_fill_that_breaks_its_ports_or_types_is_caught(fills, error, match):
         ({}, {"constants": {}}, "null filling 'one' has no value"),  # planted: no constant
     ],
 )
-def test_a_missing_fill_is_refused_before_any_step(fills, kw, match):
+def test_a_missing_fill_is_refused_before_any_resolve(fills, kw, match):
     with pytest.raises(ev.MissingFillError, match=match):
         ev.Evaluator(toy(**fills), **KW | kw)
 
@@ -138,13 +138,13 @@ def test_a_type_with_no_predicate_or_a_constant_of_the_wrong_type_is_refused(kw,
 )
 def test_the_inputs_and_the_states_are_checked(x0, inputs, late, error, match):
     with pytest.raises(error, match=match):
-        ev.Evaluator(toy(), **KW).step(x0, inputs[0], late=late)
+        ev.Evaluator(toy(), **KW).resolve(x0, inputs[0], late=late)
 
 
 def test_a_loop_that_leaves_two_ports_is_refused():
     two = m.CrossWire(SCALE, "m", PEEK, "total", name="total")
-    step = m.Step("two", STEP.blocks, STEP.wires, (STEP.cross[0], two), {"total"})
-    binding = m.Binding(m.Filling(step, "c", FILLS), "i", {"source": "the input"})
+    resolve = m.Resolve("two", RESOLVE.blocks, RESOLVE.wires, (RESOLVE.cross[0], two), {"total"})
+    binding = m.Binding(m.Filling(resolve, "c", FILLS), "i", {"source": "the input"})
     with pytest.raises(ev.EvaluationError, match="loop 'total' leaves two ports"):
         ev.Evaluator(binding, **KW)
 
@@ -161,10 +161,10 @@ def test_a_null_coupling_s_input_is_left_out_and_a_constant_may_differ_by_port()
     out = Block("out", Role.CONTROL, Tier.CONCRETE, N, N)
     wires = (m.Wire(SOURCE, "n", use, "m", coupling="K"), m.Wire(pair, "n", use, "n"))
     wires += (m.Wire(pair, "w", use, "w"), m.Wire(use, "n", out, "n"))
-    step = m.Step("k", (SOURCE, pair, use, out), wires, couplings={"K": ("a", "b")})
+    resolve = m.Resolve("k", (SOURCE, pair, use, out), wires, couplings={"K": ("a", "b")})
     seen = []
     fills = {"pair": m.NullFill("none"), "use": lambda i: seen.append(dict(i)) or {"n": i["n"]}}
-    filling = m.Filling(step, "c", fills | {"out": lambda i: dict(i)}, null_couplings={"K"})
+    filling = m.Filling(resolve, "c", fills | {"out": lambda i: dict(i)}, null_couplings={"K"})
     binding = m.Binding(filling, "i", {"source": "the input"})
     conforms = KW["conforms"] | {Txt: lambda v: isinstance(v, str)}
     constants = {"none": ev.ByPort(n=0, w="")}

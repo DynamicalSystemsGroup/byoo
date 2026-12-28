@@ -218,7 +218,7 @@ def play(desk, moves, cases=("c1", "c2")):
     ev, x, out = desk.evaluator(), {"world": {}, "held": HeldState(dict.fromkeys(cases))}, []
     for m in moves:
         shock = m[-1] if isinstance(m[-1], Shock) else None
-        x, v = ev.step(x, ask(*(m[:-1] if shock else m), shock=shock))
+        x, v = ev.resolve(x, ask(*(m[:-1] if shock else m), shock=shock))
         out.append(v)
     return out, x
 
@@ -483,8 +483,8 @@ def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
         **BASE,
     )
     x = {"world": {}, "held": HeldState({"c1": None})}
-    x, v = ev.step(x, ask(*OPEN))
-    x, v = ev.step(x, ask(*HOLD))
+    x, v = ev.resolve(x, ask(*OPEN))
+    x, v = ev.resolve(x, ask(*HOLD))
     assert refused(v) == [("rule check", ("malformed oracle output",), ("severity",))]
     assert x["held"].sigma["c1"] == Pos("new")  # nothing landed
 

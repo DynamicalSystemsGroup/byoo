@@ -38,8 +38,8 @@ def letters():
 def eligibility():
     new = fe.Board()
     binding = le.board(new, le.eligibility())
-    x, _ = Evaluator(binding, **BASE).step(fe.initial(), e_ask(*E_AMEND))
-    noop, _ = Evaluator(binding, **BASE).step(
+    x, _ = Evaluator(binding, **BASE).resolve(fe.initial(), e_ask(*E_AMEND))
+    noop, _ = Evaluator(binding, **BASE).resolve(
         fe.initial(), e_ask("ivy", "amend", "p1", {"draft": SAME})
     )
     rows = [(binding, x, who) for who in ("ivy", "oto")]
@@ -54,7 +54,7 @@ def game():
     binding = Reduced().binding()
     ev, x = Evaluator(binding, **BASE), fg.x0()
     for move in [("ana", "take", "c1"), ("ana", "fix", "c1", {"defects": 0}), ("bo", "take", "c2")]:
-        x, _ = ev.step(x, g_ask(*move))
+        x, _ = ev.resolve(x, g_ask(*move))
     return [(binding, x, who) for who in ("ana", "bo", "cy")]
 
 
@@ -87,7 +87,7 @@ def proposed(binding, x, cred, row):
         "request": {"credential": cred, "draft": Act(row.action, row.case, {})},
         "disturbance input": {"disturbance": Shock()},
     }
-    _, v = Evaluator(binding, **BASE).step(x, given)
+    _, v = Evaluator(binding, **BASE).resolve(x, given)
     return v
 
 
@@ -175,18 +175,18 @@ def test_a_write_whose_values_are_not_the_parameters_keeps_its_exact_estimate():
         assert isinstance(r.estimate, Estimated) and r.estimate == est, (n, r.action, r.case)
 
 
-def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_proposed():
+def test_a_row_s_verdict_is_the_decision_the_real_resolve_gives_when_the_action_is_proposed():
     pick = random.Random(26).sample(ROWS, 20)
     for name, binding, x, cred, row in pick:
         v = proposed(binding, x, cred, row)
-        step_says = v["decide.decision"]
-        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+        resolve_says = v["decide.decision"]
+        if isinstance(resolve_says, Refusal) and resolve_says.refusals[0][0] == "intake":
             continue  # the proposal with no values is malformed for the step's intake; the row has no values to check
         if has_values(
             binding, row
         ):  # a row's values come from parameters: the rule is not evaluated
-            step_says = without_the_rule(v, row)
-        assert row.verdict == step_says, (name, row.action, row.case)
+            resolve_says = without_the_rule(v, row)
+        assert row.verdict == resolve_says, (name, row.action, row.case)
         assert row.unevaluated == unevaluated_rule(binding, row)
         assert row.warnings == (v["state check.verdict"].warnings), (name, row.action)
         if isinstance(row.verdict, Refusal):
@@ -198,18 +198,18 @@ def test_a_row_s_verdict_is_the_decision_the_real_step_gives_when_the_action_is_
             assert row.estimate == (est if isinstance(est, Estimated) else None), (name, row.action)
 
 
-def test_every_row_the_step_does_not_refuse_at_intake_gives_the_steps_decision():
+def test_every_row_the_resolve_does_not_refuse_at_intake_gives_the_resolves_decision():
     checked = 0
     for name, binding, x, cred, row in ROWS:
         v = proposed(binding, x, cred, row)
-        step_says = v["decide.decision"]
-        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+        resolve_says = v["decide.decision"]
+        if isinstance(resolve_says, Refusal) and resolve_says.refusals[0][0] == "intake":
             continue
         if has_values(
             binding, row
         ):  # the rule is not evaluated for a row whose values come from parameters
-            step_says = without_the_rule(v, row)
-        assert row.verdict == step_says, (name, row.action, row.case)
+            resolve_says = without_the_rule(v, row)
+        assert row.verdict == resolve_says, (name, row.action, row.case)
         checked += 1
     assert checked >= 20
 

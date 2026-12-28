@@ -65,12 +65,12 @@ class Rig:
                 self.stores.setdefault(s, []).append(z)
         return {"entries": tuple(out)}
 
-    def step(self, who, action, case="c1", params=None, outside=None):
+    def resolve(self, who, action, case="c1", params=None, outside=None):
         """One step; returns the decision as ``"permit"`` or its refusals, and the landing's kind."""
         req = {"credential": f"tok-{who}", "draft": Act(action, case, params or {})}
         shock = self.plant.disturbance(outside)
         inputs = {"request": req, "disturbance input": {"disturbance": shock}}
-        self.x, v = self.ev.step(self.x, inputs)
+        self.x, v = self.ev.resolve(self.x, inputs)
         d, answer = v["decide.decision"], v["land.answer"]
         refusals = () if isinstance(d, Permit) else d.refusals
         verdict = (
@@ -107,13 +107,13 @@ LANDED = ("permit", "landed")
 def test_machines_verify_by_a_guard_and_validate_is_granted_to_the_class_s_choice(validator):
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(px.verification(validator), {("c1", "body"): ""}, "prepared", people)
-    assert GUARD in rig.step("bot", "verify")[0]  # the machine's check refuses an empty body
+    assert GUARD in rig.resolve("bot", "verify")[0]  # the machine's check refuses an empty body
     rig.plant.put(("c1", "body"), "text")
-    assert ROLE in rig.step("hal", "verify")[0]  # a person is not granted verify
-    assert rig.step("bot", "verify") == OK and rig.stage == "verified"
+    assert ROLE in rig.resolve("hal", "verify")[0]  # a person is not granted verify
+    assert rig.resolve("bot", "verify") == OK and rig.stage == "verified"
     ok, no = ("hal", "bot") if validator == "human" else ("bot", "hal")
-    assert ROLE in rig.step(no, "validate")[0]
-    assert rig.step(ok, "validate") == OK and rig.stage == "validated"
+    assert ROLE in rig.resolve(no, "validate")[0]
+    assert rig.resolve(ok, "validate") == OK and rig.stage == "validated"
 
 
 def test_the_two_validation_classes_differ_in_the_one_grant_alone():
@@ -139,13 +139,13 @@ def test_separation_of_concerns_each_role_holds_the_action_of_its_own_stage_alon
     people = {"wes": ["writers"], "ed": ["editors"], "pat": ["printers"]}
     rig = Rig(decl, {("c1", "text"): ""}, "drafting", people)
     for who, action in [("ed", "review"), ("pat", "publish"), ("ed", "draft")]:
-        assert ROLE in rig.step(who, action)[0]  # not their concern
+        assert ROLE in rig.resolve(who, action)[0]  # not their concern
     for who, action, stage in [
         ("wes", "draft", "reviewing"),
         ("ed", "review", "publishing"),
         ("pat", "publish", "published"),
     ]:
-        assert rig.step(who, action) == OK and rig.stage == stage
+        assert rig.resolve(who, action) == OK and rig.stage == stage
 
 
 def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case():
@@ -153,18 +153,18 @@ def test_four_eyes_between_roles_the_role_that_prepares_cannot_approve_the_case(
     holds = {r: {n for g, n, _ in decl.roles.grants if g == r} for r, _, _ in decl.roles.grants}
     assert holds == {"preparer": {"prepare"}, "approver": {"approve"}}
     rig = Rig(decl, {("c1", "terms"): "x"}, "new", {"pru": ["preparers"], "abe": ["approvers"]})
-    assert ROLE in rig.step("abe", "prepare")[0]
-    assert rig.step("pru", "prepare") == OK and rig.stage == "prepared"
-    assert ROLE in rig.step("pru", "approve")[0]  # the preparing role cannot approve
-    assert rig.step("abe", "approve") == OK and rig.stage == "approved"
+    assert ROLE in rig.resolve("abe", "prepare")[0]
+    assert rig.resolve("pru", "prepare") == OK and rig.stage == "prepared"
+    assert ROLE in rig.resolve("pru", "approve")[0]  # the preparing role cannot approve
+    assert rig.resolve("abe", "approve") == OK and rig.stage == "approved"
 
 
 def test_person_level_separation_of_duty_cannot_be_expressed_one_person_may_hold_both_roles():
     """R-18's exception: permission reads roles, never the actor (CON-11), so four eyes between persons fails."""
     rig = Rig(px.four_eyes(), {("c1", "terms"): "x"}, "new", {"pat": ["preparers", "approvers"]})
-    assert rig.step("pat", "prepare") == OK
+    assert rig.resolve("pat", "prepare") == OK
     assert (
-        rig.step("pat", "approve") == OK and rig.stage == "approved"
+        rig.resolve("pat", "approve") == OK and rig.stage == "approved"
     )  # the same person, both eyes
     # nothing a class declares can see the actor: a condition reads the belief, which holds none
     assert set(ex.Belief.__dataclass_fields__) == {"case", "positions", "observation", "measured"}
@@ -208,20 +208,20 @@ def clocked(now=EARLY):
 
 def test_a_deadline_guards_completion_and_affords_escalation_by_a_clock_read():
     rig = clocked()
-    assert GUARD in rig.step("wes", "escalate")[0]  # not yet overdue
-    assert rig.step("wes", "complete") == OK and rig.stage == "done"
+    assert GUARD in rig.resolve("wes", "escalate")[0]  # not yet overdue
+    assert rig.resolve("wes", "complete") == OK and rig.stage == "done"
     late = clocked(LATE)
-    assert GUARD in late.step("wes", "complete")[0]
-    assert late.step("wes", "escalate") == OK and late.stage == "escalated"
+    assert GUARD in late.resolve("wes", "complete")[0]
+    assert late.resolve("wes", "escalate") == OK and late.stage == "escalated"
 
 
 def test_a_check_up_falls_due_a_day_after_the_last_and_is_refused_until_then():
     rig = clocked()
-    assert rig.step("wes", "check up") == LANDED and rig.stage == "open"
+    assert rig.resolve("wes", "check up") == LANDED and rig.stage == "open"
     assert rig.value("last_check") == EARLY  # the check-up wrote the instant it read
-    assert GUARD in rig.step("wes", "check up")[0]
+    assert GUARD in rig.resolve("wes", "check up")[0]
     rig.source.at = datetime.fromisoformat(NEXT_DAY)
-    assert rig.step("wes", "check up") == LANDED and rig.value("last_check") == NEXT_DAY
+    assert rig.resolve("wes", "check up") == LANDED and rig.value("last_check") == NEXT_DAY
 
 
 # Corroborating a surprise, by the pattern of logical.examples.sensing.
@@ -239,18 +239,18 @@ def corroborating(a, b, accepted=10.0):
 
 def test_a_surprising_reading_is_not_accepted_until_a_second_sensor_corroborates_it():
     rig = corroborating(30.0, 10.0)
-    assert GUARD in rig.step("wes", "accept", params={"accepted": 30.0})[0]
-    assert rig.step("wes", "flag") == OK and rig.stage == "corroborating"
-    assert GUARD in rig.step("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
+    assert GUARD in rig.resolve("wes", "accept", params={"accepted": 30.0})[0]
+    assert rig.resolve("wes", "flag") == OK and rig.stage == "corroborating"
+    assert GUARD in rig.resolve("wes", "confirm", params={"accepted": 30.0})[0]  # b still says 10
     rig.plant.put(("c1", "reading_b"), 29.5)  # the second sensor now agrees
-    assert rig.step("wes", "confirm", params={"accepted": 30.0}) == LANDED
+    assert rig.resolve("wes", "confirm", params={"accepted": 30.0}) == LANDED
     assert rig.stage == "monitoring" and rig.value("accepted") == 30.0
 
 
 def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
     rig = corroborating(12.0, 12.0)
-    assert GUARD in rig.step("wes", "flag")[0]
-    assert rig.step("wes", "accept", params={"accepted": 12.0}) == LANDED
+    assert GUARD in rig.resolve("wes", "flag")[0]
+    assert rig.resolve("wes", "accept", params={"accepted": 12.0}) == LANDED
     assert rig.value("accepted") == 12.0
 
 
@@ -259,33 +259,33 @@ def test_a_plausible_reading_is_accepted_and_needs_no_corroboration():
 
 def test_a_measured_loss_above_the_budget_blocks_the_spend_action_until_it_is_measured_within():
     rig = Rig(px.budget(), {("c1", "spent"): 150.0}, "open", {"amy": []}, oracles=[total])
-    spend = lambda to: rig.step("amy", "spend", params={"spent": to})
+    spend = lambda to: rig.resolve("amy", "spend", params={"spent": to})
     assert "y" in rig.decl.rel(
         "spend"
     )  # C-K4: the guard reads the measurement, so a new one stales it
     assert UNDECIDED in spend(160.0)[0]  # nothing measured yet
-    assert rig.step("amy", "a_y", case=None) == LANDED  # L = 150, over the cap of 100
+    assert rig.resolve("amy", "a_y", case=None) == LANDED  # L = 150, over the cap of 100
     assert GUARD in spend(160.0)[0]
     rig.plant.put(("c1", "spent"), 60.0)  # the world changes, so the last measurement is stale
     assert GUARD in spend(70.0)[0]  # the gate reads the last measurement, not the world
-    assert rig.step("amy", "a_y", case=None) == LANDED
+    assert rig.resolve("amy", "a_y", case=None) == LANDED
     assert spend(130.0) == LANDED and rig.value("spent") == 130.0
-    assert rig.step("amy", "a_y", case=None) == LANDED
+    assert rig.resolve("amy", "a_y", case=None) == LANDED
     assert GUARD in spend(140.0)[0]  # budget exhausted once measured
 
 
 def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_not_worsen_them():
     rig = Rig(px.quality(), {("c1", "defects"): 5.0}, "open", {"qua": []}, oracles=[total])
-    measure = lambda: rig.step("qua", "a_y", case=None)
+    measure = lambda: rig.resolve("qua", "a_y", case=None)
     assert "y" in rig.decl.rel("ship") and "y" not in rig.decl.rel("rework")
-    assert measure() == LANDED and GUARD in rig.step("qua", "ship")[0]
-    assert rig.step("qua", "rework", params={"defects": 7.0}) == (
+    assert measure() == LANDED and GUARD in rig.resolve("qua", "ship")[0]
+    assert rig.resolve("qua", "rework", params={"defects": 7.0}) == (
         (("rule check", "improvement rule broken"),),
         None,
     )
-    assert rig.step("qua", "rework", params={"defects": 1.0}) == LANDED
-    assert GUARD in rig.step("qua", "ship")[0]  # the last measurement still says 5
-    assert measure() == LANDED and rig.step("qua", "ship") == OK and rig.stage == "shipped"
+    assert rig.resolve("qua", "rework", params={"defects": 1.0}) == LANDED
+    assert GUARD in rig.resolve("qua", "ship")[0]  # the last measurement still says 5
+    assert measure() == LANDED and rig.resolve("qua", "ship") == OK and rig.stage == "shipped"
 
 
 # Audit trails: a logging rule persists exactly the named kinds.
@@ -293,9 +293,9 @@ def test_a_quality_target_gates_shipping_on_the_measured_defects_and_rework_may_
 
 def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
     rig = Rig(px.audit_trail(), {("c1", "note"): ""}, "new", {"ann": ["clerks"]})
-    rig.step("ann", "close")  # refused: not afforded at new
-    rig.step("ann", "file", params={"note": "n"})
-    rig.step("ann", "close")
+    rig.resolve("ann", "close")  # refused: not afforded at new
+    rig.resolve("ann", "file", params={"note": "n"})
+    rig.resolve("ann", "close")
     kinds = [z.env.kind for z in rig.stores["audit"]]
     assert kinds == [
         "decision",
@@ -322,18 +322,18 @@ def test_the_audit_trail_persists_exactly_the_named_kinds_with_actor_and_time():
 def test_a_quarantined_case_affords_only_release_which_a_reviewer_holds_and_a_cleared_cause_permits():
     people = {"wo": ["workers"], "mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
-    assert rig.step("wo", "work", params={"output": "o"}) == LANDED
-    assert rig.step("mo", "quarantine", params={"cause": "bad batch"}) == LANDED
+    assert rig.resolve("wo", "work", params={"output": "o"}) == LANDED
+    assert rig.resolve("mo", "quarantine", params={"cause": "bad batch"}) == LANDED
     assert rig.stage == "quarantined"
     held = [("wo", "work", {"output": "o"}), ("mo", "quarantine", {"cause": "c"})]
     for who, action, params in held:  # granted, but the process affords neither here
-        assert NOT_AFFORDED in rig.step(who, action, params=params)[0]
-    assert ROLE in rig.step("re", "work", params={"output": "o"})[0]
-    assert ROLE in rig.step("mo", "release")[0]  # a monitor cannot re-enter the case
-    assert GUARD in rig.step("re", "release")[0]  # the cause is still held
+        assert NOT_AFFORDED in rig.resolve(who, action, params=params)[0]
+    assert ROLE in rig.resolve("re", "work", params={"output": "o"})[0]
+    assert ROLE in rig.resolve("mo", "release")[0]  # a monitor cannot re-enter the case
+    assert GUARD in rig.resolve("re", "release")[0]  # the cause is still held
     rig.plant.put(("c1", "cause"), "")
-    assert rig.step("re", "release") == OK and rig.stage == "active"
-    assert rig.step("wo", "work", params={"output": "p"}) == LANDED
+    assert rig.resolve("re", "release") == OK and rig.stage == "active"
+    assert rig.resolve("wo", "work", params={"output": "p"}) == LANDED
 
 
 def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
@@ -341,10 +341,10 @@ def test_a_quarantine_cause_is_unguarded_non_empty_a_class_s_choice():
     people = {"mo": ["monitors"], "re": ["reviewers"]}
     rig = Rig(px.quarantine(), {("c1", "output"): "", ("c1", "cause"): ""}, "active", people)
     assert not [g for a in rig.decl.actions if a.name == "quarantine" for g in a.guards]
-    assert rig.step("mo", "quarantine", params={"cause": ""}) == LANDED
+    assert rig.resolve("mo", "quarantine", params={"cause": ""}) == LANDED
     assert rig.stage == "quarantined"
     assert (
-        rig.step("re", "release") == OK and rig.stage == "active"
+        rig.resolve("re", "release") == OK and rig.stage == "active"
     )  # the empty cause is cleared at once
 
 
@@ -366,14 +366,14 @@ def test_a_condition_s_fn_receives_only_a_belief_and_nothing_of_the_actor():
     calls = []
     people = {"hal": ["people"], "bot": ["bots"]}
     rig = Rig(spied(px.verification("human"), calls), {("c1", "body"): "x"}, "prepared", people)
-    assert rig.step("bot", "verify") == OK
+    assert rig.resolve("bot", "verify") == OK
     rig = Rig(
         spied(px.quarantine(), calls),
         {("c1", "output"): "", ("c1", "cause"): ""},
         "quarantined",
         {"re": ["reviewers"]},
     )
-    assert rig.step("re", "release") == OK
+    assert rig.resolve("re", "release") == OK
     assert {name for name, _, _ in calls} == {"consistent", "cleared"}
     for name, args, kw in calls:
         assert kw == {} and len(args) == 1 and isinstance(args[0], ex.Belief), name

@@ -129,7 +129,7 @@ class Run:
         )
         self.ev = Evaluator(self.binding, **BASE)
         self.x: dict[str, object] = {"world": plant.snapshot(), "held": HeldState(dict(cases))}
-        self.steps: list[tuple[Act, dict[str, object]]] = []
+        self.resolves: list[tuple[Act, dict[str, object]]] = []
 
     @property
     def held(self) -> HeldState:
@@ -161,7 +161,7 @@ class Run:
             "disturbance input": {"disturbance": shock},
         }
 
-    def step(
+    def resolve(
         self,
         who: str,
         action: str,
@@ -173,8 +173,8 @@ class Run:
     ) -> dict[str, object]:
         """One step; the state moves on, and every port's value is returned. ``late`` is the landing's later state."""
         given = self.request(who, action, case, params, **world)  # type: ignore[arg-type]
-        self.x, v = self.ev.step(self.x, given, late=late)
-        self.steps.append((given["request"]["draft"], v))
+        self.x, v = self.ev.resolve(self.x, given, late=late)
+        self.resolves.append((given["request"]["draft"], v))
         return v
 
     def rows(self, who: str) -> components.Rows:

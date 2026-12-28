@@ -17,10 +17,10 @@ from functional import base as ex
 from functional.base import PERMIT, Event, HeldState, Pos
 from functional.model import Filling, NullFill
 
-from logical import processors, step
+from logical import processors, resolve
 from logical.declarations import A_Y, ClassDecl, EventKind
 
-LoopBinding = step.LoopBinding
+LoopBinding = resolve.LoopBinding
 
 
 @dataclass(frozen=True)
@@ -106,8 +106,8 @@ BASE = {
     "constants": ex.BASE["constants"],
     "conforms": {
         **ex.BASE["conforms"],
-        step.Processed: lambda v: True,
-        step.Listing: lambda v: True,
+        resolve.Processed: lambda v: True,
+        resolve.Listing: lambda v: True,
     },
 }
 """The keyword arguments :func:`functional.evaluate.run` takes for the FA-1 step."""
@@ -442,7 +442,7 @@ def filling(d: ClassDecl) -> Filling:
         fills |= {"rule check": rule_check(d)}
     if d.logging is not None:
         fills["logging rules"] = logging_rules(d)
-    return Filling(step.STEP, d.name, fills, tuple(null), cut)
+    return Filling(resolve.RESOLVE, d.name, fills, tuple(null), cut)
 
 
 def board(

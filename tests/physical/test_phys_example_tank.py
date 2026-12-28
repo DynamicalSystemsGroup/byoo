@@ -39,7 +39,7 @@ class Yard:
 
     def started(self):
         deadline = (START + timedelta(seconds=DEADLINE)).isoformat()
-        self.run.step("ops", "start", CASE, {"deadline": deadline, "interval": 60})
+        self.run.resolve("ops", "start", CASE, {"deadline": deadline, "interval": 60})
         return self
 
     def at(self, seconds):
@@ -51,7 +51,7 @@ class Yard:
 def test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_declares_none():
     yard = Yard().started()
     yard.at(100)
-    probe = yard.run.step("ops", "open_valve", CASE, {"outflow": 0.5})
+    probe = yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
     now = probe["observe.observation"][(CASE, "now")]
     assert now.source == "clock" and datetime.fromisoformat(now.value) == START + timedelta(
         seconds=100
@@ -86,10 +86,10 @@ def test_the_clock_is_a_sensor_read_through_observe_in_iso_8601_and_the_class_de
 )
 def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_it_after():
     before = Yard().started().at(DEADLINE - 1)
-    permitted = before.run.step("ops", "open_valve", CASE, {"outflow": 0.5})
+    permitted = before.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
     assert kit.permitted(permitted) and kit.landed(permitted) == "landed"
     after = Yard().started().at(DEADLINE + 1)
-    refused = after.run.step("ops", "open_valve", CASE, {"outflow": 0.5})
+    refused = after.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})
     assert kit.refusals(refused) == (("state check", ("not permitted",), ("past_deadline",)),)
     assert after.plant.values()[(CASE, "outflow")] == 0.1  # nothing was written
     assert after.run.position(CASE).stage == "filling"
@@ -100,9 +100,9 @@ def test_the_deadline_guard_permits_open_valve_before_the_deadline_and_refuses_i
 )
 def test_the_time_to_threshold_loss_responds_to_the_written_outflow_and_the_decision_is_logged():
     yard = Yard().started().at(30)
-    measure = lambda: yard.run.step("ops", "a_y")["decide.decision"].losses.values
+    measure = lambda: yard.run.resolve("ops", "a_y")["decide.decision"].losses.values
     assert measure() == (75.0,)  # 90 left at a net 0.4 a second: 225 s to overflow of 300 required
-    yard.run.step("ops", "open_valve", CASE, {"outflow": 0.5})  # the net rate falls to nothing
+    yard.run.resolve("ops", "open_valve", CASE, {"outflow": 0.5})  # the net rate falls to nothing
     assert measure() == (0.0,)
     log = yard.run.store.logs["tank log"]
     kinds = [z.env.kind for z in log]

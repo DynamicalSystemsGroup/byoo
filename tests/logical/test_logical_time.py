@@ -137,7 +137,7 @@ class Run:
         act = Act(action, case, params or {})
         request = {"credential": f"tok-{who}", "draft": act}
         i = {"request": request, "disturbance input": {"disturbance": self.plant.disturbance()}}
-        self.x, v = self.ev.step(self.x, i)
+        self.x, v = self.ev.resolve(self.x, i)
         return v
 
     def iso(self, seconds):

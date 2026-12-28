@@ -21,7 +21,7 @@ from functional.base import BASE as BASE_OLD
 from functional.base import Act, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as g
-from logical import step
+from logical import resolve
 from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
@@ -172,8 +172,8 @@ def drive(f_old, f_new, moves, x0=None):
     x = y = x0 or g.x0()
     for n, move in enumerate(moves):
         move, shock = unpack(move)
-        x, vx = a.step(x, ask(*move, shock=shock))
-        y, vy = b.step(y, ask(*move, shock=shock))
+        x, vx = a.resolve(x, ask(*move, shock=shock))
+        y, vy = b.resolve(y, ask(*move, shock=shock))
         assert x == y, n
         same(vx, vy, f"step {n} {move}")
     return x
@@ -181,7 +181,7 @@ def drive(f_old, f_new, moves, x0=None):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(variant, script):
     old, new = make(variant)
     drive(old, new, SCRIPTS[script])
     assert new.store == old.store
@@ -191,7 +191,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(vari
 def test_the_reduced_queries_carry_the_base_form_and_the_same_oracle_values():
     _, new = make()
     ev = Evaluator(new.binding(), **BASE)
-    _, v = ev.step(g.x0(), ask("ana", "take", "c1"))
+    _, v = ev.resolve(g.x0(), ask("ana", "take", "c1"))
     now, as_if, reads = v["loss inputs.queries"]
     assert now[0]["c1"]["σ"].stage == "queued" and as_if[0]["c1"]["σ"].stage == "doing"
     assert now[2]["c3"] == {"defects": 1}
@@ -206,9 +206,9 @@ def test_an_outside_change_between_the_checks_and_landing_makes_the_move_stale_o
     old, new = make()
     a, b = Evaluator(old.binding(), **BASE_OLD), Evaluator(new.binding(), **BASE)
     x = g.x0()  # a record the move read changes in the state it lands on
-    other, _ = a.step(x, ask("cy", "a_y", None, shock=Shock({("c1", "defects"): 5})))
-    _, vx = a.step(x, ask(*move), late=other)
-    _, vy = b.step(x, ask(*move), late=other)
+    other, _ = a.resolve(x, ask("cy", "a_y", None, shock=Shock({("c1", "defects"): 5})))
+    _, vx = a.resolve(x, ask(*move), late=other)
+    _, vy = b.resolve(x, ask(*move), late=other)
     same(vx, vy, move)
     assert vy["land.answer"].kind == "stale"
 
@@ -226,8 +226,8 @@ def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
 
 def same_run(p, q):
     assert q.trajectory == p.trajectory and q.shocks == p.shocks and q.ages == p.ages
-    assert len(q.steps) == len(p.steps)
-    for n, (vx, vy) in enumerate(zip(p.steps, q.steps, strict=True)):
+    assert len(q.resolves) == len(p.resolves)
+    for n, (vx, vy) in enumerate(zip(p.resolves, q.resolves, strict=True)):
         same(vx, vy, f"play step {n}")
     assert q.floor.store == p.floor.store
 
@@ -274,7 +274,7 @@ def test_the_expected_reduction_counts_only_landed_estimates_on_the_reduced_run(
     floor = Reduced()
     ev, x = Evaluator(floor.binding(), **BASE), g.x0()
     for who, action, *rest in [*REDUCTION[:3], ("bo", "submit", "c2"), ("cy", "a_y")]:
-        x, _ = ev.step(x, g.ask(who, Act(action, *(rest or [None]))))
+        x, _ = ev.resolve(x, g.ask(who, Act(action, *(rest or [None]))))
     refused = [z for z in floor.store if z.env.kind == "refusal" and z.env.n == 2]
     assert refused and refused[0].payload["decision"].refusals[0][0] == "rule check"
     (w,) = g.windows(floor.store)
@@ -284,7 +284,7 @@ def test_the_expected_reduction_counts_only_landed_estimates_on_the_reduced_run(
 def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     old, new = g.Floor(), Reduced()
     a, b = Evaluator(old.binding(), **BASE_OLD), Evaluator(new.binding(), **BASE)
-    x, _ = a.step(g.x0(), g.ask("ana", Act("take", "c2")))
+    x, _ = a.resolve(g.x0(), g.ask("ana", Act("take", "c2")))
     menu = [*g.menu(frozenset({"worker"}), x, g.WorkQueue().grants), Act("approve", "c2")]
     menu += [Act(g.A_Y), None]
     assert [g.phi(b, x, "ana", u) for u in menu] == [g.phi(a, x, "ana", u) for u in menu]
@@ -293,7 +293,7 @@ def test_the_potential_change_is_the_estimate_on_the_reduced_binding(reduced):
     ]
     gains = set()
     for u in menu[:-3]:
-        _, out = b.step(x, g.ask("ana", u))
+        _, out = b.resolve(x, g.ask("ana", u))
         if out["land.answer"] and out["land.answer"].kind in g.LANDED:
             gains.add(g.potential(out["loss evaluation.estimate"].delta))
     assert gains == {-2, -1, 0}
@@ -334,8 +334,8 @@ def test_the_hookup_datum_follows_a_loop_binding_whose_hookup_is_unbound_after_t
 ):
     """A ``LoopBinding`` that is not the floor's own, with its hookup bound or left unbound afterwards."""
     floor = g.Floor()
-    used = bind(step.full(), floor)
-    assert type(used) is step.LoopBinding
+    used = bind(resolve.full(), floor)
+    assert type(used) is resolve.LoopBinding
     assert (used.binds["verbose persistence"] is not None) is bound
     data = floor.analysis_data(used)
     assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}

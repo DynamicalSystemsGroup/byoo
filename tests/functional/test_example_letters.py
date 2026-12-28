@@ -57,15 +57,15 @@ def test_the_letters_class_fills_every_slot_and_its_reduction_keeps_every_block(
     binding = Office().binding()
     if not hooked:
         binding = with_persisting_hookup(binding, None)
-    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    tiers = {t: {b.name for b in byoo.RESOLVE.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert all(callable(f) for f in binding.filling.fills.values())
     assert not binding.filling.off and not binding.folded  # every part and coupling present
-    step, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
-    assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
-    assert set(step.wires) == {w for w in byoo.STEP.wires if w.target.name not in dropped}
-    assert set(step.cross) == set(byoo.STEP.cross)
+    resolve, dropped = binding.reduce(), set() if hooked else {"verbose persistence"}
+    assert {b.name for b in resolve.blocks} == {b.name for b in byoo.RESOLVE.blocks} - dropped
+    assert set(resolve.wires) == {w for w in byoo.RESOLVE.wires if w.target.name not in dropped}
+    assert set(resolve.cross) == set(byoo.RESOLVE.cross)
 
 
 def test_a_letter_moves_from_request_to_sent_within_the_declared_dynamics():
@@ -140,8 +140,8 @@ def test_a_guard_on_the_measured_loss_blocks_until_a_measurement_shows_it_at_zer
     assert r.trajectory[-1]["held"].sigma["c1"] == Pos("sent", status="closed")
     office = Office()
     ev, x = Evaluator(office.binding(), **BASE), r.trajectory[9]
-    later, _ = ev.step(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
-    _, values = ev.step(x, ask(*SEND), late=later)
+    later, _ = ev.resolve(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
+    _, values = ev.resolve(x, ask(*SEND), late=later)
     assert isinstance(values["decide.decision"], Permit) and values["land.answer"].kind == "stale"
 
 

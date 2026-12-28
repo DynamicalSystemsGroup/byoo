@@ -239,7 +239,7 @@ class CrossWire(Wire):
 
 
 @dataclass(frozen=True)
-class Step:
+class Resolve:
     """One state update: blocks, the wires between them, and the cross-step wires it declares.
 
     Each input port is fed by at most one wire, a cross-step wire included. Inside a step the wires
@@ -308,17 +308,17 @@ class NullFill:
     constant: str
 
 
-def _supply(step: Step, who: str, given: Mapping[str, object], tier: Tier) -> frozenset[str]:
+def _supply(resolve: Resolve, who: str, given: Mapping[str, object], tier: Tier) -> frozenset[str]:
     """Check a filling or binding and return the names of the slots it leaves null."""
-    by_name = {b.name: b for b in step.blocks}
+    by_name = {b.name: b for b in resolve.blocks}
     for name in given:
         if name not in by_name:
-            raise DeclarationError(f"{who!r}: step {step.name!r} has no block {name!r}")
+            raise DeclarationError(f"{who!r}: step {resolve.name!r} has no block {name!r}")
         if (t := by_name[name].tier) is not tier:
             raise WrongTierError(f"{who!r}: block {name!r} is {t}, not {tier}")
         if isinstance(given[name], NullFill) and not by_name[name].null_filling:
             raise DeclarationError(f"{who!r}: block {name!r} cannot take a null filling")
-    nulls = frozenset(b.name for b in step.of_tier(tier) if given.get(b.name) is None)
+    nulls = frozenset(b.name for b in resolve.of_tier(tier) if given.get(b.name) is None)
     for name in sorted(nulls):
         if not by_name[name].nullable:
             raise UnfilledSlotError(f"{who!r} leaves {tier} slot {name!r} empty")
@@ -326,10 +326,10 @@ def _supply(step: Step, who: str, given: Mapping[str, object], tier: Tier) -> fr
 
 
 def _owned(
-    step: Step, who: str, given: Mapping[str, object], off: frozenset[str], tier: Tier
+    resolve: Resolve, who: str, given: Mapping[str, object], off: frozenset[str], tier: Tier
 ) -> None:
     """Refuse an owned slot that is null while its owner is present, or filled while it is null."""
-    for b in step.of_tier(tier):
+    for b in resolve.of_tier(tier):
         null = given.get(b.name) is None or isinstance(given[b.name], NullFill)
         if b.owner and null != bool(_with_coupling(b.owner) & off):
             state = ("null", "present") if null else ("filled", "null")
@@ -338,9 +338,9 @@ def _owned(
             )
 
 
-def _no_null_feeds(step: Step, who: str, nulls: frozenset[str], decided: set[Tier]) -> None:
+def _no_null_feeds(resolve: Resolve, who: str, nulls: frozenset[str], decided: set[Tier]) -> None:
     """Refuse a wire from a null block into a block that is not null, once the target is decided."""
-    for w in (*step.wires, *step.cross):
+    for w in (*resolve.wires, *resolve.cross):
         if w.source.name in nulls and w.target.name not in nulls and w.target.tier in decided:
             raise NullFeedError(f"{who!r}: null {w.source.name!r} feeds {w.target.name!r}")
 
@@ -357,7 +357,7 @@ class Filling:
     when its owner is.
     """
 
-    base: Step
+    base: Resolve
     by: str
     fills: Mapping[str, object]
     null_parts: Collection[str] = frozenset()
@@ -413,7 +413,7 @@ class Binding:
         object.__setattr__(self, "nulls", nulls)
         object.__setattr__(self, "folded", self.filling.folded | _folded(self.binds))
 
-    def reduce(self) -> Step:
+    def reduce(self) -> Resolve:
         """The reduced step: dropped and null-filled blocks out, with their wires and null couplings'.
 
         Returns
@@ -445,7 +445,7 @@ class Binding:
                     raise UnfedInputError(f"{self.by!r}: {b.name}.{p.name} is fed by nothing")
         inside = tuple(w for w in kept if not isinstance(w, CrossWire))
         cross = tuple(w for w in kept if isinstance(w, CrossWire))
-        return Step(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
+        return Resolve(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
 
 
 def _folded(given: Mapping[str, object]) -> frozenset[str]:

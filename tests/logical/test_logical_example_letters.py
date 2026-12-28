@@ -153,8 +153,8 @@ def drive(ob, nb, moves, x0=X0):
     x = y = x0
     for n, move in enumerate(moves):
         move, shock = unpack(move)
-        x, vx = a.step(x, ask(*move, shock=shock))
-        y, vy = b.step(y, ask(*move, shock=shock))
+        x, vx = a.resolve(x, ask(*move, shock=shock))
+        y, vy = b.resolve(y, ask(*move, shock=shock))
         assert x == y, n
         same(vx, vy, f"step {n} {move}")
     return x
@@ -167,7 +167,7 @@ def agree(old, new):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     agree(old, new)
@@ -192,8 +192,8 @@ def test_malformed_oracle_outputs_refuse_the_same_way(name):
 def late(ob, nb, x, move, other):
     """A step whose checks run on ``x`` and whose landing sees ``other`` (a landing in between)."""
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
-    _, vx = a.step(x, ask(*move), late=other)
-    _, vy = b.step(x, ask(*move), late=other)
+    _, vx = a.resolve(x, ask(*move), late=other)
+    _, vy = b.resolve(x, ask(*move), late=other)
     same(vx, vy, f"late {move}")
     return vy
 
@@ -202,7 +202,7 @@ def test_a_measurement_landing_between_the_checks_and_landing_makes_send_stale_o
     _, ob, _, nb = pair()
     x = drive(ob, nb, [*TO_SIGNING, SIGN, MEASURE])
     a = Evaluator(ob, **BASE_OLD)
-    other, _ = a.step(x, ask(*MEASURE))
+    other, _ = a.resolve(x, ask(*MEASURE))
     values = late(ob, nb, x, SEND, other)
     assert values["land.answer"].kind == "stale"
 
@@ -211,7 +211,7 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
     _, ob, _, nb = pair()
     x = drive(ob, nb, TO_SIGNING)
     a = Evaluator(ob, **BASE_OLD)
-    other, _ = a.step(x, ask("rae", "a_y", None, shock=AMEND))
+    other, _ = a.resolve(x, ask("rae", "a_y", None, shock=AMEND))
     # a late state in which the request changed: the measurement read it
     values = late(ob, nb, x, MEASURE, other)
     assert values["land.answer"].kind == "stale"

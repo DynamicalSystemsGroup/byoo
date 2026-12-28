@@ -200,7 +200,7 @@ class Watch:
         fills = {n: getattr(self, n.replace(" ", "_")) for n in (*names, "raise events")}
         fills |= {"logging rules": self.logging_rules, "loss inputs": NullFill("no query")}
         fills |= {"loss evaluation": NullFill("none"), "rule check": NullFill("permit")}
-        return Filling(b.STEP, "sensing", fills, ("metric",))
+        return Filling(b.RESOLVE, "sensing", fills, ("metric",))
 
 
 def _put(world: dict, key: tuple[str, str], value: object) -> None:

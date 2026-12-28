@@ -114,8 +114,8 @@ def drive(ob, nb, moves, x0=None):
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     x = y = x0 or initial()
     for n, move in enumerate(moves):
-        x, vx = a.step(x, ask(*move))
-        y, vy = b.step(y, ask(*move))
+        x, vx = a.resolve(x, ask(*move))
+        y, vy = b.resolve(y, ask(*move))
         assert x == y, n
         same(vx, vy, f"step {n} {move}")
     return x
@@ -123,7 +123,7 @@ def drive(ob, nb, moves, x0=None):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(variant, script):
     old, ob, new, nb = pair(variant)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
@@ -152,8 +152,8 @@ def test_a_changed_that_was_never_observed_cannot_be_determined_on_both():
     drive(ob, nb, [AMEND, SUBMIT, PASS], {"world": world, "held": x["held"]})
     assert new.store == old.store
     ev = Evaluator(nb, **BASE)
-    y, _ = ev.step({"world": world, "held": x["held"]}, ask(*AMEND))
-    _, v = ev.step(y, ask(*SUBMIT))
+    y, _ = ev.resolve({"world": world, "held": x["held"]}, ask(*AMEND))
+    _, v = ev.resolve(y, ask(*SUBMIT))
     assert v["decide.decision"].warnings == (("cannot be determined", "changes_something"),)
 
 
@@ -172,15 +172,15 @@ def test_a_late_change_makes_the_permit_stale_on_both():
     x = drive(ob, nb, [AMEND])
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     for move, other in ((SUBMIT, ("ivy", "amend", "p1", {"draft": SAME})), (MEASURE, AMEND)):
-        later, _ = a.step(x, ask(*other))
-        _, vx = a.step(x, ask(*move), late=later)
-        _, vy = b.step(x, ask(*move), late=later)
+        later, _ = a.resolve(x, ask(*other))
+        _, vx = a.resolve(x, ask(*move), late=later)
+        _, vy = b.resolve(x, ask(*move), late=later)
         same(vx, vy, f"late {move}")
         assert vy["land.answer"].kind == "stale"
     y = drive(ob, nb, [SUBMIT, PASS, MEASURE], x)
-    later, _ = a.step(y, ask(*MEASURE))
-    _, vx = a.step(y, ask(*RELEASE), late=later)
-    _, vy = b.step(y, ask(*RELEASE), late=later)
+    later, _ = a.resolve(y, ask(*MEASURE))
+    _, vx = a.resolve(y, ask(*RELEASE), late=later)
+    _, vy = b.resolve(y, ask(*RELEASE), late=later)
     same(vx, vy, "late release")
     assert vy["land.answer"].kind == "stale"
 
@@ -210,8 +210,8 @@ def reading():
 
 def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     ev = Evaluator(lx.board(fx.Board(), reading()), **BASE)
-    x, _ = ev.step(initial(), ask(*AMEND))
-    nxt, v = ev.step(x, ask("ivy", "view", "p1"))
+    x, _ = ev.resolve(initial(), ask(*AMEND))
+    nxt, v = ev.resolve(x, ask("ivy", "view", "p1"))
     seen = v["observe.observation"]
     assert seen[("p1", "draft")].value == V2 and seen[("p1", "released")].value == V1
     assert seen[("p1", "draft")].token == x["world"][("p1", "draft")][1]

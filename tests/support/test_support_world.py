@@ -45,7 +45,7 @@ def test_the_disturbance_is_shock_and_by_default_the_plant_does_not_drift():
     assert plant.values()[("c1", "level")] == 10.0  # supplying a disturbance does not apply it
 
 
-def test_the_plant_steps_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
+def test_the_plant_resolves_by_the_dynamics_its_test_supplies_and_outside_change_wins_over_drift():
     seen = []
 
     def drift(values, t):

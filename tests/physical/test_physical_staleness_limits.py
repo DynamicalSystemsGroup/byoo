@@ -95,7 +95,7 @@ class Tank:
     def do(self, action, params=None, case=CASE):
         request = {"credential": "tok-ops", "draft": Act(action, case, params or {})}
         i = {"request": request, "disturbance input": {"disturbance": self.plant.disturbance()}}
-        self.x, v = Evaluator(self.binding, **BASE).step(self.x, i)
+        self.x, v = Evaluator(self.binding, **BASE).resolve(self.x, i)
         return v
 
     def start(self):
@@ -223,7 +223,7 @@ def under_drift(rounds=ROUNDS, **kw):
     return [rig.adjust(5.0) for _ in range(rounds)], rig
 
 
-def test_current_p2_under_drift_at_every_step_no_write_ever_lands():
+def test_current_p2_under_drift_at_every_resolve_no_write_ever_lands():
     answers, rig = under_drift()
     assert answers == ["stale"] * ROUNDS  # the livelock: every landing is stale
     assert rig.plant.values()[KEY] != 5.0  # only the drift moved the world
@@ -243,7 +243,7 @@ def test_current_p2_it_is_the_estimate_s_read_that_makes_it_stale_not_the_write(
 
 
 @PHASE_4
-def test_remedy_p2_under_drift_at_every_step_an_inform_only_write_lands():
+def test_remedy_p2_under_drift_at_every_resolve_an_inform_only_write_lands():
     answers, rig = under_drift()
     assert answers == ["landed"] * ROUNDS
     assert rig.plant.values()[KEY] == 5.0

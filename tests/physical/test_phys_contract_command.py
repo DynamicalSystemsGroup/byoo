@@ -36,12 +36,12 @@ def test_an_entry_keeps_the_versions_it_was_made_under_and_stays_intact_after_a_
     versioned,
 ):
     run = desk(minimal.review(), "1")
-    run.step("ana", "write", CASE, {"text": "one"})
+    run.resolve("ana", "write", CASE, {"text": "one"})
     earlier = tuple(run.store.entries)
     snapshot = [(z.env, dict(z.payload)) for z in earlier]
     assert earlier and {tuple(z.env.versions.items()) for z in earlier} == {((CLASS, "1"),)}
     run.store.versions[CLASS] = "2"  # the declarations are applied again, in place
-    run.step("ana", "write", CASE, {"text": "two"})
+    run.resolve("ana", "write", CASE, {"text": "two"})
     later = run.store.entries[len(earlier) :]
     assert later and {tuple(z.env.versions.items()) for z in later} == {((CLASS, "2"),)}
     assert tuple(run.store.entries[: len(earlier)]) == earlier  # nothing was edited or reordered
@@ -52,14 +52,14 @@ def test_an_entry_keeps_the_versions_it_was_made_under_and_stays_intact_after_a_
 
 def test_a_class_redeclared_between_two_runs_leaves_the_earlier_entries_as_they_were(versioned):
     first = desk(minimal.review(), "1")
-    first.step("ana", "write", CASE, {"text": "one"})
+    first.resolve("ana", "write", CASE, {"text": "one"})
     kept = tuple(first.store.entries)
     snapshot = [(z.env.id, z.env.hash, dict(z.env.versions)) for z in kept]
     redeclared = replace(
         minimal.review(coupled=False), name=CLASS
     )  # another declaration of the class
     second = desk(redeclared, "2")
-    second.step("ana", "write", CASE, {"text": "one"})
+    second.resolve("ana", "write", CASE, {"text": "one"})
     assert [(z.env.id, z.env.hash, dict(z.env.versions)) for z in kept] == snapshot
     assert all(ex.intact(z) and z.env.versions == {CLASS: "1"} for z in kept)
     assert all(ex.intact(z) and z.env.versions == {CLASS: "2"} for z in second.store.entries)

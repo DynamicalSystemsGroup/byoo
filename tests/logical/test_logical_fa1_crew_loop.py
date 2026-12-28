@@ -43,7 +43,7 @@ KEY = (tu.CASE, "setting")
 TOKEN = "tok-operator"
 START = 2.0
 DRIFT = -0.6
-CANDIDATE_STEPS = (-2.0, -1.0, -0.5, 0.5, 1.0, 2.0)
+CANDIDATE_RESOLVES = (-2.0, -1.0, -0.5, 0.5, 1.0, 2.0)
 TOLERANCE = 0.05
 """How far a round's measured J may exceed the last round's: the departure's bound (5%) at the optimum, and the drift."""
 
@@ -93,7 +93,7 @@ class Run:
             processors=components.oracle_calls(tu.ORACLES),
         )
         self.x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
-        self.steps, self.listings, self.replies, self.processed = [], [], [], []
+        self.resolves, self.listings, self.replies, self.processed = [], [], [], []
         if monkeypatch:
             real_eval, real_reply = listing.evaluate, components.reply
 
@@ -109,12 +109,12 @@ class Run:
             monkeypatch.setattr(listing, "evaluate", counted_eval)
             monkeypatch.setattr(components, "reply", counted_reply)
 
-    def step(self, action, params=None, case=tu.CASE, *, tick=False, outside=None):
+    def resolve(self, action, params=None, case=tu.CASE, *, tick=False, outside=None):
         """One step of the loop with the operator's credential; ``tick`` lets the world's drift reach it."""
         shock = self.plant.disturbance(outside=outside) if tick else ex.Shock()
         draft = Act(action, case, params or {})
         self.x, v = listing.run_with_listing(self.binding, self.x, TOKEN, draft, shock)
-        self.steps.append((draft, v))
+        self.resolves.append((draft, v))
         out = v["land.answer"]
         self.answers.append(out and out.kind)  # the outcomes land answers, read off the step's port
         return v
@@ -123,16 +123,16 @@ class Run:
 
     def interval(self):
         """Time passes: a read carries the world's drift (the permit of a read relies on no record)."""
-        return self.step("inspect", tick=True)
+        return self.resolve("inspect", tick=True)
 
     def read_setting(self):
         """The setting on the seat's panel: the ``inspect`` row of the listing the reply returns."""
-        v = self.step("inspect")
+        v = self.resolve("inspect")
         row = next(r for r in v["reply.result"].listing.rows if r.action == "inspect")
         return row.rel["setting"].value
 
     def consider(self, settings):
-        v = self.step(
+        v = self.resolve(
             "consider",
             {"candidates": tuple(Act("adjust", tu.CASE, {"setting": s}) for s in settings)},
             case=None,
@@ -141,10 +141,10 @@ class Run:
         return v["reply.result"].processed.findings
 
     def adjust(self, setting, *, tick=False):
-        return self.step("adjust", {"setting": setting}, tick=tick)
+        return self.resolve("adjust", {"setting": setting}, tick=tick)
 
     def measure(self):
-        v = self.step(A_Y, case=None)
+        v = self.resolve(A_Y, case=None)
         assert isinstance(v["decide.decision"], Permit)
         return v["decide.decision"].losses.values
 
@@ -173,7 +173,7 @@ class Strategy:
         run.interval()
         setting = run.read_setting()
         self.reads.append(setting)
-        settings = [max(0.0, setting + d) for d in CANDIDATE_STEPS]
+        settings = [max(0.0, setting + d) for d in CANDIDATE_RESOLVES]
         findings = run.consider(settings)
         if self.follow:
             best = min(findings, key=forecast)  # (c) choose by the result
@@ -277,7 +277,7 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
     j = [potential(s) for s in series]
     assert j[-1] > j[0]  # from below the optimum, drift down only costs: the potential rises
     assert not [
-        d for d, _ in run.steps if d.action == "adjust"
+        d for d, _ in run.resolves if d.action == "adjust"
     ]  # no adjustment: the drift alone moved it
     still = Run(world(drift=False))
     for _ in range(3):
@@ -285,7 +285,7 @@ def test_the_world_drifts_between_rounds_with_no_adjustment_and_the_loss_moves()
     assert still.plant.values()[KEY] == START  # with the drift off the world holds
 
 
-def test_a_landing_on_a_drifting_step_is_stale_so_the_interval_passes_in_a_read():
+def test_a_landing_on_a_drifting_resolve_is_stale_so_the_interval_passes_in_a_read():
     run = Run(world(depart=False))
     run.consider([5.0])
     v = run.adjust(5.0, tick=True)  # the drift reaches the very step that lands
@@ -354,7 +354,7 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
     run, control = play(ROUNDS, follow=False, seed=1, gated=True)
     refused = [
         v
-        for d, v in run.steps
+        for d, v in run.resolves
         if d.action == "adjust" and not isinstance(v["decide.decision"], Permit)
     ]
     assert refused  # the rule refused adjustments whose nu^T Delta was positive
@@ -371,7 +371,7 @@ def test_the_directional_gate_refuses_a_choice_that_ignores_the_forecast_and_so_
 
 def test_each_cycle_shows_the_order_interval_read_consider_land_measure():
     run, mine = play(4)
-    actions = [d.action for d, _ in run.steps]
+    actions = [d.action for d, _ in run.resolves]
     cycle = ["inspect", "inspect", "consider", "adjust", A_Y]
     landed = sum(c is not None for c in mine.chosen)
     assert landed >= 2
@@ -387,23 +387,23 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
     monkeypatch,
 ):
     run, mine = play(5, monkeypatch=monkeypatch)
-    steps = run.steps
+    resolves = run.resolves
     # CL-5 and CL-3: listing evaluation ran once per step and the reply carried the actor's own rows
-    assert len(run.listings) == len(steps)
+    assert len(run.listings) == len(resolves)
     assert all(rows.actor == Who("operator-1", (tu.ROLE,)) for rows in run.listings)
-    permitted = [v for _, v in steps if isinstance(v["decide.decision"], Permit)]
-    assert len(permitted) == len(steps)
+    permitted = [v for _, v in resolves if isinstance(v["decide.decision"], Permit)]
+    assert len(permitted) == len(resolves)
     assert all(v["reply.result"].listing.actor.subject == "operator-1" for v in permitted)
-    assert [r.n for r in run.listings] == list(range(len(steps)))  # each at the index of its step
+    assert [r.n for r in run.listings] == list(range(len(resolves)))  # each at the index of its step
     # CL-4: the considering result came back on reply's processed port, on the permit only
     considered = [i for i in run.replies if i.get("processed") is not None]
-    assert len(considered) == sum(d.action == "consider" for d, _ in steps) == 5
-    assert all(len(i["processed"].findings) == len(CANDIDATE_STEPS) for i in considered)
-    assert sum(getattr(v["reply.result"], "processed", None) is not None for _, v in steps) == 5
+    assert len(considered) == sum(d.action == "consider" for d, _ in resolves) == 5
+    assert all(len(i["processed"].findings) == len(CANDIDATE_RESOLVES) for i in considered)
+    assert sum(getattr(v["reply.result"], "processed", None) is not None for _, v in resolves) == 5
     # the landed action and the measurement fed back
     adjusted = sum(c is not None for c in mine.chosen)
     assert run.answers.count("landed") == adjusted + 5  # the adjustments, and each measurement
-    measures = [n for n, (d, _) in enumerate(steps) if d.action == A_Y]
+    measures = [n for n, (d, _) in enumerate(resolves) if d.action == A_Y]
     assert len(measures) == 5 and run.x["held"].y[1] == measures[-1]
     assert run.x["held"].y[0] is not None
     # the next round's listing reflects the new held state: the last measurement, the position, the setting
@@ -418,7 +418,7 @@ def test_the_listing_the_operator_reads_is_its_own_the_result_returns_on_reply_a
         seen.token,
     ) == before  # the setting the landing left, as the sensor reads it
     assert (
-        run.listings[-1].n == len(steps) - 1 and run.x["held"].sigma[tu.CASE].stage == "adjusting"
+        run.listings[-1].n == len(resolves) - 1 and run.x["held"].sigma[tu.CASE].stage == "adjusting"
     )
 
 

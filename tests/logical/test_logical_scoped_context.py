@@ -65,10 +65,10 @@ def rig():
 def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
     seen, ev = rig()
     x = g.x0({"c1": 0, "c2": 0})
-    x, _ = ev.step(
+    x, _ = ev.resolve(
         x, g.ask("ana", Act("take", "c1"))
     )  # a state with a position and a record to scope
-    _, v = ev.step(x, g.ask("ana", Act(PROBE, None, {"seed": 3})))
+    _, v = ev.resolve(x, g.ask("ana", Act(PROBE, None, {"seed": 3})))
     assert isinstance(v["decide.decision"], Permit)
     (ctx,), (given,), (raw,) = seen["scope"], seen["process"], seen["interpret"]
     # the board gave scope the step's own context
@@ -86,6 +86,6 @@ def test_the_hooks_name_an_execute_and_the_board_attaches_the_scoped_context():
 
 def test_a_refused_execute_attaches_nothing_and_runs_no_processor():
     seen, ev = rig()
-    _, v = ev.step(g.x0(), g.ask("zed", Act(PROBE, None, {"seed": 1})))  # not a verified actor
+    _, v = ev.resolve(g.x0(), g.ask("zed", Act(PROBE, None, {"seed": 1})))  # not a verified actor
     assert not isinstance(v["decide.decision"], Permit)
     assert seen["process"] == [] and seen["interpret"] == []

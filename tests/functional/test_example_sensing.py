@@ -19,8 +19,8 @@ def ask(action, shock=None, who="wes"):
     }
 
 
-def play(post, x, *steps):
-    return run(post.binding(), x, [s if isinstance(s, dict) else ask(s) for s in steps], **BASE)
+def play(post, x, *resolves):
+    return run(post.binding(), x, [s if isinstance(s, dict) else ask(s) for s in resolves], **BASE)
 
 
 def landed(out):
@@ -43,7 +43,7 @@ def accepted(r):
 
 def test_the_sensing_class_fills_every_slot_and_verifies_under_gds_core():
     binding = Post().binding()
-    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    tiers = {t: {b.name for b in byoo.RESOLVE.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert binding.folded == {"loss inputs", "oracle calls", "loss evaluation", "rule check"}

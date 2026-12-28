@@ -60,7 +60,7 @@ def plain(tex: str) -> str:
 
 def when(lag: inf.Lag) -> str:
     """The slice an arc's source lies in, from its target's slice n."""
-    return (f"n−{lag.steps}" if lag.steps else "n") + (" or earlier" if lag.at_least else "")
+    return (f"n−{lag.resolves}" if lag.resolves else "n") + (" or earlier" if lag.at_least else "")
 
 
 def path_text(p: inf.Path) -> str:
@@ -94,7 +94,7 @@ def influence() -> str:
         lines.append("    end")
     # An arc from an earlier slice is drawn from a stub of its source in a group "step n−1", so that no
     # arc is a self-loop and none spans the diagram; an arc of the same slice joins the nodes.
-    earlier = [a.source for a in inf.ARCS if a.lag.steps >= 1]
+    earlier = [a.source for a in inf.ARCS if a.lag.resolves >= 1]
     stub = {nid: f"p{i}" for i, nid in enumerate(dict.fromkeys(earlier))}
     if stub:
         lines.append('    subgraph prev ["step n−1"]')
@@ -109,7 +109,7 @@ def influence() -> str:
             lines.append(f'    {node_id(a.source)} -- "{text}" --> {node_id(a.target)}')
         else:
             text += f", from {when(a.lag)}"
-            source = stub[a.source] if a.lag.steps >= 1 else node_id(a.source)
+            source = stub[a.source] if a.lag.resolves >= 1 else node_id(a.source)
             lines.append(f'    {source} -. "{text}" .-> {node_id(a.target)}')
     if stub:
         lines.append("    style prev fill:#fafafa,stroke:#999999,stroke-dasharray:3 3")
@@ -151,7 +151,7 @@ def mapping() -> str:
 
 
 FIGURES: dict[str, Callable[[], str]] = {
-    "step.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.STEP),
+    "step.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.RESOLVE),
     "minimal-step.mmd": lambda: f"%% {SOURCE}\n" + mermaid(byoo.minimal().reduce()),
     "influence.mmd": influence,
     "influence-to-step.md": mapping,

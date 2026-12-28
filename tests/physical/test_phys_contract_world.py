@@ -34,7 +34,7 @@ def desk() -> kit.Run:
 
 def test_a_permitted_write_on_a_record_an_outside_change_has_moved_lands_as_stale_and_the_outside_change_stands():
     run = desk()
-    v = run.step("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
+    v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
     assert kit.permitted(v)  # the check at the time of check permits
     assert kit.landed(v) == "stale" and v["land.answer"].written == ()
     assert run.plant.values() == {
@@ -51,21 +51,21 @@ def test_a_permitted_write_on_a_record_an_outside_change_has_moved_lands_as_stal
 
 def test_the_same_write_lands_once_the_actor_has_seen_the_outside_change_and_never_before():
     run = desk()
-    run.step("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
-    retried = run.step("ana", "write", D1, {"text": "mine"})
+    run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "theirs"})
+    retried = run.resolve("ana", "write", D1, {"text": "mine"})
     assert kit.landed(retried) == "landed" and run.plant.values()[(D1, "text")] == "mine"
 
 
 def test_an_outside_change_to_a_record_the_permit_did_not_rely_on_does_not_stale_it_and_stands():
     run = desk()
-    v = run.step("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
+    v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "note"): "theirs"})
     assert kit.landed(v) == "landed"
     assert run.plant.values() == {(D1, "text"): "mine", (D1, "note"): "theirs"}
 
 
 def test_an_outside_rewrite_of_the_same_value_moves_the_token_and_so_stales_the_write():
     run = desk()
-    v = run.step("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "first"})
+    v = run.resolve("ana", "write", D1, {"text": "mine"}, outside={(D1, "text"): "first"})
     assert kit.landed(v) == "stale" and run.plant.values()[(D1, "text")] == "first"
 
 
@@ -103,7 +103,7 @@ def tokens_of(rows) -> dict[tuple, int]:
 
 def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_every_sensors_memory():
     run, a, b = watch()
-    run.step("wes", "flag", CASE)  # the sensors look once, so each holds its memory of the readings
+    run.resolve("wes", "flag", CASE)  # the sensors look once, so each holds its memory of the readings
     run.plant.put((CASE, "level"), 30.0)  # an outside change no step has yet seen
     memory = [dict(s.seen) for s in (a, b)]
     first, again, third = (run.rows("wes") for _ in range(3))
@@ -115,21 +115,21 @@ def test_a_listing_repeated_returns_the_same_rows_values_and_tokens_and_leaves_e
     assert [dict(s.seen) for s in (a, b)] == memory  # the news was not consumed by looking
 
 
-def test_the_news_of_an_outside_change_is_the_steps_alone_and_a_step_consumes_it_once():
+def test_the_news_of_an_outside_change_is_the_resolves_alone_and_a_resolve_consumes_it_once():
     run, a, b = watch()
-    run.step("wes", "flag", CASE)
+    run.resolve("wes", "flag", CASE)
     run.plant.put((CASE, "level"), 30.0)
     run.rows("wes")
     run.rows("wes")
-    reported = run.step("wes", "flag", CASE)["observe.reports"]
+    reported = run.resolve("wes", "flag", CASE)["observe.reports"]
     assert [(r.kind, r.change) for r in reported] == [
         ("reading reported", {"reading_a": 30.0}),
         ("reading reported", {"reading_b": 30.0}),
     ]
     assert a.seen[(CASE, "reading_a")] == b.seen[(CASE, "reading_b")] == 2
-    assert run.step("wes", "flag", CASE)["observe.reports"] == ()  # reported once
+    assert run.resolve("wes", "flag", CASE)["observe.reports"] == ()  # reported once
     run.rows("wes")
-    assert run.step("wes", "flag", CASE)["observe.reports"] == ()
+    assert run.resolve("wes", "flag", CASE)["observe.reports"] == ()
 
 
 START = datetime.fromisoformat("2026-12-26T09:00:00-05:00")
@@ -147,7 +147,7 @@ def test_a_listing_leaves_a_clock_sensors_token_where_it_was_and_every_listing_r
         actuator=Actuator(decl, plant, supply=supply), oracles=tank.ORACLES, log=True,
     )  # fmt: skip
     deadline = (START + timedelta(seconds=120)).isoformat()
-    run.step("ops", "start", "t1", {"deadline": deadline, "interval": 60})
+    run.resolve("ops", "start", "t1", {"deadline": deadline, "interval": 60})
     count = clock.count
     first, again = run.rows("ops"), run.rows("ops")
     clock_reads = {

@@ -54,18 +54,18 @@ def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(
     binding = Board().binding()
     if not hooked:
         binding = with_persisting_hookup(binding, None)
-    tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
+    tiers = {t: {b.name for b in byoo.RESOLVE.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert binding.filling.off == {"logging", "C-K5", "C-K6", "C-K4:binding"}
     assert not binding.folded  # roles and metrics present: nothing folded to a constant
     dropped = {"logging rules", "logging pipeline", *(() if hooked else ("verbose persistence",))}
     assert binding.nulls == dropped
-    step = binding.reduce()
-    assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
+    resolve = binding.reduce()
+    assert {b.name for b in resolve.blocks} == {b.name for b in byoo.RESOLVE.blocks} - dropped
     gone = {"W-25", "W-43", "W-44", "W-45", "W-46"} | (set() if hooked else {"W-42"})
-    assert set(step.wires) == {w for k, w in byoo.WIRES.items() if k not in gone}  # spec 4.8
-    assert set(step.cross) == set(byoo.CROSS.values())
+    assert set(resolve.wires) == {w for k, w in byoo.WIRES.items() if k not in gone}  # spec 4.8
+    assert set(resolve.cross) == set(byoo.CROSS.values())
 
 
 def test_an_amendment_moves_through_review_and_a_measurement_to_release():
@@ -139,8 +139,8 @@ def test_the_release_guard_reads_only_the_measured_loss_and_needs_it_within_tole
     assert decision(r.outputs[11]).reads["index"] == {"y": 10}
     assert decision(r.outputs[11]).reads["tokens"] == {}  # the guard reads y alone, no variable
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[11]
-    later, _ = ev.step(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
-    _, values = ev.step(x, ask(*RELEASE), late=later)
+    later, _ = ev.resolve(x, ask(*MEASURE))  # a new measurement lands between the checks and landing
+    _, values = ev.resolve(x, ask(*RELEASE), late=later)
     assert isinstance(values["decide.decision"], Permit) and values["land.answer"].kind == "stale"
 
 
@@ -175,7 +175,7 @@ def test_a_re_amendment_enters_no_stage_and_a_late_change_to_changed_makes_submi
     assert [z.env.kind for z in board.store if z.env.n == 1] == ["decision", "landing"]
     assert [o["reply.result"].answer.written for o in r.outputs] == [("draft",)] * 2
     ev, x = Evaluator(Board().binding(), **BASE), r.trajectory[1]
-    _, values = ev.step(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
+    _, values = ev.resolve(x, ask(*SUBMIT), late=r.trajectory[2])  # changed moved after the check
     assert values["decide.decision"].reads["tokens"] == {("p1", "changed"): 2}
     assert values["land.answer"].kind == "stale"
 
@@ -197,8 +197,8 @@ def test_an_unsupported_rule_form_is_refused_when_the_class_is_declared():
 
 def test_a_measurement_is_refused_as_stale_when_a_draft_it_read_changes_before_it_lands():
     ev, x = Evaluator(Board().binding(), **BASE), initial()
-    later, _ = ev.step(x, ask(*AMEND))  # an amendment lands between the checks and landing
-    _, values = ev.step(x, ask(*MEASURE), late=later)
+    later, _ = ev.resolve(x, ask(*AMEND))  # an amendment lands between the checks and landing
+    _, values = ev.resolve(x, ask(*MEASURE), late=later)
     assert ("p1", "draft") in values["decide.decision"].reads["tokens"]  # the loss's reads, merged
     assert values["land.answer"].kind == "stale" and values["advance.held"].y is None
 
@@ -207,7 +207,7 @@ def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_a
     board = Board()
     ev, x = Evaluator(board.binding(), **BASE), initial()
     for m in [MEASURE, AMEND, ("zed", "submit", "p1"), SUBMIT, PASS, RELEASE]:
-        x, values = ev.step(x, ask(*m))
+        x, values = ev.resolve(x, ask(*m))
         events, entries = values["raise events.events"], values["verbose persistence.entries"]
         assert [(z.env.kind, z.env.n, z.payload) for z in entries] == [
             (e.kind, e.n, e.payload) for e in events

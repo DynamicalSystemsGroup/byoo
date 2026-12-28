@@ -27,13 +27,13 @@ INSTANCES = {
 }
 
 
-def names(step):
-    return {b.name for b in step.blocks}
+def names(resolve):
+    return {b.name for b in resolve.blocks}
 
 
-def wires(step):
+def wires(resolve):
     named = {**byoo.WIRES, **byoo.CROSS}
-    return {k for k, w in named.items() if w in (*step.wires, *step.cross)}
+    return {k for k, w in named.items() if w in (*resolve.wires, *resolve.cross)}
 
 
 @pytest.mark.parametrize("name", INSTANCES)

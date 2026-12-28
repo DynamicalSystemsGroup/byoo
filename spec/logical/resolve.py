@@ -27,7 +27,7 @@ from functional.model import (
     Filling,
     NullFill,
     Port,
-    Step,
+    Resolve,
     UnfedInputError,
     Wire,
 )
@@ -128,12 +128,12 @@ CROSS = MappingProxyType(
 )
 """The six cross-step wires, rebuilt on the new blocks."""
 
-STEP = Step(
+RESOLVE = Resolve(
     "byoo with execute",
     BLOCKS,
     tuple(WIRES.values()),
     tuple(CROSS.values()),
-    byoo.STEP.declared,
+    byoo.RESOLVE.declared,
     byoo.COUPLINGS,
 )
 """The FA-1 step: byoo's step with an execute declared, which is the whole of FA-1's amendment."""
@@ -190,7 +190,7 @@ LOOP_FED: Collection[tuple[str, str]] = frozenset({("reply", "listing")})
 class LoopBinding(Binding):
     """A binding whose reduction accepts the ports of :data:`LOOP_FED` unfed: the step alone null-fills them."""
 
-    def reduce(self) -> Step:
+    def reduce(self) -> Resolve:
         """Reduce as :meth:`functional.model.Binding.reduce`, with the loop-fed ports allowed unfed.
 
         Returns
@@ -221,7 +221,7 @@ class LoopBinding(Binding):
                     raise UnfedInputError(f"{self.by!r}: {b.name}.{p.name} is fed by nothing")
         inside = tuple(w for w in kept if not isinstance(w, CrossWire))
         cross = tuple(w for w in kept if isinstance(w, CrossWire))
-        return Step(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
+        return Resolve(f"{base.name} reduced", blocks, inside, cross, base.declared, base.couplings)
 
 
 def full() -> LoopBinding:
@@ -232,7 +232,7 @@ def full() -> LoopBinding:
     LoopBinding
         Its binding, whose reduced step is :data:`STEP`.
     """
-    return LoopBinding(Filling(STEP, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
+    return LoopBinding(Filling(RESOLVE, "full", byoo._CLASS), "full instance", byoo._INSTANCE)
 
 
 def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> LoopBinding:
@@ -264,4 +264,4 @@ def minimal(execute: bool = False, null_couplings: tuple[str, ...] = ()) -> Loop
         fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
         binds["oracle calls"] = NullFill("the empty family")
         parts, cut = ("role", "metric", "logging"), null_couplings
-    return LoopBinding(Filling(STEP, "minimal", fills, parts, cut), "minimal instance", binds)
+    return LoopBinding(Filling(RESOLVE, "minimal", fills, parts, cut), "minimal instance", binds)

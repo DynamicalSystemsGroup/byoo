@@ -53,7 +53,7 @@ def desk(rules=None):
 def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_permits_one_that_does_not():
     run = desk()
     before = run.plant.snapshot()
-    refused = run.step("ivy", "amend", CASE, {"draft": BAD})
+    refused = run.resolve("ivy", "amend", CASE, {"draft": BAD})
     assert [(c, k, n) for c, k, n in kit.refusals(refused)] == [
         ("rule check", ("improvement rule broken",), ("amend",))
     ]
@@ -63,7 +63,7 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_pe
     assert (
         run.plant.snapshot() == before and kit.landed(refused) is None
     )  # a refused draft writes nothing
-    accepted = run.step("ivy", "amend", CASE, {"draft": GOOD})
+    accepted = run.resolve("ivy", "amend", CASE, {"draft": GOOD})
     assert accepted["loss evaluation.estimate"].delta == (
         0.0,
     )  # the change it makes is the one it intends
@@ -77,11 +77,11 @@ def test_the_rule_on_amend_refuses_a_draft_whose_forecast_raises_the_loss_and_pe
 
 def released_after_measuring(run):
     """To release: amend, submit, review, then a measurement; returns the state in which release is permitted."""
-    run.step("ivy", "amend", CASE, {"draft": GOOD})
-    run.step("ivy", "submit", CASE)
-    run.step("ivy", "review", CASE, {"verdict": "pass"})
-    unmeasured = run.step("ivy", "release", CASE)
-    run.step("oto", "a_y")
+    run.resolve("ivy", "amend", CASE, {"draft": GOOD})
+    run.resolve("ivy", "submit", CASE)
+    run.resolve("ivy", "review", CASE, {"verdict": "pass"})
+    unmeasured = run.resolve("ivy", "release", CASE)
+    run.resolve("oto", "a_y")
     return unmeasured
 
 
@@ -103,7 +103,7 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
         ("state check", ("cannot be determined",), ("within_tolerance",)),
     )
     measured = run.x
-    permitted = run.step("ivy", "release", CASE)
+    permitted = run.resolve("ivy", "release", CASE)
     assert kit.landed(permitted) == "landed" and run.position(CASE).stage == "released"
     index = permitted["decide.decision"].reads[
         "index"
@@ -112,9 +112,9 @@ def test_release_reads_the_measurement_and_its_permit_goes_stale_when_a_later_me
     # the same release, its landing meeting a state in which the measurement has been taken again
     run.x = measured
     run.plant.put((CASE, "released"), fx.V1)  # the world as it stood before the release landed
-    run.step("oto", "a_y")
+    run.resolve("oto", "a_y")
     later = run.x
     run.x = measured
-    stale = run.step("ivy", "release", CASE, late=later)
+    stale = run.resolve("ivy", "release", CASE, late=later)
     assert kit.permitted(stale) and kit.landed(stale) == "stale"
     assert run.plant.values()[(CASE, "released")] == fx.V1  # a stale landing writes nothing

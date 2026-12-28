@@ -81,7 +81,7 @@ def played(moves, decl):
     ev = Evaluator(letters.board(Office(), decl), **BASE)
     x = {"world": {}, "held": HeldState({"c1": None})}
     for who, action, case, *rest in moves:
-        x, _ = ev.step(x, ask(who, action, case, *rest))
+        x, _ = ev.resolve(x, ask(who, action, case, *rest))
     return x
 
 
@@ -153,7 +153,7 @@ def machine(consider_at, grants):
 
 
 def refusal_of(ev, x, who):
-    _, v = ev.step(x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)})))
+    _, v = ev.resolve(x, game_fx.ask(who, Act("consider", None, {"candidates": (Act("take", "c1"),)})))
     d = v["decide.decision"]
     return d.refusals[0][0] if isinstance(d, Refusal) else "permit"
 

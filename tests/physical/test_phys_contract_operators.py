@@ -58,7 +58,7 @@ def leaks(run: kit.Run, credential: str) -> list[str]:
     """Where the credential's string occurs after the run's steps: in the values the steps carried (but for the
     request's own credential, the input) or in its stores."""
     found = []
-    for n, (_, ports) in enumerate(run.steps):
+    for n, (_, ports) in enumerate(run.resolves):
         found += [
             f"step {n} {port}"
             for port, v in ports.items()
@@ -69,15 +69,15 @@ def leaks(run: kit.Run, credential: str) -> list[str]:
     return found
 
 
-def request_credential(run: kit.Run, step: int) -> str:
-    return run.steps[step][1]["request.credential"]
+def request_credential(run: kit.Run, resolve: int) -> str:
+    return run.resolves[resolve][1]["request.credential"]
 
 
 def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_a_refusal_and_an_unverified_one():
     run = queue(SECRET)
-    permit = run.step("k7q2", "take", "c1")  # a permit: ann is a worker
-    refusal = run.step("k7q2", "approve", "c3")  # a refusal: a worker is not granted approve
-    unverified = run.step("zz91", "take", "c2")  # no such credential
+    permit = run.resolve("k7q2", "take", "c1")  # a permit: ann is a worker
+    refusal = run.resolve("k7q2", "approve", "c3")  # a refusal: a worker is not granted approve
+    unverified = run.resolve("zz91", "take", "c2")  # no such credential
     assert kit.permitted(permit) and kit.refusals(refusal)[0][1] == ("not permitted to the role",)
     assert kit.refusals(unverified)[0][:2] == ("identify", ("credential not verified",))
     for n, secret in enumerate(("tok-k7q2", "tok-k7q2", "tok-zz91")):
@@ -87,8 +87,8 @@ def test_a_credential_occurs_in_no_result_entry_refusal_or_warning_for_a_permit_
     assert (
         kinds.count("decision") == 3 and "landing" in kinds
     )  # every step persisted: the scan is not vacuous
-    assert text_of(run.steps[1][1]["reply.result"]) != ""
-    assert "tok-" not in text_of(run.steps[0][1]["reply.result"].decision)
+    assert text_of(run.resolves[1][1]["reply.result"]) != ""
+    assert "tok-" not in text_of(run.resolves[0][1]["reply.result"].decision)
 
 
 def test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one():
@@ -99,7 +99,7 @@ def test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one():
         {"tok-k7q2": Who("ann", ())},
         {"d1": Pos("drafting")},
     )
-    v = run.step("k7q2", "write", "d1", {"text": "x" * 301})
+    v = run.resolve("k7q2", "write", "d1", {"text": "x" * 301})
     assert (
         kit.permitted(v) and v["decide.decision"].warnings
     )  # SHOULD NOT too_long: a warning on a permit
@@ -108,7 +108,7 @@ def test_a_credential_occurs_in_no_warning_of_a_permit_that_carries_one():
 
 def test_the_scan_finds_a_credential_that_is_there():
     run = queue(SECRET)
-    run.step("k7q2", "take", "c1")
+    run.resolve("k7q2", "take", "c1")
     assert leaks(run, "tok-k7q2") == []
     run.store.entries.append(
         ex.entry(Event("decision", "c1", 9, None, None, {"echo": ("tok-k7q2",)}))
@@ -142,7 +142,7 @@ def test_two_actors_with_the_same_roles_get_the_same_verdict_on_the_same_draft()
         for action, case, params in drafts:
             run = queue(who, decl)  # the same state for each draft and each actor
             seen.setdefault((action, case, repr(params)), []).append(
-                run.step(token, action, case, params)["decide.decision"]
+                run.resolve(token, action, case, params)["decide.decision"]
             )
     assert rows and all(r == rows[0] for r in rows) and rows[0]
     for draft, decisions in seen.items():
@@ -158,8 +158,8 @@ def test_two_actors_with_different_roles_get_different_verdicts_on_the_same_draf
     for token, who in (("k7q2", "worker"), ("m3x9", "reviewer")):
         run = queue(SECRET)
         verdicts[who] = (
-            run.step(token, "approve", "c3")["decide.decision"],
-            queue(SECRET).step(token, "take", "c1")["decide.decision"],
+            run.resolve(token, "approve", "c3")["decide.decision"],
+            queue(SECRET).resolve(token, "take", "c1")["decide.decision"],
         )
     approve = {who: kit.refusals({"decide.decision": d[0]}) for who, d in verdicts.items()}
     take = {who: kit.refusals({"decide.decision": d[1]}) for who, d in verdicts.items()}
@@ -175,9 +175,9 @@ def test_two_actors_with_different_roles_get_different_verdicts_on_the_same_draf
 
 def test_the_same_actor_is_granted_at_one_stage_and_not_at_another():
     run = queue(SECRET)
-    at_review = run.step(
+    at_review = run.resolve(
         "m3x9", "approve", "c3"
     )  # c3 is at review: the reviewer's grant names that stage
-    at_doing = queue(SECRET).step("m3x9", "approve", "c2")  # c2 is at doing
+    at_doing = queue(SECRET).resolve("m3x9", "approve", "c2")  # c2 is at doing
     assert kit.permitted(at_review)
     assert kit.refusals(at_doing)[0][1] == ("not permitted to the role",)

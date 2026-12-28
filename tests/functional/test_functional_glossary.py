@@ -112,8 +112,8 @@ def test_every_block_and_type_name_of_the_executable_specification_is_bound_by_t
     """R-2 over D-5: each block of byoo's step, and each data type on its ports, is a glossary term,
     symbol or aka name."""
     names = _names(data) | {t["symbol"].lower() for t in data["terms"]}
-    blocks = [b.name for b in byoo.STEP.blocks]
-    types = sorted({p.type.__name__ for b in byoo.STEP.blocks for p in (*b.inputs, *b.outputs)})
+    blocks = [b.name for b in byoo.RESOLVE.blocks]
+    types = sorted({p.type.__name__ for b in byoo.RESOLVE.blocks for p in (*b.inputs, *b.outputs)})
     assert [n for n in [*blocks, *types] if n.lower().strip() not in names] == []
 
 

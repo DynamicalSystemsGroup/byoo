@@ -141,10 +141,10 @@ def test_each_trial_s_wire_rows_agree_with_the_code_s_sources_targets_types_and_
 
 @pytest.mark.parametrize(("trial", "spec"), [(t, s) for t, ss in COLUMNS.items() for s in ss])
 def test_each_trial_s_wire_set_is_the_code_s_for_each_class_it_derived(trial, spec):
-    table, col, case, step = spec
+    table, col, case, resolve = spec
     rows, binding = tables(trial)[table], CASES[case]()
     hooked = "verbose persistence" not in binding.nulls  # the trials' χ mark: the hookup is bound
-    assert column(rows, col, hooked) - CROSS == step(binding), case
+    assert column(rows, col, hooked) - CROSS == resolve(binding), case
     assert column(rows, col, hooked) & CROSS == CROSS
 
 

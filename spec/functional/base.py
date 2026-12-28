@@ -70,7 +70,7 @@ class Pos:
     """A position: a stage, its AICC step or none, and a status."""
 
     stage: str
-    step: str | None = None
+    resolve: str | None = None
     status: str = "open"
 
 

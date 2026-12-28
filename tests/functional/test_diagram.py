@@ -1,7 +1,7 @@
 """A step renders as Mermaid, the same text on every run (R-9)."""
 
 from functional.diagram import mermaid
-from functional.model import Block, CrossWire, DataType, Port, Role, Step, Tier, Wire
+from functional.model import Block, CrossWire, DataType, Port, Role, Resolve, Tier, Wire
 
 
 class Ask(DataType):
@@ -18,7 +18,7 @@ RULE = Block(
 )
 LOG = Block("log", Role.CONTROL, Tier.CONCRETE, (Port("a", Ask),), (Port("a", Ask),), nullable=True)
 APPLY = Block("apply", Role.MECHANISM, Tier.ABSTRACT, (Port("a", Ask),), (Port("s", Now),))
-STEP = Step(
+RESOLVE = Resolve(
     "step",
     (ASK, RULE, LOG, APPLY),
     (Wire(ASK, "q", RULE, "q"), Wire(RULE, "a", LOG, "a"), Wire(RULE, "a", APPLY, "a")),
@@ -51,5 +51,5 @@ flowchart LR
 """
 
 
-def test_a_step_renders_as_mermaid_with_roles_tiers_ports_and_cross_step_wires():
-    assert mermaid(STEP) == EXPECTED
+def test_a_resolve_renders_as_mermaid_with_roles_tiers_ports_and_cross_resolve_wires():
+    assert mermaid(RESOLVE) == EXPECTED

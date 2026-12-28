@@ -237,7 +237,7 @@ class WorkQueue:
         fills |= {"loss inputs": self.loss_inputs, "loss evaluation": self.loss_evaluation}
         fills |= {"rule check": self.rule_check, "advance": self.advance}
         fills |= {"raise events": self.raise_events, "logging rules": None}
-        return Filling(b.STEP, "work queue", fills, ("logging",), ("C-K4:condition",))
+        return Filling(b.RESOLVE, "work queue", fills, ("logging",), ("C-K4:condition",))
 
 
 ACTORS = ("ana", "bo", "cy")
@@ -420,7 +420,7 @@ def _rows(ev: Evaluator, x: Mapping, actors: tuple, checks: tuple, lowers: Calla
     found = []
     for a in actors:
         for u in menu(_roles(TOKENS[f"tok-{a}"].claims), x, _grants(ev)):
-            nxt, v = ev.step(x, ask(a, u))
+            nxt, v = ev.resolve(x, ask(a, u))
             ok = all(v[f"{c}.verdict"].status == "permit" for c in checks)
             found += [(a, u)] if ok and lowers(nxt, v) else []
     return found
@@ -468,7 +468,7 @@ class Play:
     floor: Floor
     quiet: Evaluator
     trajectory: tuple[Mapping, ...]
-    steps: tuple[Mapping, ...]
+    resolves: tuple[Mapping, ...]
     shocks: tuple[Shock, ...]
     ages: tuple[int, ...]
 
@@ -484,11 +484,11 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
     floor.store.clear()
     ev, quiet = Evaluator(floor.binding(), **BASE), _quiet(floor)
     rng, rng_w = random.Random(floor.seed), random.Random(floor.seed + 1)
-    traj, steps, shocks, ages, fresh = [x0()], [], [], [], set()
-    while len(steps) < limit:
-        x, k = traj[-1], len(steps)
+    traj, resolves, shocks, ages, fresh = [x0()], [], [], [], set()
+    while len(resolves) < limit:
+        x, k = traj[-1], len(resolves)
         now = offers(quiet, x)
-        last = steps[-1]["decide.decision"].proposal if steps else None
+        last = resolves[-1]["decide.decision"].proposal if resolves else None
         if not now and last is not None and last.action == A_Y:
             break  # a rest point, measured
         age = min(floor.lag, len(traj) - 1)
@@ -500,11 +500,11 @@ def play(floor: Floor | None = None, limit: int = 60) -> Play:
         else:
             actor, u, age = "cy", Act(A_Y), 0
         shock = floor.law(x["world"], rng_w)
-        nxt, values = ev.step(x, ask(actor, u, shock))
+        nxt, values = ev.resolve(x, ask(actor, u, shock))
         o = values["land.answer"]
         (fresh.discard if o and o.kind in LANDED else fresh.add)(actor)
-        traj.append(nxt), steps.append(values), shocks.append(shock), ages.append(age)
-    return Play(floor, quiet, tuple(traj), tuple(steps), tuple(shocks), tuple(ages))
+        traj.append(nxt), resolves.append(values), shocks.append(shock), ages.append(age)
+    return Play(floor, quiet, tuple(traj), tuple(resolves), tuple(shocks), tuple(ages))
 
 
 # Section 6's analyses.
@@ -530,7 +530,7 @@ def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:
 def measured_from_replies(p: Play) -> list[tuple[tuple, int]]:
     """The same, from the replies to the measurements, each at the index its step processed."""
     out = []
-    for x, v in zip(p.trajectory, p.steps):
+    for x, v in zip(p.trajectory, p.resolves):
         d, o = v["reply.result"].decision, v["reply.result"].answer
         if isinstance(d, Permit) and d.proposal.action == A_Y and o.kind in LANDED:
             out.append((d.losses.values, x["held"].n))
@@ -581,9 +581,9 @@ def diagnose(p: Play) -> Diagnosis:
     """The conditions of finite improvement, better-reply dynamics and the Lyapunov reading."""
     pots = [potential(ex_losses(x)) for x in p.trajectory]
     hit = [potential(ex_losses({**x, "world": outside(x["world"], s)})) for x, s in zip(p.trajectory, p.shocks)]  # fmt: skip
-    landed = {k for k, v in enumerate(p.steps) if (o := v["land.answer"]) and o.kind in LANDED}
+    landed = {k for k, v in enumerate(p.resolves) if (o := v["land.answer"]) and o.kind in LANDED}
     moves = {
-        k: a for k, a in enumerate(p.ages) if p.steps[k]["decide.decision"].proposal.action != A_Y
+        k: a for k, a in enumerate(p.ages) if p.resolves[k]["decide.decision"].proposal.action != A_Y
     }
     ws, ys = windows(p.floor.store), [potential(L) for L, _ in measured(p.floor.store)]
     falls = [pots[k + 1] <= pots[k] for k in landed if not p.shocks[k].change]
@@ -613,7 +613,7 @@ def successor(ev: Evaluator, x: Mapping, actor: str, u: Act | None, w: Law | Non
     shock = w(x["world"]) if w else Shock()
     if u is None:
         return outside(x["world"], shock), x["held"].sigma, x["held"].y
-    nxt, _ = ev.step(x, ask(actor, u, shock))
+    nxt, _ = ev.resolve(x, ask(actor, u, shock))
     return nxt["world"], nxt["held"].sigma, nxt["held"].y
 
 

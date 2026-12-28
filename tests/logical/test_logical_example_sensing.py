@@ -74,14 +74,14 @@ def pair(bind):
 
 @pytest.mark.parametrize("case", CASES)
 @pytest.mark.parametrize("hooked", [True, False])
-def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(hooked, case):
+def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolve(hooked, case):
     x, script = CASES[case]
     old, ob, new, nb = pair(own if hooked else keep)
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
     xs = ys = x
     for move in moves(script):
-        xs, vx = a.step(xs, ask(*move))
-        ys, vy = b.step(ys, ask(*move))
+        xs, vx = a.resolve(xs, ask(*move))
+        ys, vy = b.resolve(ys, ask(*move))
         assert xs == ys
         assert {k: vy[k] for k in vx} == vx
     assert new.store == old.store and bool(old.store) == hooked
@@ -125,14 +125,14 @@ def test_a_late_move_of_another_case_does_not_make_the_move_stale_on_either():
     x["held"] = HeldState({"c1": Pos("monitoring"), "c2": Pos("monitoring")})
     _, ob, _, nb = pair(keep)
     a, b = Evaluator(ob, **BASE_OLD), Evaluator(nb, **BASE)
-    other, _ = a.step(x, ask("flag", case="c2"))
+    other, _ = a.resolve(x, ask("flag", case="c2"))
     assert other["held"].sigma["c2"].stage == "corroborating"
-    _, vx = a.step(x, ask("flag"), late=other)
-    _, vy = b.step(x, ask("flag"), late=other)
+    _, vx = a.resolve(x, ask("flag"), late=other)
+    _, vy = b.resolve(x, ask("flag"), late=other)
     assert {k: vy[k] for k in vx} == vx
     assert vy["land.answer"].kind == "no write"
-    _, vz = a.step(x, ask("flag", case="c2"), late=other)
-    _, vw = b.step(x, ask("flag", case="c2"), late=other)
+    _, vz = a.resolve(x, ask("flag", case="c2"), late=other)
+    _, vw = b.resolve(x, ask("flag", case="c2"), late=other)
     assert vz["land.answer"].kind == vw["land.answer"].kind == "stale"
 
 
@@ -153,7 +153,7 @@ def test_a_declared_rel_a_read_returns_the_values_the_world_holds():
     post = Post()
     ev = Evaluator(lx.board(post, reading()), **BASE)
     x = x0(a=12.0, b=11.5)
-    nxt, v = ev.step(x, ask("view"))
+    nxt, v = ev.resolve(x, ask("view"))
     seen = v["observe.observation"]
     assert seen[("c1", "reading_a")].value == 12.0 and seen[("c1", "reading_b")].value == 11.5
     assert seen[("c1", "reading_a")].source == "sensor a"
@@ -170,8 +170,8 @@ def test_a_consider_execute_runs_its_process_and_changes_neither_the_world_nor_t
     binding = replace(binding, binds={**binding.binds, "oracle calls": oracles})
     ev = Evaluator(binding, **BASE)
     x = x0(a=30.0)
-    for before in (x, ev.step(x, ask("flag"))[0]):
-        nxt, v = ev.step(before, ask("consider"))
+    for before in (x, ev.resolve(x, ask("flag"))[0]):
+        nxt, v = ev.resolve(before, ask("consider"))
         assert v["land.answer"].kind == "no write"
         assert nxt["world"] == before["world"]
         assert nxt["held"].sigma == before["held"].sigma and nxt["held"].y == before["held"].y

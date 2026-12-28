@@ -27,10 +27,10 @@ def events(v):
     return [e.kind for e in v["raise events.events"]]
 
 
-def test_the_listing_fed_step_raises_the_same_events_as_the_step_alone():
+def test_the_listing_fed_resolve_raises_the_same_events_as_the_resolve_alone():
     """The probe: an outside change reported (W-53) is not swallowed when CL-5 is fed."""
     _, _, ev, x, _ = sensing_to_flag()
-    _, alone = ev.step(x, ask("flag"))
+    _, alone = ev.resolve(x, ask("flag"))
     _, binding, _, x2, _ = sensing_to_flag()
     i = ask("flag")
     _, fed = listing.run_with_listing(
@@ -93,8 +93,8 @@ def test_a_faulted_sensor_keeps_its_fault_s_state_and_the_listing_still_reads_th
     assert listing.evaluate(binding, x, credential) == first
     plain = tuning_kept(lambda plant: Sensor("rig gauge", plant).faulted(fault()))
     # the step after a listing observes what a step with no listing before it observes
-    _, a = Evaluator(binding, **BASE).step(x, ask("inspect", case="rig", who="operator"))
-    _, b = Evaluator(plain[0], **BASE).step(plain[1], ask("inspect", case="rig", who="operator"))
+    _, a = Evaluator(binding, **BASE).resolve(x, ask("inspect", case="rig", who="operator"))
+    _, b = Evaluator(plain[0], **BASE).resolve(plain[1], ask("inspect", case="rig", who="operator"))
     assert a["observe.observation"] == b["observe.observation"]
 
 
@@ -102,7 +102,7 @@ STOCHASTIC = {k: FAULTS[k] for k in ("dropout seeded", "noise seeded")}
 
 
 @pytest.mark.parametrize("fault", STOCHASTIC.values(), ids=list(STOCHASTIC))
-def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it(
+def test_every_row_reads_as_the_resolve_s_own_look_does_whatever_the_rows_before_it(
     fault,
 ):
     """Each row starts from the sensors' original state: its rel and verdict are the step's on that proposal."""
@@ -116,11 +116,11 @@ def test_every_row_reads_as_the_step_s_own_look_does_whatever_the_rows_before_it
     for row in rows:
         b, x2, _, _ = twin()
         given = ask(row.action, case=row.case, who="operator")
-        _, v = Evaluator(b, **BASE).step(x2, given)
-        step_says = v["decide.decision"]
-        if isinstance(step_says, Refusal) and step_says.refusals[0][0] == "intake":
+        _, v = Evaluator(b, **BASE).resolve(x2, given)
+        resolve_says = v["decide.decision"]
+        if isinstance(resolve_says, Refusal) and resolve_says.refusals[0][0] == "intake":
             continue
-        assert row.verdict == step_says, (row.action, row.case)
+        assert row.verdict == resolve_says, (row.action, row.case)
         seen = v["observe.observation"] or {}
         for k, got in row.rel.items():
             if k not in ("y", SIGMA):

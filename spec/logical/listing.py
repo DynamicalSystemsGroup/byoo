@@ -193,7 +193,7 @@ def run_with_listing(
         "request": {"credential": credential, "draft": draft},
         "disturbance input": {"disturbance": shock or Shock()},
     }
-    return ev.step(state, given)
+    return ev.resolve(state, given)
 
 
 def run_read(

@@ -108,11 +108,11 @@ def test_the_class_is_four_actions_over_two_stages_and_two_roles_each_role_with_
     assert view.of("requester", None).live == ("open",)
     assert view.of("requester", "queued").live == ("collect", "start_job")
     assert view.of("approver", "queued").live == ("accept",)
-    refused = run.step(
+    refused = run.resolve(
         "abe", "start_job", "j1", {"size": 3}
     )  # the approver is not granted the execute
     assert kit.refusals(refused)[0][:2] == ("role check", ("not permitted to the role",))
-    opened = run.step(
+    opened = run.resolve(
         "rae", "open", "j3", {"title": "three"}
     )  # C-K2: open writes the title, scoped to a stage
     assert kit.landed(opened) == "landed" and run.plant.values()[("j3", "title")] == "three"
@@ -133,17 +133,17 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
     jobs, run = desk()
     assert run.decl.action("start_job").hooks.latency == "later"
     world = run.plant.snapshot()
-    started = run.step("rae", "start_job", "j1", {"size": 3})
+    started = run.resolve("rae", "start_job", "j1", {"size": 3})
     ticket = finding(started)
     assert isinstance(ticket, str) and ticket != work({"size": 3})  # the ticket, not the result
     assert len(jobs.held) == 1  # the hosted processor holds the job
     assert kit.landed(started) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # byoo's state holds neither job nor result
-    collected = run.step("rae", "collect", "j1", {"job": ticket})
+    collected = run.resolve("rae", "collect", "j1", {"job": ticket})
     assert finding(collected) == work({"size": 3})  # the result is on the reply to the asker
     assert kit.landed(collected) == "no write" and run.plant.snapshot() == world
     held_nothing(run, work({"size": 3}))  # and it is not held after it was handed over
-    accepted = run.step("abe", "accept", "j1")
+    accepted = run.resolve("abe", "accept", "j1")
     assert kit.permitted(accepted) and run.position("j1") == Pos("done", status="closed")
 
 
@@ -152,10 +152,10 @@ def test_a_later_execute_returns_a_ticket_and_a_second_execute_collects_the_resu
 )
 def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malformed_one_is_refused():
     jobs, run = desk()
-    ticket = finding(run.step("rae", "start_job", "j1", {"size": 2}))
-    other = run.step("rae", "collect", "j2", {"job": ticket})  # j1's ticket, asked for j2
-    unknown = run.step("rae", "collect", "j1", {"job": "job-none"})
-    scalar = run.step("rae", "collect", "j1", {"job": 3})
+    ticket = finding(run.resolve("rae", "start_job", "j1", {"size": 2}))
+    other = run.resolve("rae", "collect", "j2", {"job": ticket})  # j1's ticket, asked for j2
+    unknown = run.resolve("rae", "collect", "j1", {"job": "job-none"})
+    scalar = run.resolve("rae", "collect", "j1", {"job": 3})
     assert (
         finding(other) == finding(unknown) == finding(scalar) == "unknown job"
     )  # no oracle on which exist
@@ -166,12 +166,12 @@ def test_another_cases_ticket_and_an_unknown_one_answer_unknown_job_and_a_malfor
         {"job": ticket},
         (ticket,),
     ):  # not a scalar: a malformed draft, never a crash
-        v = run.step("rae", "collect", "j1", {"job": bad})
+        v = run.resolve("rae", "collect", "j1", {"job": bad})
         assert kit.refusals(v)[0][:2] == ("intake", ("malformed draft",))
         assert processed(v) is None and v["loss evaluation.processed"] is None  # no result
-    missing = run.step("rae", "collect", "j1", {})
+    missing = run.resolve("rae", "collect", "j1", {})
     assert kit.refusals(missing) and processed(missing) is None
-    strange = run.step("abe", "collect", "j1", {"job": ticket})  # a role not granted the execute
+    strange = run.resolve("abe", "collect", "j1", {"job": ticket})  # a role not granted the execute
     assert kit.refusals(strange) and processed(strange) is None
     assert len(jobs.held) == 1  # no refused or unknown ask started anything
     held_nothing(run, result)

@@ -48,7 +48,7 @@ def run_on(plant, decl=None):
 
 
 def play(run):
-    return [run.step(who, action, CASE, params) for who, action, params in SCRIPT]
+    return [run.resolve(who, action, CASE, params) for who, action, params in SCRIPT]
 
 
 @kit.covers("part_domain", "part_process", "c_k2", "kind_write", "emulated_bound")
@@ -70,7 +70,7 @@ def test_only_the_domain_and_the_process_are_declared_and_the_class_runs_on_an_e
     assert not run.store.logs  # no logging part: nothing is logged
     # the domain-process coupling (C-K2): the condition reads the domain, and the stage scopes the writes
     bare = run_on(Plant(START))
-    refused = bare.step("ben", "decide", CASE, {"verdict": "accept"})  # a draft with no text
+    refused = bare.resolve("ben", "decide", CASE, {"verdict": "accept"})  # a draft with no text
     assert {"has_text"} <= {n for _, _, names in kit.refusals(refused) for n in names}
 
 
@@ -79,8 +79,8 @@ def test_the_same_drafts_give_the_same_verdicts_and_answers_over_a_second_source
     decl = minimal.review()
     one, two = run_on(Plant(START), decl), run_on(LedgerPlant(START), decl)
     assert one.decl is two.decl is decl and type(two.plant) is not type(one.plant)
-    steps = list(zip(play(one), play(two), strict=True))
-    for a, b in steps:
+    resolves = list(zip(play(one), play(two), strict=True))
+    for a, b in resolves:
         assert {p: kit.untoken(a[p]) for p in a if p != "land.world"} == {
             p: kit.untoken(b[p]) for p in b if p != "land.world"
         }

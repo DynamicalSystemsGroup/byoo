@@ -19,8 +19,8 @@ def test_check_mode_exits_non_zero_on_any_difference_or_extra_file(tmp_path):
     assert figures.main(["--check"], target=tmp_path) == 1
     assert figures.main([], target=tmp_path) == 0
     assert figures.main(["--check"], target=tmp_path) == 0
-    step = tmp_path / "step.mmd"
-    step.write_text(step.read_text(encoding="utf-8") + "\n", encoding="utf-8")
+    resolve = tmp_path / "step.mmd"
+    resolve.write_text(resolve.read_text(encoding="utf-8") + "\n", encoding="utf-8")
     assert figures.main(["--check"], target=tmp_path) == 1
     assert figures.main([], target=tmp_path) == 0
     (tmp_path / ".DS_Store").write_text("", encoding="utf-8")
