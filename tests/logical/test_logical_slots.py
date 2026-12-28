@@ -151,6 +151,15 @@ def test_each_way_round_the_rule_is_caught(name):
     assert found, f"not caught: {name}"
 
 
+def test_a_resolve_called_in_a_slot_is_a_structural_attribute():
+    planted = (
+        "from logical.declarations import Action, ClassDecl\n"
+        "def make():\n    return ClassDecl('c', (Action('a', values=lambda s: s.resolve()),), None)\n"
+    )
+    found = fills_only_slots(BASE + "\n" + planted)
+    assert any("structural attribute: resolve" in f for f in map(str, found)), found
+
+
 def test_a_function_passed_to_a_declaration_or_in_a_table_is_a_slot():
     ok = (
         "from logical.declarations import Action, ClassDecl\n"

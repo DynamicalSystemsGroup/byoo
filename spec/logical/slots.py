@@ -11,7 +11,7 @@ body instead of declaring what the base components compute from:
   ``inspect``, ``typing``, ``enum``, ``importlib``, ``builtins`` and every helper module at once;
 - no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
   (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Resolution``, ``Filling``, ``Binding``) as a name
-  or an attribute, nor the modules ``model``, ``byoo`` and ``resolution`` reached as attributes;
+  or an attribute, nor the modules ``model``, ``byoo`` and ``resolution``, nor the method ``resolve``, reached as attributes;
 - no ``exec``, ``eval``, ``compile``, ``getattr``, ``setattr``, ``delattr``, ``globals``, ``locals``, ``vars``,
   ``new_class`` or ``FunctionType`` call or name, no import of ``builtins``, no dunder attribute but ``__name__``, and no decorator,
   and no import of a structural name (``from functional.base import Block``), whether aliased or not;
@@ -72,6 +72,7 @@ BANNED_ATTRS = BANNED_NAMES | {
     "model",
     "byoo",
     "resolution",
+    "resolve",
     "new_class",
     "FunctionType",
     "CodeType",
