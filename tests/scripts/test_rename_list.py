@@ -842,7 +842,10 @@ def kept_doc(mini, *rows: str) -> rl.Doc:
 
 
 def test_the_hits_of_a_term_are_the_whole_word_lines_of_the_tracked_files_of_spec_and_tests(mini):
-    found = rl.tree_hits(repo_of(mini), ["step", "Plant", "nothing"])
+    repo = repo_of(mini)
+    (repo / "tests" / "blob.bin").write_bytes(b"step\n\0step\n")
+    commit(repo, "a tracked binary file that holds the term")
+    found = rl.tree_hits(repo, ["step", "Plant", "nothing"])
     assert found == {
         "step": {"spec/a.py": 1, "tests/test_a.py": 2},
         "Plant": {"spec/a.py": 2},
@@ -883,6 +886,12 @@ def test_a_kept_row_of_the_wrong_form_is_found(mini):
         only(rl.kept_hit_problems(kept_doc(mini, row), hits), needle)
     twice = kept_doc(mini, kept("spec/a.py", "step", 1), kept("spec/a.py", "step", 1))
     only(rl.kept_hit_problems(twice, hits), "two rows")
+
+
+def test_a_fault_of_a_row_s_form_is_reported_once_by_the_whole_check(mini):
+    bad = "| U1 | `spec/a.py` | `step` | many | r |"
+    problems = rl.kept_hits(kept_doc(mini, *KEPT_ROWS, bad), repo_of(mini))[1]
+    assert sum("not a count" in p for p in problems) == 1
 
 
 def test_the_entry_prints_the_count_and_exits_clean_or_names_the_problems(mini, capsys):

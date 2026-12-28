@@ -823,8 +823,8 @@ def kept_hit_problems(doc: Doc, files_lines: dict[str, dict[str, int]]) -> list[
 
 def kept_hits(doc: Doc, repo: Path) -> tuple[int, list[str]]:
     """The hits that the rows hold, and every fault: of a row's form, or of a row against the tree."""
-    wanted, problems = kept_rows(doc)
-    problems += kept_hit_problems(doc, tree_hits(repo, sorted(wanted)))
+    wanted, _ = kept_rows(doc)
+    problems = kept_hit_problems(doc, tree_hits(repo, sorted(wanted)))
     return sum(sum(rows.values()) for rows in wanted.values()), problems
 
 
