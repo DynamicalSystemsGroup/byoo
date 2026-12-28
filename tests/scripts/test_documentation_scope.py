@@ -62,7 +62,6 @@ GENERATOR = re.compile(r"^generator:\s*(?P<gen>.+?);\s*check:\s*(?P<check>\S.*)$
 
 @dataclass
 class Doc:
-    header: list[str]
     sections: dict[str, list[str]]
 
 
@@ -78,16 +77,15 @@ class Page:
 
 
 def parse(text: str) -> Doc:
-    """Split the record into its header (before the first second-level heading) and its sections."""
-    header: list[str] = []
+    """Split the record into its second-level sections, by heading; the lines before the first are dropped."""
     sections: dict[str, list[str]] = {}
-    current = header
+    current: list[str] = []
     for line in text.splitlines():
         if line.startswith("## "):
             current = sections.setdefault(line[3:].strip(), [])
         else:
             current.append(line)
-    return Doc(header, sections)
+    return Doc(sections)
 
 
 def section(doc: Doc, key: str) -> list[str] | None:
@@ -173,11 +171,14 @@ def phase_problem(page: Page, item: str, what: str) -> list[str]:
     return [f"{page.name}: {what} '{item}' is outside {PHASES[0]} to {PHASES[-1]}"]
 
 
+def outside(path: str) -> bool:
+    """Whether `path` is absolute or climbs out of the repository, so that it names no repository path."""
+    return path.startswith("/") or ".." in Path(path).parts
+
+
 def exists(repo: Path, path: str) -> bool:
-    """Whether `path` names something inside the repository (no absolute path, no climbing out)."""
-    if path.startswith("/") or ".." in Path(path).parts:
-        return False
-    return (repo / path).exists()
+    """Whether `path` names something inside the repository."""
+    return not outside(path) and (repo / path).exists()
 
 
 def fed_problems(page: Page, repo: Path) -> list[str]:
@@ -196,8 +197,7 @@ def fed_problems(page: Page, repo: Path) -> list[str]:
             )
         elif not exists(repo, ticked.group(1)):
             path = ticked.group(1)
-            outside = path.startswith("/") or ".." in Path(path).parts
-            what = "is not a repository path" if outside else "does not exist"
+            what = "is not a repository path" if outside(path) else "does not exist"
             found.append(f"{page.name}: fed by path '{path}' {what}")
     return found
 
@@ -341,21 +341,8 @@ def problems(text: str, repo: Path, required: dict[str, Need] = REQUIRED) -> lis
 # --- the real record --------------------------------------------------------------------------------
 
 
-@pytest.fixture(scope="module")
-def doc() -> Doc:
-    assert RECORD.is_file(), f"{RECORD} is not written"
-    return parse(RECORD.read_text(encoding="utf-8"))
-
-
-@pytest.fixture(scope="module")
-def pages(doc) -> list[Page]:
-    rows, found = read_pages(doc)
-    assert found == []
-    assert rows, "the page table has no rows"
-    return rows
-
-
-def test_the_record_has_the_sections_this_unit_writes(doc):
+def test_the_record_has_the_sections_this_unit_writes():
+    doc = parse(RECORD.read_text(encoding="utf-8"))
     for number in ("1.", "2.", "3.", "4.", "6."):
         assert any(head.startswith(number) for head in doc.sections), number
     audiences = " ".join(section(doc, "audiences") or []).lower()
@@ -364,43 +351,13 @@ def test_the_record_has_the_sections_this_unit_writes(doc):
 
 
 def test_the_record_passes_every_check():
-    assert problems(RECORD.read_text(encoding="utf-8"), ROOT) == []
-
-
-def test_every_page_has_each_cell_from_its_set(pages):
-    assert [t for page in pages for t in cell_problems(page)] == []
-
-
-def test_every_fed_by_names_existing_paths_or_a_phase(pages):
-    assert [t for page in pages for t in fed_problems(page, ROOT)] == []
-
-
-def test_every_generated_page_names_a_generator_and_a_check(pages):
-    assert [t for page in pages for t in generated_problems(page, ROOT)] == []
+    text = RECORD.read_text(encoding="utf-8")
+    assert problems(text, ROOT) == []
+    # not vacuous: the table has pages, generated ones, and a first release
+    pages, _ = read_pages(parse(text))
+    assert pages
     assert any(page.generated != "-" for page in pages)
-
-
-def test_no_page_name_is_used_twice(pages):
-    assert duplicate_problems(pages) == []
-
-
-def test_every_audience_has_a_tutorial_or_how_to_and_an_explanation_page(pages):
-    assert audience_problems(pages, "the table") == []
-
-
-def test_the_first_release_gives_every_audience_the_same(pages):
-    first = [page for page in pages if page.first_release == "yes"]
-    assert first
-    assert audience_problems(first, "the first release") == []
-
-
-def test_the_first_release_covers_the_missions_four_requirements(doc, pages):
-    assert coverage_problems(doc, pages) == []
-
-
-def test_the_tree_and_the_release_list_agree_with_the_table(doc, pages):
-    assert tree_problems(doc, pages) == []
-    assert release_list_problems(doc, pages) == []
+    assert any(page.first_release == "yes" for page in pages)
 
 
 @pytest.mark.parametrize(
@@ -506,6 +463,10 @@ def swap(requirement: str, pages: str) -> list[list[str]]:
 
 def test_the_small_record_is_clean(small):
     assert found(record_text(), small) == []
+
+
+def test_a_page_table_with_no_rows_is_found(small):
+    assert found(record_text(rows=[], tree=[], listed=[]), small) == ["the page table has no rows"]
 
 
 @pytest.mark.parametrize(

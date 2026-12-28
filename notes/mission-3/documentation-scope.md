@@ -20,13 +20,13 @@ Status: sections 1 to 4 and 6 are written. Sections 5 and 7 to 10 are placeholde
 
 **Designers.** Game designers write the game, calibrate its metrics, read the ledger and the logs, and propose revisions. They build a game for a fieldsite and maintain it once deployed, so the site gives them tutorials that build a first game, a full one and a revised one, how-to guides for filling the slots, hooking up sensors, actuators and oracles, testing and calibrating, running two deployments and reading CA/CP, the guides to the template and the preconfigured games, a reference page for each slot's and each hookup's contract, and the explanation of the reference architecture.
 
-**Players.** A player is whoever makes moves inside the game: a person, directly or with an assistant, or an agent acting for a known principal. The site shows players how to take a turn through MCP and from the command line, how to read the listing of what they may do now and why, and what each result means.
+**Players.** A player is whoever makes moves inside the game: a person, directly or with an assistant, or an agent acting for a known principal. The site shows players how to take a turn through MCP and from the command line, how to read the listing of what they may do now and why, what each result means, and the common operating picture of how play is going.
 
 **Governance.** Governance sets the goals, provides resources and authority, adopts changes to the game and answers for it; byoo does not say who that is or how they decide. The site shows governance how to read reporting, which rolls the ledger and the metrics up into its common operating picture, how to change the game on its governance surface and how to adjudicate an outcome, leaving the judgement of fitness for purpose to people.
 
 **The custodian.** The custodian provides, runs and secures the game's facilities, puts adopted versions into use and keeps the logs. The site shows it how to deploy a game and build its image, how to keep the logs, the stores and the keys, how to put an adopted version into use, and the contract of each hookup it provides.
 
-**All.** A page marked `all` is one that every audience reads: the front page, the glossary and its crosswalk, and the explanations of what a game must, should and may have, of the contexts in which a game is used and of how a game lives as an application. Such a page is never counted as an audience's own tutorial, how-to or explanation page, so that each of the four has its own.
+**All.** A page marked `all` is one that every audience reads: the front page, the glossary and its crosswalk, and the explanations of what a game must, should and may have, of the contexts in which a game is used, of how a game lives as an application and of the design records. Such a page is never counted as an audience's own tutorial, how-to or explanation page, so that each of the four has its own.
 
 ## 3. The tree
 
