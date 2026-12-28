@@ -10,7 +10,7 @@ The first mission's engine (R-16): `b19acf7acd0160bd306f2b196932e102cd6e3462` (`
 
 **The baseline.** `WP19-baseline-ids.txt` holds the 1,899 test ids that `uv run --frozen pytest --collect-only -q tests/functional tests/logical tests/physical tests/scripts` collects at Q, one per line, in collection order. Run at Q, those tests give 1,893 passed and 6 xfailed in 42.75 s, and `scripts/check.sh --checks` takes about 2.5 s. `tests/support/`, the emulated world's home, does not exist at Q.
 
-**What checks the list.** `tests/scripts/test_carve_list.py` reads the rows against git and against the collected tests. Its own ids, which are not carve rows, are outside the comparison. The check that the collected ids equal the baseline as the rows change it was skipped while the marker line `CARVE IN PROGRESS` stood in this header; unit C6, the last, removed that line, and the check now runs (it is not skipped).
+**What checks the list.** `tests/scripts/test_carve_list.py` reads the rows against git and against the collected tests. Its own ids, which are not carve rows, are outside the comparison. The check that the collected ids equal the baseline as the rows change it was skipped while the marker line `CARVE IN PROGRESS` stood in this header; unit C6, the last, removed that line, and the check now runs (it is not skipped). The end-state check is frozen at `7c6aaec2`, the commit that accepted the carve: it proves that the baseline, carried by these rows, is exactly the ids in `work-packages/WP19-final-ids.txt`, collected there, and it no longer reads the live tree, because the carve is closed and later packages prove their own ids against their own lists.
 
 **How a row is written.**
 
