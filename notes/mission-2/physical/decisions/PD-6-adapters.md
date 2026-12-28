@@ -130,14 +130,14 @@ Boundaries.md section 7, row 9, says the parameterised listing form (row 3's phy
 
 ## Code estimate
 
-Basis (R-O): estimated code lines, not raw newlines (raw is about 1.2 times, per the earlier measure). About 1,120 code lines, by module: the surface and the adapters' sensor and actuator 330 (no library; not revisited in WP19: the reckoning counts it as stated), RDF 170, SQLite world adapter 100, SysML v2 client 400, MongoDB 120. The shared SQLite helper serves both SQLite hookups and is counted once, in PD-5. The cross-record total is D-8's.
+Basis (R-O): estimated code lines, not raw newlines (raw is about 1.2 times, per the earlier measure). About 1,120 code lines in all, by module: the adapter protocol and the adapters' sensor and actuator fillings 330 (no library; not revisited in WP19: the reckoning counts it as stated), RDF 170, SQLite world adapter 100, SysML v2 client 400, MongoDB 120. By where they sit, as the yaml below gives them: 330 are the core's own (`thin_code_lines`), the SQLite and SysML v2 adapters are hookups outside the base, 100 + 400 = 500 (`hookup_lines`), and the RDF and MongoDB adapters are in pip extras, 170 + 120 = 290 (`extra_lines`). The shared SQLite helper serves both SQLite hookups and is counted once, in PD-5. The cross-record total is D-8's.
 
 Two readings against the base's 15,029 lines (mission limit 14,998 at M3), this record's additions alone, in estimated code lines:
 
 | Reading | Counted from this record | Total at the base |
 |---|---|---|
-| Extras counted (today's script counts every `.py` under `src/byoo`) | about 1,120 | about 16,150 |
-| Extras excluded (a count-script rule, a proposed revision for D-8, the chief engineer's call; not assumed): the `rdf` (170) and `mongo` (120) modules do not count | about 830 | about 15,860 |
+| Extras counted (today's script counts every `.py` under `src/byoo`) | about 1,120 (core 330, hookups 500, extras 290) | about 16,150 |
+| Extras excluded (a count-script rule, a proposed revision for D-8, the chief engineer's call; not assumed): the `rdf` (170) and `mongo` (120) modules do not count | about 830 (core 330, hookups 500) | about 15,860 |
 
 SQLite and SysML v2 need no pip extra (they are hookups outside the base, not parts of the core's own, but their modules sit under `src/byoo`, which the count script counts), so they count under both. Either way phase 4 must net down by more than the cap's gap, and this record does not resolve it. No import does the SysML job within the dependency rule (S6); the others are the libraries' calls wrapped in the token and refusal contract.
 
@@ -145,7 +145,8 @@ SQLite and SysML v2 need no pip extra (they are hookups outside the base, not pa
 decision: PD-6
 status: proposed
 core_runtime_deps_added: []
-thin_code_lines: 830
+thin_code_lines: 330
+hookup_lines: 500
 extra_lines: 290
 serves: [LB12, P-3, 7.3-row-10, 7.3-row-11, WP13-D4]
 ```

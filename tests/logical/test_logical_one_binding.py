@@ -101,13 +101,9 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
     ("tests/scripts/test_count_core.py", 310): ("mode", _FILE_MODE),
     ("tests/scripts/test_count_core.py", 319): ("mode", _FILE_MODE),
     ("tests/scripts/test_count_core.py", 341): ("mode", _FILE_MODE),
-    ("spec/physical/component_map.py", 471): (
+    ("spec/physical/component_map.py", 473): (
         "mode",
         "SQLite's read-only connection mode, `mode=ro`, in a row's reason: no binding's mode",
-    ),
-    ("spec/physical/trace.py", 502): (
-        "'flight'",
-        "the tail of a map-link row id (`adapter_flight`) in the physical trace, not a binding's mode value",
     ),
 }
 

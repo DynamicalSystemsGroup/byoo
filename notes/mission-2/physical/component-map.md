@@ -9,20 +9,20 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 - **One row per logical component.** The twenty blocks of the board, `listing evaluation`, the six stores, the clock sensor fitting, and the thirteen items of FA-1's additions list (basis `block`, `listing`, `store`, `fitting`, `fa1`). Each appears once.
 - **Cross rows** (basis `cross`) are the physical items that realise several logical items or none of the board's ids: the MCP seam, the codec, the hash, the adapters, the role policy and the rest. They trace to a requirement (`LR-n`), a handed-on item (`7.3-row-n`, `P-n`, `WP13-Dn`) or a logical block (`LB`, `OB`, `CN`). Lines are counted on the cross row that holds the code; the logical rows it serves say `via` and count none, so no estimate is counted twice.
 - **Kinds.** `import` (a library from outside the standard library), `stdlib` (the standard library's module, with wrapper lines), `thin` (byoo's own code, with why no import does the job), `via` (realised by the rows it names).
-- **Where.** `core` is `.py` under `src/byoo`; `surface` is `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the extras of the one `byoo` distribution (PD-6, PD-8); `test` is a test group; `image` is the container file (PD-9).
+- **Where.** `core` is the base's own code, `.py` under `src/byoo`; `hookup` is a concrete hookup outside the base that is not a pip extra (the SQLite and SysML adapters and the SQLite held state and job stores: standard library only, `.py` under `src/byoo/adapters` and `src/byoo/stores`, each bound by the one `bind`; WP19 ruling of 28 Dec 2026); `surface` is `packages/byoo-surface` (PD-1); `extra:rdf` and `extra:mongo` are the pip extras of the one `byoo` distribution (PD-6, PD-8; `extra:` always means a pip extra); `test` is a test group; `image` is the container file (PD-9).
 - **Record.** The decision, or `default` with its paragraph. A default row is a block whose code no decision estimates: its lines are the kept core or phase 4's rewrite, inside the baseline.
-- **Lines** are estimated code lines (ruling R-O), not measured, and are exactly the decisions' yaml figures: `thin_code_lines` (core), `surface_lines`, `extra_lines`.
+- **Lines** are estimated code lines (ruling R-O), not measured, and are exactly the decisions' yaml figures: `thin_code_lines` (core), `hookup_lines` (hookups), `surface_lines`, `extra_lines`.
 
 ## 2. The map
 
 | Id | Logical item | Realisation | Where | Record | Replaces |
 |---|---|---|---|---|---|
 | `b-request` | request | via `surface_seam` | surface | PD-1 |  |
-| `b-disturbance-input` | disturbance input | via `adapter_flight` | core | PD-6 |  |
+| `b-disturbance-input` | disturbance input | via `adapter_protocol` | core | PD-6 |  |
 | `b-intake` | intake | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-identify` | identify | via `role_policy_core`, `s-authority-state`, `authority_http_wrapper` | core | PD-7 |  |
 | `b-role-assignment` | role assignment | via `role_policy_core` | core | PD-7 |  |
-| `b-observe` | observe | via `adapter_flight` | core | PD-6 |  |
+| `b-observe` | observe | via `adapter_protocol` | core | PD-6 |  |
 | `b-role-check` | role check | via `role_policy_core` | core | PD-7 |  |
 | `b-state-check` | state check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-loss-inputs` | loss inputs | thin code, not estimated (kept core) | core | default (board.md 4) |  |
@@ -30,7 +30,7 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `b-loss-evaluation` | loss evaluation | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-rule-check` | rule check | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-decide` | decide | thin code, not estimated (kept core) | core | default (board.md 4) |  |
-| `b-land` | land | via `adapter_flight`, `staleness_recheck` | core | PD-6 |  |
+| `b-land` | land | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
 | `b-advance` | advance | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-raise-events` | raise events | thin code, not estimated (kept core) | core | default (board.md 4) |  |
 | `b-verbose-persistence` | verbose persistence | via `s-logging-stores` | core | PD-4 |  |
@@ -40,11 +40,11 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `l-listing-evaluation` | listing evaluation | via `surface_seam` | surface | PD-1 |  |
 | `s-verbose-store` | verbose_store | via `s-logging-stores` | core | PD-4 |  |
 | `s-logging-stores` | logging_stores | thin code, 265 lines | core | PD-4 | `records/store.py` 404 (firm); `records/batch.py` 39 (possible); `tiers/ledger.py` 40 (possible); `tiers/memory.py` 46 (possible); `records/ledger.py` 81 (possible); `step/records_port.py` 380 (possible) |
-| `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | core | PD-5 | none |
-| `s-world-state` | world_state | via `adapter_flight` | core | PD-6 |  |
+| `s-held-state` | held_state | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 120 lines | hookup | PD-5 | none |
+| `s-world-state` | world_state | via `adapter_protocol` | core | PD-6 |  |
 | `s-authority-state` | authority_state | thin code, 50 lines | core | PD-7 | none |
-| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 35 lines | core | PD-5 | none |
-| `f-clock-sensor` | clock sensor | via `adapter_flight`, `staleness_recheck` | core | PD-6 |  |
+| `s-processor-jobs` | processor_jobs | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 35 lines | hookup | PD-5 | none |
+| `f-clock-sensor` | clock sensor | via `adapter_protocol`, `staleness_recheck` | core | PD-6 |  |
 | `a-w54` | W-54 | via `surface_seam` | surface | PD-1 |  |
 | `a-w55` | W-55 | thin code, not estimated (kept core) | core | default (FA-1.md 4) |  |
 | `a-cl5` | CL-5 | via `surface_seam` | surface | PD-1 |  |
@@ -63,9 +63,9 @@ Every physical item of byoo's core, surface and extras, derived from the logical
 | `wire_schema_builder` | LR-25 | import `pydantic` as locked with mcp (2.x); not a byoo pin, MIT (the package's own metadata, not re-verified here); wrapper 15 lines | surface | PD-2 |  |
 | `canonical_hash` | 7.3-row-5 | thin code, 55 lines | core | PD-3 | none |
 | `hash_oracle_test` | 7.3-row-5 | import `rfc8785` 0.1.4, Apache-2.0 (per its README) | test | PD-3 |  |
-| `adapter_flight` | LB12 | thin code, 330 lines | core | PD-6 | none |
-| `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 100 lines | core | PD-6 | none |
-| `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` API version 1.0, spec: OMG Systems Modeling API 1.0; code: standard library, PSF; wrapper 400 lines | core | PD-6 | none |
+| `adapter_protocol` | LB12 | thin code, 330 lines | core | PD-6 | none |
+| `adapter_sqlite` | LB12 | stdlib `sqlite3 (standard library)` SQLite minimum 3.8.8, public domain (SQLite); PSF (module); wrapper 100 lines | hookup | PD-6 | none |
+| `adapter_sysml` | LB12 | stdlib `urllib.request, json (standard library)` API version 1.0, spec: OMG Systems Modeling API 1.0; code: standard library, PSF; wrapper 400 lines | hookup | PD-6 | none |
 | `adapter_rdf` | LB12 | import `rdflib` >=7.6,<8, BSD-3-Clause; wrapper 170 lines | extra:rdf | PD-6 | none |
 | `adapter_mongo` | LB12 | import `pymongo` >=4.20,<5, Apache-2.0; wrapper 120 lines | extra:mongo | PD-6 | none |
 | `role_policy_core` | LR-9 | thin code, 50 lines | core | PD-7 | `process/permission.py` 141 (possible) |
@@ -79,45 +79,64 @@ The machine-readable table, with each row's library, range, licence, reason and 
 
 ## 3. Summary
 
-**Rows.** 57 in all, by location: core 45, extra:mongo 1, extra:rdf 2, image 1, surface 7, test 1. By kind: import 5, stdlib 4, thin 23, via 25. Rows carrying core lines: 12.
+**Rows.** 57 in all, by location: core 41, extra:mongo 1, extra:rdf 2, hookup 4, image 1, surface 7, test 1. By kind: import 5, stdlib 4, thin 23, via 25. Rows carrying core lines: 8.
 
 **Core runtime dependencies: none.** After PD-8 the core's `[project].dependencies` is empty (it is `rdflib` and `pyshacl` today, both moved to the extra `rdf`). The extras are `rdf` (`rdflib>=7.6,<8`, `pyshacl>=0.40.2,<0.41`) and `mongo` (`pymongo>=4.20,<5`, `dnspython>=2.7,<3`). The surface package imports `mcp>=2.4.1,<3` (with `starlette`, `uvicorn` and `pydantic` in its tree). `rfc8785` 0.1.4 is a test-group oracle and `uv` 0.14.0 a build-time tool. `sqlite3` is the standard library. No decision adds a core runtime dependency, so mission R-12's allowance for the MCP SDK in the core goes unused.
 
-**R-12, stated once, per rulings R-O and R-K.** `scripts/count_core.py` counts every `.py` under `src/byoo` (the core, the extras' modules and the SQLite and SysML adapters included). All figures are estimated code lines, except the baseline, which is measured.
+**R-12, stated once, per rulings R-O and R-K.** The baseline is the first mission's engine, read at `b19acf7a` (the last state of that engine, before WP18 deleted it), counted by `scripts/count_core.py` at 15,029 lines; the limit is mission R-12's 14,998 lines in `src/byoo` at `5dc1b1a0`. The script counts every `.py` under `src/byoo` (the base, the hookups' modules and the extras' modules alike). All figures are estimated code lines, except the baseline, which is measured. MISSION-3.md R-12 says the core imports no library of a representation, an adapter or a standard tool, so the four hookup rows are not core here (the ACE's call of 28 Dec 2026, WP19): the core, the hookups and the extras are shown apart. What the count script counts toward R-12 is the chief engineer's open item (WP15); this record states what the script counts and does not rule.
 
-The core is already over the limit before any decision adds a line: today it counts 15,029 lines against a limit of 14,998, 31 over. The decisions' core lines are then added on top of a limit that is already passed, and the new estimate sums over it in both readings below. This is not hidden anywhere: PD-4, PD-5, PD-6, PD-7 and PD-10 each say it of their own additions.
+The first mission's engine is already over the limit before any decision adds a line: it counts 15,029 lines against a limit of 14,998, 31 over. The decisions' lines are then added on top of a limit that is already passed, and the new estimate sums over it in both readings below. This is not hidden anywhere: PD-4, PD-5, PD-6, PD-7 and PD-10 each say it of their own additions.
 
 | Quantity | Lines |
 |---|---|
-| Baseline today (`scripts/count_core.py`) | 15,029 |
+| Baseline: the first mission's engine at `b19acf7a` (`scripts/count_core.py`) | 15,029 |
 | Limit (mission R-12) | 14,998 |
 | Baseline over the limit | 31 |
-| Core lines added by the decisions (sum of yaml `thin_code_lines`) | 1,665 |
+| Core lines added by the decisions (sum of yaml `thin_code_lines`) | 1,010 |
+| Hookup lines, outside the base (sum of yaml `hookup_lines`: the SQLite and SysML adapters 500, PD-6; the SQLite held state and job stores 155, PD-5) | 655 |
 | New extra lines: RDF adapter 170 and MongoDB adapter 120 (PD-6) | 290 |
 | Moved lines, core to the extra `rdf` (PD-8) | 1,045 |
 | Surface lines, outside the count (`surface_lines`: PD-1 550, PD-2 15, PD-7 80) | 645 |
 
+Each part against the limit, apart (the estimates as the decisions state them; each part alone is below the limit, and the next table adds them to a baseline that has already passed it):
+
+| Part | Lines | Against 14,998 |
+|---|---|---|
+| Core: the base's own rows, 8 of them (PD-2, PD-3, PD-4, PD-6's 330 for the protocol and its fillings, PD-7, PD-8's 65, PD-10) | 1,010 | below 14,998 |
+| Hookups: 4 rows outside the base, no pip extra | 655 | below 14,998 |
+| Extras: the new RDF and MongoDB adapters (PD-6), pip extras | 290 | below 14,998 |
+| Extras: the lines moved to `rdf` (PD-8), pip extra | 1,045 | below 14,998 |
+
 | Reading | Calculation | Total | Over 14,998 |
 |---|---|---|---|
-| Extras counted (today's script; the moved lines stay in `src/byoo`) | 15,029 + 1,665 + 290 | 16,984 | 1,986 |
-| Extras excluded (a count-script rule: a proposed revision for D-8, the chief engineer's call, not assumed) | 15,029 - 1,045 + 1,665 | 15,649 | 651 |
+| Extras counted (today's script; the moved lines stay in `src/byoo`) | 15,029 + 1,010 + 655 + 290 | 16,984 | 1,986 |
+| Extras excluded (a count-script rule: a proposed revision for D-8, the chief engineer's call, not assumed) | 15,029 - 1,045 + 1,010 + 655 | 15,649 | 651 |
 
-In neither reading does the core meet the limit. The core rows' estimates on their own sum to 1,665, which is below 14,998 (R-3 read alone), but they are additions to a baseline that has already passed it; the figure that bears on R-12 is the total. The SQLite and SysML adapters (500 lines) and the flight fillings (330) are core in both readings. Closing the gap is carried to D-8 as the chief engineer's call: a count rule, a net reduction in phase 4, or a change of the limit. This record does not resolve it.
+Both readings carry the hookups' 655 as a stated term, because PD-5 and PD-6 count their lines on top of the baseline and their modules sit under `src/byoo`, which the script counts; the totals are the same as before the hookups were shown apart.
+
+In neither reading does the total meet the limit. The core rows' estimates on their own sum to 1,010 and the hookups' to 655, each below 14,998 (R-3 read alone), but they are additions to a baseline that has already passed it; the figure that bears on R-12 is the total. Closing the gap is carried to D-8 as the chief engineer's call: a count rule, a net reduction in phase 4, or a change of the limit. This record does not resolve it.
+
+**The estimates stand as stated.** Beside each of the four estimates that the closing plan (`work-packages/MISSION-2-closing-plan.md`) revises is what the plan folds or removes; none of it is subtracted above and no new figure is derived from it. Each is an estimate not revisited in WP19:
+
+- PD-6's 330 for the adapter protocol and its sensor and actuator fillings (core): the closing plan folds into the one `bind` the separate path for real systems that the first estimate had; the 330 is counted as stated.
+- PD-8's 65 for the lazy-import split (core): the split goes once RDF leaves the core, since a base built from the logical specification has no module that imports `rdflib` or `pyshacl` to split.
+- The SQLite and SysML adapters, 500 (PD-6, hookups): concrete hookups outside the base, not parts of the core, counted as stated.
+- PD-5's 155 for the SQLite held state and job stores (hookups): a hookup behind an in-memory default of the base, for which no record gives a line estimate.
 
 ## 4. R-12 net core size
 
-Section 3 adds the decisions' lines to today's core. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's 15,029, which is measured, and each module's lines, which are newline counts that the test checks against the files.
+Section 3 adds the decisions' lines (the core's, the hookups' and the extras') to the first mission's engine. This section also takes away the lines of the first mission's modules that the records replace or make removable. The data is `spec/physical/replaces.yaml` (an analyst's read of the records and `notes/mission-2/research/concept-audit.md`, one entry per component, each module with its line count and a certainty); the full data is in section 6. Every figure is an estimated code line except today's 15,029, which is measured, and each module's lines, which are newline counts that the test checks against the files.
 
 Certainty: **firm** means a record states the replacement; **likely** means a decision record itself states that the function is removed or replaced, without naming the module (after WP15-Uf's review no module meets that test, so likely is 0 lines and the "firm and likely" rows equal the "firm only" rows); **possible** means the concept audit's disposition and a record's function point the same way but no decision record removes the module (the audit's disposition alone, or a kept module importing it, is not a basis for more); Moved lines (PD-8's 1,045) are moved, not removed: they leave only in the extras-excluded reading, and are never in the removed column. Lines removed: firm 404, likely 0, possible 1,374.
 
 | Reading | Certainty counted | Arithmetic | Total | Gap to 14,998 | Limit |
 |---|---|---|---|---|---|
-| Extras counted | firm only | 15,029 + 1,665 + 290 - 404 | 16,580 | +1,582 | over |
-| Extras excluded | firm only | 15,029 + 1,665 - 1,045 - 404 | 15,245 | +247 | over |
-| Extras counted | firm and likely | 15,029 + 1,665 + 290 - 404 | 16,580 | +1,582 | over |
-| Extras excluded | firm and likely | 15,029 + 1,665 - 1,045 - 404 | 15,245 | +247 | over |
-| Extras counted | all (firm, likely and possible) | 15,029 + 1,665 + 290 - 1,778 | 15,206 | +208 | over |
-| Extras excluded | all (firm, likely and possible) | 15,029 + 1,665 - 1,045 - 1,778 | 13,871 | −1,127 | meets |
+| Extras counted | firm only | 15,029 + 1,010 + 655 + 290 - 404 | 16,580 | +1,582 | over |
+| Extras excluded | firm only | 15,029 + 1,010 + 655 - 1,045 - 404 | 15,245 | +247 | over |
+| Extras counted | firm and likely | 15,029 + 1,010 + 655 + 290 - 404 | 16,580 | +1,582 | over |
+| Extras excluded | firm and likely | 15,029 + 1,010 + 655 - 1,045 - 404 | 15,245 | +247 | over |
+| Extras counted | all (firm, likely and possible) | 15,029 + 1,010 + 655 + 290 - 1,778 | 15,206 | +208 | over |
+| Extras excluded | all (firm, likely and possible) | 15,029 + 1,010 + 655 - 1,045 - 1,778 | 13,871 | −1,127 | meets |
 
 The gap is the total less the limit: `+` is over, `−` is under. **The limit is met in 1 of the six cases and not in 5.** The cases that do not meet it: extras counted, firm only (+1,582); extras excluded, firm only (+247); extras counted, firm and likely (+1,582); extras excluded, firm and likely (+247); extras counted, all (firm, likely and possible) (+208). The cases that meet it: extras excluded, all (firm, likely and possible) (−1,127). 1 of the 1 cases that meet it count possible removals, which are a guess about modules no record names; none of the cases that meet it is firm only.
 
@@ -173,9 +192,9 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_flight
+    - adapter_protocol
     note: 'byoo ships no source of outside change: the systems'' own change signal is the adapter''s `changed`;
-      the simulator''s plant is a test double'
+      the emulated world of the tests and the examples is test support, not a component of byoo'
   - id: b-intake
     logical: intake
     basis: block
@@ -212,7 +231,7 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_flight
+    - adapter_protocol
   - id: b-role-check
     logical: role check
     basis: block
@@ -290,7 +309,7 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_flight
+    - adapter_protocol
     - staleness_recheck
   - id: b-advance
     logical: advance
@@ -399,8 +418,8 @@ component_map:
       3.40)'
     why_not_import: The import is the standard library's; the lines are the shared helper (50, counted once, here),
       the version map and commit (25), the step lock, order and startup guard (30), the batched read (15)
-    lines: 120
-    location: core
+    hookup_lines: 120
+    location: hookup
     pd: PD-5
     dependency:
     - sqlite3
@@ -411,6 +430,8 @@ component_map:
     - P-4
     - 7.3-row-6
     - 7.3-row-11
+    note: 'The SQLite hookup of the held state, outside the base: the base ships an in-memory default (no estimate
+      in PD-5) and the hookup is no pip extra, as `sqlite3` is standard library'
   - id: s-world-state
     logical: world_state
     basis: store
@@ -418,7 +439,7 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_flight
+    - adapter_protocol
     note: byoo carries no copy of the systems' state; only observe and land dereference the handle
   - id: s-authority-state
     logical: authority_state
@@ -446,13 +467,15 @@ component_map:
     reason: 'A separate `jobs.db`: the processor''s data has its own lifecycle (S5)'
     why_not_import: The import is the standard library's; the lines are the jobs table, ticket issue, lookup, expiry
       and purge
-    lines: 35
-    location: core
+    hookup_lines: 35
+    location: hookup
     pd: PD-5
     dependency:
     - sqlite3
     serves:
     - processor_jobs
+    note: The SQLite hookup of the processor jobs, outside the base, with the held state's hookup (the helper is
+      counted once, there)
   - id: f-clock-sensor
     logical: clock sensor
     basis: fitting
@@ -460,9 +483,10 @@ component_map:
     location: core
     pd: PD-6
     realised_by:
-    - adapter_flight
+    - adapter_protocol
     - staleness_recheck
-    note: A fitting bound through observe; the flight observe's clock entry (PD-6) and the landing re-read (PD-10)
+    note: 'A fitting bound through observe: a `ClockSensor` is one more sensor, which `bind` gives an entry (PD-6),
+      and the landing re-read (PD-10)'
   - id: a-w54
     logical: W-54
     basis: fa1
@@ -668,13 +692,18 @@ component_map:
     pd: PD-3
     dependency:
     - rfc8785
-  - id: adapter_flight
+  - id: adapter_protocol
     logical: LB12
     basis: cross
     kind: thin
-    reason: The adapter protocol and the two flight fillings (observe, land), under `byoo.adapters`
-    why_not_import: No library supplies byoo's observe body, the stale test by token, the refused-confirm outcomes
-      or the flight `apart`; the simulator's copying cannot be reused (S6)
+    reason: The adapter protocol and the sensor and actuator fillings (sense, land) that an adapter binds by the
+      one `bind`, under `byoo.adapters`; estimate not revisited in WP19
+    why_not_import: 'No library supplies what stays an adapter''s beyond the protocol: the claims, name and key
+      map, `sense` and `news`, `land` (the stale test by token, the refused and unreachable outcomes, the `world`
+      answer), the clock exclusion in that stale test, and its own optional `apart()`; the kit''s copying cannot
+      be reused (S6). `bind` supplies `observe`''s body and the clock sensor''s entry, so the adapter keeps neither.
+      The 330 stands as PD-6 states it (estimate not revisited in WP19); the closing plan folds into the one `bind`
+      the separate path for real systems that the first estimate had, and this record subtracts nothing'
     lines: 330
     location: core
     pd: PD-6
@@ -693,11 +722,12 @@ component_map:
     reason: The world adapter for a system owner's SQLite file; two connections, the reader `mode=ro`
     why_not_import: The import is the standard library's; the lines are the token and refusal contract; the 50-line
       helper is counted once in PD-5 (s-held-state)
-    lines: 100
-    location: core
+    hookup_lines: 100
+    location: hookup
     pd: PD-6
     dependency:
     - sqlite3
+    note: A concrete hookup outside the base, bound by the one `bind`; no pip extra (`sqlite3` is standard library)
   - id: adapter_sysml
     logical: LB12
     basis: cross
@@ -708,9 +738,10 @@ component_map:
     reason: A client over the standard library against the OMG API's OpenAPI (S6 sub-study)
     why_not_import: 'No maintained Python client for the OMG API with users beyond its author: flexo-sysml, sysml2kit,
       mbse4u-sysmlv2-helpers and the reference client were declined (PD-6, RS1)'
-    lines: 400
-    location: core
+    hookup_lines: 400
+    location: hookup
     pd: PD-6
+    note: A concrete hookup outside the base, bound by the one `bind`; no pip extra (standard library only)
   - id: adapter_rdf
     logical: LB12
     basis: cross
@@ -921,7 +952,8 @@ component_map:
     baseline_lines: 15029
     limit_lines: 14998
     baseline_over_limit: 31
-    core_lines_added: 1665
+    core_lines_added: 1010
+    hookup_lines: 655
     surface_lines: 645
     extra_lines_new: 290
     extra_lines_moved: 1045
@@ -931,7 +963,8 @@ component_map:
     extras_excluded_over_limit: 651
   counts_by_location:
     surface: 7
-    core: 45
+    core: 41
+    hookup: 4
     test: 1
     extra:rdf: 2
     extra:mongo: 1
@@ -1020,7 +1053,7 @@ component_map:
     pd: PD-5
     adds_core: 120
     modules: []
-    note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_flight
+    note: No first-mission module holds a conditional-write state store; step/state.py is claimed under adapter_protocol
       (CN-54 gives the state port's implementations to the domain adapters, not to a byoo-held store).
   - component: s-processor-jobs
     pd: PD-5
@@ -1058,7 +1091,7 @@ component_map:
     note: PD-3 edits spec/functional/base.py canonical (PD-3 line 100), not src/byoo/step/canonical.py (plain-copy
       hardening of action parameters, CN-68 'block'). It supersedes only the Record.id hash expression inside records/kinds.py
       (sprints/S3 'Research reused'), a few lines of a 526-line module.
-  - component: adapter_flight
+  - component: adapter_protocol
     pd: PD-6
     adds_core: 330
     modules: []

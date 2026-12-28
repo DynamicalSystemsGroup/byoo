@@ -141,7 +141,7 @@ def check_decision(text: str) -> list[str]:
     lines = block.get("thin_code_lines")
     if not isinstance(lines, int) or isinstance(lines, bool):
         problems.append("thin_code_lines is not an int")
-    for optional in ("surface_lines", "extra_lines"):
+    for optional in ("surface_lines", "extra_lines", "hookup_lines"):
         value = block.get(optional, 0)
         if not isinstance(value, int) or isinstance(value, bool):
             problems.append(f"{optional} is not an int")
