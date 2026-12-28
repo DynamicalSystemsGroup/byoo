@@ -17,6 +17,7 @@ plant small trees under ``tmp_path`` and show each rule failing on its fault.
 from __future__ import annotations
 
 import ast
+import inspect
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -83,7 +84,11 @@ RETIRED: tuple[Retired, ...] = (
     # R-5: the verbose setting.
     Retired("verbose=", "the verbose argument", r"\bverbose\s*=(?!=)"),
     Retired(".verbose", "the verbose attribute of an instance", r"\.verbose\b"),
-    Retired("verbose:", "the verbose parameter or field, annotated", r"\bverbose\s*:"),
+    Retired(
+        "verbose:",
+        "the verbose parameter or field, annotated or not, or its name as a quoted key or keyword",
+        r"\bverbose\s*:|\bdef\b.*[(,]\s*verbose\s*(?:,|\))|^\s*verbose\s*(?:,|\)|$)|[\"']verbose[\"']",
+    ),
     Retired("chi", "chi as an instance setting in analysis data", r"""["']chi["']"""),
 )
 IMPORT_RULE = (
@@ -106,44 +111,8 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
     ),
 }
 
-# file -> its names: the files that offend today.
-DEBT: dict[str, frozenset[str]] = {
-    "spec/functional/byoo.py": frozenset({"verbose:"}),
-    "spec/functional/examples/eligibility.py": frozenset({".verbose", "verbose:"}),
-    "spec/functional/examples/game.py": frozenset({".verbose", "chi", "verbose:", "verbose="}),
-    "spec/functional/examples/letters.py": frozenset({".verbose", "verbose:"}),
-    "spec/functional/examples/minimal.py": frozenset({".verbose", "verbose:"}),
-    "spec/functional/examples/sensing.py": frozenset({".verbose", "verbose:"}),
-    "spec/functional/examples/traceability.py": frozenset({".verbose", "verbose:"}),
-    "spec/logical/examples/eligibility.py": frozenset({".verbose"}),
-    "spec/logical/examples/game.py": frozenset({".verbose"}),
-    "spec/logical/examples/letters.py": frozenset({".verbose"}),
-    "spec/logical/examples/minimal.py": frozenset({".verbose"}),
-    "spec/logical/examples/sensing.py": frozenset({".verbose"}),
-    "spec/logical/examples/traceability.py": frozenset({".verbose"}),
-    "spec/logical/step.py": frozenset({"verbose:"}),
-    "tests/functional/test_byoo_step.py": frozenset({"verbose="}),
-    "tests/functional/test_derivation_trials.py": frozenset({"verbose="}),
-    "tests/functional/test_example_eligibility.py": frozenset({"verbose="}),
-    "tests/functional/test_example_letters.py": frozenset({"verbose="}),
-    "tests/functional/test_example_minimal.py": frozenset({"verbose="}),
-    "tests/functional/test_example_traceability.py": frozenset({"verbose="}),
-    "tests/functional/test_functional_base.py": frozenset({"verbose="}),
-    "tests/functional/test_game_instance.py": frozenset({"chi"}),
-    "tests/functional/test_influence_map.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_binding.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_components.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_example_eligibility.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_example_game.py": frozenset({"chi"}),
-    "tests/logical/test_logical_example_letters.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_example_sensing.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_example_traceability.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_fa1_expected_loss.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_fa1_invariants.py": frozenset({"verbose:", "verbose="}),
-    "tests/logical/test_logical_reads.py": frozenset({"verbose="}),
-    "tests/logical/test_logical_time.py": frozenset({"verbose:"}),
-    "tests/support/test_support_seats.py": frozenset({"verbose="}),
-}
+# file -> its names: the files that offend today (none now: each unit of the carve shrank it).
+DEBT: dict[str, frozenset[str]] = {}
 
 
 def files(root: Path):
@@ -308,6 +277,48 @@ def test_a_planted_parameter_or_field_named_mode_is_found_with_any_annotation_or
 ):
     write(tmp_path, "spec/logical/m.py", source)
     assert scan(tmp_path, {}) == {"spec/logical/m.py": {"mode"}}
+
+
+@pytest.mark.parametrize(
+    ("source", "found"),
+    [
+        ("def f(x, verbose):\n    return x\n", {"verbose:"}),
+        ("def f(verbose, x):\n    return x\n", {"verbose:"}),
+        ("def f(\n    x,\n    verbose,\n):\n    return x\n", {"verbose:"}),
+        ("def f(x, verbose: bool):\n    return x\n", {"verbose:"}),
+        ("def f(x, verbose: bool = True):\n    return x\n", {"verbose:"}),
+        ("class Floor:\n    verbose: bool = True\n", {"verbose:"}),
+        ("class Floor:\n    verbose: bool\n", {"verbose:"}),
+        ("verbose = True\n", {"verbose="}),
+        ("def f(x, verbose=True):\n    return x\n", {"verbose="}),
+        ("on = lambda verbose: verbose\n", {"verbose:"}),
+        ("kw.pop('verbose', True)\n", {"verbose:"}),
+        ("table = {'quiet': {'verbose': False}}\n", {"verbose:"}),
+        ("@pytest.mark.parametrize('verbose', [True, False])\n", {"verbose:"}),
+        ("office.verbose\n", {".verbose"}),
+    ],
+    ids=[
+        "bare last parameter",
+        "bare first parameter",
+        "bare parameter on its own line",
+        "annotated parameter",
+        "annotated parameter with a default",
+        "annotated field with a default",
+        "annotated field",
+        "assignment",
+        "keyword default",
+        "lambda parameter",
+        "quoted keyword name",
+        "quoted key",
+        "quoted parameter name",
+        "attribute",
+    ],
+)
+def test_a_planted_parameter_or_field_named_verbose_is_found_with_any_annotation_or_none(
+    tmp_path, source, found
+):
+    write(tmp_path, "spec/logical/v.py", source)
+    assert scan(tmp_path, {}) == {"spec/logical/v.py": found}
 
 
 def test_a_planted_emulated_world_class_in_the_specification_is_found(tmp_path):
@@ -503,6 +514,22 @@ def test_the_check_does_not_read_itself_nor_a_cache_nor_a_file_of_another_kind(t
 # The real tree.
 
 
+def test_no_instance_has_a_verbose_field_and_no_class_constructor_a_verbose_argument():
+    """The persisting hookup is bound or not (``with_persisting_hookup``): no setting names it, in any example."""
+    from dataclasses import fields
+
+    from functional import byoo
+    from functional.examples import eligibility, game, letters, minimal, sensing, traceability
+    from logical import step
+
+    instances = (minimal.Desk, letters.Office, eligibility.Board, game.Floor)
+    instances += (sensing.Post, traceability.Office)
+    for cls in instances:
+        assert "verbose" not in {f.name for f in fields(cls)}, cls
+    for constructor in (byoo.minimal, step.minimal):
+        assert "verbose" not in inspect.signature(constructor).parameters, constructor
+
+
 def test_the_scan_reads_the_real_tree():
     read = [relative for relative, _ in files(ROOT)]
     assert len(read) > 100
@@ -531,3 +558,23 @@ def test_every_excluded_line_is_still_a_hit_of_its_name():
     for (relative, number), (name, reason) in EXCLUDED.items():
         assert (relative, number, name) in unexcluded, f"{relative}:{number} no longer has {name!r}"
         assert reason
+
+
+def test_the_specification_has_no_function_that_binds_the_hookup_and_the_test_support_has_it():
+    """Unbinding is one entry of the binding: the helper is a test aid, and no module of spec/ defines it."""
+    from functional import byoo
+    from support import hookup
+
+    defined = [
+        relative
+        for relative, path in files(ROOT)
+        if relative.startswith("spec/")
+        and (tree := tree_of(path)) is not None
+        and any(
+            isinstance(node, ast.FunctionDef) and node.name == "with_persisting_hookup"
+            for node in ast.walk(tree)
+        )
+    ]
+    assert defined == []
+    assert not hasattr(byoo, "with_persisting_hookup")
+    assert callable(hookup.with_persisting_hookup)

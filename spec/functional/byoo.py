@@ -332,7 +332,7 @@ _INSTANCE = {
 
 
 def full() -> Binding:
-    """A class with every part and coupling present, and an instance with the verbose mode on.
+    """A class with every part and coupling present, and an instance that binds the persisting hookup.
 
     Returns
     -------
@@ -342,13 +342,14 @@ def full() -> Binding:
     return Binding(Filling(STEP, "full", _CLASS), "full instance", _INSTANCE)
 
 
-def minimal(verbose: bool = True, null_couplings: Collection[str] = ()) -> Binding:
+def minimal(null_couplings: Collection[str] = ()) -> Binding:
     """Section 4.8's minimal class: the domain, the process and C-K2, every other part null.
+
+    Its instance binds the persisting hookup by default; a caller leaves it unbound by setting the binding's
+    ``verbose persistence`` entry to None.
 
     Parameters
     ----------
-    verbose
-        The instance's verbose mode chi: verbose persistence is dropped while it is off.
     null_couplings
         Couplings null beyond those that touch the null parts, which leave only C-K2: ``("C-K2",)``
         gives the positions-only variant.
@@ -362,6 +363,5 @@ def minimal(verbose: bool = True, null_couplings: Collection[str] = ()) -> Bindi
     fills |= {"loss inputs": NullFill("no query"), "loss evaluation": NullFill("none")}
     fills |= {"rule check": NullFill("permit"), "logging rules": None}
     binds = {**_INSTANCE, "oracle calls": NullFill("the empty family"), "logging pipeline": None}
-    binds["verbose persistence"] = binds["verbose persistence"] if verbose else None
     filling = Filling(STEP, "minimal", fills, ("role", "metric", "logging"), null_couplings)
     return Binding(filling, "minimal instance", binds)

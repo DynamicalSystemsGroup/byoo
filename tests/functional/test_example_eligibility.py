@@ -9,6 +9,7 @@ from functional.base import BASE, Act, HeldState, Permit, Pos, Refusal, Shock, i
 from functional.evaluate import Evaluator, ValueTypeError, run
 from functional.examples.eligibility import V1, Board, Eligibility, derive, initial
 from functional.model import Binding, Filling, Tier, WrongTierError
+from support.hookup import with_persisting_hookup
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}  # a4 meant to change
 BAD = {**V2, "min_age": 16}  # also lets a1 in, which it does not declare: one unexpected change
@@ -48,19 +49,21 @@ def value(x, k):
     return x["world"][("p1", k)][0]
 
 
-@pytest.mark.parametrize("verbose", [True, False])
-def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(verbose):
-    binding = Board(verbose=verbose).binding()
+@pytest.mark.parametrize("hooked", [True, False])
+def test_the_eligibility_class_fills_every_slot_and_drops_its_null_logging_part(hooked):
+    binding = Board().binding()
+    if not hooked:
+        binding = with_persisting_hookup(binding, None)
     tiers = {t: {b.name for b in byoo.STEP.of_tier(t)} for t in Tier}
     assert set(binding.filling.fills) == tiers[Tier.CONCRETE]  # nothing abstract filled
     assert set(binding.binds) == tiers[Tier.BOUND]
     assert binding.filling.off == {"logging", "C-K5", "C-K6", "C-K4:binding"}
     assert not binding.folded  # roles and metrics present: nothing folded to a constant
-    dropped = {"logging rules", "logging pipeline", *(() if verbose else ("verbose persistence",))}
+    dropped = {"logging rules", "logging pipeline", *(() if hooked else ("verbose persistence",))}
     assert binding.nulls == dropped
     step = binding.reduce()
     assert {b.name for b in step.blocks} == {b.name for b in byoo.STEP.blocks} - dropped
-    gone = {"W-25", "W-43", "W-44", "W-45", "W-46"} | (set() if verbose else {"W-42"})
+    gone = {"W-25", "W-43", "W-44", "W-45", "W-46"} | (set() if hooked else {"W-42"})
     assert set(step.wires) == {w for k, w in byoo.WIRES.items() if k not in gone}  # spec 4.8
     assert set(step.cross) == set(byoo.CROSS.values())
 
@@ -213,8 +216,13 @@ def test_with_logging_null_the_verbose_store_holds_every_event_and_its_entries_a
     kinds = {"decision", "landing", "stage entered", "measurement", "refusal"}
     assert {z.env.kind for z in board.store} == kinds
     assert all(intact(z) and z.env.versions == {"policy amendment": "1"} for z in board.store)
-    quiet = Board(verbose=False)
-    r = play(quiet, [AMEND, SUBMIT])
+    quiet = Board()
+    r = run(
+        with_persisting_hookup(quiet.binding(), None),
+        initial(),
+        [ask(*m) for m in [AMEND, SUBMIT]],
+        **BASE,
+    )
     assert quiet.store == [] and set(r.outputs[0]) == {"reply.result"}  # nothing persisted
 
 

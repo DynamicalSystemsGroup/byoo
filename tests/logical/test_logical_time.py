@@ -47,7 +47,6 @@ class Yard:
     """The entry factory the custodian gives the adapters: the stamper's, so what is stored carries the time."""
     store: list = field(default_factory=list)
     stores: dict = field(default_factory=lambda: {"tank log": []})
-    verbose: bool = True
 
     def identify(self, i):
         if stop := ex.ended(i["after"]):

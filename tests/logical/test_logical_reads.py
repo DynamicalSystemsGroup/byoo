@@ -18,6 +18,7 @@ from logical.components import BASE
 from logical.declarations import SIGMA, Action, ClassDecl
 from logical.examples import game, letters
 from support import seats
+from support.hookup import drop
 
 
 def with_rel(decl: ClassDecl, name: str, rel: frozenset[str] | None) -> ClassDecl:
@@ -146,9 +147,9 @@ def test_a_read_or_execute_not_granted_or_not_afforded_is_refused_like_any_actio
 def machine(consider_at, grants):
     base = game.work_queue(grants=frozenset(game_fx.GRANTS) | grants)
     decl = replace(base, actions=(*base.actions, processors.consider(at=consider_at)))
-    floor = game_fx.Floor(verbose=False)
+    floor = game_fx.Floor()
     floor.effect = lambda u: {} if u.action == "consider" else game_fx.Floor.effect(floor, u)
-    return decl, Evaluator(game.board(floor, decl), **BASE)
+    return decl, Evaluator(drop(game.board(floor, decl)), **BASE)
 
 
 def refusal_of(ev, x, who):

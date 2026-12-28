@@ -45,8 +45,8 @@ def declared(nu=lx.NU, extra=(), grants=()):
     return replace(base, actions=(*base.actions, processors.consider(at=(None,)), *extra))
 
 
-def machine(nu=lx.NU, extra=(), hosted=None, floor=None, verbose=True):
-    floor = floor or QueueFloor(verbose=verbose)
+def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
+    floor = floor or QueueFloor()
     decl = declared(nu, extra)
     binding = lx.board(floor, decl)
     if hosted:
@@ -267,7 +267,9 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
     )  # no estimate on W-24's port: the step computes none
     assert v["loss evaluation.losses"] is None
     (decision,) = [z for z in floor.store if z.env.kind == "decision"]
-    assert decision.payload["processed"] == processed(v)  # W-55: the verbose mode records it whole
+    assert decision.payload["processed"] == processed(
+        v
+    )  # W-55: the persisting hookup records it whole
     assert decision.payload["estimate"] is None
     # and no wire takes it to decide, land or advance: the verdict and the world are those of no result
     assert isinstance(v["decide.decision"], Permit)

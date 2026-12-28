@@ -12,6 +12,7 @@ reduced binding's own trajectory and must give the same results.
 
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -24,6 +25,7 @@ from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
 from logical.slots import fills_only_slots
+from support.hookup import drop, keep
 
 FA1_PORTS = {"loss evaluation.processed"}
 """The ports the reduced step adds to the functional one's (FA-1)."""
@@ -91,7 +93,7 @@ NO_TAKE = frozenset(t for t in g.GRANTS if t[1] != "take")
 A_Y_AT_NONE = frozenset({t for t in g.GRANTS if t[1] != g.A_Y} | {("reviewer", g.A_Y, None)})
 VARIANTS = {
     "plain": {},
-    "quiet": {"verbose": False},
+    "quiet": {"bind": drop},
     "down": {"down": frozenset({"take"})},
     "bad game": {"nu": dict.fromkeys(g.TAU, (-1, -1, -1))},
     "no rules": {"nu": {}},
@@ -120,40 +122,41 @@ def make(variant="plain"):
     """A functional floor and the reduced one over the same instance slots."""
     kw = dict(VARIANTS[variant])
     queue = g.WorkQueue(**{k: v for k, v in kw.items() if k in ("nu", "grants")})
-    rest = {k: v for k, v in kw.items() if k in ("verbose", "down")}
-    return g.Floor(queue=queue, **rest), Reduced(queue=queue, **rest)
+    rest = {k: v for k, v in kw.items() if k in ("bind", "down")}
+    return Bound(queue=queue, **rest), Reduced(queue=queue, **rest)
 
 
 @dataclass
-class Reduced(g.Floor):
+class Bound(g.Floor):
+    """The functional floor, whose binding ``bind`` then sets (the persisting hookup as it is, or unbound)."""
+
+    bind: Callable = keep
+
+    def binding(self):
+        return self.bind(super().binding(), self)
+
+
+@dataclass
+class Reduced(Bound):
     """The same instance slots; its binding is the reduced class's, on the queue's nu and grants."""
 
     def binding(self):
-        decl = lx.work_queue(self.queue.nu, self.queue.grants)
-        binding = lx.board(self, decl)
-        GRANTS_OF[id(binding)] = (binding, decl.roles.grants)
-        return binding
-
-
-GRANTS_OF: dict[int, tuple[object, frozenset]] = {}
-"""Each binding with its grants, keyed by its id. The binding is held in the value, so its id cannot be reused
-by another object while the entry stands (a bare ``id`` key is reused after garbage collection)."""
+        return self.bind(lx.board(self, lx.work_queue(self.queue.nu, self.queue.grants)), self)
 
 
 def grants_of(ev):
-    """The grants of a reduced binding made by :class:`Reduced`, None for any other."""
-    return GRANTS_OF.get(id(ev.binding), (None, None))[1]
+    """The grants of a reduced binding (it keeps its declarations), None for any other."""
+    decl = getattr(ev.binding, "decl", None)
+    return decl.roles.grants if decl else None
 
 
 @pytest.fixture
 def reduced(monkeypatch):
     """The game's helpers on the reduced binding: the evaluator's base, and the grants its role check reads."""
     functional = g._grants
-    GRANTS_OF.clear()
     monkeypatch.setattr(g, "BASE", BASE)
     monkeypatch.setattr(g, "_grants", lambda ev: grants_of(ev) or functional(ev))
     yield
-    GRANTS_OF.clear()
 
 
 def same(vx, vy, where):
@@ -310,7 +313,10 @@ def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
     new = Reduced()
     data = new.analysis_data()
     assert tuple(data) == g.ANALYSIS_DATA and data["initial state"] == g.x0()
-    assert data["observer's fidelity"] == new.observe and data["persistence"]["chi"] is True
+    assert (
+        data["observer's fidelity"] == new.observe
+        and data["persistence"]["persisting hookup bound"] is True
+    )
 
 
 def test_the_class_s_tables_are_declared_in_the_example_and_equal_the_functional_ones():

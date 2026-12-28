@@ -3,7 +3,7 @@
 ``logical.examples.letters`` is declarations and slot content only. The scripts of
 ``tests/functional/test_example_letters.py`` are replayed through both bindings, each on the evaluator, and at
 every step every port the functional step has must hold the same value; so must the world, the held state, the
-persisted entries and the logging stores. Each variant the functional tests use is covered: the verbose mode,
+persisted entries and the logging stores. Each variant the functional tests use is covered: the persisting hookup bound or not,
 rule forms and weights, grants (a bad game, a stage-free grant), measurement, outside change and a stale landing.
 """
 
@@ -19,6 +19,7 @@ from functional.examples import letters as fx
 from logical.components import BASE
 from logical.examples import letters as lx
 from logical.slots import fills_only_slots
+from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 FULL = {"purpose": "Why", "evidence": "What", "commitment": "How"}
@@ -92,8 +93,8 @@ SHOCKS = {
 }
 VARIANTS = {
     "verbose on": {},
-    "verbose off": {"verbose": False},
-    "no rules, quiet": {"rules": {}, "verbose": False},
+    "verbose off": {"bind": drop},
+    "no rules, quiet": {"rules": {}, "bind": drop},
     "no rules": {"rules": {}},
     "a stage-free grant": {
         "grants": fx.GRANTS - {("signer", "sign", "signing")} | {("signer", "sign", "*")}
@@ -127,10 +128,10 @@ def ask(who, action, case, params=None, shock=None):
 def pair(variant="verbose on", **inst):
     """The functional office and the reduced one: the same instance slots, over the two classes."""
     kw = dict(VARIANTS[variant])
-    verbose = kw.pop("verbose", True)
-    old = fx.Office(fx.Letters(**kw), verbose=verbose, **inst)
-    new = fx.Office(verbose=verbose, **inst)
-    return old, old.binding(), new, lx.board(new, lx.letters(**kw))
+    bind = kw.pop("bind", keep)
+    old = fx.Office(fx.Letters(**kw), **inst)
+    new = fx.Office(**inst)
+    return old, bind(old.binding()), new, bind(lx.board(new, lx.letters(**kw)))
 
 
 def unpack(move):
@@ -217,8 +218,8 @@ def test_an_outside_change_to_a_read_input_makes_the_measurement_stale_on_both()
 
 
 def test_the_reduced_binding_reduces_to_the_same_blocks_as_the_functional_one():
-    for verbose in (True, False):
-        _, ob, _, nb = pair("verbose on" if verbose else "verbose off")
+    for variant in ("verbose on", "verbose off"):
+        _, ob, _, nb = pair(variant)
         assert [b.name for b in nb.reduce().blocks] == [b.name for b in ob.reduce().blocks]
         assert nb.nulls == ob.nulls and nb.folded == ob.folded
         assert nb.filling.off == ob.filling.off and not nb.folded

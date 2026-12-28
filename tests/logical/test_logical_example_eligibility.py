@@ -4,7 +4,7 @@
 ``tests/functional/test_example_eligibility.py`` are replayed through both bindings, each on the evaluator, and
 at every step every port the functional step has must hold the same value (the queries and raw values included:
 the base's loss-input form is the example's own), and so must the world, the held state and the persisted
-entries. Variants: the verbose mode, the rule form, a second held case, and malformed oracle outputs.
+entries. Variants: the persisting hookup bound or not, the rule form, a second held case, and malformed oracle outputs.
 """
 
 from __future__ import annotations
@@ -22,6 +22,7 @@ from logical.components import BASE
 from logical.declarations import Action, Roles
 from logical.examples import eligibility as lx
 from logical.slots import fills_only_slots
+from support.hookup import drop, keep
 
 V2 = {"version": 2, "min_age": 18, "max_income": 36000, "intended": ("a4",)}
 BAD = {**V2, "min_age": 16}
@@ -70,9 +71,9 @@ MALFORMED = [
 ]
 VARIANTS = {
     "verbose on": {},
-    "verbose off": {"verbose": False},
+    "verbose off": {"bind": drop},
     "inform only": {"rules": {"amend": "inform only"}},
-    "inform only, quiet": {"rules": {"amend": "inform only"}, "verbose": False},
+    "inform only, quiet": {"rules": {"amend": "inform only"}, "bind": drop},
     "no rules": {"rules": {}},
 }
 ORACLES = {
@@ -96,10 +97,10 @@ def ask(who, action, case, params=None, shock=None):
 def pair(variant="verbose on", **inst):
     """The functional board and the reduced one: the same instance slots, over the two classes."""
     kw = dict(VARIANTS[variant])
-    verbose = kw.pop("verbose", True)
-    old = fx.Board(fx.Eligibility(**kw), verbose=verbose, **inst)
-    new = fx.Board(verbose=verbose, **inst)
-    return old, old.binding(), new, lx.board(new, lx.eligibility(**kw))
+    bind = kw.pop("bind", keep)
+    old = fx.Board(fx.Eligibility(**kw), **inst)
+    new = fx.Board(**inst)
+    return old, bind(old.binding()), new, bind(lx.board(new, lx.eligibility(**kw)))
 
 
 def same(vx, vy, where):

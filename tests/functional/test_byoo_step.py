@@ -19,6 +19,7 @@ from functional.examples import eligibility, game, letters
 from functional.gds_bridge import build, verify
 from functional.glossary import ROOT
 from functional.model import Block, NullFill, Port, Role, Tier, Wire
+from support.hookup import with_persisting_hookup
 
 SPEC = (ROOT / "notes" / "mission-2" / "functional" / "spec.md").read_text(encoding="utf-8")
 BY_NAME = {b.name: b for b in byoo.STEP.blocks}
@@ -185,36 +186,33 @@ REDUCED = re.search(
 POSITIONS_ONLY = re.search(r"The positions-only variant also removes (W-\d+)", SPEC)
 
 
-@pytest.mark.parametrize("verbose", [True, False])
-def test_the_minimal_class_reduces_to_the_spec_s_reduced_step(verbose):
-    step = byoo.minimal(verbose=verbose).reduce()
-    blocks = set(re.split(r", | and ", REDUCED[1])) | (
-        {"verbose persistence"} if verbose else set()
-    )
+@pytest.mark.parametrize("hooked", [True, False])
+def test_the_minimal_class_reduces_to_the_spec_s_reduced_step(hooked):
+    binding = byoo.minimal()  # it binds the persisting hookup; the helper leaves it unbound
+    step = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
+    blocks = set(re.split(r", | and ", REDUCED[1])) | ({"verbose persistence"} if hooked else set())
     assert {b.name for b in step.blocks} == blocks
-    wires = wire_ids(REDUCED[2]) | set(byoo.CROSS) | ({"W-42"} if verbose else set())
+    wires = wire_ids(REDUCED[2]) | set(byoo.CROSS) | ({"W-42"} if hooked else set())
     assert ids(step) == wires
     verified(step)
 
 
 def test_the_positions_only_variant_also_removes_w19():
-    step = byoo.minimal(verbose=False, null_couplings=("C-K2",)).reduce()
+    binding = byoo.minimal(null_couplings=("C-K2",))
+    step = with_persisting_hookup(binding, None).reduce()
     assert ids(step) == (wire_ids(REDUCED[2]) | set(byoo.CROSS)) - {POSITIONS_ONLY[1]}
     verified(step)
 
 
-WORKED = {
-    "letters": lambda v: letters.Office(verbose=v),
-    "eligibility": lambda v: eligibility.Board(verbose=v),
-    "game": lambda v: game.Floor(verbose=v),
-}
+WORKED = {"letters": letters.Office, "eligibility": eligibility.Board, "game": game.Floor}
 
 
-@pytest.mark.parametrize("verbose", [True, False])
+@pytest.mark.parametrize("hooked", [True, False])
 @pytest.mark.parametrize("name", WORKED)
-def test_the_letters_eligibility_and_game_classes_steps_pass_gds_core_verification(name, verbose):
-    step = WORKED[name](verbose).binding().reduce()
-    assert ("verbose persistence" in {b.name for b in step.blocks}) is verbose
+def test_the_letters_eligibility_and_game_classes_steps_pass_gds_core_verification(name, hooked):
+    binding = WORKED[name]().binding()  # each binds its persisting hookup by default
+    step = (binding if hooked else with_persisting_hookup(binding, None)).reduce()
+    assert ("verbose persistence" in {b.name for b in step.blocks}) is hooked
     verified(step)
 
 

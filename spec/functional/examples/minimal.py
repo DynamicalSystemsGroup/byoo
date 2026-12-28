@@ -44,7 +44,7 @@ The instance, :class:`Desk`, binds:
   - Aff_S: the systems afford every action, and observe reports that;
   - the adapters report no outside change;
   - land stale-tests the positions and tokens read;
-- verbose persistence, while χ is on (the default): every event persisted whole to the store S_χ
+- verbose persistence, its hookup bound (the default): every event persisted whole to the store S_χ
   (``store``). Each entry's versions in force map ``document review`` to ``1``.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
@@ -215,10 +215,9 @@ TOKENS = {"tok-ana": ex.Who("ana", ("author",)), "tok-ben": ex.Who("ben", ("revi
 
 @dataclass
 class Desk:
-    """The instance: an authority, adapters and systems in memory, and the verbose switch χ."""
+    """The instance: an authority, adapters and systems in memory, and the persisting hookup."""
 
     review: Review = field(default_factory=Review)
-    verbose: bool = True
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ: every event persisted whole, as (Env(e), payload)."""
@@ -267,5 +266,5 @@ class Desk:
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
         binds |= {"oracle calls": NullFill("the empty family"), "logging pipeline": None}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        binds["verbose persistence"] = self.persist
         return Binding(self.review.filling(), "desk", binds)

@@ -29,6 +29,7 @@ from logical.components import BASE
 from logical.declarations import Action
 from logical.examples import traceability as lx
 from logical.slots import fills_only_slots
+from support.hookup import keep, own
 
 REQS = {"R1": Req(0.9, 1), "R2": Req(5.0, 1)}
 REVISED = {"R1": Req(0.99, 2), "R2": Req(5.0, 1)}
@@ -158,15 +159,17 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(verbose=True, oracles=None, **kw):
+def pair(bind=own, oracles=None, **kw):
     """The functional office and the reduced one over the same instance slots.
 
     A default variant leaves the reduced class to its own tables; a varied one gives both the same values.
+    Each is bound by ``bind`` (an office binds no persisting hookup itself).
     """
     extra = {} if oracles is None else {"oracles": oracles}
-    old = Office(Trace(**kw), verbose=verbose, **extra)
-    new = Office(Trace(**kw), verbose=verbose, **extra)
-    return old, old.binding(), new, lx.board(new, lx.trace(**kw) if kw else None)
+    old = Office(Trace(**kw), **extra)
+    new = Office(Trace(**kw), **extra)
+    reduced = lx.board(new, lx.trace(**kw) if kw else None)
+    return old, bind(old.binding(), old), new, bind(reduced, new)
 
 
 def step_both(a, b, x, y, move):
@@ -195,14 +198,14 @@ def same_stores(old, new):
 
 @pytest.mark.parametrize("script", SCRIPTS)
 @pytest.mark.parametrize("variant", VARIANTS)
-@pytest.mark.parametrize("verbose", [True, False])
+@pytest.mark.parametrize("hooked", [True, False])
 def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(
-    verbose, variant, script
+    hooked, variant, script
 ):
-    old, ob, new, nb = pair(verbose, **VARIANTS[variant])
+    old, ob, new, nb = pair(own if hooked else keep, **VARIANTS[variant])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)
-    assert bool(old.store) == (verbose and bool(SCRIPTS[script]))
+    assert bool(old.store) == (hooked and bool(SCRIPTS[script]))
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)

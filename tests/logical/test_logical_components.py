@@ -20,6 +20,7 @@ from logical.components import BASE
 from logical.declarations import Action, ClassDecl, EventKind, LogRule, Loss, Metric, Rule, nonneg
 from logical.examples import minimal as lx
 from logical.slots import fills_only_slots
+from support.hookup import drop, keep
 
 X0 = {"world": {}, "held": HeldState({"c1": None, "c2": None})}
 DRAFT = ("ana", "write", "c1", {"text": "A first draft"})
@@ -72,7 +73,7 @@ def c2_unstarted(belief):
 
 VARIANTS = {
     "verbose on": {},
-    "verbose off": {"verbose": False},
+    "verbose off": {"bind": drop},
     "uncoupled": {"coupled": False},
     "uncoupled, guards kept": {"coupled": False, "guards": fx.GUARDS},
     "a guard on write only": {"guards": {"write": fx.GUARDS["write"]}},
@@ -93,11 +94,11 @@ def test_a_landing_on_another_case_a_condition_read_makes_the_permit_stale():
     assert values["land.answer"].kind == "stale"
 
 
-def pair(verbose=True, **kw):
-    """The functional example's desk and the reduced one over the same instance slots."""
-    old = fx.Desk(fx.Review(**kw), verbose=verbose)
-    new = fx.Desk(lx.review(**kw), verbose=verbose)
-    return old, old.binding(), new, lx.board(new)
+def pair(bind=keep, **kw):
+    """The functional example's desk and the reduced one over the same instance slots, both bound by ``bind``."""
+    old = fx.Desk(fx.Review(**kw))
+    new = fx.Desk(lx.review(**kw))
+    return old, bind(old.binding()), new, bind(lx.board(new))
 
 
 def drive(old_binding, new_binding, moves):
@@ -119,11 +120,11 @@ def drive(old_binding, new_binding, moves):
 @pytest.mark.parametrize("variant", VARIANTS)
 def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_step(variant, script):
     kw = dict(VARIANTS[variant])
-    verbose = kw.pop("verbose", True)
-    old, ob, new, nb = pair(verbose, **kw)
+    bind = kw.pop("bind", keep)
+    old, ob, new, nb = pair(bind, **kw)
     drive(ob, nb, SCRIPTS[script])
     assert new.store == old.store
-    assert bool(old.store) == verbose
+    assert bool(old.store) == (bind is keep)
 
 
 @pytest.mark.parametrize("name", SHOCKS)

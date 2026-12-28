@@ -74,7 +74,7 @@ The instance, :class:`Office`, binds:
   - land stale-tests the positions and tokens read;
 - the two oracles;
 - the logging pipeline's stores;
-- verbose persistence, while χ is on; it is off by default. Each entry's versions in force map
+- verbose persistence, its hookup left unbound by default. Each entry's versions in force map
   ``traceability`` to ``1``.
 
 The held cases C and x₀ come from the run's initial state. Everything is synthetic.
@@ -413,10 +413,9 @@ TOKENS = {
 
 @dataclass
 class Office:
-    """The instance: an authority, adapters, systems, oracles and stores in memory; χ off."""
+    """The instance: an authority, adapters, systems, oracles and stores in memory; no persisting hookup bound."""
 
     trace: Trace = field(default_factory=Trace)
-    verbose: bool = False
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
     oracles: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
     store: list[ex.Entry] = field(default_factory=list)
@@ -496,5 +495,5 @@ class Office:
         binds = {"request": "the agent", "disturbance input": "the world and the systems"}
         binds |= {"identify": self.identify, "observe": self.observe, "land": self.land}
         binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
-        binds["verbose persistence"] = self.persist if self.verbose else None
+        binds["verbose persistence"] = None
         return Binding(self.trace.filling(), "office", binds)

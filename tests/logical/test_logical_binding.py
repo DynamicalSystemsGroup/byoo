@@ -30,6 +30,7 @@ from logical.examples import letters as ll
 from logical.examples import sensing as ls
 from support.faults import Bias, Dropout, Noise, Stuck
 from support.harness import land, permit
+from support.hookup import drop
 from support.world import Actuator, Plant, Sensor, emulated_world
 
 # The seam: a variable two sensors claim, and the clock in the actuator's stale test.
@@ -229,17 +230,15 @@ class LedgerPlant(Plant):
         return tuple(dict.fromkeys(k for k, _ in self.ledger))
 
 
-def letters_binding(plant, decl=None, *, verbose=True):
+def letters_binding(plant, decl=None):
     decl = decl or ll.letters()
-    office = fx.Office(verbose=verbose)
+    office = fx.Office()
     sensor = Sensor("letters", plant)
     binding = bd.bind(
         decl,
         [sensor],
         Actuator(decl, plant),
-        components.Custodian(
-            office.identify, office.persist if verbose else None, office.logging_pipeline
-        ),
+        components.Custodian(office.identify, office.persist, office.logging_pipeline),
         processors=components.oracle_calls(office.oracles),
         afforded=lambda u: u.action != "open" or bool(u.params.get("request")),
     )
@@ -519,13 +518,13 @@ def _functional_bindings():
     return {
         "full": byoo.full(),
         "minimal": minimal,
-        "minimal quiet": byoo.minimal(verbose=False),
-        "minimal, C-K2 null": byoo.minimal(verbose=False, null_couplings=("C-K2",)),
+        "minimal quiet": drop(byoo.minimal()),
+        "minimal, C-K2 null": drop(byoo.minimal(null_couplings=("C-K2",))),
         "a coupling held null with a folded rule check": m.Binding(held, "held", byoo.full().binds),
         "letters": fx.Office().binding(),
-        "letters quiet": fx.Office(verbose=False).binding(),
+        "letters quiet": drop(fx.Office().binding()),
         "eligibility": eligibility.Board().binding(),
-        "game": game.Floor(verbose=False).binding(),
+        "game": drop(game.Floor().binding()),
         "state check unfed": without({"W-18"}),
         "decide.proposal unfed": without(decide_proposal),
     }
