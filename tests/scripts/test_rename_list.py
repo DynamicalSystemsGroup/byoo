@@ -382,8 +382,8 @@ def test_retired_is_for_the_verbose_row_alone(mini):
     row = "| `{}` | retired | row | {} | `verbose persistence` | - |"
     doc = table_with(mini, row.format("step", "every sense"))
     only(rl.table_problems(doc, MINI_EXPECTED), "only the verbose row")
-    doc = table_with(mini, row.format("verbose", "verbose"))
-    assert rl.table_problems(doc, {"verbose": "verbose"}) == []
+    doc = table_with(mini, row.format(rl.VERBOSE, rl.VERBOSE))
+    assert rl.table_problems(doc, {rl.VERBOSE: rl.VERBOSE}) == []
 
 
 def test_two_rows_for_one_old_name_are_found(mini):
