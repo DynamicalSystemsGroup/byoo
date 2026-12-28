@@ -161,7 +161,7 @@ Each bound block of `spec/functional/byoo.py` (tier bound) with its ports; the s
 | actuate.disturbance | port | world | the disturbance, which only land takes |
 | actuate.held | port | world | positions for the stale test |
 | actuate.world | port | world | the systems' state in and out, by handle |
-| actuate.answer | port | world | the actuators' answer |
+| actuate.move_result | port | world | the actuators' answer |
 | verbose persistence | block | custodian | the storage fitting, the persisting hookup |
 | verbose persistence.events | port | custodian | the raw events |
 | verbose persistence.entries | port | custodian | the append outcome |
@@ -213,7 +213,7 @@ items:
   - {item: actuate.disturbance, kind: port, boundary: world}
   - {item: actuate.held, kind: port, boundary: world}
   - {item: actuate.world, kind: port, boundary: world}
-  - {item: actuate.answer, kind: port, boundary: world}
+  - {item: actuate.move_result, kind: port, boundary: world}
   - {item: verbose persistence, kind: block, boundary: custodian}
   - {item: verbose persistence.events, kind: port, boundary: custodian}
   - {item: verbose persistence.entries, kind: port, boundary: custodian}

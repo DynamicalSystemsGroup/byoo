@@ -778,7 +778,7 @@ terms:
     meaning: 'An adapter''s answer to a write, landed, a declared outcome, stale, cannot be determined, or no write. The measurement''s answer is landed, with nothing written.'
     tier: 'abstract'
     section: '1.4'
-    aka: [{name: 'adapter outcomes', in: 'byoo records (contracts)'}, {name: 'Answer', in: 'executable specification (spec/functional)'}]
+    aka: [{name: 'adapter outcomes', in: 'byoo records (contracts)'}, {name: 'MoveResult', in: 'executable specification (spec/functional)'}]
     sources: ['C-B1.2', 'C-B1.7', 'C-B1.10']
   - id: 'answer'
     term: 'actuation answer'

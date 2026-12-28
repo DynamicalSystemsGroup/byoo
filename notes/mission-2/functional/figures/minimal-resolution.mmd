@@ -31,9 +31,9 @@ flowchart LR
     b6 -- "decision → decision: Decision" --> b9
     b6 -- "decision → decision: Decision" --> b11
     b1 -- "disturbance → disturbance: Disturbance" --> b7
-    b7 -- "answer → answer: Answer" --> b8
-    b7 -- "answer → answer: Answer" --> b9
-    b7 -- "answer → answer: Answer" --> b11
+    b7 -- "move_result → move_result: MoveResult" --> b8
+    b7 -- "move_result → move_result: MoveResult" --> b9
+    b7 -- "move_result → move_result: MoveResult" --> b11
     b8 -- "held → held_after: Held" --> b9
     b9 -- "events → events: Events" --> b10
     b4 -- "reports → reports: Reports" --> b9

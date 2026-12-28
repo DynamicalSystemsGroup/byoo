@@ -417,13 +417,13 @@ Ports are written `name: Type`; the types and their tiers are in section 4.3.
 | loss evaluation | Policy | concrete | `raw: RawLosses` | `estimate: Estimate`; `losses: Losses` | the metric's $\mathrm{cond}_i$ and $\varepsilon$, each loss reported against its $\varepsilon_i$; `losses` only for $a_y$, `estimate` only for $a \in \operatorname{dom}(\mathrm{rule})$, none otherwise | null filling: none on both | CON-15, CON-16; C-P3.3; F-B29 |
 | rule check | Policy | concrete | `proposal: Proposal`; `estimate: Estimate` | `verdict: Verdict` | C-K4's $\mathrm{rule}$ and $\nu$ | null filling: $\mathrm{rule}$ is defined nowhere, so it permits | CON-16; C-K4.3; C-P3.5 |
 | decide | Policy | abstract | `proposal: Proposal`; `intake`, `identity`, `role`, `state` and `rule`, each a Verdict; `losses: Losses` | `decision: Decision` | the base | never null | CON-25; C-B5.11 |
-| actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `answer: Answer`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
-| advance | Mechanism | concrete | `decision: Decision`; `answer: Answer`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
-| raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `answer: Answer`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
+| actuate | Mechanism | bound | `decision: Decision`; `disturbance: Disturbance`; `held: Held`; `world: World` | `move_result: MoveResult`; `world: World` | the instance's systems ($\delta_{a,p}$, $\mathrm{ans}$), under the base's stale test | never null | CON-5, CON-10; C-B5.14; C-B1.7 |
+| advance | Mechanism | concrete | `decision: Decision`; `move_result: MoveResult`; `held: Held` | `held: Held` | the process's $\tau_a$ | never null | CON-9, CON-16; C-B5.16 |
+| raise events | ControlAction | concrete | `decision: Decision`; `actor: Actor`; `roles: RoleSet`; `estimate: Estimate`; `move_result: MoveResult`; `held_after: Held`; `reports: Reports` | `events: Events` | $E_P$ and $E_D$, each kind with what raises it and its payload, beside the base's $E_B$; $E_P$'s events from a landing; $E_D$'s from the landed writes the class maps to them and from observation's reports | never null | CON-18, CON-20; C-B3 |
 | verbose persistence | ControlAction | bound | `events: Events` | `entries: Entries` | the instance's persisting hookup and $\mathcal S_\chi$ | dropped while no persisting hookup is bound | CON-21 |
 | logging rules | ControlAction | concrete | `events: Events`; `positions: Positions`; `observation: Observation` | `payloads: Payloads` | $N_B$ and $\mathrm{Log}$; $N_P$ (C-K5); $N_D$ (C-K6) | dropped with the logging policy | CON-19, CON-20; C-P4; C-K5; C-K6 |
 | logging pipeline | ControlAction | bound | `payloads: Payloads` | `entries: Entries` | the instance's stores $\mathcal S$, under the base's $\mathrm{Env}$ and $H$ | dropped with the logging policy | CON-19; C-B3 |
-| reply | ControlAction | abstract | `decision: Decision`; `answer: Answer` | `result: Result` | the base | never null | CON-8; C-B5.11 |
+| reply | ControlAction | abstract | `decision: Decision`; `move_result: MoveResult` | `result: Result` | the base | never null | CON-8; C-B5.11 |
 
 Loss inputs is concrete because $\tilde x$ applies the declared write values: a prediction from the declaration, since the bound effect is known only at landing. A malformed oracle output, or one that cannot be determined, comes out on the port loss evaluation was computing. On `estimate`, the rule check takes it as its own verdict's refusal (C-B5.10); on `losses`, decide does.
 
@@ -458,7 +458,7 @@ A type is abstract when the base fixes its form, concrete when a class declares 
 | Disturbance | abstract | $(w, \omega) \in W$ | 1.4 |
 | World | abstract | $\xi \in X_D$, as the systems hold it | 1.1 |
 | Held | abstract | $(\sigma, y, n) \in \Sigma_\varnothing^{\,C} \times Y_\varnothing \times \mathbb N$, as the instance holds them; advance increments $n$ | 1.2 |
-| Answer | abstract | $o \in O$, or none when $d$ is a refusal | 1.4 |
+| MoveResult | abstract | $o \in O$, or none when $d$ is a refusal | 1.4 |
 | Result | abstract | $d$ with the answer, $o$ or none, in the typed result or refusal reply forms; the caller receives it with the entries (DEP-12) | 4.5 |
 | Events | abstract | $\mathcal E_n$ | 2.4 |
 | Payloads | concrete | each triggered event with its payload $\mathrm{Log}(e, \sigma, \hat\xi)$ and its stores | 2.4 |
@@ -516,9 +516,9 @@ The wiring rules:
 | W-35 | `decide.decision` | `raise events.decision` | Decision | always |
 | W-36 | `decide.decision` | `reply.decision` | Decision | always |
 | W-37 | `disturbance input.disturbance` | `actuate.disturbance` | Disturbance | always |
-| W-38 | `actuate.answer` | `advance.answer` | Answer | always |
-| W-39 | `actuate.answer` | `raise events.answer` | Answer | always |
-| W-40 | `actuate.answer` | `reply.answer` | Answer | always |
+| W-38 | `actuate.move_result` | `advance.move_result` | MoveResult | always |
+| W-39 | `actuate.move_result` | `raise events.move_result` | MoveResult | always |
+| W-40 | `actuate.move_result` | `reply.move_result` | MoveResult | always |
 | W-41 | `advance.held` | `raise events.held_after` | Held | always |
 | W-42 | `raise events.events` | `verbose persistence.events` | Events | with its target |
 | W-43 | `raise events.events` | `logging rules.events` | Events | with its target |
@@ -671,7 +671,7 @@ In slice $n$, the state carried in is $\xi_n$, node N-20 of slice $n-1$, and $(\
 | N-16 | the losses $L(\hat x_n)$, for the measurement | deterministic | | loss evaluation | `losses` |
 | N-17 | the rule verdict | deterministic | | rule check | `verdict` |
 | N-18 | $d_n$ | deterministic | | decide | `decision` |
-| N-19 | $o_n$ | deterministic | | actuate | `answer` |
+| N-19 | $o_n$ | deterministic | | actuate | `move_result` |
 | N-20 | $\xi_{n+1}$ | deterministic | | actuate | `world` |
 | N-21 | $(\sigma_{n+1}, y_{n+1})$ | deterministic | | advance | `held` |
 | N-22 | $\mathcal E_n$ | deterministic | | raise events | `events` |
