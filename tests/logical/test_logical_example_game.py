@@ -21,6 +21,7 @@ from functional.base import BASE as BASE_OLD
 from functional.base import Act, Shock
 from functional.evaluate import Evaluator
 from functional.examples import game as g
+from logical import step
 from logical.components import BASE
 from logical.declarations import Rule
 from logical.examples import game as lx
@@ -323,6 +324,20 @@ def test_the_analysis_data_name_the_reduced_instance_s_objects(reduced):
 def test_the_reduced_instance_s_hookup_datum_follows_the_binding_the_evaluation_uses(bind, bound):
     new = Reduced()
     data = new.analysis_data(bind(new.binding(), new))
+    assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
+    assert tuple(data) == g.ANALYSIS_DATA
+
+
+@pytest.mark.parametrize(("bind", "bound"), [(keep, True), (drop, False)])
+def test_the_hookup_datum_follows_a_loop_binding_whose_hookup_is_unbound_after_the_floor_is_made(
+    bind, bound
+):
+    """A ``LoopBinding`` that is not the floor's own, with its hookup bound or left unbound afterwards."""
+    floor = g.Floor()
+    used = bind(step.full(), floor)
+    assert type(used) is step.LoopBinding
+    assert (used.binds["verbose persistence"] is not None) is bound
+    data = floor.analysis_data(used)
     assert data["persistence"] == {"persisting hookup bound": bound, "N_B": ()}
     assert tuple(data) == g.ANALYSIS_DATA
 
