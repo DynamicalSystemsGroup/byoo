@@ -115,7 +115,7 @@ NU = dict.fromkeys(TAU, LAMBDA)
 """The directional rule's weights ν by action, dom(rule) = A; ν = λ."""
 RANK = {"queued": 3, "doing": 2, "review": 1, "done": 0}
 ACTUATED = ("actuated", "no write")
-ORACLES = (
+MEASURES = (
     lambda q: sum(RANK[s] for s in q["stages"].values()),
     lambda q: sum(s == "review" for s in q["stages"].values()),
     lambda q: sum(q["defects"].values()),
@@ -336,12 +336,12 @@ class Floor:
         out = {"positions": dict(held.sigma), "observation": obs, "last": last, "afforded": ok}
         return out | {"reports": ()}  # the adapters report no outside change
 
-    def oracle_calls(self, i: Mapping) -> dict:
+    def measure_calls(self, i: Mapping) -> dict:
         if (q := i["queries"]) is None:
             return {"raw": None}
         here, asif, reads = q
-        then = None if asif is None else tuple(o(asif) for o in ORACLES)
-        return {"raw": (tuple(o(here) for o in ORACLES), then, reads)}
+        then = None if asif is None else tuple(o(asif) for o in MEASURES)
+        return {"raw": (tuple(o(here) for o in MEASURES), then, reads)}
 
     def actuate(self, i: Mapping) -> dict:
         """The systems: outside change, the stale test, then δ_{a,p} and the move result ans."""
@@ -377,7 +377,7 @@ class Floor:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
+        binds |= {"oracle calls": self.measure_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.queue.filling(), "floor", binds)
 
@@ -392,7 +392,7 @@ class Floor:
         plant |= {"actuate": self.actuate, "dispositions": self.disposition}
         psi = {"psi": self.psi, "lag": self.lag, "every": self.every, "seed": self.seed}
         data = ({w.subject: (w.claims, _roles(w.claims)) for w in TOKENS.values()}, better_replies)
-        data += (plant, LAMBDA, ORACLES, psi, x0(), self.observation, self.down)
+        data += (plant, LAMBDA, MEASURES, psi, x0(), self.observation, self.down)
         used = self.binding() if binding is None else binding
         bound = used.binds["verbose persistence"] is not None
         data += ({"persisting hookup bound": bound, "N_B": ()},)
@@ -534,7 +534,7 @@ def ex_losses(x: Mapping) -> tuple[int, ...]:
     """L(ex(x)): the losses on the exact belief, reading ξ and σ directly; byoo never computes it."""
     q = {"stages": {c: at.stage for c, at in x["held"].sigma.items()}}
     q["defects"] = {c: v for (c, _), (v, _) in x["world"].items()}
-    return tuple(o(q) for o in ORACLES)
+    return tuple(o(q) for o in MEASURES)
 
 
 def measured(store: list[ex.Entry]) -> list[tuple[tuple, int]]:

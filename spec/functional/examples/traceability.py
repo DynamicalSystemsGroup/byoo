@@ -417,7 +417,7 @@ class Office:
 
     trace: Trace = field(default_factory=Trace)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
-    oracles: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
+    measures: tuple[Callable[[Mapping], object], ...] = (untraced, shortfall)
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ."""
     stores: dict[str, list[ex.Entry]] = field(default_factory=lambda: {s: [] for s in LOG.values()})
@@ -450,13 +450,13 @@ class Office:
         out = {"positions": dict(held.sigma), "observation": obs, "afforded": afforded}
         return out | {"last": None if held.y is None else held.y[1], "reports": reports}
 
-    def oracle_calls(self, i: Mapping) -> dict:
+    def measure_calls(self, i: Mapping) -> dict:
         q = i["queries"]
         if q is None:
             return {"raw": None}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(self.oracles, inputs, strict=True))
+            return tuple(f(v) for f, v in zip(self.measures, inputs, strict=True))
 
         return {"raw": Pair(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
@@ -498,6 +498,6 @@ class Office:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": self.logging_pipeline}
+        binds |= {"oracle calls": self.measure_calls, "logging pipeline": self.logging_pipeline}
         binds["verbose persistence"] = None
         return Binding(self.trace.filling(), "office", binds)

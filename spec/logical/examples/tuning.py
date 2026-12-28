@@ -83,7 +83,7 @@ def wear(cases: Mapping[str, Mapping[str, object]]) -> float:
     return sum(WEAR * (v["setting"] or 0.0) ** 2 for v in cases.values())
 
 
-ORACLES = (speed_shortfall, wear)
+MEASURES = (speed_shortfall, wear)
 """The instance's oracles on each loss's inputs by case."""
 
 

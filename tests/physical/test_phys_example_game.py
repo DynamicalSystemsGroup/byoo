@@ -21,7 +21,7 @@ SEATS = {"ana": "worker", "cy": "reviewer"}  # actors by the role their claim gi
 
 
 def floor():
-    return kit.Run(lg.work_queue(), Plant(DEFECTS), None, fx.TOKENS, HELD, oracles=lg.ORACLES)
+    return kit.Run(lg.work_queue(), Plant(DEFECTS), None, fx.TOKENS, HELD, measures=lg.MEASURES)
 
 
 @kit.covers(

@@ -178,7 +178,7 @@ def test_slots_of_the_instance_and_its_imports_are_clean():
     assert fills_only_slots(BASE + ok) == []
 
 
-def test_the_oracles_alone_take_the_examples_own_functions():
+def test_the_measures_alone_take_the_examples_own_functions():
     own = "def count(c):\n    return 1\n\n\nORACLES = (count,)\n"
     ok = bound(f"{SLOTS}, processors=components.oracle_calls(ORACLES)", own)
     assert fills_only_slots(BASE + ok) == []

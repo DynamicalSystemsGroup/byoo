@@ -124,7 +124,7 @@ def time_short(cases: Mapping[str, Mapping[str, object]]) -> float | None:
     return worst
 
 
-ORACLES = (time_short,)
+MEASURES = (time_short,)
 """The instance's oracle, one per loss."""
 
 

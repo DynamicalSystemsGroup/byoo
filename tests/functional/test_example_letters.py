@@ -206,13 +206,13 @@ def test_each_rule_form_gates_a_mixed_sign_estimate_as_declared(form, nu, permit
     assert refusals(r.outputs[0]) == (() if permitted else broken)
 
 
-def test_a_malformed_oracle_output_refuses_on_the_port_it_reaches():
-    negative = Office(oracles=(lambda cases: -3, lambda cases: 0))
+def test_a_malformed_measure_output_refuses_on_the_port_it_reaches():
+    negative = Office(measures=(lambda cases: -3, lambda cases: 0))
     r = play(negative, [MEASURE])
     malformed = ("malformed oracle output",)
     assert refusals(r.outputs[0]) == (("loss evaluation", malformed, ("missing parts",)),)
     assert r.trajectory[-1]["held"].y is None  # no y outside the non-negative reals
-    unreadable = Office(oracles=(lambda cases: 0, lambda cases: "n/a"))
+    unreadable = Office(measures=(lambda cases: 0, lambda cases: "n/a"))
     r = play(unreadable, TO_SIGNING[:3])
     assert refusals(r.outputs[2]) == (("rule check", malformed, ("stages to go",)),)
     assert ("c1", "draft") not in r.trajectory[-1]["world"]

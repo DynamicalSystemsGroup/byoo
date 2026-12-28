@@ -39,7 +39,7 @@ def queue(tokens, decl=None) -> kit.Run:
         None,
         {f"tok-{k}": w for k, w in tokens.items()},
         HELD,
-        oracles=lg.ORACLES,
+        measures=lg.MEASURES,
     )
 
 

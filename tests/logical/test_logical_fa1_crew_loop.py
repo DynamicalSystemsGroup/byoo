@@ -90,7 +90,7 @@ class Run:
             [Sensor("rig gauge", plant)],
             self.actuator,
             components.Custodian(Rig().identify),
-            processors=components.oracle_calls(tu.ORACLES),
+            processors=components.measure_calls(tu.MEASURES),
         )
         self.x = {"world": plant.snapshot(), "held": HeldState({tu.CASE: Pos("holding")})}
         self.resolutions, self.listings, self.replies, self.processed = [], [], [], []

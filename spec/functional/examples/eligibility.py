@@ -396,7 +396,7 @@ class Board:
 
     eligibility: Eligibility = field(default_factory=Eligibility)
     tokens: Mapping[str, ex.Who] = field(default_factory=lambda: TOKENS)
-    oracle: Callable[[Mapping], object] = unexpected_changes
+    measure: Callable[[Mapping], object] = unexpected_changes
     store: list[ex.Entry] = field(default_factory=list)
     """The verbose store S_χ, the only record."""
 
@@ -420,12 +420,12 @@ class Board:
         out |= {"reports": ()}  # the adapters report no outside change
         return out | {"afforded": u.action != "amend" or "draft" in u.params}  # Aff_S: a draft
 
-    def oracle_calls(self, i: Mapping) -> dict:
+    def measure_calls(self, i: Mapping) -> dict:
         q = i["queries"]
         if q is None:
             return {"raw": None}
-        as_if = None if q.as_if is None else (self.oracle(q.as_if[0]),)
-        return {"raw": Raw((self.oracle(q.now[0]),), as_if, q.reads)}
+        as_if = None if q.as_if is None else (self.measure(q.as_if[0]),)
+        return {"raw": Raw((self.measure(q.now[0]),), as_if, q.reads)}
 
     def actuate(self, i: Mapping) -> dict:
         d, held, shock, world = i["decision"], i["held"], i["disturbance"], dict(i["world"])
@@ -461,6 +461,6 @@ class Board:
             "observation": self.observation,
             "actuate": self.actuate,
         }
-        binds |= {"oracle calls": self.oracle_calls, "logging pipeline": None}
+        binds |= {"oracle calls": self.measure_calls, "logging pipeline": None}
         binds["verbose persistence"] = self.persist
         return Binding(self.eligibility.filling(), "board", binds)

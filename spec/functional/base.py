@@ -347,7 +347,7 @@ CONFORMS = {
     b.Positions: _is(Mapping, none=True), b.Observation: _reads,
     b.Measured: _is(int, tuple, none=True), b.Affordance: _is(bool, none=True),
     b.Reports: lambda v: v is None or _all(Report)(v),
-    b.OracleInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),
+    b.MeasureInputs: _is(tuple, none=True), b.RawLosses: _is(tuple, none=True),
     b.Estimate: _refusal_or(tuple), b.Losses: _refusal_or(tuple),
     b.Decision: _is(Permit, Refusal), b.Disturbance: _is(Shock), b.World: _is(Mapping),
     b.Held: _is(HeldState), b.MoveResult: _is(MoveResult, none=True), b.Result: _is(Reply),

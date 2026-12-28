@@ -42,7 +42,7 @@ TOKENS = {"tok-ops": Who("ops", ("ops",))}
 class Yard:
     """The instance's slots for the tank: the authority and the stores, in memory."""
 
-    oracles: tuple = tk.ORACLES
+    measures: tuple = tk.MEASURES
     entry: object = ex.entry
     """The entry factory the custodian gives the adapters: the stamper's, so what is stored carries the time."""
     store: list = field(default_factory=list)
@@ -123,7 +123,7 @@ class Run:
                 supply=lambda plant, case, action, params: {"entered_at": self.clock.instant()},
             ),
             components.Custodian(self.yard.identify, self.yard.persist, self.yard.logging_pipeline),
-            processors=components.oracle_calls(self.yard.oracles),
+            processors=components.measure_calls(self.yard.measures),
         )
         self.ev = Evaluator(self.binding, **BASE)
         self.x = {"world": {}, "held": HeldState({CASE: None})}
@@ -445,7 +445,7 @@ def test_open_valve_with_no_outflow_is_permitted_and_writes_nothing():
     assert permitted(v) and v["actuate.move_result"].kind == "no write"
 
 
-def test_the_loss_oracle_is_a_pure_function_over_readings():
+def test_the_loss_measure_is_a_pure_function_over_readings():
     case = {"level": 34.0, "inflow": 0.5, "outflow": 0.1}
     assert tk.time_short({CASE: case}) == pytest.approx(135.0)
     assert tk.time_short({CASE: case}) == tk.time_short({CASE: dict(case)})

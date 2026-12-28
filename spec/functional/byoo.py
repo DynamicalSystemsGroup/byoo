@@ -75,7 +75,7 @@ class Reports(DataType):
     """The outside changes the adapters report with this observation, each a domain event kind's."""
 
 
-class OracleInputs(DataType):
+class MeasureInputs(DataType):
     """Each loss's input values, on the belief and the as-if belief, with their tokens."""
 
 
@@ -133,7 +133,7 @@ class Entries(DataType):
 
 
 TYPES = (Credential, Draft, Proposal, Verdict, Actor, RoleSet, Positions, Observation)
-TYPES += (Measured, Affordance, Reports, OracleInputs, RawLosses, Estimate, Losses, Decision)
+TYPES += (Measured, Affordance, Reports, MeasureInputs, RawLosses, Estimate, Losses, Decision)
 TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entries)
 """The data types, in section 4.3's order."""
 
@@ -144,7 +144,7 @@ TYPES += (Disturbance, World, Held, MoveResult, Result, Events, Payloads, Entrie
 _PORT_TYPES = {
     "credential": Credential, "draft": Draft, "proposal": Proposal, "actor": Actor,
     "roles": RoleSet, "positions": Positions, "observation": Observation, "last": Measured,
-    "afforded": Affordance, "reports": Reports, "queries": OracleInputs, "raw": RawLosses, "estimate": Estimate,
+    "afforded": Affordance, "reports": Reports, "queries": MeasureInputs, "raw": RawLosses, "estimate": Estimate,
     "losses": Losses, "decision": Decision, "disturbance": Disturbance, "world": World,
     "held": Held, "held_after": Held, "move_result": MoveResult, "result": Result, "events": Events,
     "payloads": Payloads, "entries": Entries,

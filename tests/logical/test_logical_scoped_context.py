@@ -57,8 +57,8 @@ def rig():
     decl = replace(base, actions=(*base.actions, probe))
     floor = QueueFloor()
     binding = lx.board(floor, decl)
-    oracle_calls = components.oracle_calls(lx.ORACLES, {PROBE: process})
-    binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
+    measure_calls = components.measure_calls(lx.MEASURES, {PROBE: process})
+    binding = replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
     return seen, Evaluator(binding, **BASE)
 
 

@@ -188,7 +188,7 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
     assert bool(old.store) == (variant != "quiet")
 
 
-def test_the_reduced_queries_carry_the_base_form_and_the_same_oracle_values():
+def test_the_reduced_queries_carry_the_base_form_and_the_same_measure_values():
     _, new = make()
     ev = Evaluator(new.binding(), **BASE)
     _, v = ev.resolve(g.x0(), ask("ana", "take", "c1"))

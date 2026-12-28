@@ -261,7 +261,7 @@ def test_actuate_reads_the_permit_the_disturbance_and_the_state_it_actuates_on()
     }
 
 
-def test_oracle_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses():  # FR-27
+def test_measure_outputs_reach_the_rule_check_on_the_estimate_and_decide_on_the_losses():  # FR-27
     assert _feeds("oracle calls") == {"loss evaluation"}
     assert _feeds("loss evaluation", "estimate") == {"rule check", "raise events"}
     assert _feeds("loss evaluation", "losses") == {"decide"}

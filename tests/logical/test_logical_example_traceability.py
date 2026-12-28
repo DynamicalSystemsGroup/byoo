@@ -141,7 +141,7 @@ def tiny(cases):
     return 0.05
 
 
-ORACLES = {
+MEASURES = {
     "exactly the tolerance": (at_epsilon, at_epsilon),
     "a value in (0, 0.1]": (tiny, tiny),
     "scaled shortfall": (untraced, scaled),
@@ -159,13 +159,13 @@ def ask(who, action, case, params=None, shock=None):
     }
 
 
-def pair(bind=own, oracles=None, **kw):
+def pair(bind=own, measures=None, **kw):
     """The functional office and the reduced one over the same instance slots.
 
     A default variant leaves the reduced class to its own tables; a varied one gives both the same values.
     Each is bound by ``bind`` (an office binds no persisting hookup itself).
     """
-    extra = {} if oracles is None else {"oracles": oracles}
+    extra = {} if measures is None else {"oracles": measures}
     old = Office(Trace(**kw), **extra)
     new = Office(Trace(**kw), **extra)
     reduced = lx.board(new, lx.trace(**kw) if kw else None)
@@ -209,10 +209,10 @@ def test_the_reduced_class_gives_the_same_value_on_every_port_at_every_resolutio
 
 
 @pytest.mark.parametrize("script", OVER_EPSILON)
-@pytest.mark.parametrize("oracles", ORACLES)
-def test_other_oracles_give_the_same_values_on_every_port(oracles, script):
+@pytest.mark.parametrize("oracles", MEASURES)
+def test_other_measures_give_the_same_values_on_every_port(measures, script):
     """The oracles are bound slots: the losses' conditions and tolerances read their outputs alike."""
-    old, ob, new, nb = pair(oracles=ORACLES[oracles])
+    old, ob, new, nb = pair(measures=MEASURES[measures])
     drive(ob, nb, SCRIPTS[script])
     same_stores(old, new)
 

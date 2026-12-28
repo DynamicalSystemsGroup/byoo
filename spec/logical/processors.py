@@ -237,11 +237,11 @@ def expected_loss_scope(d: GameDeclaration, ctx: Context) -> Scoped:
     return Scoped(ctx.proposal.action, tuple(items), reads)
 
 
-def metric_process(oracles: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
+def metric_process(measures: Collection[Callable[[Mapping], object]]) -> Callable[[Scoped], tuple]:
     """process: the metric's oracles ell_i on each item's inputs, now and as if (oracle calls)."""
 
     def ell(given: tuple) -> tuple:
-        return tuple(f(v) for f, v in zip(oracles, given, strict=True))
+        return tuple(f(v) for f, v in zip(measures, given, strict=True))
 
     def run(s: Scoped) -> tuple:
         return tuple(
@@ -273,7 +273,7 @@ def expected_loss_interpret(d: GameDeclaration, raw: ProcessorRaw) -> ProcessedR
 
 def expected_loss(
     d: GameDeclaration,
-    oracles: Collection[Callable[[Mapping], object]],
+    measures: Collection[Callable[[Mapping], object]],
     positions: Mapping,
     observation: Mapping,
     proposals: Collection[Act] | Act,
@@ -308,7 +308,7 @@ def expected_loss(
     ctx = Context(Act("consider", None, {"candidates": cands}), positions, observation)
     scoped = expected_loss_scope(d, ctx)
     return expected_loss_interpret(
-        d, ProcessorRaw(scoped.action, scoped, metric_process(oracles)(scoped))
+        d, ProcessorRaw(scoped.action, scoped, metric_process(measures)(scoped))
     )
 
 

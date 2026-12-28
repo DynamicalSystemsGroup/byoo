@@ -26,7 +26,7 @@ def rig(gated=False):
         None,
         TOKENS,
         {CASE: Pos("holding")},
-        oracles=tu.ORACLES,
+        measures=tu.MEASURES,
     )
 
 

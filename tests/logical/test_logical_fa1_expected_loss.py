@@ -50,8 +50,8 @@ def machine(nu=lx.NU, extra=(), hosted=None, floor=None):
     decl = declared(nu, extra)
     binding = lx.board(floor, decl)
     if hosted:
-        oracle_calls = components.oracle_calls(lx.ORACLES, hosted)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
+        measure_calls = components.measure_calls(lx.MEASURES, hosted)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
     return floor, decl, binding, Evaluator(binding, **BASE)
 
 
@@ -83,7 +83,7 @@ def formula(x, act, nu=None):
     then = {c: dict(v) for c, v in now.items()}
     then[act.case]["σ"] = lx.tau(act.action, now[act.case]["σ"], act.params)
     then[act.case].update(lx.defects_value(act.params))
-    l_now, l_hat = (tuple(o(s) for o in lx.ORACLES) for s in (now, then))
+    l_now, l_hat = (tuple(o(s) for o in lx.MEASURES) for s in (now, then))
     return l_hat, tuple(b - a for a, b in zip(l_now, l_hat, strict=True))
 
 
@@ -96,7 +96,7 @@ FIX_C1 = Act("fix", "c1", {"defects": 2})
 def test_logical_fa1_the_game_what_if_gives_the_estimates_of_crew_stations_section_5():
     _, _, _, ev = machine()
     x = at_what_if(ev)
-    assert tuple(o(cases(x)) for o in lx.ORACLES) == (5, 0, 0)
+    assert tuple(o(cases(x)) for o in lx.MEASURES) == (5, 0, 0)
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     first, second = processed(v).findings
     assert (first.act, first.value.l_hat, first.value.delta) == (SUBMIT_C1, (4, 1, 0), (-1, 1, 0))
@@ -241,7 +241,7 @@ def test_logical_fa1_the_direct_call_gives_what_the_execute_returns():
     x = at_what_if(ev)
     _, v = consider(ev, x, SUBMIT_C1, TAKE_C2)
     obs = {k: fx.Read(val, tok, "work queue", 1) for k, (val, tok) in x["world"].items()}
-    direct = processors.expected_loss(decl, lx.ORACLES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
+    direct = processors.expected_loss(decl, lx.MEASURES, x["held"].sigma, obs, (SUBMIT_C1, TAKE_C2))
     assert [(f.act, f.value.l_hat, f.value.delta) for f in direct.findings] == [
         (f.act, f.value.l_hat, f.value.delta) for f in processed(v).findings
     ]
@@ -277,7 +277,7 @@ def test_logical_fa1_the_estimate_reaches_reply_on_w54_and_raise_events_on_w55()
 
 
 def test_logical_fa1_a_refused_execute_returns_no_result_and_runs_no_processor():
-    ran, by_metric = [], processors.metric_process(lx.ORACLES)
+    ran, by_metric = [], processors.metric_process(lx.MEASURES)
     _, _, _, ev = machine(hosted={"consider": lambda s: ran.append(s) or by_metric(s)})
     x = at_what_if(ev)
     for who, name, params in (
@@ -503,8 +503,8 @@ def test_logical_fa1_a_result_reaches_a_decision_only_through_a_declared_rule_in
     assert [c for c, *_ in verdicts["rule"][1].refusals] == ["rule check"]
 
 
-def test_logical_fa1_an_execute_without_a_bound_process_hook_or_oracles_says_so():
-    ask_it = components.oracle_calls((), {})
+def test_logical_fa1_an_execute_without_a_bound_process_hook_or_measures_says_so():
+    ask_it = components.measure_calls((), {})
     q = processors.Scoped("peek", (processors.Item(None, None, {}),), {})
     with pytest.raises(LookupError, match="peek"):
         ask_it({"queries": q})

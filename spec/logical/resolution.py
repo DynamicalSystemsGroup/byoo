@@ -43,7 +43,7 @@ class Listing(DataType):
     """One actor's listing, its rows carrying the values of the relevant information (FA-1)."""
 
 
-class ProcessorInputs(byoo.OracleInputs):
+class ProcessorInputs(byoo.MeasureInputs):
     """The pattern's generic input to the process hook, with the scoped context (widens OracleInputs)."""
 
 
@@ -59,7 +59,7 @@ NEW_TYPES = (Processed, Listing, ProcessorInputs, ProcessorOutput, ReplyResult)
 """The types FA-1 adds, the widened ones last."""
 
 WIDENED = {
-    byoo.OracleInputs: ProcessorInputs,
+    byoo.MeasureInputs: ProcessorInputs,
     byoo.RawLosses: ProcessorOutput,
     byoo.Result: ReplyResult,
 }

@@ -105,7 +105,7 @@ class Run:
         cases: Mapping[str, ex.Pos | None],
         *,
         actuator: Actuator | None = None,
-        oracles: tuple = (),
+        measures: tuple = (),
         processes: Mapping[str, Callable] | None = None,
         persist: bool = True,
         log: bool = False,
@@ -122,8 +122,8 @@ class Run:
                 self.store.persist if persist else None,
                 self.store.pipeline if log else None,
             ),
-            processors=components.oracle_calls(oracles, processes)
-            if oracles or processes
+            processors=components.measure_calls(measures, processes)
+            if measures or processes
             else None,
             afforded=afforded,
         )

@@ -199,7 +199,7 @@ class Desk:
                 self.decl,
                 sensors=self.observation,
                 actuators=self.actuate,
-                processors=components.oracle_calls((total_severity, backlog)),
+                processors=components.measure_calls((total_severity, backlog)),
                 custodian=cust,
             ),
             **BASE,
@@ -442,7 +442,7 @@ def test_an_inform_only_rule_always_permits_with_the_estimate_shown():
     assert refused(out[2]) == [] and out[2]["rule check.verdict"].status == "permit"
 
 
-def test_no_oracle_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated():
+def test_no_measure_is_called_for_a_proposal_the_state_check_refused_and_the_rule_is_not_evaluated():
     out, _ = play(fresh(), [OPEN, ("ana", "triage", "c2", {"severity": 1})])
     assert SEEN == []  # open has no rule; the refused triage asked for no estimate
     v = out[1]
@@ -472,14 +472,14 @@ def test_the_measurement_is_within_each_tolerance_inclusive_and_actuates_with_it
     assert kinds(out[1]) == ["decision", "measurement"]
 
 
-def test_a_cond_that_gives_none_refuses_as_a_malformed_oracle_output():
+def test_a_cond_that_gives_none_refuses_as_a_malformed_measure_output():
     desk = fresh()
     ev = Evaluator(
         components.board(
             desk.decl,
             sensors=desk.observation,
             actuators=desk.actuate,
-            processors=components.oracle_calls((lambda cases: -1, backlog)),
+            processors=components.measure_calls((lambda cases: -1, backlog)),
             custodian=components.Custodian(desk.identify, desk.persist, desk.pipeline),
         ),
         **BASE,

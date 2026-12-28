@@ -42,7 +42,7 @@ def desk(rules=None):
         fx.TOKENS,
         {CASE: None},
         actuator=actuator,
-        oracles=(fx.unexpected_changes,),
+        measures=(fx.unexpected_changes,),
     )
 
 

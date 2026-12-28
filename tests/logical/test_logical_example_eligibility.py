@@ -76,7 +76,7 @@ VARIANTS = {
     "inform only, quiet": {"rules": {"amend": "inform only"}, "bind": drop},
     "no rules": {"rules": {}},
 }
-ORACLES = {
+MEASURES = {
     "negative": lambda cases: -2,
     "unreadable": lambda cases: "n/a",
     "a bool": lambda cases: False,
@@ -137,9 +137,9 @@ def test_intake_refuses_a_draft_outside_x_draft_on_both(draft):
     assert new.store == old.store
 
 
-@pytest.mark.parametrize("name", ORACLES)
-def test_malformed_oracle_outputs_refuse_the_same_way(name):
-    old, ob, new, nb = pair(oracle=ORACLES[name])
+@pytest.mark.parametrize("name", MEASURES)
+def test_malformed_measure_outputs_refuse_the_same_way(name):
+    old, ob, new, nb = pair(measure=MEASURES[name])
     drive(ob, nb, [MEASURE, AMEND, SUBMIT])
     assert new.store == old.store
 

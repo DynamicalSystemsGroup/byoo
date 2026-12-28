@@ -87,7 +87,7 @@ def open_defects(cases: Mapping[str, Mapping[str, object]]) -> int:
     return sum(v["defects"] or 0 for v in cases.values())
 
 
-ORACLES = (stages_to_go, at_review, open_defects)
+MEASURES = (stages_to_go, at_review, open_defects)
 """The instance's oracles on each loss's inputs by case."""
 
 
@@ -136,6 +136,6 @@ def board(floor: Floor, decl: GameDeclaration) -> components.LoopBinding:
         decl,
         sensors=floor.observation,
         actuators=floor.actuate,
-        processors=components.oracle_calls(ORACLES),
+        processors=components.measure_calls(MEASURES),
         custodian=components.Custodian(floor.identify, floor.persist),
     )

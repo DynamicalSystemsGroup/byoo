@@ -121,8 +121,8 @@ class Raw(NamedTuple):
     reads: Mapping
 
 
-def oracle_calls(
-    oracles: tuple[Callable[[Mapping], object], ...],
+def measure_calls(
+    measures: tuple[Callable[[Mapping], object], ...],
     processes: Mapping[str, Callable[[processors.Scoped], tuple]] | None = None,
 ) -> Fill:
     """The processors' filling: oracles ell_i, each on its loss's input values, and the execute's process hooks.
@@ -136,14 +136,14 @@ def oracle_calls(
             return {"raw": None}
         if isinstance(q, processors.Scoped):
             run = (processes or {}).get(q.action) or (
-                oracles and processors.metric_process(oracles)
+                measures and processors.metric_process(measures)
             )
             if not run:
                 raise LookupError(f"no process hook is bound for the execute {q.action!r}")
             return {"raw": processors.ProcessorRaw(q.action, q, tuple(run(q)))}
 
         def ell(inputs: tuple) -> tuple:
-            return tuple(f(v) for f, v in zip(oracles, inputs, strict=True))
+            return tuple(f(v) for f, v in zip(measures, inputs, strict=True))
 
         return {"raw": Raw(ell(q.now), None if q.as_if is None else ell(q.as_if), q.reads)}
 
@@ -488,7 +488,7 @@ def board(
     }
     binds |= {"identify": custodian.identify, "observation": sensors, "actuate": actuators}
     binds["oracle calls"] = processors or (
-        oracle_calls(()) if d.has_executes else NullFill("the empty family")
+        measure_calls(()) if d.has_executes else NullFill("the empty family")
     )
     binds |= {"verbose persistence": custodian.persist, "logging pipeline": custodian.pipeline}
     return Declared(filling(d), f"{d.name} instance", binds, d)

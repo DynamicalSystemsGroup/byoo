@@ -186,8 +186,8 @@ def desk_with(executes: bool):
     binding = minimal_ex.board(desk_fx.Desk(decl))
     if executes:
         process = {"peek": lambda sc: tuple("seen" for _ in sc.items)}
-        oracle_calls = components.oracle_calls((), process)
-        binding = replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
+        measure_calls = components.measure_calls((), process)
+        binding = replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
     return decl, binding
 
 
@@ -248,7 +248,7 @@ def desk_game_floor():
 
 def test_logical_fa1_the_new_types_have_the_abstract_tier_and_pass_the_tier_check():
     assert resolution.Processed.tier is Tier.ABSTRACT and resolution.Listing.tier is Tier.ABSTRACT
-    assert resolution.ProcessorInputs.tier is byoo.OracleInputs.tier is Tier.ABSTRACT
+    assert resolution.ProcessorInputs.tier is byoo.MeasureInputs.tier is Tier.ABSTRACT
     assert resolution.ProcessorOutput.tier is byoo.RawLosses.tier is Tier.CONCRETE
     assert resolution.ReplyResult.tier is byoo.Result.tier is Tier.ABSTRACT
     for b in resolution.BLOCKS:  # a block uses no type of a tier farther out than its own

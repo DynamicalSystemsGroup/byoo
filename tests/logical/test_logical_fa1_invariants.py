@@ -460,8 +460,8 @@ def thinker(decl=None, bind=keep):
     """A fresh office and the board of ``decl`` over it, with the process hook of ``peek`` bound."""
     office = Office()
     binding = bind(lx.board(office, decl or thinking()), office)
-    oracle_calls = components.oracle_calls(office.oracles, PROCESSES)
-    return office, replace(binding, binds={**binding.binds, "oracle calls": oracle_calls})
+    measure_calls = components.measure_calls(office.measures, PROCESSES)
+    return office, replace(binding, binds={**binding.binds, "oracle calls": measure_calls})
 
 
 def run_execute(x, who="dov", name="consider", case="c1", params=None, decl=None, bind=keep):
@@ -551,8 +551,8 @@ def _example(name):
     from logical.examples import minimal as ex_min
     from logical.examples import traceability as ex_tr
 
-    def bind(binding, oracles=()):
-        calls = components.oracle_calls(oracles, PROCESSES)
+    def bind(binding, measures=()):
+        calls = components.measure_calls(measures, PROCESSES)
         return replace(binding, binds={**binding.binds, "oracle calls": calls})
 
     if name == "minimal":
@@ -569,7 +569,7 @@ def _example(name):
         script = [("ivy", "amend", "p1", {"draft": v2}), ("ivy", "submit", "p1")]
         script += [("ivy", "review", "p1", {"verdict": "pass"}), ("oto", "a_y", None)]
         script += [("ivy", "release", "p1")]
-        return bind(board, (office.oracle,)), efx.initial(), script, "ivy"
+        return bind(board, (office.measure,)), efx.initial(), script, "ivy"
     office, decl = tfx.Office(), ex_tr.trace()
     reqs = {"R1": tfx.Req(0.9, 1), "R2": tfx.Req(5.0, 1)}
     ev = {"R1": tfx.Ev("ev-1", 0.97, 1), "R2": tfx.Ev("ev-2", 4.0, 1)}
@@ -578,7 +578,7 @@ def _example(name):
     script += [("ash", "submit", "c1"), ("ivy", "pass", "c1"), ("eli", "a_y", None)]
     script += [("eli", "attest", "c1", {"attestation": "Meets intent"})]
     board = ex_tr.board(office, _with_peek(decl, "operator", "operator"))
-    return bind(board, office.oracles), x0, script, "ash"
+    return bind(board, office.measures), x0, script, "ash"
 
 
 @pytest.mark.parametrize("name", ["minimal", "eligibility", "traceability"])
@@ -762,7 +762,7 @@ def test_logical_fa1_reply_filters_the_considered_result_to_the_permits_proposal
         binding,
         binds={
             **binding.binds,
-            "oracle calls": components.oracle_calls((), {"family": lambda s: (None,)}),
+            "oracle calls": components.measure_calls((), {"family": lambda s: (None,)}),
         },
     )
     ev, x = Evaluator(binding, **BASE), play(TO_DRAFTING)
