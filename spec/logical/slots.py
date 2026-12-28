@@ -9,7 +9,8 @@ body instead of declaring what the base components compute from:
 - every import is on an allow-list taken from what the nine examples use (below); any other import, plain,
   aliased, relative or of a name the list does not give, is a finding, which closes ``operator``, ``sys``,
   ``inspect``, ``typing``, ``enum``, ``importlib``, ``builtins`` and every helper module at once;
-- no class definition, no ``type(...)`` call, no ``make_dataclass``, and none of the structural names
+- no class definition, no ``type(...)`` call, ``type`` read other than as the function of a call (assigned, passed, returned,
+  aliased; the class an ``isinstance`` or ``issubclass`` tests against is not one), no ``make_dataclass``, and none of the structural names
   (``Block``, ``Wire``, ``CrossWire``, ``DataType``, ``Port``, ``Resolution``, ``Filling``, ``Binding``) as a name
   or an attribute, nor the modules ``model``, ``byoo`` and ``resolution``, nor the method ``resolve``, reached as attributes;
 - no ``exec``, ``eval``, ``compile``, ``getattr``, ``setattr``, ``delattr``, ``globals``, ``locals``, ``vars``,
@@ -128,9 +129,21 @@ def _imports(node: ast.AST) -> list[str]:
             )
             if not ok or a.name in names:
                 out.append(text)
-            elif a.asname and a.name in DECLARING | BINDING | ASSEMBLING:
+            elif a.asname and a.name in DECLARING | BINDING:
                 out.append(f"{text} as {a.asname}")
     return out
+
+
+def _tested_against(node: ast.AST, parents: dict[ast.AST, ast.AST]) -> bool:
+    """Whether a reference is the class (or a tuple of classes) an ``isinstance`` or ``issubclass`` tests against."""
+    parent = parents.get(node)
+    if isinstance(parent, ast.Tuple):
+        node, parent = parent, parents.get(parent)
+    return (
+        isinstance(parent, ast.Call)
+        and _called(parent) in ("isinstance", "issubclass")
+        and node in parent.args[1:]
+    )
 
 
 def _params(node: ast.AST) -> list[ast.arg]:
@@ -225,6 +238,14 @@ def fills_only_slots(source: str) -> list[str]:
             at(node, f"builds a type, reflects or imports dynamically: {_called(node)}")
         if isinstance(node, ast.Name) and node.id in BANNED_NAMES | (BANNED_CALLS - {"type"}):
             at(node, f"structural name: {node.id}")
+        if (
+            isinstance(node, ast.Name)
+            and node.id == "type"
+            and isinstance(node.ctx, ast.Load)
+            and not (isinstance(parents.get(node), ast.Call) and parents[node].func is node)
+            and not _tested_against(node, parents)
+        ):
+            at(node, "structural name: type")  # a call of type is reported on its own, above
         if isinstance(node, ast.Name) and node.id == "__builtins__":
             at(node, "reaches the builtins")
         if (
@@ -260,7 +281,7 @@ def fills_only_slots(source: str) -> list[str]:
             node.value, ast.Name | ast.Attribute
         ):
             v = node.value
-            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING | ASSEMBLING:
+            if (v.id if isinstance(v, ast.Name) else v.attr) in DECLARING | BINDING:
                 at(node, "an alias of a declaring or binding callable")
     funcs = {n.name: n for n in tree.body if isinstance(n, ast.FunctionDef | ast.AsyncFunctionDef)}
     module = set(funcs) | {

@@ -240,7 +240,7 @@ def test_an_attribute_off_an_allowed_module_that_no_example_uses_is_caught(modul
 
 
 # One planted source per entry of the tables that forbid something: it is a finding of its own kind, and
-# the entry alone makes it one. An attribute read is not a call, so `new_class` is caught by each table apart.
+# the entry alone makes it one. An attribute read is not a call, so `new_class` is caught by each table separately.
 STRUCTURAL = ("Block", "Wire", "CrossWire", "DataType", "Port", "Resolution", "Filling", "Binding")
 ATTRS = ("model", "byoo", "resolution", "resolve", "new_class", "FunctionType", "CodeType")
 REFLECTING = (
@@ -259,6 +259,28 @@ CALL = "builds a type, reflects or imports dynamically: "
 BANS = {
     **{f"name {n}": (f"x = {n}\n", f"structural name: {n}") for n in STRUCTURAL},
     **{f"attribute {a}": (f"x = desk.{a}\n", f"structural attribute: {a}") for a in ATTRS},
+    "a structural name read as an attribute": ("x = desk.Wire\n", "structural attribute: Wire"),
+    "a bare name of a banned call": ("f = getattr\n", "structural name: getattr"),
+    "type aliased": ("T = type\n", "structural name: type"),
+    "type passed as an argument": ("f(type)\n", "structural name: type"),
+    "type passed to map": ("y = map(type, xs)\n", "structural name: type"),
+    "type in a list": ("x = [type]\n", "structural name: type"),
+    "type as the first argument of isinstance": (
+        "ok = isinstance(type, x)\n",
+        "structural name: type",
+    ),
+    "type returned": ("def g():\n    return type\n", "structural name: type"),
+    "a structural name from an allowed module": (
+        "from functional.examples.minimal import Block\n",
+        "import off the allow-list: from functional.examples.minimal import Block",
+    ),
+    **{
+        f"alias {n} from an allowed module": (
+            f"from functional.examples.minimal import {n} as b\n",
+            f"import off the allow-list: from functional.examples.minimal import {n} as b",
+        )
+        for n in ("board", "Custodian", "oracle_calls")
+    },
     **{f"reflection {r}": (f"x = {r}()\n", CALL + r) for r in REFLECTING},
     **{f"call {c}": (f"x = {c}()\n", CALL + c) for c in BUILDING},
     "alias Rule": (
@@ -302,3 +324,64 @@ def test_each_forbidding_entry_makes_its_planted_source_a_finding(entry):
     source, finding = BANS[entry]
     found = fills_only_slots(BASE + "\n" + source)
     assert any(finding in f for f in found), found
+
+
+def test_a_direct_call_of_type_is_one_finding_of_its_own_kind_and_no_name():
+    assert fills_only_slots("kind = type(x)\n") == ["line 1: " + CALL + "type"]
+
+
+def test_the_call_through_an_alias_of_type_needs_no_finding_of_its_own():
+    found = fills_only_slots("T = type\nP = T('Port', (), {})\n")
+    assert found == ["line 1: structural name: type"]
+
+
+@pytest.mark.parametrize(
+    "source",
+    [
+        "x = desk.type\n",
+        "f(type=1)\n",
+        "def k(type):\n    return 1\n",
+        "type = 1\n",
+        "ok = isinstance(x, type)\n",
+        "ok = isinstance(x, (type, int))\n",
+        "ok = issubclass(x, type)\n",
+    ],
+    ids=[
+        "an attribute",
+        "a keyword argument",
+        "a parameter",
+        "a local that is assigned",
+        "isinstance",
+        "isinstance of a tuple",
+        "issubclass",
+    ],
+)
+def test_a_name_type_that_is_not_read_as_the_builtin_is_no_structural_name(source):
+    found = fills_only_slots(BASE + "\n" + source)
+    assert not any("structural name: type" in f for f in found), found
+
+
+def test_a_measure_passed_straight_to_oracle_calls_is_placed():
+    ok = "def count(c):\n    return 1\n\n\nx = components.oracle_calls(count)\n"
+    assert fills_only_slots(BASE + "\n" + ok) == []
+
+
+# One planted source per entry of the table of calls that make a function an assembling one: the function is
+# only ever called, and placed in a table it is reported.
+ASSEMBLERS = {
+    "GameDeclaration": "def make(desk):\n    return GameDeclaration(desk)\n\n\n",
+    "board": "def make(desk):\n    return board(desk)\n\n\n",
+}
+
+
+def test_each_assembling_entry_has_a_planted_source():
+    from logical import slots
+
+    assert set(ASSEMBLERS) == slots.ASSEMBLING
+
+
+@pytest.mark.parametrize("entry", ASSEMBLERS)
+def test_an_assembling_function_placed_in_a_table_is_caught_and_called_is_clean(entry):
+    assert fills_only_slots(ASSEMBLERS[entry] + "x = make(1)\n") == []
+    found = fills_only_slots(ASSEMBLERS[entry] + "T = (make,)\n")
+    assert found == ["line 5: assembling function make is used other than by calling it"]
