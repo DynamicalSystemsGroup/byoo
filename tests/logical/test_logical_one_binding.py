@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import ast
 import inspect
+import io
 import re
+import tokenize
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
@@ -51,6 +53,12 @@ VERBOSE_SWITCH = (
     r"|(?<![a-z])(?:or|and|when)[ _]verbose(?![a-z])(?![ _](?:store|persistence))"
 )
 
+# Any name that has the word verbose as a word of its own (`with_verbose`), but not the block's own names.
+VERBOSE_NAME = r"(?i)(?<![a-z])verbose(?![a-z])(?![ _](?:store|persistence))"
+
+_FSTRING_TEXT = tuple(
+    getattr(tokenize, name) for name in ("FSTRING_START", "FSTRING_MIDDLE", "FSTRING_END")
+)
 LABEL = 60  # the longest string read as a label (a case's key, a parametrised id) beside a function's name
 
 SUPPORT = r"tests/support/"
@@ -105,7 +113,9 @@ RETIRED: tuple[Retired, ...] = (
     Retired(
         "verbose in a name",
         "a function's name or a parametrised id label that states the verbose switch or mode "
-        "(the block's own names, `verbose store` and `verbose persistence`, are not it)",
+        "(the block's own names, `verbose store` and `verbose persistence`, are not it); in the two files "
+        "whose subject is the retired words, also any code name (a Name, argument, keyword, attribute or "
+        "alias) that is or contains the word as its own word",
         named=VERBOSE_SWITCH,
     ),
 )
@@ -123,6 +133,14 @@ EXCLUDED: dict[tuple[str, int], tuple[str, str]] = {
         "mode",
         "SQLite's read-only connection mode, `mode=ro`, in a row's reason: no binding's mode",
     ),
+}
+
+# file -> reason: the files whose subject is the retired words. They name them to enforce them, in strings and
+# comments, which are not read; their code (every name, parameter, keyword and attribute) is read like any file's.
+# Every entry still names a retired word in a string or comment: one that holds none is stale.
+SUBJECT: dict[str, str] = {
+    "tests/scripts/test_rename_list.py": "the rename list's checker names the retired words it enforces",
+    "tests/scripts/rename_list_checks.py": "the rename list's checker names the retired words it enforces",
 }
 
 # file -> its names: the files that offend today (none now: each unit of the carve shrank it).
@@ -205,7 +223,35 @@ def modules_of_the_tests(root: Path) -> set[str]:
     return {"support", "tests"} | stems
 
 
-def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED):
+def code_view(text: str) -> str:
+    """The text with its string literals and comments blanked (positions kept): what is left is the code."""
+    lines = text.split("\n")  # as the tokenizer counts rows: only \n ends one
+    try:
+        for token in tokenize.generate_tokens(io.StringIO(text).readline):
+            if token.type not in (tokenize.STRING, tokenize.COMMENT, *_FSTRING_TEXT):
+                continue
+            (first, start), (last, end) = token.start, token.end
+            for row in range(first, last + 1):
+                a, b = (start if row == first else 0), (end if row == last else len(lines[row - 1]))
+                lines[row - 1] = lines[row - 1][:a] + " " * (b - a) + lines[row - 1][b:]
+    except (tokenize.TokenError, IndentationError):
+        return text
+    return "\n".join(lines)
+
+
+def code_names(tree: ast.AST):
+    """Each name the code of a tree gives or uses, with its line."""
+    for node in ast.walk(tree):
+        for field in ("id", "arg", "attr", "name", "asname", "rest"):
+            if isinstance(name := getattr(node, field, None), str):
+                yield node.lineno, name
+
+
+def hits(
+    root: Path,
+    excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED,
+    subject: Mapping[str, str] = SUBJECT,
+):
     """Every use of a retired name: ``(file, line, name)``; the line is 0 for a name found in a syntax tree."""
     text_rows = [r for r in RETIRED if r.pattern]
     world = {r.name: r for r in RETIRED if r.defined}
@@ -213,7 +259,9 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
     forbidden = modules_of_the_tests(root)
     found: list[tuple[str, int, str]] = []
     for relative, path in files(root):
-        for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        text = path.read_text(encoding="utf-8")
+        listed = relative in subject
+        for number, line in enumerate((code_view(text) if listed else text).splitlines(), 1):
             for row in text_rows:
                 if (
                     re.search(row.pattern, line)
@@ -237,8 +285,14 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
             (relative, number, row.name)
             for number, label in sorted(set(labels_of(tree)))
             for row in named
-            if re.search(row.named, label)
+            if re.search(row.named, label) and not listed
         ]
+        if listed:
+            found += [
+                (relative, number, "verbose in a name")
+                for number, name in sorted(set(code_names(tree)))
+                if re.search(VERBOSE_NAME, name)
+            ]
         if relative.startswith("spec/"):
             found += [
                 (relative, 0, IMPORT_RULE + top) for top in sorted(imported(tree) & forbidden)
@@ -246,19 +300,29 @@ def hits(root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLU
     return found
 
 
+def stale_entries(root: Path, subject: Mapping[str, str]) -> list[str]:
+    """The entries whose file is gone or names no retired word, even in a string or a comment."""
+    read = {relative for relative, _, _ in hits(root, {}, {})}
+    return sorted(relative for relative in subject if relative not in read)
+
+
 def scan(
-    root: Path, excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED
+    root: Path,
+    excluded: Mapping[tuple[str, int], tuple[str, str]] = EXCLUDED,
+    subject: Mapping[str, str] = SUBJECT,
 ) -> dict[str, set[str]]:
     """The retired names each file of spec/ and tests/ uses, by path relative to the root."""
     out: dict[str, set[str]] = {}
-    for relative, _, name in hits(root, excluded):
+    for relative, _, name in hits(root, excluded, subject):
         out.setdefault(relative, set()).add(name)
     return out
 
 
-def problems(root: Path, debt: Mapping[str, frozenset[str]], excluded=EXCLUDED) -> list[str]:
+def problems(
+    root: Path, debt: Mapping[str, frozenset[str]], excluded=EXCLUDED, subject=SUBJECT
+) -> list[str]:
     """The scan against the debt: a new offender, a listed file that is clean, a listed file with other names."""
-    found = scan(root, excluded)
+    found = scan(root, excluded, subject)
     out = [
         f"{f}: a new offender, it uses {sorted(found[f])}"
         for f in sorted(found.keys() - debt.keys())
@@ -636,6 +700,93 @@ def test_no_instance_has_a_verbose_field_and_no_class_constructor_a_verbose_argu
         assert "verbose" not in {f.name for f in fields(cls)}, cls
     for constructor in (byoo.minimal, step.minimal):
         assert "verbose" not in inspect.signature(constructor).parameters, constructor
+
+
+def test_a_file_whose_subject_is_the_retired_words_is_not_read_only_when_it_is_listed(tmp_path):
+    quoted = 'KINDS = ("verbose",)\n'
+    write(tmp_path, "tests/scripts/checker.py", quoted)
+    write(tmp_path, "tests/scripts/other.py", quoted)
+    listed = {"tests/scripts/checker.py": "the checker names the retired words it enforces"}
+    assert scan(tmp_path, {}, {}) == {
+        "tests/scripts/checker.py": {"verbose:"},
+        "tests/scripts/other.py": {"verbose:"},
+    }
+    assert scan(tmp_path, {}, listed) == {"tests/scripts/other.py": {"verbose:"}}
+
+
+def test_the_rename_lists_checker_and_helper_are_listed_with_their_reason():
+    both = {"tests/scripts/test_rename_list.py", "tests/scripts/rename_list_checks.py"}
+    assert set(SUBJECT) == both
+
+
+def test_every_file_of_the_subject_table_exists_and_names_a_retired_word_even_in_a_string():
+    assert stale_entries(ROOT, SUBJECT) == []
+    assert all((ROOT / relative).is_file() for relative in SUBJECT)
+
+
+def test_an_entry_whose_file_holds_no_retired_word_even_in_a_string_is_stale(tmp_path):
+    write(tmp_path, "tests/scripts/quoting.py", 'KINDS = ("verbose",)\n')
+    write(tmp_path, "tests/scripts/clean.py", "def f():\n    return 1\n")
+    reason = {
+        "tests/scripts/quoting.py": "r",
+        "tests/scripts/clean.py": "r",
+        "tests/scripts/gone.py": "r",
+    }
+    assert stale_entries(tmp_path, reason) == ["tests/scripts/clean.py", "tests/scripts/gone.py"]
+
+
+PLANTED = {
+    "tests/scripts/rename_list_checks.py": [
+        ('def zz(verbose=True, mode="simulator"):\n    return 1\n', {"verbose=", "mode"}),
+        ("f(verbose=True)\n", {"verbose="}),
+        ("x.verbose\n", {".verbose"}),
+        ("import os as verbose\n", {"verbose in a name"}),
+        ("from os import path as verbose\n", {"verbose in a name"}),
+        ("match 1:\n    case {**verbose}:\n        pass\n", {"verbose in a name"}),
+    ],
+    "tests/scripts/test_rename_list.py": [
+        ("def with_verbose():\n    return 1\n", {"verbose in a name"}),
+        ("f(verbose=True)\n", {"verbose="}),
+        ("x.mode\n", {"mode"}),
+    ],
+}
+
+
+@pytest.mark.parametrize(
+    ("relative", "planted", "names"),
+    [(r, code, names) for r, cases in PLANTED.items() for code, names in cases],
+)
+def test_a_listed_file_is_read_for_its_code_names_but_not_its_strings_and_comments(
+    tmp_path, relative, planted, names
+):
+    real = (ROOT / relative).read_text(encoding="utf-8")
+    write(tmp_path, relative, real)
+    assert (
+        scan(tmp_path, {}, SUBJECT) == {}
+    )  # the real file: its words are in strings and comments only
+    write(tmp_path, relative, real + "\n\n" + planted)
+    assert names <= scan(tmp_path, {}, SUBJECT).get(relative, set())
+
+
+def test_the_comments_and_strings_of_a_listed_file_are_not_read_and_its_code_is(tmp_path):
+    source = '# a comment: verbose=True\nKEY = "verbose"\ntext = f"mode={KEY}"\nblock = """\nverbose=1\n"""\n'
+    write(tmp_path, "tests/scripts/a.py", source)
+    assert scan(tmp_path, {}, {"tests/scripts/a.py": "r"}) == {}
+    write(tmp_path, "tests/scripts/a.py", source + "run(verbose=KEY)\n")
+    assert scan(tmp_path, {}, {"tests/scripts/a.py": "r"}) == {
+        "tests/scripts/a.py": {"verbose=", "verbose in a name"}
+    }
+
+
+def test_a_line_break_inside_a_string_or_comment_does_not_move_the_blanking(tmp_path):
+    listed = {"tests/scripts/a.py": "r"}
+    for odd in ("\u2028", "\x0c", "\x1c", "\x85"):
+        write(tmp_path, "tests/scripts/a.py", f'x = "a{odd}b"  # c{odd}d\nrun(verbose=1)\n')
+        assert scan(tmp_path, {}, listed) == {
+            "tests/scripts/a.py": {"verbose=", "verbose in a name"}
+        }, repr(odd)
+        write(tmp_path, "tests/scripts/a.py", f'x = "a{odd}verbose=1"  # c{odd}d\nrun(1)\n')
+        assert scan(tmp_path, {}, listed) == {}, repr(odd)
 
 
 def test_the_scan_reads_the_real_tree():

@@ -1,0 +1,772 @@
+"""The rename list (work-packages/WP20-rename-list.md) is true: its table, its calls, its files, its census.
+
+The list turns the glossary's sections 8 and 9 into one rename table with a replacement name for each
+row (or a call put to the ACE where the glossary leaves it open), sorts every tracked file by rule, counts
+each term over the tree at Q2, and records each test id that is re-id'd. These tests parse it and check it
+against git, against the glossary and against the collected tests: the header names Q2 and Q2 is an
+ancestor of HEAD; every row of the table is well formed and every word of the glossary has its row; every
+option count of a call and every cell of the census is recomputed from the tree at Q2; each tracked file
+matches exactly one rule of the files table and the design set is the previous carve list's; each test id
+row parses, its old id is in the baseline and its new id is collected now; and, once the last unit removes
+the marker line, the ids collected now are the baseline mapped through the rows, exactly.
+
+The ids of this file are outside the comparison: a row naming one of them is untrue.
+
+The checks are in `rename_list_checks.py`, functions of a list text and a repository, so that the last block
+of tests runs them on a small repository and small data and shows that each fails on the fault it is for.
+The real tests run them on this checkout and need its full history (CI fetches it); they skip when Q2 is
+absent from a shallow clone.
+"""
+
+from __future__ import annotations
+
+import ast
+import functools
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+import rename_list_checks as rl
+
+ROOT = Path(__file__).resolve().parents[2]
+LIST = ROOT / "work-packages" / "WP20-rename-list.md"
+BASELINE = ROOT / "work-packages" / "WP20-baseline-ids.txt"
+CARVE = ROOT / "work-packages" / "WP19-carve-list.md"
+DECISIONS_FILE = ROOT / "work-packages" / "WP20-decisions.md"
+GLOSSARY = ROOT / "notes" / "mission-2" / "glossary-draft.md"
+OWN = "tests/scripts/test_rename_list.py::"  # this file's ids, outside the comparison
+
+
+@functools.cache
+def collected_now() -> tuple[str, ...]:
+    """The ids of the whole tests tree as it is now, in collection order, less this file's own."""
+    done = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "tests"],
+        cwd=ROOT,
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+    assert done.returncode == 0, done.stdout[-2000:] + done.stderr[-2000:]
+    return tuple(i for i in done.stdout.splitlines() if "::" in i and not i.startswith(OWN))
+
+
+def baseline_ids() -> list[str]:
+    assert BASELINE.is_file(), f"the baseline is missing: {BASELINE.relative_to(ROOT)}"
+    return BASELINE.read_text(encoding="utf-8").splitlines()
+
+
+def load() -> rl.Doc:
+    assert LIST.is_file(), f"the rename list is missing: {LIST.relative_to(ROOT)}"
+    return rl.parse(LIST.read_text(encoding="utf-8"))
+
+
+def q_here() -> str:
+    q = rl.q_commit(load())
+    assert rl.HEX40.fullmatch(q), "the list must give Q2, the reference commit, as a full hash"
+    return q
+
+
+def needs_history() -> str:
+    q = q_here()
+    if not rl.has_commit(ROOT, q):
+        pytest.skip(f"commit {q} is not in this clone (a shallow clone)")
+    return q
+
+
+# --- the real list, on this checkout ------------------------------------------------------------
+
+
+def test_the_header_names_q2_and_says_how_to_read_old_code():
+    needs_history()
+    assert rl.header_problems(load(), ROOT) == []
+
+
+def test_the_sections_and_their_table_headers_are_there():
+    assert rl.section_problems(load()) == []
+
+
+def test_the_rename_table_is_well_formed_and_holds_every_word_of_the_glossary():
+    assert rl.table_problems(load()) == []
+
+
+# What the table has that the glossary's two tables do not, and the reverse, each with its reason.
+TABLE_ONLY = {
+    "Plant": "the capitalised code form of `plant`, the class of the emulated world",
+    "outcome": "the lower-case word whose kept sense (the world's) section 9's `Outcome` row names",
+    "query": "the singular of section 9's `queries`, a name in code",
+    "panel": "a picture word of the scope's kinds table; the glossary gives it no replacement",
+    "instrument": "a picture word of the scope's kinds table; the glossary gives it no replacement",
+    "interlock": "a picture word of the scope's kinds table; the glossary gives it no replacement",
+    "verbose": "the retired switch: the ACE's call and acceptance recorded in the decisions files",
+    "Port": "a block's `Port`: the scope's call 1, beside section 8's 'socket, port'",
+}
+GLOSSARY_ONLY = {
+    "loss vector": "a compound of `loss`, covered by its row",
+    "skill file": "a compound of `skill`, which has no code form",
+}
+
+
+def test_the_words_of_the_table_are_those_of_the_glossarys_sections_8_and_9_less_the_extras():
+    glossary = set(rl.glossary_words(GLOSSARY.read_text(encoding="utf-8")))
+    table = set(rl.EXPECTED_KIND)
+    assert glossary - table == set(GLOSSARY_ONLY)
+    assert table - glossary == set(TABLE_ONLY)
+    assert all(TABLE_ONLY.values()) and all(GLOSSARY_ONLY.values())
+
+
+def test_every_call_has_counted_options_that_recompute():
+    q = needs_history()
+    decisions = DECISIONS_FILE.read_text(encoding="utf-8")
+    assert rl.calls_problems(load(), ROOT, q, decisions) == []
+
+
+def test_every_tracked_file_at_q2_matches_exactly_one_rule():
+    q = needs_history()
+    assert rl.file_problems(load(), ROOT, q, CARVE.read_text(encoding="utf-8")) == []
+
+
+def test_the_census_recomputes_from_the_tree_at_q2():
+    q = needs_history()
+    assert rl.census_problems(load(), ROOT, q, baseline_ids()) == []
+
+
+def test_the_census_holds_what_the_table_names():
+    assert rl.cross_problems(load()) == []
+
+
+def test_the_baseline_has_no_duplicate_and_every_line_is_an_id():
+    assert rl.baseline_problems(baseline_ids()) == []
+
+
+def test_the_baseline_equals_a_fresh_collection_when_this_checkout_is_q2():
+    q = needs_history()
+    head = rl.git(ROOT, "rev-parse", "HEAD").stdout.strip()
+    if head != q:
+        pytest.skip("this checkout is not Q2: a fresh collection at Q2 is not available")
+    assert list(collected_now()) == baseline_ids()
+
+
+def test_every_test_id_row_is_true():
+    needs_history()
+    assert rl.id_problems(load(), baseline_ids(), list(collected_now()), OWN) == []
+
+
+def test_the_ids_collected_equal_the_baseline_as_the_list_maps_it():
+    doc = load()
+    if rl.in_progress(doc):
+        pytest.skip(
+            f"the list is marked {rl.MARKER}: the last unit removes it and starts this check"
+        )
+    needs_history()
+    assert rl.coverage_problems(doc, baseline_ids(), list(collected_now())) == []
+
+
+def test_the_hand_over_has_a_row_for_each_thing_and_the_six_status_lines_read_draft_at_q2():
+    q = needs_history()
+    assert rl.handover_problems(load(), ROOT, q) == []
+
+
+# --- the checks, run on a small repository and small data ---------------------------------------
+
+
+def commit(repo: Path, message: str) -> str:
+    assert rl.git(repo, "add", "-A").returncode == 0
+    done = rl.git(
+        repo,
+        *("-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false"),
+        *("commit", "-q", "-m", message),
+    )
+    assert done.returncode == 0, done.stderr
+    return rl.git(repo, "rev-parse", "HEAD").stdout.strip()
+
+
+def write(repo: Path, relative: str, text: str) -> None:
+    path = repo / relative
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+BASE = ["tests/test_a.py::test_step_runs"]
+CARVE_TEXT = (
+    "## Records: design or history\n\n| File | Class | Reason |\n|---|---|---|\n"
+    "| `notes/design.md` | design | r |\n| `notes/history.md` | history | r |\n"
+)
+
+
+@pytest.fixture
+def mini(tmp_path: Path) -> dict[str, str]:
+    """A repository at Q2 holding a specification, a test, a design file, a history file and a front door."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    assert rl.git(repo, "init", "-q").returncode == 0
+    write(repo, "spec/a.py", "def step(x):\n    return Plant()\n\n\nclass Plant:\n    pass\n")
+    write(repo, "tests/test_a.py", "from a import step\n\n\ndef test_step_runs():\n    step(1)\n")
+    write(repo, "notes/design.md", "the step of the plant\n")
+    write(repo, "notes/history.md", "step\n")
+    write(repo, "README.md", "x **Status** Draft\n")
+    q = commit(repo, "q2")
+    write(repo, "later.txt", "later\n")
+    return {"repo": str(repo), "q": q, "later": commit(repo, "later")}
+
+
+def table(name: str, *rows: str) -> str:
+    columns = rl.HEADERS[name]
+    rule = "|" + "---|" * len(columns)
+    body = "\n".join(rows)
+    return (
+        f"## {name}\n\n| " + " | ".join(columns) + f" |\n{rule}\n" + (body + "\n" if body else "")
+    )
+
+
+TABLE_ROWS = (
+    "| `step` | `resolve` | `step` is resolving a move (9) | every sense | none | - |",
+    "| `Plant` | `emulated_world` | `plant`: the world (9) | every sense | none | 1 |",
+)
+DECIDED = "DECIDED Mon 28 Dec 2026, 03:17 (`WP20-decisions.md`): (a)"
+DECISIONS = "| Mon 28 Dec 2026, 03:17 | **calls decided** | (a) |\n"
+CALL_ROWS = (f"| 1 | which word? | (a) `step` 1/2/1; (b) `Plant` 2/0/0 | {DECIDED} |",)
+FILE_ROWS = (
+    "| `spec/**` | code | the specification |",
+    "| `tests/**` | code | the tests |",
+    "| `notes/design.md` | design | design |",
+    "| `notes/history.md` | history | a dated review |",
+    "| `README.md` | deferred | to the phase gate that writes the front doors |",
+)
+CENSUS_ROWS = (
+    "| `step` | retired | 1 | 1 | 2 | 3 | 1 | 1 | 1 |",
+    "| `Plant` | retired | 2 | 2 | 0 | 0 | 0 | 0 | 0 |",
+    "| `resolve` | replacement | 0 | 0 | 0 | 0 | 0 | 0 | 0 |",
+    "| `emulated world` | replacement | 0 | 0 | 0 | 0 | 0 | 0 | 0 |",
+)
+HAND_ROWS = (
+    "| `binding` in the glossaries | a term | the glossary test |",
+    "| the six status lines | six records | the status test: README.md |",
+    "| moved code that kept its names | tests/support | the check |",
+    "| `crew-stations.md` words | seat, knob | the sorted search |",
+)
+MINI_EXPECTED = {"step": "every sense"}
+
+
+def list_text(
+    mini: dict[str, str],
+    *,
+    marker: bool = False,
+    header: str | None = None,
+    tables: dict[str, tuple[str, ...]] | None = None,
+    after_table: str = "",
+) -> str:
+    rows = {
+        rl.TABLE: TABLE_ROWS,
+        rl.CALLS: CALL_ROWS,
+        rl.FILES: FILE_ROWS,
+        rl.CENSUS: CENSUS_ROWS,
+        rl.IDS: (),
+        rl.HAND: HAND_ROWS,
+        **(tables or {}),
+    }
+    head = header or (
+        f"# Rename list\n{rl.MARKER if marker else ''}\n\nReference commit Q2: `{mini['q']}`\n\n"
+        "**How to read old code.** `git show Q2:<path>`.\n\n**How a row is written.** As said.\n\n"
+    )
+    return head + "\n".join(
+        table(n, *r) + (after_table if n == rl.TABLE else "") for n, r in rows.items()
+    )
+
+
+def small(mini: dict[str, str], **kwargs) -> rl.Doc:
+    return rl.parse(list_text(mini, **kwargs))
+
+
+def repo_of(mini: dict[str, str]) -> Path:
+    return Path(mini["repo"])
+
+
+def only(problems: list[str], *needles: str) -> None:
+    assert problems, "nothing was found"
+    for needle in needles:
+        assert any(needle in p for p in problems), (needle, problems)
+
+
+def test_a_true_small_list_has_no_problem(mini):
+    doc, repo, q = small(mini), repo_of(mini), mini["q"]
+    assert rl.section_problems(doc) == []
+    assert rl.header_problems(doc, repo, mini["later"]) == []
+    assert rl.table_problems(doc, MINI_EXPECTED) == []
+    assert rl.calls_problems(doc, repo, q) == []
+    assert rl.file_problems(doc, repo, q, CARVE_TEXT) == []
+    assert rl.census_problems(doc, repo, q, BASE) == []
+    assert rl.cross_problems(doc) == []
+    assert rl.handover_problems(doc, repo, q, ("README.md",)) == []
+
+
+# Reading a name.
+
+
+def test_the_words_of_a_glossary_table_are_its_first_cells_less_what_follows_a_comma_for():
+    text = (
+        "## 8. Words to avoid\n\n| Word | Why | Say |\n|---|---|---|\n| cause, effect | x | y |\n"
+        "| policy, for the rules or more | x | y |\n| control (on its own) | x | y |\n"
+        "| win, score | x | y |\n\n## 9. Code names to change at x\n\n| Code today | Word |\n"
+        "|---|---|\n| `step` | r |\n| `Outcome`, for a move's result | r |\n"
+        "| class, `ClassDecl` | game |\n"
+    )
+    assert rl.glossary_words(text) == [
+        *("cause", "effect", "policy", "control", "win", "score"),
+        *("step", "Outcome", "class", "ClassDecl"),
+    ]
+
+
+def test_the_census_needs_python_3_12_and_a_file_that_does_not_parse_stops_it(mini):
+    with pytest.raises(AssertionError, match="3.12"):
+        rl.require_python((3, 9))
+    rl.require_python((3, 12))
+    repo = repo_of(mini)
+    write(repo, "spec/bad.py", "def (:\n")
+    bad = commit(repo, "a file that does not parse")
+    with pytest.raises(SyntaxError):
+        rl.name_words(repo, bad)
+
+
+def test_a_name_is_read_as_lower_case_words():
+    assert rl.words("ClassDecl") == rl.words("class_decl") == ("class", "decl")
+    assert rl.words("HTTPServer2") == ("http", "server", "2")
+    assert rl.words("domain ontology") == ("domain", "ontology")
+    assert rl.has_run(rl.words("test_step_runs"), ("step",))
+    assert rl.has_run(rl.words("a_domain_ontology_b"), ("domain", "ontology"))
+    assert not rl.has_run(rl.words("stepper"), ("step",))
+    assert not rl.has_run(rl.words("domain_x_ontology"), ("domain", "ontology"))
+
+
+def test_every_kind_of_name_of_a_syntax_tree_is_read():
+    source = (
+        "import step.core as sc\nfrom land import observe\n\n"
+        "def f(answer, *, flag=1):\n    global tier\n    try:\n        x.seat(knob=1)\n"
+        "    except Error as problem:\n        pass\n\n\nclass Plant:\n    LIMIT = 2\n"
+    )
+    found = set(rl.identifiers(ast.parse(source)))
+    assert found == {
+        "step.core", "sc", "land", "observe", "f", "answer", "flag", "tier", "x", "seat",
+        "knob", "Error", "problem", "Plant", "LIMIT",
+    }  # fmt: skip
+
+
+# The header.
+
+
+def test_a_q2_that_is_not_a_full_hash_or_not_a_commit_or_not_an_ancestor_is_found(mini):
+    repo = repo_of(mini)
+    short = mini["q"][:10]
+    bad = list_text(mini).replace(mini["q"], short)
+    only(rl.header_problems(rl.parse(bad), repo), "full hash")
+    gone = list_text(mini).replace(mini["q"], "1" * 40)
+    only(rl.header_problems(rl.parse(gone), repo), "not a commit")
+    assert rl.git(repo, "checkout", "-q", "--orphan", "other").returncode == 0
+    side = commit(repo, "a root that is not a descendant of Q2")
+    only(rl.header_problems(rl.parse(list_text(mini)), repo, side), "not an ancestor")
+
+
+def test_a_header_that_does_not_say_how_to_read_old_code_is_found(mini):
+    text = (
+        list_text(mini)
+        .replace("How to read old code", "Reading")
+        .replace("`git show Q2:<path>`", "")
+    )
+    only(rl.header_problems(rl.parse(text), repo_of(mini)), "How to read old code", "git show")
+
+
+def test_a_missing_section_or_a_wrong_table_header_is_found(mini):
+    text = list_text(mini)
+    only(rl.section_problems(rl.parse(text.replace(f"## {rl.HAND}", "## Elsewhere"))), rl.HAND)
+    only(rl.section_problems(rl.parse(text.replace("| kept senses |", "| kept |"))), rl.TABLE)
+
+
+def test_the_marker_is_read_from_the_header_only(mini):
+    assert rl.in_progress(small(mini, marker=True))
+    assert not rl.in_progress(small(mini))
+    assert not rl.in_progress(rl.parse(f"# t\n\n## S\n{rl.MARKER}\n"))
+
+
+# The rename table.
+
+
+def table_with(mini, *rows: str, **kwargs) -> rl.Doc:
+    return small(mini, tables={rl.TABLE: rows}, **kwargs)
+
+
+def test_a_row_of_the_wrong_width_or_a_kind_that_is_not_one_is_found(mini):
+    doc = table_with(mini, "| `step` | `resolve` | row | every sense | none |")
+    only(rl.table_problems(doc, MINI_EXPECTED), "6 expected")
+    doc = table_with(mini, "| `step` | `resolve` | row | often | none | - |")
+    only(rl.table_problems(doc, MINI_EXPECTED), "not one of")
+
+
+def test_a_kind_the_scope_does_not_give_the_word_is_found(mini):
+    doc = table_with(mini, "| `step` | `resolve` | row | one sense | none | - |")
+    only(rl.table_problems(doc, MINI_EXPECTED), "the scope's table says every sense")
+
+
+def test_a_dash_for_a_new_name_is_found_even_with_a_call(mini):
+    for call in ("-", "1"):
+        doc = table_with(mini, f"| `step` | - | row | every sense | none | {call} |")
+        only(rl.table_problems(doc, MINI_EXPECTED), "step: the new name is a dash")
+
+
+def test_a_new_name_by_sense_is_read_and_a_malformed_one_is_found(mini):
+    row = "| `step` | {} | row | every sense | none | 1 |"
+    good = "`world` (where no local `world` exists); `emulated` (else)"
+    assert rl.table_problems(table_with(mini, row.format(good)), MINI_EXPECTED) == []
+    assert rl.new_names("`a_b` (one); `c`") == ["a_b", "c"]
+    for bad in ("`world` (a); emulated", "`world`; ", "`world` and `emulated`", "world"):
+        only(rl.table_problems(table_with(mini, row.format(bad)), MINI_EXPECTED), "snake_case")
+
+
+def test_a_call_that_is_not_in_the_calls_table_is_found(mini):
+    doc = table_with(mini, "| `step` | `resolve` | row | every sense | none | 7 |")
+    only(rl.table_problems(doc, MINI_EXPECTED), "not a call")
+    ok = table_with(mini, "| `step` | `resolve` | row | every sense | none | 1, 1 |")
+    assert rl.table_problems(ok, MINI_EXPECTED) == []
+
+
+def test_a_new_name_that_is_not_snake_case_is_found(mini):
+    doc = table_with(mini, "| `step` | `Resolve It` | row | every sense | none | 1 |")
+    only(rl.table_problems(doc, MINI_EXPECTED), "snake_case")
+
+
+def test_retired_is_for_the_row_of_the_retired_switch_alone(mini):
+    row = "| `{}` | retired | row | {} | `verbose persistence` | - |"
+    doc = table_with(mini, row.format("step", "every sense"))
+    only(rl.table_problems(doc, MINI_EXPECTED), "only the verbose row")
+    doc = table_with(mini, row.format("verbose", "verbose"))
+    assert rl.table_problems(doc, {"verbose": "verbose"}) == []
+
+
+def test_two_rows_for_one_old_name_are_found(mini):
+    row = "| `step` | `resolve` | row | every sense | none | - |"
+    only(rl.table_problems(table_with(mini, row, row), MINI_EXPECTED), "two rows")
+
+
+def test_a_word_of_the_glossary_with_no_row_and_no_listing_is_found(mini):
+    doc = table_with(mini, TABLE_ROWS[0])
+    only(rl.table_problems(doc, {"step": "every sense", "land": "every sense"}), "land: no row")
+
+
+def test_the_no_code_form_list_is_read_and_held_to_the_avoid_list(mini):
+    note = "\nAvoid-list words with no code form at Q2: `win`, `step`, `land`.\n"
+    doc = table_with(mini, TABLE_ROWS[0], after_table=note)
+    expected = {"step": "every sense", "win": "avoid"}
+    problems = rl.table_problems(doc, expected)
+    only(problems, "step: has a row and is listed", "land: listed as having no code form")
+    assert not any(p.startswith("win") for p in problems)
+
+
+# The calls.
+
+
+def calls_of(mini, *rows: str) -> list[str]:
+    doc = small(mini, tables={rl.CALLS: rows})
+    return rl.calls_problems(doc, repo_of(mini), mini["q"], DECISIONS)
+
+
+def test_a_call_with_counts_that_are_not_the_tree_s_is_found(mini):
+    row = f"| 1 | q? | (a) `step` 1/2/9; (b) `Plant` 2/0/0 | {DECIDED} |"
+    only(calls_of(mini, row), "`step` counts ['1', '2', '9']")
+
+
+def test_a_call_with_fewer_than_two_counted_options_or_no_decision_is_found(mini):
+    only(
+        calls_of(mini, "| 1 | q? | (a) `step` 1/2/1; (b) step | |"),
+        "fewer than two",
+        "a question and a decision",
+    )
+
+
+def test_a_call_that_no_row_names_is_found(mini):
+    row = f"| 2 | q? | (a) `step` 1/2/1; (b) `Plant` 2/0/0 | {DECIDED} |"
+    only(calls_of(mini, *CALL_ROWS, row), "call 2")
+
+
+def test_a_call_id_that_is_not_a_number_with_a_letter_is_found(mini):
+    row = f"| first | q? | (a) `step` 1/2/1; (b) `Plant` 2/0/0 | {DECIDED} |"
+    only(calls_of(mini, row), "an id like 3 or 5a")
+
+
+def test_a_call_that_is_not_decided_is_found(mini):
+    row = "| 1 | q? | (a) `step` 1/2/1; (b) `Plant` 2/0/0 | (a) is the default |"
+    only(calls_of(mini, row), "call 1: not DECIDED, with a time and a reference")
+
+
+def test_a_decision_whose_time_the_decisions_file_does_not_record_is_found(mini):
+    row = f"| 1 | q? | (a) `step` 1/2/1; (b) `Plant` 2/0/0 | {DECIDED.replace('03:17', '04:17')} |"
+    only(calls_of(mini, row), "04:17 is not a time of the decisions file")
+
+
+# The files.
+
+
+def files_with(mini, *rows: str) -> list[str]:
+    doc = small(mini, tables={rl.FILES: rows})
+    return rl.file_problems(doc, repo_of(mini), mini["q"], CARVE_TEXT)
+
+
+def test_a_file_that_no_rule_matches_is_found(mini):
+    only(files_with(mini, *FILE_ROWS[:-1]), "README.md: no rule matches it")
+
+
+def test_a_file_that_two_rules_match_is_found(mini):
+    problems = files_with(mini, *FILE_ROWS, "| `notes/**` | history | a dated review |")
+    only(problems, "notes/design.md: 2 rules match it")
+
+
+def test_a_rule_that_matches_no_file_is_found(mini):
+    only(
+        files_with(mini, *FILE_ROWS, "| `nowhere/**` | other | none |"),
+        "nowhere/**: matches no file",
+    )
+
+
+def test_a_disposition_that_is_not_one_or_a_reason_that_is_empty_is_found(mini):
+    problems = files_with(mini, *FILE_ROWS[:-1], "| `README.md` | maybe | |")
+    only(problems, "not one of", "no reason")
+
+
+def test_a_design_set_that_is_not_the_previous_lists_is_found(mini):
+    rows = [r.replace("| design |", "| history |") for r in FILE_ROWS]
+    only(files_with(mini, *rows), "design in the carve list, no design rule")
+    extra = [*FILE_ROWS[:-1], "| `README.md` | design | extra |"]
+    only(files_with(mini, *extra), "README.md: a design rule, not design")
+
+
+def test_a_file_the_previous_list_calls_history_must_be_history_here(mini):
+    rows = [r.replace("| history |", "| other |") for r in FILE_ROWS]
+    only(files_with(mini, *rows), "notes/history.md: history in the carve list")
+
+
+def test_a_glob_reads_double_star_across_folders_and_single_star_within_one():
+    assert rl.glob_regex("spec/**").match("spec/a/b.py")
+    assert rl.glob_regex("notes/*.md").match("notes/a.md")
+    assert not rl.glob_regex("notes/*.md").match("notes/x/a.md")
+    assert not rl.glob_regex("a?c").match("a/c")
+    assert not rl.glob_regex("a.py").match("abpy")
+
+
+# The census.
+
+
+def census_with(mini, *rows: str) -> list[str]:
+    doc = small(mini, tables={rl.CENSUS: rows})
+    return rl.census_problems(doc, repo_of(mini), mini["q"], BASE)
+
+
+def test_a_cell_that_is_not_what_the_tree_gives_is_found(mini):
+    columns = rl.HEADERS[rl.CENSUS][2:]
+    for column, wrong in (
+        ("spec/ lines", 4),
+        ("tests/ names", 9),
+        ("tests/ ids", 0),
+        ("other lines", 5),
+    ):
+        cells = ["1", "1", "2", "3", "1", "1", "1"]  # what the tree gives for `step`
+        cells[columns.index(column)] = str(wrong)
+        row = "| `step` | retired | " + " | ".join(cells) + " |"
+        only(census_with(mini, row), f"{column} is {wrong}")
+
+
+def test_a_cell_that_is_not_a_count_or_a_role_that_is_not_one_is_found(mini):
+    only(census_with(mini, "| `step` | retired | many | 1 | 2 | 3 | 1 | 1 | 1 |"), "not a count")
+    only(census_with(mini, "| `step` | kept | 1 | 1 | 2 | 3 | 1 | 1 | 1 |"), "not one of")
+
+
+def test_a_term_counted_twice_is_found(mini):
+    only(census_with(mini, CENSUS_ROWS[0], CENSUS_ROWS[0]), "two rows")
+
+
+def test_line_hits_are_whole_word_and_case_sensitive_and_names_are_neither(mini):
+    # `Plant` has two lines in spec/ and none of the lower-case word; its names are read as `plant`.
+    assert census_with(mini, "| `Plant` | retired | 2 | 2 | 0 | 0 | 0 | 0 | 0 |") == []
+    assert census_with(mini, "| `plant` | retired | 0 | 2 | 0 | 0 | 0 | 1 | 0 |") == []
+
+
+def test_a_name_of_the_table_with_no_census_row_is_found(mini):
+    doc = small(mini, tables={rl.CENSUS: CENSUS_ROWS[:1]})
+    only(rl.cross_problems(doc), "Plant: a name of the table, no census row", "resolve: a new name")
+
+
+def test_a_census_word_that_no_row_names_is_found(mini):
+    doc = small(
+        mini, tables={rl.CENSUS: (*CENSUS_ROWS, "| `loss` | retired | 0 | 0 | 0 | 0 | 0 | 0 | 0 |")}
+    )
+    only(rl.cross_problems(doc), "loss: a retired word that no row")
+    doc = small(
+        mini,
+        tables={
+            rl.CENSUS: (*CENSUS_ROWS, "| `metric` | replacement | 0 | 0 | 0 | 0 | 0 | 0 | 0 |")
+        },
+    )
+    only(rl.cross_problems(doc), "metric: a replacement that no row")
+
+
+def test_a_word_listed_as_having_no_code_form_that_is_a_name_is_found(mini):
+    note = "\nAvoid-list words with no code form at Q2: `step`.\n"
+    doc = small(mini, tables={rl.TABLE: TABLE_ROWS[1:]}, after_table=note)
+    only(rl.cross_problems(doc), "step: listed as having no code form, yet a name")
+
+
+# The baseline and the test ids.
+
+
+def test_a_baseline_with_a_duplicate_or_a_line_without_an_id_is_found():
+    assert rl.baseline_problems(BASE) == []
+    assert rl.baseline_problems([*BASE, BASE[0]]) == [f"the id is in the baseline twice: {BASE[0]}"]
+    assert rl.baseline_problems([*BASE, "tests/a.py"]) == ["no '::' in the line 'tests/a.py'"]
+
+
+IDS3 = ["tests/a.py::test_step_one", "tests/a.py::test_two[a b-`x`]", "tests/a.py::test_three"]
+
+
+def id_doc(mini, *rows: str) -> rl.Doc:
+    return small(mini, tables={rl.IDS: rows})
+
+
+def re_id(old: str, new: str, unit: str = "U1") -> str:
+    return f"| {unit} | re-id'd | `{old}` | `{new}` |"
+
+
+def test_ids_may_hold_spaces_and_backticks(mini):
+    row = re_id(IDS3[1], "tests/a.py::test_2[a b-`x`]")
+    rows, problems = rl.id_rows(id_doc(mini, row))
+    assert problems == [] and rows[0].old == IDS3[1]
+    new = "tests/a.py::test_2[a b-`x`]"
+    assert rl.id_problems(id_doc(mini, row), IDS3, [IDS3[0], new, IDS3[2]], OWN) == []
+
+
+def test_an_old_id_that_is_not_in_the_baseline_or_a_new_id_not_collected_is_found(mini):
+    row = re_id("tests/a.py::test_gone", "tests/a.py::test_new")
+    problems = rl.id_problems(id_doc(mini, row), IDS3, IDS3, OWN)
+    assert problems == [
+        "re-id'd: tests/a.py::test_gone is not in the baseline",
+        "re-id'd: tests/a.py::test_new is not collected now",
+    ]
+
+
+def test_a_row_of_a_wrong_form_is_found(mini):
+    cases = {
+        "| U1 | moved | `tests/a.py::t` | `tests/b.py::t` |": "is not one of",
+        "| U1 | removed | `tests/a.py::t` | - |": "no test is deleted",
+        "| - | re-id'd | `tests/a.py::t` | `tests/b.py::t` |": "no unit named",
+        "| U1 | re-id'd | `tests/a.py` | `tests/b.py::t` |": "not a test id",
+        "| U1 | re-id'd | `tests/a.py::t` | `tests/a.py::t` |": "equals the old",
+        "| U1 | re-id'd | - | `tests/a.py::t` |": "not a test id",
+        "| U1 | added | `tests/a.py::t` | `tests/b.py::t` |": "an added row has a dash",
+        "| U1 | added | - | - |": "not a test id",
+        "| U1 | re-id'd | `tests/a.py::t` |": "4 expected",
+    }
+    for row, needle in cases.items():
+        _, problems = rl.id_rows(id_doc(mini, row))
+        only(problems, needle)
+
+
+def added(new: str, unit: str = "U2") -> str:
+    return f"| {unit} | added | - | `{new}` |"
+
+
+def test_an_added_id_must_be_collected_now_and_not_in_the_baseline(mini):
+    new = "tests/b.py::test_new"
+    assert rl.id_problems(id_doc(mini, added(new)), IDS3, [*IDS3, new], OWN) == []
+    only(
+        rl.id_problems(id_doc(mini, added(new)), IDS3, IDS3, OWN),
+        f"added: {new} is not collected now",
+    )
+    already = added(IDS3[0])
+    only(
+        rl.id_problems(id_doc(mini, already), IDS3, IDS3, OWN),
+        f"added: {IDS3[0]} is already in the baseline",
+    )
+
+
+def test_an_added_id_listed_twice_or_this_files_own_is_found(mini):
+    new = "tests/b.py::test_new"
+    problems = rl.id_problems(id_doc(mini, added(new), added(new)), IDS3, [*IDS3, new], OWN)
+    only(problems, "listed twice as a new id")
+    own = OWN + "test_x"
+    only(rl.id_problems(id_doc(mini, added(own)), IDS3, [*IDS3, own], OWN), "own id")
+
+
+def test_the_coverage_holds_added_ids_and_a_test_added_without_a_row_is_found(mini):
+    new = "tests/b.py::test_new"
+    assert rl.coverage_problems(id_doc(mini, added(new)), IDS3, [*IDS3, new]) == []
+    problems = rl.coverage_problems(id_doc(mini), IDS3, [*IDS3, new])
+    assert problems == [f"collected, not named by the list: {new}"]
+    problems = rl.coverage_problems(id_doc(mini, added(new)), IDS3, IDS3)
+    assert problems == [f"expected by the list, not collected: {new}"]
+
+
+def test_an_id_listed_twice_is_found(mini):
+    rows = [re_id(IDS3[0], "tests/a.py::n1"), re_id(IDS3[0], "tests/a.py::n2")]
+    problems = rl.id_problems(id_doc(mini, *rows), IDS3, ["tests/a.py::n1", "tests/a.py::n2"], OWN)
+    only(problems, "listed twice as a old id")
+    rows = [re_id(IDS3[0], "tests/a.py::n1"), re_id(IDS3[1], "tests/a.py::n1")]
+    only(rl.id_problems(id_doc(mini, *rows), IDS3, ["tests/a.py::n1"], OWN), "twice as a new id")
+
+
+def test_a_row_for_this_files_own_id_is_found(mini):
+    own = OWN + "test_x"
+    problems = rl.id_problems(id_doc(mini, re_id(IDS3[0], own)), IDS3, [own], OWN)
+    only(problems, "own id")
+
+
+def test_with_no_rows_the_collected_ids_are_the_baseline(mini):
+    assert rl.coverage_problems(id_doc(mini), IDS3, IDS3) == []
+
+
+def test_the_coverage_is_the_baseline_mapped_through_the_rows(mini):
+    row = re_id(IDS3[2], "tests/a.py::test_three_renamed")
+    doc = id_doc(mini, row)
+    assert rl.coverage_problems(doc, IDS3, [*IDS3[:2], "tests/a.py::test_three_renamed"]) == []
+
+
+def test_an_id_collected_that_no_row_names_is_found(mini):
+    extra = "tests/b.py::test_stray"
+    problems = rl.coverage_problems(id_doc(mini), IDS3, [*IDS3, extra])
+    assert problems == [f"collected, not named by the list: {extra}"]
+
+
+def test_a_baseline_id_gone_without_a_row_is_found(mini):
+    problems = rl.coverage_problems(id_doc(mini), IDS3, IDS3[1:])
+    assert problems == [f"expected by the list, not collected: {IDS3[0]}"]
+
+
+def test_an_id_collected_twice_is_found(mini):
+    problems = rl.coverage_problems(id_doc(mini), IDS3, [*IDS3, IDS3[0]])
+    assert problems == [f"collected twice: {IDS3[0]}"]
+
+
+def test_a_row_that_re_ids_an_id_still_collected_is_found(mini):
+    doc = id_doc(mini, re_id(IDS3[0], "tests/a.py::n1"))
+    problems = rl.coverage_problems(doc, IDS3, [*IDS3, "tests/a.py::n1"])
+    assert problems == [f"collected, not named by the list: {IDS3[0]}"]
+
+
+# The hand-over.
+
+
+def test_a_hand_over_with_a_missing_row_or_an_empty_cell_is_found(mini):
+    repo, q = repo_of(mini), mini["q"]
+    doc = small(mini, tables={rl.HAND: HAND_ROWS[:2]})
+    only(rl.handover_problems(doc, repo, q, ("README.md",)), "no row for 'moved code'")
+    doc = small(mini, tables={rl.HAND: (*HAND_ROWS[:3], "| `crew-stations.md` words | seat | |")})
+    only(rl.handover_problems(doc, repo, q, ("README.md",)), "3 cells, all filled")
+
+
+def test_a_status_file_that_does_not_read_draft_at_q2_is_found(mini):
+    repo, q = repo_of(mini), mini["q"]
+    only(
+        rl.handover_problems(small(mini), repo, q, ("notes/design.md",)),
+        "no status line reading 'Draft'",
+    )
+    only(rl.handover_problems(small(mini), repo, q, ("README.md", "later.txt")), "later.txt")
+    doc = small(mini, tables={rl.HAND: tuple(r.replace("README.md", "x") for r in HAND_ROWS)})
+    only(
+        rl.handover_problems(doc, repo, q, ("README.md",)), "README.md: the hand-over names no row"
+    )
