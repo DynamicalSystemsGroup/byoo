@@ -35,7 +35,7 @@ REFERENCE = "b19acf7a"  # the M5 merge: the last state of the first mission's en
 CORE_SRC = "src/byoo"
 DECISIONS = {"-".join(p.name.split("-", 2)[:2]): p for p in PHYSICAL.glob("decisions/PD-*.md")}
 LOCATIONS = {"core", "hookup", "surface", "extra:rdf", "extra:mongo", "test", "image"}
-# The four rows of the closing plan's concrete hookups: code outside the base that is not a pip extra (WP19-C5e).
+# The four rows of the closing plan's concrete hookups: code outside the base that is not a pip extra.
 HOOKUP_ROWS = {
     "adapter_sqlite": 100,
     "adapter_sysml": 400,
@@ -361,7 +361,7 @@ def test_the_adapter_protocol_row_has_no_retired_name_in_its_id(rows):
     assert "adapter_protocol" in ids and "adapter_flight" not in ids
     r = next(r for r in rows if r["id"] == "adapter_protocol")
     assert r["lines"] == 330 and r["location"] == "core" and r["pd"] == "PD-6"
-    assert "estimate not revisited in WP19" in r["reason"] + r["why_not_import"]
+    assert "estimate not revisited by the carve" in r["reason"] + r["why_not_import"]
     for other in rows:
         assert "adapter_flight" not in other.get("realised_by", [])
     assert "adapter_flight" not in REPLACES.read_text() and "adapter_flight" not in DOC.read_text()
@@ -427,8 +427,8 @@ def test_the_reckoning_shows_core_hookups_and_extras_apart_and_rules_on_nothing(
         ("155", "behind an in-memory default"),
     ):
         assert figure in section and what in section, (figure, what)
-    assert "estimate not revisited in WP19" in section
-    assert "the chief engineer's open item (WP15)" in section
+    assert "estimate not revisited by the carve" in section
+    assert "the chief engineer's open item" in section
     assert not re.search(r"flight|simulator", text, re.IGNORECASE)
 
 
